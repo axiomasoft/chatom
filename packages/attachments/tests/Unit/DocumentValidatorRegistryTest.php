@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\Internal\ImagePreset;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Documents\Internal\Services\DocumentValidator;
@@ -217,9 +218,9 @@ it('does not run payload rules() on the unbound path even for a known slug', fun
 it('rejects a document nested beyond messages.max_depth', function (): void {
     // A tiny depth ceiling crossed by nesting links; the byte/node bounds are
     // left non-limiting so the rejection is unambiguously on depth.
-    config()->set('chatom.messages.max_depth', 3);
-    config()->set('chatom.messages.max_nodes', 0);
-    config()->set('chatom.messages.max_content_bytes', 0);
+    ChatomConfig::set('chatom.messages.max_depth', 3);
+    ChatomConfig::set('chatom.messages.max_nodes', 0);
+    ChatomConfig::set('chatom.messages.max_content_bytes', 0);
 
     // depth: paragraph(1) -> link(2) -> link(3) -> text(4) crosses the ceiling of 3.
     try {
@@ -240,9 +241,9 @@ it('rejects a document nested beyond messages.max_depth', function (): void {
 });
 
 it('accepts a deeply nested document when max_depth is disabled with 0', function (): void {
-    config()->set('chatom.messages.max_depth', 0);
-    config()->set('chatom.messages.max_nodes', 0);
-    config()->set('chatom.messages.max_content_bytes', 0);
+    ChatomConfig::set('chatom.messages.max_depth', 0);
+    ChatomConfig::set('chatom.messages.max_nodes', 0);
+    ChatomConfig::set('chatom.messages.max_content_bytes', 0);
 
     registryValidator()->validate(registryDocOf([
         ['type' => 'paragraph', 'content' => [

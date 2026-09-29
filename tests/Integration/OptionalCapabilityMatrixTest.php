@@ -7,11 +7,9 @@ use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
-use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Diagnostics\Internal\Services\ConfigurationDiagnostics;
 use Chatom\Documents\ExtensionRegistry;
-use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 
@@ -61,7 +59,7 @@ it('maps attachments to disabled, enabled, or misconfigured from compiled inputs
 });
 
 it('includes capability posture in the compiled digest generation', function (): void {
-    $first = ConfigurationCompiler::compile(capabilityMatrixConfig(), providedFeatures: LegacyRegistration::providedFeatures(app()));
+    $first = app(RuntimeDefinitions::class);
 
     expect($first->capabilities->forSpace('default')->state(Capability::Attachments))
         ->toBe(CapabilityState::Enabled)
@@ -80,6 +78,9 @@ it('emits stable CAP-* diagnostics for disabled capabilities without I/O', funct
     );
 
     $definitions = new RuntimeDefinitions(
+        settings: [],
+        schema: [],
+        unsafePaths: [],
         spaces: $registry,
         channelTypes: ChannelTypeRegistry::fromConfig(config('chatom.channel_types', [])),
         nodes: $nodes,

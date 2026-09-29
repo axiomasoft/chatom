@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-29
-inputs_sha256: b0daa6d1f08b2e9a62c265c5ce214e119311a6e8288d7b286bbd5c77bc1df39c
+inputs_sha256: c6cd3566088456e1ae0009b06bc3d70c4764f54e18ff2b00b6a3f3848ef4d8d7
 generated_by: task plan-views status
 -->
 
@@ -28,7 +28,7 @@ generated_by: task plan-views status
 | P02 | Топология пакетов, независимость, vendor, колокация JS | 8/8 | 🟢 Done |
 | P03 | Глоссарий, переименования и модульная раскладка | 6/6 | 🟢 Done |
 | P04 | Application API и Extension SPI: классификация и гейт | 6/6 | 🟢 Done |
-| P05 | Типизированная конфигурация и runtime lifecycle | 0/5 | ⬜ Not started |
+| P05 | Типизированная конфигурация и runtime lifecycle | 1/5 | 🟡 In progress |
 | P06 | Operation pipelines и неудаляемые инварианты | 0/6 | ⬜ Not started |
 | P07 | Детерминированный schema lifecycle и baseline v1 | 0/6 | ⬜ Not started |
 
@@ -91,7 +91,7 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P05.1 | `ConfigSection` SPI, компилятор с агрегированием ошибок, кэш + `optimizes()` | ⬜ Not started | — |
+| P05.1 | `ConfigSection` SPI, компилятор с агрегированием ошибок, кэш + `optimizes()` | 🟢 Done | 2026-09-29 |
 | P05.2 | Typed sections core; удаление runtime `config()` в core | ⬜ Not started | — |
 | P05.3 | Typed sections companions; удаление `Configuration\Config`, strict-гейт | ⬜ Not started | — |
 | P05.4 | Safe defaults/unsafe flags + production guard | ⬜ Not started | — |
@@ -307,6 +307,12 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-29 | codex/gpt-6-sol/medium | plan-design · no-op · D46: rebind existing finished design/GREEN audit to exact relocated test path; no new independent audit or P05 product implementation. |
 | 2026-09-29 | codex/gpt-6-sol/medium | plan-audit · audit-green · D46: rebind existing finished design/GREEN audit to exact relocated test path; no new independent audit or P05 product implementation. |
 | 2026-09-29 | codex/gpt-6-sol/medium | plan-exec · no-op · write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-29 | codex | plan-run · in-progress · — |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-run · closed-green · P05.1 GREEN: SPI/compiler/cache/optimize, schema and shrink-only gate; 222 test rewrites. Owner-approved repairs: artifacts/P05.1-execution/README.md.
+review: cursor/grok-4.7/high GREEN
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-design · no-op · D47: rebind existing finished design/GREEN audit to two relocated Required Reads paths only; no new independent audit or P05.2 execution. |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-audit · audit-green · D47: rebind existing finished design/GREEN audit to two relocated Required Reads paths only; no new independent audit or P05.2 execution. |
 
 ## Owner Gates
 

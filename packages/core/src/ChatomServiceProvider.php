@@ -31,8 +31,13 @@ use Chatom\Channels\Internal\Services\ChannelsApi;
 use Chatom\Channels\Internal\Services\RepositoryChannelLookup;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
-use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
+use Chatom\Configuration\Internal\Console\ClearDefinitionsCommand;
+use Chatom\Configuration\Internal\Console\OptimizeDefinitionsCommand;
+use Chatom\Configuration\Internal\Sections\LegacyRawSection;
+use Chatom\Configuration\Internal\Sections\UnsafeSection;
+use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Configuration\Internal\Services\SectionRegistrar;
 use Chatom\Diagnostics\Internal\Console\DoctorCommand;
 use Chatom\Documents\Contracts\Documents;
 use Chatom\Documents\ExtensionRegistry;
@@ -72,7 +77,6 @@ use Chatom\Pins\Contracts\Pins;
 use Chatom\Pins\Internal\Contracts\PinRepository;
 use Chatom\Pins\Internal\Persistence\EloquentPinRepository;
 use Chatom\Pins\Internal\Services\PinsApi;
-use Chatom\Plugins\LegacyRegistration;
 use Chatom\Reactions\Contracts\Reactions;
 use Chatom\Reactions\Internal\Contracts\ReactionRepository;
 use Chatom\Reactions\Internal\Persistence\EloquentReactionRepository;
@@ -126,9 +130,13 @@ use Symfony\Component\HttpFoundation\Response;
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final class ChatomServiceProvider extends ServiceProvider
 {
+    public const array CONFIG_SECTIONS = [UnsafeSection::class, LegacyRawSection::class];
+
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/chatom.php', 'chatom');
+        SectionRegistrar::register($this->app, ...self::CONFIG_SECTIONS);
+        $this->app->singleton(DefinitionsLoader::class);
 
         $this->app->bind(ActorDirectory::class, static function (Application $app): ActorDirectory {
             $classes = config('chatom.actors.providers', []);
@@ -164,10 +172,7 @@ final class ChatomServiceProvider extends ServiceProvider
 
         $this->app->singleton(
             RuntimeDefinitions::class,
-            static fn (Application $app): RuntimeDefinitions => ConfigurationCompiler::compile(
-                config: config('chatom', []),
-                providedFeatures: LegacyRegistration::providedFeatures($app),
-            ),
+            static fn (Application $app): RuntimeDefinitions => $app->make(DefinitionsLoader::class)->load(),
         );
 
         $this->app->singleton(
@@ -313,6 +318,8 @@ final class ChatomServiceProvider extends ServiceProvider
         // member add/remove, watermark) to the realtime transport. message.created
         // is owned by the send pipeline's BroadcastMessage pipe, not this subscriber.
         if ($this->app->runningInConsole()) {
+            $this->commands([OptimizeDefinitionsCommand::class, ClearDefinitionsCommand::class]);
+            $this->optimizes(optimize: 'chatom:optimize', clear: 'chatom:clear', key: 'chatom');
             $this->publishes([
                 __DIR__.'/../config/chatom.php' => $this->app->configPath('chatom.php'),
             ], 'chatom-config');

@@ -6,6 +6,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -41,7 +42,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     // Route the default space's broadcast fan-out into the spy registered per test.
-    config()->set('chatom.drivers.broadcast', 'spy');
+    ChatomConfig::set('chatom.drivers.broadcast', 'spy');
 
     $resolver = new class implements ActorProvider
     {
@@ -60,7 +61,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
     $this->spy = registerPollBroadcastSpy();

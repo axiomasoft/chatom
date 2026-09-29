@@ -1,0 +1,57 @@
+provider	line	method	abstract
+packages/attachments/src/AttachmentsServiceProvider.php	50	bind	AttachmentProbe::class
+packages/attachments/src/AttachmentsServiceProvider.php	54	bind	AttachmentStoreRepository::class
+packages/attachments/src/AttachmentsServiceProvider.php	57	extend	type: 'storage'
+packages/broadcasting/src/BroadcastingServiceProvider.php	22	extend	type: 'broadcast'
+packages/broadcasting/src/BroadcastingServiceProvider.php	27	extend	type: 'broadcast'
+packages/core/src/ChatomServiceProvider.php	133	bind	ActorDirectory::class
+packages/core/src/ChatomServiceProvider.php	165	singleton	RuntimeDefinitions::class
+packages/core/src/ChatomServiceProvider.php	173	singleton	SpaceRegistry::class
+packages/core/src/ChatomServiceProvider.php	177	singleton	SpaceDefinitions::class
+packages/core/src/ChatomServiceProvider.php	181	singleton	SpaceTransactions::class
+packages/core/src/ChatomServiceProvider.php	188	alias	SpaceTransactions::class
+packages/core/src/ChatomServiceProvider.php	192	singleton	ChatManager::class
+packages/core/src/ChatomServiceProvider.php	199	singleton	ChannelTypeRegistry::class
+packages/core/src/ChatomServiceProvider.php	208	singleton	ExtensionRegistry::class
+packages/core/src/ChatomServiceProvider.php	213	singleton	CapabilityRegistry::class
+packages/core/src/ChatomServiceProvider.php	217	singleton	Capabilities::class
+packages/core/src/ChatomServiceProvider.php	221	singleton	Authorizer::class
+packages/core/src/ChatomServiceProvider.php	222	singleton	ChannelPolicies::class
+packages/core/src/ChatomServiceProvider.php	223	bind	ChannelLookup::class
+packages/core/src/ChatomServiceProvider.php	224	bind	MessageLookup::class
+packages/core/src/ChatomServiceProvider.php	225	bind	MessageTransitions::class
+packages/core/src/ChatomServiceProvider.php	229	singleton	IdStrategyResolver::class
+packages/core/src/ChatomServiceProvider.php	233	bind	MessageRepository::class
+packages/core/src/ChatomServiceProvider.php	234	bind	ChannelRepository::class
+packages/core/src/ChatomServiceProvider.php	235	bind	ReactionRepository::class
+packages/core/src/ChatomServiceProvider.php	236	bind	PinRepository::class
+packages/core/src/ChatomServiceProvider.php	237	bind	MentionRepository::class
+packages/core/src/ChatomServiceProvider.php	238	bind	OutboundEventSink::class
+packages/core/src/ChatomServiceProvider.php	239	bind	IdempotencyReceiptStore::class
+packages/core/src/ChatomServiceProvider.php	240	bind	RecoveryReader::class
+packages/core/src/ChatomServiceProvider.php	242	bind	Spaces::class
+packages/core/src/ChatomServiceProvider.php	243	bind	Channels::class
+packages/core/src/ChatomServiceProvider.php	244	bind	Members::class
+packages/core/src/ChatomServiceProvider.php	245	bind	Messages::class
+packages/core/src/ChatomServiceProvider.php	246	bind	Reactions::class
+packages/core/src/ChatomServiceProvider.php	247	bind	Pins::class
+packages/core/src/ChatomServiceProvider.php	248	bind	Mentions::class
+packages/core/src/ChatomServiceProvider.php	249	bind	ReadState::class
+packages/core/src/ChatomServiceProvider.php	250	bind	Documents::class
+packages/core/src/ChatomServiceProvider.php	251	bind	Realtime::class
+packages/core/src/ChatomServiceProvider.php	253	singleton	SignalRecorder::class
+packages/core/src/ChatomServiceProvider.php	261	singleton	AuditRecorder::class
+packages/core/src/ChatomServiceProvider.php	269	when	DatabaseAuditRecorder::class
+packages/core/src/ChatomServiceProvider.php	272	singleton	Signals::class
+packages/core/src/ChatomServiceProvider.php	273	singleton	Audits::class
+packages/core/src/ChatomServiceProvider.php	283	bind	PresenceStore::class
+packages/core/src/ChatomServiceProvider.php	288	bind	PushDriver::class
+packages/core/src/ChatomServiceProvider.php	296	singleton	Chatom::class
+packages/core/src/ChatomServiceProvider.php	297	alias	Chatom::class
+packages/core/src/ChatomServiceProvider.php	359	singleton	$abstract
+packages/core/src/ChatomServiceProvider.php	363	singleton	ProjectionRepairRegistry::class
+packages/presence/src/PresenceServiceProvider.php	24	extend	type: 'presence'
+packages/presence/src/PresenceServiceProvider.php	31	extend	type: 'presence'
+packages/search/src/SearchServiceProvider.php	23	extend	type: 'search'
+packages/voice-message/src/VoiceMessageServiceProvider.php	46	bind	AttachmentProbe::class
+packages/webhooks/src/WebhooksServiceProvider.php	37	bind	DnsResolver::class

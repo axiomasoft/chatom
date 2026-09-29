@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
@@ -24,7 +25,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 });
 
 function idemActor(string $id = '1de901d0-0001-4000-8000-000000000001'): Actor

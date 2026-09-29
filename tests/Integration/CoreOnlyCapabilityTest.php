@@ -7,7 +7,7 @@ use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
 use Chatom\Channels\Models\Channel;
-use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
@@ -98,7 +98,7 @@ it('serves nonempty history without querying a missing attachments table (N11)',
 });
 
 it('reports disabled attachments in compiled capability state and diagnostics', function (): void {
-    $definitions = ConfigurationCompiler::compile(config('chatom', []));
+    $definitions = app(RuntimeDefinitions::class);
 
     expect($definitions->capabilities->forSpace('forum')->state(Capability::Attachments))
         ->toBe(CapabilityState::Enabled);

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\IdStrategyResolver;
 use Chatom\Schema\Internal\AutoIncrementIds;
@@ -55,7 +56,7 @@ it('resolves a strategy by its config key', function (string $key, string $expec
 ]);
 
 it('honours a non-default config default when resolving without a key', function (): void {
-    config()->set('chatom.ids.default', 'bigint');
+    ChatomConfig::set('chatom.ids.default', 'bigint');
 
     expect(app(IdStrategyResolver::class)->resolve())->toBeInstanceOf(AutoIncrementIds::class);
 });

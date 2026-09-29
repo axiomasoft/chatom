@@ -6,6 +6,7 @@ use Carbon\CarbonInterface;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Mentions\Models\Mention;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
@@ -76,10 +77,10 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 });
 
 // ---------------------------------------------------------------------------

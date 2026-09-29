@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Carbon\CarbonInterface;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
 use Chatom\Messages\Enums\MessageStatus;
@@ -149,7 +150,7 @@ it('walks to the next page via the encoded cursor without overlap', function ():
 // ---------------------------------------------------------------------------
 
 it('clamps the per-page limit to the configured maximum', function (): void {
-    config()->set('chatom.pagination.max_limit', 3);
+    ChatomConfig::set('chatom.pagination.max_limit', 3);
 
     $channel = mentionRepoChannel();
 

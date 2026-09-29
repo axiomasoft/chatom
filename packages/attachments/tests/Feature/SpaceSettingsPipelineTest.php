@@ -9,6 +9,7 @@ use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
@@ -35,7 +36,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 });
 
 function settingsSender(string|int $id = '7c50b789-5b09-66ab-108e-280496a9c171', string $name = 'Bob'): Actor
@@ -154,7 +155,7 @@ it('accepts a body exactly at the space messages.max_length override (boundary)'
 it('uses the global messages.max_length for a space with no override (parity)', function (): void {
     // The 'plain' space sets no override; the global limit is lowered to 5, so a
     // 6-char body must be rejected by the GLOBAL value, not a space one.
-    config()->set('chatom.messages.max_length', 5);
+    ChatomConfig::set('chatom.messages.max_length', 5);
 
     registerSettingsSpaces(
         (new Space)->id('plain')->channelType('messaging'),
@@ -234,7 +235,7 @@ it('accepts an attachment at or under the space attachments.max_size override (b
 });
 
 it('uses the global attachments.max_size for a space with no override (parity)', function (): void {
-    config()->set('chatom-attachments.max_size', ['default' => 512]);
+    ChatomConfig::set('chatom-attachments.max_size', ['default' => 512]);
 
     registerSettingsSpaces(
         (new Space)->id('plain')->channelType('messaging'),

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
@@ -19,7 +20,7 @@ use Illuminate\Support\Carbon;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 
     $resolver = new class implements ActorProvider
     {
@@ -38,7 +39,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 });
 

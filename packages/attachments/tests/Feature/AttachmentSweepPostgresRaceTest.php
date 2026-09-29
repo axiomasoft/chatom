@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -25,7 +26,7 @@ it('rechecks a locked staging row before deleting its blob', function (): void {
     Schema::connection('testing')->dropAllTables();
     expect(Artisan::call('migrate', ['--database' => 'testing', '--force' => true]))->toBe(0);
 
-    config()->set('chatom-attachments.disk', 'sweep-race-test');
+    ChatomConfig::set('chatom-attachments.disk', 'sweep-race-test');
     $disk = Storage::fake('sweep-race-test');
     $key = 'chatom/default/sweep-race/blob';
     $disk->put($key, 'blob');

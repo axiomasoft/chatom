@@ -9,6 +9,7 @@ use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
@@ -48,7 +49,7 @@ uses(RefreshDatabase::class);
  * Push already defaults to 'null'.
  */
 beforeEach(function (): void {
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 });
 
 // ---------------------------------------------------------------------------
@@ -300,7 +301,7 @@ it('enforces slow mode: a second immediate send is rate-limited', function (): v
 // ---------------------------------------------------------------------------
 
 it('rejects an attachment over the configured size limit', function (): void {
-    config()->set('chatom-attachments.max_size', ['default' => 1024]);
+    ChatomConfig::set('chatom-attachments.max_size', ['default' => 1024]);
 
     $sender = messageSender();
     $channel = messagingChannelWithMember($sender);
@@ -551,7 +552,7 @@ it('returns a cursor-paginated history newest-first', function (): void {
 });
 
 it('clamps the history limit to the configured maximum', function (): void {
-    config()->set('chatom.pagination.max_limit', 5);
+    ChatomConfig::set('chatom.pagination.max_limit', 5);
 
     $sender = messageSender();
     $channel = messagingChannelWithMember($sender);

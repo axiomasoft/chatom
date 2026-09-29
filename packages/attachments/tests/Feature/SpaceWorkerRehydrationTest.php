@@ -11,6 +11,7 @@ use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Chatom;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
@@ -79,7 +80,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 });
 

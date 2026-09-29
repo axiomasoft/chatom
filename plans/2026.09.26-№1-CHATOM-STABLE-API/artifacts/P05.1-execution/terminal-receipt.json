@@ -1,0 +1,65 @@
+{
+  "adapter_attestation": {
+    "canonical_command_sha256": "sha256:6c420f5f37689d7d76abae710f281ae09fa891a5a86f97ffd9a58c95e682b3cf",
+    "command_id": "task:plan-run",
+    "package": "task",
+    "version": "0.25.2"
+  },
+  "commit_sha": "252ca059d5490f410c8b84f70e1709d85dd58cbd",
+  "continuity": {
+    "evidence": [
+      "batch:a99147d6f02957fdf5d75153dbf69bf8de8b09de58a3bdbef45a7cb5d90e10b7",
+      "loaded-inputs:reusable",
+      "cold-start-cost:0",
+      "lifecycle:scope-complete",
+      "checkpoint:artifacts/P05.1-execution/checkpoint.md"
+    ],
+    "outcome": "continue-root",
+    "reason": "authorized-scope-complete",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:90a3d0bf97e10d3f3845c2078d540174aee113f39ef1b126137522eed055e5f4",
+    "plan": "sha256:4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+    "state": "sha256:6017c76db756021d0752636cb4dcc0756dfdf4ac3e8bae4f5f2663feeb819603"
+  },
+  "journal": {
+    "command": "plan-run",
+    "line": 162,
+    "result": "closed-green",
+    "run_id": "6161a7685f3e23e3096e3d444c8918fa571f9942b78d4fcae17766986791e858",
+    "sha256": "sha256:1e7dac1dce2209dfddc6db9e2f77d7fcb19e75cc294f8dca9adaabddf551ded4"
+  },
+  "next_exact": "run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.2 P05.3 P05.4",
+  "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+  "rationale": {
+    "open_risks": "Existing database-profile skips remain explicit. Four historical plan-lint errors remain outside this item; zero new errors. LegacyRawSection and old baseline runtime reads are deliberate next-phase transition.",
+    "remaining": "Requested P05.1 scope is complete. B05-B (P05.2 P05.3 P05.4) is the authored successor; this recommendation does not authorize its execution."
+  },
+  "recommendation": "**Next:** run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.2 P05.3 P05.4\n\n| Параметр | Значение |\n| --- | --- |\n| Batch | B05-B |\n| Model | implementation |\n| Thinking | high |\n| Context | continue-root |\n| Суть | P05.2–P05.4 — typed core/companion sections, runtime config removal and unsafe guards. |\n\n```session-continuity-decision/v1\n{\"outcome\": \"continue-root\", \"reason\": \"authorized-scope-complete\", \"evidence\": [\"batch:a99147d6f02957fdf5d75153dbf69bf8de8b09de58a3bdbef45a7cb5d90e10b7\", \"loaded-inputs:reusable\", \"cold-start-cost:0\", \"lifecycle:scope-complete\", \"checkpoint:artifacts/P05.1-execution/checkpoint.md\"], \"runnable\": true, \"schema_version\": \"session-continuity-decision/v1\"}\n```",
+  "route": {
+    "batch": "B05-B",
+    "command": null,
+    "context": "continue-root",
+    "continuity": {
+      "evidence": [
+        "batch:a99147d6f02957fdf5d75153dbf69bf8de8b09de58a3bdbef45a7cb5d90e10b7",
+        "loaded-inputs:reusable",
+        "cold-start-cost:0",
+        "lifecycle:scope-complete",
+        "checkpoint:artifacts/P05.1-execution/checkpoint.md"
+      ],
+      "outcome": "continue-root",
+      "reason": "authorized-scope-complete",
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": "implementation",
+    "thinking": "high"
+  },
+  "schema_version": "terminal-delivery-receipt/v1",
+  "status": "🟢 Done",
+  "subject": "P05.1"
+}

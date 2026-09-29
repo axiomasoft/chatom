@@ -9,6 +9,7 @@ use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -94,10 +95,10 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 });
 
 // ---------------------------------------------------------------------------

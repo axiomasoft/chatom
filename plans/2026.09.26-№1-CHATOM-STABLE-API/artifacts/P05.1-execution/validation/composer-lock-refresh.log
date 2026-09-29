@@ -1,0 +1,8 @@
+Loading composer repositories with package information
+Updating dependencies
+Your requirements could not be resolved to an installable set of packages.
+
+  Problem 1
+    - Root composer.json requires axiomasoft/chatom-testkit == 1.0.0.0-RC1 -> satisfiable by axiomasoft/chatom-testkit[1.0.0-rc.1].
+    - axiomasoft/chatom-testkit 1.0.0-rc.1 requires axiomasoft/chatom 1.0.0-rc.1 -> satisfiable by axiomasoft/chatom[1.0.0-rc.1] from path repo (../*) but axiomasoft/chatom dev-main is the root package and cannot be modified. See https://getcomposer.org/dep-on-root for details and assistance.
+

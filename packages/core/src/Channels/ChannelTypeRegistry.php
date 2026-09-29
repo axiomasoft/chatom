@@ -18,9 +18,9 @@ use Chatom\Channels\Internal\ChannelTypePresets;
 final class ChannelTypeRegistry
 {
     /**
-     * @var array<string, ChannelTypeDefinition>
+     * @param  array<string, ChannelTypeDefinition>  $types
      */
-    private array $types = [];
+    public function __construct(private array $types = []) {}
 
     /**
      * Build a registry over the typed default presets (ChannelTypePresets — the

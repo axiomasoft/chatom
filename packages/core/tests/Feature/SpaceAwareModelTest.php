@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -73,7 +74,7 @@ it('persists a per-space model into the prefixed table', function (): void {
 });
 
 it('follows an explicit per-space id strategy regardless of the global default', function (): void {
-    config()->set('chatom.ids.default', 'bigint');
+    ChatomConfig::set('chatom.ids.default', 'bigint');
 
     $space = (new Space)->id('ulidspace')->tablePrefix('ulidspace_chat')->idStrategy('ulid');
 

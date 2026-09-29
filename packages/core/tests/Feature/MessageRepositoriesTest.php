@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
@@ -133,7 +134,7 @@ it('soft-deletes a message through the repository', function (): void {
 });
 
 it('returns a cursor-paginated history newest-first, clamped to the configured max', function (): void {
-    config()->set('chatom.pagination.max_limit', 3);
+    ChatomConfig::set('chatom.pagination.max_limit', 3);
 
     $channel = repoChannel();
 

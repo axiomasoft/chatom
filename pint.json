@@ -6,7 +6,8 @@
         "tests/Arch/__snapshots__",
         "plans",
         "tests/Arch/fixtures/legacy-registration",
-        "tests/Arch/fixtures/api"
+        "tests/Arch/fixtures/api",
+        "tests/Arch/fixtures/config"
     ],
     "rules": {
         "blank_line_before_statement": {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
@@ -41,7 +42,7 @@ require_once PackageTestCase::supportFile('Fixtures/ViewerProjectionFixtures.php
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 
     $resolver = new class implements ActorProvider
     {
@@ -60,7 +61,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 });
 

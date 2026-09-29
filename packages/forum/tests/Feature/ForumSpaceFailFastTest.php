@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException;
 use Chatom\Forum\ForumSpaceProvider;
 use Chatom\Spaces\Space;
@@ -20,14 +21,14 @@ use Chatom\Spaces\Space;
  * needed — set the config, instantiate the provider, hand it a fresh Space.
  */
 it('throws fail-fast when config points the forum at the default space', function (): void {
-    config()->set('chatom-forum.space', 'default');
+    ChatomConfig::set('chatom-forum.space', 'default');
 
     expect(fn (): Space => (new ForumSpaceProvider)->space(new Space))
         ->toThrow(ForumSpaceMisconfiguredException::class);
 });
 
 it('does NOT clobber the default space when misconfigured — it refuses outright', function (): void {
-    config()->set('chatom-forum.space', 'default');
+    ChatomConfig::set('chatom-forum.space', 'default');
 
     // The provider never returns a Space for 'default'; it raises before any id()/tables()
     // mapping could shadow the core default space. The message names the offending key so
@@ -46,7 +47,7 @@ it('does NOT clobber the default space when misconfigured — it refuses outrigh
 it('builds a valid space for any dedicated (non-default) config name', function (): void {
     // The guard is targeted at exactly 'default' — any other dedicated name flows
     // through and produces the forum space mapped to that name's tables.
-    config()->set('chatom-forum.space', 'forum');
+    ChatomConfig::set('chatom-forum.space', 'forum');
 
     $space = (new ForumSpaceProvider)->space(new Space);
 

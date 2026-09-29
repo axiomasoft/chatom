@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\VoiceMessage\Internal\Probes\FfprobeAttachmentProbe;
 use Illuminate\Http\UploadedFile;
 use Symfony\Component\Process\ExecutableFinder;
@@ -143,7 +144,7 @@ it('produces a waveform envelope of exactly config bucket count for a real Voice
 it('honors a non-default config bucket count for the real waveform', function (): void {
     // 32 buckets is well below the 8000 samples of a 1s @8kHz clip, so the real
     // downsample must yield EXACTLY 32 peaks — proving config drives the bucket count.
-    config()->set('chatom-voice-message.waveform.peaks', 32);
+    ChatomConfig::set('chatom-voice-message.waveform.peaks', 32);
 
     $probe = new FfprobeAttachmentProbe;
     $clip = makeSineClip(1.0);
@@ -163,7 +164,7 @@ it('yields fewer peaks than buckets for a clip with fewer samples than buckets',
     // ~3ms @8kHz mono decodes to ~20 samples, well under the 64 default buckets. Per
     // peaksFromPcm's documented edge, the bucket count clamps to the sample count, so
     // the envelope has FEWER than 64 peaks (one per available sample), not padded zeros.
-    config()->set('chatom-voice-message.waveform.peaks', 64);
+    ChatomConfig::set('chatom-voice-message.waveform.peaks', 64);
 
     $probe = new FfprobeAttachmentProbe;
     $clip = makeSineClip(0.003);

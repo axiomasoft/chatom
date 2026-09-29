@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Internal\Http\Resolvers\IdActor;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
@@ -35,7 +36,7 @@ beforeEach(function (): void {
             return new IdActor((string) $id);
         }
     };
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 });
 

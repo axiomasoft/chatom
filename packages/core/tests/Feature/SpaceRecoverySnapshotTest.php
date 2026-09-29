@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Messages\Internal\Data\RecoveryRequest;
 use Chatom\Messages\Internal\Services\RecoveryService;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -27,6 +28,27 @@ afterEach(function (): void {
 
 it('reads a registered non-default space on its own connection and clears after revocation', function (): void {
     IsolatedSpaceDatabase::register('a05_recovery');
+    $actor = recoveryActor('11111111-1111-7111-8111-111111111111');
+    $actorId = (string) $actor->getChatomId();
+    $resolver = new class($actor) implements ActorProvider
+    {
+        use ProvidesTestActorType;
+
+        public function __construct(private readonly Actor $actor) {}
+
+        public function fromRequest(Request $request): ?Actor
+        {
+            return $request->header('X-Chatom-Actor') === $this->actor->getChatomId() ? $this->actor : null;
+        }
+
+        public function resolveById(string|int $id): ?Actor
+        {
+            return (string) $id === (string) $this->actor->getChatomId() ? $this->actor : null;
+        }
+    };
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
+    app()->instance($resolver::class, $resolver);
+
     $space = (new Space)->id('audit')->connection('a05_recovery')->tablePrefix('audit_chat')
         ->features(['reactions' => false, 'pins' => false]);
     $registry = new SpaceRegistry;
@@ -35,8 +57,6 @@ it('reads a registered non-default space on its own connection and clears after 
     app()->instance(SpaceRegistry::class, $registry);
     (new SpaceTablesBuilder)->createAll($space);
 
-    $actor = recoveryActor('11111111-1111-7111-8111-111111111111');
-    $actorId = (string) $actor->getChatomId();
     $channelId = '22222222-2222-7222-8222-222222222222';
     $messageId = '33333333-3333-7333-8333-333333333333';
     $connection = DB::connection('a05_recovery');
@@ -87,24 +107,6 @@ it('reads a registered non-default space on its own connection and clears after 
         ->and($snapshot['messages'][0]['body'])->toBe('space secret')
         ->and($snapshot['members'][0]['user_id'])->toBe($actorId);
 
-    $resolver = new class($actor) implements ActorProvider
-    {
-        use ProvidesTestActorType;
-
-        public function __construct(private readonly Actor $actor) {}
-
-        public function fromRequest(Request $request): ?Actor
-        {
-            return $request->header('X-Chatom-Actor') === $this->actor->getChatomId() ? $this->actor : null;
-        }
-
-        public function resolveById(string|int $id): ?Actor
-        {
-            return (string) $id === (string) $this->actor->getChatomId() ? $this->actor : null;
-        }
-    };
-    config()->set('chatom.actors.providers', [$resolver::class]);
-    app()->instance($resolver::class, $resolver);
     $url = route('chatom.channels.recovery', ['channel' => $channelId]).'?space=audit';
     $this->getJson($url, ['X-Chatom-Actor' => $actorId])->assertOk()
         ->assertJsonPath('disposition', 'replace')

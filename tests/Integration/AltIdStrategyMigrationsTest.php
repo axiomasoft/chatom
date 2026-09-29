@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Testing\ChatomConfig;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
 
@@ -35,13 +36,13 @@ $allTables = [
  * "already migrated" cache doesn't silently inherit ulid/bigint-typed columns.
  */
 afterEach(function (): void {
-    config()->set('chatom.ids.default', 'uuid7');
+    ChatomConfig::set('chatom.ids.default', 'uuid7');
 
     Artisan::call('migrate:fresh', ['--database' => 'testing']);
 });
 
 it('builds the full default-space schema under an alternative id strategy', function (string $strategy) use ($allTables): void {
-    config()->set('chatom.ids.default', $strategy);
+    ChatomConfig::set('chatom.ids.default', $strategy);
 
     Artisan::call('migrate:fresh', ['--database' => 'testing']);
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Data\SendMessageInput;
@@ -36,7 +37,7 @@ uses(RefreshDatabase::class);
 beforeEach(function (): void {
     // The configured default broadcast driver is the shipped Null driver, so a
     // default-space send stays silent and the parity assertion is unambiguous.
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 });
 
 // ---------------------------------------------------------------------------

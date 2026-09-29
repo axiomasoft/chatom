@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\Services\PlainTextRenderer;
 use Chatom\Members\Enums\MemberRole;
@@ -37,7 +38,7 @@ use Illuminate\Http\Request;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 
     // A header-driven ActorProvider (mirrors HttpAccessLayerTest) so the HTTP-edge
     // edit cases below can act as the message owner via X-Chatom-Actor.
@@ -58,7 +59,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 });
 
@@ -252,7 +253,7 @@ it('rejects an oversized edit document and does not mutate the message', functio
 
     // The same size bound the send path applies (FIX 2) holds on edit, because
     // edit() reuses the DocumentValidator which enforces it inside validate().
-    config()->set('chatom.messages.max_content_bytes', 256);
+    ChatomConfig::set('chatom.messages.max_content_bytes', 256);
 
     $document = MessageDocument::fromArray([
         'type' => 'doc',
@@ -367,7 +368,7 @@ it('422s an oversized edit content payload at the HTTP edge (request validation)
     $channel = editChannel($sender);
     $message = editSeedMessage($sender, $channel, body: 'untouched');
 
-    config()->set('chatom.messages.max_content_bytes', 256);
+    ChatomConfig::set('chatom.messages.max_content_bytes', 256);
 
     $this->patchJson(
         route('chatom.messages.update', ['message' => $message->getKey()]),

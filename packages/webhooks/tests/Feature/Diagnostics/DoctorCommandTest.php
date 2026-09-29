@@ -6,6 +6,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
@@ -99,8 +100,8 @@ it('prints human output and redacts seeded secrets', function (): void {
 });
 
 it('flags a lease that does not outlive timeout', function (): void {
-    config()->set('chatom-webhooks.timeout', 10);
-    config()->set('chatom-webhooks.lease_seconds', 5);
+    ChatomConfig::set('chatom-webhooks.timeout', 10);
+    ChatomConfig::set('chatom-webhooks.lease_seconds', 5);
 
     expect(Artisan::call('chatom:doctor', ['--format' => 'json']))->toBe(1);
 

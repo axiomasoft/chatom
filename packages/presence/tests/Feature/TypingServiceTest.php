@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Realtime\Events\TypingStarted;
 use Chatom\Realtime\Events\TypingStopped;
 use Chatom\Realtime\Internal\Services\TypingService;
@@ -151,7 +152,7 @@ it('expires a typing key after the configured typing TTL', function (): void {
 // ---------------------------------------------------------------------------
 
 it('broadcasts typing over the Null driver without throwing', function (): void {
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 
     $channel = typingChannel();
 

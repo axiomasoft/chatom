@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Poll\Data\PollData;
@@ -52,7 +53,7 @@ it('lets a host app pre-declaring chatom.poll win over the package default', fun
         'node_kind' => ExtensionTypeDefinition::NODE_BLOCK,
     ];
 
-    config()->set('chatom.nodes', ['chatom.poll' => $override]);
+    ChatomConfig::set('chatom.nodes', ['chatom.poll' => $override]);
 
     // Re-run the provider's registration against the now-populated config map.
     (new PollServiceProvider(app()))->register();

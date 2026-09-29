@@ -64,4 +64,12 @@ if (! isset($manifest->dependencies['laravel/framework'])) {
     $config->ignoreErrorsOnPackage('laravel/framework', [ErrorType::SHADOW_DEPENDENCY]);
 }
 
+// DefinitionsCache optionally invalidates bytecode after atomic replacement.
+// The call is guarded by function_exists(); consumers without OPcache are supported.
+$config->ignoreErrorsOnExtensionAndPath(
+    'ext-zend-opcache',
+    __DIR__.'/src/Configuration/Internal/Services/DefinitionsCache.php',
+    [ErrorType::SHADOW_DEPENDENCY],
+);
+
 return $config;

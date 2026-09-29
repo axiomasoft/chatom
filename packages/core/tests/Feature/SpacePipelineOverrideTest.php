@@ -6,6 +6,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
@@ -34,7 +35,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 
     PipelineMarkerRecorder::reset();
 });
@@ -150,6 +151,8 @@ it('replaces the global base pipeline with the space override, then appends type
 });
 
 it('runs the global send pipeline unchanged when the space sets no pipeline override (parity)', function (): void {
+    ChatomConfig::set('chatom.messages.max_length', 5);
+
     // A space with NO ->pipeline() override: pipelineOverride() is null, so the
     // pipeline must fall back to the global chatom.pipeline.send_message list.
     $space = (new Space)
@@ -163,7 +166,6 @@ it('runs the global send pipeline unchanged when the space sets no pipeline over
 
     // The global NormalizeContent IS in play, so an over-long body is rejected —
     // proof the global pipeline (not an override) ran.
-    config()->set('chatom.messages.max_length', 5);
 
     $reject = null;
 

@@ -8,6 +8,7 @@ use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -56,7 +57,7 @@ use Illuminate\Testing\TestResponse;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    config()->set('chatom.drivers.broadcast', 'spy');
+    ChatomConfig::set('chatom.drivers.broadcast', 'spy');
 
     $resolver = new class implements ActorProvider
     {
@@ -75,12 +76,12 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
+    ChatomConfig::set('chatom.nodes', [...config('chatom.nodes'), CounterExtensionFixture::SLUG => CounterExtensionFixture::config()]);
+    CounterExtensionFixture::migrate();
     $this->spy = fixBroadcastSpy();
-
-    CounterExtensionFixture::install();
 });
 
 afterEach(function (): void {
@@ -209,27 +210,28 @@ function fixBroadcastSpy(): stdClass
     $spy = new stdClass;
     $spy->channelCalls = [];
 
-    /** @var ChatManager $manager */
-    $manager = app(ChatManager::class);
-
-    $manager->extend('broadcast', 'spy', static function () use ($spy): BroadcastDriver {
-        return new class($spy) implements BroadcastDriver
-        {
-            public function __construct(private readonly stdClass $spy) {}
-
-            public function toChannel(string $channelId, string $event, array $payload): void
+    app()->extend(ChatManager::class, static function (ChatManager $manager) use ($spy): ChatManager {
+        $manager->extend('broadcast', 'spy', static function () use ($spy): BroadcastDriver {
+            return new class($spy) implements BroadcastDriver
             {
-                $this->spy->channelCalls[] = [
-                    'channelId' => $channelId,
-                    'event' => $event,
-                    'payload' => $payload,
-                ];
-            }
+                public function __construct(private readonly stdClass $spy) {}
 
-            public function toUser(string|int $userId, string $event, array $payload): void {}
+                public function toChannel(string $channelId, string $event, array $payload): void
+                {
+                    $this->spy->channelCalls[] = [
+                        'channelId' => $channelId,
+                        'event' => $event,
+                        'payload' => $payload,
+                    ];
+                }
 
-            public function toPresence(string $channelId, string $event, array $payload): void {}
-        };
+                public function toUser(string|int $userId, string $event, array $payload): void {}
+
+                public function toPresence(string $channelId, string $event, array $payload): void {}
+            };
+        });
+
+        return $manager;
     });
 
     return $spy;
@@ -435,7 +437,7 @@ it('does not double-apply a replayed idempotency key and fires ExtensionUpdated 
 
 it('keeps dedup on the receipt when the configured cache store is a process-local array', function (): void {
     config()->set('cache.stores.chatom_idem', ['driver' => 'array', 'serialize' => false]);
-    config()->set('chatom.idempotency.store', 'chatom_idem');
+    ChatomConfig::set('chatom.idempotency.store', 'chatom_idem');
     cache()->store('chatom_idem')->put('preclaimed', true);
 
     $sender = fixActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
@@ -460,7 +462,7 @@ it('keeps dedup on the receipt when the configured cache store is a process-loca
 it('does not treat a cache entry as a completed action', function (): void {
     $store = 'chatom_idem_warn_'.uniqid();
     config()->set("cache.stores.{$store}", ['driver' => 'array', 'serialize' => false]);
-    config()->set('chatom.idempotency.store', $store);
+    ChatomConfig::set('chatom.idempotency.store', $store);
     cache()->store($store)->forever('ext-action-claim', true);
 
     $sender = fixActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');

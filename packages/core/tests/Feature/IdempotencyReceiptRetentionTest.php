@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Diagnostics\Internal\Services\ReceiptDiagnostics;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -16,7 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 });
 
 it('keeps in-flight and committed receipts when prune runs twice', function (): void {
@@ -56,7 +57,7 @@ it('keeps in-flight and committed receipts when prune runs twice', function (): 
         'updated_at' => now()->subDays(90),
     ]);
 
-    config()->set('chatom.idempotency.ttl', 1);
+    ChatomConfig::set('chatom.idempotency.ttl', 1);
 
     $this->artisan('chatom:prune', ['--days' => 0])->assertSuccessful();
     $this->artisan('chatom:prune', ['--days' => 0])->assertSuccessful();

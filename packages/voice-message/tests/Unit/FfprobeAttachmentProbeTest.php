@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\VoiceMessage\Exceptions\MediaProbeUnavailableException;
 use Chatom\VoiceMessage\Internal\Probes\FfprobeAttachmentProbe;
 use Illuminate\Http\UploadedFile;
@@ -123,7 +124,7 @@ it('fails a stalled ffprobe at the configured bounded timeout', function (): voi
     file_put_contents($binary, "#!/bin/sh\nsleep 2\n");
     chmod($binary, 0755);
     $originalPath = getenv('PATH');
-    config()->set('chatom-voice-message.probe.timeout_seconds', 0.1);
+    ChatomConfig::set('chatom-voice-message.probe.timeout_seconds', 0.1);
 
     try {
         putenv('PATH='.$directory.':'.$originalPath);
@@ -148,7 +149,7 @@ it('keeps the measured duration but omits an oversized waveform', function (): v
     chmod($ffprobe, 0755);
     chmod($ffmpeg, 0755);
     $originalPath = getenv('PATH');
-    config()->set('chatom-voice-message.waveform.max_seconds', 1);
+    ChatomConfig::set('chatom-voice-message.waveform.max_seconds', 1);
 
     try {
         putenv('PATH='.$directory.':'.$originalPath);

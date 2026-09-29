@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Spaces\Space;
 
 /*
@@ -64,7 +65,7 @@ it('returns null from settingValue() when nothing resolves and no default is giv
 });
 
 it('lets a space setting win over the global config value', function (): void {
-    config()->set('chatom.messages.max_length', 4000);
+    ChatomConfig::set('chatom.messages.max_length', 4000);
 
     $space = (new Space)->setting('messages.max_length', 25);
 

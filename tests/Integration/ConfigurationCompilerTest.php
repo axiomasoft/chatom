@@ -2,10 +2,15 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Exceptions\FrozenDefinitionException;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
+use Chatom\Configuration\Internal\Sections\LegacyRawSection;
+use Chatom\Configuration\Internal\Sections\UnsafeSection;
 use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Configuration\Internal\Services\SectionCompiler;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Messages\Internal\Pipeline\ValidateContent;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Exceptions\SharedStorageException;
@@ -18,13 +23,21 @@ function compilerConfig(array $overlay = []): array
     return [...config('chatom'), ...$overlay];
 }
 
+function compileTestConfiguration(array $config): RuntimeDefinitions
+{
+    $context = new CompileContext('testing', config('database.default'), array_keys(config('database.connections')), null, false, ['attachments']);
+    $sections = (new SectionCompiler)->compile([new LegacyRawSection, new UnsafeSection], ['chatom' => $config], $context);
+
+    return ConfigurationCompiler::build($sections, $context);
+}
+
 it('compiles the live config into a frozen snapshot without querying the database', function (): void {
     $queries = [];
     DB::listen(static function (object $query) use (&$queries): void {
         $queries[] = $query->sql;
     });
 
-    $definitions = ConfigurationCompiler::compile(compilerConfig());
+    $definitions = compileTestConfiguration(compilerConfig());
 
     expect($queries)->toBe([])
         ->and($definitions)->toBeInstanceOf(RuntimeDefinitions::class)
@@ -42,56 +55,55 @@ it('yields the same digest for a json-round-tripped config array', function (): 
         flags: JSON_THROW_ON_ERROR,
     );
 
-    expect(ConfigurationCompiler::compile($decoded)->digest)
-        ->toBe(ConfigurationCompiler::compile($config)->digest);
+    expect(compileTestConfiguration($decoded)->digest)
+        ->toBe(compileTestConfiguration($config)->digest);
 });
 
 it('does not let a retained builder mutate the compiled snapshot', function (): void {
     $originalMessagesTable = config('chatom.table_names.messages');
     $builder = (new DefaultSpaceProvider)->resolve();
-    $definitions = ConfigurationCompiler::compile(compilerConfig());
+    $definitions = compileTestConfiguration(compilerConfig());
     $frozen = $definitions->spaces->default();
     $digest = $definitions->digest;
 
     try {
         $builder->tablePrefix('mutated_chat');
-        config()->set('chatom.table_names.messages', 'mutated_messages');
+        ChatomConfig::set('chatom.table_names.messages', 'mutated_messages');
 
         expect($frozen->table('messages'))->toBe('chatom_messages')
             ->and($frozen->isFrozen())->toBeTrue()
-            ->and(ConfigurationCompiler::compile(compilerConfig())->digest)->not->toBe($digest);
+            ->and(compileTestConfiguration(compilerConfig())->digest)->not->toBe($digest);
     } finally {
-        config()->set('chatom.table_names.messages', $originalMessagesTable);
+        ChatomConfig::set('chatom.table_names.messages', $originalMessagesTable);
     }
 });
 
 it('rejects mutation of a frozen compiled space', function (): void {
-    $space = ConfigurationCompiler::compile(compilerConfig())->spaces->default();
+    $space = compileTestConfiguration(compilerConfig())->spaces->default();
 
     $space->id('nope');
 })->throws(FrozenDefinitionException::class, 'Compiled space [default] is frozen and cannot be mutated.');
 
 it('rejects an unknown core config key', function (): void {
-    ConfigurationCompiler::compile(compilerConfig(['mystery' => true]));
-})->throws(InvalidConfigurationException::class, 'Unknown chatom core config key [mystery]');
+    compileTestConfiguration(compilerConfig(['mystery' => true]));
+})->throws(InvalidConfigurationException::class, 'chatom.mystery: unknown key');
 
-it('accepts a namespaced extension config key', function (): void {
-    $definitions = ConfigurationCompiler::compile(compilerConfig([
+it('rejects an unregistered namespaced extension config key', function (): void {
+    $definitions = compileTestConfiguration(compilerConfig([
         'acme.widget' => ['enabled' => true],
     ]));
 
-    expect($definitions->spaces->has('default'))->toBeTrue();
-});
+})->throws(InvalidConfigurationException::class, 'chatom.acme.widget: unknown key');
 
 it('rejects a second shared-table space that is not an alias', function (): void {
-    ConfigurationCompiler::compile(compilerConfig([
+    compileTestConfiguration(compilerConfig([
         'spaces' => [CompilerSharedSpaceProvider::class],
         'default_space' => DefaultSpaceProvider::class,
     ]));
 })->throws(SharedStorageException::class);
 
 it('accepts an explicit alias of the default space', function (): void {
-    $definitions = ConfigurationCompiler::compile(compilerConfig([
+    $definitions = compileTestConfiguration(compilerConfig([
         'spaces' => [CompilerAliasSpaceProvider::class],
         'default_space' => DefaultSpaceProvider::class,
     ]));
@@ -106,7 +118,7 @@ it('accepts two spaces with the same table names on distinct named connections',
     config()->set('database.connections.tenant_a', config('database.connections.testing'));
     config()->set('database.connections.tenant_b', config('database.connections.testing'));
 
-    $definitions = ConfigurationCompiler::compile(compilerConfig([
+    $definitions = compileTestConfiguration(compilerConfig([
         'spaces' => [CompilerTenantASpaceProvider::class, CompilerTenantBSpaceProvider::class],
         'default_space' => DefaultSpaceProvider::class,
     ]));
@@ -118,7 +130,7 @@ it('accepts two spaces with the same table names on distinct named connections',
 });
 
 it('freezes the compiled connection so a later database.default change cannot move it', function (): void {
-    $frozen = ConfigurationCompiler::compile(compilerConfig())->spaces->default();
+    $frozen = compileTestConfiguration(compilerConfig())->spaces->default();
     $original = $frozen->connectionName();
 
     config()->set('database.default', 'not-the-compiled-default');
@@ -127,7 +139,7 @@ it('freezes the compiled connection so a later database.default change cannot mo
 });
 
 it('rejects an invalid SQL table identifier', function (): void {
-    ConfigurationCompiler::compile(compilerConfig([
+    compileTestConfiguration(compilerConfig([
         'spaces' => [CompilerBadPrefixSpaceProvider::class],
         'default_space' => DefaultSpaceProvider::class,
     ]));
@@ -137,7 +149,7 @@ it('rejects a pipeline pipe that is not a MessagePipe', function (): void {
     $config = compilerConfig();
     $config['pipeline']['send_message'] = [ValidateContent::class, Space::class];
 
-    ConfigurationCompiler::compile($config);
+    compileTestConfiguration($config);
 })->throws(InvalidConfigurationException::class, 'must implement or extend');
 
 final class CompilerSharedSpaceProvider extends ChatSpaceProvider

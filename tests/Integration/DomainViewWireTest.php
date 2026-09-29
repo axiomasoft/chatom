@@ -10,6 +10,7 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Internal\Http\Resources\ChannelResource;
 use Chatom\Channels\Internal\Views\ChannelViewMapper;
 use Chatom\Chatom;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Errors\Exceptions\InvalidCommandException;
 use Chatom\Http\Resources\CursorResourceCollection;
@@ -44,7 +45,7 @@ use Illuminate\Support\Facades\Event;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 });
 
 /** @return array{Chatom, ActorRef, ChannelId, MessageId} */

@@ -16,6 +16,7 @@ parameters:
 
     excludePaths:
         - tests/Arch/fixtures/api
+        - tests/Arch/fixtures/config
 
     level: 6
 

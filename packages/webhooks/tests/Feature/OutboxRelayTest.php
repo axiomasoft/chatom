@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\ChatManager;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Outbox\OutboxRelay;
 use Chatom\Realtime\Contracts\BroadcastDriver;
@@ -311,7 +312,7 @@ it('chatom:relay honours the --limit option', function (): void {
 // ---------------------------------------------------------------------------
 
 it('chatom:prune deletes settled outbox rows and terminal deliveries past retention but keeps fresh/pending', function (): void {
-    config()->set('chatom-webhooks.retention_days', 30);
+    ChatomConfig::set('chatom-webhooks.retention_days', 30);
 
     $endpoint = relayEndpoint();
 
@@ -387,7 +388,7 @@ it('chatom:prune honours the --days override', function (): void {
 });
 
 it('chatom:prune respects retention measured via Carbon::setTestNow', function (): void {
-    config()->set('chatom-webhooks.retention_days', 30);
+    ChatomConfig::set('chatom-webhooks.retention_days', 30);
 
     $endpoint = relayEndpoint();
 
@@ -440,7 +441,7 @@ it('does not broadcast during relay: the broadcast driver is never touched', fun
         }
     };
 
-    config()->set('chatom.drivers.broadcast', 'spy');
+    ChatomConfig::set('chatom.drivers.broadcast', 'spy');
     app(ChatManager::class)->extend('broadcast', 'spy', static fn (): BroadcastDriver => $spy);
 
     relayEndpoint();
@@ -477,7 +478,7 @@ it('chatom:relay does not broadcast: no double broadcast on the reliable channel
         }
     };
 
-    config()->set('chatom.drivers.broadcast', 'spy');
+    ChatomConfig::set('chatom.drivers.broadcast', 'spy');
     app(ChatManager::class)->extend('broadcast', 'spy', static fn (): BroadcastDriver => $spy);
 
     relayEndpoint();

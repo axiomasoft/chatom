@@ -7,6 +7,7 @@ use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Http\Resources\ChannelResource;
 use Chatom\Channels\Internal\Services\ChannelService;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Http\Internal\Contract\ContractFiles;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Testkit\ContractSchema;
@@ -58,9 +59,9 @@ beforeEach(function (): void {
             return schemaActor((string) $id);
         }
     };
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 });
 
 it('validates live channel and message resources against JSON Schema 2020-12', function (): void {

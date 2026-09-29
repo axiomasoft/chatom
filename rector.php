@@ -19,4 +19,5 @@ return RectorConfig::configure()
     ->withSkip([
         '*/stubs/*',
         __DIR__.'/tests/Arch/fixtures/api',
+        __DIR__.'/tests/Arch/fixtures/config',
     ]);

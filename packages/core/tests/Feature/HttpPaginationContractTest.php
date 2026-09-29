@@ -7,6 +7,7 @@ use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -54,9 +55,9 @@ beforeEach(function (): void {
             return pageActor((string) $id);
         }
     };
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 });
 
 it('rejects non-integer and out-of-range limits instead of coercing them', function (): void {

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Enums\Internal\DeliveryScope;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
@@ -139,7 +140,7 @@ it('suppresses a destination that rebinds between resolutions', function (): voi
 });
 
 it('suppresses a redirect onto a private address and a hop past the limit', function (): void {
-    config()->set('chatom-webhooks.max_redirects', 1);
+    ChatomConfig::set('chatom-webhooks.max_redirects', 1);
     securityDns([
         'hooks.test' => ['93.184.216.34'],
         'evil.test' => ['10.0.0.8'],
@@ -158,7 +159,7 @@ it('suppresses a redirect onto a private address and a hop past the limit', func
 });
 
 it('suppresses a redirect past the configured hop limit', function (): void {
-    config()->set('chatom-webhooks.max_redirects', 1);
+    ChatomConfig::set('chatom-webhooks.max_redirects', 1);
     securityDns([
         'hooks.test' => ['93.184.216.34'],
         'ok.test' => ['93.184.216.34'],

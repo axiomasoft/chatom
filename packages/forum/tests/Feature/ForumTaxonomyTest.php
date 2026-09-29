@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategoryTagRule;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
@@ -88,10 +89,10 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 });
 
 // ---------------------------------------------------------------------------
@@ -402,7 +403,7 @@ it('403s applying a restricted tag without the ManageTags grant (no topic create
 it('succeeds applying a restricted tag WITH the ManageTags grant', function (): void {
     // Seat authors as Moderator — the forum_topic grant matrix grants Moderator
     // both CreateTopic and ManageTags, so the restricted tag may be applied.
-    config()->set('chatom-forum.creator_role', MemberRole::Moderator->value);
+    ChatomConfig::set('chatom-forum.creator_role', MemberRole::Moderator->value);
 
     makeCategory('general');
     $internal = makeTag('internal', ['is_restricted' => true]);
@@ -441,7 +442,7 @@ it('does NOT consult the ManageTags grant for unrestricted tags', function (): v
 // ===========================================================================
 
 it('lets the author see their own tagged topic regardless of tags', function (): void {
-    config()->set('chatom-forum.creator_role', MemberRole::Moderator->value);
+    ChatomConfig::set('chatom-forum.creator_role', MemberRole::Moderator->value);
 
     makeCategory('general');
     makeTag('internal', ['is_restricted' => true]);
@@ -464,7 +465,7 @@ it('lets the author see their own tagged topic regardless of tags', function ():
 });
 
 it('still 403s a NON-member regardless of the topic tags (category ACL, not tags)', function (): void {
-    config()->set('chatom-forum.creator_role', MemberRole::Moderator->value);
+    ChatomConfig::set('chatom-forum.creator_role', MemberRole::Moderator->value);
 
     makeCategory('general');
     makeTag('public-tag');

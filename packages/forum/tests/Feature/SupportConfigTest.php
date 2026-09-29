@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Configuration\Config;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Forum\ForumSpaceProvider;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
@@ -64,18 +65,18 @@ it('reads the default message-document byte ceiling', function (): void {
 });
 
 it('lets the node ceiling be overridden and 0-disabled via config', function (): void {
-    config()->set('chatom.messages.max_nodes', 42);
+    ChatomConfig::set('chatom.messages.max_nodes', 42);
     expect(Config::messagesMaxNodes())->toBe(42);
 
-    config()->set('chatom.messages.max_nodes', 0);
+    ChatomConfig::set('chatom.messages.max_nodes', 0);
     expect(Config::messagesMaxNodes())->toBe(0);
 });
 
 it('lets the byte ceiling be overridden and 0-disabled via config', function (): void {
-    config()->set('chatom.messages.max_content_bytes', 4096);
+    ChatomConfig::set('chatom.messages.max_content_bytes', 4096);
     expect(Config::messagesMaxContentBytes())->toBe(4096);
 
-    config()->set('chatom.messages.max_content_bytes', 0);
+    ChatomConfig::set('chatom.messages.max_content_bytes', 0);
     expect(Config::messagesMaxContentBytes())->toBe(0);
 });
 

@@ -1,0 +1,8 @@
+{
+  "source": "/home/vostrikov/projects/packages/swissknifeman/packages/task/docs/reference/read-budget-contract.md",
+  "destination": "root/contracts/read-budget-v1.md",
+  "sha256": "3d1e6f7f01147070312e9702d868187615d495a29f14c029dbfc00bf9bb9e996",
+  "byte_identical": true,
+  "historical_evidence": "artifacts/P04.5-execution/validation.md:18",
+  "new_policy": false
+}

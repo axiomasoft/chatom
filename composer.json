@@ -92,6 +92,7 @@
             "@analyse",
             "@refactor:check",
             "@php scripts/generate-api-reference.php --check",
+            "@test:config-schema",
             "@test"
         ],
         "fix": [
@@ -107,7 +108,8 @@
         "check:affected": "bash scripts/check-affected.sh",
         "test:api-manifest": "vendor/bin/pest tests/Arch/ApiManifestTest.php",
         "generate:api-manifest": "php scripts/generate-api-manifest.php",
-        "test:api-classification": "vendor/bin/pest tests/Arch/ApiClassificationTest.php"
+        "test:api-classification": "vendor/bin/pest tests/Arch/ApiClassificationTest.php",
+        "test:config-schema": "@php scripts/generate-config-schema.php --check"
     },
     "scripts-descriptions": {
         "check": "Run every CI gate locally: code style, static analysis, refactor dry-run and tests.",

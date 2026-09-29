@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Attachments\Internal\AttachmentsConfig;
 use Chatom\Attachments\Internal\Drivers\FlysystemStorageDriver;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -16,7 +17,7 @@ use Illuminate\Support\Str;
  * each test pins chatom-attachments.disk to a faked disk.
  */
 beforeEach(function (): void {
-    config()->set('chatom-attachments.disk', 'attachments-test');
+    ChatomConfig::set('chatom-attachments.disk', 'attachments-test');
 
     $this->disk = Storage::fake('attachments-test');
 });

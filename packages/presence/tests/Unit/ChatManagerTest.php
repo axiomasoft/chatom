@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\ChatManager;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Messages\Internal\Drivers\NullSearchDriver;
 use Chatom\Notifications\Internal\Drivers\NullPushDriver;
 use Chatom\Presence\Internal\Drivers\CachePresenceStore;
@@ -103,31 +104,31 @@ it('rejects an unknown type in extend', function (): void {
 })->throws(InvalidArgumentException::class, 'Unknown chatom driver type [telemetry]');
 
 it('resolves the configured driver name when none is passed explicitly', function (): void {
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 
     expect(makeChatManager()->broadcastDriver())->toBeInstanceOf(NullBroadcastDriver::class);
 });
 
 it('prefers an explicit name over the configured driver', function (): void {
-    config()->set('chatom.drivers.presence', 'array');
+    ChatomConfig::set('chatom.drivers.presence', 'array');
 
     expect(app(ChatManager::class)->presenceStore('cache'))->toBeInstanceOf(CachePresenceStore::class);
 });
 
 it('falls back to the configured presence store when no name is passed', function (): void {
-    config()->set('chatom.drivers.presence', 'array');
+    ChatomConfig::set('chatom.drivers.presence', 'array');
 
     expect(makeChatManager()->presenceStore())->toBeInstanceOf(ArrayPresenceStore::class);
 });
 
 it('fails fast when the configured driver name is not registered', function (): void {
-    config()->set('chatom.drivers.broadcast', 'pusher-saas');
+    ChatomConfig::set('chatom.drivers.broadcast', 'pusher-saas');
 
     makeChatManager()->broadcastDriver();
 })->throws(InvalidArgumentException::class, 'Chatom [broadcast] driver [pusher-saas] is not registered');
 
 it('fails fast when no driver is configured for the type', function (): void {
-    config()->set('chatom.drivers.broadcast', '');
+    ChatomConfig::set('chatom.drivers.broadcast', '');
 
     makeChatManager()->broadcastDriver();
 })->throws(InvalidArgumentException::class, 'No chatom [broadcast] driver configured');

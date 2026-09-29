@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
@@ -18,14 +19,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
     AtomicityFailurePipe::$armed = false;
 });
 
 it('rolls back the message and delivery intent when a later pipe fails, then accepts the same intent', function (): void {
     $pipes = config('chatom.pipeline.send_message');
     $pipes[] = AtomicityFailurePipe::class;
-    config()->set('chatom.pipeline.send_message', $pipes);
+    ChatomConfig::set('chatom.pipeline.send_message', $pipes);
     AtomicityFailurePipe::$armed = true;
 
     $sender = atomicitySender('a36304e6-b54e-47f0-ba31-897fcb5d783a');
@@ -74,7 +75,7 @@ it('does not keep a receipt when authorization fails before the claim', function
 it('rechecks membership after the channel lock before persisting a send', function (): void {
     $pipes = config('chatom.pipeline.send_message');
     array_splice($pipes, array_search(AuthorizeSender::class, $pipes, true) + 1, 0, [RemoveSenderAfterPreflightPipe::class]);
-    config()->set('chatom.pipeline.send_message', $pipes);
+    ChatomConfig::set('chatom.pipeline.send_message', $pipes);
 
     $sender = atomicitySender('b36304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = atomicityChannel($sender);

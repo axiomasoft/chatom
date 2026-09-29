@@ -6,6 +6,8 @@ namespace Chatom\Plugins;
 
 use Chatom\Attributes\Spi;
 use Chatom\Capabilities\Enums\Capability;
+use Chatom\Configuration\Contracts\ConfigSection;
+use Chatom\Configuration\Internal\Services\SectionRegistrar;
 use Chatom\Messages\Exceptions\InvalidPipelineException;
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Plugins\Legacy\CapabilityEvaluator;
@@ -27,6 +29,12 @@ use Illuminate\Contracts\Foundation\Application;
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final class LegacyRegistration
 {
+    /** @param class-string<ConfigSection> ...$sections */
+    public static function configSections(Application $app, string ...$sections): void
+    {
+        SectionRegistrar::register($app, ...$sections);
+    }
+
     /** @param class-string<MessageContribution> $contributor */
     public static function messageContribution(Application $app, string $contributor): void
     {

@@ -8,6 +8,7 @@ use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
 use Chatom\Members\Enums\MemberRole;
@@ -50,7 +51,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     // Route the default space's broadcast fan-out into the spy registered per test.
-    config()->set('chatom.drivers.broadcast', 'spy');
+    ChatomConfig::set('chatom.drivers.broadcast', 'spy');
 
     $resolver = new class implements ActorProvider
     {
@@ -69,7 +70,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
     // Register the spy broadcast driver up front so the send path's message.created

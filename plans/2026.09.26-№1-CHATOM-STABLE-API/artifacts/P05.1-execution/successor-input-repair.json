@@ -1,0 +1,71 @@
+{
+  "kind": "nonmaterial-path-repair",
+  "path": "phases/P05/P05.2.md",
+  "before_snapshot": {
+    "fingerprint": "adf4e47d561a58499d8238f308bc5ee9c9bfc25a95efb065c28a7f94a7367f53",
+    "phases": [
+      "P00",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07"
+    ],
+    "items": 47
+  },
+  "after_snapshot": {
+    "fingerprint": "64d8e043b2bd419985f7b54913023d09f0a7c7c6292f3c94179d962cf1e5163b",
+    "phases": [
+      "P00",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07"
+    ],
+    "items": 47
+  },
+  "original_audit": {
+    "actor": "codex/gpt-6-sol/medium",
+    "attempt": 1,
+    "command": "plan-audit",
+    "cost_usd": null,
+    "decision": {
+      "action": "gate-rebind",
+      "evidence_ids": [
+        "decisions/D46-p051-test-path-repair.md",
+        "artifacts/P04.5-execution/successor-input-repair.json"
+      ],
+      "new_independent_audit": false,
+      "original_review_actor": "codex/gpt-6-astra/xhigh",
+      "reason_code": "NONMATERIAL_PATH_REPAIR",
+      "recovered": true,
+      "scope_class": "routine-technical-plan-repair",
+      "signal_class": "audit-bookkeeping",
+      "terminal": false
+    },
+    "duration_ms": null,
+    "fingerprint": "adf4e47d561a58499d8238f308bc5ee9c9bfc25a95efb065c28a7f94a7367f53",
+    "friction": [],
+    "item_id": "design",
+    "note": "D46: rebind existing finished design/GREEN audit to exact relocated test path; no new independent audit or P05 product implementation.",
+    "num_turns": null,
+    "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+    "result": "audit-green",
+    "run_id": null,
+    "session_id": "01a0ebf4-bebf-7e71-bbc2-4604627ff513",
+    "ts": "2026-09-29T07:19:58Z"
+  },
+  "before_sha256": "9b95566f5de0c68861dc8e9be2e6b9ce3c68a9f219946474786d7d673091cc59",
+  "after_sha256": "8b98c378710a68ada246e0adbdb0c2b39e260ba0781dd42674e4a4949f1a7006",
+  "replacements": {
+    "packages/core/src/Channels/ChannelTypeDefinition.php": "packages/core/src/Channels/Data/ChannelTypeDefinition.php",
+    "packages/core/src/Documents/Internal/Services/ExtensionTypeDefinition.php": "packages/core/src/Documents/Data/ExtensionTypeDefinition.php"
+  },
+  "proof": "Restoring only the two Required Reads paths exactly reproduces the previously finished and GREEN audited snapshot; no scope, implementation rule or validation behavior changes.",
+  "new_independent_audit": false
+}

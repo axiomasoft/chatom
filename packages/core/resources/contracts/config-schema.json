@@ -1,0 +1,127 @@
+{
+    "$schema": "urn:chatom:config-schema:v1",
+    "package": "core",
+    "root": "chatom",
+    "keys": [
+        {
+            "path": "chatom.actors",
+            "type": "array",
+            "default": [],
+            "doc": ""
+        },
+        {
+            "path": "chatom.channel_types",
+            "type": "array",
+            "default": [],
+            "doc": ""
+        },
+        {
+            "path": "chatom.content_filters",
+            "type": "array",
+            "default": [],
+            "doc": ""
+        },
+        {
+            "path": "chatom.default_space",
+            "type": "?string",
+            "default": null,
+            "doc": ""
+        },
+        {
+            "path": "chatom.drivers",
+            "type": "array",
+            "default": [],
+            "doc": ""
+        },
+        {
+            "path": "chatom.extra_data",
+            "type": "array",
+            "default": [],
+            "doc": ""
+        },
+        {
+            "path": "chatom.idempotency",
+            "type": "array",
+            "default": [],
+            "doc": ""
+        },
+        {
+            "path": "chatom.ids",
+            "type": "array",
+            "default": [],
+            "doc": ""
+        },
+        {
+            "path": "chatom.messages",
+            "type": "array",
+            "default": [],
+            "doc": ""
+        },
+        {
+            "path": "chatom.migrations",
+            "type": "array",
+            "default": [],
+            "doc": ""
+        },
+        {
+            "path": "chatom.models",
+            "type": "array",
+            "default": [],
+            "doc": ""
+        },
+        {
+            "path": "chatom.nodes",
+            "type": "array",
+            "default": [],
+            "doc": ""
+        },
+        {
+            "path": "chatom.operations",
+            "type": "array",
+            "default": [],
+            "doc": ""
+        },
+        {
+            "path": "chatom.pagination",
+            "type": "array",
+            "default": [],
+            "doc": ""
+        },
+        {
+            "path": "chatom.pipeline",
+            "type": "array",
+            "default": [],
+            "doc": ""
+        },
+        {
+            "path": "chatom.presence",
+            "type": "array",
+            "default": [],
+            "doc": ""
+        },
+        {
+            "path": "chatom.route",
+            "type": "array",
+            "default": [],
+            "doc": ""
+        },
+        {
+            "path": "chatom.spaces",
+            "type": "array",
+            "default": [],
+            "doc": ""
+        },
+        {
+            "path": "chatom.table_names",
+            "type": "array",
+            "default": [],
+            "doc": ""
+        },
+        {
+            "path": "chatom.unsafe.allow_in_production",
+            "type": "bool",
+            "default": false,
+            "doc": "Accept settings that switch safety limits off (unsafe_unbounded) in production."
+        }
+    ]
+}

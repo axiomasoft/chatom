@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Models\Mention;
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\Event;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
     OutcomeAfterCommitPipe::$scheduled = 0;
     OutcomeAfterCommitPipe::$ran = 0;
     OutcomeFailurePipe::$armed = false;
@@ -30,7 +31,7 @@ beforeEach(function (): void {
 it('replays the same key and intent without a second message, child, or after-commit', function (): void {
     $pipes = config('chatom.pipeline.send_message');
     $pipes[] = OutcomeAfterCommitPipe::class;
-    config()->set('chatom.pipeline.send_message', $pipes);
+    ChatomConfig::set('chatom.pipeline.send_message', $pipes);
 
     $sender = outcomeSender('136304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = outcomeChannel($sender);
@@ -152,7 +153,7 @@ it('does not let two actors share a client key in one channel', function (): voi
 it('rolls the message and delivery intent back with the receipt, then accepts a retry', function (): void {
     $pipes = config('chatom.pipeline.send_message');
     $pipes[] = OutcomeFailurePipe::class;
-    config()->set('chatom.pipeline.send_message', $pipes);
+    ChatomConfig::set('chatom.pipeline.send_message', $pipes);
     OutcomeFailurePipe::$armed = true;
 
     $sender = outcomeSender('736304e6-b54e-47f0-ba31-897fcb5d783a');

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\Artisan;
  * instantiation and the migration.
  */
 beforeEach(function (): void {
-    config()->set('chatom.ids.default', 'bigint');
+    ChatomConfig::set('chatom.ids.default', 'bigint');
 
     Artisan::call('migrate:fresh', ['--database' => 'testing']);
 });
@@ -33,7 +34,7 @@ beforeEach(function (): void {
  * migrated" cache doesn't silently inherit bigint-typed columns.
  */
 afterEach(function (): void {
-    config()->set('chatom.ids.default', 'uuid7');
+    ChatomConfig::set('chatom.ids.default', 'uuid7');
 
     Artisan::call('migrate:fresh', ['--database' => 'testing']);
 });

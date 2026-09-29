@@ -1,0 +1,36 @@
+{
+    "reads": 191,
+    "reads_by_item": {
+        "?": 5,
+        "P05.2": 84,
+        "P05.3": 102
+    },
+    "reads_by_package": {
+        "attachments": 17,
+        "core": 89,
+        "forum": 41,
+        "poll": 1,
+        "search": 2,
+        "testkit": 5,
+        "voice-message": 3,
+        "webhooks": 33
+    },
+    "read_files": 100,
+    "writes": 237,
+    "writes_by_context": {
+        "body": 226,
+        "pre-boot": 11
+    },
+    "write_files": 105,
+    "leaves": 67,
+    "unmapped_leaves": [],
+    "bindings": 56,
+    "bindings_by_method": {
+        "alias": 2,
+        "bind": 28,
+        "extend": 6,
+        "singleton": 19,
+        "when": 1
+    },
+    "statics": 5
+}

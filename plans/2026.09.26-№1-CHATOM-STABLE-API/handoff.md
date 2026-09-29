@@ -1,28 +1,28 @@
-# HANDOFF — 2026-09-29 — after P04.5
+# HANDOFF — 2026-09-29 — after P05.1
 
-**Next:** run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.1
+**Next:** run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.2 P05.3 P05.4
 
 | Параметр | Значение |
 | --- | --- |
-| Batch | solo |
+| Batch | B05-B |
 | Model | implementation |
 | Thinking | high |
 | Context | continue-root |
-| Суть | P05.1 — ConfigSection SPI, compiler, cache and optimizes(). |
+| Суть | P05.2–P05.4 — typed core/companion sections, runtime config removal and unsafe guards. |
 
 ```session-continuity-decision/v1
-{"evidence": ["batch:3d788574d1593abffb050e3c354853dd8717aa453444d02b5c28cee74d2b2d18", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:artifacts/P04.5-execution/checkpoint.md"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+{"outcome": "continue-root", "reason": "authorized-scope-complete", "evidence": ["batch:a99147d6f02957fdf5d75153dbf69bf8de8b09de58a3bdbef45a7cb5d90e10b7", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:artifacts/P05.1-execution/checkpoint.md"], "runnable": true, "schema_version": "session-continuity-decision/v1"}
 ```
 
-**Done:** P04.5 и P04 GREEN. Strict classifier, generated public API/reference, layer SemVer, reconciliation; A04 gpt-5.6-sol/high GREEN.
+**Done:** P05.1 GREEN; SPI/compiler/cache/optimize, ChatomConfig migration, generated schema, shrink-only AST gate. Independent cursor/grok-4.7/high GREEN. Owner-authorized kernel repairs recorded.
 
-**Remaining:** Requested P04.5 scope is complete. P05.1 is ready under D46's exact test-path repair; its implementation/high execution is a recommendation outside this completed scope.
+**Remaining:** Requested P05.1 scope is complete. B05-B (P05.2 P05.3 P05.4) is the authored successor; this recommendation does not authorize its execution.
 
-**Open risks:** Four historical plan-lint errors: predecessor write-site notes P01.1/P01.2/P04.2/P04.4; no new errors. Product checks pass; PostgreSQL-profile skips remain explicit.
+**Open risks:** Existing database-profile skips remain explicit. Four historical plan-lint errors remain outside this item; zero new errors. LegacyRawSection and old baseline runtime reads are deliberate next-phase transition.
 
-**Checkpoint:** artifacts/P04.5-execution/checkpoint.md
+**Checkpoint:** artifacts/P05.1-execution/checkpoint.md
 
-**Sources of truth:** journal.jsonl; phases/P04/P04.5.state.md; phases/P04/P04.closed.md; phases/P04/P04.handoff.md; artifacts/P04.5-execution/validation.md; artifacts/P04.5-execution/A04-review.md; bundles/P05.1.json.
+**Sources of truth:** journal.jsonl; phases/P05/P05.1.state.md; artifacts/P05.1-execution/README.md; artifacts/P05.1-execution/verification.json.
 
 ## Запрошенный владельцем follow-up — до P03.1
 

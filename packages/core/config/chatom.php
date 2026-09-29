@@ -28,6 +28,10 @@ use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Telemetry\Internal\NullSignalRecorder;
 
 return [
+    // Explicit acceptance of unsafe settings in production.
+    'unsafe' => [
+        'allow_in_production' => env('CHATOM_ALLOW_UNSAFE', false),
+    ],
 
     /*
     |--------------------------------------------------------------------------

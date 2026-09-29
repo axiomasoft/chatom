@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
 use Chatom\Schema\Internal\SpaceTablesBuilder;
@@ -86,7 +87,7 @@ it('configures the key type from the space id strategy, not the global default',
 });
 
 it('generates a ulid key on create under an explicit ulid space strategy', function (): void {
-    config()->set('chatom.ids.default', 'uuid7');
+    ChatomConfig::set('chatom.ids.default', 'uuid7');
     $space = registerProbeSpace(idStrategy: 'ulid');
 
     (new SpaceTablesBuilder)->createAll($space);
@@ -114,7 +115,7 @@ it('generates a ulid key on create under an explicit ulid space strategy', funct
 
 it('generates a uuid7 key on create when the space inherits the global default', function (): void {
     // No idStrategy on the space -> idStrategyKey() falls back to config default.
-    config()->set('chatom.ids.default', 'uuid7');
+    ChatomConfig::set('chatom.ids.default', 'uuid7');
     $space = registerProbeSpace();
 
     (new SpaceTablesBuilder)->createAll($space);
@@ -130,7 +131,7 @@ it('generates a uuid7 key on create when the space inherits the global default',
 });
 
 it('keeps an auto-increment integer key under a bigint space strategy', function (): void {
-    config()->set('chatom.ids.default', 'uuid7');
+    ChatomConfig::set('chatom.ids.default', 'uuid7');
     registerProbeSpace(idStrategy: 'bigint');
 
     $message = new ProbeMessage;
@@ -148,7 +149,7 @@ it('falls back to parent resolution when the concern declares no space', functio
     // is inert and table + key strategy come from the inherited default-space
     // behaviour. The probe registry must not affect it.
     registerProbeSpace(idStrategy: 'ulid');
-    config()->set('chatom.ids.default', 'uuid7');
+    ChatomConfig::set('chatom.ids.default', 'uuid7');
 
     $message = new SpacelessMessage;
 

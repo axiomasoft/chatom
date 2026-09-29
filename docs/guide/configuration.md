@@ -634,3 +634,20 @@ Always read chatom config through `Chatom\Configuration\Config` (`Config::routeP
 - [Drivers reference](/reference/drivers) — broadcast / storage / search / push / presence contracts
 - [Webhooks & the outbox](/realtime/webhooks) — the `webhooks` block in action
 - [Events & console commands](/reference/events-and-commands) — `chatom:install`, `chatom:relay`, `chatom:prune`
+
+## Compiled configuration
+
+Chatom compiles configuration once at boot into immutable definitions. Configuration sections read through `ConfigReader`, declare their settings class through `ConfigSection`, and receive application facts through `CompileContext`. Invalid settings are reported together in one `InvalidConfigurationException`, with full key paths and suggestions for unknown keys. The [schema reference](/reference/config-schema) is generated from the same compilation reads.
+
+Run `php artisan chatom:optimize`, or Laravel's `php artisan optimize`, to cache definitions in `bootstrap/cache/chatom.php`. Cached definitions are used only when their fingerprint matches the current configuration, registered sections and compilation context. Run `php artisan chatom:clear` or `php artisan optimize:clear` to remove the cache.
+
+Changing configuration after boot requires clearing the compiled generation. Tests use the public helper, which writes the override and resets resolved Chatom instances:
+
+```php
+use Chatom\Configuration\Testing\ChatomConfig;
+
+ChatomConfig::set('chatom.unsafe.allow_in_production', false);
+ChatomConfig::override(['chatom.pagination.default_limit' => 25]);
+```
+
+The next resolution compiles the new settings. Invalid overrides raise `InvalidConfigurationException` at that point. Production applications configure Chatom before boot.

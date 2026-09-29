@@ -8,6 +8,7 @@ use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Configuration\Config;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Core\Tests\Support\SendMessageJob;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Messages\Enums\MessageType;
@@ -46,9 +47,9 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 });
 
 it('sends the same message through PHP, HTTP and a queued job', function (): void {

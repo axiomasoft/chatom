@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Documents\Internal\Services\DocumentValidator;
@@ -33,7 +34,7 @@ use Illuminate\Http\Request;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 
     $resolver = new class implements ActorProvider
     {
@@ -52,7 +53,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 });
 
@@ -278,9 +279,9 @@ it('rolls back the whole send when the message-document is nested past max_depth
     $sender = extSender();
     $channel = extChannel($sender);
 
-    config()->set('chatom.messages.max_depth', 3);
-    config()->set('chatom.messages.max_nodes', 0);
-    config()->set('chatom.messages.max_content_bytes', 0);
+    ChatomConfig::set('chatom.messages.max_depth', 3);
+    ChatomConfig::set('chatom.messages.max_nodes', 0);
+    ChatomConfig::set('chatom.messages.max_content_bytes', 0);
 
     $document = MessageDocument::fromArray([
         'type' => 'doc',

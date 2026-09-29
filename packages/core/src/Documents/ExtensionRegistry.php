@@ -31,9 +31,9 @@ use Chatom\Documents\Internal\ExtensionPresets;
 final class ExtensionRegistry
 {
     /**
-     * @var array<string, ExtensionTypeDefinition>
+     * @param  array<string, ExtensionTypeDefinition>  $types
      */
-    private array $types = [];
+    public function __construct(private array $types = []) {}
 
     /**
      * Build a registry over the typed presets (ExtensionPresets — the in-core

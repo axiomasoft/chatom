@@ -8,6 +8,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
@@ -52,11 +53,10 @@ final class GoldenWorld implements ActorProvider
         Str::createUuidsUsing(function () use (&$counter): string {
             return sprintf('00000000-0000-7000-8000-%012x', ++$counter);
         });
-        config()->set('chatom.actors.providers', [self::class]);
+        ChatomConfig::override(['chatom.actors.providers' => [self::class], 'chatom.drivers.broadcast' => 'golden']);
         app()->instance(self::class, $this);
         $this->broadcast = new GoldenBroadcastDriver;
         app(ChatManager::class)->extend('broadcast', 'golden', fn () => $this->broadcast);
-        config()->set('chatom.drivers.broadcast', 'golden');
         Storage::fake(config('chatom.attachments.disk', 'local'));
 
         if ($captureWebhooks) {

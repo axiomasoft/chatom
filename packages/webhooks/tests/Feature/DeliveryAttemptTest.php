@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Webhooks\Internal\Services\WebhookDeliveryAttempt;
 use Chatom\Webhooks\Internal\WebhooksConfig;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
@@ -52,8 +53,8 @@ it('rejects a stale token and keeps the newer lease', function (): void {
 });
 
 it('fails early when the lease does not outlive the HTTP timeout', function (): void {
-    config()->set('chatom-webhooks.timeout', 10);
-    config()->set('chatom-webhooks.lease_seconds', 10);
+    ChatomConfig::set('chatom-webhooks.timeout', 10);
+    ChatomConfig::set('chatom-webhooks.lease_seconds', 10);
 
     expect(fn () => WebhooksConfig::leaseSeconds())->toThrow(InvalidArgumentException::class);
 });

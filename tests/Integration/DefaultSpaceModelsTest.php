@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Models\Mention;
@@ -149,7 +150,7 @@ it('resolves getTable() from config for every model', function (string $model, s
 ]);
 
 it('honours a config override of a table name', function (): void {
-    config()->set('chatom.table_names.channels', 'overridden_channels');
+    ChatomConfig::set('chatom.table_names.channels', 'overridden_channels');
 
     expect(defaultSpaceInstance(Channel::class)->getTable())->toBe('overridden_channels');
 });
@@ -497,7 +498,7 @@ it('resolves Channel::messages() through the config model map', function (): voi
     // chatom key concern from Message — no duplication needed. Binding it into the
     // map proves Channel::messages() resolves the related class via
     // Config::model('message'), not a hardcoded ::class.
-    config()->set('chatom.models.message', CustomChatomMessage::class);
+    ChatomConfig::set('chatom.models.message', CustomChatomMessage::class);
 
     $channel = makeChannel();
 

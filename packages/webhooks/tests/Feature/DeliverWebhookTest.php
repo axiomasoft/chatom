@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Services\DeliveryGate;
@@ -214,8 +215,8 @@ it('records the transport error message when the POST throws', function (): void
 });
 
 it('uses the configured backoff schedule for next_retry_at', function (): void {
-    config()->set('chatom-webhooks.backoff', [10, 30, 60, 300]);
-    config()->set('chatom-webhooks.max_attempts', 5);
+    ChatomConfig::set('chatom-webhooks.backoff', [10, 30, 60, 300]);
+    ChatomConfig::set('chatom-webhooks.max_attempts', 5);
 
     Http::fake(['https://hooks.test/*' => Http::response('', 503)]);
 
@@ -245,8 +246,8 @@ it('uses the configured backoff schedule for next_retry_at', function (): void {
 // ---------------------------------------------------------------------------
 
 it('parks the delivery dead after max_attempts and bumps the endpoint failure_count', function (): void {
-    config()->set('chatom-webhooks.max_attempts', 3);
-    config()->set('chatom-webhooks.disable_after_failures', 10);
+    ChatomConfig::set('chatom-webhooks.max_attempts', 3);
+    ChatomConfig::set('chatom-webhooks.disable_after_failures', 10);
 
     Http::fake(['https://hooks.test/*' => Http::response('', 500)]);
 
@@ -283,8 +284,8 @@ it('parks the delivery dead after max_attempts and bumps the endpoint failure_co
 // ---------------------------------------------------------------------------
 
 it('auto-disables the endpoint once failure_count reaches disable_after_failures', function (): void {
-    config()->set('chatom-webhooks.max_attempts', 1);
-    config()->set('chatom-webhooks.disable_after_failures', 3);
+    ChatomConfig::set('chatom-webhooks.max_attempts', 1);
+    ChatomConfig::set('chatom-webhooks.disable_after_failures', 3);
 
     Http::fake(['https://hooks.test/*' => Http::response('', 500)]);
 
@@ -301,8 +302,8 @@ it('auto-disables the endpoint once failure_count reaches disable_after_failures
 });
 
 it('keeps the endpoint active while failure_count stays below the threshold', function (): void {
-    config()->set('chatom-webhooks.max_attempts', 1);
-    config()->set('chatom-webhooks.disable_after_failures', 3);
+    ChatomConfig::set('chatom-webhooks.max_attempts', 1);
+    ChatomConfig::set('chatom-webhooks.disable_after_failures', 3);
 
     Http::fake(['https://hooks.test/*' => Http::response('', 500)]);
 
@@ -339,7 +340,7 @@ it('is a no-op when re-run on an already-delivered delivery', function (): void 
 });
 
 it('is a no-op when re-run on an already-dead delivery', function (): void {
-    config()->set('chatom-webhooks.max_attempts', 1);
+    ChatomConfig::set('chatom-webhooks.max_attempts', 1);
 
     Http::fake(['https://hooks.test/*' => Http::response('', 500)]);
 

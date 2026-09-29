@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
@@ -78,16 +79,16 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 
     // Make the DatabaseSearchDriver the active search backend so the endpoint
     // really searches the messages table (vs the Null driver which returns
     // nothing). This is the project's driver-switching seam — exactly how the
     // other driver tests flip a driver.
-    config()->set('chatom.drivers.search', 'database');
+    ChatomConfig::set('chatom.drivers.search', 'database');
 });
 
 // ---------------------------------------------------------------------------

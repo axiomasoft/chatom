@@ -8,6 +8,7 @@ use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\DeleteScope;
@@ -44,7 +45,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     // Route the default space's broadcast fan-out into the spy registered below.
-    config()->set('chatom.drivers.broadcast', 'spy');
+    ChatomConfig::set('chatom.drivers.broadcast', 'spy');
 });
 
 // ---------------------------------------------------------------------------

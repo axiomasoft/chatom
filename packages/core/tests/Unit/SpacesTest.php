@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Messages\Internal\Models\DefaultMessage;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
@@ -271,7 +272,8 @@ it('lists every registered space via all()', function (): void {
 });
 
 it('exposes the default space via default()', function (): void {
-    $registry = SpaceRegistry::fromConfig([], DefaultSpaceProvider::class);
+    ChatomConfig::override(['chatom.spaces' => [], 'chatom.default_space' => DefaultSpaceProvider::class]);
+    $registry = app(SpaceRegistry::class);
 
     expect($registry->default())->toBe($registry->get('default'))
         ->and($registry->default()->getId())->toBe('default');
@@ -282,7 +284,8 @@ it('throws UnknownSpaceException for an unknown space', function (): void {
 })->throws(UnknownSpaceException::class, 'Unknown chatom space [unknown].');
 
 it('registers only the default space from an empty config list', function (): void {
-    $registry = SpaceRegistry::fromConfig([], DefaultSpaceProvider::class);
+    ChatomConfig::override(['chatom.spaces' => [], 'chatom.default_space' => DefaultSpaceProvider::class]);
+    $registry = app(SpaceRegistry::class);
 
     expect($registry->has('default'))->toBeTrue()
         ->and($registry->default()->getId())->toBe('default')
@@ -290,7 +293,8 @@ it('registers only the default space from an empty config list', function (): vo
 });
 
 it('builds custom spaces from a config provider list', function (): void {
-    $registry = SpaceRegistry::fromConfig([CrmSpaceProvider::class], DefaultSpaceProvider::class);
+    ChatomConfig::override(['chatom.spaces' => [CrmSpaceProvider::class], 'chatom.default_space' => DefaultSpaceProvider::class]);
+    $registry = app(SpaceRegistry::class);
 
     expect($registry->has('default'))->toBeTrue()
         ->and($registry->has('crm'))->toBeTrue()
@@ -305,7 +309,8 @@ it('builds custom spaces from a config provider list', function (): void {
 */
 
 it('delegates table resolution to the registry', function (): void {
-    $registry = SpaceRegistry::fromConfig([CrmSpaceProvider::class], DefaultSpaceProvider::class);
+    ChatomConfig::override(['chatom.spaces' => [CrmSpaceProvider::class], 'chatom.default_space' => DefaultSpaceProvider::class]);
+    $registry = app(SpaceRegistry::class);
     $resolver = new SpaceTableResolver($registry);
 
     expect($resolver->table('default', 'messages'))->toBe('chatom_messages')
@@ -322,5 +327,5 @@ it('resolves a directly registered space through the table resolver', function (
 });
 
 /**
- * Inline test provider exercising fromConfig() with a non-default space.
+ * Inline test provider exercising compiled configuration with a non-default space.
  */

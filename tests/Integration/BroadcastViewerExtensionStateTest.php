@@ -6,6 +6,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
 use Chatom\Members\Enums\MemberRole;
@@ -45,7 +46,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     // Route the default space's broadcast fan-out into the spy registered per test.
-    config()->set('chatom.drivers.broadcast', 'spy');
+    ChatomConfig::set('chatom.drivers.broadcast', 'spy');
 
     $resolver = new class implements ActorProvider
     {
@@ -64,7 +65,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
     $this->spy = registerViewerExtSpy();
@@ -431,7 +432,7 @@ it('carries a viewer_state equal to the handler projectForViewer for that (messa
 // ===========================================================================
 
 it('stays silent on the Null broadcast driver', function (): void {
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 
     $sender = vesActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     $channel = vesChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148']);

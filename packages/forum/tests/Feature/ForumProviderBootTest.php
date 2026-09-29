@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Members\Enums\MemberRole;
 
@@ -75,7 +76,7 @@ it('lets a host app pre-declaring forum_topic win over the package default', fun
         'grants' => [],
     ];
 
-    config()->set('chatom.channel_types', [ForumServiceProvider::TYPE => $override]);
+    ChatomConfig::set('chatom.channel_types', [ForumServiceProvider::TYPE => $override]);
 
     // Re-run the provider's registration against the now-populated config map: the
     // provider skips its push when the type is already present (explicit override wins).

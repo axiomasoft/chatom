@@ -40,7 +40,10 @@
         "ext-mbstring": "*",
         "nesbot/carbon": "^3.0",
         "ramsey/uuid": "^4.9",
-        "symfony/http-foundation": "^7.0|^8.1"
+        "symfony/http-foundation": "^7.0|^8.1",
+        "illuminate/container": "^12.0|^13.0",
+        "ext-filter": "*",
+        "symfony/console": "^7.0|^8.0"
     },
     "autoload": {
         "psr-4": {
@@ -48,7 +51,8 @@
         }
     },
     "suggest": {
-        "axiomasoft/chatom-search": "Database message search. Without axiomasoft/chatom-search the search driver stays null."
+        "axiomasoft/chatom-search": "Database message search. Without axiomasoft/chatom-search the search driver stays null.",
+        "ext-zend-opcache": "Caches compiled PHP definitions; supported without this extension."
     },
     "extra": {
         "laravel": {
@@ -88,7 +92,9 @@
                     "chatom:doctor",
                     "chatom:backfill-message-positions",
                     "chatom:repair",
-                    "chatom:restore-rehearse"
+                    "chatom:restore-rehearse",
+                    "chatom:optimize",
+                    "chatom:clear"
                 ],
                 "routes": [
                     "chatom.channels.index",

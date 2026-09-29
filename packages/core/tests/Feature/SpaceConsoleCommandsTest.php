@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
@@ -28,7 +29,7 @@ use Illuminate\Support\Facades\File;
 beforeEach(function (): void {
     $this->genDir = sys_get_temp_dir().'/chatom_cmd_'.uniqid('', true);
 
-    config()->set('chatom.migrations.path', $this->genDir);
+    ChatomConfig::set('chatom.migrations.path', $this->genDir);
 });
 
 afterEach(function (): void {

@@ -1,0 +1,606 @@
+{
+  "head": "252ca059d5490f410c8b84f70e1709d85dd58cbd",
+  "patch_sha256": "1435cb4d656de19e3bfd1c87529ee52eb9c703df49c8d9b926ab3ab0283ef0b9",
+  "files": [
+    {
+      "path": "composer.json",
+      "sha256": "e48adef13d803ab1994af749759134d21e087e75f760bd3bebb660749b301034"
+    },
+    {
+      "path": "docs/guide/configuration.md",
+      "sha256": "5f4a67e4767a229bac4c65471cb501ed7fd765ab8fbb51da51be284f4c151ab7"
+    },
+    {
+      "path": "docs/reference/config-schema.md",
+      "sha256": "dead0d9e7c75b69aad841542a8a61ff0ad455c1f83d8c77bb6b8e081202a2ccd"
+    },
+    {
+      "path": "docs/reference/public-api.md",
+      "sha256": "996618bd64f7f052cf14c692f7fc5fe5bbb182b183f0dd8bb16eb3b247658968"
+    },
+    {
+      "path": "packages/attachments/tests/Feature/AttachmentResolvedSpacePathTest.php",
+      "sha256": "f4cf8c3eeecacf88ee688fc7f6046056fea0e47bcd6596a5e5bed3b906f89f67"
+    },
+    {
+      "path": "packages/attachments/tests/Feature/AttachmentSweepPostgresRaceTest.php",
+      "sha256": "46cd620701cab086b11b329ddda5ceb4ae577208bd52c4743b3d26080d3d0f75"
+    },
+    {
+      "path": "packages/attachments/tests/Feature/AttachmentUploadTest.php",
+      "sha256": "45005bd976b3bcc611b53ccee0033e681819f9f9ec8737112eeb2efc7aee0ef4"
+    },
+    {
+      "path": "packages/attachments/tests/Feature/FlysystemStorageDriverTest.php",
+      "sha256": "0efd4bc35314b978198d3b2221ba495a253b104426c8f9997f01234902ab50f0"
+    },
+    {
+      "path": "packages/attachments/tests/Feature/SpaceSettingsPipelineTest.php",
+      "sha256": "7173bf8dbe27d79023f94e47315e969e68107ecef7b6f30b6448d73684210bf5"
+    },
+    {
+      "path": "packages/attachments/tests/Feature/SpaceWorkerRehydrationTest.php",
+      "sha256": "18bdb89a724a1a4f4f30716677a2db829d1506c8b877a0a6f5446a96c4ea157e"
+    },
+    {
+      "path": "packages/attachments/tests/Unit/DocumentValidatorRegistryTest.php",
+      "sha256": "646129507db1ad09d7d7d464985d51d67a810b4ad944c530d03c3144b7a46b84"
+    },
+    {
+      "path": "packages/core/composer-dependency-analyser.php",
+      "sha256": "fc132a7d970878c8337efe5ccde4dd08b49e5921a55cd4de12b67de454d1ef35"
+    },
+    {
+      "path": "packages/core/composer.json",
+      "sha256": "fa5a4d39a3dda9d7c10ea4cdc9f4e88c50bd2c9bf45e59b9e14109d2dea4b953"
+    },
+    {
+      "path": "packages/core/config/chatom.php",
+      "sha256": "15fb4ab179e9a4b3b0e432d6dbca43b3428e9117815926f7e2431e1e7b5dc23e"
+    },
+    {
+      "path": "packages/core/resources/contracts/config-schema.json",
+      "sha256": "3242c7182fd01de8c6ae6f5960139b0d7e3eb52fb78a7d2238c3e07399d4562c"
+    },
+    {
+      "path": "packages/core/resources/contracts/php-api.json",
+      "sha256": "f1f7112b35e88eb16c3cae7fc58a4e805810542546074cac8105a6516e67a9d5"
+    },
+    {
+      "path": "packages/core/src/Channels/ChannelTypeRegistry.php",
+      "sha256": "0c4e352ad81028c07e46fae199ad494bf976338672a9ad3ca3f92815aee803a7"
+    },
+    {
+      "path": "packages/core/src/ChatomServiceProvider.php",
+      "sha256": "6a2632a394d26f1a924893a82d51ce6c25587f05c76969204c8359bbfc43d5a6"
+    },
+    {
+      "path": "packages/core/src/Configuration/Contracts/ConfigReader.php",
+      "sha256": "029f6b107153d8efae2f5c8f2620df8110691f90a05afe0cca5ad26e4989a658"
+    },
+    {
+      "path": "packages/core/src/Configuration/Contracts/ConfigSection.php",
+      "sha256": "eeca1c35a4e1f0511c79477e1475448ac11d27d79d2017f1d3818e7d1c4b542a"
+    },
+    {
+      "path": "packages/core/src/Configuration/Contracts/SettingsLookup.php",
+      "sha256": "bf441f7b092f5d58641ff4cd1f1c187b83488475c1c92a0010c1940ce8050332"
+    },
+    {
+      "path": "packages/core/src/Configuration/Data/CompileContext.php",
+      "sha256": "22cd350beed10e7a54dca8cabae48e476a311c39c24f086e52a3112471a7ed57"
+    },
+    {
+      "path": "packages/core/src/Configuration/Exceptions/InvalidConfigurationException.php",
+      "sha256": "66e38d3c2cd33d66f5989900eb519f58c6198129141dbb6990998d246fdb971e"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Console/ClearDefinitionsCommand.php",
+      "sha256": "5d6daf91dbb0fa7622bbb18a8c0e02943421d9af8c9f0560efe59c1e1b3df0b6"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Console/OptimizeDefinitionsCommand.php",
+      "sha256": "c2509b386c3134ef2ffdf8ccde5efda5af2328a78ae3f509518af67b141c9a09"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Sections/LegacyRawSection.php",
+      "sha256": "7fc3abd3fdf80e338ace135bfaae31ce26b01d239a5c3c644d6c29e14f8112b5"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Sections/UnsafeSection.php",
+      "sha256": "49ca203f190e8b2182de13403d5906a9b814a36534d7daddee11fa786fa6b686"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/CompileJournal.php",
+      "sha256": "80ceebcb8ecd42e7a8f91a8e434e4ae0cf6250a021e23b890981ed2782edc78e"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/CompiledSections.php",
+      "sha256": "d3a618ecd7f67180be0824ec6c56e8dc2e2e9c917dad75ab6ff37539140d4176"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php",
+      "sha256": "a4ea03e42f6dbd20a8f5fdc663f8dce53d55ad2cc2720c57950374e4cfcf3d36"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/DefinitionsCache.php",
+      "sha256": "4d5343272f532765585354d287911400ddcf93b9cf690984b80a4529205a534c"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/DefinitionsCodec.php",
+      "sha256": "2b2da409c204de2076042ffcdb7a81415e48e66458c97dcbcfc392589d30f855"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/DefinitionsLoader.php",
+      "sha256": "85c8ce83a66ccdc4d1dfd1b51ea823ac15a00561fd3cf1be084d0233fd82f28e"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/DefinitionsReset.php",
+      "sha256": "0c5b3b5948570ea706b4f2eed5c48b6bde2ac9fd7dec4d73bb77c19b3539361c"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/JournalingConfigReader.php",
+      "sha256": "7aa562b60d5650be88318ed7b8f95e35083be0b3b12e5d521e4906c7ddd8fb05"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/RuntimeDefinitions.php",
+      "sha256": "8aa8208ff2cda3566d95dff5e4f5e7c67184f3da540a62b0181b0716408f1ed2"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/SectionCompiler.php",
+      "sha256": "5a6a3988312a3e0b2fe0725394c6fcf4aabf43a41475a157f404129681604b50"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/SectionRegistrar.php",
+      "sha256": "f41444b69b1f1b82305b8cc6c1509066b9b4ee7f398be9b1ad84cecca8607ad6"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Settings/LegacyRawConfig.php",
+      "sha256": "cd1b6c61e6a9c393de0744f373f7c91630f10a56425973253071e42f4fff1a11"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Settings/UnsafeSettings.php",
+      "sha256": "9b2304bca426459b5e77e5833ac86e9c3d1380c9867a11d0297ab8066289ea05"
+    },
+    {
+      "path": "packages/core/src/Configuration/Testing/ChatomConfig.php",
+      "sha256": "3db76792c12458020fee54373356f204dd1095222ac00bdb3043f03a6774495e"
+    },
+    {
+      "path": "packages/core/src/Documents/ExtensionRegistry.php",
+      "sha256": "08add1f6b51f6e0ace1ad0b3ee0759ac9de3b4853c8a70e1f6ddca662de3132a"
+    },
+    {
+      "path": "packages/core/src/Plugins/LegacyRegistration.php",
+      "sha256": "502aabc855843a9043919371a4497f4f169594ea3539f8967999edef0b1acc80"
+    },
+    {
+      "path": "packages/core/src/Spaces/Internal/SpaceRegistry.php",
+      "sha256": "13dcb0b05364e52dbd69a78eccf21c3ad72bc1da9b5d163ac40747efd5df7b44"
+    },
+    {
+      "path": "packages/core/tests/Feature/BigintKeyStrategyModelsTest.php",
+      "sha256": "8d4a7114d1bf147d912d2f7246a99afa89ded6c94955fbf1665898625e310af2"
+    },
+    {
+      "path": "packages/core/tests/Feature/EditMessageContentTest.php",
+      "sha256": "21bf5f1312d2414d87d44c5dbefd790667dade338f619d7aa1a4b35ca5686702"
+    },
+    {
+      "path": "packages/core/tests/Feature/EloquentMentionRepositoryTest.php",
+      "sha256": "e3a84d785f0936f788373b86c65d1c67e0756300e55862de03a81193458f44dc"
+    },
+    {
+      "path": "packages/core/tests/Feature/ExtensionActionIdempotencyTest.php",
+      "sha256": "c15dba0cdabec3c4dca4dc5863dfb78d916eb1f873e2465a953d660a1caca90c"
+    },
+    {
+      "path": "packages/core/tests/Feature/HasChatomSpaceTest.php",
+      "sha256": "ecb5c3660d325c8610cd419b75e94d131abe4350cdf8ec9f2a1ebfc0eb8f0456"
+    },
+    {
+      "path": "packages/core/tests/Feature/HttpConcurrencyContractTest.php",
+      "sha256": "666021f6a80bb7cb2d28ff5b1a7be7752d74d8827586905385ba3320f14b4756"
+    },
+    {
+      "path": "packages/core/tests/Feature/HttpPaginationContractTest.php",
+      "sha256": "0abd841e4d5568f858c580cb5b3b7e5a73772b363f918bae0256ebede6ace63d"
+    },
+    {
+      "path": "packages/core/tests/Feature/IdempotencyReceiptRetentionTest.php",
+      "sha256": "244fd8f101ff9c21eede677a3d541c2d974062e1a4ef498a7cce1cc78fbe979c"
+    },
+    {
+      "path": "packages/core/tests/Feature/MentionsHttpTest.php",
+      "sha256": "0eb1da8f64a32ea40dc12b8d1bca9b88235b7bb26d2522b45cb3ada4eec5e223"
+    },
+    {
+      "path": "packages/core/tests/Feature/MessageIdempotencyOutcomeTest.php",
+      "sha256": "38842dbaa34e14dc425d9f658724c9ee6f6887fd4742f406cfa2760492e8ae0c"
+    },
+    {
+      "path": "packages/core/tests/Feature/MessageOperationContextTest.php",
+      "sha256": "b9bd63b96323ce9778cb40cb35db25d8e46a5499aa720fb6fa214d90be095696"
+    },
+    {
+      "path": "packages/core/tests/Feature/MessagePipelineAtomicityTest.php",
+      "sha256": "933e592b0f7d392c5162ab49aaf8f4e3fce7463bfad22d95c40576c49b17a881"
+    },
+    {
+      "path": "packages/core/tests/Feature/MessageRepositoriesTest.php",
+      "sha256": "166910b24bd781acb7e710f8eeeb445629cba73579ed2e49084b3583b5908b0f"
+    },
+    {
+      "path": "packages/core/tests/Feature/OperationFingerprintVersionTest.php",
+      "sha256": "9216b124680a048409626bcc3aa2c842c724161567cbb92aa8e6a068662cf26a"
+    },
+    {
+      "path": "packages/core/tests/Feature/OperationParityTest.php",
+      "sha256": "f6f8f26afd36930b01f1ae9a4c2c1fce648cddb43a4fbf93c6b7bf830a16a998"
+    },
+    {
+      "path": "packages/core/tests/Feature/OperationReplayAuthorizationTest.php",
+      "sha256": "cc9210cc38d1de8be235ee4ef2ad7e6fb5b2dc48144413dcb4a69bd9c4027317"
+    },
+    {
+      "path": "packages/core/tests/Feature/PersistMentionsTest.php",
+      "sha256": "58a66d5f6d6ac904d105feee1287460713cbd4f9bbc26455dd9fc8574cdbba26"
+    },
+    {
+      "path": "packages/core/tests/Feature/PinHttpTest.php",
+      "sha256": "7e7854d9b90dbe7e8d21e3e135dc0e1776343456006b429c7e8dda5d8eba205a"
+    },
+    {
+      "path": "packages/core/tests/Feature/RecoveryHttpTest.php",
+      "sha256": "ff93cc9a19152f69c1b66076f67a8bd0d63bf31e44ea28c4b04bdfe2c7d481fd"
+    },
+    {
+      "path": "packages/core/tests/Feature/SendContentDocumentTest.php",
+      "sha256": "28cc41fd038aa4eaf638d1ca80ef51717dbff219ea58838d6540605f48565982"
+    },
+    {
+      "path": "packages/core/tests/Feature/SpaceAwareModelTest.php",
+      "sha256": "9ee7c70da3129717757e17657e7f484c2434731fbd0c862ffdc4b658aa65b2f8"
+    },
+    {
+      "path": "packages/core/tests/Feature/SpaceAwareSendTest.php",
+      "sha256": "ae6600db8aaba6ba8688f7dd7380394ca88a72e1b3b409e03f3ae5d24b387678"
+    },
+    {
+      "path": "packages/core/tests/Feature/SpaceConsoleCommandsTest.php",
+      "sha256": "0799d04d9c6f88fe5ac795132e9994c1c2be967ae8f8a5fa56244efb62e03f48"
+    },
+    {
+      "path": "packages/core/tests/Feature/SpaceDriverOverrideTest.php",
+      "sha256": "542fb0bf00443f63f45dbf84c90f29de85c45119a17bc56b43940ad58c531ddc"
+    },
+    {
+      "path": "packages/core/tests/Feature/SpacePipelineOverrideTest.php",
+      "sha256": "e2ff399c6f11a6c43fb9f9e2f1c19268cd9c04d54d337ea43afe8d358e3c20f7"
+    },
+    {
+      "path": "packages/core/tests/Feature/SpacePolicyOverrideTest.php",
+      "sha256": "2ba4b92544b966f6690764f691d448e2ac7a0c7cb8e38ebcc3ac86acb766a576"
+    },
+    {
+      "path": "packages/core/tests/Feature/SpaceRecoverySnapshotTest.php",
+      "sha256": "f0509ffd1954a2f84c18b68b0d53fdc048d80b414a4b46462e87bf77f7de756d"
+    },
+    {
+      "path": "packages/core/tests/Unit/DocumentValidatorTest.php",
+      "sha256": "7565040de8de1106f5448bb09d75f1239bd035111b5f1084ffebf9225d3c4283"
+    },
+    {
+      "path": "packages/core/tests/Unit/IdStrategyTest.php",
+      "sha256": "271e45bbcd3d8a9bae994a893c6023c9983a83272f401311d8af2b277010a03e"
+    },
+    {
+      "path": "packages/core/tests/Unit/SpaceSettingsTest.php",
+      "sha256": "af03b0e823213549bb59a87fed639bea2a5d46741f761ea2eb7f5b33f96c2237"
+    },
+    {
+      "path": "packages/core/tests/Unit/SpacesTest.php",
+      "sha256": "c6cc22f839f4920bd0cb4950363ad6d7bae4f2ef9862aaefbf044491958ba34d"
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumAcceptAnswerTest.php",
+      "sha256": "8e03c3107705aba6c219d1c63080bec51652c62973dd2ed7289f136c68830034"
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumCanAcceptCapabilityTest.php",
+      "sha256": "410fed10d6433ee78b19c697778f23a3ff95071c8344e799613a726fcb9a1a0e"
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumModerationTest.php",
+      "sha256": "8b8a0650440fadac40830e510754124d1aab663d05e5395b9dc0abb9e3b5d21f"
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumProviderBootTest.php",
+      "sha256": "73e1da8ec0d5e176eb1082d7728bf6fe9f310932824fea8dde451e981c0979b4"
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumPublishGateTest.php",
+      "sha256": "6a04f06eb8d36877593a3cca49ab15f52109d2bb899b5b46328d52b996950239"
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumRankingTest.php",
+      "sha256": "edeb07b0a1917e8e87f97ad4c6c481c37703f51ba7d58b959c1817c5b6a56c76"
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumReadStateTest.php",
+      "sha256": "d9d7cbaa997da769441d3079493473f5623bae1246b24e1db01483caa81bee49"
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumSpaceFailFastTest.php",
+      "sha256": "37e90fc0065875c630b1f2ae9e0233637aae0de62f35560853b27b4758a9a3ea"
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumTaxonomyTest.php",
+      "sha256": "93d9f3f0b6b38703b96c116de36fe69f950cb1099a94a3c23563aec2c9b0f387"
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumTopicCrudTest.php",
+      "sha256": "a1036bb9571dd5ba824f84548403b996b7896eb2c8786977447177a825fe9e8e"
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumVoteTest.php",
+      "sha256": "1ce5b16e0122201bda0256e2bf82297447af124997ac02a620d494e6047138df"
+    },
+    {
+      "path": "packages/forum/tests/Feature/SupportConfigTest.php",
+      "sha256": "6d8ec322a322dce434d9a962ca341a2fa08f741f2ed97ce3a0d09714917961c3"
+    },
+    {
+      "path": "packages/forum/tests/Support/RenamesForumSpace.php",
+      "sha256": "85b157193656c8c015ace88d14fbeec86a144dbf65aeb6361e117fa500941d25"
+    },
+    {
+      "path": "packages/poll/tests/Feature/PollDefinitionRegistrationTest.php",
+      "sha256": "acfc5bf4344fe2862da1de03fa50ff2f231c71edd2665f71e2c871895b4ad6a9"
+    },
+    {
+      "path": "packages/presence/tests/Feature/TypingServiceTest.php",
+      "sha256": "5ebfeaf0c373318c4d5f5c7d7cd1707fc1fe1a58caf77f8f1d005abb18e6e4fe"
+    },
+    {
+      "path": "packages/presence/tests/Unit/ChatManagerTest.php",
+      "sha256": "6d8ed052c9adc1f2836d7dbfe824588b84b0f10d4d43e84d9aa12d9f81795eda"
+    },
+    {
+      "path": "packages/search/tests/Feature/SearchHttpTest.php",
+      "sha256": "017a897d71c3944080e40dccb013578380737d1495032eb53e7b3cece276edbf"
+    },
+    {
+      "path": "packages/voice-message/tests/Feature/VoiceAttachmentProbeSeamTest.php",
+      "sha256": "4381b8be5ffb650ee32b64ebc0d2b41a15dc327065d3e984271222f365a82993"
+    },
+    {
+      "path": "packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
+      "sha256": "95aec89f3c35642353e118df939b66ad1e478febfd456db6cf7a4f7653428e1c"
+    },
+    {
+      "path": "packages/voice-message/tests/Feature/VoiceWaveformReadBackTest.php",
+      "sha256": "1856e5b3554323f585d5a83f5312bae2992bde3060237872b51d58bec068900f"
+    },
+    {
+      "path": "packages/voice-message/tests/Unit/FfprobeAttachmentProbeTest.php",
+      "sha256": "ea2ba141de7037b03bf7911d784d8d25bf9deedd23b55b6c3e1d57c7c898f55b"
+    },
+    {
+      "path": "packages/voice-message/tests/Unit/FfprobeWaveformTest.php",
+      "sha256": "598c86b723085610c05f8696f7489556e94cb5a39b2d00f8604c743a2b07d738"
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/DeliverWebhookTest.php",
+      "sha256": "2ef73fb52ad5a8430da9c903f0ad096f55e37e04ed2457e2192a5ba07d14d5e8"
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/DeliveryAttemptTest.php",
+      "sha256": "dfd95233feb975d436f8405b79d6c0680d9df081f82539fb907dee384ca9e180"
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/Diagnostics/DoctorCommandTest.php",
+      "sha256": "97ffaa4b507862308f2268f979d84daa5b57f1a4bf089f7a7f87f568fa03c3c4"
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/OutboxRelayTest.php",
+      "sha256": "e0737fb3a7332333bc58a560a7dc5fbc42e85266ad9748dfbeb85f69e96f5db5"
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/OutboxWriterTest.php",
+      "sha256": "90af89235bede81608bd01cc51067f8c11c3e8a310fc045bb4d009ebcc328d91"
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/SpaceWebhookDeliveryTest.php",
+      "sha256": "91417ba4c38694752b0b5a0a3707f3a30a3ac2dc942c5d7a1e72e2c11b88e1c3"
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/WebhookEndpointSecurityTest.php",
+      "sha256": "bb358456a4900720b60cd1b263d90701ef360c0b8de1fe71855a1ff48e752172"
+    },
+    {
+      "path": "phpstan.neon",
+      "sha256": "18d187c0a1286129d14fdefaedaa538f2d21ee9003a9fff24e68a2dbe2118bea"
+    },
+    {
+      "path": "phpunit.xml",
+      "sha256": "2369200ab26813e1395045d9177629c007f632627cddf9cf619a4f132f412fb8"
+    },
+    {
+      "path": "pint.json",
+      "sha256": "96de1b9e6ebedef14e77da4856abff4b2801d6bbaf3a17ff006575369f5b6e1e"
+    },
+    {
+      "path": "rector.php",
+      "sha256": "41fc3bc68b7ce063bc786884f3c50d3ee709afa580224b414504ea9225ebf758"
+    },
+    {
+      "path": "scripts/generate-config-schema.php",
+      "sha256": "e381d00396e423597bbf665e72c7d3c9d6bc89d58f3b0d151658029f5f4b3c38"
+    },
+    {
+      "path": "tests/Arch/NoRuntimeConfigTest.php",
+      "sha256": "ca0099b3ffb107325c67390a3847598a2ff787b054e1bd6df0e448ef0b78d7be"
+    },
+    {
+      "path": "tests/Arch/fixtures/config/expected.txt",
+      "sha256": "d52cd574c368e73e931b3afe6bd1f65a1800fc2dc1a5931cb78af28722efb4b6"
+    },
+    {
+      "path": "tests/Arch/fixtures/config/packages/demo/src/Bad.php",
+      "sha256": "6806ca370bc1622847274a9b61d1f553f31d63559743a018abed03ec21eda9e3"
+    },
+    {
+      "path": "tests/Arch/fixtures/config/packages/demo/src/GoodProvider.php",
+      "sha256": "4e6f619962afa6bcdeb5af9226177af4e03528db0e4085204a16f573605b7e4b"
+    },
+    {
+      "path": "tests/Arch/no-runtime-config-baseline.json",
+      "sha256": "f34c331538de811e622aa9d1362e93556eec14963fea1936e861f212f0be0a3c"
+    },
+    {
+      "path": "tests/Feature/Configuration/ChatomConfigTest.php",
+      "sha256": "11e381b280d7e8a6093ea8cfd709fc3a0bc7702adc75b11db9e351c050e43e5a"
+    },
+    {
+      "path": "tests/Feature/Configuration/DefinitionsLoaderTest.php",
+      "sha256": "e98f779e976b650695536da8357299d30311fcda61619b5495736fb36aea052f"
+    },
+    {
+      "path": "tests/Feature/Configuration/OptimizeDefinitionsCommandTest.php",
+      "sha256": "1f39b72a49d236045c4e95392a8c1380251195c08b38de0f0abe50e0077a87d4"
+    },
+    {
+      "path": "tests/Golden/Support/GoldenWorld.php",
+      "sha256": "a0616009baecb3fe95123db94d4fbec88b473f53d5ed6f1eec2666b5bb220597"
+    },
+    {
+      "path": "tests/Integration/AltIdStrategyMigrationsTest.php",
+      "sha256": "4e3e2cca2d43a3025124a69a76c629733fdda3e2155f2aeb8244ec1a66deabb9"
+    },
+    {
+      "path": "tests/Integration/BroadcastDomainEventsTest.php",
+      "sha256": "bc4600c6562e266e12d1acf7586eeb2591d425efaa7cde8d4de579833d01bf2c"
+    },
+    {
+      "path": "tests/Integration/BroadcastViewerExtensionStateTest.php",
+      "sha256": "ee64a2c99ef35a23a1272efeab2564d71b5d200180e1689dcfd55e0a43ff9eea"
+    },
+    {
+      "path": "tests/Integration/BroadcastViewerReadTest.php",
+      "sha256": "c5347d9c76b1e7401f7d660b949afb1721f7b7447a34f5f7694c2c5ab51a9ff8"
+    },
+    {
+      "path": "tests/Integration/ConfigurationCompilerTest.php",
+      "sha256": "3dea13d0b47b7db9a855963d377393761fdae8a633ac7cfb2b6d93ad5b33573f"
+    },
+    {
+      "path": "tests/Integration/CoreOnlyCapabilityTest.php",
+      "sha256": "508484633dc7dac93bec32fd079cfb5c3f08b143b859987f9228f27855bab752"
+    },
+    {
+      "path": "tests/Integration/DefaultSpaceModelsTest.php",
+      "sha256": "a8e94d8b647e5ed18ba1c7f1b01c5d4cdf17b68d632eeec88ae559b542bdc965"
+    },
+    {
+      "path": "tests/Integration/DomainViewWireTest.php",
+      "sha256": "d25831c1510df0b5a542c03b3acdd9eb41895f8d9c982abe2bdd118b26cb04e1"
+    },
+    {
+      "path": "tests/Integration/ErrorContractTest.php",
+      "sha256": "b14fc9c0d1137ae6d4493550a781ef109f4fdfd759d2e399bc92dc6ef0fe0cb6"
+    },
+    {
+      "path": "tests/Integration/ExtensionActionReviewFixesTest.php",
+      "sha256": "3c55521cfb35af6c9525f67c5f3c3745666c2d97d41066cb302f8aa313594340"
+    },
+    {
+      "path": "tests/Integration/ExtensionActionRoundTripTest.php",
+      "sha256": "97fa12dbd29d7fbd879638531072330ecdd4baa2ce05a8bdfa7ae037e569f583"
+    },
+    {
+      "path": "tests/Integration/Forum/ForumSearchTest.php",
+      "sha256": "4faa23462ade8ecce30807fd51dbdb2e6dbcb50fc05b30044fbe47d3791e4ab6"
+    },
+    {
+      "path": "tests/Integration/HttpAccessLayerTest.php",
+      "sha256": "9d0536959ab27bd419ed3bfef666563331ff0a7d7bb5f6aa1a80ffa4fd6876b1"
+    },
+    {
+      "path": "tests/Integration/HttpSchemaContractTest.php",
+      "sha256": "fbbe75b461d0bcda195e2786345c4ac5c133a45241ff1e04116f27aa738ea0a6"
+    },
+    {
+      "path": "tests/Integration/MakeExtensionCommandTest.php",
+      "sha256": "58485c1af18f72bac8cd1f88004e93b86273aa396af4f8e68ac64a07a68e4e41"
+    },
+    {
+      "path": "tests/Integration/MessagePipelineTest.php",
+      "sha256": "1d0bcc8921ea5d9e728f502f5f20881afdac47db28c6c3bb47cde5d95ce38dff"
+    },
+    {
+      "path": "tests/Integration/OptionalCapabilityMatrixTest.php",
+      "sha256": "131c7f1240eed7169da9b86313e69659f8552b5e6ff50b586a30615406e70090"
+    },
+    {
+      "path": "tests/Integration/PollVoteRoundTripTest.php",
+      "sha256": "86fea5fcbd8dab78ae34c9e322a7f9e87097993767f0f606a15813eb4a717af1"
+    },
+    {
+      "path": "tests/Integration/SendExtensionContentTest.php",
+      "sha256": "c09c9907196c7c53a7a2ff4a7b1e4030cd1cad2969e86da297fb4e9a9808bcb6"
+    },
+    {
+      "path": "tests/Integration/SendMessageAttachmentsTest.php",
+      "sha256": "fab7b5ded326ea7b8bd47687b0b99dbfa5305e737057d7a8f3f2a9733fa531c9"
+    },
+    {
+      "path": "tests/Integration/SpaceMigrationGeneratorTest.php",
+      "sha256": "36472afd076b384d8529a23eb9b0e54d596063742a6c6b63e038edaeb56aa4e6"
+    },
+    {
+      "path": "tests/Integration/SpaceScopeBoundaryTest.php",
+      "sha256": "f6dcf9486088addced13530a48f77f64c5c43ece9ac66010c692f947db398667"
+    },
+    {
+      "path": "tests/Integration/StatefulExtensionStorageTest.php",
+      "sha256": "3f214beeb72b7719e430154b012c7e72b379590136919e46f3cd2c0370d7d59f"
+    },
+    {
+      "path": "tests/Integration/ViewerProjectionCapabilitiesTest.php",
+      "sha256": "ac36e2ea191240ea198f9b7470a7337b052828e596b69b5dc42dc7cf6ea9ad4c"
+    },
+    {
+      "path": "tests/Integration/ViewerProjectionReadPathTest.php",
+      "sha256": "a5eb8e50ab8a9390e41af8ff36ae68840341286a79c3991b49b64980f2c28b1f"
+    },
+    {
+      "path": "tests/Performance/QueryPathTest.php",
+      "sha256": "805e04259ca96dc636700386153a4bf35ecf8afc16dabaf82b8eed0e9ed8b39c"
+    },
+    {
+      "path": "tests/Regression/IdempotencyReproducerTest.php",
+      "sha256": "5f200e0b55908d338f6126be666746de981aecdc07e303cef894fdd82eae0498"
+    },
+    {
+      "path": "tests/Regression/OperationContextReproducerTest.php",
+      "sha256": "f95488922c452b6600eda3d4b90d85cc5382941121bb664140909c649af6de66"
+    },
+    {
+      "path": "tests/Regression/ReadStateReproducerTest.php",
+      "sha256": "669129ee829dda3ad36f497c81a447bb9a10a2aec695f413577866f3aa64cd3d"
+    },
+    {
+      "path": "tests/Unit/Configuration/DefinitionsCacheTest.php",
+      "sha256": "11c493901b701a6f2c86c6b74431d8a43f075dddd5eef0931e8d4acd5ea902f4"
+    },
+    {
+      "path": "tests/Unit/Configuration/DefinitionsCodecTest.php",
+      "sha256": "976f4ae761b6bfe6b431d2bcd562410c44c7bd6cd1b356501845f534ae7811e8"
+    },
+    {
+      "path": "tests/Unit/Configuration/SectionCompilerTest.php",
+      "sha256": "5253f39b2a0be9c61e96f45ca6a0e774489b00a81a5ba78424c442884945674e"
+    }
+  ]
+}

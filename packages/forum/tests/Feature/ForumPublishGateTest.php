@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMessage;
@@ -100,12 +101,12 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
     // Keep the side-effect pipes silent on Null transports by default. Tests that
     // assert the broadcast fan-out swap in the 'spy' driver explicitly.
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 });
 
 afterEach(function (): void {
@@ -336,7 +337,7 @@ it('upserts the same single band row on a subsequent setLevel', function (): voi
 });
 
 it('honours a lowered config default_trust_level for an unseeded member', function (): void {
-    config()->set('chatom-forum.moderation.default_trust_level', 5);
+    ChatomConfig::set('chatom-forum.moderation.default_trust_level', 5);
 
     // No stored row -> the (now lowered) config default is the effective level.
     expect(app(ForumTrust::class)->levelFor('a5fb0410-eb16-fb91-68d0-b98370c7eecd'))->toBe(5)
@@ -361,7 +362,7 @@ dataset('content_caps', [
 ]);
 
 it('422s a below-threshold member over the cap and persists nothing', function (string $capKey, string $docFn, string $reason): void {
-    config()->set('chatom-forum.moderation.content_limits.below_trust_level', 10);
+    ChatomConfig::set('chatom-forum.moderation.content_limits.below_trust_level', 10);
     config()->set("chatom-forum.moderation.content_limits.{$capKey}", 2);
 
     [$channelId] = openGateTopic();
@@ -382,7 +383,7 @@ it('422s a below-threshold member over the cap and persists nothing', function (
 })->with('content_caps');
 
 it('lets a below-threshold member AT the cap through (boundary is inclusive)', function (string $capKey, string $docFn): void {
-    config()->set('chatom-forum.moderation.content_limits.below_trust_level', 10);
+    ChatomConfig::set('chatom-forum.moderation.content_limits.below_trust_level', 10);
     config()->set("chatom-forum.moderation.content_limits.{$capKey}", 2);
 
     [$channelId] = openGateTopic();
@@ -395,7 +396,7 @@ it('lets a below-threshold member AT the cap through (boundary is inclusive)', f
 })->with('content_caps');
 
 it('never caps a member AT/ABOVE the trust threshold posting the same over-cap content', function (string $capKey, string $docFn): void {
-    config()->set('chatom-forum.moderation.content_limits.below_trust_level', 10);
+    ChatomConfig::set('chatom-forum.moderation.content_limits.below_trust_level', 10);
     config()->set("chatom-forum.moderation.content_limits.{$capKey}", 2);
 
     [$channelId, , $slug] = openGateTopic();
@@ -447,7 +448,7 @@ it('counts links, images and mentions from the document (the parse behind the ca
 
 it('does not cap when a cap is null even for a below-threshold member', function (): void {
     // Threshold engaged, but every cap left at its null default = no cap.
-    config()->set('chatom-forum.moderation.content_limits.below_trust_level', 10);
+    ChatomConfig::set('chatom-forum.moderation.content_limits.below_trust_level', 10);
 
     [$channelId] = openGateTopic();
 
@@ -463,8 +464,8 @@ it('does not cap when a cap is null even for a below-threshold member', function
 
 it('never caps a low-trust message with many links (gate is forum-space only)', function (): void {
     // Content-limit caps engaged as if the forum wanted new users gated.
-    config()->set('chatom-forum.moderation.content_limits.below_trust_level', 10);
-    config()->set('chatom-forum.moderation.content_limits.max_links', 1);
+    ChatomConfig::set('chatom-forum.moderation.content_limits.below_trust_level', 10);
+    ChatomConfig::set('chatom-forum.moderation.content_limits.max_links', 1);
 
     // A DEFAULT-space (chat) channel + membership; a stored trust of 0 for the sender.
     $channel = Channel::query()->create(['type' => 'messaging', 'created_by' => 'bef9cf35-0a01-92ad-b592-78b4335b0ad3']);

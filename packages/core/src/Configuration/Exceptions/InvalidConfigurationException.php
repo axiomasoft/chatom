@@ -12,10 +12,40 @@ use Chatom\Errors\Exceptions\ChatomException;
  * Raised when configuration cannot be compiled into a runtime snapshot: unknown
  * core keys, missing FQCNs, invalid SQL identifiers, duplicate space ids, or a
  * malformed pipeline/model/strategy map. Compilation never opens a database.
+ *
+ * @phpstan-consistent-constructor
  */
 #[Api(since: '1.0')]
 class InvalidConfigurationException extends ChatomException
 {
+    /** @var list<string> */
+    private array $problems = [];
+
+    /**
+     * One exception for a whole compilation: every "<key.path>: <problem>" line, sorted by path.
+     *
+     * @param  non-empty-list<string>  $problems
+     */
+    public static function fromProblems(array $problems): static
+    {
+        $count = count($problems);
+        $e = new static(
+            ErrorCode::InvalidConfiguration->value,
+            ErrorCode::InvalidConfiguration->category(),
+            "Invalid chatom configuration ({$count} problem".($count === 1 ? '' : 's')."):\n- ".implode("\n- ", $problems),
+            ['problems' => $count],
+        );
+        $e->problems = $problems;
+
+        return $e;
+    }
+
+    /** @return list<string> */
+    public function problems(): array
+    {
+        return $this->problems;
+    }
+
     /** @param array<string, scalar|null> $context */
     public static function forMessage(string $message, array $context = []): self
     {

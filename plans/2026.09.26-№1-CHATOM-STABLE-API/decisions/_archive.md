@@ -2,8 +2,8 @@
 projection: decision-archive
 projection_version: v1
 source_scope: decisions/
-through: 2026-09-29/D46
-inputs_sha256: db3d788df3d431ac3976be4b1f75e693e288d3102b4ad6bee9a6f125f555f639
+through: 2026-09-29/D48
+inputs_sha256: 97b3c5289ec516ba0cd62f5d277cd48602e5826bd867a339513b493f916e56f1
 generated_by: task plan-views decisions
 -->
 

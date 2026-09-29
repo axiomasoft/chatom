@@ -445,6 +445,17 @@ Implements `Stringable`, `Throwable`.
 Methods:
 
 - `static forMessage(string $message, array $context = []): \self`
+- `static fromProblems(array $problems): \static`
+- `problems(): array`
+
+### `Chatom\Configuration\Testing\ChatomConfig` <Badge text="since 1.0" />
+
+final class
+
+Methods:
+
+- `static override(array $values): void`
+- `static set(string $key, mixed $value): void`
 
 ### `Chatom\Documents\Contracts\Documents` <Badge text="since 1.0" />
 
@@ -2134,6 +2145,16 @@ Methods:
 - `trashed()`
 - `protected usesGeneratedStringKey(): bool`
 
+### `Chatom\Configuration\Contracts\ConfigSection` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `compile(\Chatom\Configuration\Contracts\ConfigReader $config): object`
+- `key(): string`
+- `settingsClass(): string`
+
 ### `Chatom\Documents\Contracts\ExtensionHandler` <Badge text="since 1.0" />
 
 interface
@@ -2770,6 +2791,7 @@ final class
 
 Methods:
 
+- `__construct(array $types = [])`
 - `all(): array`
 - `static fromConfig(array $types): \self`
 - `get(string $type): \Chatom\Channels\Data\ChannelTypeDefinition`
@@ -2847,6 +2869,10 @@ final class
 
 Extends `Illuminate\Support\ServiceProvider`.
 
+Constants:
+
+- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\LegacyRawSection']`
+
 Methods:
 
 - `boot(): void`
@@ -2876,6 +2902,61 @@ Methods:
 - `static routePrefix(): string`
 - `static spaces(): array`
 - `static table(string $key): string`
+
+### `Chatom\Configuration\Contracts\ConfigReader` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `bool(string $key, bool $default, string $doc = ''): bool`
+- `classList(string $key, array $default, string $parent, string $doc = ''): array`
+- `className(string $key, string $default, string $parent, string $doc = ''): string`
+- `context(): \Chatom\Configuration\Data\CompileContext`
+- `each(string $key, callable $compile, string $doc = ''): array`
+- `fail(string $key, string $message): void`
+- `float(string $key, float $default, float $min, float $max, string $doc = ''): float`
+- `has(string $key): bool`
+- `int(string $key, int $default, int $min, int $max, string $doc = ''): int`
+- `intList(string $key, array $default, int $min, int $max, bool $nonEmpty = true, string $doc = ''): array`
+- `intMap(string $key, array $default, int $min, int $max, ?array $allowedKeys = null, string $doc = ''): array`
+- `nullableClassName(string $key, ?string $default, string $parent, string $doc = ''): ?string`
+- `nullableInt(string $key, ?int $default, int $min, int $max, string $doc = ''): ?int`
+- `nullableString(string $key, ?string $default = null, string $doc = ''): ?string`
+- `oneOf(string $key, string $default, array $allowed, string $doc = ''): string`
+- `path(): string`
+- `string(string $key, string $default, bool $allowEmpty = false, ?string $pattern = null, string $doc = ''): string`
+- `stringList(string $key, array $default, ?array $allowed = null, string $doc = ''): array`
+- `stringMap(string $key, array $default, string $doc = ''): array`
+- `subtree(string $key, array $default = [], string $doc = ''): array`
+- `unsafeBool(string $key, string $doc = ''): bool`
+
+### `Chatom\Configuration\Contracts\SettingsLookup` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `get(string $class): object`
+
+### `Chatom\Configuration\Data\CompileContext` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly bool $allowUnsafe`
+- `readonly array $connections`
+- `readonly string $defaultConnection`
+- `readonly string $environment`
+- `readonly array $providedFeatures`
+- `readonly ?string $userModelFallback`
+
+Methods:
+
+- `__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $providedFeatures = [])`
+- `isProduction(): bool`
+- `toArray(): array`
 
 ### `Chatom\Diagnostics\Data\CapabilityDiagnostic` <Badge text="since 1.0" />
 
@@ -2993,6 +3074,7 @@ final class
 
 Methods:
 
+- `__construct(array $types = [])`
 - `all(): array`
 - `static fromConfig(array $types): \self`
 - `get(string $slug): \Chatom\Documents\Data\ExtensionTypeDefinition`
@@ -3311,6 +3393,7 @@ Methods:
 - `static capabilityEvaluator(\Illuminate\Contracts\Foundation\Application $app, \Chatom\Capabilities\Enums\Capability $capability, string $class): void`
 - `static capabilityEvaluatorFor(\Illuminate\Contracts\Foundation\Application $app, \Chatom\Capabilities\Enums\Capability $capability): ?\Chatom\Plugins\Legacy\CapabilityEvaluator`
 - `static channelType(\Illuminate\Contracts\Foundation\Application $app, string $key, array $definition): void`
+- `static configSections(\Illuminate\Contracts\Foundation\Application $app, string ...$sections): void`
 - `static defaultDriver(\Illuminate\Contracts\Foundation\Application $app, string $type, string $name, string $coreFallback): void`
 - `static doctorSlice(\Illuminate\Contracts\Foundation\Application $app, string $contributor): void`
 - `static doctorSlices(\Illuminate\Contracts\Foundation\Application $app): iterable`

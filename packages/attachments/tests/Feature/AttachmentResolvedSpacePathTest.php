@@ -11,6 +11,7 @@ use Chatom\Attachments\Models\Attachment;
 use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -110,17 +111,13 @@ function pathActor(): Actor
  */
 function attachmentServiceWith(array $spacesByLookupKey): array
 {
-    $registry = app(SpaceRegistry::class);
-    $property = new ReflectionProperty(SpaceRegistry::class, 'spaces');
-    $current = $property->getValue($registry);
-    $property->setValue($registry, array_merge(is_array($current) ? $current : [], $spacesByLookupKey));
+    ChatomConfig::set('chatom.drivers.storage', 'capture');
+    app()->instance(SpaceRegistry::class, new SpaceRegistry([...app(SpaceRegistry::class)->all(), ...$spacesByLookupKey]));
 
     $driver = capturingStorageDriver();
 
     $manager = new ChatManager(app());
     $manager->extend('storage', 'capture', fn (): StorageDriver => $driver);
-    config()->set('chatom.drivers.storage', 'capture');
-
     $service = new AttachmentService(
         manager: $manager,
         spaces: app(SpaceDefinitions::class),

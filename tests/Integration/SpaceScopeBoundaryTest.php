@@ -10,6 +10,7 @@ use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Chatom;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
@@ -80,9 +81,9 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 });
 
 /**
@@ -316,7 +317,7 @@ it('keeps typing keys from crossing overlapping channel ids', function (): void 
 });
 
 it('stamps space on broadcast payloads and never defaults an unknown discriminator', function (): void {
-    config()->set('chatom.drivers.broadcast', 'scope-spy');
+    ChatomConfig::set('chatom.drivers.broadcast', 'scope-spy');
 
     $spy = new stdClass;
     $spy->channelCalls = [];

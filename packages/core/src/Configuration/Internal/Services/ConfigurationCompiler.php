@@ -7,7 +7,9 @@ namespace Chatom\Configuration\Internal\Services;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
 use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
+use Chatom\Configuration\Internal\Settings\LegacyRawConfig;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Internal\Pipeline\SendMessagePipeline;
@@ -25,41 +27,11 @@ use Chatom\Spaces\Space;
  */
 final class ConfigurationCompiler
 {
-    /**
-     * Closed top-level keys of `config/chatom.php`. A key without a vendor
-     * namespace (no `.`) that is not in this list fails closed (CH-205).
-     *
-     * @var list<string>
-     */
-    public const array CORE_KEYS = [
-        'route',
-        'actors',
-        'table_names',
-        'models',
-        'ids',
-        'drivers',
-        'presence',
-        'pagination',
-        'spaces',
-        'default_space',
-        'migrations',
-        'extra_data',
-        'messages',
-        'content_filters',
-        'pipeline',
-        'channel_types',
-        'nodes',
-        'idempotency',
-        'operations',
-    ];
-
-    /**
-     * @param  list<string>  $providedFeatures
-     * @param  array<string, mixed>  $config
-     */
-    public static function compile(array $config, array $providedFeatures = []): RuntimeDefinitions
+    /** Build stage 2 registries from compiled sections, without opening a database. */
+    public static function build(CompiledSections $sections, CompileContext $context): RuntimeDefinitions
     {
-        self::assertCoreKeys($config);
+        $config = $sections->get(LegacyRawConfig::class)->config;
+        $providedFeatures = $context->providedFeatures;
         FingerprintVersions::assertSupported(FingerprintVersions::CURRENT);
 
         $tableNames = self::stringMap($config['table_names'] ?? null, 'table_names');
@@ -116,6 +88,7 @@ final class ConfigurationCompiler
             defaultIdStrategy: $defaultIdStrategy,
             channelTypes: $channelTypes,
             providedFeatures: $providedFeatures,
+            defaultConnection: $context->defaultConnection,
         );
 
         $capabilities = CapabilityCompiler::compile(
@@ -137,35 +110,16 @@ final class ConfigurationCompiler
         ]);
 
         return new RuntimeDefinitions(
+            settings: $sections->settings,
             spaces: $spaces,
+            capabilities: $capabilities,
+            digest: $digest,
+            schema: $sections->schema,
+            unsafePaths: $sections->unsafePaths,
             channelTypes: $channelTypes,
             nodes: $nodes,
-            capabilities: $capabilities,
             drivers: $drivers,
-            digest: $digest,
         );
-    }
-
-    /**
-     * @param  array<string, mixed>  $config
-     */
-    private static function assertCoreKeys(array $config): void
-    {
-        foreach (array_keys($config) as $key) {
-            $name = (string) $key;
-
-            if (in_array($name, self::CORE_KEYS, true)) {
-                continue;
-            }
-
-            if (str_contains($name, '.')) {
-                continue;
-            }
-
-            throw InvalidConfigurationException::forMessage(
-                "Unknown chatom core config key [{$name}]. Namespaced extension keys must contain a '.' (vendor.capability).",
-            );
-        }
     }
 
     /**
@@ -181,6 +135,7 @@ final class ConfigurationCompiler
         string $defaultIdStrategy,
         ChannelTypeRegistry $channelTypes,
         array $providedFeatures,
+        string $defaultConnection,
     ): SpaceRegistry {
         $defaultClass = $config['default_space'] ?? null;
 
@@ -243,7 +198,7 @@ final class ConfigurationCompiler
                 tableNames: $tableNames,
                 models: $models,
                 defaultIdStrategy: $defaultIdStrategy,
-                defaultConnection: self::defaultConnection(),
+                defaultConnection: $defaultConnection,
             );
 
             foreach ($tableNames as $key => $unused) {
@@ -447,19 +402,6 @@ final class ConfigurationCompiler
                 "{$key} class [{$class}] must implement or extend {$parent}.",
             );
         }
-    }
-
-    private static function defaultConnection(): string
-    {
-        $name = config('database.default');
-
-        if (! is_string($name) || $name === '') {
-            throw InvalidConfigurationException::forMessage(
-                'database.default must be a non-empty connection name.',
-            );
-        }
-
-        return $name;
     }
 
     public static function assertSqlIdentifier(string $name, string $key): void

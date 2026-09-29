@@ -381,6 +381,7 @@
                 "final"
             ],
             "methods": {
+                "__construct": "__construct(array $types = [])",
                 "all": "all(): array",
                 "fromConfig": "static fromConfig(array $types): \\self",
                 "get": "get(string $type): \\Chatom\\Channels\\Data\\ChannelTypeDefinition",
@@ -887,6 +888,9 @@
                 "final"
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
+            "constants": {
+                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\LegacyRawSection']"
+            },
             "methods": {
                 "boot": "boot(): void",
                 "register": "register(): void"
@@ -921,6 +925,78 @@
                 "table": "static table(string $key): string"
             }
         },
+        "Chatom\\Configuration\\Contracts\\ConfigReader": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "methods": {
+                "bool": "bool(string $key, bool $default, string $doc = ''): bool",
+                "classList": "classList(string $key, array $default, string $parent, string $doc = ''): array",
+                "className": "className(string $key, string $default, string $parent, string $doc = ''): string",
+                "context": "context(): \\Chatom\\Configuration\\Data\\CompileContext",
+                "each": "each(string $key, callable $compile, string $doc = ''): array",
+                "fail": "fail(string $key, string $message): void",
+                "float": "float(string $key, float $default, float $min, float $max, string $doc = ''): float",
+                "has": "has(string $key): bool",
+                "int": "int(string $key, int $default, int $min, int $max, string $doc = ''): int",
+                "intList": "intList(string $key, array $default, int $min, int $max, bool $nonEmpty = true, string $doc = ''): array",
+                "intMap": "intMap(string $key, array $default, int $min, int $max, ?array $allowedKeys = null, string $doc = ''): array",
+                "nullableClassName": "nullableClassName(string $key, ?string $default, string $parent, string $doc = ''): ?string",
+                "nullableInt": "nullableInt(string $key, ?int $default, int $min, int $max, string $doc = ''): ?int",
+                "nullableString": "nullableString(string $key, ?string $default = null, string $doc = ''): ?string",
+                "oneOf": "oneOf(string $key, string $default, array $allowed, string $doc = ''): string",
+                "path": "path(): string",
+                "string": "string(string $key, string $default, bool $allowEmpty = false, ?string $pattern = null, string $doc = ''): string",
+                "stringList": "stringList(string $key, array $default, ?array $allowed = null, string $doc = ''): array",
+                "stringMap": "stringMap(string $key, array $default, string $doc = ''): array",
+                "subtree": "subtree(string $key, array $default = [], string $doc = ''): array",
+                "unsafeBool": "unsafeBool(string $key, string $doc = ''): bool"
+            }
+        },
+        "Chatom\\Configuration\\Contracts\\ConfigSection": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "compile": "compile(\\Chatom\\Configuration\\Contracts\\ConfigReader $config): object",
+                "key": "key(): string",
+                "settingsClass": "settingsClass(): string"
+            }
+        },
+        "Chatom\\Configuration\\Contracts\\SettingsLookup": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "methods": {
+                "get": "get(string $class): object"
+            }
+        },
+        "Chatom\\Configuration\\Data\\CompileContext": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "allowUnsafe": "readonly bool",
+                "connections": "readonly array",
+                "defaultConnection": "readonly string",
+                "environment": "readonly string",
+                "providedFeatures": "readonly array",
+                "userModelFallback": "readonly ?string"
+            },
+            "methods": {
+                "__construct": "__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $providedFeatures = [])",
+                "isProduction": "isProduction(): bool",
+                "toArray": "toArray(): array"
+            }
+        },
         "Chatom\\Configuration\\Exceptions\\FrozenDefinitionException": {
             "kind": "class",
             "layer": "api",
@@ -947,7 +1023,21 @@
                 "Throwable"
             ],
             "methods": {
-                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+                "forMessage": "static forMessage(string $message, array $context = []): \\self",
+                "fromProblems": "static fromProblems(array $problems): \\static",
+                "problems": "problems(): array"
+            }
+        },
+        "Chatom\\Configuration\\Testing\\ChatomConfig": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "methods": {
+                "override": "static override(array $values): void",
+                "set": "static set(string $key, mixed $value): void"
             }
         },
         "Chatom\\Diagnostics\\Data\\CapabilityDiagnostic": {
@@ -1324,6 +1414,7 @@
                 "final"
             ],
             "methods": {
+                "__construct": "__construct(array $types = [])",
                 "all": "all(): array",
                 "fromConfig": "static fromConfig(array $types): \\self",
                 "get": "get(string $slug): \\Chatom\\Documents\\Data\\ExtensionTypeDefinition",
@@ -3053,6 +3144,7 @@
                 "capabilityEvaluator": "static capabilityEvaluator(\\Illuminate\\Contracts\\Foundation\\Application $app, \\Chatom\\Capabilities\\Enums\\Capability $capability, string $class): void",
                 "capabilityEvaluatorFor": "static capabilityEvaluatorFor(\\Illuminate\\Contracts\\Foundation\\Application $app, \\Chatom\\Capabilities\\Enums\\Capability $capability): ?\\Chatom\\Plugins\\Legacy\\CapabilityEvaluator",
                 "channelType": "static channelType(\\Illuminate\\Contracts\\Foundation\\Application $app, string $key, array $definition): void",
+                "configSections": "static configSections(\\Illuminate\\Contracts\\Foundation\\Application $app, string ...$sections): void",
                 "defaultDriver": "static defaultDriver(\\Illuminate\\Contracts\\Foundation\\Application $app, string $type, string $name, string $coreFallback): void",
                 "doctorSlice": "static doctorSlice(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
                 "doctorSlices": "static doctorSlices(\\Illuminate\\Contracts\\Foundation\\Application $app): iterable",
@@ -4391,7 +4483,8 @@
             "chatom.table_names.reactions": "chatom_reactions",
             "chatom.table_names.receipts": "chatom_receipts",
             "chatom.table_names.webhook_deliveries": "chatom_webhook_deliveries",
-            "chatom.table_names.webhook_endpoints": "chatom_webhook_endpoints"
+            "chatom.table_names.webhook_endpoints": "chatom_webhook_endpoints",
+            "chatom.unsafe.allow_in_production": false
         },
         "routes": [
             {
@@ -4516,6 +4609,10 @@
                 "signature": "chatom:backfill-message-positions [<space>]"
             },
             {
+                "name": "chatom:clear",
+                "signature": "chatom:clear"
+            },
+            {
                 "name": "chatom:doctor",
                 "signature": "chatom:doctor [options]"
             },
@@ -4530,6 +4627,10 @@
             {
                 "name": "chatom:make-space",
                 "signature": "chatom:make-space [options] [--] <name>"
+            },
+            {
+                "name": "chatom:optimize",
+                "signature": "chatom:optimize"
             },
             {
                 "name": "chatom:prune",

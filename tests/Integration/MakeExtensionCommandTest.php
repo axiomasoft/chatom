@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -24,7 +25,7 @@ use Illuminate\Support\Facades\Schema;
 beforeEach(function (): void {
     $this->genDir = sys_get_temp_dir().'/chatom_ext_gen_'.uniqid('', true);
 
-    config()->set('chatom.migrations.path', $this->genDir);
+    ChatomConfig::set('chatom.migrations.path', $this->genDir);
 });
 
 afterEach(function (): void {

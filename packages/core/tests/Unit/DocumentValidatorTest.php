@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\Services\DocumentValidator;
 use Chatom\Messages\Exceptions\MessageRejectedException;
@@ -435,8 +436,8 @@ it('rejects a content array on a leaf/atom inline node', function (string $type,
 it('rejects a document exceeding the configured node ceiling', function (): void {
     // Many small inline nodes cross max_nodes while the byte bound is set
     // effectively non-limiting, so the rejection is on node count, not size.
-    config()->set('chatom.messages.max_nodes', 10);
-    config()->set('chatom.messages.max_content_bytes', 0);
+    ChatomConfig::set('chatom.messages.max_nodes', 10);
+    ChatomConfig::set('chatom.messages.max_content_bytes', 0);
 
     $inline = [];
 
@@ -459,8 +460,8 @@ it('rejects a document whose serialized size exceeds the byte ceiling', function
     // A small node ceiling that is NOT crossed (so a node-count rejection cannot
     // mask the size one), and a tiny byte bound the single big text node blows
     // past — proving the byte bound is what fires.
-    config()->set('chatom.messages.max_nodes', 1000);
-    config()->set('chatom.messages.max_content_bytes', 256);
+    ChatomConfig::set('chatom.messages.max_nodes', 1000);
+    ChatomConfig::set('chatom.messages.max_content_bytes', 256);
 
     try {
         documentValidator()->validate(validatorDocOf([
@@ -480,8 +481,8 @@ it('rejects an oversized document on SIZE before walking node types', function (
     // oversized AND carries a forbidden block node is rejected on size, proving
     // the cheap guard short-circuits ahead of the traversal (a maliciously huge
     // body never pays the walk cost).
-    config()->set('chatom.messages.max_nodes', 1000);
-    config()->set('chatom.messages.max_content_bytes', 256);
+    ChatomConfig::set('chatom.messages.max_nodes', 1000);
+    ChatomConfig::set('chatom.messages.max_content_bytes', 256);
 
     try {
         documentValidator()->validate(validatorDocOf([
@@ -501,8 +502,8 @@ it('rejects an oversized document on SIZE before walking node types', function (
 it('accepts a large node count when the node bound is disabled with 0', function (): void {
     // 0 disables the node ceiling; the byte bound is also disabled so the only
     // thing under test is that the node counter does not reject.
-    config()->set('chatom.messages.max_nodes', 0);
-    config()->set('chatom.messages.max_content_bytes', 0);
+    ChatomConfig::set('chatom.messages.max_nodes', 0);
+    ChatomConfig::set('chatom.messages.max_content_bytes', 0);
 
     $inline = [];
 
@@ -518,8 +519,8 @@ it('accepts a large node count when the node bound is disabled with 0', function
 it('accepts an oversized document when the byte bound is disabled with 0', function (): void {
     // 0 disables the byte ceiling; a document far larger than the default 65536
     // passes the size guard (node bound also disabled to isolate the byte path).
-    config()->set('chatom.messages.max_nodes', 0);
-    config()->set('chatom.messages.max_content_bytes', 0);
+    ChatomConfig::set('chatom.messages.max_nodes', 0);
+    ChatomConfig::set('chatom.messages.max_content_bytes', 0);
 
     documentValidator()->validate(validatorDocOf([
         ['type' => 'paragraph', 'content' => [

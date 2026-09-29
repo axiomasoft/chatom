@@ -2,7 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\UnknownFingerprintVersionException;
 use Chatom\Operations\Internal\Contracts\IdempotencyReceiptStore;
@@ -80,12 +81,12 @@ it('replays a stored version 1 digest and rejects an unknown version without wri
             ->and($exception->getMessage())->not->toContain('9');
     }
 
-    config()->set('chatom.idempotency.ttl', 1);
+    ChatomConfig::set('chatom.idempotency.ttl', 1);
 
     expect(IdempotencyReceipt::query()->where('client_key', 'unknown-key')->exists())->toBeFalse()
         ->and(FingerprintVersions::supports(1))->toBeTrue()
         ->and(OperationFingerprint::version1(['body' => 'stable'])->version)->toBe(1)
-        ->and(ConfigurationCompiler::compile(config('chatom'))->digest)->not->toBe('');
+        ->and(app(RuntimeDefinitions::class)->digest)->not->toBe('');
 });
 
 function versionSpace(): Space

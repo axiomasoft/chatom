@@ -7,6 +7,7 @@ use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\ExtensionRegistry;
@@ -40,7 +41,7 @@ use Illuminate\Http\Request;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 
     $resolver = new class implements ActorProvider
     {
@@ -59,7 +60,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 });
 
@@ -170,7 +171,7 @@ it('lets a host app pre-declaring chatom.voice-message win over the package defa
         'node_kind' => ExtensionTypeDefinition::NODE_BLOCK,
     ];
 
-    config()->set('chatom.nodes', ['chatom.voice-message' => $override]);
+    ChatomConfig::set('chatom.nodes', ['chatom.voice-message' => $override]);
 
     // Re-run the provider's registration against the now-populated config map.
     (new VoiceMessageServiceProvider(app()))->register();

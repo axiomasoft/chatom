@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Outbox\OutboxWriter;
 use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -89,7 +90,7 @@ it('keeps endpoint, intent, retry, and HTTP acknowledgement on the owning space 
 });
 
 it('uses the webhooks retention window when prune has no days override', function (): void {
-    config()->set('chatom-webhooks.retention_days', 1);
+    ChatomConfig::set('chatom-webhooks.retention_days', 1);
     $endpoint = WebhookEndpoint::query()->create([
         'url' => 'https://hooks.test/retention', 'events' => ['message.created'],
         'signing_secret' => 'secret', 'is_active' => true,

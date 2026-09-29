@@ -8,6 +8,7 @@ use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Config;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
@@ -91,12 +92,12 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
     // The default broadcast driver in config is 'null' already; keep side-effect
     // pipes silent (no echo/redis in the package scaffold).
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 });
 
 // ---------------------------------------------------------------------------
@@ -332,7 +333,7 @@ it('429s a too-soon second send under slow mode, with a Retry-After header', fun
 });
 
 it('413s an attachment over the configured size limit', function (): void {
-    config()->set('chatom-attachments.max_size', ['default' => 1024]);
+    ChatomConfig::set('chatom-attachments.max_size', ['default' => 1024]);
 
     $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
@@ -683,7 +684,7 @@ it('starts and stops typing for a member: 204', function (): void {
 });
 
 it('records a presence heartbeat and lists the actor online in a channel', function (): void {
-    config()->set('chatom.drivers.presence', 'array');
+    ChatomConfig::set('chatom.drivers.presence', 'array');
 
     $channel = channelWithMember('6a337c18-b9c3-909c-7cdb-9ef3714c2344', type: 'messaging');
 

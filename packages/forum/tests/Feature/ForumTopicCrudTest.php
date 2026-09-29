@@ -9,6 +9,7 @@ use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Events\ChannelCreated;
 use Chatom\Channels\Events\ChannelUpdated;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
@@ -91,12 +92,12 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
     // Keep the side-effect pipes silent on Null transports (the default broadcast
     // driver in config is 'echo', not registered here).
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 });
 
 // ---------------------------------------------------------------------------
@@ -162,7 +163,7 @@ function openTopic(string|int $actorId, string $title, string $body = 'first pos
  */
 function appendForumSendPipe(string $pipe): void
 {
-    config()->set('chatom.pipeline.send_message', [
+    ChatomConfig::set('chatom.pipeline.send_message', [
         ...config('chatom.pipeline.send_message'),
         $pipe,
     ]);
@@ -431,7 +432,7 @@ it('returns posts in stable newest-first sequence order on one page', function (
 it('403s a POST when the creator role lacks the CreateTopic grant', function (): void {
     // Seat authors as guest — the forum_topic grant matrix denies guests
     // CreateTopic, so the create gate (ForumTopicAuthorization) refuses with 403.
-    config()->set('chatom-forum.creator_role', MemberRole::Guest->value);
+    ChatomConfig::set('chatom-forum.creator_role', MemberRole::Guest->value);
 
     openTopic('would-be-author', 'Forbidden Topic')
         ->assertStatus(403);

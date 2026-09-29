@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Capabilities\Internal\CapabilityRegistry;
+use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Configuration\Data\CompileContext;
+use Chatom\Configuration\Internal\Services\DefinitionsCache;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Documents\ExtensionRegistry;
+use Chatom\Spaces\Internal\SpaceRegistry;
+
+function p051CacheContext(string $env = 'testing'): CompileContext
+{
+    return new CompileContext($env, 'sqlite', ['sqlite'], null, false);
+}
+it('writes and hydrates definitions only for the same fingerprint and cache format', function (): void {
+    $dir = sys_get_temp_dir().'/chatom-cache-'.bin2hex(random_bytes(8));
+    $cache = new DefinitionsCache($dir.'/chatom.php');
+    $definitions = new RuntimeDefinitions([], new SpaceRegistry, new CapabilityRegistry([]), str_repeat('a', 64), [], [], new ChannelTypeRegistry, new ExtensionRegistry, []);
+
+    try {
+        expect($cache->read('same'))->toBeNull();
+        $cache->write($definitions, 'same');
+        expect($cache->read('same'))->toEqual($definitions)->and($cache->read('other'))->toBeNull();
+        file_put_contents($cache->path(), '<?php return ["format" => 0, "fingerprint" => "same"];');
+        expect($cache->read('same'))->toBeNull();
+        $cache->clear();
+        expect(is_file($cache->path()))->toBeFalse();
+    } finally {
+        $cache->clear();
+    }
+});
+it('fingerprints associative key and section order independently but retains list order, values and context', function (): void {
+    $a = ['chatom' => ['a' => 1, 'b' => 2, 'list' => [1, 2]]];
+    $b = ['chatom' => ['list' => [1, 2], 'b' => 2, 'a' => 1]];
+    $fp = DefinitionsCache::fingerprint($a, [stdClass::class, DateTimeImmutable::class], p051CacheContext());
+    expect(DefinitionsCache::fingerprint($b, [DateTimeImmutable::class, stdClass::class], p051CacheContext()))->toBe($fp)
+        ->and(DefinitionsCache::fingerprint(['chatom' => ['a' => 2, 'b' => 2, 'list' => [1, 2]]], [stdClass::class, DateTimeImmutable::class], p051CacheContext()))->not->toBe($fp)
+        ->and(DefinitionsCache::fingerprint($a, [stdClass::class, DateTimeImmutable::class], p051CacheContext('production')))->not->toBe($fp)
+        ->and(DefinitionsCache::fingerprint(['chatom' => ['a' => 1, 'b' => 2, 'list' => [2, 1]]], [stdClass::class, DateTimeImmutable::class], p051CacheContext()))->not->toBe($fp);
+});
+it('refuses closures and objects in raw configuration instead of fingerprinting them as empty maps', function (mixed $value): void {
+    DefinitionsCache::fingerprint(['chatom' => ['nested' => ['value' => $value]]], [], p051CacheContext());
+})->with([fn (): array => [static fn (): int => 1], fn (): array => [new stdClass]])->throws(LogicException::class, 'not config-cache safe');

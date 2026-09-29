@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces\Internal;
 
-use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Space;
@@ -19,9 +18,9 @@ use Chatom\Spaces\Space;
 final class SpaceRegistry
 {
     /**
-     * @var array<string, Space>
+     * @param  array<string, Space>  $spaces
      */
-    private array $spaces = [];
+    public function __construct(private array $spaces = []) {}
 
     public function register(Space $space): void
     {
@@ -31,22 +30,6 @@ final class SpaceRegistry
     public function registerProvider(ChatSpaceProvider $provider): void
     {
         $this->register($provider->resolve());
-    }
-
-    /**
-     * Build a registry from a list of provider FQCN plus the default provider.
-     * The default is registered first so an explicit space may override it.
-     *
-     * @param  array<int, class-string<ChatSpaceProvider>>  $providerClasses
-     * @param  class-string<ChatSpaceProvider>  $defaultClass
-     */
-    public static function fromConfig(array $providerClasses, string $defaultClass): self
-    {
-        $config = config('chatom', []);
-        $config['spaces'] = $providerClasses;
-        $config['default_space'] = $defaultClass;
-
-        return ConfigurationCompiler::compile($config)->spaces;
     }
 
     public function get(string $name): Space

@@ -1,0 +1,24 @@
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\Configuration\OptimizeDefinitionsCommandTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mit registers the compiled definitions command with framework optimi[39m[90m…[39m [90m0.05s[39m  
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Configuration\OptimizeDefinitionsCommandTest[22m [90m>[39m it r…   
+[39;1m  Failed asserting that null is identical to 'chatom:optimize'.[39;22m
+
+  at [32mtests/Feature/Configuration/OptimizeDefinitionsCommandTest.php[39m:[32m15[39m
+     11▕     }
+     12▕ });
+     13▕ 
+     14▕ it('registers the compiled definitions command with framework optimize', function (): void {
+  ➜  15▕     expect(ServiceProvider::$optimizeCommands['chatom'] ?? null)->toBe('chatom:optimize');
+     16▕     $this->artisan('chatom:optimize')->assertExitCode(0);
+     17▕ });
+     18▕
+
+  [33m1   [39m[39;1mtests/Feature/Configuration/OptimizeDefinitionsCommandTest.php[39;22m:[39;1m15[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m (1 assertions)[39m
+  [90mDuration:[39m [39m0.10s[39m
+  [90mRandom Order Seed:[39m [39m1790667112[39m
+

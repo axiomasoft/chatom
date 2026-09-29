@@ -6,6 +6,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Config;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -39,7 +40,7 @@ use Illuminate\Http\Request;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 
     // A header-driven ActorProvider (mirrors HttpAccessLayerTest) so the HTTP-edge
     // cases below can act as a member via X-Chatom-Actor.
@@ -60,7 +61,7 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 });
 
@@ -527,7 +528,7 @@ it('422s an oversized content payload at the HTTP edge (request validation)', fu
     // FormRequest's contentSizeRule closure fails BEFORE the controller/pipe runs:
     // a request-validation 422 with a `content` validation error (not the
     // message_rejected mapping the pipe would produce).
-    config()->set('chatom.messages.max_content_bytes', 256);
+    ChatomConfig::set('chatom.messages.max_content_bytes', 256);
 
     $this->postJson(
         route('chatom.messages.store', ['channel' => $channel->getKey()]),
@@ -552,7 +553,7 @@ it('lets a content payload under the HTTP-edge size bound through (201)', functi
 
     // The same bound that rejects the oversized payload above lets a small one
     // through — proving the rule is the size gate, not a blanket reject.
-    config()->set('chatom.messages.max_content_bytes', 4096);
+    ChatomConfig::set('chatom.messages.max_content_bytes', 4096);
 
     $this->postJson(
         route('chatom.messages.store', ['channel' => $channel->getKey()]),

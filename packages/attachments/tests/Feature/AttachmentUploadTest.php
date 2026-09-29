@@ -13,6 +13,7 @@ use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
@@ -97,14 +98,14 @@ beforeEach(function (): void {
         }
     };
 
-    config()->set('chatom.actors.providers', [$resolver::class]);
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
 
     // The default storage driver is 'flysystem'; fake the configured attachments
     // disk so the upload writes to an in-memory disk, never a real filesystem.
-    config()->set('chatom-attachments.disk', 'attachments-test');
+    ChatomConfig::set('chatom-attachments.disk', 'attachments-test');
     $this->disk = Storage::fake('attachments-test');
 });
 
@@ -299,7 +300,7 @@ it('infers the AttachmentType from server-identified bytes', function (callable 
 
 it('422s a type outside the configured allow-list and stores nothing', function (): void {
     // Only images are allowed; a pdf is a document -> rejected by AttachmentService.
-    config()->set('chatom-attachments.allowed_types', ['image']);
+    ChatomConfig::set('chatom-attachments.allowed_types', ['image']);
 
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
@@ -321,7 +322,7 @@ it('422s a type outside the configured allow-list and stores nothing', function 
 });
 
 it('accepts an allowed type under the same allow-list (control)', function (): void {
-    config()->set('chatom-attachments.allowed_types', ['image']);
+    ChatomConfig::set('chatom-attachments.allowed_types', ['image']);
 
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
@@ -341,7 +342,7 @@ it('413s a file over the per-type size ceiling', function (): void {
     // A per-type ceiling (no 'default' key) keeps the FormRequest max: rule off
     // (it reads only max_size.default), so the over-limit file reaches the service
     // and is rejected there with AttachmentTooLargeException -> 413.
-    config()->set('chatom-attachments.max_size', ['image' => 1]);
+    ChatomConfig::set('chatom-attachments.max_size', ['image' => 1]);
 
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 
@@ -359,7 +360,7 @@ it('413s a file over the per-type size ceiling', function (): void {
 });
 
 it('accepts a file under the per-type ceiling (boundary control)', function (): void {
-    config()->set('chatom-attachments.max_size', ['image' => 5 * 1024]);
+    ChatomConfig::set('chatom-attachments.max_size', ['image' => 5 * 1024]);
 
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 

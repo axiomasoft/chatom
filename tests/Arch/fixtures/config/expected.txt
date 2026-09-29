@@ -1,0 +1,5 @@
+packages/demo/src/Bad.php:10 C4
+packages/demo/src/Bad.php:6 C5
+packages/demo/src/Bad.php:7 C1
+packages/demo/src/Bad.php:8 C2
+packages/demo/src/Bad.php:9 C3

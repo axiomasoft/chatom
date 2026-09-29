@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\Enums\OutboxEvent;
@@ -115,7 +116,7 @@ it('writes the intent on the space connection', function (): void {
 });
 
 it('stages a settled intent when the feature consumer is disabled', function (): void {
-    config()->set('chatom-webhooks.enabled', false);
+    ChatomConfig::set('chatom-webhooks.enabled', false);
     $space = app(SpaceRegistry::class)->get('default');
     $result = app(OutboxWriter::class)->stage($space, 'message.created', 'core:settled', []);
     expect($result->status)->toBe('settled')->and($result->consumers)->toBe([])
@@ -123,7 +124,7 @@ it('stages a settled intent when the feature consumer is disabled', function ():
 });
 
 it('calls a durable consumer once and reports replay without calling it again', function (): void {
-    config()->set('chatom-webhooks.enabled', false);
+    ChatomConfig::set('chatom-webhooks.enabled', false);
     $consumer = new class implements OutboxConsumer
     {
         public int $calls = 0;

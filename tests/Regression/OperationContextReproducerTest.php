@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
-use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\MessagePipe;
@@ -27,7 +28,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    config()->set('chatom.drivers.broadcast', 'null');
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
     RegCh001NestedSendPipe::$armed = true;
     RegCh001NestedSendPipe::$inner = null;
     RegCh004RecordingPipe::$ran = false;
@@ -167,7 +168,9 @@ it('REG-CH-006: shared-table spaces fail closed instead of implying isolation', 
     $config['spaces'] = [RegCh006SharedSpaceProvider::class];
     $config['default_space'] = DefaultSpaceProvider::class;
 
-    expect(fn () => ConfigurationCompiler::compile($config))
+    ChatomConfig::set('chatom', $config);
+
+    expect(fn () => app(RuntimeDefinitions::class))
         ->toThrow(SharedStorageException::class);
 });
 

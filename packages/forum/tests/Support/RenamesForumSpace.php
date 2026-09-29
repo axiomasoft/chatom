@@ -6,6 +6,7 @@ namespace Chatom\Forum\Tests\Support;
 
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -35,7 +36,7 @@ final class RenamesForumSpace
      */
     public static function to(string $name): SpaceRegistry
     {
-        config()->set('chatom-forum.space', $name);
+        ChatomConfig::set('chatom-forum.space', $name);
 
         app()->forgetInstance(RuntimeDefinitions::class);
         app()->forgetInstance(SpaceRegistry::class);
