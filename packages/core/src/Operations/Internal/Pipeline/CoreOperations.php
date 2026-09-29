@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Pipeline;
 
+use Chatom\Channels\Internal\Pipeline\PersistNewChannel;
+use Chatom\Channels\Internal\Pipeline\ValidateChannelType;
 use Chatom\Messages\Internal\Pipeline\ApplyContentFilters;
 use Chatom\Messages\Internal\Pipeline\AttachNodes;
 use Chatom\Messages\Internal\Pipeline\AuthorizeMessageDelete;
@@ -127,6 +129,12 @@ final class CoreOperations
             new OperationDefinition(id: 'read.mark', stages: [
                 StageDefinition::make('core.lock-reader')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockReader::class),
                 StageDefinition::make('core.advance-watermark')->in(Phase::Persist)->effects(Effects::Db)->handledBy(AdvanceReadWatermark::class),
+                StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+            ]),
+            new OperationDefinition(id: 'channel.create', stages: [
+                StageDefinition::make('core.validate-channel-type')->in(Phase::Validate)->effects(Effects::None)->handledBy(ValidateChannelType::class),
+                StageDefinition::make('core.persist-channel')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistNewChannel::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
                 StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
             ]),

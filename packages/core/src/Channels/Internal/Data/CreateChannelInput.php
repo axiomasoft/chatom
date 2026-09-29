@@ -8,7 +8,9 @@ namespace Chatom\Channels\Internal\Data;
  * Command describing a channel to create. The channel type is a key into the
  * channel-type registry (kept as a string, not an enum).
  */
-final readonly class CreateChannelInput
+use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
+
+final readonly class CreateChannelInput implements OperationCommand
 {
     /**
      * @param  array<int, string|int>  $memberIds
@@ -25,4 +27,9 @@ final readonly class CreateChannelInput
         public array $extraData = [],
         public array $settings = [],
     ) {}
+
+    public function targetSpace(): ?string
+    {
+        return $this->space;
+    }
 }

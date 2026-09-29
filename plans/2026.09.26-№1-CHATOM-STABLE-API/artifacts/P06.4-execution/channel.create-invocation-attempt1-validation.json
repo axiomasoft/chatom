@@ -1,0 +1,14 @@
+[
+  {
+    "operation": "channel.create",
+    "profile": "sqlite",
+    "command": [
+      "php8.4",
+      "vendor/bin/pest",
+      "tests/Feature/ChannelServiceTest.php",
+      "tests/Feature/ChannelMemberHttpTest.php"
+    ],
+    "exit_code": 2,
+    "log": "channel.create-sqlite.log"
+  }
+]

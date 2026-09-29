@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Channels\Internal\Pipeline;
+
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Events\ChannelCreated;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
+use Chatom\Channels\Internal\Views\ChannelViewMapper;
+use Chatom\Channels\Models\Channel;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Events\MemberAdded;
+use Chatom\Members\Internal\Views\MemberViewMapper;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
+use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Outbox\Enums\OutboxEvent;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use RuntimeException;
+
+/** Shared bootstrap of a channel roster and its creation facts. */
+final readonly class ChannelCreation
+{
+    public function __construct(private ChannelRepository $channels, private ChannelViewMapper $channelViews, private MemberViewMapper $memberViews, private SpaceRegistry $spaces) {}
+
+    public function seat(Channel $channel, string|int $userId, MemberRole $role, string $space): ChannelMember
+    {
+        $channelId = (string) $channel->getKey();
+        $locked = $this->channels->lockMembershipTransition(channelId: $channelId, userId: $userId, space: $space);
+        $result = $this->channels->transitionMembershipAdd(context: $locked, role: $role, bootstrap: true);
+
+        return $result->member ?? throw new RuntimeException("Unable to seat [{$userId}] on channel [{$channelId}]: {$result->code->value}.");
+    }
+
+    /** @param list<ChannelMember> $seated */
+    public function record(OperationContext $context, Channel $channel, array $seated, bool $outbox): void
+    {
+        $channelId = (string) $channel->getKey();
+
+        if ($outbox) {
+            OutboxIntents::of($context)->add(event: OutboxEvent::ChannelCreated, eventId: 'channel.created:'.$channelId, payload: ['channel_id' => $channelId], topic: $channelId, resourceRevision: (int) $channel->revision);
+            foreach ($seated as $member) {
+                OutboxIntents::of($context)->add(event: OutboxEvent::MemberAdded, eventId: 'member.added:'.$member->getKey(), payload: ['channel_id' => $channelId, 'member_id' => (string) $member->getKey()], topic: $channelId, resourceRevision: (int) $member->revision);
+            }
+        }
+        PendingEvents::of($context)->add(fn (): ChannelCreated => new ChannelCreated(space: $context->space(), channel: $this->channelViews->map($channel, $this->spaces->get($context->space()->value))));
+        foreach ($seated as $member) {
+            PendingEvents::of($context)->add(fn (): MemberAdded => new MemberAdded(space: $context->space(), channel: ChannelId::from($channelId), member: $this->memberViews->map($member)));
+        }
+    }
+}

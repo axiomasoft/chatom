@@ -18,7 +18,6 @@ use Chatom\Channels\Events\ChannelCreated;
 use Chatom\Channels\Events\ChannelUpdated;
 use Chatom\Channels\Exceptions\ChannelTransitionException;
 use Chatom\Channels\Exceptions\DirectChannelsUnsupportedException;
-use Chatom\Channels\Exceptions\InvalidChannelTypeException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Internal\Data\ChannelTransitionResult;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
@@ -35,6 +34,9 @@ use Chatom\Members\Internal\Data\MembershipTransitionResult;
 use Chatom\Members\Internal\Enums\MembershipTransitionCode;
 use Chatom\Members\Internal\Views\MemberViewMapper;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
+use Chatom\Operations\Internal\Pipeline\OperationRunner;
+use Chatom\Operations\Internal\Pipeline\OperationStarts;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Outbox\Internal\Data\OutboundIntent;
 use Chatom\Spaces\Contracts\SpaceTransactions;
@@ -77,6 +79,8 @@ final readonly class ChannelService
     private const array DIRECT_ID_STRATEGIES = ['uuid7'];
 
     public function __construct(
+        private OperationRunner $runner,
+        private OperationStarts $starts,
         private SpaceTransactions $transactions,
         private ChannelRepository $channels,
         private SpaceRegistry $spaces,
@@ -99,64 +103,10 @@ final readonly class ChannelService
      */
     public function create(CreateChannelInput $data): Channel
     {
-        $this->assertChannelTypeAllowed($data->type, $data->space);
-
-        /** @var array{0: Channel, 1: array<int, ChannelMember>} $result */
-        $result = $this->transactions->run($this->spaces->get($data->space ?? 'default')->spaceId(), function () use ($data): array {
-            $channel = $this->channels->create(
-                attributes: [
-                    'type' => $data->type,
-                    'name' => $data->name,
-                    'title' => $data->title,
-                    'created_by' => $data->createdBy,
-                    'settings' => $data->settings === [] ? null : $data->settings,
-                    'extra_data' => $data->extraData === [] ? null : $data->extraData,
-                ],
-                space: $data->space,
-            );
-
-            $seated = [
-                $this->seat(channel: $channel, userId: $data->createdBy, role: MemberRole::Owner, space: $data->space),
-            ];
-
-            foreach ($this->memberIdsExcept($data->memberIds, $data->createdBy) as $userId) {
-                $seated[] = $this->seat(channel: $channel, userId: $userId, role: MemberRole::Member, space: $data->space);
-            }
-
-            $spaceModel = $this->spaces->get($data->space ?? 'default');
-            OutboundIntent::stage(
-                space: $spaceModel,
-                event: OutboxEvent::ChannelCreated,
-                eventId: 'channel.created:'.$channel->getKey(),
-                payload: ['channel_id' => (string) $channel->getKey()],
-                topic: (string) $channel->getKey(),
-                resourceRevision: (int) $channel->revision,
-            );
-
-            foreach ($seated as $member) {
-                OutboundIntent::stage(
-                    space: $spaceModel,
-                    event: OutboxEvent::MemberAdded,
-                    eventId: 'member.added:'.$member->getKey(),
-                    payload: [
-                        'channel_id' => (string) $channel->getKey(),
-                        'member_id' => (string) $member->getKey(),
-                    ],
-                    topic: (string) $channel->getKey(),
-                    resourceRevision: (int) $member->revision,
-                );
-            }
-
-            return [$channel, $seated];
-        });
-
-        [$channel, $seated] = $result;
-
-        $this->events->dispatch(new ChannelCreated(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: $this->channelViews->map($channel, $this->scopes->spaceFromModel($channel))));
-
-        foreach ($seated as $member) {
-            $this->events->dispatch(new MemberAdded(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: ChannelId::from($channel->getKey()), member: $this->memberViews->map($member)));
-        }
+        $space = $this->space($data->space);
+        $run = $this->runner->run($this->starts->for(operation: 'channel.create', space: $space, actor: $this->actorRefs->fromStoredId($data->createdBy), command: $data, channelType: $data->type));
+        $channel = $run->get(TransitionOutcome::class)->result;
+        assert($channel instanceof Channel);
 
         return $channel;
     }
@@ -718,30 +668,6 @@ final readonly class ChannelService
     }
 
     /**
-     * Enforce the space's channel-type scope: when the space restricts the types
-     * it accepts (allowedChannelTypes is not null), a create() of any other type
-     * fails fast before the transaction opens. An unset scope (null) allows every
-     * registered type, so behaviour is identical to before (space-override ??
-     * global). This is an extra restriction on top of the channel-type existence
-     * check; direct() bypasses it (the internal 'direct' type is a dedicated API).
-     *
-     * @throws InvalidChannelTypeException
-     */
-    private function assertChannelTypeAllowed(string $type, ?string $space): void
-    {
-        $resolved = $this->spaces->get($space ?? 'default');
-        $allowed = $resolved->allowedChannelTypes();
-
-        if ($allowed === null || in_array($type, $allowed, true)) {
-            return;
-        }
-
-        throw InvalidChannelTypeException::forMessage(
-            "Channel type [{$type}] is not allowed on space [{$resolved->getId()}].",
-        );
-    }
-
-    /**
      * Guard the D15 uuid-only constraint: a deterministic DM id is a UUIDv5 hash,
      * so the target space must use a uuid id strategy. A bigint or ulid key cannot
      * hold the hash, so we fail fast before touching the database.
@@ -773,22 +699,6 @@ final readonly class ChannelService
         sort($ids);
 
         return Uuid::uuid5(self::DIRECT_NAMESPACE, implode(':', $ids))->toString();
-    }
-
-    /**
-     * The member ids to seat besides the creator (deduplicated, creator
-     * excluded so they are not seated twice).
-     *
-     * @param  array<int, string|int>  $memberIds
-     * @return array<int, string|int>
-     */
-    private function memberIdsExcept(array $memberIds, string|int $createdBy): array
-    {
-        return collect($memberIds)
-            ->reject(fn (string|int $id): bool => (string) $id === (string) $createdBy)
-            ->unique(fn (string|int $id): string => (string) $id)
-            ->values()
-            ->all();
     }
 
     /**
