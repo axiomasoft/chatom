@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Internal\Services\SectionCompiler;
+use Illuminate\Foundation\Auth\User;
 
 require __DIR__.'/../vendor/autoload.php';
 
@@ -32,7 +33,7 @@ foreach (glob($root.'/packages/*/composer.json') ?: [] as $manifest) {
     }
 }
 
-$context = new CompileContext('testing', 'sqlite', ['sqlite'], null, false, ['attachments']);
+$context = new CompileContext('testing', 'sqlite', ['sqlite'], User::class, false, ['attachments']);
 $schema = (new SectionCompiler)->compile($sections, $roots, $context)->schema;
 $packages = [];
 

@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-09-29
-inputs_sha256: c6cd3566088456e1ae0009b06bc3d70c4764f54e18ff2b00b6a3f3848ef4d8d7
+inputs_sha256: 418f79e7b8b917e7980edc23dbafb7385d5ef1cb7a45562f12beb2214f280388
 generated_by: task plan-views status
 -->
 
@@ -28,7 +28,7 @@ generated_by: task plan-views status
 | P02 | Топология пакетов, независимость, vendor, колокация JS | 8/8 | 🟢 Done |
 | P03 | Глоссарий, переименования и модульная раскладка | 6/6 | 🟢 Done |
 | P04 | Application API и Extension SPI: классификация и гейт | 6/6 | 🟢 Done |
-| P05 | Типизированная конфигурация и runtime lifecycle | 1/5 | 🟡 In progress |
+| P05 | Типизированная конфигурация и runtime lifecycle | 2/5 | 🟡 In progress |
 | P06 | Operation pipelines и неудаляемые инварианты | 0/6 | ⬜ Not started |
 | P07 | Детерминированный schema lifecycle и baseline v1 | 0/6 | ⬜ Not started |
 
@@ -92,7 +92,7 @@ generated_by: task plan-views status
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P05.1 | `ConfigSection` SPI, компилятор с агрегированием ошибок, кэш + `optimizes()` | 🟢 Done | 2026-09-29 |
-| P05.2 | Typed sections core; удаление runtime `config()` в core | ⬜ Not started | — |
+| P05.2 | Typed sections core; удаление runtime `config()` в core | 🟢 Done | 2026-09-29 |
 | P05.3 | Typed sections companions; удаление `Configuration\Config`, strict-гейт | ⬜ Not started | — |
 | P05.4 | Safe defaults/unsafe flags + production guard | ⬜ Not started | — |
 | P05.5 | Lifecycle-правила, удаление static state, leakage-тесты, cache-комбинации | ⬜ Not started | — |
@@ -313,6 +313,10 @@ review: cursor/grok-4.7/high GREEN
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-29 | codex/gpt-6-sol/high | plan-design · no-op · D47: rebind existing finished design/GREEN audit to two relocated Required Reads paths only; no new independent audit or P05.2 execution. |
 | 2026-09-29 | codex/gpt-6-sol/high | plan-audit · audit-green · D47: rebind existing finished design/GREEN audit to two relocated Required Reads paths only; no new independent audit or P05.2 execution. |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-run · in-progress · — |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-run · escalated · P05.2 incomplete: root-owned runtime config baseline denies writes by generator and editor. Core 593 passed, focused 20 passed; formatting/artifacts/full validation pending. Grants choice delegated by owner and implemented. See checkpoint. |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-run · in-progress · Owner confirmed permissions repaired; baseline write access verified. Resume authorized P05.2/P05.3/P05.4 after resolved filesystem gate. |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-run · closed-green · Typed core configuration and immutable definitions complete (cfc63b5f). Check 671 passed; all package suites/deps GREEN; golden 84 unchanged; schema/API/docs/config gates GREEN. Owner permission gate resolved. Evidence: artifacts/P05.2-execution/validation.md. |
 
 ## Owner Gates
 

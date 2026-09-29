@@ -1,28 +1,28 @@
-# HANDOFF — 2026-09-29 — after P05.1
+# HANDOFF — 2026-09-29 — after P05.2
 
-**Next:** run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.2 P05.3 P05.4
+**Next:** waiting: owner authorization to reconcile P05.3 stale required-input paths and refresh design finish/current-fingerprint audit; remaining batch P05.3 P05.4
 
 | Параметр | Значение |
 | --- | --- |
 | Batch | B05-B |
 | Model | implementation |
 | Thinking | high |
-| Context | continue-root |
-| Суть | P05.2–P05.4 — typed core/companion sections, runtime config removal and unsafe guards. |
+| Context | waiting-owner |
+| Суть | P05.2 GREEN; согласовать устаревшие пути P05.3 и повторное подтверждение дизайна. |
 
 ```session-continuity-decision/v1
-{"outcome": "continue-root", "reason": "authorized-scope-complete", "evidence": ["batch:a99147d6f02957fdf5d75153dbf69bf8de8b09de58a3bdbef45a7cb5d90e10b7", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:artifacts/P05.1-execution/checkpoint.md"], "runnable": true, "schema_version": "session-continuity-decision/v1"}
+{"outcome":"waiting-owner","reason":"owner-wait","evidence":["batch:739062ca3e962fb2ae3d7a08728dc75321d161750d239773e6c66d94a8ad1bc1","loaded-inputs:reusable","cold-start-cost:0"],"runnable":false,"schema_version":"session-continuity-decision/v1"}
 ```
 
-**Done:** P05.1 GREEN; SPI/compiler/cache/optimize, ChatomConfig migration, generated schema, shrink-only AST gate. Independent cursor/grok-4.7/high GREEN. Owner-authorized kernel repairs recorded.
+**Done:** P05.2 GREEN. Product commit cfc63b5f. Typed core sections, immutable compiled registries/spaces; owner-authorized typed grants map. Root check 671 passed; all package suites/dependency checks GREEN; golden 84 passed, unchanged.
 
-**Remaining:** Requested P05.1 scope is complete. B05-B (P05.2 P05.3 P05.4) is the authored successor; this recommendation does not authorize its execution.
+**Remaining:** P05.3/P05.4 not started. P05.3 admission fails on two paths moved into Internal at P04.4; correcting them requires design finish/current-fingerprint audit.
 
-**Open risks:** Existing database-profile skips remain explicit. Four historical plan-lint errors remain outside this item; zero new errors. LegacyRawSection and old baseline runtime reads are deliberate next-phase transition.
+**Open risks:** Current design contains obsolete P05.3 input paths; no gate bypass or fabricated attestation. PostgreSQL-specific checks skip on SQLite. Permission gate resolved; scoped install-artifact cleanup fixed. Bind/scoped lifecycle changes remain P05.5, outside this batch.
 
-**Checkpoint:** artifacts/P05.1-execution/checkpoint.md
+**Checkpoint:** artifacts/P05.2-execution/checkpoint.md
 
-**Sources of truth:** journal.jsonl; phases/P05/P05.1.state.md; artifacts/P05.1-execution/README.md; artifacts/P05.1-execution/verification.json.
+**Sources of truth:** journal.jsonl; phases/P05/P05.2.state.md; findings/P05.3-stale-input-paths.md; artifacts/P05.2-execution/validation.md.
 
 ## Запрошенный владельцем follow-up — до P03.1
 
