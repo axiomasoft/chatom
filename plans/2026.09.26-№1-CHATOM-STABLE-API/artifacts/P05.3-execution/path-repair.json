@@ -1,0 +1,91 @@
+{
+  "kind": "nonmaterial-path-repair",
+  "decision": "D49",
+  "base_commit": "2421da649583d347e2cfcd04ea2d7d4495a03f9a",
+  "path": "phases/P05/P05.3.md",
+  "previous_fingerprint": "64d8e043b2bd419985f7b54913023d09f0a7c7c6292f3c94179d962cf1e5163b",
+  "after_snapshot": {
+    "fingerprint": "3bd441baeb79f1fc4e3a7269f843b65c6420c63c924d36ef460220dcccb66cb3",
+    "phases": [
+      "P00",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07"
+    ],
+    "items": 47
+  },
+  "before_sha256": "3db885df59083c4b84fe2b59dd038ea04de8902af4bc949c7fbbd6cf43a5f508",
+  "after_sha256": "9d1372a86b553cfd3119fc15bd090e804789da5fc43c97ffdd3f879233e1c917",
+  "replacements": {
+    "packages/webhooks/src/WebhooksConfig.php": "packages/webhooks/src/Internal/WebhooksConfig.php",
+    "packages/attachments/src/AttachmentsConfig.php": "packages/attachments/src/Internal/AttachmentsConfig.php"
+  },
+  "original_finish": {
+    "actor": "codex/gpt-6-sol/high",
+    "attempt": 1,
+    "command": "plan-design",
+    "cost_usd": null,
+    "decision": {
+      "action": "gate-rebind",
+      "evidence_ids": [
+        "decisions/D47-p052-relocated-required-reads.md",
+        "artifacts/P05.1-execution/successor-input-repair.json"
+      ],
+      "new_independent_audit": false,
+      "original_review_actor": "codex/gpt-6-astra/xhigh",
+      "reason_code": "NONMATERIAL_PATH_REPAIR",
+      "recovered": true,
+      "scope_class": "routine-technical-plan-repair",
+      "signal_class": "audit-bookkeeping",
+      "terminal": false
+    },
+    "duration_ms": null,
+    "fingerprint": "64d8e043b2bd419985f7b54913023d09f0a7c7c6292f3c94179d962cf1e5163b",
+    "friction": [],
+    "item_id": "finish",
+    "note": "D47: rebind existing finished design/GREEN audit to two relocated Required Reads paths only; no new independent audit or P05.2 execution.",
+    "num_turns": null,
+    "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+    "result": "no-op",
+    "run_id": null,
+    "session_id": "01a0ec10-e345-71a2-808a-12673bb0febf",
+    "ts": "2026-09-29T08:13:24Z"
+  },
+  "original_audit": {
+    "actor": "codex/gpt-6-sol/high",
+    "attempt": 1,
+    "command": "plan-audit",
+    "cost_usd": null,
+    "decision": {
+      "action": "gate-rebind",
+      "evidence_ids": [
+        "decisions/D47-p052-relocated-required-reads.md",
+        "artifacts/P05.1-execution/successor-input-repair.json"
+      ],
+      "new_independent_audit": false,
+      "original_review_actor": "codex/gpt-6-astra/xhigh",
+      "reason_code": "NONMATERIAL_PATH_REPAIR",
+      "recovered": true,
+      "scope_class": "routine-technical-plan-repair",
+      "signal_class": "audit-bookkeeping",
+      "terminal": false
+    },
+    "duration_ms": null,
+    "fingerprint": "64d8e043b2bd419985f7b54913023d09f0a7c7c6292f3c94179d962cf1e5163b",
+    "friction": [],
+    "item_id": "design",
+    "note": "D47: rebind existing finished design/GREEN audit to two relocated Required Reads paths only; no new independent audit or P05.2 execution.",
+    "num_turns": null,
+    "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+    "result": "audit-green",
+    "run_id": null,
+    "session_id": "01a0ec10-e345-71a2-808a-12673bb0febf",
+    "ts": "2026-09-29T08:13:24Z"
+  },
+  "new_independent_audit": false,
+  "proof": "Only the P05.3 design carrier differs from committed design inputs; reversing exactly these four path occurrences restores its committed bytes and therefore the previous finished/audited fingerprint."
+}
