@@ -652,3 +652,5 @@ ChatomConfig::override(['chatom.pagination.default_limit' => 25]);
 ```
 
 The next resolution compiles the new settings. Invalid overrides raise `InvalidConfigurationException` at that point. Production applications configure Chatom before boot.
+
+For inclusive numeric bounds, space overrides, explicit unsafe flags and the production guard (`CHATOM_ALLOW_UNSAFE`), see [Configuration safety](/reference/config-schema#safety). Zero does not lift safety limits; doctor reports every enabled unsafe flag as `CFG-UNSAFE-001`.

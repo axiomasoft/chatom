@@ -1,0 +1,12 @@
+{
+    "$schema": "urn:chatom:config-schema:v1",
+    "package": "demo",
+    "root": "demo",
+    "keys": [
+        {"path": "demo.a.max_items", "type": "int", "default": 10, "min": 0, "max": 100},
+        {"path": "demo.b.count", "type": "map<string,int>", "default": {"default": 1}},
+        {"path": "demo.c.max_links", "type": "?int", "default": null, "min": 0, "max": 10},
+        {"path": "demo.d.unsafe_off", "type": "bool", "default": false},
+        {"path": "demo.e.unsafe_unbounded", "type": "bool", "default": true, "unsafe": true}
+    ]
+}

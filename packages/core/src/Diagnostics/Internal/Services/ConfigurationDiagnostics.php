@@ -21,6 +21,16 @@ final class ConfigurationDiagnostics
     {
         $out = [];
 
+        foreach ($definitions->unsafePaths as $path) {
+            $out[] = new CapabilityDiagnostic(
+                code: 'CFG-UNSAFE-001',
+                severity: 'warning',
+                scope: "configuration:{$path}",
+                message: "Unsafe configuration [{$path}] is enabled; its safety limits are disabled.",
+                remediation: 'Disable this unsafe setting to restore safety limits. Production requires explicit acceptance with chatom.unsafe.allow_in_production / CHATOM_ALLOW_UNSAFE=true.',
+            );
+        }
+
         foreach ($definitions->capabilities->all() as $spaceId => $capabilities) {
             foreach ($capabilities->all() as $name => $state) {
                 if ($state === CapabilityState::Misconfigured) {

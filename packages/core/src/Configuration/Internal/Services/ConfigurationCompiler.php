@@ -108,6 +108,8 @@ final class ConfigurationCompiler
             $register($class);
         }
 
+        self::assertSpaceSettings($builders);
+
         $frozen = [];
         $providedFeatures = $context->providedFeatures;
 
@@ -166,6 +168,33 @@ final class ConfigurationCompiler
         self::assertStorageIsolation($frozen);
 
         return new SpaceRegistry($frozen);
+    }
+
+    /** @param array<string, Space> $spaces */
+    private static function assertSpaceSettings(array $spaces): void
+    {
+        $journal = new CompileJournal;
+        foreach ($spaces as $id => $space) {
+            foreach (['messages.max_length' => [1, 100_000], 'slow_mode' => [0, 86_400]] as $key => [$min, $max]) {
+                $value = $space->settingValue($key);
+
+                if ($value === null) {
+                    continue;
+                }
+                $path = "spaces.{$id}.settings.{$key}";
+
+                if (! is_int($value)) {
+                    $journal->problem($path, 'must be an integer, got '.get_debug_type($value));
+                } elseif ($value < $min || $value > $max) {
+                    $journal->problem($path, "must be between {$min} and {$max}, got {$value}");
+                }
+            }
+        }
+        $problems = $journal->problems();
+
+        if ($problems !== []) {
+            throw InvalidConfigurationException::fromProblems($problems);
+        }
     }
 
     /**
