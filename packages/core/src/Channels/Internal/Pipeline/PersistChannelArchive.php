@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Channels\Internal\Pipeline;
+
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
+
+final readonly class PersistChannelArchive implements Stage
+{
+    public function __construct(private ChannelMutations $mutations) {}
+
+    public function handle(OperationContext $context): void
+    {
+        $this->mutations->apply($context, 'archive');
+    }
+}

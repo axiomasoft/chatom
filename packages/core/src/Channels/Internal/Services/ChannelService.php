@@ -409,10 +409,6 @@ final readonly class ChannelService
         $result = $this->channelMutation($channel, $actor, $expectedRevision, 'archive');
         $channel = $this->finishChannelMutation($channel, $result);
 
-        if ($result->code === ChannelTransitionCode::Created) {
-            $this->events->dispatch(new ChannelArchived(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: $this->channelViews->map($channel, $this->scopes->spaceFromModel($channel)), archived: true));
-        }
-
         return $channel;
     }
 
@@ -463,7 +459,7 @@ final readonly class ChannelService
         $space = $this->space($this->spaceOf($channel));
         $channelId = (string) $channel->getKey();
 
-        if ($operation === 'update') {
+        if (in_array($operation, ['update', 'archive'], true)) {
             return $this->runChannelMutation($channel, $actor, $expectedRevision, $operation, $attributes);
         }
 

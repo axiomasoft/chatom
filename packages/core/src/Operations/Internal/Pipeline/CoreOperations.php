@@ -6,6 +6,7 @@ namespace Chatom\Operations\Internal\Pipeline;
 
 use Chatom\Channels\Internal\Pipeline\AuthorizeChannelMutation;
 use Chatom\Channels\Internal\Pipeline\LockChannelTransition;
+use Chatom\Channels\Internal\Pipeline\PersistChannelArchive;
 use Chatom\Channels\Internal\Pipeline\PersistChannelUpdate;
 use Chatom\Channels\Internal\Pipeline\PersistDirectChannel;
 use Chatom\Channels\Internal\Pipeline\PersistNewChannel;
@@ -154,6 +155,14 @@ final class CoreOperations
                 StageDefinition::make('core.lock-channel-transition')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockChannelTransition::class),
                 StageDefinition::make('core.reauthorize-channel')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeChannelMutation::class),
                 StageDefinition::make('core.persist-channel-update')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistChannelUpdate::class),
+                StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+            ]),
+            new OperationDefinition(id: 'channel.archive', stages: [
+                StageDefinition::make('core.authorize-channel')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeChannelMutation::class),
+                StageDefinition::make('core.lock-channel-transition')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockChannelTransition::class),
+                StageDefinition::make('core.reauthorize-channel')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeChannelMutation::class),
+                StageDefinition::make('core.persist-channel-archive')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistChannelArchive::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
                 StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
             ]),
