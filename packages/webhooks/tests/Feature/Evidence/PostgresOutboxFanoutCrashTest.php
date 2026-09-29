@@ -45,7 +45,8 @@ it('keeps one destination row when two PostgreSQL sessions insert the same ident
 
     $stage = function (string $connection) use ($prefix): void {
         $bound = (new Space)->id('fanout')->connection($connection)->tablePrefix($prefix);
-        app(SpaceRegistry::class)->register($bound);
+        $registry = spaceRegistryFixture(app(SpaceRegistry::class), $bound);
+        $bound = $registry->get('fanout');
         OutboundIntent::stage(
             space: $bound,
             event: OutboxEvent::MessageCreated,

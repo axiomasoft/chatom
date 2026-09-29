@@ -45,8 +45,9 @@ beforeEach(function (): void {
         ]);
 
     $registry = new SpaceRegistry;
-    $registry->register((new Space)->id('default')->channelType('messaging'));
-    $registry->register($this->space);
+    $registry = spaceRegistryFixture($registry, (new Space)->id('default')->channelType('messaging'));
+    $registry = spaceRegistryFixture($registry, $this->space);
+    $this->space = $registry->get($this->space->getId());
     app()->instance(SpaceRegistry::class, $registry);
 
     (new SpaceTablesBuilder)->createAll($this->space);

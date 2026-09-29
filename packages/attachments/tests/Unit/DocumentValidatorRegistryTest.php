@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\Internal\ImagePreset;
+use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\ExtensionRegistry;
@@ -21,7 +22,7 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 | design. Also pins the new nesting-depth bound folded into the single walk.
 |
 | Stateless, dependency-free — the registry is built directly from the typed
-| presets (ExtensionRegistry::fromConfig(['chatom.image' => \Chatom\Attachments\Internal\ImagePreset::definition()])); no DB. A Unit test.
+| presets (extensionsFixture(['chatom.image' => \Chatom\Attachments\Internal\ImagePreset::definition()])); no DB. A Unit test.
 */
 
 /**
@@ -30,7 +31,7 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
  */
 function registryValidator(): DocumentValidator
 {
-    return new DocumentValidator(nodes: ExtensionRegistry::fromConfig(['chatom.image' => ImagePreset::definition()]));
+    return new DocumentValidator(nodes: extensionsFixture(['chatom.image' => ImagePreset::definition()]), limits: app(MessageLimits::class));
 }
 
 /**
@@ -164,7 +165,7 @@ it('degrades to shape-only when constructed without a registry (unbound path)', 
     // Intentional: a minimal/unit-context validator (no registry) keeps the
     // slice-1 behaviour — an unregistered-but-well-shaped slug is allowed-but-
     // opaque, NOT rejected. Pinned here so the unbound path stays deliberate.
-    (new DocumentValidator)->validate(registryDocOf([
+    (new DocumentValidator(limits: app(MessageLimits::class)))->validate(registryDocOf([
         [
             'type' => 'extension',
             'attrs' => [
@@ -180,7 +181,7 @@ it('degrades to shape-only when constructed without a registry (unbound path)', 
 it('degrades to shape-only when handed an EMPTY registry', function (): void {
     // An empty registry is also treated as "no registry context" (isEmpty) — the
     // slug allowlist is skipped, shape-only check stands.
-    (new DocumentValidator(nodes: new ExtensionRegistry))->validate(registryDocOf([
+    (new DocumentValidator(nodes: new ExtensionRegistry, limits: app(MessageLimits::class)))->validate(registryDocOf([
         [
             'type' => 'extension',
             'attrs' => [
@@ -197,7 +198,7 @@ it('does not run payload rules() on the unbound path even for a known slug', fun
     // Without a registry there is no definition to read a payload contract from,
     // so a url-less chatom.link-card that the bound path WOULD reject passes the
     // shape-only unbound path — proving the registry is what gates the payload.
-    (new DocumentValidator)->validate(registryDocOf([
+    (new DocumentValidator(limits: app(MessageLimits::class)))->validate(registryDocOf([
         [
             'type' => 'extension',
             'attrs' => [
@@ -212,15 +213,13 @@ it('does not run payload rules() on the unbound path even for a known slug', fun
 })->throwsNoExceptions();
 
 // ===========================================================================
-// depth bound — a doc nested past max_depth is rejected; 0 disables the check
+// depth bound — a doc nested past max_depth is rejected; unsafe is explicit
 // ===========================================================================
 
 it('rejects a document nested beyond messages.max_depth', function (): void {
     // A tiny depth ceiling crossed by nesting links; the byte/node bounds are
     // left non-limiting so the rejection is unambiguously on depth.
     ChatomConfig::set('chatom.messages.max_depth', 3);
-    ChatomConfig::set('chatom.messages.max_nodes', 0);
-    ChatomConfig::set('chatom.messages.max_content_bytes', 0);
 
     // depth: paragraph(1) -> link(2) -> link(3) -> text(4) crosses the ceiling of 3.
     try {
@@ -240,10 +239,9 @@ it('rejects a document nested beyond messages.max_depth', function (): void {
     }
 });
 
-it('accepts a deeply nested document when max_depth is disabled with 0', function (): void {
-    ChatomConfig::set('chatom.messages.max_depth', 0);
-    ChatomConfig::set('chatom.messages.max_nodes', 0);
-    ChatomConfig::set('chatom.messages.max_content_bytes', 0);
+it('accepts a deeply nested document with explicit unsafe_unbounded', function (): void {
+    ChatomConfig::set('chatom.messages.max_depth', 3);
+    ChatomConfig::set('chatom.messages.unsafe_unbounded', true);
 
     registryValidator()->validate(registryDocOf([
         ['type' => 'paragraph', 'content' => [

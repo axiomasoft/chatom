@@ -6,7 +6,6 @@ use Chatom\Attachments\Data\ImageData;
 use Chatom\Attachments\Internal\ImagePreset;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\Data\LinkCardData;
-use Chatom\Documents\Exceptions\DuplicateExtensionException;
 use Chatom\Documents\Exceptions\UnknownExtensionException;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Documents\Internal\ExtensionPresets;
@@ -26,29 +25,23 @@ use Chatom\Documents\Internal\ExtensionPresets;
 */
 
 it('round-trips a registered definition through get()', function (): void {
-    $registry = new ExtensionRegistry;
     $definition = new ExtensionTypeDefinition(slug: 'acme.widget');
-
-    $registry->register($definition);
+    $registry = new ExtensionRegistry(['acme.widget' => $definition]);
 
     expect($registry->get('acme.widget'))->toBe($definition);
 });
 
 it('reports membership via has()', function (): void {
-    $registry = new ExtensionRegistry;
-    $registry->register(new ExtensionTypeDefinition(slug: 'acme.widget'));
+    $registry = new ExtensionRegistry(['acme.widget' => new ExtensionTypeDefinition(slug: 'acme.widget')]);
 
     expect($registry->has('acme.widget'))->toBeTrue()
         ->and($registry->has('acme.absent'))->toBeFalse();
 });
 
 it('lists every registered definition via all()', function (): void {
-    $registry = new ExtensionRegistry;
     $first = new ExtensionTypeDefinition(slug: 'acme.first');
     $second = new ExtensionTypeDefinition(slug: 'acme.second');
-
-    $registry->register($first);
-    $registry->register($second);
+    $registry = new ExtensionRegistry(['acme.first' => $first, 'acme.second' => $second]);
 
     expect($registry->all())->toBe(['acme.first' => $first, 'acme.second' => $second]);
 });
@@ -58,7 +51,7 @@ it('reports emptiness via isEmpty()', function (): void {
 
     expect($registry->isEmpty())->toBeTrue();
 
-    $registry->register(new ExtensionTypeDefinition(slug: 'acme.widget'));
+    $registry = new ExtensionRegistry(['acme.widget' => new ExtensionTypeDefinition(slug: 'acme.widget')]);
 
     expect($registry->isEmpty())->toBeFalse();
 });
@@ -67,29 +60,18 @@ it('reports emptiness via isEmpty()', function (): void {
 // register() — throws on a slug collision (never last-write-wins)
 // ===========================================================================
 
-it('throws DuplicateExtensionException when register() hits a slug collision', function (): void {
-    $registry = new ExtensionRegistry;
-    $registry->register(new ExtensionTypeDefinition(slug: 'acme.widget'));
+it('exposes no mutation API after construction', function (): void {
+    expect(method_exists(ExtensionRegistry::class, 'register'))->toBeFalse();
+});
 
-    $registry->register(new ExtensionTypeDefinition(slug: 'acme.widget'));
-})->throws(
-    DuplicateExtensionException::class,
-    'An extension with slug [acme.widget] is already registered; slugs must be unique.',
-);
-
-it('preserves the first definition on a collision (no silent overwrite)', function (): void {
-    $registry = new ExtensionRegistry;
+it('preserves the first registry when building a replacement snapshot', function (): void {
     $original = new ExtensionTypeDefinition(slug: 'acme.widget', version: 1);
-    $registry->register($original);
-
-    try {
-        $registry->register(new ExtensionTypeDefinition(slug: 'acme.widget', version: 9));
-    } catch (DuplicateExtensionException) {
-        // expected — the registry must keep the first registration intact.
-    }
+    $registry = new ExtensionRegistry(['acme.widget' => $original]);
+    $replacement = new ExtensionRegistry(['acme.widget' => new ExtensionTypeDefinition(slug: 'acme.widget', version: 9)]);
 
     expect($registry->get('acme.widget'))->toBe($original)
-        ->and($registry->get('acme.widget')->version)->toBe(1);
+        ->and($registry->get('acme.widget')->version)->toBe(1)
+        ->and($replacement->get('acme.widget')->version)->toBe(9);
 });
 
 // ===========================================================================
@@ -200,5 +182,5 @@ it('keys the preset payloads as expected after fromConfig()', function (): void 
 
 function installedExtensionRegistry(array $config): ExtensionRegistry
 {
-    return ExtensionRegistry::fromConfig(array_replace(['chatom.image' => ImagePreset::definition()], $config));
+    return extensionsFixture(array_replace(['chatom.image' => ImagePreset::definition()], $config));
 }

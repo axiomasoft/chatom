@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Schema;
 
 use Chatom\Attributes\Spi;
+use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Schema\Contracts\IdStrategy;
 use InvalidArgumentException;
 
@@ -15,13 +16,15 @@ use InvalidArgumentException;
  * strategies may declare their own dependencies later.
  */
 #[Spi(kind: Spi::CALL, since: '1.0')]
-final class IdStrategyResolver
+final readonly class IdStrategyResolver
 {
+    public function __construct(private IdStrategySettings $ids) {}
+
     public function resolve(?string $key = null): IdStrategy
     {
-        $key ??= config('chatom.ids.default');
+        $key ??= $this->ids->default;
 
-        $strategies = config('chatom.ids.strategies', []);
+        $strategies = $this->ids->strategies;
 
         if (! isset($strategies[$key])) {
             throw new InvalidArgumentException(

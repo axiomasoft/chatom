@@ -4,117 +4,277 @@
     "root": "chatom",
     "keys": [
         {
-            "path": "chatom.actors",
-            "type": "array",
-            "default": [],
-            "doc": ""
+            "path": "chatom.actors.default_type",
+            "type": "string",
+            "default": "user",
+            "doc": "",
+            "pattern": "/^[a-z][a-z0-9_-]*$/"
+        },
+        {
+            "path": "chatom.actors.providers",
+            "type": "list<class-string>",
+            "default": [
+                "Chatom\\Actors\\Internal\\Providers\\EloquentUserProvider"
+            ],
+            "doc": "",
+            "parent": "Chatom\\Actors\\Contracts\\ActorProvider"
+        },
+        {
+            "path": "chatom.actors.user_model",
+            "type": "?class-string",
+            "default": null,
+            "doc": "",
+            "parent": "Illuminate\\Database\\Eloquent\\Model"
         },
         {
             "path": "chatom.channel_types",
-            "type": "array",
+            "type": "map",
             "default": [],
             "doc": ""
         },
         {
-            "path": "chatom.content_filters",
-            "type": "array",
+            "path": "chatom.content_filters.blocklist",
+            "type": "list<string>",
             "default": [],
             "doc": ""
         },
         {
             "path": "chatom.default_space",
+            "type": "class-string",
+            "default": "Chatom\\Spaces\\Internal\\DefaultSpaceProvider",
+            "doc": "",
+            "parent": "Chatom\\Spaces\\ChatSpaceProvider"
+        },
+        {
+            "path": "chatom.drivers.broadcast",
+            "type": "string",
+            "default": "null",
+            "doc": "",
+            "pattern": "/^[a-z][a-z0-9_-]*$/"
+        },
+        {
+            "path": "chatom.drivers.presence",
+            "type": "string",
+            "default": "array",
+            "doc": "",
+            "pattern": "/^[a-z][a-z0-9_-]*$/"
+        },
+        {
+            "path": "chatom.drivers.push",
+            "type": "string",
+            "default": "null",
+            "doc": "",
+            "pattern": "/^[a-z][a-z0-9_-]*$/"
+        },
+        {
+            "path": "chatom.drivers.search",
+            "type": "string",
+            "default": "null",
+            "doc": "",
+            "pattern": "/^[a-z][a-z0-9_-]*$/"
+        },
+        {
+            "path": "chatom.drivers.storage",
+            "type": "string",
+            "default": "null",
+            "doc": "",
+            "pattern": "/^[a-z][a-z0-9_-]*$/"
+        },
+        {
+            "path": "chatom.extra_data.enabled",
+            "type": "bool",
+            "default": true,
+            "doc": ""
+        },
+        {
+            "path": "chatom.ids.default",
+            "type": "enum",
+            "default": "uuid7",
+            "doc": "",
+            "allowed": [
+                "uuid7",
+                "ulid",
+                "bigint"
+            ]
+        },
+        {
+            "path": "chatom.ids.strategies",
+            "type": "map<string,string>",
+            "default": {
+                "uuid7": "Chatom\\Schema\\Internal\\Uuid7Ids",
+                "ulid": "Chatom\\Schema\\Internal\\UlidIds",
+                "bigint": "Chatom\\Schema\\Internal\\AutoIncrementIds"
+            },
+            "doc": ""
+        },
+        {
+            "path": "chatom.messages.max_content_bytes",
+            "type": "int",
+            "default": 65536,
+            "doc": "Maximum JSON-encoded content size in bytes (also the HTTP edge rule).",
+            "min": 256,
+            "max": 16777216
+        },
+        {
+            "path": "chatom.messages.max_depth",
+            "type": "int",
+            "default": 64,
+            "doc": "Maximum nesting depth of a message-document (the frontend renders at most 64).",
+            "min": 1,
+            "max": 64
+        },
+        {
+            "path": "chatom.messages.max_length",
+            "type": "int",
+            "default": 4000,
+            "doc": "Maximum derived plain-text body length (characters).",
+            "min": 1,
+            "max": 100000
+        },
+        {
+            "path": "chatom.messages.max_nodes",
+            "type": "int",
+            "default": 5000,
+            "doc": "Maximum number of nodes in a message-document (checked before the deep walk).",
+            "min": 1,
+            "max": 100000
+        },
+        {
+            "path": "chatom.messages.unsafe_unbounded",
+            "type": "bool",
+            "default": false,
+            "doc": "Disable every message limit above. Unsafe: production requires chatom.unsafe.allow_in_production.",
+            "unsafe": true
+        },
+        {
+            "path": "chatom.migrations.path",
             "type": "?string",
             "default": null,
             "doc": ""
         },
         {
-            "path": "chatom.drivers",
-            "type": "array",
-            "default": [],
-            "doc": ""
-        },
-        {
-            "path": "chatom.extra_data",
-            "type": "array",
-            "default": [],
-            "doc": ""
-        },
-        {
-            "path": "chatom.idempotency",
-            "type": "array",
-            "default": [],
-            "doc": ""
-        },
-        {
-            "path": "chatom.ids",
-            "type": "array",
-            "default": [],
-            "doc": ""
-        },
-        {
-            "path": "chatom.messages",
-            "type": "array",
-            "default": [],
-            "doc": ""
-        },
-        {
-            "path": "chatom.migrations",
-            "type": "array",
-            "default": [],
-            "doc": ""
-        },
-        {
             "path": "chatom.models",
-            "type": "array",
-            "default": [],
+            "type": "map<string,string>",
+            "default": {
+                "channel": "Chatom\\Channels\\Internal\\Models\\DefaultChannel",
+                "member": "Chatom\\Members\\Internal\\Models\\DefaultChannelMember",
+                "message": "Chatom\\Messages\\Internal\\Models\\DefaultMessage",
+                "reaction": "Chatom\\Reactions\\Internal\\Models\\DefaultReaction",
+                "pin": "Chatom\\Pins\\Internal\\Models\\DefaultPin",
+                "mention": "Chatom\\Mentions\\Internal\\Models\\DefaultMention",
+                "receipt": "Chatom\\Operations\\Internal\\Models\\IdempotencyReceipt",
+                "outbox": "Chatom\\Outbox\\Internal\\Models\\OutboxMessage"
+            },
             "doc": ""
         },
         {
             "path": "chatom.nodes",
-            "type": "array",
+            "type": "map",
             "default": [],
             "doc": ""
         },
         {
-            "path": "chatom.operations",
-            "type": "array",
-            "default": [],
+            "path": "chatom.operations.audit_recorder",
+            "type": "class-string",
+            "default": "Chatom\\Audit\\Internal\\DatabaseAuditRecorder",
+            "doc": "",
+            "parent": "Chatom\\Audit\\Contracts\\AuditRecorder"
+        },
+        {
+            "path": "chatom.operations.signal_recorder",
+            "type": "class-string",
+            "default": "Chatom\\Telemetry\\Internal\\NullSignalRecorder",
+            "doc": "",
+            "parent": "Chatom\\Telemetry\\Contracts\\SignalRecorder"
+        },
+        {
+            "path": "chatom.pagination.default_limit",
+            "type": "int",
+            "default": 50,
+            "doc": "",
+            "min": 1,
+            "max": 1000
+        },
+        {
+            "path": "chatom.pagination.max_limit",
+            "type": "int",
+            "default": 100,
+            "doc": "",
+            "min": 1,
+            "max": 1000
+        },
+        {
+            "path": "chatom.pipeline.send_message",
+            "type": "list<class-string>",
+            "default": [
+                "Chatom\\Messages\\Internal\\Pipeline\\ValidateContent",
+                "Chatom\\Messages\\Internal\\Pipeline\\NormalizeContent",
+                "Chatom\\Messages\\Internal\\Pipeline\\ParseMentions",
+                "Chatom\\Messages\\Internal\\Pipeline\\AuthorizeSender",
+                "Chatom\\Messages\\Internal\\Pipeline\\ApplyContentFilters",
+                "Chatom\\Messages\\Internal\\Pipeline\\EnforceRateLimit",
+                "Chatom\\Messages\\Internal\\Pipeline\\PersistMessage",
+                "Chatom\\Messages\\Internal\\Pipeline\\PersistMentions",
+                "Chatom\\Messages\\Internal\\Pipeline\\PersistExtensionNodeState",
+                "Chatom\\Messages\\Internal\\Pipeline\\BroadcastMessage",
+                "Chatom\\Messages\\Internal\\Pipeline\\RecordOutboxEvent",
+                "Chatom\\Messages\\Internal\\Pipeline\\NotifyOfflineMembers"
+            ],
+            "doc": "",
+            "parent": "Chatom\\Messages\\Contracts\\MessagePipe"
+        },
+        {
+            "path": "chatom.presence.heartbeat_ttl",
+            "type": "int",
+            "default": 30,
+            "doc": "",
+            "min": 1,
+            "max": 3600
+        },
+        {
+            "path": "chatom.presence.typing_ttl",
+            "type": "int",
+            "default": 5,
+            "doc": "",
+            "min": 1,
+            "max": 600
+        },
+        {
+            "path": "chatom.route.middleware",
+            "type": "list<string>",
+            "default": [
+                "api"
+            ],
             "doc": ""
         },
         {
-            "path": "chatom.pagination",
-            "type": "array",
-            "default": [],
-            "doc": ""
-        },
-        {
-            "path": "chatom.pipeline",
-            "type": "array",
-            "default": [],
-            "doc": ""
-        },
-        {
-            "path": "chatom.presence",
-            "type": "array",
-            "default": [],
-            "doc": ""
-        },
-        {
-            "path": "chatom.route",
-            "type": "array",
-            "default": [],
-            "doc": ""
+            "path": "chatom.route.prefix",
+            "type": "string",
+            "default": "api/v1/chatom",
+            "doc": "",
+            "pattern": "#^[A-Za-z0-9/_.-]+$#"
         },
         {
             "path": "chatom.spaces",
-            "type": "array",
+            "type": "list<class-string>",
             "default": [],
-            "doc": ""
+            "doc": "",
+            "parent": "Chatom\\Spaces\\ChatSpaceProvider"
         },
         {
             "path": "chatom.table_names",
-            "type": "array",
-            "default": [],
+            "type": "map<string,string>",
+            "default": {
+                "channels": "chatom_channels",
+                "members": "chatom_members",
+                "messages": "chatom_messages",
+                "reactions": "chatom_reactions",
+                "pins": "chatom_pins",
+                "mentions": "chatom_mentions",
+                "receipts": "chatom_receipts",
+                "outbox": "chatom_outbox",
+                "webhook_deliveries": "chatom_webhook_deliveries"
+            },
             "doc": ""
         },
         {

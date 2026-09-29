@@ -354,11 +354,8 @@ it('does NOT broadcast message.read when the channel type has readEvents off', f
     // A custom type identical to messaging but with read events switched off. The
     // subscriber resolves its ChannelTypeRegistry fresh on each dispatch, so
     // rebinding the singleton here is honoured by the fan-out.
-    $registry = ChannelTypeRegistry::fromConfig(config('chatom.channel_types', []));
-    $registry->register(
-        type: 'silent-reads',
-        definition: (new ChannelTypeDefinition)->with(readEvents: false),
-    );
+    $registry = channelTypesFixture(config('chatom.channel_types', []));
+    $registry = channelTypeRegistryFixture($registry, 'silent-reads', (new ChannelTypeDefinition)->with(readEvents: false));
     app()->instance(ChannelTypeRegistry::class, $registry);
 
     $channel = bdeChannel(type: 'silent-reads', memberIds: ['1de9b0a3-0075-ae8c-303e-b420c103c320']);

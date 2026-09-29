@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Spaces;
 
 use Chatom\Attributes\Spi;
+use Chatom\Configuration\Contracts\SettingsLookup;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Models\Message;
+use LogicException;
 
 /**
  * Base class for a chat space provider (D2). A consumer subclasses this and
@@ -17,6 +19,8 @@ use Chatom\Messages\Models\Message;
 #[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 abstract class ChatSpaceProvider
 {
+    private ?SettingsLookup $settings = null;
+
     /**
      * Configure the space for this provider. Implementations set the id via
      * $space->id(...) and any per-space overrides.
@@ -26,9 +30,16 @@ abstract class ChatSpaceProvider
     /**
      * Build the space value object from a fresh builder.
      */
-    public function resolve(): Space
+    public function resolve(SettingsLookup $settings): Space
     {
+        $this->settings = $settings;
+
         return $this->space(new Space);
+    }
+
+    protected function settings(): SettingsLookup
+    {
+        return $this->settings ?? throw new LogicException(static::class.'::settings() is only available while definitions compile.');
     }
 
     /**

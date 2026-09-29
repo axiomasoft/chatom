@@ -12,7 +12,7 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\MessageId;
@@ -48,6 +48,7 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 final readonly class PinService
 {
     public function __construct(
+        private PaginationLimits $pagination,
         private PinRepository $pins,
         private ChannelRepository $channels,
         private SenderAuthorization $authorization,
@@ -207,7 +208,7 @@ final readonly class PinService
         return $this->pins->paginateForChannel(
             channelId: (string) $channel->getKey(),
             cursor: $cursor,
-            limit: $limit ?? Config::paginationDefault(),
+            limit: $limit ?? $this->pagination->defaultLimit,
             space: $this->spaceOf($channel),
         );
     }

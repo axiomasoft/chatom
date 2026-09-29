@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces\Internal\Services;
 
+use Chatom\Configuration\Internal\Settings\MigrationSettings;
 use Chatom\Spaces\Space;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Carbon;
@@ -25,6 +26,7 @@ use InvalidArgumentException;
 final readonly class SpaceMigrationGenerator
 {
     public function __construct(
+        private MigrationSettings $migrations,
         private Filesystem $files,
     ) {}
 
@@ -115,7 +117,7 @@ final readonly class SpaceMigrationGenerator
 
     private function path(): string
     {
-        return config('chatom.migrations.path') ?? database_path('migrations');
+        return $this->migrations->path ?? database_path('migrations');
     }
 
     private function stubPath(): string

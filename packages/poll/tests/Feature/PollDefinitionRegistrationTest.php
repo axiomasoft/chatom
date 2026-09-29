@@ -14,7 +14,7 @@ use Chatom\Poll\PollServiceProvider;
  * Pins the config-path registration of the chatom.poll definition (Slice 7c-php,
  * criterion 8): PollServiceProvider PUSHES its scalar/FQCN config block into
  * chatom.nodes in register(), and the lazily-built ExtensionRegistry hydrates
- * it via ExtensionTypeDefinition::fromArray — so the slug resolves from the registry
+ * it via extensionTypeFixture — so the slug resolves from the registry
  * EXACTLY like a consumer-declared extension, WITHOUT clobbering the in-core presets.
  *
  * No DB needed: this is a container/config-layering assertion only — the shared

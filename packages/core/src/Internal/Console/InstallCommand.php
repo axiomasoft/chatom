@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Internal\Console;
 
+use Chatom\Configuration\Data\IdStrategySettings;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 
@@ -21,6 +22,7 @@ final class InstallCommand extends Command
     protected $description = 'Install chatom: publish config & migrations, choose the id strategy, run migrations';
 
     public function __construct(
+        private readonly IdStrategySettings $ids,
         private readonly Filesystem $files,
     ) {
         parent::__construct();
@@ -61,8 +63,7 @@ final class InstallCommand extends Command
 
     private function askIdStrategy(): string
     {
-        /** @var string $default */
-        $default = config('chatom.ids.default', 'uuid7');
+        $default = $this->ids->default;
 
         /** @var string $choice */
         $choice = $this->choice(

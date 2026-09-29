@@ -26,7 +26,8 @@ beforeEach(function (): void {
     $this->space = (new Space)->id('demo')->tablePrefix('demo_chat');
 
     $registry = new SpaceRegistry;
-    $registry->register($this->space);
+    $registry = spaceRegistryFixture($registry, $this->space);
+    $this->space = $registry->get($this->space->getId());
     app()->instance(SpaceRegistry::class, $registry);
 
     (new SpaceTablesBuilder)->createAll($this->space);
@@ -79,7 +80,8 @@ it('follows an explicit per-space id strategy regardless of the global default',
     $space = (new Space)->id('ulidspace')->tablePrefix('ulidspace_chat')->idStrategy('ulid');
 
     $registry = new SpaceRegistry;
-    $registry->register($space);
+    $registry = spaceRegistryFixture($registry, $space);
+    $space = $registry->get($space->getId());
     app()->instance(SpaceRegistry::class, $registry);
 
     expect((new UlidSpaceChannel)->getKeyType())->toBe('string')

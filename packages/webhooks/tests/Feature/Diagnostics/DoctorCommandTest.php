@@ -113,7 +113,7 @@ it('flags a lease that does not outlive timeout', function (): void {
 });
 
 it('reports a missing space connection in JSON without crashing the remaining diagnostics', function (): void {
-    app(SpaceRegistry::class)->register((new Space)->id('broken')->connection('not_declared'));
+    spaceRegistryFixture(app(SpaceRegistry::class), (new Space)->id('broken')->connection('not_declared'));
 
     expect(Artisan::call('chatom:doctor', ['--space' => 'broken', '--format' => 'json']))->toBe(1);
 

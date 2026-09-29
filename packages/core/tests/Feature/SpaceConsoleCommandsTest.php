@@ -30,6 +30,7 @@ beforeEach(function (): void {
     $this->genDir = sys_get_temp_dir().'/chatom_cmd_'.uniqid('', true);
 
     ChatomConfig::set('chatom.migrations.path', $this->genDir);
+    $this->publishedMigrationsBefore = (new Filesystem)->glob(database_path('migrations').'/*.php');
 });
 
 afterEach(function (): void {
@@ -47,7 +48,7 @@ afterEach(function (): void {
         }
     }
 
-    foreach ($files->glob(database_path('migrations').'/*_create_chatom_*_table.php') as $migration) {
+    foreach (array_diff($files->glob(database_path('migrations').'/*.php'), $this->publishedMigrationsBefore) as $migration) {
         $files->delete($migration);
     }
 });
@@ -61,7 +62,7 @@ function bindRegistry(Space ...$spaces): SpaceRegistry
     $registry = new SpaceRegistry;
 
     foreach ($spaces as $space) {
-        $registry->register($space);
+        $registry = spaceRegistryFixture($registry, $space);
     }
 
     app()->instance(SpaceRegistry::class, $registry);

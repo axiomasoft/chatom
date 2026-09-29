@@ -5,11 +5,9 @@ declare(strict_types=1);
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
-use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Diagnostics\Internal\Services\ConfigurationDiagnostics;
-use Chatom\Documents\ExtensionRegistry;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 
@@ -19,7 +17,7 @@ function capabilityMatrixConfig(array $overlay = []): array
 }
 
 it('maps attachments to disabled, enabled, or misconfigured from compiled inputs only', function (): void {
-    $nodes = ExtensionRegistry::fromConfig(config('chatom.nodes', []));
+    $nodes = extensionsFixture(config('chatom.nodes', []));
 
     $disabled = CapabilityCompiler::forSpace(
         spaceId: 'd',
@@ -49,7 +47,7 @@ it('maps attachments to disabled, enabled, or misconfigured from compiled inputs
     expect($defaultOff->state(Capability::Attachments))->toBe(CapabilityState::Disabled);
 
     $registry = new SpaceRegistry;
-    $registry->register((new Space)->id('bad')->feature('attachments', true));
+    $registry = spaceRegistryFixture($registry, (new Space)->id('bad')->feature('attachments', true));
 
     expect(fn () => CapabilityCompiler::compile(
         spaces: $registry,
@@ -67,9 +65,9 @@ it('includes capability posture in the compiled digest generation', function ():
 });
 
 it('emits stable CAP-* diagnostics for disabled capabilities without I/O', function (): void {
-    $nodes = ExtensionRegistry::fromConfig(config('chatom.nodes', []));
+    $nodes = extensionsFixture(config('chatom.nodes', []));
     $registry = new SpaceRegistry;
-    $registry->register((new Space)->id('bare')->feature('attachments', false));
+    $registry = spaceRegistryFixture($registry, (new Space)->id('bare')->feature('attachments', false));
 
     $capabilities = CapabilityCompiler::compile(
         spaces: $registry,
@@ -82,10 +80,7 @@ it('emits stable CAP-* diagnostics for disabled capabilities without I/O', funct
         schema: [],
         unsafePaths: [],
         spaces: $registry,
-        channelTypes: ChannelTypeRegistry::fromConfig(config('chatom.channel_types', [])),
-        nodes: $nodes,
         capabilities: $capabilities,
-        drivers: [],
         digest: 'diagnostics-fixture',
     );
 

@@ -9,7 +9,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Internal\Settings\PresenceSettings;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Realtime\Events\PresenceChanged;
@@ -30,6 +30,7 @@ use Illuminate\Support\Collection;
 final readonly class PresenceService
 {
     public function __construct(
+        private PresenceSettings $settings,
         private PresenceStore $presence,
         private ChannelRepository $channels,
         private Dispatcher $events,
@@ -46,7 +47,7 @@ final readonly class PresenceService
 
         $wasOnline = $this->presence->exists($key);
 
-        $this->presence->touch(key: $key, ttlSeconds: Config::presenceTtl('heartbeat'));
+        $this->presence->touch(key: $key, ttlSeconds: $this->settings->heartbeatTtl);
 
         if (! $wasOnline) {
             $this->events->dispatch(new PresenceChanged(actor: $this->actors->refOf($actor), online: true));

@@ -169,6 +169,46 @@ final readonly class JournalingConfigReader implements ConfigReader
         return $value;
     }
 
+    public function stringListMap(string $key, array $default = [], ?array $allowedKeys = null, ?array $allowedValues = null, string $doc = ''): array
+    {
+        $value = $this->take($key, 'map<list<string>>', $default, $doc, ['allowed_keys' => $allowedKeys, 'allowed' => $allowedValues]);
+
+        if ($value === null) {
+            return $default;
+        }
+
+        if (! is_array($value) || ($value !== [] && array_is_list($value))) {
+            return $this->wrong($key, 'must be a map of string lists', $value, $default);
+        }
+        $out = [];
+        foreach ($value as $name => $items) {
+            if (! is_string($name) || $name === '' || ($allowedKeys !== null && ! in_array($name, $allowedKeys, true))) {
+                $this->fail($key.'.'.$name, 'unknown map key ['.$name.']');
+
+                continue;
+            }
+
+            if (! is_array($items) || ! array_is_list($items)) {
+                $this->fail($key.'.'.$name, 'must be a list of strings');
+
+                continue;
+            }
+            $valid = true;
+            foreach ($items as $index => $item) {
+                if (! is_string($item) || $item === '' || ($allowedValues !== null && ! in_array($item, $allowedValues, true))) {
+                    $this->fail($key.'.'.$name.'.'.$index, 'must be a non-empty allowed string');
+                    $valid = false;
+                }
+            }
+
+            if ($valid) {
+                $out[$name] = $items;
+            }
+        }
+
+        return $out;
+    }
+
     public function intList(string $key, array $default, int $min, int $max, bool $nonEmpty = true, string $doc = ''): array
     {
         $value = $this->take($key, 'list<int>', $default, $doc, ['min' => $min, 'max' => $max, 'non_empty' => $nonEmpty]);

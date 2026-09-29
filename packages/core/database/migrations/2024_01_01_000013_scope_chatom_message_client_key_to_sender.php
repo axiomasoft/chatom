@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Spaces\Space;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -45,7 +45,7 @@ return new class extends Migration
 
     private function messagesTable(): string
     {
-        return (new Space)->id('default')->table('messages');
+        return app(SpaceRegistry::class)->default()->table('messages');
     }
 
     /**

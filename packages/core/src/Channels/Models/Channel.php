@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Channels\Models;
 
 use Chatom\Attributes\Spi;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
 use Chatom\Pins\Models\Pin;
@@ -55,7 +55,7 @@ abstract class Channel extends Model
 
     protected static function configuredModelClass(): string
     {
-        $class = Config::model('channel');
+        $class = static::chatomSettings(StorageSettings::class)->model('channel');
         assert(is_a($class, self::class, true));
 
         return $class;
@@ -63,7 +63,7 @@ abstract class Channel extends Model
 
     public function getTable(): string
     {
-        return $this->table ?? Config::table('channels');
+        return $this->table ?? static::chatomSettings(StorageSettings::class)->table('channels');
     }
 
     /**
@@ -72,7 +72,7 @@ abstract class Channel extends Model
     public function members(): HasMany
     {
         /** @var class-string<ChannelMember> $related */
-        $related = Config::model('member');
+        $related = static::chatomSettings(StorageSettings::class)->model('member');
 
         return $this->hasMany(related: $related, foreignKey: 'channel_id');
     }
@@ -83,7 +83,7 @@ abstract class Channel extends Model
     public function messages(): HasMany
     {
         /** @var class-string<Message> $related */
-        $related = Config::model('message');
+        $related = static::chatomSettings(StorageSettings::class)->model('message');
 
         return $this->hasMany(related: $related, foreignKey: 'channel_id');
     }
@@ -94,7 +94,7 @@ abstract class Channel extends Model
     public function pins(): HasMany
     {
         /** @var class-string<Pin> $related */
-        $related = Config::model('pin');
+        $related = static::chatomSettings(StorageSettings::class)->model('pin');
 
         return $this->hasMany(related: $related, foreignKey: 'channel_id');
     }

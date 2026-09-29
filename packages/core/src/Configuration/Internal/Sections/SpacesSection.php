@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Configuration\Internal\Sections;
+
+use Chatom\Configuration\Contracts\ConfigReader;
+use Chatom\Configuration\Contracts\ConfigSection;
+use Chatom\Configuration\Internal\Settings\SpaceProviders;
+use Chatom\Spaces\ChatSpaceProvider;
+use Chatom\Spaces\Internal\DefaultSpaceProvider;
+
+final class SpacesSection implements ConfigSection
+{
+    public function key(): string
+    {
+        return 'chatom';
+    }
+
+    public function settingsClass(): string
+    {
+        return SpaceProviders::class;
+    }
+
+    public function compile(ConfigReader $config): SpaceProviders
+    {
+        return new SpaceProviders($config->className('default_space', DefaultSpaceProvider::class, ChatSpaceProvider::class), $config->classList('spaces', [], ChatSpaceProvider::class));
+    }
+}

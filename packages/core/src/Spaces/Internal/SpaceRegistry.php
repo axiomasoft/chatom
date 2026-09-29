@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces\Internal;
 
-use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Space;
 
@@ -21,16 +20,6 @@ final class SpaceRegistry
      * @param  array<string, Space>  $spaces
      */
     public function __construct(private array $spaces = []) {}
-
-    public function register(Space $space): void
-    {
-        $this->spaces[$space->getId()] = $space;
-    }
-
-    public function registerProvider(ChatSpaceProvider $provider): void
-    {
-        $this->register($provider->resolve());
-    }
 
     public function get(string $name): Space
     {

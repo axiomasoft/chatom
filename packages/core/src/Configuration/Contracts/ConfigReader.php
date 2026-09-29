@@ -66,6 +66,14 @@ interface ConfigReader
     public function stringMap(string $key, array $default, string $doc = ''): array;
 
     /**
+     * @param  array<string, list<string>>  $default
+     * @param  list<string>|null  $allowedKeys
+     * @param  list<string>|null  $allowedValues
+     * @return array<string, list<string>>
+     */
+    public function stringListMap(string $key, array $default = [], ?array $allowedKeys = null, ?array $allowedValues = null, string $doc = ''): array;
+
+    /**
      * @param  array<string, int>  $default
      * @param  list<string>|null  $allowedKeys
      * @return array<string, int>

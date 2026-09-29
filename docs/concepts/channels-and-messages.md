@@ -175,7 +175,7 @@ $message->attachments(); // HasMany<Attachment>
 
 When the client supplies a `client_message_id`, the send is one space receipt. The receipt key is the space, the actor, `message.send`, the channel target, and that client key. The fingerprint is version 1 of the normalized intent and is not part of the key. The same key and fingerprint return the committed message. A different fingerprint or fingerprint version conflicts and writes nothing. Another actor using the same client key is a different receipt.
 
-A retry checks current membership before it returns a body. A removed member gets the same membership denial as a new send, and the message stays. A soft-deleted message is returned as a content-free frame: the id remains, the body does not, and the retry does not restore the text. After a purge the receipt stays and the retry is not found; it does not create another message. There is no receipt TTL. `idempotency.ttl` does not free the key.
+A retry checks current membership before it returns a body. A removed member gets the same membership denial as a new send, and the message stays. A soft-deleted message is returned as a content-free frame: the id remains, the body does not, and the retry does not restore the text. After a purge the receipt stays and the retry is not found; it does not create another message. There is no receipt TTL.
 
 The messages table also has a unique `(channel_id, sender_id, client_message_id)` index. That index is not the receipt.
 

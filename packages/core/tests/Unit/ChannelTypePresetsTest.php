@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Internal\ChannelTypePresets;
@@ -14,7 +13,7 @@ use Chatom\Members\Enums\MemberRole;
 |--------------------------------------------------------------------------
 |
 | The end-to-end grant matrices of the three defaults are already pinned by
-| ChannelTypesTest through ChannelTypeRegistry::fromConfig. Here we pin the NEW
+| ChannelTypesTest through channelTypesFixture. Here we pin the NEW
 | seams: the typed presets map itself and the registry merge semantics over it.
 */
 
@@ -73,12 +72,12 @@ it('resolves allows() through the enum on a typed support preset', function (): 
 
 /*
 |--------------------------------------------------------------------------
-| ChannelTypeRegistry::fromConfig() — merge over the typed presets (Unit R2)
+| channelTypesFixture() — merge over the typed presets (Unit R2)
 |--------------------------------------------------------------------------
 */
 
 it('yields exactly the three typed defaults for an empty config', function (): void {
-    $registry = ChannelTypeRegistry::fromConfig([]);
+    $registry = channelTypesFixture([]);
     $presets = ChannelTypePresets::definitions();
 
     expect(array_keys($registry->all()))->toBe(['messaging', 'team', 'support']);
@@ -92,7 +91,7 @@ it('yields exactly the three typed defaults for an empty config', function (): v
 });
 
 it('replaces a per-type preset wholesale rather than merging it', function (): void {
-    $registry = ChannelTypeRegistry::fromConfig([
+    $registry = channelTypesFixture([
         'messaging' => [
             'slow_mode_seconds' => 9,
             'grants' => [
@@ -115,7 +114,7 @@ it('replaces a per-type preset wholesale rather than merging it', function (): v
 });
 
 it('leaves untouched types as their typed defaults during a per-type override', function (): void {
-    $registry = ChannelTypeRegistry::fromConfig([
+    $registry = channelTypesFixture([
         'messaging' => [
             'slow_mode_seconds' => 9,
             'grants' => [
@@ -133,7 +132,7 @@ it('leaves untouched types as their typed defaults during a per-type override', 
 });
 
 it('adds a custom config-only type alongside the three typed defaults', function (): void {
-    $registry = ChannelTypeRegistry::fromConfig([
+    $registry = channelTypesFixture([
         'vip' => [
             'slow_mode_seconds' => 3,
             'grants' => [

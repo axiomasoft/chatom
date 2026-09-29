@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Pipeline;
 
+use Chatom\Configuration\Internal\Settings\ContentFilterSettings;
 use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
@@ -16,13 +17,15 @@ use Closure;
  * insensitive substring match); a no-op when empty. Heavier automod (ML
  * classifiers, external APIs) is a driver concern, not a config flag (F4).
  */
-final class ApplyContentFilters implements MessagePipe
+final readonly class ApplyContentFilters implements MessagePipe
 {
+    public function __construct(private ContentFilterSettings $filters) {}
+
     public function handle(MessagePipeData $data, Closure $next): mixed
     {
         $data = SendMessageInput::fromPipe($data);
         /** @var array<int, string> $blocklist */
-        $blocklist = config('chatom.content_filters.blocklist', []);
+        $blocklist = $this->filters->blocklist;
 
         if ($blocklist === []) {
             return $next($data);

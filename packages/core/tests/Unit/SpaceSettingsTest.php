@@ -49,15 +49,12 @@ it('returns the space value for a key set via setting()', function (): void {
     expect($space->settingValue('messages.max_length'))->toBe(10);
 });
 
-it('falls back to the global chatom config when the space has no override', function (): void {
-    // No space override for messages.max_length => the global config default wins.
-    expect((new Space)->settingValue('messages.max_length'))->toBe(4000)
-        ->and((new Space)->settingValue('messages.max_length'))->toBe(config('chatom.messages.max_length'));
+it('returns null rather than reading global config when no override is set', function (): void {
+    expect((new Space)->settingValue('messages.max_length'))->toBeNull();
 });
 
-it('falls back to the passed default when neither space nor config has the key', function (): void {
-    // A key absent from both the space AND chatom.* config => the explicit default.
-    expect((new Space)->settingValue('totally.unknown.key', 'fallback'))->toBe('fallback');
+it('allows callers to choose a typed fallback for an absent override', function (): void {
+    expect((new Space)->settingValue('totally.unknown.key') ?? 'fallback')->toBe('fallback');
 });
 
 it('returns null from settingValue() when nothing resolves and no default is given', function (): void {

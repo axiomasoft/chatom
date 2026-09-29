@@ -168,7 +168,7 @@ function attachmentChannelWithMember(
 function attachmentRegisterDefaultSpace(callable $mutate): void
 {
     $registry = new SpaceRegistry;
-    $registry->register($mutate((new DefaultSpaceProvider)->resolve()));
+    $registry = spaceRegistryFixture($registry, $mutate((new DefaultSpaceProvider)->space(new Space)));
 
     app()->instance(SpaceRegistry::class, $registry);
     app()->instance(

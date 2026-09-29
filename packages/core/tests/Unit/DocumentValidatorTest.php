@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\Services\DocumentValidator;
@@ -19,7 +20,7 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
  */
 function documentValidator(): DocumentValidator
 {
-    return new DocumentValidator;
+    return new DocumentValidator(limits: app(MessageLimits::class));
 }
 
 /**
@@ -437,7 +438,7 @@ it('rejects a document exceeding the configured node ceiling', function (): void
     // Many small inline nodes cross max_nodes while the byte bound is set
     // effectively non-limiting, so the rejection is on node count, not size.
     ChatomConfig::set('chatom.messages.max_nodes', 10);
-    ChatomConfig::set('chatom.messages.max_content_bytes', 0);
+    ChatomConfig::set('chatom.messages.max_content_bytes', 16777216);
 
     $inline = [];
 
@@ -499,11 +500,11 @@ it('rejects an oversized document on SIZE before walking node types', function (
     }
 });
 
-it('accepts a large node count when the node bound is disabled with 0', function (): void {
-    // 0 disables the node ceiling; the byte bound is also disabled so the only
-    // thing under test is that the node counter does not reject.
-    ChatomConfig::set('chatom.messages.max_nodes', 0);
-    ChatomConfig::set('chatom.messages.max_content_bytes', 0);
+it('accepts a large node count when the node bound is explicitly disabled with unsafe_unbounded', function (): void {
+    // The explicit unsafe switch disables the node and byte ceilings.
+    ChatomConfig::set('chatom.messages.max_nodes', 100);
+    ChatomConfig::set('chatom.messages.unsafe_unbounded', true);
+    ChatomConfig::set('chatom.messages.max_content_bytes', 16777216);
 
     $inline = [];
 
@@ -516,12 +517,10 @@ it('accepts a large node count when the node bound is disabled with 0', function
     ]));
 })->throwsNoExceptions();
 
-it('accepts an oversized document when the byte bound is disabled with 0', function (): void {
-    // 0 disables the byte ceiling; a document far larger than the default 65536
+it('accepts an oversized document when the byte bound is explicitly disabled with unsafe_unbounded', function (): void {
+    // The explicit unsafe switch disables the byte ceiling; a document larger than 65536
     // passes the size guard (node bound also disabled to isolate the byte path).
-    ChatomConfig::set('chatom.messages.max_nodes', 0);
-    ChatomConfig::set('chatom.messages.max_content_bytes', 0);
-
+    ChatomConfig::set('chatom.messages.unsafe_unbounded', true);
     documentValidator()->validate(validatorDocOf([
         ['type' => 'paragraph', 'content' => [
             ['type' => 'text', 'text' => str_repeat('a', 200000)],

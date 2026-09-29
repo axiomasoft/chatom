@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Internal\Settings\MigrationSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Spaces\Internal\Services\SpaceMigrationGenerator;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -35,7 +36,7 @@ afterEach(function (): void {
 it('generates a timestamped migration file in the configured temp path', function (): void {
     $space = (new Space)->id('gen')->tablePrefix('genspace');
 
-    $path = (new SpaceMigrationGenerator(new Filesystem))->generate($space);
+    $path = (new SpaceMigrationGenerator(files: new Filesystem, migrations: app(MigrationSettings::class)))->generate($space);
 
     expect($path)->toBeString()
         ->and(is_file($path))->toBeTrue()
@@ -46,7 +47,7 @@ it('generates a timestamped migration file in the configured temp path', functio
 it('writes a syntactically valid PHP migration file', function (): void {
     $space = (new Space)->id('gen')->tablePrefix('genspace');
 
-    $path = (new SpaceMigrationGenerator(new Filesystem))->generate($space);
+    $path = (new SpaceMigrationGenerator(files: new Filesystem, migrations: app(MigrationSettings::class)))->generate($space);
 
     // php -l proves the generated file parses without a fatal error.
     exec(escapeshellarg(PHP_BINARY).' -l '.escapeshellarg($path).' 2>&1', $output, $exitCode);
@@ -64,7 +65,7 @@ it('writes a syntactically valid PHP migration file', function (): void {
 it('substitutes the space prefix into the generated filename', function (): void {
     $space = (new Space)->id('support')->tablePrefix('support_chat');
 
-    $path = (new SpaceMigrationGenerator(new Filesystem))->generate($space);
+    $path = (new SpaceMigrationGenerator(files: new Filesystem, migrations: app(MigrationSettings::class)))->generate($space);
 
     expect(basename($path))->toEndWith('_create_support_chat_chat_tables.php');
 });
@@ -72,14 +73,14 @@ it('substitutes the space prefix into the generated filename', function (): void
 it('rejects a prefix-less default-style space', function (): void {
     $space = (new Space)->id('default');
 
-    expect(fn (): string => (new SpaceMigrationGenerator(new Filesystem))->generate($space))
+    expect(fn (): string => (new SpaceMigrationGenerator(files: new Filesystem, migrations: app(MigrationSettings::class)))->generate($space))
         ->toThrow(InvalidArgumentException::class);
 });
 
 it('refuses to overwrite an existing migration without force', function (): void {
     $space = (new Space)->id('gen')->tablePrefix('genspace');
 
-    $generator = new SpaceMigrationGenerator(new Filesystem);
+    $generator = new SpaceMigrationGenerator(files: new Filesystem, migrations: app(MigrationSettings::class));
     $generator->generate($space);
 
     expect(fn (): string => $generator->generate($space))
@@ -89,7 +90,7 @@ it('refuses to overwrite an existing migration without force', function (): void
 it('overwrites an existing migration when force is passed', function (): void {
     $space = (new Space)->id('gen')->tablePrefix('genspace');
 
-    $generator = new SpaceMigrationGenerator(new Filesystem);
+    $generator = new SpaceMigrationGenerator(files: new Filesystem, migrations: app(MigrationSettings::class));
     $generator->generate($space);
 
     $path = $generator->generate($space, force: true);
@@ -113,10 +114,10 @@ it('builds and tears down the prefixed schema through the loaded generated migra
 
     // Register the space and bind the registry the generated file resolves from.
     $registry = new SpaceRegistry;
-    $registry->register($space);
+    $registry = spaceRegistryFixture($registry, $space);
     app()->instance(SpaceRegistry::class, $registry);
 
-    $path = (new SpaceMigrationGenerator(new Filesystem))->generate($space);
+    $path = (new SpaceMigrationGenerator(files: new Filesystem, migrations: app(MigrationSettings::class)))->generate($space);
 
     $migration = require $path;
 

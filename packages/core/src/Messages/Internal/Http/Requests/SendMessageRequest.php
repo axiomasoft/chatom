@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Http\Requests;
 
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Http\Requests\ChatomFormRequest;
 use Chatom\Messages\Enums\MessageType;
@@ -64,14 +64,16 @@ final class SendMessageRequest extends ChatomFormRequest
      * Bound the serialized (JSON-encoded) size of the `content` payload at the
      * HTTP edge so an oversized body is turned away before it reaches the pipeline
      * (the ValidateContent/DocumentValidator byte bound is the authoritative
-     * server-side guard; this is the early, cheap rejection). 0 disables.
+     * server-side guard; this is the early, cheap rejection). Disabling it
+     * requires the explicit unsafe switch.
      */
     private function contentSizeRule(): Closure
     {
         return function (string $attribute, mixed $value, Closure $fail): void {
-            $max = Config::messagesMaxContentBytes();
+            $limits = $this->container->make(MessageLimits::class);
+            $max = $limits->maxContentBytes;
 
-            if ($max <= 0 || ! is_array($value)) {
+            if ($limits->unbounded || ! is_array($value)) {
                 return;
             }
 

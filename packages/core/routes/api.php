@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Channels\Internal\Http\Controllers\ChannelController;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Internal\Settings\RouteSettings;
 use Chatom\Documents\Internal\Http\Controllers\ExtensionActionController;
 use Chatom\Mentions\Internal\Http\Controllers\MentionController;
 use Chatom\Messages\Internal\Http\Controllers\MessageController;
@@ -24,8 +24,10 @@ use Illuminate\Support\Facades\Route;
 | through Resources.
 */
 
-Route::prefix(Config::routePrefix())
-    ->middleware([...Config::routeMiddleware(), 'chatom.user'])
+$settings = app(RouteSettings::class);
+
+Route::prefix($settings->prefix)
+    ->middleware([...$settings->middleware, 'chatom.user'])
     ->name('chatom.')
     ->group(function (): void {
         // Channels

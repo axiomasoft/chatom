@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Internal\Console;
 
+use Chatom\Configuration\Internal\Settings\MigrationSettings;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
@@ -54,6 +55,7 @@ final class MakeExtensionCommand extends Command
     private const string FRAMEWORK_VENDOR = 'chatom';
 
     public function __construct(
+        private readonly MigrationSettings $migrations,
         private readonly Filesystem $files,
     ) {
         parent::__construct();
@@ -439,7 +441,7 @@ final class MakeExtensionCommand extends Command
 
     private function migrationPath(): string
     {
-        return config('chatom.migrations.path') ?? database_path('migrations');
+        return $this->migrations->path ?? database_path('migrations');
     }
 
     private function stubPath(string $name): string

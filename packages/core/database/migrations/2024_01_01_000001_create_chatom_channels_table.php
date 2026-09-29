@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Illuminate\Database\Migrations\Migration;
 
@@ -26,6 +27,6 @@ return new class extends Migration
 
     private function space(): Space
     {
-        return (new Space)->id('default');
+        return app(SpaceRegistry::class)->default();
     }
 };

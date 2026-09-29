@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Internal\Contract;
 
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\PaginationLimits;
+use Illuminate\Container\Container;
 use Illuminate\Http\Request;
 
 /**
@@ -20,7 +21,7 @@ final class PaginationQuery
         }
 
         $limit = $request->input('limit');
-        $max = Config::paginationMax();
+        $max = Container::getInstance()->make(PaginationLimits::class)->maxLimit;
 
         if (is_int($limit)) {
             if ($limit < 1 || $limit > $max) {

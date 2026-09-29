@@ -242,11 +242,8 @@ it('fans NEITHER event when re-marking a pre-seeded held position (no transition
 it('fans NEITHER message.read NOR viewer.read when the type has readEvents off', function (): void {
     $spy = registerViewerSpy();
 
-    $registry = ChannelTypeRegistry::fromConfig(config('chatom.channel_types', []));
-    $registry->register(
-        type: 'silent-reads',
-        definition: (new ChannelTypeDefinition)->with(readEvents: false),
-    );
+    $registry = channelTypesFixture(config('chatom.channel_types', []));
+    $registry = channelTypeRegistryFixture($registry, 'silent-reads', (new ChannelTypeDefinition)->with(readEvents: false));
     app()->instance(ChannelTypeRegistry::class, $registry);
 
     $channel = vrChannel(type: 'silent-reads', memberIds: ['1de9b0a3-0075-ae8c-303e-b420c103c320']);

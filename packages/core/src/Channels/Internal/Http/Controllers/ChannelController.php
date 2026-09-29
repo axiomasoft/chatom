@@ -18,7 +18,7 @@ use Chatom\Channels\Internal\Http\Resources\ChannelResource;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Internal\Views\ChannelViewMapper;
 use Chatom\Channels\Models\Channel;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Http\Internal\Controllers\Controller;
 use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Members\Internal\Http\Requests\AddMemberRequest;
@@ -40,6 +40,7 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 final class ChannelController extends Controller
 {
     public function __construct(
+        private readonly PaginationLimits $pagination,
         private readonly ChannelService $channels,
         private readonly SpacePolicyResolver $policies,
         private readonly ChannelViewMapper $views,
@@ -59,7 +60,7 @@ final class ChannelController extends Controller
                 space: $this->space($request),
                 includeArchived: $request->boolean('include_archived'),
                 cursor: $this->cursor($request, $this->listScope($request, 'channels', (string) $this->actor($request)->getChatomId())),
-                limit: $this->paginationLimit($request) ?? Config::paginationDefault(),
+                limit: $this->paginationLimit($request) ?? $this->pagination->defaultLimit,
             ),
         );
 

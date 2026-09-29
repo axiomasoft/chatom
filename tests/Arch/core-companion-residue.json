@@ -2,6 +2,12 @@
   "schema": "chatom-core-residue/v1",
   "entries": [
     {
+      "path": "packages/core/src/Configuration/Internal/Sections/StorageSection.php",
+      "pattern": "~^'webhook_deliveries' => 'chatom_webhook_deliveries',$~",
+      "max": 1,
+      "owner": "PLAN3.P08.2"
+    },
+    {
       "path": "packages/core/src/Capabilities/Enums/Capability.php",
       "pattern": "~^(?:case Attachments \\= 'attachments';)$~",
       "max": 1,
@@ -21,7 +27,7 @@
     },
     {
       "path": "packages/core/src/Channels/Data/ChannelTypeDefinition.php",
-      "pattern": "~^(?:\\?bool \\$attachments \\= null,|attachments\\: \\$attachments \\?\\? \\$this\\-\\>attachments,|attachments\\: \\(bool\\) \\(\\$config\\['attachments'\\] \\?\\? true\\),|public bool \\$attachments \\= true,)$~",
+      "pattern": "~^(?:\\?bool \\$attachments \\= null,|attachments\\: \\$attachments \\?\\? \\$this\\-\\>attachments,|attachments\\: \\$config\\-\\>bool\\('attachments', true\\),|public bool \\$attachments \\= true,)$~",
       "max": 4,
       "owner": "PLAN3.P08.1"
     },

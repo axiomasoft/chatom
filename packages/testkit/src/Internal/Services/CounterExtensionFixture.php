@@ -7,6 +7,7 @@ namespace Chatom\Testkit\Internal\Services;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Space;
 use Illuminate\Support\Facades\Schema;
 
@@ -43,15 +44,18 @@ final class CounterExtensionFixture
     }
 
     /**
-     * Push the kind onto the container-bound ExtensionRegistry singleton so the
+     * Rebind an immutable ExtensionRegistry with the fixture kind so the
      * DocumentValidator allowlists it and PersistExtensionNodeState resolves its child
-     * model. (The registry is built from config at boot; the fixture registers
-     * directly on the resolved instance to keep the test independent of config
-     * cache timing.)
+     * model. The fixture replaces the test container binding without mutating
+     * the compiled configuration snapshot.
      */
     public static function register(): void
     {
-        app(ExtensionRegistry::class)->register(definition: self::definition());
+        $registry = app(ExtensionRegistry::class);
+        app()->instance(ExtensionRegistry::class, new ExtensionRegistry([
+            ...$registry->all(),
+            self::SLUG => self::definition(),
+        ]));
     }
 
     public static function migrate(): void
@@ -99,6 +103,6 @@ final class CounterExtensionFixture
 
     private static function space(): Space
     {
-        return (new Space)->id('default');
+        return app(SpaceDefinitions::class)->default();
     }
 }

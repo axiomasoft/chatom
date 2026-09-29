@@ -6,7 +6,9 @@ namespace Chatom\Channels\Data;
 
 use Chatom\Attributes\Spi;
 use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Configuration\Contracts\ConfigReader;
 use Chatom\Members\Enums\MemberRole;
+use Chatom\Messages\Contracts\MessagePipe;
 
 /**
  * Behaviour-and-policy value object for a channel type (ADR-005). Holds ONLY
@@ -46,22 +48,19 @@ final readonly class ChannelTypeDefinition
     }
 
     /**
-     * Hydrate a definition from a plain config array (config-cache safe: scalars,
-     * arrays and strings only). Missing keys fall back to the constructor defaults.
-     *
-     * @param  array<string, mixed>  $config
+     * Compile a definition through the typed reader with aggregate diagnostics.
      */
-    public static function fromArray(array $config): self
+    public static function fromReader(ConfigReader $config): self
     {
         return new self(
-            typingEvents: (bool) ($config['typing_events'] ?? true),
-            readEvents: (bool) ($config['read_events'] ?? true),
-            reactions: (bool) ($config['reactions'] ?? true),
-            threads: (bool) ($config['threads'] ?? false),
-            attachments: (bool) ($config['attachments'] ?? true),
-            slowModeSeconds: (int) ($config['slow_mode_seconds'] ?? 0),
-            grants: $config['grants'] ?? [],
-            extraPipes: $config['extra_pipes'] ?? [],
+            typingEvents: $config->bool('typing_events', true),
+            readEvents: $config->bool('read_events', true),
+            reactions: $config->bool('reactions', true),
+            threads: $config->bool('threads', false),
+            attachments: $config->bool('attachments', true),
+            slowModeSeconds: $config->int('slow_mode_seconds', 0, 0, 86_400),
+            grants: $config->stringListMap('grants', [], array_column(MemberRole::cases(), 'value'), array_column(ChannelAction::cases(), 'value')),
+            extraPipes: $config->classList('extra_pipes', [], MessagePipe::class),
         );
     }
 

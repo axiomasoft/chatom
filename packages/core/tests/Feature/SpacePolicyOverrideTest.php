@@ -108,10 +108,10 @@ function overrideUrl(string $name, array $parameters = []): string
 function registerOverrideSpaces(Space ...$spaces): void
 {
     $registry = new SpaceRegistry;
-    $registry->register((new DefaultSpaceProvider)->resolve());
+    $registry = spaceRegistryFixture($registry, (new DefaultSpaceProvider)->space(new Space));
 
     foreach ($spaces as $space) {
-        $registry->register($space);
+        $registry = spaceRegistryFixture($registry, $space);
     }
 
     app()->instance(SpaceRegistry::class, $registry);

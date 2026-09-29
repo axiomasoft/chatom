@@ -8,7 +8,6 @@ use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
-use Chatom\Configuration\Config;
 use Chatom\Members\Models\ChannelMember;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Carbon;
@@ -101,6 +100,6 @@ final readonly class SenderAuthorization
             return $this->types->get($channelType);
         }
 
-        return ChannelTypeDefinition::fromArray(Config::channelTypes()[$channelType] ?? []);
+        return $this->types->get($channelType);
     }
 }

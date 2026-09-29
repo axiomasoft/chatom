@@ -35,7 +35,8 @@ function registerProbeSpace(?string $idStrategy = null): Space
     }
 
     $registry = new SpaceRegistry;
-    $registry->register($space);
+    $registry = spaceRegistryFixture($registry, $space);
+    $space = $registry->get($space->getId());
     app()->instance(SpaceRegistry::class, $registry);
 
     return $space;

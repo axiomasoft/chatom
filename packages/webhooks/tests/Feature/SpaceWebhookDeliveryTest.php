@@ -32,9 +32,10 @@ it('keeps endpoint, intent, retry, and HTTP acknowledgement on the owning space 
     IsolatedSpaceDatabase::register('a05_webhooks');
     $space = (new Space)->id('audit')->connection('a05_webhooks')->tablePrefix('audit_chat');
     $registry = new SpaceRegistry;
-    $registry->register((new Space)->id('default'));
-    $registry->register($space);
+    $registry = spaceRegistryFixture($registry, (new Space)->id('default'));
+    $registry = spaceRegistryFixture($registry, $space);
     app()->instance(SpaceRegistry::class, $registry);
+    $space = $registry->get('audit');
     (new SpaceTablesBuilder)->createAll($space);
 
     app()->instance(DnsResolver::class, new class implements DnsResolver

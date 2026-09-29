@@ -36,10 +36,10 @@ use Illuminate\Testing\TestResponse;
  *           who may not interact. A granted member still sees the normal
  *           404-unknown / 422-render-only / 200-real behaviour.
  *
- *   FIX 2 — ATOMIC idempotency + EXPLICIT store. A replayed idempotency key never
+ *   FIX 2 — ATOMIC receipt-backed idempotency. A replayed idempotency key never
  *           double-applies (state advances once, ExtensionUpdated fires once); a fresh
- *           key advances again; the guard resolves the store from
- *           chatom.idempotency.store and warns once when it is a non-shared (array) one.
+ *           key advances again. Process-local cache entries are not completed actions;
+ *           the durable receipt owns replay protection.
  *
  *   FIX 3 — EDIT PRESERVES accumulated child state. A counter advanced to a non-initial
  *           state via real actions keeps its accumulated `data` when the message is
@@ -271,13 +271,10 @@ function fixPost(Message $message, string $instanceId, array $body, string $acto
  */
 function fixUngrantedChannelType(): void
 {
-    $registry = ChannelTypeRegistry::fromConfig(config('chatom.channel_types', []));
-    $registry->register(
-        type: 'no-interact',
-        definition: (new ChannelTypeDefinition)->with(grants: [
-            MemberRole::Member->value => [],
-        ]),
-    );
+    $registry = channelTypesFixture(config('chatom.channel_types', []));
+    $registry = channelTypeRegistryFixture($registry, 'no-interact', (new ChannelTypeDefinition)->with(grants: [
+        MemberRole::Member->value => [],
+    ]));
     app()->instance(ChannelTypeRegistry::class, $registry);
 }
 
@@ -437,7 +434,6 @@ it('does not double-apply a replayed idempotency key and fires ExtensionUpdated 
 
 it('keeps dedup on the receipt when the configured cache store is a process-local array', function (): void {
     config()->set('cache.stores.chatom_idem', ['driver' => 'array', 'serialize' => false]);
-    ChatomConfig::set('chatom.idempotency.store', 'chatom_idem');
     cache()->store('chatom_idem')->put('preclaimed', true);
 
     $sender = fixActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
@@ -462,7 +458,6 @@ it('keeps dedup on the receipt when the configured cache store is a process-loca
 it('does not treat a cache entry as a completed action', function (): void {
     $store = 'chatom_idem_warn_'.uniqid();
     config()->set("cache.stores.{$store}", ['driver' => 'array', 'serialize' => false]);
-    ChatomConfig::set('chatom.idempotency.store', $store);
     cache()->store($store)->forever('ext-action-claim', true);
 
     $sender = fixActor('717982dd-6ff5-72fd-8e4c-2d9ceb205148');

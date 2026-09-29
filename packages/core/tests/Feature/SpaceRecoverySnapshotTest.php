@@ -52,8 +52,9 @@ it('reads a registered non-default space on its own connection and clears after 
     $space = (new Space)->id('audit')->connection('a05_recovery')->tablePrefix('audit_chat')
         ->features(['reactions' => false, 'pins' => false]);
     $registry = new SpaceRegistry;
-    $registry->register((new Space)->id('default'));
-    $registry->register($space);
+    $registry = spaceRegistryFixture($registry, (new Space)->id('default'));
+    $registry = spaceRegistryFixture($registry, $space);
+    $space = $registry->get($space->getId());
     app()->instance(SpaceRegistry::class, $registry);
     (new SpaceTablesBuilder)->createAll($space);
 

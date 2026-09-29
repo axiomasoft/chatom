@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Spaces\Internal\Console;
 
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Models\Mention;
 use Chatom\Messages\Models\Message;
@@ -55,6 +56,7 @@ final class MakeSpaceCommand extends Command
     ];
 
     public function __construct(
+        private readonly IdStrategySettings $ids,
         private readonly Filesystem $files,
     ) {
         parent::__construct();
@@ -279,7 +281,7 @@ final class MakeSpaceCommand extends Command
 
         return $id !== null && $id !== ''
             ? $id
-            : (string) config('chatom.ids.default', 'uuid7');
+            : $this->ids->default;
     }
 
     private function printNextSteps(string $studly, string $id): void

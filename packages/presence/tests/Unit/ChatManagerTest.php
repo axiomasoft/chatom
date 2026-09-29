@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Chatom\ChatManager;
+use Chatom\Configuration\Data\DriverSettings;
+use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Messages\Internal\Drivers\NullSearchDriver;
 use Chatom\Notifications\Internal\Drivers\NullPushDriver;
@@ -14,7 +16,7 @@ use Chatom\Storage\Internal\Drivers\NullStorageDriver;
 
 function makeChatManager(): ChatManager
 {
-    return new ChatManager(app());
+    return new ChatManager(container: app(), drivers: app(DriverSettings::class));
 }
 
 it('resolves the null broadcast driver by explicit name', function (): void {
@@ -131,4 +133,4 @@ it('fails fast when no driver is configured for the type', function (): void {
     ChatomConfig::set('chatom.drivers.broadcast', '');
 
     makeChatManager()->broadcastDriver();
-})->throws(InvalidArgumentException::class, 'No chatom [broadcast] driver configured');
+})->throws(InvalidConfigurationException::class, 'chatom.drivers.broadcast: must not be empty');

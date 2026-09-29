@@ -383,10 +383,9 @@
             "methods": {
                 "__construct": "__construct(array $types = [])",
                 "all": "all(): array",
-                "fromConfig": "static fromConfig(array $types): \\self",
                 "get": "get(string $type): \\Chatom\\Channels\\Data\\ChannelTypeDefinition",
                 "has": "has(string $type): bool",
-                "register": "register(string $type, \\Chatom\\Channels\\Data\\ChannelTypeDefinition $definition): void"
+                "withPresets": "static withPresets(array $types): \\self"
             }
         },
         "Chatom\\Channels\\Contracts\\ChannelLookup": {
@@ -473,7 +472,7 @@
             "methods": {
                 "__construct": "__construct(bool $typingEvents = true, bool $readEvents = true, bool $reactions = true, bool $threads = false, bool $attachments = true, int $slowModeSeconds = 0, array $grants = [], array $extraPipes = [])",
                 "allows": "allows(\\Chatom\\Members\\Enums\\MemberRole $role, \\Chatom\\Channels\\Enums\\ChannelAction|string $action): bool",
-                "fromArray": "static fromArray(array $config): \\self",
+                "fromReader": "static fromReader(\\Chatom\\Configuration\\Contracts\\ConfigReader $config): \\self",
                 "with": "with(?bool $typingEvents = null, ?bool $readEvents = null, ?bool $reactions = null, ?bool $threads = null, ?bool $attachments = null, ?int $slowModeSeconds = null, ?array $grants = null, ?array $extraPipes = null): \\self"
             }
         },
@@ -806,6 +805,7 @@
                 "casts": "protected casts(): array",
                 "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
                 "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
+                "chatomSettings": "protected static chatomSettings(string $class): object",
                 "concreteModelClass": "protected static concreteModelClass(): string",
                 "configuredModelClass": "protected static configuredModelClass(): string",
                 "destroy": "static destroy($ids)",
@@ -848,7 +848,7 @@
                 "final"
             ],
             "methods": {
-                "__construct": "__construct(\\Illuminate\\Contracts\\Container\\Container $container)",
+                "__construct": "__construct(\\Chatom\\Configuration\\Data\\DriverSettings $drivers, \\Illuminate\\Contracts\\Container\\Container $container)",
                 "broadcastDriver": "broadcastDriver(?string $name = null): \\Chatom\\Realtime\\Contracts\\BroadcastDriver",
                 "extend": "extend(string $type, string $name, \\Closure $factory): \\static",
                 "presenceStore": "presenceStore(?string $name = null): \\Chatom\\Realtime\\Contracts\\PresenceStore",
@@ -889,7 +889,7 @@
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
             "constants": {
-                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\LegacyRawSection']"
+                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\PipelineSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\NodesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection']"
             },
             "methods": {
                 "boot": "boot(): void",
@@ -905,24 +905,12 @@
                 "final"
             ],
             "methods": {
-                "channelTypes": "static channelTypes(): array",
-                "defaultSpace": "static defaultSpace(): ?string",
-                "driver": "static driver(string $type): string",
-                "extraDataEnabled": "static extraDataEnabled(): bool",
                 "idStrategy": "static idStrategy(): string",
-                "messagesMaxContentBytes": "static messagesMaxContentBytes(): int",
-                "messagesMaxDepth": "static messagesMaxDepth(): int",
-                "messagesMaxNodes": "static messagesMaxNodes(): int",
                 "model": "static model(string $key): string",
-                "nodes": "static nodes(): array",
                 "paginationDefault": "static paginationDefault(): int",
                 "paginationMax": "static paginationMax(): int",
-                "pipeline": "static pipeline(string $action): array",
-                "presenceTtl": "static presenceTtl(string $kind): int",
                 "routeMiddleware": "static routeMiddleware(): array",
-                "routePrefix": "static routePrefix(): string",
-                "spaces": "static spaces(): array",
-                "table": "static table(string $key): string"
+                "routePrefix": "static routePrefix(): string"
             }
         },
         "Chatom\\Configuration\\Contracts\\ConfigReader": {
@@ -949,6 +937,7 @@
                 "path": "path(): string",
                 "string": "string(string $key, string $default, bool $allowEmpty = false, ?string $pattern = null, string $doc = ''): string",
                 "stringList": "stringList(string $key, array $default, ?array $allowed = null, string $doc = ''): array",
+                "stringListMap": "stringListMap(string $key, array $default = [], ?array $allowedKeys = null, ?array $allowedValues = null, string $doc = ''): array",
                 "stringMap": "stringMap(string $key, array $default, string $doc = ''): array",
                 "subtree": "subtree(string $key, array $default = [], string $doc = ''): array",
                 "unsafeBool": "unsafeBool(string $key, string $doc = ''): bool"
@@ -995,6 +984,81 @@
                 "__construct": "__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $providedFeatures = [])",
                 "isProduction": "isProduction(): bool",
                 "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Configuration\\Data\\DriverSettings": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "broadcast": "readonly string",
+                "presence": "readonly string",
+                "push": "readonly string",
+                "search": "readonly string",
+                "storage": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $broadcast, string $storage, string $push, string $search, string $presence)",
+                "for": "for(string $type): string"
+            }
+        },
+        "Chatom\\Configuration\\Data\\IdStrategySettings": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "default": "readonly string",
+                "strategies": "readonly array"
+            },
+            "methods": {
+                "__construct": "__construct(string $default, array $strategies)"
+            }
+        },
+        "Chatom\\Configuration\\Data\\PaginationLimits": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "defaultLimit": "readonly int",
+                "maxLimit": "readonly int"
+            },
+            "methods": {
+                "__construct": "__construct(int $defaultLimit, int $maxLimit)",
+                "clamp": "clamp(?int $requested): int"
+            }
+        },
+        "Chatom\\Configuration\\Data\\StorageSettings": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "models": "readonly array",
+                "tables": "readonly array"
+            },
+            "methods": {
+                "__construct": "__construct(array $tables, array $models)",
+                "model": "model(string $entity): string",
+                "table": "table(string $key): string"
             }
         },
         "Chatom\\Configuration\\Exceptions\\FrozenDefinitionException": {
@@ -1206,7 +1270,7 @@
             },
             "methods": {
                 "__construct": "__construct(string $slug, int $version = 1, ?string $payload = null, bool $interactive = false, string $storage = self::STORAGE_INLINE, string $referencePolicy = self::POLICY_SNAPSHOT, ?string $handler = null, string $nodeKind = self::NODE_BLOCK, ?string $model = null)",
-                "fromArray": "static fromArray(array $config): \\self",
+                "fromReader": "static fromReader(\\Chatom\\Configuration\\Contracts\\ConfigReader $config, string $defaultSlug = ''): \\self",
                 "hasPayload": "hasPayload(): bool",
                 "usesChildTable": "usesChildTable(): bool",
                 "with": "with(?string $slug = null, ?int $version = null, ?string $payload = null, ?bool $interactive = null, ?string $storage = null, ?string $referencePolicy = null, ?string $handler = null, ?string $nodeKind = null, ?string $model = null): \\self"
@@ -1416,11 +1480,10 @@
             "methods": {
                 "__construct": "__construct(array $types = [])",
                 "all": "all(): array",
-                "fromConfig": "static fromConfig(array $types): \\self",
                 "get": "get(string $slug): \\Chatom\\Documents\\Data\\ExtensionTypeDefinition",
                 "has": "has(string $slug): bool",
                 "isEmpty": "isEmpty(): bool",
-                "register": "register(\\Chatom\\Documents\\Data\\ExtensionTypeDefinition $definition): void"
+                "withPresets": "static withPresets(array $types): \\self"
             }
         },
         "Chatom\\Errors\\Enums\\ErrorCategory": {
@@ -1963,6 +2026,7 @@
                 "channel": "channel(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
                 "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
                 "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
+                "chatomSettings": "protected static chatomSettings(string $class): object",
                 "concreteModelClass": "protected static concreteModelClass(): string",
                 "configuredModelClass": "protected static configuredModelClass(): string",
                 "destroy": "static destroy($ids)",
@@ -2054,6 +2118,7 @@
                 "casts": "protected casts(): array",
                 "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
                 "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
+                "chatomSettings": "protected static chatomSettings(string $class): object",
                 "concreteModelClass": "protected static concreteModelClass(): string",
                 "configuredModelClass": "protected static configuredModelClass(): string",
                 "destroy": "static destroy($ids)",
@@ -2569,6 +2634,7 @@
                 "channel": "channel(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
                 "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
                 "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
+                "chatomSettings": "protected static chatomSettings(string $class): object",
                 "concreteModelClass": "protected static concreteModelClass(): string",
                 "configuredModelClass": "protected static configuredModelClass(): string",
                 "destroy": "static destroy($ids)",
@@ -3119,6 +3185,7 @@
                 "channel": "channel(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
                 "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
                 "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
+                "chatomSettings": "protected static chatomSettings(string $class): object",
                 "concreteModelClass": "protected static concreteModelClass(): string",
                 "configuredModelClass": "protected static configuredModelClass(): string",
                 "destroy": "static destroy($ids)",
@@ -3443,6 +3510,7 @@
                 "casts": "protected casts(): array",
                 "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
                 "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
+                "chatomSettings": "protected static chatomSettings(string $class): object",
                 "concreteModelClass": "protected static concreteModelClass(): string",
                 "configuredModelClass": "protected static configuredModelClass(): string",
                 "destroy": "static destroy($ids)",
@@ -3867,9 +3935,11 @@
             "spiKind": "call",
             "since": "1.0",
             "modifiers": [
-                "final"
+                "final",
+                "readonly"
             ],
             "methods": {
+                "__construct": "__construct(\\Chatom\\Configuration\\Data\\IdStrategySettings $ids)",
                 "resolve": "resolve(?string $key = null): \\Chatom\\Schema\\Contracts\\IdStrategy"
             }
         },
@@ -3886,7 +3956,8 @@
                 "fillMessage": "fillMessage(\\Chatom\\Messages\\Contracts\\MessagePipeData $data): array",
                 "pipes": "pipes(): array",
                 "presentMessage": "presentMessage(\\Chatom\\Messages\\Models\\Message $message): array",
-                "resolve": "resolve(): \\Chatom\\Spaces\\Space",
+                "resolve": "resolve(\\Chatom\\Configuration\\Contracts\\SettingsLookup $settings): \\Chatom\\Spaces\\Space",
+                "settings": "protected settings(): \\Chatom\\Configuration\\Contracts\\SettingsLookup",
                 "space": "abstract space(\\Chatom\\Spaces\\Space $space): \\Chatom\\Spaces\\Space"
             }
         },
@@ -4081,7 +4152,7 @@
                 "final"
             ],
             "methods": {
-                "__construct": "__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $extraPipes = [], ?array $pipelineOverride = null, array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $resource = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false)",
+                "__construct": "__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $extraPipes = [], ?array $pipelineOverride = null, array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $resource = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false, ?bool $ownsTables = null)",
                 "aliasOf": "aliasOf(string $spaceId): \\self",
                 "aliasOfId": "aliasOfId(): ?string",
                 "allowedChannelTypes": "allowedChannelTypes(): ?array",
@@ -4106,7 +4177,7 @@
                 "idStrategy": "idStrategy(string $strategy): \\self",
                 "idStrategyKey": "idStrategyKey(): string",
                 "isFrozen": "isFrozen(): bool",
-                "materialize": "materialize(array $tableNames, array $models, string $defaultIdStrategy, string $defaultConnection): \\self",
+                "materialize": "materialize(array $tableNames, array $models, string $defaultIdStrategy, string $defaultConnection, ?string $defaultMemberModel = null): \\self",
                 "memberModel": "memberModel(): ?string",
                 "members": "members(string $model): \\self",
                 "model": "model(string $entity): string",
@@ -4119,7 +4190,7 @@
                 "resource": "resource(string $resource): \\self",
                 "resourceClass": "resourceClass(): ?string",
                 "setting": "setting(string $key, mixed $value): \\self",
-                "settingValue": "settingValue(string $key, mixed $default = null): mixed",
+                "settingValue": "settingValue(string $key): mixed",
                 "settings": "settings(array $values): \\self",
                 "storageFingerprint": "storageFingerprint(): string",
                 "storageIdentity": "storageIdentity(): array",
@@ -4196,6 +4267,7 @@
                 "bootHasChatomKey": "static bootHasChatomKey(): void",
                 "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
                 "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
+                "chatomSettings": "protected static chatomSettings(string $class): object",
                 "getConnectionName": "getConnectionName(): ?string",
                 "initializeHasChatomKey": "initializeHasChatomKey(): void",
                 "newChatomKey": "protected newChatomKey(): string",
@@ -4402,8 +4474,6 @@
             "chatom.drivers.search": "database",
             "chatom.drivers.storage": "flysystem",
             "chatom.extra_data.enabled": true,
-            "chatom.idempotency.store": null,
-            "chatom.idempotency.ttl": 600,
             "chatom.ids.default": "uuid7",
             "chatom.ids.strategies.bigint": "Chatom\\Schema\\Internal\\AutoIncrementIds",
             "chatom.ids.strategies.ulid": "Chatom\\Schema\\Internal\\UlidIds",
@@ -4412,6 +4482,7 @@
             "chatom.messages.max_depth": 64,
             "chatom.messages.max_length": 4000,
             "chatom.messages.max_nodes": 5000,
+            "chatom.messages.unsafe_unbounded": false,
             "chatom.migrations.path": null,
             "chatom.models.attachment": "Chatom\\Attachments\\Internal\\Models\\DefaultAttachment",
             "chatom.models.channel": "Chatom\\Channels\\Internal\\Models\\DefaultChannel",

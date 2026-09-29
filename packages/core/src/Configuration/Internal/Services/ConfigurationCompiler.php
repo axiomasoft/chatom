@@ -8,13 +8,15 @@ use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Configuration\Data\CompileContext;
+use Chatom\Configuration\Data\IdStrategySettings;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
-use Chatom\Configuration\Internal\Settings\LegacyRawConfig;
+use Chatom\Configuration\Internal\Settings\ActorSettings;
+use Chatom\Configuration\Internal\Settings\SpaceProviders;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Internal\Pipeline\SendMessagePipeline;
 use Chatom\Operations\Internal\Services\FingerprintVersions;
-use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Exceptions\SharedStorageException;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -30,81 +32,30 @@ final class ConfigurationCompiler
     /** Build stage 2 registries from compiled sections, without opening a database. */
     public static function build(CompiledSections $sections, CompileContext $context): RuntimeDefinitions
     {
-        $config = $sections->get(LegacyRawConfig::class)->config;
-        $providedFeatures = $context->providedFeatures;
         FingerprintVersions::assertSupported(FingerprintVersions::CURRENT);
-
-        $tableNames = self::stringMap($config['table_names'] ?? null, 'table_names');
-        $models = self::stringMap($config['models'] ?? null, 'models');
-        $drivers = self::stringMap($config['drivers'] ?? null, 'drivers');
-        $ids = is_array($config['ids'] ?? null) ? $config['ids'] : [];
-        $strategies = self::stringMap($ids['strategies'] ?? null, 'ids.strategies');
-        $defaultIdStrategy = is_string($ids['default'] ?? null) ? $ids['default'] : '';
-
-        if ($defaultIdStrategy === '' || ! array_key_exists($defaultIdStrategy, $strategies)) {
-            throw InvalidConfigurationException::forMessage(
-                "Unknown default id strategy [{$defaultIdStrategy}].",
-            );
-        }
-
-        foreach ($tableNames as $key => $name) {
-            self::assertSqlIdentifier($name, "table_names.{$key}");
-        }
-
-        foreach ($models as $key => $class) {
-            if ($key === 'outbox'
-                && ! class_exists($class)) {
-                continue;
-            }
-
-            self::assertExistingClass($class, "models.{$key}");
-        }
-
-        foreach ($strategies as $key => $class) {
-            self::assertClass($class, IdStrategy::class, "ids.strategies.{$key}");
-        }
-
-        /** @var array<string, array<string, mixed>> $channelTypeConfig */
-        $channelTypeConfig = is_array($config['channel_types'] ?? null) ? $config['channel_types'] : [];
-        $channelTypes = ChannelTypeRegistry::fromConfig($channelTypeConfig);
-        self::assertPipes(
-            pipes: self::pipelinePipes($config),
-            key: 'pipeline.send_message',
+        $storage = $sections->get(StorageSettings::class);
+        $ids = $sections->get(IdStrategySettings::class);
+        $providers = $sections->get(SpaceProviders::class);
+        $channelTypes = $sections->get(ChannelTypeRegistry::class);
+        $nodes = $sections->get(ExtensionRegistry::class);
+        $spaces = self::compileSpaces(
+            providers: $providers,
+            storage: $storage,
+            ids: $ids,
+            channelTypes: $channelTypes,
+            context: $context,
+            sections: $sections,
         );
-        SendMessagePipeline::assertMandatoryStages(self::pipelinePipes($config));
-
         foreach ($channelTypes->all() as $type => $definition) {
             self::assertPipes($definition->extraPipes, "channel_types.{$type}.extra_pipes");
         }
-
-        /** @var array<string, array<string, mixed>> $extensionConfig */
-        $extensionConfig = is_array($config['nodes'] ?? null) ? $config['nodes'] : [];
-        $nodes = ExtensionRegistry::fromConfig($extensionConfig);
-
-        $spaces = self::compileSpaces(
-            config: $config,
-            tableNames: $tableNames,
-            models: $models,
-            defaultIdStrategy: $defaultIdStrategy,
-            channelTypes: $channelTypes,
-            providedFeatures: $providedFeatures,
-            defaultConnection: $context->defaultConnection,
-        );
-
         $capabilities = CapabilityCompiler::compile(
             spaces: $spaces,
             nodes: $nodes,
-            config: $config,
+            config: ['models' => $storage->models, 'table_names' => $storage->tables],
         );
-
         $digest = self::digest([
-            'table_names' => $tableNames,
-            'models' => $models,
-            'ids' => ['default' => $defaultIdStrategy, 'strategies' => $strategies],
-            'drivers' => $drivers,
-            'pipeline' => self::pipelinePipes($config),
-            'channel_types' => array_keys($channelTypes->all()),
-            'nodes' => array_keys($nodes->all()),
+            'settings' => (new DefinitionsCodec)->encode($sections->settings),
             'spaces' => self::spaceDigest($spaces->all()),
             'capabilities' => self::capabilityDigest($capabilities),
         ]);
@@ -116,43 +67,24 @@ final class ConfigurationCompiler
             digest: $digest,
             schema: $sections->schema,
             unsafePaths: $sections->unsafePaths,
-            channelTypes: $channelTypes,
-            nodes: $nodes,
-            drivers: $drivers,
         );
     }
 
-    /**
-     * @param  array<string, mixed>  $config
-     * @param  array<string, string>  $tableNames
-     * @param  array<string, string>  $models
-     * @param  list<string>  $providedFeatures
-     */
     private static function compileSpaces(
-        array $config,
-        array $tableNames,
-        array $models,
-        string $defaultIdStrategy,
+        SpaceProviders $providers,
+        StorageSettings $storage,
+        IdStrategySettings $ids,
         ChannelTypeRegistry $channelTypes,
-        array $providedFeatures,
-        string $defaultConnection,
+        CompileContext $context,
+        CompiledSections $sections,
     ): SpaceRegistry {
-        $defaultClass = $config['default_space'] ?? null;
-
-        if (! is_string($defaultClass) || $defaultClass === '') {
-            throw InvalidConfigurationException::forMessage('chatom.default_space must be a ChatSpaceProvider FQCN.');
-        }
-
-        self::assertClass($defaultClass, ChatSpaceProvider::class, 'default_space');
-
-        /** @var array<int, mixed> $providerClasses */
-        $providerClasses = is_array($config['spaces'] ?? null) ? $config['spaces'] : [];
-
+        $defaultClass = $providers->default;
+        $providerClasses = $providers->providers;
         $builders = [];
-        $register = static function (string $class) use (&$builders): void {
+        $register = static function (string $class) use (&$builders, $sections): void {
             /** @var class-string<ChatSpaceProvider> $class */
             $provider = new $class;
-            $built = $provider->resolve();
+            $built = $provider->resolve($sections);
             $id = $built->getId();
 
             if ($id === '') {
@@ -169,19 +101,15 @@ final class ConfigurationCompiler
         $register($defaultClass);
 
         foreach ($providerClasses as $class) {
-            if (! is_string($class) || $class === '') {
-                throw InvalidConfigurationException::forMessage('chatom.spaces must be a list of ChatSpaceProvider FQCNs.');
-            }
-
             if ($class === $defaultClass) {
                 continue;
             }
 
-            self::assertClass($class, ChatSpaceProvider::class, 'spaces');
             $register($class);
         }
 
         $frozen = [];
+        $providedFeatures = $context->providedFeatures;
 
         foreach ($builders as $id => $builder) {
             if (! in_array('attachments', $providedFeatures, true) && ! $builder->featureIsSet('attachments')) {
@@ -195,13 +123,14 @@ final class ConfigurationCompiler
             }
 
             $materialized = $builder->materialize(
-                tableNames: $tableNames,
-                models: $models,
-                defaultIdStrategy: $defaultIdStrategy,
-                defaultConnection: $defaultConnection,
+                tableNames: $storage->tables,
+                models: $storage->models,
+                defaultIdStrategy: $ids->default,
+                defaultConnection: $context->defaultConnection,
+                defaultMemberModel: $sections->get(ActorSettings::class)->userModel,
             );
 
-            foreach ($tableNames as $key => $unused) {
+            foreach ($storage->tables as $key => $unused) {
                 self::assertSqlIdentifier($materialized->table($key), "spaces.{$id}.tables.{$key}");
             }
 
@@ -236,13 +165,7 @@ final class ConfigurationCompiler
 
         self::assertStorageIsolation($frozen);
 
-        $registry = new SpaceRegistry;
-
-        foreach ($frozen as $space) {
-            $registry->register($space);
-        }
-
-        return $registry;
+        return new SpaceRegistry($frozen);
     }
 
     /**
@@ -336,18 +259,6 @@ final class ConfigurationCompiler
     }
 
     /**
-     * @param  array<string, mixed>  $config
-     * @return array<int, class-string>
-     */
-    private static function pipelinePipes(array $config): array
-    {
-        $pipeline = is_array($config['pipeline'] ?? null) ? $config['pipeline'] : [];
-        $pipes = $pipeline['send_message'] ?? [];
-
-        return is_array($pipes) ? $pipes : [];
-    }
-
-    /**
      * @param  array<int, mixed>  $pipes
      */
     private static function assertPipes(array $pipes, string $key): void
@@ -361,55 +272,24 @@ final class ConfigurationCompiler
         }
     }
 
-    /**
-     * @return array<string, string>
-     */
-    private static function stringMap(mixed $value, string $key): array
-    {
-        if (! is_array($value)) {
-            throw InvalidConfigurationException::forMessage("{$key} must be a string map.");
-        }
-
-        $out = [];
-
-        foreach ($value as $mapKey => $mapValue) {
-            if (! is_string($mapKey) || $mapKey === '' || ! is_string($mapValue) || $mapValue === '') {
-                throw InvalidConfigurationException::forMessage("{$key} must be a string map.");
-            }
-
-            $out[$mapKey] = $mapValue;
-        }
-
-        return $out;
-    }
-
-    private static function assertExistingClass(string $class, string $key): void
-    {
-        if (! class_exists($class) && ! interface_exists($class) && ! trait_exists($class)) {
-            throw InvalidConfigurationException::forMessage("{$key} names unknown class [{$class}].");
-        }
-    }
-
-    /**
-     * @param  class-string  $parent
-     */
-    private static function assertClass(string $class, string $parent, string $key): void
-    {
-        self::assertExistingClass($class, $key);
-
-        if (! is_a($class, $parent, true)) {
-            throw InvalidConfigurationException::forMessage(
-                "{$key} class [{$class}] must implement or extend {$parent}.",
-            );
-        }
-    }
-
     public static function assertSqlIdentifier(string $name, string $key): void
     {
         if (strlen($name) > 63 || preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $name) !== 1) {
             throw InvalidConfigurationException::forMessage(
                 "{$key} [{$name}] is not a valid SQL identifier (letters, digits, underscore; max 63).",
             );
+        }
+    }
+
+    /** @param class-string $parent */
+    private static function assertClass(string $class, string $parent, string $key): void
+    {
+        if (! class_exists($class) && ! interface_exists($class)) {
+            throw InvalidConfigurationException::forMessage("{$key} names unknown class [{$class}].");
+        }
+
+        if (! is_a($class, $parent, true)) {
+            throw InvalidConfigurationException::forMessage("{$key} class [{$class}] must implement or extend {$parent}.");
         }
     }
 

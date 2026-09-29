@@ -6,7 +6,7 @@ namespace Chatom\Messages\Internal\Pipeline;
 
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Internal\Settings\PipelineSettings;
 use Chatom\Messages\Exceptions\InvalidPipelineException;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
@@ -60,6 +60,7 @@ final readonly class SendMessagePipeline
     ];
 
     public function __construct(
+        private PipelineSettings $pipeline,
         private Container $container,
         private SpaceRegistry $spaces,
         private ChannelTypeRegistry $types,
@@ -265,7 +266,7 @@ final readonly class SendMessagePipeline
             : [];
 
         return [
-            ...($space->pipelineOverride() ?? Config::pipeline('send_message')),
+            ...($space->pipelineOverride() ?? $this->pipeline->sendMessage),
             ...$typePipes,
             ...$space->extraPipes(),
         ];

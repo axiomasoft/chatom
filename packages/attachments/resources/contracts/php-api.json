@@ -170,6 +170,7 @@
                 "casts": "protected casts(): array",
                 "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
                 "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
+                "chatomSettings": "protected static chatomSettings(string $class): object",
                 "concreteModelClass": "protected static concreteModelClass(): string",
                 "configuredModelClass": "protected static configuredModelClass(): string",
                 "destroy": "static destroy($ids)",

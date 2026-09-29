@@ -7,6 +7,8 @@ use Chatom\Attachments\Models\Attachment;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Internal\Models\DefaultChannel;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Internal\Services\CompiledSections;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Forum\ForumSpaceProvider;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMessage;
@@ -40,8 +42,9 @@ afterEach(function (): void {
 
 it('keeps forum moderation and flag rows in the forum space transaction', function (): void {
     IsolatedSpaceDatabase::register('space_forum');
-    $space = (new ForumSpaceProvider)->resolve()->connection('space_forum');
-    app(SpaceRegistry::class)->register($space);
+    $space = (new ForumSpaceProvider)->resolve(new CompiledSections(app(RuntimeDefinitions::class)->settings, [], []))->connection('space_forum');
+    $registry = spaceRegistryFixture(app(SpaceRegistry::class), $space);
+    $space = $registry->get($space->getId());
 
     (new SpaceTablesBuilder)->createAll($space);
     (new ForumModerationTables)->createModerationTables($space);
@@ -114,9 +117,9 @@ function isolationSender(): Actor
 function isolationBindSpaces(Space $alpha, Space $beta): SpaceRegistry
 {
     $registry = new SpaceRegistry;
-    $registry->register((new Space)->id('default')->channelType('messaging'));
-    $registry->register($alpha);
-    $registry->register($beta);
+    $registry = spaceRegistryFixture($registry, (new Space)->id('default')->channelType('messaging'));
+    $registry = spaceRegistryFixture($registry, $alpha);
+    $registry = spaceRegistryFixture($registry, $beta);
     app()->instance(SpaceRegistry::class, $registry);
 
     return $registry;
@@ -170,7 +173,9 @@ it('keeps overlapping ids on two named connections physically isolated', functio
             'attachment' => IsolationBetaAttachment::class,
         ]);
 
-    isolationBindSpaces($alpha, $beta);
+    $registry = isolationBindSpaces($alpha, $beta);
+    $alpha = $registry->get('alpha');
+    $beta = $registry->get('beta');
     (new SpaceTablesBuilder)->createAll($alpha);
     (new SpaceTablesBuilder)->createAll($beta);
 
@@ -215,7 +220,8 @@ it('does not create tables on another named connection', function (): void {
 
     $alpha = (new Space)->id('alpha')->connection('space_alpha')->channelType('messaging');
     $beta = (new Space)->id('beta')->connection('space_beta')->channelType('messaging');
-    isolationBindSpaces($alpha, $beta);
+    $registry = isolationBindSpaces($alpha, $beta);
+    $alpha = $registry->get('alpha');
 
     (new SpaceTablesBuilder)->createAll($alpha);
 
@@ -226,8 +232,8 @@ it('does not create tables on another named connection', function (): void {
 it('fails closed when the named connection is not declared', function (): void {
     $space = (new Space)->id('ghost')->connection('missing_tenant')->channelType('messaging');
     $registry = new SpaceRegistry;
-    $registry->register((new Space)->id('default')->channelType('messaging'));
-    $registry->register($space);
+    $registry = spaceRegistryFixture($registry, (new Space)->id('default')->channelType('messaging'));
+    $registry = spaceRegistryFixture($registry, $space);
     app()->instance(SpaceRegistry::class, $registry);
 
     expect(fn () => (new SpaceTablesBuilder)->createAll($space))
@@ -260,10 +266,11 @@ it('lets an explicit alias share the named connection and channel rows', functio
         ]);
 
     $registry = new SpaceRegistry;
-    $registry->register((new Space)->id('default')->channelType('messaging'));
-    $registry->register($alpha);
-    $registry->register($alias);
+    $registry = spaceRegistryFixture($registry, (new Space)->id('default')->channelType('messaging'));
+    $registry = spaceRegistryFixture($registry, $alpha);
+    $registry = spaceRegistryFixture($registry, $alias);
     app()->instance(SpaceRegistry::class, $registry);
+    $alpha = $registry->get('alpha');
     (new SpaceTablesBuilder)->createAll($alpha);
 
     $sender = isolationSender();
@@ -295,9 +302,10 @@ it('rejects a model that would write on a different connection than the space', 
         ]);
 
     $registry = new SpaceRegistry;
-    $registry->register((new Space)->id('default')->channelType('messaging'));
-    $registry->register($space);
+    $registry = spaceRegistryFixture($registry, (new Space)->id('default')->channelType('messaging'));
+    $registry = spaceRegistryFixture($registry, $space);
     app()->instance(SpaceRegistry::class, $registry);
+    $space = $registry->get('alpha');
     (new SpaceTablesBuilder)->createAll($space);
 
     expect(fn () => app(ChannelRepository::class)->create(

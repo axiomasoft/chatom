@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
@@ -569,5 +569,5 @@ it('lets a content payload under the HTTP-edge size bound through (201)', functi
     )->assertCreated();
 
     expect(Message::query()->count())->toBe(1)
-        ->and(Config::messagesMaxContentBytes())->toBe(4096);
+        ->and(app(MessageLimits::class)->maxContentBytes)->toBe(4096);
 });

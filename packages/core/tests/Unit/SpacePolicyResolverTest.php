@@ -32,10 +32,10 @@ use Chatom\Spaces\Space;
 function registerPolicySpaces(Space ...$spaces): SpaceRegistry
 {
     $registry = new SpaceRegistry;
-    $registry->register((new DefaultSpaceProvider)->resolve());
+    $registry = spaceRegistryFixture($registry, (new DefaultSpaceProvider)->space(new Space));
 
     foreach ($spaces as $space) {
-        $registry->register($space);
+        $registry = spaceRegistryFixture($registry, $space);
     }
 
     app()->instance(SpaceRegistry::class, $registry);

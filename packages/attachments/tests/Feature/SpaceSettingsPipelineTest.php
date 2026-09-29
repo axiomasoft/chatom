@@ -7,7 +7,6 @@ use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Channels\ChannelTypeRegistry;
-use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
@@ -72,10 +71,10 @@ function settingsSender(string|int $id = '7c50b789-5b09-66ab-108e-280496a9c171',
 function registerSettingsSpaces(Space ...$spaces): void
 {
     $registry = new SpaceRegistry;
-    $registry->register((new DefaultSpaceProvider)->resolve());
+    $registry = spaceRegistryFixture($registry, (new DefaultSpaceProvider)->space(new Space));
 
     foreach ($spaces as $space) {
-        $registry->register($space);
+        $registry = spaceRegistryFixture($registry, $space);
     }
 
     app()->instance(SpaceRegistry::class, $registry);
@@ -375,8 +374,8 @@ it('does not rate-limit a space with no slow_mode override when the type allows 
 it('falls back to the channel type slowModeSeconds for a space with no slow_mode override (parity)', function (): void {
     // A custom type with slow_mode_seconds = 5 and a space WITHOUT a slow_mode
     // override: the type value must still rate-limit the second immediate send.
-    $registry = ChannelTypeRegistry::fromConfig(config('chatom.channel_types', []));
-    $registry->register(type: 'cooldown-type', definition: ChannelTypeDefinition::fromArray([
+    $registry = channelTypesFixture(config('chatom.channel_types', []));
+    $registry = channelTypeRegistryFixture($registry, 'cooldown-type', channelTypeFixture([
         'slow_mode_seconds' => 5,
         'grants' => ['member' => ['send_message']],
     ]));

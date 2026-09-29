@@ -9,7 +9,6 @@ use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\ResolvedExtension;
-use Chatom\Documents\ExtensionRegistry;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Http\Resources\MessageResource;
@@ -484,7 +483,7 @@ it('maps the reference policy onto the persisted child columns', function (strin
  */
 function registerPolicyKind(string $slug, string $policy): void
 {
-    app(ExtensionRegistry::class)->register(new ExtensionTypeDefinition(
+    bindExtensionFixture(new ExtensionTypeDefinition(
         slug: $slug,
         version: 1,
         payload: CounterData::class,
@@ -511,10 +510,11 @@ it('writes the child row to the prefixed space table and resolves it space-scope
         ]);
 
     $registry = new SpaceRegistry;
-    $registry->register((new Space)->id('default')->channelType('messaging'));
-    $registry->register($space);
+    $registry = spaceRegistryFixture($registry, (new Space)->id('default')->channelType('messaging'));
+    $registry = spaceRegistryFixture($registry, $space);
     app()->instance(SpaceRegistry::class, $registry);
 
+    $space = $registry->get('crm');
     (new SpaceTablesBuilder)->createAll($space);
 
     // The crm space's stateful kind writes into its own prefixed child table.
@@ -523,7 +523,7 @@ it('writes the child row to the prefixed space table and resolves it space-scope
 
     // A per-space child model bound to the crm table, registered as a distinct
     // stateful kind so PersistExtensionNodeState routes its rows there.
-    app(ExtensionRegistry::class)->register(new ExtensionTypeDefinition(
+    bindExtensionFixture(new ExtensionTypeDefinition(
         slug: 'test.crm-counter',
         version: 1,
         payload: CounterData::class,

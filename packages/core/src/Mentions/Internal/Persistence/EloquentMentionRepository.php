@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Mentions\Internal\Persistence;
 
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -21,6 +21,7 @@ use Illuminate\Pagination\Cursor;
 final readonly class EloquentMentionRepository implements MentionRepository
 {
     public function __construct(
+        private PaginationLimits $pagination,
         private SpaceRegistry $spaces,
     ) {}
 
@@ -47,7 +48,7 @@ final readonly class EloquentMentionRepository implements MentionRepository
         int $limit = 50,
         ?string $space = null,
     ): CursorPaginator {
-        $limit = min($limit, Config::paginationMax());
+        $limit = min($limit, $this->pagination->maxLimit);
 
         $model = $this->query(space: $space);
 

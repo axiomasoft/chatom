@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Poll\Internal\Schema\PollTables;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Space;
 use Illuminate\Database\Migrations\Migration;
 
@@ -30,6 +31,6 @@ return new class extends Migration
 
     private function space(): Space
     {
-        return (new Space)->id('default');
+        return app(SpaceDefinitions::class)->default();
     }
 };

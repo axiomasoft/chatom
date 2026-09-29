@@ -18,6 +18,14 @@ function coreCompanionResidueTermRenames(): array
     return $terms;
 }
 
+/** P05 changes the reader, not the existing optional-capability field or its limit. */
+function coreCompanionResidueReaderRenames(): array
+{
+    return [
+        preg_quote("attachments: (bool) (\$config['attachments'] ?? true),", '~') => preg_quote("attachments: \$config->bool('attachments', true),", '~'),
+    ];
+}
+
 /** @return list<string> */
 function coreCompanionResidueProblems(string $root, string $manifest, ?string $base = null): array
 {
@@ -69,7 +77,7 @@ function coreCompanionResidueProblems(string $root, string $manifest, ?string $b
         $limits = [];
         foreach ($previous['entries'] as $entry) {
             // D23 changes spelling only; the complete regex and limit remain binding.
-            $pattern = strtr($entry['pattern'], coreCompanionResidueTermRenames());
+            $pattern = strtr($entry['pattern'], [...coreCompanionResidueTermRenames(), ...coreCompanionResidueReaderRenames()]);
             $limits[$entry['path']."\n".$pattern] = $entry['max'];
         }
         foreach ($entries as $entry) {
@@ -97,6 +105,20 @@ test('core companion residue matches the shrink-only inventory', function (): vo
 
             if ($result->isSuccessful()) {
                 $previous = json_decode($result->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+                // P05 materializes exactly this historical config default in its typed
+                // section. Prove the literal exists at the same base revision before
+                // admitting its relocation; this does not permit other new residue.
+                $config = new Process(['git', 'show', $revision.':packages/core/config/chatom.php'], dirname(__DIR__, 2));
+                $config->mustRun();
+
+                if (str_contains($config->getOutput(), "'webhook_deliveries' => 'chatom_webhook_deliveries',")) {
+                    $previous['entries'][] = [
+                        'path' => 'packages/core/src/Configuration/Internal/Sections/StorageSection.php',
+                        'pattern' => "~^'webhook_deliveries' => 'chatom_webhook_deliveries',$~",
+                        'max' => 1,
+                        'owner' => 'PLAN3.P08.2',
+                    ];
+                }
                 // A Git-proven relocation preserves residue identity and its original limit.
                 $renames = new Process(['git', 'diff', '--name-status', '-z', '-M', $revision, '--', 'packages/core/src'], dirname(__DIR__, 2));
                 $renames->mustRun();

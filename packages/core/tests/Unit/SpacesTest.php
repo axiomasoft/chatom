@@ -66,8 +66,8 @@ it('derives a table name from the space prefix when no explicit map exists', fun
     expect($space->table('messages'))->toBe('crm_chat_messages');
 });
 
-it('falls back to the global config table name with neither map nor prefix', function (): void {
-    $space = new Space;
+it('resolves the compiled global table name with neither map nor prefix', function (): void {
+    $space = materializeSpaceFixture(new Space);
 
     expect($space->table('messages'))->toBe('chatom_messages')
         ->and($space->table('messages'))->toBe(config('chatom.table_names.messages'));
@@ -83,8 +83,8 @@ it('names a database connection and includes it in the storage fingerprint', fun
         ->and($alpha->table('messages'))->toBe($beta->table('messages'));
 });
 
-it('falls back to database.default when no connection is named', function (): void {
-    expect((new Space)->connectionName())->toBe((string) config('database.default'));
+it('resolves the compiled default connection when no connection is named', function (): void {
+    expect(materializeSpaceFixture(new Space)->connectionName())->toBe((string) config('database.default'));
 });
 
 /*
@@ -99,8 +99,8 @@ it('prefers the space model map over the config default', function (): void {
     expect($space->model('message'))->toBe(Channel::class);
 });
 
-it('falls back to the global config model when the space has no override', function (): void {
-    $space = new Space;
+it('resolves the compiled global model when the space has no override', function (): void {
+    $space = materializeSpaceFixture(new Space);
 
     expect($space->model('message'))->toBe(DefaultMessage::class)
         ->and($space->model('message'))->toBe(config('chatom.models.message'));
@@ -160,9 +160,9 @@ it('prefers an explicit id strategy over the config default', function (): void 
     expect((new Space)->idStrategy('ulid')->idStrategyKey())->toBe('ulid');
 });
 
-it('falls back to the global default id strategy', function (): void {
-    expect((new Space)->idStrategyKey())->toBe('uuid7')
-        ->and((new Space)->idStrategyKey())->toBe(config('chatom.ids.default'));
+it('resolves the compiled default id strategy', function (): void {
+    expect(materializeSpaceFixture(new Space)->idStrategyKey())->toBe('uuid7')
+        ->and(materializeSpaceFixture(new Space)->idStrategyKey())->toBe(config('chatom.ids.default'));
 });
 
 /*
@@ -182,8 +182,8 @@ it('prefers an explicit member model over the auth user model', function (): voi
 it('falls back to the configured auth user model for members', function (): void {
     config()->set('auth.providers.users.model', 'App\\Models\\User');
 
-    expect((new Space)->memberModel())->toBe('App\\Models\\User')
-        ->and((new Space)->memberModel())->toBe(config('auth.providers.users.model'));
+    expect(materializeSpaceFixture(new Space)->memberModel())->toBe('App\\Models\\User')
+        ->and((new Space)->memberModel())->toBeNull();
 });
 
 /*
@@ -220,7 +220,7 @@ it('round-trips extra pipes through extraPipes()', function (): void {
 */
 
 it('resolves the built-in default space', function (): void {
-    $space = (new DefaultSpaceProvider)->resolve();
+    $space = materializeSpaceFixture((new DefaultSpaceProvider)->space(new Space));
 
     expect($space)->toBeInstanceOf(Space::class)
         ->and($space->getId())->toBe('default')
@@ -238,7 +238,7 @@ it('round-trips a registered space through get()', function (): void {
     $registry = new SpaceRegistry;
     $space = (new Space)->id('crm');
 
-    $registry->register($space);
+    $registry = new SpaceRegistry(['crm' => $space]);
 
     expect($registry->get('crm'))->toBe($space);
 });
@@ -246,7 +246,7 @@ it('round-trips a registered space through get()', function (): void {
 it('registers a space from its provider', function (): void {
     $registry = new SpaceRegistry;
 
-    $registry->registerProvider(new DefaultSpaceProvider);
+    $registry = spaceRegistryFixture($registry, (new DefaultSpaceProvider)->space(new Space));
 
     expect($registry->get('default'))->toBeInstanceOf(Space::class)
         ->and($registry->get('default')->getId())->toBe('default');
@@ -254,7 +254,7 @@ it('registers a space from its provider', function (): void {
 
 it('reports membership via has()', function (): void {
     $registry = new SpaceRegistry;
-    $registry->register((new Space)->id('crm'));
+    $registry = spaceRegistryFixture($registry, (new Space)->id('crm'));
 
     expect($registry->has('crm'))->toBeTrue()
         ->and($registry->has('absent'))->toBeFalse();
@@ -265,8 +265,7 @@ it('lists every registered space via all()', function (): void {
     $first = (new Space)->id('first');
     $second = (new Space)->id('second');
 
-    $registry->register($first);
-    $registry->register($second);
+    $registry = new SpaceRegistry(['first' => $first, 'second' => $second]);
 
     expect($registry->all())->toBe(['first' => $first, 'second' => $second]);
 });
@@ -319,7 +318,7 @@ it('delegates table resolution to the registry', function (): void {
 
 it('resolves a directly registered space through the table resolver', function (): void {
     $registry = new SpaceRegistry;
-    $registry->register((new DefaultSpaceProvider)->resolve());
+    $registry = spaceRegistryFixture($registry, (new DefaultSpaceProvider)->space(new Space));
 
     $resolver = new SpaceTableResolver($registry);
 

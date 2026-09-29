@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\ExtensionRegistry;
@@ -129,7 +130,7 @@ it('resolves the DocumentValidator from the container carrying the bound registr
     // Prove the validator the app uses is registry-aware: a fresh container-built
     // validator (the same wiring the ValidateContent pipe relies on) rejects an
     // unregistered slug, which only the BOUND registry path does.
-    $validator = new DocumentValidator(nodes: app(ExtensionRegistry::class));
+    $validator = new DocumentValidator(nodes: app(ExtensionRegistry::class), limits: app(MessageLimits::class));
 
     $document = MessageDocument::fromArray([
         'type' => 'doc',
@@ -280,8 +281,6 @@ it('rolls back the whole send when the message-document is nested past max_depth
     $channel = extChannel($sender);
 
     ChatomConfig::set('chatom.messages.max_depth', 3);
-    ChatomConfig::set('chatom.messages.max_nodes', 0);
-    ChatomConfig::set('chatom.messages.max_content_bytes', 0);
 
     $document = MessageDocument::fromArray([
         'type' => 'doc',

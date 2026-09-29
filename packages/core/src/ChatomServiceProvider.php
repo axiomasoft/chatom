@@ -30,14 +30,32 @@ use Chatom\Channels\Internal\Persistence\EloquentChannelRepository;
 use Chatom\Channels\Internal\Services\ChannelsApi;
 use Chatom\Channels\Internal\Services\RepositoryChannelLookup;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Data\DriverSettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Console\ClearDefinitionsCommand;
 use Chatom\Configuration\Internal\Console\OptimizeDefinitionsCommand;
-use Chatom\Configuration\Internal\Sections\LegacyRawSection;
+use Chatom\Configuration\Internal\Sections\ActorsSection;
+use Chatom\Configuration\Internal\Sections\ChannelTypesSection;
+use Chatom\Configuration\Internal\Sections\ContentFiltersSection;
+use Chatom\Configuration\Internal\Sections\DriversSection;
+use Chatom\Configuration\Internal\Sections\ExtraDataSection;
+use Chatom\Configuration\Internal\Sections\IdsSection;
+use Chatom\Configuration\Internal\Sections\MessagesSection;
+use Chatom\Configuration\Internal\Sections\MigrationsSection;
+use Chatom\Configuration\Internal\Sections\NodesSection;
+use Chatom\Configuration\Internal\Sections\OperationsSection;
+use Chatom\Configuration\Internal\Sections\PaginationSection;
+use Chatom\Configuration\Internal\Sections\PipelineSection;
+use Chatom\Configuration\Internal\Sections\PresenceSection;
+use Chatom\Configuration\Internal\Sections\RouteSection;
+use Chatom\Configuration\Internal\Sections\SpacesSection;
+use Chatom\Configuration\Internal\Sections\StorageSection;
 use Chatom\Configuration\Internal\Sections\UnsafeSection;
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Internal\Services\SectionRegistrar;
+use Chatom\Configuration\Internal\Settings\ActorSettings;
+use Chatom\Configuration\Internal\Settings\OperationRecorders;
 use Chatom\Diagnostics\Internal\Console\DoctorCommand;
 use Chatom\Documents\Contracts\Documents;
 use Chatom\Documents\ExtensionRegistry;
@@ -107,7 +125,6 @@ use Chatom\Spaces\Internal\Services\SpacesApi;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\ProjectionCode;
-use Chatom\Telemetry\Internal\NullSignalRecorder;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
@@ -130,7 +147,25 @@ use Symfony\Component\HttpFoundation\Response;
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final class ChatomServiceProvider extends ServiceProvider
 {
-    public const array CONFIG_SECTIONS = [UnsafeSection::class, LegacyRawSection::class];
+    public const array CONFIG_SECTIONS = [
+        UnsafeSection::class,
+        RouteSection::class,
+        ActorsSection::class,
+        StorageSection::class,
+        IdsSection::class,
+        DriversSection::class,
+        PresenceSection::class,
+        PaginationSection::class,
+        ExtraDataSection::class,
+        MigrationsSection::class,
+        SpacesSection::class,
+        MessagesSection::class,
+        ContentFiltersSection::class,
+        PipelineSection::class,
+        ChannelTypesSection::class,
+        NodesSection::class,
+        OperationsSection::class,
+    ];
 
     public function register(): void
     {
@@ -139,8 +174,7 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->singleton(DefinitionsLoader::class);
 
         $this->app->bind(ActorDirectory::class, static function (Application $app): ActorDirectory {
-            $classes = config('chatom.actors.providers', []);
-            $classes = is_array($classes) ? array_values($classes) : [];
+            $classes = $app->make(ActorSettings::class)->providers;
 
             if ($classes === []) {
                 $classes = [EloquentUserProvider::class];
@@ -148,12 +182,6 @@ final class ChatomServiceProvider extends ServiceProvider
 
             $providers = array_map(
                 static function (mixed $class) use ($app): ActorProvider {
-                    if (! is_string($class) || $class === '') {
-                        throw InvalidConfigurationException::forMessage(
-                            'chatom.actors.providers must contain provider class names.',
-                        );
-                    }
-
                     $provider = $app->make($class);
 
                     if (! $provider instanceof ActorProvider) {
@@ -196,14 +224,14 @@ final class ChatomServiceProvider extends ServiceProvider
         // driver instances, so a single instance must own that cache.
         $this->app->singleton(
             ChatManager::class,
-            static fn (Application $app): ChatManager => new ChatManager(container: $app),
+            static fn (Application $app): ChatManager => new ChatManager(drivers: $app->make(DriverSettings::class), container: $app),
         );
 
         // Channel-type definitions (ADR-005) are hydrated once from config
         // presets; the resolved registry is read-only and shared per app.
         $this->app->singleton(
             ChannelTypeRegistry::class,
-            static fn (Application $app): ChannelTypeRegistry => $app->make(RuntimeDefinitions::class)->channelTypes,
+            static fn (Application $app): ChannelTypeRegistry => $app->make(RuntimeDefinitions::class)->get(ChannelTypeRegistry::class),
         );
 
         // Extension-type definitions (ADR, Part A1) are hydrated once from the
@@ -212,7 +240,7 @@ final class ChatomServiceProvider extends ServiceProvider
         // node allowlist consulted by the DocumentValidator.
         $this->app->singleton(
             ExtensionRegistry::class,
-            static fn (Application $app): ExtensionRegistry => $app->make(RuntimeDefinitions::class)->nodes,
+            static fn (Application $app): ExtensionRegistry => $app->make(RuntimeDefinitions::class)->get(ExtensionRegistry::class),
         );
 
         $this->app->singleton(
@@ -258,17 +286,17 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->singleton(
             SignalRecorder::class,
             static function (Application $app): SignalRecorder {
-                $class = $app->make('config')->get('chatom.operations.signal_recorder', NullSignalRecorder::class);
+                $class = $app->make(OperationRecorders::class)->signalRecorder;
 
-                return $app->make(is_string($class) && $class !== '' ? $class : NullSignalRecorder::class);
+                return $app->make($class);
             },
         );
         $this->app->singleton(
             AuditRecorder::class,
             static function (Application $app): AuditRecorder {
-                $class = $app->make('config')->get('chatom.operations.audit_recorder', DatabaseAuditRecorder::class);
+                $class = $app->make(OperationRecorders::class)->auditRecorder;
 
-                return $app->make(is_string($class) && $class !== '' ? $class : DatabaseAuditRecorder::class);
+                return $app->make($class);
             },
         );
         $this->app->when(DatabaseAuditRecorder::class)

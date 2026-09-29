@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\Internal\Schema\AttachmentLifecycleSchema;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Space;
 use Illuminate\Database\Migrations\Migration;
 
@@ -24,6 +25,6 @@ return new class extends Migration
 
     private function space(): Space
     {
-        return (new Space)->id('default');
+        return app(SpaceDefinitions::class)->default();
     }
 };

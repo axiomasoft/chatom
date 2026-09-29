@@ -76,6 +76,8 @@ it('fails closed when two dedicated spaces claim the forum topic table on one co
         'forum_topics' => 'chatom_forum_topics',
     ]);
 
+    $forum = materializeSpaceFixture($forum);
+    $other = materializeSpaceFixture($other);
     expect(fn () => (new ForumCompanionContext)->assertSingleContext([$forum, $other], 'forum'))
         ->toThrow(ForumSpaceMisconfiguredException::class);
 });

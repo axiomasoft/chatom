@@ -6,7 +6,7 @@ namespace Chatom\Members\Models;
 
 use Chatom\Attributes\Spi;
 use Chatom\Channels\Models\Channel;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Support\Models\Concerns\HasChatomKey;
 use Chatom\Support\Models\Concerns\ResolvesConfiguredModel;
@@ -46,7 +46,7 @@ abstract class ChannelMember extends Model
 
     protected static function configuredModelClass(): string
     {
-        $class = Config::model('member');
+        $class = static::chatomSettings(StorageSettings::class)->model('member');
         assert(is_a($class, self::class, true));
 
         return $class;
@@ -54,7 +54,7 @@ abstract class ChannelMember extends Model
 
     public function getTable(): string
     {
-        return $this->table ?? Config::table('members');
+        return $this->table ?? static::chatomSettings(StorageSettings::class)->table('members');
     }
 
     /**
@@ -63,7 +63,7 @@ abstract class ChannelMember extends Model
     public function channel(): BelongsTo
     {
         /** @var class-string<Channel> $related */
-        $related = Config::model('channel');
+        $related = static::chatomSettings(StorageSettings::class)->model('channel');
 
         return $this->belongsTo(related: $related, foreignKey: 'channel_id');
     }

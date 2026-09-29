@@ -102,9 +102,9 @@ function scopeBoundUrl(string $name, array $parameters = []): string
 function scopeBoundBindSpaces(Space $alpha, Space $beta): void
 {
     $registry = new SpaceRegistry;
-    $registry->register((new Space)->id('default')->channelType('messaging'));
-    $registry->register($alpha);
-    $registry->register($beta);
+    $registry = spaceRegistryFixture($registry, (new Space)->id('default')->channelType('messaging'));
+    $registry = spaceRegistryFixture($registry, $alpha);
+    $registry = spaceRegistryFixture($registry, $beta);
     app()->instance(SpaceRegistry::class, $registry);
     app()->forgetInstance(Chatom::class);
 }
@@ -138,6 +138,8 @@ function scopeBoundIsolatedPair(): array
         ]);
 
     scopeBoundBindSpaces($alpha, $beta);
+    $alpha = app(SpaceRegistry::class)->get('alpha');
+    $beta = app(SpaceRegistry::class)->get('beta');
     (new SpaceTablesBuilder)->createAll($alpha);
     (new SpaceTablesBuilder)->createAll($beta);
 

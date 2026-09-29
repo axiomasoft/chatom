@@ -15,6 +15,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Builder;
+use InvalidArgumentException;
 use Throwable;
 
 /**
@@ -109,9 +110,9 @@ final readonly class ConnectionSpaceTransactions implements OperationTransaction
             throw UnknownSpaceConnectionException::forMessage('Space connection name must not be empty.');
         }
 
-        $connections = config('database.connections');
-
-        if (! is_array($connections) || ! array_key_exists($name, $connections)) {
+        try {
+            $this->database->connection($name);
+        } catch (InvalidArgumentException) {
             throw UnknownSpaceConnectionException::forMessage("Unknown space database connection [{$name}].");
         }
     }

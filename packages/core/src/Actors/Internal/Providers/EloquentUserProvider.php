@@ -7,12 +7,13 @@ namespace Chatom\Actors\Internal\Providers;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Enums\ActorKind;
+use Chatom\Configuration\Internal\Settings\ActorSettings;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Http\Request;
 
 final readonly class EloquentUserProvider implements ActorProvider
 {
-    public function __construct(private AuthFactory $auth) {}
+    public function __construct(private AuthFactory $auth, private ActorSettings $settings) {}
 
     public function type(): string
     {
@@ -26,9 +27,9 @@ final readonly class EloquentUserProvider implements ActorProvider
 
     public function resolveMany(array $ids): array
     {
-        $model = config('chatom.actors.user_model') ?? config('auth.providers.users.model');
+        $model = $this->settings->userModel;
 
-        if (! is_string($model) || $model === '' || ! class_exists($model)) {
+        if (! class_exists($model)) {
             return [];
         }
 
@@ -44,9 +45,9 @@ final readonly class EloquentUserProvider implements ActorProvider
 
     public function recognizes(Actor $actor): bool
     {
-        $model = config('chatom.actors.user_model') ?? config('auth.providers.users.model');
+        $model = $this->settings->userModel;
 
-        return is_string($model) && $model !== '' && $actor instanceof $model;
+        return $actor instanceof $model;
     }
 
     public function fromRequest(Request $request): ?Actor

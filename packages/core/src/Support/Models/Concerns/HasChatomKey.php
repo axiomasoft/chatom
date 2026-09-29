@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Support\Models\Concerns;
 
 use Chatom\Attributes\Spi;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\IdStrategySettings;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
@@ -24,6 +26,17 @@ use Illuminate\Support\Str;
 #[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 trait HasChatomKey
 {
+    /**
+     * @template T of object
+     *
+     * @param  class-string<T>  $class
+     * @return T
+     */
+    protected static function chatomSettings(string $class): object
+    {
+        return Container::getInstance()->make($class);
+    }
+
     /**
      * Configure key type for non-integer strategies. Called by Eloquent for
      * every fresh instance (Model::initializeTraits).
@@ -86,7 +99,7 @@ trait HasChatomKey
      */
     protected function chatomIdStrategyKey(): string
     {
-        return Config::idStrategy();
+        return static::chatomSettings(IdStrategySettings::class)->default;
     }
 
     /**
@@ -162,6 +175,6 @@ trait HasChatomKey
             }
         }
 
-        return Config::model($entity);
+        return static::chatomSettings(StorageSettings::class)->model($entity);
     }
 }

@@ -67,10 +67,10 @@ function scopeActor(string|int $id = 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686', str
 function registerScopeSpaces(Space ...$spaces): void
 {
     $registry = new SpaceRegistry;
-    $registry->register((new DefaultSpaceProvider)->resolve());
+    $registry = spaceRegistryFixture($registry, (new DefaultSpaceProvider)->space(new Space));
 
     foreach ($spaces as $space) {
-        $registry->register($space);
+        $registry = spaceRegistryFixture($registry, $space);
     }
 
     app()->instance(SpaceRegistry::class, $registry);

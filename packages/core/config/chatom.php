@@ -178,14 +178,14 @@ return [
     | Message body normalisation + document bounds
     |--------------------------------------------------------------------------
     | max_length: maximum derived-plaintext body length enforced by
-    |   NormalizeContent; 0 disables the limit.
+    |   NormalizeContent. Ranges and unsafe_unbounded: docs/reference/config-schema.md.
     | max_nodes: hard ceiling on the number of nodes a `content` document may
     |   contain. ValidateContent rejects (content_invalid:too_many_nodes) BEFORE
-    |   the deep walk to bound traversal cost (DoS guard); 0 disables.
+    |   the deep walk to bound traversal cost (DoS guard); always positive.
     | max_content_bytes: hard ceiling on the serialized (JSON-encoded) `content`
     |   size in bytes. ValidateContent rejects (content_invalid:content_too_large)
     |   before traversal, and SendMessageRequest applies a matching `max` rule at
-    |   the HTTP edge so oversized bodies are turned away early; 0 disables.
+    |   the HTTP edge so oversized bodies are turned away early; always positive.
     | max_depth: hard ceiling on the NESTING depth of the `content` tree. The
     |   DocumentValidator rejects (content_invalid:max_depth_exceeded) once the
     |   walk descends past this many levels — mirrors the frontend cap so a
@@ -193,6 +193,7 @@ return [
     |   disables.
     */
     'messages' => [
+        'unsafe_unbounded' => false,
         'max_length' => 4000,
         'max_nodes' => 5000,
         'max_content_bytes' => 65536,
@@ -358,28 +359,6 @@ return [
     | ],
     */
     'nodes' => [],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Interactive-action idempotency (Slice 6a, Part A5)
-    |--------------------------------------------------------------------------
-    | The action round-trip dedups a retried POST with a space receipt. The client
-    | key is the caller's idempotency key. The receipt target is the message,
-    | instance, extension type and schema version. Action and value are in the
-    | fingerprint: the same key with a different action or value conflicts and
-    | writes nothing. Replay returns the actor projection and does not run the
-    | handler again. Cache does not record completion.
-    |
-    | store and ttl remain in config for hosts that still set them. They are not
-    | the completion authority and they are not receipt retention. A committed
-    | key stays for the life of the space storage boundary (D19). Fingerprint
-    | version 1 is the only supported algorithm; config does not rewrite a
-    | stored digest.
-    */
-    'idempotency' => [
-        'store' => env('CHATOM_IDEMPOTENCY_STORE'),
-        'ttl' => env('CHATOM_IDEMPOTENCY_TTL', 600),
-    ],
 
     /*
     |--------------------------------------------------------------------------

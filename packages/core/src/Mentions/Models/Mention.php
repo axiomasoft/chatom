@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Mentions\Models;
 
 use Chatom\Attributes\Spi;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Messages\Models\Message;
 use Chatom\Support\Models\Concerns\HasChatomKey;
 use Chatom\Support\Models\Concerns\ResolvesConfiguredModel;
@@ -38,7 +38,7 @@ abstract class Mention extends Model
 
     protected static function configuredModelClass(): string
     {
-        $class = Config::model('mention');
+        $class = static::chatomSettings(StorageSettings::class)->model('mention');
         assert(is_a($class, self::class, true));
 
         return $class;
@@ -46,7 +46,7 @@ abstract class Mention extends Model
 
     public function getTable(): string
     {
-        return Config::table('mentions');
+        return static::chatomSettings(StorageSettings::class)->table('mentions');
     }
 
     /**
@@ -55,7 +55,7 @@ abstract class Mention extends Model
     public function message(): BelongsTo
     {
         /** @var class-string<Message> $related */
-        $related = Config::model('message');
+        $related = static::chatomSettings(StorageSettings::class)->model('message');
 
         return $this->belongsTo(related: $related, foreignKey: 'message_id');
     }

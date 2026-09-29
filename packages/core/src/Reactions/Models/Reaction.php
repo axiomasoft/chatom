@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Reactions\Models;
 
 use Chatom\Attributes\Spi;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Messages\Models\Message;
 use Chatom\Support\Models\Concerns\HasChatomKey;
 use Chatom\Support\Models\Concerns\ResolvesConfiguredModel;
@@ -41,7 +41,7 @@ abstract class Reaction extends Model
 
     protected static function configuredModelClass(): string
     {
-        $class = Config::model('reaction');
+        $class = static::chatomSettings(StorageSettings::class)->model('reaction');
         assert(is_a($class, self::class, true));
 
         return $class;
@@ -49,7 +49,7 @@ abstract class Reaction extends Model
 
     public function getTable(): string
     {
-        return $this->table ?? Config::table('reactions');
+        return $this->table ?? static::chatomSettings(StorageSettings::class)->table('reactions');
     }
 
     /**
@@ -58,7 +58,7 @@ abstract class Reaction extends Model
     public function message(): BelongsTo
     {
         /** @var class-string<Message> $related */
-        $related = Config::model('message');
+        $related = static::chatomSettings(StorageSettings::class)->model('message');
 
         return $this->belongsTo(related: $related, foreignKey: 'message_id');
     }

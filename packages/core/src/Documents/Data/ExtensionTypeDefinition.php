@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Documents\Data;
 
 use Chatom\Attributes\Spi;
+use Chatom\Configuration\Contracts\ConfigReader;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\MessageNodePayload;
 use Chatom\Documents\Exceptions\InvalidExtensionDefinitionException;
@@ -119,37 +120,40 @@ final readonly class ExtensionTypeDefinition
      * and class-strings only). The slug is mandatory — it is the registry key —
      * so a config block without it is malformed. Missing optional keys fall back
      * to the constructor defaults.
-     *
-     * @param  array<string, mixed>  $config
      */
-    public static function fromArray(array $config): self
+    public static function fromReader(ConfigReader $config, string $defaultSlug = ''): self
     {
-        $slug = $config['slug'] ?? null;
+        $slug = $config->string('slug', $defaultSlug, pattern: '/^[a-z0-9]+(?:-[a-z0-9]+)*\.[a-z0-9]+(?:-[a-z0-9]+)*$/');
+        $version = $config->int('version', 1, 1, PHP_INT_MAX);
+        $payload = $config->nullableClassName('payload', null, MessageNodePayload::class);
+        $interactive = $config->bool('interactive', false);
+        $storage = $config->oneOf('storage', self::STORAGE_INLINE, self::STORAGES);
+        $referencePolicy = $config->oneOf('reference_policy', self::POLICY_SNAPSHOT, self::REFERENCE_POLICIES);
+        $handler = $config->nullableClassName('handler', null, ExtensionHandler::class);
+        $nodeKind = $config->oneOf('node_kind', self::NODE_BLOCK, self::NODE_KINDS);
+        $model = $config->nullableClassName('model', null, Model::class);
 
-        if (! is_string($slug) || $slug === '') {
-            throw InvalidExtensionDefinitionException::forMessage('An extension definition requires a non-empty string "slug".');
+        if (preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*\.[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug) !== 1) {
+            $config->fail('slug', 'requires a non-empty vendor.kind slug');
+            $slug = 'invalid.definition';
         }
 
-        /** @var class-string<MessageNodePayload>|null $payload */
-        $payload = self::nullableClassString(value: $config['payload'] ?? null);
+        if ($interactive && $handler === null) {
+            $config->fail('handler', 'an interactive extension requires a handler class-string');
+            $interactive = false;
+        }
 
-        /** @var class-string<ExtensionHandler>|null $handler */
-        $handler = self::nullableClassString(value: $config['handler'] ?? null);
+        if ($storage === self::STORAGE_CHILD_TABLE && $model === null) {
+            $config->fail('model', 'a child_table extension requires a child model class-string');
+            $storage = self::STORAGE_INLINE;
+        }
 
-        /** @var class-string|null $model */
-        $model = self::nullableClassString(value: $config['model'] ?? null);
+        if ($storage !== self::STORAGE_CHILD_TABLE && $model !== null) {
+            $config->fail('model', 'a rowless extension must not declare a child model');
+            $model = null;
+        }
 
-        return new self(
-            slug: $slug,
-            version: (int) ($config['version'] ?? 1),
-            payload: $payload,
-            interactive: (bool) ($config['interactive'] ?? false),
-            storage: (string) ($config['storage'] ?? self::STORAGE_INLINE),
-            referencePolicy: (string) ($config['reference_policy'] ?? self::POLICY_SNAPSHOT),
-            handler: $handler,
-            nodeKind: (string) ($config['node_kind'] ?? self::NODE_BLOCK),
-            model: $model,
-        );
+        return new self($slug, $version, $payload, $interactive, $storage, $referencePolicy, $handler, $nodeKind, $model);
     }
 
     /**
@@ -284,16 +288,5 @@ final readonly class ExtensionTypeDefinition
                 "An extension [{$this->slug}] {$field} must be one of: {$list}; got [{$value}].",
             );
         }
-    }
-
-    /**
-     * Coerce a config value to a non-empty class-string or null. A non-string or
-     * empty value collapses to null (a payload-less / render-only definition).
-     *
-     * @return class-string|null
-     */
-    private static function nullableClassString(mixed $value): ?string
-    {
-        return is_string($value) && $value !== '' ? $value : null;
     }
 }

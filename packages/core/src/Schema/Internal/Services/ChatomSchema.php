@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Internal\Services;
 
+use Chatom\Configuration\Internal\Settings\ExtraDataSettings;
 use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\IdStrategyResolver;
+use Illuminate\Container\Container;
 use Illuminate\Database\Schema\Blueprint;
 
 /**
@@ -55,7 +57,7 @@ final class ChatomSchema
      */
     public static function extraData(Blueprint $table): void
     {
-        if (! config('chatom.extra_data.enabled')) {
+        if (! Container::getInstance()->make(ExtraDataSettings::class)->enabled) {
             return;
         }
 

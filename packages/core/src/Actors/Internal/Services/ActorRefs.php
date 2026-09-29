@@ -7,10 +7,11 @@ namespace Chatom\Actors\Internal\Services;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Configuration\Internal\Settings\ActorSettings;
 
 final readonly class ActorRefs
 {
-    public function __construct(private ActorDirectory $actors) {}
+    public function __construct(private ActorDirectory $actors, private ActorSettings $settings) {}
 
     public function fromStoredId(string|int $id, ?Actor $loaded = null): ActorRef
     {
@@ -18,8 +19,8 @@ final readonly class ActorRefs
             return $this->actors->refOf($loaded);
         }
 
-        $type = config('chatom.actors.default_type', 'user');
+        $type = $this->settings->defaultType;
 
-        return ActorRef::of(is_string($type) ? $type : 'user', $id);
+        return ActorRef::of($type, $id);
     }
 }

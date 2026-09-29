@@ -32,7 +32,7 @@ function coreOnlyPrefix(): string
 function coreOnlyRegisterSpace(Space $space): void
 {
     $registry = new SpaceRegistry;
-    $registry->register($space);
+    $registry = spaceRegistryFixture($registry, $space);
 
     app()->instance(SpaceRegistry::class, $registry);
     app()->instance(
@@ -47,7 +47,7 @@ function coreOnlyRegisterSpace(Space $space): void
 
 afterEach(function (): void {
     $prefix = coreOnlyPrefix();
-    (new SpaceTablesBuilder)->dropAll((new Space)->id('coreonly')->tablePrefix($prefix));
+    (new SpaceTablesBuilder)->dropAll(materializeSpaceFixture((new Space)->id('coreonly')->tablePrefix($prefix)));
 });
 
 it('serves nonempty history without querying a missing attachments table (N11)', function (): void {
@@ -61,6 +61,7 @@ it('serves nonempty history without querying a missing attachments table (N11)',
             'message' => CoreOnlyCapMessage::class,
         ]);
 
+    $space = materializeSpaceFixture($space);
     (new SpaceTablesBuilder)->createAll($space);
     coreOnlyRegisterSpace($space);
 
@@ -105,11 +106,11 @@ it('reports disabled attachments in compiled capability state and diagnostics', 
 
     $disabledSpace = (new Space)->id('bare')->feature('attachments', false);
     $registry = new SpaceRegistry;
-    $registry->register($disabledSpace);
+    $registry = spaceRegistryFixture($registry, $disabledSpace);
 
     $capabilities = CapabilityCompiler::compile(
         spaces: $registry,
-        nodes: $definitions->nodes,
+        nodes: $definitions->get(ExtensionRegistry::class),
         config: config('chatom', []),
     );
 
@@ -119,7 +120,7 @@ it('reports disabled attachments in compiled capability state and diagnostics', 
 });
 
 it('does not treat disabled attachments as readable in the capability registry', function (): void {
-    $space = (new DefaultSpaceProvider)->resolve()->feature('attachments', false);
+    $space = (new DefaultSpaceProvider)->space(new Space)->feature('attachments', false);
     coreOnlyRegisterSpace($space);
 
     expect(app(CapabilityRegistry::class)->forSpace('default')->allowsRead(Capability::Attachments))

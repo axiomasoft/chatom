@@ -66,10 +66,12 @@ if (! isset($manifest->dependencies['laravel/framework'])) {
 
 // DefinitionsCache optionally invalidates bytecode after atomic replacement.
 // The call is guarded by function_exists(); consumers without OPcache are supported.
-$config->ignoreErrorsOnExtensionAndPath(
-    'ext-zend-opcache',
-    __DIR__.'/src/Configuration/Internal/Services/DefinitionsCache.php',
-    [ErrorType::SHADOW_DEPENDENCY],
-);
+if (($result->getUsages()['ext-zend-opcache'] ?? []) !== []) {
+    $config->ignoreErrorsOnExtensionAndPath(
+        'ext-zend-opcache',
+        __DIR__.'/src/Configuration/Internal/Services/DefinitionsCache.php',
+        [ErrorType::SHADOW_DEPENDENCY],
+    );
+}
 
 return $config;

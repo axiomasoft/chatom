@@ -11,6 +11,7 @@ use Chatom\Attachments\Models\Attachment;
 use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
+use Chatom\Configuration\Data\DriverSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -112,11 +113,14 @@ function pathActor(): Actor
 function attachmentServiceWith(array $spacesByLookupKey): array
 {
     ChatomConfig::set('chatom.drivers.storage', 'capture');
-    app()->instance(SpaceRegistry::class, new SpaceRegistry([...app(SpaceRegistry::class)->all(), ...$spacesByLookupKey]));
+    app()->instance(SpaceRegistry::class, new SpaceRegistry([
+        ...app(SpaceRegistry::class)->all(),
+        ...array_map(materializeSpaceFixture(...), $spacesByLookupKey),
+    ]));
 
     $driver = capturingStorageDriver();
 
-    $manager = new ChatManager(app());
+    $manager = new ChatManager(container: app(), drivers: app(DriverSettings::class));
     $manager->extend('storage', 'capture', fn (): StorageDriver => $driver);
     $service = new AttachmentService(
         manager: $manager,
@@ -152,7 +156,7 @@ function attachmentChannel(): Channel
 // ===========================================================================
 
 it('produces the byte-identical default-space prefix', function (): void {
-    $default = (new DefaultSpaceProvider)->resolve();
+    $default = (new DefaultSpaceProvider)->space(new Space);
 
     [$service, $driver] = attachmentServiceWith(['default' => $default]);
 
@@ -166,7 +170,7 @@ it('produces the byte-identical default-space prefix', function (): void {
 });
 
 it('produces the default prefix when no space is passed (null -> default)', function (): void {
-    $default = (new DefaultSpaceProvider)->resolve();
+    $default = (new DefaultSpaceProvider)->space(new Space);
 
     [$service, $driver] = attachmentServiceWith(['default' => $default]);
 

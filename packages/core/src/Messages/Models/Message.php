@@ -6,7 +6,7 @@ namespace Chatom\Messages\Models;
 
 use Chatom\Attributes\Spi;
 use Chatom\Channels\Models\Channel;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Internal\Enums\PositionSource;
@@ -56,7 +56,7 @@ abstract class Message extends Model
 
     protected static function configuredModelClass(): string
     {
-        $class = Config::model('message');
+        $class = static::chatomSettings(StorageSettings::class)->model('message');
         assert(is_a($class, self::class, true));
 
         return $class;
@@ -64,7 +64,7 @@ abstract class Message extends Model
 
     public function getTable(): string
     {
-        return $this->table ?? Config::table('messages');
+        return $this->table ?? static::chatomSettings(StorageSettings::class)->table('messages');
     }
 
     protected static function booted(): void

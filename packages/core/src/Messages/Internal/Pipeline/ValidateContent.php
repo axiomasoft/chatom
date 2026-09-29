@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Pipeline;
 
+use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Documents\Internal\Services\DocumentValidator;
@@ -45,11 +46,12 @@ final readonly class ValidateContent implements MessagePipe
     private PlainTextRenderer $renderer;
 
     public function __construct(
+        MessageLimits $limits,
         ?DocumentValidator $validator = null,
         ?PlainTextRenderer $renderer = null,
         ?ExtensionRegistry $nodes = null,
     ) {
-        $this->validator = $validator ?? new DocumentValidator(nodes: $nodes);
+        $this->validator = $validator ?? new DocumentValidator(limits: $limits, nodes: $nodes);
         $this->renderer = $renderer ?? new PlainTextRenderer;
     }
 

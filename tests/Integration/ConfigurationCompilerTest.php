@@ -5,11 +5,10 @@ declare(strict_types=1);
 use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Exceptions\FrozenDefinitionException;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
-use Chatom\Configuration\Internal\Sections\LegacyRawSection;
-use Chatom\Configuration\Internal\Sections\UnsafeSection;
 use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Internal\Services\SectionCompiler;
+use Chatom\Configuration\Internal\Services\SectionRegistrar;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Messages\Internal\Pipeline\ValidateContent;
 use Chatom\Spaces\ChatSpaceProvider;
@@ -25,8 +24,14 @@ function compilerConfig(array $overlay = []): array
 
 function compileTestConfiguration(array $config): RuntimeDefinitions
 {
-    $context = new CompileContext('testing', config('database.default'), array_keys(config('database.connections')), null, false, ['attachments']);
-    $sections = (new SectionCompiler)->compile([new LegacyRawSection, new UnsafeSection], ['chatom' => $config], $context);
+    $context = new CompileContext('testing', config('database.default'), array_keys(config('database.connections')), config('auth.providers.users.model'), false, ['attachments']);
+    $registered = iterator_to_array(app()->tagged(SectionRegistrar::TAG), false);
+    $roots = ['chatom' => $config];
+    foreach ($registered as $section) {
+        $root = explode('.', $section->key())[0];
+        $roots[$root] ??= config($root, []);
+    }
+    $sections = (new SectionCompiler)->compile($registered, $roots, $context);
 
     return ConfigurationCompiler::build($sections, $context);
 }
@@ -61,7 +66,7 @@ it('yields the same digest for a json-round-tripped config array', function (): 
 
 it('does not let a retained builder mutate the compiled snapshot', function (): void {
     $originalMessagesTable = config('chatom.table_names.messages');
-    $builder = (new DefaultSpaceProvider)->resolve();
+    $builder = (new DefaultSpaceProvider)->space(new Space);
     $definitions = compileTestConfiguration(compilerConfig());
     $frozen = $definitions->spaces->default();
     $digest = $definitions->digest;

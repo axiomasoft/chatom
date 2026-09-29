@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\MessageNodePayload;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
@@ -204,7 +205,7 @@ it('reports usesChildTable() false for an inline/attachment kind', function (str
 // ===========================================================================
 
 it('hydrates every field from a snake_case config array', function (): void {
-    $definition = ExtensionTypeDefinition::fromArray([
+    $definition = extensionTypeFixture([
         'slug' => 'acme.poll',
         'version' => 4,
         'payload' => LinkCardData::class,
@@ -228,7 +229,7 @@ it('hydrates every field from a snake_case config array', function (): void {
 });
 
 it('falls back to constructor defaults for omitted config keys', function (): void {
-    $definition = ExtensionTypeDefinition::fromArray(['slug' => 'acme.widget']);
+    $definition = extensionTypeFixture(['slug' => 'acme.widget']);
 
     expect($definition->version)->toBe(1)
         ->and($definition->payload)->toBeNull()
@@ -240,16 +241,16 @@ it('falls back to constructor defaults for omitted config keys', function (): vo
 });
 
 it('rejects a config array without a non-empty string slug', function (mixed $slug): void {
-    ExtensionTypeDefinition::fromArray($slug === '__absent__' ? [] : ['slug' => $slug]);
+    extensionTypeFixture($slug === '__absent__' ? [] : ['slug' => $slug]);
 })->with([
     'absent' => ['__absent__'],
     'empty string' => [''],
     'integer' => [42],
     'null' => [null],
-])->throws(InvalidExtensionDefinitionException::class);
+])->throws(InvalidConfigurationException::class);
 
-it('collapses an empty payload/handler config value to null', function (): void {
-    $definition = ExtensionTypeDefinition::fromArray([
+it('rejects empty payload/handler config values', function (): void {
+    $definition = extensionTypeFixture([
         'slug' => 'acme.widget',
         'payload' => '',
         'handler' => '',
@@ -257,7 +258,7 @@ it('collapses an empty payload/handler config value to null', function (): void 
 
     expect($definition->payload)->toBeNull()
         ->and($definition->handler)->toBeNull();
-});
+})->throws(InvalidConfigurationException::class);
 
 // ===========================================================================
 // with() — immutable copy with overridden fields
@@ -361,14 +362,14 @@ it('rejects a model class that exists but is not an Eloquent Model', function ()
 );
 
 it('rejects a wrong-contract class hydrated through fromArray (the registration path)', function (): void {
-    ExtensionTypeDefinition::fromArray([
+    extensionTypeFixture([
         'slug' => 'acme.poll',
         'interactive' => true,
         'handler' => NotAnExtensionContract::class,
     ]);
 })->throws(
-    InvalidExtensionDefinitionException::class,
-    'must implement '.ExtensionHandler::class,
+    InvalidConfigurationException::class,
+    'must implement or extend '.ExtensionHandler::class,
 );
 
 it('accepts contract-satisfying class-strings for payload, handler and model', function (): void {

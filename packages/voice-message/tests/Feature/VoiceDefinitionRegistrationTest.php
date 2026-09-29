@@ -7,6 +7,7 @@ use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\Data\MessageDocument;
@@ -29,7 +30,7 @@ use Illuminate\Http\Request;
  * Pins the config-path registration of the chatom.voice-message definition (voice slice 1):
  * VoiceMessageServiceProvider PUSHES its scalar/FQCN config block into chatom.nodes in
  * register(), and the lazily-built ExtensionRegistry hydrates it via
- * ExtensionTypeDefinition::fromArray — so the slug resolves from the registry EXACTLY
+ * extensionTypeFixture — so the slug resolves from the registry EXACTLY
  * like the built-in chatom.image (render-only, storage:attachment, no child table),
  * WITHOUT clobbering the in-core presets.
  *
@@ -187,7 +188,7 @@ it('lets a host app pre-declaring chatom.voice-message win over the package defa
 // ===========================================================================
 
 it('accepts a chatom.voice-message block node through the registry-aware DocumentValidator', function (): void {
-    $validator = new DocumentValidator(nodes: app(ExtensionRegistry::class));
+    $validator = new DocumentValidator(nodes: app(ExtensionRegistry::class), limits: app(MessageLimits::class));
 
     $document = MessageDocument::fromArray([
         'type' => 'doc',
@@ -212,7 +213,7 @@ it('accepts a chatom.voice-message block node through the registry-aware Documen
 });
 
 it('rejects a chatom.voice-message node whose attachmentIndex is negative', function (): void {
-    $validator = new DocumentValidator(nodes: app(ExtensionRegistry::class));
+    $validator = new DocumentValidator(nodes: app(ExtensionRegistry::class), limits: app(MessageLimits::class));
 
     $document = MessageDocument::fromArray([
         'type' => 'doc',

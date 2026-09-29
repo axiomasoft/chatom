@@ -13,6 +13,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Builder as SchemaBuilder;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 /**
  * Narrow runner for a space's named connection (CH-005). Does not mutate
@@ -58,9 +59,9 @@ final class SpaceTransaction
             );
         }
 
-        $connections = config('database.connections');
-
-        if (! is_array($connections) || ! array_key_exists($name, $connections)) {
+        try {
+            DB::connection($name);
+        } catch (InvalidArgumentException) {
             throw UnknownSpaceConnectionException::forMessage(
                 "Unknown space database connection [{$name}].",
             );
@@ -70,7 +71,7 @@ final class SpaceTransaction
     public static function assertSame(Space $space, Model $model): void
     {
         $expected = $space->connectionName();
-        $actual = $model->getConnectionName() ?? (string) config('database.default');
+        $actual = $model->getConnectionName() ?? DB::getDefaultConnection();
 
         if ($actual !== $expected) {
             throw MixedConnectionException::forMessage(

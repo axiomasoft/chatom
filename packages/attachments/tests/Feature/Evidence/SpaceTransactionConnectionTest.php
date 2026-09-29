@@ -53,8 +53,8 @@ function txnSender(): Actor
 function txnBind(Space $space): void
 {
     $registry = new SpaceRegistry;
-    $registry->register((new Space)->id('default')->channelType('messaging'));
-    $registry->register($space);
+    $registry = spaceRegistryFixture($registry, (new Space)->id('default')->channelType('messaging'));
+    $registry = spaceRegistryFixture($registry, $space);
     app()->instance(SpaceRegistry::class, $registry);
 }
 
@@ -90,6 +90,7 @@ it('opens the send transaction on the space connection and shares it with atomic
             'attachment' => TxnAlphaAttachment::class,
         ]);
     txnBind($space);
+    $space = app(SpaceRegistry::class)->get($space->getId());
     (new SpaceTablesBuilder)->createAll($space);
 
     $sender = txnSender();
@@ -133,6 +134,7 @@ it('rolls back declared space writes when a post-persist pipe fails', function (
             'attachment' => TxnAlphaAttachment::class,
         ]);
     txnBind($space);
+    $space = app(SpaceRegistry::class)->get($space->getId());
     (new SpaceTablesBuilder)->createAll($space);
 
     $sender = txnSender();
@@ -186,6 +188,7 @@ it('cannot let a default-connection failure commit or roll back a custom-space t
             'attachment' => TxnAlphaAttachment::class,
         ]);
     txnBind($space);
+    $space = app(SpaceRegistry::class)->get($space->getId());
     (new SpaceTablesBuilder)->createAll($space);
 
     $sender = txnSender();

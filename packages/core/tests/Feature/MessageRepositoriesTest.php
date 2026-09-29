@@ -134,7 +134,7 @@ it('soft-deletes a message through the repository', function (): void {
 });
 
 it('returns a cursor-paginated history newest-first, clamped to the configured max', function (): void {
-    ChatomConfig::set('chatom.pagination.max_limit', 3);
+    ChatomConfig::override(['chatom.pagination.default_limit' => 3, 'chatom.pagination.max_limit' => 3]);
 
     $channel = repoChannel();
 

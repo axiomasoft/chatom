@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Pins\Internal\Persistence;
 
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
 use Chatom\Pins\Internal\Contracts\PinRepository;
@@ -27,6 +27,7 @@ use Illuminate\Pagination\Cursor;
 final readonly class EloquentPinRepository implements PinRepository
 {
     public function __construct(
+        private PaginationLimits $pagination,
         private SpaceRegistry $spaces,
         private ChannelRepository $channels,
     ) {}
@@ -152,7 +153,7 @@ final readonly class EloquentPinRepository implements PinRepository
         int $limit = 50,
         ?string $space = null,
     ): CursorPaginator {
-        $limit = min($limit, Config::paginationMax());
+        $limit = min($limit, $this->pagination->maxLimit);
 
         $model = $this->query(space: $space);
 

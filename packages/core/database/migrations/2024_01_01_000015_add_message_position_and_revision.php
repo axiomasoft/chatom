@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Messages\Internal\Actions\BackfillMessagePositions;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -67,7 +68,7 @@ return new class extends Migration
 
     private function space(): Space
     {
-        return (new Space)->id('default');
+        return app(SpaceRegistry::class)->default();
     }
 
     /**

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\DriverSettings;
 
 it('reads the configured presence driver name', function (): void {
-    expect(Config::driver('presence'))->toBe('cache');
+    expect(app(DriverSettings::class)->for('presence'))->toBe('cache');
 });

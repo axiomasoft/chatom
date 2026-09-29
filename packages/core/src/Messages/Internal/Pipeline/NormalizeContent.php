@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Pipeline;
 
+use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
@@ -21,6 +22,7 @@ use Closure;
 final readonly class NormalizeContent implements MessagePipe
 {
     public function __construct(
+        private MessageLimits $limits,
         private SpaceRegistry $spaces,
     ) {}
 
@@ -29,9 +31,9 @@ final readonly class NormalizeContent implements MessagePipe
         $data = SendMessageInput::fromPipe($data);
         $space = $this->spaces->get($data->space ?? 'default');
 
-        $max = (int) $space->settingValue('messages.max_length', 4000);
+        $max = (int) ($space->settingValue('messages.max_length') ?? $this->limits->maxLength);
 
-        if ($max > 0 && mb_strlen($data->body) > $max) {
+        if (! $this->limits->unbounded && mb_strlen($data->body) > $max) {
             throw new MessageRejectedException(reason: 'message_too_long');
         }
 

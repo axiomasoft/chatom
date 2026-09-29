@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Configuration\Internal\Sections;
+
+use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Channels\Data\ChannelTypeDefinition;
+use Chatom\Configuration\Contracts\ConfigReader;
+use Chatom\Configuration\Contracts\ConfigSection;
+
+final class ChannelTypesSection implements ConfigSection
+{
+    public function key(): string
+    {
+        return 'chatom';
+    }
+
+    public function settingsClass(): string
+    {
+        return ChannelTypeRegistry::class;
+    }
+
+    public function compile(ConfigReader $config): ChannelTypeRegistry
+    {
+        return ChannelTypeRegistry::withPresets($config->each('channel_types', static fn (ConfigReader $reader): ChannelTypeDefinition => ChannelTypeDefinition::fromReader($reader)));
+    }
+}

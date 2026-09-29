@@ -122,10 +122,10 @@ function messagingChannelWithMember(
  */
 function registerChannelTypes(array $customTypes): void
 {
-    $registry = ChannelTypeRegistry::fromConfig(config('chatom.channel_types', []));
+    $registry = channelTypesFixture(config('chatom.channel_types', []));
 
     foreach ($customTypes as $type => $definition) {
-        $registry->register(type: $type, definition: $definition);
+        $registry = channelTypeRegistryFixture($registry, $type, $definition);
     }
 
     app()->instance(ChannelTypeRegistry::class, $registry);
@@ -217,7 +217,7 @@ it('rejects a non-member with NotAMemberException', function (): void {
 it('rejects a member whose role is not granted send_message', function (): void {
     // A custom type where the member role has no send_message grant.
     registerChannelTypes([
-        'readonly' => ChannelTypeDefinition::fromArray([
+        'readonly' => channelTypeFixture([
             'slow_mode_seconds' => 0,
             'grants' => [
                 'member' => ['add_reaction'],
@@ -552,6 +552,7 @@ it('returns a cursor-paginated history newest-first', function (): void {
 });
 
 it('clamps the history limit to the configured maximum', function (): void {
+    ChatomConfig::set('chatom.pagination.default_limit', 5);
     ChatomConfig::set('chatom.pagination.max_limit', 5);
 
     $sender = messageSender();

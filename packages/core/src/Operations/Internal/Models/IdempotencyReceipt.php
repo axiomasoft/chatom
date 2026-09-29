@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Models;
 
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\StorageSettings;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -43,7 +44,7 @@ class IdempotencyReceipt extends Model
 
     public function getTable(): string
     {
-        return $this->table ?? Config::table('receipts');
+        return $this->table ?? Container::getInstance()->make(StorageSettings::class)->table('receipts');
     }
 
     /**

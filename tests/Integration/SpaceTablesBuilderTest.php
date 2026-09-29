@@ -42,6 +42,7 @@ afterEach(function () use ($prefix, $entities): void {
 it('creates every prefixed per-space table for a members space', function (string $entity) use ($prefix): void {
     $space = (new Space)->id('probe')->tablePrefix($prefix);
 
+    $space = materializeSpaceFixture($space);
     (new SpaceTablesBuilder)->createAll($space);
 
     expect(Schema::hasTable("{$prefix}_{$entity}"))->toBeTrue();
@@ -58,6 +59,7 @@ it('creates every prefixed per-space table for a members space', function (strin
 it('omits the members table when members are disabled', function () use ($prefix): void {
     $space = (new Space)->id('probe')->tablePrefix($prefix)->withoutMembers();
 
+    $space = materializeSpaceFixture($space);
     (new SpaceTablesBuilder)->createAll($space);
 
     expect(Schema::hasTable("{$prefix}_members"))->toBeFalse()
@@ -68,6 +70,7 @@ it('omits the members table when members are disabled', function () use ($prefix
 it('omits the pins table when the pins feature is off', function () use ($prefix): void {
     $space = (new Space)->id('probe')->tablePrefix($prefix)->feature('pins', false);
 
+    $space = materializeSpaceFixture($space);
     (new SpaceTablesBuilder)->createAll($space);
 
     expect(Schema::hasTable("{$prefix}_pins"))->toBeFalse()
@@ -78,6 +81,7 @@ it('omits the pins table when the pins feature is off', function () use ($prefix
 it('omits the reactions table when the reactions feature is off', function () use ($prefix): void {
     $space = (new Space)->id('probe')->tablePrefix($prefix)->feature('reactions', false);
 
+    $space = materializeSpaceFixture($space);
     (new SpaceTablesBuilder)->createAll($space);
 
     expect(Schema::hasTable("{$prefix}_reactions"))->toBeFalse()
@@ -88,6 +92,7 @@ it('omits the reactions table when the reactions feature is off', function () us
 it('omits the attachments table when the attachments feature is off', function () use ($prefix): void {
     $space = (new Space)->id('probe')->tablePrefix($prefix)->feature('attachments', false);
 
+    $space = materializeSpaceFixture($space);
     (new SpaceTablesBuilder)->createAll($space);
 
     expect(Schema::hasTable("{$prefix}_attachments"))->toBeFalse()
@@ -98,6 +103,7 @@ it('omits the attachments table when the attachments feature is off', function (
 it('carries the space discriminator on the prefixed channels and messages tables', function (string $entity) use ($prefix): void {
     $space = (new Space)->id('probe')->tablePrefix($prefix);
 
+    $space = materializeSpaceFixture($space);
     (new SpaceTablesBuilder)->createAll($space);
 
     expect(Schema::hasColumn("{$prefix}_{$entity}", 'space'))->toBeTrue();
@@ -109,6 +115,7 @@ it('carries the space discriminator on the prefixed channels and messages tables
 it('builds the prefixed messages table with its key columns', function () use ($prefix): void {
     $space = (new Space)->id('probe')->tablePrefix($prefix);
 
+    $space = materializeSpaceFixture($space);
     (new SpaceTablesBuilder)->createAll($space);
 
     expect(Schema::hasColumns("{$prefix}_messages", [
@@ -126,6 +133,7 @@ it('adds extra_data when the space has the extra_data feature enabled', function
 
     expect($space->featureEnabled('extra_data'))->toBeTrue();
 
+    $space = materializeSpaceFixture($space);
     (new SpaceTablesBuilder)->createAll($space);
 
     expect(Schema::hasColumn("{$prefix}_channels", 'extra_data'))->toBeTrue()
@@ -135,6 +143,7 @@ it('adds extra_data when the space has the extra_data feature enabled', function
 it('omits extra_data when the space disables the extra_data feature', function () use ($prefix): void {
     $space = (new Space)->id('probe')->tablePrefix($prefix)->feature('extra_data', false);
 
+    $space = materializeSpaceFixture($space);
     (new SpaceTablesBuilder)->createAll($space);
 
     expect(Schema::hasColumn("{$prefix}_channels", 'extra_data'))->toBeFalse()
@@ -145,6 +154,7 @@ it('drops every prefixed table via dropAll', function () use ($prefix, $entities
     $space = (new Space)->id('probe')->tablePrefix($prefix)->feature('attachments', true);
 
     $builder = new SpaceTablesBuilder;
+    $space = materializeSpaceFixture($space);
     $builder->createAll($space);
 
     // Sanity: the full set is present before the drop.
@@ -162,6 +172,7 @@ it('drops every prefixed table via dropAll', function () use ($prefix, $entities
 it('builds the full prefixed schema under the ulid id strategy', function () use ($prefix, $entities): void {
     $space = (new Space)->id('probe')->tablePrefix($prefix)->idStrategy('ulid')->feature('attachments', true);
 
+    $space = materializeSpaceFixture($space);
     (new SpaceTablesBuilder)->createAll($space);
 
     foreach ($entities as $entity) {
@@ -176,6 +187,7 @@ it('builds the full prefixed schema under the ulid id strategy', function () use
 it('builds the full prefixed schema under the bigint id strategy with integer keys', function () use ($prefix, $entities): void {
     $space = (new Space)->id('probe')->tablePrefix($prefix)->idStrategy('bigint')->feature('attachments', true);
 
+    $space = materializeSpaceFixture($space);
     (new SpaceTablesBuilder)->createAll($space);
 
     foreach ($entities as $entity) {

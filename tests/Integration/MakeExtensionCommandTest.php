@@ -267,9 +267,10 @@ it('applies the generated child-table schema on SQLite via up()/down()', functio
     $space = (new Space)->id('default')->channelType('messaging');
 
     $registry = new SpaceRegistry;
-    $registry->register($space);
+    $registry = spaceRegistryFixture($registry, $space);
     app()->instance(SpaceRegistry::class, $registry);
 
+    $space = $registry->get('default');
     $createdBase = ! Schema::hasTable($space->table('channels'));
 
     if ($createdBase) {

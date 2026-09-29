@@ -2,7 +2,14 @@
 
 declare(strict_types=1);
 
-use Chatom\Configuration\Config;
+use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Configuration\Data\PaginationLimits;
+use Chatom\Configuration\Exceptions\InvalidConfigurationException;
+use Chatom\Configuration\Internal\Settings\MessageLimits;
+use Chatom\Configuration\Internal\Settings\PipelineSettings;
+use Chatom\Configuration\Internal\Settings\PresenceSettings;
+use Chatom\Configuration\Internal\Settings\RouteSettings;
+use Chatom\Configuration\Internal\Settings\SpaceProviders;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Forum\ForumSpaceProvider;
@@ -16,68 +23,67 @@ use Chatom\Spaces\Internal\DefaultSpaceProvider;
 | accessors stay the single owner of every config key name.
 */
 
-it('exposes only the forum companion type on the channel-types override map', function (): void {
+it('adds the forum companion type to the compiled core presets', function (): void {
     // The built-in messaging/team/support presets are the typed source of truth
     // in Chatom\Channels\Internal\ChannelTypePresets; this raw config map is the override/
     // extend surface, resolved into ChannelTypeRegistry. CORE ships it empty —
     // the only entry here is forum_topic, pushed by the axiomasoft/chatom-forum companion
     // registered in the shared TestCase (an installed companion legitimately
     // extends this surface, exactly as axiomasoft/chatom-poll extends chatom.nodes).
-    expect(Config::channelTypes())->toBe([
-        ForumServiceProvider::TYPE => ForumServiceProvider::definition(),
-    ]);
+    expect(app(ChannelTypeRegistry::class)->get(ForumServiceProvider::TYPE))
+        ->toEqual(channelTypeFixture(ForumServiceProvider::definition()));
 });
 
 it('reads the heartbeat presence TTL', function (): void {
-    expect(Config::presenceTtl('heartbeat'))->toBe(30);
+    expect(app(PresenceSettings::class)->heartbeatTtl)->toBe(30);
 });
 
 it('reads the typing presence TTL', function (): void {
-    expect(Config::presenceTtl('typing'))->toBe(5);
+    expect(app(PresenceSettings::class)->typingTtl)->toBe(5);
 });
 
 it('reads the default pagination page size', function (): void {
-    expect(Config::paginationDefault())->toBe(50);
+    expect(app(PaginationLimits::class)->defaultLimit)->toBe(50);
 });
 
 it('reads the max pagination page size', function (): void {
-    expect(Config::paginationMax())->toBe(100);
+    expect(app(PaginationLimits::class)->maxLimit)->toBe(100);
 });
 
 it('reads the API route prefix', function (): void {
-    expect(Config::routePrefix())->toBe('api/v1/chatom');
+    expect(app(RouteSettings::class)->prefix)->toBe('api/v1/chatom');
 });
 
 it('includes the api middleware in the route stack', function (): void {
-    expect(Config::routeMiddleware())->toContain('api');
+    expect(app(RouteSettings::class)->middleware)->toContain('api');
 });
 
-it('returns an empty pipeline for an unconfigured action', function (): void {
-    expect(Config::pipeline('send'))->toBe([]);
+it('compiles the configured send-message pipeline', function (): void {
+    expect(app(PipelineSettings::class)->sendMessage)->toBe(config('chatom.pipeline.send_message'));
 });
 
 it('reads the default message-document node ceiling', function (): void {
-    expect(Config::messagesMaxNodes())->toBe(5000);
+    expect(app(MessageLimits::class)->maxNodes)->toBe(5000);
 });
 
 it('reads the default message-document byte ceiling', function (): void {
-    expect(Config::messagesMaxContentBytes())->toBe(65536);
+    expect(app(MessageLimits::class)->maxContentBytes)->toBe(65536);
 });
 
-it('lets the node ceiling be overridden and 0-disabled via config', function (): void {
+it('allows a bounded node ceiling override and rejects zero', function (): void {
     ChatomConfig::set('chatom.messages.max_nodes', 42);
-    expect(Config::messagesMaxNodes())->toBe(42);
+    expect(app(MessageLimits::class)->maxNodes)->toBe(42);
 
     ChatomConfig::set('chatom.messages.max_nodes', 0);
-    expect(Config::messagesMaxNodes())->toBe(0);
+    expect(fn () => app(MessageLimits::class))->toThrow(InvalidConfigurationException::class);
 });
 
-it('lets the byte ceiling be overridden and 0-disabled via config', function (): void {
+it('allows a bounded byte ceiling override and rejects zero', function (): void {
     ChatomConfig::set('chatom.messages.max_content_bytes', 4096);
-    expect(Config::messagesMaxContentBytes())->toBe(4096);
+    expect(app(MessageLimits::class)->maxContentBytes)->toBe(4096);
 
     ChatomConfig::set('chatom.messages.max_content_bytes', 0);
-    expect(Config::messagesMaxContentBytes())->toBe(0);
+    expect(fn () => app(MessageLimits::class))->toThrow(InvalidConfigurationException::class);
 });
 
 it('exposes only the forum companion space on the spaces list', function (): void {
@@ -85,11 +91,11 @@ it('exposes only the forum companion space on the spaces list', function (): voi
     // provider, pushed by the axiomasoft/chatom-forum companion registered in the shared
     // TestCase (an installed companion legitimately extends this surface, exactly
     // as it extends chatom.channel_types and axiomasoft/chatom-poll extends chatom.nodes).
-    expect(Config::spaces())->toBe([
+    expect(app(SpaceProviders::class)->providers)->toBe([
         ForumSpaceProvider::class,
     ]);
 });
 
 it('returns the default-space provider FQCN', function (): void {
-    expect(Config::defaultSpace())->toBe(DefaultSpaceProvider::class);
+    expect(app(SpaceProviders::class)->default)->toBe(DefaultSpaceProvider::class);
 });

@@ -8,7 +8,6 @@ use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
-use Chatom\Configuration\Config;
 use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Exceptions\RateLimitExceededException;
@@ -102,6 +101,6 @@ final readonly class EnforceRateLimit implements MessagePipe
             return $this->types->get($channelType);
         }
 
-        return ChannelTypeDefinition::fromArray(Config::channelTypes()[$channelType] ?? []);
+        return $this->types->get($channelType);
     }
 }

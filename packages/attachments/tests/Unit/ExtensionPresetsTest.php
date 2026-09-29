@@ -24,7 +24,7 @@ use Chatom\Documents\Internal\ExtensionPresets;
 */
 
 it('exposes exactly the two built-in nodes as ExtensionTypeDefinition instances', function (): void {
-    $definitions = ['chatom.image' => ExtensionTypeDefinition::fromArray(['slug' => 'chatom.image', ...ImagePreset::definition()]), ...ExtensionPresets::definitions()];
+    $definitions = ['chatom.image' => extensionTypeFixture(['slug' => 'chatom.image', ...ImagePreset::definition()]), ...ExtensionPresets::definitions()];
 
     expect(array_keys($definitions))->toBe(['chatom.image', 'chatom.link-card'])
         ->and($definitions['chatom.image'])->toBeInstanceOf(ExtensionTypeDefinition::class)
@@ -32,7 +32,7 @@ it('exposes exactly the two built-in nodes as ExtensionTypeDefinition instances'
 });
 
 it('shapes chatom.image as a render-only attachment-backed block node', function (): void {
-    $image = ExtensionTypeDefinition::fromArray(['slug' => 'chatom.image', ...ImagePreset::definition()]);
+    $image = extensionTypeFixture(['slug' => 'chatom.image', ...ImagePreset::definition()]);
 
     expect($image->slug)->toBe('chatom.image')
         ->and($image->version)->toBe(1)
@@ -58,7 +58,7 @@ it('shapes chatom.link-card as a render-only inline-storage card', function (): 
 });
 
 it('ships only render-only built-ins (none interactive, none child_table)', function (string $slug): void {
-    $definition = ($slug === 'chatom.image' ? ExtensionTypeDefinition::fromArray(['slug' => 'chatom.image', ...ImagePreset::definition()]) : ExtensionPresets::definitions()[$slug]);
+    $definition = ($slug === 'chatom.image' ? extensionTypeFixture(['slug' => 'chatom.image', ...ImagePreset::definition()]) : ExtensionPresets::definitions()[$slug]);
 
     expect($definition->interactive)->toBeFalse()
         ->and($definition->handler)->toBeNull()
@@ -69,7 +69,7 @@ it('ships only render-only built-ins (none interactive, none child_table)', func
 ]);
 
 it('declares every built-in payload as an MessageNodePayload implementation', function (string $slug): void {
-    $payload = ($slug === 'chatom.image' ? ExtensionTypeDefinition::fromArray(['slug' => 'chatom.image', ...ImagePreset::definition()]) : ExtensionPresets::definitions()[$slug])->payload;
+    $payload = ($slug === 'chatom.image' ? extensionTypeFixture(['slug' => 'chatom.image', ...ImagePreset::definition()]) : ExtensionPresets::definitions()[$slug])->payload;
 
     expect($payload)->not->toBeNull()
         ->and(class_implements($payload))->toHaveKey(MessageNodePayload::class);

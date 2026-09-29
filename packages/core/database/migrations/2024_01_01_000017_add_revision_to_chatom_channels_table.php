@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Internal\SpaceTransaction;
-use Chatom\Spaces\Space;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 
@@ -11,7 +11,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        $space = (new Space)->id('default');
+        $space = app(SpaceRegistry::class)->default();
         $schema = SpaceTransaction::schema($space);
         $table = $space->table('channels');
 
@@ -24,7 +24,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        $space = (new Space)->id('default');
+        $space = app(SpaceRegistry::class)->default();
         $schema = SpaceTransaction::schema($space);
         $table = $space->table('channels');
 

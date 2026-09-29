@@ -57,8 +57,6 @@ it('keeps in-flight and committed receipts when prune runs twice', function (): 
         'updated_at' => now()->subDays(90),
     ]);
 
-    ChatomConfig::set('chatom.idempotency.ttl', 1);
-
     $this->artisan('chatom:prune', ['--days' => 0])->assertSuccessful();
     $this->artisan('chatom:prune', ['--days' => 0])->assertSuccessful();
 

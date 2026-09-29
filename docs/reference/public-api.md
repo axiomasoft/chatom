@@ -2113,6 +2113,7 @@ Methods:
 - `protected casts(): array`
 - `protected chatomIdStrategyKey(): string`
 - `protected chatomRelatedModel(string $entity): string`
+- `protected static chatomSettings(string $class): object`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
 - `static destroy($ids)`
@@ -2245,6 +2246,7 @@ Methods:
 - `channel(): \Illuminate\Database\Eloquent\Relations\BelongsTo`
 - `protected chatomIdStrategyKey(): string`
 - `protected chatomRelatedModel(string $entity): string`
+- `protected static chatomSettings(string $class): object`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
 - `static destroy($ids)`
@@ -2280,6 +2282,7 @@ Methods:
 - `protected casts(): array`
 - `protected chatomIdStrategyKey(): string`
 - `protected chatomRelatedModel(string $entity): string`
+- `protected static chatomSettings(string $class): object`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
 - `static destroy($ids)`
@@ -2334,6 +2337,7 @@ Methods:
 - `channel(): \Illuminate\Database\Eloquent\Relations\BelongsTo`
 - `protected chatomIdStrategyKey(): string`
 - `protected chatomRelatedModel(string $entity): string`
+- `protected static chatomSettings(string $class): object`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
 - `static destroy($ids)`
@@ -2417,6 +2421,7 @@ Methods:
 - `channel(): \Illuminate\Database\Eloquent\Relations\BelongsTo`
 - `protected chatomIdStrategyKey(): string`
 - `protected chatomRelatedModel(string $entity): string`
+- `protected static chatomSettings(string $class): object`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
 - `static destroy($ids)`
@@ -2516,6 +2521,7 @@ Methods:
 - `protected casts(): array`
 - `protected chatomIdStrategyKey(): string`
 - `protected chatomRelatedModel(string $entity): string`
+- `protected static chatomSettings(string $class): object`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
 - `static destroy($ids)`
@@ -2584,7 +2590,8 @@ Methods:
 - `fillMessage(\Chatom\Messages\Contracts\MessagePipeData $data): array`
 - `pipes(): array`
 - `presentMessage(\Chatom\Messages\Models\Message $message): array`
-- `resolve(): \Chatom\Spaces\Space`
+- `resolve(\Chatom\Configuration\Contracts\SettingsLookup $settings): \Chatom\Spaces\Space`
+- `protected settings(): \Chatom\Configuration\Contracts\SettingsLookup`
 - `abstract space(\Chatom\Spaces\Space $space): \Chatom\Spaces\Space`
 
 ### `Chatom\Spaces\Models\Concerns\HasChatomSpace` <Badge text="since 1.0" />
@@ -2631,6 +2638,7 @@ Methods:
 - `static bootHasChatomKey(): void`
 - `protected chatomIdStrategyKey(): string`
 - `protected chatomRelatedModel(string $entity): string`
+- `protected static chatomSettings(string $class): object`
 - `getConnectionName(): ?string`
 - `initializeHasChatomKey(): void`
 - `protected newChatomKey(): string`
@@ -2793,10 +2801,9 @@ Methods:
 
 - `__construct(array $types = [])`
 - `all(): array`
-- `static fromConfig(array $types): \self`
 - `get(string $type): \Chatom\Channels\Data\ChannelTypeDefinition`
 - `has(string $type): bool`
-- `register(string $type, \Chatom\Channels\Data\ChannelTypeDefinition $definition): void`
+- `static withPresets(array $types): \self`
 
 ### `Chatom\Channels\Contracts\ChannelLookup` <Badge text="since 1.0" />
 
@@ -2825,7 +2832,7 @@ Methods:
 
 - `__construct(bool $typingEvents = true, bool $readEvents = true, bool $reactions = true, bool $threads = false, bool $attachments = true, int $slowModeSeconds = 0, array $grants = [], array $extraPipes = [])`
 - `allows(\Chatom\Members\Enums\MemberRole $role, \Chatom\Channels\Enums\ChannelAction|string $action): bool`
-- `static fromArray(array $config): \self`
+- `static fromReader(\Chatom\Configuration\Contracts\ConfigReader $config): \self`
 - `with(?bool $typingEvents = null, ?bool $readEvents = null, ?bool $reactions = null, ?bool $threads = null, ?bool $attachments = null, ?int $slowModeSeconds = null, ?array $grants = null, ?array $extraPipes = null): \self`
 
 ### `Chatom\Channels\Enums\ChannelAction` <Badge text="since 1.0" />
@@ -2855,7 +2862,7 @@ final class
 
 Methods:
 
-- `__construct(\Illuminate\Contracts\Container\Container $container)`
+- `__construct(\Chatom\Configuration\Data\DriverSettings $drivers, \Illuminate\Contracts\Container\Container $container)`
 - `broadcastDriver(?string $name = null): \Chatom\Realtime\Contracts\BroadcastDriver`
 - `extend(string $type, string $name, \Closure $factory): \static`
 - `presenceStore(?string $name = null): \Chatom\Realtime\Contracts\PresenceStore`
@@ -2871,7 +2878,7 @@ Extends `Illuminate\Support\ServiceProvider`.
 
 Constants:
 
-- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\LegacyRawSection']`
+- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\RouteSection', 'Chatom\Configuration\Internal\Sections\ActorsSection', 'Chatom\Configuration\Internal\Sections\StorageSection', 'Chatom\Configuration\Internal\Sections\IdsSection', 'Chatom\Configuration\Internal\Sections\DriversSection', 'Chatom\Configuration\Internal\Sections\PresenceSection', 'Chatom\Configuration\Internal\Sections\PaginationSection', 'Chatom\Configuration\Internal\Sections\ExtraDataSection', 'Chatom\Configuration\Internal\Sections\MigrationsSection', 'Chatom\Configuration\Internal\Sections\SpacesSection', 'Chatom\Configuration\Internal\Sections\MessagesSection', 'Chatom\Configuration\Internal\Sections\ContentFiltersSection', 'Chatom\Configuration\Internal\Sections\PipelineSection', 'Chatom\Configuration\Internal\Sections\ChannelTypesSection', 'Chatom\Configuration\Internal\Sections\NodesSection', 'Chatom\Configuration\Internal\Sections\OperationsSection']`
 
 Methods:
 
@@ -2884,24 +2891,12 @@ final class
 
 Methods:
 
-- `static channelTypes(): array`
-- `static defaultSpace(): ?string`
-- `static driver(string $type): string`
-- `static extraDataEnabled(): bool`
 - `static idStrategy(): string`
-- `static messagesMaxContentBytes(): int`
-- `static messagesMaxDepth(): int`
-- `static messagesMaxNodes(): int`
 - `static model(string $key): string`
-- `static nodes(): array`
 - `static paginationDefault(): int`
 - `static paginationMax(): int`
-- `static pipeline(string $action): array`
-- `static presenceTtl(string $kind): int`
 - `static routeMiddleware(): array`
 - `static routePrefix(): string`
-- `static spaces(): array`
-- `static table(string $key): string`
 
 ### `Chatom\Configuration\Contracts\ConfigReader` <Badge text="since 1.0" />
 
@@ -2927,6 +2922,7 @@ Methods:
 - `path(): string`
 - `string(string $key, string $default, bool $allowEmpty = false, ?string $pattern = null, string $doc = ''): string`
 - `stringList(string $key, array $default, ?array $allowed = null, string $doc = ''): array`
+- `stringListMap(string $key, array $default = [], ?array $allowedKeys = null, ?array $allowedValues = null, string $doc = ''): array`
 - `stringMap(string $key, array $default, string $doc = ''): array`
 - `subtree(string $key, array $default = [], string $doc = ''): array`
 - `unsafeBool(string $key, string $doc = ''): bool`
@@ -2957,6 +2953,65 @@ Methods:
 - `__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $providedFeatures = [])`
 - `isProduction(): bool`
 - `toArray(): array`
+
+### `Chatom\Configuration\Data\DriverSettings` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $broadcast`
+- `readonly string $presence`
+- `readonly string $push`
+- `readonly string $search`
+- `readonly string $storage`
+
+Methods:
+
+- `__construct(string $broadcast, string $storage, string $push, string $search, string $presence)`
+- `for(string $type): string`
+
+### `Chatom\Configuration\Data\IdStrategySettings` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $default`
+- `readonly array $strategies`
+
+Methods:
+
+- `__construct(string $default, array $strategies)`
+
+### `Chatom\Configuration\Data\PaginationLimits` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly int $defaultLimit`
+- `readonly int $maxLimit`
+
+Methods:
+
+- `__construct(int $defaultLimit, int $maxLimit)`
+- `clamp(?int $requested): int`
+
+### `Chatom\Configuration\Data\StorageSettings` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly array $models`
+- `readonly array $tables`
+
+Methods:
+
+- `__construct(array $tables, array $models)`
+- `model(string $entity): string`
+- `table(string $key): string`
 
 ### `Chatom\Diagnostics\Data\CapabilityDiagnostic` <Badge text="since 1.0" />
 
@@ -3043,7 +3098,7 @@ Properties:
 Methods:
 
 - `__construct(string $slug, int $version = 1, ?string $payload = null, bool $interactive = false, string $storage = self::STORAGE_INLINE, string $referencePolicy = self::POLICY_SNAPSHOT, ?string $handler = null, string $nodeKind = self::NODE_BLOCK, ?string $model = null)`
-- `static fromArray(array $config): \self`
+- `static fromReader(\Chatom\Configuration\Contracts\ConfigReader $config, string $defaultSlug = ''): \self`
 - `hasPayload(): bool`
 - `usesChildTable(): bool`
 - `with(?string $slug = null, ?int $version = null, ?string $payload = null, ?bool $interactive = null, ?string $storage = null, ?string $referencePolicy = null, ?string $handler = null, ?string $nodeKind = null, ?string $model = null): \self`
@@ -3076,11 +3131,10 @@ Methods:
 
 - `__construct(array $types = [])`
 - `all(): array`
-- `static fromConfig(array $types): \self`
 - `get(string $slug): \Chatom\Documents\Data\ExtensionTypeDefinition`
 - `has(string $slug): bool`
 - `isEmpty(): bool`
-- `register(\Chatom\Documents\Data\ExtensionTypeDefinition $definition): void`
+- `static withPresets(array $types): \self`
 
 ### `Chatom\Events\Enums\EventAudience` <Badge text="since 1.0" />
 
@@ -3480,10 +3534,11 @@ Enum cases:
 
 ### `Chatom\Schema\IdStrategyResolver` <Badge text="since 1.0" />
 
-final class
+final readonly class
 
 Methods:
 
+- `__construct(\Chatom\Configuration\Data\IdStrategySettings $ids)`
 - `resolve(?string $key = null): \Chatom\Schema\Contracts\IdStrategy`
 
 ### `Chatom\Spaces\Contracts\SpaceDefinitions` <Badge text="since 1.0" />
@@ -3515,7 +3570,7 @@ final class
 
 Methods:
 
-- `__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $extraPipes = [], ?array $pipelineOverride = null, array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $resource = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false)`
+- `__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $extraPipes = [], ?array $pipelineOverride = null, array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $resource = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false, ?bool $ownsTables = null)`
 - `aliasOf(string $spaceId): \self`
 - `aliasOfId(): ?string`
 - `allowedChannelTypes(): ?array`
@@ -3540,7 +3595,7 @@ Methods:
 - `idStrategy(string $strategy): \self`
 - `idStrategyKey(): string`
 - `isFrozen(): bool`
-- `materialize(array $tableNames, array $models, string $defaultIdStrategy, string $defaultConnection): \self`
+- `materialize(array $tableNames, array $models, string $defaultIdStrategy, string $defaultConnection, ?string $defaultMemberModel = null): \self`
 - `memberModel(): ?string`
 - `members(string $model): \self`
 - `model(string $entity): string`
@@ -3553,7 +3608,7 @@ Methods:
 - `resource(string $resource): \self`
 - `resourceClass(): ?string`
 - `setting(string $key, mixed $value): \self`
-- `settingValue(string $key, mixed $default = null): mixed`
+- `settingValue(string $key): mixed`
 - `settings(array $values): \self`
 - `storageFingerprint(): string`
 - `storageIdentity(): array`
@@ -3728,6 +3783,7 @@ Methods:
 - `protected casts(): array`
 - `protected chatomIdStrategyKey(): string`
 - `protected chatomRelatedModel(string $entity): string`
+- `protected static chatomSettings(string $class): object`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
 - `static destroy($ids)`

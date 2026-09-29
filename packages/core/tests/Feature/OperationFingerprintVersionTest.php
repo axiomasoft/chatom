@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
-use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\UnknownFingerprintVersionException;
 use Chatom\Operations\Internal\Contracts\IdempotencyReceiptStore;
@@ -80,8 +79,6 @@ it('replays a stored version 1 digest and rejects an unknown version without wri
         expect($exception->getMessage())->toBe('Fingerprint version is not supported.')
             ->and($exception->getMessage())->not->toContain('9');
     }
-
-    ChatomConfig::set('chatom.idempotency.ttl', 1);
 
     expect(IdempotencyReceipt::query()->where('client_key', 'unknown-key')->exists())->toBeFalse()
         ->and(FingerprintVersions::supports(1))->toBeTrue()

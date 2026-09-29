@@ -74,9 +74,7 @@ final class HistoryCursor
 
     private static function secret(): string
     {
-        $key = (string) App::make('config')->get('app.key', '');
-
-        return $key === '' ? 'chatom-cursor' : $key;
+        return 'base64:'.base64_encode(App::make('encrypter')->getKey());
     }
 
     private static function b64(string $value): string

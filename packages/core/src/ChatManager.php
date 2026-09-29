@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom;
 
 use Chatom\Attributes\Spi;
+use Chatom\Configuration\Data\DriverSettings;
 use Chatom\Messages\Contracts\SearchDriver;
 use Chatom\Messages\Internal\Drivers\NullSearchDriver;
 use Chatom\Notifications\Contracts\PushDriver;
@@ -56,6 +57,7 @@ final class ChatManager
     private array $resolved = [];
 
     public function __construct(
+        private readonly DriverSettings $drivers,
         private readonly Container $container,
     ) {
         $this->registerBuiltins();
@@ -138,9 +140,9 @@ final class ChatManager
 
     private function configuredName(string $type): string
     {
-        $name = $this->container->make('config')->get("chatom.drivers.{$type}");
+        $name = $this->drivers->for($type);
 
-        if (! is_string($name) || $name === '') {
+        if ($name === '') {
             throw new InvalidArgumentException(
                 "No chatom [{$type}] driver configured. Set chatom.drivers.{$type} to one of: ".
                 $this->availableNames(type: $type).'.',

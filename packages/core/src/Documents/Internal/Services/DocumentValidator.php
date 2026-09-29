@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Internal\Services;
 
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Documents\Contracts\MessageNodePayload;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\Data\MessageDocument;
@@ -107,6 +107,7 @@ final class DocumentValidator
      * same behaviour as before the registry existed.
      */
     public function __construct(
+        private readonly MessageLimits $limits,
         private readonly ?ExtensionRegistry $nodes = null,
     ) {}
 
@@ -139,13 +140,13 @@ final class DocumentValidator
      * Reject a document whose serialized (JSON-encoded) size exceeds the
      * configured byte ceiling, BEFORE the deep walk runs — so a maliciously huge
      * body is turned away without paying the traversal cost (DoS guard, FIX 2).
-     * 0 disables the bound.
+     * Only the explicit unsafe switch disables the bound.
      */
     private function enforceByteBound(MessageDocument $document): void
     {
-        $max = Config::messagesMaxContentBytes();
+        $max = $this->limits->maxContentBytes;
 
-        if ($max <= 0) {
+        if ($this->limits->unbounded) {
             return;
         }
 
@@ -240,9 +241,9 @@ final class DocumentValidator
     {
         $this->nodeCount++;
 
-        $max = Config::messagesMaxNodes();
+        $max = $this->limits->maxNodes;
 
-        if ($max > 0 && $this->nodeCount > $max) {
+        if (! $this->limits->unbounded && $this->nodeCount > $max) {
             $this->reject(
                 detail: 'too_many_nodes',
                 message: "A chatom document may contain at most {$max} nodes.",
@@ -254,13 +255,14 @@ final class DocumentValidator
      * Reject once the walk descends past the configured nesting-depth ceiling.
      * Called on every node the walk reaches with its 1-based depth, so the bound
      * is enforced mid-traversal — mirroring the frontend cap so a deeply-nested
-     * but byte-small doc can't pass the server yet break the client. 0 disables.
+     * but byte-small doc can't pass the server yet break the client. The explicit
+     * unsafe switch is the only way to disable this bound.
      */
     private function enforceDepthBound(int $depth): void
     {
-        $max = Config::messagesMaxDepth();
+        $max = $this->limits->maxDepth;
 
-        if ($max > 0 && $depth > $max) {
+        if (! $this->limits->unbounded && $depth > $max) {
             $this->reject(
                 detail: 'max_depth_exceeded',
                 message: "A chatom document may not nest deeper than {$max} levels.",

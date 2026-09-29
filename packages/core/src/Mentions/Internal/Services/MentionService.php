@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Mentions\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -20,6 +20,7 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 final readonly class MentionService
 {
     public function __construct(
+        private PaginationLimits $pagination,
         private MentionRepository $mentions,
     ) {}
 
@@ -39,7 +40,7 @@ final readonly class MentionService
         return $this->mentions->forUser(
             userId: $actor->getChatomId(),
             cursor: $cursor,
-            limit: $limit ?? Config::paginationDefault(),
+            limit: $limit ?? $this->pagination->defaultLimit,
             space: $space,
         );
     }

@@ -7,6 +7,7 @@ use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Exceptions\InvalidChannelTypeException;
 use Chatom\Members\Enums\MemberRole;
+use Chatom\Messages\Internal\Pipeline\PersistMessage;
 
 /*
 |--------------------------------------------------------------------------
@@ -121,12 +122,12 @@ it('denies every action when the grant matrix is empty', function (MemberRole $r
 
 /*
 |--------------------------------------------------------------------------
-| ChannelTypeDefinition::fromArray()
+| channelTypeFixture()
 |--------------------------------------------------------------------------
 */
 
 it('hydrates every field from a snake_case config array', function (): void {
-    $definition = ChannelTypeDefinition::fromArray([
+    $definition = channelTypeFixture([
         'typing_events' => false,
         'read_events' => false,
         'reactions' => false,
@@ -134,7 +135,7 @@ it('hydrates every field from a snake_case config array', function (): void {
         'attachments' => false,
         'slow_mode_seconds' => 7,
         'grants' => ['owner' => ['send_message']],
-        'extra_pipes' => ['App\\Pipes\\Custom'],
+        'extra_pipes' => [PersistMessage::class],
     ]);
 
     expect($definition->typingEvents)->toBeFalse()
@@ -144,11 +145,11 @@ it('hydrates every field from a snake_case config array', function (): void {
         ->and($definition->attachments)->toBeFalse()
         ->and($definition->slowModeSeconds)->toBe(7)
         ->and($definition->grants)->toBe(['owner' => ['send_message']])
-        ->and($definition->extraPipes)->toBe(['App\\Pipes\\Custom']);
+        ->and($definition->extraPipes)->toBe([PersistMessage::class]);
 });
 
 it('falls back to constructor defaults for omitted config keys', function (): void {
-    $definition = ChannelTypeDefinition::fromArray([]);
+    $definition = channelTypeFixture([]);
 
     expect($definition->typingEvents)->toBeTrue()
         ->and($definition->readEvents)->toBeTrue()
@@ -161,7 +162,7 @@ it('falls back to constructor defaults for omitted config keys', function (): vo
 });
 
 it('honours the hydrated grant matrix through allows()', function (): void {
-    $definition = ChannelTypeDefinition::fromArray([
+    $definition = channelTypeFixture([
         'grants' => ['moderator' => ['delete_any_message']],
     ]);
 
@@ -216,14 +217,14 @@ it('round-trips a registered definition through get()', function (): void {
     $registry = new ChannelTypeRegistry;
     $definition = new ChannelTypeDefinition(slowModeSeconds: 3);
 
-    $registry->register('custom', $definition);
+    $registry = channelTypeRegistryFixture($registry, 'custom', $definition);
 
     expect($registry->get('custom'))->toBe($definition);
 });
 
 it('reports membership via has()', function (): void {
     $registry = new ChannelTypeRegistry;
-    $registry->register('custom', new ChannelTypeDefinition);
+    $registry = channelTypeRegistryFixture($registry, 'custom', new ChannelTypeDefinition);
 
     expect($registry->has('custom'))->toBeTrue()
         ->and($registry->has('absent'))->toBeFalse();
@@ -234,8 +235,8 @@ it('lists every registered type via all()', function (): void {
     $first = new ChannelTypeDefinition;
     $second = new ChannelTypeDefinition(threads: true);
 
-    $registry->register('first', $first);
-    $registry->register('second', $second);
+    $registry = channelTypeRegistryFixture($registry, 'first', $first);
+    $registry = channelTypeRegistryFixture($registry, 'second', $second);
 
     expect($registry->all())->toBe(['first' => $first, 'second' => $second]);
 });
@@ -245,7 +246,7 @@ it('throws InvalidChannelTypeException for an unknown type', function (): void {
 })->throws(InvalidChannelTypeException::class, 'Unknown channel type [unknown].');
 
 it('builds a registry from the config presets map', function (): void {
-    $registry = ChannelTypeRegistry::fromConfig(config('chatom.channel_types'));
+    $registry = channelTypesFixture(config('chatom.channel_types'));
 
     expect($registry->has('messaging'))->toBeTrue()
         ->and($registry->has('team'))->toBeTrue()
@@ -262,20 +263,20 @@ it('builds a registry from the config presets map', function (): void {
 */
 
 it('grants moderators moderation powers in the messaging preset', function (): void {
-    $messaging = ChannelTypeRegistry::fromConfig(config('chatom.channel_types'))->get('messaging');
+    $messaging = channelTypesFixture(config('chatom.channel_types'))->get('messaging');
 
     expect($messaging->allows(MemberRole::Moderator, ChannelAction::DeleteAnyMessage))->toBeTrue()
         ->and($messaging->allows(MemberRole::Moderator, ChannelAction::MuteMembers))->toBeTrue();
 });
 
 it('withholds delete_any_message from messaging members', function (): void {
-    $messaging = ChannelTypeRegistry::fromConfig(config('chatom.channel_types'))->get('messaging');
+    $messaging = channelTypesFixture(config('chatom.channel_types'))->get('messaging');
 
     expect($messaging->allows(MemberRole::Member, ChannelAction::DeleteAnyMessage))->toBeFalse();
 });
 
 it('lets messaging guests talk and react but not pin', function (): void {
-    $messaging = ChannelTypeRegistry::fromConfig(config('chatom.channel_types'))->get('messaging');
+    $messaging = channelTypesFixture(config('chatom.channel_types'))->get('messaging');
 
     expect($messaging->allows(MemberRole::Guest, ChannelAction::SendMessage))->toBeTrue()
         ->and($messaging->allows(MemberRole::Guest, ChannelAction::AddReaction))->toBeTrue()
@@ -283,14 +284,14 @@ it('lets messaging guests talk and react but not pin', function (): void {
 });
 
 it('lets team members invite teammates while messaging members cannot', function (): void {
-    $registry = ChannelTypeRegistry::fromConfig(config('chatom.channel_types'));
+    $registry = channelTypesFixture(config('chatom.channel_types'));
 
     expect($registry->get('team')->allows(MemberRole::Member, ChannelAction::AddMembers))->toBeTrue()
         ->and($registry->get('messaging')->allows(MemberRole::Member, ChannelAction::AddMembers))->toBeFalse();
 });
 
 it('shapes the support preset as a throttled, reaction-free channel', function (): void {
-    $support = ChannelTypeRegistry::fromConfig(config('chatom.channel_types'))->get('support');
+    $support = channelTypesFixture(config('chatom.channel_types'))->get('support');
 
     expect($support->reactions)->toBeFalse()
         ->and($support->slowModeSeconds)->toBe(5)

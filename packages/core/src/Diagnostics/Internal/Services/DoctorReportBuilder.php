@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Diagnostics\Internal\Services;
 
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Configuration\Internal\Settings\OperationRecorders;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Data\DoctorReport;
 use Chatom\Plugins\LegacyRegistration;
@@ -16,7 +17,7 @@ use Chatom\Telemetry\Enums\ProjectionCode;
 use Chatom\Telemetry\Signals;
 use DateTimeImmutable;
 use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Contracts\Config\Repository;
+use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Builder as SchemaBuilder;
 use Throwable;
@@ -32,7 +33,8 @@ final readonly class DoctorReportBuilder
         private RuntimeDefinitions $definitions,
         private SpaceTablesBuilder $tables,
         private Signals $signals,
-        private Repository $config,
+        private OperationRecorders $recorders,
+        private DatabaseManager $database,
     ) {}
 
     public function build(?string $spaceId = null): DoctorReport
@@ -111,8 +113,8 @@ final readonly class DoctorReportBuilder
             ConfigurationDiagnostics::collect($this->definitions),
         );
 
-        $signalClass = (string) $this->config->get('chatom.operations.signal_recorder', '');
-        $auditClass = (string) $this->config->get('chatom.operations.audit_recorder', '');
+        $signalClass = $this->recorders->signalRecorder;
+        $auditClass = $this->recorders->auditRecorder;
 
         if ($signalClass !== '' && ! class_exists($signalClass)) {
             $findings[] = new DoctorFinding(
@@ -144,7 +146,7 @@ final readonly class DoctorReportBuilder
     {
         $findings = [];
         $name = $space->connectionName();
-        $default = (string) $this->config->get('database.default');
+        $default = $this->database->getDefaultConnection();
 
         if ($name === $default) {
             $findings[] = new DoctorFinding(

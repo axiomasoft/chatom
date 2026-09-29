@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Outbox\Internal\Models;
 
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Support\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -34,7 +34,7 @@ class OutboxMessage extends Model
 
     public function getTable(): string
     {
-        return Config::table('outbox');
+        return static::chatomSettings(StorageSettings::class)->table('outbox');
     }
 
     /**

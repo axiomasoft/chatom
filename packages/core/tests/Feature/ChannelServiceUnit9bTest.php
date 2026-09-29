@@ -85,7 +85,7 @@ function registerBigintSpace(string $id = 'bigint-space', string $strategy = 'bi
     /** @var SpaceRegistry $registry */
     $registry = app(SpaceRegistry::class);
 
-    $registry->register((new Space)->id($id)->idStrategy($strategy));
+    $registry = spaceRegistryFixture($registry, (new Space)->id($id)->idStrategy($strategy));
 }
 
 // ---------------------------------------------------------------------------

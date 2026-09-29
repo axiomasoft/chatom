@@ -230,7 +230,7 @@ it('rethrows another unique, foreign-key or check failure', function (string $ki
 
     if ($kind === 'fk') {
         IsolatedSpaceDatabase::register('fk_probe');
-        $space = (new Space)->id('fk')->connection('fk_probe')->tablePrefix('fk_probe');
+        $space = materializeSpaceFixture((new Space)->id('fk')->connection('fk_probe')->tablePrefix('fk_probe'));
         (new SpaceTablesBuilder)->createTable(space: $space, entity: 'receipts');
         Schema::connection('fk_probe')->create('receipt_probe_parent', function ($table): void {
             $table->string('id')->primary();
@@ -282,8 +282,8 @@ it('rethrows another unique, foreign-key or check failure', function (string $ki
 
 it('keeps two space ids and two connections from sharing a receipt', function (): void {
     $connectionName = receiptSpace()->connectionName();
-    $alpha = (new Space)->id('alpha')->connection($connectionName);
-    $beta = (new Space)->id('beta')->connection($connectionName);
+    $alpha = materializeSpaceFixture((new Space)->id('alpha')->connection($connectionName));
+    $beta = materializeSpaceFixture((new Space)->id('beta')->connection($connectionName));
     $intent = receiptIntent('spaces');
     $ok = fn (): ReceiptCompletion => new ReceiptCompletion(outcome: ReceiptCode::Created, resourceType: 'message', resourceId: 'row');
 
@@ -293,8 +293,8 @@ it('keeps two space ids and two connections from sharing a receipt', function ()
 
     IsolatedSpaceDatabase::register('left');
     IsolatedSpaceDatabase::register('right');
-    $left = (new Space)->id('same')->connection('left')->tablePrefix('iso_left');
-    $right = (new Space)->id('same')->connection('right')->tablePrefix('iso_right');
+    $left = materializeSpaceFixture((new Space)->id('same')->connection('left')->tablePrefix('iso_left'));
+    $right = materializeSpaceFixture((new Space)->id('same')->connection('right')->tablePrefix('iso_right'));
     $builder = new SpaceTablesBuilder;
     $builder->createTable(space: $left, entity: 'receipts');
     $builder->createTable(space: $right, entity: 'receipts');

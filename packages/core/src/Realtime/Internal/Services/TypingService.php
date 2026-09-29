@@ -9,7 +9,7 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Internal\Settings\PresenceSettings;
 use Chatom\Events\EventEnvelope;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Realtime\Events\TypingStarted;
@@ -31,6 +31,7 @@ use Illuminate\Support\Collection;
 final readonly class TypingService
 {
     public function __construct(
+        private PresenceSettings $settings,
         private PresenceStore $presence,
         private ChatManager $manager,
         private Dispatcher $events,
@@ -46,7 +47,7 @@ final readonly class TypingService
     {
         $this->presence->touch(
             key: $this->key(channel: $channel, actor: $actor),
-            ttlSeconds: Config::presenceTtl('typing'),
+            ttlSeconds: $this->settings->typingTtl,
         );
 
         $this->events->dispatch(new TypingStarted(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: ChannelId::from($channel->getKey()), actor: $this->actors->refOf($actor)));
@@ -98,7 +99,7 @@ final readonly class TypingService
         ];
 
         if ($event === 'typing.started') {
-            $data['ttl_seconds'] = Config::presenceTtl('typing');
+            $data['ttl_seconds'] = $this->settings->typingTtl;
         }
 
         $this->manager->broadcastDriver($space->driverOverride('broadcast'))->toPresence(

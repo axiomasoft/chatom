@@ -17,6 +17,6 @@ final class AttachmentsConfig
 
     public static function setting(Space $space, string $key, mixed $default = null): mixed
     {
-        return $space->settingValue('attachments.'.$key, config('chatom-attachments.'.$key, $default));
+        return $space->settingValue('attachments.'.$key) ?? config('chatom-attachments.'.$key, $default);
     }
 }

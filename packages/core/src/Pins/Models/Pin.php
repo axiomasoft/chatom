@@ -6,7 +6,7 @@ namespace Chatom\Pins\Models;
 
 use Chatom\Attributes\Spi;
 use Chatom\Channels\Models\Channel;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Messages\Models\Message;
 use Chatom\Support\Models\Concerns\HasChatomKey;
 use Chatom\Support\Models\Concerns\ResolvesConfiguredModel;
@@ -41,7 +41,7 @@ abstract class Pin extends Model
 
     protected static function configuredModelClass(): string
     {
-        $class = Config::model('pin');
+        $class = static::chatomSettings(StorageSettings::class)->model('pin');
         assert(is_a($class, self::class, true));
 
         return $class;
@@ -49,7 +49,7 @@ abstract class Pin extends Model
 
     public function getTable(): string
     {
-        return $this->table ?? Config::table('pins');
+        return $this->table ?? static::chatomSettings(StorageSettings::class)->table('pins');
     }
 
     /**
@@ -58,7 +58,7 @@ abstract class Pin extends Model
     public function channel(): BelongsTo
     {
         /** @var class-string<Channel> $related */
-        $related = Config::model('channel');
+        $related = static::chatomSettings(StorageSettings::class)->model('channel');
 
         return $this->belongsTo(related: $related, foreignKey: 'channel_id');
     }
@@ -69,7 +69,7 @@ abstract class Pin extends Model
     public function message(): BelongsTo
     {
         /** @var class-string<Message> $related */
-        $related = Config::model('message');
+        $related = static::chatomSettings(StorageSettings::class)->model('message');
 
         return $this->belongsTo(related: $related, foreignKey: 'message_id');
     }

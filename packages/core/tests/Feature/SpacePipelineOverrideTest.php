@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\ChannelTypeRegistry;
-use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
@@ -70,8 +69,8 @@ function overrideSender(string|int $id = '73c79ae4-6cbd-9efc-b124-f3b63f4ecad9')
 function registerOverrideSpace(Space $space): void
 {
     $registry = new SpaceRegistry;
-    $registry->register((new DefaultSpaceProvider)->resolve());
-    $registry->register($space);
+    $registry = spaceRegistryFixture($registry, (new DefaultSpaceProvider)->space(new Space));
+    $registry = spaceRegistryFixture($registry, $space);
 
     app()->instance(SpaceRegistry::class, $registry);
 }
@@ -102,8 +101,8 @@ function overrideChannelWithMember(Actor $sender, string $type = 'messaging'): C
 it('replaces the global base pipeline with the space override, then appends type then space extra pipes', function (): void {
     // A channel type whose extraPipes carry one marker that must append AFTER the
     // override list and BEFORE the space's own extra pipes.
-    $registry = ChannelTypeRegistry::fromConfig(config('chatom.channel_types', []));
-    $registry->register(type: 'marked', definition: ChannelTypeDefinition::fromArray([
+    $registry = channelTypesFixture(config('chatom.channel_types', []));
+    $registry = channelTypeRegistryFixture($registry, 'marked', channelTypeFixture([
         'slow_mode_seconds' => 0,
         'grants' => ['member' => ['send_message']],
         'extra_pipes' => [TypeMarkerPipe::class],

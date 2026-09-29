@@ -235,12 +235,14 @@ it('404s a job that carries an overlapping id for the wrong space', function ():
         ]);
 
     $registry = new SpaceRegistry;
-    $registry->register((new Space)->id('default')->channelType('messaging'));
-    $registry->register($alpha);
-    $registry->register($beta);
+    $registry = spaceRegistryFixture($registry, (new Space)->id('default')->channelType('messaging'));
+    $registry = spaceRegistryFixture($registry, $alpha);
+    $registry = spaceRegistryFixture($registry, $beta);
     app()->instance(SpaceRegistry::class, $registry);
     app()->forgetInstance(Chatom::class);
 
+    $alpha = $registry->get('alpha');
+    $beta = $registry->get('beta');
     (new SpaceTablesBuilder)->createAll($alpha);
     (new SpaceTablesBuilder)->createAll($beta);
 

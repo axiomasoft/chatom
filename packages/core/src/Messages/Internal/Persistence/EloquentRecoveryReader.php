@@ -6,7 +6,7 @@ namespace Chatom\Messages\Internal\Persistence;
 
 use BackedEnum;
 use Chatom\Channels\Models\Channel;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
@@ -29,7 +29,7 @@ use LogicException;
  */
 final readonly class EloquentRecoveryReader implements RecoveryReader
 {
-    public function __construct(private SpaceRegistry $spaces) {}
+    public function __construct(private SpaceRegistry $spaces, private PaginationLimits $pagination) {}
 
     public function read(string $spaceId, string $channelId, string $actorId, int $messageLimit): array
     {
@@ -84,7 +84,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
             return [...$empty, 'found' => true];
         }
 
-        $limit = max(1, min($messageLimit, Config::paginationMax()));
+        $limit = max(1, min($messageLimit, $this->pagination->maxLimit));
         $messages = $connection->table($space->table('messages'))
             ->where('channel_id', $channelId)
             ->orderByDesc('position')

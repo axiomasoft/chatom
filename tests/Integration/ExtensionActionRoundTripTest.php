@@ -648,12 +648,9 @@ it('conflicts when the same key carries a different action and writes nothing ne
  */
 function ungrantedChannelType(): void
 {
-    $registry = ChannelTypeRegistry::fromConfig(config('chatom.channel_types', []));
-    $registry->register(
-        type: 'no-interact',
-        definition: (new ChannelTypeDefinition)->with(grants: [
-            MemberRole::Member->value => [],
-        ]),
-    );
+    $registry = channelTypesFixture(config('chatom.channel_types', []));
+    $registry = channelTypeRegistryFixture($registry, 'no-interact', (new ChannelTypeDefinition)->with(grants: [
+        MemberRole::Member->value => [],
+    ]));
     app()->instance(ChannelTypeRegistry::class, $registry);
 }

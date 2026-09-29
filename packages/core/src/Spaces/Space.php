@@ -53,6 +53,7 @@ final class Space
         private ?string $aliasOf = null,
         private ?string $connection = null,
         private bool $frozen = false,
+        private ?bool $ownsTables = null,
     ) {}
 
     public function id(string $id): self
@@ -310,7 +311,7 @@ final class Space
      */
     public function hasOwnTables(): bool
     {
-        return $this->tablePrefix !== null || $this->tableMap !== [];
+        return $this->ownsTables ?? ($this->tablePrefix !== null || $this->tableMap !== []);
     }
 
     /**
@@ -328,13 +329,9 @@ final class Space
             return "{$this->tablePrefix}_{$base}";
         }
 
-        if ($this->frozen) {
-            throw FrozenDefinitionException::forMessage(
-                "Compiled space [{$this->id}] has no table for [{$base}].",
-            );
-        }
-
-        return config("chatom.table_names.{$base}");
+        throw FrozenDefinitionException::forMessage(
+            "Compiled space [{$this->id}] has no table for [{$base}].",
+        );
     }
 
     /**
@@ -349,13 +346,9 @@ final class Space
             return $this->modelMap[$entity];
         }
 
-        if ($this->frozen) {
-            throw FrozenDefinitionException::forMessage(
-                "Compiled space [{$this->id}] has no model for [{$entity}].",
-            );
-        }
-
-        return config("chatom.models.{$entity}");
+        throw FrozenDefinitionException::forMessage(
+            "Compiled space [{$this->id}] has no model for [{$entity}].",
+        );
     }
 
     /**
@@ -407,13 +400,9 @@ final class Space
             return $this->idStrategy;
         }
 
-        if ($this->frozen) {
-            throw FrozenDefinitionException::forMessage(
-                "Compiled space [{$this->id}] has no id strategy.",
-            );
-        }
-
-        return config('chatom.ids.default');
+        throw FrozenDefinitionException::forMessage(
+            "Compiled space [{$this->id}] has no id strategy.",
+        );
     }
 
     public function aliasOfId(): ?string
@@ -431,13 +420,9 @@ final class Space
             return $this->connection;
         }
 
-        if ($this->frozen) {
-            throw FrozenDefinitionException::forMessage(
-                "Compiled space [{$this->id}] has no database connection.",
-            );
-        }
-
-        return (string) config('database.default');
+        throw FrozenDefinitionException::forMessage(
+            "Compiled space [{$this->id}] has no database connection.",
+        );
     }
 
     /**
@@ -496,8 +481,10 @@ final class Space
         array $models,
         string $defaultIdStrategy,
         string $defaultConnection,
+        ?string $defaultMemberModel = null,
     ): self {
         $copy = clone $this;
+        $copy->ownsTables = $this->hasOwnTables();
         $copy->frozen = false;
 
         foreach ($tableNames as $key => $name) {
@@ -530,6 +517,7 @@ final class Space
 
         $copy->idStrategy ??= $defaultIdStrategy;
         $copy->connection ??= $defaultConnection;
+        $copy->memberModel ??= $defaultMemberModel;
         $copy->frozen = true;
 
         return $copy;
@@ -572,7 +560,7 @@ final class Space
             return null;
         }
 
-        return $this->memberModel ?? config('auth.providers.users.model');
+        return $this->memberModel;
     }
 
     public function channelTypeKey(): string
@@ -603,9 +591,9 @@ final class Space
      * Resolve a per-space setting by dotted key (without the "chatom." prefix):
      * a space override wins, else the global chatom config, else the default.
      */
-    public function settingValue(string $key, mixed $default = null): mixed
+    public function settingValue(string $key): mixed
     {
-        return $this->settings[$key] ?? config("chatom.{$key}", $default);
+        return $this->settings[$key] ?? null;
     }
 
     public function hostModel(): ?string

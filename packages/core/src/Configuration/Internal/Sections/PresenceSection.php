@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Configuration\Internal\Sections;
+
+use Chatom\Configuration\Contracts\ConfigReader;
+use Chatom\Configuration\Contracts\ConfigSection;
+use Chatom\Configuration\Internal\Settings\PresenceSettings;
+
+final class PresenceSection implements ConfigSection
+{
+    public function key(): string
+    {
+        return 'chatom.presence';
+    }
+
+    public function settingsClass(): string
+    {
+        return PresenceSettings::class;
+    }
+
+    public function compile(ConfigReader $config): PresenceSettings
+    {
+        return new PresenceSettings($config->int('heartbeat_ttl', 30, 1, 3600), $config->int('typing_ttl', 5, 1, 600));
+    }
+}

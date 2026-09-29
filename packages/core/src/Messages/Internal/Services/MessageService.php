@@ -10,7 +10,7 @@ use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\Services\DocumentValidator;
 use Chatom\Documents\Internal\Services\ExtensionChildWriter;
@@ -58,6 +58,7 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 final readonly class MessageService
 {
     public function __construct(
+        private PaginationLimits $pagination,
         private SendMessagePipeline $pipeline,
         private MessageRepository $messages,
         private Dispatcher $events,
@@ -335,7 +336,7 @@ final readonly class MessageService
         return $this->messages->getHistory(
             channelId: (string) $channel->getKey(),
             cursor: $cursor,
-            limit: $limit ?? Config::paginationDefault(),
+            limit: $limit ?? $this->pagination->defaultLimit,
             space: $channel->getAttribute('space'),
         );
     }

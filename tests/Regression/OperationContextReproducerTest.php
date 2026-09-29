@@ -60,8 +60,8 @@ function opctxActor(string $id = 'a11c0110-c001-4000-8000-000000000001'): Actor
 function opctxRegister(Space $space): void
 {
     $registry = new SpaceRegistry;
-    $registry->register((new DefaultSpaceProvider)->resolve());
-    $registry->register($space);
+    $registry = spaceRegistryFixture($registry, (new DefaultSpaceProvider)->space(new Space));
+    $registry = spaceRegistryFixture($registry, $space);
     app()->instance(SpaceRegistry::class, $registry);
 }
 

@@ -150,7 +150,7 @@ it('walks to the next page via the encoded cursor without overlap', function ():
 // ---------------------------------------------------------------------------
 
 it('clamps the per-page limit to the configured maximum', function (): void {
-    ChatomConfig::set('chatom.pagination.max_limit', 3);
+    ChatomConfig::override(['chatom.pagination.default_limit' => 3, 'chatom.pagination.max_limit' => 3]);
 
     $channel = mentionRepoChannel();
 

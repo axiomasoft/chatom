@@ -9,7 +9,7 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Internal\Data\ChannelTransitionResult;
 use Chatom\Channels\Internal\Enums\ChannelTransitionCode;
 use Chatom\Channels\Models\Channel;
-use Chatom\Configuration\Config;
+use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Internal\Data\MembershipTransitionContext;
@@ -38,6 +38,7 @@ use Illuminate\Support\Collection;
 final readonly class EloquentChannelRepository implements ChannelRepository
 {
     public function __construct(
+        private PaginationLimits $pagination,
         private SpaceRegistry $spaces,
     ) {}
 
@@ -162,7 +163,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         int $limit = 50,
         ?string $space = null,
     ): CursorPaginator {
-        $limit = min($limit, Config::paginationMax());
+        $limit = min($limit, $this->pagination->maxLimit);
 
         $channel = $this->channel(space: $space);
 
@@ -186,7 +187,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         int $limit = 50,
         ?string $space = null,
     ): CursorPaginator {
-        $limit = min($limit, Config::paginationMax());
+        $limit = min($limit, $this->pagination->maxLimit);
         $model = $this->member(space: $space);
 
         return $model->newQuery()
