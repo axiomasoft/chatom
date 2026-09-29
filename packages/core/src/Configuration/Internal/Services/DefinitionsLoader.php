@@ -6,8 +6,10 @@ namespace Chatom\Configuration\Internal\Services;
 
 use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Data\CompileContext;
+use Chatom\Operations\Internal\Pipeline\UnsafePipelineOverrides;
 use Chatom\Plugins\LegacyRegistration;
 use Illuminate\Contracts\Foundation\Application;
+use LogicException;
 
 /**
  * The only runtime reader of the framework config repository (besides ServiceProvider::register()).
@@ -26,12 +28,19 @@ final readonly class DefinitionsLoader
         [$sections, $roots, $context] = $this->inputs();
         $fingerprint = DefinitionsCache::fingerprint($roots, array_map(static fn (ConfigSection $s): string => $s::class, $sections), $context);
 
+        if ($this->app->bound(UnsafePipelineOverrides::class)) {
+            return $this->compile($sections, $roots, $context);
+        }
+
         return $this->cache()->read($fingerprint) ?? $this->compile($sections, $roots, $context);
     }
 
     /** Compile from the live config and write the cache (chatom:optimize). */
     public function optimize(): RuntimeDefinitions
     {
+        if ($this->app->bound(UnsafePipelineOverrides::class)) {
+            throw new LogicException('Cannot cache definitions with unsafe pipeline overrides.');
+        }
         [$sections, $roots, $context] = $this->inputs();
         $definitions = $this->compile($sections, $roots, $context);
         $this->cache()->write($definitions, DefinitionsCache::fingerprint($roots, array_map(static fn (ConfigSection $s): string => $s::class, $sections), $context));
@@ -74,6 +83,8 @@ final readonly class DefinitionsLoader
             userModelFallback: is_string($model = $config->get('auth.providers.users.model')) ? $model : null,
             allowUnsafe: filter_var($config->get('chatom.unsafe.allow_in_production', false), FILTER_VALIDATE_BOOL),
             providedFeatures: LegacyRegistration::providedFeatures($this->app),
+            stages: LegacyRegistration::stages($this->app),
+            unsafePipelineReplacements: $this->app->bound(UnsafePipelineOverrides::class) ? $this->app->make(UnsafePipelineOverrides::class)->replacements() : [],
         );
 
         return [$sections, $roots, $context];

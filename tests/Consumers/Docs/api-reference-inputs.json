@@ -155,7 +155,7 @@
             "Chatom\\Operations\\Exceptions\\UnknownFingerprintVersionException",
             "Chatom\\Spaces\\Exceptions\\UnknownSpaceException",
             "Chatom\\Pins\\Exceptions\\PinTransitionException",
-            "Chatom\\Messages\\Exceptions\\InvalidPipelineException",
+            "Chatom\\Operations\\Exceptions\\InvalidPipelineException",
             "Chatom\\Messages\\Exceptions\\RateLimitExceededException",
             "Chatom\\Reactions\\Exceptions\\ReactionNotAllowedException",
             "Chatom\\Reactions\\Exceptions\\ReactionTransitionException",

@@ -85,9 +85,14 @@ use Chatom\Messages\Internal\Services\RepositoryMessageLookup;
 use Chatom\Messages\Internal\Services\RepositoryMessageTransitions;
 use Chatom\Messages\Models\Message;
 use Chatom\Notifications\Contracts\PushDriver;
+use Chatom\Operations\Internal\Console\PipelinesCommand;
 use Chatom\Operations\Internal\Contracts\IdempotencyReceiptStore;
 use Chatom\Operations\Internal\Contracts\OperationTransactions;
 use Chatom\Operations\Internal\Persistence\ConnectionIdempotencyReceiptStore;
+use Chatom\Operations\Internal\Pipeline\ContainerStageResolver;
+use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
+use Chatom\Operations\Internal\Pipeline\OperationRunner;
+use Chatom\Operations\Internal\Pipeline\SignalsOperationObserver;
 use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\OutboxWriter;
 use Chatom\Pins\Contracts\Pins;
@@ -219,6 +224,14 @@ final class ChatomServiceProvider extends ServiceProvider
         );
         $this->app->alias(SpaceTransactions::class, OperationTransactions::class);
 
+        $this->app->bind(OperationRunner::class, static fn (Application $app): OperationRunner => new OperationRunner(
+            pipelines: $app->make(RuntimeDefinitions::class)->pipelines,
+            resolver: new ContainerStageResolver($app),
+            transactions: $app->make(OperationTransactions::class),
+            receipts: $app->bound(ReceiptGate::class) ? $app->make(ReceiptGate::class) : null,
+            observer: $app->make(SignalsOperationObserver::class),
+        ));
+
         // Driver factories and resolved instances belong to the current request or job.
         $this->app->scoped(
             ChatManager::class,
@@ -327,7 +340,7 @@ final class ChatomServiceProvider extends ServiceProvider
         // member add/remove, watermark) to the realtime transport. message.created
         // is owned by the send pipeline's BroadcastMessage pipe, not this subscriber.
         if ($this->app->runningInConsole()) {
-            $this->commands([OptimizeDefinitionsCommand::class, ClearDefinitionsCommand::class]);
+            $this->commands([OptimizeDefinitionsCommand::class, ClearDefinitionsCommand::class, PipelinesCommand::class]);
             $this->optimizes(optimize: 'chatom:optimize', clear: 'chatom:clear', key: 'chatom');
             $this->publishes([
                 __DIR__.'/../config/chatom.php' => $this->app->configPath('chatom.php'),

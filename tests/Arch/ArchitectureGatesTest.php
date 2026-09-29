@@ -136,6 +136,20 @@ test('invalid-provider mutation is detected, then live providers stay clean', fu
         ->and(ArchitectureGateScanner::invalidRegister(p09ArchitectureRepo().'/packages/core/src'))->toBe([]);
 });
 
+test('the provider facade guard permits binding a port whose name ends in Gate', function (): void {
+    $directory = sys_get_temp_dir().'/chatom-register-'.bin2hex(random_bytes(8));
+    mkdir($directory);
+    $path = $directory.'/PipelineServiceProvider.php';
+    file_put_contents($path, '<?php class PipelineServiceProvider { public function register(): void { $this->app->bound(ReceiptGate::class); } }');
+
+    try {
+        expect(ArchitectureGateScanner::invalidRegister($directory))->toBe([]);
+    } finally {
+        unlink($path);
+        rmdir($directory);
+    }
+});
+
 test('D21: every core file lives in a declared module and no type is declared twice', function (): void {
     expect(ArchitectureGateScanner::moduleLayout(p09ArchitectureCoreSrc(), ArchitectureGateScanner::CORE_MODULES, ArchitectureGateScanner::CORE_ROOT_FILES))->toBe([]);
 });

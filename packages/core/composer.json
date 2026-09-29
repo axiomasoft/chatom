@@ -94,6 +94,7 @@
                     "chatom:repair",
                     "chatom:restore-rehearse",
                     "chatom:optimize",
+                    "chatom:pipelines",
                     "chatom:clear"
                 ],
                 "routes": [

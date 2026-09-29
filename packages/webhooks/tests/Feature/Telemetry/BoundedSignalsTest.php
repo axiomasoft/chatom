@@ -13,7 +13,7 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Pipeline\SendMessagePipeline;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Services\RecoveryService;
-use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\OperationSnapshot;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
 use Chatom\Telemetry\Internal\NullSignalRecorder;
@@ -196,7 +196,7 @@ it('records recovery failure without a checkpoint token label', function (): voi
 
     $token = 'chatom-recovery.v1.default.'.$channel->getKey().'.'.now()->getTimestamp();
     app(RecoveryService::class)->snapshot(
-        new OperationContext(
+        new OperationSnapshot(
             operationId: 'op-recovery',
             spaceId: 'default',
             connection: (string) config('database.default'),

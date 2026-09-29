@@ -15,7 +15,7 @@ use LogicException;
  */
 final readonly class DefinitionsCache
 {
-    public const int FORMAT = 1;
+    public const int FORMAT = 2;
 
     public function __construct(
         private string $path,
@@ -37,7 +37,7 @@ final readonly class DefinitionsCache
 
         try {
             $json = json_encode(
-                self::canonical(['format' => self::FORMAT, 'roots' => $roots, 'sections' => $sectionClasses, 'context' => $context->toArray()]),
+                self::canonical(['format' => self::FORMAT, 'roots' => $roots, 'sections' => $sectionClasses, 'context' => (new DefinitionsCodec)->encode($context->toArray())]),
                 JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION,
             );
         } catch (JsonException $e) {

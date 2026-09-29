@@ -96,6 +96,12 @@ final readonly class ConnectionSpaceTransactions implements OperationTransaction
         return $this->database->connection($connection)->transactionLevel();
     }
 
+    public function rollBackTo(string $connection, int $level): void
+    {
+        $this->assertDeclared($connection);
+        $this->database->connection($connection)->rollBack($level);
+    }
+
     private function connectionName(SpaceId $space): string
     {
         $name = $this->spaces->get($space)->connectionName();

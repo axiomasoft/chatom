@@ -6,6 +6,7 @@ namespace Chatom\Spaces;
 
 use Chatom\Attributes\Spi;
 use Chatom\Configuration\Exceptions\FrozenDefinitionException;
+use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Spaces\Internal\Services\SpaceStorage;
 
 /**
@@ -22,6 +23,7 @@ use Chatom\Spaces\Internal\Services\SpaceStorage;
 final class Space
 {
     /**
+     * @param  list<StageDefinition>  $stages
      * @param  array<string, string>  $tableMap  base entity key => physical table name
      * @param  array<string, class-string>  $modelMap  entity key => model class
      * @param  array<string, bool>  $features  feature flag overrides
@@ -54,6 +56,7 @@ final class Space
         private ?string $connection = null,
         private bool $frozen = false,
         private ?bool $ownsTables = null,
+        private array $stages = [],
     ) {}
 
     public function id(string $id): self
@@ -262,6 +265,31 @@ final class Space
         $this->pipelineOverride = $pipes;
 
         return $this;
+    }
+
+    public function stage(StageDefinition $stage): self
+    {
+        $this->assertMutable();
+        $this->stages[] = $stage;
+
+        return $this;
+    }
+
+    /** @return list<StageDefinition> */
+    public function stages(): array
+    {
+        return array_map(fn (StageDefinition $stage): StageDefinition => new StageDefinition(
+            id: $stage->id,
+            operations: $stage->operations,
+            phase: $stage->phase,
+            handler: $stage->handler,
+            after: $stage->after,
+            before: $stage->before,
+            requires: $stage->requires,
+            effects: $stage->effects,
+            channelTypes: $stage->channelTypes,
+            spaces: [$this->id],
+        ), $this->stages);
     }
 
     public function setting(string $key, mixed $value): self

@@ -1,0 +1,165 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Operations\Internal\Pipeline;
+
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Actors\Enums\ActorKind;
+use Chatom\Operations\Exceptions\PipelineViolationException;
+use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Spaces\Data\SpaceId;
+
+/**
+ * The runner's own context object: the OperationContext stages see, plus the bookkeeping only the runner
+ * calls (enter/finish). One instance per run; never shared, never bound in the container.
+ */
+final class RunningOperation implements OperationContext
+{
+    private Phase $phase = Phase::Prepare;
+
+    private string $stage = '-';
+
+    private OperationCommand $command;
+
+    /** @var array<class-string, object> */
+    private array $facts = [];
+
+    private bool $changed = true;
+
+    private bool $finished = false;
+
+    public function __construct(private readonly OperationStart $start)
+    {
+        $this->command = $start->command;
+    }
+
+    public function operation(): string
+    {
+        return $this->start->operation;
+    }
+
+    public function operationId(): string
+    {
+        return $this->start->operationId;
+    }
+
+    public function space(): SpaceId
+    {
+        return $this->start->space;
+    }
+
+    public function connection(): string
+    {
+        return $this->start->connection;
+    }
+
+    public function actor(): ActorRef
+    {
+        return $this->start->actor;
+    }
+
+    public function origin(): ActorKind
+    {
+        return $this->start->origin;
+    }
+
+    public function channelType(): ?string
+    {
+        return $this->start->channelType;
+    }
+
+    /** @return list<string> */
+    public function capabilities(): array
+    {
+        return $this->start->capabilities;
+    }
+
+    public function phase(): Phase
+    {
+        return $this->phase;
+    }
+
+    public function command(): OperationCommand
+    {
+        return $this->command;
+    }
+
+    public function replaceCommand(object $command): void
+    {
+        if ($this->finished || ! $this->phase->mayReplaceCommand()) {
+            throw $this->violation("replaced the command in phase [{$this->phase->value}]; only prepare and validate may");
+        }
+
+        if ($command::class !== $this->command::class || ! $command instanceof OperationCommand) {
+            throw $this->violation('replaced the command with a '.get_debug_type($command).'; expected '.$this->command::class);
+        }
+
+        if ($command->targetSpace() !== $this->command->targetSpace()) {
+            throw $this->violation('changed the target space of the operation');
+        }
+
+        $this->command = $command;
+    }
+
+    public function put(object $fact): void
+    {
+        if (isset($this->facts[$fact::class])) {
+            throw $this->violation('overwrote the fact ['.$fact::class.']');
+        }
+
+        $this->facts[$fact::class] = $fact;
+    }
+
+    public function get(string $fact): object
+    {
+        $value = $this->facts[$fact] ?? throw $this->violation("read the absent fact [{$fact}]");
+        assert($value instanceof $fact);
+
+        return $value;
+    }
+
+    public function has(string $fact): bool
+    {
+        return isset($this->facts[$fact]);
+    }
+
+    public function markUnchanged(): void
+    {
+        if ($this->finished) {
+            throw $this->violation('marked a completed operation unchanged');
+        }
+
+        if ($this->phase !== Phase::Persist) {
+            throw $this->violation("marked the operation unchanged in phase [{$this->phase->value}]; only persist may");
+        }
+
+        $this->changed = false;
+    }
+
+    public function changed(): bool
+    {
+        return $this->changed;
+    }
+
+    /** @internal runner bookkeeping */
+    public function enter(Phase $phase, string $stage): void
+    {
+        $this->phase = $phase;
+        $this->stage = $stage;
+    }
+
+    /** @internal runner bookkeeping: the command and the change flag are frozen from here on */
+    public function finish(): void
+    {
+        $this->finished = true;
+    }
+
+    /** @internal */
+    public function violation(string $rule): PipelineViolationException
+    {
+        return PipelineViolationException::because($this->operation(), $this->stage, $rule);
+    }
+}

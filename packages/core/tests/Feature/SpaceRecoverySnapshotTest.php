@@ -7,7 +7,7 @@ use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Messages\Internal\Data\RecoveryRequest;
 use Chatom\Messages\Internal\Services\RecoveryService;
-use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\OperationSnapshot;
 use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
@@ -92,7 +92,7 @@ it('reads a registered non-default space on its own connection and clears after 
         'updated_at' => now(),
     ]);
 
-    $context = new OperationContext(
+    $context = new OperationSnapshot(
         operationId: 'recovery.snapshot',
         spaceId: 'audit',
         connection: 'a05_recovery',

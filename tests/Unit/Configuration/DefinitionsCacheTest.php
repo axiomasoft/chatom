@@ -3,11 +3,9 @@
 declare(strict_types=1);
 
 use Chatom\Capabilities\Internal\CapabilityRegistry;
-use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Internal\Services\DefinitionsCache;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
-use Chatom\Documents\ExtensionRegistry;
 use Chatom\Spaces\Internal\SpaceRegistry;
 
 function p051CacheContext(string $env = 'testing'): CompileContext
@@ -17,7 +15,7 @@ function p051CacheContext(string $env = 'testing'): CompileContext
 it('writes and hydrates definitions only for the same fingerprint and cache format', function (): void {
     $dir = sys_get_temp_dir().'/chatom-cache-'.bin2hex(random_bytes(8));
     $cache = new DefinitionsCache($dir.'/chatom.php');
-    $definitions = new RuntimeDefinitions([], new SpaceRegistry, new CapabilityRegistry([]), str_repeat('a', 64), [], [], new ChannelTypeRegistry, new ExtensionRegistry, []);
+    $definitions = new RuntimeDefinitions([], new SpaceRegistry, new CapabilityRegistry([]), str_repeat('a', 64), [], []);
 
     try {
         expect($cache->read('same'))->toBeNull();

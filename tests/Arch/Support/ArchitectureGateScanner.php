@@ -245,7 +245,11 @@ final class ArchitectureGateScanner
             }
 
             foreach (self::REGISTER_FORBIDDEN as $token) {
-                if (str_contains($register, $token)) {
+                $found = str_ends_with($token, '::')
+                    ? preg_match('/\b'.preg_quote($token, '/').'/', $register) === 1
+                    : str_contains($register, $token);
+
+                if ($found) {
                     $hits[] = $file.' register() contains '.$token;
                 }
             }

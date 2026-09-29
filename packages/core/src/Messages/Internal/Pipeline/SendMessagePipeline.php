@@ -7,11 +7,11 @@ namespace Chatom\Messages\Internal\Pipeline;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Configuration\Internal\Settings\PipelineSettings;
-use Chatom\Messages\Exceptions\InvalidPipelineException;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Pipeline\SendContext;
 use Chatom\Operations\Enums\ReceiptCode;
+use Chatom\Operations\Exceptions\InvalidPipelineException;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
 use Chatom\Operations\Exceptions\ReceiptContentionException;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
@@ -24,7 +24,7 @@ use Chatom\Operations\Internal\Models\IdempotencyReceipt;
 use Chatom\Operations\Internal\Services\MessageReplayGuard;
 use Chatom\Operations\Internal\Services\MessageSendFingerprint;
 use Chatom\Operations\Internal\Services\ReceiptActorNamespace;
-use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\OperationSnapshot;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
@@ -80,7 +80,7 @@ final readonly class SendMessagePipeline
         $space = $this->spaces->get($spaceId);
         $connection = $space->connectionName();
         SpaceTransaction::assertDeclared($connection);
-        $context = new SendContext(new OperationContext(
+        $context = new SendContext(new OperationSnapshot(
             operationId: (string) Str::uuid(),
             spaceId: $space->getId(),
             connection: $connection,

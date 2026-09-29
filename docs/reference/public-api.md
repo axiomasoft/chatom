@@ -670,6 +670,7 @@ Enum cases:
 - `InvalidExtensionDefinition = 'invalid_extension_definition'`
 - `InvalidIntent = 'invalid_intent'`
 - `InvalidPipeline = 'invalid_pipeline'`
+- `PipelineViolation = 'pipeline_violation'`
 - `MessageNotFound = 'message_not_found'`
 - `MessageRejected = 'message_rejected'`
 - `MixedConnection = 'mixed_connection'`
@@ -1239,18 +1240,6 @@ Methods:
 
 - `__construct(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Messages\Data\MessageView $message, ?string $clientMessageId = null)`
 
-### `Chatom\Messages\Exceptions\InvalidPipelineException` <Badge text="since 1.0" />
-
-final class
-
-Extends `Chatom\Errors\Exceptions\ChatomException`.
-
-Implements `Stringable`, `Throwable`.
-
-Methods:
-
-- `static forMessage(string $message, array $context = []): \self`
-
 ### `Chatom\Messages\Exceptions\MessageNotFoundException` <Badge text="since 1.0" />
 
 final class
@@ -1318,6 +1307,32 @@ Enum cases:
 - `FingerprintVersion = 'fingerprint_version'`
 - `RolledBack = 'rolled_back'`
 - `InFlight = 'in_flight'`
+
+### `Chatom\Operations\Exceptions\InvalidPipelineException` <Badge text="since 1.0" />
+
+final class
+
+Extends `Chatom\Errors\Exceptions\ChatomException`.
+
+Implements `Stringable`, `Throwable`.
+
+Methods:
+
+- `static forMessage(string $message, array $context = []): \self`
+- `static fromProblems(array $problems): \self`
+- `problems(): array`
+
+### `Chatom\Operations\Exceptions\PipelineViolationException` <Badge text="since 1.0" />
+
+final class
+
+Extends `Chatom\Errors\Exceptions\ChatomException`.
+
+Implements `Stringable`, `Throwable`.
+
+Methods:
+
+- `static because(string $operation, string $stage, string $rule): \self`
 
 ### `Chatom\Operations\Exceptions\ReceiptConflictException` <Badge text="since 1.0" />
 
@@ -2378,6 +2393,14 @@ Methods:
 - `send(int|string $userId, \Chatom\Notifications\Data\PushNotificationData $notification): void`
 - `sendBulk(array $userIds, \Chatom\Notifications\Data\PushNotificationData $notification): void`
 
+### `Chatom\Operations\Pipeline\Stage` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `handle(\Chatom\Operations\Pipeline\OperationContext $context): void`
+
 ### `Chatom\Outbox\Contracts\OutboundEventSink` <Badge text="since 1.0" />
 
 interface
@@ -2933,11 +2956,13 @@ Properties:
 - `readonly string $defaultConnection`
 - `readonly string $environment`
 - `readonly array $providedFeatures`
+- `readonly array $stages`
+- `readonly array $unsafePipelineReplacements`
 - `readonly ?string $userModelFallback`
 
 Methods:
 
-- `__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $providedFeatures = [])`
+- `__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $providedFeatures = [], array $stages = [], array $unsafePipelineReplacements = [])`
 - `isProduction(): bool`
 - `toArray(): array`
 
@@ -3276,11 +3301,11 @@ final class
 
 Properties:
 
-- `readonly \Chatom\Operations\Pipeline\OperationContext $operation`
+- `readonly \Chatom\Operations\Pipeline\OperationSnapshot $operation`
 
 Methods:
 
-- `__construct(\Chatom\Operations\Pipeline\OperationContext $operation)`
+- `__construct(\Chatom\Operations\Pipeline\OperationSnapshot $operation)`
 - `deliveryIntentId(): ?string`
 - `hasMessage(): bool`
 - `message(): \Chatom\Messages\Models\Message`
@@ -3349,7 +3374,39 @@ Methods:
 
 - `__construct(string $code, ?\Chatom\Messages\Models\Message $message = null)`
 
+### `Chatom\Operations\Pipeline\Effects` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `None = 'none'`
+- `Db = 'db'`
+- `External = 'external'`
+
 ### `Chatom\Operations\Pipeline\OperationContext` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `actor(): \Chatom\Actors\Data\ActorRef`
+- `changed(): bool`
+- `channelType(): ?string`
+- `command(): object`
+- `connection(): string`
+- `get(string $fact): object`
+- `has(string $fact): bool`
+- `markUnchanged(): void`
+- `operation(): string`
+- `operationId(): string`
+- `origin(): \Chatom\Actors\Enums\ActorKind`
+- `phase(): \Chatom\Operations\Pipeline\Phase`
+- `put(object $fact): void`
+- `replaceCommand(object $command): void`
+- `space(): \Chatom\Spaces\Data\SpaceId`
+
+### `Chatom\Operations\Pipeline\OperationSnapshot` <Badge text="since 1.0" />
 
 final readonly class
 
@@ -3365,6 +3422,60 @@ Properties:
 Methods:
 
 - `__construct(string $operationId, string $spaceId, string $connection, \Chatom\Actors\Contracts\Actor $actor, string $channelId, array $capabilities = [])`
+
+### `Chatom\Operations\Pipeline\Phase` <Badge text="since 1.0" />
+
+enum
+
+Methods:
+
+- `allows(\Chatom\Operations\Pipeline\Effects $effects): bool`
+- `contributable(): bool`
+- `mayReplaceCommand(): bool`
+- `static ordered(): array`
+- `transactional(): bool`
+
+Enum cases:
+
+- `Prepare = 'prepare'`
+- `Authorize = 'authorize'`
+- `Validate = 'validate'`
+- `Lock = 'lock'`
+- `Reauthorize = 'reauthorize'`
+- `Persist = 'persist'`
+- `Project = 'project'`
+- `Record = 'record'`
+- `AfterCommit = 'after_commit'`
+
+### `Chatom\Operations\Pipeline\StageDefinition` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly array $after`
+- `readonly array $before`
+- `readonly array $channelTypes`
+- `readonly \Chatom\Operations\Pipeline\Effects $effects`
+- `readonly ?string $handler`
+- `readonly string $id`
+- `readonly array $operations`
+- `readonly ?\Chatom\Operations\Pipeline\Phase $phase`
+- `readonly ?string $requires`
+- `readonly array $spaces`
+
+Methods:
+
+- `__construct(string $id, array $operations = [], ?\Chatom\Operations\Pipeline\Phase $phase = null, ?string $handler = null, array $after = [], array $before = [], ?string $requires = null, \Chatom\Operations\Pipeline\Effects $effects = Chatom\Operations\Pipeline\Effects::None, array $channelTypes = [], array $spaces = [])`
+- `after(string ...$ids): \self`
+- `before(string ...$ids): \self`
+- `effects(\Chatom\Operations\Pipeline\Effects $effects): \self`
+- `for(string ...$operations): \self`
+- `handledBy(string $handler): \self`
+- `in(\Chatom\Operations\Pipeline\Phase $phase): \self`
+- `static make(string $id): \self`
+- `onlyFor(?string $channelType = null, ?string $space = null): \self`
+- `requires(string $capability): \self`
 
 ### `Chatom\Outbox\Data\OutboxRecord` <Badge text="since 1.0" />
 
@@ -3473,6 +3584,8 @@ Methods:
 - `static spaceSchema(\Illuminate\Contracts\Foundation\Application $app, string $contributor): void`
 - `static spaceSchemas(\Illuminate\Contracts\Foundation\Application $app): iterable`
 - `static spaceTables(\Illuminate\Contracts\Foundation\Application $app, array $values): void`
+- `static stage(\Illuminate\Contracts\Foundation\Application $app, \Chatom\Operations\Pipeline\StageDefinition $stage): void`
+- `static stages(\Illuminate\Contracts\Foundation\Application $app): array`
 - `static telemetryLabelValues(\Illuminate\Contracts\Foundation\Application $app, string $key, ?array $values = null): array`
 
 ### `Chatom\Repair\Data\RepairManifest` <Badge text="since 1.0" />
@@ -3572,7 +3685,7 @@ final class
 
 Methods:
 
-- `__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $extraPipes = [], ?array $pipelineOverride = null, array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $resource = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false, ?bool $ownsTables = null)`
+- `__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $extraPipes = [], ?array $pipelineOverride = null, array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $resource = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false, ?bool $ownsTables = null, array $stages = [])`
 - `aliasOf(string $spaceId): \self`
 - `aliasOfId(): ?string`
 - `allowedChannelTypes(): ?array`
@@ -3612,6 +3725,8 @@ Methods:
 - `setting(string $key, mixed $value): \self`
 - `settingValue(string $key): mixed`
 - `settings(array $values): \self`
+- `stage(\Chatom\Operations\Pipeline\StageDefinition $stage): \self`
+- `stages(): array`
 - `storageFingerprint(): string`
 - `storageIdentity(): array`
 - `table(string $base): string`
@@ -3699,6 +3814,7 @@ Enum cases:
 - `ProjDrift = 'SIG-PROJ-DRIFT'`
 - `RecoveryFail = 'SIG-RECOVERY-FAIL'`
 - `Corr = 'SIG-CORR'`
+- `AfterCommitFail = 'SIG-AFTER-COMMIT-FAIL'`
 
 ### `Chatom\Telemetry\Signals` <Badge text="since 1.0" />
 
@@ -3707,6 +3823,7 @@ final readonly class
 Methods:
 
 - `__construct(\Chatom\Telemetry\Contracts\SignalRecorder $recorder)`
+- `afterCommitFailure(string $operation, string $stage): void`
 - `corr(string $operationId, string $operation): void`
 - `delivery(string $status, ?string $failureClass = null): void`
 - `drift(\Chatom\Telemetry\Enums\ProjectionCode $projection): void`

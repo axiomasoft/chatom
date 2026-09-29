@@ -1,0 +1,42 @@
+
+   PASS  Tests\Unit\Operations\Pipeline\OperationRunnerTest
+  ✓ it preserves the accepted transaction and after-commit traces with dataset "project rollback"
+  ✓ it preserves the accepted transaction and after-commit traces with dataset "happy path"
+  ✓ it preserves the accepted transaction and after-commit traces with dataset "isolated after-commit failure"
+  ✓ it preserves the accepted transaction and after-commit traces with dataset "unchanged skips projections and effects"
+  ✓ it preserves the accepted transaction and after-commit traces with dataset "validate failure"
+  ✓ it preserves the accepted transaction and after-commit traces with dataset "receipt rollback and deferred exception"
+  ✓ it freezes the change flag after completion even when the last phase was persist
+  ✓ it waits for outer commit and discards after-commit work on outer rollback
+  ✓ it detects late replacement, target changes and leaked transaction levels with ('core.attach-nodes', 'open-tx', 'left the transaction level at…cted 1')
+  ✓ it detects late replacement, target changes and leaked transaction levels with ('attachments.persist', 'replace-late', 'only prepare and validate may')
+  ✓ it detects late replacement, target changes and leaked transaction levels with ('voice-message.probe', 'change-space', 'changed the target space')
+  ✓ it retries a failed receipt and replays a committed receipt without side effects
+  ✓ it cleans up after-commit transaction leaks and preserves the committed rows
+  ✓ it freezes the command after operation completion
+  ✓ it cleans up a transaction leaked before the operation transaction begins
+  ✓ it protects write-once facts
+  ✓ it refuses absent facts
+  ✓ it applies channel type and space conditions
+  ✓ it continues after-commit stages even when reporting and completion telemetry throw
+  ✓ it allows unchanged only during persist with (Chatom\Operations\Pipeline\Phase Enum (Prepare, 'prepare'))
+  ✓ it allows unchanged only during persist with (Chatom\Operations\Pipeline\Phase Enum (Project, 'project'))
+
+   PASS  Tests\Unit\Operations\Pipeline\SignalsTest
+  ✓ it keeps the failed stage in protected traces and outside metric la… 0.01s
+  ✓ it attempts the failure signal even when the exception reporter throws
+
+   PASS  Tests\Unit\Operations\Pipeline\PipelineCompilerTest
+  ✓ it reports every problem in one sorted exception
+  ✓ it rejects stages after a terminal core stage
+  ✓ it permits only the internal targeted unsafe replacement
+  ✓ it resets errors between compilations
+  ✓ it rejects contributed database effects before receipt work while preserving core locks
+  ✓ it compiles the accepted core chain and anchored contributions
+  ✓ it is deterministic across registration order with (true)
+  ✓ it is deterministic across registration order with (false)
+  ✓ it requires exactly one core persist stage
+
+  Tests:    32 passed (82 assertions)
+  Duration: 0.07s
+  Random Order Seed: 1790686515

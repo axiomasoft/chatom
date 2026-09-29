@@ -9,7 +9,7 @@ use Chatom\Http\Internal\Contract\HttpError;
 use Chatom\Http\Internal\Controllers\Controller;
 use Chatom\Messages\Internal\Data\RecoveryRequest;
 use Chatom\Messages\Internal\Services\RecoveryService;
-use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\OperationSnapshot;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -33,7 +33,7 @@ final class RecoveryController extends Controller
         }
 
         $snapshot = $this->recovery->snapshot(
-            new OperationContext(
+            new OperationSnapshot(
                 operationId: 'recovery.snapshot',
                 spaceId: $spaceId,
                 connection: $this->spaces->get($spaceId)->connectionName(),

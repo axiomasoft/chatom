@@ -1,0 +1,523 @@
+{
+  "schema_version": "task-contract/v1",
+  "contract_id": "2026.09.26-№1-chatom-stable-api-p06-1",
+  "version": {
+    "revision": 1,
+    "content_hash": "e044326fd4266e6d89187553fbcd02344d1f0934377fc42689d29fef85bc3ca8",
+    "supersedes": null
+  },
+  "goal": {
+    "outcome": "В core есть модель operation pipeline: SPI (`Phase`, `Effects`, `StageDefinition`, `Stage`, `OperationContext`), компилятор, который при\nboot/`chatom:optimize` строит детерминированный граф стадий каждой операции из неудаляемой core-цепочки и вкладов (якоря, терминальные стадии,\nэффекты по фазам) и сообщает все ошибки одной `InvalidPipelineException`, и раннер, который исполняет фазы с правильной транзакционной,\nreceipt- и after-commit-семантикой. Граф лежит в `RuntimeDefinitions` (кэш P05); регистрация — `LegacyRegistration::stage()` и `Space::stage()`;\n`chatom:pipelines` печатает граф.",
+    "non_goals": [
+      "`ConnectionSpaceTransactions`, `StoreReceiptGate`, изменение receipt store (P06.2)",
+      "каталоги операций и перенос пайпов (P06.3/P06.4)",
+      "удаление `Space::pipes()`/`pipeline()`/`extra_pipes`/`chatom.pipeline` (P06.3)",
+      "стадии пакетов (P06.3/P06.5)",
+      "Plugin Registrar (PLAN3.P08)."
+    ]
+  },
+  "must": [
+    {
+      "id": "M1",
+      "requirement": "выбор/подтверждение формы SPI по `research/P06-design.md §4 P06.1` (варианты, критерии",
+      "source_ref": "phases/P06.md:13"
+    },
+    {
+      "id": "M2",
+      "requirement": "предложение — код `artifacts/P06-design/code/`)",
+      "source_ref": "phases/P06.md:13"
+    },
+    {
+      "id": "M3",
+      "requirement": "файлы `examples.md §P06.1-files` (без помеченных P06.2)",
+      "source_ref": "phases/P06.md:13"
+    },
+    {
+      "id": "M4",
+      "requirement": "`ErrorCode::PipelineViolation`, `Signals::afterCommitFailure` + `SignalName::AfterCommitFail`",
+      "source_ref": "phases/P06.md:13"
+    },
+    {
+      "id": "M5",
+      "requirement": "перенос `InvalidPipelineException` в `Chatom\\Operations\\Exceptions` (все ссылки, D16)",
+      "source_ref": "phases/P06.md:13"
+    },
+    {
+      "id": "M6",
+      "requirement": "интеграция `§P06.1-integration` (`RuntimeDefinitions::$pipelines`,\n`CompileContext::$stages/$unsafePipelineReplacements`, шаг компиляции в `ConfigurationCompiler::build()`, loader и кэш, `CoreOperations` с пустым каталогом,\n`LegacyRegistration::stage()/stages()`, `Space::stage()/stages()`, `OperationRunner`-бинд, `chatom:pipelines`)",
+      "source_ref": "phases/P06.md:13"
+    },
+    {
+      "id": "M7",
+      "requirement": "unit-тесты `§P06.1-tests`",
+      "source_ref": "phases/P06.md:13"
+    },
+    {
+      "id": "M8",
+      "requirement": "тест round-trip кэша с графом",
+      "source_ref": "phases/P06.md:13"
+    },
+    {
+      "id": "M9",
+      "requirement": "манифест API.",
+      "source_ref": "phases/P06.md:13"
+    }
+  ],
+  "never": [
+    {
+      "id": "N1",
+      "prohibition": "`ConnectionSpaceTransactions`, `StoreReceiptGate`, изменение receipt store (P06.2)",
+      "source_ref": "phases/P06.md:20"
+    },
+    {
+      "id": "N2",
+      "prohibition": "каталоги операций и перенос пайпов (P06.3/P06.4)",
+      "source_ref": "phases/P06.md:20"
+    },
+    {
+      "id": "N3",
+      "prohibition": "удаление `Space::pipes()`/`pipeline()`/`extra_pipes`/`chatom.pipeline` (P06.3)",
+      "source_ref": "phases/P06.md:20"
+    },
+    {
+      "id": "N4",
+      "prohibition": "стадии пакетов (P06.3/P06.5)",
+      "source_ref": "phases/P06.md:20"
+    },
+    {
+      "id": "N5",
+      "prohibition": "Plugin Registrar (PLAN3.P08).",
+      "source_ref": "phases/P06.md:20"
+    }
+  ],
+  "done": {
+    "public_acceptance": [
+      {
+        "id": "A1",
+        "predicate": "SPI и ядро operation pipeline (компилятор, раннер, исключения), граф в definitions/кэше, регистрация стадий (компаньоны, пространства),\n`chatom:pipelines`, unit-тесты = worked example, решения frontier в `$A/decisions-P06.md`.",
+        "scope": "public",
+        "check": "- Реальный dual-port adapter, оба настоящих интерфейса и Laravel DatabaseTransactionsManager: load + outer commit,\n  вложенный rollback, оба порта, space id ≠ connection name, другая default connection; callbacks запускаются только\n  после outer commit, rollback callbacks удалены. Дизайн-проба: `php plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/design-remediation-2026-09-27/dual-port.php`.\n  При исполнении перенести сценарии в SpaceTransactionsTest; PG job обязателен.",
+        "evidence_ref": "E17"
+      },
+      {
+        "id": "A2",
+        "predicate": "SPI и ядро operation pipeline (компилятор, раннер, исключения), граф в definitions/кэше, регистрация стадий (компаньоны, пространства),\n`chatom:pipelines`, unit-тесты = worked example, решения frontier в `$A/decisions-P06.md`.",
+        "scope": "public",
+        "check": "- `php plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/facts/pipeline-worked-example.php | diff - plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/facts/pipeline-worked-example.out` → пусто.",
+        "evidence_ref": "E18"
+      },
+      {
+        "id": "A3",
+        "predicate": "SPI и ядро operation pipeline (компилятор, раннер, исключения), граф в definitions/кэше, регистрация стадий (компаньоны, пространства),\n`chatom:pipelines`, unit-тесты = worked example, решения frontier в `$A/decisions-P06.md`.",
+        "scope": "public",
+        "check": "- `$PHP84 vendor/bin/pest tests/Unit/Operations/Pipeline` → passed, 0 failed (≥ 20 кейсов таблицы §P06.1-tests); тесты не используют `Tests\\TestCase`.",
+        "evidence_ref": "E19"
+      },
+      {
+        "id": "A4",
+        "predicate": "SPI и ядро operation pipeline (компилятор, раннер, исключения), граф в definitions/кэше, регистрация стадий (компаньоны, пространства),\n`chatom:pipelines`, unit-тесты = worked example, решения frontier в `$A/decisions-P06.md`.",
+        "scope": "public",
+        "check": "- `$PHP84 vendor/bin/pest tests/Feature/Operations/PipelineDefinitionsCacheTest.php` → passed: вклад через `LegacyRegistration::stage()` в пустой каталог даёт `InvalidPipelineException` с проблемой `unknown operation`; `chatom:optimize` пишет граф, повторный boot гидратирует без вызова `PipelineCompiler` (spy), `chatom:pipelines` → exit 0.",
+        "evidence_ref": "E20"
+      },
+      {
+        "id": "A5",
+        "predicate": "SPI и ядро operation pipeline (компилятор, раннер, исключения), граф в definitions/кэше, регистрация стадий (компаньоны, пространства),\n`chatom:pipelines`, unit-тесты = worked example, решения frontier в `$A/decisions-P06.md`.",
+        "scope": "public",
+        "check": "- Негативный контроль: удалить в компиляторе проверку префикса `core.` → тест «reports every problem» красный; вернуть (строка в Completion Notes).",
+        "evidence_ref": "E21"
+      },
+      {
+        "id": "A6",
+        "predicate": "SPI и ядро operation pipeline (компилятор, раннер, исключения), граф в definitions/кэше, регистрация стадий (компаньоны, пространства),\n`chatom:pipelines`, unit-тесты = worked example, решения frontier в `$A/decisions-P06.md`.",
+        "scope": "public",
+        "check": "- `$PHP84 php scripts/generate-api-manifest.php --check` → exit 0; `$PHP84 composer check`; `$PHP84 composer test:packages`; `$PHP84 composer test:golden` → зелёные (поведение не меняется).",
+        "evidence_ref": "E22"
+      },
+      {
+        "id": "A7",
+        "predicate": "SPI и ядро operation pipeline (компилятор, раннер, исключения), граф в definitions/кэше, регистрация стадий (компаньоны, пространства),\n`chatom:pipelines`, unit-тесты = worked example, решения frontier в `$A/decisions-P06.md`.",
+        "scope": "public",
+        "check": "- Independent review: reviewer/effort — из нормативной строки `roadmap.md` `execution-sheet/v1`; свежий actor/context, reviewer model != executor; вход — этот item, diff, вывод Validation; строка `review: <provider>/<model> <GREEN|findings:N>` в Completion Notes.",
+        "evidence_ref": "E23"
+      }
+    ]
+  },
+  "authority": {
+    "class": "routine",
+    "granted": true,
+    "granted_by": "phases/P06/P06.1.md:P06.1",
+    "auto_allowed": [
+      "write the item's declared Files",
+      "run the item's Validation",
+      "close the item with the two-commit topology"
+    ],
+    "stop_boundaries": [
+      "tag/push/release",
+      "fleet rollout",
+      "consumer repositories",
+      "FOREMAN outward parts"
+    ],
+    "loop_budget": {
+      "audit_rounds_max": 2,
+      "same_finding_max": 2
+    },
+    "observed_rounds": 0,
+    "audit_cap_remediation": false
+  },
+  "next": {
+    "form": "exec-items",
+    "carrier": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.1",
+    "context": "continue-root",
+    "origin": "approved-goal",
+    "changed_by": null
+  },
+  "route": {
+    "required": {
+      "model_class": "implementation",
+      "effort": "high"
+    },
+    "actual": {
+      "model_class": "implementation",
+      "effort": "high"
+    },
+    "capabilities": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "path": "artifacts/P04-design/code/packages/core/src/Spaces/Contracts/SpaceTransactions.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E2",
+      "path": "artifacts/P04-design/code/packages/core/src/Spaces/Contracts/SpaceDefinitions.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E3",
+      "path": "research/P06-design.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E4",
+      "path": "artifacts/P06-design/examples.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E5",
+      "path": "artifacts/P06-design/facts/pipeline-worked-example.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E6",
+      "path": "artifacts/P06-design/facts/pipeline-worked-example.out",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E7",
+      "path": "research/P06-design-rag.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E8",
+      "path": "research/P05-design.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E9",
+      "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P06-design.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E10",
+      "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/examples.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E11",
+      "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/code/packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E12",
+      "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/code/packages/core/src/Operations/Internal/Pipeline/OperationRunner.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E13",
+      "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/facts/pipeline-worked-example.out",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E14",
+      "path": "packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E15",
+      "path": "packages/core/src/Configuration/Internal/Services/DefinitionsLoader.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E16",
+      "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P06-design-rag.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E17",
+      "path": "- Реальный dual-port adapter, оба настоящих интерфейса и Laravel DatabaseTransactionsManager: load + outer commit,\n  вложенный rollback, оба порта, space id ≠ connection name, другая default connection; callbacks запускаются только\n  после outer commit, rollback callbacks удалены. Дизайн-проба: `php plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/design-remediation-2026-09-27/dual-port.php`.\n  При исполнении перенести сценарии в SpaceTransactionsTest; PG job обязателен.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E18",
+      "path": "- `php plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/facts/pipeline-worked-example.php | diff - plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/facts/pipeline-worked-example.out` → пусто.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E19",
+      "path": "- `$PHP84 vendor/bin/pest tests/Unit/Operations/Pipeline` → passed, 0 failed (≥ 20 кейсов таблицы §P06.1-tests); тесты не используют `Tests\\TestCase`.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E20",
+      "path": "- `$PHP84 vendor/bin/pest tests/Feature/Operations/PipelineDefinitionsCacheTest.php` → passed: вклад через `LegacyRegistration::stage()` в пустой каталог даёт `InvalidPipelineException` с проблемой `unknown operation`; `chatom:optimize` пишет граф, повторный boot гидратирует без вызова `PipelineCompiler` (spy), `chatom:pipelines` → exit 0.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E21",
+      "path": "- Негативный контроль: удалить в компиляторе проверку префикса `core.` → тест «reports every problem» красный; вернуть (строка в Completion Notes).",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E22",
+      "path": "- `$PHP84 php scripts/generate-api-manifest.php --check` → exit 0; `$PHP84 composer check`; `$PHP84 composer test:packages`; `$PHP84 composer test:golden` → зелёные (поведение не меняется).",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E23",
+      "path": "- Independent review: reviewer/effort — из нормативной строки `roadmap.md` `execution-sheet/v1`; свежий actor/context, reviewer model != executor; вход — этот item, diff, вывод Validation; строка `review: <provider>/<model> <GREEN|findings:N>` в Completion Notes.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    }
+  ],
+  "portability": {
+    "tier": "committed-bundle",
+    "execution_inputs": [
+      {
+        "path": "artifacts/P04-design/code/packages/core/src/Spaces/Contracts/SpaceTransactions.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "artifacts/P04-design/code/packages/core/src/Spaces/Contracts/SpaceTransactions.php",
+        "normalized": "artifacts/P04-design/code/packages/core/src/Spaces/Contracts/SpaceTransactions.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "artifacts/P04-design/code/packages/core/src/Spaces/Contracts/SpaceDefinitions.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "artifacts/P04-design/code/packages/core/src/Spaces/Contracts/SpaceDefinitions.php",
+        "normalized": "artifacts/P04-design/code/packages/core/src/Spaces/Contracts/SpaceDefinitions.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "research/P06-design.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "research/P06-design.md",
+        "normalized": "research/P06-design.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "artifacts/P06-design/examples.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "artifacts/P06-design/examples.md",
+        "normalized": "artifacts/P06-design/examples.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "artifacts/P06-design/facts/pipeline-worked-example.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "artifacts/P06-design/facts/pipeline-worked-example.php",
+        "normalized": "artifacts/P06-design/facts/pipeline-worked-example.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "artifacts/P06-design/facts/pipeline-worked-example.out",
+        "kind": "committed",
+        "producer": null,
+        "original": "artifacts/P06-design/facts/pipeline-worked-example.out",
+        "normalized": "artifacts/P06-design/facts/pipeline-worked-example.out",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "research/P06-design-rag.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "research/P06-design-rag.md",
+        "normalized": "research/P06-design-rag.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "research/P05-design.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "research/P05-design.md",
+        "normalized": "research/P05-design.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P06-design.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P06-design.md",
+        "normalized": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P06-design.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/examples.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/examples.md",
+        "normalized": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/examples.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/code/packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/code/packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php",
+        "normalized": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/code/packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/code/packages/core/src/Operations/Internal/Pipeline/OperationRunner.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/code/packages/core/src/Operations/Internal/Pipeline/OperationRunner.php",
+        "normalized": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/code/packages/core/src/Operations/Internal/Pipeline/OperationRunner.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/facts/pipeline-worked-example.out",
+        "kind": "committed",
+        "producer": null,
+        "original": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/facts/pipeline-worked-example.out",
+        "normalized": "plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P06-design/facts/pipeline-worked-example.out",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php",
+        "normalized": "packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/src/Configuration/Internal/Services/DefinitionsLoader.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/src/Configuration/Internal/Services/DefinitionsLoader.php",
+        "normalized": "packages/core/src/Configuration/Internal/Services/DefinitionsLoader.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P06-design-rag.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P06-design-rag.md",
+        "normalized": "plans/2026.09.26-№1-CHATOM-STABLE-API/research/P06-design-rag.md",
+        "path_kind": "internal",
+        "rejection": null
+      }
+    ],
+    "provenance_only": [],
+    "privacy": {
+      "minimized": true,
+      "excluded_classes": [
+        "chain-of-thought",
+        "raw-transcript-bodies",
+        "secrets",
+        "tool-payloads"
+      ]
+    },
+    "semantic_carrier": "task:plan-exec",
+    "provider_renderers": {
+      "claude": "/task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P06.1",
+      "codex": "$ task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P06.1"
+    }
+  },
+  "conflicts": [],
+  "slice": {
+    "subagent_keys": [
+      "goal",
+      "must",
+      "never",
+      "done",
+      "authority",
+      "next",
+      "route",
+      "version"
+    ],
+    "root_only_keys": [
+      "evidence",
+      "portability",
+      "conflicts"
+    ]
+  },
+  "cold_start": {
+    "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+    "item_id": "P06.1",
+    "reads": [
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13",
+      "E14",
+      "E15",
+      "E16"
+    ],
+    "carrier": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.1"
+  }
+}

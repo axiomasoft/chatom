@@ -7,7 +7,7 @@ use Chatom\Messages\Internal\Data\RecoveryRequest;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Services\RecoveryService;
-use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\OperationSnapshot;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -85,7 +85,7 @@ it('rejects a foreign space and a stale or wrong checkpoint without incremental 
     $channel = recoveryChannel([(string) $actor->getChatomId()]);
     $context = recoveryContext($actor, (string) $channel->getKey());
 
-    $foreign = new OperationContext(
+    $foreign = new OperationSnapshot(
         operationId: 'recovery.snapshot',
         spaceId: 'other-space',
         connection: $context->connection,

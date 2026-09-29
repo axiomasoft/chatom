@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Configuration\Data;
 
 use Chatom\Attributes\Spi;
+use Chatom\Operations\Pipeline\Stage;
+use Chatom\Operations\Pipeline\StageDefinition;
 
 /**
  * The application facts compilation may depend on besides the chatom config tree. Sections read these
@@ -16,6 +18,8 @@ final readonly class CompileContext
     /**
      * @param  list<string>  $connections  names of the declared database connections
      * @param  list<string>  $providedFeatures  features installed companions provide
+     * @param  list<StageDefinition>  $stages
+     * @param  array<string, class-string<Stage>>  $unsafePipelineReplacements
      */
     public function __construct(
         public string $environment,
@@ -24,6 +28,8 @@ final readonly class CompileContext
         public ?string $userModelFallback,
         public bool $allowUnsafe,
         public array $providedFeatures = [],
+        public array $stages = [],
+        public array $unsafePipelineReplacements = [],
     ) {}
 
     public function isProduction(): bool

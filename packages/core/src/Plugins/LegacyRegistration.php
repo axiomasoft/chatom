@@ -8,7 +8,8 @@ use Chatom\Attributes\Spi;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Internal\Services\SectionRegistrar;
-use Chatom\Messages\Exceptions\InvalidPipelineException;
+use Chatom\Operations\Exceptions\InvalidPipelineException;
+use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Plugins\Legacy\CapabilityEvaluator;
 use Chatom\Plugins\Legacy\DoctorSliceContributor;
@@ -86,6 +87,17 @@ final class LegacyRegistration
         }
         array_splice($pipes, $index + 1, 0, [$pipe]);
         $app['config']->set('chatom.pipeline.send_message', $pipes);
+    }
+
+    public static function stage(Application $app, StageDefinition $stage): void
+    {
+        $app->instance('chatom.legacy.stages', [...self::stages($app), $stage]);
+    }
+
+    /** @return list<StageDefinition> */
+    public static function stages(Application $app): array
+    {
+        return $app->bound('chatom.legacy.stages') ? $app->make('chatom.legacy.stages') : [];
     }
 
     public static function provideFeature(Application $app, string $feature): void

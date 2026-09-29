@@ -7,7 +7,7 @@ namespace Chatom\Messages\Pipeline;
 use Chatom\Attributes\Spi;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Enums\ReceiptCode;
-use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\OperationSnapshot;
 use RuntimeException;
 
 /**
@@ -30,7 +30,7 @@ final class SendContext
     private ?string $deliveryIntentId = null;
 
     public function __construct(
-        public readonly OperationContext $operation,
+        public readonly OperationSnapshot $operation,
     ) {}
 
     public function setMessage(Message $message): void

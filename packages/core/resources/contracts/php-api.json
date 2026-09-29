@@ -961,10 +961,12 @@
                 "defaultConnection": "readonly string",
                 "environment": "readonly string",
                 "providedFeatures": "readonly array",
+                "stages": "readonly array",
+                "unsafePipelineReplacements": "readonly array",
                 "userModelFallback": "readonly ?string"
             },
             "methods": {
-                "__construct": "__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $providedFeatures = [])",
+                "__construct": "__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $providedFeatures = [], array $stages = [], array $unsafePipelineReplacements = [])",
                 "isProduction": "isProduction(): bool",
                 "toArray": "toArray(): array"
             }
@@ -1531,6 +1533,7 @@
                 "InvalidExtensionDefinition": "invalid_extension_definition",
                 "InvalidIntent": "invalid_intent",
                 "InvalidPipeline": "invalid_pipeline",
+                "PipelineViolation": "pipeline_violation",
                 "MessageNotFound": "message_not_found",
                 "MessageRejected": "message_rejected",
                 "MixedConnection": "mixed_connection",
@@ -2496,22 +2499,6 @@
                 "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Messages\\Data\\MessageView $message, ?string $clientMessageId = null)"
             }
         },
-        "Chatom\\Messages\\Exceptions\\InvalidPipelineException": {
-            "kind": "class",
-            "layer": "api",
-            "since": "1.0",
-            "modifiers": [
-                "final"
-            ],
-            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
-            "implements": [
-                "Stringable",
-                "Throwable"
-            ],
-            "methods": {
-                "forMessage": "static forMessage(string $message, array $context = []): \\self"
-            }
-        },
         "Chatom\\Messages\\Exceptions\\MessageNotFoundException": {
             "kind": "class",
             "layer": "api",
@@ -2679,10 +2666,10 @@
                 "final"
             ],
             "properties": {
-                "operation": "readonly \\Chatom\\Operations\\Pipeline\\OperationContext"
+                "operation": "readonly \\Chatom\\Operations\\Pipeline\\OperationSnapshot"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Operations\\Pipeline\\OperationContext $operation)",
+                "__construct": "__construct(\\Chatom\\Operations\\Pipeline\\OperationSnapshot $operation)",
                 "deliveryIntentId": "deliveryIntentId(): ?string",
                 "hasMessage": "hasMessage(): bool",
                 "message": "message(): \\Chatom\\Messages\\Models\\Message",
@@ -2800,6 +2787,40 @@
                 "conflicts": "conflicts(): bool"
             }
         },
+        "Chatom\\Operations\\Exceptions\\InvalidPipelineException": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self",
+                "fromProblems": "static fromProblems(array $problems): \\self",
+                "problems": "problems(): array"
+            }
+        },
+        "Chatom\\Operations\\Exceptions\\PipelineViolationException": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "because": "static because(string $operation, string $stage, string $rule): \\self"
+            }
+        },
         "Chatom\\Operations\\Exceptions\\ReceiptConflictException": {
             "kind": "class",
             "layer": "api",
@@ -2887,7 +2908,41 @@
                 "__construct": "__construct(int $version)"
             }
         },
+        "Chatom\\Operations\\Pipeline\\Effects": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "cases": {
+                "None": "none",
+                "Db": "db",
+                "External": "external"
+            }
+        },
         "Chatom\\Operations\\Pipeline\\OperationContext": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "methods": {
+                "actor": "actor(): \\Chatom\\Actors\\Data\\ActorRef",
+                "changed": "changed(): bool",
+                "channelType": "channelType(): ?string",
+                "command": "command(): object",
+                "connection": "connection(): string",
+                "get": "get(string $fact): object",
+                "has": "has(string $fact): bool",
+                "markUnchanged": "markUnchanged(): void",
+                "operation": "operation(): string",
+                "operationId": "operationId(): string",
+                "origin": "origin(): \\Chatom\\Actors\\Enums\\ActorKind",
+                "phase": "phase(): \\Chatom\\Operations\\Pipeline\\Phase",
+                "put": "put(object $fact): void",
+                "replaceCommand": "replaceCommand(object $command): void",
+                "space": "space(): \\Chatom\\Spaces\\Data\\SpaceId"
+            }
+        },
+        "Chatom\\Operations\\Pipeline\\OperationSnapshot": {
             "kind": "class",
             "layer": "spi",
             "spiKind": "call",
@@ -2906,6 +2961,73 @@
             },
             "methods": {
                 "__construct": "__construct(string $operationId, string $spaceId, string $connection, \\Chatom\\Actors\\Contracts\\Actor $actor, string $channelId, array $capabilities = [])"
+            }
+        },
+        "Chatom\\Operations\\Pipeline\\Phase": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "cases": {
+                "Prepare": "prepare",
+                "Authorize": "authorize",
+                "Validate": "validate",
+                "Lock": "lock",
+                "Reauthorize": "reauthorize",
+                "Persist": "persist",
+                "Project": "project",
+                "Record": "record",
+                "AfterCommit": "after_commit"
+            },
+            "methods": {
+                "allows": "allows(\\Chatom\\Operations\\Pipeline\\Effects $effects): bool",
+                "contributable": "contributable(): bool",
+                "mayReplaceCommand": "mayReplaceCommand(): bool",
+                "ordered": "static ordered(): array",
+                "transactional": "transactional(): bool"
+            }
+        },
+        "Chatom\\Operations\\Pipeline\\Stage": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "handle": "handle(\\Chatom\\Operations\\Pipeline\\OperationContext $context): void"
+            }
+        },
+        "Chatom\\Operations\\Pipeline\\StageDefinition": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "after": "readonly array",
+                "before": "readonly array",
+                "channelTypes": "readonly array",
+                "effects": "readonly \\Chatom\\Operations\\Pipeline\\Effects",
+                "handler": "readonly ?string",
+                "id": "readonly string",
+                "operations": "readonly array",
+                "phase": "readonly ?\\Chatom\\Operations\\Pipeline\\Phase",
+                "requires": "readonly ?string",
+                "spaces": "readonly array"
+            },
+            "methods": {
+                "__construct": "__construct(string $id, array $operations = [], ?\\Chatom\\Operations\\Pipeline\\Phase $phase = null, ?string $handler = null, array $after = [], array $before = [], ?string $requires = null, \\Chatom\\Operations\\Pipeline\\Effects $effects = Chatom\\Operations\\Pipeline\\Effects::None, array $channelTypes = [], array $spaces = [])",
+                "after": "after(string ...$ids): \\self",
+                "before": "before(string ...$ids): \\self",
+                "effects": "effects(\\Chatom\\Operations\\Pipeline\\Effects $effects): \\self",
+                "for": "for(string ...$operations): \\self",
+                "handledBy": "handledBy(string $handler): \\self",
+                "in": "in(\\Chatom\\Operations\\Pipeline\\Phase $phase): \\self",
+                "make": "static make(string $id): \\self",
+                "onlyFor": "onlyFor(?string $channelType = null, ?string $space = null): \\self",
+                "requires": "requires(string $capability): \\self"
             }
         },
         "Chatom\\Outbox\\Contracts\\OutboundEventSink": {
@@ -3238,6 +3360,8 @@
                 "spaceSchema": "static spaceSchema(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
                 "spaceSchemas": "static spaceSchemas(\\Illuminate\\Contracts\\Foundation\\Application $app): iterable",
                 "spaceTables": "static spaceTables(\\Illuminate\\Contracts\\Foundation\\Application $app, array $values): void",
+                "stage": "static stage(\\Illuminate\\Contracts\\Foundation\\Application $app, \\Chatom\\Operations\\Pipeline\\StageDefinition $stage): void",
+                "stages": "static stages(\\Illuminate\\Contracts\\Foundation\\Application $app): array",
                 "telemetryLabelValues": "static telemetryLabelValues(\\Illuminate\\Contracts\\Foundation\\Application $app, string $key, ?array $values = null): array"
             }
         },
@@ -4155,7 +4279,7 @@
                 "final"
             ],
             "methods": {
-                "__construct": "__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $extraPipes = [], ?array $pipelineOverride = null, array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $resource = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false, ?bool $ownsTables = null)",
+                "__construct": "__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $extraPipes = [], ?array $pipelineOverride = null, array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $resource = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false, ?bool $ownsTables = null, array $stages = [])",
                 "aliasOf": "aliasOf(string $spaceId): \\self",
                 "aliasOfId": "aliasOfId(): ?string",
                 "allowedChannelTypes": "allowedChannelTypes(): ?array",
@@ -4195,6 +4319,8 @@
                 "setting": "setting(string $key, mixed $value): \\self",
                 "settingValue": "settingValue(string $key): mixed",
                 "settings": "settings(array $values): \\self",
+                "stage": "stage(\\Chatom\\Operations\\Pipeline\\StageDefinition $stage): \\self",
+                "stages": "stages(): array",
                 "storageFingerprint": "storageFingerprint(): string",
                 "storageIdentity": "storageIdentity(): array",
                 "table": "table(string $base): string",
@@ -4378,7 +4504,8 @@
                 "Dlq": "SIG-DLQ",
                 "ProjDrift": "SIG-PROJ-DRIFT",
                 "RecoveryFail": "SIG-RECOVERY-FAIL",
-                "Corr": "SIG-CORR"
+                "Corr": "SIG-CORR",
+                "AfterCommitFail": "SIG-AFTER-COMMIT-FAIL"
             },
             "methods": {
                 "allowedLabels": "allowedLabels(): array",
@@ -4397,6 +4524,7 @@
             ],
             "methods": {
                 "__construct": "__construct(\\Chatom\\Telemetry\\Contracts\\SignalRecorder $recorder)",
+                "afterCommitFailure": "afterCommitFailure(string $operation, string $stage): void",
                 "corr": "corr(string $operationId, string $operation): void",
                 "delivery": "delivery(string $status, ?string $failureClass = null): void",
                 "drift": "drift(\\Chatom\\Telemetry\\Enums\\ProjectionCode $projection): void",
@@ -4705,6 +4833,10 @@
             {
                 "name": "chatom:optimize",
                 "signature": "chatom:optimize"
+            },
+            {
+                "name": "chatom:pipelines",
+                "signature": "chatom:pipelines [<operation>]"
             },
             {
                 "name": "chatom:prune",

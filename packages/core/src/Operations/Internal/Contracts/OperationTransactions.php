@@ -22,4 +22,7 @@ interface OperationTransactions
     public function afterCommitOnConnection(string $connection, Closure $callback): void;
 
     public function level(string $connection): int;
+
+    /** Roll back leaked levels without touching the caller's existing transaction. */
+    public function rollBackTo(string $connection, int $level): void;
 }

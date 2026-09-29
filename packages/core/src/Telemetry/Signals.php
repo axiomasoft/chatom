@@ -31,6 +31,12 @@ final readonly class Signals
         );
     }
 
+    public function afterCommitFailure(string $operation, string $stage): void
+    {
+        $this->recorder->count(signal: SignalName::AfterCommitFail, value: 1, labels: ['operation' => $operation]);
+        $this->recorder->trace(SignalName::AfterCommitFail->value, ['operation' => $operation, 'stage' => $stage]);
+    }
+
     public function delivery(string $status, ?string $failureClass = null): void
     {
         $labels = ['outcome' => $status];

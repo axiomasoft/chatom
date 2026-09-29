@@ -6,7 +6,7 @@ namespace Chatom\Messages\Internal\Services;
 
 use Chatom\Messages\Internal\Contracts\RecoveryReader;
 use Chatom\Messages\Internal\Data\RecoveryRequest;
-use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\OperationSnapshot;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Container\Container;
@@ -40,7 +40,7 @@ final readonly class RecoveryService
     /**
      * @return array<string, mixed>
      */
-    public function snapshot(OperationContext $context, RecoveryRequest $request): array
+    public function snapshot(OperationSnapshot $context, RecoveryRequest $request): array
     {
         if ($context->channelId !== $request->channelId) {
             return $this->clear($context, $request, 'scope_mismatch');
@@ -99,7 +99,7 @@ final readonly class RecoveryService
     /**
      * @return array<string, mixed>
      */
-    private function clear(OperationContext $context, RecoveryRequest $request, string $reason): array
+    private function clear(OperationSnapshot $context, RecoveryRequest $request, string $reason): array
     {
         return [
             'disposition' => 'clear',
@@ -122,7 +122,7 @@ final readonly class RecoveryService
         ];
     }
 
-    private function connectionMatches(OperationContext $context): bool
+    private function connectionMatches(OperationSnapshot $context): bool
     {
         if (! $this->container->bound(SpaceRegistry::class)) {
             return true;
@@ -137,7 +137,7 @@ final readonly class RecoveryService
         return $registry->get($context->spaceId)->connectionName() === $context->connection;
     }
 
-    private function issueCheckpoint(OperationContext $context): string
+    private function issueCheckpoint(OperationSnapshot $context): string
     {
         return implode('.', [
             'chatom-recovery',
@@ -148,7 +148,7 @@ final readonly class RecoveryService
         ]);
     }
 
-    private function checkpointVerdict(?string $token, OperationContext $context): string
+    private function checkpointVerdict(?string $token, OperationSnapshot $context): string
     {
         if ($token === null || $token === '') {
             return 'issued';

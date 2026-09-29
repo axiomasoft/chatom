@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Internal\Services;
 
+use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
 use Chatom\Channels\ChannelTypeRegistry;
@@ -16,6 +17,8 @@ use Chatom\Configuration\Internal\Settings\SpaceProviders;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Internal\Pipeline\SendMessagePipeline;
+use Chatom\Operations\Internal\Pipeline\CoreOperations;
+use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
 use Chatom\Operations\Internal\Services\FingerprintVersions;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Exceptions\SharedStorageException;
@@ -54,10 +57,21 @@ final class ConfigurationCompiler
             nodes: $nodes,
             config: ['models' => $storage->models, 'table_names' => $storage->tables],
         );
+        $contributed = $context->stages;
+        foreach ($spaces->all() as $space) {
+            array_push($contributed, ...$space->stages());
+        }
+        $pipelines = (new PipelineCompiler)->compile(
+            operations: CoreOperations::definitions(),
+            contributed: $contributed,
+            capabilities: array_map(static fn (Capability $capability): string => $capability->value, Capability::cases()),
+            unsafeReplacements: $context->unsafePipelineReplacements,
+        );
         $digest = self::digest([
             'settings' => (new DefinitionsCodec)->encode($sections->settings),
             'spaces' => self::spaceDigest($spaces->all()),
             'capabilities' => self::capabilityDigest($capabilities),
+            'pipelines' => (new DefinitionsCodec)->encode($pipelines),
         ]);
 
         return new RuntimeDefinitions(
@@ -67,6 +81,7 @@ final class ConfigurationCompiler
             digest: $digest,
             schema: $sections->schema,
             unsafePaths: $sections->unsafePaths,
+            pipelines: $pipelines,
         );
     }
 

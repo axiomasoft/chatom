@@ -17,7 +17,7 @@ namespace {
             return;
         }
         $rel = str_replace('\\', '/', substr($c, 7)).'.php';
-        foreach ([__DIR__.'/../code/packages/core/src/', __DIR__.'/../../P04-design/code/packages/core/src/'] as $root) {
+        foreach ([dirname(__DIR__, 5).'/packages/core/src/', __DIR__.'/../code/packages/core/src/', __DIR__.'/../../P04-design/code/packages/core/src/'] as $root) {
             if (is_file($root.$rel)) {
                 require $root.$rel;
 
@@ -48,7 +48,7 @@ namespace Example {
     use Chatom\Operations\Internal\Pipeline\CompiledPipelines;
     use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
     use Chatom\Operations\Internal\Pipeline\Contracts\OperationObserver;
-    use Chatom\Operations\Internal\Pipeline\Contracts\OperationTransactions;
+    use Chatom\Operations\Internal\Contracts\OperationTransactions;
     use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
     use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptPolicy;
     use Chatom\Operations\Internal\Pipeline\Contracts\StageResolver;
@@ -133,6 +133,12 @@ namespace Example {
                 return;
             }
             $this->callbacks[$this->level - 1][] = $callback;
+        }
+
+        public function rollBackTo(string $connection, int $level): void
+        {
+            $this->callbacks = array_slice($this->callbacks, 0, $level);
+            $this->level = $level;
         }
 
         public function level(string $connection): int
@@ -261,17 +267,17 @@ namespace Example {
 
     final class SendReceipts implements ReceiptPolicy
     {
-        public function intent(OperationContext $context): ?\Chatom\Operations\Data\ReceiptIntent
+        public function intent(OperationContext $context): ?\Chatom\Operations\Internal\Data\ReceiptIntent
         {
             return null;
         }
 
-        public function completion(OperationContext $context): \Chatom\Operations\Data\ReceiptCompletion
+        public function completion(OperationContext $context): \Chatom\Operations\Internal\Data\ReceiptCompletion
         {
             throw new \LogicException('unused by the fake gate');
         }
 
-        public function replay(OperationContext $context, \Chatom\Operations\Data\ReceiptResult $result): void {}
+        public function replay(OperationContext $context, \Chatom\Operations\Internal\Data\ReceiptResult $result): void {}
     }
 
     function stageClass(string $id): string

@@ -1,0 +1,15 @@
+
+   PASS  Tests\Feature\Operations\PipelineDefinitionsCacheTest
+  ✓ it optimizes the graph and resolves the runner and inspection comma… 0.08s
+  ✓ it rejects a legacy registration for an unknown operation in the em… 0.01s
+  ✓ it round trips a populated graph and hydrates it without compiling…  0.01s
+  ✓ it pins space contributions after the final id is set and freezes them with definitions
+  ✓ it never reads or writes a cache with bound unsafe overrides         0.01s
+
+   PASS  Tests\Feature\Operations\SpaceTransactionsTest
+  ✓ it rolls back leaked stage writes while preserving already committe… 0.01s
+  ✓ it routes both real transaction ports and discards callbacks for nested and outer rollbacks
+
+  Tests:    7 passed (31 assertions)
+  Duration: 0.17s
+  Random Order Seed: 1790686515

@@ -21,6 +21,7 @@ enum SignalName: string
     case ProjDrift = 'SIG-PROJ-DRIFT';
     case RecoveryFail = 'SIG-RECOVERY-FAIL';
     case Corr = 'SIG-CORR';
+    case AfterCommitFail = 'SIG-AFTER-COMMIT-FAIL';
 
     public function unit(): string
     {
@@ -44,6 +45,7 @@ enum SignalName: string
             self::ProjDrift => ['projection'],
             self::RecoveryFail => ['outcome'],
             self::Corr => [],
+            self::AfterCommitFail => ['operation'],
         };
     }
 

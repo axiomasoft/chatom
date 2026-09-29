@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Chatom\Attachments\Internal\Pipeline\PersistAttachments;
 use Chatom\Attachments\Internal\Pipeline\ValidateAttachments;
-use Chatom\Messages\Exceptions\InvalidPipelineException;
 use Chatom\Messages\Internal\Pipeline\ApplyContentFilters;
 use Chatom\Messages\Internal\Pipeline\AuthorizeSender;
 use Chatom\Messages\Internal\Pipeline\BroadcastMessage;
@@ -17,6 +16,7 @@ use Chatom\Messages\Internal\Pipeline\PersistMentions;
 use Chatom\Messages\Internal\Pipeline\PersistMessage;
 use Chatom\Messages\Internal\Pipeline\RecordOutboxEvent;
 use Chatom\Messages\Internal\Pipeline\ValidateContent;
+use Chatom\Operations\Exceptions\InvalidPipelineException;
 use Chatom\Plugins\LegacyRegistration;
 
 it('keeps the send pipeline order when attachments are installed', function (): void {

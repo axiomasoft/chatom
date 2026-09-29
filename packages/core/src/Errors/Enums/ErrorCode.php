@@ -32,6 +32,7 @@ enum ErrorCode: string
     case InvalidExtensionDefinition = 'invalid_extension_definition';
     case InvalidIntent = 'invalid_intent';
     case InvalidPipeline = 'invalid_pipeline';
+    case PipelineViolation = 'pipeline_violation';
     case MessageNotFound = 'message_not_found';
     case MessageRejected = 'message_rejected';
     case MixedConnection = 'mixed_connection';
@@ -78,6 +79,8 @@ enum ErrorCode: string
             self::StorageDriverUnavailable => ErrorCategory::Unavailable,
             self::FeatureUnavailable => ErrorCategory::NotImplemented,
             self::InvalidExtensionDefinition,
+            self::InvalidPipeline,
+            self::PipelineViolation,
             self::InternalError => ErrorCategory::Internal,
             self::InvalidCommand,
             self::UnknownActorType,
@@ -89,7 +92,6 @@ enum ErrorCode: string
             self::InvalidChannelType,
             self::InvalidConfiguration,
             self::InvalidIntent,
-            self::InvalidPipeline,
             self::MessageRejected,
             self::MixedConnection,
             self::RepairRefused,
