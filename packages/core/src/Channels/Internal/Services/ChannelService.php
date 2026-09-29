@@ -10,7 +10,6 @@ use Chatom\Actors\Internal\Services\ActorRefs;
 use Chatom\Audit\Audits;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
-use Chatom\Authorization\Policies\ChannelPolicy;
 use Chatom\Channels\Exceptions\ChannelTransitionException;
 use Chatom\Channels\Exceptions\DirectChannelsUnsupportedException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
@@ -34,7 +33,6 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStarts;
-use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Closure;
@@ -61,10 +59,8 @@ final readonly class ChannelService
         private OperationRunner $runner,
         private OperationStarts $starts,
         private DirectChannels $directChannels,
-        private SpaceTransactions $transactions,
         private ChannelRepository $channels,
         private SpaceRegistry $spaces,
-        private ChannelPolicy $channelPolicy,
         private Audits $audits,
         private ActorDirectory $actors,
         private ActorRefs $actorRefs,
@@ -283,19 +279,7 @@ final readonly class ChannelService
         $channelId = (string) $channel->getKey();
         $userId = $actor->getChatomId();
 
-        $result = $this->transactions->run($this->space($space)->spaceId(), function () use ($channelId, $userId, $until, $space, $caller, $actor): MembershipTransitionResult {
-            $context = $this->channels->lockMembershipTransition(
-                channelId: $channelId,
-                userId: $userId,
-                space: $space,
-            );
-
-            if (! $this->channelPolicy->muteMember(caller: $caller, channel: $context->channel, target: $actor)) {
-                return MembershipTransitionResult::rejected(MembershipTransitionCode::Unauthorized);
-            }
-
-            return $this->channels->transitionMembershipMute(context: $context, until: $until);
-        });
+        $result = $this->runMembershipMutation($channel, 'member.mute', $actor, $caller, until: $until);
 
         return $this->finishMembershipMutation(
             channel: $channel,

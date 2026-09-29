@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Members\Internal\Pipeline;
+
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
+
+final readonly class PersistMembershipMute implements Stage
+{
+    public function __construct(private MembershipMutations $mutations) {}
+
+    public function handle(OperationContext $context): void
+    {
+        $this->mutations->apply($context, 'mute');
+    }
+}
