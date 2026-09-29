@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Data;
 
 use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\Attributes\Spi;
 
 /**
  * Metadata of a single attachment. The binary lives behind StorageDriver; only
  * the resolved url and descriptive metadata travel through the domain.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final readonly class AttachmentData
 {
     /**

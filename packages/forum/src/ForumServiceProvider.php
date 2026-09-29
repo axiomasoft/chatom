@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum;
 
+use Chatom\Attributes\Spi;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Forum\Internal\Console\RerankTopicsCommand;
 use Chatom\Forum\Internal\Pipeline\ContentLimitsPipe;
@@ -18,13 +19,14 @@ use Chatom\Messages\Events\MessageDeleted;
 use Chatom\Messages\Events\MessageEdited;
 use Chatom\Messages\Events\MessageSent;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 /**
  * Register cache-safe definitions while preserving explicit host overrides.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final class ForumServiceProvider extends ServiceProvider
 {
     /**
@@ -48,12 +50,12 @@ final class ForumServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->app->booted(function (): void {
-            if (! $this->app->bound(SpaceRegistry::class)) {
+            if (! $this->app->bound(SpaceDefinitions::class)) {
                 return;
             }
 
             app(ForumCompanionContext::class)->assertSingleContext(
-                app(SpaceRegistry::class)->all(),
+                app(SpaceDefinitions::class)->all(),
             );
         });
 

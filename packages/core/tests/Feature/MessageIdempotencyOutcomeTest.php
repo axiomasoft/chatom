@@ -13,8 +13,8 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptConflictException;
-use Chatom\Operations\Models\IdempotencyReceipt;
-use Chatom\Outbox\Models\OutboxMessage;
+use Chatom\Operations\Internal\Models\IdempotencyReceipt;
+use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 

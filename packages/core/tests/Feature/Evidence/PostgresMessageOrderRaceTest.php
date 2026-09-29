@@ -2,11 +2,10 @@
 
 declare(strict_types=1);
 
-use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Internal\Services\MessageService;
-use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
@@ -84,7 +83,7 @@ it('orders concurrent sends by commit position even when the later-started id co
 
         config()->set('database.default', 'message_order_race');
         $history = app(MessageService::class)->history(
-            channel: new Channel(['id' => $channelId]),
+            channel: new (config('chatom.models.channel'))(['id' => $channelId]),
         );
         $ids = $history->getCollection()->pluck('id')->values()->all();
 

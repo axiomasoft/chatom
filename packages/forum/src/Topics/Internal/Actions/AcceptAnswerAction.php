@@ -9,11 +9,12 @@ use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Services\ForumCompanionContext;
-use Chatom\Forum\Topics\Data\AcceptAnswerCommand;
+use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicStoreRepository;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -44,9 +45,9 @@ final readonly class AcceptAnswerAction
 
     public function execute(AcceptAnswerCommand $command): ForumTopic
     {
-        SpaceTransaction::assertSame(space: $this->context->space(), model: $command->message);
+        app(SpaceTransactions::class)->assertSame(space: SpaceId::from(($this->context->space())->getId()), model: $command->message);
 
-        $topic = SpaceTransaction::run($this->context->space(), function () use ($command): ForumTopic {
+        $topic = app(SpaceTransactions::class)->run(SpaceId::from(($this->context->space())->getId()), function () use ($command): ForumTopic {
             $topic = ForumTopic::query()
                 ->whereKey($command->topic->getKey())
                 ->lockForUpdate()

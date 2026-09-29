@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Services;
 
-use Chatom\Messages\Contracts\RecoveryReader;
-use Chatom\Messages\Data\RecoveryRequest;
-use Chatom\Operations\Internal\Pipeline\OperationContext;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Messages\Internal\Contracts\RecoveryReader;
+use Chatom\Messages\Internal\Data\RecoveryRequest;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Container\Container;
 

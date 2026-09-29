@@ -11,8 +11,8 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Storage\Contracts\StorageDriver;
-use Chatom\Webhooks\Models\WebhookDelivery;
-use Chatom\Webhooks\Models\WebhookEndpoint;
+use Chatom\Webhooks\Models\Internal\WebhookDelivery;
+use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\UploadedFile;
 

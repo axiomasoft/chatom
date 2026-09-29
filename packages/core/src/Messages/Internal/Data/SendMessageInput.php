@@ -8,6 +8,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Enums\MessageType;
+use LogicException;
 
 /**
  * Command describing a message to send. The single input shape for the send
@@ -93,6 +94,13 @@ final readonly class SendMessageInput implements MessagePipeData
     public function contributions(): array
     {
         return $this->contributions;
+    }
+
+    public static function fromPipe(MessagePipeData $data): self
+    {
+        return $data instanceof self
+            ? $data
+            : throw new LogicException('Send pipeline payload must be the internal send command.');
     }
 
     /**

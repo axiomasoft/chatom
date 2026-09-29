@@ -22,12 +22,12 @@ use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Realtime\Internal\Services\TypingService;
-use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -357,7 +357,7 @@ it('stamps space on broadcast payloads and never defaults an unknown discriminat
     expect($spy->channelCalls)->toHaveCount(1)
         ->and($spy->channelCalls[0]['payload']['space'])->toBe('default');
 
-    $ghost = new Message;
+    $ghost = new (config('chatom.models.message'));
     $ghost->setAttribute('space', 'ghost');
     $ghost->setAttribute('channel_id', $channel->getKey());
     $ghost->setAttribute('id', $message->getKey());

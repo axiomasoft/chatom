@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace Chatom\Channels;
 
+use Chatom\Attributes\Spi;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Exceptions\InvalidChannelTypeException;
+use Chatom\Channels\Internal\ChannelTypePresets;
 
 /**
  * In-memory registry of channel-type definitions (ADR-005). Resolved as a
  * container singleton in Unit 8; here it is a plain registry so the definitions
  * can be registered programmatically or built from config presets.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final class ChannelTypeRegistry
 {
     /**

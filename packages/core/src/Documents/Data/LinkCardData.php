@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Data;
 
+use Chatom\Attributes\Spi;
 use Chatom\Documents\Contracts\MessageNodePayload;
 
 /**
@@ -15,6 +16,7 @@ use Chatom\Documents\Contracts\MessageNodePayload;
  * Hand-rolled `final readonly` DTO using readonly values — core stays illuminate/*
  * only, no spatie/laravel-data.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final readonly class LinkCardData implements MessageNodePayload
 {
     public function __construct(

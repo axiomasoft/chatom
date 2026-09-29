@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\RecoveryRequest;
+use Chatom\Messages\Internal\Data\RecoveryRequest;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Services\RecoveryService;
-use Chatom\Operations\Internal\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;

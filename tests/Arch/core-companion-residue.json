@@ -26,7 +26,7 @@
       "owner": "PLAN3.P08.1"
     },
     {
-      "path": "packages/core/src/Channels/ChannelTypePresets.php",
+      "path": "packages/core/src/Channels/Internal/ChannelTypePresets.php",
       "pattern": "~^(?:attachments\\: true,)$~",
       "max": 3,
       "owner": "PLAN3.P08.1"
@@ -50,7 +50,7 @@
       "owner": "PLAN3.P08.1"
     },
     {
-      "path": "packages/core/src/Events/Internal/Services/EventFamily.php",
+      "path": "packages/core/src/Events/EventFamily.php",
       "pattern": "~^(?:'webhook' \\=\\> \\$this\\-\\>webhook,|public bool \\$webhook,)$~",
       "max": 2,
       "owner": "PLAN3.P10.1"

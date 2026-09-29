@@ -6,10 +6,11 @@ namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Outbox\Data\OutboxRecord;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceTransaction;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
-use Chatom\Webhooks\WebhooksConfig;
+use Chatom\Webhooks\Internal\WebhooksConfig;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Bus;
@@ -40,7 +41,7 @@ final class WebhookFanout implements OutboxConsumer
             }
         }
         $spaceId = $space->getId();
-        SpaceTransaction::connection($space)->afterCommit(static function () use ($deliveryIds, $spaceId): void {
+        app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()))->afterCommit(static function () use ($deliveryIds, $spaceId): void {
             foreach ($deliveryIds as $deliveryId) {
                 Bus::dispatch(new DeliverWebhook(deliveryId: $deliveryId, spaceId: $spaceId));
             }
@@ -54,7 +55,7 @@ final class WebhookFanout implements OutboxConsumer
      */
     private function eligibleEndpoints(Space $space, string $event): array
     {
-        $connection = SpaceTransaction::connection($space);
+        $connection = app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
         $rows = $connection->table($space->table('webhook_endpoints'))
             ->where('is_active', true)
             ->get();
@@ -116,7 +117,7 @@ final class WebhookFanout implements OutboxConsumer
         string $endpointId,
         int $revision,
     ): ?string {
-        $connection = SpaceTransaction::connection($space);
+        $connection = app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
         $table = $space->table('webhook_deliveries');
         $destination = $endpointId.':'.$revision;
         $existing = $connection->table($table)

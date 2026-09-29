@@ -8,8 +8,9 @@ use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\IdStrategyResolver;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Database\Schema\Blueprint;
 
 /**
@@ -36,7 +37,7 @@ final class ForumModerationTables
 
     public function dropModerationTables(Space $space): void
     {
-        $schema = SpaceTransaction::schema($space);
+        $schema = app(SpaceTransactions::class)->schema(SpaceId::from(($space)->getId()));
         $schema->dropIfExists(ForumModerationAction::TABLE);
         $schema->dropIfExists(ForumFlag::TABLE);
     }
@@ -76,7 +77,7 @@ final class ForumModerationTables
         $table->unique(['message_id', 'flagger_member_id'], 'chatom_forum_flags_message_flagger_unique');
         $table->index(['message_id', 'resolved_at'], 'chatom_forum_flags_message_resolved_idx');
 
-        if (SpaceTransaction::connection($space)->getDriverName() !== 'sqlite') {
+        if (app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()))->getDriverName() !== 'sqlite') {
             $table->foreign('message_id')
                 ->references('id')
                 ->on($space->table('messages'))
@@ -117,7 +118,7 @@ final class ForumModerationTables
 
         $table->index(['message_id', 'created_at'], 'chatom_forum_moderation_message_created_idx');
 
-        if (SpaceTransaction::connection($space)->getDriverName() !== 'sqlite') {
+        if (app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()))->getDriverName() !== 'sqlite') {
             $table->foreign('message_id')
                 ->references('id')
                 ->on($space->table('messages'))
@@ -127,14 +128,14 @@ final class ForumModerationTables
 
     private function createFlagsTable(Space $space): void
     {
-        SpaceTransaction::schema($space)->create(ForumFlag::TABLE, function (Blueprint $table) use ($space): void {
+        app(SpaceTransactions::class)->schema(SpaceId::from(($space)->getId()))->create(ForumFlag::TABLE, function (Blueprint $table) use ($space): void {
             $this->defineFlags(table: $table, space: $space);
         });
     }
 
     private function createModerationTable(Space $space): void
     {
-        SpaceTransaction::schema($space)->create(ForumModerationAction::TABLE, function (Blueprint $table) use ($space): void {
+        app(SpaceTransactions::class)->schema(SpaceId::from(($space)->getId()))->create(ForumModerationAction::TABLE, function (Blueprint $table) use ($space): void {
             $this->defineModeration(table: $table, space: $space);
         });
     }

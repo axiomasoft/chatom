@@ -4,20 +4,22 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks;
 
+use Chatom\Attributes\Spi;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Webhooks\Contracts\DnsResolver;
-use Chatom\Webhooks\Enums\SuppressionReason;
+use Chatom\Webhooks\Contracts\Internal\DnsResolver;
+use Chatom\Webhooks\Enums\Internal\SuppressionReason;
 use Chatom\Webhooks\Internal\Console\RedriveCommand;
 use Chatom\Webhooks\Internal\Console\RelayCommand;
 use Chatom\Webhooks\Internal\Services\SystemDnsResolver;
 use Chatom\Webhooks\Internal\Services\WebhookFanout;
-use Chatom\Webhooks\Legacy\WebhookBacklogDoctorSlice;
-use Chatom\Webhooks\Legacy\WebhookDeliveryPruner;
-use Chatom\Webhooks\Legacy\WebhookPurgeGuard;
-use Chatom\Webhooks\Legacy\WebhookSpaceSchema;
-use Chatom\Webhooks\Legacy\WebhookWorkerDoctorSlice;
+use Chatom\Webhooks\Legacy\Internal\WebhookBacklogDoctorSlice;
+use Chatom\Webhooks\Legacy\Internal\WebhookDeliveryPruner;
+use Chatom\Webhooks\Legacy\Internal\WebhookPurgeGuard;
+use Chatom\Webhooks\Legacy\Internal\WebhookSpaceSchema;
+use Chatom\Webhooks\Legacy\Internal\WebhookWorkerDoctorSlice;
 use Illuminate\Support\ServiceProvider;
 
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final class WebhooksServiceProvider extends ServiceProvider
 {
     public function register(): void

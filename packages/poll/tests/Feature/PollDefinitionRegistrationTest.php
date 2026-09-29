@@ -6,7 +6,7 @@ use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Internal\Handlers\PollHandler;
-use Chatom\Poll\Models\PollExtension;
+use Chatom\Poll\Models\Internal\PollExtension;
 use Chatom\Poll\PollServiceProvider;
 
 /**

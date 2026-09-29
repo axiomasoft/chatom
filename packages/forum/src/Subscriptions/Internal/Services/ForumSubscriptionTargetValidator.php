@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Forum\Subscriptions\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Authorization\SenderAuthorization;
-use Chatom\Forum\Subscriptions\Enums\ForumSubscriptionTarget;
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Authorization\Contracts\Authorizer;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -30,7 +33,8 @@ final readonly class ForumSubscriptionTargetValidator
         private ForumTopicReadRepository $topics,
         private ForumCategoryReadRepository $categories,
         private ForumTagReadRepository $tags,
-        private SenderAuthorization $sender,
+        private Authorizer $authorization,
+        private ActorDirectory $actors,
     ) {}
 
     /**
@@ -64,10 +68,10 @@ final readonly class ForumSubscriptionTargetValidator
 
         $this->assertExists(exists: $topic !== null);
 
-        $member = $this->sender->memberOf(
-            channelId: $channelId,
-            userId: $subscriber->getChatomId(),
-            space: $space,
+        $member = $this->authorization->memberOf(
+            ChannelId::from($channelId),
+            $this->actors->refOf($subscriber),
+            $space === null || $space === '' ? null : SpaceId::from($space),
         );
 
         if ($member === null) {

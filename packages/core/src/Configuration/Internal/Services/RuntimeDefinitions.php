@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Internal\Services;
 
-use Chatom\Capabilities\CapabilityRegistry;
+use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Documents\ExtensionRegistry;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceRegistry;
 
 /**
  * Immutable compiled snapshot for one configuration generation (D05). Registries

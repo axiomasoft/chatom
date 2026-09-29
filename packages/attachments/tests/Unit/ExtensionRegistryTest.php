@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\Data\ImageData;
-use Chatom\Attachments\ImagePreset;
+use Chatom\Attachments\Internal\ImagePreset;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\Data\LinkCardData;
 use Chatom\Documents\Exceptions\DuplicateExtensionException;
 use Chatom\Documents\Exceptions\UnknownExtensionException;
-use Chatom\Documents\ExtensionPresets;
 use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Internal\ExtensionPresets;
 
 /*
 |--------------------------------------------------------------------------

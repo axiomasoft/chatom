@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
+use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
 use Chatom\Documents\ExtensionRegistry;
-use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
+use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Models\Message;
-use Chatom\Schema\SpaceTablesBuilder;
-use Chatom\Spaces\DefaultSpaceProvider;
+use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Internal\DefaultSpaceProvider;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;

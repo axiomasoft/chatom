@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Subscriptions\Internal\Http\Requests;
 
-use Chatom\Forum\Subscriptions\Enums\ForumSubscriptionTarget;
+use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

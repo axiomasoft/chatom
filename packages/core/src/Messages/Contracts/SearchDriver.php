@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Contracts;
 
+use Chatom\Attributes\Spi;
 use Illuminate\Support\Collection;
 
 /**
@@ -11,6 +12,7 @@ use Illuminate\Support\Collection;
  * default; Manticore/Meilisearch implementations are swappable. Works on
  * scalar identifiers — it must not depend on Eloquent models.
  */
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 interface SearchDriver
 {
     /**

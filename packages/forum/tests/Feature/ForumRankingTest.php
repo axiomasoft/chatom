@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Forum\Internal\Models\ForumMember;
-use Chatom\Forum\Ranking\Enums\ForumFeedSort;
+use Chatom\Forum\Ranking\Internal\Enums\ForumFeedSort;
 use Chatom\Forum\Ranking\Internal\Services\ForumRankKey;
 use Chatom\Forum\Ranking\Internal\Services\HotScore;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;

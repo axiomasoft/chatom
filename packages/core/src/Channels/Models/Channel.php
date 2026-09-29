@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Models;
 
+use Chatom\Attributes\Spi;
 use Chatom\Configuration\Config;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
 use Chatom\Pins\Models\Pin;
 use Chatom\Support\Internal\Models\Concerns\HasExtraData;
 use Chatom\Support\Models\Concerns\HasChatomKey;
+use Chatom\Support\Models\Concerns\ResolvesConfiguredModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -35,10 +37,12 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
-class Channel extends Model
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+abstract class Channel extends Model
 {
     use HasChatomKey;
     use HasExtraData;
+    use ResolvesConfiguredModel;
     use SoftDeletes;
 
     protected $guarded = [];
@@ -48,6 +52,14 @@ class Channel extends Model
      * space, where getTable() resolves through Support\Config.
      */
     protected string $chatomEntity = 'channels';
+
+    protected static function configuredModelClass(): string
+    {
+        $class = Config::model('channel');
+        assert(is_a($class, self::class, true));
+
+        return $class;
+    }
 
     public function getTable(): string
     {

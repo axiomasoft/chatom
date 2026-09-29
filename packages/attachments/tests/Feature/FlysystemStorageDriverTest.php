@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Attachments\AttachmentsConfig;
+use Chatom\Attachments\Internal\AttachmentsConfig;
 use Chatom\Attachments\Internal\Drivers\FlysystemStorageDriver;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;

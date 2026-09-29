@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Chatom\Webhooks\Internal\Services\WebhookDeliveryAttempt;
-use Chatom\Webhooks\Models\WebhookDelivery;
-use Chatom\Webhooks\Models\WebhookEndpoint;
-use Chatom\Webhooks\WebhooksConfig;
+use Chatom\Webhooks\Internal\WebhooksConfig;
+use Chatom\Webhooks\Models\Internal\WebhookDelivery;
+use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

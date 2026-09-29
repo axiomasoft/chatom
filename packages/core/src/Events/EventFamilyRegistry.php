@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom\Events;
 
+use Chatom\Attributes\Spi;
 use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventKind;
 use Chatom\Events\Exceptions\UnknownEventException;
-use Chatom\Events\Internal\Services\EventFamily;
 use Chatom\Outbox\Enums\OutboxEvent;
 
 /**
  * Exactly one row per P06 family. Wire keys stay the live WebhookEvent names.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final class EventFamilyRegistry
 {
     /** @var array<string, EventFamily>|null */

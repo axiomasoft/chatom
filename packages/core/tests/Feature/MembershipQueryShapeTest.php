@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;

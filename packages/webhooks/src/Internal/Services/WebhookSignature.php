@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Services;
 
-use Chatom\Webhooks\WebhooksConfig;
+use Chatom\Webhooks\Internal\WebhooksConfig;
 
 /**
  * Versioned HMAC over the exact bytes a receiver must verify.

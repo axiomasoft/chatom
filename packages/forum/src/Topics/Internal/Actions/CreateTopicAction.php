@@ -15,15 +15,15 @@ use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTopicTagStoreRepository;
 use Chatom\Forum\Taxonomy\Internal\Services\ForumTagRuleValidator;
-use Chatom\Forum\Topics\Data\CreateTopicCommand;
+use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicStoreRepository;
 use Chatom\Forum\Topics\Internal\Services\ForumTopicAuthorization;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\SendMessage;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
-use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Str;
@@ -109,7 +109,7 @@ final readonly class CreateTopicAction
      */
     private function open(CreateTopicCommand $command, string $slug, ?ForumCategory $category, Collection $tags): ForumTopic
     {
-        return SpaceTransaction::run($this->context->space(), function () use ($command, $slug, $category, $tags): ForumTopic {
+        return app(SpaceTransactions::class)->run(SpaceId::from(($this->context->space())->getId()), function () use ($command, $slug, $category, $tags): ForumTopic {
             $space = SpaceId::from($command->space ?? $this->context->space()->getId());
             $author = $this->actors->refOf($command->author);
             $channel = $this->channels->create(new CreateChannel(

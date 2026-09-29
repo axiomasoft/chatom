@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Internal\Persistence;
 
-use Chatom\Forum\Ranking\Enums\ForumFeedSort;
+use Chatom\Forum\Ranking\Internal\Enums\ForumFeedSort;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\CursorPaginator;

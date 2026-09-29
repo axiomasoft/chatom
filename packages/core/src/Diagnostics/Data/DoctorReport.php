@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Diagnostics\Data;
 
+use Chatom\Attributes\Spi;
+
 /**
  * Read-only doctor report. Never mutates state.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final readonly class DoctorReport
 {
     /**

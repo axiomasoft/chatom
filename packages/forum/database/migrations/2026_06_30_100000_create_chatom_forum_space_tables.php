@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\SpaceTablesBuilder;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Database\Migrations\Migration;
 
 /**

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Chatom\Channels\Internal\Http\Resources\ChannelResource;
 use Chatom\Channels\Internal\Views\ChannelViewMapper;
 use Chatom\Channels\Models\Channel;
-use Chatom\Spaces\ScopeResolver;
+use Chatom\Spaces\Internal\ScopeResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -22,7 +22,8 @@ use Illuminate\Support\Facades\Schema;
 uses(RefreshDatabase::class);
 
 it('adds title and locked_at to the channels table', function (): void {
-    $table = (new Channel)->getTable();
+    $model = config('chatom.models.channel');
+    $table = (new $model)->getTable();
 
     expect(Schema::hasColumns($table, ['title', 'locked_at']))->toBeTrue();
 });

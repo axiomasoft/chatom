@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Repair\Internal\Services;
 
-use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
+use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceTransaction;
 use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**

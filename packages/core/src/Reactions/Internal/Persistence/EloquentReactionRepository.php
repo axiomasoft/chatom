@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom\Reactions\Internal\Persistence;
 
-use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
-use Chatom\Reactions\Contracts\ReactionRepository;
+use Chatom\Reactions\Internal\Contracts\ReactionRepository;
 use Chatom\Reactions\Internal\Data\ReactionTransitionContext;
 use Chatom\Reactions\Internal\Data\ReactionTransitionResult;
 use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Models\Reaction;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceTransaction;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 

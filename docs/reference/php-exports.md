@@ -63,24 +63,15 @@ Inputs: `tests/Consumers/Docs/api-reference-inputs.json`. This page is not a pac
 - `Chatom\Agents\Contracts\Agent`
 - `Chatom\Agents\Contracts\AgentHandler`
 - `Chatom\Attachments\Contracts\AttachmentProbe`
-- `Chatom\Attachments\Contracts\AttachmentStoreRepository`
-- `Chatom\Attachments\Contracts\FinalizesValidatedAttachments`
 - `Chatom\Audit\Contracts\AuditRecorder`
-- `Chatom\Channels\Contracts\ChannelRepository`
 - `Chatom\Documents\Contracts\ExtensionHandler`
 - `Chatom\Documents\Contracts\MessageNodePayload`
 - `Chatom\Documents\Contracts\ProjectsActionState`
 - `Chatom\Documents\Contracts\ProvidesViewerProjection`
-- `Chatom\Mentions\Contracts\MentionRepository`
 - `Chatom\Messages\Contracts\MessagePipe`
-- `Chatom\Messages\Contracts\MessageRepository`
-- `Chatom\Messages\Contracts\RecoveryReader`
 - `Chatom\Messages\Contracts\SearchDriver`
 - `Chatom\Notifications\Contracts\PushDriver`
-- `Chatom\Operations\Contracts\IdempotencyReceiptStore`
 - `Chatom\Outbox\Contracts\OutboundEventSink`
-- `Chatom\Pins\Contracts\PinRepository`
-- `Chatom\Reactions\Contracts\ReactionRepository`
 - `Chatom\Realtime\Contracts\BroadcastDriver`
 - `Chatom\Realtime\Contracts\PresenceStore`
 - `Chatom\Repair\Contracts\ProjectionRebuilder`
@@ -88,7 +79,6 @@ Inputs: `tests/Consumers/Docs/api-reference-inputs.json`. This page is not a pac
 - `Chatom\Storage\Contracts\AddressableStorageDriver`
 - `Chatom\Storage\Contracts\StorageDriver`
 - `Chatom\Telemetry\Contracts\SignalRecorder`
-- `Chatom\Webhooks\Contracts\DnsResolver`
 
 ## Exceptions
 

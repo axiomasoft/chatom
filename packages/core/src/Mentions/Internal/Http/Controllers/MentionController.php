@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Mentions\Internal\Http\Controllers;
 
-use Chatom\Http\Controllers\Controller;
+use Chatom\Http\Internal\Controllers\Controller;
 use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Mentions\Internal\Http\Resources\MentionResource;
 use Chatom\Mentions\Internal\Services\MentionService;

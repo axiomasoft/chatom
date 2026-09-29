@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Forum\ReadState\Internal\Persistence;
 
 use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
-use Chatom\Forum\Subscriptions\Enums\ForumSubscriptionLevel;
-use Chatom\Forum\Subscriptions\Enums\ForumSubscriptionTarget;
+use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
+use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Connection;
 
 /**
@@ -24,7 +25,7 @@ use Illuminate\Database\Connection;
  * channel's visible post count.
  *
  * Every message read hits the FORUM space's messages table (forum_messages) via the
- * per-space table name resolved from the SpaceRegistry, never the default messenger.
+ * per-space table name resolved from the SpaceDefinitions, never the default messenger.
  */
 final readonly class ForumReadStateReadRepository
 {
@@ -188,19 +189,19 @@ final readonly class ForumReadStateReadRepository
     }
 
     /**
-     * The physical name of a forum-space table, resolved from the SpaceRegistry — the
+     * The physical name of a forum-space table, resolved from the SpaceDefinitions — the
      * SINGLE source shared with the provider, the per-space models and the side-table
      * migrations. Resolved lazily at call time so it binds after the registry is built.
      */
     private function spaceTable(string $entity): string
     {
-        return app(SpaceRegistry::class)
-            ->get((string) config('chatom-forum.space', 'forum'))
+        return app(SpaceDefinitions::class)
+            ->get(SpaceId::from((string) config('chatom-forum.space', 'forum')))
             ->table($entity);
     }
 
     private function spaceConnection(): Connection
     {
-        return SpaceTransaction::connection(app(SpaceRegistry::class)->get((string) config('chatom-forum.space', 'forum')));
+        return app(SpaceTransactions::class)->connection(SpaceId::from((app(SpaceDefinitions::class)->get(SpaceId::from((string) config('chatom-forum.space', 'forum'))))->getId()));
     }
 }

@@ -12,7 +12,7 @@ use Chatom\Tests\Golden\Support\GoldenFiles;
 use Chatom\Tests\Golden\Support\GoldenWorld;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
-use Chatom\Webhooks\Models\WebhookDelivery;
+use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;

@@ -6,8 +6,8 @@ namespace Chatom\Reactions\Internal\Services;
 
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
+use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Contracts\Reactions;
 use Chatom\Reactions\Data\AddReaction;

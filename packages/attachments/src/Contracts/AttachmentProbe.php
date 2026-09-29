@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Contracts;
 
 use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\Attributes\Spi;
 use Illuminate\Http\UploadedFile;
 
 /**
@@ -20,6 +21,7 @@ use Illuminate\Http\UploadedFile;
  * fabricate a value: an implementation that cannot probe honestly must throw, not
  * invent a number.
  */
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 interface AttachmentProbe
 {
     /**

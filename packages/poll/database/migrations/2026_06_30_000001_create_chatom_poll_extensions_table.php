@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Poll\Models\PollExtension;
-use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Poll\Models\Internal\PollExtension;
+use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Space;
 use Illuminate\Database\Migrations\Migration;
 

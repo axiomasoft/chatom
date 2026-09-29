@@ -39,10 +39,10 @@ dataset('forum_domain_classes', [
     'Actions\\Votes\\CastVoteAction' => ['Chatom\Forum\Votes\Internal\Actions\CastVoteAction'],
 
     // Data / <Domain>
-    'Data\\Topics\\CreateTopicCommand' => ['Chatom\Forum\Topics\Data\CreateTopicCommand'],
-    'Data\\Votes\\CastVoteCommand' => ['Chatom\Forum\Votes\Data\CastVoteCommand'],
-    'Data\\Votes\\ForumVoteProjection' => ['Chatom\Forum\Votes\Data\ForumVoteProjection'],
-    'Data\\Votes\\ForumVoteTally' => ['Chatom\Forum\Votes\Data\ForumVoteTally'],
+    'Data\\Topics\\CreateTopicCommand' => ['Chatom\Forum\Topics\Internal\Data\CreateTopicCommand'],
+    'Data\\Votes\\CastVoteCommand' => ['Chatom\Forum\Votes\Internal\Data\CastVoteCommand'],
+    'Data\\Votes\\ForumVoteProjection' => ['Chatom\Forum\Votes\Internal\Data\ForumVoteProjection'],
+    'Data\\Votes\\ForumVoteTally' => ['Chatom\Forum\Votes\Internal\Data\ForumVoteTally'],
 
     // Services / <Domain>
     'Services\\Topics\\ForumTopicAuthorization' => ['Chatom\Forum\Topics\Internal\Services\ForumTopicAuthorization'],
@@ -66,7 +66,7 @@ dataset('forum_domain_classes', [
     'Http\\Resources\\Votes\\ForumPostVote' => ['Chatom\Forum\Votes\Internal\Http\Resources\ForumPostVote'],
 
     // Enums / <Domain>
-    'Enums\\Taxonomy\\ForumTagType' => ['Chatom\Forum\Taxonomy\Enums\ForumTagType'],
+    'Enums\\Taxonomy\\ForumTagType' => ['Chatom\Forum\Taxonomy\Internal\Enums\ForumTagType'],
 ]);
 
 it('places every forum class under its tech-folder/Domain-subfolder namespace', function (string $fqcn): void {

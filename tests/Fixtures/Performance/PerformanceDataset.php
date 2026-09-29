@@ -4,26 +4,26 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Fixtures\Performance;
 
-use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMessage;
-use Chatom\Forum\Ranking\Enums\ForumFeedSort;
+use Chatom\Forum\Ranking\Internal\Enums\ForumFeedSort;
 use Chatom\Forum\Ranking\Internal\Services\ForumRankKey;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
-use Chatom\Messages\Enums\PositionSource;
+use Chatom\Messages\Internal\Contracts\MessageRepository;
+use Chatom\Messages\Internal\Enums\PositionSource;
 use Chatom\Messages\Models\Message;
 use Chatom\Pins\Models\Pin;
 use Chatom\Poll\Internal\Handlers\PollHandler;
 use Chatom\Poll\Internal\Models\PollVote;
-use Chatom\Poll\Models\PollExtension;
+use Chatom\Poll\Models\Internal\PollExtension;
 use Chatom\Reactions\Models\Reaction;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -160,7 +160,7 @@ final class PerformanceDataset
         }
 
         foreach (array_chunk($rows, 100) as $chunk) {
-            DB::table((new Message)->getTable())->insert($chunk);
+            DB::table((new (config('chatom.models.message')))->getTable())->insert($chunk);
         }
 
         $channel->forceFill([

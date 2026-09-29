@@ -6,8 +6,8 @@ namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
-use Chatom\Webhooks\Models\WebhookDelivery;
-use Chatom\Webhooks\WebhooksConfig;
+use Chatom\Webhooks\Internal\WebhooksConfig;
+use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Illuminate\Support\Str;
 
 /**

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Telemetry\Enums;
 
+use Chatom\Attributes\Spi;
+
 /**
  * Closed projection ids for SIG-PROJ-DRIFT (D25 PRJ-*).
  *
  * @api
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 enum ProjectionCode: string
 {
     case Position = 'PRJ-POSITION';

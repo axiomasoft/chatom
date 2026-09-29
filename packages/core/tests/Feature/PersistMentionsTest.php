@@ -7,7 +7,7 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Mentions\Contracts\MentionRepository;
+use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;

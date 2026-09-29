@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use Chatom\Webhooks\Contracts\DnsResolver;
+use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Services\DeliveryGate;
 use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
 use Chatom\Webhooks\Internal\Services\WebhookEgress;
 use Chatom\Webhooks\Internal\Services\WebhookSignature;
-use Chatom\Webhooks\Models\WebhookDelivery;
-use Chatom\Webhooks\Models\WebhookEndpoint;
+use Chatom\Webhooks\Models\Internal\WebhookDelivery;
+use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;

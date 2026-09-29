@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Services;
 
-use Chatom\Webhooks\Contracts\DnsResolver;
-use Chatom\Webhooks\Enums\SuppressionReason;
+use Chatom\Webhooks\Contracts\Internal\DnsResolver;
+use Chatom\Webhooks\Enums\Internal\SuppressionReason;
 
 /**
  * HTTPS egress policy. DNS is injected so checks never open a socket themselves.

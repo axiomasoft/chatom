@@ -6,7 +6,7 @@ namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\ExtensionRegistry;
-use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Space;
 use Illuminate\Support\Facades\Schema;
 

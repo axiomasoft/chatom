@@ -12,8 +12,8 @@ use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Diagnostics\Internal\Services\ConfigurationDiagnostics;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Plugins\LegacyRegistration;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 
 function capabilityMatrixConfig(array $overlay = []): array
 {

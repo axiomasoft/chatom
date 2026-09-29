@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Actions;
 
-use Chatom\Forum\Moderation\Data\FlagPostCommand;
+use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -47,9 +48,9 @@ final readonly class FlagPostAction
         $messageId = (string) $command->message->getKey();
         $flaggerId = (string) $command->flagger->getChatomId();
 
-        $space = app(SpaceRegistry::class)->get((string) config('chatom-forum.space', 'forum'));
+        $space = app(SpaceDefinitions::class)->get(SpaceId::from((string) config('chatom-forum.space', 'forum')));
 
-        return SpaceTransaction::run($space, fn (): ForumFlag => $this->store->flag(
+        return app(SpaceTransactions::class)->run(SpaceId::from(($space)->getId()), fn (): ForumFlag => $this->store->flag(
             messageId: $messageId,
             flaggerMemberId: $flaggerId,
             reason: $command->reason,

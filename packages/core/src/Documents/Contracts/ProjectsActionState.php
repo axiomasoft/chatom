@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Documents\Contracts;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Attributes\Spi;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  * cannot mutate the child row again. The result is the actor's own view, not
  * the shared aggregate stored on the child row.
  */
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 interface ProjectsActionState
 {
     /**

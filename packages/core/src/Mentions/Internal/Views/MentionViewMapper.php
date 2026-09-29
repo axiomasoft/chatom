@@ -11,7 +11,7 @@ use Chatom\Mentions\Models\Mention;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
-use Chatom\Spaces\ScopeResolver;
+use Chatom\Spaces\Internal\ScopeResolver;
 use DateTimeImmutable;
 use DateTimeInterface;
 

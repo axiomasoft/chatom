@@ -3,20 +3,20 @@
 declare(strict_types=1);
 
 use Chatom\Outbox\OutboxWriter;
-use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
-use Chatom\Webhooks\Contracts\DnsResolver;
-use Chatom\Webhooks\Enums\DeliveryScope;
+use Chatom\Webhooks\Contracts\Internal\DnsResolver;
+use Chatom\Webhooks\Enums\Internal\DeliveryScope;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Services\DeliveryGate;
 use Chatom\Webhooks\Internal\Services\EndpointAudience;
 use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
 use Chatom\Webhooks\Internal\Services\WebhookEgress;
 use Chatom\Webhooks\Internal\Services\WebhookStorage;
-use Chatom\Webhooks\Models\WebhookDelivery;
-use Chatom\Webhooks\Models\WebhookEndpoint;
+use Chatom\Webhooks\Models\Internal\WebhookDelivery;
+use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;

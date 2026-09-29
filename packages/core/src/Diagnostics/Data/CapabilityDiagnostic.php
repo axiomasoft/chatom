@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Diagnostics\Data;
 
+use Chatom\Attributes\Spi;
+
 /**
  * Stable, config-cache-safe diagnostic row for P10 doctor (P03.5 / CH-301).
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final readonly class CapabilityDiagnostic
 {
     public function __construct(

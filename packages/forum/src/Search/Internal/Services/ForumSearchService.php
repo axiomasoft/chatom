@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Search\Internal\Services;
 
-use Chatom\Forum\Search\Data\ForumSearchQuery;
-use Chatom\Forum\Search\Data\ForumSearchResults;
-use Chatom\Forum\Search\Enums\ForumSearchSort;
+use Chatom\Forum\Search\Internal\Data\ForumSearchQuery;
+use Chatom\Forum\Search\Internal\Data\ForumSearchResults;
+use Chatom\Forum\Search\Internal\Enums\ForumSearchSort;
 use Chatom\Forum\Search\Internal\Persistence\ForumSearchReadRepository;
 
 /**

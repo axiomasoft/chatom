@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Authorization\Internal\Jobs;
 
-use Chatom\Authorization\Policies\SpacePolicyResolver;
-use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Exceptions\NotAMemberException;
-use Chatom\Spaces\Data\RestoredScope;
+use Chatom\Spaces\Internal\Data\RestoredScope;
 use Chatom\Spaces\Internal\Services\ScopeRehydrator;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;

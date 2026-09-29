@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Data;
 
+use Chatom\Attributes\Spi;
 use Chatom\Documents\Contracts\MessageNodePayload;
 
 /**
@@ -22,7 +23,8 @@ use Chatom\Documents\Contracts\MessageNodePayload;
  * boundary (DocumentValidator) runs against the raw node `data` array and rejects
  * the whole send on failure (extension_payload_invalid).
  */
-final readonly class PollData implements MessageNodePayload
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+readonly class PollData implements MessageNodePayload
 {
     /**
      * The smallest and largest number of options a poll may carry — a two-way

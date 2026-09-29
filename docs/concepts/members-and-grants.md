@@ -219,7 +219,7 @@ bindings resolved through `ChatManager`.
 
 There are three built-in channel types — `messaging`, `team`, `support` — and as of the typed
 refactor they are defined in **typed PHP**, not in config. `ChannelTypePresets`
-(`Chatom\Channels\ChannelTypePresets`) is the source of truth, and it builds each grant matrix
+(`Chatom\Channels\Internal\ChannelTypePresets`) is the source of truth, and it builds each grant matrix
 **from the `ChannelAction` and `MemberRole` enums** rather than from magic strings.
 
 ::: tip Why typed presets
@@ -358,7 +358,7 @@ and every grant you want to keep. (Keys absent from your array fall back to the
 
 Authorization for a member-action is read-only and centralised. Two collaborators implement it:
 
-- **`SenderAuthorization`** (`Chatom\Authorization\SenderAuthorization`) — the single
+- **`SenderAuthorization`** (`Chatom\Authorization\Internal\SenderAuthorization`) — the single
   read-side evaluator of *"may this actor do this action in this channel?"* No persistence, no
   `Request`. It resolves the active membership, checks the mute, and consults the channel type's
   grant matrix.

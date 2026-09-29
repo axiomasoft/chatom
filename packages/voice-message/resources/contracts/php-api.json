@@ -4,9 +4,10 @@
     "types": {
         "Chatom\\VoiceMessage\\Data\\VoiceMessageData": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
             "modifiers": [
-                "final",
                 "readonly"
             ],
             "implements": [
@@ -52,10 +53,9 @@
         },
         "Chatom\\VoiceMessage\\Testing\\FakeAttachmentProbe": {
             "kind": "class",
-            "layer": "unclassified",
-            "modifiers": [
-                "final"
-            ],
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
             "implements": [
                 "Chatom\\Attachments\\Contracts\\AttachmentProbe"
             ],
@@ -70,7 +70,9 @@
         },
         "Chatom\\VoiceMessage\\VoiceMessageServiceProvider": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],

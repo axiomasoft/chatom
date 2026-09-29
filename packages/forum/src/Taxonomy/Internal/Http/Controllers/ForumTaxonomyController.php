@@ -8,8 +8,9 @@ use Chatom\Forum\Taxonomy\Internal\Http\Resources\ForumCategoryResource;
 use Chatom\Forum\Taxonomy\Internal\Http\Resources\ForumTagResource;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
-use Chatom\Http\Controllers\Controller;
+use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Routing\Controller as HttpController;
 
 /**
  * Thin HTTP entry for the forum taxonomy reads: the category tree and the tag list.
@@ -21,8 +22,10 @@ use Illuminate\Http\JsonResponse;
  * topic visibility on the category ACL when a topic is viewed, not on listing the
  * taxonomy.
  */
-final class ForumTaxonomyController extends Controller
+final class ForumTaxonomyController extends HttpController
 {
+    use ResolvesChatomHttp;
+
     public function __construct(
         private readonly ForumCategoryReadRepository $categories,
         private readonly ForumTagReadRepository $tags,

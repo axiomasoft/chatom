@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Mentions\Models;
 
+use Chatom\Attributes\Spi;
 use Chatom\Configuration\Config;
 use Chatom\Messages\Models\Message;
 use Chatom\Support\Models\Concerns\HasChatomKey;
+use Chatom\Support\Models\Concerns\ResolvesConfiguredModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -18,9 +20,11 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
-class Mention extends Model
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+abstract class Mention extends Model
 {
     use HasChatomKey;
+    use ResolvesConfiguredModel;
 
     public const UPDATED_AT = null;
 
@@ -31,6 +35,14 @@ class Mention extends Model
      * space, where getTable() resolves through Support\Config.
      */
     protected string $chatomEntity = 'mentions';
+
+    protected static function configuredModelClass(): string
+    {
+        $class = Config::model('mention');
+        assert(is_a($class, self::class, true));
+
+        return $class;
+    }
 
     public function getTable(): string
     {

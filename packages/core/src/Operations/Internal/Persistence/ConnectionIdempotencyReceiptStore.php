@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Persistence;
 
-use Chatom\Operations\Contracts\IdempotencyReceiptStore;
-use Chatom\Operations\Data\ReceiptCompletion;
-use Chatom\Operations\Data\ReceiptIntent;
-use Chatom\Operations\Data\ReceiptResult;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptContentionException;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Operations\Exceptions\ReceiptIsolationException;
 use Chatom\Operations\Exceptions\UnknownFingerprintVersionException;
+use Chatom\Operations\Internal\Contracts\IdempotencyReceiptStore;
+use Chatom\Operations\Internal\Data\ReceiptCompletion;
+use Chatom\Operations\Internal\Data\ReceiptIntent;
+use Chatom\Operations\Internal\Data\ReceiptResult;
+use Chatom\Operations\Internal\Models\IdempotencyReceipt;
 use Chatom\Operations\Internal\Services\FingerprintVersions;
-use Chatom\Operations\Models\IdempotencyReceipt;
-use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceTransaction;
 use Closure;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;

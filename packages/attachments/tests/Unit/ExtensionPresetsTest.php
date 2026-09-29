@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\Data\ImageData;
-use Chatom\Attachments\ImagePreset;
+use Chatom\Attachments\Internal\ImagePreset;
 use Chatom\Documents\Contracts\MessageNodePayload;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\Data\LinkCardData;
-use Chatom\Documents\ExtensionPresets;
+use Chatom\Documents\Internal\ExtensionPresets;
 
 /*
 |--------------------------------------------------------------------------

@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-use Chatom\Operations\Contracts\IdempotencyReceiptStore;
-use Chatom\Operations\Data\ReceiptCompletion;
-use Chatom\Operations\Data\ReceiptIntent;
-use Chatom\Operations\Data\ReceiptResult;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Operations\Exceptions\ReceiptIsolationException;
+use Chatom\Operations\Internal\Contracts\IdempotencyReceiptStore;
+use Chatom\Operations\Internal\Data\ReceiptCompletion;
+use Chatom\Operations\Internal\Data\ReceiptIntent;
+use Chatom\Operations\Internal\Data\ReceiptResult;
+use Chatom\Operations\Internal\Models\IdempotencyReceipt;
 use Chatom\Operations\Internal\Services\OperationFingerprint;
-use Chatom\Operations\Models\IdempotencyReceipt;
-use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\QueryException;

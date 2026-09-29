@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Presence;
 
+use Chatom\Attributes\Spi;
 use Chatom\ChatManager;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Presence\Internal\Drivers\CachePresenceStore;
@@ -14,6 +15,7 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Redis\Factory as RedisFactory;
 use Illuminate\Support\ServiceProvider;
 
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final class PresenceServiceProvider extends ServiceProvider
 {
     public function register(): void

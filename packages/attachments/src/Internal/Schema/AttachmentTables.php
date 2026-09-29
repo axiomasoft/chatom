@@ -7,15 +7,15 @@ namespace Chatom\Attachments\Internal\Schema;
 use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Schema\IdStrategyResolver;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 
 final class AttachmentTables
 {
     public function create(Space $space): void
     {
         $ids = app(IdStrategyResolver::class)->resolve($space->idStrategyKey());
-        SpaceTransaction::schema($space)->create($space->table('attachments'), function (Blueprint $table) use ($space, $ids): void {
+        DB::connection($space->connectionName())->getSchemaBuilder()->create($space->table('attachments'), function (Blueprint $table) use ($space, $ids): void {
             $this->defineAttachments(table: $table, space: $space, ids: $ids);
         });
     }

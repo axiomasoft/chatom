@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceTransaction;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 

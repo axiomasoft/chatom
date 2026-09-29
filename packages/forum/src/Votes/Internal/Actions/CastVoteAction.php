@@ -6,15 +6,16 @@ namespace Chatom\Forum\Votes\Internal\Actions;
 
 use Chatom\Forum\Internal\Services\ForumCompanionContext;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingStoreRepository;
-use Chatom\Forum\Votes\Data\CastVoteCommand;
-use Chatom\Forum\Votes\Data\ForumVoteProjection;
-use Chatom\Forum\Votes\Data\ForumVoteTally;
+use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
+use Chatom\Forum\Votes\Internal\Data\ForumVoteProjection;
+use Chatom\Forum\Votes\Internal\Data\ForumVoteTally;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteStoreRepository;
 use Chatom\Forum\Votes\Internal\Services\WilsonScore;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -46,13 +47,13 @@ final readonly class CastVoteAction
 
     public function execute(CastVoteCommand $command): ForumVoteProjection
     {
-        SpaceTransaction::assertSame(space: $this->context->space(), model: $command->message);
+        app(SpaceTransactions::class)->assertSame(space: SpaceId::from(($this->context->space())->getId()), model: $command->message);
         $value = $this->normalizeValue($command->value);
         $messageId = (string) $command->message->getKey();
         $memberId = (string) $command->voter->getChatomId();
         $channelId = (string) $command->message->getAttribute('channel_id');
 
-        return SpaceTransaction::run($this->context->space(), function () use ($value, $messageId, $memberId, $channelId): ForumVoteProjection {
+        return app(SpaceTransactions::class)->run(SpaceId::from(($this->context->space())->getId()), function () use ($value, $messageId, $memberId, $channelId): ForumVoteProjection {
             ForumMessageVoteStat::query()->firstOrCreate(['message_id' => $messageId]);
             ForumMessageVoteStat::query()->whereKey($messageId)->lockForUpdate()->first();
 

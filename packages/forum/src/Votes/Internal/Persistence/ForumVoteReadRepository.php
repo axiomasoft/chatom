@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Votes\Internal\Persistence;
 
-use Chatom\Forum\Votes\Data\ForumVoteTally;
+use Chatom\Forum\Votes\Internal\Data\ForumVoteTally;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Illuminate\Support\Carbon;

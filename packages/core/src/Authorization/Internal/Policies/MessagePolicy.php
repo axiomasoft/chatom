@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Authorization\Internal\Policies;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Authorization\SenderAuthorization;
-use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;

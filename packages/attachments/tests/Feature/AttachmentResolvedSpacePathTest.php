@@ -8,14 +8,15 @@ use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Internal\Services\AttachmentService;
 use Chatom\Attachments\Internal\Services\NullAttachmentProbe;
 use Chatom\Attachments\Models\Attachment;
-use Chatom\Authorization\Policies\SpacePolicyResolver;
+use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Spaces\DefaultSpaceProvider;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Internal\DefaultSpaceProvider;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 use Chatom\Storage\Contracts\AddressableStorageDriver;
 use Chatom\Storage\Contracts\StorageDriver;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
@@ -26,9 +27,10 @@ use Illuminate\Http\UploadedFile;
  * upload storage-path segment is derived from the RESOLVED space's canonical
  * getId() (routed through Str::slug), NOT the raw $space request string.
  *
- * The test constructs AttachmentService directly (Unit-of-service) with:
- *   - a real SpaceRegistry into which we inject spaces under an arbitrary raw
- *     key (so the lookup key can DIVERGE from the space's canonical getId());
+ * The test installs spaces on the application SpaceRegistry under an arbitrary
+ * lookup key (so that key can diverge from the space's canonical getId()) and
+ * resolves them through SpaceDefinitions. The stored path still uses getId().
+ * It also wires:
  *   - a ChatManager whose 'storage' driver is a fake that captures the exact
  *     $path AttachmentService::pathFor() hands to StorageDriver::store();
  *   - the NullAttachmentProbe (byte-identical, enriches nothing).
@@ -108,13 +110,10 @@ function pathActor(): Actor
  */
 function attachmentServiceWith(array $spacesByLookupKey): array
 {
-    $registry = new SpaceRegistry;
-
-    // Inject under the arbitrary lookup key so raw request name can diverge from
-    // the space's canonical getId() (SpaceRegistry::register() would otherwise
-    // re-key by getId(), collapsing the divergence we want to prove).
+    $registry = app(SpaceRegistry::class);
     $property = new ReflectionProperty(SpaceRegistry::class, 'spaces');
-    $property->setValue($registry, $spacesByLookupKey);
+    $current = $property->getValue($registry);
+    $property->setValue($registry, array_merge(is_array($current) ? $current : [], $spacesByLookupKey));
 
     $driver = capturingStorageDriver();
 
@@ -124,9 +123,9 @@ function attachmentServiceWith(array $spacesByLookupKey): array
 
     $service = new AttachmentService(
         manager: $manager,
-        spaces: $registry,
+        spaces: app(SpaceDefinitions::class),
         probe: new NullAttachmentProbe,
-        policies: app(SpacePolicyResolver::class),
+        policies: app(ChannelPolicies::class),
         actors: app(ActorDirectory::class),
     );
 

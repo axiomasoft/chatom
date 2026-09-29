@@ -9,17 +9,18 @@ use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Errors\Enums\ErrorCode;
-use Chatom\Forum\Moderation\Data\RestorePostCommand;
+use Chatom\Forum\Moderation\Internal\Data\RestorePostCommand;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumModerationReadRepository;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumModerationStoreRepository;
 use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
-use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Messages\Contracts\MessageTransitions;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -39,11 +40,11 @@ use Illuminate\Validation\ValidationException;
 final readonly class RestorePostAction
 {
     public function __construct(
-        private MessageRepository $messages,
+        private MessageTransitions $messages,
         private ForumModerationStoreRepository $audit,
         private ForumModerationReadRepository $auditReads,
         private ForumModerationAuthorization $authorization,
-        private SpaceRegistry $spaces,
+        private SpaceDefinitions $spaces,
         private AuditRecorder $recorder,
     ) {}
 
@@ -53,10 +54,10 @@ final readonly class RestorePostAction
         $channelId = (string) $command->message->getAttribute('channel_id');
         $actorId = (string) $command->actor->getChatomId();
         $spaceValue = $command->message->getAttribute('space');
-        $space = $this->spaces->get(is_string($spaceValue) && $spaceValue !== '' ? $spaceValue : 'default');
+        $space = $this->spaces->get(SpaceId::from(is_string($spaceValue) && $spaceValue !== '' ? $spaceValue : 'default'));
 
-        $message = SpaceTransaction::run($space, function () use ($command, $messageId, $channelId, $actorId, $space): Message {
-            $context = $this->messages->lockMessageTransition(
+        $message = app(SpaceTransactions::class)->run(SpaceId::from(($space)->getId()), function () use ($command, $messageId, $channelId, $actorId, $space): Message {
+            $context = $this->messages->lock(
                 channelId: $channelId,
                 messageId: $messageId,
                 space: $space->getId(),
@@ -80,16 +81,16 @@ final readonly class RestorePostAction
             }
 
             $restoreTo = $this->restoreTarget($messageId);
-            $result = $this->messages->transitionMessageUpdate(
+            $result = $this->messages->update(
                 context: $context,
                 attributes: ['status' => $restoreTo->value],
                 expectedRevision: $command->expectedRevision,
             );
 
-            if ($result->code->value !== 'created' || $result->message === null) {
+            if ($result->code !== 'created' || $result->message === null) {
                 throw MessageTransitionException::fromOutcome(
-                    outcome: $result->code->value,
-                    message: "Restore for message [{$messageId}] was rejected [{$result->code->value}].",
+                    outcome: $result->code,
+                    message: "Restore for message [{$messageId}] was rejected [{$result->code}].",
                 );
             }
 

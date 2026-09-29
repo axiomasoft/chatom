@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Broadcasting;
 
+use Chatom\Attributes\Spi;
 use Chatom\Broadcasting\Internal\Drivers\LaravelEchoBroadcastDriver;
 use Chatom\Broadcasting\Internal\Drivers\RedisBroadcastDriver;
 use Chatom\Broadcasting\Internal\Services\BroadcastDomainEvents;
@@ -12,6 +13,7 @@ use Chatom\Realtime\Contracts\BroadcastDriver;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final class BroadcastingServiceProvider extends ServiceProvider
 {
     public function register(): void

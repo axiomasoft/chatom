@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Chatom\Documents\Data\ExtensionTypeDefinition;
-use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;

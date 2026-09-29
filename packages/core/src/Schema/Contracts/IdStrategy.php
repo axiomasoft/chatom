@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Contracts;
 
+use Chatom\Attributes\Spi;
 use Illuminate\Database\Schema\Blueprint;
 
 /**
@@ -12,6 +13,7 @@ use Illuminate\Database\Schema\Blueprint;
  * space at generation time rather than globally. Implementations land in the
  * Schema namespace in a later unit.
  */
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 interface IdStrategy
 {
     /**

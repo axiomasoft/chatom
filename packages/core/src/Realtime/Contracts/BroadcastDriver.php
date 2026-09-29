@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Realtime\Contracts;
 
+use Chatom\Attributes\Spi;
+
 /**
  * Transport-agnostic realtime fan-out. Swappable per environment: Null for
  * tests/CI, Echo by default, Redis, or a SaaS WebSocket gateway.
  */
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 interface BroadcastDriver
 {
     /**

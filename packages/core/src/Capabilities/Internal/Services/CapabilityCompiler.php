@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Capabilities\Internal\Services;
 
-use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
+use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Plugins\LegacyRegistration;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Database\Eloquent\Model;
 
 /**

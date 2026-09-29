@@ -4,23 +4,23 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Internal\Http\Controllers;
 
+use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
-use Chatom\Authorization\Policies\SpacePolicyResolver;
-use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumPostReadRepository;
 use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
-use Chatom\Forum\Ranking\Enums\ForumFeedSort;
+use Chatom\Forum\Ranking\Internal\Enums\ForumFeedSort;
 use Chatom\Forum\ReadState\Internal\Http\Resources\ForumTopicViewerState;
 use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
-use Chatom\Forum\Topics\Data\AcceptAnswerCommand;
-use Chatom\Forum\Topics\Data\CreateTopicCommand;
 use Chatom\Forum\Topics\Internal\Actions\AcceptAnswerAction;
 use Chatom\Forum\Topics\Internal\Actions\CreateTopicAction;
+use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
+use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
 use Chatom\Forum\Topics\Internal\Http\Requests\AcceptAnswerRequest;
 use Chatom\Forum\Topics\Internal\Http\Requests\CreateTopicRequest;
 use Chatom\Forum\Topics\Internal\Http\Resources\ForumPostAccepted;
@@ -30,8 +30,8 @@ use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Forum\Topics\Internal\Services\ForumTopicAuthorization;
 use Chatom\Forum\Votes\Internal\Http\Resources\ForumPostVote;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository;
-use Chatom\Http\Controllers\Controller;
-use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Http\Concerns\ResolvesChatomHttp;
+use Chatom\Messages\Contracts\MessageLookup;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\FindMessages;
 use Chatom\Messages\Data\MessageId;
@@ -43,6 +43,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\CursorPaginator;
+use Illuminate\Routing\Controller as HttpController;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
@@ -53,22 +54,24 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  * (ForumTopicAuthorization); reads respect channel visibility via the space channel
  * policy. No Eloquent calls live here.
  */
-final class ForumTopicController extends Controller
+final class ForumTopicController extends HttpController
 {
-    use ResolvesForumSpace;
+    use ResolvesChatomHttp, ResolvesForumSpace {
+        ResolvesForumSpace::space insteadof ResolvesChatomHttp;
+    }
 
     public function __construct(
-        private readonly ChannelRepository $channels,
+        private readonly ChannelLookup $channels,
         private readonly CreateTopicAction $createTopic,
         private readonly AcceptAnswerAction $acceptAnswer,
         private readonly ForumTopicReadRepository $topics,
         private readonly ForumCategoryReadRepository $categories,
         private readonly ForumTagReadRepository $tags,
         private readonly ForumTopicAuthorization $authorization,
-        private readonly SpacePolicyResolver $policies,
+        private readonly ChannelPolicies $policies,
         private readonly ViewerProjection $viewerProjection,
         private readonly ForumVoteReadRepository $votes,
-        private readonly MessageRepository $messages,
+        private readonly MessageLookup $messages,
         private readonly ForumReadStateReadRepository $readState,
         private readonly ForumPostReadRepository $posts,
         private readonly ForumModerationAuthorization $moderation,

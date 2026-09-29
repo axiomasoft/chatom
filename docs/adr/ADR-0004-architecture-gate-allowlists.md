@@ -28,7 +28,7 @@ Layering-rules L1–L4 and the ServiceProvider canon must fail on a representati
 
 P10 explicitly exposes `ActorRef` (also present in exported operation signatures), `Audits`, and `Signals` to companions for operator audit and telemetry. The L3 allowlist names these three classes exactly; their surrounding internal namespaces remain closed.
 
-`Chatom\Http\Controllers\Controller` stays on the implementer allowlist because it is the declared HTTP adapter base, not a domain service.
+`Chatom\Http\Internal\Controllers\Controller` stays on the implementer allowlist because it is the declared HTTP adapter base, not a domain service.
 
 ## Consequences
 

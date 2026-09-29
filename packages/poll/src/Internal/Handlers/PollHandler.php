@@ -11,7 +11,7 @@ use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Internal\Models\PollVote;
-use Chatom\Poll\Models\PollExtension;
+use Chatom\Poll\Models\Internal\PollExtension;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 

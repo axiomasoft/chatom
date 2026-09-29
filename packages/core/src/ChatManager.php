@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom;
 
+use Chatom\Attributes\Spi;
 use Chatom\Messages\Contracts\SearchDriver;
 use Chatom\Messages\Internal\Drivers\NullSearchDriver;
 use Chatom\Notifications\Contracts\PushDriver;
@@ -29,6 +30,7 @@ use InvalidArgumentException;
  * not-yet-registered name fails fast with a clear exception (F4) rather than
  * silently falling back — config flags mean what they say.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final class ChatManager
 {
     private const array TYPE_CONTRACTS = [

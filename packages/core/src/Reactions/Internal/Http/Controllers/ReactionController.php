@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Reactions\Internal\Http\Controllers;
 
-use Chatom\Http\Controllers\Controller;
-use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Http\Internal\Controllers\Controller;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
+use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Internal\Http\Requests\AddReactionRequest;
 use Chatom\Reactions\Internal\Http\Resources\ReactionResource;

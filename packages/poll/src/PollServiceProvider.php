@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace Chatom\Poll;
 
+use Chatom\Attributes\Spi;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Internal\Handlers\PollHandler;
 use Chatom\Poll\Internal\Repair\PollTallyRebuilder;
-use Chatom\Poll\Models\PollExtension;
+use Chatom\Poll\Models\Internal\PollExtension;
 use Illuminate\Support\ServiceProvider;
 
 /**
  * Register cache-safe definitions while preserving explicit host overrides.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final class PollServiceProvider extends ServiceProvider
 {
     /**

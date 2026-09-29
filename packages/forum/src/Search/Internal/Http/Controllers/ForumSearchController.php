@@ -5,15 +5,16 @@ declare(strict_types=1);
 namespace Chatom\Forum\Search\Internal\Http\Controllers;
 
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
-use Chatom\Forum\Search\Data\ForumSearchQuery;
-use Chatom\Forum\Search\Data\ForumSearchResults;
+use Chatom\Forum\Search\Internal\Data\ForumSearchQuery;
+use Chatom\Forum\Search\Internal\Data\ForumSearchResults;
 use Chatom\Forum\Search\Internal\Http\Requests\SearchRequest;
 use Chatom\Forum\Search\Internal\Http\Resources\ForumSearchResultResource;
 use Chatom\Forum\Search\Internal\Services\ForumSearchService;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
-use Chatom\Http\Controllers\Controller;
+use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Routing\Controller as HttpController;
 
 /**
  * Thin HTTP entry for forum search. It resolves the request's facet SLUGS to ids
@@ -26,9 +27,11 @@ use Illuminate\Http\JsonResponse;
  * bad facet narrows to nothing rather than being silently ignored — the same discipline
  * as the topic list.
  */
-final class ForumSearchController extends Controller
+final class ForumSearchController extends HttpController
 {
-    use ResolvesForumSpace;
+    use ResolvesChatomHttp, ResolvesForumSpace {
+        ResolvesForumSpace::space insteadof ResolvesChatomHttp;
+    }
 
     public function __construct(
         private readonly ForumSearchService $search,

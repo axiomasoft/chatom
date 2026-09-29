@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use {{ modelFqcn }};
 use Chatom\Spaces\Space;
-use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Illuminate\Database\Migrations\Migration;
 
 /**

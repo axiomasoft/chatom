@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
-use Chatom\Authorization\Policies\SpacePolicyResolver;
+use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -29,7 +29,7 @@ require_once PackageTestCase::supportFile('Fixtures/ViewerProjectionFixtures.php
  * same (viewer, message), so the UI affordance never drifts from the enforced
  * decision.
  *
- * Grant-matrix facts relied on (Chatom\Channels\ChannelTypePresets, `messaging`):
+ * Grant-matrix facts relied on (Chatom\Channels\Internal\ChannelTypePresets, `messaging`):
  *   - Member    : EditOwnMessage ✓, DeleteOwnMessage ✓, DeleteAnyMessage ✗
  *   - Moderator : EditOwnMessage ✓, DeleteOwnMessage ✓, DeleteAnyMessage ✓
  *   - Owner     : all actions (DeleteAnyMessage ✓)
@@ -382,8 +382,8 @@ it('never persists capabilities: reading history leaves the message and member r
 
     $message = vpPlainMessage($channel, $viewer, body: 'post');
 
-    $messagesTable = (new Message)->getTable();
-    $membersTable = (new ChannelMember)->getTable();
+    $messagesTable = (new (config('chatom.models.message')))->getTable();
+    $membersTable = (new (config('chatom.models.member')))->getTable();
 
     $messageBefore = DB::table($messagesTable)->where('id', $message->getKey())->first();
     $memberBefore = DB::table($membersTable)

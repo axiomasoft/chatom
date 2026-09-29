@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 use Chatom\Authorization\Internal\Policies\MessagePolicy;
+use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
 use Chatom\Authorization\Policies\ChannelPolicy;
-use Chatom\Authorization\Policies\SpacePolicyResolver;
 use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\DefaultSpaceProvider;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
+use Chatom\Spaces\Internal\DefaultSpaceProvider;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 
 /**
  * Unit coverage for the per-space policy override resolver (Pb): forChannel/
@@ -54,7 +54,7 @@ function policyResolver(): SpacePolicyResolver
  */
 function channelOnSpace(mixed $space): Channel
 {
-    $channel = new Channel;
+    $channel = new (config('chatom.models.channel'));
     $channel->setAttribute('space', $space);
 
     return $channel;
@@ -62,7 +62,7 @@ function channelOnSpace(mixed $space): Channel
 
 function messageOnSpace(mixed $space): Message
 {
-    $message = new Message;
+    $message = new (config('chatom.models.message'));
     $message->setAttribute('space', $space);
 
     return $message;

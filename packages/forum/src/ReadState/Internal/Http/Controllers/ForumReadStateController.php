@@ -5,19 +5,20 @@ declare(strict_types=1);
 namespace Chatom\Forum\ReadState\Internal\Http\Controllers;
 
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
-use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
-use Chatom\Forum\ReadState\Data\MarkTopicReadCommand;
 use Chatom\Forum\ReadState\Internal\Actions\MarkTopicReadAction;
+use Chatom\Forum\ReadState\Internal\Data\MarkTopicReadCommand;
 use Chatom\Forum\ReadState\Internal\Http\Requests\MarkTopicReadRequest;
 use Chatom\Forum\ReadState\Internal\Http\Resources\ForumTopicReadStateResource;
 use Chatom\Forum\ReadState\Internal\Services\ForumReadStateAuthorization;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
-use Chatom\Http\Controllers\Controller;
+use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Routing\Controller as HttpController;
 
 /**
  * Thin HTTP entry for forum topic read-tracking. The single write (POST
@@ -28,12 +29,14 @@ use Illuminate\Http\JsonResponse;
  * middleware). No Eloquent calls live here: the topic is resolved through the read
  * repository and the channel through the channel service.
  */
-final class ForumReadStateController extends Controller
+final class ForumReadStateController extends HttpController
 {
-    use ResolvesForumSpace;
+    use ResolvesChatomHttp, ResolvesForumSpace {
+        ResolvesForumSpace::space insteadof ResolvesChatomHttp;
+    }
 
     public function __construct(
-        private readonly ChannelRepository $channels,
+        private readonly ChannelLookup $channels,
         private readonly MarkTopicReadAction $markRead,
         private readonly ForumTopicReadRepository $topics,
         private readonly ForumReadStateAuthorization $authorization,

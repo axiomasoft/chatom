@@ -176,7 +176,7 @@ function vpSetCursor(Channel $channel, string $userId, ?Carbon $readAt): void
             ->where('channel_id', $channel->getKey())
             ->where('created_at', '<=', $readAt)
             ->orderByDesc('position')
-            ->orderByDesc((new Message)->getKeyName())
+            ->orderByDesc((new (config('chatom.models.message')))->getKeyName())
             ->first();
 
         if ($cursor instanceof Message) {

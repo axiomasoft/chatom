@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration;
 
+use Chatom\Attributes\Spi;
+
 /**
  * Typed accessors over the chatom config tree. Models and (later) services read
  * config through these helpers instead of scattering raw config() string keys —
  * one place owns the key names, return types are explicit, and swapping a model
  * or table name stays a config concern (D3/D12). Extended in later units.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final class Config
 {
     /**

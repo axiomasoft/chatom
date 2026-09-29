@@ -6,9 +6,9 @@ namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
-use Chatom\Authorization\SenderAuthorization;
-use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ProjectsActionState;
 use Chatom\Members\Exceptions\NotAMemberException;

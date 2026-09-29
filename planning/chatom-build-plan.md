@@ -296,9 +296,9 @@ return [
     'ids' => [
         'default' => 'uuid7',        // дефолт-ответ интерактивного вопроса; uuid7|ulid|bigint
         'strategies' => [
-            'uuid7'  => Chatom\Schema\Uuid7Ids::class,
-            'ulid'   => Chatom\Schema\UlidIds::class,
-            'bigint' => Chatom\Schema\AutoIncrementIds::class,
+            'uuid7'  => Chatom\Schema\Internal\Uuid7Ids::class,
+            'ulid'   => Chatom\Schema\Internal\UlidIds::class,
+            'bigint' => Chatom\Schema\Internal\AutoIncrementIds::class,
         ],
     ],
 

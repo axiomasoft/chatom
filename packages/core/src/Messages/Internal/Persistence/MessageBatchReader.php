@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Persistence;
 
 use Chatom\Messages\Models\Message;
+use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceTransaction;
 
 final class MessageBatchReader
 {

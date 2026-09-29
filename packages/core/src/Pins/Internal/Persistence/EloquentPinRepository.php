@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Chatom\Pins\Internal\Persistence;
 
-use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Configuration\Config;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
-use Chatom\Pins\Contracts\PinRepository;
+use Chatom\Pins\Internal\Contracts\PinRepository;
 use Chatom\Pins\Internal\Data\PinTransitionContext;
 use Chatom\Pins\Internal\Data\PinTransitionResult;
 use Chatom\Pins\Internal\Enums\PinTransitionCode;
 use Chatom\Pins\Models\Pin;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceTransaction;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Pagination\Cursor;

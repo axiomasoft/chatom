@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Services;
 
+use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceTransaction;
 use InvalidArgumentException;
 
 /**

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Chatom\Capabilities\CapabilityRegistry;
+use Chatom\Capabilities\Contracts\Capabilities;
 use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
 use Chatom\Search\Internal\Drivers\DatabaseSearchDriver;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 
@@ -24,8 +24,8 @@ uses(RefreshDatabase::class);
 function searchDriver(): DatabaseSearchDriver
 {
     return new DatabaseSearchDriver(
-        spaces: app(SpaceRegistry::class),
-        capabilities: app(CapabilityRegistry::class),
+        spaces: app(SpaceDefinitions::class),
+        capabilities: app(Capabilities::class),
     );
 }
 

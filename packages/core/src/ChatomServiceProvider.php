@@ -9,17 +9,26 @@ use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Internal\Http\Middleware\ResolveChatomUser;
 use Chatom\Actors\Internal\Providers\EloquentUserProvider;
 use Chatom\Actors\Internal\Services\ActorRegistry;
+use Chatom\Attributes\Spi;
 use Chatom\Audit\Audits;
 use Chatom\Audit\Contracts\AuditRecorder;
-use Chatom\Audit\DatabaseAuditRecorder;
+use Chatom\Audit\Internal\DatabaseAuditRecorder;
+use Chatom\Authorization\Contracts\Authorizer;
+use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Authorization\Internal\Policies\MessagePolicy;
+use Chatom\Authorization\Internal\Services\MemberAuthorizer;
+use Chatom\Authorization\Internal\Services\ResolvingChannelPolicies;
 use Chatom\Authorization\Policies\ChannelPolicy;
-use Chatom\Capabilities\CapabilityRegistry;
+use Chatom\Capabilities\Contracts\Capabilities;
+use Chatom\Capabilities\Internal\CapabilityRegistry;
+use Chatom\Capabilities\Internal\Services\RegistryCapabilities;
 use Chatom\Channels\ChannelTypeRegistry;
-use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Contracts\Channels;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Internal\Persistence\EloquentChannelRepository;
 use Chatom\Channels\Internal\Services\ChannelsApi;
+use Chatom\Channels\Internal\Services\RepositoryChannelLookup;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
@@ -35,32 +44,37 @@ use Chatom\Internal\Console\InstallCommand;
 use Chatom\Internal\Console\PruneCommand;
 use Chatom\Members\Contracts\Members;
 use Chatom\Members\Internal\Services\MembersApi;
-use Chatom\Mentions\Contracts\MentionRepository;
 use Chatom\Mentions\Contracts\Mentions;
+use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Mentions\Internal\Persistence\EloquentMentionRepository;
 use Chatom\Mentions\Internal\Services\MentionsApi;
-use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Messages\Contracts\MessageLookup;
 use Chatom\Messages\Contracts\Messages;
-use Chatom\Messages\Contracts\RecoveryReader;
+use Chatom\Messages\Contracts\MessageTransitions;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Exceptions\RateLimitExceededException;
 use Chatom\Messages\Internal\Console\BackfillMessagePositionsCommand;
+use Chatom\Messages\Internal\Contracts\MessageRepository;
+use Chatom\Messages\Internal\Contracts\RecoveryReader;
 use Chatom\Messages\Internal\Persistence\EloquentMessageRepository;
 use Chatom\Messages\Internal\Persistence\EloquentRecoveryReader;
 use Chatom\Messages\Internal\Services\MessagesApi;
+use Chatom\Messages\Internal\Services\RepositoryMessageLookup;
+use Chatom\Messages\Internal\Services\RepositoryMessageTransitions;
 use Chatom\Messages\Models\Message;
 use Chatom\Notifications\Contracts\PushDriver;
-use Chatom\Operations\Contracts\IdempotencyReceiptStore;
+use Chatom\Operations\Internal\Contracts\IdempotencyReceiptStore;
+use Chatom\Operations\Internal\Contracts\OperationTransactions;
 use Chatom\Operations\Internal\Persistence\ConnectionIdempotencyReceiptStore;
 use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\OutboxWriter;
-use Chatom\Pins\Contracts\PinRepository;
 use Chatom\Pins\Contracts\Pins;
+use Chatom\Pins\Internal\Contracts\PinRepository;
 use Chatom\Pins\Internal\Persistence\EloquentPinRepository;
 use Chatom\Pins\Internal\Services\PinsApi;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Reactions\Contracts\ReactionRepository;
 use Chatom\Reactions\Contracts\Reactions;
+use Chatom\Reactions\Internal\Contracts\ReactionRepository;
 use Chatom\Reactions\Internal\Persistence\EloquentReactionRepository;
 use Chatom\Reactions\Internal\Services\ReactionsApi;
 use Chatom\ReadState\Contracts\ReadState;
@@ -78,18 +92,23 @@ use Chatom\Repair\Internal\Services\ReactionRebuilder;
 use Chatom\Repair\Internal\Services\UnreadRebuilder;
 use Chatom\Repair\Internal\Services\VerifyOnlyRebuilder;
 use Chatom\Schema\IdStrategyResolver;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\Spaces;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\Console\MakeSpaceCommand;
 use Chatom\Spaces\Internal\Console\SpaceMigrationsCommand;
+use Chatom\Spaces\Internal\Services\ConnectionSpaceTransactions;
+use Chatom\Spaces\Internal\Services\RegistrySpaceDefinitions;
 use Chatom\Spaces\Internal\Services\SpacesApi;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\ProjectionCode;
-use Chatom\Telemetry\NullSignalRecorder;
+use Chatom\Telemetry\Internal\NullSignalRecorder;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\DatabaseManager;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
@@ -104,6 +123,7 @@ use Symfony\Component\HttpFoundation\Response;
  * bindings, ChatManager singleton, space + channel-type registries, routes,
  * commands, gate/policies) is implemented in the dedicated provider phase.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final class ChatomServiceProvider extends ServiceProvider
 {
     public function register(): void
@@ -154,6 +174,18 @@ final class ChatomServiceProvider extends ServiceProvider
             SpaceRegistry::class,
             static fn (Application $app): SpaceRegistry => $app->make(RuntimeDefinitions::class)->spaces,
         );
+        $this->app->singleton(
+            SpaceDefinitions::class,
+            static fn (Application $app): SpaceDefinitions => new RegistrySpaceDefinitions($app),
+        );
+        $this->app->singleton(
+            SpaceTransactions::class,
+            static fn (Application $app): SpaceTransactions => new ConnectionSpaceTransactions(
+                $app->make(SpaceDefinitions::class),
+                $app->make(DatabaseManager::class),
+            ),
+        );
+        $this->app->alias(SpaceTransactions::class, OperationTransactions::class);
 
         // The driver registry (ADR-004) is shared per app: it caches resolved
         // driver instances, so a single instance must own that cache.
@@ -182,6 +214,15 @@ final class ChatomServiceProvider extends ServiceProvider
             CapabilityRegistry::class,
             static fn (Application $app): CapabilityRegistry => $app->make(RuntimeDefinitions::class)->capabilities,
         );
+        $this->app->singleton(
+            Capabilities::class,
+            static fn (Application $app): Capabilities => new RegistryCapabilities($app->make(CapabilityRegistry::class)),
+        );
+        $this->app->singleton(Authorizer::class, MemberAuthorizer::class);
+        $this->app->singleton(ChannelPolicies::class, ResolvingChannelPolicies::class);
+        $this->app->bind(ChannelLookup::class, RepositoryChannelLookup::class);
+        $this->app->bind(MessageLookup::class, RepositoryMessageLookup::class);
+        $this->app->bind(MessageTransitions::class, RepositoryMessageTransitions::class);
 
         // Zero-config resolver (no own state), bound explicitly for consistency
         // with the other registry singletons and to keep one instance per app.

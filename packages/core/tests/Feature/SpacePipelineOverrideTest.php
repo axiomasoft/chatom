@@ -11,14 +11,14 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Messages\Internal\Pipeline\AuthorizeSender;
+use Chatom\Messages\Internal\Pipeline\PersistMessage;
+use Chatom\Messages\Internal\Pipeline\ValidateContent;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
-use Chatom\Messages\Pipeline\AuthorizeSender;
-use Chatom\Messages\Pipeline\PersistMessage;
-use Chatom\Messages\Pipeline\ValidateContent;
-use Chatom\Spaces\DefaultSpaceProvider;
+use Chatom\Spaces\Internal\DefaultSpaceProvider;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**

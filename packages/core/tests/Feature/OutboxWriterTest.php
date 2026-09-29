@@ -5,8 +5,8 @@ declare(strict_types=1);
 use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Outbox\OutboxWriter;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceTransaction;
 
 it('stages a settled event with only the core provider installed', function (): void {
     expect(app(OutboundEventSink::class))->toBeInstanceOf(OutboxWriter::class);

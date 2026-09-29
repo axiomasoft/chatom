@@ -7,7 +7,7 @@ namespace Chatom\Realtime\Internal\Services;
 use Carbon\CarbonInterface;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Config;
 use Chatom\Members\Models\ChannelMember;

@@ -155,7 +155,7 @@ rejected with `content_invalid:extension_not_registered`.
         'payload' => \Chatom\Poll\PollData::class,
         'storage' => 'child_table',                    // its own typed child row
         'handler' => \Chatom\Poll\PollHandler::class,   // implements ExtensionHandler
-        'model' => \Chatom\Poll\Models\PollExtension::class,
+        'model' => \Chatom\Poll\Models\Internal\PollExtension::class,
     ],
 ],
 ```

@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom\Agents\Contracts;
 
-use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Attributes\Spi;
 
 /**
- * Backend-agnostic seam that produces an agent's reply to an incoming message.
- * Returns the reply body, or null to stay silent. Implementations live in an
- * adapter (e.g. botkit) — never in the core.
+ * Produces an agent's reply to an incoming message. Implementations live
+ * outside the core. A silent handler returns without calling the reply port.
  */
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 interface AgentHandler
 {
-    public function handle(SendMessageInput $incoming, string $channelId): ?string;
+    public function key(): string;
+
+    public function handle(AgentTrigger $trigger, AgentReply $reply): void;
 }

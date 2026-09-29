@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Search\Internal\Http\Controllers;
 
-use Chatom\Authorization\Policies\SpacePolicyResolver;
-use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Authorization\Contracts\ChannelPolicies;
+use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
-use Chatom\Http\Controllers\Controller;
+use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\FindMessages;
@@ -17,6 +17,7 @@ use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Search\Internal\Services\SearchService;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controller as HttpController;
 
 /**
  * Thin HTTP entry for channel-scoped message search (F2): resolves the channel
@@ -26,12 +27,14 @@ use Illuminate\Http\Request;
  * and no re-implemented authorization here; an empty query just yields an empty
  * result set (the service/driver enforce that).
  */
-final class SearchController extends Controller
+final class SearchController extends HttpController
 {
+    use ResolvesChatomHttp;
+
     public function __construct(
-        private readonly ChannelRepository $channels,
+        private readonly ChannelLookup $channels,
         private readonly SearchService $search,
-        private readonly SpacePolicyResolver $policies,
+        private readonly ChannelPolicies $policies,
         private readonly Messages $messageViews,
     ) {}
 

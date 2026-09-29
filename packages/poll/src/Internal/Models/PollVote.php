@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Internal\Models;
 
-use Chatom\Poll\Models\PollExtension;
+use Chatom\Poll\Models\Internal\PollExtension;
 use Chatom\Support\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;

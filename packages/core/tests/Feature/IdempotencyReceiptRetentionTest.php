@@ -10,7 +10,7 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
-use Chatom\Operations\Models\IdempotencyReceipt;
+use Chatom\Operations\Internal\Models\IdempotencyReceipt;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

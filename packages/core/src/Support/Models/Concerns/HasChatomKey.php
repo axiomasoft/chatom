@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Support\Models\Concerns;
 
+use Chatom\Attributes\Spi;
 use Chatom\Configuration\Config;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
@@ -20,6 +21,7 @@ use Illuminate\Support\Str;
  *
  * @mixin Model
  */
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 trait HasChatomKey
 {
     /**

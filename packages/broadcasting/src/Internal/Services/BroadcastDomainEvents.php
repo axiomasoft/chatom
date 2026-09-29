@@ -19,8 +19,8 @@ use Chatom\Reactions\Events\ReactionRemoved;
 use Chatom\ReadState\Contracts\ReadState;
 use Chatom\ReadState\Data\UnreadCount;
 use Chatom\ReadState\Events\MessagesRead;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
-use Chatom\Spaces\ScopeResolver;
 use Illuminate\Database\DatabaseManager;
 
 /**
@@ -55,7 +55,7 @@ final readonly class BroadcastDomainEvents
 {
     public function __construct(
         private ChatManager $manager,
-        private ScopeResolver $scopes,
+        private SpaceDefinitions $scopes,
         private ChannelTypeRegistry $channelTypes,
         private ReadState $readState,
         private Channels $channels,
@@ -365,7 +365,7 @@ final readonly class BroadcastDomainEvents
         ?int $resourceRevision = null,
         ?int $channelPosition = null,
     ): void {
-        $space = $this->scopes->space($spaceId->value);
+        $space = $this->scopes->get($spaceId);
         $driver = $space->driverOverride('broadcast');
         $envelope = EventEnvelope::wrap(
             wireKey: $event,
@@ -404,7 +404,7 @@ final readonly class BroadcastDomainEvents
         array $payload,
         ?int $resourceRevision = null,
     ): void {
-        $space = $this->scopes->space($spaceId->value);
+        $space = $this->scopes->get($spaceId);
         $driver = $space->driverOverride('broadcast');
         $envelope = EventEnvelope::wrap(
             wireKey: $event,

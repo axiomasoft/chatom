@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Audit\Internal;
+
+use Chatom\Audit\Contracts\AuditRecorder;
+use Chatom\Audit\Data\AuditRecord;
+use Chatom\Audit\Enums\AuditAction;
+use Chatom\Telemetry\Internal\Services\Redactor;
+use DateTimeImmutable;
+use Illuminate\Database\ConnectionInterface;
+use Illuminate\Support\Str;
+
+/**
+ * Durable A24 trail on the application connection. Target keys are allow-listed;
+ * bodies, secrets, and viewer projections never persist.
+ */
+final readonly class DatabaseAuditRecorder implements AuditRecorder
+{
+    /**
+     * @var list<string>
+     */
+    private const array TARGET_KEYS = [
+        'channel_id',
+        'message_id',
+        'member_id',
+        'endpoint_id',
+        'topic_id',
+        'post_id',
+        'role',
+        'previous_role',
+        'action',
+        'reason_code',
+        'projection',
+        'space',
+        'range_digest',
+        'checkpoint',
+        'event_id',
+        'destination_revision',
+        'count',
+    ];
+
+    public function __construct(
+        private ConnectionInterface $connection,
+        private string $table = 'chatom_audit_records',
+    ) {}
+
+    public function record(AuditRecord $record): void
+    {
+        $this->connection->table($this->table)->insert([
+            'id' => $record->id ?? (string) Str::uuid(),
+            'action' => $record->action->value,
+            'actor_namespace' => $record->actorNamespace,
+            'actor_id' => $record->actorId,
+            'target' => json_encode(self::target($record->target), JSON_THROW_ON_ERROR),
+            'outcome' => $record->outcome,
+            'correlation_id' => $record->correlationId,
+            'occurred_at' => $record->occurredAt->format('Y-m-d H:i:s'),
+        ]);
+    }
+
+    public function recorded(): array
+    {
+        return $this->connection->table($this->table)
+            ->orderBy('occurred_at')
+            ->get()
+            ->map(fn (object $row): AuditRecord => new AuditRecord(
+                action: AuditAction::from((string) $row->action),
+                actorNamespace: (string) $row->actor_namespace,
+                actorId: (string) $row->actor_id,
+                target: is_string($row->target)
+                    ? (array) json_decode($row->target, true, 512, JSON_THROW_ON_ERROR)
+                    : (array) $row->target,
+                outcome: (string) $row->outcome,
+                occurredAt: new DateTimeImmutable((string) $row->occurred_at),
+                correlationId: $row->correlation_id !== null ? (string) $row->correlation_id : null,
+                id: (string) $row->id,
+            ))
+            ->all();
+    }
+
+    /**
+     * @param  array<string, mixed>  $target
+     * @return array<string, string>
+     */
+    public static function target(array $target): array
+    {
+        $clean = [];
+
+        foreach ($target as $key => $value) {
+            if (! in_array($key, self::TARGET_KEYS, true)) {
+                continue;
+            }
+
+            if (! is_scalar($value) || $value === '') {
+                continue;
+            }
+
+            $clean[$key] = (string) $value;
+        }
+
+        /** @var array<string, mixed> $redacted */
+        $redacted = Redactor::fields($clean);
+
+        $out = [];
+
+        foreach ($redacted as $key => $value) {
+            if (is_string($value) && $value !== '[redacted]') {
+                $out[(string) $key] = $value;
+            }
+        }
+
+        return $out;
+    }
+}

@@ -6,6 +6,7 @@ namespace Chatom\VoiceMessage\Testing;
 
 use Chatom\Attachments\Contracts\AttachmentProbe;
 use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\Attributes\Spi;
 use Illuminate\Http\UploadedFile;
 
 /**
@@ -19,7 +20,8 @@ use Illuminate\Http\UploadedFile;
  * Lives in src/ (not tests/) on purpose: the root test harness must be able to
  * bind it without depending on the package's own dev autoload.
  */
-final class FakeAttachmentProbe implements AttachmentProbe
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+class FakeAttachmentProbe implements AttachmentProbe
 {
     /**
      * The canned duration a faked Voice probe reports, in milliseconds.

@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace Chatom\Forum\Subscriptions\Internal\Http\Controllers;
 
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
-use Chatom\Forum\Subscriptions\Data\DeleteSubscriptionCommand;
-use Chatom\Forum\Subscriptions\Data\SetSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Actions\DeleteSubscriptionAction;
 use Chatom\Forum\Subscriptions\Internal\Actions\SetSubscriptionAction;
+use Chatom\Forum\Subscriptions\Internal\Data\DeleteSubscriptionCommand;
+use Chatom\Forum\Subscriptions\Internal\Data\SetSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Http\Requests\DeleteSubscriptionRequest;
 use Chatom\Forum\Subscriptions\Internal\Http\Requests\SetSubscriptionRequest;
 use Chatom\Forum\Subscriptions\Internal\Http\Resources\ForumSubscriptionResource;
 use Chatom\Forum\Subscriptions\Internal\Persistence\ForumSubscriptionReadRepository;
-use Chatom\Http\Controllers\Controller;
+use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controller as HttpController;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
@@ -29,9 +30,11 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  * read/write is scoped to the acting member — a member only ever touches their OWN
  * subscriptions. No Eloquent calls live here.
  */
-final class ForumSubscriptionController extends Controller
+final class ForumSubscriptionController extends HttpController
 {
-    use ResolvesForumSpace;
+    use ResolvesChatomHttp, ResolvesForumSpace {
+        ResolvesForumSpace::space insteadof ResolvesChatomHttp;
+    }
 
     public function __construct(
         private readonly SetSubscriptionAction $setSubscription,

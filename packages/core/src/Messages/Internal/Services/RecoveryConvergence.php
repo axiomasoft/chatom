@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Services;
 
-use Chatom\Messages\Data\RecoveryNotice;
+use Chatom\Messages\Internal\Data\RecoveryNotice;
 
 /**
  * Applies a snapshot, then only notices whose revision or position is newer

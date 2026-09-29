@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Mentions\Internal\Persistence;
 
 use Chatom\Configuration\Config;
-use Chatom\Mentions\Contracts\MentionRepository;
+use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceTransaction;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Pagination\Cursor;
 

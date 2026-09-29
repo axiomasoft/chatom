@@ -6,21 +6,22 @@ namespace Chatom\Attachments\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Attachments\AttachmentsConfig;
 use Chatom\Attachments\Contracts\AttachmentProbe;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
+use Chatom\Attachments\Internal\AttachmentsConfig;
 use Chatom\Attachments\Models\Attachment;
-use Chatom\Authorization\Policies\SpacePolicyResolver;
+use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
 use Chatom\Storage\Contracts\AddressableStorageDriver;
 use finfo;
 use Illuminate\Http\UploadedFile;
@@ -41,9 +42,9 @@ final readonly class AttachmentService
 {
     public function __construct(
         private ChatManager $manager,
-        private SpaceRegistry $spaces,
+        private SpaceDefinitions $spaces,
         private AttachmentProbe $probe,
-        private SpacePolicyResolver $policies,
+        private ChannelPolicies $policies,
         private ActorDirectory $actors,
     ) {}
 
@@ -59,8 +60,9 @@ final readonly class AttachmentService
             throw new MessageRejectedException(reason: 'attachment_owner_required');
         }
 
-        $resolved = $this->spaces->get($space ?? 'default');
-        SpaceTransaction::assertSame(space: $resolved, model: $channel);
+        $spaceId = SpaceId::from($space ?? 'default');
+        $resolved = $this->spaces->get($spaceId);
+        app(SpaceTransactions::class)->assertSame(space: $spaceId, model: $channel);
 
         if (! $resolved->featureEnabled('attachments')) {
             throw AttachmentsDisabledException::forSpace($resolved->getId());
@@ -87,7 +89,7 @@ final readonly class AttachmentService
 
         // The staging row must commit before bytes are written. An enclosing
         // transaction could roll that row back after the driver persisted bytes.
-        if (SpaceTransaction::connection($resolved)->transactionLevel() > 0) {
+        if (app(SpaceTransactions::class)->connection($spaceId)->transactionLevel() > 0) {
             throw new MessageRejectedException(reason: 'attachment_upload_in_transaction');
         }
 
@@ -96,7 +98,7 @@ final readonly class AttachmentService
         /** @var class-string<Attachment> $class */
         $class = $resolved->model('attachment');
         $row = new $class;
-        SpaceTransaction::assertSame(space: $resolved, model: $row);
+        app(SpaceTransactions::class)->assertSame(space: $spaceId, model: $row);
 
         $row->fill([
             'message_id' => null,
@@ -119,7 +121,7 @@ final readonly class AttachmentService
         $row->save();
 
         try {
-            return SpaceTransaction::run($resolved, function () use ($row, $driver, $file, $key, $type): Attachment {
+            return app(SpaceTransactions::class)->run($spaceId, function () use ($row, $driver, $file, $key, $type): Attachment {
                 $locked = $row->newQuery()->whereKey($row->getKey())->lockForUpdate()->firstOrFail();
 
                 if ($locked->state !== MediaState::Staging) {
@@ -144,7 +146,7 @@ final readonly class AttachmentService
             });
         } catch (Throwable $exception) {
             try {
-                SpaceTransaction::run($resolved, function () use ($row, $driver): void {
+                app(SpaceTransactions::class)->run($spaceId, function () use ($row, $driver): void {
                     $locked = $row->newQuery()->whereKey($row->getKey())->lockForUpdate()->first();
 
                     if (! $locked instanceof Attachment || $locked->state !== MediaState::Staging) {

@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Pipeline;
 
+use Chatom\Attributes\Spi;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Enums\ReceiptCode;
-use Chatom\Operations\Internal\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\OperationContext;
 use RuntimeException;
 
 /**
@@ -19,6 +20,7 @@ use RuntimeException;
  * One instance per send, constructed by the runner and injected into pipe
  * constructors. Never a container singleton or `instance()` binding (D07).
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final class SendContext
 {
     private ?Message $message = null;

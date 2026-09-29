@@ -11,11 +11,11 @@ use Chatom\Mentions\Models\Mention;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
-use Chatom\Outbox\Models\OutboxMessage;
+use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Pins\Models\Pin;
 use Chatom\Reactions\Models\Reaction;
-use Chatom\Webhooks\Models\WebhookDelivery;
-use Chatom\Webhooks\Models\WebhookEndpoint;
+use Chatom\Webhooks\Models\Internal\WebhookDelivery;
+use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -32,6 +32,26 @@ use Illuminate\Support\Str;
  * arbitrary ids. FKs exist only between chatom tables.
  */
 uses(RefreshDatabase::class);
+
+/**
+ * The public model is the abstract Spi base. Persistence goes through the
+ * configured concrete class, which inherits the base table and key behaviour.
+ */
+function defaultSpaceInstance(string $model): Model
+{
+    $configured = match ($model) {
+        Channel::class => config('chatom.models.channel'),
+        ChannelMember::class => config('chatom.models.member'),
+        Message::class => config('chatom.models.message'),
+        Reaction::class => config('chatom.models.reaction'),
+        Pin::class => config('chatom.models.pin'),
+        Mention::class => config('chatom.models.mention'),
+        Attachment::class => config('chatom-attachments.models.attachment'),
+        default => $model,
+    };
+
+    return new $configured;
+}
 
 /**
  * A persisted channel with the minimum required columns filled.
@@ -77,7 +97,7 @@ it('generates a string uuid7 key on create under the default strategy', function
 
 it('marks the model non-incrementing with a string key type under uuid7', function (string $model): void {
     /** @var Model $instance */
-    $instance = new $model;
+    $instance = defaultSpaceInstance($model);
 
     expect($instance->getIncrementing())->toBeFalse()
         ->and($instance->getKeyType())->toBe('string');
@@ -112,7 +132,7 @@ it('does not overwrite an explicitly supplied key', function (): void {
 
 it('resolves getTable() from config for every model', function (string $model, string $configKey): void {
     /** @var Model $instance */
-    $instance = new $model;
+    $instance = defaultSpaceInstance($model);
 
     expect($instance->getTable())->toBe(config("chatom.table_names.{$configKey}"));
 })->with([
@@ -131,7 +151,7 @@ it('resolves getTable() from config for every model', function (string $model, s
 it('honours a config override of a table name', function (): void {
     config()->set('chatom.table_names.channels', 'overridden_channels');
 
-    expect((new Channel)->getTable())->toBe('overridden_channels');
+    expect(defaultSpaceInstance(Channel::class)->getTable())->toBe('overridden_channels');
 });
 
 // ---------------------------------------------------------------------------

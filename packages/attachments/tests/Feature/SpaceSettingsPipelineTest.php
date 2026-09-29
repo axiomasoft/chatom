@@ -17,9 +17,9 @@ use Chatom\Messages\Exceptions\RateLimitExceededException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\DefaultSpaceProvider;
+use Chatom\Spaces\Internal\DefaultSpaceProvider;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 use Chatom\Testkit\StagedAttachment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 

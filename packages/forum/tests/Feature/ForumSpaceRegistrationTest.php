@@ -12,8 +12,8 @@ use Chatom\Forum\Internal\Models\ForumMention;
 use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Internal\Models\ForumReaction;
 use Chatom\Messages\Models\Message;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 
@@ -172,6 +172,6 @@ it('keeps the default space resolving alongside the forum space', function (): v
         ->and($registry->default()->getId())->toBe('default')
         // The base default-space models stay on the shared schema (P2 has not
         // re-pointed the forum side-tables yet).
-        ->and((new Channel)->getTable())->toBe(config('chatom.table_names.channels'))
-        ->and((new Message)->getTable())->toBe(config('chatom.table_names.messages'));
+        ->and((new (config('chatom.models.channel')))->getTable())->toBe(config('chatom.table_names.channels'))
+        ->and((new (config('chatom.models.message')))->getTable())->toBe(config('chatom.table_names.messages'));
 });

@@ -6,7 +6,8 @@ namespace Chatom\Webhooks\Internal\Jobs;
 
 use Chatom\Events\EventEnvelope;
 use Chatom\Events\EventFamilyRegistry;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Internal\Services\DeliveryGate;
 use Chatom\Webhooks\Internal\Services\EgressDecision;
 use Chatom\Webhooks\Internal\Services\PayloadAudience;
@@ -15,9 +16,9 @@ use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
 use Chatom\Webhooks\Internal\Services\WebhookEgress;
 use Chatom\Webhooks\Internal\Services\WebhookSignature;
 use Chatom\Webhooks\Internal\Services\WebhookStorage;
-use Chatom\Webhooks\Models\WebhookDelivery;
-use Chatom\Webhooks\Models\WebhookEndpoint;
-use Chatom\Webhooks\WebhooksConfig;
+use Chatom\Webhooks\Internal\WebhooksConfig;
+use Chatom\Webhooks\Models\Internal\WebhookDelivery;
+use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Http\Client\Response;
@@ -51,7 +52,7 @@ final class DeliverWebhook implements ShouldQueue
             return;
         }
 
-        $endpoint = WebhookStorage::endpoint(app(SpaceRegistry::class)->get($this->spaceId))
+        $endpoint = WebhookStorage::endpoint(app(SpaceDefinitions::class)->get(SpaceId::from($this->spaceId)))
             ->newQuery()->find($delivery->endpoint_id);
 
         if (! $endpoint instanceof WebhookEndpoint) {
@@ -330,7 +331,7 @@ final class DeliverWebhook implements ShouldQueue
 
     private function resolveDelivery(): ?WebhookDelivery
     {
-        return WebhookStorage::delivery(app(SpaceRegistry::class)->get($this->spaceId))
+        return WebhookStorage::delivery(app(SpaceDefinitions::class)->get(SpaceId::from($this->spaceId)))
             ->newQuery()->find($this->deliveryId);
     }
 }

@@ -40,8 +40,11 @@ afterEach(function (): void {
 
 it('keeps an auto-incrementing integer key on the models under bigint', function (): void {
     foreach ([Channel::class, Message::class] as $model) {
+        $configured = $model === Channel::class
+            ? config('chatom.models.channel')
+            : config('chatom.models.message');
         /** @var Model $instance */
-        $instance = new $model;
+        $instance = new $configured;
 
         expect($instance->getIncrementing())->toBeTrue("{$model} should auto-increment under bigint")
             ->and($instance->getKeyType())->toBe('int', "{$model} key type should be int under bigint");

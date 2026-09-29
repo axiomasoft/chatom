@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Ranking\Internal\Services;
 
-use Chatom\Forum\Ranking\Data\TopicSignal;
+use Chatom\Forum\Ranking\Internal\Data\TopicSignal;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingReadRepository;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingStoreRepository;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;

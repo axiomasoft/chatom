@@ -6,9 +6,11 @@ namespace Chatom\Attachments\Models;
 
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
+use Chatom\Attributes\Spi;
 use Chatom\Configuration\Config;
 use Chatom\Messages\Models\Message;
 use Chatom\Support\Models\Concerns\HasChatomKey;
+use Chatom\Support\Models\Concerns\ResolvesConfiguredModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -31,9 +33,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
-class Attachment extends Model
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+abstract class Attachment extends Model
 {
     use HasChatomKey;
+    use ResolvesConfiguredModel;
 
     protected $fillable = [
         'message_id',
@@ -55,6 +59,14 @@ class Attachment extends Model
      * space, where getTable() resolves through Support\Config.
      */
     protected string $chatomEntity = 'attachments';
+
+    protected static function configuredModelClass(): string
+    {
+        $class = config('chatom-attachments.models.attachment');
+        assert(is_string($class) && is_a($class, self::class, true));
+
+        return $class;
+    }
 
     public function getTable(): string
     {

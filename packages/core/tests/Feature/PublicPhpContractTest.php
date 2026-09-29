@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Internal\Http\Resolvers\IdActor;
-use Chatom\Capabilities\CapabilityRegistry;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Exceptions\CapabilityAbsentException;
+use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\SpaceCapabilities;
 use Chatom\Chatom;
 use Chatom\Errors\Enums\ErrorCode;

@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Outbox;
 
+use Chatom\Attributes\Spi;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
 
 /**
  * Wakes delivery rows that the domain transaction already fanned out, and
@@ -15,10 +16,11 @@ use Chatom\Spaces\SpaceTransaction;
  * Claim and destination inserts commit together. Jobs run only after commit.
  * SKIP LOCKED on PostgreSQL keeps workers from blocking; it is not an order.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final readonly class OutboxRelay
 {
     public function __construct(
-        private SpaceRegistry $spaces,
+        private SpaceDefinitions $spaces,
         private OutboxWriter $writer,
     ) {}
 

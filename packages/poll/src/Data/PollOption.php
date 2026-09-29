@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Data;
 
+use Chatom\Attributes\Api;
+
 /**
  * One choice in a poll: a stable `id` (the vote `value` and the tally key) and a
  * human `label`. A tiny `final readonly` value object nested inside PollData so the
@@ -12,6 +14,7 @@ namespace Chatom\Poll\Data;
  * The id is the durable contract: votes and tallies key on it, so it must survive a
  * label edit. Like its parent it is hand-rolled (illuminate/* only).
  */
+#[Api(since: '1.0')]
 final readonly class PollOption
 {
     public function __construct(

@@ -7,10 +7,10 @@ namespace Chatom\Spaces\Internal\Services;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Spaces\Data\RestoredScope;
-use Chatom\Spaces\Data\ScopeIdentity;
 use Chatom\Spaces\Exceptions\StaleScopeException;
-use Chatom\Spaces\ScopeResolver;
+use Chatom\Spaces\Internal\Data\RestoredScope;
+use Chatom\Spaces\Internal\Data\ScopeIdentity;
+use Chatom\Spaces\Internal\ScopeResolver;
 use Throwable;
 
 /**

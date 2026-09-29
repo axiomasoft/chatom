@@ -2,13 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
-use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -62,10 +61,13 @@ it('leaves the base Message and Channel on the shared default-space schema', fun
     // NOT use HasChatomSpace — physical isolation between spaces (D13).
     registerProbeSpace();
 
-    expect((new Message)->getTable())->toBe('chatom_messages')
-        ->and((new Message)->getTable())->toBe(config('chatom.table_names.messages'))
-        ->and((new Channel)->getTable())->toBe('chatom_channels')
-        ->and((new Channel)->getTable())->toBe(config('chatom.table_names.channels'));
+    $message = config('chatom.models.message');
+    $channel = config('chatom.models.channel');
+
+    expect((new $message)->getTable())->toBe('chatom_messages')
+        ->and((new $message)->getTable())->toBe(config('chatom.table_names.messages'))
+        ->and((new $channel)->getTable())->toBe('chatom_channels')
+        ->and((new $channel)->getTable())->toBe(config('chatom.table_names.channels'));
 });
 
 // ---------------------------------------------------------------------------

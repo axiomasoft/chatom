@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Config;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -39,6 +40,9 @@ return new class extends Migration
 
     private function table(): string
     {
-        return (new Channel)->getTable();
+        $model = Config::model('channel');
+        assert(is_a($model, Channel::class, true));
+
+        return (new $model)->getTable();
     }
 };

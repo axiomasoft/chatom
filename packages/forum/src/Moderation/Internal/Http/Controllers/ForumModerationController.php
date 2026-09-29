@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Http\Controllers;
 
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
-use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
-use Chatom\Forum\Moderation\Data\FlagPostCommand;
-use Chatom\Forum\Moderation\Data\HidePostCommand;
-use Chatom\Forum\Moderation\Data\RestorePostCommand;
 use Chatom\Forum\Moderation\Internal\Actions\FlagPostAction;
 use Chatom\Forum\Moderation\Internal\Actions\HidePostAction;
 use Chatom\Forum\Moderation\Internal\Actions\ResolveFlagAction;
 use Chatom\Forum\Moderation\Internal\Actions\RestorePostAction;
+use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
+use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
+use Chatom\Forum\Moderation\Internal\Data\RestorePostCommand;
 use Chatom\Forum\Moderation\Internal\Http\Requests\FlagPostRequest;
 use Chatom\Forum\Moderation\Internal\Http\Requests\HidePostRequest;
 use Chatom\Forum\Moderation\Internal\Http\Requests\RestorePostRequest;
@@ -25,8 +25,8 @@ use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagReadRepository;
 use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
-use Chatom\Http\Controllers\Controller;
-use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Http\Concerns\ResolvesChatomHttp;
+use Chatom\Messages\Contracts\MessageLookup;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\FindMessage;
 use Chatom\Messages\Data\MessageId;
@@ -36,6 +36,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controller as HttpController;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
@@ -51,13 +52,15 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  * SCOPE: post-hoc moderation. The pre-publish PIPELINE (rate/content limits, approval-
  * first-N-posts, spam classifier) and the trust-band table are a DEFERRED 7b follow-up.
  */
-final class ForumModerationController extends Controller
+final class ForumModerationController extends HttpController
 {
-    use ResolvesForumSpace;
+    use ResolvesChatomHttp, ResolvesForumSpace {
+        ResolvesForumSpace::space insteadof ResolvesChatomHttp;
+    }
 
     public function __construct(
-        private readonly ChannelRepository $channels,
-        private readonly MessageRepository $messages,
+        private readonly ChannelLookup $channels,
+        private readonly MessageLookup $messages,
         private readonly ForumTopicReadRepository $topics,
         private readonly ForumFlagReadRepository $flags,
         private readonly FlagPostAction $flagPost,

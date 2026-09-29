@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Operations\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Authorization\SenderAuthorization;
+use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Models\Message;
-use Chatom\Operations\Models\IdempotencyReceipt;
+use Chatom\Operations\Internal\Models\IdempotencyReceipt;
 use Chatom\Spaces\Space;
 
 /**

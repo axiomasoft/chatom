@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Services;
 
-use Chatom\Webhooks\Contracts\DnsResolver;
+use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 
 /**
  * Live resolver used outside tests. Delivery tests replace the contract binding.

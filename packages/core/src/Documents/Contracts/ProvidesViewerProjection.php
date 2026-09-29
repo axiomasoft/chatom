@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Contracts;
 
+use Chatom\Attributes\Spi;
+
 /**
  * OPTIONAL per-viewer projection capability for a stateful extension-node (Part A,
  * plan OQ#4). An extension handler MAY implement this to contribute viewer-scoped
@@ -29,6 +31,7 @@ namespace Chatom\Documents\Contracts;
  * is NEVER written back to canonical storage, so the shared record stays cacheable
  * and a re-read for a DIFFERENT viewer yields that viewer's own projection.
  */
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 interface ProvidesViewerProjection
 {
     /**

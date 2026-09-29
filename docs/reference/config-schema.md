@@ -81,7 +81,7 @@ Pick a TTL comfortably above your client's heartbeat/typing-ping interval so a s
 | Key | Type | Default | Per-space | Purpose |
 | --- | --- | --- | --- | --- |
 | `spaces` | `array<int, class-string>` | `[]` | no | List of `ChatSpaceProvider` FQCNs to register. |
-| `default_space` | class-string | `Chatom\Spaces\DefaultSpaceProvider` | no | Provider used when a call omits a space. |
+| `default_space` | class-string | `Chatom\Spaces\Internal\DefaultSpaceProvider` | no | Provider used when a call omits a space. |
 
 ### `migrations` — generated per-space migration output
 

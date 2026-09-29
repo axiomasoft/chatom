@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Telemetry\Enums;
 
+use Chatom\Attributes\Spi;
+
 /**
  * Closed operation labels for SIG-SEND-OUTCOME (P04 ReceiptDiagnostics).
  *
  * @api
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 enum MetricOperation: string
 {
     case MessageSend = 'message.send';

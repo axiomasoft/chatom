@@ -10,7 +10,7 @@ use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Channels\Models\Channel;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceRegistry;
 
 /** Test fixture for send semantics; no bytes are written by this fixture. */
 final class StagedAttachment

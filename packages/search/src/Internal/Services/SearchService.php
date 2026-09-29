@@ -7,9 +7,10 @@ namespace Chatom\Search\Internal\Services;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Configuration\Config;
-use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Messages\Contracts\MessageLookup;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Support\Collection;
 
 /**
@@ -27,8 +28,8 @@ final readonly class SearchService
 {
     public function __construct(
         private ChatManager $manager,
-        private MessageRepository $messages,
-        private SpaceRegistry $spaces,
+        private MessageLookup $messages,
+        private SpaceDefinitions $spaces,
     ) {}
 
     /**
@@ -43,7 +44,7 @@ final readonly class SearchService
     {
         $space = $this->spaceOf($channel);
 
-        $driver = $this->spaces->get($space ?? 'default')->driverOverride('search');
+        $driver = $this->spaces->get(SpaceId::from($space ?? 'default'))->driverOverride('search');
 
         $results = $this->manager->searchDriver($driver)->search(
             channelId: (string) $channel->getKey(),

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Illuminate\Support\Facades\Schema;

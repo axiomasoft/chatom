@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Internal\Pipeline;
 
-use Chatom\Attachments\AttachmentsConfig;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
-use Chatom\Capabilities\CapabilityRegistry;
+use Chatom\Attachments\Internal\AttachmentsConfig;
+use Chatom\Capabilities\Contracts\Capabilities;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 use Closure;
 
 /**
@@ -26,8 +27,8 @@ use Closure;
 final readonly class ValidateAttachments implements MessagePipe
 {
     public function __construct(
-        private SpaceRegistry $spaces,
-        private CapabilityRegistry $capabilities,
+        private SpaceDefinitions $spaces,
+        private Capabilities $capabilities,
     ) {}
 
     public function handle(MessagePipeData $data, Closure $next): mixed
@@ -39,9 +40,9 @@ final readonly class ValidateAttachments implements MessagePipe
             return $next($data);
         }
 
-        $space = $this->spaces->get($data->space() ?? 'default');
+        $space = $this->spaces->get(SpaceId::from($data->space() ?? 'default'));
 
-        if (! $this->capabilities->forSpace($space->getId())->allowsWrite(Capability::Attachments)) {
+        if (! $this->capabilities->enabled(SpaceId::from($space->getId()), Capability::Attachments)) {
             throw AttachmentsDisabledException::forSpace($space->getId());
         }
 

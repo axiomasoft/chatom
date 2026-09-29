@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Messages\Contracts\MessagePipe;
+use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 
 class PipelineMarkerRecorder
@@ -25,8 +26,9 @@ abstract class MarkerPipe implements MessagePipe
 {
     abstract protected function label(): string;
 
-    public function handle(SendMessageInput $data, Closure $next): mixed
+    public function handle(MessagePipeData $data, Closure $next): mixed
     {
+        $data = SendMessageInput::fromPipe($data);
         PipelineMarkerRecorder::record($this->label());
 
         return $next($data);

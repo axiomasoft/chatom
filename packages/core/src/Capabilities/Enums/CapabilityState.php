@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Capabilities\Enums;
 
+use Chatom\Attributes\Api;
+
 /**
  * Compiled capability posture for one space (P03.5). Derived from the D05 snapshot
  * only — never from live table probes or caught query failures.
  */
+#[Api(since: '1.0')]
 enum CapabilityState: string
 {
     /** Feature off or not provisioned in compiled schema for this space. */

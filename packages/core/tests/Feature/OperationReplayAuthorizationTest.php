@@ -16,7 +16,7 @@ use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
-use Chatom\Operations\Models\IdempotencyReceipt;
+use Chatom\Operations\Internal\Models\IdempotencyReceipt;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
 use Illuminate\Foundation\Testing\RefreshDatabase;

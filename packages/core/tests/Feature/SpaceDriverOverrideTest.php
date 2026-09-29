@@ -12,9 +12,9 @@ use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Notifications\Contracts\PushDriver;
 use Chatom\Notifications\Data\PushNotificationData;
 use Chatom\Realtime\Contracts\BroadcastDriver;
-use Chatom\Spaces\DefaultSpaceProvider;
+use Chatom\Spaces\Internal\DefaultSpaceProvider;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**

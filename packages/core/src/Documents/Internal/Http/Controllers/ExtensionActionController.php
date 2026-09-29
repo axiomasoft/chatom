@@ -6,9 +6,9 @@ namespace Chatom\Documents\Internal\Http\Controllers;
 
 use Chatom\Documents\Internal\Http\Requests\ExtensionActionRequest;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
-use Chatom\Http\Controllers\Controller;
-use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Http\Internal\Controllers\Controller;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
+use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Models\Message;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

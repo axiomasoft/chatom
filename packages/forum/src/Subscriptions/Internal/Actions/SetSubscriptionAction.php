@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Forum\Subscriptions\Internal\Actions;
 
 use Chatom\Forum\Internal\Services\ForumCompanionContext;
-use Chatom\Forum\Subscriptions\Data\SetSubscriptionCommand;
+use Chatom\Forum\Subscriptions\Internal\Data\SetSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
 use Chatom\Forum\Subscriptions\Internal\Persistence\ForumSubscriptionStoreRepository;
 use Chatom\Forum\Subscriptions\Internal\Services\ForumSubscriptionTargetValidator;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 
 /**
  * Creates or updates a subscriber's watch on a forum target (topic|category|tag) to a
@@ -41,7 +42,7 @@ final readonly class SetSubscriptionAction
 
         $memberId = (string) $command->subscriber->getChatomId();
 
-        return SpaceTransaction::run($this->context->space(), fn (): ForumSubscription => $this->store->upsert(
+        return app(SpaceTransactions::class)->run(SpaceId::from(($this->context->space())->getId()), fn (): ForumSubscription => $this->store->upsert(
             memberId: $memberId,
             targetType: $command->targetType,
             targetId: $command->targetId,

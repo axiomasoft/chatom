@@ -18,7 +18,7 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
-use Chatom\Outbox\Models\OutboxMessage;
+use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;

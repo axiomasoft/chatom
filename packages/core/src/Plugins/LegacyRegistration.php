@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins;
 
+use Chatom\Attributes\Spi;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Messages\Exceptions\InvalidPipelineException;
 use Chatom\Outbox\Contracts\OutboxConsumer;
@@ -23,6 +24,7 @@ use Illuminate\Contracts\Foundation\Application;
  *
  * @internal Temporary seam; replaced by the plugin registrar.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final class LegacyRegistration
 {
     /** @param class-string<MessageContribution> $contributor */

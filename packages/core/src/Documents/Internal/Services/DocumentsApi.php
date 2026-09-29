@@ -8,8 +8,8 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Documents\Contracts\Documents;
 use Chatom\Documents\Data\ActOnNode;
 use Chatom\Documents\Data\NodeActionResult;
-use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
+use Chatom\Messages\Internal\Contracts\MessageRepository;
 
 final readonly class DocumentsApi implements Documents
 {

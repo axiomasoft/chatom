@@ -22,17 +22,17 @@ ships in `config('chatom.pipeline.send_message')`:
 ```php
 'pipeline' => [
     'send_message' => [
-        \Chatom\Messages\Pipeline\NormalizeContent::class,
-        \Chatom\Messages\Pipeline\ParseMentions::class,
-        \Chatom\Messages\Pipeline\AuthorizeSender::class,
+        \Chatom\Messages\Internal\Pipeline\NormalizeContent::class,
+        \Chatom\Messages\Internal\Pipeline\ParseMentions::class,
+        \Chatom\Messages\Internal\Pipeline\AuthorizeSender::class,
         \Chatom\Attachments\Internal\Pipeline\ValidateAttachments::class,
-        \Chatom\Messages\Pipeline\ApplyContentFilters::class,
-        \Chatom\Messages\Pipeline\EnforceRateLimit::class,
-        \Chatom\Messages\Pipeline\PersistMessage::class,    // ← the boundary
-        \Chatom\Messages\Pipeline\PersistMentions::class,
-        \Chatom\Messages\Pipeline\BroadcastMessage::class,
-        \Chatom\Messages\Pipeline\RecordOutboxEvent::class,
-        \Chatom\Messages\Pipeline\NotifyOfflineMembers::class,
+        \Chatom\Messages\Internal\Pipeline\ApplyContentFilters::class,
+        \Chatom\Messages\Internal\Pipeline\EnforceRateLimit::class,
+        \Chatom\Messages\Internal\Pipeline\PersistMessage::class,    // ← the boundary
+        \Chatom\Messages\Internal\Pipeline\PersistMentions::class,
+        \Chatom\Messages\Internal\Pipeline\BroadcastMessage::class,
+        \Chatom\Messages\Internal\Pipeline\RecordOutboxEvent::class,
+        \Chatom\Messages\Internal\Pipeline\NotifyOfflineMembers::class,
     ],
 ],
 ```
@@ -133,18 +133,18 @@ base list (space pipeline override ?? config chatom.pipeline.send_message)
 // Inserting before EnforceRateLimit keeps the gate pre-boundary.
 'pipeline' => [
     'send_message' => [
-        \Chatom\Messages\Pipeline\NormalizeContent::class,
-        \Chatom\Messages\Pipeline\ParseMentions::class,
-        \Chatom\Messages\Pipeline\AuthorizeSender::class,
+        \Chatom\Messages\Internal\Pipeline\NormalizeContent::class,
+        \Chatom\Messages\Internal\Pipeline\ParseMentions::class,
+        \Chatom\Messages\Internal\Pipeline\AuthorizeSender::class,
         \Chatom\Attachments\Internal\Pipeline\ValidateAttachments::class,
-        \Chatom\Messages\Pipeline\ApplyContentFilters::class,
+        \Chatom\Messages\Internal\Pipeline\ApplyContentFilters::class,
         \App\Chat\Pipes\RejectSpam::class,               // ← added
-        \Chatom\Messages\Pipeline\EnforceRateLimit::class,
-        \Chatom\Messages\Pipeline\PersistMessage::class,
-        \Chatom\Messages\Pipeline\PersistMentions::class,
-        \Chatom\Messages\Pipeline\BroadcastMessage::class,
-        \Chatom\Messages\Pipeline\RecordOutboxEvent::class,
-        \Chatom\Messages\Pipeline\NotifyOfflineMembers::class,
+        \Chatom\Messages\Internal\Pipeline\EnforceRateLimit::class,
+        \Chatom\Messages\Internal\Pipeline\PersistMessage::class,
+        \Chatom\Messages\Internal\Pipeline\PersistMentions::class,
+        \Chatom\Messages\Internal\Pipeline\BroadcastMessage::class,
+        \Chatom\Messages\Internal\Pipeline\RecordOutboxEvent::class,
+        \Chatom\Messages\Internal\Pipeline\NotifyOfflineMembers::class,
     ],
 ],
 ```
@@ -182,10 +182,10 @@ public function space(Space $space): Space
 public function space(Space $space): Space
 {
     return $space->pipeline([
-        \Chatom\Messages\Pipeline\NormalizeContent::class,
+        \Chatom\Messages\Internal\Pipeline\NormalizeContent::class,
         \App\Chat\Pipes\RejectSpam::class,
-        \Chatom\Messages\Pipeline\PersistMessage::class,
-        \Chatom\Messages\Pipeline\BroadcastMessage::class,
+        \Chatom\Messages\Internal\Pipeline\PersistMessage::class,
+        \Chatom\Messages\Internal\Pipeline\BroadcastMessage::class,
     ]);
 }
 ```
@@ -472,9 +472,9 @@ config map:
 'ids' => [
     'default' => env('CHATOM_ID_STRATEGY', 'uuid7'),
     'strategies' => [
-        'uuid7' => \Chatom\Schema\Uuid7Ids::class,
-        'ulid' => \Chatom\Schema\UlidIds::class,
-        'bigint' => \Chatom\Schema\AutoIncrementIds::class,
+        'uuid7' => \Chatom\Schema\Internal\Uuid7Ids::class,
+        'ulid' => \Chatom\Schema\Internal\UlidIds::class,
+        'bigint' => \Chatom\Schema\Internal\AutoIncrementIds::class,
         'snowflake' => \App\Chat\Schema\SnowflakeIds::class, // ← your strategy
     ],
 ],

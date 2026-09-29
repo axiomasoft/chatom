@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Data\RecoveryRequest;
+use Chatom\Messages\Internal\Data\RecoveryRequest;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Services\RecoveryService;

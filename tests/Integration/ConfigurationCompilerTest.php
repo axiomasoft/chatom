@@ -6,10 +6,10 @@ use Chatom\Configuration\Exceptions\FrozenDefinitionException;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
-use Chatom\Messages\Pipeline\ValidateContent;
+use Chatom\Messages\Internal\Pipeline\ValidateContent;
 use Chatom\Spaces\ChatSpaceProvider;
-use Chatom\Spaces\DefaultSpaceProvider;
 use Chatom\Spaces\Exceptions\SharedStorageException;
+use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Space;
 use Illuminate\Support\Facades\DB;
 

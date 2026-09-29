@@ -8,11 +8,11 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Messages\Internal\Pipeline\AuthorizeSender;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
-use Chatom\Messages\Pipeline\AuthorizeSender;
-use Chatom\Operations\Models\IdempotencyReceipt;
-use Chatom\Outbox\Models\OutboxMessage;
+use Chatom\Operations\Internal\Models\IdempotencyReceipt;
+use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

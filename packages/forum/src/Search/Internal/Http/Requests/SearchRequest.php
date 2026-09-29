@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Search\Internal\Http\Requests;
 
-use Chatom\Forum\Search\Enums\ForumSearchSort;
+use Chatom\Forum\Search\Internal\Enums\ForumSearchSort;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**

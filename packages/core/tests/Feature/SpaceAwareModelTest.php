@@ -2,13 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Enums\MessageType;
-use Chatom\Messages\Models\Message;
-use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -45,8 +43,11 @@ it('resolves getTable() through the space for a per-space model', function (): v
 it('leaves the base default-space models on the shared schema', function (): void {
     // The base models do NOT use HasChatomSpace, so the registered demo definition
     // must not change where they write — physical isolation between spaces.
-    expect((new Channel)->getTable())->toBe(config('chatom.table_names.channels'))
-        ->and((new Message)->getTable())->toBe(config('chatom.table_names.messages'));
+    $channel = config('chatom.models.channel');
+    $message = config('chatom.models.message');
+
+    expect((new $channel)->getTable())->toBe(config('chatom.table_names.channels'))
+        ->and((new $message)->getTable())->toBe(config('chatom.table_names.messages'));
 });
 
 it('persists a per-space model into the prefixed table', function (): void {

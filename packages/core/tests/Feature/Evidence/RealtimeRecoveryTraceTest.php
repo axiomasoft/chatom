@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Chatom\Messages\Data\RecoveryNotice;
-use Chatom\Messages\Data\RecoveryRequest;
+use Chatom\Messages\Internal\Data\RecoveryNotice;
+use Chatom\Messages\Internal\Data\RecoveryRequest;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Services\RecoveryConvergence;

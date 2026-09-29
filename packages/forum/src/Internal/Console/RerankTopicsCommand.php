@@ -8,7 +8,8 @@ use Chatom\Forum\Internal\Services\ForumCompanionContext;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingReadRepository;
 use Chatom\Forum\Ranking\Internal\Services\RecomputeTopicScoresService;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -50,7 +51,7 @@ final class RerankTopicsCommand extends Command
         $total = 0;
 
         while (true) {
-            $rescored = SpaceTransaction::run($context->space(), function () use ($reads, $recompute, $chunk, $scoredAt): int {
+            $rescored = app(SpaceTransactions::class)->run(SpaceId::from(($context->space())->getId()), function () use ($reads, $recompute, $chunk, $scoredAt): int {
                 /** @var Collection<int, ForumTopic> $topics */
                 $topics = $reads->lockDirtyChunk(limit: $chunk);
 

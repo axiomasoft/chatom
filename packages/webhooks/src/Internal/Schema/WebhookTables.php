@@ -6,14 +6,14 @@ namespace Chatom\Webhooks\Internal\Schema;
 
 use Chatom\Schema\IdStrategyResolver;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 
 final class WebhookTables
 {
     public function create(Space $space): void
     {
-        $schema = SpaceTransaction::schema($space);
+        $schema = DB::connection($space->connectionName())->getSchemaBuilder();
         $ids = app(IdStrategyResolver::class)->resolve($space->idStrategyKey());
 
         if (! $schema->hasTable($space->table('webhook_endpoints'))) {

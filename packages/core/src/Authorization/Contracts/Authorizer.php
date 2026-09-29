@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Authorization\Contracts;
+
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Attributes\Spi;
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Members\Data\MemberView;
+use Chatom\Spaces\Data\SpaceId;
+
+#[Spi(kind: Spi::CALL, since: '1.0')]
+interface Authorizer
+{
+    public function memberOf(ChannelId $channel, ActorRef $actor, ?SpaceId $space = null): ?MemberView;
+
+    public function can(ActorRef $actor, ChannelAction $action, ChannelId $channel, ?SpaceId $space = null): bool;
+
+    /** @throws ActionNotAllowedException */
+    public function authorize(ActorRef $actor, ChannelAction $action, ChannelId $channel, ?SpaceId $space = null): void;
+}

@@ -8,7 +8,7 @@ use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Tests\Support\RenamesForumSpace;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 

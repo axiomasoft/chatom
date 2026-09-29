@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Contracts;
 
+use Chatom\Attributes\Spi;
 use Chatom\Messages\Exceptions\MessageRejectedException;
-use Chatom\Messages\Internal\Data\SendMessageInput;
 use Closure;
 
 /**
@@ -14,7 +14,8 @@ use Closure;
  *
  * @throws MessageRejectedException to cancel the send
  */
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 interface MessagePipe
 {
-    public function handle(SendMessageInput $data, Closure $next): mixed;
+    public function handle(MessagePipeData $data, Closure $next): mixed;
 }

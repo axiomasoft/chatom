@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Ranking\Internal\Persistence;
 
-use Chatom\Forum\Ranking\Data\TopicSignal;
+use Chatom\Forum\Ranking\Internal\Data\TopicSignal;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -158,20 +159,20 @@ final readonly class ForumRankingReadRepository
 
     /**
      * The physical name of a forum-space table (channels|messages), resolved from the
-     * SpaceRegistry — the SINGLE source shared with the provider, the per-space models
+     * SpaceDefinitions — the SINGLE source shared with the provider, the per-space models
      * and the side-table migrations — so a renamed forum space re-points every read.
      * Resolved lazily at call time (never at construction) so it binds after the
      * registry is built.
      */
     private function spaceTable(string $entity): string
     {
-        return app(SpaceRegistry::class)
-            ->get((string) config('chatom-forum.space', 'forum'))
+        return app(SpaceDefinitions::class)
+            ->get(SpaceId::from((string) config('chatom-forum.space', 'forum')))
             ->table($entity);
     }
 
     private function spaceConnection(): Connection
     {
-        return SpaceTransaction::connection(app(SpaceRegistry::class)->get((string) config('chatom-forum.space', 'forum')));
+        return app(SpaceTransactions::class)->connection(SpaceId::from((app(SpaceDefinitions::class)->get(SpaceId::from((string) config('chatom-forum.space', 'forum'))))->getId()));
     }
 }

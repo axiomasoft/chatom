@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\VoiceMessage;
 
 use Chatom\Attachments\Contracts\AttachmentProbe;
+use Chatom\Attributes\Spi;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\VoiceMessage\Data\VoiceMessageData;
@@ -14,6 +15,7 @@ use Illuminate\Support\ServiceProvider;
 /**
  * Register cache-safe definitions while preserving explicit host overrides.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final class VoiceMessageServiceProvider extends ServiceProvider
 {
     /**

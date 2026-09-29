@@ -18,7 +18,7 @@ use Chatom\Members\Data\MuteMember;
 use Chatom\Members\Data\RemoveMember;
 use Chatom\Members\Data\UnmuteMember;
 use Chatom\Members\Internal\Views\MemberViewMapper;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceRegistry;
 
 final readonly class MembersApi implements Members
 {

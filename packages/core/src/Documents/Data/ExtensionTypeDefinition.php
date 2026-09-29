@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Data;
 
+use Chatom\Attributes\Spi;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\MessageNodePayload;
 use Chatom\Documents\Exceptions\InvalidExtensionDefinitionException;
@@ -21,6 +22,7 @@ use Illuminate\Database\Eloquent\Model;
  * The slug format (`vendor.kind`) and the enum-ish fields are guarded at
  * construction so a malformed definition fails fast at boot.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final readonly class ExtensionTypeDefinition
 {
     /**

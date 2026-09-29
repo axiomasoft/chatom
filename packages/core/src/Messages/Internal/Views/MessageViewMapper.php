@@ -11,7 +11,7 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\ResolvedExtension;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageView;
-use Chatom\Messages\MessageExtensionResolver;
+use Chatom\Messages\Internal\MessageExtensionResolver;
 use Chatom\Messages\Models\Message;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Reactions\Internal\Views\ReactionViewMapper;

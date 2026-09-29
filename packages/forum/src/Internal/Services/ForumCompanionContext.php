@@ -7,8 +7,9 @@ namespace Chatom\Forum\Internal\Services;
 use Chatom\Configuration\Exceptions\FrozenDefinitionException;
 use Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 
 /**
  * Forum sidecar tables are one physical set per connection, bound to the
@@ -18,11 +19,11 @@ use Chatom\Spaces\SpaceRegistry;
  */
 final class ForumCompanionContext
 {
-    public function __construct(private readonly ?SpaceRegistry $registry = null) {}
+    public function __construct(private readonly ?SpaceDefinitions $registry = null) {}
 
     public function space(): Space
     {
-        return ($this->registry ?? app(SpaceRegistry::class))->get((string) config('chatom-forum.space', 'forum'));
+        return ($this->registry ?? app(SpaceDefinitions::class))->get(SpaceId::from((string) config('chatom-forum.space', 'forum')));
     }
 
     /**

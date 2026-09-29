@@ -8,19 +8,20 @@ use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Contracts\MessagePipe;
+use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Exceptions\InvalidPipelineException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Messages\Internal\Pipeline\AuthorizeSender;
+use Chatom\Messages\Internal\Pipeline\PersistMessage;
 use Chatom\Messages\Internal\Pipeline\SendMessagePipeline;
+use Chatom\Messages\Internal\Pipeline\ValidateContent;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
-use Chatom\Messages\Pipeline\AuthorizeSender;
-use Chatom\Messages\Pipeline\PersistMessage;
-use Chatom\Messages\Pipeline\ValidateContent;
 use Chatom\Spaces\ChatSpaceProvider;
-use Chatom\Spaces\DefaultSpaceProvider;
 use Chatom\Spaces\Exceptions\SharedStorageException;
+use Chatom\Spaces\Internal\DefaultSpaceProvider;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -176,8 +177,10 @@ final class RegCh001NestedSendPipe implements MessagePipe
 
     public static ?Message $inner = null;
 
-    public function handle(SendMessageInput $data, Closure $next): mixed
+    public function handle(MessagePipeData $data, Closure $next): mixed
     {
+        $data = SendMessageInput::fromPipe($data);
+
         if (self::$armed) {
             self::$armed = false;
             self::$inner = app(MessageService::class)->send(new SendMessageInput(
@@ -196,7 +199,7 @@ final class RegCh004RecordingPipe implements MessagePipe
 {
     public static bool $ran = false;
 
-    public function handle(SendMessageInput $data, Closure $next): mixed
+    public function handle(MessagePipeData $data, Closure $next): mixed
     {
         self::$ran = true;
 

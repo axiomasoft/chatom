@@ -4,7 +4,9 @@
     "types": {
         "Chatom\\Presence\\PresenceServiceProvider": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],

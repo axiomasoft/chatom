@@ -22,8 +22,8 @@ use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Data\QueryChannelsInput;
 use Chatom\Channels\Internal\Views\ChannelViewMapper;
 use Chatom\Channels\Models\Channel;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 use Chatom\Support\Data\Page;
 use Chatom\Support\Internal\Views\PageMapper;
 

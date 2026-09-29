@@ -4,9 +4,10 @@
     "types": {
         "Chatom\\Poll\\Data\\PollData": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
             "modifiers": [
-                "final",
                 "readonly"
             ],
             "implements": [
@@ -33,7 +34,8 @@
         },
         "Chatom\\Poll\\Data\\PollOption": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "api",
+            "since": "1.0",
             "modifiers": [
                 "final",
                 "readonly"
@@ -48,39 +50,11 @@
                 "toArray": "toArray(): array"
             }
         },
-        "Chatom\\Poll\\Models\\PollExtension": {
-            "kind": "class",
-            "layer": "unclassified",
-            "modifiers": [
-                "final"
-            ],
-            "extends": "Illuminate\\Database\\Eloquent\\Model",
-            "implements": [
-                "ArrayAccess",
-                "Illuminate\\Contracts\\Broadcasting\\HasBroadcastChannel",
-                "Illuminate\\Contracts\\Queue\\QueueableEntity",
-                "Illuminate\\Contracts\\Routing\\UrlRoutable",
-                "Illuminate\\Contracts\\Support\\Arrayable",
-                "Illuminate\\Contracts\\Support\\CanBeEscapedWhenCastToString",
-                "Illuminate\\Contracts\\Support\\Jsonable",
-                "JsonSerializable",
-                "Stringable"
-            ],
-            "constants": {
-                "TABLE": "'chatom_poll_extensions'"
-            },
-            "methods": {
-                "bootHasChatomKey": "static bootHasChatomKey(): void",
-                "getConnectionName": "getConnectionName(): ?string",
-                "getTable": "getTable(): string",
-                "initializeHasChatomKey": "initializeHasChatomKey(): void",
-                "message": "message(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
-                "votes": "votes(): \\Illuminate\\Database\\Eloquent\\Relations\\HasMany"
-            }
-        },
         "Chatom\\Poll\\PollServiceProvider": {
             "kind": "class",
-            "layer": "unclassified",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
             "modifiers": [
                 "final"
             ],

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\AutoIncrementIds;
 use Chatom\Schema\Contracts\IdStrategy;
-use Chatom\Schema\UlidIds;
-use Chatom\Schema\Uuid7Ids;
+use Chatom\Schema\Internal\AutoIncrementIds;
+use Chatom\Schema\Internal\UlidIds;
+use Chatom\Schema\Internal\Uuid7Ids;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 

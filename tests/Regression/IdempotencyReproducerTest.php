@@ -12,7 +12,7 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
-use Chatom\Outbox\Models\OutboxMessage;
+use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Testkit\Internal\Services\ConcurrencyScenario;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;

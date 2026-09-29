@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\Internal\Schema\AttachmentStagingSchema;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration

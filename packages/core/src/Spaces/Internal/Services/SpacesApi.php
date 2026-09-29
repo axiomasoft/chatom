@@ -7,8 +7,8 @@ namespace Chatom\Spaces\Internal\Services;
 use Chatom\Spaces\Contracts\Spaces;
 use Chatom\Spaces\Data\FindSpace;
 use Chatom\Spaces\Data\SpaceView;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Internal\Views\SpaceViewMapper;
-use Chatom\Spaces\SpaceRegistry;
 
 final readonly class SpacesApi implements Spaces
 {

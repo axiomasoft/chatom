@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Poll\Internal\Repair;
 
 use Chatom\Poll\Internal\Models\PollVote;
-use Chatom\Poll\Models\PollExtension;
+use Chatom\Poll\Models\Internal\PollExtension;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;

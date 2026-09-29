@@ -9,7 +9,7 @@ use Chatom\Presence\Internal\Drivers\CachePresenceStore;
 use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
 use Chatom\Schema\IdStrategyResolver;
 use Chatom\Spaces\Internal\Services\SpaceTableResolver;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceRegistry;
 
 /*
 |--------------------------------------------------------------------------

@@ -8,16 +8,17 @@ use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Internal\Http\Requests\UploadAttachmentRequest;
 use Chatom\Attachments\Internal\Http\Resources\AttachmentResource;
 use Chatom\Attachments\Internal\Services\AttachmentService;
-use Chatom\Authorization\Policies\SpacePolicyResolver;
-use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Authorization\Contracts\ChannelPolicies;
+use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
-use Chatom\Http\Controllers\Controller;
+use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Chatom\Spaces\Contracts\Spaces;
 use Chatom\Spaces\Data\FindSpace;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controller as HttpController;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
@@ -28,12 +29,14 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  * StorageDriver) and return its metadata. No Eloquent calls and no storage logic
  * live here.
  */
-final class AttachmentController extends Controller
+final class AttachmentController extends HttpController
 {
+    use ResolvesChatomHttp;
+
     public function __construct(
-        private readonly ChannelRepository $channels,
+        private readonly ChannelLookup $channels,
         private readonly Spaces $spaces,
-        private readonly SpacePolicyResolver $policies,
+        private readonly ChannelPolicies $policies,
         private readonly AttachmentService $attachments,
     ) {}
 

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Telemetry\Enums;
 
+use Chatom\Attributes\Spi;
+
 /**
  * Closed outcome labels for command, delivery, and recovery signals.
  *
  * @api
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 enum MetricOutcome: string
 {
     case Created = 'created';

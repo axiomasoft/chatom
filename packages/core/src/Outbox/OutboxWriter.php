@@ -4,21 +4,24 @@ declare(strict_types=1);
 
 namespace Chatom\Outbox;
 
+use Chatom\Attributes\Spi;
 use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\Data\OutboxStageResult;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Plugins\LegacyRegistration;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Support\Str;
 use RuntimeException;
 
 /** Stages and consumes events atomically on the space connection. */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final readonly class OutboxWriter implements OutboundEventSink
 {
-    public function __construct(private SpaceRegistry $spaces) {}
+    public function __construct(private SpaceDefinitions $spaces) {}
 
     /** @param array<string, mixed> $payload */
     public function dispatch(OutboxEvent $event, array $payload, ?string $space = null): void
@@ -26,7 +29,7 @@ final readonly class OutboxWriter implements OutboundEventSink
         $eventId = is_string($payload['event_id'] ?? null) && $payload['event_id'] !== ''
             ? $payload['event_id'] : (string) Str::uuid7();
         $topic = isset($payload['channel_id']) ? (string) $payload['channel_id'] : null;
-        $this->stage($this->spaces->get($space ?? 'default'), $event->value, $eventId, $payload, $topic);
+        $this->stage($this->spaces->get(SpaceId::from($space ?? 'default')), $event->value, $eventId, $payload, $topic);
     }
 
     /** @param array<string, mixed> $payload */

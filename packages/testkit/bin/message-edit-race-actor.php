@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\ChatomServiceProvider;
-use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Exceptions\MessageTransitionException;
+use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Internal\Services\MessageService;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;

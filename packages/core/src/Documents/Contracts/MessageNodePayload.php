@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Contracts;
 
+use Chatom\Attributes\Spi;
+
 /**
  * The typed input contract for an extension node's `data` payload (ADR, Part A1).
  * Every extension-node ships a `final readonly` payload implementing this — the
@@ -20,6 +22,7 @@ namespace Chatom\Documents\Contracts;
  * SEPARATE from this payload shape: the payload describes content, the handler
  * describes interaction.
  */
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 interface MessageNodePayload
 {
     /**

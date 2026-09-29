@@ -6,7 +6,7 @@ namespace Chatom\Mentions\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Configuration\Config;
-use Chatom\Mentions\Contracts\MentionRepository;
+use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 

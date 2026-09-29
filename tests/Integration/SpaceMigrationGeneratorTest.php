@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Chatom\Spaces\Internal\Services\SpaceMigrationGenerator;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Schema;

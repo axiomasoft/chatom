@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Http\Controllers;
 
-use Chatom\Http\Controllers\Controller;
 use Chatom\Http\Internal\Contract\HistoryCursor;
 use Chatom\Http\Internal\Contract\HttpError;
-use Chatom\Messages\Data\RecoveryRequest;
+use Chatom\Http\Internal\Controllers\Controller;
+use Chatom\Messages\Internal\Data\RecoveryRequest;
 use Chatom\Messages\Internal\Services\RecoveryService;
-use Chatom\Operations\Internal\Pipeline\OperationContext;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Cursor;

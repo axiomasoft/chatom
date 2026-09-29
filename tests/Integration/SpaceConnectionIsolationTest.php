@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Attachments\Models\Attachment;
-use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
+use Chatom\Channels\Internal\Models\DefaultChannel;
 use Chatom\Channels\Models\Channel;
 use Chatom\Forum\ForumSpaceProvider;
 use Chatom\Forum\Internal\Models\ForumChannel;
@@ -13,17 +14,19 @@ use Chatom\Forum\Internal\Schema\ForumModerationTables;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Internal\Models\DefaultChannelMember;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Messages\Internal\Models\DefaultMessage;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
-use Chatom\Schema\SpaceTablesBuilder;
+use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Exceptions\MixedConnectionException;
 use Chatom\Spaces\Exceptions\UnknownSpaceConnectionException;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -286,9 +289,9 @@ it('rejects a model that would write on a different connection than the space', 
         ->connection('space_alpha')
         ->channelType('messaging')
         ->models([
-            'channel' => Channel::class,
-            'member' => ChannelMember::class,
-            'message' => Message::class,
+            'channel' => DefaultChannel::class,
+            'member' => DefaultChannelMember::class,
+            'message' => DefaultMessage::class,
         ]);
 
     $registry = new SpaceRegistry;

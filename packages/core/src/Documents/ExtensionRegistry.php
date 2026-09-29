@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Documents;
 
+use Chatom\Attributes\Spi;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\Exceptions\DuplicateExtensionException;
 use Chatom\Documents\Exceptions\UnknownExtensionException;
+use Chatom\Documents\Internal\ExtensionPresets;
 
 /**
  * In-memory registry of extension-type definitions (ADR, Part A1), mirroring
@@ -25,6 +27,7 @@ use Chatom\Documents\Exceptions\UnknownExtensionException;
  * The registry doubles as the node-schema allowlist (Part A2): the DocumentValidator
  * consults has()/get() so a document may only carry registered extension slugs.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final class ExtensionRegistry
 {
     /**

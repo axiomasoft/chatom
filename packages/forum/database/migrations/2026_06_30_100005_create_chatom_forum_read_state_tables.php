@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Chatom\Forum\Internal\Schema\ForumReadStateTables;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Database\Migrations\Migration;
 
 /**

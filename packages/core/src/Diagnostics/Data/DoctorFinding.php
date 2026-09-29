@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Diagnostics\Data;
 
+use Chatom\Attributes\Spi;
+
 /**
  * One doctor finding (D25 E-DOCTOR). Severity is closed: error|warning|info.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final readonly class DoctorFinding
 {
     public function __construct(

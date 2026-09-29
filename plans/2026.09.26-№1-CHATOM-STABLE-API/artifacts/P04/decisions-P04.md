@@ -48,3 +48,33 @@
 - **Fork:** forum and search controllers already select model pages; typed MessageResource now requires MessageView. Importing core Internal mappers adds a forbidden package crossing, while repeated public find calls add N+1.
 - **Choice:** add bounded `FindMessages` and Application API `Messages::findMany`, sharing the existing mapper with history/find and retaining explicit space isolation. Absent ids are omitted; duplicate ids collapse; returned views follow request order. The query is bounded to 1000 ids and carries no models. FindMessage and FindMessages default to full contributions; an explicit includeContributions=false preserves nested/forum reads that previously omitted unloaded attachments. Controllers retain their authorized paginator and batch-resolve its visible ids through this public API. An internal projected paginator captures the source primitive next/previous cursors before rows become views; it holds no source models.
 - **Criterion:** no new companion-to-Internal import, one batch message query plus one query per contribution/extension kind, unchanged REST pagination and Golden output. No new HTTP endpoint or client API.
+
+## D-P04-X09 — service providers are Spi CALL
+
+- **Fork:** the proposal marks package service providers `#[Api]`, but each one extends `Illuminate\Support\ServiceProvider`. An Api signature may name `Illuminate\Contracts` only, so the marker cannot stay Api.
+- **Choice:** mark the eleven providers `#[Spi(CALL)]`. Spi may name the framework base. They stay final and are registered from `bootstrap/providers.php`.
+- **Criterion:** `ApiSurface` reports no R5 on those providers, and Laravel still boots them as service providers.
+
+## D-P04-X10 — capability enums stay on the application API
+
+- **Fork:** the proposal marks `Capability` and `CapabilityState` `#[Spi(CALL)]`, but `CapabilityAbsentException` is already `#[Api]` and names both enums. An Api signature cannot name Spi.
+- **Choice:** mark both enums `#[Api]`. Spi, including `Capabilities`, may still name them.
+- **Criterion:** the exception signature and the capabilities port both classify clean.
+
+## D-P04-X11 — Spi implementors are not Api
+
+- **Fork:** `ForumSpaceProvider`, `PollData`, `VoiceMessageData`, and `FakeAttachmentProbe` were proposed as Api, but they extend or implement an Spi type. An Api type cannot name Spi.
+- **Choice:** mark them `#[Spi(IMPLEMENT)]` and leave the classes open to extension.
+- **Criterion:** each type classifies as spi-implement and names only types that layer allows.
+
+## D-P04-X12 — ProvidesErrorCode stays deleted
+
+- **Fork:** the proposal still lists `ProvidesErrorCode` as Spi IMPLEMENT. P04.2 already removed it (D-P04-07) and no consumer remains.
+- **Choice:** do not restore the interface.
+- **Criterion:** crosscheck reports the type gone, and no package references it.
+
+## D-P04-X13 — outbox stage result is a call Spi
+
+- **Fork:** `OutboxStageResult` was proposed internalize ("no external consumer"), but `WebhookDispatcher` calls `OutboxWriter::stage()` and reads `status` and `replayed`. A public Spi method cannot return an Internal type.
+- **Choice:** keep `Outbox\Data\OutboxStageResult` as `#[Spi(CALL)]`. `OutboxWriter` is the same layer and returns it.
+- **Criterion:** webhooks stage an event without importing a core Internal type, and the result fields stay `eventId`, `status`, `replayed`, and `consumers`.

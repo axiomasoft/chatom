@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Subscriptions\Internal\Persistence;
 
-use Chatom\Forum\Subscriptions\Enums\ForumSubscriptionTarget;
+use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
 use Illuminate\Database\Eloquent\Collection;
 

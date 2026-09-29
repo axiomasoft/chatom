@@ -7,10 +7,11 @@ namespace Chatom\Webhooks\Internal\Services;
 use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Webhooks\Enums\DeliveryScope;
-use Chatom\Webhooks\Models\WebhookEndpoint;
-use Chatom\Webhooks\WebhooksConfig;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Webhooks\Enums\Internal\DeliveryScope;
+use Chatom\Webhooks\Internal\WebhooksConfig;
+use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use DateTimeImmutable;
 use InvalidArgumentException;
 
@@ -51,7 +52,7 @@ final class EndpointAudience
         );
         $this->assertUrl(url: $url, allowPrivate: $allowPrivateNetwork && $scope === DeliveryScope::TrustedGlobal);
 
-        $storageSpace = app(SpaceRegistry::class)->get($space ?? 'default');
+        $storageSpace = app(SpaceDefinitions::class)->get(SpaceId::from($space ?? 'default'));
 
         $endpoint = WebhookStorage::endpoint($storageSpace)->newQuery()->create([
             'url' => $url,

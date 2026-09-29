@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces\Internal\Services;
 
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceRegistry;
 
 /**
  * Resolves a physical table name for a (space, base entity) pair by delegating

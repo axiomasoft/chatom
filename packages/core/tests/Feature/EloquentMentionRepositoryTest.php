@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Carbon\CarbonInterface;
 use Chatom\Channels\Models\Channel;
-use Chatom\Mentions\Contracts\MentionRepository;
+use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;

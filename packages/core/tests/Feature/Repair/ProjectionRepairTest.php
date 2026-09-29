@@ -9,7 +9,7 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
-use Chatom\Messages\Enums\PositionSource;
+use Chatom\Messages\Internal\Enums\PositionSource;
 use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Repair\Data\RepairManifest;

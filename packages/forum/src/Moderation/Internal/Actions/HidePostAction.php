@@ -9,17 +9,18 @@ use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Errors\Enums\ErrorCode;
-use Chatom\Forum\Moderation\Data\HidePostCommand;
+use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumModerationStoreRepository;
 use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
-use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Messages\Contracts\MessageTransitions;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
@@ -45,10 +46,10 @@ use Illuminate\Validation\ValidationException;
 final readonly class HidePostAction
 {
     public function __construct(
-        private MessageRepository $messages,
+        private MessageTransitions $messages,
         private ForumModerationStoreRepository $audit,
         private ForumFlagStoreRepository $flags,
-        private SpaceRegistry $spaces,
+        private SpaceDefinitions $spaces,
         private ForumModerationAuthorization $authorization,
         private AuditRecorder $recorder,
     ) {}
@@ -58,16 +59,16 @@ final readonly class HidePostAction
         $messageId = (string) $command->message->getKey();
         $channelId = (string) $command->message->getAttribute('channel_id');
         $actorId = (string) $command->actor->getChatomId();
-        $space = $this->spaces->get($this->spaceOf($command->message));
+        $space = $this->spaces->get(SpaceId::from($this->spaceOf($command->message)));
 
-        $message = SpaceTransaction::run($space, function () use (
+        $message = app(SpaceTransactions::class)->run(SpaceId::from(($space)->getId()), function () use (
             $command,
             $channelId,
             $messageId,
             $actorId,
             $space,
         ): Message {
-            $context = $this->messages->lockMessageTransition(
+            $context = $this->messages->lock(
                 channelId: $channelId,
                 messageId: $messageId,
                 space: $space->getId(),
@@ -92,16 +93,16 @@ final readonly class HidePostAction
                 ]);
             }
 
-            $result = $this->messages->transitionMessageUpdate(
+            $result = $this->messages->update(
                 context: $context,
                 attributes: ['status' => MessageStatus::Hidden->value],
                 expectedRevision: $command->expectedRevision,
             );
 
-            if (ErrorCode::tryFrom($result->code->value) !== null) {
+            if (ErrorCode::tryFrom($result->code) !== null) {
                 $exception = MessageTransitionException::fromOutcome(
-                    outcome: $result->code->value,
-                    message: "Hide for message [{$messageId}] was rejected [{$result->code->value}].",
+                    outcome: $result->code,
+                    message: "Hide for message [{$messageId}] was rejected [{$result->code}].",
                 );
 
                 if ($exception->is(ErrorCode::StaleRevision) || $exception->is(ErrorCode::InvalidIntent)) {
@@ -116,7 +117,7 @@ final readonly class HidePostAction
                 );
             }
 
-            if ($result->code->value === 'created') {
+            if ($result->code === 'created') {
                 $this->audit->record(
                     messageId: $messageId,
                     action: ForumModerationAction::ACTION_HIDE,

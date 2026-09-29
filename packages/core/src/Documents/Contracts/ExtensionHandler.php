@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Documents\Contracts;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Attributes\Spi;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -25,6 +26,7 @@ use Illuminate\Database\Eloquent\Model;
  * returns the actor's projected state (e.g. {voted, tally}) so the caller can
  * reconcile an optimistic UI against the server truth.
  */
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 interface ExtensionHandler
 {
     /**

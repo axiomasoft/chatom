@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Console;
 
 use Chatom\Messages\Internal\Actions\BackfillMessagePositions;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Console\Command;
 
 /**

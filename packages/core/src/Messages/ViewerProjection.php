@@ -5,16 +5,17 @@ declare(strict_types=1);
 namespace Chatom\Messages;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Authorization\SenderAuthorization;
-use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Attributes\Spi;
+use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
-use Chatom\Reactions\Contracts\ReactionRepository;
+use Chatom\Reactions\Internal\Contracts\ReactionRepository;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -37,15 +38,28 @@ use Illuminate\Contracts\Container\Container;
  * instance ids of its kind. A 50-message page costs one reaction query plus one
  * query per distinct stateful kind on the page — never one per message or per node.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final readonly class ViewerProjection
 {
     public function __construct(
-        private ReactionRepository $reactions,
         private ExtensionRegistry $nodes,
         private Container $container,
-        private ChannelRepository $channels,
-        private SenderAuthorization $authorization,
     ) {}
+
+    private function reactions(): ReactionRepository
+    {
+        return $this->container->make(ReactionRepository::class);
+    }
+
+    private function channels(): ChannelRepository
+    {
+        return $this->container->make(ChannelRepository::class);
+    }
+
+    private function authorization(): SenderAuthorization
+    {
+        return $this->container->make(SenderAuthorization::class);
+    }
 
     /**
      * Build the per-message `viewer_state` overlay for the whole page, keyed by
@@ -71,7 +85,7 @@ final readonly class ViewerProjection
         $viewerId = (string) $viewer->getChatomId();
         $messageIds = array_keys($messages);
 
-        $ownReactions = $this->reactions->ownReactionsForViewer(
+        $ownReactions = $this->reactions()->ownReactionsForViewer(
             messageIds: $messageIds,
             userId: $viewerId,
             space: $space,
@@ -122,7 +136,7 @@ final readonly class ViewerProjection
             return null;
         }
 
-        return $this->channels->memberOf(
+        return $this->channels()->memberOf(
             channelId: $channelId,
             userId: $viewerId,
             space: $space,
@@ -228,7 +242,7 @@ final readonly class ViewerProjection
             return [];
         }
 
-        $channel = $this->channels->find(id: $channelId, space: $space);
+        $channel = $this->channels()->find(id: $channelId, space: $space);
 
         if (! $channel instanceof Channel) {
             return [];
@@ -243,7 +257,7 @@ final readonly class ViewerProjection
 
             // Mirrors MessagePolicy::update(): edit requires ownership AND the
             // EditOwnMessage grant for the member's role.
-            $canEdit = $owns && $this->authorization->allows(
+            $canEdit = $owns && $this->authorization()->allows(
                 member: $member,
                 action: ChannelAction::EditOwnMessage,
                 channelType: $channelType,
@@ -251,7 +265,7 @@ final readonly class ViewerProjection
 
             // Mirrors MessagePolicy::delete(): the owner needs DeleteOwnMessage, a
             // non-owner needs DeleteAnyMessage (moderation).
-            $canDelete = $this->authorization->allows(
+            $canDelete = $this->authorization()->allows(
                 member: $member,
                 action: $owns ? ChannelAction::DeleteOwnMessage : ChannelAction::DeleteAnyMessage,
                 channelType: $channelType,

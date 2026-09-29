@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Internal\Services;
 
-use Chatom\Capabilities\CapabilityRegistry;
+use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
@@ -15,8 +15,8 @@ use Chatom\Operations\Internal\Services\FingerprintVersions;
 use Chatom\Schema\Contracts\IdStrategy;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Exceptions\SharedStorageException;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 
 /**
  * Pure config → RuntimeDefinitions compiler (D05/D06). No database, no network,
@@ -361,16 +361,16 @@ final class ConfigurationCompiler
         $out = [];
 
         foreach ($spaces as $id => $space) {
-            $storage = $space->storage();
+            $storage = $space->storageIdentity();
             $out[$id] = [
                 'alias_of' => $space->aliasOfId(),
                 'channel_type' => $space->channelTypeKey(),
-                'connection' => $storage->connection,
+                'connection' => $storage['connection'],
                 'id_strategy' => $space->idStrategyKey(),
                 'tables' => [
-                    'channels' => $storage->channels,
-                    'members' => $storage->members,
-                    'messages' => $storage->messages,
+                    'channels' => $storage['channels'],
+                    'members' => $storage['members'],
+                    'messages' => $storage['messages'],
                 ],
             ];
         }

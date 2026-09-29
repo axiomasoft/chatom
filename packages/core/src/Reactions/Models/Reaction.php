@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Reactions\Models;
 
+use Chatom\Attributes\Spi;
 use Chatom\Configuration\Config;
 use Chatom\Messages\Models\Message;
 use Chatom\Support\Models\Concerns\HasChatomKey;
+use Chatom\Support\Models\Concerns\ResolvesConfiguredModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -21,9 +23,11 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
-class Reaction extends Model
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+abstract class Reaction extends Model
 {
     use HasChatomKey;
+    use ResolvesConfiguredModel;
 
     public const UPDATED_AT = null;
 
@@ -34,6 +38,14 @@ class Reaction extends Model
      * space, where getTable() resolves through Support\Config.
      */
     protected string $chatomEntity = 'reactions';
+
+    protected static function configuredModelClass(): string
+    {
+        $class = Config::model('reaction');
+        assert(is_a($class, self::class, true));
+
+        return $class;
+    }
 
     public function getTable(): string
     {

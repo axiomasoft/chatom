@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Persistence;
 
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Pagination\CursorPaginator;
 
 /**
@@ -20,7 +21,7 @@ use Illuminate\Pagination\CursorPaginator;
 final readonly class ForumFlagReadRepository
 {
     public function __construct(
-        private SpaceRegistry $spaces,
+        private SpaceDefinitions $spaces,
     ) {}
 
     /**
@@ -38,7 +39,7 @@ final readonly class ForumFlagReadRepository
      *
      * The topic scope is a JOIN onto the space's messages table on message_id filtered by
      * messages.channel_id — NOT a first-page id list — so a flag on an OLDER post (page 2+)
-     * surfaces too. The messages table is resolved through the SpaceRegistry (never a
+     * surfaces too. The messages table is resolved through the SpaceDefinitions (never a
      * hardcoded name) so it honours the per-space schema.
      *
      * Cursor-only and cursor-safe: the ordering key stays on the flags table's OWN real
@@ -115,13 +116,13 @@ final readonly class ForumFlagReadRepository
 
     /**
      * The physical name of the forum space's messages table, resolved through the
-     * SpaceRegistry (config('chatom-forum.space')) — the SINGLE source shared with the provider,
+     * SpaceDefinitions (config('chatom-forum.space')) — the SINGLE source shared with the provider,
      * the per-space models and the side-table migrations, never a hardcoded name.
      */
     private function messagesTable(): string
     {
         return $this->spaces
-            ->get((string) config('chatom-forum.space', 'forum'))
+            ->get(SpaceId::from((string) config('chatom-forum.space', 'forum')))
             ->table('messages');
     }
 }

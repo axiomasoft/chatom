@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Pins\Internal\Services;
 
 use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
-use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
+use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Pins\Contracts\Pins;
 use Chatom\Pins\Data\ListPins;
 use Chatom\Pins\Data\PinMessage;

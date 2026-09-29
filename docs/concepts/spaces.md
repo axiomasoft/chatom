@@ -60,7 +60,7 @@ final class CrmTasksChatSpace extends ChatSpaceProvider
     App\Chatom\Spaces\CrmTasksChatSpace::class,
 ],
 
-'default_space' => Chatom\Spaces\DefaultSpaceProvider::class,
+'default_space' => Chatom\Spaces\Internal\DefaultSpaceProvider::class,
 ```
 
 The `default_space` is registered **first**, so an explicit space may override the `default` id if it chooses to. Unknown space ids throw `UnknownSpaceException`.
@@ -255,7 +255,7 @@ A space thus extends or rewrites the core send steps without patching the packag
 $space
     ->pipeline([                       // replace the base steps
         \App\Chatom\Pipes\NormalizeBody::class,
-        \Chatom\Messages\Pipeline\PersistMessage::class,
+        \Chatom\Messages\Internal\Pipeline\PersistMessage::class,
     ])
     ->pipes([                          // append on top
         \App\Chatom\Pipes\StampTaskId::class,
@@ -417,7 +417,7 @@ Chatom::spaces()->all(); // list<SpaceView>
 
 ## The default space
 
-`Chatom\Spaces\DefaultSpaceProvider` is shipped and registered on every install:
+`Chatom\Spaces\Internal\DefaultSpaceProvider` is shipped and registered on every install:
 
 ```php
 final class DefaultSpaceProvider extends ChatSpaceProvider

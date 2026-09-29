@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Authorization\SenderAuthorization;
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Authorization\Contracts\Authorizer;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
-use Chatom\Members\Models\ChannelMember;
+use Chatom\Spaces\Data\SpaceId;
 
 /**
  * Read-only evaluator for the two forum moderation gates, both flowing through the SAME
@@ -32,7 +34,8 @@ use Chatom\Members\Models\ChannelMember;
 final readonly class ForumModerationAuthorization
 {
     public function __construct(
-        private SenderAuthorization $sender,
+        private Authorizer $authorization,
+        private ActorDirectory $actors,
     ) {}
 
     /**
@@ -42,7 +45,11 @@ final readonly class ForumModerationAuthorization
      */
     public function canFlag(Channel $channel, Actor $actor): bool
     {
-        return $this->memberOf($channel, $actor) !== null;
+        return $this->authorization->memberOf(
+            ChannelId::from((string) $channel->getKey()),
+            $this->actors->refOf($actor),
+            $this->spaceId($channel),
+        ) !== null;
     }
 
     /**
@@ -53,30 +60,19 @@ final readonly class ForumModerationAuthorization
      */
     public function canModerate(Channel $channel, Actor $actor): bool
     {
-        $member = $this->memberOf($channel, $actor);
-
-        if ($member === null) {
-            return false;
-        }
-
-        return $this->sender->allows(
-            member: $member,
-            action: ChannelAction::DeleteAnyMessage,
-            channelType: (string) $channel->getAttribute('type'),
+        return $this->authorization->can(
+            $this->actors->refOf($actor),
+            ChannelAction::DeleteAnyMessage,
+            ChannelId::from((string) $channel->getKey()),
+            $this->spaceId($channel),
         );
     }
 
-    /**
-     * The acting actor's ChannelMember seat on $channel, resolved on the RIGHT per-space
-     * roster, or null when they are not a member.
-     */
-    private function memberOf(Channel $channel, Actor $actor): ?ChannelMember
+    private function spaceId(Channel $channel): ?SpaceId
     {
-        return $this->sender->memberOf(
-            channelId: (string) $channel->getKey(),
-            userId: $actor->getChatomId(),
-            space: $this->spaceOf($channel),
-        );
+        $space = $this->spaceOf($channel);
+
+        return $space === null || $space === '' ? null : SpaceId::from($space);
     }
 
     /**

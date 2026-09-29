@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Chatom\Repair\Data;
 
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Attributes\Spi;
 use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
  * Finite space + projection + id range. Apply is refused when ids are empty.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final readonly class RepairScope
 {
     /**

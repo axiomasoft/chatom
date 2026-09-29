@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Forum\Votes\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Authorization\SenderAuthorization;
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Authorization\Contracts\Authorizer;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
+use Chatom\Spaces\Data\SpaceId;
 
 /**
  * Read-only evaluator for the forum vote gate. Voting on a post requires channel
@@ -30,7 +33,8 @@ use Chatom\Channels\Models\Channel;
 final readonly class ForumVoteAuthorization
 {
     public function __construct(
-        private SenderAuthorization $sender,
+        private Authorizer $authorization,
+        private ActorDirectory $actors,
     ) {}
 
     /**
@@ -40,20 +44,19 @@ final readonly class ForumVoteAuthorization
      */
     public function canVote(Channel $channel, Actor $actor): bool
     {
-        $member = $this->sender->memberOf(
-            channelId: (string) $channel->getKey(),
-            userId: $actor->getChatomId(),
-            space: $this->spaceOf($channel),
+        return $this->authorization->can(
+            $this->actors->refOf($actor),
+            ChannelAction::InteractWithExtension,
+            ChannelId::from((string) $channel->getKey()),
+            $this->spaceId($channel),
         );
+    }
 
-        if ($member === null) {
-            return false;
-        }
+    private function spaceId(Channel $channel): ?SpaceId
+    {
+        $space = $this->spaceOf($channel);
 
-        return $this->sender->canInteract(
-            member: $member,
-            channelType: (string) $channel->getAttribute('type'),
-        );
+        return $space === null || $space === '' ? null : SpaceId::from($space);
     }
 
     /**

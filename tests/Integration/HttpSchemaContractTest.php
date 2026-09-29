@@ -7,7 +7,7 @@ use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Http\Resources\ChannelResource;
 use Chatom\Channels\Internal\Services\ChannelService;
-use Chatom\Http\Contract\ContractFiles;
+use Chatom\Http\Internal\Contract\ContractFiles;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Testkit\ContractSchema;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;

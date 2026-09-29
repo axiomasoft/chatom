@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Schema;
 
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Schema\Builder;
 
@@ -14,9 +15,9 @@ final class ForumSchemaConnection
 {
     public static function connection(): Connection
     {
-        $space = app(SpaceRegistry::class)->get((string) config('chatom-forum.space', 'forum'));
+        $space = app(SpaceDefinitions::class)->get(SpaceId::from((string) config('chatom-forum.space', 'forum')));
 
-        return SpaceTransaction::connection($space);
+        return app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
     }
 
     public static function schema(): Builder

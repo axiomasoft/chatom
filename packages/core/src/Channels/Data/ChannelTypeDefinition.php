@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Data;
 
+use Chatom\Attributes\Spi;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Members\Enums\MemberRole;
 
@@ -16,6 +17,7 @@ use Chatom\Members\Enums\MemberRole;
  * Strictly orthogonal to a Space (ADR-006/F1): a space references a type, it
  * does not absorb this configuration.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final readonly class ChannelTypeDefinition
 {
     /**

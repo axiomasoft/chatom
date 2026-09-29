@@ -3,12 +3,13 @@
 declare(strict_types=1);
 
 use Chatom\Channels\Models\Channel;
+use Chatom\Messages\Internal\Models\DefaultMessage;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\DefaultSpaceProvider;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
+use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\Services\SpaceTableResolver;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 
 /*
 |--------------------------------------------------------------------------
@@ -100,7 +101,7 @@ it('prefers the space model map over the config default', function (): void {
 it('falls back to the global config model when the space has no override', function (): void {
     $space = new Space;
 
-    expect($space->model('message'))->toBe(Message::class)
+    expect($space->model('message'))->toBe(DefaultMessage::class)
         ->and($space->model('message'))->toBe(config('chatom.models.message'));
 });
 

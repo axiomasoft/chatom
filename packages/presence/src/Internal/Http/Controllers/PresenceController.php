@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Presence\Internal\Http\Controllers;
 
 use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Authorization\Policies\SpacePolicyResolver;
-use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Authorization\Contracts\ChannelPolicies;
+use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
-use Chatom\Http\Controllers\Controller;
+use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Chatom\Realtime\Contracts\Realtime;
 use Chatom\Realtime\Data\Heartbeat;
 use Chatom\Realtime\Data\OnlineIn;
@@ -18,19 +18,22 @@ use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Routing\Controller as HttpController;
 
 /**
  * Thin HTTP entry for presence (ephemeral, F10): heartbeat refreshes the actor's
  * online key through PresenceService; online lists the channel members currently
  * online. Channel lookup goes through the service; no Eloquent calls here.
  */
-final class PresenceController extends Controller
+final class PresenceController extends HttpController
 {
+    use ResolvesChatomHttp;
+
     public function __construct(
-        private readonly ChannelRepository $channels,
+        private readonly ChannelLookup $channels,
         private readonly Realtime $realtime,
         private readonly ActorDirectory $actors,
-        private readonly SpacePolicyResolver $policies,
+        private readonly ChannelPolicies $policies,
     ) {}
 
     /**

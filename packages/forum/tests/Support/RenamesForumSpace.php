@@ -7,8 +7,8 @@ namespace Chatom\Forum\Tests\Support;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Documents\ExtensionRegistry;
-use Chatom\Schema\SpaceTablesBuilder;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Spaces\Internal\SpaceRegistry;
 
 /**
  * Test helper that RENAMES the forum's own space to a dedicated custom name and rebuilds

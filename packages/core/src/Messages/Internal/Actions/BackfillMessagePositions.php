@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Actions;
 
-use Chatom\Channels\Contracts\ChannelRepository;
-use Chatom\Messages\Enums\PositionSource;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
+use Chatom\Messages\Internal\Enums\PositionSource;
+use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceTransaction;
 
 /**
  * Assigns deterministic positions to legacy rows under the channel lock (D20).

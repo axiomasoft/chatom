@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces;
 
+use Chatom\Attributes\Spi;
 use Chatom\Configuration\Exceptions\FrozenDefinitionException;
 use Chatom\Spaces\Internal\Services\SpaceStorage;
 
@@ -17,6 +18,7 @@ use Chatom\Spaces\Internal\Services\SpaceStorage;
  * Compiler input stays mutable. `materialize()` returns a frozen clone whose
  * table/model/id-strategy getters no longer read live config (D05).
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final class Space
 {
     /**
@@ -442,7 +444,22 @@ final class Space
      * Compiled connection + channel tables. Aliases must match this
      * identity; independent spaces may not.
      */
-    public function storage(): SpaceStorage
+    /**
+     * @return array{connection: string, channels: string, members: string, messages: string}
+     */
+    public function storageIdentity(): array
+    {
+        $storage = $this->storage();
+
+        return [
+            'connection' => $storage->connection,
+            'channels' => $storage->channels,
+            'members' => $storage->members,
+            'messages' => $storage->messages,
+        ];
+    }
+
+    private function storage(): SpaceStorage
     {
         return new SpaceStorage(
             connection: $this->connectionName(),

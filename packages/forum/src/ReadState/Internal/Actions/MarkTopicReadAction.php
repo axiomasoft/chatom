@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Forum\ReadState\Internal\Actions;
 
 use Chatom\Forum\Internal\Services\ForumCompanionContext;
-use Chatom\Forum\ReadState\Data\MarkTopicReadCommand;
+use Chatom\Forum\ReadState\Internal\Data\MarkTopicReadCommand;
 use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
 use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateReadRepository;
 use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateStoreRepository;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
@@ -45,7 +46,7 @@ final readonly class MarkTopicReadAction
 
         $now = Carbon::now();
 
-        return SpaceTransaction::run($this->context->space(), fn (): ForumTopicUserState => $this->store->advanceWatermark(
+        return app(SpaceTransactions::class)->run(SpaceId::from(($this->context->space())->getId()), fn (): ForumTopicUserState => $this->store->advanceWatermark(
             memberId: $memberId,
             channelId: $channelId,
             postNumber: $postNumber,

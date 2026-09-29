@@ -15,7 +15,7 @@ use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Realtime\Events\TypingStarted;
 use Chatom\Realtime\Events\TypingStopped;
 use Chatom\Spaces\Data\SpaceId;
-use Chatom\Spaces\ScopeResolver;
+use Chatom\Spaces\Internal\ScopeResolver;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 

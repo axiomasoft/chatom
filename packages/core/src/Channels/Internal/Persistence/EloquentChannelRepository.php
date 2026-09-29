@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Internal\Persistence;
 
-use Chatom\Channels\Contracts\ChannelRepository;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Internal\Data\ChannelTransitionResult;
 use Chatom\Channels\Internal\Enums\ChannelTransitionCode;
 use Chatom\Channels\Models\Channel;
@@ -17,11 +17,11 @@ use Chatom\Members\Internal\Data\MembershipTransitionResult;
 use Chatom\Members\Internal\Enums\MembershipTransitionCode;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
-use Chatom\Messages\Enums\PositionSource;
+use Chatom\Messages\Internal\Enums\PositionSource;
 use Chatom\Messages\Models\Message;
 use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceTransaction;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -147,6 +147,11 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     public function find(string $id, ?string $space = null): ?Channel
     {
         return $this->channel(space: $space)->newQuery()->find($id);
+    }
+
+    public function findIncludingTrashed(string $id, ?string $space = null): ?Channel
+    {
+        return $this->channel(space: $space)->newQuery()->withTrashed()->find($id);
     }
 
     public function paginateForUser(

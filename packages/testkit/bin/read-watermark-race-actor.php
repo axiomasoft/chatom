@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatomServiceProvider;
 use Chatom\Messages\Models\Message;
 use Chatom\ReadState\Events\MessagesRead;
 use Chatom\ReadState\Internal\Enums\ReadMarkTransitionCode;
 use Chatom\ReadState\Internal\Services\ReadReceiptService;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldPipe;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;

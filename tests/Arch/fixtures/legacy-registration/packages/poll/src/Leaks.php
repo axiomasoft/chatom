@@ -1,1 +1,3 @@
-<?php $app['config']->set('chatom.nodes', []);
+<?php
+
+$app['config']->set('chatom.nodes', []);

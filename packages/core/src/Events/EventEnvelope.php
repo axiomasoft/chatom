@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Events;
 
+use Chatom\Attributes\Spi;
 use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventKind;
 use Chatom\Events\Exceptions\UnknownEventException;
@@ -15,6 +16,7 @@ use Chatom\Events\Exceptions\UnknownEventException;
  * orders the entity. channel_position orders channel history. A recovery
  * checkpoint is never written here.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final class EventEnvelope
 {
     /** @var list<string> */

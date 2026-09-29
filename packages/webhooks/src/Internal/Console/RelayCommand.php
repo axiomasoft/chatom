@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Internal\Console;
 
 use Chatom\Outbox\OutboxRelay;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Services\WebhookStorage;
-use Chatom\Webhooks\Models\WebhookDelivery;
+use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Bus;
 
@@ -34,7 +35,7 @@ final class RelayCommand extends Command
 
     protected $description = 'Relay pending outbox events to webhook endpoints and re-dispatch due retries';
 
-    public function handle(OutboxRelay $relay, SpaceRegistry $spaces): int
+    public function handle(OutboxRelay $relay, SpaceDefinitions $spaces): int
     {
         // Re-arm due retries FIRST so this sweep only sees deliveries that were
         // already due at tick start; deliveries the relay creates below are
@@ -67,7 +68,7 @@ final class RelayCommand extends Command
      */
     private function redispatchDueRetries(Space $space): int
     {
-        $connection = SpaceTransaction::connection($space);
+        $connection = app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
 
         if (! $connection->getSchemaBuilder()->hasTable($space->table('webhook_deliveries'))) {
             return 0;

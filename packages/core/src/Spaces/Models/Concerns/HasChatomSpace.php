@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces\Models\Concerns;
 
+use Chatom\Attributes\Spi;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -42,6 +43,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $chatomSpace
  * @property string $chatomEntity
  */
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 trait HasChatomSpace
 {
     /**

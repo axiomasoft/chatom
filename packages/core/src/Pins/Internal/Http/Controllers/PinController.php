@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Pins\Internal\Http\Controllers;
 
-use Chatom\Authorization\Policies\SpacePolicyResolver;
+use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
-use Chatom\Http\Controllers\Controller;
+use Chatom\Http\Internal\Controllers\Controller;
 use Chatom\Http\Resources\CursorResourceCollection;
-use Chatom\Messages\Contracts\MessageRepository;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
+use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Models\Message;
 use Chatom\Pins\Internal\Http\Resources\PinResource;
 use Chatom\Pins\Internal\Services\PinService;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Services;
 
-use Chatom\Webhooks\Enums\DeliveryScope;
-use Chatom\Webhooks\Enums\SuppressionReason;
-use Chatom\Webhooks\Models\WebhookDelivery;
-use Chatom\Webhooks\Models\WebhookEndpoint;
+use Chatom\Webhooks\Enums\Internal\DeliveryScope;
+use Chatom\Webhooks\Enums\Internal\SuppressionReason;
+use Chatom\Webhooks\Models\Internal\WebhookDelivery;
+use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 
 /**
  * Rechecks the current endpoint before any HTTP attempt. A revision, disable,

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Enums;
 
+use Chatom\Attributes\Spi;
+
 /**
  * A grantable capability within a channel. The matrix of which MemberRole may
  * perform which ChannelAction is declared per channel type in a
  * ChannelTypeDefinition; this enum only names the actions.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 enum ChannelAction: string
 {
     case SendMessage = 'send_message';

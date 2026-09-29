@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit;
 
-use Chatom\Http\Contract\ContractFiles;
+use Chatom\Http\Internal\Contract\ContractFiles;
 use Opis\JsonSchema\Validator;
 use RuntimeException;
 

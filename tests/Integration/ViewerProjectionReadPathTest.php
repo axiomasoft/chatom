@@ -9,7 +9,6 @@ use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\ViewerProjection;
@@ -575,8 +574,8 @@ it('never persists the read overlay: reading history leaves message and member r
 
     vpSetCursor($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', $t1->copy()->addMinute());
 
-    $messagesTable = (new Message)->getTable();
-    $membersTable = (new ChannelMember)->getTable();
+    $messagesTable = (new (config('chatom.models.message')))->getTable();
+    $membersTable = (new (config('chatom.models.member')))->getTable();
 
     // Snapshot the raw storage before the read.
     $messageBefore = DB::table($messagesTable)->where('id', $message->getKey())->first();

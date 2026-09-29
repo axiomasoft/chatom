@@ -1,13 +1,28 @@
 <?php
+
 declare(strict_types=1);
+
 namespace Chatom\Tests\Fixtures\Api\Messages\Data;
+
 use Chatom\Attributes\Api;
 use Chatom\Tests\Fixtures\Api\Messages\Internal\Services\MessageService;
+
 #[Api(since: '1.0')]
 final class LeakyView
 {
-    public function service(): MessageService { return new MessageService(); }
+    public function service(): MessageService
+    {
+        return new MessageService;
+    }
+
     /** @return array{count?: list<MessageService>} */
-    public function many(): array { return []; }
-    private function hidden(): MessageService { return new MessageService(); }
+    public function many(): array
+    {
+        return [];
+    }
+
+    private function hidden(): MessageService
+    {
+        return new MessageService;
+    }
 }

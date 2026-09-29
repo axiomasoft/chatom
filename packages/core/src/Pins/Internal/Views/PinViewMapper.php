@@ -11,7 +11,7 @@ use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Pins\Data\PinView;
 use Chatom\Pins\Models\Pin;
-use Chatom\Spaces\ScopeResolver;
+use Chatom\Spaces\Internal\ScopeResolver;
 use DateTimeImmutable;
 use DateTimeInterface;
 

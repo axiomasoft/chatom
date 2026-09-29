@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum;
 
+use Chatom\Attributes\Spi;
 use Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException;
 use Chatom\Forum\Internal\Models\ForumAttachment;
 use Chatom\Forum\Internal\Models\ForumChannel;
@@ -34,11 +35,12 @@ use Chatom\Spaces\Space;
  *
  * The space name is read from config('chatom-forum.space') — the SINGLE source the provider,
  * the per-space models and the side-table migrations all share — so a host app may
- * rename it to any DEDICATED name before the SpaceRegistry is built. It must NOT be
+ * rename it to any DEDICATED name before the SpaceDefinitions is built. It must NOT be
  * 'default': the forum requires its own space, and sharing the default messenger space
  * is unsupported in v1 (rejected fail-fast below), not a silent UnknownSpaceException.
  */
-final class ForumSpaceProvider extends ChatSpaceProvider
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+class ForumSpaceProvider extends ChatSpaceProvider
 {
     public function space(Space $space): Space
     {

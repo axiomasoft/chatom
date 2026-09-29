@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Authorization\Policies;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Authorization\SenderAuthorization;
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Attributes\Spi;
+use Chatom\Authorization\Contracts\Authorizer;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
-use Chatom\Members\Models\ChannelMember;
+use Chatom\Members\Data\MemberView;
+use Chatom\Spaces\Data\SpaceId;
 
 /**
  * Channel-level authorization for the HTTP access layer. The decision reuses the
@@ -24,10 +28,12 @@ use Chatom\Members\Models\ChannelMember;
  * subclass must itself be `readonly` (PHP only lets a readonly class be extended
  * by another readonly class).
  */
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 readonly class ChannelPolicy
 {
     public function __construct(
-        private SenderAuthorization $authorization,
+        private Authorizer $authorization,
+        private ActorDirectory $actors,
     ) {}
 
     /**
@@ -35,7 +41,7 @@ readonly class ChannelPolicy
      */
     public function view(Actor $actor, Channel $channel): bool
     {
-        return $this->memberOf($actor, $channel) instanceof ChannelMember;
+        return $this->isMember($actor, $channel);
     }
 
     /**
@@ -61,7 +67,7 @@ readonly class ChannelPolicy
     public function addMember(Actor $caller, Channel $channel, Actor $target): bool
     {
         if ((string) $caller->getChatomId() === (string) $target->getChatomId()) {
-            return $this->memberOf($caller, $channel) instanceof ChannelMember;
+            return $this->isMember($caller, $channel);
         }
 
         return $this->allows($caller, $channel, ChannelAction::AddMembers);
@@ -87,7 +93,7 @@ readonly class ChannelPolicy
     public function changeMemberRole(Actor $caller, Channel $channel, Actor $target): bool
     {
         if ((string) $caller->getChatomId() === (string) $target->getChatomId()) {
-            return $this->memberOf($caller, $channel) instanceof ChannelMember;
+            return $this->isMember($caller, $channel);
         }
 
         return $this->allows($caller, $channel, ChannelAction::AddMembers);
@@ -99,7 +105,7 @@ readonly class ChannelPolicy
     public function muteMember(Actor $caller, Channel $channel, Actor $target): bool
     {
         if ((string) $caller->getChatomId() === (string) $target->getChatomId()) {
-            return $this->memberOf($caller, $channel) instanceof ChannelMember;
+            return $this->isMember($caller, $channel);
         }
 
         return $this->allows($caller, $channel, ChannelAction::MuteMembers);
@@ -111,32 +117,27 @@ readonly class ChannelPolicy
      */
     private function allows(Actor $actor, Channel $channel, ChannelAction $action): bool
     {
-        $member = $this->memberOf($actor, $channel);
-
-        if (! $member instanceof ChannelMember) {
-            return false;
-        }
-
-        return $this->authorization->allows(
-            member: $member,
-            action: $action,
-            channelType: (string) $channel->getAttribute('type'),
+        return $this->authorization->can(
+            $this->actors->refOf($actor),
+            $action,
+            ChannelId::from((string) $channel->getKey()),
+            $this->spaceId($channel),
         );
     }
 
-    private function memberOf(Actor $actor, Channel $channel): ?ChannelMember
+    private function isMember(Actor $actor, Channel $channel): bool
     {
         return $this->authorization->memberOf(
-            channelId: (string) $channel->getKey(),
-            userId: $actor->getChatomId(),
-            space: $this->spaceOf($channel),
-        );
+            ChannelId::from((string) $channel->getKey()),
+            $this->actors->refOf($actor),
+            $this->spaceId($channel),
+        ) instanceof MemberView;
     }
 
-    private function spaceOf(Channel $channel): ?string
+    private function spaceId(Channel $channel): ?SpaceId
     {
         $space = $channel->getAttribute('space');
 
-        return is_string($space) ? $space : null;
+        return is_string($space) && $space !== '' ? SpaceId::from($space) : null;
     }
 }

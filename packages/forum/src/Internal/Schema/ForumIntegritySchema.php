@@ -10,8 +10,9 @@ use Chatom\Forum\Taxonomy\Internal\Models\ForumCategoryTagRule;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Schema\Blueprint;
 
@@ -24,7 +25,7 @@ final class ForumIntegritySchema
 {
     public function apply(Space $space): void
     {
-        $connection = SpaceTransaction::connection($space);
+        $connection = app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
         $this->addRankKeys($connection);
 
         if ($connection->getDriverName() === 'sqlite') {
@@ -66,7 +67,7 @@ final class ForumIntegritySchema
 
     public function revert(Space $space): void
     {
-        $connection = SpaceTransaction::connection($space);
+        $connection = app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
         $schema = $connection->getSchemaBuilder();
 
         if ($schema->hasColumn(ForumTopic::TABLE, 'hot_rank_key')) {

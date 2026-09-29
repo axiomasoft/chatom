@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Repair\Internal\Console;
 
 use Chatom\Repair\Internal\Services\RestoreRehearsal;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;

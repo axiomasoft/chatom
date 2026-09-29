@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Channels\Contracts\ChannelRepository;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\ChatomServiceProvider;
 use Chatom\Messages\Models\Message;
 use Chatom\Pins\Events\MessagePinned;
@@ -14,8 +14,8 @@ use Chatom\Reactions\Events\ReactionAdded;
 use Chatom\Reactions\Exceptions\ReactionTransitionException;
 use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Internal\Services\ReactionService;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;

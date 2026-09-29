@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Chatom\Internal\Console;
 
 use Chatom\Plugins\LegacyRegistration;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 
@@ -23,7 +23,7 @@ final class PruneCommand extends Command
 
     protected $description = 'Prune settled outbox rows and terminal companion deliveries past the retention window';
 
-    public function handle(SpaceRegistry $spaces): int
+    public function handle(SpaceDefinitions $spaces): int
     {
         $cutoff = now()->subDays($this->days());
 
@@ -71,7 +71,7 @@ final class PruneCommand extends Command
      * `idempotency.ttl` is not this window. In-flight, rolled-back and
      * committed rows, including deleted and purged resources, stay.
      */
-    private function protectedReceipts(SpaceRegistry $spaces): int
+    private function protectedReceipts(SpaceDefinitions $spaces): int
     {
         $protected = 0;
 

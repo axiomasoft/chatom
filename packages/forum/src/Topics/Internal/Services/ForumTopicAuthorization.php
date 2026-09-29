@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Chatom\Forum\Topics\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Authorization\SenderAuthorization;
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
+use Chatom\Spaces\Data\SpaceId;
 
 /**
  * Read-only evaluator for the forum topic gates. Two decision shapes live here:
@@ -41,7 +44,8 @@ final readonly class ForumTopicAuthorization
 
     public function __construct(
         private ChannelTypeRegistry $types,
-        private SenderAuthorization $sender,
+        private Authorizer $authorization,
+        private ActorDirectory $actors,
     ) {}
 
     /**
@@ -82,20 +86,13 @@ final readonly class ForumTopicAuthorization
      */
     public function canAcceptAnswer(Channel $channel, Actor $actor): bool
     {
-        $member = $this->sender->memberOf(
-            channelId: (string) $channel->getKey(),
-            userId: $actor->getChatomId(),
-            space: $this->spaceOf($channel),
-        );
+        $space = $this->spaceOf($channel);
 
-        if ($member === null) {
-            return false;
-        }
-
-        return $this->sender->allows(
-            member: $member,
-            action: ChannelAction::AcceptAnswer,
-            channelType: (string) $channel->getAttribute('type'),
+        return $this->authorization->can(
+            $this->actors->refOf($actor),
+            ChannelAction::AcceptAnswer,
+            ChannelId::from((string) $channel->getKey()),
+            $space === null || $space === '' ? null : SpaceId::from($space),
         );
     }
 

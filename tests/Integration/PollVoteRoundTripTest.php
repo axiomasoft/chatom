@@ -13,7 +13,7 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Poll\Internal\Models\PollVote;
-use Chatom\Poll\Models\PollExtension;
+use Chatom\Poll\Models\Internal\PollExtension;
 use Chatom\Poll\PollServiceProvider;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;

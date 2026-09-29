@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces;
 
-use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Attributes\Spi;
+use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Models\Message;
 
 /**
@@ -13,6 +14,7 @@ use Chatom\Messages\Models\Message;
  * central SpaceRegistry by its id. Optional hooks let a space enrich the send
  * pipeline and the message representation without forking the package.
  */
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 abstract class ChatSpaceProvider
 {
     /**
@@ -35,7 +37,7 @@ abstract class ChatSpaceProvider
      *
      * @return array<string, mixed>
      */
-    public function fillMessage(SendMessageInput $data): array
+    public function fillMessage(MessagePipeData $data): array
     {
         return [];
     }

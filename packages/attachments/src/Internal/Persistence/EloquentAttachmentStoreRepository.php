@@ -6,12 +6,13 @@ namespace Chatom\Attachments\Internal\Persistence;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Attachments\Contracts\FinalizesValidatedAttachments;
+use Chatom\Attachments\Contracts\Internal\FinalizesValidatedAttachments;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Messages\Exceptions\MessageRejectedException;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Support\Str;
 
 /**
@@ -29,7 +30,7 @@ use Illuminate\Support\Str;
 final readonly class EloquentAttachmentStoreRepository implements FinalizesValidatedAttachments
 {
     public function __construct(
-        private SpaceRegistry $spaces,
+        private SpaceDefinitions $spaces,
         private ActorDirectory $actors,
     ) {}
 
@@ -60,7 +61,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
         }
 
         $identity = $this->actors->refOf($actor);
-        $strategy = $this->spaces->get($space ?? 'default')->idStrategyKey();
+        $strategy = $this->spaces->get(SpaceId::from($space ?? 'default'))->idStrategyKey();
         $kept = [];
 
         foreach ($attachments as $attachment) {
@@ -123,12 +124,13 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
      */
     private function query(?string $space): Attachment
     {
-        $resolved = $this->spaces->get($space ?? 'default');
+        $spaceId = SpaceId::from($space ?? 'default');
+        $resolved = $this->spaces->get($spaceId);
 
         /** @var class-string<Attachment> $class */
         $class = $resolved->model('attachment');
         $attachment = new $class;
-        SpaceTransaction::assertSame(space: $resolved, model: $attachment);
+        app(SpaceTransactions::class)->assertSame(space: $spaceId, model: $attachment);
 
         return $attachment;
     }

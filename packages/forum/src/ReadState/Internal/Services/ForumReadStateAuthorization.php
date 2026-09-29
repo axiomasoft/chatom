@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Forum\ReadState\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
-use Chatom\Authorization\SenderAuthorization;
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Authorization\Contracts\Authorizer;
+use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
+use Chatom\Spaces\Data\SpaceId;
 
 /**
  * Read-only evaluator for the forum read-tracking gate. Advancing a viewer's read
@@ -24,7 +27,8 @@ use Chatom\Channels\Models\Channel;
 final readonly class ForumReadStateAuthorization
 {
     public function __construct(
-        private SenderAuthorization $sender,
+        private Authorizer $authorization,
+        private ActorDirectory $actors,
     ) {}
 
     /**
@@ -33,13 +37,13 @@ final readonly class ForumReadStateAuthorization
      */
     public function canRead(Channel $channel, Actor $actor): bool
     {
-        $member = $this->sender->memberOf(
-            channelId: (string) $channel->getKey(),
-            userId: $actor->getChatomId(),
-            space: $this->spaceOf($channel),
-        );
+        $space = $this->spaceOf($channel);
 
-        return $member !== null;
+        return $this->authorization->memberOf(
+            ChannelId::from((string) $channel->getKey()),
+            $this->actors->refOf($actor),
+            $space === null || $space === '' ? null : SpaceId::from($space),
+        ) !== null;
     }
 
     /**

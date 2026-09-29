@@ -117,7 +117,7 @@ With `echo`, the `Broadcast` facade adds the `private-`/`presence-` prefix for y
 
 ## `message.created` via the pipeline
 
-The `Chatom\Messages\Pipeline\BroadcastMessage` pipe is stage 9 of the send pipeline — a side-effect that runs **after** `PersistMessage`. It broadcasts only when a message actually exists and is **not silent**:
+The `Chatom\Messages\Internal\Pipeline\BroadcastMessage` pipe is stage 9 of the send pipeline — a side-effect that runs **after** `PersistMessage`. It broadcasts only when a message actually exists and is **not silent**:
 
 ```php
 public function handle(SendMessageInput $data, Closure $next): mixed

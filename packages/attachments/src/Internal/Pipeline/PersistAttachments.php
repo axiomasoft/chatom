@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Internal\Pipeline;
 
-use Chatom\Attachments\Contracts\AttachmentStoreRepository;
-use Chatom\Attachments\Contracts\FinalizesValidatedAttachments;
+use Chatom\Attachments\Contracts\Internal\AttachmentStoreRepository;
+use Chatom\Attachments\Contracts\Internal\FinalizesValidatedAttachments;
 use Chatom\Attachments\Data\AttachmentData;
-use Chatom\Capabilities\CapabilityRegistry;
+use Chatom\Capabilities\Contracts\Capabilities;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Messages\Contracts\MessagePipe;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Pipeline\SendContext;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
 use Closure;
 
 /**
@@ -31,8 +32,8 @@ final readonly class PersistAttachments implements MessagePipe
     public function __construct(
         private AttachmentStoreRepository $attachments,
         private SendContext $context,
-        private CapabilityRegistry $capabilities,
-        private SpaceRegistry $spaces,
+        private Capabilities $capabilities,
+        private SpaceDefinitions $spaces,
     ) {}
 
     public function handle(MessagePipeData $data, Closure $next): mixed
@@ -42,8 +43,8 @@ final readonly class PersistAttachments implements MessagePipe
 
         if ($this->context->hasMessage()) {
             $message = $this->context->message();
-            $space = $this->spaces->get($data->space() ?? 'default');
-            $attachmentsEnabled = $this->capabilities->forSpace($space->getId())->allowsWrite(Capability::Attachments);
+            $space = $this->spaces->get(SpaceId::from($data->space() ?? 'default'));
+            $attachmentsEnabled = $this->capabilities->enabled(SpaceId::from($space->getId()), Capability::Attachments);
 
             if ($attachmentsEnabled && $items !== []) {
                 if (! $this->attachments instanceof FinalizesValidatedAttachments) {

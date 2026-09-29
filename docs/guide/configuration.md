@@ -120,9 +120,9 @@ Every default-space entity resolves its class through this map (D3). Relations r
 | `models.attachment` | `Chatom\Attachments\Models\Attachment` |
 | `models.pin` | `Chatom\Pins\Models\Pin` |
 | `models.mention` | `Chatom\Mentions\Models\Mention` |
-| `models.outbox` | `Chatom\Outbox\Models\OutboxMessage` |
-| `models.webhook_endpoint` | `Chatom\Webhooks\Models\WebhookEndpoint` |
-| `models.webhook_delivery` | `Chatom\Webhooks\Models\WebhookDelivery` |
+| `models.outbox` | `Chatom\Outbox\Internal\Models\OutboxMessage` |
+| `models.webhook_endpoint` | `Chatom\Webhooks\Models\Internal\WebhookEndpoint` |
+| `models.webhook_delivery` | `Chatom\Webhooks\Models\Internal\WebhookDelivery` |
 
 To override, extend the model and swap the binding:
 
@@ -195,9 +195,9 @@ chatom keys are issued by a pluggable strategy. The default applies to the defau
 
 | Strategy | Implementation | When to use |
 | --- | --- | --- |
-| `uuid7` | `Chatom\Schema\Uuid7Ids` | **Recommended.** Time-sortable UUIDs — good index locality, no central counter, deterministic DM ids. |
-| `ulid` | `Chatom\Schema\UlidIds` | Lexicographically sortable 26-char ids. |
-| `bigint` | `Chatom\Schema\AutoIncrementIds` | Classic auto-increment integers (smallest keys; sacrifices the global-uniqueness and DM-determinism the UUID path provides). |
+| `uuid7` | `Chatom\Schema\Internal\Uuid7Ids` | **Recommended.** Time-sortable UUIDs — good index locality, no central counter, deterministic DM ids. |
+| `ulid` | `Chatom\Schema\Internal\UlidIds` | Lexicographically sortable 26-char ids. |
+| `bigint` | `Chatom\Schema\Internal\AutoIncrementIds` | Classic auto-increment integers (smallest keys; sacrifices the global-uniqueness and DM-determinism the UUID path provides). |
 
 `ids.strategies` is an **open registry**, not a closed enum — register your own:
 
@@ -205,9 +205,9 @@ chatom keys are issued by a pluggable strategy. The default applies to the defau
 'ids' => [
     'default' => 'snowflake',
     'strategies' => [
-        'uuid7' => \Chatom\Schema\Uuid7Ids::class,
-        'ulid' => \Chatom\Schema\UlidIds::class,
-        'bigint' => \Chatom\Schema\AutoIncrementIds::class,
+        'uuid7' => \Chatom\Schema\Internal\Uuid7Ids::class,
+        'ulid' => \Chatom\Schema\Internal\UlidIds::class,
+        'bigint' => \Chatom\Schema\Internal\AutoIncrementIds::class,
         'snowflake' => \App\Chat\SnowflakeIds::class,
     ],
 ],
@@ -231,7 +231,7 @@ The id strategy decides the column type of every primary and foreign key. `php a
 | Key | Default | Purpose |
 | --- | --- | --- |
 | `spaces` | `[]` | List of `ChatSpaceProvider` FQCNs to register (config-cache safe — class-strings only). |
-| `default_space` | `Chatom\Spaces\DefaultSpaceProvider` | The provider used when a call omits a space. Ships pre-registered so the core works out of the box. |
+| `default_space` | `Chatom\Spaces\Internal\DefaultSpaceProvider` | The provider used when a call omits a space. Ships pre-registered so the core works out of the box. |
 
 The `DefaultSpaceProvider` simply sets `id('default')` and `channelType('messaging')`, mapping onto the `chatom_*` tables and your user model.
 
@@ -268,7 +268,7 @@ Only relevant when you generate per-space tables. Point it elsewhere to keep gen
 
 ## `channel_types` — typed presets (override surface) {#channel-types-typed-presets-override-surface}
 
-A **channel type** is the behaviour/policy axis (feature toggles, slow-mode, and the role→action grant matrix), strictly separate from a *space* (storage/isolation). The three built-in presets — `messaging`, `team`, `support` — are the **typed source of truth** in `Chatom\Channels\ChannelTypePresets`, with grant matrices derived directly from the `ChannelAction` and `MemberRole` enums. They are *not* repeated in the config.
+A **channel type** is the behaviour/policy axis (feature toggles, slow-mode, and the role→action grant matrix), strictly separate from a *space* (storage/isolation). The three built-in presets — `messaging`, `team`, `support` — are the **typed source of truth** in `Chatom\Channels\Internal\ChannelTypePresets`, with grant matrices derived directly from the `ChannelAction` and `MemberRole` enums. They are *not* repeated in the config.
 
 ```php
 'channel_types' => [],
@@ -375,9 +375,9 @@ You can replace this list wholesale here, but the **additive** path is preferred
 ```php
 'pipeline' => [
     'send_message' => [
-        \Chatom\Messages\Pipeline\NormalizeContent::class,
+        \Chatom\Messages\Internal\Pipeline\NormalizeContent::class,
         \App\Chat\Pipes\TranslateBody::class, // custom pre-persist enrichment
-        \Chatom\Messages\Pipeline\ParseMentions::class,
+        \Chatom\Messages\Internal\Pipeline\ParseMentions::class,
         // …keep the rest…
     ],
 ],
@@ -507,7 +507,7 @@ The reliable side-channel (distinct from low-latency realtime broadcast). `Outbo
 | `webhooks.disable_after_failures` | `10` | `CHATOM_WEBHOOK_DISABLE_AFTER` | Consecutive endpoint failures that flip `is_active` off (circuit breaker). |
 | `webhooks.retention_days` | `30` | `CHATOM_WEBHOOK_RETENTION_DAYS` | Age (days) past which dispatched outbox rows and terminal (`delivered`/`dead`) deliveries are pruned by `chatom:prune`. |
 
-`\Chatom\Webhooks\WebhooksConfig::backoff($attempt)` returns the delay for the just-failed attempt; once the attempt exceeds the list length the last entry repeats. An empty `backoff` array yields `0` (immediate retry).
+`\Chatom\Webhooks\Internal\WebhooksConfig::backoff($attempt)` returns the delay for the just-failed attempt; once the attempt exceeds the list length the last entry repeats. An empty `backoff` array yields `0` (immediate retry).
 
 ```php
 'webhooks' => [
@@ -623,7 +623,7 @@ CHATOM_WEBHOOK_RETENTION_DAYS=30
 ```
 
 ::: tip Reading config in code
-Always read chatom config through `Chatom\Configuration\Config` (`Config::routePrefix()`, `Config::model('message')`, `Config::driver('broadcast')`, `\Chatom\Webhooks\WebhooksConfig::backoff(2)`, …) rather than raw `config('chatom.*')` calls — one place owns the key names and return types.
+Always read chatom config through `Chatom\Configuration\Config` (`Config::routePrefix()`, `Config::model('message')`, `Config::driver('broadcast')`, `\Chatom\Webhooks\Internal\WebhooksConfig::backoff(2)`, …) rather than raw `config('chatom.*')` calls — one place owns the key names and return types.
 :::
 
 ## Related

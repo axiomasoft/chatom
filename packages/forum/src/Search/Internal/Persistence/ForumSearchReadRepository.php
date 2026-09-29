@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Search\Internal\Persistence;
 
-use Chatom\Forum\Search\Data\ForumSearchQuery;
+use Chatom\Forum\Search\Internal\Data\ForumSearchQuery;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTopicTag;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Messages\Enums\MessageStatus;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Support\Collection;
@@ -52,7 +53,7 @@ final readonly class ForumSearchReadRepository
     private const RELEVANCE_LIMIT = 50;
 
     public function __construct(
-        private SpaceRegistry $spaces,
+        private SpaceDefinitions $spaces,
     ) {}
 
     /**
@@ -328,14 +329,14 @@ final readonly class ForumSearchReadRepository
     }
 
     /**
-     * The physical name of a forum-space table, resolved from the SpaceRegistry — the
+     * The physical name of a forum-space table, resolved from the SpaceDefinitions — the
      * single source shared with the provider, the per-space models and the side-table
      * migrations. Resolved lazily at call time so it binds after the registry is built.
      */
     private function spaceTable(string $entity): string
     {
         return $this->spaces
-            ->get((string) config('chatom-forum.space', 'forum'))
+            ->get(SpaceId::from((string) config('chatom-forum.space', 'forum')))
             ->table($entity);
     }
 

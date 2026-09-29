@@ -6,7 +6,8 @@ namespace Chatom\Forum\Moderation\Internal\Persistence;
 
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Models\Message;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Pagination\CursorPaginator;
 
 /**
@@ -37,7 +38,7 @@ use Illuminate\Pagination\CursorPaginator;
 final readonly class ForumPostReadRepository
 {
     public function __construct(
-        private SpaceRegistry $spaces,
+        private SpaceDefinitions $spaces,
     ) {}
 
     /**
@@ -96,7 +97,7 @@ final readonly class ForumPostReadRepository
     private function messageModel(?string $space): Message
     {
         /** @var class-string<Message> $class */
-        $class = $this->spaces->get($space ?? 'default')->model('message');
+        $class = $this->spaces->get(SpaceId::from($space ?? 'default'))->model('message');
 
         return new $class;
     }

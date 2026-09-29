@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Chatom\ChatomServiceProvider;
-use Chatom\Operations\Contracts\IdempotencyReceiptStore;
-use Chatom\Operations\Data\ReceiptCompletion;
-use Chatom\Operations\Data\ReceiptIntent;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptContentionException;
+use Chatom\Operations\Internal\Contracts\IdempotencyReceiptStore;
+use Chatom\Operations\Internal\Data\ReceiptCompletion;
+use Chatom\Operations\Internal\Data\ReceiptIntent;
 use Chatom\Operations\Internal\Services\OperationFingerprint;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\PackageTestCase;

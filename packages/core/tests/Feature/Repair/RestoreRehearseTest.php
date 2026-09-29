@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Repair\Internal\Services\RestoreRehearsal;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;

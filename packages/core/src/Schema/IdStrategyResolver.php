@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Schema;
 
+use Chatom\Attributes\Spi;
 use Chatom\Schema\Contracts\IdStrategy;
 use InvalidArgumentException;
 
@@ -13,6 +14,7 @@ use InvalidArgumentException;
  * lives in chatom.ids.strategies, and instances come from the container so
  * strategies may declare their own dependencies later.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final class IdStrategyResolver
 {
     public function resolve(?string $key = null): IdStrategy

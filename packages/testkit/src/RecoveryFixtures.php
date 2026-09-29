@@ -6,8 +6,8 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Operations\Internal\Pipeline\OperationContext;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Spaces\Internal\SpaceRegistry;
 
 function recoveryActor(string $id): Actor
 {

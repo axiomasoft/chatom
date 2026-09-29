@@ -6,7 +6,7 @@ namespace Chatom\Spaces\Internal\Console;
 
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Internal\Services\SpaceMigrationGenerator;
-use Chatom\Spaces\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Console\Command;
 use InvalidArgumentException;
 

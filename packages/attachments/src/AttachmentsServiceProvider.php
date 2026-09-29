@@ -5,28 +5,30 @@ declare(strict_types=1);
 namespace Chatom\Attachments;
 
 use Chatom\Attachments\Contracts\AttachmentProbe;
-use Chatom\Attachments\Contracts\AttachmentStoreRepository;
+use Chatom\Attachments\Contracts\Internal\AttachmentStoreRepository;
 use Chatom\Attachments\Internal\Console\SweepAttachmentsCommand;
 use Chatom\Attachments\Internal\Drivers\FlysystemStorageDriver;
+use Chatom\Attachments\Internal\ImagePreset;
 use Chatom\Attachments\Internal\Persistence\EloquentAttachmentStoreRepository;
 use Chatom\Attachments\Internal\Pipeline\PersistAttachments;
 use Chatom\Attachments\Internal\Pipeline\ValidateAttachments;
 use Chatom\Attachments\Internal\Services\NullAttachmentProbe;
-use Chatom\Attachments\Legacy\AttachmentMessageContribution;
-use Chatom\Attachments\Legacy\AttachmentPurgeMember;
-use Chatom\Attachments\Legacy\AttachmentsCapabilityEvaluator;
-use Chatom\Attachments\Legacy\AttachmentSpaceSchema;
+use Chatom\Attachments\Legacy\Internal\AttachmentMessageContribution;
+use Chatom\Attachments\Legacy\Internal\AttachmentPurgeMember;
+use Chatom\Attachments\Legacy\Internal\AttachmentsCapabilityEvaluator;
+use Chatom\Attachments\Legacy\Internal\AttachmentSpaceSchema;
 use Chatom\Attachments\Models\Attachment;
+use Chatom\Attributes\Spi;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\ChatManager;
 use Chatom\Messages\Models\Message;
-use Chatom\Messages\Pipeline\AuthorizeSender;
-use Chatom\Messages\Pipeline\PersistMentions;
+use Chatom\Messages\Pipeline\SendPipeAnchor;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Storage\Contracts\StorageDriver;
 use Closure;
 use Illuminate\Support\ServiceProvider;
 
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final class AttachmentsServiceProvider extends ServiceProvider
 {
     public function register(): void
@@ -40,8 +42,8 @@ final class AttachmentsServiceProvider extends ServiceProvider
         LegacyRegistration::purgeMember($this->app, AttachmentPurgeMember::class);
         LegacyRegistration::spaceSchema($this->app, AttachmentSpaceSchema::class);
         LegacyRegistration::capabilityEvaluator($this->app, Capability::Attachments, AttachmentsCapabilityEvaluator::class);
-        LegacyRegistration::insertSendPipe($this->app, ValidateAttachments::class, after: AuthorizeSender::class);
-        LegacyRegistration::insertSendPipe($this->app, PersistAttachments::class, after: PersistMentions::class);
+        LegacyRegistration::insertSendPipe($this->app, ValidateAttachments::class, after: SendPipeAnchor::AUTHORIZE_SENDER);
+        LegacyRegistration::insertSendPipe($this->app, PersistAttachments::class, after: SendPipeAnchor::PERSIST_MENTIONS);
         LegacyRegistration::extension($this->app, 'chatom.image', ImagePreset::definition());
 
         if (! $this->app->bound(AttachmentProbe::class)) {

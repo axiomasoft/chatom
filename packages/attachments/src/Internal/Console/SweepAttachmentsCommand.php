@@ -7,8 +7,9 @@ namespace Chatom\Attachments\Internal\Console;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\ChatManager;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Console\Command;
 use Throwable;
 
@@ -19,7 +20,7 @@ final class SweepAttachmentsCommand extends Command
 
     protected $description = 'Delete abandoned attachment blobs and mark their staging rows deleted';
 
-    public function handle(SpaceRegistry $spaces, ChatManager $manager): int
+    public function handle(SpaceDefinitions $spaces, ChatManager $manager): int
     {
         $minutes = filter_var($this->option('minutes'), FILTER_VALIDATE_INT);
 
@@ -52,7 +53,7 @@ final class SweepAttachmentsCommand extends Command
             }
 
             $visited[$location] = true;
-            $connection = SpaceTransaction::connection($space);
+            $connection = app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
 
             if (! $connection->getSchemaBuilder()->hasTable($space->table('attachments'))) {
                 continue;
@@ -78,7 +79,7 @@ final class SweepAttachmentsCommand extends Command
                 })
                 ->get() as $row) {
                 try {
-                    $outcome = SpaceTransaction::run($space, function () use ($class, $row, $space, $manager, $cutoff, $validatedCutoff): string {
+                    $outcome = app(SpaceTransactions::class)->run(SpaceId::from(($space)->getId()), function () use ($class, $row, $space, $manager, $cutoff, $validatedCutoff): string {
                         $locked = $class::query()->whereKey($row->getKey())->lockForUpdate()->first();
 
                         if (! $locked instanceof Attachment

@@ -1,31 +1,31 @@
 <?php
 
 declare(strict_types=1);
-use Chatom\Audit\DatabaseAuditRecorder;
-use Chatom\Channels\Models\Channel;
-use Chatom\Members\Models\ChannelMember;
-use Chatom\Mentions\Models\Mention;
-use Chatom\Messages\Models\Message;
-use Chatom\Messages\Pipeline\ApplyContentFilters;
-use Chatom\Messages\Pipeline\AuthorizeSender;
-use Chatom\Messages\Pipeline\BroadcastMessage;
-use Chatom\Messages\Pipeline\EnforceRateLimit;
-use Chatom\Messages\Pipeline\NormalizeContent;
-use Chatom\Messages\Pipeline\NotifyOfflineMembers;
-use Chatom\Messages\Pipeline\ParseMentions;
-use Chatom\Messages\Pipeline\PersistExtensionNodeState;
-use Chatom\Messages\Pipeline\PersistMentions;
-use Chatom\Messages\Pipeline\PersistMessage;
-use Chatom\Messages\Pipeline\RecordOutboxEvent;
-use Chatom\Messages\Pipeline\ValidateContent;
-use Chatom\Operations\Models\IdempotencyReceipt;
-use Chatom\Pins\Models\Pin;
-use Chatom\Reactions\Models\Reaction;
-use Chatom\Schema\AutoIncrementIds;
-use Chatom\Schema\UlidIds;
-use Chatom\Schema\Uuid7Ids;
-use Chatom\Spaces\DefaultSpaceProvider;
-use Chatom\Telemetry\NullSignalRecorder;
+use Chatom\Audit\Internal\DatabaseAuditRecorder;
+use Chatom\Channels\Internal\Models\DefaultChannel;
+use Chatom\Members\Internal\Models\DefaultChannelMember;
+use Chatom\Mentions\Internal\Models\DefaultMention;
+use Chatom\Messages\Internal\Models\DefaultMessage;
+use Chatom\Messages\Internal\Pipeline\ApplyContentFilters;
+use Chatom\Messages\Internal\Pipeline\AuthorizeSender;
+use Chatom\Messages\Internal\Pipeline\BroadcastMessage;
+use Chatom\Messages\Internal\Pipeline\EnforceRateLimit;
+use Chatom\Messages\Internal\Pipeline\NormalizeContent;
+use Chatom\Messages\Internal\Pipeline\NotifyOfflineMembers;
+use Chatom\Messages\Internal\Pipeline\ParseMentions;
+use Chatom\Messages\Internal\Pipeline\PersistExtensionNodeState;
+use Chatom\Messages\Internal\Pipeline\PersistMentions;
+use Chatom\Messages\Internal\Pipeline\PersistMessage;
+use Chatom\Messages\Internal\Pipeline\RecordOutboxEvent;
+use Chatom\Messages\Internal\Pipeline\ValidateContent;
+use Chatom\Operations\Internal\Models\IdempotencyReceipt;
+use Chatom\Pins\Internal\Models\DefaultPin;
+use Chatom\Reactions\Internal\Models\DefaultReaction;
+use Chatom\Schema\Internal\AutoIncrementIds;
+use Chatom\Schema\Internal\UlidIds;
+use Chatom\Schema\Internal\Uuid7Ids;
+use Chatom\Spaces\Internal\DefaultSpaceProvider;
+use Chatom\Telemetry\Internal\NullSignalRecorder;
 
 return [
 
@@ -79,14 +79,14 @@ return [
     | may extend/replace a model without forking the package.
     */
     'models' => [
-        'channel' => Channel::class,
-        'member' => ChannelMember::class,
-        'message' => Message::class,
-        'reaction' => Reaction::class,
-        'pin' => Pin::class,
-        'mention' => Mention::class,
+        'channel' => DefaultChannel::class,
+        'member' => DefaultChannelMember::class,
+        'message' => DefaultMessage::class,
+        'reaction' => DefaultReaction::class,
+        'pin' => DefaultPin::class,
+        'mention' => DefaultMention::class,
         'receipt' => IdempotencyReceipt::class,
-        'outbox' => 'Chatom\\Outbox\\Models\\OutboxMessage',
+        'outbox' => 'Chatom\\Outbox\\Internal\\Models\\OutboxMessage',
     ],
 
     /*
@@ -264,7 +264,7 @@ return [
     |--------------------------------------------------------------------------
     | A channel type is the behaviour/policy axis, strictly separate from a
     | space (storage/isolation). The three built-in presets — messaging, team and
-    | support — are the TYPED source of truth in Chatom\Channels\ChannelTypePresets,
+    | support — are the TYPED source of truth in Chatom\Channels\Internal\ChannelTypePresets,
     | with grant matrices derived from the ChannelAction and MemberRole enums (no
     | magic strings, so an enum-case rename propagates). They need NOT be repeated
     | here.
@@ -310,7 +310,7 @@ return [
     |--------------------------------------------------------------------------
     | An extension is a typed custom node inside a message document. The in-core
     | built-ins (chatom.link-card) live in typed PHP
-    | (Chatom\Documents\ExtensionPresets); this block is the OVERRIDE/EXTEND
+    | (Chatom\Documents\Internal\ExtensionPresets); this block is the OVERRIDE/EXTEND
     | surface, hydrated on top of the presets into the ExtensionRegistry. A slug
     | matching a preset replaces it wholesale; a new slug adds a custom kind. The
     | registry doubles as the write-boundary allowlist: a document may only carry
@@ -350,7 +350,7 @@ return [
     |     'interactive' => true,
     |     'storage' => 'child_table',
     |     'handler' => \Chatom\Poll\PollHandler::class,
-    |     'model' => \Chatom\Poll\Models\PollExtension::class,
+    |     'model' => \Chatom\Poll\Models\Internal\PollExtension::class,
     | ],
     */
     'nodes' => [],

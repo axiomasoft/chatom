@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Models;
 
+use Chatom\Attributes\Spi;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Config;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
-use Chatom\Messages\Enums\PositionSource;
+use Chatom\Messages\Internal\Enums\PositionSource;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Support\Internal\Models\Concerns\HasExtraData;
 use Chatom\Support\Models\Concerns\HasChatomKey;
+use Chatom\Support\Models\Concerns\ResolvesConfiguredModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -28,7 +30,6 @@ use Illuminate\Support\Carbon;
  * @property MessageStatus $status
  * @property bool $silent
  * @property int $position
- * @property PositionSource $position_source
  * @property int $revision
  * @property int $reply_count
  * @property string|null $client_message_id
@@ -37,10 +38,12 @@ use Illuminate\Support\Carbon;
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
-class Message extends Model
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+abstract class Message extends Model
 {
     use HasChatomKey;
     use HasExtraData;
+    use ResolvesConfiguredModel;
     use SoftDeletes;
 
     protected $guarded = [];
@@ -50,6 +53,14 @@ class Message extends Model
      * space, where getTable() resolves through Support\Config.
      */
     protected string $chatomEntity = 'messages';
+
+    protected static function configuredModelClass(): string
+    {
+        $class = Config::model('message');
+        assert(is_a($class, self::class, true));
+
+        return $class;
+    }
 
     public function getTable(): string
     {

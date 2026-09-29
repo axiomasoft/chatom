@@ -3,17 +3,17 @@
 declare(strict_types=1);
 
 use Chatom\Outbox\Contracts\OutboxConsumer;
-use Chatom\Outbox\Data\OutboundIntent;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\Enums\OutboxEvent;
-use Chatom\Outbox\Models\OutboxMessage;
+use Chatom\Outbox\Internal\Data\OutboundIntent;
+use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Outbox\OutboxWriter;
 use Chatom\Plugins\LegacyRegistration;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Internal\SpaceTransaction;
 use Chatom\Spaces\Space;
-use Chatom\Spaces\SpaceRegistry;
-use Chatom\Spaces\SpaceTransaction;
-use Chatom\Webhooks\Models\WebhookDelivery;
-use Chatom\Webhooks\Models\WebhookEndpoint;
+use Chatom\Webhooks\Models\Internal\WebhookDelivery;
+use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 

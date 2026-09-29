@@ -6,12 +6,14 @@ namespace Chatom\Audit\Data;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Attributes\Spi;
 use Chatom\Audit\Enums\AuditAction;
 use DateTimeImmutable;
 
 /**
  * Privacy-safe A24 row. Target keys are a closed allow list.
  */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final readonly class AuditRecord
 {
     /**

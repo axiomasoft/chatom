@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Webhooks\Contracts\DnsResolver;
-use Chatom\Webhooks\Enums\DeliveryScope;
+use Chatom\Webhooks\Contracts\Internal\DnsResolver;
+use Chatom\Webhooks\Enums\Internal\DeliveryScope;
 use Chatom\Webhooks\Internal\Services\EndpointAudience;
 use Chatom\Webhooks\Internal\Services\WebhookSignature;
-use Chatom\Webhooks\Models\WebhookEndpoint;
-use Chatom\Webhooks\WebhooksConfig;
+use Chatom\Webhooks\Internal\WebhooksConfig;
+use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);

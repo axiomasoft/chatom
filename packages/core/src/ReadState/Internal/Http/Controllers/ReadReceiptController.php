@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\ReadState\Internal\Http\Controllers;
 
-use Chatom\Authorization\Policies\SpacePolicyResolver;
+use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
-use Chatom\Http\Controllers\Controller;
-use Chatom\Messages\Contracts\MessageRepository;
+use Chatom\Http\Internal\Controllers\Controller;
+use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\ReadState\Internal\Http\Requests\MarkReadRequest;
 use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Illuminate\Http\JsonResponse;
