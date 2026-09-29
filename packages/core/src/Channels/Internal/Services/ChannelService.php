@@ -293,7 +293,9 @@ final readonly class ChannelService
      */
     public function unmute(Channel $channel, Actor $actor, ?Actor $caller = null): ChannelMember
     {
-        return $this->mute(channel: $channel, actor: $actor, caller: $caller);
+        $result = $this->runMembershipMutation($channel, 'member.unmute', $actor, $caller ?? $actor);
+
+        return $this->finishMembershipMutation(channel: $channel, result: $result, onCreated: static function (): void {});
     }
 
     /**

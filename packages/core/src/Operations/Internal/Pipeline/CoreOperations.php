@@ -20,6 +20,7 @@ use Chatom\Members\Internal\Pipeline\PersistMembershipAdd;
 use Chatom\Members\Internal\Pipeline\PersistMembershipMute;
 use Chatom\Members\Internal\Pipeline\PersistMembershipRemove;
 use Chatom\Members\Internal\Pipeline\PersistMembershipRole;
+use Chatom\Members\Internal\Pipeline\PersistMembershipUnmute;
 use Chatom\Messages\Internal\Pipeline\ApplyContentFilters;
 use Chatom\Messages\Internal\Pipeline\AttachNodes;
 use Chatom\Messages\Internal\Pipeline\AuthorizeMessageDelete;
@@ -219,6 +220,14 @@ final class CoreOperations
                 StageDefinition::make('core.lock-membership')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockMembership::class),
                 StageDefinition::make('core.reauthorize-membership')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeMembershipChange::class),
                 StageDefinition::make('core.persist-membership-mute')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistMembershipMute::class),
+                StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+            ]),
+            new OperationDefinition(id: 'member.unmute', stages: [
+                StageDefinition::make('core.authorize-membership')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeMembershipChange::class),
+                StageDefinition::make('core.lock-membership')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockMembership::class),
+                StageDefinition::make('core.reauthorize-membership')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeMembershipChange::class),
+                StageDefinition::make('core.persist-membership-unmute')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistMembershipUnmute::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
                 StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
             ]),
