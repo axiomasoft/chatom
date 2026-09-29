@@ -17,16 +17,18 @@ use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Models\Message;
+use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
+use Chatom\Operations\Internal\Pipeline\OperationRunner;
+use Chatom\Operations\Internal\Pipeline\OperationStarts;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Outbox\Internal\Data\OutboundIntent;
-use Chatom\Pins\Events\MessagePinned;
 use Chatom\Pins\Events\MessageUnpinned;
 use Chatom\Pins\Exceptions\PinTransitionException;
 use Chatom\Pins\Internal\Contracts\PinRepository;
+use Chatom\Pins\Internal\Data\PinInput;
 use Chatom\Pins\Internal\Data\PinTransitionContext;
 use Chatom\Pins\Internal\Data\PinTransitionResult;
 use Chatom\Pins\Internal\Enums\PinTransitionCode;
-use Chatom\Pins\Internal\Views\PinViewMapper;
 use Chatom\Pins\Models\Pin;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -49,6 +51,8 @@ final readonly class PinService
 {
     public function __construct(
         private SpaceTransactions $transactions,
+        private OperationRunner $runner,
+        private OperationStarts $starts,
         private PaginationLimits $pagination,
         private PinRepository $pins,
         private ChannelRepository $channels,
@@ -57,7 +61,6 @@ final readonly class PinService
         private SpaceRegistry $spaces,
         private ActorDirectory $actors,
         private ScopeResolver $scopes,
-        private PinViewMapper $views,
     ) {}
 
     /**
@@ -74,59 +77,14 @@ final readonly class PinService
     {
         $space = $this->spaceOf($message);
         $channelId = (string) $message->getAttribute('channel_id');
-        $messageId = (string) $message->getKey();
-
-        $result = $this->transactions->run($this->spaces->get($space ?? 'default')->spaceId(), function () use (
-            $channelId,
-            $messageId,
-            $actor,
-            $space,
-        ): PinTransitionResult {
-            $context = $this->pins->lockPinTransition(
-                channelId: $channelId,
-                messageId: $messageId,
-                pinnedBy: $actor->getChatomId(),
-                space: $space,
-            );
-
-            $authorized = $this->authorizeAtLinearization(context: $context, actor: $actor);
-
-            if ($authorized instanceof PinTransitionResult) {
-                return $authorized;
-            }
-
-            $result = $this->pins->transitionPin(context: $context);
-
-            if ($result->code === PinTransitionCode::Created && $result->pin instanceof Pin) {
-                OutboundIntent::stage(
-                    space: $this->spaces->get($space ?? 'default'),
-                    event: OutboxEvent::MessagePinned,
-                    eventId: 'message.pinned:'.$result->pin->getKey(),
-                    payload: ['message_id' => $messageId, 'channel_id' => $channelId],
-                    topic: $channelId,
-                );
-            }
-
-            return $result;
-        });
-
+        $result = $this->runPin('pin.add', $message, $actor);
         $channel = $this->channels->find(id: $channelId, space: $space);
 
         if (! $channel instanceof Channel) {
             throw ActionNotAllowedException::forMessage("Unknown channel [{$channelId}].");
         }
 
-        return $this->finishPinMutation(
-            channel: $channel,
-            message: $message,
-            actor: $actor,
-            result: $result,
-            onCreated: function (PinTransitionResult $result) use ($channel): void {
-                if ($result->pin instanceof Pin) {
-                    $this->events->dispatch(new MessagePinned(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), pin: $this->views->map($result->pin)));
-                }
-            },
-        );
+        return $this->finishPinMutation(channel: $channel, message: $message, actor: $actor, result: $result, onCreated: static function (): void {});
     }
 
     /**
@@ -316,6 +274,21 @@ final readonly class PinService
         }
 
         return null;
+    }
+
+    private function runPin(string $operation, Message $message, Actor $actor): PinTransitionResult
+    {
+        $space = $this->spaces->get($this->spaceOf($message) ?? 'default');
+        $channelId = (string) $message->getAttribute('channel_id');
+        $run = $this->runner->run($this->starts->for(
+            operation: $operation, space: $space, actor: $actor,
+            command: new PinInput(messageId: (string) $message->getKey(), channelId: $channelId, space: $space->getId(), actor: $actor),
+            channelType: $this->channels->find(id: $channelId, space: $space->getId())?->type,
+        ));
+        $result = $run->get(TransitionOutcome::class)->result;
+        assert($result instanceof PinTransitionResult);
+
+        return $result;
     }
 
     /**

@@ -32,6 +32,9 @@ use Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Pins\Internal\Pipeline\AuthorizePin;
+use Chatom\Pins\Internal\Pipeline\LockPin;
+use Chatom\Pins\Internal\Pipeline\PersistPin;
 use Chatom\Reactions\Internal\Pipeline\AuthorizeReaction;
 use Chatom\Reactions\Internal\Pipeline\LockReaction;
 use Chatom\Reactions\Internal\Pipeline\PersistReactionAdd;
@@ -99,6 +102,14 @@ final class CoreOperations
                 StageDefinition::make('core.lock-reaction')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockReaction::class),
                 StageDefinition::make('core.reauthorize-reaction')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizeReaction::class),
                 StageDefinition::make('core.persist-reaction')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistReactionRemove::class),
+                StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
+                StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
+            ]),
+            new OperationDefinition(id: 'pin.add', stages: [
+                StageDefinition::make('core.authorize-pin')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizePin::class),
+                StageDefinition::make('core.lock-pin')->in(Phase::Lock)->effects(Effects::Db)->handledBy(LockPin::class),
+                StageDefinition::make('core.reauthorize-pin')->in(Phase::Reauthorize)->effects(Effects::None)->handledBy(AuthorizePin::class),
+                StageDefinition::make('core.persist-pin')->in(Phase::Persist)->effects(Effects::Db)->handledBy(PersistPin::class),
                 StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
                 StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
             ]),

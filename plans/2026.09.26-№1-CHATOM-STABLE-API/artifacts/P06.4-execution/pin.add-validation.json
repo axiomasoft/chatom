@@ -1,0 +1,26 @@
+[
+  {
+    "operation": "pin.add",
+    "profile": "sqlite",
+    "command": [
+      "php8.4",
+      "vendor/bin/pest",
+      "tests/Feature/PinServiceTest.php",
+      "tests/Feature/PinHttpTest.php",
+      "tests/Feature/MutationTransitionSafetyTest.php"
+    ],
+    "exit_code": 0,
+    "log": "pin.add-sqlite.log"
+  },
+  {
+    "operation": "pin.add",
+    "profile": "pgsql",
+    "command": [
+      "php8.4",
+      "vendor/bin/pest",
+      "tests/Feature/Evidence/PostgresReactionPinRaceTest.php"
+    ],
+    "exit_code": 0,
+    "log": "pin.add-pgsql.log"
+  }
+]
