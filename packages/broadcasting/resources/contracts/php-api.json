@@ -12,8 +12,8 @@
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
             "methods": {
-                "boot": "boot(): void",
-                "register": "register(): void"
+                "register": "register(): void",
+                "stages": "static stages(): array"
             }
         }
     },

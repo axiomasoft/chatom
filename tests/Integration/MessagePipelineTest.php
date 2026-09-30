@@ -25,8 +25,12 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Pipeline\ParseMentions;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
+use Chatom\Messages\Pipeline\MessageMutation;
+use Chatom\Operations\Internal\Data\MessageTransitionResult;
+use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Internal\Pipeline\OperationStarts;
 use Chatom\Operations\Internal\Pipeline\RunningOperation;
+use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
@@ -487,6 +491,23 @@ it('edits a message body, stamps edited_at and fires MessageEdited', function ()
     });
 });
 
+it('publishes the edit projection only after Project contributions finish', function (): void {
+    LegacyRegistration::stage(app(), StageDefinition::make('test.project-edit')->for('message.edit')->in(Phase::Project)->effects(Effects::Db)->handledBy(ProjectEditStage::class));
+    LegacyRegistration::stage(app(), StageDefinition::make('test.observe-edit')->for('message.edit')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(ObserveEditStage::class));
+    ChatomConfig::override([]);
+    ProjectEditStage::$sawEarlyProjection = false;
+    ObserveEditStage::$extraData = null;
+
+    $sender = messageSender();
+    $channel = messagingChannelWithMember($sender);
+    $message = messageService()->send(new SendMessageInput(channelId: (string) $channel->getKey(), sender: $sender, body: 'original'));
+
+    messageService()->edit($message, EditMessageInput::forMessage($message, body: 'updated'), $sender);
+
+    expect(ProjectEditStage::$sawEarlyProjection)->toBeFalse()
+        ->and(ObserveEditStage::$extraData)->toBe(['projected' => true]);
+});
+
 // ---------------------------------------------------------------------------
 // delete — soft delete
 // ---------------------------------------------------------------------------
@@ -576,5 +597,29 @@ final class RejectSendStage implements Stage
     public function handle(OperationContext $context): void
     {
         throw new MessageRejectedException(reason: 'cancelled');
+    }
+}
+
+final class ProjectEditStage implements Stage
+{
+    public static bool $sawEarlyProjection = false;
+
+    public function handle(OperationContext $context): void
+    {
+        self::$sawEarlyProjection = $context->has(MessageMutation::class);
+        $result = $context->get(TransitionOutcome::class)->result;
+        assert($result instanceof MessageTransitionResult && $result->message instanceof Message);
+        $result->message->extra_data = ['projected' => true];
+        $result->message->save();
+    }
+}
+
+final class ObserveEditStage implements Stage
+{
+    public static ?array $extraData = null;
+
+    public function handle(OperationContext $context): void
+    {
+        self::$extraData = $context->get(MessageMutation::class)->message->extraData;
     }
 }

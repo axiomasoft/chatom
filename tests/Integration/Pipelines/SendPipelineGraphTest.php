@@ -20,6 +20,7 @@ it('prints the approved send graph with all companion contributions', function (
         'core.parse-mentions', 'attachments.validate', 'core.content-filters', 'forum.content-limits',
         'core.rate-limit', 'core.lock-channel', 'core.reauthorize-sender', 'core.persist-message',
         'core.persist-mentions', 'attachments.persist', 'core.attach-nodes', 'core.record-outbox',
-        'core.broadcast-message', 'core.notify-offline', 'core.dispatch-events',
+        'broadcasting.publish-message-created', 'core.notify-offline', 'forum.mark-rerank',
+        'forum.project-search', 'core.dispatch-events',
     ]);
 });

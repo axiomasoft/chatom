@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Documents\Pipeline;
+
+use Chatom\Attributes\Spi;
+
+#[Spi(kind: Spi::CALL, since: '1.0')]
+final readonly class NodeMutation
+{
+    /** @param array<string, mixed> $data
+     * @param  array<string, mixed>|null  $viewerState
+     */
+    public function __construct(
+        public string $channelId,
+        public string $messageId,
+        public string $instanceId,
+        public string $type,
+        public int $version,
+        public array $data,
+        public string $actorId,
+        public ?string $idempotencyKey,
+        public ?array $viewerState,
+    ) {}
+}

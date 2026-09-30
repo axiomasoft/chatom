@@ -8,6 +8,7 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
+use Chatom\Operations\Internal\Pipeline\Facts\PendingProjections;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
@@ -17,6 +18,7 @@ use Chatom\Reactions\Internal\Contracts\ReactionRepository;
 use Chatom\Reactions\Internal\Data\ReactionInput;
 use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Models\Reaction;
+use Chatom\Reactions\Pipeline\ReactionMutation;
 
 final readonly class PersistReactionAdd implements Stage
 {
@@ -45,6 +47,7 @@ final readonly class PersistReactionAdd implements Stage
 
             return;
         }
+        PendingProjections::of($context)->add(fn (): ReactionMutation => new ReactionMutation($input->channelId, $input->messageId, (string) $input->actor->getChatomId(), $input->emoji, (string) $result->reaction->getKey()));
         OutboxIntents::of($context)->add(event: OutboxEvent::ReactionAdded, eventId: 'reaction.added:'.$result->reaction->getKey(), payload: ['message_id' => $input->messageId, 'channel_id' => $input->channelId, 'emoji' => $input->emoji], topic: $input->channelId);
         PendingEvents::of($context)->add(fn (): ReactionAdded => new ReactionAdded(space: $context->space(), channel: ChannelId::from($input->channelId), message: MessageId::from($input->messageId), actor: $context->actor(), emoji: $input->emoji, reactionId: (string) $result->reaction->getKey()));
     }

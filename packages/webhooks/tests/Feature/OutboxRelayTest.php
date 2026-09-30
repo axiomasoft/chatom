@@ -369,6 +369,27 @@ it('chatom:prune deletes settled outbox rows and terminal deliveries past retent
         ->and(WebhookDelivery::query()->whereKey($freshDelivered->getKey())->exists())->toBeTrue();
 });
 
+it('prunes settled and fanned outbox rows past retention', function (): void {
+    $old = now()->subDays(40);
+    $fresh = now()->subDay();
+
+    $settled = relayOutbox(['event_id' => 'old-settled', 'status' => 'settled']);
+    $settled->forceFill(['created_at' => $old])->save();
+    $fanned = relayOutbox(['event_id' => 'old-fanned', 'status' => 'fanned']);
+    $fanned->forceFill(['created_at' => $old])->save();
+    $pending = relayOutbox(['event_id' => 'old-pending-check', 'status' => 'pending']);
+    $pending->forceFill(['created_at' => $old])->save();
+    $recent = relayOutbox(['event_id' => 'recent-fanned', 'status' => 'fanned']);
+    $recent->forceFill(['created_at' => $fresh])->save();
+
+    $this->artisan('chatom:prune', ['--days' => 30])->assertSuccessful();
+
+    expect(OutboxMessage::query()->whereKey($settled->getKey())->exists())->toBeFalse()
+        ->and(OutboxMessage::query()->whereKey($fanned->getKey())->exists())->toBeFalse()
+        ->and(OutboxMessage::query()->whereKey($pending->getKey())->exists())->toBeTrue()
+        ->and(OutboxMessage::query()->whereKey($recent->getKey())->exists())->toBeTrue();
+});
+
 it('chatom:prune honours the --days override', function (): void {
     $endpoint = relayEndpoint();
 

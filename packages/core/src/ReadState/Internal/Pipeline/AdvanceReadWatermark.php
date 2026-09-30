@@ -12,6 +12,7 @@ use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
+use Chatom\Operations\Internal\Pipeline\Facts\PendingProjections;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
@@ -19,6 +20,7 @@ use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\ReadState\Events\MessagesRead;
 use Chatom\ReadState\Internal\Data\MarkReadInput;
 use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
+use Chatom\ReadState\Pipeline\ReadMutation;
 
 final readonly class AdvanceReadWatermark implements Stage
 {
@@ -46,6 +48,7 @@ final readonly class AdvanceReadWatermark implements Stage
 
             return;
         }
+        PendingProjections::of($context)->add(fn (): ReadMutation => new ReadMutation($input->channelId, (string) $input->reader->getChatomId(), $result->lastReadMessageId));
         OutboxIntents::of($context)->add(event: OutboxEvent::MessageRead, eventId: 'message.read:'.$input->channelId.':'.$input->reader->getChatomId().':'.$result->lastReadMessageId, payload: ['channel_id' => $input->channelId, 'message_id' => $result->lastReadMessageId], topic: $input->channelId);
         PendingEvents::of($context)->add(fn (): MessagesRead => new MessagesRead(space: $context->space(), channel: ChannelId::from($input->channelId), reader: $context->actor(), lastRead: MessageId::from($result->lastReadMessageId)));
     }

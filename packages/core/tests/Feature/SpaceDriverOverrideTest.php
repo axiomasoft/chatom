@@ -201,7 +201,7 @@ function registerPushSpyDriver(): stdClass
 // B. broadcast override — the spy receives toChannel only on the spy space
 // ===========================================================================
 
-it('routes the broadcast fan-out into the spy driver named by the space override', function (): void {
+it('leaves broadcast delivery to the broadcasting package', function (): void {
     $spy = registerBroadcastSpyDriver();
 
     registerDriverSpaces(
@@ -219,12 +219,7 @@ it('routes the broadcast fan-out into the spy driver named by the space override
         space: 'realtime',
     ));
 
-    expect($spy->channelCalls)->toHaveCount(1)
-        ->and($spy->channelCalls[0]['channelId'])->toBe((string) $channel->getKey())
-        ->and($spy->channelCalls[0]['event'])->toBe('message.created')
-        ->and($spy->channelCalls[0]['payload']['data']['channel_id'])->toBe((string) $channel->getKey())
-        ->and($spy->channelCalls[0]['payload']['data']['sender_id'])->toBe((string) $sender->getChatomId())
-        ->and($spy->channelCalls[0]['payload']['data']['body'])->toBe('broadcast me');
+    expect($spy->channelCalls)->toBe([]);
 });
 
 it('does NOT route the broadcast into the spy on the default space (parity)', function (): void {

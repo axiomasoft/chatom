@@ -1487,6 +1487,30 @@
                 "withPresets": "static withPresets(array $types): \\self"
             }
         },
+        "Chatom\\Documents\\Pipeline\\NodeMutation": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "actorId": "readonly string",
+                "channelId": "readonly string",
+                "data": "readonly array",
+                "idempotencyKey": "readonly ?string",
+                "instanceId": "readonly string",
+                "messageId": "readonly string",
+                "type": "readonly string",
+                "version": "readonly int",
+                "viewerState": "readonly ?array"
+            },
+            "methods": {
+                "__construct": "__construct(string $channelId, string $messageId, string $instanceId, string $type, int $version, array $data, string $actorId, ?string $idempotencyKey, ?array $viewerState)"
+            }
+        },
         "Chatom\\Errors\\Enums\\ErrorCategory": {
             "kind": "enum",
             "layer": "api",
@@ -2042,6 +2066,40 @@
                 "on": "static on($connection = null)",
                 "query": "static query()",
                 "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
+            }
+        },
+        "Chatom\\Members\\Pipeline\\BootstrappedMembers": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "members": "readonly array"
+            },
+            "methods": {
+                "__construct": "__construct(array $members)"
+            }
+        },
+        "Chatom\\Members\\Pipeline\\MembershipMutation": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channelId": "readonly string",
+                "memberId": "readonly string",
+                "role": "readonly ?\\Chatom\\Members\\Enums\\MemberRole"
+            },
+            "methods": {
+                "__construct": "__construct(string $channelId, string $memberId, ?\\Chatom\\Members\\Enums\\MemberRole $role = null)"
             }
         },
         "Chatom\\Mentions\\Contracts\\Mentions": {
@@ -2630,6 +2688,23 @@
                 "softDeleted": "static softDeleted($callback)",
                 "trashed": "trashed()",
                 "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
+            }
+        },
+        "Chatom\\Messages\\Pipeline\\MessageMutation": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "deleteScope": "readonly ?\\Chatom\\Messages\\Enums\\DeleteScope",
+                "message": "readonly \\Chatom\\Messages\\Data\\MessageView"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageView $message, ?\\Chatom\\Messages\\Enums\\DeleteScope $deleteScope = null)"
             }
         },
         "Chatom\\Messages\\Pipeline\\SentMessage": {
@@ -3606,6 +3681,26 @@
                 "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
             }
         },
+        "Chatom\\Reactions\\Pipeline\\ReactionMutation": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "actorId": "readonly string",
+                "channelId": "readonly string",
+                "emoji": "readonly string",
+                "messageId": "readonly string",
+                "reactionId": "readonly ?string"
+            },
+            "methods": {
+                "__construct": "__construct(string $channelId, string $messageId, string $actorId, string $emoji, ?string $reactionId = null)"
+            }
+        },
         "Chatom\\ReadState\\Contracts\\ReadState": {
             "kind": "interface",
             "layer": "api",
@@ -3700,6 +3795,24 @@
             },
             "methods": {
                 "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $reader, \\Chatom\\Messages\\Data\\MessageId $lastRead)"
+            }
+        },
+        "Chatom\\ReadState\\Pipeline\\ReadMutation": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channelId": "readonly string",
+                "lastReadMessageId": "readonly string",
+                "readerId": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $channelId, string $readerId, string $lastReadMessageId)"
             }
         },
         "Chatom\\Realtime\\Contracts\\BroadcastDriver": {

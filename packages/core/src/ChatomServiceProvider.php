@@ -336,9 +336,6 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->registerPolicies();
         $this->registerExceptionRendering();
 
-        // Bridge the post-commit domain facts (edit/delete, reaction add/remove,
-        // member add/remove, watermark) to the realtime transport. message.created
-        // is owned by the send pipeline's BroadcastMessage pipe, not this subscriber.
         if ($this->app->runningInConsole()) {
             $this->commands([OptimizeDefinitionsCommand::class, ClearDefinitionsCommand::class, PipelinesCommand::class]);
             $this->optimizes(optimize: 'chatom:optimize', clear: 'chatom:clear', key: 'chatom');

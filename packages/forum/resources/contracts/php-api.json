@@ -45,7 +45,8 @@
             "methods": {
                 "boot": "boot(): void",
                 "definition": "static definition(): array",
-                "register": "register(): void"
+                "register": "register(): void",
+                "stages": "static stages(): array"
             }
         },
         "Chatom\\Forum\\ForumSpaceProvider": {

@@ -13,8 +13,11 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Events\MemberAdded;
 use Chatom\Members\Internal\Views\MemberViewMapper;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Members\Pipeline\BootstrappedMembers;
+use Chatom\Members\Pipeline\MembershipMutation;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
+use Chatom\Operations\Internal\Pipeline\Facts\PendingProjections;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -38,6 +41,10 @@ final readonly class ChannelCreation
     public function record(OperationContext $context, Channel $channel, array $seated, bool $outbox): void
     {
         $channelId = (string) $channel->getKey();
+        PendingProjections::of($context)->add(fn (): BootstrappedMembers => new BootstrappedMembers(array_map(
+            static fn (ChannelMember $member): MembershipMutation => new MembershipMutation($channelId, (string) $member->getAttribute('user_id'), $member->channel_role),
+            $seated,
+        )));
 
         if ($outbox) {
             OutboxIntents::of($context)->add(event: OutboxEvent::ChannelCreated, eventId: 'channel.created:'.$channelId, payload: ['channel_id' => $channelId], topic: $channelId, resourceRevision: (int) $channel->revision);

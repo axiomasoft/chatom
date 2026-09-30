@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Actors\Enums\ActorKind;
 use Chatom\Attachments\Models\Attachment;
-use Chatom\Broadcasting\Internal\Services\BroadcastDomainEvents;
+use Chatom\Broadcasting\Internal\Services\RealtimePublisher;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
@@ -15,12 +17,14 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
-use Chatom\Messages\Events\MessageEdited;
 use Chatom\Messages\Exceptions\RateLimitExceededException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
+use Chatom\Messages\Pipeline\MessageMutation;
+use Chatom\Operations\Internal\Pipeline\OperationStart;
+use Chatom\Operations\Internal\Pipeline\RunningOperation;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Realtime\Internal\Services\TypingService;
 use Chatom\Schema\Internal\SpaceTablesBuilder;
@@ -355,19 +359,27 @@ it('stamps space on broadcast payloads and never defaults an unknown discriminat
         'space' => 'default',
     ]);
 
-    app(BroadcastDomainEvents::class)->handleMessageEdited(new MessageEdited(space: SpaceId::from('default'), message: app(MessageViewMapper::class)->map($message, app(SpaceRegistry::class)->get('default'))));
+    $operation = static function (string $spaceId) use ($actorId, $channel, $message): RunningOperation {
+        $context = new RunningOperation(new OperationStart(
+            operation: 'message.edit',
+            operationId: 'scope-boundary',
+            space: SpaceId::from($spaceId),
+            connection: 'sqlite',
+            actor: ActorRef::of('user', $actorId),
+            origin: ActorKind::Human,
+            command: new SendMessageInput(channelId: (string) $channel->getKey(), sender: scopeBoundActor($actorId), body: 'edited'),
+        ));
+        $context->put(new MessageMutation(app(MessageViewMapper::class)->map($message, app(SpaceRegistry::class)->get('default'))));
+
+        return $context;
+    };
+
+    app(RealtimePublisher::class)->messageEdited($operation('default'));
 
     expect($spy->channelCalls)->toHaveCount(1)
         ->and($spy->channelCalls[0]['payload']['space'])->toBe('default');
 
-    $ghost = new (config('chatom.models.message'));
-    $ghost->setAttribute('space', 'ghost');
-    $ghost->setAttribute('channel_id', $channel->getKey());
-    $ghost->setAttribute('id', $message->getKey());
-    $ghost->type = MessageType::Regular;
-    $ghost->body = 'secret';
-
-    expect(fn () => app(BroadcastDomainEvents::class)->handleMessageEdited(new MessageEdited(space: SpaceId::from('ghost'), message: app(MessageViewMapper::class)->map($message, app(SpaceRegistry::class)->get('default')))))
+    expect(fn () => app(RealtimePublisher::class)->messageEdited($operation('ghost')))
         ->toThrow(UnknownSpaceException::class);
 });
 

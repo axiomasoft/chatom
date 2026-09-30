@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Operations\Internal\Pipeline\Stages;
 
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
+use Chatom\Operations\Internal\Pipeline\Facts\PendingProjections;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Outbox\Internal\Data\OutboundIntent;
@@ -20,6 +21,10 @@ final readonly class RecordOutboxIntents implements Stage
 
     public function handle(OperationContext $context): void
     {
+        if ($context->has(PendingProjections::class)) {
+            $context->get(PendingProjections::class)->publish($context);
+        }
+
         if (! $context->has(OutboxIntents::class)) {
             return;
         }

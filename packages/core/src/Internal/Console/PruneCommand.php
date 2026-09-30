@@ -66,7 +66,7 @@ final class PruneCommand extends Command
         }
 
         return $connection->table($table)
-            ->where('status', 'dispatched')
+            ->whereIn('status', ['settled', 'fanned', 'dispatched'])
             ->where('created_at', '<', $cutoff)
             ->delete();
     }

@@ -3,27 +3,27 @@
     "baseline": "B-PKG-php-webhooks",
     "expect": "green",
     "status": "green",
-    "observed_at": "2026-09-29T11:04:00+00:00",
+    "observed_at": "2026-09-30T14:41:51+00:00",
     "php_cli": "8.4.1",
     "composer": "Composer version 2.8.3 2024-11-17 13:13:04",
     "artifact_sha256": {
-        "axiomasoft-chatom-1.0.0-rc.1.zip": "bf3b2041f27f5d22edb3d8511f0f3a15bdb8af070e64c1db839daddcc0822191",
-        "axiomasoft-chatom-attachments-1.0.0-rc.1.zip": "8ac47433984824b02cb70bcf343722e38356e742ca6462a225fa579f0b91be5f",
-        "axiomasoft-chatom-broadcasting-1.0.0-rc.1.zip": "d840a947f4f71e1019ed1990311e56fb85d8e4883d710d851f45952607434ec7",
-        "axiomasoft-chatom-forum-1.0.0-rc.1.zip": "e5fd13a3bd18b06d6ab0e09baf27b657bce28486b071962359e1e9488b1b31ce",
+        "axiomasoft-chatom-1.0.0-rc.1.zip": "c076fbc106a52f78167ffe24a7d8260da91f508ef36d7a36321d9b1a35bfa24c",
+        "axiomasoft-chatom-attachments-1.0.0-rc.1.zip": "aed79f922dad81eef548ad5c933acaf1cb95ca9baec95034e564a9a882e92e02",
+        "axiomasoft-chatom-broadcasting-1.0.0-rc.1.zip": "b3039526907693cac41f3ed02e398b992bfe7a8ca38342c4447a58be292eebc3",
+        "axiomasoft-chatom-forum-1.0.0-rc.1.zip": "e6769dc181a4d9380d803609f576e4159216757ef74f76e6b0c982f008b436e1",
         "axiomasoft-chatom-full-1.0.0-rc.1.zip": "9b45ba7a6dd85dfb0cd6727559bc5075700394a1b105769f1de7bfeb191c6134",
-        "axiomasoft-chatom-poll-1.0.0-rc.1.zip": "84033f7b12f77da30ff533753d96eb3bb3e3cef62d6329ebf53904cf2ae9e225",
-        "axiomasoft-chatom-presence-1.0.0-rc.1.zip": "68ba19666eaa9fcc9995a6411822095ce583c7f861789269a28f64c35686dcfc",
-        "axiomasoft-chatom-search-1.0.0-rc.1.zip": "d192a6cf0a5816912e85e3f50fee3a47455782a230871064ae923e1a3e963c82",
-        "axiomasoft-chatom-voice-1.0.0-rc.1.zip": "19294c5eeb3142941f2870d0d063a82ac878e52025a44f5e8a78433046ebbee7",
-        "axiomasoft-chatom-webhooks-1.0.0-rc.1.zip": "8f53d1bfdda1de0ceccd8e843358bd0e27d7689b41afcca73f7945ed264cccb7"
+        "axiomasoft-chatom-poll-1.0.0-rc.1.zip": "9866d87194e19fe076e61447cb3466c565a8b5b04fff1f9141ea8336d90b5601",
+        "axiomasoft-chatom-presence-1.0.0-rc.1.zip": "fc5354a86e707bc8bae8587348ad5eefed3b73c1622954553526228acdf2a036",
+        "axiomasoft-chatom-search-1.0.0-rc.1.zip": "72e7018960b595ed5007314debb5a10eaaeb3bedc9cdfeae25ea29e9203961ce",
+        "axiomasoft-chatom-voice-1.0.0-rc.1.zip": "63902146e036a9e87fbb1b7f547df79c10aaef1a9097f6b1377061e93fb918f6",
+        "axiomasoft-chatom-webhooks-1.0.0-rc.1.zip": "666b5cccae545eab5ce86fe91e13e681cfeab1ce766ceb76b1778960575e1ed3"
     },
     "source_sha256": {
-        "axiomasoft/chatom": "dd8d6eee22470d640796784541d8ab20e0d71fac64a579d7ac44f89c3e9fe77c"
+        "axiomasoft/chatom": "144d767d33cc516096a77c186aa725b1513734c35acfc2bedceb48208e2242bd"
     },
     "command": "scripts/test-consumer-install.sh",
     "resolved": {
-        "laravel/framework": "versions : * v13.33.0",
+        "laravel/framework": "versions : * v13.34.0",
         "axiomasoft/chatom": "versions : * 1.0.0-rc.1"
     }
 }

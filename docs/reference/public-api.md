@@ -3139,6 +3139,26 @@ Methods:
 - `isEmpty(): bool`
 - `static withPresets(array $types): \self`
 
+### `Chatom\Documents\Pipeline\NodeMutation` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $actorId`
+- `readonly string $channelId`
+- `readonly array $data`
+- `readonly ?string $idempotencyKey`
+- `readonly string $instanceId`
+- `readonly string $messageId`
+- `readonly string $type`
+- `readonly int $version`
+- `readonly ?array $viewerState`
+
+Methods:
+
+- `__construct(string $channelId, string $messageId, string $instanceId, string $type, int $version, array $data, string $actorId, ?string $idempotencyKey, ?array $viewerState)`
+
 ### `Chatom\Events\Enums\EventAudience` <Badge text="since 1.0" />
 
 enum
@@ -3224,6 +3244,32 @@ Methods:
 - `paginationInformation(mixed $request, mixed $paginated, array $default): array`
 - `static project(\Illuminate\Pagination\CursorPaginator $source, string $collects, array $views): \self`
 
+### `Chatom\Members\Pipeline\BootstrappedMembers` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly array $members`
+
+Methods:
+
+- `__construct(array $members)`
+
+### `Chatom\Members\Pipeline\MembershipMutation` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $channelId`
+- `readonly string $memberId`
+- `readonly ?\Chatom\Members\Enums\MemberRole $role`
+
+Methods:
+
+- `__construct(string $channelId, string $memberId, ?\Chatom\Members\Enums\MemberRole $role = null)`
+
 ### `Chatom\Messages\Contracts\MessageLookup` <Badge text="since 1.0" />
 
 interface
@@ -3272,6 +3318,19 @@ Methods:
 - `withResponse(\Illuminate\Http\Request $request, \Symfony\Component\HttpFoundation\Response $response): void`
 - `withSpaceExtras(array $extras): \self`
 - `withViewerState(array $viewerState): \self`
+
+### `Chatom\Messages\Pipeline\MessageMutation` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly ?\Chatom\Messages\Enums\DeleteScope $deleteScope`
+- `readonly \Chatom\Messages\Data\MessageView $message`
+
+Methods:
+
+- `__construct(\Chatom\Messages\Data\MessageView $message, ?\Chatom\Messages\Enums\DeleteScope $deleteScope = null)`
 
 ### `Chatom\Messages\Pipeline\SentMessage` <Badge text="since 1.0" />
 
@@ -3548,6 +3607,36 @@ Methods:
 - `static stage(\Illuminate\Contracts\Foundation\Application $app, \Chatom\Operations\Pipeline\StageDefinition $stage): void`
 - `static stages(\Illuminate\Contracts\Foundation\Application $app): array`
 - `static telemetryLabelValues(\Illuminate\Contracts\Foundation\Application $app, string $key, ?array $values = null): array`
+
+### `Chatom\Reactions\Pipeline\ReactionMutation` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $actorId`
+- `readonly string $channelId`
+- `readonly string $emoji`
+- `readonly string $messageId`
+- `readonly ?string $reactionId`
+
+Methods:
+
+- `__construct(string $channelId, string $messageId, string $actorId, string $emoji, ?string $reactionId = null)`
+
+### `Chatom\ReadState\Pipeline\ReadMutation` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $channelId`
+- `readonly string $lastReadMessageId`
+- `readonly string $readerId`
+
+Methods:
+
+- `__construct(string $channelId, string $readerId, string $lastReadMessageId)`
 
 ### `Chatom\Repair\Data\RepairManifest` <Badge text="since 1.0" />
 
@@ -3958,8 +4047,8 @@ Extends `Illuminate\Support\ServiceProvider`.
 
 Methods:
 
-- `boot(): void`
 - `register(): void`
+- `static stages(): array`
 
 ## axiomasoft/chatom-forum — Application API
 
@@ -4017,6 +4106,7 @@ Methods:
 - `boot(): void`
 - `static definition(): array`
 - `register(): void`
+- `static stages(): array`
 
 ## axiomasoft/chatom-poll — Application API
 

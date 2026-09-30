@@ -8,6 +8,8 @@ use Chatom\Attributes\Spi;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Forum\Internal\Console\RerankTopicsCommand;
 use Chatom\Forum\Internal\Pipeline\ContentLimitsStage;
+use Chatom\Forum\Internal\Pipeline\MarkTopicNeedsRerank;
+use Chatom\Forum\Internal\Pipeline\ProjectSearchDocument;
 use Chatom\Forum\Internal\Repair\ForumRankRebuilder;
 use Chatom\Forum\Internal\Repair\ForumSearchRebuilder;
 use Chatom\Forum\Internal\Repair\ForumVoteRebuilder;
@@ -15,17 +17,12 @@ use Chatom\Forum\Internal\Sections\ForumContentLimitsSection;
 use Chatom\Forum\Internal\Sections\ForumModerationSection;
 use Chatom\Forum\Internal\Sections\ForumSection;
 use Chatom\Forum\Internal\Services\ForumCompanionContext;
-use Chatom\Forum\Ranking\Internal\Listeners\MarkTopicNeedsRerank;
-use Chatom\Forum\Search\Internal\Listeners\ProjectSearchDocument;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Messages\Events\MessageDeleted;
-use Chatom\Messages\Events\MessageEdited;
-use Chatom\Messages\Events\MessageSent;
+use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -48,6 +45,9 @@ final class ForumServiceProvider extends ServiceProvider
 
         LegacyRegistration::stage($this->app, StageDefinition::make('forum.content-limits')->for('message.send')->in(Phase::Validate)
             ->onlyFor(channelType: self::TYPE)->handledBy(ContentLimitsStage::class));
+        foreach (self::stages() as $stage) {
+            LegacyRegistration::stage($this->app, $stage);
+        }
 
         $this->registerChannelType();
         $this->registerSpace();
@@ -73,35 +73,18 @@ final class ForumServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
 
-        $this->registerRerankListener();
-        $this->registerSearchProjectionListeners();
         $this->registerCommands();
     }
 
-    /**
-     * Dirty-flag a forum topic when a new post lands in it: a listener on core's
-     * MessageSent, scoped to the forum space, flips forum_topics.needs_rerank so the
-     * out-of-band reranker recomputes. It NEVER computes hot_score inline — only marks
-     * the topic — and correctness never depends on it (the command also sweeps
-     * activity-changed topics).
-     */
-    private function registerRerankListener(): void
+    /** @return list<StageDefinition> */
+    public static function stages(): array
     {
-        Event::listen(MessageSent::class, MarkTopicNeedsRerank::class);
-    }
-
-    /**
-     * Feed the forum search projection (chatom_forum_search_document) from the core
-     * message lifecycle: MessageSent upserts a doc from the new post (forum space only —
-     * a message never creates a forum search doc), MessageEdited re-projects the
-     * edited body, MessageDeleted drops the doc. The projection is a fast, out-of-band
-     * index rebuild; it never mutates the post that triggered it.
-     */
-    private function registerSearchProjectionListeners(): void
-    {
-        Event::listen(MessageSent::class, [ProjectSearchDocument::class, 'onSent']);
-        Event::listen(MessageEdited::class, [ProjectSearchDocument::class, 'onEdited']);
-        Event::listen(MessageDeleted::class, [ProjectSearchDocument::class, 'onDeleted']);
+        return [
+            StageDefinition::make('forum.mark-rerank')->for('message.send')->in(Phase::AfterCommit)
+                ->effects(Effects::External)->onlyFor(channelType: self::TYPE)->before('core.dispatch-events')->handledBy(MarkTopicNeedsRerank::class),
+            StageDefinition::make('forum.project-search')->for('message.send', 'message.edit', 'message.delete')->in(Phase::AfterCommit)
+                ->effects(Effects::External)->onlyFor(channelType: self::TYPE)->before('core.dispatch-events')->handledBy(ProjectSearchDocument::class),
+        ];
     }
 
     /**

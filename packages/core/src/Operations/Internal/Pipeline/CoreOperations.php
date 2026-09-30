@@ -31,7 +31,6 @@ use Chatom\Messages\Internal\Pipeline\AttachNodes;
 use Chatom\Messages\Internal\Pipeline\AuthorizeMessageDelete;
 use Chatom\Messages\Internal\Pipeline\AuthorizeMessageUpdate;
 use Chatom\Messages\Internal\Pipeline\AuthorizeSender;
-use Chatom\Messages\Internal\Pipeline\BroadcastMessage;
 use Chatom\Messages\Internal\Pipeline\EnforceRateLimit;
 use Chatom\Messages\Internal\Pipeline\LockChannel;
 use Chatom\Messages\Internal\Pipeline\LockMessage;
@@ -87,7 +86,6 @@ final class CoreOperations
                     StageDefinition::make('core.persist-mentions')->in(Phase::Project)->effects(Effects::Db)->handledBy(PersistMentions::class),
                     StageDefinition::make('core.attach-nodes')->in(Phase::Project)->effects(Effects::Db)->handledBy(AttachNodes::class),
                     StageDefinition::make('core.record-outbox')->in(Phase::Record)->effects(Effects::Db)->handledBy(RecordOutboxIntents::class),
-                    StageDefinition::make('core.broadcast-message')->in(Phase::AfterCommit)->effects(Effects::External)->handledBy(BroadcastMessage::class),
                     StageDefinition::make('core.notify-offline')->in(Phase::AfterCommit)->effects(Effects::External)->handledBy(NotifyOfflineMembers::class),
                     StageDefinition::make('core.dispatch-events')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(DispatchDomainEvents::class),
                 ],

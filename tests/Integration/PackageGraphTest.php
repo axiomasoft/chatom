@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 use Chatom\Attachments\Internal\Persistence\EloquentAttachmentStoreRepository;
-use Chatom\Broadcasting\Internal\Services\BroadcastDomainEvents;
+use Chatom\Broadcasting\Internal\Pipeline\PublishMutation;
 use Chatom\Presence\Internal\Drivers\CachePresenceStore;
 use Chatom\Search\Internal\Services\SearchService;
 use Chatom\Webhooks\Internal\Services\WebhookFanout;
@@ -34,7 +34,7 @@ it('pins the batteries metapackage to engine, attachments, webhooks, broadcastin
 it('ships extracted classes from the package src roots with their declared module names', function (): void {
     $root = dirname(__DIR__, 2);
     $classes = [
-        'broadcasting' => [BroadcastDomainEvents::class, 'Internal/Services/BroadcastDomainEvents.php', 'BroadcastingServiceProvider.php'],
+        'broadcasting' => [PublishMutation::class, 'Internal/Pipeline/PublishMutation.php', 'BroadcastingServiceProvider.php'],
         'webhooks' => [WebhookFanout::class, 'Internal/Services/WebhookFanout.php', 'WebhooksServiceProvider.php'],
         'attachments' => [EloquentAttachmentStoreRepository::class, 'Internal/Persistence/EloquentAttachmentStoreRepository.php', 'AttachmentsServiceProvider.php'],
         'presence' => [CachePresenceStore::class, 'Internal/Drivers/CachePresenceStore.php', 'PresenceServiceProvider.php'],

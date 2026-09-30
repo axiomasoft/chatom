@@ -16,8 +16,10 @@ use Chatom\Members\Internal\Data\MembershipTransitionResult;
 use Chatom\Members\Internal\Enums\MembershipTransitionCode;
 use Chatom\Members\Internal\Views\MemberViewMapper;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Members\Pipeline\MembershipMutation;
 use Chatom\Operations\Internal\Pipeline\Facts\OutboxIntents;
 use Chatom\Operations\Internal\Pipeline\Facts\PendingEvents;
+use Chatom\Operations\Internal\Pipeline\Facts\PendingProjections;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Outbox\Enums\OutboxEvent;
@@ -63,6 +65,10 @@ final readonly class MembershipMutations
         };
         $eventId = $event->value.':'.$input->channelId.':'.$userId.($verb === 'change-role' ? ':'.$input->expectedRevision : '');
         $member = $result->member;
+
+        if (in_array($verb, ['add', 'remove'], true)) {
+            PendingProjections::of($context)->add(fn (): MembershipMutation => new MembershipMutation($input->channelId, (string) $userId, $verb === 'add' ? $input->role ?? MemberRole::Member : null));
+        }
         OutboxIntents::of($context)->add(event: $event, eventId: $eventId, payload: ['channel_id' => $input->channelId], topic: $input->channelId, resourceRevision: $member instanceof ChannelMember ? (int) $member->revision : null);
 
         if ($verb === 'remove') {
