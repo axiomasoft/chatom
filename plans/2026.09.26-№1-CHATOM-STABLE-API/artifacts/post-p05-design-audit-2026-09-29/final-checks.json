@@ -1,0 +1,41 @@
+{
+  "product_files_verified_unchanged": 1846,
+  "design_snapshot_unchanged": {
+    "fingerprint": "5adbc55721ae9105da97e3ebd626dfe91e3920eeecda04138ac8bbfe63c5efc9",
+    "phases": [
+      "P00",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07"
+    ],
+    "items": 47
+  },
+  "journal_old_prefix_preserved": true,
+  "new_journal_events": 1,
+  "new_event_result": "audit-red",
+  "handoff_receipt_verified": true,
+  "next_exact": "manual: явно запросить точечную правку дизайна P07 по DA11-01; runtime Task запрещает generated design-phase для детализированной незавершённой фазы.",
+  "design_gate": {
+    "allowed": false,
+    "code": "PLAN_DESIGN_AUDIT_NOT_GREEN",
+    "fingerprint": "5adbc55721ae9105da97e3ebd626dfe91e3920eeecda04138ac8bbfe63c5efc9",
+    "phases": [
+      "P00",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07"
+    ],
+    "items": 47
+  },
+  "plan_lint_exit_code": 0,
+  "git_diff_check_exit_code": 0,
+  "product_tests_run": false
+}

@@ -1,0 +1,23 @@
+{
+  "phase_count": 8,
+  "routing_items": 47,
+  "baseline_errors": [],
+  "execution_sheet_rows": 32,
+  "execution_sheet_errors": [],
+  "design_gate": {
+    "allowed": false,
+    "code": "PLAN_DESIGN_FINISH_MISSING",
+    "fingerprint": "178fbdb7e9ec812126a83749a56632cdc4a043f1fe5802f5f98cf53ba1f24a31",
+    "phases": [
+      "P00",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07"
+    ],
+    "items": 47
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "verdict": "GREEN",
+  "fingerprint": "178fbdb7e9ec812126a83749a56632cdc4a043f1fe5802f5f98cf53ba1f24a31",
+  "report_sha256": "b7112f2116757a6dd174d1aaca3a1f5a80f0a79a1b45bf288639c14fe43f02f5",
+  "owning_coordinator_journal_pending": true,
+  "product_mutations_by_reviewer": false,
+  "reviewer_configured_route": "codex/gpt-6-sol/xhigh",
+  "route_capture": "none; no fabricated owner plan-audit invocation",
+  "metadata_limit": "Historical product write-site gates are not proven by metadata recovery."
+}

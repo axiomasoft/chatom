@@ -1,0 +1,1471 @@
+{
+  "fingerprint": "5adbc55721ae9105da97e3ebd626dfe91e3920eeecda04138ac8bbfe63c5efc9",
+  "phases": {
+    "P00": [
+      "P00.1",
+      "P00.2",
+      "P00.3",
+      "P00.4",
+      "P00.5"
+    ],
+    "P01": [
+      "P01.1",
+      "P01.2",
+      "P01.3",
+      "P01.4",
+      "P01.5"
+    ],
+    "P02": [
+      "P02.1",
+      "P02.2",
+      "P02.3",
+      "P02.4",
+      "P02.5",
+      "P02.6",
+      "P02.7",
+      "P02.8"
+    ],
+    "P03": [
+      "P03.1",
+      "P03.2",
+      "P03.3",
+      "P03.4",
+      "P03.5",
+      "P03.6"
+    ],
+    "P04": [
+      "P04.1",
+      "P04.2",
+      "P04.3",
+      "P04.4",
+      "P04.5",
+      "P04.6"
+    ],
+    "P05": [
+      "P05.1",
+      "P05.2",
+      "P05.3",
+      "P05.4",
+      "P05.5"
+    ],
+    "P06": [
+      "P06.1",
+      "P06.2",
+      "P06.3",
+      "P06.4",
+      "P06.5",
+      "P06.6"
+    ],
+    "P07": [
+      "P07.1",
+      "P07.2",
+      "P07.3",
+      "P07.4",
+      "P07.5",
+      "P07.6"
+    ]
+  },
+  "routing": {
+    "P00.1": {
+      "item_id": "P00.1",
+      "batch": "B00-A",
+      "batch_key": "B00-A",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 189,
+      "recommended": true
+    },
+    "P00.2": {
+      "item_id": "P00.2",
+      "batch": "B00-A",
+      "batch_key": "B00-A",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 190,
+      "recommended": true
+    },
+    "P00.3": {
+      "item_id": "P00.3",
+      "batch": "B00-B",
+      "batch_key": "B00-B",
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 191,
+      "recommended": true
+    },
+    "P00.4": {
+      "item_id": "P00.4",
+      "batch": "B00-B",
+      "batch_key": "B00-B",
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 192,
+      "recommended": true
+    },
+    "P00.5": {
+      "item_id": "P00.5",
+      "batch": "B00-B",
+      "batch_key": "B00-B",
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 193,
+      "recommended": true
+    },
+    "P01.1": {
+      "item_id": "P01.1",
+      "batch": "B01-A",
+      "batch_key": "B01-A",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 194,
+      "recommended": true
+    },
+    "P01.2": {
+      "item_id": "P01.2",
+      "batch": "B01-A",
+      "batch_key": "B01-A",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 195,
+      "recommended": true
+    },
+    "P01.3": {
+      "item_id": "P01.3",
+      "batch": "solo",
+      "batch_key": "solo:P01.3",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 196,
+      "recommended": false
+    },
+    "P01.5": {
+      "item_id": "P01.5",
+      "batch": "B01-C",
+      "batch_key": "B01-C",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 197,
+      "recommended": true
+    },
+    "P01.4": {
+      "item_id": "P01.4",
+      "batch": "B01-C",
+      "batch_key": "B01-C",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 198,
+      "recommended": true
+    },
+    "P02.1": {
+      "item_id": "P02.1",
+      "batch": "B02-A",
+      "batch_key": "B02-A",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "declared_exec": "plan-exec",
+      "review": "light",
+      "line": 199,
+      "recommended": true
+    },
+    "P02.2": {
+      "item_id": "P02.2",
+      "batch": "B02-A",
+      "batch_key": "B02-A",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "declared_exec": "plan-exec",
+      "review": "light",
+      "line": 200,
+      "recommended": true
+    },
+    "P02.5": {
+      "item_id": "P02.5",
+      "batch": "solo",
+      "batch_key": "solo:P02.5",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "declared_exec": "plan-exec",
+      "review": "light",
+      "line": 201,
+      "recommended": false
+    },
+    "P02.3": {
+      "item_id": "P02.3",
+      "batch": "B02-C",
+      "batch_key": "B02-C",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 202,
+      "recommended": true
+    },
+    "P02.4": {
+      "item_id": "P02.4",
+      "batch": "B02-C",
+      "batch_key": "B02-C",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 203,
+      "recommended": true
+    },
+    "P02.6": {
+      "item_id": "P02.6",
+      "batch": "solo",
+      "batch_key": "solo:P02.6",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 204,
+      "recommended": false
+    },
+    "P02.7": {
+      "item_id": "P02.7",
+      "batch": "solo",
+      "batch_key": "solo:P02.7",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 205,
+      "recommended": false
+    },
+    "P02.8": {
+      "item_id": "P02.8",
+      "batch": "solo",
+      "batch_key": "solo:P02.8",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "declared_exec": "plan-exec",
+      "review": "light",
+      "line": 206,
+      "recommended": false
+    },
+    "P03.1": {
+      "item_id": "P03.1",
+      "batch": "B03-A",
+      "batch_key": "B03-A",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "declared_exec": "plan-exec",
+      "review": "light",
+      "line": 207,
+      "recommended": true
+    },
+    "P03.2": {
+      "item_id": "P03.2",
+      "batch": "B03-A",
+      "batch_key": "B03-A",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "declared_exec": "plan-exec",
+      "review": "light",
+      "line": 208,
+      "recommended": true
+    },
+    "P03.3": {
+      "item_id": "P03.3",
+      "batch": "solo",
+      "batch_key": "solo:P03.3",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 209,
+      "recommended": false
+    },
+    "P03.4": {
+      "item_id": "P03.4",
+      "batch": "solo",
+      "batch_key": "solo:P03.4",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 210,
+      "recommended": false
+    },
+    "P03.5": {
+      "item_id": "P03.5",
+      "batch": "B03-D",
+      "batch_key": "B03-D",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "declared_exec": "plan-exec",
+      "review": "light",
+      "line": 211,
+      "recommended": true
+    },
+    "P03.6": {
+      "item_id": "P03.6",
+      "batch": "B03-D",
+      "batch_key": "B03-D",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "declared_exec": "plan-exec",
+      "review": "light",
+      "line": 212,
+      "recommended": true
+    },
+    "P04.1": {
+      "item_id": "P04.1",
+      "batch": "solo",
+      "batch_key": "solo:P04.1",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 213,
+      "recommended": false
+    },
+    "P04.3": {
+      "item_id": "P04.3",
+      "batch": "solo",
+      "batch_key": "solo:P04.3",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 214,
+      "recommended": false
+    },
+    "P04.2": {
+      "item_id": "P04.2",
+      "batch": "solo",
+      "batch_key": "solo:P04.2",
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 215,
+      "recommended": false
+    },
+    "P04.6": {
+      "item_id": "P04.6",
+      "batch": "solo",
+      "batch_key": "solo:P04.6",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 216,
+      "recommended": false
+    },
+    "P04.4": {
+      "item_id": "P04.4",
+      "batch": "solo",
+      "batch_key": "solo:P04.4",
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 217,
+      "recommended": false
+    },
+    "P04.5": {
+      "item_id": "P04.5",
+      "batch": "solo",
+      "batch_key": "solo:P04.5",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "plan-exec",
+      "declared_exec": "plan-exec",
+      "review": "light",
+      "line": 218,
+      "recommended": false
+    },
+    "P05.1": {
+      "item_id": "P05.1",
+      "batch": "solo",
+      "batch_key": "solo:P05.1",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 219,
+      "recommended": false
+    },
+    "P05.2": {
+      "item_id": "P05.2",
+      "batch": "B05-B",
+      "batch_key": "B05-B",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 220,
+      "recommended": true
+    },
+    "P05.3": {
+      "item_id": "P05.3",
+      "batch": "B05-B",
+      "batch_key": "B05-B",
+      "route": {
+        "model_class": "implementation",
+        "effort": "medium"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 221,
+      "recommended": true
+    },
+    "P05.4": {
+      "item_id": "P05.4",
+      "batch": "B05-B",
+      "batch_key": "B05-B",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "light",
+      "line": 222,
+      "recommended": true
+    },
+    "P05.5": {
+      "item_id": "P05.5",
+      "batch": "solo",
+      "batch_key": "solo:P05.5",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 223,
+      "recommended": false
+    },
+    "P06.1": {
+      "item_id": "P06.1",
+      "batch": "solo",
+      "batch_key": "solo:P06.1",
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 224,
+      "recommended": false
+    },
+    "P06.2": {
+      "item_id": "P06.2",
+      "batch": "solo",
+      "batch_key": "solo:P06.2",
+      "route": {
+        "model_class": "implementation",
+        "effort": "xhigh"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 225,
+      "recommended": false
+    },
+    "P06.3": {
+      "item_id": "P06.3",
+      "batch": "B06-C",
+      "batch_key": "B06-C",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 226,
+      "recommended": true
+    },
+    "P06.4": {
+      "item_id": "P06.4",
+      "batch": "B06-C",
+      "batch_key": "B06-C",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 227,
+      "recommended": true
+    },
+    "P06.5": {
+      "item_id": "P06.5",
+      "batch": "B06-D",
+      "batch_key": "B06-D",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 228,
+      "recommended": true
+    },
+    "P06.6": {
+      "item_id": "P06.6",
+      "batch": "B06-D",
+      "batch_key": "B06-D",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 229,
+      "recommended": true
+    },
+    "P07.1": {
+      "item_id": "P07.1",
+      "batch": "solo",
+      "batch_key": "solo:P07.1",
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 230,
+      "recommended": false
+    },
+    "P07.2": {
+      "item_id": "P07.2",
+      "batch": "solo",
+      "batch_key": "solo:P07.2",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 231,
+      "recommended": false
+    },
+    "P07.3": {
+      "item_id": "P07.3",
+      "batch": "B07-C",
+      "batch_key": "B07-C",
+      "route": {
+        "model_class": "implementation",
+        "effort": "xhigh"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 232,
+      "recommended": false
+    },
+    "P07.4": {
+      "item_id": "P07.4",
+      "batch": "B07-C",
+      "batch_key": "B07-C",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 233,
+      "recommended": false
+    },
+    "P07.5": {
+      "item_id": "P07.5",
+      "batch": "B07-D",
+      "batch_key": "B07-D",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 234,
+      "recommended": true
+    },
+    "P07.6": {
+      "item_id": "P07.6",
+      "batch": "B07-D",
+      "batch_key": "B07-D",
+      "route": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "declared_exec": "manual",
+      "review": "full",
+      "line": 235,
+      "recommended": true
+    }
+  },
+  "execution_sheet": {
+    "contract": "execution-sheet/v1",
+    "path": "roadmap.md",
+    "rows": [
+      {
+        "batch_id": "B00-A",
+        "items": [
+          "P00.1",
+          "P00.2"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P00.1 P00.2",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "review": "light",
+        "recommended": true
+      },
+      {
+        "batch_id": "B00-B",
+        "items": [
+          "P00.3",
+          "P00.4",
+          "P00.5"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P00.3 P00.4 P00.5",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "review": "full",
+        "recommended": true
+      },
+      {
+        "batch_id": "B01-A",
+        "items": [
+          "P01.1",
+          "P01.2"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P01.1 P01.2",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "review": "light",
+        "recommended": true
+      },
+      {
+        "batch_id": "solo",
+        "items": [
+          "P01.3"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P01.3",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "review": "full",
+        "recommended": false
+      },
+      {
+        "batch_id": "B01-C",
+        "items": [
+          "P01.4",
+          "P01.5"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P01.4 P01.5",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "review": "light",
+        "recommended": true
+      },
+      {
+        "batch_id": "B02-A",
+        "items": [
+          "P02.1",
+          "P02.2"
+        ],
+        "command": "task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.1 P02.2",
+        "route": {
+          "model_class": "implementation",
+          "effort": "medium"
+        },
+        "review": "light",
+        "recommended": true
+      },
+      {
+        "batch_id": "solo",
+        "items": [
+          "P02.5"
+        ],
+        "command": "task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.5",
+        "route": {
+          "model_class": "implementation",
+          "effort": "medium"
+        },
+        "review": "light",
+        "recommended": false
+      },
+      {
+        "batch_id": "B02-C",
+        "items": [
+          "P02.3",
+          "P02.4"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P02.3 P02.4",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "review": "full",
+        "recommended": true
+      },
+      {
+        "batch_id": "solo",
+        "items": [
+          "P02.6"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P02.6",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "review": "light",
+        "recommended": false
+      },
+      {
+        "batch_id": "solo",
+        "items": [
+          "P02.7"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P02.7",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "review": "full",
+        "recommended": false
+      },
+      {
+        "batch_id": "solo",
+        "items": [
+          "P02.8"
+        ],
+        "command": "task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P02.8",
+        "route": {
+          "model_class": "implementation",
+          "effort": "medium"
+        },
+        "review": "light",
+        "recommended": false
+      },
+      {
+        "batch_id": "B03-A",
+        "items": [
+          "P03.1",
+          "P03.2"
+        ],
+        "command": "task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.1 P03.2",
+        "route": {
+          "model_class": "implementation",
+          "effort": "medium"
+        },
+        "review": "light",
+        "recommended": true
+      },
+      {
+        "batch_id": "solo",
+        "items": [
+          "P03.3"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P03.3",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "review": "full",
+        "recommended": false
+      },
+      {
+        "batch_id": "solo",
+        "items": [
+          "P03.4"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P03.4",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "review": "full",
+        "recommended": false
+      },
+      {
+        "batch_id": "B03-D",
+        "items": [
+          "P03.5",
+          "P03.6"
+        ],
+        "command": "task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P03.5 P03.6",
+        "route": {
+          "model_class": "implementation",
+          "effort": "medium"
+        },
+        "review": "light",
+        "recommended": true
+      },
+      {
+        "batch_id": "solo",
+        "items": [
+          "P04.1"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.1",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "review": "full",
+        "recommended": false
+      },
+      {
+        "batch_id": "solo",
+        "items": [
+          "P04.3"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.3",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "review": "light",
+        "recommended": false
+      },
+      {
+        "batch_id": "solo",
+        "items": [
+          "P04.2"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.2",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "review": "full",
+        "recommended": false
+      },
+      {
+        "batch_id": "solo",
+        "items": [
+          "P04.6"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.6",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "review": "full",
+        "recommended": false
+      },
+      {
+        "batch_id": "solo",
+        "items": [
+          "P04.4"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P04.4",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "review": "full",
+        "recommended": false
+      },
+      {
+        "batch_id": "solo",
+        "items": [
+          "P04.5"
+        ],
+        "command": "task:plan-exec 2026.09.26-№1-CHATOM-STABLE-API P04.5",
+        "route": {
+          "model_class": "implementation",
+          "effort": "medium"
+        },
+        "review": "light",
+        "recommended": false
+      },
+      {
+        "batch_id": "solo",
+        "items": [
+          "P05.1"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.1",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "review": "full",
+        "recommended": false
+      },
+      {
+        "batch_id": "B05-B",
+        "items": [
+          "P05.2",
+          "P05.3",
+          "P05.4"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.2 P05.3 P05.4",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "review": "light",
+        "recommended": true
+      },
+      {
+        "batch_id": "solo",
+        "items": [
+          "P05.5"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P05.5",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "review": "full",
+        "recommended": false
+      },
+      {
+        "batch_id": "solo",
+        "items": [
+          "P06.1"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.1",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "review": "full",
+        "recommended": false
+      },
+      {
+        "batch_id": "solo",
+        "items": [
+          "P06.2"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.2",
+        "route": {
+          "model_class": "implementation",
+          "effort": "xhigh"
+        },
+        "review": "full",
+        "recommended": false
+      },
+      {
+        "batch_id": "B06-C",
+        "items": [
+          "P06.3",
+          "P06.4"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.3 P06.4",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "review": "full",
+        "recommended": true
+      },
+      {
+        "batch_id": "B06-D",
+        "items": [
+          "P06.5",
+          "P06.6"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.5 P06.6",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "review": "full",
+        "recommended": true
+      },
+      {
+        "batch_id": "solo",
+        "items": [
+          "P07.1"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.1",
+        "route": {
+          "model_class": "frontier",
+          "effort": "high"
+        },
+        "review": "full",
+        "recommended": false
+      },
+      {
+        "batch_id": "solo",
+        "items": [
+          "P07.2"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.2",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "review": "full",
+        "recommended": false
+      },
+      {
+        "batch_id": "B07-C",
+        "items": [
+          "P07.3",
+          "P07.4"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.3 P07.4",
+        "route": {
+          "model_class": "implementation",
+          "effort": "xhigh"
+        },
+        "review": "full",
+        "recommended": false
+      },
+      {
+        "batch_id": "B07-D",
+        "items": [
+          "P07.5",
+          "P07.6"
+        ],
+        "command": "task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.5 P07.6",
+        "route": {
+          "model_class": "implementation",
+          "effort": "high"
+        },
+        "review": "full",
+        "recommended": true
+      }
+    ],
+    "errors": [],
+    "complete": true
+  },
+  "supporting_artifacts": {
+    "contract": "self-contained-design/v1",
+    "phases": {
+      "P00": {
+        "normative": [
+          "research/P00-design.md",
+          "research/P00-design-rag.md",
+          "artifacts/P00-design/examples.md"
+        ],
+        "capture": "artifacts/P00-design-rag/README.md",
+        "present": [
+          "research/P00-design.md",
+          "research/P00-design-rag.md",
+          "artifacts/P00-design/examples.md",
+          "artifacts/P00-design-rag/README.md"
+        ]
+      },
+      "P01": {
+        "normative": [
+          "research/P01-design.md",
+          "research/P01-design-rag.md",
+          "artifacts/P01-design/examples.md"
+        ],
+        "capture": "artifacts/P01-design-rag/README.md",
+        "present": [
+          "research/P01-design.md",
+          "research/P01-design-rag.md",
+          "artifacts/P01-design/examples.md",
+          "artifacts/P01-design-rag/README.md"
+        ]
+      },
+      "P02": {
+        "normative": [
+          "research/P02-design.md",
+          "research/P02-design-rag.md",
+          "artifacts/P02-design/examples.md"
+        ],
+        "capture": "artifacts/P02-design-rag/README.md",
+        "present": [
+          "research/P02-design.md",
+          "research/P02-design-rag.md",
+          "artifacts/P02-design/examples.md",
+          "artifacts/P02-design-rag/README.md"
+        ]
+      },
+      "P03": {
+        "normative": [
+          "research/P03-design.md",
+          "research/P03-design-rag.md",
+          "artifacts/P03-design/examples.md"
+        ],
+        "capture": "artifacts/P03-design-rag/README.md",
+        "present": [
+          "research/P03-design.md",
+          "research/P03-design-rag.md",
+          "artifacts/P03-design/examples.md",
+          "artifacts/P03-design-rag/README.md"
+        ]
+      },
+      "P04": {
+        "normative": [
+          "research/P04-design.md",
+          "research/P04-design-rag.md",
+          "artifacts/P04-design/examples.md"
+        ],
+        "capture": "artifacts/P04-design-rag/README.md",
+        "present": [
+          "research/P04-design.md",
+          "research/P04-design-rag.md",
+          "artifacts/P04-design/examples.md",
+          "artifacts/P04-design-rag/README.md"
+        ]
+      },
+      "P05": {
+        "normative": [
+          "research/P05-design.md",
+          "research/P05-design-rag.md",
+          "artifacts/P05-design/examples.md"
+        ],
+        "capture": "artifacts/P05-design-rag/README.md",
+        "present": [
+          "research/P05-design.md",
+          "research/P05-design-rag.md",
+          "artifacts/P05-design/examples.md",
+          "artifacts/P05-design-rag/README.md"
+        ]
+      },
+      "P06": {
+        "normative": [
+          "research/P06-design.md",
+          "research/P06-design-rag.md",
+          "artifacts/P06-design/examples.md"
+        ],
+        "capture": "artifacts/P06-design-rag/README.md",
+        "present": [
+          "research/P06-design.md",
+          "research/P06-design-rag.md",
+          "artifacts/P06-design/examples.md",
+          "artifacts/P06-design-rag/README.md"
+        ]
+      },
+      "P07": {
+        "normative": [
+          "research/P07-design.md",
+          "research/P07-design-rag.md",
+          "artifacts/P07-design/examples.md"
+        ],
+        "capture": "artifacts/P07-design-rag/README.md",
+        "present": [
+          "research/P07-design.md",
+          "research/P07-design-rag.md",
+          "artifacts/P07-design/examples.md",
+          "artifacts/P07-design-rag/README.md"
+        ]
+      }
+    },
+    "errors": [],
+    "complete": true
+  },
+  "lint_errors": [],
+  "future": {
+    "P06.1": {
+      "bundle_sha256": "f6a241863bbef4b5e70ef707ca05fd6b67edeb7fe56c4daf0c59624236760d84",
+      "readiness": {
+        "schema_version": "plan-recovery/v1",
+        "allowed": true,
+        "code": "START_ITEM",
+        "requested_item": "P06.1",
+        "active_item": "P06.1",
+        "mode": "start",
+        "run_id": null,
+        "attempt": 1,
+        "reason": "P06.1: закрепить старт до первой product write"
+      }
+    },
+    "P06.2": {
+      "bundle_sha256": "9f1965c36bafe2f4dbbc06cfa2509c3f38fa7a96df3c251b429ba5c0f3a18a38",
+      "readiness": {
+        "schema_version": "plan-recovery/v1",
+        "allowed": false,
+        "code": "OUT_OF_ORDER_REQUEST",
+        "requested_item": "P06.2",
+        "active_item": "P06.1",
+        "mode": "start",
+        "run_id": null,
+        "attempt": 1,
+        "reason": "P06.2 зависит от незавершённого P06.1; start P06.1 в текущем invocation, затем продолжить successor после terminal event"
+      }
+    },
+    "P06.3": {
+      "bundle_sha256": "579d045e7e10faf2ec110616246a4da47bd285bbc6869374590c0efc9a08a66d",
+      "readiness": {
+        "schema_version": "plan-recovery/v1",
+        "allowed": false,
+        "code": "OUT_OF_ORDER_REQUEST",
+        "requested_item": "P06.3",
+        "active_item": "P06.2",
+        "mode": "start",
+        "run_id": null,
+        "attempt": 1,
+        "reason": "P06.3 зависит от незавершённого P06.2; start P06.2 в текущем invocation, затем продолжить successor после terminal event"
+      }
+    },
+    "P06.4": {
+      "bundle_sha256": "8b8e3ae537cb7028a82eda080122b87bbb821b0a2bb9c1d20e52c800737af4ce",
+      "readiness": {
+        "schema_version": "plan-recovery/v1",
+        "allowed": false,
+        "code": "OUT_OF_ORDER_REQUEST",
+        "requested_item": "P06.4",
+        "active_item": "P06.3",
+        "mode": "start",
+        "run_id": null,
+        "attempt": 1,
+        "reason": "P06.4 зависит от незавершённого P06.3; start P06.3 в текущем invocation, затем продолжить successor после terminal event"
+      }
+    },
+    "P06.5": {
+      "bundle_sha256": "5cfef0cc5d46e86f2ceff85b64e6b3e9931a71276864cd06a3ea8d370e62572f",
+      "readiness": {
+        "schema_version": "plan-recovery/v1",
+        "allowed": false,
+        "code": "OUT_OF_ORDER_REQUEST",
+        "requested_item": "P06.5",
+        "active_item": "P06.3",
+        "mode": "start",
+        "run_id": null,
+        "attempt": 1,
+        "reason": "P06.5 зависит от незавершённого P06.3; start P06.3 в текущем invocation, затем продолжить successor после terminal event"
+      }
+    },
+    "P06.6": {
+      "bundle_sha256": "c52c23c0438f5ee78f58cb0f0d9aa4488923912a3bfe185526b4efad24782454",
+      "readiness": {
+        "schema_version": "plan-recovery/v1",
+        "allowed": false,
+        "code": "OUT_OF_ORDER_REQUEST",
+        "requested_item": "P06.6",
+        "active_item": "P06.5",
+        "mode": "start",
+        "run_id": null,
+        "attempt": 1,
+        "reason": "P06.6 зависит от незавершённого P06.5; start P06.5 в текущем invocation, затем продолжить successor после terminal event"
+      }
+    },
+    "P07.1": {
+      "bundle_sha256": "e7a6c615c6d9d5354bcefa9ee6e96cbd7eed5bb81ab321f410a771b760bb161b",
+      "readiness": {
+        "schema_version": "plan-recovery/v1",
+        "allowed": false,
+        "code": "OUT_OF_ORDER_REQUEST",
+        "requested_item": "P07.1",
+        "active_item": "P06.1",
+        "mode": "start",
+        "run_id": null,
+        "attempt": 1,
+        "reason": "P07.1 зависит от незавершённого P06.1; start P06.1 в текущем invocation, затем продолжить successor после terminal event"
+      }
+    },
+    "P07.2": {
+      "bundle_sha256": "f962f0147835fc61899c18bc3f1cd341c31bb704cd7da11c69def4d3ca332671",
+      "readiness": {
+        "schema_version": "plan-recovery/v1",
+        "allowed": false,
+        "code": "OUT_OF_ORDER_REQUEST",
+        "requested_item": "P07.2",
+        "active_item": "P06.1",
+        "mode": "start",
+        "run_id": null,
+        "attempt": 1,
+        "reason": "P07.2 зависит от незавершённого P06.1; start P06.1 в текущем invocation, затем продолжить successor после terminal event"
+      }
+    },
+    "P07.3": {
+      "bundle_sha256": "799b6bc621b3b7ca81d3c77bbfe62bb2c31b6f308f4f08dc2bace09617107735",
+      "readiness": {
+        "schema_version": "plan-recovery/v1",
+        "allowed": false,
+        "code": "OUT_OF_ORDER_REQUEST",
+        "requested_item": "P07.3",
+        "active_item": "P06.2",
+        "mode": "start",
+        "run_id": null,
+        "attempt": 1,
+        "reason": "P07.3 зависит от незавершённого P06.2; start P06.2 в текущем invocation, затем продолжить successor после terminal event"
+      }
+    },
+    "P07.4": {
+      "bundle_sha256": "b6eb2d062f25b9ad6e81bff315c18559dcb51a60b57a5e111006db8c705c6878",
+      "readiness": {
+        "schema_version": "plan-recovery/v1",
+        "allowed": false,
+        "code": "OUT_OF_ORDER_REQUEST",
+        "requested_item": "P07.4",
+        "active_item": "P07.2",
+        "mode": "start",
+        "run_id": null,
+        "attempt": 1,
+        "reason": "P07.4 зависит от незавершённого P07.2; start P07.2 в текущем invocation, затем продолжить successor после terminal event"
+      }
+    },
+    "P07.5": {
+      "bundle_sha256": "5b2e713534fe0d149acebbfae7ec45e52945eeab81c3cf136dd4dcb064596328",
+      "readiness": {
+        "schema_version": "plan-recovery/v1",
+        "allowed": false,
+        "code": "OUT_OF_ORDER_REQUEST",
+        "requested_item": "P07.5",
+        "active_item": "P07.3",
+        "mode": "start",
+        "run_id": null,
+        "attempt": 1,
+        "reason": "P07.5 зависит от незавершённого P07.3; start P07.3 в текущем invocation, затем продолжить successor после terminal event"
+      }
+    },
+    "P07.6": {
+      "bundle_sha256": "03da69bcd9cd8975ec97788e973dbe69fdca02ec922e96db6917c86a1244a500",
+      "readiness": {
+        "schema_version": "plan-recovery/v1",
+        "allowed": false,
+        "code": "OUT_OF_ORDER_REQUEST",
+        "requested_item": "P07.6",
+        "active_item": "P07.5",
+        "mode": "start",
+        "run_id": null,
+        "attempt": 1,
+        "reason": "P07.6 зависит от незавершённого P07.5; start P07.5 в текущем invocation, затем продолжить successor после terminal event"
+      }
+    }
+  },
+  "metadata_recovery_gate_recomputations": "7/7 match; documentation scope only",
+  "lifecycle": {
+    "validation": [
+      "focused"
+    ],
+    "review": "none",
+    "audit_action": "read-only",
+    "route_evidence": "reuse",
+    "projections": [],
+    "commits": 1,
+    "context": "continue-root",
+    "semantic_next": "exec-items",
+    "foreign_baseline": "visible-non-gating"
+  }
+}

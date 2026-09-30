@@ -1,0 +1,27 @@
+{
+  "tests/Unit/ConfigurationCompilerTest.php": {
+    "declared_exists": false,
+    "current_path": "tests/Integration/ConfigurationCompilerTest.php",
+    "current_exists": true
+  },
+  "tests/Feature/OperationReceiptStoreTest.php": {
+    "declared_exists": false,
+    "current_path": "packages/core/tests/Feature/IdempotencyReceiptStoreTest.php",
+    "current_exists": true
+  },
+  "tests/Feature/Evidence": {
+    "declared_exists": false,
+    "current_path": "packages/core/tests/Feature/Evidence",
+    "current_exists": true
+  },
+  "tests/Feature/Poll": {
+    "declared_exists": false,
+    "current_path": "packages/poll/tests/Feature",
+    "current_exists": true
+  },
+  "tests/Feature/Forum": {
+    "declared_exists": false,
+    "current_path": "packages/forum/tests/Feature",
+    "current_exists": true
+  }
+}

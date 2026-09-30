@@ -2,8 +2,8 @@
 projection: decision-archive
 projection_version: v1
 source_scope: decisions/
-through: 2026-09-29/D51
-inputs_sha256: 10915160584f680f09fce9604a307edcba379dfebc325d292292a5ee118664ee
+through: 2026-09-30/D54
+inputs_sha256: c08c19f63e9f4763300ca3c7a2ac43b8e58e2e9a86f84db887abf12e15c50978
 generated_by: task plan-views decisions
 -->
 
@@ -28,3 +28,5 @@ generated_by: task plan-views decisions
 | D13 | 2026-09-26 | superseded | P00.4, P14.3 | **Предложение (default, если владелец не ответит в P00.4):** Монорепо — источник истины; read-only split repos `axiomasoft/chatom-*` через `danharrin/monorepo-split-github-action`; lockstep версии; npm publish из CI с provenance (R-11). |
 | D14 | 2026-09-26 | superseded | P00.4, P08.4 | **Предложение (default, если владелец не ответит в P00.4):** Да — как самый крупный плагин и доказательство SPI; UI только Vue в 1.0. |
 | D15 | 2026-09-26 | superseded | P00.4, P08.6 | **Предложение (default, если владелец не ответит в P00.4):** Да для core UI kit (`@chatom/core/react`); для плагинов — Vue обязательно, React-подпуть объявляется только если реализован. |
+| D52 | 2026-09-30 | superseded | P07.1, P07.2, P07.3, P07.4, P07.5, P07.6 | После исправления DA13-01–03 и focused проверки повторный whole-plan design audit не нужен. Текущий finished design допускается к исполнению P07 начиная с P07.1 (roadmap row 29). Это заменяет требование повторного audit текущего fingerprint из предыдущего handoff; прошлые audit findings/вердикты сохраняются как исторические. Все item Validation/full-review, Routing, producer dependencies, atomic B07-C, A07 и другие gates остаются обязательными. Waiver не означает audit GREEN или product GREEN. Любое изменение design inputs делает решение stale; обновить fingerprint автоматически без нового решения владельца нельзя. Решение не распространяется на другой план или незавершённый дизайн и не скрывает текущий audit RED. |
+| D53 | 2026-09-30 | superseded | P07.1 | Routing P07.1 понижен с `frontier/high` до `implementation/high`; исполнитель — `claude-code/sonnet-5-5` (строка 29 execution-sheet, `plan.md` §3). Independent full-review остаётся `codex/gpt-5.6-sol/high`, fresh, ≤2 раунда. Routing остальных items не меняется. Понижение — изменение design inputs, оно сделало waiver D52 stale. D53 заменяет D52 и привязывает owner waiver повторного whole-plan design audit к новому finished fingerprint. Waiver не означает audit GREEN или product GREEN; Validation, full-review, B07-C atomic acceptance и остальные gates сохраняются. Любое дальнейшее изменение design inputs снова делает решение stale. |

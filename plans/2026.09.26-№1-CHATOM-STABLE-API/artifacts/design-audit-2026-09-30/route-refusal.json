@@ -1,0 +1,8 @@
+{
+  "command": "task:plan-audit 2026.09.26-№1-CHATOM-STABLE-API design",
+  "expected_route": "frontier/xhigh",
+  "capture_exit_code": 2,
+  "code": "ROUTE_LAUNCH_MISMATCH",
+  "detail": "expected exactly one Codex model-class mapping for 'gpt-6.1-sol', observed 0",
+  "journal_written": false
+}

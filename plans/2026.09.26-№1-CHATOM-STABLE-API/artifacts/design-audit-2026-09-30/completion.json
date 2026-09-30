@@ -1,0 +1,28 @@
+{
+  "technical_verdict": "RED",
+  "official_verdict_registered": false,
+  "finding_counts": {
+    "major": 1,
+    "minor": 2
+  },
+  "fingerprint": "4a3b84bcddca91c198c624856ee0e9fabedfaa35631ddde7978d47fa2f58066e",
+  "fingerprint_unchanged": true,
+  "report": "findings/13-post-p06-design-audit.md",
+  "owning_continuation": "task:plan-design 2026.09.26-№1-CHATOM-STABLE-API P07",
+  "gate": {
+    "allowed": false,
+    "code": "PLAN_DESIGN_AUDIT_MISSING",
+    "fingerprint": "4a3b84bcddca91c198c624856ee0e9fabedfaa35631ddde7978d47fa2f58066e",
+    "phases": [
+      "P00",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07"
+    ],
+    "items": 47
+  }
+}

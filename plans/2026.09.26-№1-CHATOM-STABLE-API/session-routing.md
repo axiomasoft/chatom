@@ -6,31 +6,26 @@
 
 Источник ролей — локальный Task inventory `packages/task/docs/reference/provider-model-roles.md` и `configs/command-routing.json`; он не является benchmark цены или скорости.
 
-| Provider | Model | Role в PLAN2 | Effort |
-|:--|:--|:--|:--|
-| codex | `gpt-6-sol` | вся стандартная implementation и owning auto-fix | исходный `medium/high/xhigh` из sheet |
-| codex | `gpt-5.6-sol` | frontier execution/review, где явно прикреплён | `high` |
-| cursor | `grok-4.6` | bounded ordinary rename/tools/snapshots/split reviews, A02 | `high` |
-| cursor | `grok-4.7` | frontier execution и API/SPI/wire/transactions/lifecycle/repair reviews | `high` |
-| codex | `gpt-6-astra` | только сложные аудиты/reviews: P06.2, B07-C, A06/B06-D, A07/B07-D, routing-delta design audit | `high`/`xhigh` по sheet |
+**D54 (owner, 2026-09-30):** для всех оставшихся admissions (строки 29–32, P07) пул — только две модели; `gpt-6-astra` больше не существует, cursor/grok не используются. Строки 1–28 закрыты; их модели — исторические факты и не переписываются. Independent review P07.1 и P07.2 отложен до phase-end A07 (конец P07); B07-C сохраняет свой unified full-review до первого закрытия (irreversible baseline).
 
-`auto` и модели вне этого пула запрещены. Frontier не исполняет ordinary work. `xhigh` есть только на текущем риске: implementation P06.2/B07-C, A07/B07-D и один post-finish routing-delta design audit.
+| Provider | Model | Role в оставшейся части PLAN2 | Effort |
+|:--|:--|:--|:--|
+| claude-code | `sonnet` (Sonnet 5.5, `claude-sonnet-5-5`) | executor P07.1, P07.2, B07-D (P07.5/P07.6), их auto-fix; fresh reviewer B07-C | `high` |
+| codex | `gpt-6.1-sol` | executor B07-C (P07.3/P07.4) и его auto-fix; fresh reviewer A07/P07.6 и routing-delta design audit | `xhigh` (B07-C, A07), `high` иначе |
+
+`auto` и модели вне этого пула запрещены. Reviewer всегда отличается от executor: Sonnet-работу ревьюит `gpt-6.1-sol`, работу `gpt-6.1-sol` — свежий Sonnet. Fallback только внутри этих двух моделей; иначе `route-unavailable`, без подмены route evidence. `xhigh` есть только на текущем риске: implementation B07-C, A07 и один post-finish routing-delta design audit.
 
 ## Native launch
 
-Бери exact `Command`, executor model и effort из одной строки execution-sheet. Для Codex нативный запуск явно пинит cwd/model/effort/policy/sandbox (пример для implementation/high):
+Бери exact `Command`, executor model и effort из одной строки execution-sheet. Для Codex нативный запуск явно пинит cwd/model/effort/policy/sandbox (пример для B07-C implementation/xhigh):
 
 ```bash
-codex -C "$(git rev-parse --show-toplevel)" -m gpt-6-sol -c 'model_reasoning_effort="high"' -a never -s danger-full-access '$ task:plan-run 2026.09.26-№1-CHATOM-STABLE-API <exact-items-from-sheet>'
+codex -C "$(git rev-parse --show-toplevel)" -m gpt-6.1-sol -c 'model_reasoning_effort="xhigh"' -a never -s danger-full-access '$ task:plan-run 2026.09.26-№1-CHATOM-STABLE-API <exact-items-from-sheet>'
 ```
 
 `plan-exec` не превращать в `plan-run`: вставить exact command из sheet после `$ `. Провайдерное Task route evidence обязано подтвердить exact invocation, cwd, model и effort.
 
-Для Cursor/Grok effort выбирается нативным effort selector провайдера **до** запуска и подтверждается provider state. У CLI нет выдуманного `--effort`:
-
-```bash
-agent --workspace "$(git rev-parse --show-toplevel)" --model grok-4.7 --force --sandbox disabled --trust --approve-mcps 'task:plan-run 2026.09.26-№1-CHATOM-STABLE-API <exact-items-from-sheet>'
-```
+Для Claude Code (Sonnet 5.5) модель и effort выбираются нативно **до** запуска (`/model` → Sonnet 5.5, `/effort high`) и подтверждаются provider state; затем в сессии выполнить exact command из sheet, например `/task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.2`. Ручное переключение модели внутри команды запрещено.
 
 ## Full review и checkpoint runbook
 
@@ -80,5 +75,5 @@ Review launch использует ту же native shell-form и reviewer model
 Исторический GREEN относится к прежнему fingerprint. После текущего finish root запускает один узкий design audit routing-risk delta, без product tests:
 
 ```bash
-codex -C "$(git rev-parse --show-toplevel)" -m gpt-6-astra -c 'model_reasoning_effort="xhigh"' -a never -s danger-full-access '$ task:plan-audit 2026.09.26-№1-CHATOM-STABLE-API design'
+codex -C "$(git rev-parse --show-toplevel)" -m gpt-6.1-sol -c 'model_reasoning_effort="xhigh"' -a never -s danger-full-access '$ task:plan-audit 2026.09.26-№1-CHATOM-STABLE-API design'
 ```

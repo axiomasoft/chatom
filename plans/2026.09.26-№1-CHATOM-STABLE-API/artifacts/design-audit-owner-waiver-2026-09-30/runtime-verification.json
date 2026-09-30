@@ -1,0 +1,62 @@
+{
+  "design_gate": {
+    "allowed": true,
+    "code": "PLAN_DESIGN_AUDIT_WAIVED_BY_OWNER",
+    "owner_decision": "D52",
+    "fingerprint": "0ce738397098ce7e09d23ec028cc3f65c6741fdcd0970ca1b568eeaa801c75af",
+    "phases": [
+      "P00",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07"
+    ],
+    "items": 47
+  },
+  "p071_readiness": {
+    "schema_version": "plan-recovery/v1",
+    "allowed": true,
+    "code": "START_ITEM",
+    "requested_item": "P07.1",
+    "active_item": "P07.1",
+    "mode": "start",
+    "run_id": null,
+    "attempt": 1,
+    "reason": "P07.1: закрепить старт до первой product write"
+  },
+  "p071_batch_admission": {
+    "verdict": "ALLOW",
+    "batch": {
+      "batch_id": "solo",
+      "items": [
+        "P07.1"
+      ],
+      "route": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "13e3bb442f1b97edd374b5568feaa59f6f0f62f206cc53cc37ce4771a25fd74a",
+      "spec_digest": "fe25ff8bf2d9d21c8fc56fdcc42a5d9181d5edbd668aaee86f91f5c082e0600f",
+      "handoff_digest": "c7e011a6918ea958d8825fc3203230846d22a8db5096d2d9b61fee26c701d354",
+      "recommended": false
+    },
+    "requested": [
+      "P07.1"
+    ],
+    "canonical": [
+      "P07.1"
+    ]
+  },
+  "next_exact": "run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.1",
+  "lint_errors": [],
+  "lint_warnings": [],
+  "tests": "92 passed, including 11 owner-waiver tests",
+  "new_audit_verdict_written": false,
+  "execution_started": false,
+  "effective_runtime": "/home/vostrikov/projects/packages/swissknifeman/packages/task/scripts/plan-work.py"
+}

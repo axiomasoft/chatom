@@ -13,9 +13,10 @@ StorageCollisionDetector,SchemaCompiler,SchemaSpaces,LiveSchemaWriter,RecordingS
 `CompileContext` (P05) — два новых promoted-поля, заполняются loader-ом из `config('database.connections')` (compile stage читает config — разрешено):
 
 ```php
-// before (P05)
+// before (delivered P06)
 public function __construct(public string $environment, public string $defaultConnection, public array $connections,
-    public ?string $userModelFallback, public bool $allowUnsafe, public array $providedFeatures = []) {}
+    public ?string $userModelFallback, public bool $allowUnsafe, public array $providedFeatures = [],
+    public array $stages = [], public array $unsafePipelineReplacements = []) {}
 // after (P07.1)
 /**
  * @param  array<string, string>  $connectionIdentities  name => ConnectionIdentity::of()
@@ -23,6 +24,7 @@ public function __construct(public string $environment, public string $defaultCo
  */
 public function __construct(public string $environment, public string $defaultConnection, public array $connections,
     public ?string $userModelFallback, public bool $allowUnsafe, public array $providedFeatures = [],
+    public array $stages = [], public array $unsafePipelineReplacements = [],
     public array $connectionIdentities = [], public array $connectionPrefixes = []) {}
 ```
 ```php
@@ -35,26 +37,125 @@ foreach ($configs as $name => $connection) {
 }
 // …new CompileContext(…, connectionIdentities: $identities, connectionPrefixes: $prefixes)
 ```
-Fingerprint кэша definitions (P05) уже включает `CompileContext::toArray()` → смена соединения инвалидирует кэш.
+### DA11-01: совместимый шов P05 → P07 (D-P07-28)
 
-`ConfigurationCompiler::build()` (после spaces и pipelines):
+`RuntimeDefinitions::$schema` **остаётся** `public array $schema` с reference rows `config-schema.json`.
+Добавить отдельный promoted `public CompiledSchema $compiledSchema = new CompiledSchema([], [], [])` после существующих полей
+(включая fields pipelines P06); constructor call сохраняет `schema: $sections->schema` и добавляет
+`compiledSchema: $compiledSchema`. Не переименовывать config readers. `CompiledSections::$schema` не меняется.
+
+Существующий `LegacyRegistration` остаётся static/Application. Новые методы:
 
 ```php
-[$schemaSpaces, $problems] = SchemaSpaces::from($spaces->all(), $context->connectionPrefixes);
-if ($problems !== []) {
-    throw InvalidSchemaException::fromProblems($problems);
+/** @param class-string<SchemaComponent> $class */
+public static function schemaComponent(Application $app, string $class): void
+{
+    $classes = self::schemaComponents($app);
+    if (in_array($class, $classes, true)) { return; }
+    if ($app->resolved(RuntimeDefinitions::class)) {
+        throw new LogicException('Schema components must register before definitions are resolved.');
+    }
+    $app->instance('chatom.legacy.schema-components', [...$classes, $class]);
 }
-$components = array_map(fn (string $class): SchemaComponent => $this->container->make($class), $this->registration->schemaComponents());
-$schema = (new SchemaCompiler)->compile($components, $schemaSpaces, $context->connectionIdentities);
-// RuntimeDefinitions gets a promoted `public CompiledSchema $schema` (codec round-trip: VERIFY — DefinitionsCodec test decode(encode()) == original)
+/** @return list<class-string<SchemaComponent>> */
+public static function schemaComponents(Application $app): array
+{
+    return $app->bound('chatom.legacy.schema-components')
+        ? $app->make('chatom.legacy.schema-components') : [];
+}
 ```
+Компоненты регистрируются в `register()` всех providers. Laravel заканчивает все `register()` перед `boot()`;
+существующий eager resolve definitions в `ChatomServiceProvider::boot()` сохраняется. Регистрация в companion `boot()`
+не допускается; новый поздний компонент даёт явную ошибку. Хранилище списка — на данном Application, без static cache.
 
-`assertStorageIsolation()` (0.5 `ConfigurationCompiler:296`): **оставить** две проверки alias («aliases unknown space», «does not share its storage identity»);
-удалить ветку `owners[$fingerprint]` → её заменяет `StorageCollisionDetector` по всем таблицам всех компонентов (строка ошибки меняется — тесты ищут
-`is claimed by`).
+`DefinitionsLoader::load()` и `optimize()` используют **один** путь подготовки:
 
-`LegacyRegistration` (P02.5): `public function schemaComponent(string $class): void` (накопление class-string, дубль — игнор) и
-`public function schemaComponents(): array` (в порядке регистрации). В `ChatomServiceProvider::register()`: регистрация core-компонентов — P07.3.
+```php
+[$sections, $roots, $context] = $this->inputs(); // нынешние roots/context, плюс identities/prefixes выше
+$compiled = $this->sections->compile($sections, $roots, $context); // stage 1, без БД
+$codec = new DefinitionsCodec;
+$components = [];
+foreach (LegacyRegistration::schemaComponents($this->app) as $class) {
+    // Companion factory получает уже compiled sections; никаких RuntimeDefinitions/Settings bindings здесь.
+    $component = $this->app->makeWith($class, ['sections' => $compiled]);
+    if (! $component instanceof SchemaComponent) { throw new LogicException('Invalid schema component '.$class); }
+    $payload = $codec->encode($component, 'schema-components.'.$class);
+    $copy = $codec->decode($payload);
+    if ($copy != $component) { throw new LogicException('Schema component does not round-trip: '.$class); }
+    $components[] = $copy; // только constructor-promoted чистые данные; factory/Application не сохраняются
+}
+$schemaInputs = SchemaComponentInputs::fingerprintPayload($components, $codec);
+$fingerprint = DefinitionsCache::fingerprint($roots, array_map(static fn (ConfigSection $s): string => $s::class, $sections), $context, $schemaInputs);
+// load: read($fingerprint) ?? ConfigurationCompiler::build($compiled, $context, $components)
+// optimize: build($compiled, $context, $components), затем write(definitions, тот же $fingerprint)
+```
+Это расширяет только внутренний compiler signature: `public static function build(CompiledSections $sections,
+CompileContext $context, array $components = []): RuntimeDefinitions`, `@param list<SchemaComponent> $components`.
+Stage 1 и materialization выполняются перед cache lookup; cached stage 2 не повторяется. `optimize()` не делает
+второй независимый сбор inputs. Component SPI: методы pure, constructor хранит только codec-safe promoted данные,
+без контейнера, сервисов, closures/resources; factory transient. `DefinitionsCodec` отвергает недопустимый граф
+до lookup, а не скрывает его за старым cache hit. Изменяемый Application не входит в process-owned definitions.
+
+`SchemaComponentInputs` — новый **internal** pure helper. `fingerprintPayload()` возвращает список в порядке
+регистрации: для каждого компонента codec payload (FQCN + constructor state), `id/tables/steps/depends_on`, SHA-256
+файлов компонента и объявленных step FQCN; включить файлы их parent/trait definitions, дедуплицированные и отсортированные
+по FQCN, без абсолютных путей. Нечитаемый source file — явная ошибка compile/optimize, а не пустой hash.
+`appliesTo()` не вызывается helper-ом: его код входит через source hash, входы — typed component state и spaces/context.
+Изменение регистрации, metadata, forum-space, реализации applicability/DDL или connection identities/prefixes меняет
+fingerprint **перед read**. Raw roots и P06 pipeline declarations сохраняются в прежней fingerprint формуле.
+Компоненты/шаги в fixtures имеют реальные файлы; anonymous/eval components применимы для unit kernel tests,
+но не для production cached registration.
+
+`DefinitionsCache::fingerprint(..., array $schemaInputs = [])` добавляет ключ `schema_components` к нынешним
+format/roots/sections/context; сохранить `(new DefinitionsCodec)->encode($context->toArray())`, включая P06 `stages` и `unsafePipelineReplacements`. Bump delivered `FORMAT` 2 → 3. Previous-format 2 (и исторический format 1) игнорируется до decode и безопасно recompiles. `DefinitionsLoader` сохраняет bypass cache при UnsafePipelineOverrides и refusal optimize.
+Codec не переписывается: он уже lossless для promoted properties. `RuntimeDefinitions` содержит output `CompiledSchema`,
+но не factory/input component instances. P06 `pipelines` и все прежние properties возвращаются и кешируются без изменений.
+
+`ConfigurationCompiler::build()` — **static pure**, после spaces/pipelines, без `$this`, Application/config/БД:
+
+```php
+// P07.1/.2 production registry is empty; preserve the old P05 storage checks and forum table maps.
+if ($components === []) {
+    $compiledSchema = new CompiledSchema(components: [], spaces: [], applicable: []);
+} else {
+    [$schemaSpaces, $problems] = SchemaSpaces::from($spaces->all(), $context->connectionPrefixes);
+    if ($problems !== []) { throw InvalidSchemaException::fromProblems($problems); }
+    $compiledSchema = (new SchemaCompiler)->compile($components, $schemaSpaces, $context->connectionIdentities);
+}
+// digest keeps settings/spaces/capabilities/P06 pipelines and adds:
+// 'compiled_schema' => (new DefinitionsCodec)->encode($compiledSchema)
+return new RuntimeDefinitions(
+    settings: $sections->settings, spaces: $spaces, capabilities: $capabilities, digest: $digest,
+    schema: $sections->schema, unsafePaths: $sections->unsafePaths,
+    pipelines: $pipelines, // реальный CompiledPipelines, собранный delivered P06 compiler
+    compiledSchema: $compiledSchema,
+);
+```
+Digest принадлежит эффективным compiled definitions, fingerprint — input identity/cache invalidation; output schema
+включён в digest. Input source hashes нужны fingerprint; они не обязаны менять digest при неизменном эффективном output.
+
+`assertStorageIsolation()`: **оставить** две проверки alias («aliases unknown space», «does not share its storage identity»);
+ветка `owners[$fingerprint]` сохраняется для `$components === []` и отключается только при активной schema compilation
+(передать `schemaActive: $components !== []` в `compileSpaces()`/`assertStorageIsolation()`). При активных components
+её заменяет `StorageCollisionDetector` по всем таблицам всех компонентов (строка ошибки — `is claimed by`).
+До baseline P07.3 production components ещё пусты; delivered ForumSpaceProvider с explicit tables без prefix
+продолжает boot на старой схеме: `SchemaSpaces` не вызывается и `CompiledSchema` пустой. P07.2 runner/status/generator
+видят пустой план; legacy migrations сохраняются. В атомарной B07-C P07.3 core registration и P07.4 forum prefix
+conversion включают новую схему вместе; full union acceptance обязателен. Fixture приложения P07.1/.2 создают
+spaces с допустимыми prefixes и регистрируют свои components; старые tests коллизий сохраняют legacy ожидания,
+новый fixture collision test отдельно требует `is claimed by`. После B07-C empty-registry compatibility ветку
+можно сохранить как core internal безопасный default; её не объявлять новым пользовательским режимом.
+Новые integration tests обязаны проверить empty registry + delivered forum table map boot до B07-C.
+
+Kernel/integration tests P07.1 регистрируют fixtures явно. P07.3 регистрирует core/audit в `register()`.
+
+Current-tree design integration proof (delivered P05/P06 + узкая in-memory projection, сохраняющая реальные 20 compiled operation graphs; не future product suite):
+`php8.4 plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P07-design/facts/p06-schema-integration-proof.php`.
+Историческая pre-P06 `facts/p05-schema-integration-proof.php/.out` остаётся без изменений; её synthetic pipelines и format-1 anchors не использовать для текущего P06 дерева.
+Product acceptance P07.1: `tests/Integration/Configuration/SchemaDefinitionsIntegrationTest.php` — loader boot/optimize
+и cache hydration сохраняют reference rows + typed compiled schema + P06 pipelines; forum factory не рекурсирует;
+дубликат класса идемпотентен, поздняя регистрация rejected; новые app не наследуют список; изменение component state/source/
+registration/connection inputs misses cache; delivered format 2 и historical format 1 ignored до decode; container collaborator/closure component rejected до cache read.
 
 `Space` (P05): `public function tableOverrides(): array` — frozen-карта `tables([...])` (для default space — `StorageSettings->tables` overrides; §P07.3-keys).
 
@@ -112,7 +213,7 @@ it('reports every problem at once', function (): void {
 ## §P07.2-provider — биндинги ядра схемы (`ChatomServiceProvider::register()`)
 
 ```php
-$this->app->bind(CompiledSchema::class, static fn (Application $app): CompiledSchema => $app->make(RuntimeDefinitions::class)->schema);
+$this->app->bind(CompiledSchema::class, static fn (Application $app): CompiledSchema => $app->make(RuntimeDefinitions::class)->compiledSchema);
 $this->app->bind(SchemaStepRunner::class, static fn (Application $app): SchemaStepRunner => new SchemaStepRunner($app->make(CompiledSchema::class), $app->make('db')));
 $this->app->bind(SchemaPaths::class, static fn (Application $app): SchemaPaths => new SchemaPaths(
     $app->make(MigrationSettings::class)->path ?? $app->databasePath('migrations/chatom'),
@@ -301,10 +402,11 @@ it('produces the frozen baseline DDL', function (string $driver): void {
 
 ```php
 // ForumServiceProvider::register()
-$this->app->bind(ForumSchemaComponent::class, static fn (Application $app) => new ForumSchemaComponent(
-    $app->make(ForumSettings::class)->space,          // actual settings class/property: VERIFY research/P07-design.md §3.9
+// Stage-1 settings supplied by DefinitionsLoader::makeWith; never resolve RuntimeDefinitions here.
+$this->app->bind(ForumSchemaComponent::class, static fn (Application $app, array $parameters): ForumSchemaComponent => new ForumSchemaComponent(
+    $parameters['sections']->get(ForumSettings::class)->space, // Chatom\Forum\Internal\Settings\ForumSettings
 ));
-LegacyRegistration::for($this->app)->schemaComponent(ForumSchemaComponent::class);
+LegacyRegistration::schemaComponent($this->app, ForumSchemaComponent::class);
 
 // ForumSpaceProvider::space(): before ->tables(['channels' => "{$name}_channels", …]) ; after:
 $forum = $space->id($name)->channelType(...)->idStrategy(...)->tablePrefix("chatom_{$name}")->models([...])->features([...]);

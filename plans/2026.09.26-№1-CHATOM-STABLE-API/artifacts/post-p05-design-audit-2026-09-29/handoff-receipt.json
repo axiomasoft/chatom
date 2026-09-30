@@ -1,0 +1,54 @@
+{
+  "adapter_attestation": null,
+  "commit_sha": "25f5ff313c0f97affc56ad014014121dbf9df2da",
+  "continuity": {
+    "evidence": [
+      "batch:487bb963d8d8705cff734a1fdf0d42968dac1658d1297547d7a73d19b820aa7a",
+      "loaded-inputs:reusable",
+      "cold-start-cost:0",
+      "lifecycle:scope-complete",
+      "checkpoint:findings/11-post-p05-design-audit.md#sha256:98c6f27598833eef9e93e7010c4d612801e0002965ee4f672176eb98abd0fbf6"
+    ],
+    "outcome": "continue-root",
+    "reason": "authorized-scope-complete",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:4413d658cde43ff4dfc0dec0e9e0c3b61c2d520b6db9d94d33a2b3281243e975",
+    "plan": "sha256:4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+    "state": null
+  },
+  "journal": null,
+  "next_exact": "manual: явно запросить точечную правку дизайна P07 по DA11-01; runtime Task запрещает generated design-phase для детализированной незавершённой фазы.",
+  "plan_id": "2026.09.26-№1-CHATOM-STABLE-API",
+  "rationale": {
+    "open_risks": "DA11-01: RuntimeDefinitions::$schema уже массив config rows; P07 требует то же поле как CompiledSchema. Static ConfigurationCompiler::build не имеет instance container/registration из примера. Семь текущих metadata-recovery gates не доказывают исторические product write-site evaluations; это раскрытое процедурное ограничение, не второе design finding. Actual Octane smoke остаётся PLAN3.P14.",
+    "remaining": "Одна owning поправка P07.1 и зависимых примеров P07.2/P07.4: разделить config reference schema и CompiledSchema, определить static LegacyRegistration seam, materialization → pure compile inputs, codec/cache/fingerprint. Рекомендация для явного запроса автора: `$ task:plan-design 2026.09.26-№1-CHATOM-STABLE-API P07`. После поправки — finish и независимый audit нового fingerprint. P06.1 структурно готов, но whole-plan design gate RED; исполнения в этом audit нет."
+  },
+  "recommendation": "**Next:** manual: явно запросить точечную правку дизайна P07 по DA11-01; runtime Task запрещает generated design-phase для детализированной незавершённой фазы.\n\n| Параметр | Значение |\n| --- | --- |\n| Batch | solo |\n| Model | frontier |\n| Thinking | high |\n| Context | continue-root |\n| Суть | Исправить интеграционный контракт P07.1 с доставленным P05; затем finish и аудит нового fingerprint. |\n\n```session-continuity-decision/v1\n{\"outcome\":\"continue-root\",\"reason\":\"authorized-scope-complete\",\"evidence\":[\"batch:487bb963d8d8705cff734a1fdf0d42968dac1658d1297547d7a73d19b820aa7a\",\"loaded-inputs:reusable\",\"cold-start-cost:0\",\"lifecycle:scope-complete\",\"checkpoint:findings/11-post-p05-design-audit.md#sha256:98c6f27598833eef9e93e7010c4d612801e0002965ee4f672176eb98abd0fbf6\"],\"runnable\":true,\"schema_version\":\"session-continuity-decision/v1\"}\n```",
+  "route": {
+    "batch": "solo",
+    "command": null,
+    "context": "continue-root",
+    "continuity": {
+      "evidence": [
+        "batch:487bb963d8d8705cff734a1fdf0d42968dac1658d1297547d7a73d19b820aa7a",
+        "loaded-inputs:reusable",
+        "cold-start-cost:0",
+        "lifecycle:scope-complete",
+        "checkpoint:findings/11-post-p05-design-audit.md#sha256:98c6f27598833eef9e93e7010c4d612801e0002965ee4f672176eb98abd0fbf6"
+      ],
+      "outcome": "continue-root",
+      "reason": "authorized-scope-complete",
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": "frontier",
+    "thinking": "high"
+  },
+  "schema_version": "handoff-recommendation-receipt/v1",
+  "status": "handoff-persisted",
+  "subject": "design"
+}

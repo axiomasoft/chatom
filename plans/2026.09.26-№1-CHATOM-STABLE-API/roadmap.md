@@ -1,12 +1,12 @@
 # Roadmap — 2026.09.26-№1-CHATOM-STABLE-API
 
-**Обновлён:** 2026-09-27 · **Соответствует plan.md:** P00–P07 детализированы (D33: `PLAN3.P08`–`PLAN3.P14` — в преемнике; D34: execution routing/checkpoints)
+**Обновлён:** 2026-09-30 · **Соответствует plan.md:** P00–P07 детализированы (D33: `PLAN3.P08`–`PLAN3.P14` — в преемнике; D34: execution routing/checkpoints; D51: уточнённый lifecycle P05)
 
 ## Жизненный цикл плана
 
 1. `task:plan-design 2026.09.26-№1-CHATOM-STABLE-API P00` … `P07` — ✓ (досье `research/Pn-design.md`, `research/Pn-design-rag.md`, `artifacts/Pn-design/examples.md`, `artifacts/Pn-design-rag/*`).
-2. `task:plan-design 2026.09.26-№1-CHATOM-STABLE-API finish` — обновление после закрытия P00; все P00–P07 детализированы, 32 admissions / 47 items сохранены. P00: 5/5 GREEN; P01–P07: 42 items Not started. Текущий fingerprint записывает finish.
-3. Один независимый `task:plan-audit 2026.09.26-№1-CHATOM-STABLE-API design` на `codex/gpt-6-astra/xhigh` — сверка текущего fingerprint и post-P00 delta с GREEN `findings/09-execution-routing-audit.md`: завершённые baseline/catalog/glossary/architecture, D35/D36, карты переносов и handoff. Неизменённые контракты P01–P07 и routing D34 переиспользуют прежние доказательства; product tests не требуются. До GREEN исполнение закрыто.
+2. `task:plan-design 2026.09.26-№1-CHATOM-STABLE-API finish` — обновлён после DA13-01–03 reconciliation (D-P07-29), разрешённого владельцем в текущей сессии на текущей модели. Все P00–P07 детализированы, 32 admissions / 47 items сохранены. P00–P06: 41/41 GREEN; P07: 6 items Not started. Текущий fingerprint записывает finish.
+3. **D52, owner accepted 2026-09-30:** после owning исправлений DA13-01–03 повторный whole-plan design audit не нужен. Решение разрешает исполнение текущего finished fingerprint через `PLAN_DESIGN_AUDIT_WAIVED_BY_OWNER`; audit GREEN не выдумывается. Новый material design delta инвалидирует waiver. Первый оставшийся admission — строка 29, P07.1; все item full-review/Validation и atomic B07-C сохраняются.
 4. Исполнение строго по `execution-sheet/v1`; checkpoints — acceptance checks, не Task phase audits.
 5. После закрытия P07 — дизайн преемника `PLAN3.P08` (`plans/2026.09.27-№1-CHATOM-RC1`, D33).
 
@@ -38,7 +38,7 @@
 
 ## Порядок исполнения
 
-Finish сохраняет 32 admissions и 47 items. B00-A/B00-B завершены; после актуального GREEN design audit первый оставшийся admission — B01-A. Команда хранит канонический порядок членов; фактический порядок B01-C — P01.5 → P01.4. P04: P04.1 → P04.3 → P04.2 → P04.6 → P04.4 → P04.5. Required B07-C всегда принимается атомарно.
+Finish сохраняет 32 admissions и 47 items. P00–P06 завершены; первый оставшийся admission — строка 29, P07.1. По D52 повторный whole-plan design audit не требуется для fingerprint принятого waiver; item full-review/Validation остаются обязательными. Команда хранит канонический порядок членов; фактический порядок B01-C — P01.5 → P01.4. P04: P04.1 → P04.3 → P04.2 → P04.6 → P04.4 → P04.5. Required B07-C всегда принимается атомарно.
 
 <!-- execution-sheet/v1 -->
 
@@ -74,10 +74,10 @@ Finish сохраняет 32 admissions и 47 items. B00-A/B00-B заверше�
 | 26 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.2` | `implementation/xhigh` | `full` | `codex/gpt-6-sol/xhigh` | `codex/gpt-6-astra/high`, fresh | `codex/gpt-6-sol/xhigh`, ≤2 rounds | — | transactions/receipts risk |
 | 27 · B06-C | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.3 P06.4` | `implementation/high` | `full` | `codex/gpt-6-sol/high` | `cursor/grok-4.7/high`, fresh | `codex/gpt-6-sol/high`, ≤2 rounds | — | operation auth/lifecycle |
 | 28 · B06-D | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P06.5 P06.6` | `implementation/high` | `full` | `codex/gpt-6-sol/high` | `codex/gpt-6-astra/high`, fresh context; P06.5 receipt, resume P06.6 + A06 | `codex/gpt-6-sol/high`, ≤2 rounds/item/checkpoint | A06 | P06.5 finalize → required state → P06.6; seam on last review |
-| 29 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.1` | `frontier/high` | `full` | `cursor/grok-4.7/high` | `codex/gpt-5.6-sol/high`, fresh | `cursor/grok-4.7/high`, ≤2 rounds | — | schema SPI/compiler |
-| 30 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.2` | `implementation/high` | `full` | `codex/gpt-6-sol/high` | `cursor/grok-4.7/high`, fresh | `codex/gpt-6-sol/high`, ≤2 rounds | — | migration lifecycle |
-| 31 · B07-C | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.3 P07.4` | `implementation/xhigh` | `full` | `codex/gpt-6-sol/xhigh` | `codex/gpt-6-astra/high`, fresh | `codex/gpt-6-sol/xhigh`, ≤2 rounds | — | **required atomic** irreversible baseline |
-| 32 · B07-D | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.5 P07.6` | `implementation/high` | `full` | `codex/gpt-6-sol/high` | `codex/gpt-6-astra/xhigh`, fresh context; P07.5 receipt, resume P07.6 + A07 | `codex/gpt-6-sol/high`, ≤2 rounds/item/checkpoint | A07 | P07.5 finalize → required state → P07.6; seam on last review |
+| 29 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.1` | `implementation/high` | `light` | `claude-code/sonnet-5-5/high` | self-check, same executor; independent review отложен до A07 (конец P07, D54) | `claude-code/sonnet-5-5/high`, ≤2 rounds | — | schema SPI/compiler |
+| 30 · solo | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.2` | `implementation/high` | `light` | `claude-code/sonnet-5-5/high` | self-check, same executor; independent review отложен до A07 (конец P07, D54) | `claude-code/sonnet-5-5/high`, ≤2 rounds | — | migration lifecycle |
+| 31 · B07-C | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.3 P07.4` | `implementation/xhigh` | `full` | `codex/gpt-6.1-sol/xhigh` | `claude-code/sonnet-5-5/high`, fresh | `codex/gpt-6.1-sol/xhigh`, ≤2 rounds | — | **required atomic** irreversible baseline |
+| 32 · B07-D | `task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.5 P07.6` | `implementation/high` | `full` | `claude-code/sonnet-5-5/high` | `codex/gpt-6.1-sol/xhigh`, fresh context; P07.5 receipt, resume P07.6 + A07 (весь P07 включая отложенные .1/.2) | `claude-code/sonnet-5-5/high`, ≤2 rounds/item/checkpoint | A07 | P07.5 finalize → required state → P07.6; seam on last review |
 
 ### Checkpoint integration audits (acceptance checks; не execution admissions)
 
@@ -87,7 +87,7 @@ Finish сохраняет 32 admissions и 47 items. B00-A/B00-B заверше�
 | A02 | До finalize P02.8 / close P02 | `cursor/grok-4.6/high` | package consumer installs; dependency direction; wire/client exports | Старт P03 запрещён до GREEN; не гонять всю P01 без gap |
 | A04 | До finalize P04.5 / close P04 | `codex/gpt-5.6-sol/high` | API/SPI; 0 internal imports; совместимость публичного afterCommit SPI contract/design (без требования к будущему P06 adapter) | Старт P05 запрещён до GREEN; не гонять всю P03 без gap |
 | A06 | В full-review P06.6 до его finalize / close P06 | `codex/gpt-6-astra/high` | реальный dual-port; rollback; afterCommit; receipts; side-effect parity | После P06.5 GREEN/finalize reviewer context resume-ится на P06.6 + seam; старт P07 запрещён до GREEN |
-| A07 | В full-review P07.6 до его finalize / close P07 | `codex/gpt-6-astra/xhigh` | fresh≡upgraded; required atomic B07-C; fail-closed repair; type/CHECK/FK; two-space PG/MySQL | После P07.5 GREEN/finalize reviewer context resume-ится на P07.6 + seam; P07.6 open до GREEN |
+| A07 | В full-review P07.6 до его finalize / close P07 | `codex/gpt-6.1-sol/xhigh` | phase-end review всего P07 (D54): отложенные P07.1 SPI/compiler и P07.2 migration lifecycle; fresh≡upgraded; required atomic B07-C; fail-closed repair; type/CHECK/FK; two-space PG/MySQL | После P07.5 GREEN/finalize reviewer context resume-ится на P07.6 + seam; P07.6 open до GREEN |
 
 Checkpoint reviewer read-only: он находит и перепроверяет. Owning executor из исходной execution row применяет поправки только в current declared Scope и запускает affected Validation; ранее Done producer возвращается через owning Task re-entry/states на своём исходном route, а не route last consumer. Reviewer перепроверяет CHANGED findings. Максимум 2 fix/recheck-раунда на item/checkpoint; затем stop и эскалация с exact evidence. Нельзя ослаблять validation, расширять product scope или запускать неограниченные repeated full audits.
 

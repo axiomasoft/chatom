@@ -1,0 +1,24 @@
+{
+  "selection": {
+    "validation": [
+      "focused",
+      "affected-package"
+    ],
+    "review": "light",
+    "audit_action": "not-requested",
+    "route_evidence": "reuse",
+    "projections": [
+      "item-state",
+      "status",
+      "handoff",
+      "delivery-receipt"
+    ],
+    "commits": 1,
+    "context": "continue-root",
+    "semantic_next": "exec-items",
+    "foreign_baseline": "visible-non-gating"
+  },
+  "scope": "design-only; phase+whole-plan design audit mandatory by invoked command, no execution admission",
+  "terminal": "scope-complete",
+  "context": "continue-root"
+}

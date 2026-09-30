@@ -1,0 +1,33 @@
+{
+  "reviewer_actor": "/root/p07_independent_sol_audit",
+  "configured_provider": "codex",
+  "configured_model": "gpt-6-sol",
+  "configured_effort": "xhigh",
+  "identity_evidence_scope": "configured independent review context, not provider route capture or owner invocation attestation",
+  "owner_invocation": "task:plan-design 2026.09.26-№1-CHATOM-STABLE-API P07",
+  "owner_override": "Explicit Sol authorization communicated by root; no fabricated plan-audit owner invocation",
+  "author_proof": {
+    "exit": 0,
+    "assertions": 14,
+    "exact_stored_output_match": true,
+    "coverage": "Projected live P05 static compiler/runtime/cache shape, current codec/section compiler, passed forum factory sections, synthetic P06 pipeline fixture",
+    "limits": "No full future DefinitionsLoader boot/timing, static registration runtime, real P06 pipeline suite, DB or Composer replay"
+  },
+  "reviewer_prefix_proof": {
+    "exit": 0,
+    "result": {
+      "delivered_forum_prefix": null,
+      "unconditional_P07_1_projection": [
+        "space [forum]: a space with its own tables needs tablePrefix(); tables() only overrides single tables"
+      ],
+      "boundary": "no application boot, DB, product edit or future product suite"
+    },
+    "disposition": "Author incorporated empty component transition before final finish"
+  },
+  "files": {
+    "artifacts/P07-design/facts/p05-schema-integration-proof.php": "5dcb28fdd272c4a9ef8594c95813a23b5ffbc4e4dbb349c201d79e3eaa838627",
+    "artifacts/P07-design/facts/p05-schema-integration-proof.out": "6d7339c3274131a06f3e4225ae44349cd0bba04eed63f70369c9b3dfcc4873fc",
+    "artifacts/p07-design-integration-audit-2026-09-29/forum-prefix-transition-proof.php": "1e8186e7f40b57b373316f5c55202612d3e1b3a1e182a7c31bffd104160af679",
+    "artifacts/P07-design/code/packages/core/src/Schema/Internal/Services/SchemaComponentInputs.php": "cafeb8b491b23137f5cf3347f38f21eefa12a1395967245b65e67bdfae0d6043"
+  }
+}

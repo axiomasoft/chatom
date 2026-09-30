@@ -19,7 +19,7 @@
 
 ## 1 Окружение исполнения
 
-- Как P06 (`research/P06-design.md §1`): `PHP84` (Bash function из P01 dossier §1, source/setup/db_use до вызова), свой `vendor/` на worktree, тесты последовательно. Хост PHP 8.3
+- Как P06 (`research/P06-design.md §1`): `PHP84` (Bash function без `$`, `PHP84 php …` / `PHP84 composer …`; из P01 dossier §1, source/setup/db_use до вызова), свой `vendor/` на worktree, тесты последовательно. Хост PHP 8.3
   годится для read-only скриптов плана (`p07-facts.php`, `schema-worked-example.php`) и для харнесса `$D/facts/SchemaHarnessTest.php` в scratch-worktree.
 - **PostgreSQL job и MySQL job (P01.4, D19) обязательны** для Validation P07.3–P07.6: DDL-транзакции, CHECK, триггеры, `TypeMap` PG/MySQL
   проверяются только там. Локально — `docker compose` сервисы P01; недоступны → CI-прогон ветки, ссылка на прогон в Completion Notes (без этого item не GREEN).
@@ -162,13 +162,13 @@ actor_{type,id}` (namespace **становится** type); forum: `accepted_by_
   `…/SpaceMigrationGeneratorTest.php`, `…/AttachmentStagingMigrationTest.php`, `…/AltIdStrategyMigrationsTest.php` (после P03 — имена `Space*`).
 - **Меняются (форма, не ожидания)**: `…/SpaceConnectionIsolationTest.php` (создание таблиц через runner вместо `createAll`; ожидание alias → строка в
   таблицах владельца сохраняется), `…/SpaceConsoleCommandsTest.php` (`chatom:space:migrations` → `chatom:schema:sync`), `…/MakeExtensionCommandTest.php`,
-  `…/StatefulExtensionStorageTest.php`, `…/OperationReceiptStoreTest.php` (имя constraint), `…/HasChatomSpaceTest.php` (штамп удалён → `chatomSpaceId()`),
+  `…/StatefulExtensionStorageTest.php`, `packages/core/tests/Feature/IdempotencyReceiptStoreTest.php` (имя constraint), `…/HasChatomSpaceTest.php` (штамп удалён → `chatomSpaceId()`),
   `…/SpaceWorkerRehydrationTest.php`, `…/SpaceScopeBoundaryTest.php`, `…/SpaceAwareSendTest.php`, `…/SpaceAwareModelTest.php`, `…/CoreOnlyCapabilityTest.php`,
   `…/SpaceRecoverySnapshotTest.php`, `…/SpaceWebhookDeliveryTest.php`, `…/NamingRetainTest.php`, `tests/Support/Forum/RenamesForumSpace.php`,
   `tests/Fixtures/Extensions/CounterExtensionFixture.php`, `tests/Arch/{ForumStructureTest,Support/ArchitectureGateScanner}.php`, `…/ContainerBindingsTest.php`,
   `…/MakeSpaceCommandTest.php`, и все тесты с акторными колонками (462 строки) — пары колонок.
-- **Должны остаться зелёными без изменения ожиданий**: `tests/Feature/Evidence/Postgres*` (11 файлов; меняется только способ создать таблицы
-  prefixed space), `…/MessagePipelineAtomicityTest.php`, `tests/Feature/Poll/PollPostgresRaceTest.php`, `tests/Feature/Forum/ForumNamedPostgresTest.php`,
+- **Должны остаться зелёными без изменения ожиданий**: `packages/core/tests/Feature/Evidence/Postgres*` (11 файлов; меняется только способ создать таблицы
+  prefixed space), `…/MessagePipelineAtomicityTest.php`, `packages/poll/tests/Feature/PollPostgresRaceTest.php`, `packages/forum/tests/Feature/ForumNamedPostgresTest.php`,
   golden REST/events (`composer test:golden`: wire не меняется — колонки не выходят наружу, P04.6 Resources на views).
 - Базовый `tests/TestCase.php`: миграции spaces тестов — `chatom:schema:sync` во временный каталог + `loadMigrationsFrom` (examples P07.2-testcase).
 
@@ -196,8 +196,8 @@ actor_{type,id}` (namespace **становится** type); forum: `accepted_by_
 | Где шаги | (a) `src/Internal/Schema/Steps/V1/*` (autoload, PHPStan); (b) `database/schema/V1_*` (каркас) | анализ/автозагрузка без доп. карты | (a) (D-P07-04; отклонение каркаса) |
 | id strategy | (a) закрытый `enum IdStrategy`; (b) SPI-интерфейс стратегий | неизменность DDL выпущенных миграций | (a): кастомная стратегия меняла бы форму колонок вне шагов |
 | `appliesTo` вход | (a) `SchemaSpace` (решения хранилища); (b) `Space` целиком | узкий стабильный SPI, чистая функция | (a) |
-| Регистрация компонентов до PLAN3.P08 | `LegacyRegistration::schemaComponent(class-string)` → PLAN3.P08.1 `PluginRegistrar::schema()` | минимальный шов | как рекомендовано |
-| Где компилируется | stage 2 `ConfigurationCompiler::build()` (P05) → `RuntimeDefinitions->schema` (codec/кэш) | один компилятор, кэш под `optimize` | как рекомендовано |
+| Регистрация компонентов до PLAN3.P08 | `LegacyRegistration::schemaComponent(Application, class-string)` → PLAN3.P08.1 `PluginRegistrar::schema()` | минимальный шов | как рекомендовано |
+| Где компилируется | stage 2 `ConfigurationCompiler::build()` (P05) → `RuntimeDefinitions->compiledSchema` (codec/кэш) | один компилятор, кэш под `optimize` | как рекомендовано |
 
 Acceptance P07.1: ядро скопировано и интегрировано; `tests/Unit/Schema/{SchemaNamesTest,SchemaCompilerTest,StorageCollisionDetectorTest,ConnectionIdentityTest,
 SchemaComparatorTest}.php` — кейсы worked example §1–§9 без контейнера; `tests/Integration/Schema/SpaceSchemaRulesTest.php` (Testbench, SQLite): fluent index
@@ -210,7 +210,7 @@ SchemaComparatorTest}.php` — кейсы worked example §1–§9 без кон
 
 1. Скопировать из `$D/code`: `Schema/Migrations/StepMigration.php`, `Schema/Internal/Services/{SchemaStepRunner,SchemaMigrationFiles}.php`,
    `Schema/Internal/Data/SchemaPaths.php`, `Schema/Internal/Console/{MigrationJournal,SchemaSyncCommand,SchemaStatusCommand}.php` → `php -l` каждого → OK.
-2. Биндинги в `ChatomServiceProvider::register()` — ровно `examples §P07.2-provider` (runner/doctor из `RuntimeDefinitions->schema`; `SchemaPaths` из
+2. Биндинги в `ChatomServiceProvider::register()` — ровно `examples §P07.2-provider` (runner/doctor из `RuntimeDefinitions->compiledSchema`; `SchemaPaths` из
    `MigrationSettings->path ?? database_path('migrations/chatom')`; `MigrationJournal` с `database_path('migrations')`). → `vendor/bin/pest tests/Feature/ContainerBindingsTest.php` зелёный.
 3. `boot()`: `loadMigrationsFrom(SchemaPaths->spaceMigrations)` (если каталог существует); команды `chatom:schema:{sync,status}`; **удалить** `publishes(... migrations)`
    во всех провайдерах (`git grep -n "publishes.*migrations\|publishesMigrations" packages` → пусто).
@@ -245,7 +245,7 @@ Runbook B07-C: сначала подготовить шаги и все consumer
    `HasChatomSpace` штамп удалить. → `git grep -n "getAttribute('space')" packages` → пусто; `git grep -n "where('space'" packages` → только outbox/webhooks (данные).
 6. Акторы — §3.5 R-ACTOR, examples §P07.3-actors по kind; удалить `ActorRefs::fromStoredId()`, `chatom.actors.default_type`. →
    `git grep -nE "fromStoredId|actors\.default_type|actor_namespace" packages tests docs` → пусто.
-7. Receipt store: имя unique — `SchemaNames::identifier(...)` (examples §P07.3-receipts); колонки `actor_type`/без `space`. → `vendor/bin/pest tests/Feature/OperationReceiptStoreTest.php`; PG job `tests/Feature/Evidence/PostgresOperationReceiptRaceTest.php`.
+7. Receipt store: имя unique — `SchemaNames::identifier(...)` (examples §P07.3-receipts); колонки `actor_type`/без `space`. → `PHP84 composer --working-dir=packages/core test -- tests/Feature/IdempotencyReceiptStoreTest.php`; PG job после preflight: `composer --working-dir=packages/core test -- tests/Feature/Evidence/PostgresIdempotencyReceiptRaceTest.php`.
 8. Audit recorder: default space таблица/соединение (examples §P07.3-audit).
 9. Outbox: вставки задают `status` явно (VERIFY §3.9); `space` пишется (данные).
 10. `SchemaSpaces::from()` default space: prefix `chatom`, map = только overrides `chatom.table_names` (default `[]`); `assertStorageIsolation` удалить (коллизии — компилятор P07.1).
@@ -416,3 +416,45 @@ CI — `php scripts/db-preflight.php` с теми же DB_* перед suites.
 их hashes не перезаписываются. PHP8.5/PG18/MySQL9.7 и future product suites остаются execution commitments.
 
 Catalog positive proof ограничен проверенными server families PG17 / MySQL8.4. PG18/MySQL9.7 остаются matrix targets; пока их metadata proof не подтверждён в P07.6, inspector возвращает unverified для constraints, а не молча переносит equivalence.
+
+
+## D-P07-28 — DA11-01: P05 bootstrap/definitions совместимость (2026-09-29)
+
+Owning author correction PLAN1.P07.1, dependent PLAN1.P07.2/PLAN1.P07.4 examples.
+`examples.md §P07.1-integration` нормативно определяет отдельные `schema` (config reference array) и
+`compiledSchema` (DDL output), static `LegacyRegistration` с Application, registration в `register()`,
+stage-1 compiled settings → transient factory materialization → codec-safe copied component inputs →
+static pure stage-2 compiler. Forum factory получает `CompiledSections` через `makeWith`, не settings
+binding на RuntimeDefinitions. `SchemaComponentInputs` фиксирует constructor/metadata/source inputs
+до cache lookup; FORMAT 3 безопасно инвалидирует delivered P06 format 2 до decode (формат 1 также отвергается). Digest включает compiled schema output;
+P06 pipeline data/arguments сохраняются. Новая интеграционная acceptance suite названа в PLAN1.P07.1.
+
+Это не новая форма публичного SPI и не повтор P05 исполнения; corrections затрагивают будущие P07
+контракты/примеры. Прежние worked-example/harness/DA proofs остаются историческими. Точечная
+proof `artifacts/P07-design/facts/p06-schema-integration-proof.php` + `.out` раскрывает in-memory
+projection и предел проверки: реальный P05 constructor/static compiler/codec/cache shape,
+после P06 сохраняет реальные 20 compiled operation graphs; не полный будущий DefinitionsLoader/Testbench/operation execution suite. Историческая pre-P06 proof `p05-schema-integration-proof.php/.out` сохранена без изменения и не является текущим capture. Historical metadata recovery
+не доказывает product write-site gates; оговорка findings/11 сохраняется.
+
+## D-P07-29 — DA13-01–03: reconciliation после delivered P06 (2026-09-30)
+
+Owner разрешил исправления и finish в этой же сессии этой моделью; источник —
+`artifacts/post-p06-design-repair-2026-09-30/owner-authorization.md`.
+P07 Validation/Files/runbook используют фактические root Integration и package-owned suites
+core/poll/forum через их собственный Composer/Pest harness. Postgres/MySQL preflight и regression
+expectations сохраняются; PHP84 — существующая Bash function без `$`, с полноценной командой.
+CompileContext сохраняет P06 stages/unsafePipelineReplacements до добавления новых connection inputs.
+DefinitionsCache сохраняет codec-encoded context, refusal unsafe optimize и переходит FORMAT 2 → 3.
+Previous-format 2 отказывает до decode; старые format-1 captures остаются историческими.
+
+Current proof `artifacts/P07-design/facts/p06-schema-integration-proof.php/.out` — 18 PASS,
+сохраняет все 20 реальных compiled operation graphs и сравнивает их с delivered P06 compiler.
+Это in-memory projection compilation/cache, а не product operation execution или полный будущий
+DefinitionsLoader/registry/boot suite. Historical p05 proof/output остаются без изменений.
+Digest-bound current evidence:
+
+- `p06-schema-integration-proof.php`: SHA-256 `a8a6c489e3a67b0f026987d8768f5f4602b9ce26b6a6ac4a9e5ce2dfc1449b79`.
+- `p06-schema-integration-proof.out`: SHA-256 `609e4710d108bb60507f365268b2e52b061d50e311d0bb2adb4e51164289494d`.
+
+Focused validation: `artifacts/post-p06-design-repair-2026-09-30/focused-validation.json`.
+Independent current-fingerprint audit GREEN здесь не заявляется; owning repair recheck не заменяет его.

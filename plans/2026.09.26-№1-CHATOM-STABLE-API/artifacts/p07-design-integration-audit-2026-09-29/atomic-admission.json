@@ -1,0 +1,84 @@
+{
+  "P07.3": {
+    "verdict": "BATCH_REQUIRED",
+    "batch": {
+      "batch_id": "B07-C",
+      "items": [
+        "P07.3",
+        "P07.4"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "xhigh"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "a4fb31a8435a74cbe88b586bb12cdc8da541c94e937dadb55b7ff2ed68ae881d",
+      "handoff_digest": "2282bfd1ce6fde8645b2c3ea415c1be72a07a5008d49ba9bcc60165d7430d8eb",
+      "recommended": false
+    },
+    "requested": [
+      "P07.3"
+    ],
+    "canonical": [
+      "P07.3",
+      "P07.4"
+    ]
+  },
+  "P07.4": {
+    "verdict": "BATCH_REQUIRED",
+    "batch": {
+      "batch_id": "B07-C",
+      "items": [
+        "P07.3",
+        "P07.4"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "xhigh"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "a4fb31a8435a74cbe88b586bb12cdc8da541c94e937dadb55b7ff2ed68ae881d",
+      "handoff_digest": "2282bfd1ce6fde8645b2c3ea415c1be72a07a5008d49ba9bcc60165d7430d8eb",
+      "recommended": false
+    },
+    "requested": [
+      "P07.4"
+    ],
+    "canonical": [
+      "P07.3",
+      "P07.4"
+    ]
+  },
+  "P07.3,P07.4": {
+    "verdict": "ALLOW",
+    "batch": {
+      "batch_id": "B07-C",
+      "items": [
+        "P07.3",
+        "P07.4"
+      ],
+      "route": {
+        "model_class": "implementation",
+        "effort": "xhigh"
+      },
+      "exec": "manual",
+      "review": "full",
+      "routing_digest": "4b2676f2c1aba526d36ebe7089af06dddac22cccbc88d5bb5fdd2d99379cb846",
+      "spec_digest": "a4fb31a8435a74cbe88b586bb12cdc8da541c94e937dadb55b7ff2ed68ae881d",
+      "handoff_digest": "2282bfd1ce6fde8645b2c3ea415c1be72a07a5008d49ba9bcc60165d7430d8eb",
+      "recommended": false
+    },
+    "requested": [
+      "P07.3",
+      "P07.4"
+    ],
+    "canonical": [
+      "P07.3",
+      "P07.4"
+    ]
+  }
+}

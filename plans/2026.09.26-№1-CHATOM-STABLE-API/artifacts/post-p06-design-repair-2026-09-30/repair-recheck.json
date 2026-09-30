@@ -1,0 +1,48 @@
+{
+  "snapshot": {
+    "fingerprint": "29f3d607768c231663915c26819723c8f025f5e617fa7407d57fd38f7c16010c",
+    "phases": [
+      "P00",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07"
+    ],
+    "items": 47
+  },
+  "warnings": [],
+  "baseline_errors": [],
+  "execution_admissions": 32,
+  "future_bundles": {
+    "P07.1": "valid",
+    "P07.2": "valid",
+    "P07.3": "valid",
+    "P07.4": "valid",
+    "P07.5": "valid",
+    "P07.6": "valid"
+  },
+  "proof_exact_match": true,
+  "ready_items": [
+    "P07.1"
+  ],
+  "next_exact": "audit-design: task:plan-audit 2026.09.26-№1-CHATOM-STABLE-API design",
+  "gate": {
+    "allowed": false,
+    "code": "PLAN_DESIGN_AUDIT_MISSING",
+    "fingerprint": "29f3d607768c231663915c26819723c8f025f5e617fa7407d57fd38f7c16010c",
+    "phases": [
+      "P00",
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07"
+    ],
+    "items": 47
+  }
+}

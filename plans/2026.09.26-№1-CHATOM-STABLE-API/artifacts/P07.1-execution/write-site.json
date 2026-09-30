@@ -1,0 +1,9 @@
+{
+  "pre_mutation": "allow",
+  "pre_final": "VALIDATION_RECEIPT_MISSING",
+  "reason_codes": {
+    "pre_mutation": null,
+    "pre_final": "VALIDATION_RECEIPT_MISSING"
+  },
+  "content_hash": "13384d4f1c81ca0e17759cafd7e3753177cadd576528329bfad8e29ac931eee3"
+}

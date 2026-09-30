@@ -1,0 +1,34 @@
+{
+  "work_estimate": {
+    "route_attested": true,
+    "capabilities_attested": true,
+    "capabilities_sufficient": true,
+    "context_attested": false,
+    "context_health": "unavailable",
+    "batch_receipt_valid": true,
+    "remaining_batch_digest": "487bb963d8d8705cff734a1fdf0d42968dac1658d1297547d7a73d19b820aa7a",
+    "loaded_inputs_reusable": true,
+    "cold_start_cost": 0,
+    "lifecycle": "scope-complete",
+    "isolated_review": false,
+    "reviewer_task": null,
+    "checkpoint": "findings/11-post-p05-design-audit.md#sha256:98c6f27598833eef9e93e7010c4d612801e0002965ee4f672176eb98abd0fbf6",
+    "external_pause": null,
+    "schema_version": "session-work-estimate/v1"
+  },
+  "continuity": {
+    "outcome": "continue-root",
+    "reason": "authorized-scope-complete",
+    "evidence": [
+      "batch:487bb963d8d8705cff734a1fdf0d42968dac1658d1297547d7a73d19b820aa7a",
+      "loaded-inputs:reusable",
+      "cold-start-cost:0",
+      "lifecycle:scope-complete",
+      "checkpoint:findings/11-post-p05-design-audit.md#sha256:98c6f27598833eef9e93e7010c4d612801e0002965ee4f672176eb98abd0fbf6"
+    ],
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "owning_recommendation": "design-phase: task:plan-design 2026.09.26-№1-CHATOM-STABLE-API P07",
+  "delivery_rejection": "delivery-rejection.json"
+}

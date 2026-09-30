@@ -13,7 +13,7 @@
 | Repository | chatom |
 | Related Packages | все `packages/*`, все `clients/*` (переезжают в пакеты), `docs/`, CI, tooling |
 | Input | `audits/2026-09-25-audit.md` (входная точка, не норматив) |
-| Execution Mode | design P00–P07 по одной фазе → finish → независимый whole-plan design audit (GREEN) → execute; `PLAN3.P08`–`PLAN3.P14` — план-преемник (D33) |
+| Execution Mode | design P00–P07 → finish → audit GREEN или current-design owner waiver D52 → execute; `PLAN3.P08`–`PLAN3.P14` — план-преемник (D33) |
 | Target Operator Classes | per-item class/effort — §3 Routing; единственное конкретное execution-расписание — `roadmap.md` `execution-sheet/v1`; pool/runbooks — `session-routing.md` (D34) |
 | Approval Owner | repository owner |
 | Home | repo:chatom |
@@ -61,6 +61,10 @@ performance envelope, максимальная планка анализа, docs
 Внешние факты — `research/01-external-research.md`. Спорное — `open-questions.md`.
 
 ## 2. Execution Rules
+
+**Design Audit Waiver:** D54
+
+- **Решение владельца D52 (2026-09-30):** повторный whole-plan design audit после исправления DA13-01–03 не требуется для текущего завершённого дизайна. Разрешён переход к P07.1 и остальной P07 по execution-sheet; машинный gate возвращает `PLAN_DESIGN_AUDIT_WAIVED_BY_OWNER`. Исключение привязано к exact fingerprint в `decisions/D52-design-audit-owner-waiver.md`; новое изменение дизайна требует нового решения или audit GREEN. Validation, full-review items, B07-C atomic acceptance и остальные gates сохраняются. Waiver не является audit GREEN.
 
 - **Неприкасаемого кода нет** (бриф №2). Любое имя/namespace/таблица/wire-поле меняется, если
   это приближает к целевой архитектуре. Критерий — качество продукта, не объём диффа.
@@ -227,11 +231,11 @@ D-P07-01). Окончательная группировка и команды �
 | B06-C | P06.4 | implementation/high | manual | full | recommended: 19 операций по каталогу, коммит на операцию; вторым в B06-C. |
 | B06-D | P06.5 | implementation/high | manual | full | recommended: broadcasting/forum side effects стадиями пакетов, prune outbox; первым в B06-D. |
 | B06-D | P06.6 | implementation/high | manual | full | recommended: негативная матрица M1–M14, docs, reconciliation; вторым в B06-D. |
-| solo | P07.1 | frontier/high | manual | full | Граница маршрута: frontier-item (SPI схемы, нейминг, компиляция и коллизии); готовое ядро + worked example в досье, отклонения — `D-P07-X*`. |
-| solo | P07.2 | implementation/high | manual | full | Граница маршрута/контекста: implementation/high между frontier P07.1 и xhigh P07.3; исполнитель миграций D25 на реальном миграторе, full-ревью. |
+| solo | P07.1 | implementation/high | manual | light | Граница маршрута: owner D53 (2026-09-30) понизил P07.1 с frontier до implementation/high, исполнитель claude-code/sonnet-5-5 (SPI схемы, нейминг, компиляция и коллизии); готовое ядро + worked example в досье, отклонения — `D-P07-X*`. |
+| solo | P07.2 | implementation/high | manual | light | Граница маршрута/контекста: implementation/high между frontier P07.1 и xhigh P07.3; исполнитель миграций D25 на реальном миграторе, full-ревью. |
 | B07-C | P07.3 | implementation/xhigh | manual | full | required: DA-02 атомарный baseline core + companions; весь B07-C проходит объединённые Validation до первого закрытия. |
 | B07-C | P07.4 | implementation/high | manual | full | required: DA-02 перевод consumers, удаление старых migrations и timestamp order в общей границе P07.3/P07.4; отдельный ready subset запрещён. |
-| B07-D | P07.5 | implementation/high | manual | full | recommended: doctor/repair/uninstall без destructive действий, негативные контроли по харнессу; первым в B07-D после полного B07-C. |
+| B07-D | P07.5 | implementation/high | manual | light | recommended: doctor/repair/uninstall без destructive действий, негативные контроли по харнессу; первым в B07-D после полного B07-C. |
 | B07-D | P07.6 | implementation/high | manual | full | recommended: two-space матрица M1–M8 + fresh≡upgraded на PG/MySQL/SQLite, G-01/G-03, data-model docs; вторым в B07-D. |
 
 ## 5. Decision Log

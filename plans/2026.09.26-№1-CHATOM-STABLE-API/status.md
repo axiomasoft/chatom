@@ -2,8 +2,8 @@
 projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
-through: 2026-09-29
-inputs_sha256: 39c5090017b09d2f1dd7800cacbf95b4634da8f7abd319f7a11c5e3591e3866c
+through: 2026-09-30
+inputs_sha256: ca70537c231f220cd334863203a9d298dafafec6902c20955a9552fc77ee01f4
 generated_by: task plan-views status
 -->
 
@@ -17,7 +17,7 @@ generated_by: task plan-views status
 |:--|:--|
 | Version | — |
 | Status | 🟡 In progress |
-| Last Updated | 2026-09-29 |
+| Last Updated | 2026-09-30 |
 
 ## 4. Phase Index & Status Board
 
@@ -29,8 +29,8 @@ generated_by: task plan-views status
 | P03 | Глоссарий, переименования и модульная раскладка | 6/6 | 🟢 Done |
 | P04 | Application API и Extension SPI: классификация и гейт | 6/6 | 🟢 Done |
 | P05 | Типизированная конфигурация и runtime lifecycle | 5/5 | 🟢 Done |
-| P06 | Operation pipelines и неудаляемые инварианты | 0/6 | ⬜ Not started |
-| P07 | Детерминированный schema lifecycle и baseline v1 | 0/6 | ⬜ Not started |
+| P06 | Operation pipelines и неудаляемые инварианты | 6/6 | 🟢 Done |
+| P07 | Детерминированный schema lifecycle и baseline v1 | 1/6 | 🟡 In progress |
 
 ## Phase P00
 
@@ -46,8 +46,8 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P01.1 | Платформа D18 + PHPStan на всех пакетах + baseline guard | 🟢 Done | 2026-09-27 |
-| P01.2 | Per-package test harness + composer-dependency-analyser | 🟢 Done | 2026-09-27 |
+| P01.1 | Платформа D18 + PHPStan на всех пакетах + baseline guard | 🟢 Done | 2026-09-29 |
+| P01.2 | Per-package test harness + composer-dependency-analyser | 🟢 Done | 2026-09-29 |
 | P01.3 | Ownership/boundary gate v2 (report-mode с baseline нарушений + негативные фикстуры) | 🟢 Done | 2026-09-27 |
 | P01.4 | CI-платформа по D18/D19 + support-matrix claim gate | 🟢 Done | 2026-09-27 |
 | P01.5 | Golden characterization (REST/events/schema) + `check-affected.sh` | 🟢 Done | 2026-09-27 |
@@ -81,7 +81,7 @@ generated_by: task plan-views status
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P04.1 | Атрибуты, правила слоёв, генератор манифеста, API-гейт (report → strict) | 🟢 Done | 2026-09-28 |
-| P04.2 | Application API: интерфейсы модулей, command/result DTO, фасад | 🟢 Done | 2026-09-28 |
+| P04.2 | Application API: интерфейсы модулей, command/result DTO, фасад | 🟢 Done | 2026-09-29 |
 | P04.3 | Исключения и `ErrorCode` | 🟢 Done | 2026-09-28 |
 | P04.4 | SPI-инвентарь и перевод companions на Api/Spi (0 internal-импортов) | 🟢 Done | 2026-09-29 |
 | P04.5 | Snapshot/docs/semver-policy + reconciliation | 🟢 Done | 2026-09-29 |
@@ -101,18 +101,18 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P06.1 | Модель: `Phase`, `StageDefinition`, `Stage`, `OperationContext`, компилятор + кэш | ⬜ Not started | — |
-| P06.2 | `SpaceTransaction` + receipts-обёртка для всех команд | ⬜ Not started | — |
-| P06.3 | Send на новой модели (перенос пайпов), удаление старого `SendMessagePipeline` | ⬜ Not started | — |
-| P06.4 | Остальные команды (edit/delete/react/pin/extension-action/channel/membership/read) | ⬜ Not started | — |
-| P06.5 | Перенос side-effects в after-commit стадии пакетов (broadcasting, webhooks, push-contract, search) | ⬜ Not started | — |
-| P06.6 | Негативная матрица, docs (`docs/advanced/pipelines.md`), reconciliation | ⬜ Not started | — |
+| P06.1 | Модель: `Phase`, `StageDefinition`, `Stage`, `OperationContext`, компилятор + кэш | 🟢 Done | 2026-09-29 |
+| P06.2 | `SpaceTransaction` + receipts-обёртка для всех команд | 🟢 Done | 2026-09-29 |
+| P06.3 | Send на новой модели (перенос пайпов), удаление старого `SendMessagePipeline` | 🟢 Done | 2026-09-30 |
+| P06.4 | Остальные команды (edit/delete/react/pin/extension-action/channel/membership/read) | 🟢 Done | 2026-09-30 |
+| P06.5 | Перенос side-effects в after-commit стадии пакетов (broadcasting, webhooks, push-contract, search) | 🟢 Done | 2026-09-30 |
+| P06.6 | Негативная матрица, docs (`docs/advanced/pipelines.md`), reconciliation | 🟢 Done | 2026-09-30 |
 
 ## Phase P07
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P07.1 | SPI `SchemaComponent/SchemaStep/SpaceSchema`, детерминированный нейминг, compile-коллизии | ⬜ Not started | — |
+| P07.1 | SPI `SchemaComponent/SchemaStep/SpaceSchema`, детерминированный нейминг, compile-коллизии | 🟢 Done | 2026-09-30 |
 | P07.2 | Исполнитель по D25 + `sync/status` | ⬜ Not started | — |
 | P07.3 | Baseline v1 core (сквош, bigint, индексы, дискриминатор, enum→string) | ⬜ Not started | — |
 | P07.4 | Baseline v1 companions (attachments, webhooks, poll, forum, …) | ⬜ Not started | — |
@@ -328,6 +328,61 @@ write-site: pre_mutation: allow · pre_final: allow |
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-29 | codex/gpt-6-sol/high | plan-close · in-progress · Inline P05 close after P05.5: runtime phase assurance direct-close admission confirmed. |
 | 2026-09-29 | codex/gpt-6-sol/high | plan-close · closed-green · P05 GREEN: five items accepted, direct-close eligible; inline closure after P05.5. Evidence: artifacts/P05.5-execution/validation.md and phase-close-admission.json. D51 requires amended design finish/audit before P06.1. |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-design · no-op · Current metadata-recovery gates only; historical execution unchanged. Evidence: artifacts/design-finish-2026-09-29/metadata-recovery-gates.json. No historical gate attestation or product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-design · no-op · Current metadata-recovery gates only; historical execution unchanged. Evidence: artifacts/design-finish-2026-09-29/metadata-recovery-gates.json. No historical gate attestation or product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-design · no-op · Current metadata-recovery gates only; historical execution unchanged. Evidence: artifacts/design-finish-2026-09-29/metadata-recovery-gates.json. No historical gate attestation or product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-design · no-op · Current metadata-recovery gates only; historical execution unchanged. Evidence: artifacts/design-finish-2026-09-29/metadata-recovery-gates.json. No historical gate attestation or product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-design · no-op · Current metadata-recovery gates only; historical execution unchanged. Evidence: artifacts/design-finish-2026-09-29/metadata-recovery-gates.json. No historical gate attestation or product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-design · no-op · Current metadata-recovery gates only; historical execution unchanged. Evidence: artifacts/design-finish-2026-09-29/metadata-recovery-gates.json. No historical gate attestation or product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-design · no-op · Current metadata-recovery gates only; historical execution unchanged. Evidence: artifacts/design-finish-2026-09-29/metadata-recovery-gates.json. No historical gate attestation or product replay.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-29 | codex/gpt-6-sol/high | plan-audit · audit-red · RED: one Major DA11-01, P07.1 schema/config integration conflict. Independent Sol/xhigh fresh reviewer; owner-authorized Sol. Correct P07 design, finish, then audit new fingerprint. findings/11-post-p05-design-audit.md. |
+| 2026-09-29 | codex/p07_design_sol | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-29 | codex/p07_design_sol | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-29 | /root/p07_independent_sol_audit (configured codex/gpt-6-sol/xhigh) | plan-audit · audit-green · Independent GREEN findings/12 on exact finished fingerprint; DA11-01 closed. Recorded by p07_design_sol after coordinator acceptance, owner Sol override. Design-only; projection/historical-gate limits retained. No provider attestation or execution start. |
+| 2026-09-29 | codex/gpt-6-sol/high (owner-authorized) | plan-run · in-progress · — |
+| 2026-09-29 | codex/gpt-6-sol/high (owner-authorized) | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:192 |
+| 2026-09-29 | codex/gpt-6-sol/high (owner-authorized) | plan-run · no-op · Recorded boundary evidence artifacts/P06.1-execution/pre-final.json; repairs missing printed boundary codes without changing terminal result.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-29 | codex | plan-run · in-progress · — |
+| 2026-09-29 | codex | plan-run · closed-green · P06.2 GREEN; static transactions removed; receipt callback regression fixed. RED: 1 failed (callback fired). review: codex/gpt-6-astra GREEN/high. Completion Notes: artifacts/P06.2-execution/completion.md.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-29 | codex | plan-run · in-progress · — |
+| 2026-09-29 | codex | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:197 |
+| 2026-09-29 | codex | plan-run · in-progress · — |
+| 2026-09-29 | codex | plan-run · closed-green · 19 operations migrated; full Composer and PostgreSQL checks GREEN. Stale node document reproduced, fixed and independently rechecked. review: cursor/grok-4.7 GREEN. Completion Notes: artifacts/P06.4-execution/completion.md. |
+| 2026-09-30 | codex/gpt-6-sol/high | plan-run · in-progress · — |
+| 2026-09-30 | codex/gpt-6-sol/high | plan-run · closed-green · AfterCommit companion stages, prune and listener gate GREEN; review: codex/gpt-6-astra GREEN. Completion Notes: artifacts/P06.5-execution/completion.md. |
+| 2026-09-30 | codex/gpt-6-sol/high | plan-run · in-progress · — |
+| 2026-09-30 | codex/gpt-6-sol/high | plan-run · closed-green · P06.6 GREEN: M1-M14 real-operation safety, PostgreSQL race, generated pipeline docs, final facts; review: codex/gpt-6-astra GREEN. Completion Notes: artifacts/P06.6-execution/completion.md.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-30 | codex/gpt-6-sol/high | plan-close · in-progress · Inline P06 close after P06.6: phase assurance direct-close admission confirmed. |
+| 2026-09-30 | codex/gpt-6-sol/high | plan-close · closed-green · P06 GREEN: six items accepted; PostgreSQL evidence, operation matrix, package and golden checks GREEN; independent P06.6 review GREEN. Closure: phases/P06/P06.closed.md. |
+| 2026-09-30 | codex | plan-run · no-op · Metadata-only recovery of the printed boundary codes; historical execution and terminal result unchanged. Evidence: artifacts/P06.3-execution/write-site.json; terminal journal note at line 197.\nwrite-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-30 | codex | plan-run · no-op · Metadata-only recovery of the printed boundary codes; historical execution and terminal result unchanged. Evidence: artifacts/P06.4-execution/write-site.json.\nwrite-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-30 | codex | plan-run · no-op · Metadata-only recovery of the printed boundary codes; historical execution and terminal result unchanged. Evidence: plan-work run admission and terminal acceptance at journal lines 200-201.\nwrite-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-30 | codex | plan-run · no-op · Correction to prior metadata-only observation: boundary codes below are on their required separate line.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-30 | codex | plan-run · no-op · Correction to prior metadata-only observation: boundary codes below are on their required separate line.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-30 | codex | plan-run · no-op · Correction to prior metadata-only observation: boundary codes below are on their required separate line.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-09-30 | codex/gpt-6.1-sol | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-30 | codex/gpt-6.1-sol | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-30 | codex/gpt-6.1-sol | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-30 | claude-code/sonnet-5-5 (owner-authorized D53) | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-30 | claude-code/sonnet-5-5/high (owner-authorized D53) | plan-run · in-progress · — |
+| 2026-09-30 | claude-code/sonnet-5-5/high (owner-authorized D54) | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-09-30 | claude-code/sonnet-5-5/high (owner-authorized D54) | plan-run · closed-green · P07.1 GREEN: schema SPI, compiler and definitions integration; composer check 854 passed, packages/golden GREEN. Deviations D-P07-X01..X04. review: deferred to A07 (D54). Completion Notes: artifacts/P07.1-execution/completion.md. |
+| 2026-09-30 | claude-code/sonnet-5-5/high (owner-authorized D54) | plan-run · no-op · Metadata-only: write-site boundary codes of closed P07.1; result unchanged. Evidence: artifacts/P07.1-execution/write-site.json, completion.md.
+write-site: pre_mutation: allow · pre_final: VALIDATION_RECEIPT_MISSING |
 
 ## Owner Gates
 

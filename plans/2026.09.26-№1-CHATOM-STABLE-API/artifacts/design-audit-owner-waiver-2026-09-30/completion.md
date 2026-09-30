@@ -1,0 +1,5 @@
+# Owner waiver of repeated design audit — 2026-09-30
+
+D52 records the exact owner message and waives the repeated whole-plan design audit for the finished repaired candidate. Item Validation, full-review and other admission gates remain binding. Task source now supports this selected accepted fingerprint-bound owner decision without manufacturing audit GREEN. Focused gate tests and actual Chatom runtime verification are recorded alongside this completion.
+
+Final fingerprint: `0ce738397098ce7e09d23ec028cc3f65c6741fdcd0970ca1b568eeaa801c75af`. Actual design gate: `PLAN_DESIGN_AUDIT_WAIVED_BY_OWNER`, allowed=true, owner_decision=D52. P07.1 readiness and batch admission are allowed. The generated handoff receipt points to `run-items: task:plan-run 2026.09.26-№1-CHATOM-STABLE-API P07.1`. Task source focused checks: 92 tests passed (11 waiver tests); plan lint: 0 errors/warnings. No new audit verdict or execution start was manufactured. Consumer runtime evidence is runtime-verification.json; owning Task source/docs/release entry remain local uncommitted changes.

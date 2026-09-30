@@ -1,0 +1,5 @@
+delivered config reference is array: PASS
+PHP Fatal error:  Redefinition of parameter $pipelines in /home/vostrikov/projects/packages/chatom/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P07-design/facts/p05-schema-integration-proof.php(46) : eval()'d code on line 24
+PHP Stack trace:
+PHP   1. {main}() /home/vostrikov/projects/packages/chatom/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P07-design/facts/p05-schema-integration-proof.php:0
+PHP   2. project($file = '/home/vostrikov/projects/packages/chatom/packages/core/src/Configuration/Internal/Services/RuntimeDefinitions.php', $replacements = ['class RuntimeDefinitions' => 'class P07ProofRuntimeDefinitions', 'public array $unsafePaths,' => 'public array $unsafePaths, public array $pipelines, public \\Chatom\\Schema\\Internal\\Data\\CompiledSchema $compiledSchema,']) /home/vostrikov/projects/packages/chatom/plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P07-design/facts/p05-schema-integration-proof.php:50
