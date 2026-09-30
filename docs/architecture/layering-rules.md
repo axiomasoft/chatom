@@ -33,7 +33,7 @@ These are the checkable rules the layering above reduces to. Treat them as the m
 | L2 | The core's composer requirements do not include any of chatom's own feature packages | Reading the core's `composer.json` `require` section → expect `0` self-referential entries |
 | L3 | A feature package reaches the core only through its declared public surface (contracts, facade, declared extension points) | `tests/Arch/ArchitectureGatesTest.php` checks the `\Internal\` segment and an internal-core mutation fixture |
 | L4 | No package writes into another package's tables | `tests/Arch/ArchitectureGatesTest.php` foreign-table scanner + mutation fixture |
-| L5 | Pipeline order and pipe positions are declared and do not depend on which packages happen to be installed | An architecture test asserting deterministic pipe order with two companion packages installed simultaneously |
+| L5 | Operation stage anchors and core order are declared; installed packages cannot remove or reorder core stages | Operation compiler tests with multiple companion contributions |
 | L6 | The core boots and passes its own test suite with zero feature packages installed | A dedicated "core alone" Testbench bootstrap, run as its own CI job; its failure blocks release |
 | L7 | A consumer is never required to know the internal structure of any installed package — only its public surface | Documentation coverage plus facade/public-API parity review |
 

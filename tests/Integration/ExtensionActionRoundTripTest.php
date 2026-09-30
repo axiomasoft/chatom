@@ -38,7 +38,7 @@ use Illuminate\Testing\TestResponse;
  * CounterHandler that owns authz + the idempotent transition). A header-driven
  * ActorProvider (mirrors HttpAccessLayerTest / SendExtensionContentTest) lets each
  * case act as a concrete member via X-Chatom-Actor; a spy BroadcastDriver
- * (mirrors BroadcastDomainEventsTest) records the after-commit fan-out so the
+ * records the after-commit fan-out so the
  * exact broadcast event/payload — and its ABSENCE on a no-op / idempotent retry —
  * is asserted.
  *
@@ -181,7 +181,7 @@ function sendCounterMessage(Channel $channel, Actor $sender, string $instanceId 
 /**
  * A spy BroadcastDriver registered as 'spy' on the singleton ChatManager, recording
  * every toChannel() call (event + payload) for assertion (mirrors
- * BroadcastDomainEventsTest::registerBroadcastSpyRecorder).
+ * the channel-only broadcast spy).
  */
 function registerActionBroadcastSpy(): stdClass
 {

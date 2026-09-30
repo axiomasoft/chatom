@@ -1,10 +1,10 @@
 /**
  * Realtime transport for the reactive layer (U2).
  *
- * The core fans every domain fact out over a swappable `BroadcastDriver` onto a
+ * The optional broadcasting package publishes operation facts over a swappable `BroadcastDriver` onto a
  * private Laravel channel named `chatom.channel.{channelId}` (verified against
- * `docs/realtime/broadcasting.md` + `Broadcasting/BroadcastDomainEvents.php` and
- * `Pipeline/Pipes/BroadcastMessage.php`). Typing fans out on the *presence*
+ * `docs/realtime/broadcasting.md` and the broadcasting `AfterCommit` stages).
+ * Typing fans out on the *presence*
  * channel of the same logical name (`chatom.channel.{channelId}`).
  *
  * A {@link ChatomTransport} only has to map a *logical* channel name to a real

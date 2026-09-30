@@ -48,6 +48,16 @@ const OPERATIONS = [
     'ChannelService::stageMembership' => 'member.*', 'ReadReceiptService::markRead' => 'read.mark',
 ];
 
+const FINAL_STAGE_OPERATIONS = [
+    'PersistMessage' => 'message.send', 'PersistMessageEdit' => 'message.edit', 'PersistMessageDelete' => 'message.delete',
+    'PersistReactionAdd' => 'reaction.add', 'PersistReactionRemove' => 'reaction.remove',
+    'PersistPin' => 'pin.add', 'PersistUnpin' => 'pin.remove', 'ApplyNodeAction' => 'node.act',
+    'ChannelCreation' => 'channel.create|channel.open-direct',
+    'ChannelMutations' => 'channel.update|channel.archive|channel.unarchive|channel.delete',
+    'MembershipMutations' => 'member.add|member.remove|member.change-role|member.mute|member.unmute',
+    'AdvanceReadWatermark' => 'read.mark',
+];
+
 $tx = $outbox = $events = [];
 foreach ($files as $path) {
     $lines = file($root.'/'.$path, FILE_IGNORE_NEW_LINES);
@@ -60,7 +70,7 @@ foreach ($files as $path) {
             $method = $m[1];
         }
         $n = $i + 1;
-        $op = OPERATIONS["{$class}::{$method}"] ?? '-';
+        $op = $final ? (FINAL_STAGE_OPERATIONS[$class] ?? '-') : (OPERATIONS["{$class}::{$method}"] ?? '-');
         if (preg_match_all('/(?:PanelTransaction|SpaceTransaction)::(\w+)/', $line, $mm) > 0) {
             foreach ($mm[1] as $call) {
                 $tx[] = [$path, $n, $package, $finalName, $method, "static:{$call}", $op, txItem($package, $call, $op)];
@@ -73,8 +83,18 @@ foreach ($files as $path) {
         if (preg_match('/event:\s*WebhookEvent::(\w+)/', $line, $m) === 1) {
             $outbox[] = [$path, $n, $package, $finalName, $method, $m[1], $op];
         }
+        $codeLine = ltrim($line);
+        if ($final && ! str_starts_with($codeLine, '*') && ! str_starts_with($codeLine, '//') && str_contains($line, 'OutboxIntents::of($context)->add(')) {
+            $source = implode(' ', array_slice($lines, $i, 12));
+            preg_match('/event:\s*OutboxEvent::(\w+)/', $source, $matches);
+            $outbox[] = [$path, $n, $package, $finalName, $method, $matches[1] ?? 'dynamic', $op];
+        }
         if (preg_match('/->dispatch\(new\s+(\w+)\(/', $line, $m) === 1) {
             $events[] = [$path, $n, $package, $finalName, $method, $m[1], $op];
+        }
+        if ($final && ! str_starts_with($codeLine, '*') && ! str_starts_with($codeLine, '//') && str_contains($line, 'PendingEvents::of($context)->add(')) {
+            preg_match('/fn\s*\([^)]*\)\s*:\s*([\w|]+)/', $line, $matches);
+            $events[] = [$path, $n, $package, $finalName, $method, $matches[1] ?? 'dynamic', $op];
         }
     }
 }

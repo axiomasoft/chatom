@@ -25,7 +25,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
  * reconcile read state without a refetch.
  *
  * The spy driver here records BOTH toChannel() AND toUser() calls (the sibling
- * BroadcastDomainEventsTest spy only records toChannel), so this file can pin the
+ * channel-only broadcast spy does not record toUser), so this file can pin the
  * viewer leg: its event name, the target userId (readerId) and the exact payload
  * { channel_id, reader_id, last_read_message_id, unread_count }. The fan-out is
  * driven through the REAL ReadReceiptService::markRead, which dispatches

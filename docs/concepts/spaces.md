@@ -100,7 +100,7 @@ Use `Space::stage()` to declare a contribution to an operation pipeline. Provide
 | `driver(string,string)` / `drivers(array)` | kind → driver name | `chatom.drivers.*` |
 | `channelTypes(array)` | allowed channel-type keys | all registered types |
 | `features(array)` / `feature(string,bool)` | feature-flag overrides | per-feature defaults |
-| `pipes(array)` | extra send-pipeline pipes | none appended |
+| `stage(StageDefinition)` | space-scoped operation stage | none contributed |
 | `setting(string,mixed)` / `settings(array)` | ad-hoc space settings | `chatom.*` config |
 | `resource(string)` | Filament resource class | `null` |
 
@@ -243,8 +243,8 @@ $space->policies([
 
 | Kind | Consumed by | Effect |
 | --- | --- | --- |
-| `broadcast` | `BroadcastMessage` pipe + `BroadcastDomainEvents` | this space fans out over the named broadcast driver |
-| `push` | `NotifyOfflineMembers` pipe | offline notifications use the named push driver |
+| `broadcast` | broadcasting package `AfterCommit` stages | this space fans out over the named broadcast driver |
+| `push` | `core.notify-offline` stage | offline notifications use the named push driver |
 | `storage` | `AttachmentService` | attachments are stored via the named storage driver (paths are namespaced per space) |
 | `search` | `SearchService` | read where a search driver is configured; inert with the Null search driver |
 

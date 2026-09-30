@@ -8,14 +8,14 @@ chatom emits a typed PHP **domain event** for every meaningful mutation and ship
 
 ## Domain events
 
-Domain events are plain, `final`, immutable value objects in `Chatom\Events\*`. They use Laravel's event dispatcher but **do not** implement `ShouldBroadcast` — chatom never couples its facts to a transport. Instead, the [`BroadcastDomainEvents`](#realtime-fan-out) subscriber translates a subset of them into realtime payloads, and the send pipeline owns the `message.created` broadcast directly. See [Realtime broadcasting](/realtime/broadcasting).
+Domain events are plain, `final`, immutable value objects. They use Laravel's event dispatcher but **do not** implement `ShouldBroadcast` — chatom never couples its facts to a transport. The optional broadcasting package publishes realtime payloads from operation `AfterCommit` stages. See [Realtime broadcasting](/realtime/broadcasting).
 
 There are two kinds of event:
 
 - **Fact** — fired *after* the work, announcing something that already happened. Facts are never cancellable; returning a value from a fact listener does nothing.
 
 ::: tip After-commit semantics
-Service-level facts are dispatched **after** the service's database transaction has committed (the mutation row work runs inside `DB::transaction(...)`, and the `dispatch(...)` call happens afterwards). The realtime [`BroadcastDomainEvents`](#realtime-fan-out) subscriber additionally wraps its fan-out in `DB::afterCommit` for safety, so it never broadcasts a mutation that a surrounding (consumer) transaction later rolls back. With the `null` broadcast driver the fan-out is silent.
+Operation facts are dispatched in `AfterCommit`, after the outermost space transaction commits. Broadcasting stages run in that phase too, so a rolled-back mutation is not published. With the `null` broadcast driver, fan-out is silent.
 :::
 
 ### Idempotent / change-only firing
@@ -153,7 +153,7 @@ final class NotifyExternalSystem implements ShouldQueue
 
 ### Realtime fan-out
 
-`Chatom\Broadcasting\Internal\Services\BroadcastDomainEvents` is a Laravel event **subscriber** that bridges a subset of domain facts to the space's broadcast driver. It subscribes to:
+The optional broadcasting package contributes `broadcasting.publish-*` stages to operation pipelines. They read committed operation facts and publish the corresponding wire events; they are not Laravel event subscribers. The mapping is:
 
 | Domain event | Broadcast event name | Notes |
 | --- | --- | --- |
@@ -173,7 +173,7 @@ Two of these additionally fan a **viewer-scoped** event out to a single viewer's
 | `MessagesRead` | `viewer.read` | the reader | adds the reader's freshly-computed `unread_count`; same `readEvents` + real-advance gate as `message.read` |
 | `ExtensionUpdated` | `viewer.extension_state` | the actor | carries the actor's own [per-viewer projection](/features/per-viewer-projection) (e.g. a poll's `voted`); **only** when the kind's handler implements `ProvidesViewerProjection`, else an honest skip |
 
-`message.created` is **not** in this list — the send pipeline's `BroadcastMessage` pipe owns it. The space is resolved from each model's `space` discriminator (a missing discriminator names the default space; an unknown name fails closed) and stamped onto the payload as `space`. That space's broadcast override (`space-override ?? configured`) selects the driver. See [Realtime broadcasting](/realtime/broadcasting).
+`message.created` is published by `broadcasting.publish-message-created` on `message.send`. The operation space is stamped onto each payload and selects the space's broadcast override (`space-override ?? configured`). An unknown space fails closed. See [Realtime broadcasting](/realtime/broadcasting).
 
 ## Webhook event enum
 
@@ -192,7 +192,7 @@ Webhooks are a separate, reliable delivery channel from realtime broadcasting: d
 | `WebhookEvent::MessageRead` | `message.read` |
 
 ::: warning Enum surface vs what core stages today
-The enum defines the full webhook vocabulary. Out of the box, only **`message.created`** is staged by a built-in pipe (`TriggerWebhooks`, after the persist boundary, idempotent by `event_id`). The remaining cases are part of the public contract for you to stage from your own listeners via `WebhookDispatcher`. There are **no** presence webhook events (presence is ephemeral and broadcast-only).
+The enum defines the webhook vocabulary. Built-in write operations record matching intents in the core outbox where supported; consult the [operation graph](/advanced/pipelines) and outbox behavior for exact coverage. Registered consumers expand intents in the space transaction; delivery is dispatched after commit. There are **no** presence webhook events (presence is ephemeral and broadcast-only).
 :::
 
 Stage a webhook from a listener with the (non-faceted, container-resolved) `WebhookDispatcher`:
@@ -297,7 +297,7 @@ The tick of the reliable webhook channel. Each run:
 1. **Re-arms due retries first** — re-dispatches every non-terminal delivery (`pending`/`failed`) whose `next_retry_at <= now`. This sweep is the **single owner of retries**; `DeliverWebhook` never self-releases, so retries flow only through this tick.
 2. **Drains the outbox** — `OutboxRelay::process()` fans pending outbox rows out into per-endpoint deliveries and jobs.
 
-It is **idempotent**, so overlapping ticks never double-deliver. Realtime broadcast is a separate, pipe-driven path and is **not** this command's concern.
+It is **idempotent**, so overlapping ticks never double-deliver. Realtime broadcast is a separate operation-stage path and is **not** this command's concern.
 
 | Option | Effect |
 | --- | --- |

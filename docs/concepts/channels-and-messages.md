@@ -4,7 +4,7 @@ title: Channels & messages
 
 # Channels & messages
 
-Channels are the channel containers and messages are what flows through them. This page describes both entities exactly as they exist in the schema and models, the ten-step pipeline every message passes through on its way in, how cursor-only history is read back, and how edits, deletes and deterministic 1:1 direct channels work.
+Channels are the channel containers and messages are what flows through them. This page describes both entities, the `message.send` operation pipeline, cursor-only history, edits, deletes and deterministic 1:1 direct channels.
 
 [[toc]]
 
@@ -279,5 +279,5 @@ Because messages are soft-deleted, the tombstone keeps thread structure (`reply_
 - [Members, roles & grants](/concepts/members-and-grants) — how `created_by`, roles and the channel-type grant matrix decide who may send, edit, delete and pin.
 - [Spaces (embeddable modules)](/concepts/spaces) — per-space id strategy, table map, feature flags, channel-type scope and pipeline overrides.
 - [Reactions, pins & mentions](/features/reactions-pins-mentions) — what `reaction_summary`, the pins table and the mention rows feed.
-- [Realtime broadcasting](/realtime/broadcasting) and [Webhooks & the outbox](/realtime/webhooks) — where `BroadcastMessage` and `TriggerWebhooks` deliver to.
+- [Realtime broadcasting](/realtime/broadcasting) and [Webhooks & the outbox](/realtime/webhooks) — the optional delivery paths after the core operation commits.
 - [REST API reference](/reference/rest-api) — the full HTTP surface and the domain-exception → status mapping.

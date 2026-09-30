@@ -20,6 +20,10 @@ Types marked `#[Spi(kind: CALL)]` are services extension packages may call. Depe
 
 Application-facing module interfaces belong to Application API and serve application calls.
 
+## Operation stages
+
+Use `StageDefinition` to contribute a `Stage` to a named operation and phase. Anchor to a core stage; the compiler preserves mandatory core order and rejects incompatible effects or phase moves. `OperationContext` carries write-once facts, including `SentMessage` for message projections. Database contributions belong in Project or Record; external I/O belongs in AfterCommit. See [Operation pipelines](/advanced/pipelines) for failure semantics and the generated graph.
+
 ## Package boundaries
 
 Dependencies point toward the core. A feature package uses core public API/SPI and owns its own tables, migrations and implementation types. It must not import another package's Internal types or write to its tables. Repositories, model classes and pipeline internals are not substitution points merely because PHP can load them.

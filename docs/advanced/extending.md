@@ -4,10 +4,10 @@ title: Extending chatom
 
 # Extending chatom
 
-chatom is built to be extended without ever patching the package: the send flow is a
-configurable pipeline, infrastructure sits behind driver interfaces, spaces override
+chatom is built to be extended without ever patching the package: writes use compiled
+operation pipelines, infrastructure sits behind driver interfaces, spaces override
 behaviour per embedding, and the agent/bot layer is a backend-agnostic seam. This page
-walks the extension points — custom pipes, custom drivers, per-space overrides, the
+walks the extension points — custom stages, custom drivers, per-space overrides, the
 agent seam, id strategies and how to test against the package — and ends with the
 scaling levers and the SaaS boundary that stay out of core.
 
@@ -41,7 +41,7 @@ $space->stage(StageDefinition::make('app.reject-spam')
     ->for('message.send')->in(Phase::Validate)->handledBy(RejectSpam::class));
 ```
 
-Inspect the compiled order with `php artisan chatom:pipelines message.send`. Stage contexts are distinct per operation and are never installed on the container. The public `Messages\Pipeline\SentMessage` fact is available from Persist onward; Project stages can hydrate their contributed relations on its public model. See [ADR-0005](/adr/ADR-0005-operation-facts-at-package-seams).
+Inspect the compiled order with `php artisan chatom:pipelines message.send`. Stage contexts are distinct per operation and are never installed on the container. The public `Messages\Pipeline\SentMessage` fact is available from Persist onward; Project stages can hydrate their contributed relations on its public model. See [Operation pipelines](/advanced/pipelines) and [ADR-0005](/adr/ADR-0005-operation-facts-at-package-seams).
 
 ## Custom drivers
 
@@ -298,7 +298,7 @@ their own dependencies. An unknown key fails fast with an `InvalidArgumentExcept
 listing the available strategies.
 
 ::: warning Strategy compatibility cuts across the codebase
-Any pipe, repository or service you add must work under **all** configured id
+Any stage, repository or service you add must work under **all** configured id
 strategies. A deterministic-DM id, for instance, is uuid-only by design. When in doubt,
 run your tests against each strategy (see below).
 :::
@@ -378,11 +378,9 @@ composer refactor:check       # Rector (dry-run)
 
 ### Testing your nodes
 
-For your own pipes, drivers, resolvers and id strategies, mirror the package's layering:
+For your own stages, drivers, resolvers and id strategies, mirror the package's layering:
 
-- **Pipes** — unit-test against a stubbed `SendMessageInput` and a `$next` closure;
-  assert it calls `$next` on the happy path and throws `MessageRejectedException` when it
-  should reject.
+- **Stages** — unit-test the `OperationContext` and declared phase/effects; verify that a rejection rolls back the expected rows and never publishes an external effect.
 - **Drivers** — unit-test the contract methods directly; in feature tests keep the
   defaults on **Null drivers** so no real transport is hit. Register a fake via
   `ChatManager::extend()` when you need to assert fan-out.
@@ -414,7 +412,7 @@ the clearest demonstration of the seams on this page. Out of core scope, it laye
 ScyllaDB message repository, Manticore search, a RoadRunner WebSocket transport, a
 hosted push gateway, a webhook-replay UI, AI moderation / summaries and a multi-tenant
 control plane with billing. Each of those is a driver, a repository binding or a custom
-pipe — exactly the extension points documented above.
+stage — exactly the extension points documented above.
 
 ## Roadmap
 

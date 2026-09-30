@@ -50,8 +50,8 @@ Core owns channel tables (channels, members, messages, reactions, mentions and p
 | Webhooks | Companion package | Owns endpoint/delivery state, retry jobs and outbound HTTP; consumes core outbox records through `OutboxConsumer` |
 | Broadcast | Contract + null in core → companion package (broadcasting) | Comments work without realtime; a real broadcast driver pulls in Reverb, Pusher or Redis |
 | Spaces | Core | Counter-test: this module is itself the extension point other packages build on (a forum space provider is a real, working consumer of it). The mechanism of extension cannot live outside the core |
-| Channel types | Core | Counter-test: the channel-type registry is a declared extension point; the send-pipeline pipes that read it (sender authorization, rate limiting) express a channel-type rule, not external I/O |
-| Send pipeline | Core | The pipeline *is* the seam feature packages use to append or replace steps around the core's own pipes |
+| Channel types | Core | Counter-test: the channel-type registry is a declared extension point; operation stages that read it express a channel-type rule, not external I/O |
+| Operation pipelines | Core | The compiler and runner are the seam feature packages use to contribute stages around mandatory core stages |
 | Extensions framework | Core | Optional document nodes (polls, voice notes) are built on this framework; extracting the mechanism itself would leave the core without the very thing it's extended through |
 | Content / document | Core | Extensions live *inside* the document (as custom nodes), so moving the document representation out would drag the nodes framework with it. A plaintext mode remains an option at the bottom of the pyramid |
 | Id strategies | Core | A declared extension point that determines the key shape of every table, including space tables — moving it out would make the core's own schema depend on an optional package |
@@ -77,9 +77,9 @@ Webhooks provides at-least-once delivery; broadcasting provides realtime dispatc
 
 Companion packages that add a **domain** rather than infrastructure (a forum, polls, voice messages) are the proof that extensibility actually works: they are built entirely from the core's public surface — its contracts, its facade and its declared extension points (spaces, channel types, the pipeline, the nodes framework, id strategies) — never from its internals.
 
-## The send pipeline as an open seam
+## Operation pipelines as an open seam
 
-The core config declares twelve pipeline steps: validate content, normalize content, parse mentions, authorize sender, apply content filters, enforce rate limit, persist message, persist mentions, attach nodes, broadcast message, record outbox event and notify offline members. Companion-package pipes attach at **named positions anchored to a core pipe** — never "at the end," and never anchored to another companion package's pipe, because then the order would depend on which packages happen to be installed. The anchor and its position are part of the pipeline's public contract: changing them is an observable, versioned change, not an implementation detail.
+The core declares 20 write operations with mandatory authorization, locking, persistence and outbox stages where applicable. Companions contribute `StageDefinition` entries at **named core anchors**. They cannot remove or reorder core stages, or anchor to another companion's stage. The compiler checks phase order, effects and dependencies before execution. Persist, Project and Record run in one space-connection transaction; external effects run only after commit. Stage IDs and anchors are versioned extension contracts. See [Operation pipelines](/advanced/pipelines) for the generated graph.
 
 ## Временные швы
 

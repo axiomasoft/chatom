@@ -62,7 +62,7 @@ public function presenceStore(?string $name = null): PresenceStore;
 ```
 
 ::: tip You rarely call the manager directly
-The pipeline, services and broadcast subscriber resolve drivers for you. You reach for `ChatManager` only when registering a custom driver, or in advanced code that needs a specific transport. For typical use you just set `chatom.drivers.*` in config.
+Operation stages and services resolve drivers for you. You reach for `ChatManager` only when registering a custom driver, or in advanced code that needs a specific transport. For typical use you just set `chatom.drivers.*` in config.
 :::
 
 ## Driver contracts
@@ -310,7 +310,7 @@ The same shape works for `broadcast`, `storage`, `search` and `presence` — ret
 `extend()` validates the type against the five known keys (`broadcast`, `storage`, `push`, `search`, `presence`). An unknown type throws `InvalidArgumentException` with the list of valid types — there is no sixth driver category to invent.
 :::
 
-See [Extending chatom](/advanced/extending) for the broader extension surface (pipes, spaces, channel types).
+See [Extending chatom](/advanced/extending) for the broader extension surface (operation stages, spaces, channel types).
 
 ## Per-space driver override
 
@@ -336,7 +336,7 @@ public function space(Space $space): Space
 The override is read back via `Space::driverOverride(string $kind): ?string`, which returns the space's name for that kind or `null`. Consumers pass it straight to the manager, where `null` falls back to the configured default — the two-line pattern you'll see throughout the core:
 
 ```php
-// e.g. BroadcastMessage pipe
+// e.g. a broadcasting AfterCommit stage
 $driver = $this->spaces->get($data->space ?? 'default')->driverOverride('broadcast');
 
 $this->manager->broadcastDriver($driver)->toChannel(/* … */);
@@ -346,8 +346,8 @@ Which kinds are actually wired to a consumer today:
 
 | Kind        | Consumer that honours the override                                  |
 | ----------- | ------------------------------------------------------------------- |
-| `broadcast` | `BroadcastMessage` pipe and the `BroadcastDomainEvents` subscriber  |
-| `push`      | `NotifyOfflineMembers` pipe                                         |
+| `broadcast` | broadcasting package `AfterCommit` stages                           |
+| `push`      | `core.notify-offline` stage                                          |
 | `storage`   | `AttachmentService`                                                 |
 | `search`    | `SearchService` (inert while the `null` search driver is active)    |
 
@@ -395,5 +395,5 @@ A silent fallback would let a misconfigured production deployment *look* healthy
 - [Realtime broadcasting](/realtime/broadcasting) — channel naming, authorization, the broadcast pipeline
 - [Attachments & search](/features/attachments-and-search) — storage and search drivers in context
 - [Read receipts, typing & presence](/features/presence) — the presence store in context
-- [Extending chatom](/advanced/extending) — pipes, spaces and channel-type extension points
+- [Extending chatom](/advanced/extending) — operation stages, spaces and channel-type extension points
 - [Configuration](/guide/configuration) — every config key

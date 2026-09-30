@@ -4,25 +4,25 @@ title: Realtime broadcasting
 
 # Realtime broadcasting
 
-chatom keeps every connected client in sync by fanning each domain fact out over a swappable [`BroadcastDriver`](/reference/drivers). Message creation flows through the send pipeline, every other mutation flows through the `BroadcastDomainEvents` subscriber — both fire **after the database transaction commits** and **resolve the driver per [space](/concepts/spaces)**.
+chatom keeps connected clients in sync through a swappable [`BroadcastDriver`](/reference/drivers). The optional broadcasting package contributes `AfterCommit` stages to core operation pipelines. They run only after the space transaction commits and resolve the driver per [space](/concepts/spaces).
 
 [[toc]]
 
 ## How it works
 
-chatom never owns a socket layer. It only *publishes* small JSON payloads to logical channel names; an application's broadcasting stack (Reverb, Pusher, Ably, soketi, a Redis subscriber) carries them to the browser. There are two independent producers:
+chatom never owns a socket layer. It only *publishes* small JSON payloads to logical channel names; an application's broadcasting stack (Reverb, Pusher, Ably, soketi, a Redis subscriber) carries them to the browser. The package contributes two kinds of stages:
 
-1. **`message.created`** — emitted by the `BroadcastMessage` pipe, stage 9 of the [send-message pipeline](/advanced/extending#custom-send-pipeline-pipes). It runs once a message has been persisted, on the side-effect side of the pipeline boundary.
-2. **Every other mutation** — `message.updated`, `message.deleted`, `reaction.added`, `reaction.removed`, `extension.updated`, `member.added`, `member.removed`, `message.read` (plus the [viewer-scoped](#viewer-scoped-events) `viewer.read` / `viewer.extension_state`) — emitted by the `Chatom\Broadcasting\Internal\Services\BroadcastDomainEvents` subscriber, which listens to the domain events the services already dispatch after they commit their row work.
+1. **`message.created`** — `broadcasting.publish-message-created` on `message.send`, before `core.notify-offline`.
+2. **Other mutations** — `broadcasting.publish-*` on the corresponding edit, delete, reaction, node, membership or read operation; viewer-scoped events use the same stages.
 
 Both producers share three guarantees:
 
-- **After-commit.** The transport call is wrapped in `DB::afterCommit(...)`. Inside a transaction it is deferred until commit; outside one it runs immediately. A mutation a surrounding transaction later rolls back is therefore never broadcast.
+- **After-commit.** The operation runner schedules these stages on the space connection after the outermost transaction commits. A rolled-back mutation is never broadcast.
 - **Space-aware.** The driver is resolved from the originating model's `space` discriminator (`space-override ?? configured driver`), so different spaces can broadcast over different transports.
 - **Best-effort.** With the `null` driver (the default) every call is silently swallowed — the domain runs without any WebSocket gateway, which is exactly what tests and CI use.
 
-::: tip Two producers, one transport
-`message.created` is **not** handled by `BroadcastDomainEvents` — the send pipeline owns it. The subscriber covers only the mutations. Keep that split in mind when tracing where an event comes from.
+::: tip Inspect the graph
+Run `php artisan chatom:pipelines message.send` or another operation name to see the installed stages. Core alone has no broadcasting stages.
 :::
 
 ## The `BroadcastDriver` contract
@@ -117,21 +117,7 @@ With `echo`, the `Broadcast` facade adds the `private-`/`presence-` prefix for y
 
 ## `message.created` via the pipeline
 
-The `Chatom\Messages\Internal\Pipeline\BroadcastMessage` pipe is stage 9 of the send pipeline — a side-effect that runs **after** `PersistMessage`. It broadcasts only when a message actually exists and is **not silent**:
-
-```php
-public function handle(SendMessageInput $data, Closure $next): mixed
-{
-    if ($this->context->hasMessage() && ! $data->silent) {
-        $message = $this->context->message();
-        $broadcastDriver = $this->spaces->get($data->space ?? 'default')->driverOverride('broadcast');
-
-        DB::afterCommit(fn () => $this->broadcast($data, $message, $broadcastDriver));
-    }
-
-    return $next($data);
-}
-```
+`broadcasting.publish-message-created` reads the persisted `SentMessage` fact in `AfterCommit`. It skips silent messages and resolves the driver from the operation's space.
 
 It resolves the driver from the message's space override (falling back to the configured driver when the space has none) and emits `message.created` on the channel:
 
@@ -152,66 +138,13 @@ It resolves the driver from the message's space override (falling back to the co
 A message sent with `silent: true` is persisted but **never broadcast** — useful for system bookkeeping that should not light up clients.
 :::
 
-## Mutations via `BroadcastDomainEvents`
+## Mutation stages
 
-`Chatom\Broadcasting\Internal\Services\BroadcastDomainEvents` is registered as an event subscriber in the service provider:
-
-```php
-// ChatomServiceProvider::boot()
-Event::subscribe(BroadcastDomainEvents::class);
-```
-
-Its `subscribe()` maps each domain fact to a handler:
-
-```php
-public function subscribe(Dispatcher $events): array
-{
-    return [
-        MessageEdited::class    => 'handleMessageEdited',
-        MessageDeleted::class   => 'handleMessageDeleted',
-        ReactionAdded::class    => 'handleReactionAdded',
-        ReactionRemoved::class  => 'handleReactionRemoved',
-        ExtensionUpdated::class => 'handleExtensionUpdated',
-        MemberAdded::class      => 'handleMemberAdded',
-        MemberRemoved::class    => 'handleMemberRemoved',
-        MessagesRead::class     => 'handleMessagesRead',
-    ];
-}
-```
-
-Every handler delegates to one private `fanOut()` that resolves the space-aware driver and defers the transport call:
-
-```php
-private function fanOut(Model $model, string $channelId, string $event, array $payload): void
-{
-    $driver = $this->spaceOf($model)->driverOverride('broadcast');
-
-    DB::afterCommit(fn () => $this->manager->broadcastDriver($driver)->toChannel(
-        channelId: $channelId,
-        event: $event,
-        payload: $payload,
-    ));
-}
-```
-
-`spaceOf()` reads the model's `space` attribute; an unknown or missing value falls back to the **default** space (parity with policy resolution), so the broadcast override always resolves to a real driver.
+The broadcasting provider registers `broadcasting.publish-*` stages in `AfterCommit`, before `core.dispatch-events`. Each stage reads operation facts, resolves the operation's space-aware driver and publishes the matching event. Domain facts remain available to application listeners, but they are not the broadcasting trigger. Unknown space IDs fail at operation resolution rather than falling back to another space.
 
 ### Read receipts are channel-type gated
 
-`message.read` is special: it fans out **only when the channel type opts into read events** (`ChannelTypeDefinition::readEvents`, default `true`). An unknown channel type does not throw here — it simply means no read fan-out:
-
-```php
-public function handleMessagesRead(MessagesRead $event): void
-{
-    $channel = $event->channel;
-
-    if (! $this->readEventsEnabled($channel->getAttribute('type'))) {
-        return; // channel type opted out, or stray/unknown type
-    }
-
-    $this->fanOut(/* ... event: 'message.read' ... */);
-}
-```
+`message.read` fans out only when the channel type opts into read events (`ChannelTypeDefinition::readEvents`, default `true`). An unknown channel type produces no read fan-out.
 
 ::: tip Idempotent sources
 The mutation events themselves are emitted idempotently by the services: `ReactionAdded`/`MessagePinned` fire only on create, `ReactionRemoved` only on real delete, `MessagesRead` only when the watermark actually advances. So a duplicate API call does not produce a duplicate broadcast.
@@ -221,17 +154,17 @@ The mutation events themselves are emitted idempotently by the services: `Reacti
 
 | Event | Producer | Driver call | Payload keys |
 | --- | --- | --- | --- |
-| `message.created` | `BroadcastMessage` pipe | `toChannel(channelId, ...)` | `id`, `channel_id`, `sender_id`, `type`, `body`, `client_message_id` (idempotency key or `null`), `actor_id`, `space` |
-| `message.updated` | `BroadcastDomainEvents` (`MessageEdited`) | `toChannel` | `id`, `channel_id`, `type`, `body`, `edited_at` (ISO-8601 or `null`), `space` |
-| `message.deleted` | `BroadcastDomainEvents` (`MessageDeleted`) | `toChannel` | `id`, `channel_id`, `scope` (`self`/`everyone`), `space` |
-| `reaction.added` | `BroadcastDomainEvents` (`ReactionAdded`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id`, `actor_id`, `space` |
-| `reaction.removed` | `BroadcastDomainEvents` (`ReactionRemoved`) | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id`, `actor_id`, `space` |
-| `extension.updated` | `BroadcastDomainEvents` (`ExtensionUpdated`) | `toChannel` | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `data` (shared tally), `actor_id`, `idempotency_key`, `space` |
-| `member.added` | `BroadcastDomainEvents` (`MemberAdded`) | `toChannel` (channel id) | `channel_id`, `user_id`, `role`, `space` |
-| `member.removed` | `BroadcastDomainEvents` (`MemberRemoved`) | `toChannel` (channel id) | `channel_id`, `user_id`, `space` |
-| `message.read` | `BroadcastDomainEvents` (`MessagesRead`) | `toChannel` (channel id) | `channel_id`, `reader_id`, `last_read_message_id`, `space` |
-| `viewer.read` | `BroadcastDomainEvents` (`MessagesRead`) | `toUser` (reader) | `channel_id`, `reader_id`, `last_read_message_id`, `unread_count`, `space` |
-| `viewer.extension_state` | `BroadcastDomainEvents` (`ExtensionUpdated`) | `toUser` (actor) | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `viewer_state`, `actor_id`, `idempotency_key`, `space` |
+| `message.created` | `broadcasting.publish-message-created` | `toChannel(channelId, ...)` | `id`, `channel_id`, `sender_id`, `type`, `body`, `client_message_id` (idempotency key or `null`), `actor_id`, `space` |
+| `message.updated` | `broadcasting.publish-message-updated` | `toChannel` | `id`, `channel_id`, `type`, `body`, `edited_at` (ISO-8601 or `null`), `space` |
+| `message.deleted` | `broadcasting.publish-message-deleted` | `toChannel` | `id`, `channel_id`, `scope` (`self`/`everyone`), `space` |
+| `reaction.added` | `broadcasting.publish-reaction-added` | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id`, `actor_id`, `space` |
+| `reaction.removed` | `broadcasting.publish-reaction-removed` | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id`, `actor_id`, `space` |
+| `extension.updated` | `broadcasting.publish-extension-updated` | `toChannel` | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `data` (shared tally), `actor_id`, `idempotency_key`, `space` |
+| `member.added` | `broadcasting.publish-member-added` | `toChannel` (channel id) | `channel_id`, `user_id`, `role`, `space` |
+| `member.removed` | `broadcasting.publish-member-removed` | `toChannel` (channel id) | `channel_id`, `user_id`, `space` |
+| `message.read` | `broadcasting.publish-messages-read` | `toChannel` (channel id) | `channel_id`, `reader_id`, `last_read_message_id`, `space` |
+| `viewer.read` | `broadcasting.publish-messages-read` | `toUser` (reader) | `channel_id`, `reader_id`, `last_read_message_id`, `unread_count`, `space` |
+| `viewer.extension_state` | `broadcasting.publish-extension-updated` | `toUser` (actor) | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `viewer_state`, `actor_id`, `idempotency_key`, `space` |
 | `typing.started` | `TypingService::start` | `toPresence` | `channel_id`, `user_id`, `space` |
 | `typing.stopped` | `TypingService::stop` | `toPresence` | `channel_id`, `user_id`, `space` |
 
@@ -415,5 +348,5 @@ See the [drivers reference](/reference/drivers) for the full `ChatManager::exten
 
 - [Drivers reference](/reference/drivers) — `ChatManager`, `BroadcastDriver` and the other swappable transports
 - [Spaces](/concepts/spaces) — per-space driver overrides
-- [Send pipeline](/advanced/extending#custom-send-pipeline-pipes) — where `BroadcastMessage` sits among the stages
+- [Operation pipelines](/advanced/pipelines) — phase ordering and installed stage graph
 - [Webhooks & outbox](/realtime/webhooks) — the reliable, at-least-once side-channel (distinct from best-effort realtime)

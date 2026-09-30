@@ -26,17 +26,15 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 
 /**
- * Proves the F4 realtime bridge BroadcastDomainEvents: the subscriber registered in
- * ChatomServiceProvider::boot fans each post-commit domain mutation out over the
+ * Proves the F4 realtime bridge: broadcasting stages fan each post-commit mutation out over the
  * space's BroadcastDriver. The driver is a spy registered on the singleton
  * ChatManager (the same pattern SpaceDriverOverrideTest / MessagePipelineAtomicityTest
  * use) and pointed at by chatom.drivers.broadcast='spy', so a default-space mutation
  * routes the after-commit fan-out into the spy with the documented event name and
  * payload.
  *
- * Mutations are triggered through the REAL services (MessageService, ReactionService,
- * ChannelService, ReadReceiptService); none of those wrap the event dispatch in an
- * outer transaction the test owns, so DB::afterCommit runs the broadcast synchronously
+ * Mutations are triggered through the real services (MessageService, ReactionService,
+ * ChannelService, ReadReceiptService); after-commit stages run at the transaction boundary
  * — exactly as the existing after-commit broadcast tests rely on. message.created is
  * NOT this subscriber's job (the BroadcastMessage pipe owns it); the last scenarios
  * pin that send() emits exactly one message.created and the subscriber never doubles it.

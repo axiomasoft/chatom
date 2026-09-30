@@ -2,8 +2,8 @@
  * Realtime → store bridge (U2, plan §3.1 + §5).
  *
  * Subscribes a channel's broadcast events to {@link ChatomStore} mutations,
- * translating each core event (verified against `docs/realtime/broadcasting.md`
- * and `BroadcastDomainEvents.php` / `BroadcastMessage.php`) into the right
+ * translating each wire event (verified against `docs/realtime/broadcasting.md`
+ * and the broadcasting package's operation stages) into the right
  * idempotent store call:
  *
  *   message.created  → reconcileMessage (dedup vs optimistic by client_message_id)
