@@ -32,6 +32,7 @@ enum ErrorCode: string
     case InvalidExtensionDefinition = 'invalid_extension_definition';
     case InvalidIntent = 'invalid_intent';
     case InvalidPipeline = 'invalid_pipeline';
+    case InvalidSchema = 'invalid_schema';
     case PipelineViolation = 'pipeline_violation';
     case MessageNotFound = 'message_not_found';
     case MessageRejected = 'message_rejected';
@@ -43,7 +44,9 @@ enum ErrorCode: string
     case ReceiptContention = 'receipt_contention';
     case ReceiptIsolation = 'receipt_isolation';
     case ReceiptIntent = 'receipt_intent';
+    case SchemaConflict = 'schema_conflict';
     case SharedStorage = 'shared_storage';
+    case SpaceDefinitionDrift = 'space_definition_drift';
     case StaleRevision = 'stale_revision';
     case StaleScope = 'stale_scope';
     case StorageDriverUnavailable = 'storage_driver_unavailable';
@@ -74,6 +77,8 @@ enum ErrorCode: string
             self::ReceiptContention,
             self::ReceiptIsolation,
             self::ReceiptIntent,
+            self::SchemaConflict,
+            self::SpaceDefinitionDrift,
             self::Frozen => ErrorCategory::Conflict,
             self::RateLimitExceeded => ErrorCategory::RateLimited,
             self::StorageDriverUnavailable => ErrorCategory::Unavailable,
@@ -92,6 +97,7 @@ enum ErrorCode: string
             self::InvalidChannelType,
             self::InvalidConfiguration,
             self::InvalidIntent,
+            self::InvalidSchema,
             self::MessageRejected,
             self::MixedConnection,
             self::RepairRefused,

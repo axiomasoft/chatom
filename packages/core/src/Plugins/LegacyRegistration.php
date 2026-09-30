@@ -7,6 +7,7 @@ namespace Chatom\Plugins;
 use Chatom\Attributes\Spi;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Configuration\Contracts\ConfigSection;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Internal\Services\SectionRegistrar;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Contracts\OutboxConsumer;
@@ -16,8 +17,10 @@ use Chatom\Plugins\Legacy\MessageContribution;
 use Chatom\Plugins\Legacy\MessagePurgeMember;
 use Chatom\Plugins\Legacy\Pruner;
 use Chatom\Plugins\Legacy\SpaceSchemaContributor;
+use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Spaces\Space;
 use Illuminate\Contracts\Foundation\Application;
+use LogicException;
 
 /**
  * The only place a companion package may write into the core `chatom.*`
@@ -80,6 +83,27 @@ final class LegacyRegistration
     public static function stages(Application $app): array
     {
         return $app->bound('chatom.legacy.stages') ? $app->make('chatom.legacy.stages') : [];
+    }
+
+    /** @param class-string<SchemaComponent> $class */
+    public static function schemaComponent(Application $app, string $class): void
+    {
+        $classes = self::schemaComponents($app);
+
+        if (in_array($class, $classes, true)) {
+            return;
+        }
+
+        if ($app->resolved(RuntimeDefinitions::class)) {
+            throw new LogicException('Schema components must register before definitions are resolved.');
+        }
+        $app->instance('chatom.legacy.schema-components', [...$classes, $class]);
+    }
+
+    /** @return list<class-string<SchemaComponent>> */
+    public static function schemaComponents(Application $app): array
+    {
+        return $app->bound('chatom.legacy.schema-components') ? $app->make('chatom.legacy.schema-components') : [];
     }
 
     public static function provideFeature(Application $app, string $feature): void

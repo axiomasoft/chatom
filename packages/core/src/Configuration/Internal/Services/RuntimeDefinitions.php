@@ -6,6 +6,7 @@ namespace Chatom\Configuration\Internal\Services;
 
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Operations\Internal\Pipeline\CompiledPipelines;
+use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use LogicException;
 
@@ -29,6 +30,7 @@ final readonly class RuntimeDefinitions
         public array $schema,
         public array $unsafePaths,
         public CompiledPipelines $pipelines = new CompiledPipelines([]),
+        public CompiledSchema $compiledSchema = new CompiledSchema([], [], []),
     ) {}
 
     /**

@@ -15,7 +15,7 @@ use LogicException;
  */
 final readonly class DefinitionsCache
 {
-    public const int FORMAT = 2;
+    public const int FORMAT = 3;
 
     public function __construct(
         private string $path,
@@ -30,14 +30,15 @@ final readonly class DefinitionsCache
     /**
      * @param  array<string, mixed>  $roots
      * @param  list<class-string>  $sectionClasses
+     * @param  list<array<string, mixed>>  $schemaInputs  SchemaComponentInputs::fingerprintPayload()
      */
-    public static function fingerprint(array $roots, array $sectionClasses, CompileContext $context): string
+    public static function fingerprint(array $roots, array $sectionClasses, CompileContext $context, array $schemaInputs = []): string
     {
         sort($sectionClasses);
 
         try {
             $json = json_encode(
-                self::canonical(['format' => self::FORMAT, 'roots' => $roots, 'sections' => $sectionClasses, 'context' => (new DefinitionsCodec)->encode($context->toArray())]),
+                self::canonical(['format' => self::FORMAT, 'roots' => $roots, 'sections' => $sectionClasses, 'context' => (new DefinitionsCodec)->encode($context->toArray()), 'schema_components' => $schemaInputs]),
                 JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION,
             );
         } catch (JsonException $e) {

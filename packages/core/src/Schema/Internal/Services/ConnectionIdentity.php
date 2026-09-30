@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Schema\Internal\Services;
+
+/**
+ * Which physical database (and PostgreSQL schema) a Laravel connection writes to. Two connection names with the
+ * same identity are the same storage: their tables can collide. Pure — takes the connection's config array.
+ */
+final class ConnectionIdentity
+{
+    /** @param  array<string, mixed>  $config  config('database.connections.<name>') */
+    public static function of(string $name, array $config): string
+    {
+        $driver = (string) ($config['driver'] ?? '');
+
+        return match ($driver) {
+            'sqlite' => self::sqlite($name, (string) ($config['database'] ?? '')),
+            'pgsql' => sprintf('pgsql://%s:%s/%s?schema=%s', self::host($config), (string) ($config['port'] ?? '5432'), (string) ($config['database'] ?? ''), self::searchPath($config)),
+            'mysql' => sprintf('mysql://%s:%s/%s', self::host($config), (string) ($config['port'] ?? '3306'), (string) ($config['database'] ?? '')),
+            default => "unsupported:{$driver}@{$name}",
+        };
+    }
+
+    public static function isSupported(string $identity): bool
+    {
+        return ! str_starts_with($identity, 'unsupported:');
+    }
+
+    private static function sqlite(string $name, string $database): string
+    {
+        if ($database === '' || $database === ':memory:' || str_contains($database, 'mode=memory')) {
+            // Every connection opens its own in-memory database.
+            return "sqlite::memory:@{$name}";
+        }
+
+        $real = realpath($database);
+
+        return 'sqlite:'.($real === false ? $database : $real);
+    }
+
+    /** @param  array<string, mixed>  $config */
+    private static function host(array $config): string
+    {
+        $host = $config['write']['host'] ?? $config['host'] ?? 'localhost';
+
+        if (is_array($host)) {
+            $host = $host[0] ?? 'localhost';
+        }
+
+        return strtolower((string) $host);
+    }
+
+    /** @param  array<string, mixed>  $config */
+    private static function searchPath(array $config): string
+    {
+        $path = $config['search_path'] ?? $config['schema'] ?? 'public';
+        $first = is_array($path) ? (string) ($path[0] ?? 'public') : trim(explode(',', (string) $path)[0]);
+
+        return trim($first, "\"' ") ?: 'public';
+    }
+}

@@ -18,6 +18,11 @@ use Chatom\Documents\ExtensionRegistry;
 use Chatom\Operations\Internal\Pipeline\CoreOperations;
 use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
 use Chatom\Operations\Internal\Services\FingerprintVersions;
+use Chatom\Schema\Contracts\SchemaComponent;
+use Chatom\Schema\Exceptions\InvalidSchemaException;
+use Chatom\Schema\Internal\Data\CompiledSchema;
+use Chatom\Schema\Internal\Services\SchemaCompiler;
+use Chatom\Schema\Internal\Services\SchemaSpaces;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Exceptions\SharedStorageException;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -30,8 +35,12 @@ use Chatom\Spaces\Space;
  */
 final class ConfigurationCompiler
 {
-    /** Build stage 2 registries from compiled sections, without opening a database. */
-    public static function build(CompiledSections $sections, CompileContext $context): RuntimeDefinitions
+    /**
+     * Build stage 2 registries from compiled sections, without opening a database.
+     *
+     * @param  list<SchemaComponent>  $components
+     */
+    public static function build(CompiledSections $sections, CompileContext $context, array $components = []): RuntimeDefinitions
     {
         FingerprintVersions::assertSupported(FingerprintVersions::CURRENT);
         $storage = $sections->get(StorageSettings::class);
@@ -46,6 +55,7 @@ final class ConfigurationCompiler
             channelTypes: $channelTypes,
             context: $context,
             sections: $sections,
+            schemaActive: $components !== [],
         );
         $capabilities = CapabilityCompiler::compile(
             spaces: $spaces,
@@ -62,11 +72,24 @@ final class ConfigurationCompiler
             capabilities: array_map(static fn (Capability $capability): string => $capability->value, Capability::cases()),
             unsafeReplacements: $context->unsafePipelineReplacements,
         );
+
+        // An empty registry keeps the legacy storage checks and table maps; the schema compiles only with components.
+        if ($components === []) {
+            $compiledSchema = new CompiledSchema(components: [], spaces: [], applicable: []);
+        } else {
+            [$schemaSpaces, $problems] = SchemaSpaces::from($spaces->all(), $context->connectionPrefixes);
+
+            if ($problems !== []) {
+                throw InvalidSchemaException::fromProblems($problems);
+            }
+            $compiledSchema = (new SchemaCompiler)->compile($components, $schemaSpaces, $context->connectionIdentities);
+        }
         $digest = self::digest([
             'settings' => (new DefinitionsCodec)->encode($sections->settings),
             'spaces' => self::spaceDigest($spaces->all()),
             'capabilities' => self::capabilityDigest($capabilities),
             'pipelines' => (new DefinitionsCodec)->encode($pipelines),
+            'compiled_schema' => (new DefinitionsCodec)->encode($compiledSchema),
         ]);
 
         return new RuntimeDefinitions(
@@ -77,6 +100,7 @@ final class ConfigurationCompiler
             schema: $sections->schema,
             unsafePaths: $sections->unsafePaths,
             pipelines: $pipelines,
+            compiledSchema: $compiledSchema,
         );
     }
 
@@ -87,6 +111,7 @@ final class ConfigurationCompiler
         ChannelTypeRegistry $channelTypes,
         CompileContext $context,
         CompiledSections $sections,
+        bool $schemaActive = false,
     ): SpaceRegistry {
         $defaultClass = $providers->default;
         $providerClasses = $providers->providers;
@@ -167,7 +192,7 @@ final class ConfigurationCompiler
             $frozen[$id] = $materialized;
         }
 
-        self::assertStorageIsolation($frozen);
+        self::assertStorageIsolation($frozen, $schemaActive);
 
         return new SpaceRegistry($frozen);
     }
@@ -202,7 +227,7 @@ final class ConfigurationCompiler
     /**
      * @param  array<string, Space>  $spaces
      */
-    private static function assertStorageIsolation(array $spaces): void
+    private static function assertStorageIsolation(array $spaces, bool $schemaActive): void
     {
         $owners = [];
 
@@ -228,7 +253,8 @@ final class ConfigurationCompiler
                 continue;
             }
 
-            if (array_key_exists($fingerprint, $owners)) {
+            // With active schema components StorageCollisionDetector owns the table-collision check.
+            if (! $schemaActive && array_key_exists($fingerprint, $owners)) {
                 throw SharedStorageException::forMessage(
                     "Space [{$id}] shares storage with [{$owners[$fingerprint]}]; name it as an alias with aliasOf() or give it dedicated tables or a distinct connection.",
                 );

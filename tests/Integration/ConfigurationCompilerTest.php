@@ -10,10 +10,13 @@ use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Internal\Services\SectionCompiler;
 use Chatom\Configuration\Internal\Services\SectionRegistrar;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Schema\Exceptions\InvalidSchemaException;
+use Chatom\Schema\Internal\Services\ConnectionIdentity;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Exceptions\SharedStorageException;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Space;
+use Chatom\Tests\Fixtures\Schema\FixtureComponent;
 use Illuminate\Support\Facades\DB;
 
 function compilerConfig(array $overlay = []): array
@@ -21,9 +24,12 @@ function compilerConfig(array $overlay = []): array
     return [...config('chatom'), ...$overlay];
 }
 
-function compileTestConfiguration(array $config): RuntimeDefinitions
+function compileTestConfiguration(array $config, array $components = []): RuntimeDefinitions
 {
-    $context = new CompileContext('testing', config('database.default'), array_keys(config('database.connections')), config('auth.providers.users.model'), false, ['attachments']);
+    $context = new CompileContext('testing', config('database.default'), array_keys(config('database.connections')), config('auth.providers.users.model'), false, ['attachments'],
+        connectionIdentities: array_map(static fn (string $name): string => ConnectionIdentity::of($name, config("database.connections.{$name}")), array_combine(array_keys(config('database.connections')), array_keys(config('database.connections')))),
+        connectionPrefixes: array_map(static fn (array $connection): string => (string) ($connection['prefix'] ?? ''), config('database.connections')),
+    );
     $registered = iterator_to_array(app()->tagged(SectionRegistrar::TAG), false);
     $roots = ['chatom' => $config];
     foreach ($registered as $section) {
@@ -32,7 +38,7 @@ function compileTestConfiguration(array $config): RuntimeDefinitions
     }
     $sections = (new SectionCompiler)->compile($registered, $roots, $context);
 
-    return ConfigurationCompiler::build($sections, $context);
+    return ConfigurationCompiler::build($sections, $context, $components);
 }
 
 it('compiles the live config into a frozen snapshot without querying the database', function (): void {
@@ -148,6 +154,32 @@ it('rejects an invalid SQL table identifier', function (): void {
         'default_space' => DefaultSpaceProvider::class,
     ]));
 })->throws(InvalidConfigurationException::class, 'is not a valid SQL identifier');
+
+it('reports a table claimed by two registered-component spaces as an invalid schema', function (): void {
+    $compile = static fn () => compileTestConfiguration(compilerConfig([
+        'spaces' => [CompilerPrefixedCollisionSpaceProvider::class],
+        'default_space' => DefaultSpaceProvider::class,
+    ]), [new FixtureComponent]);
+
+    try {
+        $compile();
+    } catch (InvalidSchemaException $exception) {
+        expect(implode("\n", $exception->problems()))
+            ->toMatch('/table \[chatom_fixture\] on \[.+\] is claimed by \[default\/fixture\] and \[twin\/fixture\]/');
+
+        return;
+    }
+
+    $this->fail('Expected InvalidSchemaException.');
+});
+
+final class CompilerPrefixedCollisionSpaceProvider extends ChatSpaceProvider
+{
+    public function space(Space $space): Space
+    {
+        return $space->id('twin')->channelType('messaging')->tablePrefix('chatom');
+    }
+}
 
 final class CompilerSharedSpaceProvider extends ChatSpaceProvider
 {

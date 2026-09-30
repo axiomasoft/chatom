@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 use Chatom\Configuration\Internal\Services\DefinitionsCodec;
+use Chatom\Schema\Data\SchemaSpace;
+use Chatom\Schema\Enums\IdStrategy;
+use Chatom\Schema\Internal\Services\SchemaCompiler;
+use Chatom\Tests\Fixtures\Schema\FixtureComponent;
 
 enum P051CodecMode: string
 {
@@ -30,3 +34,13 @@ it('refuses object state outside promoted constructor parameters', function (): 
 it('refuses nested closures instead of losing executable state', function (): void {
     (new DefinitionsCodec)->encode(['closure' => static fn (): int => 1]);
 })->throws(LogicException::class, 'cannot cache a value of type Closure');
+it('round trips the compiled schema output', function (): void {
+    $codec = new DefinitionsCodec;
+    $compiled = (new SchemaCompiler)->compile(
+        [new FixtureComponent],
+        [new SchemaSpace('default', true, 'app', '', IdStrategy::Uuid7, 'chatom')],
+        ['app' => 'sqlite::memory:@app'],
+    );
+
+    expect($codec->decode($codec->encode($compiled)))->toEqual($compiled);
+});

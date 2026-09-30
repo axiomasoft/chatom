@@ -956,6 +956,8 @@
             ],
             "properties": {
                 "allowUnsafe": "readonly bool",
+                "connectionIdentities": "readonly array",
+                "connectionPrefixes": "readonly array",
                 "connections": "readonly array",
                 "defaultConnection": "readonly string",
                 "environment": "readonly string",
@@ -965,7 +967,7 @@
                 "userModelFallback": "readonly ?string"
             },
             "methods": {
-                "__construct": "__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $providedFeatures = [], array $stages = [], array $unsafePipelineReplacements = [])",
+                "__construct": "__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $providedFeatures = [], array $stages = [], array $unsafePipelineReplacements = [], array $connectionIdentities = [], array $connectionPrefixes = [])",
                 "isProduction": "isProduction(): bool",
                 "toArray": "toArray(): array"
             }
@@ -1556,6 +1558,7 @@
                 "InvalidExtensionDefinition": "invalid_extension_definition",
                 "InvalidIntent": "invalid_intent",
                 "InvalidPipeline": "invalid_pipeline",
+                "InvalidSchema": "invalid_schema",
                 "PipelineViolation": "pipeline_violation",
                 "MessageNotFound": "message_not_found",
                 "MessageRejected": "message_rejected",
@@ -1567,7 +1570,9 @@
                 "ReceiptContention": "receipt_contention",
                 "ReceiptIsolation": "receipt_isolation",
                 "ReceiptIntent": "receipt_intent",
+                "SchemaConflict": "schema_conflict",
                 "SharedStorage": "shared_storage",
+                "SpaceDefinitionDrift": "space_definition_drift",
                 "StaleRevision": "stale_revision",
                 "StaleScope": "stale_scope",
                 "StorageDriverUnavailable": "storage_driver_unavailable",
@@ -3383,6 +3388,8 @@
                 "pruners": "static pruners(\\Illuminate\\Contracts\\Foundation\\Application $app): iterable",
                 "purgeMember": "static purgeMember(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
                 "purgeMembers": "static purgeMembers(\\Illuminate\\Contracts\\Foundation\\Application $app): iterable",
+                "schemaComponent": "static schemaComponent(\\Illuminate\\Contracts\\Foundation\\Application $app, string $class): void",
+                "schemaComponents": "static schemaComponents(\\Illuminate\\Contracts\\Foundation\\Application $app): array",
                 "space": "static space(\\Illuminate\\Contracts\\Foundation\\Application $app, string $provider): void",
                 "spaceEntities": "static spaceEntities(\\Illuminate\\Contracts\\Foundation\\Application $app): array",
                 "spaceEntity": "static spaceEntity(\\Illuminate\\Contracts\\Foundation\\Application $app, string $key, string $suffix, string $model): void",
@@ -4124,6 +4131,108 @@
                 "reference": "reference(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column, bool $nullable = false): void"
             }
         },
+        "Chatom\\Schema\\Contracts\\SchemaComponent": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "appliesTo": "appliesTo(\\Chatom\\Schema\\Data\\SchemaSpace $space): bool",
+                "dependsOn": "dependsOn(): array",
+                "id": "id(): string",
+                "steps": "steps(): array",
+                "tables": "tables(): array"
+            }
+        },
+        "Chatom\\Schema\\Contracts\\SchemaStep": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "down": "down(\\Chatom\\Schema\\SpaceSchema $schema): void",
+                "up": "up(\\Chatom\\Schema\\SpaceSchema $schema): void"
+            }
+        },
+        "Chatom\\Schema\\Data\\SchemaSpace": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "connection": "readonly string",
+                "connectionPrefix": "readonly string",
+                "id": "readonly string",
+                "idStrategy": "readonly \\Chatom\\Schema\\Enums\\IdStrategy",
+                "isDefault": "readonly bool",
+                "tablePrefix": "readonly string",
+                "tables": "readonly array"
+            },
+            "methods": {
+                "__construct": "__construct(string $id, bool $isDefault, string $connection, string $connectionPrefix, \\Chatom\\Schema\\Enums\\IdStrategy $idStrategy, string $tablePrefix, array $tables = [])",
+                "databaseTable": "databaseTable(string $logical): string",
+                "fingerprint": "fingerprint(): string",
+                "stateRow": "stateRow(): array",
+                "table": "table(string $logical): string"
+            }
+        },
+        "Chatom\\Schema\\Enums\\IdStrategy": {
+            "kind": "enum",
+            "layer": "api",
+            "since": "1.0",
+            "cases": {
+                "Uuid7": "uuid7",
+                "Ulid": "ulid",
+                "Bigint": "bigint"
+            },
+            "methods": {
+                "incrementing": "incrementing(): bool",
+                "keyType": "keyType(): string"
+            }
+        },
+        "Chatom\\Schema\\Exceptions\\InvalidSchemaException": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "fromProblems": "static fromProblems(array $problems): \\self",
+                "problems": "problems(): array"
+            }
+        },
+        "Chatom\\Schema\\Exceptions\\SchemaStateException": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "coreMissing": "static coreMissing(string $space): \\self",
+                "drift": "static drift(string $space, string $recorded, string $current): \\self",
+                "notApplicable": "static notApplicable(string $space, string $component): \\self",
+                "objectsExist": "static objectsExist(string $space, string $component, string $step, string $tables): \\self",
+                "repairRefused": "static repairRefused(string $reason): \\self",
+                "unknownSpace": "static unknownSpace(string $space, string $migration): \\self",
+                "unknownStep": "static unknownStep(string $component, string $step): \\self"
+            }
+        },
         "Chatom\\Schema\\IdStrategyResolver": {
             "kind": "class",
             "layer": "spi",
@@ -4136,6 +4245,45 @@
             "methods": {
                 "__construct": "__construct(\\Chatom\\Configuration\\Data\\IdStrategySettings $ids)",
                 "resolve": "resolve(?string $key = null): \\Chatom\\Schema\\Contracts\\IdStrategy"
+            }
+        },
+        "Chatom\\Schema\\SpaceSchema": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "constants": {
+                "FUNCTION": "'function'",
+                "TRIGGER": "'trigger'"
+            },
+            "methods": {
+                "actor": "actor(\\Illuminate\\Database\\Schema\\Blueprint $table, string $role, bool $nullable = false): void",
+                "alter": "alter(string $logical, \\Closure $define): void",
+                "backfill": "backfill(\\Closure $work): void",
+                "check": "check(\\Illuminate\\Database\\Schema\\Blueprint $table, string $suffix, string $expression): void",
+                "checkIn": "checkIn(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column, array $values): void",
+                "counter": "counter(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column, ?int $default = 0, bool $nullable = false): \\Illuminate\\Database\\Schema\\ColumnDefinition",
+                "create": "create(string $logical, \\Closure $define): void",
+                "driver": "driver(): string",
+                "drop": "drop(string $logical): void",
+                "dropObject": "dropObject(string $kind, string $name, string $logical, string $down): void",
+                "foreign": "foreign(\\Illuminate\\Database\\Schema\\Blueprint $table, array|string $columns, string $logicalTarget, string $suffix, string $onDelete = 'cascade', string $references = 'id'): void",
+                "idStrategy": "idStrategy(): \\Chatom\\Schema\\Enums\\IdStrategy",
+                "index": "index(\\Illuminate\\Database\\Schema\\Blueprint $table, array $columns, string $suffix, ?string $algorithm = null): void",
+                "key": "key(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column = 'id'): void",
+                "name": "name(string $logical, string $suffix): string",
+                "object": "object(string $kind, string $name, string $logical, string $up, string $down): void",
+                "reference": "reference(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column, bool $nullable = false): \\Illuminate\\Database\\Schema\\ColumnDefinition",
+                "spaceId": "spaceId(): string",
+                "stateRow": "stateRow(): array",
+                "table": "table(string $logical): string",
+                "time": "time(\\Illuminate\\Database\\Schema\\Blueprint $table, string $column, bool $nullable = true): \\Illuminate\\Database\\Schema\\ColumnDefinition",
+                "timestamps": "timestamps(\\Illuminate\\Database\\Schema\\Blueprint $table): void",
+                "unique": "unique(\\Illuminate\\Database\\Schema\\Blueprint $table, array $columns, string $suffix): void",
+                "wrapTable": "wrapTable(string $logical): string"
             }
         },
         "Chatom\\Spaces\\ChatSpaceProvider": {
@@ -4346,7 +4494,7 @@
                 "final"
             ],
             "methods": {
-                "__construct": "__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $resource = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false, ?bool $ownsTables = null, array $stages = [])",
+                "__construct": "__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $resource = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false, ?bool $ownsTables = null, array $stages = [], ?array $tableOverrides = null)",
                 "aliasOf": "aliasOf(string $spaceId): \\self",
                 "aliasOfId": "aliasOfId(): ?string",
                 "allowedChannelTypes": "allowedChannelTypes(): ?array",
@@ -4388,6 +4536,7 @@
                 "storageFingerprint": "storageFingerprint(): string",
                 "storageIdentity": "storageIdentity(): array",
                 "table": "table(string $base): string",
+                "tableOverrides": "tableOverrides(): array",
                 "tablePrefix": "tablePrefix(string $prefix): \\self",
                 "tablePrefixValue": "tablePrefixValue(): ?string",
                 "tables": "tables(array $map): \\self",

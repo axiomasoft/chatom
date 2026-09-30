@@ -16,6 +16,7 @@ use Chatom\Operations\Internal\Pipeline\UnsafePipelineOverrides;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\LegacyRegistration;
+use Chatom\Schema\Internal\Services\ConnectionIdentity;
 use Chatom\Spaces\Space;
 
 use function Chatom\Tests\Unit\Operations\Pipeline\Support\compile;
@@ -82,6 +83,11 @@ it('round trips a populated graph and hydrates it without compiling unknown live
         allowUnsafe: false,
         providedFeatures: LegacyRegistration::providedFeatures(app()),
         stages: LegacyRegistration::stages(app()),
+        connectionIdentities: array_map(
+            static fn (string $name): string => ConnectionIdentity::of($name, config("database.connections.{$name}")),
+            array_combine(array_keys(config('database.connections')), array_keys(config('database.connections'))),
+        ),
+        connectionPrefixes: array_map(static fn (array $connection): string => (string) ($connection['prefix'] ?? ''), config('database.connections')),
     );
     $fingerprint = DefinitionsCache::fingerprint($roots, array_map(static fn (ConfigSection $section): string => $section::class, $sections), $context);
     $loader = app(DefinitionsLoader::class);

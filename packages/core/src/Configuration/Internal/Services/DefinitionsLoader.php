@@ -8,6 +8,9 @@ use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Data\CompileContext;
 use Chatom\Operations\Internal\Pipeline\UnsafePipelineOverrides;
 use Chatom\Plugins\LegacyRegistration;
+use Chatom\Schema\Contracts\SchemaComponent;
+use Chatom\Schema\Internal\Services\ConnectionIdentity;
+use Chatom\Schema\Internal\Services\SchemaComponentInputs;
 use Illuminate\Contracts\Foundation\Application;
 use LogicException;
 
@@ -25,14 +28,13 @@ final readonly class DefinitionsLoader
 
     public function load(): RuntimeDefinitions
     {
-        [$sections, $roots, $context] = $this->inputs();
-        $fingerprint = DefinitionsCache::fingerprint($roots, array_map(static fn (ConfigSection $s): string => $s::class, $sections), $context);
+        [$compiled, $roots, $context, $components, $fingerprint] = $this->prepare();
 
         if ($this->app->bound(UnsafePipelineOverrides::class)) {
-            return $this->compile($sections, $roots, $context);
+            return ConfigurationCompiler::build($compiled, $context, $components);
         }
 
-        return $this->cache()->read($fingerprint) ?? $this->compile($sections, $roots, $context);
+        return $this->cache()->read($fingerprint) ?? ConfigurationCompiler::build($compiled, $context, $components);
     }
 
     /** Compile from the live config and write the cache (chatom:optimize). */
@@ -41,9 +43,9 @@ final readonly class DefinitionsLoader
         if ($this->app->bound(UnsafePipelineOverrides::class)) {
             throw new LogicException('Cannot cache definitions with unsafe pipeline overrides.');
         }
-        [$sections, $roots, $context] = $this->inputs();
-        $definitions = $this->compile($sections, $roots, $context);
-        $this->cache()->write($definitions, DefinitionsCache::fingerprint($roots, array_map(static fn (ConfigSection $s): string => $s::class, $sections), $context));
+        [$compiled, , $context, $components, $fingerprint] = $this->prepare();
+        $definitions = ConfigurationCompiler::build($compiled, $context, $components);
+        $this->cache()->write($definitions, $fingerprint);
 
         return $definitions;
     }
@@ -54,14 +56,39 @@ final readonly class DefinitionsLoader
     }
 
     /**
-     * @param  list<ConfigSection>  $sections
-     * @param  array<string, mixed>  $roots
+     * The one preparation path of load() and optimize(): stage 1 and schema component materialization run
+     * before the cache lookup; a cached stage 2 is never repeated.
+     *
+     * @return array{CompiledSections, array<string, mixed>, CompileContext, list<SchemaComponent>, string}
      */
-    private function compile(array $sections, array $roots, CompileContext $context): RuntimeDefinitions
+    private function prepare(): array
     {
+        [$sections, $roots, $context] = $this->inputs();
         $compiled = $this->sections->compile($sections, $roots, $context);
+        $codec = new DefinitionsCodec;
+        $components = [];
+        foreach (LegacyRegistration::schemaComponents($this->app) as $class) {
+            // The companion factory only receives the compiled sections; its result is codec-safe pure data.
+            $component = $this->app->makeWith($class, ['sections' => $compiled]);
 
-        return ConfigurationCompiler::build($compiled, $context);
+            if (! $component instanceof SchemaComponent) {
+                throw new LogicException('Invalid schema component '.$class);
+            }
+            $copy = $codec->decode($codec->encode($component, 'schema-components.'.$class));
+
+            if ($copy != $component) {
+                throw new LogicException('Schema component does not round-trip: '.$class);
+            }
+            $components[] = $copy;
+        }
+        $fingerprint = DefinitionsCache::fingerprint(
+            $roots,
+            array_map(static fn (ConfigSection $s): string => $s::class, $sections),
+            $context,
+            SchemaComponentInputs::fingerprintPayload($components, $codec),
+        );
+
+        return [$compiled, $roots, $context, $components, $fingerprint];
     }
 
     /** @return array{list<ConfigSection>, array<string, mixed>, CompileContext} */
@@ -76,6 +103,11 @@ final readonly class DefinitionsLoader
             $roots[$root] ??= $config->get($root, []);
         }
         $connections = $config->get('database.connections', []);
+        $identities = $prefixes = [];
+        foreach (is_array($connections) ? $connections : [] as $name => $connection) {
+            $identities[(string) $name] = ConnectionIdentity::of((string) $name, (array) $connection);
+            $prefixes[(string) $name] = (string) (((array) $connection)['prefix'] ?? '');
+        }
         $context = new CompileContext(
             environment: (string) $this->app->environment(),
             defaultConnection: (string) $config->get('database.default', ''),
@@ -85,6 +117,8 @@ final readonly class DefinitionsLoader
             providedFeatures: LegacyRegistration::providedFeatures($this->app),
             stages: LegacyRegistration::stages($this->app),
             unsafePipelineReplacements: $this->app->bound(UnsafePipelineOverrides::class) ? $this->app->make(UnsafePipelineOverrides::class)->replacements() : [],
+            connectionIdentities: $identities,
+            connectionPrefixes: $prefixes,
         );
 
         return [$sections, $roots, $context];

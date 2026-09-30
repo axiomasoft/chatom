@@ -20,6 +20,8 @@ final readonly class CompileContext
      * @param  list<string>  $providedFeatures  features installed companions provide
      * @param  list<StageDefinition>  $stages
      * @param  array<string, class-string<Stage>>  $unsafePipelineReplacements
+     * @param  array<string, string>  $connectionIdentities  name => ConnectionIdentity::of()
+     * @param  array<string, string>  $connectionPrefixes  name => connection `prefix` ('' when unset)
      */
     public function __construct(
         public string $environment,
@@ -30,6 +32,8 @@ final readonly class CompileContext
         public array $providedFeatures = [],
         public array $stages = [],
         public array $unsafePipelineReplacements = [],
+        public array $connectionIdentities = [],
+        public array $connectionPrefixes = [],
     ) {}
 
     public function isProduction(): bool

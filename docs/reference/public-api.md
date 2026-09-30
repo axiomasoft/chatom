@@ -670,6 +670,7 @@ Enum cases:
 - `InvalidExtensionDefinition = 'invalid_extension_definition'`
 - `InvalidIntent = 'invalid_intent'`
 - `InvalidPipeline = 'invalid_pipeline'`
+- `InvalidSchema = 'invalid_schema'`
 - `PipelineViolation = 'pipeline_violation'`
 - `MessageNotFound = 'message_not_found'`
 - `MessageRejected = 'message_rejected'`
@@ -681,7 +682,9 @@ Enum cases:
 - `ReceiptContention = 'receipt_contention'`
 - `ReceiptIsolation = 'receipt_isolation'`
 - `ReceiptIntent = 'receipt_intent'`
+- `SchemaConflict = 'schema_conflict'`
 - `SharedStorage = 'shared_storage'`
+- `SpaceDefinitionDrift = 'space_definition_drift'`
 - `StaleRevision = 'stale_revision'`
 - `StaleScope = 'stale_scope'`
 - `StorageDriverUnavailable = 'storage_driver_unavailable'`
@@ -1881,6 +1884,52 @@ Methods:
 
 - `static forMessage(string $message, array $context = []): \self`
 
+### `Chatom\Schema\Enums\IdStrategy` <Badge text="since 1.0" />
+
+enum
+
+Methods:
+
+- `incrementing(): bool`
+- `keyType(): string`
+
+Enum cases:
+
+- `Uuid7 = 'uuid7'`
+- `Ulid = 'ulid'`
+- `Bigint = 'bigint'`
+
+### `Chatom\Schema\Exceptions\InvalidSchemaException` <Badge text="since 1.0" />
+
+final class
+
+Extends `Chatom\Errors\Exceptions\ChatomException`.
+
+Implements `Stringable`, `Throwable`.
+
+Methods:
+
+- `static fromProblems(array $problems): \self`
+- `problems(): array`
+
+### `Chatom\Schema\Exceptions\SchemaStateException` <Badge text="since 1.0" />
+
+final class
+
+Extends `Chatom\Errors\Exceptions\ChatomException`.
+
+Implements `Stringable`, `Throwable`.
+
+Methods:
+
+- `static coreMissing(string $space): \self`
+- `static drift(string $space, string $recorded, string $current): \self`
+- `static notApplicable(string $space, string $component): \self`
+- `static objectsExist(string $space, string $component, string $step, string $tables): \self`
+- `static repairRefused(string $reason): \self`
+- `static unknownSpace(string $space, string $migration): \self`
+- `static unknownStep(string $component, string $step): \self`
+
 ### `Chatom\Spaces\Contracts\Spaces` <Badge text="since 1.0" />
 
 interface
@@ -2583,6 +2632,27 @@ Methods:
 - `modelConcern(): ?string`
 - `reference(\Illuminate\Database\Schema\Blueprint $table, string $column, bool $nullable = false): void`
 
+### `Chatom\Schema\Contracts\SchemaComponent` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `appliesTo(\Chatom\Schema\Data\SchemaSpace $space): bool`
+- `dependsOn(): array`
+- `id(): string`
+- `steps(): array`
+- `tables(): array`
+
+### `Chatom\Schema\Contracts\SchemaStep` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `down(\Chatom\Schema\SpaceSchema $schema): void`
+- `up(\Chatom\Schema\SpaceSchema $schema): void`
+
 ### `Chatom\Spaces\ChatSpaceProvider` <Badge text="since 1.0" />
 
 abstract class
@@ -2930,6 +3000,8 @@ final readonly class
 Properties:
 
 - `readonly bool $allowUnsafe`
+- `readonly array $connectionIdentities`
+- `readonly array $connectionPrefixes`
 - `readonly array $connections`
 - `readonly string $defaultConnection`
 - `readonly string $environment`
@@ -2940,7 +3012,7 @@ Properties:
 
 Methods:
 
-- `__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $providedFeatures = [], array $stages = [], array $unsafePipelineReplacements = [])`
+- `__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $providedFeatures = [], array $stages = [], array $unsafePipelineReplacements = [], array $connectionIdentities = [], array $connectionPrefixes = [])`
 - `isProduction(): bool`
 - `toArray(): array`
 
@@ -3597,6 +3669,8 @@ Methods:
 - `static pruners(\Illuminate\Contracts\Foundation\Application $app): iterable`
 - `static purgeMember(\Illuminate\Contracts\Foundation\Application $app, string $contributor): void`
 - `static purgeMembers(\Illuminate\Contracts\Foundation\Application $app): iterable`
+- `static schemaComponent(\Illuminate\Contracts\Foundation\Application $app, string $class): void`
+- `static schemaComponents(\Illuminate\Contracts\Foundation\Application $app): array`
 - `static space(\Illuminate\Contracts\Foundation\Application $app, string $provider): void`
 - `static spaceEntities(\Illuminate\Contracts\Foundation\Application $app): array`
 - `static spaceEntity(\Illuminate\Contracts\Foundation\Application $app, string $key, string $suffix, string $model): void`
@@ -3697,6 +3771,28 @@ Enum cases:
 - `Suppressed = 'suppressed'`
 - `Delivered = 'delivered'`
 
+### `Chatom\Schema\Data\SchemaSpace` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $connection`
+- `readonly string $connectionPrefix`
+- `readonly string $id`
+- `readonly \Chatom\Schema\Enums\IdStrategy $idStrategy`
+- `readonly bool $isDefault`
+- `readonly string $tablePrefix`
+- `readonly array $tables`
+
+Methods:
+
+- `__construct(string $id, bool $isDefault, string $connection, string $connectionPrefix, \Chatom\Schema\Enums\IdStrategy $idStrategy, string $tablePrefix, array $tables = [])`
+- `databaseTable(string $logical): string`
+- `fingerprint(): string`
+- `stateRow(): array`
+- `table(string $logical): string`
+
 ### `Chatom\Schema\IdStrategyResolver` <Badge text="since 1.0" />
 
 final readonly class
@@ -3705,6 +3801,42 @@ Methods:
 
 - `__construct(\Chatom\Configuration\Data\IdStrategySettings $ids)`
 - `resolve(?string $key = null): \Chatom\Schema\Contracts\IdStrategy`
+
+### `Chatom\Schema\SpaceSchema` <Badge text="since 1.0" />
+
+final class
+
+Constants:
+
+- `const FUNCTION = 'function'`
+- `const TRIGGER = 'trigger'`
+
+Methods:
+
+- `actor(\Illuminate\Database\Schema\Blueprint $table, string $role, bool $nullable = false): void`
+- `alter(string $logical, \Closure $define): void`
+- `backfill(\Closure $work): void`
+- `check(\Illuminate\Database\Schema\Blueprint $table, string $suffix, string $expression): void`
+- `checkIn(\Illuminate\Database\Schema\Blueprint $table, string $column, array $values): void`
+- `counter(\Illuminate\Database\Schema\Blueprint $table, string $column, ?int $default = 0, bool $nullable = false): \Illuminate\Database\Schema\ColumnDefinition`
+- `create(string $logical, \Closure $define): void`
+- `driver(): string`
+- `drop(string $logical): void`
+- `dropObject(string $kind, string $name, string $logical, string $down): void`
+- `foreign(\Illuminate\Database\Schema\Blueprint $table, array|string $columns, string $logicalTarget, string $suffix, string $onDelete = 'cascade', string $references = 'id'): void`
+- `idStrategy(): \Chatom\Schema\Enums\IdStrategy`
+- `index(\Illuminate\Database\Schema\Blueprint $table, array $columns, string $suffix, ?string $algorithm = null): void`
+- `key(\Illuminate\Database\Schema\Blueprint $table, string $column = 'id'): void`
+- `name(string $logical, string $suffix): string`
+- `object(string $kind, string $name, string $logical, string $up, string $down): void`
+- `reference(\Illuminate\Database\Schema\Blueprint $table, string $column, bool $nullable = false): \Illuminate\Database\Schema\ColumnDefinition`
+- `spaceId(): string`
+- `stateRow(): array`
+- `table(string $logical): string`
+- `time(\Illuminate\Database\Schema\Blueprint $table, string $column, bool $nullable = true): \Illuminate\Database\Schema\ColumnDefinition`
+- `timestamps(\Illuminate\Database\Schema\Blueprint $table): void`
+- `unique(\Illuminate\Database\Schema\Blueprint $table, array $columns, string $suffix): void`
+- `wrapTable(string $logical): string`
 
 ### `Chatom\Spaces\Contracts\SpaceDefinitions` <Badge text="since 1.0" />
 
@@ -3735,7 +3867,7 @@ final class
 
 Methods:
 
-- `__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $resource = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false, ?bool $ownsTables = null, array $stages = [])`
+- `__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $resource = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false, ?bool $ownsTables = null, array $stages = [], ?array $tableOverrides = null)`
 - `aliasOf(string $spaceId): \self`
 - `aliasOfId(): ?string`
 - `allowedChannelTypes(): ?array`
@@ -3777,6 +3909,7 @@ Methods:
 - `storageFingerprint(): string`
 - `storageIdentity(): array`
 - `table(string $base): string`
+- `tableOverrides(): array`
 - `tablePrefix(string $prefix): \self`
 - `tablePrefixValue(): ?string`
 - `tables(array $map): \self`

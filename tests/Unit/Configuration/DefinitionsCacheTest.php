@@ -41,3 +41,21 @@ it('fingerprints associative key and section order independently but retains lis
 it('refuses closures and objects in raw configuration instead of fingerprinting them as empty maps', function (mixed $value): void {
     DefinitionsCache::fingerprint(['chatom' => ['nested' => ['value' => $value]]], [], p051CacheContext());
 })->with([fn (): array => [static fn (): int => 1], fn (): array => [new stdClass]])->throws(LogicException::class, 'not config-cache safe');
+it('adds schema component inputs to the fingerprint and rejects the delivered cache formats', function (): void {
+    $roots = ['chatom' => ['a' => 1]];
+    $base = DefinitionsCache::fingerprint($roots, [stdClass::class], p051CacheContext());
+    $withSchema = DefinitionsCache::fingerprint($roots, [stdClass::class], p051CacheContext(), [['id' => 'fixture', 'sources' => ['A' => 'h1']]]);
+
+    expect(DefinitionsCache::FORMAT)->toBe(3)
+        ->and($withSchema)->not->toBe($base)
+        ->and(DefinitionsCache::fingerprint($roots, [stdClass::class], p051CacheContext(), [['id' => 'fixture', 'sources' => ['A' => 'h2']]]))->not->toBe($withSchema)
+        ->and(DefinitionsCache::fingerprint($roots, [stdClass::class], p051CacheContext(), []))->toBe($base);
+});
+it('fingerprints connection identities and prefixes', function (): void {
+    $base = DefinitionsCache::fingerprint([], [], p051CacheContext());
+    $moved = new CompileContext('testing', 'sqlite', ['sqlite'], null, false, connectionIdentities: ['sqlite' => 'sqlite::memory:@sqlite']);
+    $prefixed = new CompileContext('testing', 'sqlite', ['sqlite'], null, false, connectionPrefixes: ['sqlite' => 'p_']);
+
+    expect(DefinitionsCache::fingerprint([], [], $moved))->not->toBe($base)
+        ->and(DefinitionsCache::fingerprint([], [], $prefixed))->not->toBe($base);
+});

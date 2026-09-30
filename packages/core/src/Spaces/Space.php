@@ -32,6 +32,7 @@ final class Space
      * @param  array<string, class-string>  $policyMap  entity key (channel|message) => policy class
      * @param  array<string, string>  $driverMap  driver kind (broadcast|push) => driver name
      * @param  array<int, string>|null  $allowedChannelTypes  channel-type keys this space allows, or null for all
+     * @param  array<string, string>|null  $tableOverrides  explicit tables() map frozen at materialization
      */
     public function __construct(
         private string $id = '',
@@ -54,6 +55,7 @@ final class Space
         private bool $frozen = false,
         private ?bool $ownsTables = null,
         private array $stages = [],
+        private ?array $tableOverrides = null,
     ) {}
 
     public function id(string $id): self
@@ -324,6 +326,17 @@ final class Space
      * then a space prefix ("{prefix}_{base}"), else the global default table.
      * Frozen copies never read live config.
      */
+    /**
+     * The explicit `tables([...])` map only; materialization fills the rest of {@see table()} from the prefix or
+     * the global names, which the schema compiler derives itself.
+     *
+     * @return array<string, string> logical table => physical table name
+     */
+    public function tableOverrides(): array
+    {
+        return $this->tableOverrides ?? $this->tableMap;
+    }
+
     public function table(string $base): string
     {
         if (array_key_exists($base, $this->tableMap)) {
@@ -490,6 +503,7 @@ final class Space
     ): self {
         $copy = clone $this;
         $copy->ownsTables = $this->hasOwnTables();
+        $copy->tableOverrides = $this->tableOverrides();
         $copy->frozen = false;
 
         foreach ($tableNames as $key => $name) {
