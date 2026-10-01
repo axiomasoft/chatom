@@ -8,7 +8,7 @@
 
 Обязательных запусков три; исправления — только если ревью нашло дефекты (≤2 раунда на ревью):
 1. R1 — Sol (`codex gpt-6.1-sol xhigh`), read-only ревью P07. Исправления: Sonnet 5.5/high `/task:fix`.
-2. R2 — Opus 5.5 (`/task:review`, xhigh), read-only ревью плана. Исправления: Sonnet 5.5/high `/task:fix`.
+2. R2 — Opus 5.5 (`/task:review`, high: ограниченный scope, xhigh только у R1), read-only ревью плана. Исправления: Sonnet 5.5/high `/task:fix`.
 3. Закрытие: `/task:plan-close … P07`, затем `/task:plan-close archive …` одной сессией (Sonnet 5.5/low).
 Старт PLAN3 (`plan-design … P08`) — отдельное действие, не часть закрытия. Шаги 0 (коммит) и 2 (машинные гейты) выполнены агентом 2026-10-01: lint/analyse/rector/test(902)/packages/golden(84) зелёные.
 
@@ -33,7 +33,7 @@
 |:--|:--|:--|:--|
 | Машинные гейты, исправления | `claude-code` / Sonnet 5.5 | `high` | executor P07 (D54) |
 | R1: ревью P07 | `codex` / `gpt-6.1-sol` | `xhigh` | другое семейство, чем исполнитель (Sonnet); D54 |
-| R2: ревью плана | `claude-code` / Opus 5.5 | `xhigh` | сверка с брифом и между фазами; Opus — автор плана, поэтому не единственный gate и не пересматривает P07 внутренности |
+| R2: ревью плана | `claude-code` / Opus 5.5 | `high` | сверка с брифом и между фазами; Opus — автор плана, поэтому не единственный gate и не пересматривает P07 внутренности |
 
 ## Шаги
 
