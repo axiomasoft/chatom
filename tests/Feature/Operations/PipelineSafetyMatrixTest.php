@@ -195,6 +195,7 @@ it('M6 discards outbox fanout when Record fails after intent staging', function 
     matrixContribute('test.refuse', Phase::Record, MatrixRefuseStage::class, Effects::Db, 'core.record-outbox');
     Bus::fake([DeliverWebhook::class]);
     WebhookEndpoint::query()->create([
+        'space' => 'default',
         'url' => 'https://hooks.test/matrix',
         'events' => ['message.created'],
         'signing_secret' => 'matrix-secret',
@@ -373,7 +374,7 @@ it('M13 sends agents through the same authorization stages and records agent ori
     $agentId = 'a8d31cf3-68af-4f8d-8710-fc56aa968b8d';
     $outsiderId = 'b8d31cf3-68af-4f8d-8710-fc56aa968b8d';
     $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => $agentId]);
-    ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'user_type' => 'user', 'user_id' => $agentId, 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true]);
+    ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'user_type' => 'bot', 'user_id' => $agentId, 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true]);
     $service = app(Messages::class);
     $sent = $service->send(SendMessage::text(ChannelId::from($channel->getKey()), ActorRef::of('bot', $agentId), 'agent matrix'));
 

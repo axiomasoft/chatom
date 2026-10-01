@@ -247,7 +247,7 @@ final readonly class ForumSearchReadRepository
         }
 
         if ($query->authorId !== null) {
-            $builder->whereIn("{$document}.author_id", [$query->authorId]);
+            $builder->whereIn("{$document}.author_type", [$query->authorId->type])->whereIn("{$document}.author_id", [$query->authorId->id]);
         }
 
         // "solved" is derived from the topic's accepted-answer pointer via the LEFT join

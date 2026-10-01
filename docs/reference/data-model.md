@@ -1,309 +1,832 @@
 ---
 title: Data model reference
-description: The complete core database schema — every table, column, index, relationship, ID strategy and the space/id-strategy dimensions that shape it.
+description: The chatom database schema — tables, columns, indexes, foreign keys and checks rendered from the schema steps, plus the query-to-index map.
 outline: [2, 3]
 ---
 
 # Data model reference
 
-This page documents the **actual, current schema** of chatom's core tables — six tables plus the generic extension child-table shape — as implemented after the schema-freeze. It is a REFERENCE page: precise column-by-column facts, not a narrative of how the schema got here. For the storage/behaviour split, see [Spaces](/concepts/spaces); for the decision record behind the layout and the partitioning strategy, see the [package structure ADR](/reference/adr/0001-package-structure-canon) and the [partitioning ADR](/reference/adr/0002-partitioning-and-upgrade-path).
+The schema of every [space](/concepts/spaces) is defined by versioned **schema steps** that ship with the package that owns each table. The tables below are not written by hand: the block between the generated markers is rendered by `php scripts/generate-data-model-doc.php` from what those steps record, and CI fails when it is stale (`--check`). The hand-written text only describes how the generated tables are named and keyed.
 
-::: tip Scope
-chatom's core is exactly **six tables**: `chatom_channels`, `chatom_members`, `chatom_messages`, `chatom_reactions`, `chatom_pins`, `chatom_mentions`. A seventh *shape* — the generic extension child-table (`TBL-EXT`) — belongs to the core column-for-column, but the physical table itself is created by an plugin, not the core. Attachments and delivery (outbox/webhooks) live in separate packages and are referenced here only where the core defines an integration seam for them.
-:::
+How the steps reach your database is described in [Schema lifecycle](/advanced/schema); the commands are in [Commands](/reference/commands).
 
 ## Naming and physical tables
 
-Physical table names default to `chatom_<entity>` (`chatom.table_names.<entity>`, config-driven). A [space](/concepts/spaces) with its own table prefix follows the pattern `<prefix>_<entity>`; the default prefix for a non-default space is `chatom_<space-id>` (for the `default` space: `chatom`), so every table belonging to the package is discoverable by the `chatom` / `chatom_<id>` prefix, and the concrete entity is identified by its trailing segment (`channels`, `messages`, …).
+A table is named `<table prefix>_<table>`. The default space uses `chatom`, the forum space `chatom_forum`; every other space declares its own prefix, and an optional connection prefix is added in front by Laravel. Two spaces never share a table: isolation is the physical table, never a discriminator column. Each space also owns one `space_state` table that records the id strategy, prefix and table map the space was installed with (see `space-drift` in [Commands](/reference/commands)).
 
-Two spaces are never allowed to share one physical set of tables — isolation is achieved by the physical table, not by a discriminator column. Registering two spaces that resolve to the same table set is a configuration error and fails fast at boot.
+## Keys
 
-## Column reference
+The primary key of a space follows its id strategy: `uuid7` (a `uuid` column), `ulid` (`char(26)`) or `bigint` (an auto-increment `bigint`). Columns that point at a row of the same space use the same type.
 
-### channels — `chatom_channels`
+## JSON columns
 
-| Column | Type | Null | Default | Notes |
-| --- | --- | --- | --- | --- |
-| `id` | key (`uuid` / `char(26)` / `bigint`, per [ID strategy](#id-strategy-and-primary-keys)) | no | — | Primary key; the only way to address a channel over the REST contract. |
-| `space` | string | no | `default` | Self-description of the row — lets code that receives a bare model (policy, broadcast, extension resolver) recover which space it belongs to. Not an isolation mechanism (see above); the physical table already gives isolation. |
-| `type` | string | no | — | Key into the `ChannelTypeDefinition` registry — drives role grants, limits and enabled features for the channel. |
-| `name` | string | yes | — | Machine name of the channel. |
-| `title` | string | yes | — | Human-readable title. |
-| `created_by` | actor (`uuid` / `char(26)` / `bigint`) | no | — | Author of the channel. No FK — actor columns never carry one; the acting entity's table belongs to the host application ([`Actor`](/concepts/members-and-grants) contract, not a chatom table). |
-| `settings` | json | yes | — | Per-channel overrides on top of `ChannelTypeDefinition`, read by the core. |
-| `extra_data` | json | yes | — | Consumer/feature-package escape hatch, enabled per space by the `extra_data` flag. The core never reads this column or makes any decision from its contents. |
-| `frozen` | bool | no | `false` | `true` means the member set is immutable. Written by the core (e.g. direct channels are frozen on creation); enforcement of the invariant on membership changes is a package obligation still being closed out. |
-| `last_message_id` | reference (`uuid` / `char(26)` / `bigint`) | yes | — | Denormalized pointer to the channel's last message. Written by a guarded `UPDATE` in the same transaction as message insertion; read by the unread badge (`last_message_id > members.last_read_message_id`). May point at a soft-deleted message — the tombstone survives deletion. |
-| `last_message_at` | timestamp | **no** | filled at insert time | Drives the channel-list feed order. `NOT NULL` — cursor pagination cannot key on a nullable column. |
-| `member_count` | uint | no | `0` | Denormalized active-member counter, maintained by an atomic increment/decrement clamped at zero on every membership change (not on message send). |
-| `archived_at` | timestamp | yes | — | Soft archive state. |
-| `deleted_at` | timestamp | yes | — | Soft delete (tombstone) — see [Tombstones](#tombstones-and-deletion). |
-| `host_type` | string | yes | — | Together with `host_id`, binds a channel to an arbitrary host entity (e.g. a CRM task). Both nullable — a channel without a host leaves them empty. No FK: the host's table belongs to the consumer. |
-| `host_id` | string | yes | — | Second half of the host binding, above. |
-| `members_hash` | string | yes | — | Deterministic fold of the sorted, deduplicated actor-id set of a **direct** channel; used for idempotent get-or-create instead of a computed channel id. `NULL` for non-direct channels. |
-| `created_at` | timestamp | **no** | — | `NOT NULL` — every row must have a position in history; several feed keys tie-break on it implicitly via `id`. |
-| `updated_at` | timestamp | yes | — | Not part of any key. |
+JSON columns hold opaque application data that is read as a whole. They are never an order, filter, unique, authorization or retention key. `tests/Arch/SchemaJsonColumnsTest.php` fails when a step adds a JSON column that is not in this list:
 
-Columns intentionally **not present**: `description`, `avatar_url` (never read anywhere; the host application owns channel metadata beyond `settings`/`extra_data`), `locked_at` (superseded by the feature-layer's own closed-topic state).
+| Column | Why it may be JSON |
+| --- | --- |
+| `channels.settings`, `channels.extra_data`, `messages.extra_data` | opaque application data |
+| `messages.content`, `messages.reaction_summary` | document or projection read as a whole |
+| `attachments.meta`, `poll_extensions.data` | metadata or node state read as a whole |
+| `outbox.payload`, `webhook_deliveries.payload` | event body |
+| `webhook_endpoints.events`, `data_allowlist`, `scope_allowlist` | filtered in PHP after the endpoints of a space are loaded, not in SQL |
+| `space_state.table_map` | drift diagnostics |
+| `audit_records.target` | audit record body |
+| `categories.config`, `topics.seo_meta` | forum settings and SEO data read as a whole |
 
-### members — `chatom_members`
+## Query to index
 
-No `space` discriminator column — a membership row is only ever reached through a space-scoped channel or actor context, so it doesn't need to self-describe.
+Which index serves which query. Every row is checked against the generated schema: the table and each index name must exist there.
 
-| Column | Type | Null | Default | Notes |
-| --- | --- | --- | --- | --- |
-| `id` | key | no | — | Primary key. The natural pair `(channel_id, actor_id)` is unique but does not become the PK — a composite PK is a breaking-change hazard for future partitioning. |
-| `channel_id` | reference | no | — | FK to `channels`, cascade on delete. |
-| `actor_id` | actor | no | — | The member (any [`Actor`](/concepts/members-and-grants) — human or bot). No FK. |
-| `member_role` | string | no | — | Backed by `MemberRole`. |
-| `joined_at` | timestamp | no | — | Set on join; a re-join after leaving **reuses** the same row rather than inserting a new one, so history (courser, notification setting) is preserved. |
-| `left_at` | timestamp | yes | — | Soft leave — filtered by `whereNull('left_at')` throughout the repository. |
-| `muted_until` | timestamp | yes | — | Mute expiry, read at send-authorization time. |
-| `last_read_message_id` | reference | yes | — | watermark — the single source of truth for "unread" (no FK: it must survive partitioning of `messages`, where a cascade would wipe the cursor along with the message). |
-| `last_read_at` | timestamp | yes | — | Convenience timestamp derived from the cursor; not a source of truth. |
-| `notifications` | bool | no | `true` | Per-member, per-channel notification toggle. |
-| `created_at` | timestamp | **no** | — | `NOT NULL`. |
-| `updated_at` | timestamp | yes | — | — |
-
-Not present: `unread_count` — there is no cheap writer for a per-member counter that doesn't fan out on every message (see [Unread model](#unread-model)), so it isn't stored.
-
-### messages — `chatom_messages`
-
-The only write-heavy core table and the sole partitioning candidate — see the [partitioning ADR](/reference/adr/0002-partitioning-and-upgrade-path).
-
-| Column | Type | Null | Default | Notes |
-| --- | --- | --- | --- | --- |
-| `id` | key | no | — | Primary key and candidate feed cursor key. Deliberately single-column — see [ID strategy](#id-strategy-and-primary-keys). |
-| `space` | string | no | `default` | Self-description — read by policy, service and broadcast when only a bare message model is available. |
-| `channel_id` | reference | no | — | FK to `channels`, cascade on delete. Leading column of every history query. |
-| `sender_id` | actor | no | — | Author. No FK. |
-| `type` | string | no | — | `MessageType` discriminator (regular / system / ephemeral). Preserved even on a deleted message so the tombstone keeps its original nature. |
-| `content` | json | yes | — | The message-document — a tree of nodes validated against the registered extension-node types. Carrier of the extension mechanism. |
-| `body` | text | yes | — | Derived plain-text projection of `content`, read by search, notifications and fallback rendering. Not a source of truth — recomputed from `content`. |
-| `status` | string | no | — | Visibility axis (`sent`, `hidden`, `pending`) — moderation state, distinct from any per-recipient delivery/read concept. |
-| `silent` | bool | no | `false` | Send-without-notification flag for this particular message. |
-| `reply_to_id` | reference | yes | — | The message being replied to — the only self-reference column with a full read/write cycle. |
-| `thread_root_id` | reference | yes | — | Root of the (flat) thread — required to answer "the whole thread" without a recursive walk of `reply_to_id`. |
-| `client_message_id` | string | yes | — | Client-supplied idempotency key for send — see [Idempotency](#idempotency-and-concurrency). |
-| `reaction_summary` | json | yes | — | Denormalized aggregate of reactions, recomputed under a row lock on real reaction transitions. |
-| `extra_data` | json | yes | — | Consumer escape hatch, same rules as on `channels`. |
-| `content_scheme` | string | no | `plain` | Discriminator for content opacity (e.g. future encryption). Any value other than `plain` means the core treats the content as opaque and skips derived operations (plain-text projection, filters, search). |
-| `edited_at` | timestamp | yes | — | Moment of last edit; no edit history is stored (see [Known limitations](#known-limitations)). |
-| `deleted_at` | timestamp | yes | — | Soft delete — see [Tombstones](#tombstones-and-deletion). |
-| `deleted_by` | actor | yes | — | Who deleted the message (observability for the two deletion transitions below). |
-| `deletion_kind` | string | yes | — | Distinguishes an author-initiated delete from a moderator-initiated one; the public `DeleteScope` values (`self`/`everyone`) are unchanged — this column makes the transition observable in storage. |
-| `created_at` | timestamp | **no** | — | `NOT NULL` — the leading feed index sorts on it via `id`. |
-| `updated_at` | timestamp | yes | — | — |
-
-Not present: `parent_id` (undifferentiated duplicate of `reply_to_id`), `quoted_message_id` (a raw cross-channel reference would leak visibility — a quote is expressed as a content-document node instead), `reply_count` (computed, see [Denormalization](#denormalization-and-maintenance)).
-
-### reactions — `chatom_reactions`
-
-No `updated_at` — a reaction is placed or removed, never edited.
-
-| Column | Type | Null | Default | Notes |
-| --- | --- | --- | --- | --- |
-| `id` | key | no | — | Surrogate PK; `(message_id, actor_id, emoji)` is unique but not the PK. |
-| `message_id` | reference | no | — | FK to `messages`, cascade on delete. |
-| `actor_id` | actor | no | — | Who reacted. |
-| `emoji` | string | no | — | The reaction symbol, stored as a plain string (not a dictionary key — the emoji set is not part of the package's public surface). |
-| `created_at` | timestamp | **no** | — | `NOT NULL` — needed for the reactions feed. |
-
-### pins — `chatom_pins`
-
-No `timestamps()` — `pinned_at` plays that role.
-
-| Column | Type | Null | Default | Notes |
-| --- | --- | --- | --- | --- |
-| `id` | key | no | — | Surrogate PK; `(channel_id, message_id)` is unique. |
-| `channel_id` | reference | no | — | The pinning channel. |
-| `message_id` | reference | no | — | The pin; FK cascade. A pin is its own row rather than a flag on the message — a flag would make every pin a write to the hot `messages` table. |
-| `pinned_by` | actor | no | — | Who pinned it. |
-| `pinned_at` | timestamp | no | — | Moment of pinning — also the pin-list order key. |
-
-### mentions — `chatom_mentions`
-
-| Column | Type | Null | Default | Notes |
-| --- | --- | --- | --- | --- |
-| `id` | key | no | — | Surrogate PK; `(message_id, actor_id)` is unique. |
-| `message_id` | reference | no | — | FK to `messages`, cascade on delete. |
-| `actor_id` | actor | no | — | The mentioned actor (human or bot). |
-| `created_at` | timestamp | **no** | — | `NOT NULL` — the mention inbox is a cursor-paginated feed keyed on it. |
-
-### Extension child-table shape — `TBL-EXT`
-
-A plugin owns its typed child table and creates it through immutable schema steps. Poll uses the baseline shape below.
-
-| Column | Type | Null | Default | Notes |
-| --- | --- | --- | --- | --- |
-| `id` | key | no | — | Primary key, using the same ID strategy as the owning space. |
-| `space` | string | no | `default` | Self-description, read by the extension resolver and writer. |
-| `instance_id` | string | no | — | Address of one node occurrence inside a message's message-document — distinguishes two nodes of the same extension type in one message. |
-| `message_id` | reference | no | — | Typed FK to the space's `messages` table (cascade) — deliberately a mono-FK, not a polymorphic relation. |
-| `version` | smallint | no | `1` | Schema version of the node at write time, so the extension can evolve its stored shape without guessing. |
-| `data` | json | yes | — | Mutable, denormalized extension-instance state (e.g. a poll's vote tally). |
-| `source_type` | string | yes | — | Optional cold pointer to the consumer's own model, under a `reference` policy. No FK — points outside the package's schema. |
-| `source_id` | string | yes | — | Second half of the pointer above; stored as a string because the consumer model's key form is unknown. |
-| `created_at` | timestamp | **no** | — | `NOT NULL`. |
-| `updated_at` | timestamp | yes | — | Read by the extension's own handler on state changes. |
-
-## ID strategy and primary keys
-
-The key strategy is subject to consumer config (`chatom.ids.default`) and comes in three branches, all with a **single-column primary key** on every core table:
-
-| Branch | PK type | Monotonic | Default | Notes |
-| --- | --- | --- | --- | --- |
-| `uuid7` | `uuid` | yes (timestamp in high bits, byte-wise comparison) | **yes** | Monotonic, globally unique without coordination, and gives partitioning temporal locality — the value range of `id` *is* a time range. |
-| `ulid` | `char(26)` | yes (lexicographic order matches time order) | no | Requires the key column to declare a **deterministic collation** (`collate "C"` on PostgreSQL, binary on MySQL/SQLite) — string comparison order otherwise depends on locale/library version, which is unsafe for partition boundaries. |
-| `bigint` | `bigserial`/identity | yes (sequence order) | no | No temporal locality — partition boundaries are sequence ranges, not time ranges. |
-
-Composite primary keys are never used in the core schema; adding a column to a PK after release is treated as a breaking migration.
-
-**Direct channels.** A direct channel's identifier is *not* computed from the member set. Instead, `members_hash` (a deterministic fold of the sorted, deduplicated actor-id set) carries the deduplication concern behind a unique index, and `id` is issued normally by the space's ID strategy. This makes direct channels available on all three ID-strategy branches and keeps the id-derivation algorithm out of the public contract.
-
-**Host binding.** `channels.host_type` + `channels.host_id` (both nullable, no FK) let a channel attach to an arbitrary host record (e.g. a CRM task); resolution is idempotent through a unique index on `(host_type, host_id, type)` — the channel `type` is part of the key because one host record can carry a *set* of channels (discussion, questions, internal).
-
-## Indexes
-
-Target index set — the current, intended form, per table.
-
-| Table | Form | Serves |
+| Query | Table | Index |
 | --- | --- | --- |
-| `chatom_channels` | `(last_message_at DESC, id DESC)` | channel-list feed |
-| `chatom_channels` | `(type, last_message_at DESC, id DESC)` | channel-list feed filtered by type |
-| `chatom_channels` | unique `(host_type, host_id, type)` | idempotent "channel for this host record" resolution (also covers the reverse lookup by leading-prefix) |
-| `chatom_channels` | unique `(members_hash)` | direct-channel deduplication |
-| `chatom_members` | `(actor_id, left_at)` | active memberships of an actor |
-| `chatom_members` | unique `(channel_id, actor_id)` | one membership row per actor per channel |
-| `chatom_messages` | `(channel_id, id DESC)` | channel feed, last message, unread range-count, cascade delete |
-| `chatom_messages` | `(thread_root_id, id)` | thread feed and reply-count aggregate |
-| `chatom_messages` | unique `(channel_id, sender_id, client_message_id)` | send idempotency |
-| `chatom_pins` | `(channel_id, id DESC)` | pin-list feed |
-| `chatom_pins` | `(message_id)` | cascade delete of a message's pins |
-| `chatom_pins` | unique `(channel_id, message_id)` | one pin per message per channel |
-| `chatom_reactions` | unique `(message_id, actor_id, emoji)` | one reaction per actor/emoji per message; also covers the reactions feed and cascade |
-| `chatom_mentions` | `(actor_id, id DESC)` | mention inbox |
-| `chatom_mentions` | unique `(message_id, actor_id)` | one mention per actor per message; also covers cascade |
-| `TBL-EXT` | unique `(message_id, instance_id)` | extension instance address; also serves as the index for extension state lookups |
+| Channel history by position | `messages` | `channel_position_unique` |
+| Channel history by time | `messages` | `channel_created_at_idx` |
+| Send idempotency | `messages` | `channel_sender_client_unique` |
+| Channels of a user | `members` | `user_left_at_idx` |
+| Channel roster | `members` | `roster_idx`, `channel_user_unique` |
+| Reactions of a message | `reactions` | `message_user_emoji_unique` |
+| Pins of a channel | `pins` | `channel_message_unique` |
+| Mentions of a user | `mentions` | `user_idx` |
+| Outbox rows due | `outbox` | `status_available_at_idx` |
+| Deliveries to retry or lease | `webhook_deliveries` | `status_next_retry_idx`, `status_lease_idx` |
+| Attachment staging cleanup | `attachments` | `state_created_at_idx` |
+| Forum hot and top feed | `topics` | `hot_key_idx`, `top_key_idx` |
+| Forum search | `search_document` | `recent_idx` |
 
-Indexes objectively lead with the container column (`channel_id`, `message_id`, `actor_id`, `thread_root_id`) — never with `space`, since isolation is physical, not column-based. All core indexes are **full** (never partial): PostgreSQL is primary, MySQL is supported, and SQLite is dev-only (see [support matrix](../support-matrix.json)); MySQL has no partial-index syntax — a partial index would make the query plan diverge by driver.
+## Supported databases
 
-## Keyset pagination keys
+PostgreSQL 17 and MySQL 8.4 are the supported servers; SQLite runs the same steps for development and tests but cannot attest varchar lengths, so `chatom:schema:doctor` reports those columns as `unverified` there. CHECK constraints are not created on SQLite.
 
-All seven core feeds are cursor-paginated (`cursorPaginate`); the end of a feed is *only* signalled by a `null` cursor, never by comparing the returned item count to the page limit.
+## Generated schema
 
-| Feed | Key | Tie-breaker | Notes |
+<!-- generated:data-model -->
+
+### Default space (`chatom_` tables)
+
+#### `chatom_space_state` — component `core`
+
+| Column | Type | Null | Default |
 | --- | --- | --- | --- |
-| Channel feed | `id` | none — unique | — |
-| Channel list (per member) | `(last_message_at, id)` | `id` | `last_message_at` is mutable — see [known limitations](#known-limitations) for the no-gap-guarantee caveat |
-| Thread feed | `id` | none | scoped by `thread_root_id` |
-| Reactions of a message | `id` | none | scoped by `message_id` |
-| Mention inbox | `id` | none | scoped by `actor_id` |
-| Pins of a channel | `id` | none | scoped by `channel_id` |
-| Channel search | `id` | none | scoped by `channel_id` plus the search predicate |
+| `space` | string(64) | no | — |
+| `id_strategy` | string(16) | no | — |
+| `table_prefix` | string(63) | no | — |
+| `table_map` | json | yes | — |
+| `fingerprint` | char(64) | no | — |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
 
-`id` works as a cursor key on all three ID-strategy branches because it is `NOT NULL`, globally unique, and monotonic by insertion order — no second column is needed except for the channel list, whose order key (last activity) is mutable by nature.
+Primary key: `space`.
 
-## Denormalization and maintenance
+#### `chatom_channels` — component `core`
 
-Denormalized fields are never a source of truth — each is recomputable from the rows it summarizes, and each has a named recovery command.
-
-| Field | Source of truth | Write form | On the hot send path? |
+| Column | Type | Null | Default |
 | --- | --- | --- | --- |
-| `channels.last_message_at` | last message's `created_at` | monotonic guarded `UPDATE`, last statement of the send transaction | yes |
-| `channels.last_message_id` | last message's `id` | same statement as above | yes |
-| `channels.member_count` | active membership rows | atomic increment/decrement on membership change | no |
-| `messages.reply_count` | not stored | computed per feed page by one batch aggregate (`GROUP BY thread_root_id`) | n/a |
-| `messages.reaction_summary` | reaction rows | recomputed under a row lock on a real reaction transition | no (locks the message row, not the channel) |
-| `members.unread_count` | not stored | recovering it would require a fan-out write on every message (forbidden) | n/a |
-| `messages.body` | `content` of the same row | recomputed in the same `INSERT`/`UPDATE` | yes, but zero cross-row contention |
-| `channels.members_hash` | direct channel's member set | written once at direct-channel creation; immutable after | no |
+| `id` | uuid | no | — |
+| `type` | string(64) | no | — |
+| `name` | string(255) | yes | — |
+| `title` | string(255) | yes | — |
+| `description` | text | yes | — |
+| `avatar_url` | string(2048) | yes | — |
+| `created_by_type` | string(32) | no | — |
+| `created_by_id` | string(64) | no | — |
+| `settings` | json | yes | — |
+| `extra_data` | json | yes | — |
+| `frozen` | boolean | no | `false` |
+| `revision` | bigInteger unsigned | no | `1` |
+| `next_message_position` | bigInteger unsigned | no | `0` |
+| `last_message_id` | uuid | yes | — |
+| `last_message_at` | dateTime | yes | — |
+| `member_count` | bigInteger unsigned | no | `0` |
+| `archived_at` | dateTime | yes | — |
+| `locked_at` | dateTime | yes | — |
+| `deleted_at` | dateTime | yes | — |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
 
-The `chatom:reconcile` artisan command recovers any of the stored denormalized fields (`--field=last-message|member-count|reaction-summary|body|members-hash`) from their source rows. It exists as a repair tool for after an incident or a data migration — the package makes no promise about it running on a schedule.
+Primary key: `id`.
 
-## Unread model
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_channels_type_idx` | `type` | no |
+| `chatom_channels_last_message_at_idx` | `last_message_at` | no |
+| `chatom_channels_last_message_id_idx` | `last_message_id` | no |
 
-Three levels, each answering a different question with a different mechanism and cost:
+#### `chatom_members` — component `core`
 
-| Level | Question | Mechanism | Cost |
+| Column | Type | Null | Default |
 | --- | --- | --- | --- |
-| Badge | "is there anything unread in this channel" | comparison `channels.last_message_id > members.last_read_message_id` over rows the channel list already loaded | zero extra queries |
-| Exact count, one channel | "how many, exactly, here" | range count over the channel feed from the watermark | one indexed count, on explicit client request |
-| Total across all channels | "how many, everywhere" | not answered by the core | — |
+| `id` | uuid | no | — |
+| `channel_id` | uuid | no | — |
+| `user_type` | string(32) | no | — |
+| `user_id` | string(64) | no | — |
+| `channel_role` | string(32) | no | — |
+| `revision` | bigInteger unsigned | no | `1` |
+| `joined_at` | dateTime | no | — |
+| `left_at` | dateTime | yes | — |
+| `muted_until` | dateTime | yes | — |
+| `last_read_message_id` | uuid | yes | — |
+| `last_read_at` | dateTime | yes | — |
+| `last_read_position` | bigInteger unsigned | yes | — |
+| `unread_count` | bigInteger unsigned | no | `0` |
+| `notifications` | boolean | no | `true` |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
 
-The read **cursor** (`members.last_read_message_id`) is the only source of truth; any stored counter is a cache at best, and the core does not maintain one because the only cheap write form (per-member increment on every message) is a forbidden fan-out.
+Primary key: `id`.
 
-## Tombstones and deletion
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_members_channel_user_unique` | `channel_id`, `user_type`, `user_id` | yes |
+| `chatom_members_user_left_at_idx` | `user_type`, `user_id`, `left_at` | no |
+| `chatom_members_roster_idx` | `channel_id`, `id` | no |
+| `chatom_members_last_read_message_id_idx` | `last_read_message_id` | no |
 
-Soft-deleting a channel or message preserves a **frame** that keeps history and thread links intact: `id`, `space`, `channel_id`, `sender_id`, `type`, `created_at`, `reply_to_id`, `thread_root_id`, `client_message_id`, plus the deletion markers themselves. What is cleared is content — `content`, `body`, `extra_data`, and the derived `reaction_summary`.
-
-Two deletion transitions are distinguished in storage (`deleted_by`, `deletion_kind`), corresponding to the same public `DeleteScope` values (`self` = author-initiated, `everyone` = moderator-initiated) — the enum's values are unchanged, only their observability in the database changed. Per-viewer "hide only for me" semantics are **not** stored in the core (it would require a seventh table); such a feature is expected to live in a separate package with its own child table.
-
-## Idempotency and concurrency
-
-| Operation | Key | Uniqueness scope | Behaviour on repeat |
+| Foreign key | Columns | References | On delete |
 | --- | --- | --- | --- |
-| Send message | `client_message_id` (client-supplied) | `(channel_id, sender_id, client_message_id)` | Returns the existing message. The sender is part of the scope so that two different actors can independently reuse the same client-chosen key without colliding on each other's message. |
-| React / unreact | natural key of the row | `(message_id, actor_id, emoji)` | Naturally idempotent. |
-| Pin / unpin | natural key of the row | `(channel_id, message_id)` | Naturally idempotent. |
-| Join channel | natural key of the row | `(channel_id, actor_id)` | Naturally idempotent — rejoin reuses the row. |
-| Mark as read | monotonic predicate on `id` | — | Naturally idempotent; a stale ack never moves the cursor backwards. |
-| action | client-supplied `idempotency_key` | space receipt key: space, actor, `extension.act`, target, client key | Same fingerprint replays the current actor projection. A different fingerprint conflicts. `idempotency.ttl` is not retention. |
-| Create direct channel | `members_hash` | `(members_hash)` | Returns the existing channel; the loser of a creation race rolls back entirely and re-reads the winner. |
-| Resolve channel for host record | `(host_type, host_id)` + channel type | `(host_type, host_id, type)` | Returns the existing channel. |
+| `chatom_members_channel_id_fk` | `channel_id` | `chatom_channels`(`id`) | cascade |
 
-The idempotency-action cache store must be a genuinely **shared** store in production (`database` and `file` qualify; `array`/`null` do not) — the core fails fast at boot in production if the resolved store isn't shared, and only warns in other environments.
+#### `chatom_messages` — component `core`
 
-Concurrency guarantees follow one of: an atomic single-statement `UPDATE`, a unique index plus conflict handling, `SELECT … FOR UPDATE`, or an optimistic compare-and-set on a status column — never an advisory lock (none are introduced in the core; every scenario is expressible as a lock on the row it actually protects).
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `channel_id` | uuid | no | — |
+| `position` | bigInteger unsigned | no | — |
+| `position_source` | string(16) | no | — |
+| `revision` | bigInteger unsigned | no | `1` |
+| `sender_type` | string(32) | no | — |
+| `sender_id` | string(64) | no | — |
+| `type` | string(64) | no | — |
+| `content` | json | yes | — |
+| `body` | text | yes | — |
+| `status` | string(16) | no | — |
+| `silent` | boolean | no | `false` |
+| `reply_to_id` | uuid | yes | — |
+| `parent_id` | uuid | yes | — |
+| `thread_root_id` | uuid | yes | — |
+| `reply_count` | bigInteger unsigned | no | `0` |
+| `quoted_message_id` | uuid | yes | — |
+| `client_message_id` | string(255) | yes | — |
+| `reaction_summary` | json | yes | — |
+| `extra_data` | json | yes | — |
+| `edited_at` | dateTime | yes | — |
+| `deleted_at` | dateTime | yes | — |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
 
-## Outbox and delivery (companion package)
+Primary key: `id`.
 
-The delivery queue (`chatom_outbox` and the webhook-delivery journal) lives in a separate package (`chatom-delivery`), not the core — but its protocol is worth summarizing here because the core's transactional boundary depends on it: the outbox row is written **inside** the send transaction (so a rollback of the message also rolls back the queued event), while broadcasting, push and webhook dispatch itself happen strictly **after commit**.
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_messages_channel_position_unique` | `channel_id`, `position` | yes |
+| `chatom_messages_channel_sender_client_unique` | `channel_id`, `sender_type`, `sender_id`, `client_message_id` | yes |
+| `chatom_messages_channel_created_at_idx` | `channel_id`, `created_at` | no |
+| `chatom_messages_reply_to_id_idx` | `reply_to_id` | no |
+| `chatom_messages_parent_id_idx` | `parent_id` | no |
+| `chatom_messages_thread_root_id_idx` | `thread_root_id` | no |
+| `chatom_messages_quoted_message_id_idx` | `quoted_message_id` | no |
 
-Key properties of the delivery protocol:
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_messages_channel_id_fk` | `channel_id` | `chatom_channels`(`id`) | cascade |
 
-- **Single owner of retry** — a lease (`claim_id`, `claimed_at`, `lease_until`) makes exactly one relay tick own a queued row at a time; the Laravel queue's own `$tries`/`backoff`/`release()` must never be a second retry source.
-- **`at-least-once`, not `exactly-once`** — the relay can crash between publish and finalize; receivers must dedupe on a stable `event_id` derived from the fact, not a random value.
-- **Backoff** is `equal jitter` over a bounded exponent, moved only on lease return, never while a row is actively claimed.
-- **Dead-letter** is a terminal `status = 'dead'` in the same table, not a separate table; recovery is an explicit `replay` command — nothing auto-resurrects a dead row.
-- **Gate**: a queue row is written only if at least one active, subscribed endpoint of the same space exists, closing (fail-open on cache miss) most of the growth a chat with delivery disabled would otherwise pay for.
-- The core works correctly with **no delivery package installed at all** — no outbox row, no queue table, no reader of either exists in that configuration.
+#### `chatom_reactions` — component `core`
 
-## Partitioning readiness
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `message_id` | uuid | no | — |
+| `user_type` | string(32) | no | — |
+| `user_id` | string(64) | no | — |
+| `emoji` | string(64) | no | — |
+| `created_at` | dateTime | yes | — |
 
-The schema is designed to be partition-ready without shipping partitioning: see the [partitioning ADR](/reference/adr/0002-partitioning-and-upgrade-path) for the full upgrade path, proof, and portability matrix across PostgreSQL, MySQL and SQLite.
+Primary key: `id`.
 
-## Migration contract for spaces
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_reactions_message_user_emoji_unique` | `message_id`, `user_type`, `user_id`, `emoji` | yes |
 
-Space tables are **generated** into the consumer's own migration tree (not published from the package's `vendor/` migrations), and the split of ownership is asymmetric: the package owns the core-schema columns documented above; everything else on a space table belongs to the consumer.
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_reactions_message_id_fk` | `message_id` | `chatom_messages`(`id`) | cascade |
 
-Key rules:
+#### `chatom_pins` — component `core`
 
-- Physical space-table names follow `<prefix>_<entity>` from a closed set of entity names; the prefix must satisfy `^[a-z][a-z0-9_]{0,39}$`.
-- Every index, unique key and foreign key on a space table is **explicitly named** — no reliance on Laravel's autogenerated name, whose length depends on unrelated schema decisions and can silently truncate on PostgreSQL or fail outright on MySQL.
-- A package delta migration touches **all** registered spaces, never only the default one.
-- Every migration file creates exactly one table (DDL is only transactional on PostgreSQL among the three supported databases).
-- A package migration never guards table creation with an existence check — a name collision must fail loudly, not silently adopt a foreign table.
-- Any column the package adds after the first tag carries a `chatom_` prefix, so it can never collide with a consumer's own column.
-- A released migration is never edited; fixes are shipped as a subsequent migration.
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `channel_id` | uuid | no | — |
+| `message_id` | uuid | no | — |
+| `pinned_by_type` | string(32) | no | — |
+| `pinned_by_id` | string(64) | no | — |
+| `pinned_at` | dateTime | no | — |
 
-A post-migration self-check command, `chatom:doctor`, verifies (among other things) that every registered space's tables exist and aren't shared with another space, that its column set matches the declared schema, that identifier lengths stay under database limits, and that no consumer-defined unique index sits on package-owned columns.
+Primary key: `id`.
 
-## Known limitations
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_pins_channel_message_unique` | `channel_id`, `message_id` | yes |
+| `chatom_pins_message_id_idx` | `message_id` | no |
 
-- **Retention is not promised.** Neither `DROP PARTITION` (which would remove tombstones) nor a retention window is offered by the core; only point-wise `DELETE` and, once partitioned, cheap `DETACH` of an old range.
-- **Delivery is `at-least-once`**, never `exactly-once`, and delivery order is not guaranteed.
-- **The channel-list cursor can skip, but never duplicate.** A channel that receives new activity after the cursor has passed its old position won't reappear in that pagination pass; realtime events are expected to fill the gap.
-- **Message edit history is not stored** — only `edited_at` and an edit event; the previous revision cannot be recovered.
-- **No full-text search index ships in the core** — search falls back to a `LIKE` scan over the channel feed; a real search index is the `chatom-search` package's responsibility.
-- **Total unread count across all of an actor's channels is not answered by the core** — only the per-channel exact count and the zero-cost badge.
-- **Per-viewer "hide for me" deletion is not stored.**
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_pins_channel_id_fk` | `channel_id` | `chatom_channels`(`id`) | cascade |
+| `chatom_pins_message_id_fk` | `message_id` | `chatom_messages`(`id`) | cascade |
 
-## See also
+#### `chatom_mentions` — component `core`
 
-- [Spaces (embeddable modules)](/concepts/spaces) — the storage/isolation axis this schema is generated under.
-- [Channels and messages](/concepts/channels-and-messages) — behavioural concepts built on top of this schema.
-- [Members and grants](/concepts/members-and-grants) — the `Actor`/actor contract referenced throughout.
-- [Drivers reference](/reference/drivers) — the infrastructure seams (storage, broadcast, presence) that sit alongside this schema.
-- [ADR-0001: package structure canon](/reference/adr/0001-package-structure-canon)
-- [ADR-0002: partitioning and upgrade path](/reference/adr/0002-partitioning-and-upgrade-path)
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `message_id` | uuid | no | — |
+| `user_type` | string(32) | no | — |
+| `user_id` | string(64) | no | — |
+| `created_at` | dateTime | yes | — |
+
+Primary key: `id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_mentions_message_user_unique` | `message_id`, `user_type`, `user_id` | yes |
+| `chatom_mentions_user_idx` | `user_type`, `user_id` | no |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_mentions_message_id_fk` | `message_id` | `chatom_messages`(`id`) | cascade |
+
+#### `chatom_receipts` — component `core`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `actor_type` | string(32) | no | — |
+| `actor_id` | string(64) | no | — |
+| `operation` | string(64) | no | — |
+| `target_key` | string(255) | no | — |
+| `client_key` | string(255) | no | — |
+| `fingerprint_version` | tinyInteger unsigned | no | — |
+| `fingerprint` | char(64) | no | — |
+| `state` | string(16) | no | — |
+| `outcome` | string(16) | yes | — |
+| `resource_type` | string(64) | yes | — |
+| `resource_id` | string(64) | yes | — |
+| `delivery_intent_id` | string(64) | yes | — |
+| `retention` | string(24) | no | — |
+| `attempt` | bigInteger unsigned | no | — |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
+
+Primary key: —.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_receipts_receipt_key` | `actor_type`, `actor_id`, `operation`, `target_key`, `client_key` | yes |
+
+#### `chatom_outbox` — component `core`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `event_id` | string(64) | no | — |
+| `space` | string(64) | no | — |
+| `topic` | string(255) | yes | — |
+| `event` | string(128) | no | — |
+| `payload` | json | no | — |
+| `available_at` | dateTime | no | — |
+| `dispatched_at` | dateTime | yes | — |
+| `attempts` | bigInteger unsigned | no | `0` |
+| `status` | string(24) | no | — |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
+
+Primary key: `id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_outbox_event_id_unique` | `event_id` | yes |
+| `chatom_outbox_status_available_at_idx` | `status`, `available_at` | no |
+
+#### `chatom_audit_records` — component `audit`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `action` | string(32) | no | — |
+| `actor_type` | string(32) | no | — |
+| `actor_id` | string(64) | no | — |
+| `target` | json | no | — |
+| `outcome` | string(32) | no | — |
+| `correlation_id` | string(64) | yes | — |
+| `occurred_at` | dateTime | no | — |
+
+Primary key: `id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_audit_records_action_occurred_at_idx` | `action`, `occurred_at` | no |
+
+#### `chatom_attachments` — component `attachments`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `message_id` | uuid | yes | — |
+| `channel_id` | uuid | yes | — |
+| `actor_type` | string(32) | yes | — |
+| `actor_id` | string(64) | yes | — |
+| `type` | string(32) | no | — |
+| `url` | string(2048) | no | — |
+| `size_bytes` | bigInteger unsigned | no | — |
+| `name` | string(255) | yes | — |
+| `meta` | json | yes | — |
+| `state` | string(16) | no | `finalized` |
+| `storage_key` | string(1024) | yes | — |
+| `storage_driver` | string(64) | yes | — |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
+
+Primary key: `id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_attachments_message_id_idx` | `message_id` | no |
+| `chatom_attachments_channel_id_idx` | `channel_id` | no |
+| `chatom_attachments_state_created_at_idx` | `state`, `created_at` | no |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_attachments_message_id_fk` | `message_id` | `chatom_messages`(`id`) | cascade |
+| `chatom_attachments_channel_id_fk` | `channel_id` | `chatom_channels`(`id`) | cascade |
+
+#### `chatom_webhook_endpoints` — component `webhooks`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `url` | string(2048) | no | — |
+| `events` | json | no | — |
+| `data_allowlist` | json | yes | — |
+| `signing_secret` | text | no | — |
+| `previous_signing_secret` | text | yes | — |
+| `secret_version` | bigInteger unsigned | no | `1` |
+| `previous_secret_version` | bigInteger unsigned | yes | — |
+| `previous_secret_expires_at` | dateTime | yes | — |
+| `is_active` | boolean | no | `true` |
+| `revision` | bigInteger unsigned | no | `1` |
+| `space` | string(64) | no | — |
+| `storage_connection` | string(64) | yes | — |
+| `delivery_scope` | string(24) | no | `storage` |
+| `scope_allowlist` | json | yes | — |
+| `allow_cross_scope` | boolean | no | `false` |
+| `allow_private_network` | boolean | no | `false` |
+| `revoked_at` | dateTime | yes | — |
+| `last_triggered_at` | dateTime | yes | — |
+| `failure_count` | bigInteger unsigned | no | `0` |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
+
+Primary key: `id`.
+
+#### `chatom_webhook_deliveries` — component `webhooks`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `endpoint_id` | uuid | no | — |
+| `event_id` | string(64) | yes | — |
+| `destination_revision` | string(64) | yes | — |
+| `event` | string(128) | no | — |
+| `payload` | json | no | — |
+| `status` | string(24) | no | — |
+| `attempts` | bigInteger unsigned | no | `0` |
+| `next_retry_at` | dateTime | yes | — |
+| `last_error` | text | yes | — |
+| `lease_token` | string(64) | yes | — |
+| `lease_expires_at` | dateTime | yes | — |
+| `failure_class` | string(64) | yes | — |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
+
+Primary key: `id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_webhook_deliveries_event_destination_unique` | `event_id`, `destination_revision` | yes |
+| `chatom_webhook_deliveries_endpoint_id_idx` | `endpoint_id` | no |
+| `chatom_webhook_deliveries_status_next_retry_idx` | `status`, `next_retry_at` | no |
+| `chatom_webhook_deliveries_status_lease_idx` | `status`, `lease_expires_at` | no |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_webhook_deliveries_endpoint_id_fk` | `endpoint_id` | `chatom_webhook_endpoints`(`id`) | cascade |
+
+#### `chatom_poll_extensions` — component `poll`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `message_id` | uuid | no | — |
+| `instance_id` | string(64) | no | — |
+| `version` | smallInteger | no | `1` |
+| `data` | json | yes | — |
+| `source_type` | string(64) | yes | — |
+| `source_id` | string(64) | yes | — |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
+
+Primary key: `id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_poll_extensions_message_instance_unique` | `message_id`, `instance_id` | yes |
+| `chatom_poll_extensions_instance_id_idx` | `instance_id` | no |
+| `chatom_poll_extensions_source_idx` | `source_type`, `source_id` | no |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_poll_extensions_message_id_fk` | `message_id` | `chatom_messages`(`id`) | cascade |
+
+#### `chatom_poll_votes` — component `poll`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `poll_instance_id` | uuid | no | — |
+| `user_type` | string(32) | no | — |
+| `user_id` | string(64) | no | — |
+| `option_id` | string(64) | no | — |
+| `created_at` | dateTime | yes | — |
+
+Primary key: `id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_poll_votes_instance_user_option_unique` | `poll_instance_id`, `user_type`, `user_id`, `option_id` | yes |
+| `chatom_poll_votes_instance_option_idx` | `poll_instance_id`, `option_id` | no |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_poll_votes_poll_instance_id_fk` | `poll_instance_id` | `chatom_poll_extensions`(`id`) | cascade |
+
+### Forum space (`chatom_forum_` tables owned by the `forum` component; the core tables repeat the default space)
+
+#### `chatom_forum_categories` — component `forum`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `parent_id` | uuid | yes | — |
+| `slug` | string(255) | no | — |
+| `title` | string(255) | no | — |
+| `position` | integer | no | `0` |
+| `config` | json | yes | — |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
+
+Primary key: `id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_forum_categories_slug_unique` | `slug` | yes |
+| `chatom_forum_categories_parent_id_idx` | `parent_id` | no |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_forum_categories_parent_id_fk` | `parent_id` | `chatom_forum_categories`(`id`) | set null |
+
+#### `chatom_forum_tags` — component `forum`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `parent_id` | uuid | yes | — |
+| `slug` | string(255) | no | — |
+| `title` | string(255) | no | — |
+| `type` | string(32) | no | `facet` |
+| `is_restricted` | boolean | no | `false` |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
+
+Primary key: `id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_forum_tags_slug_unique` | `slug` | yes |
+| `chatom_forum_tags_parent_id_idx` | `parent_id` | no |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_forum_tags_parent_id_fk` | `parent_id` | `chatom_forum_tags`(`id`) | set null |
+
+#### `chatom_forum_tag_groups` — component `forum`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `name` | string(255) | no | — |
+| `parent_tag_id` | uuid | yes | — |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
+
+Primary key: `id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_forum_tag_groups_parent_tag_id_idx` | `parent_tag_id` | no |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_forum_tag_groups_parent_tag_id_fk` | `parent_tag_id` | `chatom_forum_tags`(`id`) | set null |
+
+#### `chatom_forum_tag_group_members` — component `forum`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `tag_group_id` | uuid | no | — |
+| `tag_id` | uuid | no | — |
+
+Primary key: `tag_group_id`, `tag_id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_forum_tag_group_members_tag_id_idx` | `tag_id` | no |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_forum_tag_group_members_tag_group_id_fk` | `tag_group_id` | `chatom_forum_tag_groups`(`id`) | cascade |
+| `chatom_forum_tag_group_members_tag_id_fk` | `tag_id` | `chatom_forum_tags`(`id`) | cascade |
+
+#### `chatom_forum_topics` — component `forum`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `channel_id` | uuid | no | — |
+| `slug` | string(255) | no | — |
+| `first_message_id` | uuid | yes | — |
+| `accepted_message_id` | uuid | yes | — |
+| `accepted_at` | dateTime | yes | — |
+| `accepted_by_member_type` | string(32) | yes | — |
+| `accepted_by_member_id` | string(64) | yes | — |
+| `forum_mode` | string(32) | no | `flat` |
+| `sort_mode` | string(32) | yes | — |
+| `view_count` | bigInteger unsigned | no | `0` |
+| `pinned_at` | dateTime | yes | — |
+| `closed_at` | dateTime | yes | — |
+| `category_id` | uuid | yes | — |
+| `hot_score` | double | no | `0` |
+| `top_score` | double | no | `0` |
+| `hot_rank_key` | char(21) | no | `100000000000.00000000` |
+| `top_rank_key` | char(21) | no | `100000000000.00000000` |
+| `needs_rerank` | boolean | no | `false` |
+| `score_updated_at` | dateTime | yes | — |
+| `seo_meta` | json | yes | — |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
+
+Primary key: `channel_id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_forum_topics_slug_unique` | `slug` | yes |
+| `chatom_forum_topics_hot_idx` | `hot_score`, `channel_id` | no |
+| `chatom_forum_topics_top_idx` | `top_score`, `channel_id` | no |
+| `chatom_forum_topics_hot_key_idx` | `hot_rank_key`, `channel_id` | no |
+| `chatom_forum_topics_top_key_idx` | `top_rank_key`, `channel_id` | no |
+| `chatom_forum_topics_needs_rerank_idx` | `needs_rerank` | no |
+| `chatom_forum_topics_category_id_idx` | `category_id` | no |
+| `chatom_forum_topics_first_message_id_idx` | `first_message_id` | no |
+| `chatom_forum_topics_accepted_message_id_idx` | `accepted_message_id` | no |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_forum_topics_channel_id_fk` | `channel_id` | `chatom_forum_channels`(`id`) | cascade |
+| `chatom_forum_topics_first_message_id_fk` | `first_message_id` | `chatom_forum_messages`(`id`) | set null |
+| `chatom_forum_topics_accepted_message_id_fk` | `accepted_message_id` | `chatom_forum_messages`(`id`) | set null |
+| `chatom_forum_topics_category_id_fk` | `category_id` | `chatom_forum_categories`(`id`) | set null |
+
+#### `chatom_forum_topic_tags` — component `forum`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `channel_id` | uuid | no | — |
+| `tag_id` | uuid | no | — |
+
+Primary key: `channel_id`, `tag_id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_forum_topic_tags_tag_id_idx` | `tag_id` | no |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_forum_topic_tags_channel_id_fk` | `channel_id` | `chatom_forum_topics`(`channel_id`) | cascade |
+| `chatom_forum_topic_tags_tag_id_fk` | `tag_id` | `chatom_forum_tags`(`id`) | cascade |
+
+#### `chatom_forum_category_tag_rules` — component `forum`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `category_id` | uuid | no | — |
+| `tag_group_id` | uuid | no | — |
+| `required` | boolean | no | `false` |
+| `min_count` | integer | yes | — |
+| `max_count` | integer | yes | — |
+| `exclusive` | boolean | no | `false` |
+| `display_order` | integer | no | `0` |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
+
+Primary key: `id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_forum_category_tag_rules_category_id_idx` | `category_id` | no |
+| `chatom_forum_category_tag_rules_tag_group_id_idx` | `tag_group_id` | no |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_forum_category_tag_rules_category_id_fk` | `category_id` | `chatom_forum_categories`(`id`) | cascade |
+| `chatom_forum_category_tag_rules_tag_group_id_fk` | `tag_group_id` | `chatom_forum_tag_groups`(`id`) | cascade |
+
+#### `chatom_forum_message_votes` — component `forum`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `message_id` | uuid | no | — |
+| `member_type` | string(32) | no | — |
+| `member_id` | string(64) | no | — |
+| `vote` | smallInteger | no | — |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
+
+Primary key: `message_id`, `member_type`, `member_id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_forum_message_votes_member_message_idx` | `member_type`, `member_id`, `message_id` | no |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_forum_message_votes_message_id_fk` | `message_id` | `chatom_forum_messages`(`id`) | cascade |
+
+#### `chatom_forum_message_vote_stats` — component `forum`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `message_id` | uuid | no | — |
+| `up_count` | bigInteger unsigned | no | `0` |
+| `down_count` | bigInteger unsigned | no | `0` |
+| `score` | bigInteger | no | `0` |
+| `wilson` | double | no | `0` |
+| `controversy` | double | yes | — |
+| `last_vote_at` | dateTime | yes | — |
+| `needs_rerank` | boolean | no | `false` |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
+
+Primary key: `message_id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_forum_message_vote_stats_wilson_idx` | `wilson` | no |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_forum_message_vote_stats_message_id_fk` | `message_id` | `chatom_forum_messages`(`id`) | cascade |
+
+#### `chatom_forum_topic_user_state` — component `forum`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `member_type` | string(32) | no | — |
+| `member_id` | string(64) | no | — |
+| `channel_id` | uuid | no | — |
+| `last_seen_post_number` | bigInteger unsigned | no | `0` |
+| `last_read_at` | dateTime | yes | — |
+| `notification_level` | string(16) | no | `normal` |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
+
+Primary key: `member_type`, `member_id`, `channel_id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_forum_topic_user_state_channel_id_idx` | `channel_id` | no |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_forum_topic_user_state_channel_id_fk` | `channel_id` | `chatom_forum_channels`(`id`) | cascade |
+
+#### `chatom_forum_subscriptions` — component `forum`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `member_type` | string(32) | no | — |
+| `member_id` | string(64) | no | — |
+| `target_type` | string(32) | no | — |
+| `target_id` | string(64) | no | — |
+| `level` | string(16) | no | `normal` |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
+
+Primary key: `id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_forum_subscriptions_member_target_unique` | `member_type`, `member_id`, `target_type`, `target_id` | yes |
+| `chatom_forum_subscriptions_target_idx` | `target_type`, `target_id` | no |
+
+#### `chatom_forum_flags` — component `forum`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `message_id` | uuid | no | — |
+| `flagger_member_type` | string(32) | no | — |
+| `flagger_member_id` | string(64) | no | — |
+| `reason` | string(255) | no | — |
+| `resolved_at` | dateTime | yes | — |
+| `resolved_by_member_type` | string(32) | yes | — |
+| `resolved_by_member_id` | string(64) | yes | — |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
+
+Primary key: `id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_forum_flags_message_flagger_unique` | `message_id`, `flagger_member_type`, `flagger_member_id` | yes |
+| `chatom_forum_flags_message_resolved_idx` | `message_id`, `resolved_at` | no |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_forum_flags_message_id_fk` | `message_id` | `chatom_forum_messages`(`id`) | cascade |
+
+#### `chatom_forum_moderation` — component `forum`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `id` | uuid | no | — |
+| `message_id` | uuid | no | — |
+| `action` | string(32) | no | — |
+| `reason_code` | string(64) | yes | — |
+| `note` | text | yes | — |
+| `actor_type` | string(32) | no | — |
+| `actor_id` | string(64) | no | — |
+| `prev_status` | string(16) | yes | — |
+| `new_status` | string(16) | yes | — |
+| `created_at` | dateTime | yes | — |
+
+Primary key: `id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_forum_moderation_message_created_idx` | `message_id`, `created_at` | no |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_forum_moderation_message_id_fk` | `message_id` | `chatom_forum_messages`(`id`) | cascade |
+
+#### `chatom_forum_member_trust` — component `forum`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `member_type` | string(32) | no | — |
+| `member_id` | string(64) | no | — |
+| `level` | smallInteger | no | `0` |
+| `posts_read` | bigInteger unsigned | no | `0` |
+| `replies` | bigInteger unsigned | no | `0` |
+| `likes_received` | bigInteger unsigned | no | `0` |
+| `last_recalc_at` | dateTime | yes | — |
+| `created_at` | dateTime | yes | — |
+| `updated_at` | dateTime | yes | — |
+
+Primary key: `member_type`, `member_id`.
+
+#### `chatom_forum_search_document` — component `forum`
+
+| Column | Type | Null | Default |
+| --- | --- | --- | --- |
+| `message_id` | uuid | no | — |
+| `channel_id` | uuid | no | — |
+| `category_id` | uuid | yes | — |
+| `author_type` | string(32) | no | — |
+| `author_id` | string(64) | no | — |
+| `body_text` | text | no | — |
+| `created_at` | dateTime | yes | — |
+
+Primary key: `message_id`.
+
+| Index | Columns | Unique |
+| --- | --- | --- |
+| `chatom_forum_search_document_recent_idx` | `channel_id`, `created_at`, `message_id` | no |
+| `chatom_forum_search_document_category_idx` | `category_id` | no |
+| `chatom_forum_search_document_author_idx` | `author_type`, `author_id` | no |
+
+| Foreign key | Columns | References | On delete |
+| --- | --- | --- | --- |
+| `chatom_forum_search_document_message_id_fk` | `message_id` | `chatom_forum_messages`(`id`) | cascade |
+
+<!-- /generated:data-model -->

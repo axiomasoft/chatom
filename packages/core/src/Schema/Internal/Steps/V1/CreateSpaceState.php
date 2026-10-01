@@ -29,7 +29,7 @@ final class CreateSpaceState implements SchemaStep
         $row = $schema->stateRow();
         $table = $schema->table('space_state');
         $schema->backfill(static function (Connection $database) use ($row, $table): void {
-            $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+            $now = new DateTimeImmutable('now', new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
             $database->table($table)->insert([...$row, 'created_at' => $now, 'updated_at' => $now]);
         });
     }

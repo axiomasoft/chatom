@@ -4118,6 +4118,15 @@
                 "tables": "tables(): array"
             }
         },
+        "Chatom\\Schema\\Contracts\\SchemaSpaceResolver": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "methods": {
+                "resolve": "resolve(?string $spaceId = null): \\Chatom\\Schema\\Data\\SchemaSpace"
+            }
+        },
         "Chatom\\Schema\\Contracts\\SchemaStep": {
             "kind": "interface",
             "layer": "spi",

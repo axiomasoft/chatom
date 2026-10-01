@@ -15,6 +15,7 @@ use Chatom\Tests\Fixtures\Schema\ChildStep;
 use Chatom\Tests\Fixtures\Schema\FailingStep;
 use Chatom\Tests\Fixtures\Schema\FixtureComponent;
 use Chatom\Tests\Fixtures\Schema\FixtureStep;
+use Chatom\Tests\Fixtures\Schema\ProofChildStep;
 use Chatom\Tests\Fixtures\Schema\ProofStep;
 use Chatom\Tests\Fixtures\Schema\RichStep;
 use Chatom\Tests\Fixtures\Schema\StateStep;
@@ -69,7 +70,7 @@ final class CompilesTestSpaces
     public static function reset(array $spaces = ['sales', 'crm']): void
     {
         foreach ($spaces as $id) {
-            foreach (['proof', 'broken', 'rich', 'notes', 'fixture', 'space_state'] as $logical) {
+            foreach (['proof_child', 'proof', 'broken', 'rich', 'notes', 'fixture', 'space_state'] as $logical) {
                 Schema::dropIfExists($id.'_'.$logical);
             }
 
@@ -94,12 +95,18 @@ final class CompilesTestSpaces
         return $directory;
     }
 
-    /** @return list<SchemaComponent> space_state (its primary key stays unverified) and a table of catalog-provable shapes only */
+    /** @return list<SchemaComponent> core (its primary keys stay unverified) and tables of catalog-provable shapes only */
     public static function proofComponents(): array
     {
         return [
-            new FixtureComponent('core', ['space_state'], ['2026_10_01_000001_create_space_state' => StateStep::class]),
-            new FixtureComponent('proof', ['proof'], ['2026_10_01_000601_create_proof' => ProofStep::class], ['core']),
+            new FixtureComponent('core', ['space_state', 'fixture'], [
+                '2026_10_01_000001_create_space_state' => StateStep::class,
+                '2026_10_01_000002_create_fixture' => FixtureStep::class,
+            ]),
+            new FixtureComponent('proof', ['proof', 'proof_child'], [
+                '2026_10_01_000601_create_proof' => ProofStep::class,
+                '2026_10_01_000602_create_proof_child' => ProofChildStep::class,
+            ], ['core']),
         ];
     }
 

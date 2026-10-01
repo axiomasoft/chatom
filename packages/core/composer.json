@@ -93,7 +93,6 @@
                     "chatom:schema:uninstall",
                     "chatom:prune",
                     "chatom:doctor",
-                    "chatom:backfill-message-positions",
                     "chatom:repair",
                     "chatom:restore-rehearse",
                     "chatom:optimize",

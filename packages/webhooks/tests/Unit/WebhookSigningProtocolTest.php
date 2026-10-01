@@ -104,6 +104,7 @@ it('accepts the previous key only until the rotation window ends', function (): 
 
 it('keeps signing secrets out of the serialized endpoint', function (): void {
     $endpoint = WebhookEndpoint::query()->create([
+        'space' => 'default',
         'url' => 'https://hooks.test/receive',
         'events' => ['message.created'],
         'signing_secret' => 'topsecret',

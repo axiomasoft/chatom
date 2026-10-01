@@ -85,7 +85,7 @@ it('creates a channel, seats the creator as Owner plus the member roster', funct
         ->and($channel->exists)->toBeTrue()
         ->and($channel->type)->toBe('messaging')
         ->and($channel->name)->toBe('General')
-        ->and((string) $channel->created_by)->toBe('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
+        ->and((string) $channel->created_by_id)->toBe('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
 
     $members = ChannelMember::query()->where('channel_id', $channel->getKey())->get();
 
@@ -201,7 +201,7 @@ it('returns a cursor paginator of the channels the actor belongs to', function (
         ->and($page->items())->toHaveCount(2)
         ->and($page->hasMorePages())->toBeTrue()
         // Only the actor's own channels are listed.
-        ->and(collect($page->items())->every(fn (Channel $channel): bool => (string) $channel->created_by === '4b2a1529-867b-8d69-7685-b1722ccd0149'))
+        ->and(collect($page->items())->every(fn (Channel $channel): bool => (string) $channel->created_by_id === '4b2a1529-867b-8d69-7685-b1722ccd0149'))
         ->toBeTrue();
 
     $next = channelService()->query($actor, new QueryChannelsInput(cursor: $page->nextCursor()->encode(), limit: 2));
@@ -362,7 +362,7 @@ it('archives a channel (archived_at) and fires ChannelArchived(true)', function 
 
     $channel = channelService()->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49')));
 
-    channelService()->archive($channel, channelActor((string) $channel->created_by), (int) $channel->revision);
+    channelService()->archive($channel, channelActor((string) $channel->created_by_id), (int) $channel->revision);
 
     expect($channel->fresh()->archived_at)->not->toBeNull();
 
@@ -373,11 +373,11 @@ it('archives a channel (archived_at) and fires ChannelArchived(true)', function 
 
 it('unarchives a channel (clears archived_at) and fires ChannelArchived(false)', function (): void {
     $channel = channelService()->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49')));
-    channelService()->archive($channel, channelActor((string) $channel->created_by), (int) $channel->revision);
+    channelService()->archive($channel, channelActor((string) $channel->created_by_id), (int) $channel->revision);
 
     Event::fake([ChannelArchived::class]);
 
-    $unarchived = channelService()->unarchive($channel, channelActor((string) $channel->created_by), (int) $channel->fresh()->revision);
+    $unarchived = channelService()->unarchive($channel, channelActor((string) $channel->created_by_id), (int) $channel->fresh()->revision);
 
     expect($unarchived->fresh()->archived_at)->toBeNull();
 
@@ -415,7 +415,7 @@ it('soft-deletes a channel via delete() (deleted_at stamped, row recoverable)', 
     $channel = channelService()->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49')));
     $key = $channel->getKey();
 
-    channelService()->delete($channel, channelActor((string) $channel->created_by), (int) $channel->revision);
+    channelService()->delete($channel, channelActor((string) $channel->created_by_id), (int) $channel->revision);
 
     // The default query scope hides trashed rows, but withTrashed() still finds it.
     expect(Channel::query()->whereKey($key)->exists())->toBeFalse()

@@ -204,8 +204,6 @@ final readonly class PinService
      */
     private function spaceOf(Channel|Message $model): string
     {
-        $space = $model->chatomSpaceId();
-
-        return $space;
+        return $model->chatomSpaceId();
     }
 }

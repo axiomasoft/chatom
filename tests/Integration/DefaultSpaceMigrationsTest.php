@@ -2,22 +2,26 @@
 
 declare(strict_types=1);
 
+use Chatom\Schema\Internal\Data\CompiledSchema;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Drives the package's default-space migrations through a real SQLite build
- * (loaded by ChatomServiceProvider::boot via loadMigrationsFrom). RefreshDatabase
- * applies them on the in-memory testing connection before each test, so every
- * assertion reads the actual built schema, never a hardcoded expectation.
+ * Drives the default space's schema steps through a real SQLite build (the step migrations the package loads).
+ * RefreshDatabase applies them on the in-memory testing connection before each test, so every assertion reads the
+ * actual built schema, never a hardcoded expectation. The expected table names come from the compiled schema.
  */
 uses(RefreshDatabase::class);
 
-it('creates every default-space table after migration', function (string $key): void {
-    $table = config("chatom.table_names.{$key}");
+function defaultSpaceTable(string $logical): string
+{
+    return app(CompiledSchema::class)->space('default')->table($logical);
+}
 
-    expect($table)->toBeString()->not->toBeEmpty()
-        ->and(Schema::hasTable($table))->toBeTrue();
+it('creates every default-space table after migration', function (string $logical): void {
+    $table = defaultSpaceTable($logical);
+
+    expect($table)->toBe("chatom_{$logical}")->and(Schema::hasTable($table))->toBeTrue();
 })->with([
     'channels',
     'members',
@@ -32,15 +36,8 @@ it('creates every default-space table after migration', function (string $key): 
     'webhook_deliveries',
 ]);
 
-it('creates exactly the configured default-space tables', function (): void {
-    expect(config('chatom.table_names'))->toHaveCount(11);
-});
-
 it('builds the channels table with its key columns', function (): void {
-    $table = config('chatom.table_names.channels');
-
-    expect(Schema::hasColumns($table, [
-        'space',
+    expect(Schema::hasColumns(defaultSpaceTable('channels'), [
         'type',
         'frozen',
         'revision',
@@ -53,11 +50,9 @@ it('builds the channels table with its key columns', function (): void {
 });
 
 it('builds the messages table with its key columns', function (): void {
-    $table = config('chatom.table_names.messages');
-
-    expect(Schema::hasColumns($table, [
-        'space',
+    expect(Schema::hasColumns(defaultSpaceTable('messages'), [
         'channel_id',
+        'sender_type',
         'sender_id',
         'type',
         'status',
@@ -75,10 +70,9 @@ it('builds the messages table with its key columns', function (): void {
 });
 
 it('builds the members table with its key columns', function (): void {
-    $table = config('chatom.table_names.members');
-
-    expect(Schema::hasColumns($table, [
+    expect(Schema::hasColumns(defaultSpaceTable('members'), [
         'channel_id',
+        'user_type',
         'user_id',
         'channel_role',
         'revision',
@@ -90,9 +84,7 @@ it('builds the members table with its key columns', function (): void {
 });
 
 it('builds the outbox table with its key columns', function (): void {
-    $table = config('chatom.table_names.outbox');
-
-    expect(Schema::hasColumns($table, [
+    expect(Schema::hasColumns(defaultSpaceTable('outbox'), [
         'event_id',
         'status',
         'available_at',
@@ -100,18 +92,14 @@ it('builds the outbox table with its key columns', function (): void {
 });
 
 it('builds the webhook_deliveries table with its key columns', function (): void {
-    $table = config('chatom.table_names.webhook_deliveries');
-
-    expect(Schema::hasColumns($table, [
+    expect(Schema::hasColumns(defaultSpaceTable('webhook_deliveries'), [
         'endpoint_id',
         'next_retry_at',
     ]))->toBeTrue();
 });
 
-it('carries the space discriminator on the shared-schema tables (D12)', function (string $key): void {
-    $table = config("chatom.table_names.{$key}");
-
-    expect(Schema::hasColumn($table, 'space'))->toBeTrue();
+it('keeps no space discriminator column on the channel and message tables (isolation is the physical table)', function (string $logical): void {
+    expect(Schema::hasColumn(defaultSpaceTable($logical), 'space'))->toBeFalse();
 })->with([
     'channels',
     'messages',

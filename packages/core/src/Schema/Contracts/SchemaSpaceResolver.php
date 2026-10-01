@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Schema\Contracts;
+
+use Chatom\Attributes\Spi;
+use Chatom\Schema\Data\SchemaSpace;
+
+/**
+ * The compiled schema space (connection, table prefix, id strategy, table names) that stores a space's rows. An
+ * alias resolves to the space that owns its tables; null is the default space. Companion packages use it to place
+ * their own models in the right tables without reading core internals.
+ */
+#[Spi(kind: Spi::CALL, since: '1.0')]
+interface SchemaSpaceResolver
+{
+    public function resolve(?string $spaceId = null): SchemaSpace;
+}

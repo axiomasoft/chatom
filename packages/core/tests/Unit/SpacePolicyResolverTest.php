@@ -10,6 +10,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
 
 /**
@@ -49,23 +50,43 @@ function policyResolver(): SpacePolicyResolver
 }
 
 /**
- * A bare Channel carrying only its `space` discriminator (no DB row needed: the
- * resolver reads the attribute and constructs the policy, nothing more).
+ * A bare Channel of a per-space model class (no DB row needed: the resolver reads the space the model class
+ * declares and constructs the policy, nothing more).
  */
-function channelOnSpace(mixed $space): Channel
+function channelOnSpace(string $space): Channel
 {
-    $channel = new (config('chatom.models.channel'));
-    $channel->setAttribute('space', $space);
+    return new class($space) extends Channel
+    {
+        use HasChatomSpace;
 
-    return $channel;
+        protected string $chatomSpace = '';
+
+        protected string $chatomEntity = 'channels';
+
+        public function __construct(string $space = '')
+        {
+            parent::__construct();
+            $this->chatomSpace = $space;
+        }
+    };
 }
 
-function messageOnSpace(mixed $space): Message
+function messageOnSpace(string $space): Message
 {
-    $message = new (config('chatom.models.message'));
-    $message->setAttribute('space', $space);
+    return new class($space) extends Message
+    {
+        use HasChatomSpace;
 
-    return $message;
+        protected string $chatomSpace = '';
+
+        protected string $chatomEntity = 'messages';
+
+        public function __construct(string $space = '')
+        {
+            parent::__construct();
+            $this->chatomSpace = $space;
+        }
+    };
 }
 
 // ===========================================================================
@@ -84,7 +105,7 @@ function messageOnSpace(mixed $space): Message
 
 it('resolves the space override class for a channel whose space declared one', function (): void {
     registerPolicySpaces(
-        (new Space)->id('custom')->policies(['channel' => FixtureChannelPolicy::class]),
+        (new Space)->id('custom')->tablePrefix('chatom')->policies(['channel' => FixtureChannelPolicy::class]),
     );
 
     $policy = policyResolver()->forChannel(channelOnSpace('custom'));
@@ -95,7 +116,7 @@ it('resolves the space override class for a channel whose space declared one', f
 
 it('resolves the default ChannelPolicy for a registered space with no channel override', function (): void {
     registerPolicySpaces(
-        (new Space)->id('custom'),
+        (new Space)->id('custom')->tablePrefix('chatom'),
     );
 
     $policy = policyResolver()->forChannel(channelOnSpace('custom'));
@@ -111,35 +132,11 @@ it('throws when the channel space is not registered', function (): void {
         ->toThrow(UnknownSpaceException::class, 'Unknown chatom space [ghost].');
 });
 
-it('resolves the default ChannelPolicy when the channel space attribute is null', function (): void {
-    // null is not a string, so spaceOf() short-circuits to the default space even
-    // though a non-default space with an override exists in the registry.
-    registerPolicySpaces(
-        (new Space)->id('custom')->policies(['channel' => FixtureChannelPolicy::class]),
-    );
-
-    $policy = policyResolver()->forChannel(channelOnSpace(null));
-
-    expect($policy)->toBeInstanceOf(ChannelPolicy::class)
-        ->and($policy)->not->toBeInstanceOf(FixtureChannelPolicy::class);
-});
-
-it('resolves the default ChannelPolicy when the channel space attribute is not a string', function (): void {
-    registerPolicySpaces(
-        (new Space)->id('custom')->policies(['channel' => FixtureChannelPolicy::class]),
-    );
-
-    $policy = policyResolver()->forChannel(channelOnSpace(123));
-
-    expect($policy)->toBeInstanceOf(ChannelPolicy::class)
-        ->and($policy)->not->toBeInstanceOf(FixtureChannelPolicy::class);
-});
-
 it('honours a channel override only on its own space, default policy on the default space', function (): void {
     // The override is scoped to 'custom'; a model on the default space must keep
     // the default policy even though an override exists elsewhere (parity).
     registerPolicySpaces(
-        (new Space)->id('custom')->policies(['channel' => FixtureChannelPolicy::class]),
+        (new Space)->id('custom')->tablePrefix('chatom')->policies(['channel' => FixtureChannelPolicy::class]),
     );
 
     $resolver = policyResolver();
@@ -152,7 +149,7 @@ it('honours a channel override only on its own space, default policy on the defa
 it('ignores a message-only override when resolving the channel policy', function (): void {
     // A space that overrides ONLY 'message' must not affect forChannel().
     registerPolicySpaces(
-        (new Space)->id('custom')->policies(['message' => FixtureMessagePolicy::class]),
+        (new Space)->id('custom')->tablePrefix('chatom')->policies(['message' => FixtureMessagePolicy::class]),
     );
 
     $policy = policyResolver()->forChannel(channelOnSpace('custom'));
@@ -167,7 +164,7 @@ it('ignores a message-only override when resolving the channel policy', function
 
 it('resolves the space override class for a message whose space declared one', function (): void {
     registerPolicySpaces(
-        (new Space)->id('custom')->policies(['message' => FixtureMessagePolicy::class]),
+        (new Space)->id('custom')->tablePrefix('chatom')->policies(['message' => FixtureMessagePolicy::class]),
     );
 
     $policy = policyResolver()->forMessage(messageOnSpace('custom'));
@@ -178,7 +175,7 @@ it('resolves the space override class for a message whose space declared one', f
 
 it('resolves the default MessagePolicy for a registered space with no message override', function (): void {
     registerPolicySpaces(
-        (new Space)->id('custom'),
+        (new Space)->id('custom')->tablePrefix('chatom'),
     );
 
     $policy = policyResolver()->forMessage(messageOnSpace('custom'));
@@ -194,31 +191,9 @@ it('throws when the message space is not registered', function (): void {
         ->toThrow(UnknownSpaceException::class, 'Unknown chatom space [ghost].');
 });
 
-it('resolves the default MessagePolicy when the message space attribute is null', function (): void {
-    registerPolicySpaces(
-        (new Space)->id('custom')->policies(['message' => FixtureMessagePolicy::class]),
-    );
-
-    $policy = policyResolver()->forMessage(messageOnSpace(null));
-
-    expect($policy)->toBeInstanceOf(MessagePolicy::class)
-        ->and($policy)->not->toBeInstanceOf(FixtureMessagePolicy::class);
-});
-
-it('resolves the default MessagePolicy when the message space attribute is not a string', function (): void {
-    registerPolicySpaces(
-        (new Space)->id('custom')->policies(['message' => FixtureMessagePolicy::class]),
-    );
-
-    $policy = policyResolver()->forMessage(messageOnSpace(123));
-
-    expect($policy)->toBeInstanceOf(MessagePolicy::class)
-        ->and($policy)->not->toBeInstanceOf(FixtureMessagePolicy::class);
-});
-
 it('ignores a channel-only override when resolving the message policy', function (): void {
     registerPolicySpaces(
-        (new Space)->id('custom')->policies(['channel' => FixtureChannelPolicy::class]),
+        (new Space)->id('custom')->tablePrefix('chatom')->policies(['channel' => FixtureChannelPolicy::class]),
     );
 
     $policy = policyResolver()->forMessage(messageOnSpace('custom'));
@@ -229,7 +204,7 @@ it('ignores a channel-only override when resolving the message policy', function
 
 it('resolves both overrides independently when a space declares channel and message policies', function (): void {
     registerPolicySpaces(
-        (new Space)->id('custom')->policies([
+        (new Space)->id('custom')->tablePrefix('chatom')->policies([
             'channel' => FixtureChannelPolicy::class,
             'message' => FixtureMessagePolicy::class,
         ]),
@@ -249,7 +224,7 @@ it('resolves both overrides independently when a space declares channel and mess
 
 it('throws when a channel space override does not extend the default ChannelPolicy', function (): void {
     registerPolicySpaces(
-        (new Space)->id('custom')->policies(['channel' => ForeignChannelPolicy::class]),
+        (new Space)->id('custom')->tablePrefix('chatom')->policies(['channel' => ForeignChannelPolicy::class]),
     );
 
     expect(fn () => policyResolver()->forChannel(channelOnSpace('custom')))
@@ -261,7 +236,7 @@ it('throws when a channel space override does not extend the default ChannelPoli
 
 it('throws when a message space override does not extend the default MessagePolicy', function (): void {
     registerPolicySpaces(
-        (new Space)->id('custom')->policies(['message' => ForeignMessagePolicy::class]),
+        (new Space)->id('custom')->tablePrefix('chatom')->policies(['message' => ForeignMessagePolicy::class]),
     );
 
     expect(fn () => policyResolver()->forMessage(messageOnSpace('custom')))
@@ -273,7 +248,7 @@ it('throws when a message space override does not extend the default MessagePoli
 
 it('does not throw for a valid channel override that extends the default (control)', function (): void {
     registerPolicySpaces(
-        (new Space)->id('custom')->policies(['channel' => FixtureChannelPolicy::class]),
+        (new Space)->id('custom')->tablePrefix('chatom')->policies(['channel' => FixtureChannelPolicy::class]),
     );
 
     expect(policyResolver()->forChannel(channelOnSpace('custom')))
@@ -282,7 +257,7 @@ it('does not throw for a valid channel override that extends the default (contro
 
 it('does not throw for a valid message override that extends the default (control)', function (): void {
     registerPolicySpaces(
-        (new Space)->id('custom')->policies(['message' => FixtureMessagePolicy::class]),
+        (new Space)->id('custom')->tablePrefix('chatom')->policies(['message' => FixtureMessagePolicy::class]),
     );
 
     expect(policyResolver()->forMessage(messageOnSpace('custom')))

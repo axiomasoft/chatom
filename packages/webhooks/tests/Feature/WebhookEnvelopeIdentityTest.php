@@ -19,6 +19,7 @@ uses(RefreshDatabase::class);
 it('stages committed message revisions and positions for create, edit and delete webhooks', function (): void {
     Bus::fake();
     WebhookEndpoint::query()->create([
+        'space' => 'default',
         'url' => 'https://hooks.test/events',
         'events' => ['message.created', 'message.updated', 'message.deleted'],
         'signing_secret' => 'test-secret',

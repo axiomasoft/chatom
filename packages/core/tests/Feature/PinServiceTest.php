@@ -114,7 +114,7 @@ it('pins a message and returns the Pin row stamped with the actor', function ():
         ->and($pin->exists)->toBeTrue()
         ->and((string) $pin->channel_id)->toBe((string) $channel->getKey())
         ->and((string) $pin->message_id)->toBe((string) $message->getKey())
-        ->and((string) $pin->pinned_by)->toBe('72122ce9-6bfe-c66e-2396-d2e25225d70a')
+        ->and((string) $pin->pinned_by_id)->toBe('72122ce9-6bfe-c66e-2396-d2e25225d70a')
         ->and($pin->pinned_at)->not->toBeNull();
 });
 

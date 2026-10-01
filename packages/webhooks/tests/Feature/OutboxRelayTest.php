@@ -49,6 +49,7 @@ function relayOutbox(array $attributes = []): OutboxMessage
 function relayEndpoint(array $attributes = []): WebhookEndpoint
 {
     return WebhookEndpoint::query()->create(array_merge([
+        'space' => 'default',
         'url' => 'https://hooks.test/receive',
         'events' => ['message.created'],
         'signing_secret' => 'topsecret',

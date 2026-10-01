@@ -204,7 +204,7 @@ it('leaves broadcast delivery to the broadcasting package', function (): void {
     $spy = registerBroadcastSpyDriver();
 
     registerDriverSpaces(
-        (new Space)->id('realtime')->channelType('messaging')
+        (new Space)->id('realtime')->tablePrefix('chatom')->channelType('messaging')
             ->driver('broadcast', 'spy'),
     );
 
@@ -227,7 +227,7 @@ it('does NOT route the broadcast into the spy on the default space (parity)', fu
     $spy = registerBroadcastSpyDriver();
 
     registerDriverSpaces(
-        (new Space)->id('realtime')->channelType('messaging')
+        (new Space)->id('realtime')->tablePrefix('chatom')->channelType('messaging')
             ->driver('broadcast', 'spy'),
     );
 
@@ -250,7 +250,7 @@ it('falls back to the configured default broadcast driver when the space sets no
     $spy = registerBroadcastSpyDriver();
 
     registerDriverSpaces(
-        (new Space)->id('plain')->channelType('messaging'),
+        (new Space)->id('plain')->tablePrefix('chatom')->channelType('messaging'),
     );
 
     $sender = driverSender();
@@ -274,7 +274,7 @@ it('routes the offline push fan-out into the spy driver named by the space overr
     $spy = registerPushSpyDriver();
 
     registerDriverSpaces(
-        (new Space)->id('mobile')->channelType('messaging')
+        (new Space)->id('mobile')->tablePrefix('chatom')->channelType('messaging')
             ->driver('push', 'spy'),
     );
 
@@ -298,7 +298,7 @@ it('does NOT route the push into the spy on the default space (parity)', functio
     $spy = registerPushSpyDriver();
 
     registerDriverSpaces(
-        (new Space)->id('mobile')->channelType('messaging')
+        (new Space)->id('mobile')->tablePrefix('chatom')->channelType('messaging')
             ->driver('push', 'spy'),
     );
 
@@ -321,7 +321,7 @@ it('falls back to the configured default push driver when the space sets no over
     $spy = registerPushSpyDriver();
 
     registerDriverSpaces(
-        (new Space)->id('plain')->channelType('messaging'),
+        (new Space)->id('plain')->tablePrefix('chatom')->channelType('messaging'),
     );
 
     $sender = driverSender();

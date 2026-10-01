@@ -85,7 +85,7 @@ it('opens the send transaction on the space connection and shares it with atomic
     IsolatedSpaceDatabase::register('space_alpha');
 
     $space = (new Space)
-        ->id('alpha')
+        ->id('alpha')->tablePrefix('chatom')
         ->connection('space_alpha')
         ->channelType('messaging')
         ->models([
@@ -128,7 +128,7 @@ it('rolls back declared space writes when a post-persist pipe fails', function (
     IsolatedSpaceDatabase::register('space_alpha');
 
     $space = (new Space)
-        ->id('alpha')
+        ->id('alpha')->tablePrefix('chatom')
         ->connection('space_alpha')
         ->channelType('messaging')
         ->stage(StageDefinition::make('test.txn-boom')->for('message.send')->in(Phase::Project)->effects(Effects::Db)->handledBy(TxnBoomPipe::class))
@@ -159,7 +159,7 @@ it('binds after-commit callbacks to the space connection, not the default', func
     IsolatedSpaceDatabase::register('space_alpha');
 
     $space = (new Space)
-        ->id('alpha')
+        ->id('alpha')->tablePrefix('chatom')
         ->connection('space_alpha')
         ->channelType('messaging');
     txnBind($space);
@@ -183,7 +183,7 @@ it('cannot let a default-connection failure commit or roll back a custom-space t
     IsolatedSpaceDatabase::register('space_alpha');
 
     $space = (new Space)
-        ->id('alpha')
+        ->id('alpha')->tablePrefix('chatom')
         ->connection('space_alpha')
         ->channelType('messaging')
         ->models([

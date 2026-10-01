@@ -182,8 +182,6 @@ readonly class ReactionService
      */
     private function spaceOf(Message $message): string
     {
-        $space = $message->chatomSpaceId();
-
-        return $space;
+        return $message->chatomSpaceId();
     }
 }

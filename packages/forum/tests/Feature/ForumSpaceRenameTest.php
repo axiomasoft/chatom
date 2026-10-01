@@ -40,12 +40,12 @@ it('re-points the forum space provider id and table map to the config name', fun
 
     expect($space->getId())->toBe('community')
         ->and($space->channelTypeKey())->toBe(ForumServiceProvider::TYPE)
-        ->and($space->table('channels'))->toBe('community_channels')
-        ->and($space->table('members'))->toBe('community_members')
-        ->and($space->table('messages'))->toBe('community_messages')
-        ->and($space->table('reactions'))->toBe('community_reactions')
-        ->and($space->table('attachments'))->toBe('community_attachments')
-        ->and($space->table('mentions'))->toBe('community_mentions');
+        ->and($space->table('channels'))->toBe('chatom_community_channels')
+        ->and($space->table('members'))->toBe('chatom_community_members')
+        ->and($space->table('messages'))->toBe('chatom_community_messages')
+        ->and($space->table('reactions'))->toBe('chatom_community_reactions')
+        ->and($space->table('attachments'))->toBe('chatom_community_attachments')
+        ->and($space->table('mentions'))->toBe('chatom_community_mentions');
 });
 
 // ===========================================================================
@@ -54,15 +54,15 @@ it('re-points the forum space provider id and table map to the config name', fun
 
 it('re-points the concrete per-space models getTable() to the config name', function (): void {
     // Before the rename the models resolve the default forum_* names.
-    expect((new ForumMessage)->getTable())->toBe('forum_messages')
-        ->and((new ForumChannel)->getTable())->toBe('forum_channels');
+    expect((new ForumMessage)->getTable())->toBe('chatom_forum_messages')
+        ->and((new ForumChannel)->getTable())->toBe('chatom_forum_channels');
 
     RenamesForumSpace::to('community');
 
     // chatomSpaceName() reads config('chatom-forum.space'), so getTable() follows the rename —
     // a hardcoded 'forum' here would still resolve forum_messages and fail.
-    expect((new ForumMessage)->getTable())->toBe('community_messages')
-        ->and((new ForumChannel)->getTable())->toBe('community_channels');
+    expect((new ForumMessage)->getTable())->toBe('chatom_community_messages')
+        ->and((new ForumChannel)->getTable())->toBe('chatom_community_channels');
 });
 
 // ===========================================================================
@@ -74,10 +74,10 @@ it('builds the renamed space schema and persists a post round-trip into communit
 
     // The renamed conversational tables exist (built via SchemaFixtures, the exact
     // path the forum space migration takes) and carry the canonical space schema.
-    expect(Schema::hasTable('community_channels'))->toBeTrue()
-        ->and(Schema::hasTable('community_messages'))->toBeTrue()
-        ->and(Schema::hasColumn('community_messages', 'space'))->toBeTrue()
-        ->and(Schema::hasColumns('community_messages', ['channel_id', 'sender_id', 'reply_to_id']))->toBeTrue();
+    expect(Schema::hasTable('chatom_community_channels'))->toBeTrue()
+        ->and(Schema::hasTable('chatom_community_messages'))->toBeTrue()
+        ->and(Schema::hasColumn('chatom_community_messages', 'space'))->toBeFalse()
+        ->and(Schema::hasColumns('chatom_community_messages', ['channel_id', 'sender_id', 'reply_to_id']))->toBeTrue();
 
     // A concrete forum channel + post persist into the community_* schema, proving the
     // models write where config points — real isolation under the rename, not a string.
@@ -97,7 +97,7 @@ it('builds the renamed space schema and persists a post round-trip into communit
         'status' => 'sent',
     ]);
 
-    expect(ForumMessage::query()->getQuery()->from)->toBe('community_messages')
+    expect(ForumMessage::query()->getQuery()->from)->toBe('chatom_community_messages')
         ->and(ForumMessage::query()->whereKey($message->getKey())->exists())->toBeTrue()
         ->and((string) $channel->chatomSpaceId())->toBe('community')
         // Isolation holds under the rename: nothing leaks into the default chatom_* tables.

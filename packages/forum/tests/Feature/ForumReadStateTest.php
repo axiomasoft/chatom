@@ -313,12 +313,12 @@ it('keeps exactly one row per (member, channel) across two sequential reads (rac
         ->count())->toBe(1);
 
     // A second insert path is structurally impossible: the table's primary key is the
-    // composite (member_id, channel_id), so a duplicate watermark collides and updates.
+    // composite (member_type, member_id, channel_id), so a duplicate watermark collides and updates.
     $indexes = Schema::getIndexes((new ForumTopicUserState)->getTable());
     $primary = collect($indexes)->firstWhere('primary', true);
 
     expect($primary)->not->toBeNull()
-        ->and($primary['columns'])->toEqualCanonicalizing(['member_id', 'channel_id']);
+        ->and($primary['columns'])->toEqualCanonicalizing(['member_type', 'member_id', 'channel_id']);
 });
 
 it('clamps an over-large post_number to the topics latest post', function (): void {
@@ -641,12 +641,12 @@ it('is UNIQUE per (member, target): a second create updates rather than duplicat
     expect(ForumSubscription::query()->count())->toBe(1)
         ->and(ForumSubscription::query()->first()->level)->toBe(ForumSubscriptionLevel::Tracking);
 
-    // The DB constraint backing the upsert: unique (member_id, target_type, target_id).
+    // The DB constraint backing the upsert: unique (member_type, member_id, target_type, target_id).
     $indexes = Schema::getIndexes((new ForumSubscription)->getTable());
     $unique = collect($indexes)->first(
         fn (array $index): bool => $index['unique']
             && ! ($index['primary'] ?? false)
-            && collect($index['columns'])->sort()->values()->all() === ['member_id', 'target_id', 'target_type'],
+            && collect($index['columns'])->sort()->values()->all() === ['member_id', 'member_type', 'target_id', 'target_type'],
     );
 
     expect($unique)->not->toBeNull();

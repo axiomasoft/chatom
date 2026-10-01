@@ -24,6 +24,7 @@ it('rolls back the intent and every destination when the domain transaction abor
     Bus::fake();
 
     $endpoint = WebhookEndpoint::query()->create([
+        'space' => 'default',
         'url' => 'https://hooks.test/a',
         'events' => ['message.created'],
         'signing_secret' => 'topsecret',
@@ -57,6 +58,7 @@ it('does not insert a second intent when the same event id is staged again', fun
     Bus::fake();
 
     WebhookEndpoint::query()->create([
+        'space' => 'default',
         'url' => 'https://hooks.test/a',
         'events' => ['message.created'],
         'signing_secret' => 'topsecret',

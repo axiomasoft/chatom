@@ -93,7 +93,7 @@ it('keeps every explicit value passed to SendMessageInput', function (): void {
         ->and(($data->contributions['attachments'] ?? []))->toBe([$attachment])
         ->and($data->extraData)->toBe(['k' => 'v'])
         ->and($data->clientMessageId)->toBe('client-uuid')
-        ->and($data->mentions)->toBe(['u-2', '5'])
+        ->and($data->mentions)->toEqual([ActorRef::of('user', 'u-2'), ActorRef::of('user', '5')])
         ->and($data->silent)->toBeTrue();
 });
 

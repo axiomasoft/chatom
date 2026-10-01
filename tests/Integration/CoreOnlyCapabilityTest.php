@@ -51,7 +51,7 @@ afterEach(function (): void {
     (new SchemaFixtures)->rollback($space);
 });
 
-it('serves nonempty history without querying a missing attachments table (N11)', function (): void {
+it('serves nonempty history without querying the attachments table of a space with the feature off (N11)', function (): void {
     $prefix = coreOnlyPrefix();
     $space = (new Space)
         ->id('coreonly')
@@ -66,7 +66,8 @@ it('serves nonempty history without querying a missing attachments table (N11)',
     coreOnlyRegisterSpace($space);
     (new SchemaFixtures)->migrate($space);
 
-    expect(Schema::hasTable("{$prefix}_attachments"))->toBeFalse();
+    // Every space has the same schema whatever its features (D-P07-03): the table exists but is never queried.
+    expect(Schema::hasTable("{$prefix}_attachments"))->toBeTrue();
 
     $channel = CoreOnlyCapChannel::query()->create([
         'type' => 'messaging',

@@ -153,6 +153,17 @@ final class ConfigurationCompiler
                 $builder->feature('attachments', false);
             }
 
+            // An alias owns no tables of its own: it names the storage of its target, so it takes the target's prefix.
+            $aliasOf = $builder->aliasOfId();
+
+            if ($aliasOf !== null && $builder->tablePrefixValue() === null && ! $builder->hasOwnTables() && isset($builders[$aliasOf])) {
+                $inherited = $builders[$aliasOf]->tablePrefixValue() ?? ($aliasOf === 'default' ? 'chatom' : null);
+
+                if ($inherited !== null) {
+                    $builder->tablePrefix($inherited);
+                }
+            }
+
             $prefix = $builder->tablePrefixValue();
 
             if ($prefix !== null) {

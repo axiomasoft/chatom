@@ -2,21 +2,16 @@
 
 declare(strict_types=1);
 
-use Chatom\Configuration\Contracts\ConfigSection;
-use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Exceptions\FrozenDefinitionException;
-use Chatom\Configuration\Internal\Services\DefinitionsCache;
 use Chatom\Configuration\Internal\Services\DefinitionsCodec;
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
-use Chatom\Configuration\Internal\Services\SectionRegistrar;
 use Chatom\Operations\Exceptions\InvalidPipelineException;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\UnsafePipelineOverrides;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Schema\Internal\Services\ConnectionIdentity;
 use Chatom\Spaces\Space;
 
 use function Chatom\Tests\Unit\Operations\Pipeline\Support\compile;
@@ -69,35 +64,23 @@ it('round trips a populated graph and hydrates it without compiling unknown live
     // This duplicate declaration would fail the real compiler against the live catalog.
     // A successful load therefore proves hydration did not invoke PipelineCompiler.
     LegacyRegistration::stage(app(), plugins()[0]);
-    $sections = iterator_to_array(app()->tagged(SectionRegistrar::TAG), false);
-    $roots = [];
-    foreach ($sections as $section) {
-        $root = explode('.', $section->key())[0];
-        $roots[$root] ??= config($root, []);
-    }
-    $context = new CompileContext(
-        environment: app()->environment(),
-        defaultConnection: config('database.default'),
-        connections: array_keys(config('database.connections')),
-        userModelFallback: config('auth.providers.users.model'),
-        allowUnsafe: false,
-        providedFeatures: LegacyRegistration::providedFeatures(app()),
-        stages: LegacyRegistration::stages(app()),
-        connectionIdentities: array_map(
-            static fn (string $name): string => ConnectionIdentity::of($name, config("database.connections.{$name}")),
-            array_combine(array_keys(config('database.connections')), array_keys(config('database.connections'))),
-        ),
-        connectionPrefixes: array_map(static fn (array $connection): string => (string) ($connection['prefix'] ?? ''), config('database.connections')),
-    );
-    $fingerprint = DefinitionsCache::fingerprint($roots, array_map(static fn (ConfigSection $section): string => $section::class, $sections), $context);
     $loader = app(DefinitionsLoader::class);
+    // The loader's own cache identity (config roots, sections, context and schema component inputs); prepare() is private.
+    $fingerprint = (new ReflectionMethod($loader, 'prepare'))->invoke($loader)[4];
     $loader->cache()->write($definitions, $fingerprint);
     expect($loader->load()->pipelines->describe())->toBe($pipelines->describe());
     app()->instance(RuntimeDefinitions::class, $loader->load());
-    $this->artisan('chatom:pipelines message.send')->expectsOutput($pipelines->describe()[0])->assertExitCode(0);
 
-    LegacyRegistration::stage(app(), plugins()[1]);
-    expect(fn () => $loader->load())->toThrow(InvalidPipelineException::class);
+    try {
+        $this->artisan('chatom:pipelines message.send')->expectsOutput($pipelines->describe()[0])->assertExitCode(0);
+
+        LegacyRegistration::stage(app(), plugins()[1]);
+        expect(fn () => $loader->load())->toThrow(InvalidPipelineException::class);
+    } finally {
+        // The Testbench teardown rolls the chatom migrations back from the live definitions.
+        app()->instance(RuntimeDefinitions::class, $original);
+        $loader->cache()->clear();
+    }
 });
 
 it('never reads or writes a cache with bound unsafe overrides', function (): void {

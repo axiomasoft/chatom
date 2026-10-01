@@ -308,7 +308,7 @@ it('persists a stored trust level and reads it back through the ForumTrust servi
     $trust = app(ForumTrust::class);
 
     // A member with no row inherits the config default (100).
-    expect($trust->levelFor('6e854442-cd2a-940c-9e95-941dce4ad598'))->toBe(100);
+    expect($trust->levelFor(ActorRef::of('user', '6e854442-cd2a-940c-9e95-941dce4ad598')))->toBe(100);
 
     $band = $store->setLevel(memberId: ActorRef::of('user', '717982dd-6ff5-72fd-8e4c-2d9ceb205148'), level: 3);
 
@@ -318,13 +318,13 @@ it('persists a stored trust level and reads it back through the ForumTrust servi
         ->and(ForumMemberTrust::query()->count())->toBe(1);
 
     // levelFor now returns the STORED level, overriding the default baseline.
-    expect($trust->levelFor('717982dd-6ff5-72fd-8e4c-2d9ceb205148'))->toBe(3);
+    expect($trust->levelFor(ActorRef::of('user', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')))->toBe(3);
 
     // isAtLeast compares against the effective level.
-    expect($trust->isAtLeast('717982dd-6ff5-72fd-8e4c-2d9ceb205148', 3))->toBeTrue()
-        ->and($trust->isAtLeast('717982dd-6ff5-72fd-8e4c-2d9ceb205148', 4))->toBeFalse()
-        ->and($trust->isAtLeast('6e854442-cd2a-940c-9e95-941dce4ad598', 100))->toBeTrue()
-        ->and($trust->isAtLeast('6e854442-cd2a-940c-9e95-941dce4ad598', 101))->toBeFalse();
+    expect($trust->isAtLeast(ActorRef::of('user', '717982dd-6ff5-72fd-8e4c-2d9ceb205148'), 3))->toBeTrue()
+        ->and($trust->isAtLeast(ActorRef::of('user', '717982dd-6ff5-72fd-8e4c-2d9ceb205148'), 4))->toBeFalse()
+        ->and($trust->isAtLeast(ActorRef::of('user', '6e854442-cd2a-940c-9e95-941dce4ad598'), 100))->toBeTrue()
+        ->and($trust->isAtLeast(ActorRef::of('user', '6e854442-cd2a-940c-9e95-941dce4ad598'), 101))->toBeFalse();
 });
 
 it('upserts the same single band row on a subsequent setLevel', function (): void {
@@ -334,15 +334,15 @@ it('upserts the same single band row on a subsequent setLevel', function (): voi
     $store->setLevel(memberId: ActorRef::of('user', '717982dd-6ff5-72fd-8e4c-2d9ceb205148'), level: 42);
 
     expect(ForumMemberTrust::query()->count())->toBe(1)
-        ->and(app(ForumTrust::class)->levelFor('717982dd-6ff5-72fd-8e4c-2d9ceb205148'))->toBe(42);
+        ->and(app(ForumTrust::class)->levelFor(ActorRef::of('user', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')))->toBe(42);
 });
 
 it('honours a lowered config default_trust_level for an unseeded member', function (): void {
     ChatomConfig::set('chatom-forum.moderation.default_trust_level', 5);
 
     // No stored row -> the (now lowered) config default is the effective level.
-    expect(app(ForumTrust::class)->levelFor('a5fb0410-eb16-fb91-68d0-b98370c7eecd'))->toBe(5)
-        ->and(app(ForumTrust::class)->isAtLeast('a5fb0410-eb16-fb91-68d0-b98370c7eecd', 10))->toBeFalse();
+    expect(app(ForumTrust::class)->levelFor(ActorRef::of('user', 'a5fb0410-eb16-fb91-68d0-b98370c7eecd')))->toBe(5)
+        ->and(app(ForumTrust::class)->isAtLeast(ActorRef::of('user', 'a5fb0410-eb16-fb91-68d0-b98370c7eecd'), 10))->toBeFalse();
 });
 
 // ===========================================================================

@@ -2,12 +2,6 @@
   "schema": "chatom-core-residue/v1",
   "entries": [
     {
-      "path": "packages/core/src/Configuration/Internal/Sections/StorageSection.php",
-      "pattern": "~^'webhook_deliveries' => 'chatom_webhook_deliveries',$~",
-      "max": 1,
-      "owner": "PLAN3.P08.2"
-    },
-    {
       "path": "packages/core/src/Capabilities/Enums/Capability.php",
       "pattern": "~^(?:case Attachments \\= 'attachments';)$~",
       "max": 1,

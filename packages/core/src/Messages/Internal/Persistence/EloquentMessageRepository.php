@@ -82,7 +82,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         return $this->query(space: $space)->newQuery()
             ->where('channel_id', $channelId)
             ->where('client_message_id', $clientMessageId)
-            ->when($senderId !== null, fn ($query) => $query->where('sender_type', $senderId->type)->where('sender_id', $senderId->id))
+            ->when($senderId instanceof ActorRef, fn ($query) => $query->where('sender_type', $senderId->type)->where('sender_id', $senderId->id))
             ->first();
     }
 

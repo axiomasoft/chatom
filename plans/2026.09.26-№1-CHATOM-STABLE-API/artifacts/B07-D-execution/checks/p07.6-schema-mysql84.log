@@ -1,0 +1,127 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1790851489_144805_22918_test","actual_database":"chatom_1790851489_144805_22918_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Integration\Schema\PartialFailureTest
+  ✓ it refuses repair of the half-built step and migrates again after t… 4.39s  
+  ✓ it leaves a predictable state when a step fails after creating its…  4.51s  
+
+   PASS  Tests\Integration\Schema\RepairProofTest
+  ✓ it records the journal row of a step whose provable objects all mat… 4.67s  
+  ✓ it refuses a column whose length differs and writes nothing          4.51s  
+
+   PASS  Tests\Integration\Schema\FreshUpgradedTest
+  ✓ it gives the same schema when everything is installed at once and…  15.86s  
+
+   PASS  Tests\Integration\Schema\RepairTest
+  ✓ it refuses an unknown step                                           4.58s  
+  ✓ it refuses with the differences and leaves the journal untouched wh… 4.35s  
+  ✓ it refuses to record a step that is already in the journal           3.95s  
+  ✓ it refuses a step with unverified shapes (primary key modifiers) ev… 4.23s  
+  ✓ it never creates or alters an object while refusing                  4.03s  
+
+   PASS  Tests\Arch\SchemaJsonColumnsTest
+  ✓ it allows JSON columns only from the documented allowlist            3.59s  
+  ✓ it flags a JSON column outside the allowlist in the negative fixtur… 3.38s  
+
+   WARN  Tests\Integration\Schema\DoctorCapabilitiesTest
+  ✓ it detects a CHECK that kept its name but changed its expression     3.97s  
+  ✓ it detects a foreign key that kept its name but changed ON DELETE    4.22s  
+  - it never treats a PostgreSQL deferrable foreign key as proven → def… 3.99s  
+  ✓ it starts from a schema with no finding for the provable tables      3.73s  
+  ✓ it detects a decimal scale that changed                              4.16s  
+  ✓ it detects a timestamp precision that changed                        3.91s  
+  ✓ it detects a varchar length that changed                             3.77s  
+  ✓ it detects a foreign key that kept its name but changed ON UPDATE    3.79s  
+
+   PASS  Tests\Integration\Schema\SpaceSchemaRulesTest
+  ✓ it rejects a fluent index                                            3.68s  
+  ✓ it rejects a foreign key whose columns lead no index                 3.62s  
+  ✓ it rejects a foreign key to a table outside the dependencies         3.58s  
+  ✓ it rejects a table the component does not own                        3.46s  
+  ✓ it rejects an unnamed index                                          3.85s  
+  ✓ it truncates a long index name to 63 bytes with an 8-hex suffix      3.61s  
+  ✓ it rejects a CHECK literal outside the allowed alphabet              3.58s  
+
+   PASS  Tests\Integration\Schema\TwoSpaceMatrixTest
+  ✓ it M8: a failing step of space B leaves space A intact and a retry…  4.05s  
+  ✓ it M4: uuid and bigint spaces use their key types and keep their fo… 6.86s  
+  ✓ it M1: two spaces in one database migrate independently and stay is… 6.76s  
+  ✓ it M2: different connections with the same table prefix do not coll… 5.32s  
+  ✓ it M5: spaces with different features have the same schema           6.30s  
+  ✓ it M3: a prefixed space with its own models stores a titled channel… 5.94s  
+  ✓ it M7: a queued job restores a prefixed-space model with its space…  5.32s  
+  ✓ it M6: a component added later gives the same schema as installing…  6.15s  
+
+   PASS  Tests\Integration\Schema\BaselineDumpTest
+  ✓ it matches the accepted baseline dump including overrides and conne… 3.63s  
+
+   PASS  Tests\Integration\Schema\UninstallTest
+  ✓ it refuses to uninstall the core while a real dependent component i… 9.04s  
+  ✓ it uninstalls the core last: its steps go down in reverse order onc… 9.34s  
+  ✓ it removes the tables of a real component without leftovers and re… 39.93s  
+  ✓ it removes the tables of a real component without leftovers and re… 26.63s  
+  ✓ it removes the tables of a real component without leftovers and re… 30.06s  
+  ✓ it removes the tables of a real component without leftovers and re… 25.60s  
+  ✓ it refuses to uninstall a component an applied component depends o… 15.80s  
+  ✓ it succeeds with nothing to do for a component without applied step… 8.32s  
+  ✓ it drops only the tables of the component and forgets its journal r… 8.82s  
+  ✓ it refuses without --force when the run is not interactive           8.52s  
+  ✓ it removes the audit table of the default space and restores it wi… 16.60s  
+
+   PASS  Tests\Integration\Schema\DriftTest
+  ✓ it reports the drift of the recorded space definition               11.81s  
+  ✓ it refuses to accept the definition while unverified shapes remain… 12.01s  
+  ✓ it refuses to accept the definition while a structural difference…  11.22s  
+
+   PASS  Tests\Integration\Schema\SchemaStatusCommandTest
+  ✓ it reports a table dropped by hand as missing-object                11.16s  
+  ✓ it reports a deleted file as applied-without-file and a stray chat… 10.78s  
+  ✓ it reports a table created by hand under a pending step as unexpec… 11.45s  
+  ✓ it reports missing files until sync, then pending, then applied     10.53s  
+
+   PASS  Tests\Integration\Schema\DoctorCleanTest
+  ✓ it reports no structural finding after a clean migrate on any driv… 11.69s  
+  ✓ it never reports findings=0 for a space with a primary key until i… 12.88s  
+  ✓ it treats a column attribute outside the known set as unverified    11.34s  
+  ✓ it is read-only                                                     11.66s  
+  ✓ it proves the provable table clean (no finding for it, none unveri… 13.82s  
+
+   PASS  Tests\Integration\Schema\SchemaSyncCommandTest
+  ✓ it limits the work to one space                                     10.40s  
+  ✓ it has nothing to write while no schema component is registered     10.23s  
+  ✓ it fails the check before writing and passes after                  13.78s  
+  ✓ it reports a changed file as a conflict and leaves it alone          9.66s  
+
+   PASS  Tests\Integration\Schema\BaselineDdlTest
+  ✓ it produces the frozen baseline DDL with ('pgsql')                   9.50s  
+  ✓ it produces the frozen baseline DDL with ('sqlite')                 10.31s  
+  ✓ it produces the frozen baseline DDL with ('mysql')                  15.80s  
+
+   PASS  Tests\Integration\Schema\StepMigrationTest
+  ✓ it writes thin files whose content is the pure rendering of the ste… 8.32s  
+  ✓ it is idempotent                                                     8.84s  
+  ✓ it migrates in name order into the space connection and the single… 10.35s  
+  ✓ it reports every file present after a write and never overwrites    11.67s  
+  ✓ it refuses a later step when the space definition drifted           11.79s  
+  ✓ it refuses a space that is not compiled                             10.02s  
+  ✓ it rolls every step back                                            11.62s  
+  ✓ it refuses a step whose objects exist without a journal row         11.14s  
+  ✓ it reads the compiled schema through the container                  11.20s  
+  ✓ it refuses a later step before the space_state step ran             10.52s  
+
+   PASS  Tests\Integration\Schema\DoctorNegativeControlsTest
+  ✓ it reports column-nullable when a column changes nullability        11.52s  
+  ✓ it reports unexpected-column for a column no step created           11.77s  
+  ✓ it reports column-type when a column type changes                   11.89s  
+  ✓ it reports unexpected-table for a table named like the space that…  11.71s  
+  ✓ it reports space-drift when the recorded definition no longer matc… 11.96s  
+  ✓ it reports missing-object when a CHECK constraint is dropped by ha… 11.23s  
+  ✓ it reports missing-index when an index is dropped by hand           11.75s  
+  ✓ it reports missing-table for a dropped table                        11.71s  
+
+   PASS  Tests\Integration\Schema\FreshMigrationOrderTest
+  ✓ it orders default baseline files before the forum companion steps   10.81s  
+
+  Tests:    1 skipped, 84 passed (266 assertions)
+  Duration: 797.96s
+  Random Order Seed: 1790851530
+

@@ -88,7 +88,7 @@ function scopeChannelService(): ChannelService
 
 it('rejects creating a channel of a type outside the space scope', function (): void {
     registerScopeSpaces(
-        (new Space)->id('scoped')->channelType('messaging')
+        (new Space)->id('scoped')->tablePrefix('chatom')->channelType('messaging')
             ->channelTypes(['messaging']),
     );
 
@@ -104,7 +104,7 @@ it('rejects creating a channel of a type outside the space scope', function (): 
 
 it('does not persist anything when the scope rejects the type (guard precedes the txn)', function (): void {
     registerScopeSpaces(
-        (new Space)->id('scoped')->channelType('messaging')
+        (new Space)->id('scoped')->tablePrefix('chatom')->channelType('messaging')
             ->channelTypes(['messaging']),
     );
 
@@ -123,7 +123,7 @@ it('does not persist anything when the scope rejects the type (guard precedes th
 
 it('creates a channel whose type IS within the space scope', function (): void {
     registerScopeSpaces(
-        (new Space)->id('scoped')->channelType('messaging')
+        (new Space)->id('scoped')->tablePrefix('chatom')->channelType('messaging')
             ->channelTypes(['messaging']),
     );
 
@@ -140,7 +140,7 @@ it('creates a channel whose type IS within the space scope', function (): void {
 
 it('allows every type a multi-type scope lists', function (string $type): void {
     registerScopeSpaces(
-        (new Space)->id('multi')->channelType('messaging')
+        (new Space)->id('multi')->tablePrefix('chatom')->channelType('messaging')
             ->channelTypes(['messaging', 'team']),
     );
 
@@ -165,7 +165,7 @@ it('creates any valid type on a space without a channel-type scope (parity)', fu
     // No channelTypes() call => allowedChannelTypes() is null => the guard is a
     // no-op and behaviour is identical to before Pc.
     registerScopeSpaces(
-        (new Space)->id('open')->channelType('messaging'),
+        (new Space)->id('open')->tablePrefix('chatom')->channelType('messaging'),
     );
 
     $channel = scopeChannelService()->create(new CreateChannelInput(
@@ -204,7 +204,7 @@ it('lets direct() create a DM on a scoped space even when the scope omits direct
     // an InvalidChannelTypeException. The space is uuid7-keyed (no idStrategy), so
     // direct() is supported.
     registerScopeSpaces(
-        (new Space)->id('scoped')->channelType('messaging')
+        (new Space)->id('scoped')->tablePrefix('chatom')->channelType('messaging')
             ->channelTypes(['messaging']),
     );
 

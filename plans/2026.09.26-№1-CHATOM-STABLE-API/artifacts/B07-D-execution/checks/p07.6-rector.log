@@ -1,0 +1,194 @@
+> vendor/bin/rector process --dry-run
+
+10 files with changes
+=====================
+
+1) packages/core/src/Authorization/Internal/Policies/MessagePolicy.php:98
+
+    ---------- begin diff ----------
+@@ Line 98 @@
+
+     private function spaceOf(Message $message): string
+     {
+-        $space = $message->chatomSpaceId();
+-
+-        return $space;
++        return $message->chatomSpaceId();
+     }
+ }
+    ----------- end diff -----------
+
+Applied rules:
+ * SimplifyUselessVariableRector
+
+
+2) packages/core/src/Channels/Internal/Services/ChannelService.php:410
+
+    ---------- begin diff ----------
+@@ Line 410 @@
+      */
+     private function spaceOf(Channel $channel): string
+     {
+-        $space = $channel->chatomSpaceId();
+-
+-        return $space;
++        return $channel->chatomSpaceId();
+     }
+ }
+    ----------- end diff -----------
+
+Applied rules:
+ * SimplifyUselessVariableRector
+
+
+3) packages/core/src/Members/Internal/Views/MemberViewMapper.php:14
+
+    ---------- begin diff ----------
+@@ Line 14 @@
+
+ final readonly class MemberViewMapper
+ {
+-    public function __construct() {}
+-
+     public function map(ChannelMember $member): MemberView
+     {
+         $lastRead = $member->getAttribute('last_read_message_id');
+    ----------- end diff -----------
+
+Applied rules:
+ * RemoveEmptyClassMethodRector
+
+
+4) packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php:82
+
+    ---------- begin diff ----------
+@@ Line 82 @@
+         return $this->query(space: $space)->newQuery()
+             ->where('channel_id', $channelId)
+             ->where('client_message_id', $clientMessageId)
+-            ->when($senderId !== null, fn ($query) => $query->where('sender_type', $senderId->type)->where('sender_id', $senderId->id))
++            ->when($senderId instanceof \Chatom\Actors\Data\ActorRef, fn ($query) => $query->where('sender_type', $senderId->type)->where('sender_id', $senderId->id))
+             ->first();
+     }
+    ----------- end diff -----------
+
+Applied rules:
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+5) packages/core/src/Messages/Internal/Services/MessageService.php:190
+
+    ---------- begin diff ----------
+@@ Line 190 @@
+      */
+     private function spaceOf(Message $message): string
+     {
+-        $space = $message->chatomSpaceId();
+-
+-        return $space;
++        return $message->chatomSpaceId();
+     }
+
+     private function finishMessageMutation(Message $message, MessageTransitionResult $result): Message
+    ----------- end diff -----------
+
+Applied rules:
+ * SimplifyUselessVariableRector
+
+
+6) packages/core/src/Pins/Internal/Services/PinService.php:204
+
+    ---------- begin diff ----------
+@@ Line 204 @@
+      */
+     private function spaceOf(Channel|Message $model): string
+     {
+-        $space = $model->chatomSpaceId();
+-
+-        return $space;
++        return $model->chatomSpaceId();
+     }
+ }
+    ----------- end diff -----------
+
+Applied rules:
+ * SimplifyUselessVariableRector
+
+
+7) packages/core/src/Reactions/Internal/Services/ReactionService.php:182
+
+    ---------- begin diff ----------
+@@ Line 182 @@
+      */
+     private function spaceOf(Message $message): string
+     {
+-        $space = $message->chatomSpaceId();
+-
+-        return $space;
++        return $message->chatomSpaceId();
+     }
+ }
+    ----------- end diff -----------
+
+Applied rules:
+ * SimplifyUselessVariableRector
+
+
+8) packages/core/src/Reactions/Internal/Views/ReactionEntryViewMapper.php:13
+
+    ---------- begin diff ----------
+@@ Line 13 @@
+
+ final readonly class ReactionEntryViewMapper
+ {
+-    public function __construct() {}
+-
+     public function map(Reaction $reaction): ReactionEntryView
+     {
+         $createdAt = $reaction->getAttribute('created_at');
+    ----------- end diff -----------
+
+Applied rules:
+ * RemoveEmptyClassMethodRector
+
+
+9) packages/core/src/ReadState/Internal/Services/ReadReceiptService.php:149
+
+    ---------- begin diff ----------
+@@ Line 149 @@
+
+     private function spaceOf(Channel $channel): string
+     {
+-        $space = $channel->chatomSpaceId();
+-
+-        return $space;
++        return $channel->chatomSpaceId();
+     }
+ }
+    ----------- end diff -----------
+
+Applied rules:
+ * SimplifyUselessVariableRector
+
+
+10) packages/core/src/Schema/Internal/Steps/V1/CreateSpaceState.php:29
+
+    ---------- begin diff ----------
+@@ Line 29 @@
+         $row = $schema->stateRow();
+         $table = $schema->table('space_state');
+         $schema->backfill(static function (Connection $database) use ($row, $table): void {
+-            $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
++            $now = new DateTimeImmutable('now', new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+             $database->table($table)->insert([...$row, 'created_at' => $now, 'updated_at' => $now]);
+         });
+     }
+    ----------- end diff -----------
+
+Applied rules:
+ * NewMethodCallWithoutParenthesesRector
+
+
+ [OK] 10 files would have been changed (dry-run) by Rector                      
+
+Script vendor/bin/rector process --dry-run handling the refactor:check event returned with error code 2

@@ -281,7 +281,7 @@ final class MakeSpaceCommand extends Command
 
         return $id !== null && $id !== ''
             ? $id
-            : $this->ids->default;
+            : $this->ids->default->value;
     }
 
     private function printNextSteps(string $studly, string $id): void

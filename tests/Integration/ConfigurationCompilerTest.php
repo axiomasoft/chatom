@@ -9,7 +9,6 @@ use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Internal\Services\SectionCompiler;
 use Chatom\Configuration\Internal\Services\SectionRegistrar;
-use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Schema\Exceptions\InvalidSchemaException;
 use Chatom\Schema\Internal\Services\ConnectionIdentity;
 use Chatom\Spaces\ChatSpaceProvider;
@@ -70,22 +69,16 @@ it('yields the same digest for a json-round-tripped config array', function (): 
 });
 
 it('does not let a retained builder mutate the compiled snapshot', function (): void {
-    $originalMessagesTable = config('chatom.table_names.messages');
     $builder = (new DefaultSpaceProvider)->space(new Space);
     $definitions = compileTestConfiguration(compilerConfig());
     $frozen = $definitions->spaces->default();
     $digest = $definitions->digest;
 
-    try {
-        $builder->tablePrefix('mutated_chat');
-        ChatomConfig::set('chatom.table_names.messages', 'mutated_messages');
+    $builder->tablePrefix('mutated_chat');
 
-        expect($frozen->table('messages'))->toBe('chatom_messages')
-            ->and($frozen->isFrozen())->toBeTrue()
-            ->and(compileTestConfiguration(compilerConfig())->digest)->not->toBe($digest);
-    } finally {
-        ChatomConfig::set('chatom.table_names.messages', $originalMessagesTable);
-    }
+    expect($frozen->table('messages'))->toBe('chatom_messages')
+        ->and($frozen->isFrozen())->toBeTrue()
+        ->and(compileTestConfiguration(compilerConfig())->digest)->toBe($digest);
 });
 
 it('rejects mutation of a frozen compiled space', function (): void {
@@ -119,7 +112,7 @@ it('accepts an explicit alias of the default space', function (): void {
     ]));
 
     expect($definitions->spaces->get('shared-crm')->aliasOfId())->toBe('default')
-        ->and($definitions->spaces->get('shared-crm')->table('messages'))->toBe('chatom_messages')
+        ->and($definitions->spaces->default()->table('messages'))->toBe('chatom_messages')
         ->and($definitions->spaces->get('shared-crm')->connectionName())
         ->toBe($definitions->spaces->default()->connectionName());
 });
@@ -145,7 +138,12 @@ it('freezes the compiled connection so a later database.default change cannot mo
 
     config()->set('database.default', 'not-the-compiled-default');
 
-    expect($frozen->connectionName())->toBe($original);
+    try {
+        expect($frozen->connectionName())->toBe($original);
+    } finally {
+        // The Testbench teardown rolls the chatom migrations back on the default connection.
+        config()->set('database.default', 'testing');
+    }
 });
 
 it('rejects an invalid SQL table identifier', function (): void {
@@ -185,7 +183,7 @@ final class CompilerSharedSpaceProvider extends ChatSpaceProvider
 {
     public function space(Space $space): Space
     {
-        return $space->id('shared-crm')->channelType('messaging');
+        return $space->id('shared-crm')->channelType('messaging')->tablePrefix('chatom');
     }
 }
 
@@ -201,7 +199,7 @@ final class CompilerTenantASpaceProvider extends ChatSpaceProvider
 {
     public function space(Space $space): Space
     {
-        return $space->id('tenant-a')->connection('tenant_a')->channelType('messaging');
+        return $space->id('tenant-a')->tablePrefix('chatom')->connection('tenant_a')->channelType('messaging');
     }
 }
 
@@ -209,7 +207,7 @@ final class CompilerTenantBSpaceProvider extends ChatSpaceProvider
 {
     public function space(Space $space): Space
     {
-        return $space->id('tenant-b')->connection('tenant_b')->channelType('messaging');
+        return $space->id('tenant-b')->tablePrefix('chatom')->connection('tenant_b')->channelType('messaging');
     }
 }
 

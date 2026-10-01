@@ -153,7 +153,7 @@ it('keeps overlapping ids on two named connections physically isolated', functio
     IsolatedSpaceDatabase::register('space_beta');
 
     $alpha = (new Space)
-        ->id('alpha')
+        ->id('alpha')->tablePrefix('chatom')
         ->connection('space_alpha')
         ->channelType('messaging')
         ->models([
@@ -163,7 +163,7 @@ it('keeps overlapping ids on two named connections physically isolated', functio
             'attachment' => IsolationAlphaAttachment::class,
         ]);
     $beta = (new Space)
-        ->id('beta')
+        ->id('beta')->tablePrefix('chatom')
         ->connection('space_beta')
         ->channelType('messaging')
         ->models([
@@ -218,8 +218,8 @@ it('does not create tables on another named connection', function (): void {
     IsolatedSpaceDatabase::register('space_alpha');
     IsolatedSpaceDatabase::register('space_beta');
 
-    $alpha = (new Space)->id('alpha')->connection('space_alpha')->channelType('messaging');
-    $beta = (new Space)->id('beta')->connection('space_beta')->channelType('messaging');
+    $alpha = (new Space)->id('alpha')->tablePrefix('chatom')->connection('space_alpha')->channelType('messaging');
+    $beta = (new Space)->id('beta')->tablePrefix('chatom')->connection('space_beta')->channelType('messaging');
     $registry = isolationBindSpaces($alpha, $beta);
     $alpha = $registry->get('alpha');
 
@@ -230,7 +230,7 @@ it('does not create tables on another named connection', function (): void {
 });
 
 it('fails closed when the named connection is not declared', function (): void {
-    $space = (new Space)->id('ghost')->connection('missing_tenant')->channelType('messaging');
+    $space = (new Space)->id('ghost')->tablePrefix('chatom')->connection('missing_tenant')->channelType('messaging');
     $registry = new SpaceRegistry;
     $registry = spaceRegistryFixture($registry, (new Space)->id('default')->channelType('messaging'));
     $registry = spaceRegistryFixture($registry, $space);
@@ -244,7 +244,7 @@ it('lets an explicit alias share the named connection and channel rows', functio
     IsolatedSpaceDatabase::register('space_alpha');
 
     $alpha = (new Space)
-        ->id('alpha')
+        ->id('alpha')->tablePrefix('chatom')
         ->connection('space_alpha')
         ->channelType('messaging')
         ->models([
@@ -254,7 +254,7 @@ it('lets an explicit alias share the named connection and channel rows', functio
             'attachment' => IsolationAlphaAttachment::class,
         ]);
     $alias = (new Space)
-        ->id('crm-alias')
+        ->id('crm-alias')->tablePrefix('chatom')
         ->aliasOf('alpha')
         ->connection('space_alpha')
         ->channelType('messaging')
@@ -292,7 +292,7 @@ it('rejects a model that would write on a different connection than the space', 
     IsolatedSpaceDatabase::register('space_alpha');
 
     $space = (new Space)
-        ->id('alpha')
+        ->id('alpha')->tablePrefix('chatom')
         ->connection('space_alpha')
         ->channelType('messaging')
         ->models([

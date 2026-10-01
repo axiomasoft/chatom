@@ -175,7 +175,6 @@
         ],
         "commands": [
             "chatom:attachments:sweep",
-            "chatom:backfill-message-positions",
             "chatom:doctor",
             "chatom:forum:rerank",
             "chatom:install",

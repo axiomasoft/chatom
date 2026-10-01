@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
@@ -363,12 +364,15 @@ it('parses @-mentions from the body into the command, merging caller mentions', 
     $pipe->handle($operation);
     $captured = $operation->command();
 
+    // Mentions are typed actor references; the caller's and the parsed ones merge and de-duplicate.
+    $ids = array_map(static fn (ActorRef $mention): string => $mention->id, $captured->mentions);
+
     expect($captured)->toBeInstanceOf(SendMessageInput::class)
-        ->and($captured->mentions)->toContain('preset')
-        ->and($captured->mentions)->toContain('alice')
-        ->and($captured->mentions)->toContain('bob_42')
+        ->and($ids)->toContain('preset')
+        ->and($ids)->toContain('alice')
+        ->and($ids)->toContain('bob_42')
         // de-duplicated despite the repeated @alice
-        ->and(array_count_values(array_map('strval', $captured->mentions))['alice'])->toBe(1);
+        ->and(array_count_values($ids)['alice'])->toBe(1);
 });
 
 // ---------------------------------------------------------------------------

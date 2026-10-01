@@ -98,8 +98,6 @@ readonly class MessagePolicy
 
     private function spaceOf(Message $message): string
     {
-        $space = $message->chatomSpaceId();
-
-        return $space;
+        return $message->chatomSpaceId();
     }
 }

@@ -1,0 +1,280 @@
+path	line	package	final_name	kind	detail	item
+packages/attachments/src/Exceptions/AttachmentsDisabledException.php	23	attachments	(tree=final)	write-or-array-key	'Attachments are disabled for this space.', ['space' => $space]);	P07.4
+packages/core/src/Channels/Internal/Data/ChannelTransitionInput.php	17	core	(tree=final)	property-read-other	return $this->space;	P07.3
+packages/core/src/Channels/Internal/Data/CreateChannelInput.php	34	core	(tree=final)	property-read-other	return $this->space;	P07.3
+packages/core/src/Channels/Internal/Data/OpenDirectInput.php	16	core	(tree=final)	property-read-other	return $this->space;	P07.3
+packages/core/src/Channels/Internal/Http/Requests/CreateChannelRequest.php	28	core	(tree=final)	write-or-array-key	'space' => ['sometimes', 'nullable', 'string'],	P07.3
+packages/core/src/Channels/Internal/Persistence/EloquentChannelRepository.php	425	core	(tree=final)	property-read-other	$member = $this->member(space: $context->space)->newQuery()->create([	P07.3
+packages/core/src/Channels/Internal/Persistence/EloquentChannelRepository.php	584	core	(tree=final)	property-read-other	$active = $this->member(space: $context->space)->newQuery()	P07.3
+packages/core/src/Channels/Internal/Persistence/EloquentChannelRepository.php	594	core	(tree=final)	property-read-other	return $this->member(space: $context->space)->newQuery()	P07.3
+packages/core/src/Channels/Internal/Pipeline/AuthorizeChannelMutation.php	23	core	(tree=final)	property-read-other	$channel = $context->has(LockedChannelTransition::class) ? $context->get(LockedChannelTransition::class)->channel : $this->channels->findIncludingTrashed(id: $input->channelId, space: $input->space);	P07.3
+packages/core/src/Channels/Internal/Pipeline/ChannelMutations.php	53	core	(tree=final)	property-read-other	? new ChannelUpdated(space: $context->space(), channel: $this->views->map($channel, $this->spaces->get($input->space)))	P07.3
+packages/core/src/Channels/Internal/Pipeline/ChannelMutations.php	54	core	(tree=final)	property-read-other	: new ChannelArchived(space: $context->space(), channel: $this->views->map($channel, $this->spaces->get($input->space)), archived: $verb === 'archive'));	P07.3
+packages/core/src/Channels/Internal/Pipeline/LockChannelTransition.php	20	core	(tree=final)	property-read-other	$context->put(new LockedChannelTransition($this->channels->lockChannelTransition(channelId: $input->channelId, space: $input->space)));	P07.3
+packages/core/src/Channels/Internal/Pipeline/PersistDirectChannel.php	25	core	(tree=final)	property-read-other	$existing = $this->channels->findDirectChannel(channelId: $id, space: $input->space);	P07.3
+packages/core/src/Channels/Internal/Pipeline/PersistDirectChannel.php	33	core	(tree=final)	property-read-other	$channel = $this->channels->create(attributes: ['id' => $id, 'type' => 'direct', 'created_by_type' => app(ActorDirectory::class)->refOf($input->first)->type, 'created_by_id' => $input->first->getChatomId(), 'frozen' => true], space: $input->space);	P07.3
+packages/core/src/Channels/Internal/Pipeline/PersistDirectChannel.php	35	core	(tree=final)	property-read-other	$this->creation->seat(channel: $channel, userId: app(ActorDirectory::class)->refOf($input->first), role: MemberRole::Member, space: $input->space),	P07.3
+packages/core/src/Channels/Internal/Pipeline/PersistDirectChannel.php	36	core	(tree=final)	property-read-other	$this->creation->seat(channel: $channel, userId: app(ActorDirectory::class)->refOf($input->second), role: MemberRole::Member, space: $input->space),	P07.3
+packages/core/src/Channels/Internal/Services/ChannelService.php	75	core	(tree=final)	property-read-other	$space = $this->space($data->space);	P07.3
+packages/core/src/Channels/Internal/Services/ChannelService.php	149	core	(tree=final)	property-read-other	space: $criteria->space,	P07.3
+packages/core/src/Channels/Internal/Services/ChannelsApi.php	40	core	(tree=final)	property-read-other	$space = $this->space($command->space?->value);	P07.3
+packages/core/src/Channels/Internal/Services/ChannelsApi.php	57	core	(tree=final)	property-read-other	$space = $this->space($command->space?->value);	P07.3
+packages/core/src/Channels/Internal/Services/ChannelsApi.php	69	core	(tree=final)	property-read-other	$space = $this->space($query->space?->value);	P07.3
+packages/core/src/Channels/Internal/Services/ChannelsApi.php	76	core	(tree=final)	property-read-other	$space = $this->space($query->space?->value);	P07.3
+packages/core/src/Channels/Internal/Services/ChannelsApi.php	93	core	(tree=final)	property-read-other	$space = $this->space($command->space?->value);	P07.3
+packages/core/src/Channels/Internal/Services/ChannelsApi.php	113	core	(tree=final)	property-read-other	return $this->setArchived($command->channel->value, $command->space?->value, $command->actor, $command->expectedRevision, true);	P07.3
+packages/core/src/Channels/Internal/Services/ChannelsApi.php	118	core	(tree=final)	property-read-other	return $this->setArchived($command->channel->value, $command->space?->value, $command->actor, $command->expectedRevision, false);	P07.3
+packages/core/src/Channels/Internal/Services/ChannelsApi.php	123	core	(tree=final)	property-read-other	$space = $this->space($command->space?->value);	P07.3
+packages/core/src/Diagnostics/Data/DoctorReport.php	34	core	(tree=final)	write-or-array-key	'space' => $this->space,	P07.3
+packages/core/src/Diagnostics/Data/DoctorReport.php	34	core	(tree=final)	property-read-other	'space' => $this->space,	P07.3
+packages/core/src/Diagnostics/Internal/Console/DoctorCommand.php	35	core	(tree=final)	property-read-other	$this->components->info("chatom doctor space={$report->space}");	P07.3
+packages/core/src/Diagnostics/Internal/Services/DoctorReportBuilder.php	145	core	(tree=final)	write-or-array-key	return [$findings, ['capability_rows' => count($findings), 'space' => $space->getId()]];	P07.3
+packages/core/src/Diagnostics/Internal/Services/DoctorReportBuilder.php	368	core	(tree=final)	write-or-array-key	'space' => $space->getId(),	P07.3
+packages/core/src/Documents/Internal/Data/NodeActionInput.php	16	core	(tree=final)	property-read-other	return $this->space;	P07.3
+packages/core/src/Documents/Internal/Pipeline/AuthorizeInteraction.php	26	core	(tree=final)	property-read-other	$channel = $context->has(LockedMessageChannel::class) ? $context->get(LockedMessageChannel::class)->channel : $this->channels->find(id: $input->channelId, space: $input->space);	P07.3
+packages/core/src/Documents/Internal/Pipeline/AuthorizeInteraction.php	31	core	(tree=final)	property-read-other	$member = $this->authorization->memberOf(channelId: $input->channelId, userId: app(ActorDirectory::class)->refOf($input->actor), space: $input->space);	P07.3
+packages/core/src/Documents/Internal/Pipeline/LockMessageChannel.php	21	core	(tree=final)	property-read-other	$channel = $this->channels->lockChannelForSend(channelId: $input->channelId, space: $input->space);	P07.3
+packages/core/src/Documents/Internal/Pipeline/LockMessageChannel.php	24	core	(tree=final)	property-read-other	$node = $this->nodes->resolve(messageId: $input->messageId, instanceId: $input->instanceId, space: $input->space);	P07.3
+packages/core/src/Documents/Internal/Pipeline/NodeActionReceipts.php	35	core	(tree=final)	property-read-other	return new ReceiptIntent(actor: $actor, operation: 'extension.act', targetKey: 'message:'.$input->messageId.':instance:'.$input->instanceId.':type:'.$node->definition->slug.':v:'.$node->version, clientKey: $input->idempotencyKey, fingerprint: ExtensionActionFingerprint::version1(spaceId: $input->space, actor: $input->actor, messageId: $input->messageId, instanceId: $input->instanceId, extension: $node->definition->slug, version: $node->version, actionId: $input->actionId, value: $input->value));	P07.3
+packages/core/src/Documents/Internal/Pipeline/NodeActionReceipts.php	51	core	(tree=final)	property-read-other	$current = $this->messages->findWithTrashed(id: $input->messageId, space: $input->space);	P07.3
+packages/core/src/Documents/Internal/Pipeline/NodeActions.php	170	core	(tree=final)	write-or-array-key	'space' => $space,	P07.3
+packages/core/src/Documents/Internal/Pipeline/ResolveNode.php	20	core	(tree=final)	property-read-other	$node = $this->nodes->resolve(messageId: $input->messageId, instanceId: $input->instanceId, space: $input->space);	P07.3
+packages/core/src/Documents/Internal/Services/DocumentsApi.php	24	core	(tree=final)	property-read-other	$message = $this->messages->find($command->message->value, $command->space?->value)	P07.3
+packages/core/src/Documents/Internal/Services/DocumentsApi.php	33	core	(tree=final)	property-read-other	space: $command->space?->value,	P07.3
+packages/core/src/Documents/Internal/Services/ExtensionActionFingerprint.php	39	core	(tree=final)	write-or-array-key	'space' => $spaceId,	P07.3
+packages/core/src/Events/EventEnvelope.php	70	core	(tree=final)	array-read	unset($payload['event_id'], $payload['checkpoint'], $payload['space']);	P07.3
+packages/core/src/Events/EventEnvelope.php	77	core	(tree=final)	write-or-array-key	'space' => $space,	P07.3
+packages/core/src/Members/Internal/Data/MembershipInput.php	18	core	(tree=final)	property-read-other	return $this->space;	P07.3
+packages/core/src/Members/Internal/Pipeline/AuthorizeMembershipChange.php	27	core	(tree=final)	property-read-other	$channel = $locked ? $context->get(LockedMembership::class)->context->channel : $this->channels->find(id: $input->channelId, space: $input->space);	P07.3
+packages/core/src/Members/Internal/Pipeline/LockMembership.php	21	core	(tree=final)	property-read-other	$context->put(new LockedMembership($this->channels->lockMembershipTransition(channelId: $input->channelId, userId: app(ActorDirectory::class)->refOf($input->member), space: $input->space)));	P07.3
+packages/core/src/Members/Internal/Services/MembersApi.php	35	core	(tree=final)	property-read-other	channel: $this->channel($command->channel->value, $command->space?->value),	P07.3
+packages/core/src/Members/Internal/Services/MembersApi.php	45	core	(tree=final)	property-read-other	channel: $this->channel($command->channel->value, $command->space?->value),	P07.3
+packages/core/src/Members/Internal/Services/MembersApi.php	54	core	(tree=final)	property-read-other	channel: $this->channel($command->channel->value, $command->space?->value),	P07.3
+packages/core/src/Members/Internal/Services/MembersApi.php	65	core	(tree=final)	property-read-other	channel: $this->channel($command->channel->value, $command->space?->value),	P07.3
+packages/core/src/Members/Internal/Services/MembersApi.php	75	core	(tree=final)	property-read-other	channel: $this->channel($command->channel->value, $command->space?->value),	P07.3
+packages/core/src/Mentions/Internal/Services/MentionsApi.php	27	core	(tree=final)	property-read-other	space: $query->space?->value,	P07.3
+packages/core/src/Messages/Data/SendMessage.php	56	core	(tree=final)	property-read-other	space: $this->space,	P07.3
+packages/core/src/Messages/Internal/Data/DeleteMessageInput.php	17	core	(tree=final)	property-read-other	return $this->space;	P07.3
+packages/core/src/Messages/Internal/Data/EditMessageInput.php	45	core	(tree=final)	property-read-other	return $this->space;	P07.3
+packages/core/src/Messages/Internal/Data/EditMessageInput.php	61	core	(tree=final)	property-read-other	messageId: $this->messageId, channelId: $this->channelId, space: $this->space, actor: $this->actor, attributes: $attributes,	P07.3
+packages/core/src/Messages/Internal/Data/SendMessageInput.php	92	core	(tree=final)	property-read-other	return $this->space;	P07.3
+packages/core/src/Messages/Internal/Data/SendMessageInput.php	102	core	(tree=final)	property-read-other	return $this->space;	P07.3
+packages/core/src/Messages/Internal/Data/SendMessageInput.php	125	core	(tree=final)	property-read-other	space: $this->space,	P07.3
+packages/core/src/Messages/Internal/Persistence/EloquentRecoveryReader.php	182	core	(tree=final)	write-or-array-key	'space' => $spaceId,	P07.3
+packages/core/src/Messages/Internal/Persistence/EloquentRecoveryReader.php	269	core	(tree=final)	write-or-array-key	'space' => $spaceId,	P07.3
+packages/core/src/Messages/Internal/Pipeline/AttachNodes.php	29	core	(tree=final)	property-read-other	space: $data->space ?? 'default',	P07.3
+packages/core/src/Messages/Internal/Pipeline/AuthorizeSender.php	33	core	(tree=final)	property-read-other	space: $data->space,	P07.3
+packages/core/src/Messages/Internal/Pipeline/AuthorizeSender.php	42	core	(tree=final)	property-read-other	$channel = $this->channels->find(id: $data->channelId, space: $data->space);	P07.3
+packages/core/src/Messages/Internal/Pipeline/EnforceRateLimit.php	40	core	(tree=final)	property-read-other	$channel = $this->channels->find(id: $data->channelId, space: $data->space);	P07.3
+packages/core/src/Messages/Internal/Pipeline/EnforceRateLimit.php	42	core	(tree=final)	property-read-other	$space = $this->scopes->space($data->space);	P07.3
+packages/core/src/Messages/Internal/Pipeline/EnforceRateLimit.php	73	core	(tree=final)	property-read-other	space: $data->space,	P07.3
+packages/core/src/Messages/Internal/Pipeline/NotifyOfflineMembers.php	40	core	(tree=final)	property-read-other	$pushDriver = $this->spaces->get($data->space ?? 'default')->driverOverride('push');	P07.3
+packages/core/src/Messages/Internal/Pipeline/NotifyOfflineMembers.php	61	core	(tree=final)	property-read-other	space: $data->space,	P07.3
+packages/core/src/Messages/Internal/Pipeline/PersistMentions.php	28	core	(tree=final)	property-read-other	space: $data->space,	P07.3
+packages/core/src/Messages/Internal/Pipeline/PersistMessage.php	76	core	(tree=final)	property-read-other	space: $data->space,	P07.3
+packages/core/src/Messages/Internal/Pipeline/ValidateLength.php	25	core	(tree=final)	property-read-other	$space = $this->spaces->get($data->space ?? 'default');	P07.3
+packages/core/src/Messages/Internal/Services/MessageService.php	62	core	(tree=final)	property-read-other	space: $this->spaces->get($data->space ?? 'default'),	P07.3
+packages/core/src/Messages/Internal/Services/MessageService.php	65	core	(tree=final)	property-read-other	channelType: $this->channels->find(id: $data->channelId, space: $data->space)?->type,	P07.3
+packages/core/src/Messages/Internal/Services/MessagesApi.php	48	core	(tree=final)	property-read-other	$space = $this->space($command->space?->value);	P07.3
+packages/core/src/Messages/Internal/Services/MessagesApi.php	72	core	(tree=final)	property-read-other	$space = $this->space($command->space?->value);	P07.3
+packages/core/src/Messages/Internal/Services/MessagesApi.php	90	core	(tree=final)	property-read-other	$space = $this->space($command->space?->value);	P07.3
+packages/core/src/Messages/Internal/Services/MessagesApi.php	101	core	(tree=final)	property-read-other	$space = $this->space($query->space?->value);	P07.3
+packages/core/src/Messages/Internal/Services/MessagesApi.php	108	core	(tree=final)	property-read-other	$space = $this->space($query->space?->value);	P07.3
+packages/core/src/Messages/Internal/Services/MessagesApi.php	119	core	(tree=final)	property-read-other	$space = $this->space($query->space?->value);	P07.3
+packages/core/src/Messages/Internal/Services/RepositoryMessageTransitions.php	25	core	(tree=final)	property-read-other	return new MessageTransition($context->channel, $context->message, $context->space);	P07.3
+packages/core/src/Messages/Internal/Services/RepositoryMessageTransitions.php	31	core	(tree=final)	property-read-other	context: new MessageTransitionContext($context->channel, $context->message, $context->space),	P07.3
+packages/core/src/Messages/ViewerProjection.php	344	core	(tree=final)	write-or-array-key	$pairsByKind[$slug][] = ['messageId' => (string) $messageId, 'instanceId' => $instanceId, 'space' => $message->chatomSpaceId()];	P07.3
+packages/core/src/Operations/Internal/Pipeline/RunningOperation.php	51	core	(tree=final)	property-read-other	return $this->start->space;	P07.3
+packages/core/src/Operations/Internal/Services/MessageSendFingerprint.php	31	core	(tree=final)	write-or-array-key	'space' => $spaceId,	P07.3
+packages/core/src/Outbox/OutboxWriter.php	67	core	(tree=final)	write-or-array-key	'space' => $space->getId(),	P07.3
+packages/core/src/Pins/Internal/Data/PinInput.php	16	core	(tree=final)	property-read-other	return $this->space;	P07.3
+packages/core/src/Pins/Internal/Persistence/EloquentPinRepository.php	87	core	(tree=final)	property-read-other	$pin = $this->query(space: $context->space);	P07.3
+packages/core/src/Pins/Internal/Persistence/EloquentPinRepository.php	102	core	(tree=final)	property-read-other	$existing = $this->query(space: $context->space)->newQuery()	P07.3
+packages/core/src/Pins/Internal/Pipeline/AuthorizePin.php	34	core	(tree=final)	property-read-other	$channel = $locked->channel ?? $this->channels->find(id: $input->channelId, space: $input->space)	P07.3
+packages/core/src/Pins/Internal/Pipeline/AuthorizePin.php	36	core	(tree=final)	property-read-other	$message = $locked === null ? $this->messages->findWithTrashed(id: $input->messageId, space: $input->space) : $locked->message;	P07.3
+packages/core/src/Pins/Internal/Pipeline/AuthorizePin.php	37	core	(tree=final)	property-read-other	$member = $locked === null ? $this->authorization->memberOf(channelId: $input->channelId, userId: app(ActorDirectory::class)->refOf($input->actor), space: $input->space) : $locked->member;	P07.3
+packages/core/src/Pins/Internal/Pipeline/LockPin.php	21	core	(tree=final)	property-read-other	$context->put(new LockedPin($this->pins->lockPinTransition(channelId: $input->channelId, messageId: $input->messageId, pinnedBy: app(ActorDirectory::class)->refOf($input->actor), space: $input->space)));	P07.3
+packages/core/src/Pins/Internal/Services/PinsApi.php	33	core	(tree=final)	property-read-other	message: $this->messages->find($command->message->value, $command->space?->value)	P07.3
+packages/core/src/Pins/Internal/Services/PinsApi.php	42	core	(tree=final)	property-read-other	message: $this->messages->find($command->message->value, $command->space?->value)	P07.3
+packages/core/src/Pins/Internal/Services/PinsApi.php	50	core	(tree=final)	property-read-other	$channel = $this->channels->find($query->channel->value, $query->space?->value)	P07.3
+packages/core/src/Reactions/Internal/Data/ReactionInput.php	16	core	(tree=final)	property-read-other	return $this->space;	P07.3
+packages/core/src/Reactions/Internal/Persistence/EloquentReactionRepository.php	91	core	(tree=final)	property-read-other	$reaction = $this->query(space: $context->space);	P07.3
+packages/core/src/Reactions/Internal/Persistence/EloquentReactionRepository.php	106	core	(tree=final)	property-read-other	$existing = $this->query(space: $context->space)->newQuery()	P07.3
+packages/core/src/Reactions/Internal/Persistence/EloquentReactionRepository.php	140	core	(tree=final)	property-read-other	$summary = $this->summaryFor(messageId: $messageId, space: $context->space);	P07.3
+packages/core/src/Reactions/Internal/Pipeline/AuthorizeReaction.php	32	core	(tree=final)	property-read-other	$channel = $locked->channel ?? $this->channels->find(id: $input->channelId, space: $input->space)	P07.3
+packages/core/src/Reactions/Internal/Pipeline/AuthorizeReaction.php	34	core	(tree=final)	property-read-other	$message = $locked === null ? $this->messages->findWithTrashed(id: $input->messageId, space: $input->space) : $locked->message;	P07.3
+packages/core/src/Reactions/Internal/Pipeline/AuthorizeReaction.php	35	core	(tree=final)	property-read-other	$member = $locked === null ? $this->authorization->memberOf(channelId: $input->channelId, userId: app(ActorDirectory::class)->refOf($input->actor), space: $input->space) : $locked->member;	P07.3
+packages/core/src/Reactions/Internal/Pipeline/LockReaction.php	21	core	(tree=final)	property-read-other	$context->put(new LockedReaction($this->reactions->lockReactionTransition(channelId: $input->channelId, messageId: $input->messageId, userId: app(ActorDirectory::class)->refOf($input->actor), emoji: $input->emoji, space: $input->space)));	P07.3
+packages/core/src/Reactions/Internal/Services/ReactionsApi.php	30	core	(tree=final)	property-read-other	message: $this->message($command->message->value, $command->space?->value),	P07.3
+packages/core/src/Reactions/Internal/Services/ReactionsApi.php	39	core	(tree=final)	property-read-other	message: $this->message($command->message->value, $command->space?->value),	P07.3
+packages/core/src/Reactions/Internal/Services/ReactionsApi.php	48	core	(tree=final)	property-read-other	message: $this->message($query->message->value, $query->space?->value),	P07.3
+packages/core/src/ReadState/Internal/Data/MarkReadInput.php	16	core	(tree=final)	property-read-other	return $this->space;	P07.3
+packages/core/src/ReadState/Internal/Pipeline/AdvanceReadWatermark.php	36	core	(tree=final)	property-read-other	? $this->messages->find(id: $input->upToMessageId, space: $input->space)	P07.3
+packages/core/src/ReadState/Internal/Pipeline/AdvanceReadWatermark.php	37	core	(tree=final)	property-read-other	: $this->messages->latestInChannel(channelId: $input->channelId, space: $input->space))	P07.3
+packages/core/src/ReadState/Internal/Pipeline/AdvanceReadWatermark.php	42	core	(tree=final)	property-read-other	? $this->channels->advanceReadWatermark(member: $member, targetPosition: (int) $target->getAttribute('position'), lastReadMessageId: (string) $target->getKey(), readAt: now(), space: $input->space)	P07.3
+packages/core/src/ReadState/Internal/Pipeline/LockReader.php	21	core	(tree=final)	property-read-other	$context->put(new LockedReader($this->channels->lockMemberForReadMark(channelId: $input->channelId, userId: app(ActorDirectory::class)->refOf($input->reader), space: $input->space)));	P07.3
+packages/core/src/ReadState/Internal/Services/ReadStateApi.php	34	core	(tree=final)	property-read-other	$channel = $this->channel($command->channel->value, $command->space?->value);	P07.3
+packages/core/src/ReadState/Internal/Services/ReadStateApi.php	35	core	(tree=final)	property-read-other	$message = $command->upTo instanceof MessageId ? $this->message($command->upTo->value, $command->space?->value) : null;	P07.3
+packages/core/src/ReadState/Internal/Services/ReadStateApi.php	47	core	(tree=final)	property-read-other	$this->channel($query->channel->value, $query->space?->value),	P07.3
+packages/core/src/ReadState/Internal/Services/ReadStateApi.php	56	core	(tree=final)	property-read-other	$query->space?->value,	P07.3
+packages/core/src/ReadState/Internal/Services/ReadStateApi.php	62	core	(tree=final)	property-read-other	return $this->readState->readBy($this->message($query->message->value, $query->space?->value))	P07.3
+packages/core/src/Realtime/Internal/Services/RealtimeApi.php	33	core	(tree=final)	property-read-other	$this->typingService->start($this->channel($command->channel->value, $command->space?->value), $this->actors->resolve($command->actor));	P07.3
+packages/core/src/Realtime/Internal/Services/RealtimeApi.php	38	core	(tree=final)	property-read-other	$this->typingService->stop($this->channel($command->channel->value, $command->space?->value), $this->actors->resolve($command->actor));	P07.3
+packages/core/src/Realtime/Internal/Services/RealtimeApi.php	43	core	(tree=final)	property-read-other	return $this->typingService->typingIn($this->channel($query->channel->value, $query->space?->value))	P07.3
+packages/core/src/Realtime/Internal/Services/RealtimeApi.php	71	core	(tree=final)	property-read-other	return $this->presenceService->onlineInChannel($this->channel($query->channel->value, $query->space?->value))	P07.3
+packages/core/src/Repair/Data/RepairManifest.php	59	core	(tree=final)	write-or-array-key	'space' => $this->spaceId,	P07.3
+packages/core/src/Repair/Internal/Services/RepairService.php	170	core	(tree=final)	write-or-array-key	'space' => $manifest->spaceId,	P07.3
+packages/core/src/Schema/Data/SchemaSpace.php	56	core	(tree=final)	write-or-array-key	'space' => $this->id,	P07.3
+packages/core/src/Schema/Exceptions/SchemaStateException.php	23	core	(tree=final)	write-or-array-key	['space' => $space],	P07.3
+packages/core/src/Schema/Exceptions/SchemaStateException.php	38	core	(tree=final)	write-or-array-key	['space' => $space, 'component' => $component],	P07.3
+packages/core/src/Schema/Exceptions/SchemaStateException.php	45	core	(tree=final)	write-or-array-key	'space' => $space,	P07.3
+packages/core/src/Schema/Exceptions/SchemaStateException.php	55	core	(tree=final)	write-or-array-key	['space' => $space, 'component' => $component],	P07.3
+packages/core/src/Schema/Exceptions/SchemaStateException.php	67	core	(tree=final)	write-or-array-key	['space' => $space, 'recorded' => substr($recorded, 0, 12), 'current' => substr($current, 0, 12)],	P07.3
+packages/core/src/Schema/Internal/Console/SchemaDoctorCommand.php	30	core	(tree=final)	write-or-array-key	$all[] = ['space' => $space, 'finding' => $finding->line(), 'kind' => $finding->kind];	P07.3
+packages/core/src/Schema/Internal/Console/SchemaDoctorCommand.php	38	core	(tree=final)	array-read	$this->line("[{$row['space']}] {$row['finding']}");	P07.3
+packages/core/src/Schema/Internal/Console/SchemaStatusCommand.php	31	core	(tree=final)	array-read	$target = $schema->space($row['space']);	P07.3
+packages/core/src/Schema/Internal/Console/SchemaStatusCommand.php	38	core	(tree=final)	array-read	$planned = $schema->find($row['space'], $row['component'], $row['step']);	P07.3
+packages/core/src/Schema/Internal/Console/SchemaStatusCommand.php	53	core	(tree=final)	array-read	$this->table(['space', 'component', 'step', 'state'], array_map(static fn (array $row): array => [$row['space'], $row['component'], $row['step'], $row['state']], $rows));	P07.3
+packages/core/src/Schema/Internal/Console/SchemaUninstallCommand.php	56	core	(tree=final)	property-read-other	$runner->downAtomically($step->space, $step->component, $step->step);	P07.3
+packages/core/src/Schema/Internal/Services/SchemaDoctor.php	110	core	(tree=final)	filter	$connection->table($space->table('space_state'))->where('space', $space->id)->update([	P07.3
+packages/core/src/Schema/Internal/Services/SchemaMigrationFiles.php	33	core	(tree=final)	property-read-other	protected string \$space = '{$step->space}';	P07.3
+packages/core/src/Schema/Internal/Services/SchemaMigrationFiles.php	52	core	(tree=final)	property-read-other	if ($step->space === 'default') {	P07.3
+packages/core/src/Schema/Internal/Services/SchemaMigrationFiles.php	69	core	(tree=final)	write-or-array-key	$report[] = ['migration' => $step->migration, 'space' => $step->space, 'action' => $action, 'path' => $path];	P07.3
+packages/core/src/Schema/Internal/Services/SchemaMigrationFiles.php	69	core	(tree=final)	property-read-other	$report[] = ['migration' => $step->migration, 'space' => $step->space, 'action' => $action, 'path' => $path];	P07.3
+packages/core/src/Schema/Internal/Services/SchemaStatus.php	40	core	(tree=final)	write-or-array-key	$rows[] = ['space' => $step->space, 'component' => $step->component, 'step' => $step->step, 'migration' => $step->migration, 'state' => $state];	P07.3
+packages/core/src/Schema/Internal/Services/SchemaStatus.php	40	core	(tree=final)	property-read-other	$rows[] = ['space' => $step->space, 'component' => $step->component, 'step' => $step->step, 'migration' => $step->migration, 'state' => $state];	P07.3
+packages/core/src/Schema/Internal/Services/SchemaStatus.php	49	core	(tree=final)	write-or-array-key	$rows[] = ['space' => '?', 'component' => '?', 'step' => '?', 'migration' => $name, 'state' => 'orphaned'];	P07.3
+packages/core/src/Schema/Internal/Services/SchemaStepRunner.php	136	core	(tree=final)	filter	$fingerprint = $connection->table($table)->where('space', $space->id)->value('fingerprint');	P07.3
+packages/core/src/Schema/Internal/Steps/V1/CreateSpaceState.php	21	core	(tree=final)	array-read	$table->primary(['space']);	P07.3
+packages/core/src/Schema/Migrations/StepMigration.php	34	core	(tree=final)	property-read-other	return $this->runner()->connectionFor($this->space);	P07.3
+packages/core/src/Schema/Migrations/StepMigration.php	39	core	(tree=final)	property-read-other	$this->runner()->up($this->space, $this->component, $this->step);	P07.3
+packages/core/src/Schema/Migrations/StepMigration.php	44	core	(tree=final)	property-read-other	$this->runner()->down($this->space, $this->component, $this->step);	P07.3
+packages/core/src/Schema/SpaceSchema.php	61	core	(tree=final)	property-read-other	return $this->space->id;	P07.3
+packages/core/src/Schema/SpaceSchema.php	72	core	(tree=final)	property-read-other	return $this->space->idStrategy;	P07.3
+packages/core/src/Schema/SpaceSchema.php	82	core	(tree=final)	property-read-other	return $this->space->table($logical);	P07.3
+packages/core/src/Schema/SpaceSchema.php	96	core	(tree=final)	property-read-other	return SchemaNames::identifier($this->space->databaseTable($logical), $suffix);	P07.3
+packages/core/src/Schema/SpaceSchema.php	103	core	(tree=final)	property-read-other	$this->writer->create($this->space->table($logical), fn (Blueprint $table) => $this->define($table, $define));	P07.3
+packages/core/src/Schema/SpaceSchema.php	111	core	(tree=final)	property-read-other	$this->writer->alter($this->space->table($logical), fn (Blueprint $table) => $this->define($table, $define));	P07.3
+packages/core/src/Schema/SpaceSchema.php	118	core	(tree=final)	property-read-other	$this->writer->drop($this->space->table($logical));	P07.3
+packages/core/src/Schema/SpaceSchema.php	124	core	(tree=final)	property-read-other	match ($this->space->idStrategy) {	P07.3
+packages/core/src/Schema/SpaceSchema.php	130	core	(tree=final)	property-read-other	if ($this->space->idStrategy !== IdStrategy::Bigint) {	P07.3
+packages/core/src/Schema/SpaceSchema.php	140	core	(tree=final)	property-read-other	$definition = match ($this->space->idStrategy) {	P07.3
+packages/core/src/Schema/SpaceSchema.php	232	core	(tree=final)	property-read-other	$this->pending[] = new SchemaObject($kind, $name, $this->space->table($logical), '', $up, $down);	P07.3
+packages/core/src/Schema/SpaceSchema.php	239	core	(tree=final)	property-read-other	$this->writer->dropObject(new SchemaObject($kind, $name, $this->space->table($logical), '', '', $down));	P07.3
+packages/core/src/Schema/SpaceSchema.php	255	core	(tree=final)	property-read-other	return $this->space->stateRow();	P07.3
+packages/core/src/Schema/SpaceSchema.php	313	core	(tree=final)	property-read-other	$name = SchemaNames::identifier($this->space->connectionPrefix.$table->getTable(), $suffix);	P07.3
+packages/core/src/Spaces/Internal/Data/ScopeIdentity.php	30	core	(tree=final)	write-or-array-key	'space' => $this->spaceId,	P07.3
+packages/core/src/Spaces/Internal/Data/ScopeIdentity.php	43	core	(tree=final)	array-read	$spaceId = $payload['space'] ?? null;	P07.3
+packages/core/src/Spaces/Internal/Services/SpacesApi.php	22	core	(tree=final)	property-read-other	return $this->views->map($this->spaces->get($query->space->value));	P07.3
+packages/forum/src/ForumServiceProvider.php	48	forum	(tree=final)	property-read-other	$this->app->bind(ForumSchemaComponent::class, static fn (Application $app, array $parameters): ForumSchemaComponent => new ForumSchemaComponent($parameters['sections']->get(ForumSettings::class)->space));	P07.4
+packages/forum/src/ForumSpaceProvider.php	49	forum	(tree=final)	property-read-other	$name = $settings->space;	P07.4
+packages/forum/src/Internal/Http/Concerns/ResolvesForumSpace.php	32	forum	(tree=final)	property-read-other	return app(ForumSettings::class)->space;	P07.4
+packages/forum/src/Internal/Models/ForumAttachment.php	32	forum	(tree=final)	property-read-other	return app(ForumSettings::class)->space;	P07.4
+packages/forum/src/Internal/Models/ForumChannel.php	33	forum	(tree=final)	property-read-other	return app(ForumSettings::class)->space;	P07.4
+packages/forum/src/Internal/Models/ForumMember.php	32	forum	(tree=final)	property-read-other	return app(ForumSettings::class)->space;	P07.4
+packages/forum/src/Internal/Models/ForumMention.php	32	forum	(tree=final)	property-read-other	return app(ForumSettings::class)->space;	P07.4
+packages/forum/src/Internal/Models/ForumMessage.php	32	forum	(tree=final)	property-read-other	return app(ForumSettings::class)->space;	P07.4
+packages/forum/src/Internal/Models/ForumReaction.php	32	forum	(tree=final)	property-read-other	return app(ForumSettings::class)->space;	P07.4
+packages/forum/src/Internal/Pipeline/GatesForumPosts.php	44	forum	(tree=final)	property-read-other	return app(ForumSettings::class)->space;	P07.4
+packages/forum/src/Internal/Pipeline/MarkTopicNeedsRerank.php	19	forum	(tree=final)	property-read-other	if ($context->space()->value !== $this->settings->space) {	P07.4
+packages/forum/src/Internal/Pipeline/ProjectSearchDocument.php	30	forum	(tree=final)	property-read-other	if ($context->operation() === 'message.send' && $context->space()->value !== $this->settings->space) {	P07.4
+packages/forum/src/Internal/Repair/ForumRankRebuilder.php	42	forum	(tree=final)	property-read-other	if ($space->getId() !== $this->forumSettings->space) {	P07.4
+packages/forum/src/Internal/Repair/ForumRankRebuilder.php	79	forum	(tree=final)	property-read-other	if ($space->getId() !== $this->forumSettings->space) {	P07.4
+packages/forum/src/Internal/Repair/ForumSearchRebuilder.php	53	forum	(tree=final)	property-read-other	if ($space->getId() !== $this->forumSettings->space) {	P07.4
+packages/forum/src/Internal/Repair/ForumSearchRebuilder.php	103	forum	(tree=final)	property-read-other	if ($space->getId() !== $this->forumSettings->space) {	P07.4
+packages/forum/src/Internal/Repair/ForumVoteRebuilder.php	49	forum	(tree=final)	property-read-other	if ($space->getId() !== $this->forumSettings->space) {	P07.4
+packages/forum/src/Internal/Repair/ForumVoteRebuilder.php	98	forum	(tree=final)	property-read-other	if ($space->getId() !== $this->forumSettings->space) {	P07.4
+packages/forum/src/Internal/Services/ForumCompanionContext.php	27	forum	(tree=final)	property-read-other	return ($this->registry ?? app(SpaceDefinitions::class))->get(SpaceId::from(app(ForumSettings::class)->space));	P07.4
+packages/forum/src/Internal/Services/ForumCompanionContext.php	35	forum	(tree=final)	property-read-other	$forumSpaceId ??= app(ForumSettings::class)->space;	P07.4
+packages/forum/src/Moderation/Internal/Actions/FlagPostAction.php	54	forum	(tree=final)	property-read-other	$space = app(SpaceDefinitions::class)->get(SpaceId::from($this->forumSettings->space));	P07.4
+packages/forum/src/Moderation/Internal/Actions/ResolveFlagAction.php	46	forum	(tree=final)	property-read-other	$space = app(SpaceDefinitions::class)->get(SpaceId::from($this->forumSettings->space));	P07.4
+packages/forum/src/Moderation/Internal/Models/UsesForumSpace.php	22	forum	(tree=final)	property-read-other	return app(ForumSettings::class)->space;	P07.4
+packages/forum/src/Moderation/Internal/Models/UsesForumSpace.php	37	forum	(tree=final)	property-read-other	$id = app(ForumSettings::class)->space;	P07.4
+packages/forum/src/Moderation/Internal/Persistence/ForumFlagReadRepository.php	127	forum	(tree=final)	property-read-other	->get(SpaceId::from($this->forumSettings->space))	P07.4
+packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php	173	forum	(tree=final)	property-read-other	->get(SpaceId::from($this->forumSettings->space))	P07.4
+packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php	179	forum	(tree=final)	property-read-other	return app(SpaceTransactions::class)->connection(SpaceId::from((app(SpaceDefinitions::class)->get(SpaceId::from($this->forumSettings->space)))->getId()));	P07.4
+packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php	203	forum	(tree=final)	property-read-other	->get(SpaceId::from($this->forumSettings->space))	P07.4
+packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php	209	forum	(tree=final)	property-read-other	return app(SpaceTransactions::class)->connection(SpaceId::from((app(SpaceDefinitions::class)->get(SpaceId::from($this->forumSettings->space)))->getId()));	P07.4
+packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php	341	forum	(tree=final)	property-read-other	->get(SpaceId::from($this->forumSettings->space))	P07.4
+packages/forum/src/Topics/Internal/Actions/CreateTopicAction.php	113	forum	(tree=final)	property-read-other	$space = SpaceId::from($command->space ?? $this->context->space()->getId());	P07.4
+packages/poll/src/Internal/Handlers/PollHandler.php	111	poll	(tree=final)	array-read	$groups[$pair['space']][] = $pair;	P07.4
+packages/poll/src/Internal/Handlers/PollHandler.php	145	poll	(tree=final)	array-read	$space = app(SchemaSpaceResolver::class)->resolve($instances[0]['space']);	P07.4
+packages/testkit/src/Fixtures/ViewerProjectionFixtures.php	137	testkit	(tree=final)	array-read	$payload['space'] = $space;	P07.4
+packages/testkit/src/SchemaFixtures.php	36	testkit	(tree=final)	property-read-other	$runner->up($step->space, $step->component, $step->step);	P07.4
+packages/testkit/src/SchemaFixtures.php	48	testkit	(tree=final)	property-read-other	$runner->up($first->space, $first->component, $first->step);	P07.4
+packages/testkit/src/SchemaFixtures.php	52	testkit	(tree=final)	property-read-other	$runner->up($step->space, $step->component, $step->step);	P07.4
+packages/testkit/src/SchemaFixtures.php	66	testkit	(tree=final)	property-read-other	$runner->down($step->space, $step->component, $step->step);	P07.4
+packages/webhooks/src/Internal/Services/EndpointAudience.php	67	webhooks	(tree=final)	write-or-array-key	'space' => $space ?? 'default',	P07.4
+packages/webhooks/src/Internal/Services/EndpointAudience.php	125	webhooks	(tree=final)	write-or-array-key	'space' => array_key_exists('space', $changes) ? $changes['space'] : $endpoint->space,	P07.4
+packages/webhooks/src/Internal/Services/EndpointAudience.php	125	webhooks	(tree=final)	array-read	'space' => array_key_exists('space', $changes) ? $changes['space'] : $endpoint->space,	P07.4
+packages/webhooks/src/Internal/Services/EndpointAudience.php	125	webhooks	(tree=final)	property-read-row	'space' => array_key_exists('space', $changes) ? $changes['space'] : $endpoint->space,	P07.4
+packages/webhooks/src/Internal/Services/WebhookFanout.php	69	webhooks	(tree=final)	property-read-row	$sameSpace = ! isset($row->space) || (string) $row->space === '' || (string) $row->space === $space->getId();	P07.4
+packages/webhooks/src/Internal/Services/WebhookFanout.php	69	webhooks	(tree=final)	property-read-row	$sameSpace = ! isset($row->space) || (string) $row->space === '' || (string) $row->space === $space->getId();	P07.4
+packages/webhooks/src/Internal/Services/WebhookFanout.php	69	webhooks	(tree=final)	property-read-row	$sameSpace = ! isset($row->space) || (string) $row->space === '' || (string) $row->space === $space->getId();	P07.4
+tests/Feature/Lifecycle/HttpLifecycleTest.php	70	tests	(tree=final)	write-or-array-key	$this->getJson(route('chatom.channels.index', ['space' => 'support']), ['X-Chatom-Actor' => $actorB])	P07.3/P07.4 (tests)
+tests/Feature/Operations/PipelineSafetyMatrixTest.php	198	tests	(tree=final)	write-or-array-key	'space' => 'default',	P07.3/P07.4 (tests)
+tests/Feature/Operations/ReceiptWorkSavepointTest.php	33	tests	(tree=final)	property-read-other	$this->space = spaceRegistryFixture(	P07.3/P07.4 (tests)
+tests/Feature/Operations/ReceiptWorkSavepointTest.php	38	tests	(tree=final)	property-read-other	$this->connection = $this->transactions->connection($this->space->spaceId());	P07.3/P07.4 (tests)
+tests/Feature/Operations/ReceiptWorkSavepointTest.php	40	tests	(tree=final)	property-read-other	(new SchemaFixtures)->table(space: $this->space, entity: 'receipts');	P07.3/P07.4 (tests)
+tests/Feature/Operations/ReceiptWorkSavepointTest.php	49	tests	(tree=final)	property-read-other	$this->connection->getSchemaBuilder()->dropIfExists($this->space->table('receipts'));	P07.3/P07.4 (tests)
+tests/Feature/Operations/ReceiptWorkSavepointTest.php	65	tests	(tree=final)	property-read-other	space: $this->space,	P07.3/P07.4 (tests)
+tests/Feature/Operations/ReceiptWorkSavepointTest.php	69	tests	(tree=final)	property-read-other	$this->transactions->afterCommit($this->space->spaceId(), static function () use (&$fired): void {	P07.3/P07.4 (tests)
+tests/Feature/Operations/ReceiptWorkSavepointTest.php	91	tests	(tree=final)	property-read-other	$this->transactions->afterCommit($this->space->spaceId(), static function () use (&$fired): void {	P07.3/P07.4 (tests)
+tests/Feature/Operations/ReceiptWorkSavepointTest.php	98	tests	(tree=final)	property-read-other	$created = $store->execute(space: $this->space, intent: callbackReceiptIntent(), work: $work);	P07.3/P07.4 (tests)
+tests/Feature/Operations/ReceiptWorkSavepointTest.php	99	tests	(tree=final)	property-read-other	$replayed = $store->execute(space: $this->space, intent: callbackReceiptIntent(), work: $work);	P07.3/P07.4 (tests)
+tests/Feature/Operations/ReceiptWorkSavepointTest.php	111	tests	(tree=final)	property-read-other	->and($this->connection->table($this->space->table('receipts'))->count())->toBe($outerRollback ? 0 : 1);	P07.3/P07.4 (tests)
+tests/Feature/Operations/ReceiptWorkSavepointTest.php	121	tests	(tree=final)	property-read-other	space: $this->space, intent: callbackReceiptIntent(),	P07.3/P07.4 (tests)
+tests/Feature/Operations/ReceiptWorkSavepointTest.php	143	tests	(tree=final)	property-read-other	space: $this->space, intent: callbackReceiptIntent(),	P07.3/P07.4 (tests)
+tests/Feature/Operations/ReceiptWorkSavepointTest.php	156	tests	(tree=final)	property-read-other	->and($this->connection->table($this->space->table('receipts'))->count())->toBe(0);	P07.3/P07.4 (tests)
+tests/Feature/Operations/ReceiptWorkSavepointTest.php	185	tests	(tree=final)	property-read-other	$command = new class($this->space->spaceId()) implements OperationCommand	P07.3/P07.4 (tests)
+tests/Feature/Operations/ReceiptWorkSavepointTest.php	191	tests	(tree=final)	property-read-other	return $this->space->value;	P07.3/P07.4 (tests)
+tests/Feature/Operations/ReceiptWorkSavepointTest.php	195	tests	(tree=final)	property-read-other	operation: 'message.send', operationId: 'gate-test', space: $this->space->spaceId(),	P07.3/P07.4 (tests)
+tests/Feature/Operations/ReceiptWorkSavepointTest.php	196	tests	(tree=final)	property-read-other	connection: $this->space->connectionName(), actor: ActorRef::of('user', 'actor-1'),	P07.3/P07.4 (tests)
+tests/Feature/Operations/ReceiptWorkSavepointTest.php	205	tests	(tree=final)	property-read-other	$outcome = $this->transactions->run($this->space->spaceId(), fn () => $gate->execute($policy, $first, $work));	P07.3/P07.4 (tests)
+tests/Feature/Operations/ReceiptWorkSavepointTest.php	206	tests	(tree=final)	property-read-other	$again = $this->transactions->run($this->space->spaceId(), fn () => $gate->execute($policy, $second, $work));	P07.3/P07.4 (tests)
+tests/Feature/Operations/SpaceTransactionsTest.php	31	tests	(tree=final)	property-read-other	return $this->space;	P07.3/P07.4 (tests)
+tests/Feature/Operations/SpaceTransactionsTest.php	36	tests	(tree=final)	property-read-other	return $space->value === $this->space->getId();	P07.3/P07.4 (tests)
+tests/Feature/Operations/SpaceTransactionsTest.php	41	tests	(tree=final)	property-read-other	return [$this->space];	P07.3/P07.4 (tests)
+tests/Feature/Operations/SpaceTransactionsTest.php	46	tests	(tree=final)	property-read-other	return $this->space;	P07.3/P07.4 (tests)
+tests/Fixtures/Performance/PerformanceDataset.php	272	tests	(tree=final)	write-or-array-key	'space' => 'default',	P07.3/P07.4 (tests)
+tests/Fixtures/Schema/StateStep.php	21	tests	(tree=final)	array-read	$table->primary(['space']);	P07.3/P07.4 (tests)
+tests/Golden/Support/GoldenWorld.php	72	tests	(tree=final)	write-or-array-key	WebhookEndpoint::query()->create(['space' => 'default',	P07.3/P07.4 (tests)
+tests/Golden/Support/GoldenWorld.php	103	tests	(tree=final)	write-or-array-key	$this->posts[] = $this->request('chatom.messages.store', ['channel' => $this->topicChannel], ['body' => $body, 'space' => 'forum'])->assertCreated()->json('data.id');	P07.3/P07.4 (tests)
+tests/Integration/AttachmentPurgeLifecycleTest.php	104	tests	(tree=final)	write-or-array-key	'space' => 'default',	P07.3/P07.4 (tests)
+tests/Integration/BroadcastViewerExtensionStateTest.php	417	tests	(tree=final)	write-or-array-key	['messageId' => (string) $message->getKey(), 'instanceId' => 'poll-1', 'space' => 'default', 'actorType' => 'user'],	P07.3/P07.4 (tests)
+tests/Integration/DefaultSpaceModelsTest.php	252	tests	(tree=final)	write-or-array-key	$outbox = OutboxMessage::query()->create(['space' => 'default',	P07.3/P07.4 (tests)
+tests/Integration/DefaultSpaceModelsTest.php	264	tests	(tree=final)	write-or-array-key	$endpoint = WebhookEndpoint::query()->create(['space' => 'default',	P07.3/P07.4 (tests)
+tests/Integration/DefaultSpaceModelsTest.php	298	tests	(tree=final)	write-or-array-key	$endpoint = WebhookEndpoint::query()->create(['space' => 'default',	P07.3/P07.4 (tests)
+tests/Integration/DefaultSpaceModelsTest.php	474	tests	(tree=final)	write-or-array-key	$endpoint = WebhookEndpoint::query()->create(['space' => 'default',	P07.3/P07.4 (tests)
+tests/Integration/DomainViewWireTest.php	71	tests	(tree=final)	property-read-other	return $event->message->body === 'wire view' && $event->space->value === 'default';	P07.3/P07.4 (tests)
+tests/Integration/ExtensionActionRoundTripTest.php	436	tests	(tree=final)	array-read	->and($calls[0]['payload']['space'])->toBe('default')	P07.3/P07.4 (tests)
+tests/Integration/Forum/ForumSearchTest.php	186	tests	(tree=final)	write-or-array-key	['body' => $body, 'space' => 'forum'],	P07.3/P07.4 (tests)
+tests/Integration/Forum/ForumSearchTest.php	201	tests	(tree=final)	write-or-array-key	'space' => 'forum',	P07.3/P07.4 (tests)
+tests/Integration/PollSpaceStorageTest.php	22	tests	(tree=final)	property-read-other	$runner->up($step->space, $step->component, $step->step);	P07.3/P07.4 (tests)
+tests/Integration/Schema/BaselineDumpTest.php	23	tests	(tree=final)	property-read-other	$runner->up($step->space, $step->component, $step->step);	P07.3/P07.4 (tests)
+tests/Integration/Schema/DoctorNegativeControlsTest.php	61	tests	(tree=final)	filter	DB::table('sales_space_state')->where('space', 'sales')->update(['fingerprint' => str_repeat('0', 64)]);	P07.3/P07.4 (tests)
+tests/Integration/Schema/DriftTest.php	11	tests	(tree=final)	filter	DB::table('sales_space_state')->where('space', 'sales')->update(['fingerprint' => str_repeat('0', 64), 'table_prefix' => 'old']);	P07.3/P07.4 (tests)
+tests/Integration/Schema/DriftTest.php	25	tests	(tree=final)	filter	->and(DB::table('sales_space_state')->where('space', 'sales')->value('table_prefix'))->toBe('old');	P07.3/P07.4 (tests)
+tests/Integration/Schema/DriftTest.php	34	tests	(tree=final)	filter	->and(DB::table('sales_space_state')->where('space', 'sales')->value('table_prefix'))->toBe('old');	P07.3/P07.4 (tests)
+tests/Integration/Schema/FreshUpgradedTest.php	50	tests	(tree=final)	property-read-other	$runner->up($step->space, $step->component, $step->step);	P07.3/P07.4 (tests)
+tests/Integration/Schema/TwoSpaceMatrixTest.php	57	tests	(tree=final)	property-read-other	$runner->up($step->space, $step->component, $step->step);	P07.3/P07.4 (tests)
+tests/Integration/Schema/TwoSpaceMatrixTest.php	157	tests	(tree=final)	property-read-other	$runner->up($step->space, $step->component, $step->step);	P07.3/P07.4 (tests)
+tests/Integration/Schema/TwoSpaceMatrixTest.php	166	tests	(tree=final)	property-read-other	$runner->up($step->space, $step->component, $step->step);	P07.3/P07.4 (tests)
+tests/Integration/Schema/TwoSpaceMatrixTest.php	173	tests	(tree=final)	property-read-other	$runner->up($step->space, $step->component, $step->step);	P07.3/P07.4 (tests)
+tests/Integration/SpaceScopeBoundaryTest.php	198	tests	(tree=final)	write-or-array-key	scopeBoundUrl('channels.show', ['channel' => $channel->getKey(), 'space' => 'ghost']),	P07.3/P07.4 (tests)
+tests/Integration/SpaceScopeBoundaryTest.php	257	tests	(tree=final)	write-or-array-key	scopeBoundUrl('channels.show', ['channel' => $channelId, 'space' => 'beta']),	P07.3/P07.4 (tests)
+tests/Integration/SpaceScopeBoundaryTest.php	275	tests	(tree=final)	write-or-array-key	scopeBoundUrl('channels.show', ['channel' => $channelId, 'space' => 'alpha']),	P07.3/P07.4 (tests)
+tests/Integration/SpaceScopeBoundaryTest.php	379	tests	(tree=final)	array-read	->and($spy->channelCalls[0]['payload']['space'])->toBe('default');	P07.3/P07.4 (tests)
+tests/Integration/ViewerProjectionReadPathTest.php	85	tests	(tree=final)	write-or-array-key	$pairs[] = ['messageId' => (string) $message->getKey(), 'instanceId' => $instanceId, 'space' => 'default', 'actorType' => 'user'];	P07.3/P07.4 (tests)
+tests/Integration/ViewerProjectionReadPathTest.php	114	tests	(tree=final)	write-or-array-key	['messageId' => (string) $voted->getKey(), 'instanceId' => 'voted-poll', 'space' => 'default', 'actorType' => 'user'],	P07.3/P07.4 (tests)
+tests/Integration/ViewerProjectionReadPathTest.php	115	tests	(tree=final)	write-or-array-key	['messageId' => (string) $untouched->getKey(), 'instanceId' => 'untouched-poll', 'space' => 'default', 'actorType' => 'user'],	P07.3/P07.4 (tests)
+tests/Integration/ViewerProjectionReadPathTest.php	135	tests	(tree=final)	write-or-array-key	['messageId' => (string) $first->getKey(), 'instanceId' => 'dup', 'space' => 'default', 'actorType' => 'user'],	P07.3/P07.4 (tests)
+tests/Integration/ViewerProjectionReadPathTest.php	136	tests	(tree=final)	write-or-array-key	['messageId' => (string) $second->getKey(), 'instanceId' => 'dup', 'space' => 'default', 'actorType' => 'user'],	P07.3/P07.4 (tests)
+tests/Performance/QueryPathTest.php	210	tests	(tree=final)	write-or-array-key	'space' => 'default',	P07.3/P07.4 (tests)
+tests/Regression/OperationContextReproducerTest.php	219	tests	(tree=final)	property-read-other	space: $data->space,	P07.3/P07.4 (tests)
+tests/Support/Schema/SchemaDdl.php	95	tests	(tree=final)	property-read-other	$compiled->space($step->space), $step->component,	P07.3/P07.4 (tests)
+tests/Unit/Configuration/CompanionSectionsTest.php	39	tests	(tree=final)	write-or-array-key	'chatom-forum' => ['space' => 'default'],	P07.3/P07.4 (tests)
+tests/Unit/Configuration/SectionCompilerTest.php	24	tests	(tree=final)	write-or-array-key	'chatom-forum' => ['space' => 'forum', 'forum_mode' => 'flat_with_reply_refs', 'max_links' => null, 'types' => ['topic' => ['slow_mode' => 5]]],	P07.3/P07.4 (tests)
+tests/Unit/Configuration/SectionCompilerTest.php	36	tests	(tree=final)	write-or-array-key	'chatom-forum' => ['space' => 'default', 'forum_mode' => 'tree', 'types' => ['topic' => ['slow_mode' => -1, 'slowmode' => 1]], 'api_token' => 'sekrit'],	P07.3/P07.4 (tests)
+tests/Unit/Operations/Pipeline/Support/fixtures.php	42	tests	(tree=final)	property-read-other	return $this->space;	P07.3/P07.4 (tests)
+tests/Unit/Operations/Pipeline/Support/fixtures.php	153	tests	(tree=final)	property-read-other	'normalize' => $context->replaceCommand(new SendInput($context->command()->space, trim($context->command()->body), $context->command()->clientKey)),	P07.3/P07.4 (tests)

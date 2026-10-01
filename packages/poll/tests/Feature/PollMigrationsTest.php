@@ -29,7 +29,6 @@ uses(RefreshDatabase::class);
 it('applies the chatom_poll_extensions instance table on SQLite', function (): void {
     expect(Schema::hasTable((new PollExtension)->getTable()))->toBeTrue()
         ->and(Schema::hasColumns((new PollExtension)->getTable(), [
-            'space',
             'instance_id',
             'message_id',
             'version',

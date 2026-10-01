@@ -101,6 +101,7 @@ it('waits for pending delivery but lets suppressed delivery release the blob', f
     app(ChatManager::class)->extend('storage', 'purge-delivery', fn () => $driver);
     $message = purgeMessageWithAttachment('purge-delivery');
     $endpoint = WebhookEndpoint::query()->create([
+        'space' => 'default',
         'url' => 'https://hooks.example.test/in',
         'events' => ['message.created'],
         'signing_secret' => 'secret',

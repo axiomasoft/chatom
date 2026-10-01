@@ -86,6 +86,9 @@ it('routes both real transaction ports and discards callbacks for nested and out
     expect($seen)->toBe(['space', 'connection']);
     $adapter->afterCommit($id, $callback('immediate'));
     expect($seen)->toBe(['space', 'connection', 'immediate'])->and($database->getDefaultConnection())->toBe('unrelated-default');
+
+    // The Testbench teardown rolls the chatom migrations back on the default connection.
+    config(['database.default' => 'testing']);
 });
 
 it('rolls back leaked stage writes while preserving already committed operation rows', function (): void {

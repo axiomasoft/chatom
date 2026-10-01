@@ -99,7 +99,7 @@ it('soft-deletes via delete(): trashed() true, deleted_at set, default scope hid
     $channel = unit9bService()->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49')));
     $id = $channel->getKey();
 
-    unit9bService()->delete($channel, unit9bActor((string) $channel->created_by), (int) $channel->revision);
+    unit9bService()->delete($channel, unit9bActor((string) $channel->created_by_id), (int) $channel->revision);
 
     // The in-memory model carries the tombstone.
     expect($channel->trashed())->toBeTrue()
@@ -120,7 +120,7 @@ it('restores a soft-deleted channel back into the default scope', function (): v
     $channel = unit9bService()->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49')));
     $id = $channel->getKey();
 
-    unit9bService()->delete($channel, unit9bActor((string) $channel->created_by), (int) $channel->revision);
+    unit9bService()->delete($channel, unit9bActor((string) $channel->created_by_id), (int) $channel->revision);
     expect(Channel::query()->find($id))->toBeNull();
 
     Channel::withTrashed()->find($id)->restore();

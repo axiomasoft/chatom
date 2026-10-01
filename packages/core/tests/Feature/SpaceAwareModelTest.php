@@ -49,8 +49,8 @@ it('leaves the base default-space models on the shared schema', function (): voi
     $channel = config('chatom.models.channel');
     $message = config('chatom.models.message');
 
-    expect((new $channel)->getTable())->toBe(config('chatom.table_names.channels'))
-        ->and((new $message)->getTable())->toBe(config('chatom.table_names.messages'));
+    expect((new $channel)->getTable())->toBe('chatom_channels')
+        ->and((new $message)->getTable())->toBe('chatom_messages');
 });
 
 it('persists a per-space model into the prefixed table', function (): void {

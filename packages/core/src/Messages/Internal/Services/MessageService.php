@@ -190,9 +190,7 @@ final readonly class MessageService
      */
     private function spaceOf(Message $message): string
     {
-        $space = $message->chatomSpaceId();
-
-        return $space;
+        return $message->chatomSpaceId();
     }
 
     private function finishMessageMutation(Message $message, MessageTransitionResult $result): Message

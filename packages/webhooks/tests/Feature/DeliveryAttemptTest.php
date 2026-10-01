@@ -15,6 +15,7 @@ uses(RefreshDatabase::class);
 function attemptDelivery(): WebhookDelivery
 {
     $endpoint = WebhookEndpoint::query()->create([
+        'space' => 'default',
         'url' => 'https://hooks.test/a',
         'events' => ['message.created'],
         'signing_secret' => 'topsecret',

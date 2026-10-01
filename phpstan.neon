@@ -18,6 +18,7 @@ parameters:
         - tests/Arch/fixtures/api
         - tests/Arch/fixtures/config
         - tests/Arch/fixtures/savepoint
+        - tests/Arch/fixtures/schema-json
 
     level: 6
 

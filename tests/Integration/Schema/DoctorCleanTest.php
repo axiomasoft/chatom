@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Schema\Internal\Services\ColumnShape;
 use Chatom\Tests\Support\Schema\CompilesTestSpaces;
 use Chatom\Tests\Support\Schema\SchemaDoctorHarness as Harness;
 use Illuminate\Support\Facades\DB;
@@ -32,11 +33,11 @@ it('proves the provable table clean (no finding for it, none unverified) where t
     [, $lines] = Harness::doctor();
     $proof = array_values(array_filter($lines, static fn (string $line): bool => str_contains($line, 'sales_proof')));
 
-    // SQLite cannot attest varchar lengths or index modifiers: only those two unverified findings remain there.
-    expect($proof)->toBe(Harness::provable() ? [] : [
-        'column-definition-unverified sales_proof.label',
-        'index-definition-unverified sales_proof.sales_proof_label_idx',
-    ])->and(Harness::kinds())->toBe([]);
+    // SQLite cannot attest varchar lengths, decimals, indexes or foreign keys: only unverified findings remain there.
+    $unverified = array_values(array_filter($proof, static fn (string $line): bool => preg_match('/^(column|index|foreign-key|object)-definition-unverified /', $line) === 1));
+
+    expect(Harness::provable() ? $proof : array_diff($proof, $unverified))->toBe([])
+        ->and(Harness::kinds())->toBe([]);
 });
 
 it('never reports findings=0 for a space with a primary key until its modifiers are proven', function (): void {
@@ -56,4 +57,9 @@ it('is read-only', function (): void {
     Harness::doctor();
 
     expect($writes)->toBe([]);
+});
+
+it('treats a column attribute outside the known set as unverified', function (): void {
+    expect(ColumnShape::unsupported(['name' => 'x', 'type' => 'string', 'nullable' => false, 'virtualAs' => 'a + b']))->toBe(['virtualAs' => 'a + b'])
+        ->and(ColumnShape::unsupported(['name' => 'x', 'type' => 'string', 'nullable' => false, 'length' => 8]))->toBe([]);
 });

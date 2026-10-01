@@ -207,6 +207,8 @@ it('batches QRY-POLL-VIEWER for the page instances (A15)', function (): void {
         instances: [[
             'messageId' => fakeId('perf-msg-0'),
             'instanceId' => 'perf-poll',
+            'space' => 'default',
+            'actorType' => 'user',
         ]],
     ));
 

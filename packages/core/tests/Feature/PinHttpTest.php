@@ -179,7 +179,7 @@ it('lets an owner pin a message: 201 with the PinResource shape and a pin row', 
     expect(Pin::query()
         ->where('channel_id', $channel->getKey())
         ->where('message_id', $message->getKey())
-        ->where('pinned_by', '25f2b827-1f7f-fa7e-5a33-96421f54155f')
+        ->where('pinned_by_id', '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->count())->toBe(1);
 });
 

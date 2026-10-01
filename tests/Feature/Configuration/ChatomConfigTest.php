@@ -16,5 +16,12 @@ it('rebuilds typed settings after a test overrides configuration', function (): 
 
 it('reports invalid overrides on the next resolution', function (): void {
     ChatomConfig::set('chatom.unsafe.allow_in_production', 'maybe');
-    app(UnsafeSettings::class);
-})->throws(InvalidConfigurationException::class, 'chatom.unsafe.allow_in_production: must be a boolean');
+
+    try {
+        expect(static fn () => app(UnsafeSettings::class))
+            ->toThrow(InvalidConfigurationException::class, 'chatom.unsafe.allow_in_production: must be a boolean');
+    } finally {
+        // The Testbench teardown resolves the definitions again, so the invalid override must not outlive the test.
+        ChatomConfig::set('chatom.unsafe.allow_in_production', false);
+    }
+});

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
@@ -118,7 +119,7 @@ final readonly class CounterHandler implements ExtensionHandler, ProjectsActionS
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$channelId}].");
         }
 
-        $member = $this->authorization->memberOf(channelId: $channelId, userId: $actor->getChatomId(), space: $space);
+        $member = $this->authorization->memberOf(channelId: $channelId, userId: app(ActorDirectory::class)->refOf($actor), space: $space);
 
         if (! $member instanceof ChannelMember) {
             throw NotAMemberException::forMessage("Actor [{$actor->getChatomId()}] is not a member of channel [{$channelId}].");

@@ -10,10 +10,18 @@ use Illuminate\Support\Facades\DB;
 
 uses(DatabaseMigrations::class);
 
-it('rejects raw self-parent inserts and updates while preserving parent deletion', function (string $table): void {
+it('rejects raw self-parent inserts and updates while preserving parent deletion', function (): void {
     if (DB::connection()->getDriverName() !== 'mysql') {
         $this->markTestSkipped('MySQL BEFORE trigger contract; other drivers retain their existing constraints.');
     }
+
+    foreach ([(new ForumCategory)->getTable(), (new ForumTag)->getTable()] as $table) {
+        assertSelfParentRejected($table);
+    }
+});
+
+function assertSelfParentRejected(string $table): void
+{
     $parent = fakeId('guard-parent');
     $child = fakeId('guard-child');
     $self = fakeId('guard-self');
@@ -24,4 +32,4 @@ it('rejects raw self-parent inserts and updates while preserving parent deletion
     expect(DB::table($table)->where('id', $child)->value('parent_id'))->toBe($parent);
     DB::table($table)->where('id', $parent)->delete();
     expect(DB::table($table)->where('id', $child)->value('parent_id'))->toBeNull();
-})->with([(new ForumCategory)->getTable(), (new ForumTag)->getTable()]);
+}

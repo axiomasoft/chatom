@@ -18,6 +18,7 @@ uses(RefreshDatabase::class);
 function redriveEndpoint(array $attributes = []): WebhookEndpoint
 {
     return WebhookEndpoint::query()->create(array_merge([
+        'space' => 'default',
         'url' => 'https://hooks.test/redrive',
         'events' => ['message.created'],
         'signing_secret' => 'topsecret',

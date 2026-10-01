@@ -29,7 +29,7 @@ it('runs an agent through the same send authorization and records its origin aft
     LegacyRegistration::stage(app(), StageDefinition::make('test.capture-origin')->for('message.send')->in(Phase::AfterCommit)->after('core.dispatch-events')->effects(Effects::None)->handledBy(CaptureAgentOrigin::class));
     ChatomConfig::override(['chatom.actors.providers' => [PipelineBotProvider::class, TestActorProvider::class], 'chatom.drivers.broadcast' => 'null']);
     $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => 'echo']);
-    ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'user_type' => 'user', 'user_id' => 'echo', 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true]);
+    ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'user_type' => 'bot', 'user_id' => 'echo', 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true]);
     $service = app(Messages::class);
     $message = $service->send(SendMessage::text(ChannelId::from($channel->getKey()), ActorRef::of('bot', 'echo'), 'agent send'));
     expect(Message::query()->count())->toBe(1)

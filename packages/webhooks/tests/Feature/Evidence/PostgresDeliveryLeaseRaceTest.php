@@ -12,6 +12,7 @@ uses(RefreshDatabase::class);
 
 it('does not let a stale PostgreSQL token overwrite the newer lease', function (): void {
     $endpoint = WebhookEndpoint::query()->create([
+        'space' => 'default',
         'url' => 'https://hooks.test/pg',
         'events' => ['message.created'],
         'signing_secret' => 'topsecret',

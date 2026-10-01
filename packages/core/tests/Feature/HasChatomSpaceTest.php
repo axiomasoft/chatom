@@ -67,9 +67,7 @@ it('leaves the base Message and Channel on the shared default-space schema', fun
     $channel = config('chatom.models.channel');
 
     expect((new $message)->getTable())->toBe('chatom_messages')
-        ->and((new $message)->getTable())->toBe(config('chatom.table_names.messages'))
-        ->and((new $channel)->getTable())->toBe('chatom_channels')
-        ->and((new $channel)->getTable())->toBe(config('chatom.table_names.channels'));
+        ->and((new $channel)->getTable())->toBe('chatom_channels');
 });
 
 // ---------------------------------------------------------------------------

@@ -8,9 +8,10 @@ use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Messages\Models\Message;
 use Chatom\Poll\Internal\Models\PollVote;
+use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Chatom\Schema\Data\SchemaSpace;
-use Chatom\Schema\Internal\Data\CompiledSchema;
-use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -81,7 +82,7 @@ final class PollExtension extends Model
 
     public function chatomSpaceId(): string
     {
-        return ($this->schemaSpace ?? app(CompiledSchema::class)->space('default'))->id;
+        return ($this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve())->id;
     }
 
     protected function chatomIdStrategyKey(): string
@@ -91,18 +92,18 @@ final class PollExtension extends Model
 
     public function getConnectionName(): string
     {
-        return $this->connection ?? ($this->schemaSpace ?? app(CompiledSchema::class)->space('default'))->connection;
+        return $this->connection ?? ($this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve())->connection;
     }
 
     protected function newRelatedInstance($class)
     {
         if ($class === PollVote::class || $class === PollExtension::class) {
-            return $class::forSpace($this->schemaSpace ?? app(CompiledSchema::class)->space('default'));
+            return $class::forSpace($this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve());
         }
         $model = parent::newRelatedInstance($class);
 
         if ($model instanceof Message) {
-            $space = $this->schemaSpace ?? app(CompiledSchema::class)->space('default');
+            $space = $this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve();
             $model->setConnection($space->connection);
             $model->setTable($space->table('messages'));
         }
@@ -112,14 +113,14 @@ final class PollExtension extends Model
 
     public function schemaSpace(): SchemaSpace
     {
-        return $this->schemaSpace ?? app(CompiledSchema::class)->space('default');
+        return $this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve();
     }
 
     protected $guarded = [];
 
     public function getTable(): string
     {
-        return $this->table ?? ($this->schemaSpace ?? app(CompiledSchema::class)->space('default'))->table(self::LOGICAL);
+        return $this->table ?? ($this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve())->table(self::LOGICAL);
     }
 
     /**
@@ -127,10 +128,11 @@ final class PollExtension extends Model
      */
     public function message(): BelongsTo
     {
-        $registry = app(SpaceRegistry::class);
+        $definitions = app(SpaceDefinitions::class);
+        $space = SpaceId::from($this->schemaSpace()->id);
         /** @var class-string<Message> $related */
-        $related = $registry->has($this->schemaSpace()->id)
-            ? $registry->get($this->schemaSpace()->id)->model('message')
+        $related = $definitions->has($space)
+            ? $definitions->get($space)->model('message')
             : self::chatomSettings(StorageSettings::class)->model('message');
 
         return $this->belongsTo(related: $related, foreignKey: 'message_id');

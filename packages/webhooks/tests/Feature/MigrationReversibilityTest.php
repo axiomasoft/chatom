@@ -2,19 +2,25 @@
 
 declare(strict_types=1);
 
-use Chatom\ChatomServiceProvider;
+use Chatom\Schema\Internal\Data\CompiledSchema;
+use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Reversibility of the package migrations is checked WITHOUT RefreshDatabase on
+ * Reversibility of the schema steps is checked WITHOUT RefreshDatabase on
  * purpose: that trait wraps each test in a transaction, and SQLite refuses to
  * VACUUM (which migrate:fresh issues) inside one. Here migrate runs outside any
  * transaction, so rollback/fresh exercise the real down() methods.
  */
+function defaultSpaceTable(string $logical): string
+{
+    return app(CompiledSchema::class)->space('default')->table($logical);
+}
+
 it('rolls every default-space table back via down() then rebuilds via fresh', function (): void {
-    $channels = config('chatom.table_names.channels');
-    $deliveries = config('chatom.table_names.webhook_deliveries');
+    $channels = defaultSpaceTable('channels');
+    $deliveries = defaultSpaceTable('webhook_deliveries');
 
     Artisan::call('migrate', ['--database' => 'testing']);
     expect(Schema::hasTable($channels))->toBeTrue()
@@ -29,17 +35,18 @@ it('rolls every default-space table back via down() then rebuilds via fresh', fu
         ->and(Schema::hasTable($deliveries))->toBeTrue();
 });
 
-it('rolls the receipt migration back without dropping messages', function (): void {
-    $receipts = config('chatom.table_names.receipts');
-    $messages = config('chatom.table_names.messages');
+it('rolls the receipt step back without dropping messages', function (): void {
+    $receipts = defaultSpaceTable('receipts');
+    $messages = defaultSpaceTable('messages');
 
     Artisan::call('migrate:fresh', ['--database' => 'testing']);
 
     expect(Schema::hasTable($receipts))->toBeTrue()
         ->and(Schema::hasTable($messages))->toBeTrue();
 
-    $migration = require dirname((new ReflectionClass(ChatomServiceProvider::class))->getFileName(), 2).'/database/migrations/2024_01_01_000012_create_chatom_receipts_table.php';
-    $migration->down();
+    $step = collect(app(CompiledSchema::class)->plan('default'))->first(static fn ($planned): bool => str_ends_with($planned->step, '_create_receipts'));
+    $runner = app(SchemaStepRunner::class);
+    $runner->down($step->space, $step->component, $step->step);
 
     expect(Schema::hasTable($receipts))->toBeFalse()
         ->and(Schema::hasTable($messages))->toBeTrue()
@@ -48,7 +55,7 @@ it('rolls the receipt migration back without dropping messages', function (): vo
                 && in_array('client_message_id', $index['columns'], true),
         ))->toBeTrue();
 
-    $migration->up();
+    $runner->up($step->space, $step->component, $step->step);
 
     expect(Schema::hasTable($receipts))->toBeTrue()
         ->and(Schema::hasTable($messages))->toBeTrue();

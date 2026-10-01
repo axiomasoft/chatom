@@ -22,12 +22,13 @@ use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
-use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Plugins\LegacyRegistration;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Testing\TestResponse;
 
@@ -261,11 +262,12 @@ it('sends the first post THROUGH the send pipeline, staging the outbox row', fun
 
     $messageId = $response->json('data.first_message_id');
 
-    $outbox = OutboxMessage::query()->where('event', 'message.created')->first();
+    // The forum space stages its own outbox rows in its own tables.
+    $outbox = DB::table(app(SpaceRegistry::class)->get('forum')->table('outbox'))->where('event', 'message.created')->first();
 
     expect($outbox)->not->toBeNull()
         ->and($outbox->event_id)->toBe("message.created:{$messageId}")
-        ->and($outbox->payload['message_id'])->toBe((string) $messageId)
+        ->and(json_decode($outbox->payload, true)['message_id'])->toBe((string) $messageId)
         ->and($outbox->status)->toBe('settled');
 });
 
@@ -286,7 +288,7 @@ it('rolls back the channel AND the topic row when the first-post send fails mid-
     expect(ForumChannel::query()->count())->toBe(0)
         ->and(ForumTopic::query()->count())->toBe(0)
         ->and(ForumMessage::query()->count())->toBe(0)
-        ->and(OutboxMessage::query()->count())->toBe(0);
+        ->and(DB::table(app(SpaceRegistry::class)->get('forum')->table('outbox'))->count())->toBe(0);
 })->note('rollback modelled via a pipe appended after PersistMessage that throws inside the send transaction nested in CreateTopicAction::open');
 
 it('carries the title on channel CREATE and emits ChannelCreated once, never ChannelUpdated', function (): void {

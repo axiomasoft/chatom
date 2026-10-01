@@ -18,16 +18,27 @@ final class SectionRegistrar
 {
     public const string TAG = 'chatom.config-sections';
 
-    /** @param class-string ...$sections */
+    private const string REGISTERED = 'chatom.config-sections.registered';
+
+    /** Registering a section class twice (a provider registered again) is a no-op, not a second section. @param class-string ...$sections */
     public static function register(Application $app, string ...$sections): void
     {
+        $registered = $app->bound(self::REGISTERED) ? $app->make(self::REGISTERED) : [];
+
         foreach ($sections as $class) {
+            if (isset($registered[$class])) {
+                continue;
+            }
+
             if (! is_a($class, ConfigSection::class, true)) {
                 throw new InvalidArgumentException("{$class} is not a ConfigSection.");
             }
             $settings = (new $class)->settingsClass();
             $app->tag([$class], self::TAG);
             $app->bind($settings, static fn (Application $app): object => $app->make(RuntimeDefinitions::class)->get($settings));
+            $registered[$class] = true;
         }
+
+        $app->instance(self::REGISTERED, $registered);
     }
 }

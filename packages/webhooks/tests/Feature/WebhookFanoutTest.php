@@ -17,6 +17,7 @@ it('refuses an endpoint stored for another connection unless that revision is al
     $connection = $space->connectionName();
 
     WebhookEndpoint::query()->create([
+        'space' => 'default',
         'url' => 'https://hooks.test/foreign',
         'events' => ['message.created'],
         'signing_secret' => 'topsecret',
@@ -25,6 +26,7 @@ it('refuses an endpoint stored for another connection unless that revision is al
         'allow_cross_scope' => false,
     ]);
     WebhookEndpoint::query()->create([
+        'space' => 'default',
         'url' => 'https://hooks.test/allowed',
         'events' => ['message.created'],
         'signing_secret' => 'topsecret',

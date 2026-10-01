@@ -37,6 +37,7 @@ uses(RefreshDatabase::class);
 function webhookEndpoint(array $attributes = []): WebhookEndpoint
 {
     return WebhookEndpoint::query()->create(array_merge([
+        'space' => 'default',
         'url' => 'https://hooks.test/receive',
         'events' => ['message.created'],
         'signing_secret' => 'topsecret',

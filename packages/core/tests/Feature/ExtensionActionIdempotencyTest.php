@@ -47,7 +47,7 @@ it('does not let the same client key collide across messages that share an insta
     expect(CounterExtension::query()->count())->toBe(2)
         ->and(IdempotencyReceipt::query()->count())->toBe(2)
         ->and(IdempotencyReceipt::query()->pluck('actor_type')->unique()->values()->all())
-        ->toBe([str_replace("\0", '\\0', $sender::class)])
+        ->toBe(['user'])
         ->and(CounterExtension::query()->where('message_id', $first->getKey())->firstOrFail()->getAttribute('data')['count'])->toBe(1)
         ->and(CounterExtension::query()->where('message_id', $second->getKey())->firstOrFail()->getAttribute('data')['count'])->toBe(1);
 });

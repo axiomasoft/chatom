@@ -59,7 +59,7 @@ it('registers each package publish group commands sections and optimize hooks', 
     $commands = array_values(array_filter(array_keys(Artisan::all()), static fn (string $name): bool => str_starts_with($name, 'chatom:')));
     sort($commands);
     expect($commands)->toBe([
-        'chatom:attachments:sweep', 'chatom:backfill-message-positions', 'chatom:clear', 'chatom:doctor',
+        'chatom:attachments:sweep', 'chatom:clear', 'chatom:doctor',
         'chatom:forum:rerank', 'chatom:install', 'chatom:make-extension', 'chatom:make-space',
         'chatom:optimize', 'chatom:pipelines', 'chatom:prune', 'chatom:redrive', 'chatom:relay', 'chatom:repair',
         'chatom:restore-rehearse', 'chatom:schema:doctor', 'chatom:schema:repair', 'chatom:schema:status', 'chatom:schema:sync',

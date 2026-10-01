@@ -80,6 +80,7 @@ it('prints human output and redacts seeded secrets', function (): void {
     ));
 
     WebhookEndpoint::query()->create([
+        'space' => 'default',
         'url' => 'https://user:leaked-pass@hooks.example/path',
         'events' => ['message.created'],
         'signing_secret' => 'seeded-signing-secret-xyz',

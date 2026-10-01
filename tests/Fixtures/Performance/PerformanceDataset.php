@@ -143,11 +143,11 @@ final class PerformanceDataset
         for ($i = 0; $i < $count; $i++) {
             $rows[] = [
                 'id' => fakeId('perf-msg-'.$i),
-                'space' => 'default',
                 'channel_id' => $channelId,
                 'position' => $i + 1,
                 'position_source' => PositionSource::Commit->value,
                 'revision' => 1,
+                'sender_type' => 'user',
                 'sender_id' => $senderId,
                 'type' => MessageType::Regular->value,
                 'body' => 'needle body '.$i,

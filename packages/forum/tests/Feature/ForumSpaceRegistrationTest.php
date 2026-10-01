@@ -54,12 +54,12 @@ it('exposes the forum space name via config as the single source', function (): 
 it('maps every forum conversational entity to a forum_* table', function (): void {
     $space = app(SpaceRegistry::class)->get('forum');
 
-    expect($space->table('channels'))->toBe('forum_channels')
-        ->and($space->table('members'))->toBe('forum_members')
-        ->and($space->table('messages'))->toBe('forum_messages')
-        ->and($space->table('reactions'))->toBe('forum_reactions')
-        ->and($space->table('attachments'))->toBe('forum_attachments')
-        ->and($space->table('mentions'))->toBe('forum_mentions');
+    expect($space->table('channels'))->toBe('chatom_forum_channels')
+        ->and($space->table('members'))->toBe('chatom_forum_members')
+        ->and($space->table('messages'))->toBe('chatom_forum_messages')
+        ->and($space->table('reactions'))->toBe('chatom_forum_reactions')
+        ->and($space->table('attachments'))->toBe('chatom_forum_attachments')
+        ->and($space->table('mentions'))->toBe('chatom_forum_mentions');
 });
 
 it('binds CONCRETE per-space models (D13, no runtime $table) to the forum space', function (): void {
@@ -74,9 +74,9 @@ it('binds CONCRETE per-space models (D13, no runtime $table) to the forum space'
 
     // The concrete models resolve their table through the space — not a runtime
     // $table footgun — so a job/broadcast/Scout rehydrate to the forum_* schema.
-    expect((new ForumChannel)->getTable())->toBe('forum_channels')
-        ->and((new ForumMessage)->getTable())->toBe('forum_messages')
-        ->and((new ForumMember)->getTable())->toBe('forum_members');
+    expect((new ForumChannel)->getTable())->toBe('chatom_forum_channels')
+        ->and((new ForumMessage)->getTable())->toBe('chatom_forum_messages')
+        ->and((new ForumMember)->getTable())->toBe('chatom_forum_members');
 });
 
 it('uses the uuid7 id strategy matching the channels key type', function (): void {
@@ -89,22 +89,23 @@ it('uses the uuid7 id strategy matching the channels key type', function (): voi
 
 it('creates the forum space conversational tables via the migration on SQLite', function (): void {
     // RefreshDatabase already ran the forum space migration (SchemaFixtures).
-    expect(Schema::hasTable('forum_channels'))->toBeTrue()
-        ->and(Schema::hasTable('forum_members'))->toBeTrue()
-        ->and(Schema::hasTable('forum_messages'))->toBeTrue()
-        ->and(Schema::hasTable('forum_reactions'))->toBeTrue()
-        ->and(Schema::hasTable('forum_attachments'))->toBeTrue()
-        ->and(Schema::hasTable('forum_mentions'))->toBeTrue()
-        ->and(Schema::hasTable('forum_receipts'))->toBeTrue()
+    expect(Schema::hasTable('chatom_forum_channels'))->toBeTrue()
+        ->and(Schema::hasTable('chatom_forum_members'))->toBeTrue()
+        ->and(Schema::hasTable('chatom_forum_messages'))->toBeTrue()
+        ->and(Schema::hasTable('chatom_forum_reactions'))->toBeTrue()
+        ->and(Schema::hasTable('chatom_forum_attachments'))->toBeTrue()
+        ->and(Schema::hasTable('chatom_forum_mentions'))->toBeTrue()
+        ->and(Schema::hasTable('chatom_forum_receipts'))->toBeTrue()
         ->and(Schema::hasTable('chatom_receipts'))->toBeTrue()
-        ->and(app(SpaceRegistry::class)->get('forum')->table('receipts'))->toBe('forum_receipts');
+        ->and(app(SpaceRegistry::class)->get('forum')->table('receipts'))->toBe('chatom_forum_receipts');
 });
 
 it('carries the canonical space schema on the forum tables', function (): void {
-    expect(Schema::hasColumn('forum_channels', 'space'))->toBeTrue()
-        ->and(Schema::hasColumn('forum_messages', 'space'))->toBeTrue()
-        ->and(Schema::hasColumns('forum_messages', [
+    expect(Schema::hasColumn('chatom_forum_channels', 'space'))->toBeFalse()
+        ->and(Schema::hasColumn('chatom_forum_messages', 'space'))->toBeFalse()
+        ->and(Schema::hasColumns('chatom_forum_messages', [
             'channel_id',
+            'sender_type',
             'sender_id',
             'reply_to_id',
             'client_message_id',
@@ -117,14 +118,13 @@ it('carries the canonical space schema on the forum tables', function (): void {
     // own forum_channels via the P2 add_title_and_locked_at_to_forum_channels
     // migration (folding them into the builder would double-add on the default space).
     // A forum topic always carries a title, so they MUST be present here.
-    expect(Schema::hasColumn('forum_channels', 'title'))->toBeTrue()
-        ->and(Schema::hasColumn('forum_channels', 'locked_at'))->toBeTrue();
+    expect(Schema::hasColumn('chatom_forum_channels', 'title'))->toBeTrue()
+        ->and(Schema::hasColumn('chatom_forum_channels', 'locked_at'))->toBeTrue();
 });
 
-it('does NOT create a forum_pins table — pins are not a forum facet', function (): void {
-    // The space disables the pins feature, so SchemaFixtures skips its table
-    // and never falls back to the shared default chatom_pins.
-    expect(Schema::hasTable('forum_pins'))->toBeFalse()
+it('creates the same table set for a space with the pins feature off (schema does not depend on features)', function (): void {
+    // D-P07-03: every space owns the same schema, so the disabled pins feature only stops the code from using the table.
+    expect(Schema::hasTable('chatom_forum_pins'))->toBeTrue()
         ->and(app(SpaceRegistry::class)->get('forum')->featureEnabled('pins'))->toBeFalse();
 });
 
@@ -147,7 +147,7 @@ it('persists a forum post round-trip through the isolated forum_* schema', funct
 
     // The rows physically live in the forum_* tables — isolation is real, not a
     // string. The default-space schema stays empty.
-    expect(ForumMessage::query()->getQuery()->from)->toBe('forum_messages')
+    expect(ForumMessage::query()->getQuery()->from)->toBe('chatom_forum_messages')
         ->and(ForumMessage::query()->whereKey($message->getKey())->exists())->toBeTrue()
         ->and(Channel::query()->count())->toBe(0)
         ->and(Message::query()->count())->toBe(0);
@@ -172,6 +172,6 @@ it('keeps the default space resolving alongside the forum space', function (): v
         ->and($registry->default()->getId())->toBe('default')
         // The base default-space models stay on the shared schema (P2 has not
         // re-pointed the forum side-tables yet).
-        ->and((new (config('chatom.models.channel')))->getTable())->toBe(config('chatom.table_names.channels'))
-        ->and((new (config('chatom.models.message')))->getTable())->toBe(config('chatom.table_names.messages'));
+        ->and((new (config('chatom.models.channel')))->getTable())->toBe('chatom_channels')
+        ->and((new (config('chatom.models.message')))->getTable())->toBe('chatom_messages');
 });

@@ -13,6 +13,7 @@ use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Services\ConnectionIdentity;
 use Chatom\Schema\Internal\Services\SchemaCompiler;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
@@ -72,7 +73,8 @@ final class SchemaFixtures
         $database = app('db');
         $storage = app(StorageSettings::class);
         $space = $space->materialize($storage->tables, $storage->models, app(IdStrategySettings::class)->default->value, $database->getDefaultConnection());
-        $connection = $database->connection($space->connectionName());
+        // The space transaction port fails closed on an undeclared connection (UnknownSpaceConnectionException).
+        $connection = app(SpaceTransactions::class)->connection($space->spaceId());
 
         if ($connection->getDriverName() === 'sqlite') {
             if ($connection->getConfig('database') !== ':memory:' && ! IsolatedSpaceDatabase::ownsSqlite($connection->getName())) {

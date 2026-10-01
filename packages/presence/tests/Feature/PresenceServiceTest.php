@@ -165,7 +165,7 @@ it('lists a channel active members who are currently online', function (): void 
     $online = presenceService()->onlineInChannel($channel);
 
     expect($online)->toBeInstanceOf(Collection::class)
-        ->and($online->sort()->values()->all())->toBe(['000036e1-a3be-7498-63d1-f668555272f5', '4602b3f2-6ffd-eceb-0b44-8d2aa1f95885']);
+        ->and($online->sort()->values()->all())->toBe(['user:000036e1-a3be-7498-63d1-f668555272f5', 'user:4602b3f2-6ffd-eceb-0b44-8d2aa1f95885']);
 });
 
 // ---------------------------------------------------------------------------

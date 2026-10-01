@@ -14,8 +14,6 @@ use DateTimeInterface;
 
 final readonly class MemberViewMapper
 {
-    public function __construct() {}
-
     public function map(ChannelMember $member): MemberView
     {
         $lastRead = $member->getAttribute('last_read_message_id');

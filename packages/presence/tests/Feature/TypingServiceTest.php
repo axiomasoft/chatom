@@ -79,7 +79,7 @@ it('marks an actor typing so typingIn contains them and fires TypingStarted', fu
     $typing = typingService()->typingIn($channel);
 
     expect($typing)->toBeInstanceOf(Collection::class)
-        ->and($typing->all())->toContain('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
+        ->and($typing->all())->toContain('user:6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
 
     Event::assertDispatched(TypingStarted::class, function (TypingStarted $event) use ($channel): bool {
         return $event->channel->value === $channel->getKey()
@@ -93,7 +93,7 @@ it('lists every actor currently typing in a channel', function (): void {
     typingService()->start($channel, typingActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'));
     typingService()->start($channel, typingActor('9f9d51bc-70ef-21ca-5c14-f307980a29d8'));
 
-    expect(typingService()->typingIn($channel)->sort()->values()->all())->toBe(['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8']);
+    expect(typingService()->typingIn($channel)->sort()->values()->all())->toBe(['user:6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', 'user:9f9d51bc-70ef-21ca-5c14-f307980a29d8']);
 });
 
 it('scopes typingIn to the given channel', function (): void {
@@ -103,8 +103,8 @@ it('scopes typingIn to the given channel', function (): void {
     typingService()->start($channelA, typingActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'));
     typingService()->start($channelB, typingActor('9f9d51bc-70ef-21ca-5c14-f307980a29d8'));
 
-    expect(typingService()->typingIn($channelA)->all())->toBe(['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'])
-        ->and(typingService()->typingIn($channelB)->all())->toBe(['9f9d51bc-70ef-21ca-5c14-f307980a29d8']);
+    expect(typingService()->typingIn($channelA)->all())->toBe(['user:6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'])
+        ->and(typingService()->typingIn($channelB)->all())->toBe(['user:9f9d51bc-70ef-21ca-5c14-f307980a29d8']);
 });
 
 // ---------------------------------------------------------------------------
@@ -139,7 +139,7 @@ it('expires a typing key after the configured typing TTL', function (): void {
     $channel = typingChannel();
     typingService()->start($channel, typingActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'));
 
-    expect(typingService()->typingIn($channel)->all())->toContain('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
+    expect(typingService()->typingIn($channel)->all())->toContain('user:6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
 
     // Past the TTL boundary: the key is pruned, so the actor is no longer typing.
     Carbon::setTestNow(now()->addSeconds($ttl + 1));

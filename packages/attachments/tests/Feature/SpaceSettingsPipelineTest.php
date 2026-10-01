@@ -117,7 +117,7 @@ function sendBody(Actor $sender, Channel $channel, string $body, string $space):
 
 it('rejects a body over the space messages.max_length override', function (): void {
     registerSettingsSpaces(
-        (new Space)->id('short')->channelType('messaging')->setting('messages.max_length', 10),
+        (new Space)->id('short')->tablePrefix('chatom')->channelType('messaging')->setting('messages.max_length', 10),
     );
 
     $sender = settingsSender();
@@ -138,7 +138,7 @@ it('rejects a body over the space messages.max_length override', function (): vo
 
 it('accepts a body exactly at the space messages.max_length override (boundary)', function (): void {
     registerSettingsSpaces(
-        (new Space)->id('short')->channelType('messaging')->setting('messages.max_length', 10),
+        (new Space)->id('short')->tablePrefix('chatom')->channelType('messaging')->setting('messages.max_length', 10),
     );
 
     $sender = settingsSender();
@@ -157,7 +157,7 @@ it('uses the global messages.max_length for a space with no override (parity)', 
     ChatomConfig::set('chatom.messages.max_length', 5);
 
     registerSettingsSpaces(
-        (new Space)->id('plain')->channelType('messaging'),
+        (new Space)->id('plain')->tablePrefix('chatom')->channelType('messaging'),
     );
 
     $sender = settingsSender();
@@ -183,7 +183,7 @@ it('uses the global messages.max_length for a space with no override (parity)', 
 it('rejects an attachment over the space attachments.max_size override', function (): void {
     // Global default is generous (25 MiB); the space tightens it to 1024 bytes.
     registerSettingsSpaces(
-        (new Space)->id('tiny')->channelType('messaging')->setting('attachments.max_size', ['default' => 1024]),
+        (new Space)->id('tiny')->tablePrefix('chatom')->channelType('messaging')->setting('attachments.max_size', ['default' => 1024]),
     );
 
     $sender = settingsSender();
@@ -213,7 +213,7 @@ it('rejects an attachment over the space attachments.max_size override', functio
 
 it('accepts an attachment at or under the space attachments.max_size override (boundary)', function (): void {
     registerSettingsSpaces(
-        (new Space)->id('tiny')->channelType('messaging')->setting('attachments.max_size', ['default' => 1024]),
+        (new Space)->id('tiny')->tablePrefix('chatom')->channelType('messaging')->setting('attachments.max_size', ['default' => 1024]),
     );
 
     $sender = settingsSender();
@@ -237,7 +237,7 @@ it('uses the global attachments.max_size for a space with no override (parity)',
     ChatomConfig::set('chatom-attachments.max_size', ['default' => 512]);
 
     registerSettingsSpaces(
-        (new Space)->id('plain')->channelType('messaging'),
+        (new Space)->id('plain')->tablePrefix('chatom')->channelType('messaging'),
     );
 
     $sender = settingsSender();
@@ -271,7 +271,7 @@ it('uses the global attachments.max_size for a space with no override (parity)',
 it('rejects a type outside the space attachments.allowed_types allow-list', function (): void {
     // The space narrows the allow-list to images only; a document is disallowed.
     registerSettingsSpaces(
-        (new Space)->id('images-only')
+        (new Space)->id('images-only')->tablePrefix('chatom')
             ->channelType('messaging')
             ->setting('attachments.allowed_types', [AttachmentType::Image->value]),
     );
@@ -302,7 +302,7 @@ it('rejects a type outside the space attachments.allowed_types allow-list', func
 
 it('accepts a type inside the space attachments.allowed_types allow-list', function (): void {
     registerSettingsSpaces(
-        (new Space)->id('images-only')
+        (new Space)->id('images-only')->tablePrefix('chatom')
             ->channelType('messaging')
             ->setting('attachments.allowed_types', [AttachmentType::Image->value]),
     );
@@ -332,7 +332,7 @@ it('enforces a space slow_mode override even when the channel type has slowModeS
     // 'messaging' ships with slow_mode_seconds = 0 (no rate limit). The space
     // override imposes a 60s cooldown, so a second immediate send is rejected.
     registerSettingsSpaces(
-        (new Space)->id('cooled')->channelType('messaging')->setting('slow_mode', 60),
+        (new Space)->id('cooled')->tablePrefix('chatom')->channelType('messaging')->setting('slow_mode', 60),
     );
 
     $sender = settingsSender();
@@ -359,7 +359,7 @@ it('does not rate-limit a space with no slow_mode override when the type allows 
     // 'messaging' has slow_mode_seconds = 0 and the space adds no override, so two
     // immediate sends both succeed — proof the type value (0) governs, not a space one.
     registerSettingsSpaces(
-        (new Space)->id('plain')->channelType('messaging'),
+        (new Space)->id('plain')->tablePrefix('chatom')->channelType('messaging'),
     );
 
     $sender = settingsSender();
@@ -382,7 +382,7 @@ it('falls back to the channel type slowModeSeconds for a space with no slow_mode
     app()->instance(ChannelTypeRegistry::class, $registry);
 
     registerSettingsSpaces(
-        (new Space)->id('typed')->channelType('cooldown-type'),
+        (new Space)->id('typed')->tablePrefix('chatom')->channelType('cooldown-type'),
     );
 
     $sender = settingsSender();
@@ -407,7 +407,7 @@ it('keeps an idempotent retry (same client_message_id) passing through space slo
     // already-persisted client_message_id is NOT a new attempt, so the space cooldown
     // must NOT reject it — PersistMessage short-circuits to the original row.
     registerSettingsSpaces(
-        (new Space)->id('cooled')->channelType('messaging')->setting('slow_mode', 60),
+        (new Space)->id('cooled')->tablePrefix('chatom')->channelType('messaging')->setting('slow_mode', 60),
     );
 
     $sender = settingsSender();

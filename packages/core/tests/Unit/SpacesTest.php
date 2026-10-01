@@ -65,11 +65,10 @@ it('derives a table name from the space prefix when no explicit map exists', fun
     expect($space->table('messages'))->toBe('crm_chat_messages');
 });
 
-it('resolves the compiled global table name with neither map nor prefix', function (): void {
-    $space = materializeSpaceFixture(new Space);
+it('resolves the default prefix table name for the default space with neither map nor prefix', function (): void {
+    $space = materializeSpaceFixture((new Space)->id('default'));
 
-    expect($space->table('messages'))->toBe('chatom_messages')
-        ->and($space->table('messages'))->toBe(config('chatom.table_names.messages'));
+    expect($space->table('messages'))->toBe('chatom_messages');
 });
 
 it('names a database connection and includes it in the storage fingerprint', function (): void {
@@ -228,7 +227,7 @@ it('resolves the built-in default space', function (): void {
 
 it('round-trips a registered space through get()', function (): void {
     $registry = new SpaceRegistry;
-    $space = (new Space)->id('crm');
+    $space = (new Space)->id('crm')->tablePrefix('chatom');
 
     $registry = new SpaceRegistry(['crm' => $space]);
 
@@ -246,7 +245,7 @@ it('registers a space from its provider', function (): void {
 
 it('reports membership via has()', function (): void {
     $registry = new SpaceRegistry;
-    $registry = spaceRegistryFixture($registry, (new Space)->id('crm'));
+    $registry = spaceRegistryFixture($registry, (new Space)->id('crm')->tablePrefix('chatom'));
 
     expect($registry->has('crm'))->toBeTrue()
         ->and($registry->has('absent'))->toBeFalse();
@@ -254,8 +253,8 @@ it('reports membership via has()', function (): void {
 
 it('lists every registered space via all()', function (): void {
     $registry = new SpaceRegistry;
-    $first = (new Space)->id('first');
-    $second = (new Space)->id('second');
+    $first = (new Space)->id('first')->tablePrefix('chatom');
+    $second = (new Space)->id('second')->tablePrefix('chatom');
 
     $registry = new SpaceRegistry(['first' => $first, 'second' => $second]);
 

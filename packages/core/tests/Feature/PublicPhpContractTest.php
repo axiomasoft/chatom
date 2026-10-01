@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
@@ -44,7 +45,7 @@ it('stores public mention and channel ids as strings', function (): void {
     );
 
     expect($data->channelId)->toBe('9007199254740993')
-        ->and($data->mentions)->toBe(['42', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49']);
+        ->and($data->mentions)->toEqual([ActorRef::of('user', '42'), ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49')]);
 });
 
 it('rejects an unknown MessageType at the PHP boundary', function (): void {

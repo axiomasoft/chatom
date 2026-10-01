@@ -4,18 +4,25 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Support\Schema;
 
+use Chatom\Schema\Contracts\SchemaComponent;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /** Sync + migrate of the `sales` fixture space and doctor/repair/uninstall calls, for the doctor test files. */
 final class SchemaDoctorHarness
 {
-    public static function boot(Application $app, ?array $components = null): string
+    /**
+     * @param  list<SchemaComponent>|null  $components
+     * @param  list<string>  $spaces
+     */
+    public static function boot(Application $app, ?array $components = null, array $spaces = ['sales']): string
     {
         CompilesTestSpaces::reset();
-        CompilesTestSpaces::bind($app, ['sales'], $components ?? CompilesTestSpaces::richComponents());
+        self::dropRealTables($spaces);
+        CompilesTestSpaces::bind($app, $spaces, $components ?? CompilesTestSpaces::richComponents());
         $directory = CompilesTestSpaces::directory($app);
         $app['migrator']->path($directory);
         Artisan::call('chatom:schema:sync');
@@ -23,8 +30,21 @@ final class SchemaDoctorHarness
         return $directory;
     }
 
+    /** @param  list<string>  $spaces */
+    public static function dropRealTables(array $spaces): void
+    {
+        foreach ($spaces as $space) {
+            SchemaDump::dropPrefixed(DB::connection('testing'), $space.'_');
+
+            if (Schema::hasTable('migrations')) {
+                DB::table('migrations')->where('migration', 'like', "%_chatom_{$space}_%")->delete();
+            }
+        }
+    }
+
     public static function shutdown(string $directory): void
     {
+        self::dropRealTables(['sales', 'tforum']);
         CompilesTestSpaces::reset();
         (new Filesystem)->deleteDirectory($directory);
     }
@@ -76,5 +96,50 @@ final class SchemaDoctorHarness
         $code = Artisan::call($name, $options);
 
         return [$code, Artisan::output()];
+    }
+
+    /** Name of the only CHECK ('c') or foreign key ('f') constraint of a table. */
+    public static function constraintName(string $table, string $type): string
+    {
+        if (self::driver() === 'pgsql') {
+            return DB::selectOne('select conname as name from pg_constraint where contype = ? and conrelid = ?::regclass', [$type, $table])->name;
+        }
+
+        return DB::selectOne('select constraint_name as name from information_schema.table_constraints where table_schema = database() and table_name = ? and constraint_type = ?', [$table, $type === 'c' ? 'CHECK' : 'FOREIGN KEY'])->name;
+    }
+
+    /** Drops the named constraint and adds it back with another definition (same name, different shape). */
+    public static function redefineConstraint(string $table, string $type, string $definition): void
+    {
+        $name = self::constraintName($table, $type);
+        $drop = match (true) {
+            self::driver() === 'pgsql' => "drop constraint \"{$name}\"",
+            $type === 'c' => "drop check `{$name}`",
+            default => "drop foreign key `{$name}`",
+        };
+        $quoted = self::driver() === 'pgsql' ? "\"{$name}\"" : "`{$name}`";
+
+        DB::statement("alter table {$table} {$drop}");
+        DB::statement("alter table {$table} add constraint {$quoted} {$definition}");
+    }
+
+    /** @return list<string> doctor finding lines that name the table */
+    public static function findingsFor(string $table): array
+    {
+        return array_values(array_filter(self::doctor()[1], static fn (string $line): bool => str_contains($line, $table)));
+    }
+
+    /** The real default and forum spaces of the test application (the journal and tables RefreshDatabase would create). */
+    public static function migrateApplication(): void
+    {
+        Artisan::call('migrate');
+    }
+
+    /** Rolls the application spaces back through their own down() steps, so PostgreSQL keeps no function behind. */
+    public static function resetApplication(): void
+    {
+        if (Schema::hasTable('migrations')) {
+            Artisan::call('migrate:reset');
+        }
     }
 }

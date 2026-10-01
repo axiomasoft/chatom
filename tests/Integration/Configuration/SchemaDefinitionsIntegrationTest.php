@@ -6,10 +6,10 @@ use Chatom\Configuration\Internal\Services\DefinitionsCache;
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Tests\Fixtures\Schema\ClosureComponent;
 use Chatom\Tests\Fixtures\Schema\FixtureComponent;
 use Chatom\Tests\Fixtures\Schema\FixtureStep;
+use Illuminate\Container\Container;
 use Illuminate\Foundation\Application;
 
 /**
@@ -33,14 +33,20 @@ function cachedFingerprint(DefinitionsLoader $loader): string
     return (require $loader->cache()->path())['fingerprint'];
 }
 
-afterEach(function (): void {
-    (new DefinitionsLoader(app()))->cache()->clear();
+beforeEach(function (): void {
+    $this->registeredComponents = app('chatom.legacy.schema-components');
 });
 
-it('keeps legacy storage checks and an empty compiled schema while no component is registered', function (): void {
+afterEach(function (): void {
+    (new DefinitionsLoader(app()))->cache()->clear();
+    // The Testbench teardown rolls the delivered step migrations back, so the delivered components must be back.
+    app()->instance('chatom.legacy.schema-components', $this->registeredComponents);
+});
+
+it('keeps legacy storage checks and compiles the delivered baseline components', function (): void {
     $definitions = app(RuntimeDefinitions::class);
 
-    expect($definitions->compiledSchema)->toEqual(new CompiledSchema([], [], []))
+    expect(array_keys($definitions->compiledSchema->components))->toContain('core', 'audit')
         ->and($definitions->schema)->toBeArray()->not->toBeEmpty()
         ->and($definitions->pipelines->pipelines)->not->toBeEmpty()
         ->and(array_keys($definitions->spaces->all()))->toContain('default', 'forum');
@@ -113,5 +119,12 @@ it('registers a component class once and refuses registration after definitions 
 it('does not inherit the registration list in a new application', function (): void {
     app()->instance('chatom.legacy.schema-components', [FixtureComponent::class]);
 
-    expect(LegacyRegistration::schemaComponents(new Application(sys_get_temp_dir())))->toBe([]);
+    $current = app();
+
+    try {
+        expect(LegacyRegistration::schemaComponents(new Application(sys_get_temp_dir())))->toBe([]);
+    } finally {
+        // A new Application makes itself the global container; the Testbench teardown must find the test application.
+        Container::setInstance($current);
+    }
 });

@@ -73,7 +73,7 @@ it('fails closed when two dedicated spaces claim the forum topic table on one co
         'channels' => 'board_channels',
         'members' => 'board_members',
         'messages' => 'board_messages',
-        'forum_topics' => 'chatom_forum_topics',
+        'topics' => 'chatom_forum_topics',
     ]);
 
     $forum = materializeSpaceFixture($forum);
@@ -87,7 +87,7 @@ it('allows the same companion table name on a distinct connection', function ():
         'channels' => 'forum_channels',
     ]);
     $other = (new Space)->id('board')->connection('mysql')->tables([
-        'forum_topics' => 'chatom_forum_topics',
+        'topics' => 'chatom_forum_topics',
     ]);
 
     (new ForumCompanionContext)->assertSingleContext([$forum, $other], 'forum');

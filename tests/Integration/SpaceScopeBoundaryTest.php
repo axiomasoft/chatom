@@ -119,7 +119,7 @@ function scopeBoundIsolatedPair(): array
     IsolatedSpaceDatabase::register('scope_beta');
 
     $alpha = (new Space)
-        ->id('alpha')
+        ->id('alpha')->tablePrefix('chatom')
         ->connection('scope_alpha')
         ->channelType('messaging')
         ->setting('slow_mode', 60)
@@ -130,7 +130,7 @@ function scopeBoundIsolatedPair(): array
             'attachment' => ScopeBoundAlphaAttachment::class,
         ]);
     $beta = (new Space)
-        ->id('beta')
+        ->id('beta')->tablePrefix('chatom')
         ->connection('scope_beta')
         ->channelType('messaging')
         ->setting('slow_mode', 60)
@@ -318,7 +318,7 @@ it('keeps typing keys from crossing overlapping channel ids', function (): void 
 
     app(TypingService::class)->start($alpha, $sender);
 
-    expect(app(TypingService::class)->typingIn($alpha)->all())->toBe([(string) $sender->getChatomId()])
+    expect(app(TypingService::class)->typingIn($alpha)->all())->toBe(['user:'.(string) $sender->getChatomId()])
         ->and(app(TypingService::class)->typingIn($beta)->all())->toBe([]);
 });
 

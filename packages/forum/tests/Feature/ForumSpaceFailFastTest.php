@@ -14,6 +14,11 @@ it('throws during compilation when the forum names the default space', function 
         'chatom-forum.space: must name a dedicated space, not "default"');
 });
 
+afterEach(function (): void {
+    // The Testbench teardown rolls the schema back from the live definitions, so the forum space must be valid again.
+    ChatomConfig::set('chatom-forum.space', 'forum');
+});
+
 it('cannot publish a partially compiled registry for invalid forum configuration', function (): void {
     ChatomConfig::set('chatom-forum.space', 'default');
     expect(fn () => app(SpaceDefinitions::class)->all())->toThrow(InvalidConfigurationException::class);
@@ -24,5 +29,5 @@ it('cannot publish a partially compiled registry for invalid forum configuration
 it('builds a valid dedicated space with the configured table names', function (): void {
     ChatomConfig::set('chatom-forum.space', 'renamed_forum');
     $space = app(SpaceDefinitions::class)->get(SpaceId::from('renamed_forum'));
-    expect($space->getId())->toBe('renamed_forum')->and($space->table('messages'))->toBe('renamed_forum_messages');
+    expect($space->getId())->toBe('renamed_forum')->and($space->table('messages'))->toBe('chatom_renamed_forum_messages');
 });

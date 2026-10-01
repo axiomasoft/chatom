@@ -414,7 +414,7 @@ it('carries a viewer_state equal to the handler projectForViewer for that (messa
     // What the handler's read-path projection returns for this exact (message,
     // instance, actor) — the { voted, option_ids } overlay.
     $projected = app(PollHandler::class)->projectForViewer('717982dd-6ff5-72fd-8e4c-2d9ceb205148', [
-        ['messageId' => (string) $message->getKey(), 'instanceId' => 'poll-1'],
+        ['messageId' => (string) $message->getKey(), 'instanceId' => 'poll-1', 'space' => 'default', 'actorType' => 'user'],
     ]);
 
     $expected = $projected[(string) $message->getKey()]['poll-1'];

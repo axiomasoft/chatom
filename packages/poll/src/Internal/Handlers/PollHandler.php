@@ -14,8 +14,7 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Poll\Models\Internal\PollExtension;
-use Chatom\Schema\Internal\Data\CompiledSchema;
-use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 
@@ -143,7 +142,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
             return [];
         }
 
-        $space = app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($instances[0]['space'])->aliasOfId() ?? $instances[0]['space']);
+        $space = app(SchemaSpaceResolver::class)->resolve($instances[0]['space']);
         $votes = PollVote::forSpace($space);
         $votesTable = $votes->getTable();
         $instancesTable = PollExtension::forSpace($space)->getTable();

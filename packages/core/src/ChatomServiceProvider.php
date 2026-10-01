@@ -118,6 +118,7 @@ use Chatom\Repair\Internal\Services\PublicReadRebuilder;
 use Chatom\Repair\Internal\Services\ReactionRebuilder;
 use Chatom\Repair\Internal\Services\UnreadRebuilder;
 use Chatom\Repair\Internal\Services\VerifyOnlyRebuilder;
+use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Chatom\Schema\Internal\Components\AuditSchemaComponent;
 use Chatom\Schema\Internal\Components\CoreSchemaComponent;
 use Chatom\Schema\Internal\Console\MigrationJournal;
@@ -128,6 +129,7 @@ use Chatom\Schema\Internal\Console\SchemaSyncCommand;
 use Chatom\Schema\Internal\Console\SchemaUninstallCommand;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\SchemaPaths;
+use Chatom\Schema\Internal\Services\CompiledSchemaSpaceResolver;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\Spaces;
@@ -245,6 +247,7 @@ final class ChatomServiceProvider extends ServiceProvider
             SpaceRegistry::class,
             static fn (Application $app): SpaceRegistry => $app->make(RuntimeDefinitions::class)->spaces,
         );
+        $this->app->bind(SchemaSpaceResolver::class, CompiledSchemaSpaceResolver::class);
         $this->app->bind(
             SpaceDefinitions::class,
             static fn (Application $app): SpaceDefinitions => new RegistrySpaceDefinitions($app),

@@ -226,6 +226,7 @@ it('records recovery failure without a checkpoint token label', function (): voi
 it('records a delivery attempt without payload or URL labels', function (): void {
     $recorder = bindSignalRecorder();
     $endpoint = WebhookEndpoint::query()->create([
+        'space' => 'default',
         'url' => 'https://hooks.test/secret-path',
         'events' => ['message.created'],
         'signing_secret' => 'topsecret-hook',

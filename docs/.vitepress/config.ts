@@ -104,6 +104,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     collapsed: false,
     items: [
       { text: 'Extending chatom', link: '/advanced/extending' },
+      { text: 'Schema lifecycle', link: '/advanced/schema' },
     ],
   },
 ]

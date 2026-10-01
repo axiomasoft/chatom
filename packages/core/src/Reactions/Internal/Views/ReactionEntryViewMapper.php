@@ -13,8 +13,6 @@ use DateTimeInterface;
 
 final readonly class ReactionEntryViewMapper
 {
-    public function __construct() {}
-
     public function map(Reaction $reaction): ReactionEntryView
     {
         $createdAt = $reaction->getAttribute('created_at');

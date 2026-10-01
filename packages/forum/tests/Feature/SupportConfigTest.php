@@ -65,6 +65,12 @@ it('reads the default message-document byte ceiling', function (): void {
     expect(app(MessageLimits::class)->maxContentBytes)->toBe(65536);
 });
 
+afterEach(function (): void {
+    // The Testbench teardown resolves the definitions again, so the invalid overrides must not outlive a test.
+    ChatomConfig::set('chatom.messages.max_nodes', 5000);
+    ChatomConfig::set('chatom.messages.max_content_bytes', 65536);
+});
+
 it('allows a bounded node ceiling override and rejects zero', function (): void {
     ChatomConfig::set('chatom.messages.max_nodes', 42);
     expect(app(MessageLimits::class)->maxNodes)->toBe(42);

@@ -125,7 +125,7 @@ it('rehydrates serialized scope from ids and the definition digest', function ()
     $restored = app(ScopeRehydrator::class)->restore($identity);
 
     expect($restored->identity->spaceId)->toBe('default')
-        ->and($restored->identity->actorId)->toBe($actorId)
+        ->and($restored->identity->actorId)->toBe('user:'.$actorId)
         ->and($restored->identity->definitionDigest)->toBe($scopes->digest())
         ->and($restored->space->getId())->toBe('default')
         ->and((string) $restored->actor->getChatomId())->toBe($actorId);
@@ -154,7 +154,7 @@ it('fails closed when the serialized actor cannot be resolved', function (): voi
     );
 
     expect(fn () => app(ScopeRehydrator::class)->restore($identity))
-        ->toThrow(StaleScopeException::class, 'Unknown chatom actor [missing-actor].');
+        ->toThrow(StaleScopeException::class, 'Unknown chatom actor [user:missing-actor].');
 });
 
 it('re-authorizes a job against the reloaded channel', function (): void {
@@ -215,7 +215,7 @@ it('404s a job that carries an overlapping id for the wrong space', function ():
     IsolatedSpaceDatabase::register('work_beta');
 
     $alpha = (new Space)
-        ->id('alpha')
+        ->id('alpha')->tablePrefix('chatom')
         ->connection('work_alpha')
         ->channelType('messaging')
         ->models([
@@ -225,7 +225,7 @@ it('404s a job that carries an overlapping id for the wrong space', function ():
             'attachment' => ScopeWorkAlphaAttachment::class,
         ]);
     $beta = (new Space)
-        ->id('beta')
+        ->id('beta')->tablePrefix('chatom')
         ->connection('work_beta')
         ->channelType('messaging')
         ->models([

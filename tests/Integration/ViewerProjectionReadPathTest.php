@@ -82,7 +82,7 @@ it('projects poll viewer-state for many instances in ONE batched query (no per-i
     foreach (['p-1', 'p-2', 'p-3'] as $i => $instanceId) {
         $message = vpPollMessage($channel, $sender, instanceId: $instanceId);
         vpVote($message, $instanceId, 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: "k-{$i}")->assertOk();
-        $pairs[] = ['messageId' => (string) $message->getKey(), 'instanceId' => $instanceId];
+        $pairs[] = ['messageId' => (string) $message->getKey(), 'instanceId' => $instanceId, 'space' => 'default', 'actorType' => 'user'];
     }
 
     $handler = app(PollHandler::class);
@@ -111,8 +111,8 @@ it('omits an instance the viewer never voted on from the projection (sparse map)
     vpVote($voted, 'voted-poll', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: 'k1')->assertOk();
 
     $projection = app(PollHandler::class)->projectForViewer('717982dd-6ff5-72fd-8e4c-2d9ceb205148', [
-        ['messageId' => (string) $voted->getKey(), 'instanceId' => 'voted-poll'],
-        ['messageId' => (string) $untouched->getKey(), 'instanceId' => 'untouched-poll'],
+        ['messageId' => (string) $voted->getKey(), 'instanceId' => 'voted-poll', 'space' => 'default', 'actorType' => 'user'],
+        ['messageId' => (string) $untouched->getKey(), 'instanceId' => 'untouched-poll', 'space' => 'default', 'actorType' => 'user'],
     ]);
 
     expect($projection)->toHaveKey((string) $voted->getKey())
@@ -132,8 +132,8 @@ it('keys projection by (message, instance) so a shared instance_id never crosses
     vpVote($first, 'dup', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: 'k1')->assertOk();
 
     $projection = app(PollHandler::class)->projectForViewer('717982dd-6ff5-72fd-8e4c-2d9ceb205148', [
-        ['messageId' => (string) $first->getKey(), 'instanceId' => 'dup'],
-        ['messageId' => (string) $second->getKey(), 'instanceId' => 'dup'],
+        ['messageId' => (string) $first->getKey(), 'instanceId' => 'dup', 'space' => 'default', 'actorType' => 'user'],
+        ['messageId' => (string) $second->getKey(), 'instanceId' => 'dup', 'space' => 'default', 'actorType' => 'user'],
     ]);
 
     // The vote belongs to the first message only; the second must NOT inherit it.

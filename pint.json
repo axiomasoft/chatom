@@ -8,7 +8,8 @@
         "tests/Arch/fixtures/legacy-registration",
         "tests/Arch/fixtures/api",
         "tests/Arch/fixtures/config",
-        "tests/Arch/fixtures/savepoint"
+        "tests/Arch/fixtures/savepoint",
+        "tests/Arch/fixtures/schema-json"
     ],
     "rules": {
         "blank_line_before_statement": {

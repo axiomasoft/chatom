@@ -93,6 +93,7 @@ it('keeps endpoint, intent, retry, and HTTP acknowledgement on the owning space 
 it('uses the webhooks retention window when prune has no days override', function (): void {
     ChatomConfig::set('chatom-webhooks.retention_days', 1);
     $endpoint = WebhookEndpoint::query()->create([
+        'space' => 'default',
         'url' => 'https://hooks.test/retention', 'events' => ['message.created'],
         'signing_secret' => 'secret', 'is_active' => true,
     ]);

@@ -119,12 +119,18 @@ function registerOverrideSpaces(Space ...$spaces): void
 
 /**
  * A persisted channel on the given space with the actor seated as a plain Member
- * (the default ChannelPolicy::view would PASS for them). The `space` discriminator
- * is stamped so SpacePolicyResolver selects the matching space.
+ * (the default ChannelPolicy::view would PASS for them). The per-space channel model
+ * class makes SpacePolicyResolver select the matching space.
  */
 function channelOnSpaceWithMember(string|int $actorId, string $space): Channel
 {
-    $channel = Channel::query()->create([
+    $model = match ($space) {
+        'locked' => OverrideLockedChannel::class,
+        'open' => OverrideOpenChannel::class,
+        'strict' => OverrideStrictChannel::class,
+        default => Channel::class,
+    };
+    $channel = $model::query()->create([
         'type' => 'messaging',
         'name' => 'channel',
         'created_by_type' => 'user', 'created_by_id' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
@@ -167,7 +173,8 @@ function channelOnSpaceWithMember(string|int $actorId, string $space): Channel
 
 it('403s a member viewing a channel on a space whose ChannelPolicy denies view', function (): void {
     registerOverrideSpaces(
-        (new Space)->id('locked')->channelType('messaging')
+        (new Space)->id('locked')->tablePrefix('chatom')->channelType('messaging')
+            ->models(['channel' => OverrideLockedChannel::class, 'message' => OverrideLockedMessage::class])
             ->policies(['channel' => AlwaysDenyChannelPolicy::class]),
     );
 
@@ -183,7 +190,8 @@ it('lets the same member view an equivalent channel on the default space (parity
     // Same actor, same role, same type — but no override space, so the default
     // ChannelPolicy passes the member: a clean 200 proving the flip is the override.
     registerOverrideSpaces(
-        (new Space)->id('locked')->channelType('messaging')
+        (new Space)->id('locked')->tablePrefix('chatom')->channelType('messaging')
+            ->models(['channel' => OverrideLockedChannel::class, 'message' => OverrideLockedMessage::class])
             ->policies(['channel' => AlwaysDenyChannelPolicy::class]),
     );
 
@@ -204,7 +212,8 @@ it('lets a non-member view a channel on a space whose ChannelPolicy allows view'
     // The default ChannelPolicy denies a non-member (403); the override allows all,
     // so the very same request returns 200 — the opposite flip direction.
     registerOverrideSpaces(
-        (new Space)->id('open')->channelType('messaging')
+        (new Space)->id('open')->tablePrefix('chatom')->channelType('messaging')
+            ->models(['channel' => OverrideOpenChannel::class, 'message' => OverrideOpenMessage::class])
             ->policies(['channel' => AlwaysAllowChannelPolicy::class]),
     );
 
@@ -223,7 +232,8 @@ it('lets a non-member view a channel on a space whose ChannelPolicy allows view'
 
 it('403s the same non-member on an equivalent channel on the default space (parity)', function (): void {
     registerOverrideSpaces(
-        (new Space)->id('open')->channelType('messaging')
+        (new Space)->id('open')->tablePrefix('chatom')->channelType('messaging')
+            ->models(['channel' => OverrideOpenChannel::class, 'message' => OverrideOpenMessage::class])
             ->policies(['channel' => AlwaysAllowChannelPolicy::class]),
     );
 
@@ -245,13 +255,14 @@ it('403s the same non-member on an equivalent channel on the default space (pari
 
 it('403s the owner editing their message on a space whose MessagePolicy tightens update', function (): void {
     registerOverrideSpaces(
-        (new Space)->id('strict')->channelType('messaging')
+        (new Space)->id('strict')->tablePrefix('chatom')->channelType('messaging')
+            ->models(['channel' => OverrideStrictChannel::class, 'message' => OverrideStrictMessage::class])
             ->policies(['message' => TightenedMessagePolicy::class]),
     );
 
     $channel = channelOnSpaceWithMember('40e4f843-43db-52b4-6146-28f98abcc391', space: 'strict');
 
-    $message = Message::query()->create([
+    $message = OverrideStrictMessage::query()->create([
         'channel_id' => $channel->getKey(),
         'sender_type' => 'user', 'sender_id' => '40e4f843-43db-52b4-6146-28f98abcc391',
         'type' => MessageType::Regular,
@@ -273,7 +284,8 @@ it('lets the owner edit their message on the default space (parity)', function (
     // Same owner, same grant — but the default MessagePolicy::update (own + grant)
     // passes, so the parent:: branch the override reuses is itself proven to allow.
     registerOverrideSpaces(
-        (new Space)->id('strict')->channelType('messaging')
+        (new Space)->id('strict')->tablePrefix('chatom')->channelType('messaging')
+            ->models(['channel' => OverrideStrictChannel::class, 'message' => OverrideStrictMessage::class])
             ->policies(['message' => TightenedMessagePolicy::class]),
     );
 

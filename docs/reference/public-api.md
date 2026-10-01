@@ -3765,6 +3765,14 @@ Enum cases:
 - `Suppressed = 'suppressed'`
 - `Delivered = 'delivered'`
 
+### `Chatom\Schema\Contracts\SchemaSpaceResolver` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `resolve(?string $spaceId = null): \Chatom\Schema\Data\SchemaSpace`
+
 ### `Chatom\Schema\Data\SchemaSpace` <Badge text="since 1.0" />
 
 final readonly class
