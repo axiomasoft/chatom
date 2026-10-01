@@ -12,11 +12,11 @@ superseded_by: D17
 **Actor:** plan-design/frontier/high (claude-opus-5-5)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md` (captures `artifacts/research-rag/`)
 
-## Решение
+## Solution
 
 **Предложение (default, если владелец не ответит в P00.4):** Composer `axiomasoft/chatom` (core) и `axiomasoft/chatom-<pkg>` (совпадает с GitHub org); npm scope `@chatom`. Регистрация Packagist vendor и npm org — owner-only действие (не default-ится; блокирует только P14.5).
 
-## Почему
+## Why
 
 Альтернативы: `axioma-studio/*` (текущий, не совпадает с GitHub org); npm `@axiomasoft/chatom-*` (длиннее, но scope гарантированно наш после регистрации org).
 

@@ -11,13 +11,13 @@ superseded_by: D54
 
 **Owner provenance:** `artifacts/design-audit-owner-waiver-2026-09-30-d53/owner-message.md` содержит точное сообщение владельца: «вариант а, после сразу делай».
 
-## Решение
+## Solution
 
 Routing P07.1 понижен с `frontier/high` до `implementation/high`; исполнитель — `claude-code/sonnet-5-5` (строка 29 execution-sheet, `plan.md` §3). Independent full-review остаётся `codex/gpt-5.6-sol/high`, fresh, ≤2 раунда. Routing остальных items не меняется.
 
 Понижение — изменение design inputs, оно сделало waiver D52 stale. D53 заменяет D52 и привязывает owner waiver повторного whole-plan design audit к новому finished fingerprint. Waiver не означает audit GREEN или product GREEN; Validation, full-review, B07-C atomic acceptance и остальные gates сохраняются. Любое дальнейшее изменение design inputs снова делает решение stale.
 
-## Почему
+## Why
 
 Владелец явно выбрал вариант А: принять понижение маршрута P07.1 и сразу исполнять. Риск: публичный SPI схемы исполняется не на frontier; компенсируется обязательным fresh full-review на frontier-модели (`gpt-5.6-sol/high`).
 

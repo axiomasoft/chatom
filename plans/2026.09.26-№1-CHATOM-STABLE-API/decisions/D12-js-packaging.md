@@ -12,11 +12,11 @@ superseded_by: D27
 **Actor:** plan-design/frontier/high (claude-opus-5-5)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md` (captures `artifacts/research-rag/`)
 
-## Решение
+## Solution
 
 **Предложение (default, если владелец не ответит в P00.4):** Один npm-пакет на Composer-пакет, колоцирован в `packages/<pkg>/js`, подпути `.`(headless) `./vue` `./react`; pnpm workspace; lockstep-версии с Composer; widget — подпуть `@chatom/core/widget` + prebuilt asset (R-12).
 
-## Почему
+## Why
 
 Альтернативы: Отдельные npm-пакеты на фреймворк (`@chatom/voice-message-vue`); независимые версии (research pplx-13 не рекомендует форсировать lockstep — осознанное расхождение: узел и его renderer меняются вместе).
 

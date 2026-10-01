@@ -14,7 +14,7 @@ superseded_by: null
 segments), D21, D22, D31, `research/P03-design.md` §3.2,
 `artifacts/P03-design/module-map-p03.csv`.
 
-## Решение
+## Solution
 
 Закрытый набор первых namespace-сегментов core совпадает с нормативной
 картой P03 (31 сегмент):
@@ -33,7 +33,7 @@ segments), D21, D22, D31, `research/P03-design.md` §3.2,
 слоевых корнях `Models`, `Services`, `Repositories`, `Policies`, `Pipeline`,
 `Content` или `Panels`.
 
-## Почему
+## Why
 
 Каталог показал типы в `Audit`, `Repair`, `Telemetry`, `Capabilities`,
 `Configuration` и других границах, которые краткий список из target-architecture

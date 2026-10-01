@@ -12,11 +12,11 @@ superseded_by: D26
 **Actor:** plan-design/frontier/high (claude-opus-5-5)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md` (captures `artifacts/research-rag/`)
 
-## Решение
+## Solution
 
 **Предложение (default, если владелец не ответит в P00.4):** Events: CloudEvents 1.0 structured JSON + `chatom*` extensions (R-08). Webhooks: Standard Webhooks v1 (R-07). Errors: RFC 9457 problem+json с `code`.
 
-## Почему
+## Why
 
 Альтернативы: Оставить собственные форматы — дешевле сейчас, хуже интероперабельность и нет reference-верификаторов.
 

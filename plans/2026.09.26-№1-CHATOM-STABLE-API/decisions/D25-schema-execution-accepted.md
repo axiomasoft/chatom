@@ -12,11 +12,11 @@ superseded_by: null
 **Actor:** author-choice по мандату владельца «остальные кодовые решения выбирай самые правильные» (brief/01-owner-decisions.md)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md`, `artifacts/research-rag/`
 
-## Решение
+## Solution
 
 Laravel `migrations` — единственный журнал; неизменяемые schema steps; детерминированные тонкие миграции на (space × component × step); `chatom:schema:sync|status|doctor|repair`; отпечаток space-решений фиксируется, drift — ошибка doctor.
 
-## Почему
+## Why
 
 Одна истина о применённых миграциях (R-05); reviewable файлы для операторов.
 

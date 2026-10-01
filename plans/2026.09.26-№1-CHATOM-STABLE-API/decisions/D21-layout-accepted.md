@@ -12,11 +12,11 @@ superseded_by: null
 **Actor:** author-choice по мандату владельца «остальные кодовые решения выбирай самые правильные» (brief/01-owner-decisions.md)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md`, `artifacts/research-rag/`
 
-## Решение
+## Solution
 
 Feature modules во всех пакетах: `Chatom\<Module>\` с публичными `Contracts/`, `Data/`, `Enums/`, `Events/`, `Exceptions/` на верхнем уровне модуля и реализацией в `Chatom\<Module>\Internal\…`. Bridge-классы Reactions pilot удаляются.
 
-## Почему
+## Why
 
 Локальность изменений, явная граница public/internal по пути (гейт P04, Roave baseline `\Internal\`).
 

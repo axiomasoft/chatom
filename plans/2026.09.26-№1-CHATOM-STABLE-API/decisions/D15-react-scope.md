@@ -12,11 +12,11 @@ superseded_by: D30
 **Actor:** plan-design/frontier/high (claude-opus-5-5)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md` (captures `artifacts/research-rag/`)
 
-## Решение
+## Solution
 
 **Предложение (default, если владелец не ответит в P00.4):** Да для core UI kit (`@chatom/core/react`); для плагинов — Vue обязательно, React-подпуть объявляется только если реализован.
 
-## Почему
+## Why
 
 Альтернативы: Только Vue в 1.0.
 

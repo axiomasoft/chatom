@@ -12,7 +12,7 @@ superseded_by: null
 
 Accepted under the continuing owner delegation in `artifacts/P03.1-execution/owner-authorization.md`, already applied in D38–D42.
 
-## Решение
+## Solution
 
 Repair the owning Task compiler (`packages/task/lib/task/task_contract.py` in swissknifeman) to compile each existing top-level Validation bullet into a separate evidence carrier. Keep the original P03.6 spec byte-for-byte: all original commands, outcomes, Scope, Deliverables and Routing stay binding. Both repository checks and the external Task plan-lint command have current GREEN evidence.
 
@@ -20,7 +20,7 @@ The initial local separator edit was reversed because it invalidated the immutab
 
 Reattest closure metadata against the original spec and fixed compiler in a new inline `plan-close` journal attempt. Preserve the earlier attempts, successful product evidence and all original journal bytes. No product implementation is replayed or reopened.
 
-## Почему
+## Why
 
 The compiler split only on `·` and grouped all newline bullets into one check. An external Task installation reference in the final bullet incorrectly classified all repository acceptance as internal, causing `ACCEPTANCE_NOT_PUBLIC`. The source fix preserves command text and strengthens separate receipt checking; it adds no public API or schema. Its regression proves that an external bookkeeping carrier does not hide product acceptance and that missing/nonzero product receipts still block closure.
 

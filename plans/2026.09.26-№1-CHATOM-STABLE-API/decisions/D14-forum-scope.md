@@ -12,11 +12,11 @@ superseded_by: D29
 **Actor:** plan-design/frontier/high (claude-opus-5-5)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md` (captures `artifacts/research-rag/`)
 
-## Решение
+## Solution
 
 **Предложение (default, если владелец не ответит в P00.4):** Да — как самый крупный плагин и доказательство SPI; UI только Vue в 1.0.
 
-## Почему
+## Why
 
 Альтернативы: Вынести forum за пределы 1.0 (меньше объём, но слабее доказательство SPI).
 

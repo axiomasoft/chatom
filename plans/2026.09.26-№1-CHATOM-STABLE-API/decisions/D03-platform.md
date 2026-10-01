@@ -12,11 +12,11 @@ superseded_by: D18
 **Actor:** plan-design/frontier/high (claude-opus-5-5)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md` (captures `artifacts/research-rag/`)
 
-## Решение
+## Solution
 
 **Предложение (default, если владелец не ответит в P00.4):** PHP `^8.4` (CI 8.4, 8.5); Laravel `^12.0|^13.0`; Testbench `^10|^11`; Pest 5. Laravel 11 EOL (security до 2026-03-12), PHP 8.3 security-only; Pest 5 и Roave BC требуют PHP 8.4 (R-01, R-02).
 
-## Почему
+## Why
 
 Альтернативы: PHP `^8.3` + CI 8.3 (шире аудитория, но dev-инструменты всё равно на 8.4, нельзя использовать property hooks/asymmetric visibility).
 

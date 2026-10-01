@@ -2,16 +2,16 @@
 projection: decision-index
 projection_version: v1
 source_scope: decisions/
-through: 2026-09-30/D54
-inputs_sha256: c08c19f63e9f4763300ca3c7a2ac43b8e58e2e9a86f84db887abf12e15c50978
+through: 2026-10-01/D55
+inputs_sha256: 0d0717e2f623fb429a67b5be9f53a14081be125c635c35f5e08e27fd6dba4afa
 generated_by: task plan-views decisions
 -->
 
-# Индекс решений
+# Solution Index
 
-> Не править руками: это генерируемый вид.
+> Do not manipulate by hand: this is a generated view.
 
-| ID | Date | Status | Items | Решение |
+| ID | Date | Status | Items | Solution |
 |:--|:--|:--|:--|:--|
 | D01 | 2026-09-26 | superseded | P00.4, P02.1, P07.3, P14.4 | **Предложение (default, если владелец не ответит в P00.4):** Нет. 0.5.0 нигде не опубликован (Packagist/npm пусты, GitHub приватный — `artifacts/research-rag/http-01-registry-probes.md`); все переносы без алиасов; upgrade-путь 0.5→1.0 не делается; следующий тег — `1.0.0-rc.1`. |
 | D02 | 2026-09-26 | superseded | P00.4, P02.1, P14.5 | **Предложение (default, если владелец не ответит в P00.4):** Composer `axiomasoft/chatom` (core) и `axiomasoft/chatom-<pkg>` (совпадает с GitHub org); npm scope `@chatom`. Регистрация Packagist vendor и npm org — owner-only действие (не default-ится; блокирует только P14.5). |
@@ -67,3 +67,4 @@ generated_by: task plan-views decisions
 | D52 | 2026-09-30 | superseded | P07.1, P07.2, P07.3, P07.4, P07.5, P07.6 | После исправления DA13-01–03 и focused проверки повторный whole-plan design audit не нужен. Текущий finished design допускается к исполнению P07 начиная с P07.1 (roadmap row 29). Это заменяет требование повторного audit текущего fingerprint из предыдущего handoff; прошлые audit findings/вердикты сохраняются как исторические. Все item Validation/full-review, Routing, producer dependencies, atomic B07-C, A07 и другие gates остаются обязательными. Waiver не означает audit GREEN или product GREEN. Любое изменение design inputs делает решение stale; обновить fingerprint автоматически без нового решения владельца нельзя. Решение не распространяется на другой план или незавершённый дизайн и не скрывает текущий audit RED. |
 | D53 | 2026-09-30 | superseded | P07.1 | Routing P07.1 понижен с `frontier/high` до `implementation/high`; исполнитель — `claude-code/sonnet-5-5` (строка 29 execution-sheet, `plan.md` §3). Independent full-review остаётся `codex/gpt-5.6-sol/high`, fresh, ≤2 раунда. Routing остальных items не меняется. Понижение — изменение design inputs, оно сделало waiver D52 stale. D53 заменяет D52 и привязывает owner waiver повторного whole-plan design audit к новому finished fingerprint. Waiver не означает audit GREEN или product GREEN; Validation, full-review, B07-C atomic acceptance и остальные gates сохраняются. Любое дальнейшее изменение design inputs снова делает решение stale. |
 | D54 | 2026-09-30 | accepted | P07.1, P07.2, P07.3, P07.4, P07.5, P07.6 | 1. Для оставшихся admissions (строки 29–32, P07) пул — `claude-code/sonnet` (Sonnet 5.5) и `codex/gpt-6.1-sol`. `gpt-6-astra`, `gpt-6-sol`, `gpt-5.6-sol` и cursor/grok в оставшихся строках не используются; закрытые строки 1–28 сохраняются как история. Из пары «gpt 5.5 или 6.1» выбран `gpt-6.1-sol`: только он присутствует в журнале плана. 2. Маршрут P07.1 `implementation/high`, executor Sonnet 5.5 (D53) сохраняется. P07.2 и B07-D — Sonnet 5.5/high; B07-C — `codex/gpt-6.1-sol/xhigh`. 3. Independent review P07.1, P07.2 и P07.5 переносится на phase-end: A07 (`codex/gpt-6.1-sol/xhigh`, fresh) покрывает весь P07, включая отложенные SPI/compiler и migration lifecycle. Эти items получают Review `light` (self-check, same executor). Review B07-C остаётся unified `full` до первого закрытия (irreversible baseline) у fresh Sonnet 5.5/high; review P07.6 — A07. Reviewer всегда отличается от executor. 4. Бюджет обязательного чтения (`read-budget-v1` D2(a)) отключён для этого плана: порог в `root/contracts/read-budget-v1.md` 100000 → 100000000; D2(b) (разрешимость входов, лимит одного файла) не менялся. Остальные препятствия запуску до конца плана владелец поручил чинить вручную. 5. Waiver повторного whole-plan design audit перепривязан к новому fingerprint; остальные gates (Validation, атомарность B07-C, A07) сохраняются. |
+| D55 | 2026-10-01 | accepted | P07.3 | Владелец явно запросил отдельный повтор терминального P07.3 (закрыт с deviations: полная матрица и Rector были отложены; позже покрыты доказательствами P07.6). Повтор один, только P07.3, attempt 2, в текущей сессии. P07.4 и остальные items не затрагиваются. Route, authority и input gates остаются стандартными. |

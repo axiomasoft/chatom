@@ -10,13 +10,13 @@ superseded_by: null
 
 # D51 — Owner-approved lifecycle correction
 
-## Решение
+## Solution
 
 The owner explicitly approved correcting the discovered dependency chains and updating the dossier: container adapters become transient, Chatom and adapters retaining scope dependencies use scoped lifetimes, and testkit loses static state while preserving its public static method signatures. The owner additionally requires architecture-compatible changes and validation of every change. The accepted implementation table is research/P05-design.md §3.6; D-P05-19 records the amendment.
 
 Application-owned testkit resources survive configuration and scope resets until explicit teardown. Immutable RuntimeDefinitions remain process-owned; driver caches and the public Chatom service graph are scope-owned. No package dependency direction or wire format changes.
 
-## Почему
+## Why
 
 The scoped manager alone cannot isolate a singleton public root retaining its realtime collaborators. Moving container adapters and resource ownership to their actual lifetimes fixes those chains without weakening immutable configuration or public testkit entrypoints.
 

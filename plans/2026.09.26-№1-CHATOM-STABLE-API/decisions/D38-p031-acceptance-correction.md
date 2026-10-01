@@ -13,12 +13,12 @@ superseded_by: null
 **Actor:** codex (implementation/medium); accepted under the owner’s delegated approval on 2026-09-28; exact authorization: `artifacts/P03.1-execution/owner-authorization.md`.
 **Evidence:** RAG:—; `artifacts/P03.1-execution/README.md`, `snapshot-before.php`, `snapshot-delta.log`, `golden-harness.diff` in that directory.
 
-## Решение
+## Solution
 
 1. Snapshot acceptance: six newly exported types plus OutboundEventSink and OutboxConsumer already exported by P02; all eight target types exported, lost=[].
 2. Golden acceptance: allow FQCN-import updates in EventGoldenTest.php, Support/GoldenBroadcastDriver.php and Support/GoldenWorld.php only. All Golden JSON data (including rename-map.json) remain unchanged.
 
-## Почему
+## Why
 
 This corrects contradictory mechanical acceptance only; it grants no wire/schema/API design expansion. Every applicable Composer gate and negative control is green; the two acceptance corrections are authorized by the owner’s explicit delegation. All original product boundaries and negative controls remain binding.
 

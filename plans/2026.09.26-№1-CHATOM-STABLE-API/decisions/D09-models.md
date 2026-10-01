@@ -12,11 +12,11 @@ superseded_by: D24
 **Actor:** plan-design/frontier/high (claude-opus-5-5)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md` (captures `artifacts/research-rag/`)
 
-## Решение
+## Solution
 
 **Предложение (default, если владелец не ответит в P00.4):** Нет: `*View`/`*Result` immutable DTO; Eloquent — internal; `#[Spi]` base-модели для override через `Space::models()` с контрактом «только документированные колонки/связи».
 
-## Почему
+## Why
 
 Альтернативы: Возвращать модели — привычно для Laravel, но делает схему и Eloquent-поведение частью публичного API.
 

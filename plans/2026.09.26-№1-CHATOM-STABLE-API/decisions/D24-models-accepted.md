@@ -12,11 +12,11 @@ superseded_by: null
 **Actor:** author-choice по мандату владельца «остальные кодовые решения выбирай самые правильные» (brief/01-owner-decisions.md)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md`, `artifacts/research-rag/`
 
-## Решение
+## Solution
 
 Application API возвращает immutable `*View`/`*Result` DTO; Eloquent-модели — `Internal`. Точка расширения моделей — `#[Spi]` абстрактные base-модели для `Space::models()` с контрактом «только документированные колонки/связи».
 
-## Почему
+## Why
 
 Схема и поведение Eloquent не становятся SemVer-поверхностью; views = единый mapper для wire.
 

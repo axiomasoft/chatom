@@ -2,16 +2,16 @@
 projection: decision-archive
 projection_version: v1
 source_scope: decisions/
-through: 2026-09-30/D54
-inputs_sha256: c08c19f63e9f4763300ca3c7a2ac43b8e58e2e9a86f84db887abf12e15c50978
+through: 2026-10-01/D55
+inputs_sha256: 0d0717e2f623fb429a67b5be9f53a14081be125c635c35f5e08e27fd6dba4afa
 generated_by: task plan-views decisions
 -->
 
-# Архив решений
+# Solutions archive
 
-> Не править руками: это генерируемый вид.
+> Do not manipulate by hand: this is a generated view.
 
-| ID | Date | Status | Items | Решение |
+| ID | Date | Status | Items | Solution |
 |:--|:--|:--|:--|:--|
 | D01 | 2026-09-26 | superseded | P00.4, P02.1, P07.3, P14.4 | **Предложение (default, если владелец не ответит в P00.4):** Нет. 0.5.0 нигде не опубликован (Packagist/npm пусты, GitHub приватный — `artifacts/research-rag/http-01-registry-probes.md`); все переносы без алиасов; upgrade-путь 0.5→1.0 не делается; следующий тег — `1.0.0-rc.1`. |
 | D02 | 2026-09-26 | superseded | P00.4, P02.1, P14.5 | **Предложение (default, если владелец не ответит в P00.4):** Composer `axiomasoft/chatom` (core) и `axiomasoft/chatom-<pkg>` (совпадает с GitHub org); npm scope `@chatom`. Регистрация Packagist vendor и npm org — owner-only действие (не default-ится; блокирует только P14.5). |

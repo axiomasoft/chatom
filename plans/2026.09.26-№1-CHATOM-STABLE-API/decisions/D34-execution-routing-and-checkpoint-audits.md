@@ -19,7 +19,7 @@ superseded_by: null
 `$ task:plan-design 2026.09.26-№1-CHATOM-STABLE-API finish`; inventory
 `packages/task/docs/reference/provider-model-roles.md` подтверждает только роли моделей.
 
-## Решение
+## Solution
 
 1. Единственное конкретное расписание 32 admissions и 47 items — `roadmap.md`
    `execution-sheet/v1`. Пул ограничен `gpt-6-sol`, `gpt-5.6-sol`, `grok-4.6`, `grok-4.7`,
@@ -50,7 +50,7 @@ superseded_by: null
    следующий admission при достаточном контексте и проверенных producer outputs;
    independent review всегда имеет свежий actor/context без reasoning автора.
 
-## Почему
+## Why
 
 - Конкретные пины в sheet устраняют разные provider-толкования одного semantic route.
 - Frontier тратится на открытые решения и независимые hard-risk reviews; ordinary implementation

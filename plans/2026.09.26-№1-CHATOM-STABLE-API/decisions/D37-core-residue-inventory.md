@@ -12,7 +12,7 @@ superseded_by: null
 
 Status: accepted on 2026-09-28 by the repository owner; exact authorization: `brief/02-D37-owner-authorization.md`.
 
-## Почему
+## Why
 
 The P02.4 producer left four attachment lines in three paths omitted from its design inventory. The P02.8 live gate detects exactly these lines (`residue-initial.log`). They preserve existing behavior rather than introduce new companion imports:
 
@@ -22,7 +22,7 @@ The P02.4 producer left four attachment lines in three paths omitted from its de
 | Http/Contract/ErrorStatus.php | Map the existing attachment-too-large error to HTTP 413 | 1 | P04.3 |
 | Http/Requests/SendMessageRequest.php | Reject attachment input when its contribution is absent | 2 | PLAN3.P08.3 |
 
-## Решение
+## Solution
 
 Accepted decision: authorize these three exact-pattern entries in the initial shrink-only inventory. No production PHP or wire behavior changes. `residue-additions.proposed.json` contains the concrete entries. Future new entries or increased limits still require a new decision.
 

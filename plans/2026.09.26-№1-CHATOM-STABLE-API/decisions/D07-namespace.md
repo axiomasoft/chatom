@@ -12,11 +12,11 @@ superseded_by: D22
 **Actor:** plan-design/frontier/high (claude-opus-5-5)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md` (captures `artifacts/research-rag/`)
 
-## Решение
+## Solution
 
 **Предложение (default, если владелец не ответит в P00.4):** `Chatom\` + закрытый список модулей; companion `X` владеет `Chatom\X\`; сегменты companions зарезервированы и запрещены в core (ownership gate).
 
-## Почему
+## Why
 
 Альтернативы: `Chatom\Core\` для core — однозначнее, но длиннее для всех публичных типов.
 

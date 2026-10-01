@@ -12,11 +12,11 @@ superseded_by: null
 **Actor:** author-choice по мандату владельца «остальные кодовые решения выбирай самые правильные» (brief/01-owner-decisions.md)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md`, `artifacts/research-rag/`
 
-## Решение
+## Solution
 
 Пакеты 1.0: core (включая generic outbox + relay contract, realtime/push/search/storage контракты и null-драйверы), `chatom-attachments` (плагин; core не знает об attachments), `chatom-voice-message`, `chatom-poll`, `chatom-forum`, `chatom-webhooks`, `chatom-broadcasting`, `chatom-presence`, `chatom-search`, `chatom-testkit`, `chatom-full` (metapackage: core+attachments+webhooks+broadcasting+presence). `delivery` и `push` удаляются.
 
-## Почему
+## Why
 
 Outbox — механизм надёжности core (одна транзакция с доменной записью), не функция доставки; разделение webhooks/broadcasting — разные гарантии (at-least-once vs best effort).
 

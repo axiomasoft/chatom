@@ -13,7 +13,7 @@ superseded_by: null
 **Evidence:** RAG:— `root/glossary.md` (`chatom-glossary-v1`), `findings/P00/surface-catalog.md`,
 `findings/00-audit-verification.md` G-05; D23, D31.
 
-## Решение
+## Solution
 
 Принять `root/glossary.md` и его машиночитаемый блок `chatom-glossary-v1` как норму имён 1.0.
 Новые предложения P00.3 приняты одним решением, в частности:
@@ -30,7 +30,7 @@ superseded_by: null
 перепроектируется как `SchemaComponent` + `SchemaStep`. Это removal/redesign, а не правило
 механической замены.
 
-## Почему
+## Why
 
 Каталог P00.2 и скан P00.3 подтвердили конкурирующие имена в PHP, config, wire, TS и docs.
 Один нормативный блок даёт P03 детерминированный вход для rename-map и terminology gate.

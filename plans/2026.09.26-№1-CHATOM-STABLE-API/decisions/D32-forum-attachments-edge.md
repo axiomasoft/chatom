@@ -15,14 +15,14 @@ superseded_by: null
 `packages/forum/composer.json` (require только core); `artifacts/P02-design/facts/cross-package-edges.tsv`;
 `research/02-target-architecture.md` §2 (правило рёбер: `companion → core`, `voice-message → attachments`).
 
-## Решение
+## Solution
 
 **Предложение (default, если P08.4 не решит иначе):** узаконить ребро `forum → attachments` на тех же условиях, что
 `voice-message → attachments` (только `#[Spi]` attachments), и дописать его в правило рёбер `root/architecture.md`.
 **Промежуточно (P02, D-P02-09 досье `research/P02-design.md`):** существующая скрытая зависимость объявляется явно —
 `axiomasoft/chatom-forum` требует `axiomasoft/chatom-attachments: self.version`; forum-панель не меняется.
 
-## Почему
+## Why
 
 Forum-панель уже включает вложения (отдельная таблица `forum_attachments`, собственная модель-наследник) — это
 продуктовое поведение, а не случайность. Скрыть ребро нельзя: после P02.2 per-package тесты forum без attachments не

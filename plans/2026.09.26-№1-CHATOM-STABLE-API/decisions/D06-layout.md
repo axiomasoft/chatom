@@ -12,11 +12,11 @@ superseded_by: D21
 **Actor:** plan-design/frontier/high (claude-opus-5-5)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md` (captures `artifacts/research-rag/`)
 
-## Решение
+## Solution
 
 **Предложение (default, если владелец не ответит в P00.4):** Feature modules (`Chatom\Messages\…`) с публичным верхом модуля (Contracts/Data/Enums/Events/Exceptions) и `Internal\` под ним; ADR-0003 pilot становится нормой, bridge-классы удаляются.
 
-## Почему
+## Why
 
 Альтернативы: Слойная (`Models/`, `Services/`…) + общий `Chatom\Internal\` (аудит) — проще перенос, хуже локальность и классификация.
 

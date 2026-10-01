@@ -12,11 +12,11 @@ superseded_by: null
 **Actor:** author-choice по мандату владельца «остальные кодовые решения выбирай самые правильные» (brief/01-owner-decisions.md)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md`, `artifacts/research-rag/`
 
-## Решение
+## Solution
 
 Forum входит в 1.0 как крупнейший плагин и доказательство SPI; UI — Vue (`./vue`), React — после 1.0.
 
-## Почему
+## Why
 
 Сильнейший реальный тест SPI.
 

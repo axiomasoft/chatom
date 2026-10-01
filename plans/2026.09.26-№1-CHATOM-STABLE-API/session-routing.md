@@ -77,3 +77,7 @@ Review launch использует ту же native shell-form и reviewer model
 ```bash
 codex -C "$(git rev-parse --show-toplevel)" -m gpt-6.1-sol -c 'model_reasoning_effort="xhigh"' -a never -s danger-full-access '$ task:plan-audit 2026.09.26-№1-CHATOM-STABLE-API design'
 ```
+
+## Closure sequence (2026-10-01)
+
+Порядок закрытия P07 и PLAN2 (A07 → ревью плана → архив → PLAN3) — [`closure-sequence.md`](closure-sequence.md). Не execution-sheet; admissions не меняет.

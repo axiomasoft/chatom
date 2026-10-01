@@ -2,11 +2,11 @@
 
 ## 0. Meta
 
-| Поле | Значение |
+| Field | Meaning |
 |:--|:--|
 | Plan ID | 2026.09.26-№1-CHATOM-STABLE-API |
 | Short ID | PLAN2 |
-| Title | План №1 — Chatom Stable API 1.0: фундамент (пакеты, API/SPI, config, pipelines, schema) |
+| Title | Plan №1 — Chatom Stable API 1.0: фундамент (пакеты, API/SPI, config, pipelines, schema) |
 | Layout | v2 |
 | Document Type | Executable Master Plan (P00–P07 детализированы; катящийся дизайн — D33) |
 | Authoring Model | claude-opus-5-5/high (Claude Code, 2026-09-26) |
@@ -188,7 +188,7 @@ D-P07-01). Окончательная группировка и команды �
 Маршрут дизайна, аудитов и конкретные модели провайдеров — `session-routing.md`. Routing фаз
 `PLAN3.P08`–`PLAN3.P14` — PLAN3 (`plans/2026.09.27-№1-CHATOM-RC1/plan.md` §3, D33).
 
-| Batch | Items | Model class/effort | Exec | Review | Почему |
+| Batch | Items | Model class/effort | Exec | Review | Why |
 |:--|:--|:--|:--|:--|:--|
 | B00-A | P00.1 | implementation/medium | manual | light | recommended: измерения по готовым командам, без решений. |
 | B00-A | P00.2 | implementation/high | manual | light | recommended: детерминированный скрипт каталога; ошибки в нём искажают P01–P04. |

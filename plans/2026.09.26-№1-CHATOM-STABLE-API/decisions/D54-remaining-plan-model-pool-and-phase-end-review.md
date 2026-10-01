@@ -11,7 +11,7 @@ superseded_by: null
 
 **Owner provenance:** `artifacts/design-audit-owner-waiver-2026-09-30-d54/owner-message.md` содержит точное сообщение владельца: «ревью будет в конце фазы, а сейчас поправь, чтобы до конца плана было зафиксировано использование SONnet 5.5, gpt (5.5 или 6.1)-sol ОТ codex (ASTRA модели больше нет)».
 
-## Решение
+## Solution
 
 1. Для оставшихся admissions (строки 29–32, P07) пул — `claude-code/sonnet` (Sonnet 5.5) и `codex/gpt-6.1-sol`. `gpt-6-astra`, `gpt-6-sol`, `gpt-5.6-sol` и cursor/grok в оставшихся строках не используются; закрытые строки 1–28 сохраняются как история. Из пары «gpt 5.5 или 6.1» выбран `gpt-6.1-sol`: только он присутствует в журнале плана.
 2. Маршрут P07.1 `implementation/high`, executor Sonnet 5.5 (D53) сохраняется. P07.2 и B07-D — Sonnet 5.5/high; B07-C — `codex/gpt-6.1-sol/xhigh`.
@@ -19,7 +19,7 @@ superseded_by: null
 4. Бюджет обязательного чтения (`read-budget-v1` D2(a)) отключён для этого плана: порог в `root/contracts/read-budget-v1.md` 100000 → 100000000; D2(b) (разрешимость входов, лимит одного файла) не менялся. Остальные препятствия запуску до конца плана владелец поручил чинить вручную.
 5. Waiver повторного whole-plan design audit перепривязан к новому fingerprint; остальные gates (Validation, атомарность B07-C, A07) сохраняются.
 
-## Почему
+## Why
 
 Владелец явно ограничил пул двумя моделями и сообщил, что `gpt-6-astra` больше нет. Независимый reviewer `gpt-5.6-sol` недоступен в сессии Sonnet 5.5, поэтому per-item review P07.1/P07.2 блокировал бы фазу; владелец выбрал один phase-end review. Риск: публичный SPI и migration lifecycle проверяются позже — компенсируется A07 на `gpt-6.1-sol/xhigh` и сохранённым full-review atomic B07-C.
 

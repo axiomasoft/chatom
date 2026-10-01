@@ -12,11 +12,11 @@ superseded_by: D25
 **Actor:** plan-design/frontier/high (claude-opus-5-5)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md` (captures `artifacts/research-rag/`)
 
-## Решение
+## Solution
 
 **Предложение (default, если владелец не ответит в P00.4):** Laravel `migrations` — единственный журнал; детерминированные тонкие миграции на (space×component×step); `chatom:schema:sync|status|doctor|repair` (R-05).
 
-## Почему
+## Why
 
 Альтернативы: Собственный installer + таблица `chatom_schema_versions` (checksum, plugin id) — вторая «истина», риск рассинхрона.
 

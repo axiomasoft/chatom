@@ -12,11 +12,11 @@ superseded_by: D19
 **Actor:** plan-design/frontier/high (claude-opus-5-5)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md` (captures `artifacts/research-rag/`)
 
-## Решение
+## Solution
 
 **Предложение (default, если владелец не ответит в P00.4):** PostgreSQL 16/17 — основная (все гарантии конкурентности); MySQL 8.4 LTS — поддерживается с полным CI; SQLite — только dev/test, без гарантий конкурентности (явно в docs).
 
-## Почему
+## Why
 
 Альтернативы: Только PostgreSQL + SQLite (дешевле; снять заявление docs о MySQL); + MariaDB 11 (дороже).
 

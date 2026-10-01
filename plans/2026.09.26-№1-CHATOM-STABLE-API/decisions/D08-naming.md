@@ -12,11 +12,11 @@ superseded_by: D23
 **Actor:** plan-design/frontier/high (claude-opus-5-5)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md` (captures `artifacts/research-rag/`)
 
-## Решение
+## Solution
 
 **Предложение (default, если владелец не ответит в P00.4):** `Panel`→`Space` (docs: «chat space»; `SpaceProvider`, `SpaceRegistry`, config `chatom.spaces`, колонка `space`); `Chatable`→`Actor`; `participants`→`members`; `voice`→`voice-message`; config `extensions`→`nodes`; `OperationReceipt`→`IdempotencyReceipt`; `PanelTablesBuilder` удаляется (schema steps). Полный список — P00.3 glossary.
 
-## Почему
+## Why
 
 Альтернативы: `ChatSpace` вместо `Space`; оставить `Panel` (путает с UI/admin panel, Filament).
 

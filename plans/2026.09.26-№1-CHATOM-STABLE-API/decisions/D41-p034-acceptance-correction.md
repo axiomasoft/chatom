@@ -12,7 +12,7 @@ superseded_by: null
 
 Accepted under the continuing owner delegation in `artifacts/P03.1-execution/owner-authorization.md`, already applied by D39/D40. D23/D31/D35 vocabulary and the P03.4 product scope remain binding.
 
-## Решение
+## Solution
 
 - Compose G03 with the completed S02 rename: the current source `DefaultChatSpace` becomes `DefaultSpaceProvider`. Preserve the P00 map as historical input. Make exact-rule boundaries accept PHP `->` access so declarations, variables and references receive the same rename.
 - G06 exists in the selected glossary set; P03.4 explicitly permits changing the message `extensions` wire field and action route when a G rule exists. Apply it consistently to PHP, docs and JavaScript, including client calls and the recovery projection. No new shape or behavior is introduced.
@@ -22,6 +22,6 @@ Accepted under the continuing owner delegation in `artifacts/P03.1-execution/own
 - Translate the predecessor residue regex for `AttachExtensions` to `PersistExtensionNodeState`; maintain exact regex identity, owners, counts and limits, and the existing negative controls.
 - Retain D38/D39/D40 phase-base shrink-only PHPStan acceptance; preserve the unchanged default-main RED evidence and add no suppression.
 
-## Почему
+## Why
 
 These are bounded repairs to executable acceptance and G-rule interpretation, not ActorProvider registry semantics, ActorRef, polymorphic schema columns, or new product APIs. Independent full review remains required.

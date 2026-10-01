@@ -12,11 +12,11 @@ superseded_by: null
 **Actor:** author-choice по мандату владельца «остальные кодовые решения выбирай самые правильные» (brief/01-owner-decisions.md)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md`, `artifacts/research-rag/`
 
-## Решение
+## Solution
 
 Монорепо — источник истины; read-only split repos `axiomasoft/chatom-*` через `danharrin/monorepo-split-github-action`; lockstep-версии всех Composer и npm пакетов; npm publish из CI с provenance; первый релиз `1.0.0-rc.1`.
 
-## Почему
+## Why
 
 Узел плагина и его renderer меняются вместе; одна версия = одна матрица совместимости (осознанное расхождение с pplx-13).
 

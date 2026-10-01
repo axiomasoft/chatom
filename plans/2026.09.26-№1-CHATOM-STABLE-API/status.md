@@ -3,17 +3,17 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-10-01
-inputs_sha256: 582ac53f0a1e04e1f049fbb8218564ffa6b99f81b91d784068cdea38b6f80e71
+inputs_sha256: d3b8a5bc03492976267ef51fe50b60623cacc17dce9c5f848e738b6c53e3cb74
 generated_by: task plan-views status
 -->
 
-# Статус плана
+# Plan status
 
-> Не править руками: это генерируемый вид.
+> Do not manipulate by hand: this is a generated view.
 
 ## 0. Meta
 
-| Поле | Значение |
+| Field | Meaning |
 |:--|:--|
 | Version | — |
 | Status | 🟠 Done with deviations |
@@ -21,7 +21,7 @@ generated_by: task plan-views status
 
 ## 4. Phase Index & Status Board
 
-| Phase | Title | Items 🟢/всего | Status |
+| Phase | Title | Items 🟢/total | Status |
 |:--|:--|:--|:--|
 | P00 | Baseline, верификация и решения | 5/5 | 🟢 Done |
 | P01 | Страховочная сетка и инженерные гейты | 5/5 | 🟢 Done |
@@ -121,7 +121,7 @@ generated_by: task plan-views status
 
 ## 6. Update Log
 
-| Дата | Кто (role/model) | Что |
+| Date | Who (role/model) | What |
 |:--|:--|:--|
 | 2026-09-26 | claude-opus-5-5/high | plan-design · no-op · top layer authored: P00-P14 skeletons, evidence, research captures, D01-D15 proposed |
 | 2026-09-26 | claude-opus-5-5 | plan-design · no-op · Design finalized; execution has not started. |
@@ -177,7 +177,7 @@ generated_by: task plan-views status
 | 2026-09-27 | codex | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-27 | codex | plan-run · escalated · F12 stop: identical catalogue script crashes at getArgs() assertion (exit255, twice). Independent confirmation JUSTIFIED. Owner exception for php -d zend.assertions=-1 pending; no catalogue JSON. Checkpoint: findings/P00/surface-catalog.md. |
 | 2026-09-27 | codex | plan-run · in-progress · — |
-| 2026-09-27 | codex | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:55 |
+| 2026-09-27 | codex | plan-run · closed-green · note abbreviated; full text: journal.jsonl:55 |
 | 2026-09-27 | codex | plan-run · in-progress · — |
 | 2026-09-27 | codex/gpt-5.6-sol/high | plan-run · closed-green · P00.3 GREEN: 49 glossary terms; deterministic 228-row synonym census; P03 parser compatibility verified. review: codex/gpt-6-astra findings:2, both fixed and self-checked after round 2. |
 | 2026-09-27 | codex | plan-run · in-progress · — |
@@ -191,14 +191,14 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-27 | codex | plan-design · no-op · Design finalized; execution has not started. |
 | 2026-09-27 | codex/gpt-6-astra/xhigh | plan-audit · audit-green · GREEN post-P00 delta: 32 admissions/47 items unchanged; P00 5/5 GREEN; 65 P02 + 530 P03 map rows verified; fresh rename compiler; unchanged evidence reused. findings/10-post-p00-design-audit.md. Next B01-A; no execution. |
 | 2026-09-27 | codex | plan-run · in-progress · — |
-| 2026-09-27 | codex | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:67 |
+| 2026-09-27 | codex | plan-run · closed-green · note abbreviated; full text: journal.jsonl:67 |
 | 2026-09-27 | codex | plan-run · in-progress · — |
-| 2026-09-27 | codex | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:69 |
+| 2026-09-27 | codex | plan-run · closed-green · note abbreviated; full text: journal.jsonl:69 |
 | 2026-09-27 | codex | plan-run · in-progress · — |
 | 2026-09-27 | codex | plan-run · closed-green · P01.3 GREEN: owns9; AST537; tables36/routes47/events21; baseline37/other0/unresolved0; Arch73; root1741/skip34; controls/Pint/Stan/Rector/manifests green. review: cursor/grok-4.6/high GREEN. Details: artifacts/P01.3-execution/README.md. pre_final: allow. |
 | 2026-09-27 | codex | plan-run · no-op · write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-27 | codex | plan-run · in-progress · — |
-| 2026-09-27 | codex | plan-run · escalated · note сокращена; полный текст: journal.jsonl:74 |
+| 2026-09-27 | codex | plan-run · escalated · note abbreviated; full text: journal.jsonl:74 |
 | 2026-09-27 | codex | plan-run · in-progress · Owner authorized moving P07.6 MySQL receipts-index repair forward in this batch (reply: разрешаю). Resume P01.4 and P01.5; preserve key values and deduplication semantics. |
 | 2026-09-27 | codex | plan-run · in-progress · — |
 | 2026-09-27 | codex | plan-run · closed-green · Completion Notes: 99 stable goldens, 47 REST routes, 20 events; PG17/18, Node22/24, affected and negative controls GREEN. self-check GREEN. Details: artifacts/P01.5-execution/README.md. |
@@ -227,7 +227,7 @@ write-site: pre_mutation: allow · pre_final: allow |
 review: cursor/grok-4.6 GREEN
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-28 | codex | plan-run · in-progress · — |
-| 2026-09-28 | codex | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:95 |
+| 2026-09-28 | codex | plan-run · closed-green · note abbreviated; full text: journal.jsonl:95 |
 | 2026-09-28 | codex | plan-run · in-progress · — |
 | 2026-09-28 | codex | plan-run · closed-green · Acceptance GREEN. Evidence: artifacts/P02.7-execution/README.md.
 278 JS cases on Node 22/24; Composer/packaging/consumer/archive checks GREEN.
@@ -274,7 +274,7 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-28 | codex | plan-exec · closed-green · Glossary gate + JSON + GATE-GLOSSARY; live empty; 2 tests / 8 assertions. Composer check: 610 passed, 4 skipped. All sensitivity/client checks GREEN. D42. Self-check GREEN. artifacts/P03.5-execution/README.md.
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-28 | codex | plan-exec · in-progress · — |
-| 2026-09-28 | codex | plan-exec · closed-green · note сокращена; полный текст: journal.jsonl:133 |
+| 2026-09-28 | codex | plan-exec · closed-green · note abbreviated; full text: journal.jsonl:133 |
 | 2026-09-28 | codex | plan-close · in-progress · Inline closure of GREEN P03 within admitted P03.5/P03.6 workset; prepare durable phase-close identity and revalidate current assurance before terminal append. |
 | 2026-09-28 | codex | plan-close · closed-green · Inline P03 close: all six items GREEN; allow; current phases/P03/P03.closed.md. Authorized P03.5/P03.6 scope complete. |
 | 2026-09-28 | codex | plan-close · in-progress · D43 closure-only recovery: reattest unchanged GREEN product evidence against original audited item spec and corrected Task bullet parser. No product implementation replay. |
@@ -348,14 +348,14 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-29 | codex/p07_design_sol | plan-design · no-op · Design finalized; execution has not started. |
 | 2026-09-29 | /root/p07_independent_sol_audit (configured codex/gpt-6-sol/xhigh) | plan-audit · audit-green · Independent GREEN findings/12 on exact finished fingerprint; DA11-01 closed. Recorded by p07_design_sol after coordinator acceptance, owner Sol override. Design-only; projection/historical-gate limits retained. No provider attestation or execution start. |
 | 2026-09-29 | codex/gpt-6-sol/high (owner-authorized) | plan-run · in-progress · — |
-| 2026-09-29 | codex/gpt-6-sol/high (owner-authorized) | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:192 |
+| 2026-09-29 | codex/gpt-6-sol/high (owner-authorized) | plan-run · closed-green · note abbreviated; full text: journal.jsonl:192 |
 | 2026-09-29 | codex/gpt-6-sol/high (owner-authorized) | plan-run · no-op · Recorded boundary evidence artifacts/P06.1-execution/pre-final.json; repairs missing printed boundary codes without changing terminal result.
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-29 | codex | plan-run · in-progress · — |
 | 2026-09-29 | codex | plan-run · closed-green · P06.2 GREEN; static transactions removed; receipt callback regression fixed. RED: 1 failed (callback fired). review: codex/gpt-6-astra GREEN/high. Completion Notes: artifacts/P06.2-execution/completion.md.
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-29 | codex | plan-run · in-progress · — |
-| 2026-09-29 | codex | plan-run · closed-green · note сокращена; полный текст: journal.jsonl:197 |
+| 2026-09-29 | codex | plan-run · closed-green · note abbreviated; full text: journal.jsonl:197 |
 | 2026-09-29 | codex | plan-run · in-progress · — |
 | 2026-09-29 | codex | plan-run · closed-green · 19 operations migrated; full Composer and PostgreSQL checks GREEN. Stale node document reproduced, fixed and independently rechecked. review: cursor/grok-4.7 GREEN. Completion Notes: artifacts/P06.4-execution/completion.md. |
 | 2026-09-30 | codex/gpt-6-sol/high | plan-run · in-progress · — |
@@ -390,9 +390,9 @@ write-site: pre_mutation: allow · pre_final: VALIDATION_RECEIPT_MISSING |
 | 2026-10-01 | codex | plan-run · closed-deviations · B07-C implemented with owner-scoped lightweight checks. Completion Notes: artifacts/B07-C-execution/completion.md. Independent review/full matrix and Rector structural suggestions deferred by owner instruction. |
 | 2026-10-01 | codex | plan-run · closed-deviations · B07-C implemented with owner-scoped lightweight checks. Completion Notes: artifacts/B07-C-execution/completion.md. Independent review/full matrix and Rector structural suggestions deferred by owner instruction. |
 | 2026-10-01 | claude-code | plan-run · in-progress · — |
-| 2026-10-01 | claude-code | plan-run · closed-deviations · note сокращена; полный текст: journal.jsonl:227 |
+| 2026-10-01 | claude-code | plan-run · closed-deviations · note abbreviated; full text: journal.jsonl:227 |
 | 2026-10-01 | claude-code | plan-run · in-progress · — |
-| 2026-10-01 | claude-code | plan-run · closed-deviations · note сокращена; полный текст: journal.jsonl:229 |
+| 2026-10-01 | claude-code | plan-run · closed-deviations · note abbreviated; full text: journal.jsonl:229 |
 
 ## Owner Gates
 

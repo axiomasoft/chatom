@@ -12,11 +12,11 @@ superseded_by: D16
 **Actor:** plan-design/frontier/high (claude-opus-5-5)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md` (captures `artifacts/research-rag/`)
 
-## Решение
+## Solution
 
 **Предложение (default, если владелец не ответит в P00.4):** Нет. 0.5.0 нигде не опубликован (Packagist/npm пусты, GitHub приватный — `artifacts/research-rag/http-01-registry-probes.md`); все переносы без алиасов; upgrade-путь 0.5→1.0 не делается; следующий тег — `1.0.0-rc.1`.
 
-## Почему
+## Why
 
 Альтернативы: Сохранить алиасы и upgrade-путь — дорого и оставляет мусор в 1.0; нет потребителей, которым это нужно.
 

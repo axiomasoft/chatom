@@ -33,7 +33,7 @@ RAG:✅ `artifacts/research-rag/pplx-16-bot-actors.md`, `ctx7-03-laravel-morph-m
 - `EventEnvelope` `origin` всегда `'human'` (default); `machine` есть только в JSON Schema, а
   docs утверждают, что он вычисляется, — drift.
 
-## Решение
+## Solution
 
 Актор — типизированная ссылка `ActorRef{type,id}` во всех поверхностях (схема `<role>_type`+`<role>_id`, API, wire, TS) с `ActorProvider` по типу; в core — Agent SPI (`Agent`, реестр `AgentHandler`, `TriggerPolicy`, after-commit через очередь, анти-цикл, ответ через операцию send); «мозги» ботов — вне core и вне 1.0; доказательство — echo-bot из отдельной таблицы `bots` (P08.9).
 
@@ -62,7 +62,7 @@ RAG:✅ `artifacts/research-rag/pplx-16-bot-actors.md`, `ctx7-03-laravel-morph-m
    т.п.) — отдельные пакеты после 1.0. Доказательство в 1.0: пример/testkit-сценарий — таблицы
    `users` и `bots` с совпадающими id в одном канале, бот отвечает на mention, цикла нет.
 
-## Почему
+## Why
 
 Тип актора в схеме/wire — необратим после публикации 1.0 (D16: сейчас бесплатно). Полусырые
 публичные контракты (`ChatAgent`/`AgentHandler` без реестра) хуже их отсутствия. Отраслевая

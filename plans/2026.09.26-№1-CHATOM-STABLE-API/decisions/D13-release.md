@@ -12,11 +12,11 @@ superseded_by: D28
 **Actor:** plan-design/frontier/high (claude-opus-5-5)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md` (captures `artifacts/research-rag/`)
 
-## Решение
+## Solution
 
 **Предложение (default, если владелец не ответит в P00.4):** Монорепо — источник истины; read-only split repos `axiomasoft/chatom-*` через `danharrin/monorepo-split-github-action`; lockstep версии; npm publish из CI с provenance (R-11).
 
-## Почему
+## Why
 
 Альтернативы: Packagist из монорепо без split; независимые версии пакетов.
 

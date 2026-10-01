@@ -12,11 +12,11 @@ superseded_by: null
 **Actor:** author-choice по мандату владельца «остальные кодовые решения выбирай самые правильные» (brief/01-owner-decisions.md)
 **Evidence:** RAG:— `findings/00-audit-verification.md`, `findings/01-repo-baseline.md`; RAG:✅ `research/01-external-research.md`, `artifacts/research-rag/`
 
-## Решение
+## Solution
 
 JS колоцирован: `packages/<pkg>/js`, один npm-пакет на Composer-пакет (`@axiomasoft/chatom[-<pkg>]`, D17) с подпутями `.` (headless), `./vue`, `./react` (если реализован), CSS-подпути; core дополнительно `./widget` + prebuilt asset; pnpm workspace, один lockfile; ESM-only; peers с диапазонами; publint + attw обязательны.
 
-## Почему
+## Why
 
 Независимость пакетов (бриф №2), R-12.
 
