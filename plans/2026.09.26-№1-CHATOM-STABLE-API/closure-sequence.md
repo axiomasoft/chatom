@@ -4,6 +4,14 @@
 **Источники:** `handoff.md` (after P07.6), D54, `session-routing.md` §«Full review и checkpoint runbook», runtime Task v0.26.0.
 **Запрещено:** вписывать `allow` в write-site P07.2–P07.6 без реальных кодов; править journal/state/status руками; запускать два ревью одновременно; повторять P07.3/P07.4 (A07 покрывает).
 
+## Итоговая схема (rev.3, действует вместо числа шагов ниже)
+
+Обязательных запусков три; исправления — только если ревью нашло дефекты (≤2 раунда на ревью):
+1. R1 — Sol (`codex gpt-6.1-sol xhigh`), read-only ревью P07. Исправления: Sonnet 5.5/high `/task:fix`.
+2. R2 — Opus 5.5 (`/task:review`, xhigh), read-only ревью плана. Исправления: Sonnet 5.5/high `/task:fix`.
+3. Закрытие: `/task:plan-close … P07`, затем `/task:plan-close archive …` одной сессией (Sonnet 5.5/low).
+Старт PLAN3 (`plan-design … P08`) — отдельное действие, не часть закрытия. Шаги 0 (коммит) и 2 (машинные гейты) выполнены агентом 2026-10-01: lint/analyse/rector/test(902)/packages/golden(84) зелёные.
+
 ## Карта покрытия ревью (по `journal.jsonl` и execution-sheet)
 
 | Область | Независимое ревью было | Риск |
