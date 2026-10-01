@@ -9,7 +9,10 @@ use Chatom\Configuration\Internal\Settings\OperationRecorders;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Data\DoctorReport;
 use Chatom\Plugins\LegacyRegistration;
+use Chatom\Schema\Data\SchemaSpace;
+use Chatom\Schema\Internal\Console\MigrationJournal;
 use Chatom\Schema\Internal\Data\CompiledSchema;
+use Chatom\Schema\Internal\Services\SchemaDoctor;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
@@ -36,6 +39,8 @@ final readonly class DoctorReportBuilder
         private Signals $signals,
         private OperationRecorders $recorders,
         private DatabaseManager $database,
+        private SchemaDoctor $schemaDoctor,
+        private MigrationJournal $journal,
     ) {}
 
     public function build(?string $spaceId = null): DoctorReport
@@ -180,35 +185,35 @@ final readonly class DoctorReportBuilder
      */
     private function schemaSlice(Space $space): array
     {
-        $schema = $this->transactions->schema($space->spaceId());
         $schemaSpace = $this->compiledSchema->space($space->aliasOfId() ?? $space->getId());
+
+        if (! $schemaSpace instanceof SchemaSpace) {
+            return [[], ['expected' => [], 'missing' => []]];
+        }
+
         $expected = [];
-
-        if ($schemaSpace !== null) {
-            foreach ($this->compiledSchema->applicable[$schemaSpace->id] ?? [] as $component) {
-                foreach ($this->compiledSchema->components[$component]['tables'] as $logical) {
-                    $expected[] = $schemaSpace->table($logical);
-                }
-            }
-        }
         $missing = [];
+        $findings = [];
 
-        foreach ($expected as $table) {
-            if (! $schema->hasTable($table)) {
-                $missing[] = $table;
+        foreach ($this->schemaDoctor->inspect($schemaSpace->id, $this->journal->ran()) as $finding) {
+            if ($finding->kind === 'missing-table') {
+                $missing[] = $finding->table;
             }
+
+            $findings[] = new DoctorFinding(
+                code: 'schema.'.$finding->kind,
+                severity: str_ends_with($finding->kind, '-unverified') ? 'warning' : 'error',
+                slice: 'DOC-SCHEMA',
+                message: $finding->line(),
+                remediation: 'Run chatom:schema:status, then chatom:schema:repair after fixing the objects by hand.',
+            );
         }
 
-        $findings = array_map(
-            static fn (string $table): DoctorFinding => new DoctorFinding(
-                code: 'DOC-SCHEMA-001',
-                severity: 'error',
-                slice: 'DOC-SCHEMA',
-                message: "Expected table [{$table}] is missing.",
-                remediation: 'Run space migrations for the compiled feature set.',
-            ),
-            $missing,
-        );
+        foreach ($this->compiledSchema->applicable[$schemaSpace->id] ?? [] as $component) {
+            foreach ($this->compiledSchema->components[$component]['tables'] as $logical) {
+                $expected[] = $schemaSpace->table($logical);
+            }
+        }
 
         return [$findings, ['expected' => $expected, 'missing' => $missing]];
     }

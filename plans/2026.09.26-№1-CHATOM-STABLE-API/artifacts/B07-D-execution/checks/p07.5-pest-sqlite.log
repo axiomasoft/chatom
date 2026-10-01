@@ -1,0 +1,92 @@
+
+   PASS  Tests\Integration\Schema\StepMigrationTest
+  ✓ it refuses a later step before the space_state step ran              0.25s  
+  ✓ it refuses a later step when the space definition drifted            0.11s  
+  ✓ it reads the compiled schema through the container                   0.10s  
+  ✓ it writes thin files whose content is the pure rendering of the ste… 0.10s  
+  ✓ it reports every file present after a write and never overwrites     0.10s  
+  ✓ it refuses a space that is not compiled                              0.10s  
+  ✓ it rolls every step back                                             0.10s  
+  ✓ it refuses a step whose objects exist without a journal row          0.10s  
+  ✓ it migrates in name order into the space connection and the single…  0.10s  
+  ✓ it is idempotent                                                     0.10s  
+
+   PASS  Tests\Integration\Schema\BaselineDumpTest
+  ✓ it matches the accepted baseline dump including overrides and conne… 0.24s  
+
+   PASS  Tests\Integration\Schema\SchemaStatusCommandTest
+  ✓ it reports a table dropped by hand as missing-object                 0.10s  
+  ✓ it reports missing files until sync, then pending, then applied      0.10s  
+  ✓ it reports a table created by hand under a pending step as unexpect… 0.10s  
+  ✓ it reports a deleted file as applied-without-file and a stray chato… 0.10s  
+
+   PASS  Tests\Integration\Schema\UninstallTest
+  ✓ it refuses without --force when the run is not interactive           0.11s  
+  ✓ it refuses to uninstall a component an applied component depends on  0.10s  
+  ✓ it uninstalls the core last: its steps go down in reverse order onc… 0.10s  
+  ✓ it succeeds with nothing to do for a component without applied step… 0.10s  
+  ✓ it drops only the tables of the component and forgets its journal r… 0.10s  
+
+   PASS  Tests\Integration\Schema\SchemaSyncCommandTest
+  ✓ it limits the work to one space                                      0.10s  
+  ✓ it has nothing to write while no schema component is registered      0.09s  
+  ✓ it reports a changed file as a conflict and leaves it alone          0.10s  
+  ✓ it fails the check before writing and passes after                   0.11s  
+
+   PASS  Tests\Integration\Schema\DriftTest
+  ✓ it refuses to accept the definition while a structural difference r… 0.11s  
+  ✓ it reports the drift of the recorded space definition                0.11s  
+  ✓ it refuses to accept the definition while unverified shapes remain,… 0.11s  
+
+   PASS  Tests\Integration\Schema\PartialFailureTest
+  ✓ it refuses repair of the half-built step and migrates again after t… 0.12s  
+  ✓ it leaves a predictable state when a step fails after creating its…  0.10s  
+
+   PASS  Tests\Integration\Schema\FreshMigrationOrderTest
+  ✓ it orders default baseline files before the forum companion steps    0.09s  
+
+   PASS  Tests\Integration\Schema\DoctorCleanTest
+  ✓ it never reports findings=0 for a space with a primary key until it… 0.10s  
+  ✓ it reports no structural finding after a clean migrate on any drive… 0.10s  
+  ✓ it is read-only                                                      0.10s  
+  ✓ it proves the provable table clean (no finding for it, none unverif… 0.12s  
+
+   PASS  Tests\Integration\Schema\SpaceSchemaRulesTest
+  ✓ it rejects a fluent index                                            0.09s  
+  ✓ it rejects a foreign key to a table outside the dependencies         0.09s  
+  ✓ it rejects a CHECK literal outside the allowed alphabet              0.09s  
+  ✓ it truncates a long index name to 63 bytes with an 8-hex suffix      0.09s  
+  ✓ it rejects a table the component does not own                        0.09s  
+  ✓ it rejects a foreign key whose columns lead no index                 0.09s  
+  ✓ it rejects an unnamed index                                          0.09s  
+
+   PASS  Tests\Integration\Schema\BaselineDdlTest
+  ✓ it produces the frozen baseline DDL with ('pgsql')                   0.11s  
+  ✓ it produces the frozen baseline DDL with ('sqlite')                  0.10s  
+  ✓ it produces the frozen baseline DDL with ('mysql')                   0.11s  
+
+   PASS  Tests\Integration\Schema\RepairTest
+  ✓ it never creates or alters an object while refusing                  0.10s  
+  ✓ it refuses with the differences and leaves the journal untouched wh… 0.10s  
+  ✓ it refuses an unknown step                                           0.10s  
+  ✓ it refuses to record a step that is already in the journal           0.10s  
+  ✓ it refuses a step with unverified shapes (primary key modifiers) ev… 0.10s  
+
+   WARN  Tests\Integration\Schema\RepairProofTest
+  - it refuses a column whose length differs and writes nothing → lengt… 0.10s  
+  ✓ it records the journal row of a step whose provable objects all mat… 0.10s  
+
+   WARN  Tests\Integration\Schema\DoctorNegativeControlsTest
+  ✓ it reports missing-index when an index is dropped by hand            0.10s  
+  ✓ it reports missing-table for a dropped table                         0.10s  
+  - it reports missing-object when a CHECK constraint is dropped by han… 0.10s  
+  ✓ it reports space-drift when the recorded definition no longer match… 0.10s  
+  - it reports column-type when a column type changes → column types ar… 0.10s  
+  ✓ it reports unexpected-table for a table named like the space that n… 0.10s  
+  ✓ it reports column-nullable when a column changes nullability         0.10s  
+  ✓ it reports unexpected-column for a column no step created            0.10s  
+
+  Tests:    3 skipped, 56 passed (162 assertions)
+  Duration: 6.33s
+  Random Order Seed: 1790841747
+

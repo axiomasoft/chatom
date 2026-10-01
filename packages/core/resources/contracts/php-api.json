@@ -5007,12 +5007,24 @@
                 "signature": "chatom:restore-rehearse [options]"
             },
             {
+                "name": "chatom:schema:doctor",
+                "signature": "chatom:schema:doctor [options]"
+            },
+            {
+                "name": "chatom:schema:repair",
+                "signature": "chatom:schema:repair [options]"
+            },
+            {
                 "name": "chatom:schema:status",
                 "signature": "chatom:schema:status [options]"
             },
             {
                 "name": "chatom:schema:sync",
                 "signature": "chatom:schema:sync [options]"
+            },
+            {
+                "name": "chatom:schema:uninstall",
+                "signature": "chatom:schema:uninstall [options]"
             }
         ],
         "publishTags": [

@@ -17,7 +17,11 @@ final class ColumnShape
 
         if ($driver === 'sqlite') {
             // SQLite does not enforce varchar lengths/decimal precision; repair cannot attest those promises.
-            return in_array($type, ['string', 'char', 'decimal'], true) ? null : TypeMap::expected($driver, $type);
+            return match (true) {
+                in_array($type, ['string', 'char', 'decimal'], true) => null,
+                $type === 'boolean' => 'tinyint(1)',
+                default => TypeMap::expected($driver, $type),
+            };
         }
         $sql = match ($type) {
             'string' => "varchar({$length})",

@@ -54,6 +54,17 @@ final readonly class SchemaStepRunner
         $this->step($planned)->up($this->spaceSchema($target, $component, new LiveSchemaWriter($connection)));
     }
 
+    /** The `down()` of one step, in a transaction where the grammar supports transactional DDL (PostgreSQL). */
+    public function downAtomically(string $space, string $component, string $step): void
+    {
+        [$target] = $this->resolve($space, $component, $step);
+        $connection = $this->connection($target);
+        $work = fn () => $this->down($space, $component, $step);
+
+        $connection->getSchemaBuilder();
+        $connection->getSchemaGrammar()->supportsSchemaTransactions() ? $connection->transaction($work) : $work();
+    }
+
     public function down(string $space, string $component, string $step): void
     {
         [$target, $planned] = $this->resolve($space, $component, $step);

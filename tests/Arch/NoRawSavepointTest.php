@@ -23,7 +23,8 @@ function rawTransactionViolations(string $path): array
     $violations = [];
     $store = str_ends_with($path, '/Operations/Internal/Persistence/ConnectionIdempotencyReceiptStore.php');
     $transactionPort = str_ends_with($path, '/Spaces/Internal/Services/ConnectionSpaceTransactions.php')
-        || str_ends_with($path, '/Operations/Internal/Pipeline/OperationRunner.php');
+        || str_ends_with($path, '/Operations/Internal/Pipeline/OperationRunner.php')
+        || str_ends_with($path, '/Schema/Internal/Services/SchemaStepRunner.php');
 
     foreach ((new NodeFinder)->find($tree, static fn (Node $node): bool => $node instanceof String_
         || $node instanceof MethodCall || $node instanceof StaticCall) as $node) {

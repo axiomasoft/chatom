@@ -121,8 +121,11 @@ use Chatom\Repair\Internal\Services\VerifyOnlyRebuilder;
 use Chatom\Schema\Internal\Components\AuditSchemaComponent;
 use Chatom\Schema\Internal\Components\CoreSchemaComponent;
 use Chatom\Schema\Internal\Console\MigrationJournal;
+use Chatom\Schema\Internal\Console\SchemaDoctorCommand;
+use Chatom\Schema\Internal\Console\SchemaRepairCommand;
 use Chatom\Schema\Internal\Console\SchemaStatusCommand;
 use Chatom\Schema\Internal\Console\SchemaSyncCommand;
+use Chatom\Schema\Internal\Console\SchemaUninstallCommand;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\SchemaPaths;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
@@ -386,6 +389,9 @@ final class ChatomServiceProvider extends ServiceProvider
                 InstallCommand::class,
                 SchemaSyncCommand::class,
                 SchemaStatusCommand::class,
+                SchemaDoctorCommand::class,
+                SchemaRepairCommand::class,
+                SchemaUninstallCommand::class,
                 MakeExtensionCommand::class,
                 MakeSpaceCommand::class,
                 PruneCommand::class,

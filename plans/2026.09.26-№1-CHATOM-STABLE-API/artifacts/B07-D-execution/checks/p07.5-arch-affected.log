@@ -1,0 +1,26 @@
+
+   PASS  Tests\Arch\OwnershipGateTest
+  ✓ ownership gate: live surfaces have strict ownership                  0.76s  
+  ✓ missing ownership declarations fail closed                           0.09s  
+  ✓ negative control: foreign-namespace                                  0.09s  
+  ✓ AST scan detects named command attributes, config keys and publish…  0.09s  
+  ✓ surface globs cannot overlap a foreign exact declaration             0.09s  
+  ✓ negative control: double-table                                       0.09s  
+  ✓ negative control: undeclared-command                                 0.09s  
+  ✓ namespace ownership uses the longest prefix and exact class declara… 0.09s  
+  ✓ negative control: npm names are owned by their actual package direc… 0.09s  
+  ✓ negative control: dynamic declarations remain unresolved             0.09s  
+
+   PASS  Tests\Arch\ApiManifestTest
+  ✓ it identifies package ownership below a parent directory also named… 0.09s  
+  ✓ it keeps every php-api.json manifest in sync with the code           1.04s  
+  ✓ it preserves declared self separately from an explicit class return… 0.09s  
+
+   PASS  Tests\Arch\NoRawSavepointTest
+  ✓ it keeps raw savepoints and connection transactions inside their ow… 0.51s  
+  ✓ it reports the exact line of a raw-savepoint fixture
+
+  Tests:    15 passed (100 assertions)
+  Duration: 3.34s
+  Random Order Seed: 1790841756
+

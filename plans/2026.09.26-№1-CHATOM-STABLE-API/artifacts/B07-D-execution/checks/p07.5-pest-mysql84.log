@@ -1,0 +1,49 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1790841765_3145401_25436_test","actual_database":"chatom_1790841765_3145401_25436_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Integration\Schema\DoctorCleanTest
+  ✓ it is read-only                                                      3.31s  
+  ✓ it never reports findings=0 for a space with a primary key until it… 3.36s  
+  ✓ it proves the provable table clean (no finding for it, none unverif… 3.32s  
+  ✓ it reports no structural finding after a clean migrate on any drive… 3.30s  
+
+   PASS  Tests\Integration\Schema\RepairTest
+  ✓ it refuses an unknown step                                           3.19s  
+  ✓ it never creates or alters an object while refusing                  4.32s  
+  ✓ it refuses a step with unverified shapes (primary key modifiers) ev… 5.01s  
+  ✓ it refuses with the differences and leaves the journal untouched wh… 4.66s  
+  ✓ it refuses to record a step that is already in the journal           4.41s  
+
+   PASS  Tests\Integration\Schema\UninstallTest
+  ✓ it drops only the tables of the component and forgets its journal r… 3.90s  
+  ✓ it uninstalls the core last: its steps go down in reverse order onc… 3.48s  
+  ✓ it refuses to uninstall a component an applied component depends on  3.71s  
+  ✓ it refuses without --force when the run is not interactive           3.48s  
+  ✓ it succeeds with nothing to do for a component without applied step… 3.12s  
+
+   PASS  Tests\Integration\Schema\DoctorNegativeControlsTest
+  ✓ it reports missing-object when a CHECK constraint is dropped by han… 3.28s  
+  ✓ it reports missing-table for a dropped table                         3.53s  
+  ✓ it reports column-nullable when a column changes nullability         3.85s  
+  ✓ it reports missing-index when an index is dropped by hand            3.50s  
+  ✓ it reports column-type when a column type changes                    4.04s  
+  ✓ it reports space-drift when the recorded definition no longer match… 3.92s  
+  ✓ it reports unexpected-table for a table named like the space that n… 4.04s  
+  ✓ it reports unexpected-column for a column no step created            4.09s  
+
+   PASS  Tests\Integration\Schema\DriftTest
+  ✓ it refuses to accept the definition while unverified shapes remain,… 4.17s  
+  ✓ it reports the drift of the recorded space definition                4.29s  
+  ✓ it refuses to accept the definition while a structural difference r… 3.92s  
+
+   PASS  Tests\Integration\Schema\RepairProofTest
+  ✓ it refuses a column whose length differs and writes nothing          3.79s  
+  ✓ it records the journal row of a step whose provable objects all mat… 3.85s  
+
+   PASS  Tests\Integration\Schema\PartialFailureTest
+  ✓ it refuses repair of the half-built step and migrates again after t… 3.85s  
+  ✓ it leaves a predictable state when a step fails after creating its…  4.17s  
+
+  Tests:    29 passed (67 assertions)
+  Duration: 110.93s
+  Random Order Seed: 1790841783
+

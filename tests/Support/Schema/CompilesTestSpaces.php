@@ -12,8 +12,11 @@ use Chatom\Schema\Internal\Data\SchemaPaths;
 use Chatom\Schema\Internal\Services\ConnectionIdentity;
 use Chatom\Schema\Internal\Services\SchemaCompiler;
 use Chatom\Tests\Fixtures\Schema\ChildStep;
+use Chatom\Tests\Fixtures\Schema\FailingStep;
 use Chatom\Tests\Fixtures\Schema\FixtureComponent;
 use Chatom\Tests\Fixtures\Schema\FixtureStep;
+use Chatom\Tests\Fixtures\Schema\ProofStep;
+use Chatom\Tests\Fixtures\Schema\RichStep;
 use Chatom\Tests\Fixtures\Schema\StateStep;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Filesystem\Filesystem;
@@ -66,7 +69,7 @@ final class CompilesTestSpaces
     public static function reset(array $spaces = ['sales', 'crm']): void
     {
         foreach ($spaces as $id) {
-            foreach (['notes', 'fixture', 'space_state'] as $logical) {
+            foreach (['proof', 'broken', 'rich', 'notes', 'fixture', 'space_state'] as $logical) {
                 Schema::dropIfExists($id.'_'.$logical);
             }
 
@@ -89,6 +92,27 @@ final class CompilesTestSpaces
         $app->instance(SchemaPaths::class, new SchemaPaths($directory));
 
         return $directory;
+    }
+
+    /** @return list<SchemaComponent> space_state (its primary key stays unverified) and a table of catalog-provable shapes only */
+    public static function proofComponents(): array
+    {
+        return [
+            new FixtureComponent('core', ['space_state'], ['2026_10_01_000001_create_space_state' => StateStep::class]),
+            new FixtureComponent('proof', ['proof'], ['2026_10_01_000601_create_proof' => ProofStep::class], ['core']),
+        ];
+    }
+
+    /** @return list<SchemaComponent> the default components plus `rich` (index, unique, FK, CHECK) and `broken` (fails on demand) */
+    public static function richComponents(): array
+    {
+        FailingStep::$failing = false;
+
+        return [
+            ...self::components(),
+            new FixtureComponent('rich', ['rich'], ['2026_10_01_000401_create_rich' => RichStep::class], ['core']),
+            new FixtureComponent('broken', ['broken'], ['2026_10_01_000501_create_broken' => FailingStep::class], ['core']),
+        ];
     }
 
     /** @return list<SchemaComponent> core (space_state, fixture) and a dependent child component */
