@@ -215,8 +215,7 @@
             }
         ],
         "publishTags": [
-            "chatom-attachments-config",
-            "chatom-attachments-migrations"
+            "chatom-attachments-config"
         ]
     }
 }

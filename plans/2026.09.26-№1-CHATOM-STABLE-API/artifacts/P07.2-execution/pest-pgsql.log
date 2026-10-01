@@ -1,0 +1,17 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Schema\StepMigrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit reads the compiled schema through the container[39m[90m                  [39m [90m0.09s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls every step back[39m[90m                                            [39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit migrates in name order into the space connection and the single[39m[90m… [39m [90m0.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit writes thin files whose content is the pure rendering of the ste[39m[90m…[39m [90m0.06s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a later step before the space_state step ran[39m[90m             [39m [90m0.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a step whose objects exist without a journal row[39m[90m         [39m [90m0.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports every file present after a write and never overwrites[39m[90m    [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit is idempotent[39m[90m                                                    [39m [90m0.09s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a space that is not compiled[39m[90m                             [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a later step when the space definition drifted[39m[90m           [39m [90m0.10s[39m  
+
+  [90mTests:[39m    [32;1m10 passed[39;22m[90m (28 assertions)[39m
+  [90mDuration:[39m [39m0.90s[39m
+  [90mRandom Order Seed:[39m [39m1790834864[39m
+

@@ -39,7 +39,6 @@
                     "chatom_attachments"
                 ],
                 "publish-tags": [
-                    "chatom-attachments-migrations",
                     "chatom-attachments-config"
                 ],
                 "commands": [

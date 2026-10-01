@@ -4247,6 +4247,26 @@
                 "resolve": "resolve(?string $key = null): \\Chatom\\Schema\\Contracts\\IdStrategy"
             }
         },
+        "Chatom\\Schema\\Migrations\\StepMigration": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "modifiers": [
+                "abstract"
+            ],
+            "extends": "Illuminate\\Database\\Migrations\\Migration",
+            "properties": {
+                "component": "protected string",
+                "space": "protected string",
+                "step": "protected string"
+            },
+            "methods": {
+                "down": "down(): void",
+                "getConnection": "getConnection(): ?string",
+                "up": "up(): void"
+            }
+        },
         "Chatom\\Schema\\SpaceSchema": {
             "kind": "class",
             "layer": "spi",
@@ -5045,13 +5065,20 @@
                 "signature": "chatom:restore-rehearse [options]"
             },
             {
+                "name": "chatom:schema:status",
+                "signature": "chatom:schema:status [options]"
+            },
+            {
+                "name": "chatom:schema:sync",
+                "signature": "chatom:schema:sync [options]"
+            },
+            {
                 "name": "chatom:space:migrations",
                 "signature": "chatom:space:migrations [options] [--] <name>"
             }
         ],
         "publishTags": [
-            "chatom-config",
-            "chatom-migrations"
+            "chatom-config"
         ],
         "middleware": [
             "chatom.user => Chatom\\Actors\\Internal\\Http\\Middleware\\ResolveChatomUser"

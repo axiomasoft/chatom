@@ -2,8 +2,8 @@
 projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
-through: 2026-09-30
-inputs_sha256: ca70537c231f220cd334863203a9d298dafafec6902c20955a9552fc77ee01f4
+through: 2026-10-01
+inputs_sha256: e3371dda24888d66dbc99e4651fc9f8ff54a20d300be19d0ceec162a79f67bc6
 generated_by: task plan-views status
 -->
 
@@ -17,7 +17,7 @@ generated_by: task plan-views status
 |:--|:--|
 | Version | — |
 | Status | 🟡 In progress |
-| Last Updated | 2026-09-30 |
+| Last Updated | 2026-10-01 |
 
 ## 4. Phase Index & Status Board
 
@@ -30,7 +30,7 @@ generated_by: task plan-views status
 | P04 | Application API и Extension SPI: классификация и гейт | 6/6 | 🟢 Done |
 | P05 | Типизированная конфигурация и runtime lifecycle | 5/5 | 🟢 Done |
 | P06 | Operation pipelines и неудаляемые инварианты | 6/6 | 🟢 Done |
-| P07 | Детерминированный schema lifecycle и baseline v1 | 1/6 | 🟡 In progress |
+| P07 | Детерминированный schema lifecycle и baseline v1 | 2/6 | 🟡 In progress |
 
 ## Phase P00
 
@@ -113,7 +113,7 @@ generated_by: task plan-views status
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
 | P07.1 | SPI `SchemaComponent/SchemaStep/SpaceSchema`, детерминированный нейминг, compile-коллизии | 🟢 Done | 2026-09-30 |
-| P07.2 | Исполнитель по D25 + `sync/status` | ⬜ Not started | — |
+| P07.2 | Исполнитель по D25 + `sync/status` | 🟢 Done | 2026-10-01 |
 | P07.3 | Baseline v1 core (сквош, bigint, индексы, дискриминатор, enum→string) | ⬜ Not started | — |
 | P07.4 | Baseline v1 companions (attachments, webhooks, poll, forum, …) | ⬜ Not started | — |
 | P07.5 | `doctor/repair`, partial-failure поведение | ⬜ Not started | — |
@@ -383,6 +383,8 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-09-30 | claude-code/sonnet-5-5/high (owner-authorized D54) | plan-run · closed-green · P07.1 GREEN: schema SPI, compiler and definitions integration; composer check 854 passed, packages/golden GREEN. Deviations D-P07-X01..X04. review: deferred to A07 (D54). Completion Notes: artifacts/P07.1-execution/completion.md. |
 | 2026-09-30 | claude-code/sonnet-5-5/high (owner-authorized D54) | plan-run · no-op · Metadata-only: write-site boundary codes of closed P07.1; result unchanged. Evidence: artifacts/P07.1-execution/write-site.json, completion.md.
 write-site: pre_mutation: allow · pre_final: VALIDATION_RECEIPT_MISSING |
+| 2026-10-01 | claude | plan-run · in-progress · — |
+| 2026-10-01 | claude-code/sonnet-5-5/high | plan-run · closed-green · P07.2 GREEN: StepMigration executor, schema sync/status, install->sync, migration publishes removed; composer check 879 passed, packages/golden GREEN. Deviations D-P07-X05..X06. review: deferred to A07 (D54). Completion Notes: artifacts/P07.2-execution/completion.md. |
 
 ## Owner Gates
 

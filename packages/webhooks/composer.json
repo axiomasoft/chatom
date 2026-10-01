@@ -43,8 +43,7 @@
                     "chatom-webhooks"
                 ],
                 "publish-tags": [
-                    "chatom-webhooks-config",
-                    "chatom-webhooks-migrations"
+                    "chatom-webhooks-config"
                 ],
                 "commands": [
                     "chatom:relay",

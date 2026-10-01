@@ -53,6 +53,7 @@ use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Internal\Services\SectionRegistrar;
 use Chatom\Configuration\Internal\Settings\ActorSettings;
+use Chatom\Configuration\Internal\Settings\MigrationSettings;
 use Chatom\Configuration\Internal\Settings\OperationRecorders;
 use Chatom\Diagnostics\Internal\Console\DoctorCommand;
 use Chatom\Documents\Contracts\Documents;
@@ -118,6 +119,12 @@ use Chatom\Repair\Internal\Services\ReactionRebuilder;
 use Chatom\Repair\Internal\Services\UnreadRebuilder;
 use Chatom\Repair\Internal\Services\VerifyOnlyRebuilder;
 use Chatom\Schema\IdStrategyResolver;
+use Chatom\Schema\Internal\Console\MigrationJournal;
+use Chatom\Schema\Internal\Console\SchemaStatusCommand;
+use Chatom\Schema\Internal\Console\SchemaSyncCommand;
+use Chatom\Schema\Internal\Data\CompiledSchema;
+use Chatom\Schema\Internal\Data\SchemaPaths;
+use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\Spaces;
 use Chatom\Spaces\Contracts\SpaceTransactions;
@@ -204,6 +211,29 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->singleton(
             RuntimeDefinitions::class,
             static fn (Application $app): RuntimeDefinitions => $app->make(DefinitionsLoader::class)->load(),
+        );
+
+        $this->app->bind(
+            CompiledSchema::class,
+            static fn (Application $app): CompiledSchema => $app->make(RuntimeDefinitions::class)->compiledSchema,
+        );
+        $this->app->bind(
+            SchemaStepRunner::class,
+            static fn (Application $app): SchemaStepRunner => new SchemaStepRunner($app->make(CompiledSchema::class), $app->make('db')),
+        );
+        $this->app->bind(
+            SchemaPaths::class,
+            static fn (Application $app): SchemaPaths => new SchemaPaths(
+                $app->make(MigrationSettings::class)->path ?? $app->databasePath('migrations/chatom'),
+            ),
+        );
+        $this->app->bind(
+            MigrationJournal::class,
+            static fn (Application $app): MigrationJournal => new MigrationJournal(
+                $app->make('migrator'),
+                $app->make('migration.repository'),
+                $app->databasePath('migrations'),
+            ),
         );
 
         $this->app->singleton(
@@ -332,6 +362,12 @@ final class ChatomServiceProvider extends ServiceProvider
 
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
+        $spaceMigrations = $this->app->make(SchemaPaths::class)->spaceMigrations;
+
+        if (is_dir($spaceMigrations)) {
+            $this->loadMigrationsFrom($spaceMigrations);
+        }
+
         $this->registerHttpStack();
         $this->registerPolicies();
         $this->registerExceptionRendering();
@@ -343,12 +379,10 @@ final class ChatomServiceProvider extends ServiceProvider
                 __DIR__.'/../config/chatom.php' => $this->app->configPath('chatom.php'),
             ], 'chatom-config');
 
-            $this->publishes([
-                __DIR__.'/../database/migrations' => $this->app->databasePath('migrations'),
-            ], 'chatom-migrations');
-
             $this->commands([
                 InstallCommand::class,
+                SchemaSyncCommand::class,
+                SchemaStatusCommand::class,
                 MakeExtensionCommand::class,
                 MakeSpaceCommand::class,
                 SpaceMigrationsCommand::class,

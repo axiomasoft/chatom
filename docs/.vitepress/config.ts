@@ -73,6 +73,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Drivers reference', link: '/reference/drivers' },
       { text: 'REST API reference', link: '/reference/rest-api' },
       { text: 'Events & console commands', link: '/reference/events-and-commands' },
+      { text: 'Schema commands', link: '/reference/commands' },
       { text: 'Data model reference', link: '/reference/data-model' },
       { text: 'Config schema', link: '/reference/config-schema' },
       { text: 'Public surface', link: '/reference/public-surface' },

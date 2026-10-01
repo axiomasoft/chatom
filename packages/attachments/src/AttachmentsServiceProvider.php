@@ -81,9 +81,6 @@ final class AttachmentsServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([SweepAttachmentsCommand::class]);
             $this->publishes([__DIR__.'/../config/chatom-attachments.php' => config_path('chatom-attachments.php')], 'chatom-attachments-config');
-            $this->publishes([
-                __DIR__.'/../database/migrations' => $this->app->databasePath('migrations'),
-            ], 'chatom-attachments-migrations');
         }
     }
 }

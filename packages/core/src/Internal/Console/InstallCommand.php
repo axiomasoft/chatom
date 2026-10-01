@@ -35,10 +35,11 @@ final class InstallCommand extends Command
         $force = (bool) $this->option('force');
 
         $this->publishTag(tag: 'chatom-config', force: $force);
-        $this->publishTag(tag: 'chatom-migrations', force: $force);
 
         $strategy = $this->askIdStrategy();
         $this->persistIdStrategy(strategy: $strategy);
+
+        $this->call('chatom:schema:sync');
 
         if ($this->confirm('Run migrations now?', default: true)) {
             $this->call('migrate');
@@ -114,5 +115,6 @@ final class InstallCommand extends Command
         $this->line('Next steps:');
         $this->line('  - Embed a domain chat: <info>php artisan chatom:make-space <name> --host=App\\Models\\YourModel</info>');
         $this->line('  - Then register the space and run <info>php artisan chatom:space:migrations <name></info>');
+        $this->line('  - After adding a space or a chatom package: <info>php artisan chatom:schema:sync && php artisan migrate</info>');
     }
 }

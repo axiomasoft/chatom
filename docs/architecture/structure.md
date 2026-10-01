@@ -85,7 +85,7 @@ Test namespaces mirror the code namespace with `Tests` after the package root: `
 
 Providers use `Illuminate\Support\ServiceProvider`. `register()` installs container bindings and merges the package's own configuration; `boot()` loads its routes and migrations and registers console resources. Companions contribute to core registries through `Chatom\Plugins\LegacyRegistration`; direct writes to `chatom.*` configuration are forbidden outside that bridge. Registrations store class names and scalars for `config:cache` compatibility.
 
-Configuration files use package-owned roots: `chatom`, `chatom-attachments`, `chatom-webhooks`, `chatom-forum` and `chatom-voice-message`. Core owns the driver axes and presence TTL configuration. Packages with migrations load them without requiring publication; providers also expose the publish tags declared in their manifests, including `chatom-migrations`, `chatom-attachments-migrations` and `chatom-webhooks-migrations`.
+Configuration files use package-owned roots: `chatom`, `chatom-attachments`, `chatom-webhooks`, `chatom-forum` and `chatom-voice-message`. Core owns the driver axes and presence TTL configuration. Packages with migrations load them without requiring publication, and no package publishes migrations; `chatom:schema:sync` writes the files of non-default spaces into the application.
 
 The temporary bridge and its removal owners are recorded in [Core boundary](./core-boundary#временные-швы). Dependency and public-surface rules are in [Layer dependency rules](./layering-rules).
 

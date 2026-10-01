@@ -11,6 +11,10 @@ use Chatom\ChatomServiceProvider;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Poll\PollServiceProvider;
 use Chatom\Presence\PresenceServiceProvider;
+use Chatom\Schema\Internal\Console\MigrationJournal;
+use Chatom\Schema\Internal\Data\CompiledSchema;
+use Chatom\Schema\Internal\Data\SchemaPaths;
+use Chatom\Schema\Internal\Services\SchemaMigrationFiles;
 use Chatom\Search\SearchServiceProvider;
 use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
@@ -18,6 +22,7 @@ use Chatom\Testkit\PackageTestCase;
 use Chatom\VoiceMessage\Testing\FakeAttachmentProbe;
 use Chatom\VoiceMessage\VoiceMessageServiceProvider;
 use Chatom\Webhooks\WebhooksServiceProvider;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 
 abstract class TestCase extends PackageTestCase
@@ -104,5 +109,32 @@ abstract class TestCase extends PackageTestCase
         // gets a canned duration_ms and any other type passes through untouched —
         // keeping the whole suite (including the core attachment path) hermetic.
         $app->bind(AttachmentProbe::class, FakeAttachmentProbe::class);
+    }
+
+    /**
+     * Thin migration files of the non-default spaces: the chatom:schema:sync service writes into a per-process
+     * temporary directory the migrator is pointed at. It is called directly, not through Artisan: bootstrapping the
+     * console here would instantiate every command before a test can change the settings they capture.
+     *
+     * Testbench migrates that path now and rolls it back on teardown, so the path is only loaded once there are files:
+     * while the plan is empty (before the baseline components exist) the teardown rollback would needlessly resolve the
+     * then-current default connection, which suites that swap `database.default` cannot survive.
+     */
+    protected function defineDatabaseMigrations(): void
+    {
+        $directory = sys_get_temp_dir().'/chatom-schema-'.getmypid();
+
+        (new Filesystem)->deleteDirectory($directory);
+        $this->app->instance(SchemaPaths::class, new SchemaPaths($directory));
+        (new SchemaMigrationFiles(new Filesystem))->sync(
+            $this->app->make(CompiledSchema::class),
+            $directory,
+            $this->app->make(MigrationJournal::class)->files(),
+            dryRun: false,
+        );
+
+        if (is_dir($directory)) {
+            $this->loadMigrationsFrom($directory);
+        }
     }
 }

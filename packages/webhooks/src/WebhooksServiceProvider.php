@@ -49,7 +49,6 @@ final class WebhooksServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->publishes([__DIR__.'/../config/chatom-webhooks.php' => config_path('chatom-webhooks.php')], 'chatom-webhooks-config');
             $this->commands([RelayCommand::class, RedriveCommand::class]);
-            $this->publishes([__DIR__.'/../database/migrations' => $this->app->databasePath('migrations')], 'chatom-webhooks-migrations');
         }
     }
 }

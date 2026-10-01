@@ -55,7 +55,7 @@ php artisan chatom:install
 `chatom:install` is the friendly first-run command. It performs four steps, in order:
 
 1. **Publishes the config** — the `chatom-config` tag copies `config/chatom.php` into your app.
-2. **Publishes the base migrations** — the `chatom-migrations` tag copies the **engine** default-space migrations into `database/migrations/`.
+2. **Writes the migrations of your other spaces** — it calls `chatom:schema:sync` (see [Schema commands](/reference/commands)). Default-space migrations ship in the packages and are not published.
 3. **Asks for the primary-key strategy** — `uuid7`, `ulid`, or `bigint` (see [Primary-key strategy](#primary-key-strategy)). The choice is written to your `.env` as `CHATOM_ID_STRATEGY=...` (idempotently — an existing line is replaced in place, otherwise appended; if `.env` is missing it just tells you the line to add).
 4. **Runs the migrations** — prompts `Run migrations now?` (default **yes**). Decline to defer, and run `php artisan migrate` yourself when ready.
 
@@ -75,7 +75,6 @@ Overwrites already-published files (config and migrations). Without it, existing
    INFO  Installing chatom.
 
   Published [chatom-config] ............................................ DONE
-  Published [chatom-migrations] ........................................ DONE
 
  ┌ Primary key strategy? ───────────────────────────────────────┐
  │ › ● uuid7                                                     │
@@ -98,8 +97,8 @@ Overwrites already-published files (config and migrations). Without it, existing
     - Then register the space and run php artisan chatom:space:migrations <name>
 ```
 
-::: tip Migrations are also loaded from the package
-chatom calls `loadMigrationsFrom(...)` on its own migration directory in `boot()`, so migrations run even if you never publish them. Publishing (what `chatom:install` does) is what lets you **edit** them — e.g. to change table names or columns. Re-running `php artisan migrate` after publish will not double-create tables, because published files replace the package-loaded ones by name.
+::: tip Migrations are loaded from the packages
+chatom calls `loadMigrationsFrom(...)` on its own migration directories in `boot()` and on the directory `chatom:schema:sync` writes to, so there is nothing to publish. After adding a space or a chatom package run `php artisan chatom:schema:sync && php artisan migrate`.
 :::
 
 ## Step 3 — Make your user Actor (headless identity)
@@ -203,14 +202,10 @@ The PHP Application API uses `ActorRef` values and resolves them through `ActorD
 | Tag | Publishes | Destination |
 | --- | --- | --- |
 | `chatom-config` | `config/chatom.php` | `config/chatom.php` |
-| `chatom-migrations` | engine default-space migrations | `database/migrations/` |
 
 ```sh
 # Config only
 php artisan vendor:publish --tag=chatom-config
-
-# Migrations only
-php artisan vendor:publish --tag=chatom-migrations
 
 # Overwrite already-published files
 php artisan vendor:publish --tag=chatom-config --force

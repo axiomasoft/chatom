@@ -1,0 +1,16 @@
+{
+  "note": "Standalone task_contract build (no provider route evidence): pre_mutation ROUTE-UNVERIFIABLE here; the admitted route is the route-run-receipt/v1 bound by plan-work prepare (run 51ff0748…). pre_final is not evaluated. E20 (Testbench artisan) and E23 (independent review, deferred to A07 by D54) have no receipt.",
+  "standalone_evaluation": {
+    "pre_mutation": "block:ROUTE-UNVERIFIABLE",
+    "pre_final": "n/a",
+    "reason_codes": {
+      "pre_mutation": {
+        "code": "evidence-missing",
+        "internal_code": "ROUTE-UNVERIFIABLE",
+        "message": "Produce the required evidence before retrying."
+      },
+      "pre_final": null
+    },
+    "content_hash": "8d0a45643b86f6f069ba3363b412e7344aff850fff396aa44d13452ea92e03c0"
+  }
+}

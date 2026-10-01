@@ -2653,6 +2653,24 @@ Methods:
 - `down(\Chatom\Schema\SpaceSchema $schema): void`
 - `up(\Chatom\Schema\SpaceSchema $schema): void`
 
+### `Chatom\Schema\Migrations\StepMigration` <Badge text="since 1.0" />
+
+abstract class
+
+Extends `Illuminate\Database\Migrations\Migration`.
+
+Properties:
+
+- `protected string $component`
+- `protected string $space`
+- `protected string $step`
+
+Methods:
+
+- `down(): void`
+- `getConnection(): ?string`
+- `up(): void`
+
 ### `Chatom\Spaces\ChatSpaceProvider` <Badge text="since 1.0" />
 
 abstract class

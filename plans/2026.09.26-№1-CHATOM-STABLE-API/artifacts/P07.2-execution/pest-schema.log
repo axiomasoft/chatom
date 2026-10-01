@@ -1,0 +1,29 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Schema\StepMigrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses a later step when the space definition drifted[39m[90m           [39m [90m0.06s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reads the compiled schema through the container[39m[90m                  [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit migrates in name order into the space connection and the single[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit writes thin files whose content is the pure rendering of the ste[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls every step back[39m[90m                                            [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a later step before the space_state step ran[39m[90m             [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a space that is not compiled[39m[90m                             [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit is idempotent[39m[90m                                                    [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports every file present after a write and never overwrites[39m[90m    [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a step whose objects exist without a journal row[39m[90m         [39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Schema\SchemaSyncCommandTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit has nothing to write while no schema component is registered[39m[90m     [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit limits the work to one space[39m[90m                                     [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fails the check before writing and passes after[39m[90m                  [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports a changed file as a conflict and leaves it alone[39m[90m         [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Schema\SchemaStatusCommandTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit reports missing files until sync, then pending, then applied[39m[90m     [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports a table created by hand under a pending step as unexpect[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports a deleted file as applied-without-file and a stray chato[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports a table dropped by hand as missing-object[39m[90m                [39m [90m0.01s[39m  
+
+  [90mTests:[39m    [32;1m18 passed[39;22m[90m (60 assertions)[39m
+  [90mDuration:[39m [39m0.29s[39m
+  [90mRandom Order Seed:[39m [39m1790834860[39m
+

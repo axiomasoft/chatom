@@ -229,7 +229,7 @@ php artisan chatom:install [--force]
 
 First-run installer. It:
 
-1. Publishes the config (`chatom-config` tag) and the base default-space migrations (`chatom-migrations` tag).
+1. Publishes the config (`chatom-config` tag) and writes the migration files of non-default spaces (`chatom:schema:sync`; default-space migrations ship in the packages).
 2. Asks for the default primary-key strategy (`uuid7` / `ulid` / `bigint`) and writes `CHATOM_ID_STRATEGY` to `.env` **idempotently** — replacing an existing line in place, appending when absent, and skipping silently when there is no `.env` (the config default still applies).
 3. Optionally runs `php artisan migrate` (confirmation prompt, default yes).
 4. Prints next steps (scaffold a space, register it, generate its migrations).

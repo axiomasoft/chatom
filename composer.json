@@ -92,6 +92,7 @@
             "@analyse",
             "@refactor:check",
             "@php scripts/generate-api-reference.php --check",
+            "@php scripts/generate-schema-migrations.php --check",
             "@test:config-schema",
             "@test:pipelines-doc",
             "@test"
