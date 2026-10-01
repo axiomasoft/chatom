@@ -105,7 +105,7 @@ function mentionsChannel(): Channel
     return Channel::query()->create([
         'type' => 'messaging',
         'name' => null,
-        'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
+        'created_by_type' => 'user', 'created_by_id' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
     ]);
 }
 
@@ -113,7 +113,7 @@ function mentionsMessage(Channel $channel, string $body = 'hey @you'): Message
 {
     return Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => '40e4f843-43db-52b4-6146-28f98abcc391',
+        'sender_type' => 'user', 'sender_id' => '40e4f843-43db-52b4-6146-28f98abcc391',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => $body,
@@ -128,7 +128,7 @@ function mentionRow(Message $message, string|int $userId, ?CarbonInterface $at =
 {
     return Mention::query()->create([
         'message_id' => $message->getKey(),
-        'user_id' => $userId,
+        'user_type' => 'user', 'user_id' => $userId,
         'created_at' => $at ?? now(),
     ]);
 }

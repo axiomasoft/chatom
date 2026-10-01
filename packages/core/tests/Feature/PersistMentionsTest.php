@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
@@ -73,12 +74,12 @@ function persistMentionsChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => (string) $sender->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId(),
     ]);
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $sender->getChatomId(),
+        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -234,7 +235,7 @@ it('surfaces a persisted mention in the mentioned actor inbox read', function ()
         content: persistMentionsDocument(['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c']),
     ));
 
-    $inbox = app(MentionRepository::class)->forUser(userId: '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
+    $inbox = app(MentionRepository::class)->forUser(userId: ActorRef::of('user', '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'));
 
     expect($inbox->pluck('message_id')->map('strval')->all())->toBe([(string) $message->getKey()])
         ->and($inbox->first()->relationLoaded('message'))->toBeTrue()

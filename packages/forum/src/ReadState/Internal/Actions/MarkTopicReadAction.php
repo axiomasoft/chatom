@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\ReadState\Internal\Actions;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Forum\Internal\Services\ForumCompanionContext;
 use Chatom\Forum\ReadState\Internal\Data\MarkTopicReadCommand;
 use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
@@ -40,7 +41,7 @@ final readonly class MarkTopicReadAction
     public function execute(MarkTopicReadCommand $command): ForumTopicUserState
     {
         $channelId = (string) $command->channel->getKey();
-        $memberId = (string) $command->reader->getChatomId();
+        $memberId = app(ActorDirectory::class)->refOf($command->reader);
 
         $postNumber = $this->resolvePostNumber(command: $command, channelId: $channelId);
 

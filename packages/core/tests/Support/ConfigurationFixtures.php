@@ -62,7 +62,7 @@ function materializeSpaceFixture(Space $space): Space
     $storage = app(StorageSettings::class);
 
     return $space->materialize($storage->tables, $storage->models,
-        app(IdStrategySettings::class)->default,
+        app(IdStrategySettings::class)->default->value,
         DB::getDefaultConnection(), config('auth.providers.users.model'));
 }
 

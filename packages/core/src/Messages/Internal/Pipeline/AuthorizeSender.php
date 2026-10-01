@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Pipeline;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
@@ -28,7 +29,7 @@ final readonly class AuthorizeSender implements Stage
         assert($data instanceof SendMessageInput);
         $member = $this->authorization->memberOf(
             channelId: $data->channelId,
-            userId: $data->sender->getChatomId(),
+            userId: app(ActorDirectory::class)->refOf($data->sender),
             space: $data->space,
         );
 

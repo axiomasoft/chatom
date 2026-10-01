@@ -27,7 +27,6 @@ use Chatom\Operations\Internal\Pipeline\OperationStart;
 use Chatom\Operations\Internal\Pipeline\RunningOperation;
 use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Realtime\Internal\Services\TypingService;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -35,6 +34,7 @@ use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 
@@ -144,8 +144,8 @@ function scopeBoundIsolatedPair(): array
     scopeBoundBindSpaces($alpha, $beta);
     $alpha = app(SpaceRegistry::class)->get('alpha');
     $beta = app(SpaceRegistry::class)->get('beta');
-    (new SpaceTablesBuilder)->createAll($alpha);
-    (new SpaceTablesBuilder)->createAll($beta);
+    (new SchemaFixtures)->migrate($alpha);
+    (new SchemaFixtures)->migrate($beta);
 
     return [$alpha, $beta];
 }
@@ -158,12 +158,12 @@ function scopeBoundSeat(string $space, Actor $sender, string $channelId = 'bbbbb
     $channel = $channelClass::query()->create([
         'id' => $channelId,
         'type' => 'messaging',
-        'created_by' => (string) $sender->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId(),
     ]);
 
     $memberClass::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $sender->getChatomId(),
+        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
         'notifications' => true,
@@ -176,12 +176,12 @@ function scopeBoundDefaultChannel(string|int $actorId): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => (string) $actorId,
+        'created_by_type' => 'user', 'created_by_id' => (string) $actorId,
     ]);
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $actorId,
+        'user_type' => 'user', 'user_id' => $actorId,
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -352,11 +352,10 @@ it('stamps space on broadcast payloads and never defaults an unknown discriminat
     $channel = scopeBoundDefaultChannel($actorId);
     $message = Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => $actorId,
+        'sender_type' => 'user', 'sender_id' => $actorId,
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => 'edited',
-        'space' => 'default',
     ]);
 
     $operation = static function (string $spaceId) use ($actorId, $channel, $message): RunningOperation {

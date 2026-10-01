@@ -30,7 +30,7 @@ final readonly class MemberAuthorizer implements Authorizer
     {
         $member = $this->authorization->memberOf(
             channelId: $channel->value,
-            userId: $actor->id,
+            userId: $actor,
             space: $space?->value,
         );
 
@@ -41,7 +41,7 @@ final readonly class MemberAuthorizer implements Authorizer
     {
         $member = $this->authorization->memberOf(
             channelId: $channel->value,
-            userId: $actor->id,
+            userId: $actor,
             space: $space?->value,
         );
 

@@ -13,7 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  * composite `receipt_key`, not a surrogate id.
  *
  * @property string $space
- * @property string $actor_namespace
+ * @property string $actor_type
+ * @property string $actor_type
  * @property string $actor_id
  * @property string $operation
  * @property string $target_key

@@ -78,7 +78,6 @@ chatom is headless: it has no users table and no login flow. The `chatom.user` m
 | --- | --- | --- |
 | `actors.providers` | `[]` | Provider FQCNs, one per stable actor type. Empty uses `EloquentUserProvider`. |
 | `actors.user_model` | `null` → falls back to `auth.providers.users.model` | Model used by the built-in `user` provider. Env: `CHATOM_USER_MODEL`. |
-| `actors.default_type` | `user` | Temporary type for actor ids stored before typed columns. |
 
 ```php
 'actors' => [
@@ -175,47 +174,15 @@ These are read by the migrations themselves. Rename them **before** running `php
 
 ## `ids` — primary-key strategy
 
-chatom keys are issued by a pluggable strategy. The default applies to the default space; each custom space can pick its own strategy at generation time.
+Set `ids.default` to `uuid7` (default), `ulid` or `bigint`, or use `CHATOM_ID_STRATEGY`. Each space can override it with `idStrategy()`.
 
 ```php
-'ids' => [
-    'default' => env('CHATOM_ID_STRATEGY', 'uuid7'),
-    'strategies' => [
-        'uuid7' => Uuid7Ids::class,
-        'ulid' => UlidIds::class,
-        'bigint' => AutoIncrementIds::class,
-    ],
-],
+'ids' => ['default' => env('CHATOM_ID_STRATEGY', 'uuid7')],
 ```
 
-| Key | Default | Purpose |
-| --- | --- | --- |
-| `ids.default` | `uuid7` | Default key strategy: `uuid7` \| `ulid` \| `bigint`. Env: `CHATOM_ID_STRATEGY`. |
-| `ids.strategies` | the three built-ins below | The strategy registry (key → implementation class). |
+`Chatom\Schema\Enums\IdStrategy` is a closed enum. UUIDv7 and ULID use generated string keys; bigint uses database-generated integer keys. Actor identities are independent pairs of `type` and string `id`.
 
-| Strategy | Implementation | When to use |
-| --- | --- | --- |
-| `uuid7` | `Chatom\Schema\Internal\Uuid7Ids` | **Recommended.** Time-sortable UUIDs — good index locality, no central counter, deterministic DM ids. |
-| `ulid` | `Chatom\Schema\Internal\UlidIds` | Lexicographically sortable 26-char ids. |
-| `bigint` | `Chatom\Schema\Internal\AutoIncrementIds` | Classic auto-increment integers (smallest keys; sacrifices the global-uniqueness and DM-determinism the UUID path provides). |
-
-`ids.strategies` is an **open registry**, not a closed enum — register your own:
-
-```php
-'ids' => [
-    'default' => 'snowflake',
-    'strategies' => [
-        'uuid7' => \Chatom\Schema\Internal\Uuid7Ids::class,
-        'ulid' => \Chatom\Schema\Internal\UlidIds::class,
-        'bigint' => \Chatom\Schema\Internal\AutoIncrementIds::class,
-        'snowflake' => \App\Chat\SnowflakeIds::class,
-    ],
-],
-```
-
-::: warning Pick the strategy before migrating
-The id strategy decides the column type of every primary and foreign key. `php artisan chatom:install` prompts for it and stamps `ids.default`. Changing it after tables exist requires a fresh migration.
-:::
+Choose the strategy before migrating. The first step records the space definition; changing its strategy, table prefix or overrides after migration is rejected as definition drift.
 
 ## `user`-model vs `spaces` — quick map
 
@@ -256,7 +223,7 @@ Each provider's `space(Space $space)` method overrides tables, models, id strate
 
 | Key | Default | Purpose |
 | --- | --- | --- |
-| `migrations.path` | `null` → `database_path('migrations')` | Output directory for `SpaceMigrationGenerator` (`chatom:space:migrations`). `null` writes to your app's `database/migrations`. |
+| `migrations.path` | `null` → `database_path('migrations')` | Output directory for `SchemaMigrationFiles` (`chatom:schema:sync`). `null` writes to your app's `database/migrations`. |
 
 Only relevant when you generate per-space tables. Point it elsewhere to keep generated migrations in a dedicated folder:
 
@@ -504,7 +471,7 @@ A global toggle for the `extra_data` JSONB column added to chatom tables — a p
 | `extra_data.enabled` | `true` | When `false`, migrations skip the `extra_data` column. |
 
 ::: warning Decide at migration time
-`ChatomSchema` only adds the column when this is enabled, so it's effectively a **migration-time** decision for the default space. Spaces can toggle the `extra_data` feature independently (it defaults to enabled per space via `Space::featureEnabled('extra_data')`).
+`SpaceSchema` creates the baseline column regardless of this flag, so it's effectively a **migration-time** decision for the default space. Spaces can toggle the `extra_data` feature independently (it defaults to enabled per space via `Space::featureEnabled('extra_data')`).
 :::
 
 ## `messages` — message body normalisation

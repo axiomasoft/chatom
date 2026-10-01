@@ -55,8 +55,8 @@ php artisan chatom:install
 `chatom:install` is the friendly first-run command. It performs four steps, in order:
 
 1. **Publishes the config** — the `chatom-config` tag copies `config/chatom.php` into your app.
-2. **Writes the migrations of your other spaces** — it calls `chatom:schema:sync` (see [Schema commands](/reference/commands)). Default-space migrations ship in the packages and are not published.
-3. **Asks for the primary-key strategy** — `uuid7`, `ulid`, or `bigint` (see [Primary-key strategy](#primary-key-strategy)). The choice is written to your `.env` as `CHATOM_ID_STRATEGY=...` (idempotently — an existing line is replaced in place, otherwise appended; if `.env` is missing it just tells you the line to add).
+2. **Asks for the primary-key strategy** — `uuid7`, `ulid`, or `bigint` (see [Primary-key strategy](#primary-key-strategy)). The choice is written to your `.env` as `CHATOM_ID_STRATEGY=...` (idempotently — an existing line is replaced in place, otherwise appended; if `.env` is missing it just tells you the line to add).
+3. **Writes the migrations of your other spaces** — it calls `chatom:schema:sync` (see [Schema commands](/reference/commands)). Default-space migrations ship in the packages and are not published.
 4. **Runs the migrations** — prompts `Run migrations now?` (default **yes**). Decline to defer, and run `php artisan migrate` yourself when ready.
 
 It then prints the next-step hints for embedding a domain chat via [spaces](/concepts/spaces).
@@ -67,7 +67,7 @@ It then prints the next-step hints for embedding a domain chat via [spaces](/con
 php artisan chatom:install --force
 ```
 
-Overwrites already-published files (config and migrations). Without it, existing files are left untouched.
+Overwrites the published config. Without it, existing files are left untouched.
 
 ### Example session
 
@@ -94,7 +94,7 @@ Overwrites already-published files (config and migrations). Without it, existing
 
   Next steps:
     - Embed a domain chat: php artisan chatom:make-space <name> --host=App\Models\YourModel
-    - Then register the space and run php artisan chatom:space:migrations <name>
+    - Then register the space and run php artisan chatom:schema:sync --space=<name>
 ```
 
 ::: tip Migrations are loaded from the packages
@@ -250,5 +250,5 @@ php artisan migrate:status
 - [Quick start](./quick-start) — create a channel and send your first message.
 - [Glossary](./glossary) — Space, Actor, Membership, Viewer.
 - [Diagnosis](./diagnosis) / [Recovery](./recovery) — `chatom:doctor` and dry-run repair.
-- [Spaces](/concepts/spaces) — embed isolated chat modules with `php artisan chatom:make-space` and `php artisan chatom:space:migrations`.
+- [Spaces](/concepts/spaces) — embed isolated chat modules with `php artisan chatom:make-space` and `php artisan chatom:schema:sync`.
 - [REST API reference](/reference/rest-api) — the bundled HTTP surface and the `chatom.user` middleware.

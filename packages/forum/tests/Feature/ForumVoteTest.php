@@ -136,7 +136,7 @@ function seatVoter(string $channelId, string|int $actorId, MemberRole $role = Me
     // forum space, so the vote gate (membership + InteractWithExtension) reads here.
     ForumMember::query()->create([
         'channel_id' => $channelId,
-        'user_id' => $actorId,
+        'user_type' => 'user', 'user_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -454,9 +454,9 @@ it('guarantees one ballot per voter via the composite primary key', function ():
 
     // A second insert path is structurally impossible: the table's primary key is the
     // composite (message_id, member_id), so a duplicate ballot collides and updates.
-    $indexes = Schema::getIndexes(ForumMessageVote::TABLE);
+    $indexes = Schema::getIndexes((new ForumMessageVote)->getTable());
     $primary = collect($indexes)->firstWhere('primary', true);
 
     expect($primary)->not->toBeNull()
-        ->and($primary['columns'])->toEqualCanonicalizing(['message_id', 'member_id']);
+        ->and($primary['columns'])->toEqualCanonicalizing(['message_id', 'member_type', 'member_id']);
 });

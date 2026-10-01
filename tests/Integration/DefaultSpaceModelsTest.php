@@ -15,6 +15,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Pins\Models\Pin;
 use Chatom\Reactions\Models\Reaction;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Database\Eloquent\Model;
@@ -61,7 +62,7 @@ function makeChannel(array $attributes = []): Channel
 {
     return Channel::query()->create(array_merge([
         'type' => 'group',
-        'created_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'created_by_type' => 'user', 'created_by_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
     ], $attributes));
 }
 
@@ -72,6 +73,7 @@ function makeMessage(Channel $channel, array $attributes = []): Message
 {
     return Message::query()->create(array_merge([
         'channel_id' => $channel->getKey(),
+        'sender_type' => 'user',
         'sender_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
@@ -121,7 +123,7 @@ it('does not overwrite an explicitly supplied key', function (): void {
     $channel = Channel::query()->create([
         'id' => $explicit,
         'type' => 'group',
-        'created_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'created_by_type' => 'user', 'created_by_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
     ]);
 
     expect($channel->getKey())->toBe($explicit);
@@ -135,7 +137,7 @@ it('resolves getTable() from config for every model', function (string $model, s
     /** @var Model $instance */
     $instance = defaultSpaceInstance($model);
 
-    expect($instance->getTable())->toBe(config("chatom.table_names.{$configKey}"));
+    expect($instance->getTable())->toBe(app(SpaceDefinitions::class)->default()->table($configKey));
 })->with([
     'channel' => [Channel::class, 'channels'],
     'member' => [ChannelMember::class, 'members'],
@@ -164,7 +166,7 @@ it('casts ChannelMember.channel_role to the MemberRole enum', function (): void 
 
     $member = ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => '561b8f3e-7c53-29d3-ae01-2f1c09decfd0',
+        'user_type' => 'user', 'user_id' => '561b8f3e-7c53-29d3-ae01-2f1c09decfd0',
         'channel_role' => MemberRole::Moderator,
         'joined_at' => now(),
     ]);
@@ -247,7 +249,7 @@ it('round-trips the meta json array on Attachment', function (): void {
 });
 
 it('round-trips the payload json array on OutboxMessage and WebhookDelivery', function (): void {
-    $outbox = OutboxMessage::query()->create([
+    $outbox = OutboxMessage::query()->create(['space' => 'default',
         'event_id' => 'evt-1',
         'event' => 'message.sent',
         'payload' => ['a' => 1, 'nested' => ['b' => 2]],
@@ -259,7 +261,7 @@ it('round-trips the payload json array on OutboxMessage and WebhookDelivery', fu
 
     expect($outbox->payload)->toBe(['a' => 1, 'nested' => ['b' => 2]]);
 
-    $endpoint = WebhookEndpoint::query()->create([
+    $endpoint = WebhookEndpoint::query()->create(['space' => 'default',
         'url' => 'https://hook.test/in',
         'events' => ['message.sent', 'message.edited'],
         'signing_secret' => 'shh',
@@ -293,7 +295,7 @@ it('casts the boolean columns to real bools after a round-trip', function (): vo
 
     expect($message->silent)->toBeTrue();
 
-    $endpoint = WebhookEndpoint::query()->create([
+    $endpoint = WebhookEndpoint::query()->create(['space' => 'default',
         'url' => 'https://hook.test/in',
         'events' => [],
         'signing_secret' => 'shh',
@@ -305,7 +307,7 @@ it('casts the boolean columns to real bools after a round-trip', function (): vo
 
     $member = ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'f9692bb2-ba31-b444-c539-6e261b2b4586',
+        'user_type' => 'user', 'user_id' => 'f9692bb2-ba31-b444-c539-6e261b2b4586',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => 0,
@@ -371,13 +373,13 @@ it('resolves the Channel hasMany relations (members, messages, pins)', function 
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'user_type' => 'user', 'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
     ]);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => '2a2a6eea-b75d-a7e4-9511-6eed614c74c9',
+        'user_type' => 'user', 'user_id' => '2a2a6eea-b75d-a7e4-9511-6eed614c74c9',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
     ]);
@@ -388,7 +390,8 @@ it('resolves the Channel hasMany relations (members, messages, pins)', function 
     Pin::query()->create([
         'channel_id' => $channel->getKey(),
         'message_id' => $m1->getKey(),
-        'pinned_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'pinned_by_type' => 'user',
+        'pinned_by_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'pinned_at' => now(),
     ]);
 
@@ -407,7 +410,7 @@ it('resolves ChannelMember belongsTo channel', function (): void {
 
     $member = ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'user_type' => 'user', 'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
     ]);
@@ -424,7 +427,7 @@ it('resolves Message belongsTo channel, hasMany reactions/attachments and the re
 
     Reaction::query()->create([
         'message_id' => $root->getKey(),
-        'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'user_type' => 'user', 'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'emoji' => '👍',
         'created_at' => now(),
     ]);
@@ -456,7 +459,8 @@ it('resolves Pin belongsTo channel and message', function (): void {
     $pin = Pin::query()->create([
         'channel_id' => $channel->getKey(),
         'message_id' => $message->getKey(),
-        'pinned_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'pinned_by_type' => 'user',
+        'pinned_by_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'pinned_at' => now(),
     ]);
 
@@ -467,7 +471,7 @@ it('resolves Pin belongsTo channel and message', function (): void {
 });
 
 it('resolves the webhook endpoint/delivery relations', function (): void {
-    $endpoint = WebhookEndpoint::query()->create([
+    $endpoint = WebhookEndpoint::query()->create(['space' => 'default',
         'url' => 'https://hook.test/in',
         'events' => ['message.sent'],
         'signing_secret' => 'shh',
@@ -504,7 +508,7 @@ it('resolves Channel::messages() through the config model map', function (): voi
 
     CustomChatomMessage::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'sender_type' => 'user', 'sender_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
     ]);
@@ -532,7 +536,7 @@ it('creates a Reaction without an updated_at column', function (): void {
 
     $reaction = Reaction::query()->create([
         'message_id' => $message->getKey(),
-        'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'user_type' => 'user', 'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'emoji' => '🔥',
         'created_at' => now(),
     ]);
@@ -548,7 +552,7 @@ it('creates a Mention without an updated_at column', function (): void {
 
     $mention = Mention::query()->create([
         'message_id' => $message->getKey(),
-        'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'user_type' => 'user', 'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'created_at' => now(),
     ]);
 
@@ -563,7 +567,8 @@ it('creates a Pin without created_at/updated_at columns', function (): void {
     $pin = Pin::query()->create([
         'channel_id' => $channel->getKey(),
         'message_id' => $message->getKey(),
-        'pinned_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'pinned_by_type' => 'user',
+        'pinned_by_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'pinned_at' => now(),
     ]);
 

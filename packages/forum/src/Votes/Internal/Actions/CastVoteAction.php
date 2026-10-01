@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Votes\Internal\Actions;
 
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Internal\Services\ForumCompanionContext;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingStoreRepository;
 use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
@@ -50,7 +52,7 @@ final readonly class CastVoteAction
         app(SpaceTransactions::class)->assertSame(space: SpaceId::from(($this->context->space())->getId()), model: $command->message);
         $value = $this->normalizeValue($command->value);
         $messageId = (string) $command->message->getKey();
-        $memberId = (string) $command->voter->getChatomId();
+        $memberId = app(ActorDirectory::class)->refOf($command->voter);
         $channelId = (string) $command->message->getAttribute('channel_id');
 
         return app(SpaceTransactions::class)->run(SpaceId::from(($this->context->space())->getId()), function () use ($value, $messageId, $memberId, $channelId): ForumVoteProjection {
@@ -94,7 +96,7 @@ final readonly class CastVoteAction
      * Apply the desired ballot. value=0 clears it; +1/-1 sets or switches it. The
      * desired-state check is inside the transaction after locking the stat row.
      */
-    private function writeBallot(string $messageId, string $memberId, int $value): void
+    private function writeBallot(string $messageId, ActorRef $memberId, int $value): void
     {
         if ($value === ForumMessageVote::CLEAR) {
             $this->store->clearVote(messageId: $messageId, memberId: $memberId);
@@ -109,7 +111,7 @@ final readonly class CastVoteAction
      * Build the voter's per-viewer projection: their (now re-read) own vote plus the
      * shared aggregate from the recomputed tally.
      */
-    private function project(ForumVoteTally $tally, string $messageId, string $memberId): ForumVoteProjection
+    private function project(ForumVoteTally $tally, string $messageId, ActorRef $memberId): ForumVoteProjection
     {
         return new ForumVoteProjection(
             myVote: $this->reads->myVote(messageId: $messageId, memberId: $memberId),

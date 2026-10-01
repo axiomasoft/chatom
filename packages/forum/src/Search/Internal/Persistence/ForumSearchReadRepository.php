@@ -71,7 +71,7 @@ final readonly class ForumSearchReadRepository
     {
         $builder = $this->baseQuery($query);
 
-        $document = ForumSearchDocument::TABLE;
+        $document = (new ForumSearchDocument)->getTable();
 
         return $builder
             ->orderByDesc("{$document}.created_at")
@@ -90,7 +90,7 @@ final readonly class ForumSearchReadRepository
      */
     public function relevanceTopN(ForumSearchQuery $query): Collection
     {
-        $document = ForumSearchDocument::TABLE;
+        $document = (new ForumSearchDocument)->getTable();
 
         /** @var Collection<int, ForumSearchDocument> $results */
         $results = $this->baseQuery($query)
@@ -153,8 +153,8 @@ final readonly class ForumSearchReadRepository
      */
     private function applyTopicJoin(Builder $builder): void
     {
-        $document = ForumSearchDocument::TABLE;
-        $topics = ForumTopic::TABLE;
+        $document = (new ForumSearchDocument)->getTable();
+        $topics = (new ForumTopic)->getTable();
 
         $builder
             ->select("{$document}.*")
@@ -176,7 +176,7 @@ final readonly class ForumSearchReadRepository
             return;
         }
 
-        $builder->whereIn(ForumSearchDocument::TABLE.'.channel_id', $query->channelIds);
+        $builder->whereIn((new ForumSearchDocument)->getTable().'.channel_id', $query->channelIds);
     }
 
     /**
@@ -212,7 +212,7 @@ final readonly class ForumSearchReadRepository
         $pattern = '%'.$this->escapeLike($trimmed).'%';
 
         $builder->whereRaw(
-            'LOWER('.ForumSearchDocument::TABLE.'.body_text) LIKE LOWER(?) ESCAPE \'\\\'',
+            'LOWER('.(new ForumSearchDocument)->getTable().'.body_text) LIKE LOWER(?) ESCAPE \'\\\'',
             [$pattern],
         );
     }
@@ -227,8 +227,8 @@ final readonly class ForumSearchReadRepository
      */
     private function applyFacets(Builder $builder, ForumSearchQuery $query): void
     {
-        $document = ForumSearchDocument::TABLE;
-        $topics = ForumTopic::TABLE;
+        $document = (new ForumSearchDocument)->getTable();
+        $topics = (new ForumTopic)->getTable();
 
         // category_id is qualified to the DOCUMENT: the joined chatom_forum_topics also
         // carries a category_id, so an unqualified reference is ambiguous under the topic
@@ -267,7 +267,7 @@ final readonly class ForumSearchReadRepository
             $builder->whereRaw('1 = 0');
         } elseif ($query->tagId !== null) {
             $tagId = $query->tagId;
-            $pivot = ForumTopicTag::TABLE;
+            $pivot = (new ForumTopicTag)->getTable();
 
             $builder->whereExists(function ($sub) use ($pivot, $document, $tagId): void {
                 $sub->from($pivot)
@@ -291,7 +291,7 @@ final readonly class ForumSearchReadRepository
      */
     private function applyVisibility(Builder $builder, bool $includeHidden): void
     {
-        $document = ForumSearchDocument::TABLE;
+        $document = (new ForumSearchDocument)->getTable();
         $messages = $this->spaceTable('messages');
 
         $builder->join($messages, "{$messages}.id", '=', "{$document}.message_id");

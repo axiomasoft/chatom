@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Actions;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
@@ -58,7 +59,7 @@ final readonly class HidePostAction
     {
         $messageId = (string) $command->message->getKey();
         $channelId = (string) $command->message->getAttribute('channel_id');
-        $actorId = (string) $command->actor->getChatomId();
+        $actorId = app(ActorDirectory::class)->refOf($command->actor);
         $space = $this->spaces->get(SpaceId::from($this->spaceOf($command->message)));
 
         $message = app(SpaceTransactions::class)->run(SpaceId::from(($space)->getId()), function () use (
@@ -170,8 +171,8 @@ final readonly class HidePostAction
 
     private function spaceOf(Message $message): string
     {
-        $space = $message->getAttribute('space');
+        $space = $message->chatomSpaceId();
 
-        return is_string($space) && $space !== '' ? $space : 'default';
+        return $space;
     }
 }

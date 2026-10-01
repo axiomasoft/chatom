@@ -6,22 +6,22 @@ namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\ExtensionRegistry;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Space;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
  * Turnkey wiring for the in-tests stateful `test.counter` extension (Slice 4).
  * It registers the kind into the live ExtensionRegistry, exposes the matching
- * config block, and creates/drops the typed child table through the GENERIC
- * SpaceTablesBuilder::createExtensionTable — proving the whole stateful tier
+ * config block, and creates/drops the fixture-owned typed child table, proving
  * (write child row keyed by instanceId + read-side state merge) without shipping
  * a stateful built-in in core.
  *
  * The test-writer calls install()/uninstall() in beforeEach/afterEach (the table
  * lives outside the default-space schema, so RefreshDatabase does not own it —
- * drop it by hand, like SpaceTablesBuilderTest).
+ * drop it explicitly).
  */
 final class CounterExtensionFixture
 {
@@ -40,7 +40,7 @@ final class CounterExtensionFixture
 
     public static function uninstall(): void
     {
-        Schema::dropIfExists(CounterExtension::TABLE);
+        Schema::connection(self::space()->connectionName())->dropIfExists((new CounterExtension)->getTable());
     }
 
     /**
@@ -58,12 +58,31 @@ final class CounterExtensionFixture
         ]));
     }
 
-    public static function migrate(): void
+    public static function migrate(?Space $space = null, ?string $tableName = null): void
     {
-        (new SpaceTablesBuilder)->createExtensionTable(
-            space: self::space(),
-            tableName: CounterExtension::TABLE,
-        );
+        $space ??= self::space();
+        Schema::connection($space->connectionName())->create($tableName ?? (new CounterExtension)->getTable(), static function (Blueprint $table) use ($space): void {
+            $strategy = IdStrategy::from($space->idStrategyKey());
+            match ($strategy) {
+                IdStrategy::Bigint => $table->bigIncrements('id'),
+                IdStrategy::Uuid7 => $table->uuid('id')->primary(),
+                IdStrategy::Ulid => $table->ulid('id')->primary(),
+            };
+            match ($strategy) {
+                IdStrategy::Bigint => $table->unsignedBigInteger('message_id'),
+                IdStrategy::Uuid7 => $table->uuid('message_id'),
+                IdStrategy::Ulid => $table->ulid('message_id'),
+            };
+            $table->string('instance_id', 64);
+            $table->unsignedSmallInteger('version')->default(1);
+            $table->json('data')->nullable();
+            $table->string('source_type')->nullable();
+            $table->string('source_id')->nullable();
+            $table->dateTime('created_at', 6)->nullable();
+            $table->dateTime('updated_at', 6)->nullable();
+            $table->foreign('message_id')->references('id')->on($space->table('messages'))->cascadeOnDelete();
+            $table->unique(['message_id', 'instance_id']);
+        });
     }
 
     public static function definition(): ExtensionTypeDefinition

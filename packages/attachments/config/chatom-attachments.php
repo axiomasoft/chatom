@@ -9,5 +9,4 @@ return [
     'allowed_types' => [],
     'max_size' => ['default' => 25 * 1024 * 1024],
     'models' => ['attachment' => DefaultAttachment::class],
-    'table_names' => ['attachments' => 'chatom_attachments'],
 ];

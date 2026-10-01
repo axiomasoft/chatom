@@ -39,13 +39,13 @@ function recoveryChannel(array $memberIds): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => $memberIds[0],
+        'created_by_type' => 'user', 'created_by_id' => $memberIds[0],
     ]);
 
     foreach ($memberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_id' => $userId,
+            'user_type' => 'user', 'user_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,

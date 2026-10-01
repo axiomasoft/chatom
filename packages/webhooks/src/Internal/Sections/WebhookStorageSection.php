@@ -25,20 +25,9 @@ final class WebhookStorageSection implements ConfigSection
 
     public function compile(ConfigReader $config): WebhookStorage
     {
-        $defaults = ['webhook_endpoints' => 'chatom_webhook_endpoints', 'webhook_deliveries' => 'chatom_webhook_deliveries'];
         $modelDefaults = ['webhook_endpoint' => WebhookEndpoint::class, 'webhook_delivery' => WebhookDelivery::class];
-        $tables = $config->stringMap('table_names', $defaults);
+        $tables = [];
         $models = $config->stringMap('models', $modelDefaults);
-        foreach ($defaults as $key => $value) {
-            if (! isset($tables[$key])) {
-                $config->fail("table_names.{$key}", 'is required');
-            }
-        }
-        foreach ($tables as $key => $value) {
-            if (strlen($value) > 63 || preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $value) !== 1) {
-                $config->fail("table_names.{$key}", 'must be a SQL identifier of at most 63 characters');
-            }
-        }
         foreach ($modelDefaults as $key => $value) {
             if (! isset($models[$key])) {
                 $config->fail("models.{$key}", 'is required');

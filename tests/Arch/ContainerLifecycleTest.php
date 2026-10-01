@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Chatom\ChatManager;
+use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Internal\Services\SectionRegistrar;
 use Chatom\Configuration\Testing\ChatomConfig;
-use Chatom\Schema\IdStrategyResolver;
 use Chatom\Tests\Lifecycle\CapturesRequest;
 use Chatom\Tests\Lifecycle\CapturesScoped;
 use Chatom\Tests\TestCase;
@@ -154,7 +154,7 @@ it('shares immutable definitions and resets the driver cache per scope', functio
     expect($this->app->make(RuntimeDefinitions::class))->toBe($definitions)
         ->and($this->app->make(ChatManager::class) !== $manager)->toBeTrue()
         ->and($this->app->make(ChatManager::class)->presenceStore()->exists('lifecycle:first'))->toBeFalse()
-        ->and($this->app->isShared(IdStrategyResolver::class))->toBeFalse();
+        ->and($this->app->isShared(IdStrategySettings::class))->toBeFalse();
 
     foreach ($this->app->tagged(SectionRegistrar::TAG) as $section) {
         expect($this->app->isShared($section->settingsClass()))->toBeFalse();

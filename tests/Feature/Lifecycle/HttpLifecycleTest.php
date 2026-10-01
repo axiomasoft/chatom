@@ -11,11 +11,11 @@ use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Facades\Chatom as ChatomFacade;
 use Chatom\Realtime\Data\Heartbeat;
 use Chatom\Realtime\Data\PresenceOf;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Facade;
@@ -56,7 +56,7 @@ it('isolates actors spaces and the public realtime state across two request scop
     $actorA = fakeId('lifecycle:A');
     $actorB = fakeId('lifecycle:B');
     $definitions = app(RuntimeDefinitions::class);
-    (new SpaceTablesBuilder)->createAll($definitions->spaces->get('support'));
+    (new SchemaFixtures)->migrate($definitions->spaces->get('support'));
     $manager = app(ChatManager::class);
     ChatomFacade::realtime()->heartbeat(new Heartbeat(ActorRef::of('user', $actorA)));
 

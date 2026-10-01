@@ -227,7 +227,7 @@ the matrix from enum cases means renaming or removing a case propagates here by 
 with no stale string literals to chase. The owner grant is literally `ChannelAction::cases()`,
 so adding a new action automatically widens the owner's powers in every preset.
 
-(By contrast, `ids.strategies` and `drivers` are *open* registries a consumer extends, so they
+(By contrast, `drivers` are *open* registries a consumer extends, so they
 stay as config — no enum would be appropriate there.)
 :::
 

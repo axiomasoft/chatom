@@ -60,7 +60,7 @@ it('does not keep a receipt when authorization fails before the claim', function
     $sender = atomicitySender('b36304e6-b54e-47f0-ba31-897fcb5d783a');
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => (string) $sender->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId(),
     ]);
 
     expect(fn () => app(MessageService::class)->send(new SendMessageInput(
@@ -119,12 +119,12 @@ function atomicityChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => (string) $sender->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId(),
     ]);
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $sender->getChatomId(),
+        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

@@ -39,7 +39,7 @@ final class ForumCategoryTagRule extends Model
         UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
     }
 
-    public const TABLE = 'chatom_forum_category_tag_rules';
+    protected string $forumTable = 'category_tag_rules';
 
     /**
      * @var list<string>
@@ -56,7 +56,7 @@ final class ForumCategoryTagRule extends Model
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->forumSpace()?->table($this->forumTable) ?? 'chatom_forum_'.$this->forumTable;
     }
 
     protected static function booted(): void

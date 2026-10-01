@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Spaces\Internal;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Internal\Data\ScopeIdentity;
@@ -45,14 +46,13 @@ final readonly class ScopeResolver
     }
 
     /**
-     * Space id stamped on a persisted row. A missing discriminator is the default
-     * space's own rows; an unknown name fails closed.
+     * Storage owner declared by the model; an unknown name fails closed.
      *
      * @throws UnknownSpaceException
      */
     public function spaceIdFromModel(Model $model): string
     {
-        $name = $model->getAttribute('space');
+        $name = method_exists($model, 'chatomSpaceId') ? $model->chatomSpaceId() : 'default';
 
         if (! is_string($name) || $name === '') {
             $name = 'default';
@@ -98,11 +98,11 @@ final readonly class ScopeResolver
         ]);
     }
 
-    public function identity(string $spaceId, string $actorId, ?string $channelId = null, ?string $objectId = null): ScopeIdentity
+    public function identity(string $spaceId, ActorRef $actorId, ?string $channelId = null, ?string $objectId = null): ScopeIdentity
     {
         return new ScopeIdentity(
             spaceId: $this->requireSpace($spaceId),
-            actorId: $actorId,
+            actorId: (string) $actorId,
             definitionDigest: $this->digest(),
             channelId: $channelId,
             objectId: $objectId,

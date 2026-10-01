@@ -127,13 +127,12 @@ function channelOnSpaceWithMember(string|int $actorId, string $space): Channel
     $channel = Channel::query()->create([
         'type' => 'messaging',
         'name' => 'channel',
-        'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
-        'space' => $space,
+        'created_by_type' => 'user', 'created_by_id' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
     ]);
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $actorId,
+        'user_type' => 'user', 'user_id' => $actorId,
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -212,8 +211,7 @@ it('lets a non-member view a channel on a space whose ChannelPolicy allows view'
     $channel = Channel::query()->create([
         'type' => 'messaging',
         'name' => 'Open',
-        'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
-        'space' => 'open',
+        'created_by_type' => 'user', 'created_by_id' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
     ]);
 
     $this->getJson(
@@ -232,8 +230,7 @@ it('403s the same non-member on an equivalent channel on the default space (pari
     $channel = Channel::query()->create([
         'type' => 'messaging',
         'name' => 'Closed',
-        'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
-        'space' => 'default',
+        'created_by_type' => 'user', 'created_by_id' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
     ]);
 
     $this->getJson(
@@ -256,11 +253,10 @@ it('403s the owner editing their message on a space whose MessagePolicy tightens
 
     $message = Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => '40e4f843-43db-52b4-6146-28f98abcc391',
+        'sender_type' => 'user', 'sender_id' => '40e4f843-43db-52b4-6146-28f98abcc391',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => 'mine to edit',
-        'space' => 'strict',
     ]);
 
     $this->patchJson(
@@ -285,11 +281,10 @@ it('lets the owner edit their message on the default space (parity)', function (
 
     $message = Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => '40e4f843-43db-52b4-6146-28f98abcc391',
+        'sender_type' => 'user', 'sender_id' => '40e4f843-43db-52b4-6146-28f98abcc391',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => 'mine to edit',
-        'space' => 'default',
     ]);
 
     $this->patchJson(

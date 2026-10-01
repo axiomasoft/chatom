@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Internal\Models;
 
+use Chatom\Configuration\Data\IdStrategySettings;
+use Chatom\Messages\Models\Message;
 use Chatom\Poll\Models\Internal\PollExtension;
+use Chatom\Schema\Data\SchemaSpace;
+use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Support\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,15 +36,70 @@ final class PollVote extends Model
 {
     use HasChatomKey;
 
-    public const TABLE = 'chatom_poll_votes';
+    private ?SchemaSpace $schemaSpace = null;
+
+    public const LOGICAL = 'poll_votes';
 
     public const UPDATED_AT = null;
+
+    public static function forSpace(SchemaSpace $space): static
+    {
+        $model = new self;
+        $model->schemaSpace = $space;
+        $model->setConnection($space->connection);
+        $model->setTable($space->table(self::LOGICAL));
+        $model->setIncrementing($space->idStrategy->value === 'bigint');
+        $model->setKeyType($model->getIncrementing() ? 'int' : 'string');
+
+        return $model;
+    }
+
+    public function newInstance($attributes = [], $exists = false)
+    {
+        $model = parent::newInstance($attributes, $exists);
+        $model->schemaSpace = $this->schemaSpace;
+        $model->setKeyType($this->getKeyType());
+        $model->setIncrementing($this->getIncrementing());
+
+        return $model;
+    }
+
+    public function chatomSpaceId(): string
+    {
+        return ($this->schemaSpace ?? app(CompiledSchema::class)->space('default'))->id;
+    }
+
+    protected function chatomIdStrategyKey(): string
+    {
+        return $this->schemaSpace?->idStrategy->value ?? app(IdStrategySettings::class)->default->value;
+    }
+
+    public function getConnectionName(): string
+    {
+        return $this->connection ?? ($this->schemaSpace ?? app(CompiledSchema::class)->space('default'))->connection;
+    }
+
+    protected function newRelatedInstance($class)
+    {
+        if ($class === PollVote::class || $class === PollExtension::class) {
+            return $class::forSpace($this->schemaSpace ?? app(CompiledSchema::class)->space('default'));
+        }
+        $model = parent::newRelatedInstance($class);
+
+        if ($model instanceof Message) {
+            $space = $this->schemaSpace ?? app(CompiledSchema::class)->space('default');
+            $model->setConnection($space->connection);
+            $model->setTable($space->table('messages'));
+        }
+
+        return $model;
+    }
 
     protected $guarded = [];
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->table ?? ($this->schemaSpace ?? app(CompiledSchema::class)->space('default'))->table(self::LOGICAL);
     }
 
     /**

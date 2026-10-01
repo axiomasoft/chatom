@@ -119,12 +119,12 @@ function searchChannelWithMember(
     $channel = Channel::query()->create([
         'type' => $type,
         'name' => null,
-        'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
+        'created_by_type' => 'user', 'created_by_id' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
     ]);
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $actorId,
+        'user_type' => 'user', 'user_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -137,7 +137,7 @@ function searchSeedMessage(Channel $channel, ?string $body): Message
 {
     return Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => '40e4f843-43db-52b4-6146-28f98abcc391',
+        'sender_type' => 'user', 'sender_id' => '40e4f843-43db-52b4-6146-28f98abcc391',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => $body,

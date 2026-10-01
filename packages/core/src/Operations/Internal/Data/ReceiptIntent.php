@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Data;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Operations\Internal\Services\OperationFingerprint;
 
@@ -14,16 +15,13 @@ use Chatom\Operations\Internal\Services\OperationFingerprint;
 final readonly class ReceiptIntent
 {
     public function __construct(
-        public string $actorNamespace,
-        public string $actorId,
+        public ActorRef $actor,
         public string $operation,
         public string $targetKey,
         public string $clientKey,
         public OperationFingerprint $fingerprint,
     ) {
         foreach ([
-            'actor_namespace' => $actorNamespace,
-            'actor_id' => $actorId,
             'operation' => $operation,
             'target_key' => $targetKey,
             'client_key' => $clientKey,

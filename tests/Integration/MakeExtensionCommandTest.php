@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
@@ -165,7 +165,7 @@ it('renders a valid child model and migration that parse under php -l', function
     $migration = generatedExtensionMigration($this->genDir);
 
     expect(File::get($model))->toContain('final class PollExtension extends Model')
-        ->toContain("public const TABLE = 'chatom_acme_poll_extensions';");
+        ->toContain("protected \$table = 'chatom_acme_poll_extensions';");
 
     foreach ([$model, (string) $migration] as $path) {
         exec(escapeshellarg(PHP_BINARY).' -l '.escapeshellarg($path).' 2>&1', $output, $code);
@@ -195,14 +195,14 @@ it('collapses the framework vendor: chatom.poll -> chatom_poll_extensions (not d
 
     $contents = File::get((string) $migration);
 
-    expect($contents)->toContain('chatom_poll_extensions')
+    expect($contents)->toContain('new PollExtension')
         ->and($contents)->not->toContain('chatom_chatom_poll_extensions');
 
-    // The child model's TABLE const is the same collapsed name (single source of
-    // truth the migration references via ::TABLE).
+    // The child model's table property is the same collapsed name (single source of
+    // truth the migration references via getTable()).
     $model = File::get(app_path('Chatom/Extensions/Poll/PollExtension.php'));
 
-    expect($model)->toContain("public const TABLE = 'chatom_poll_extensions';")
+    expect($model)->toContain("protected \$table = 'chatom_poll_extensions';")
         ->and($model)->not->toContain('chatom_chatom_poll_extensions');
 });
 
@@ -212,14 +212,14 @@ it('matches the hand-written poll package table name (ground truth parity)', fun
     // would scaffold a divergent table for the framework's own dogfood extension.
     Artisan::call('chatom:make-extension', ['slug' => 'chatom.poll']);
 
-    $groundTruth = __DIR__.'/../../packages/poll/database/migrations/2026_06_30_000001_create_chatom_poll_extensions_table.php';
+    $groundTruth = __DIR__.'/../../packages/poll/src/Internal/Schema/Steps/V1/CreatePollExtensions.php';
 
     expect(File::exists($groundTruth))->toBeTrue();
-    expect(File::get($groundTruth))->toContain('chatom_poll_extensions');
+    expect(File::get($groundTruth))->toContain("create('poll_extensions'");
 
     $model = File::get(app_path('Chatom/Extensions/Poll/PollExtension.php'));
 
-    expect($model)->toContain("public const TABLE = 'chatom_poll_extensions';");
+    expect($model)->toContain("protected \$table = 'chatom_poll_extensions';");
 });
 
 it('does NOT collapse a third-party vendor: acme.foo -> chatom_acme_foo_extensions', function (): void {
@@ -235,31 +235,31 @@ it('does NOT collapse a third-party vendor: acme.foo -> chatom_acme_foo_extensio
 
     $model = File::get(app_path('Chatom/Extensions/Foo/FooExtension.php'));
 
-    expect($model)->toContain("public const TABLE = 'chatom_acme_foo_extensions';");
+    expect($model)->toContain("protected \$table = 'chatom_acme_foo_extensions';");
 });
 
 // 3. Migration applies -------------------------------------------------------
 
-it('emits a child-table migration delegating to SpaceTablesBuilder with the expected table name', function (): void {
+it('emits an extension-owned child-table migration with the expected table name', function (): void {
     Artisan::call('chatom:make-extension', ['slug' => 'acme.poll']);
 
     $migration = File::get((string) generatedExtensionMigration($this->genDir));
 
-    expect($migration)->toContain('SpaceTablesBuilder')
-        ->toContain('createExtensionTable(')
-        ->toContain('dropExtensionTable(')
-        ->toContain('PollExtension::TABLE')
+    expect($migration)->toContain('CompiledSchema')
+        ->toContain('->create(')
+        ->toContain('->dropIfExists(')
+        ->toContain('(new PollExtension)->getTable()')
         ->toContain('use App\\Chatom\\Extensions\\Poll\\PollExtension;');
 });
 
 it('applies the generated child-table schema on SQLite via up()/down()', function (): void {
     // The generated migration delegates the column shape to
-    // SpaceTablesBuilder::createExtensionTable(space: default, tableName: TABLE).
+    // the extension-owned migration.
     // The app-namespace model class the file references is not autoloadable in
     // Testbench, so we exercise the SAME builder call the migration makes against
     // the resolved table name, on a default-space schema (the FK target messages
     // table must exist first), then tear it down — proving the schema applies and
-    // reverses cleanly. Mirrors SpaceMigrationGeneratorTest's up()/down() proof.
+    // reverses cleanly.
     Artisan::call('chatom:make-extension', ['slug' => 'acme.poll']);
 
     $tableName = 'chatom_acme_poll_extensions';
@@ -274,23 +274,25 @@ it('applies the generated child-table schema on SQLite via up()/down()', functio
     $createdBase = ! Schema::hasTable($space->table('channels'));
 
     if ($createdBase) {
-        (new SpaceTablesBuilder)->createAll($space);
+        (new SchemaFixtures)->migrate($space);
     }
 
     try {
-        (new SpaceTablesBuilder)->createExtensionTable(space: $space, tableName: $tableName);
+        require_once app_path('Chatom/Extensions/Poll/PollExtension.php');
+        $migration = require generatedExtensionMigration($this->genDir);
+        $migration->up();
 
         expect(Schema::hasTable($tableName))->toBeTrue()
             ->and(Schema::hasColumns($tableName, ['instance_id', 'message_id', 'version', 'data', 'source_type', 'source_id']))->toBeTrue();
 
-        (new SpaceTablesBuilder)->dropExtensionTable($tableName);
+        $migration->down();
 
         expect(Schema::hasTable($tableName))->toBeFalse();
     } finally {
         Schema::dropIfExists($tableName);
 
         if ($createdBase) {
-            (new SpaceTablesBuilder)->dropAll($space);
+            (new SchemaFixtures)->rollback($space);
         }
     }
 });

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Pipeline;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Events\MessageSent;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
@@ -60,6 +61,7 @@ final readonly class PersistMessage implements Stage
         return $this->messages->create(
             attributes: [
                 'channel_id' => $data->channelId,
+                'sender_type' => app(ActorDirectory::class)->refOf($data->sender)->type,
                 'sender_id' => $data->sender->getChatomId(),
                 'type' => $data->type,
                 'content' => $data->content?->toArray(),

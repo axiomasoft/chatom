@@ -9,7 +9,7 @@ use Chatom\Configuration\Internal\Settings\OperationRecorders;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Data\DoctorReport;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
@@ -32,7 +32,7 @@ final readonly class DoctorReportBuilder
         private SpaceTransactions $transactions,
         private SpaceRegistry $spaces,
         private RuntimeDefinitions $definitions,
-        private SpaceTablesBuilder $tables,
+        private CompiledSchema $compiledSchema,
         private Signals $signals,
         private OperationRecorders $recorders,
         private DatabaseManager $database,
@@ -181,7 +181,16 @@ final readonly class DoctorReportBuilder
     private function schemaSlice(Space $space): array
     {
         $schema = $this->transactions->schema($space->spaceId());
-        $expected = $this->tables->expectedTables($space);
+        $schemaSpace = $this->compiledSchema->space($space->aliasOfId() ?? $space->getId());
+        $expected = [];
+
+        if ($schemaSpace !== null) {
+            foreach ($this->compiledSchema->applicable[$schemaSpace->id] ?? [] as $component) {
+                foreach ($this->compiledSchema->components[$component]['tables'] as $logical) {
+                    $expected[] = $schemaSpace->table($logical);
+                }
+            }
+        }
         $missing = [];
 
         foreach ($expected as $table) {
@@ -213,7 +222,10 @@ final readonly class DoctorReportBuilder
         $findings = [];
         $missing = [];
 
-        foreach ($this->tables->operationalIndexes($space) as $index) {
+        foreach ([
+            ['table' => $space->table('members'), 'columns' => ['channel_id', 'id'], 'name' => null, 'query' => 'member roster'],
+            ['table' => $space->table('messages'), 'columns' => ['channel_id', 'position'], 'name' => null, 'query' => 'message history'],
+        ] as $index) {
             if (! $schema->hasTable($index['table'])) {
                 $findings[] = new DoctorFinding(
                     code: 'DOC-INDEX-010',
@@ -226,7 +238,7 @@ final readonly class DoctorReportBuilder
                 continue;
             }
 
-            if ($this->hasIndex(schema: $schema, table: $index['table'], columns: $index['columns'], name: $index['name'] ?? null)) {
+            if ($this->hasIndex(schema: $schema, table: $index['table'], columns: $index['columns'], name: $index['name'])) {
                 continue;
             }
 

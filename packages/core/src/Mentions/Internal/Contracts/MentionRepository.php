@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Mentions\Internal\Contracts;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Mentions\Models\Mention;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 
@@ -24,7 +25,7 @@ interface MentionRepository
      * @return CursorPaginator<int, Mention>
      */
     public function forUser(
-        string|int $userId,
+        ActorRef $userId,
         ?string $cursor = null,
         int $limit = 50,
         ?string $space = null,
@@ -36,7 +37,7 @@ interface MentionRepository
      * (same message) never duplicates a row — and a no-op for an empty target
      * list. Opens no transaction (the send pipeline already wraps it).
      *
-     * @param  array<int, string|int>  $userIds
+     * @param  array<int, ActorRef>  $userIds
      */
     public function storeForMessage(string $messageId, array $userIds, ?string $space = null): void;
 }

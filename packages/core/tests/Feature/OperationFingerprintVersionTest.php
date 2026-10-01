@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\UnknownFingerprintVersionException;
@@ -98,8 +99,7 @@ function versionIntent(string $key, string $body, int $version = 1): ReceiptInte
         : OperationFingerprint::fromDigest($version, hash('sha256', 'version-'.$version.'-'.$body));
 
     return new ReceiptIntent(
-        actorNamespace: 'user',
-        actorId: 'actor-1',
+        actor: ActorRef::of('user', 'actor-1'),
         operation: 'message.send',
         targetKey: 'channel:1',
         clientKey: $key,

@@ -123,7 +123,7 @@ final readonly class ForumTopicReadRepository
      */
     private function applySort(Builder $query, ?ForumFeedSort $sort): void
     {
-        $topics = ForumTopic::TABLE;
+        $topics = (new ForumTopic)->getTable();
 
         match ($sort) {
             ForumFeedSort::Hot => $query

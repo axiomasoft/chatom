@@ -243,65 +243,11 @@ unresolved actor is a hard `401`.
 
 ### Id strategies
 
-Primary keys are pluggable per the `IdStrategy` contract, so "uuid7 vs ulid vs bigint"
-is decided by config (`chatom.ids.default`, env `CHATOM_ID_STRATEGY`) — or per space via
-`Space::idStrategy()` — rather than hardcoded in migrations:
+The key strategies are the closed `Chatom\Schema\Enums\IdStrategy` enum: `uuid7`, `ulid` and `bigint`. Choose the global default through `chatom.ids.default` or use `Space::idStrategy()` for a space. Choose before its first migration.
 
-```php
-namespace Chatom\Contracts;
+A package contributes a `SchemaComponent` with immutable, versioned `SchemaStep` classes. Steps use `SpaceSchema` for primary keys, references, actor pairs, indexes and foreign keys. Released steps stay frozen; add a new step for a schema change. Actor columns have no foreign key to consumer-owned tables.
 
-use Illuminate\Database\Schema\Blueprint;
-
-interface IdStrategy
-{
-    public function key(Blueprint $table, string $column = 'id'): void;
-    public function reference(Blueprint $table, string $column, bool $nullable = false): void;
-    public function actor(Blueprint $table, string $column, bool $nullable = false): void;
-    public function cast(): string;
-
-    /** @return class-string|null  Model concern (trait), or null for bigint. */
-    public function modelConcern(): ?string;
-}
-```
-
-Three strategies ship out of the box:
-
-| Key | Class | Column shape | Model concern |
-| --- | --- | --- | --- |
-| `uuid7` (default) | `Schema\Uuid7Ids` | `uuid` primary, time-sortable | `HasUuids` (generates UUIDv7 on Laravel 12/13) |
-| `ulid` | `Schema\UlidIds` | `ulid` primary (26-char Crockford base32) | `HasUlids` |
-| `bigint` | `Schema\AutoIncrementIds` | `id()` auto-increment; `foreignId()` references | none |
-
-Migrations never hardcode column types — they call the static `ChatomSchema` helpers
-(`key()`, `reference()`, `actor()`, `space()`, `extraData()`), which delegate to the
-resolved strategy. `actor()` columns carry **no DB-level foreign key**, because the
-consuming application owns the users table.
-
-To add a strategy (e.g. Snowflake ids), implement `IdStrategy` and register it in the
-config map:
-
-```php
-// config/chatom.php
-'ids' => [
-    'default' => env('CHATOM_ID_STRATEGY', 'uuid7'),
-    'strategies' => [
-        'uuid7' => \Chatom\Schema\Internal\Uuid7Ids::class,
-        'ulid' => \Chatom\Schema\Internal\UlidIds::class,
-        'bigint' => \Chatom\Schema\Internal\AutoIncrementIds::class,
-        'snowflake' => \App\Chat\Schema\SnowflakeIds::class, // ← your strategy
-    ],
-],
-```
-
-Strategies are resolved from the container by their config key, so they may declare
-their own dependencies. An unknown key fails fast with an `InvalidArgumentException`
-listing the available strategies.
-
-::: warning Strategy compatibility cuts across the codebase
-Any stage, repository or service you add must work under **all** configured id
-strategies. A deterministic-DM id, for instance, is uuid-only by design. When in doubt,
-run your tests against each strategy (see below).
-:::
+After adding a component or a space, run `php artisan chatom:schema:sync` followed by `php artisan migrate`.
 
 ## Testing the package
 

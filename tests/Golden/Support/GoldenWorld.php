@@ -69,7 +69,7 @@ final class GoldenWorld implements ActorProvider
                     return ['93.184.216.34'];
                 }
             });
-            WebhookEndpoint::query()->create([
+            WebhookEndpoint::query()->create(['space' => 'default',
                 'url' => 'https://golden.test/events',
                 'events' => array_map(fn ($family) => $family->wireKey, array_filter(app(EventFamilyRegistry::class)->all(), fn ($family) => $family->webhook)),
                 'signing_secret' => 'golden-secret', 'is_active' => true, 'delivery_scope' => 'storage', 'revision' => 1, 'secret_version' => 1,

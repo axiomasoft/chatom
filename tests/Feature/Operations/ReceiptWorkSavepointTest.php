@@ -18,12 +18,12 @@ use Chatom\Operations\Internal\Pipeline\RunningOperation;
 use Chatom\Operations\Internal\Pipeline\StoreReceiptGate;
 use Chatom\Operations\Internal\Services\OperationFingerprint;
 use Chatom\Operations\Pipeline\OperationContext;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Database\DatabaseTransactionsManager;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
@@ -37,7 +37,7 @@ beforeEach(function (): void {
     $this->transactions = app(SpaceTransactions::class);
     $this->connection = $this->transactions->connection($this->space->spaceId());
     $this->connection->setTransactionManager(new DatabaseTransactionsManager);
-    (new SpaceTablesBuilder)->createTable(space: $this->space, entity: 'receipts');
+    (new SchemaFixtures)->table(space: $this->space, entity: 'receipts');
     $this->connection->getSchemaBuilder()->create('receipt_callback_rows', function (Blueprint $table): void {
         $table->integer('id')->primary();
     });
@@ -53,7 +53,7 @@ afterEach(function (): void {
 function callbackReceiptIntent(): ReceiptIntent
 {
     return new ReceiptIntent(
-        actorNamespace: 'user', actorId: 'actor-1', operation: 'message.send',
+        actor: ActorRef::of('user', 'actor-1'), operation: 'message.send',
         targetKey: 'channel:1', clientKey: 'callback-work',
         fingerprint: OperationFingerprint::version1(['body' => 'callback']),
     );

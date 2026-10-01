@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Internal\Http\Controllers;
 
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
@@ -75,10 +77,10 @@ final class ChannelController extends Controller
     {
         $channel = $this->channels->create(new CreateChannelInput(
             type: (string) $request->validated('type'),
-            createdBy: $this->actor($request)->getChatomId(),
+            createdBy: app(ActorDirectory::class)->refOf($this->actor($request)),
             space: $this->space($request),
             name: is_string($request->validated('name')) ? $request->validated('name') : null,
-            memberIds: $request->memberIds(),
+            memberIds: array_map(static fn (string|int $id): ActorRef => ActorRef::of('user', $id), $request->memberIds()),
             extraData: $request->extraDataPayload(),
             settings: $request->settingsPayload(),
         ));

@@ -218,7 +218,7 @@ it('atomically creates a forum_topic channel, a topic row and the first post', f
     $channel = ForumChannel::query()->findOrFail($channelId);
     expect($channel->type)->toBe('forum_topic')
         ->and($channel->title)->toBe('Atomic Topic')
-        ->and($channel->getAttribute('space'))->toBe('forum');
+        ->and($channel->chatomSpaceId())->toBe('forum');
 
     // The sidecar topic row exists, shares the channel key and points at the post.
     $topic = ForumTopic::query()->findOrFail($channelId);

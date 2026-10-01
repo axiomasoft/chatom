@@ -166,7 +166,7 @@ function seatSearchMember(string $channelId, string|int $actorId, MemberRole $ro
 {
     ForumMember::query()->create([
         'channel_id' => $channelId,
-        'user_id' => $actorId,
+        'user_type' => 'user', 'user_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -323,12 +323,12 @@ it('does NOT project a search document for a chat (default-space) message', func
     $channel = Channel::query()->create([
         'type' => 'messaging',
         'name' => null,
-        'created_by' => 'e703445c-3aee-58c3-a7c3-034b500d742a',
+        'created_by_type' => 'user', 'created_by_id' => 'e703445c-3aee-58c3-a7c3-034b500d742a',
     ]);
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'e703445c-3aee-58c3-a7c3-034b500d742a',
+        'user_type' => 'user', 'user_id' => 'e703445c-3aee-58c3-a7c3-034b500d742a',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

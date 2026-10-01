@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 use App\Models\User;
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
@@ -101,7 +102,7 @@ try {
 
             $channel = $app->make(ChannelService::class)->create(new CreateChannelInput(
                 type: 'messaging',
-                createdBy: $actor->getChatomId(),
+                createdBy: ActorRef::of('user', $actor->getChatomId()),
             ));
             $messages = $app->make(MessageService::class);
             $message = $messages->send(new SendMessageInput(

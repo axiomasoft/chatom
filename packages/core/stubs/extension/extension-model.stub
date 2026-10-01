@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
  * written by PersistExtensionNodeState; the handler advances its `data` on an action.
  *
  * The table is created by the generated migration through
- * SpaceTablesBuilder::createExtensionTable. Add your own casts, scopes and
+ * the extension-owned schema. Add your own casts, scopes and
  * accessors for any denormalized columns you introduce in a follow-up migration.
  *
  * @property string $instance_id
@@ -41,13 +41,13 @@ final class {{ class }} extends Model
      * deployment resolves this through its space table map / prefix instead (see
      * HasChatomSpace); a single-space kind pins one default-space name here.
      */
-    public const TABLE = '{{ table }}';
+    protected $table = '{{ table }}';
 
     protected $guarded = [];
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->table;
     }
 
     /**

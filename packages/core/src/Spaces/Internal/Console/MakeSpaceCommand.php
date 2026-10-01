@@ -24,7 +24,7 @@ use Illuminate\Support\Str;
  * never a runtime $table footgun.
  *
  * It does NOT touch the published config or generate migrations: registering the
- * provider FQCN in config('chatom.spaces') and running chatom:space:migrations
+ * provider FQCN in config('chatom.spaces') and running chatom:schema:sync --space=
  * are deliberate next steps printed at the end.
  */
 final class MakeSpaceCommand extends Command
@@ -294,7 +294,7 @@ final class MakeSpaceCommand extends Command
         $this->line("  1. Register the provider in <info>config/chatom.php</info> under 'spaces':");
         $this->line("         \\{$providerFqcn}::class,");
         $this->line('  2. Edit the provider: feature flags, fill/present hooks, pipes.');
-        $this->line("  3. Generate the tables: <info>php artisan chatom:space:migrations {$id}</info>");
+        $this->line("  3. Generate the tables: <info>php artisan chatom:schema:sync --space={$id}</info>");
         $this->line('  4. Add your custom domain columns in your own follow-up migration.');
     }
 

@@ -13,16 +13,19 @@ use Chatom\Forum\Internal\Pipeline\ProjectSearchDocument;
 use Chatom\Forum\Internal\Repair\ForumRankRebuilder;
 use Chatom\Forum\Internal\Repair\ForumSearchRebuilder;
 use Chatom\Forum\Internal\Repair\ForumVoteRebuilder;
+use Chatom\Forum\Internal\Schema\ForumSchemaComponent;
 use Chatom\Forum\Internal\Sections\ForumContentLimitsSection;
 use Chatom\Forum\Internal\Sections\ForumModerationSection;
 use Chatom\Forum\Internal\Sections\ForumSection;
 use Chatom\Forum\Internal\Services\ForumCompanionContext;
+use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Illuminate\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -42,6 +45,8 @@ final class ForumServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-forum.php', 'chatom-forum');
         LegacyRegistration::configSections($this->app, ...self::CONFIG_SECTIONS);
+        $this->app->bind(ForumSchemaComponent::class, static fn (Application $app, array $parameters): ForumSchemaComponent => new ForumSchemaComponent($parameters['sections']->get(ForumSettings::class)->space));
+        LegacyRegistration::schemaComponent($this->app, ForumSchemaComponent::class);
 
         LegacyRegistration::stage($this->app, StageDefinition::make('forum.content-limits')->for('message.send')->in(Phase::Validate)
             ->onlyFor(channelType: self::TYPE)->handledBy(ContentLimitsStage::class));

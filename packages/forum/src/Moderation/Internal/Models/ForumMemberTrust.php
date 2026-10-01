@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Models;
 
+use Chatom\Actors\Data\ActorRef;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -22,6 +23,7 @@ use Illuminate\Support\Carbon;
  * The model's primary key is member_id (no surrogate id), so it disables incrementing
  * and marks the key non-numeric-safe (a uuid/ulid member id).
  *
+ * @property string $member_type
  * @property string $member_id
  * @property int $level
  * @property int $posts_read
@@ -35,7 +37,15 @@ use Illuminate\Support\Carbon;
  */
 final class ForumMemberTrust extends Model
 {
-    public const TABLE = 'chatom_forum_member_trust';
+    use UsesForumSpace;
+
+    protected string $forumTable = 'member_trust';
+
+    protected function setKeysForSaveQuery($query)
+    {
+        return $query->where('member_type', $this->getRawOriginal('member_type') ?? $this->getAttribute('member_type'))
+            ->where('member_id', $this->getRawOriginal('member_id') ?? $this->getAttribute('member_id'));
+    }
 
     protected $primaryKey = 'member_id';
 
@@ -61,7 +71,7 @@ final class ForumMemberTrust extends Model
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->forumSpace()?->table($this->forumTable) ?? 'chatom_forum_'.$this->forumTable;
     }
 
     /**
@@ -71,8 +81,8 @@ final class ForumMemberTrust extends Model
      * @param  Builder<ForumMemberTrust>  $query
      * @return Builder<ForumMemberTrust>
      */
-    public function scopeForMember(Builder $query, string $memberId): Builder
+    public function scopeForMember(Builder $query, ActorRef $memberId): Builder
     {
-        return $query->where('member_id', $memberId);
+        return $query->where('member_type', $memberId->type)->where('member_id', $memberId->id);
     }
 }

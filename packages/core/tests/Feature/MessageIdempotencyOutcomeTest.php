@@ -53,7 +53,7 @@ it('replays the same key and intent without a second message, child, or after-co
         ->and(OutboxMessage::query()->count())->toBe(1)
         ->and(IdempotencyReceipt::query()->count())->toBe(1)
         ->and(IdempotencyReceipt::query()->value('state'))->toBe('committed')
-        ->and(IdempotencyReceipt::query()->value('actor_namespace'))->toBe(str_replace("\0", '\\0', $sender::class))
+        ->and(IdempotencyReceipt::query()->value('actor_type'))->toBe(str_replace("\0", '\\0', $sender::class))
         ->and(IdempotencyReceipt::query()->value('outcome'))->toBe('created')
         ->and(IdempotencyReceipt::query()->value('delivery_intent_id'))->toBe('message.created:'.$first->getKey())
         ->and(OutcomeAfterCommitStage::$scheduled)->toBe(1)
@@ -130,7 +130,7 @@ it('does not let two actors share a client key in one channel', function (): voi
     $channel = outcomeChannel($first);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $second->getChatomId(),
+        'user_type' => 'user', 'user_id' => $second->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -307,12 +307,12 @@ function outcomeChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => (string) $sender->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId(),
     ]);
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $sender->getChatomId(),
+        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

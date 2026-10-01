@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\File;
 /**
  * Throwaway smoke for the console UX: drives chatom:make-space in the Testbench
  * app, asserts the provider + per-space models are scaffolded into app/Chatom/*,
- * then drives chatom:space:migrations against a registered space. The generated
+ * then drives chatom:schema:sync --space= against a registered space. The generated
  * files are written under the Testbench app path and cleaned up after each test.
  */
 afterEach(function (): void {

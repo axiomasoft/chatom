@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Internal\Pipeline;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Documents\Exceptions\ExtensionInstanceNotFoundException;
 use Chatom\Documents\Internal\Data\NodeActionInput;
 use Chatom\Documents\Internal\Services\ExtensionActionFingerprint;
@@ -14,7 +15,6 @@ use Chatom\Operations\Internal\Data\ReceiptCompletion;
 use Chatom\Operations\Internal\Data\ReceiptIntent;
 use Chatom\Operations\Internal\Data\ReceiptResult;
 use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptPolicy;
-use Chatom\Operations\Internal\Services\ReceiptActorNamespace;
 use Chatom\Operations\Pipeline\OperationContext;
 
 final readonly class NodeActionReceipts implements ReceiptPolicy
@@ -30,9 +30,9 @@ final readonly class NodeActionReceipts implements ReceiptPolicy
             return null;
         }
         $node = $context->get(LockedMessageChannel::class)->node;
-        $actor = ReceiptActorNamespace::for($input->actor);
+        $actor = app(ActorDirectory::class)->refOf($input->actor);
 
-        return new ReceiptIntent(actorNamespace: $actor['namespace'], actorId: $actor['id'], operation: 'extension.act', targetKey: 'message:'.$input->messageId.':instance:'.$input->instanceId.':type:'.$node->definition->slug.':v:'.$node->version, clientKey: $input->idempotencyKey, fingerprint: ExtensionActionFingerprint::version1(spaceId: $input->space, actor: $input->actor, messageId: $input->messageId, instanceId: $input->instanceId, extension: $node->definition->slug, version: $node->version, actionId: $input->actionId, value: $input->value));
+        return new ReceiptIntent(actor: $actor, operation: 'extension.act', targetKey: 'message:'.$input->messageId.':instance:'.$input->instanceId.':type:'.$node->definition->slug.':v:'.$node->version, clientKey: $input->idempotencyKey, fingerprint: ExtensionActionFingerprint::version1(spaceId: $input->space, actor: $input->actor, messageId: $input->messageId, instanceId: $input->instanceId, extension: $node->definition->slug, version: $node->version, actionId: $input->actionId, value: $input->value));
     }
 
     public function completion(OperationContext $context): ReceiptCompletion

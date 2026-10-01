@@ -90,12 +90,12 @@ function probeChannelWithMember(string|int $actorId): Channel
     $channel = Channel::query()->create([
         'type' => 'messaging',
         'name' => null,
-        'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
+        'created_by_type' => 'user', 'created_by_id' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
     ]);
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $actorId,
+        'user_type' => 'user', 'user_id' => $actorId,
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

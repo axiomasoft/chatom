@@ -32,7 +32,7 @@ final class ForumTagGroup extends Model
         UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
     }
 
-    public const TABLE = 'chatom_forum_tag_groups';
+    protected string $forumTable = 'tag_groups';
 
     /**
      * @var list<string>
@@ -44,7 +44,7 @@ final class ForumTagGroup extends Model
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->forumSpace()?->table($this->forumTable) ?? 'chatom_forum_'.$this->forumTable;
     }
 
     /**
@@ -66,7 +66,7 @@ final class ForumTagGroup extends Model
     {
         return $this->belongsToMany(
             related: ForumTag::class,
-            table: ForumTagGroupMember::TABLE,
+            table: (new ForumTagGroupMember)->getTable(),
             foreignPivotKey: 'tag_group_id',
             relatedPivotKey: 'tag_id',
         );

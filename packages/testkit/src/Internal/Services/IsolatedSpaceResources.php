@@ -24,6 +24,11 @@ final class IsolatedSpaceResources
     /** @var list<array{connection: string, schema: string}> */
     private array $postgresSchemas = [];
 
+    public function ownsSqlite(string $name): bool
+    {
+        return in_array($name, $this->sqliteConnections, true);
+    }
+
     public function register(string $name): void
     {
         if (TestDatabaseGuard::isPostgresProfile()) {

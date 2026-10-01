@@ -2166,6 +2166,7 @@ Methods:
 - `protected chatomIdStrategyKey(): string`
 - `protected chatomRelatedModel(string $entity): string`
 - `protected static chatomSettings(string $class): object`
+- `chatomSpaceId(): string`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
 - `static destroy($ids)`
@@ -2299,6 +2300,7 @@ Methods:
 - `protected chatomIdStrategyKey(): string`
 - `protected chatomRelatedModel(string $entity): string`
 - `protected static chatomSettings(string $class): object`
+- `chatomSpaceId(): string`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
 - `static destroy($ids)`
@@ -2335,6 +2337,7 @@ Methods:
 - `protected chatomIdStrategyKey(): string`
 - `protected chatomRelatedModel(string $entity): string`
 - `protected static chatomSettings(string $class): object`
+- `chatomSpaceId(): string`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
 - `static destroy($ids)`
@@ -2382,6 +2385,7 @@ Methods:
 - `protected chatomIdStrategyKey(): string`
 - `protected chatomRelatedModel(string $entity): string`
 - `protected static chatomSettings(string $class): object`
+- `chatomSpaceId(): string`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
 - `static destroy($ids)`
@@ -2474,6 +2478,7 @@ Methods:
 - `protected chatomIdStrategyKey(): string`
 - `protected chatomRelatedModel(string $entity): string`
 - `protected static chatomSettings(string $class): object`
+- `chatomSpaceId(): string`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
 - `static destroy($ids)`
@@ -2535,20 +2540,6 @@ Methods:
 - `prune(\Chatom\Spaces\Contracts\SpaceDefinitions $spaces, \Carbon\CarbonInterface $cutoff): string`
 - `retentionDays(): int`
 
-### `Chatom\Plugins\Legacy\SpaceSchemaContributor` <Badge text="since 1.0" />
-
-interface
-
-Methods:
-
-- `create(\Chatom\Spaces\Space $space): void`
-- `createEntity(\Chatom\Spaces\Space $space, string $entity): void`
-- `createsEntity(string $entity): bool`
-- `drop(\Chatom\Spaces\Space $space): void`
-- `dropEntity(\Chatom\Spaces\Space $space, string $entity): void`
-- `expectedTables(\Chatom\Spaces\Space $space): array`
-- `operationalIndexes(\Chatom\Spaces\Space $space): array`
-
 ### `Chatom\Reactions\Models\Reaction` <Badge text="since 1.0" />
 
 abstract class
@@ -2574,6 +2565,7 @@ Methods:
 - `protected chatomIdStrategyKey(): string`
 - `protected chatomRelatedModel(string $entity): string`
 - `protected static chatomSettings(string $class): object`
+- `chatomSpaceId(): string`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
 - `static destroy($ids)`
@@ -2619,18 +2611,6 @@ Methods:
 - `inspect(\Chatom\Spaces\Space $space, \Chatom\Repair\Data\RepairScope $scope): \Chatom\Repair\Data\RepairManifest`
 - `projection(): \Chatom\Telemetry\Enums\ProjectionCode`
 - `rebuildable(): bool`
-
-### `Chatom\Schema\Contracts\IdStrategy` <Badge text="since 1.0" />
-
-interface
-
-Methods:
-
-- `actor(\Illuminate\Database\Schema\Blueprint $table, string $column, bool $nullable = false): void`
-- `cast(): string`
-- `key(\Illuminate\Database\Schema\Blueprint $table, string $column = 'id'): void`
-- `modelConcern(): ?string`
-- `reference(\Illuminate\Database\Schema\Blueprint $table, string $column, bool $nullable = false): void`
 
 ### `Chatom\Schema\Contracts\SchemaComponent` <Badge text="since 1.0" />
 
@@ -2696,7 +2676,6 @@ Methods:
 - `protected chatomSpaceName(): string`
 - `getConnectionName(): ?string`
 - `getTable(): string`
-- `initializeHasChatomSpace(): void`
 
 ### `Chatom\Storage\Contracts\AddressableStorageDriver` <Badge text="since 1.0" />
 
@@ -2729,6 +2708,7 @@ Methods:
 - `protected chatomIdStrategyKey(): string`
 - `protected chatomRelatedModel(string $entity): string`
 - `protected static chatomSettings(string $class): object`
+- `chatomSpaceId(): string`
 - `getConnectionName(): ?string`
 - `initializeHasChatomKey(): void`
 - `protected newChatomKey(): string`
@@ -2829,8 +2809,7 @@ final readonly class
 Properties:
 
 - `readonly \Chatom\Audit\Enums\AuditAction $action`
-- `readonly string $actorId`
-- `readonly string $actorNamespace`
+- `readonly \Chatom\Actors\Data\ActorRef $actor`
 - `readonly ?string $correlationId`
 - `readonly ?string $id`
 - `readonly \DateTimeImmutable $occurredAt`
@@ -2839,7 +2818,7 @@ Properties:
 
 Methods:
 
-- `__construct(\Chatom\Audit\Enums\AuditAction $action, string $actorNamespace, string $actorId, array $target, string $outcome, \DateTimeImmutable $occurredAt, ?string $correlationId = null, ?string $id = null)`
+- `__construct(\Chatom\Audit\Enums\AuditAction $action, \Chatom\Actors\Data\ActorRef $actor, array $target, string $outcome, \DateTimeImmutable $occurredAt, ?string $correlationId = null, ?string $id = null)`
 - `static forActor(\Chatom\Audit\Enums\AuditAction $action, \Chatom\Actors\Contracts\Actor $actor, array $target, string $outcome, ?string $correlationId = null): \self`
 - `toArray(): array`
 
@@ -3057,12 +3036,11 @@ final readonly class
 
 Properties:
 
-- `readonly string $default`
-- `readonly array $strategies`
+- `readonly \Chatom\Schema\Enums\IdStrategy $default`
 
 Methods:
 
-- `__construct(string $default, array $strategies)`
+- `__construct(\Chatom\Schema\Enums\IdStrategy $default)`
 
 ### `Chatom\Configuration\Data\PaginationLimits` <Badge text="since 1.0" />
 
@@ -3693,8 +3671,6 @@ Methods:
 - `static spaceEntities(\Illuminate\Contracts\Foundation\Application $app): array`
 - `static spaceEntity(\Illuminate\Contracts\Foundation\Application $app, string $key, string $suffix, string $model): void`
 - `static spaceModels(\Illuminate\Contracts\Foundation\Application $app, array $values): void`
-- `static spaceSchema(\Illuminate\Contracts\Foundation\Application $app, string $contributor): void`
-- `static spaceSchemas(\Illuminate\Contracts\Foundation\Application $app): iterable`
 - `static spaceTables(\Illuminate\Contracts\Foundation\Application $app, array $values): void`
 - `static stage(\Illuminate\Contracts\Foundation\Application $app, \Chatom\Operations\Pipeline\StageDefinition $stage): void`
 - `static stages(\Illuminate\Contracts\Foundation\Application $app): array`
@@ -3810,15 +3786,6 @@ Methods:
 - `fingerprint(): string`
 - `stateRow(): array`
 - `table(string $logical): string`
-
-### `Chatom\Schema\IdStrategyResolver` <Badge text="since 1.0" />
-
-final readonly class
-
-Methods:
-
-- `__construct(\Chatom\Configuration\Data\IdStrategySettings $ids)`
-- `resolve(?string $key = null): \Chatom\Schema\Contracts\IdStrategy`
 
 ### `Chatom\Schema\SpaceSchema` <Badge text="since 1.0" />
 
@@ -4101,6 +4068,7 @@ Methods:
 - `protected chatomIdStrategyKey(): string`
 - `protected chatomRelatedModel(string $entity): string`
 - `protected static chatomSettings(string $class): object`
+- `chatomSpaceId(): string`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
 - `static destroy($ids)`

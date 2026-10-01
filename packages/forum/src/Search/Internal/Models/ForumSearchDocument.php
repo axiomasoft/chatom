@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property string $message_id
  * @property string $channel_id
  * @property string|null $category_id
+ * @property string $author_type
  * @property string $author_id
  * @property string $body_text
  * @property Carbon|null $created_at
@@ -35,7 +36,7 @@ final class ForumSearchDocument extends Model
 {
     use UsesForumSpace;
 
-    public const TABLE = 'chatom_forum_search_document';
+    protected string $forumTable = 'search_document';
 
     protected $primaryKey = 'message_id';
 
@@ -53,7 +54,7 @@ final class ForumSearchDocument extends Model
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->forumSpace()?->table($this->forumTable) ?? 'chatom_forum_'.$this->forumTable;
     }
 
     /**

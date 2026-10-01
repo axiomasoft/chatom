@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
@@ -162,7 +163,7 @@ function seatGateMember(string $channelId, string|int $actorId, MemberRole $role
 {
     ForumMember::query()->create([
         'channel_id' => $channelId,
-        'user_id' => $actorId,
+        'user_type' => 'user', 'user_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -175,7 +176,7 @@ function seatGateMember(string $channelId, string|int $actorId, MemberRole $role
 function setGateTrust(string|int $memberId, int $level): void
 {
     app(ForumMemberTrustStoreRepository::class)->setLevel(
-        memberId: (string) $memberId,
+        memberId: ActorRef::of('user', (string) $memberId),
         level: $level,
     );
 }
@@ -309,7 +310,7 @@ it('persists a stored trust level and reads it back through the ForumTrust servi
     // A member with no row inherits the config default (100).
     expect($trust->levelFor('6e854442-cd2a-940c-9e95-941dce4ad598'))->toBe(100);
 
-    $band = $store->setLevel(memberId: '717982dd-6ff5-72fd-8e4c-2d9ceb205148', level: 3);
+    $band = $store->setLevel(memberId: ActorRef::of('user', '717982dd-6ff5-72fd-8e4c-2d9ceb205148'), level: 3);
 
     expect($band)->toBeInstanceOf(ForumMemberTrust::class)
         ->and($band->member_id)->toBe('717982dd-6ff5-72fd-8e4c-2d9ceb205148')
@@ -329,8 +330,8 @@ it('persists a stored trust level and reads it back through the ForumTrust servi
 it('upserts the same single band row on a subsequent setLevel', function (): void {
     $store = app(ForumMemberTrustStoreRepository::class);
 
-    $store->setLevel(memberId: '717982dd-6ff5-72fd-8e4c-2d9ceb205148', level: 3);
-    $store->setLevel(memberId: '717982dd-6ff5-72fd-8e4c-2d9ceb205148', level: 42);
+    $store->setLevel(memberId: ActorRef::of('user', '717982dd-6ff5-72fd-8e4c-2d9ceb205148'), level: 3);
+    $store->setLevel(memberId: ActorRef::of('user', '717982dd-6ff5-72fd-8e4c-2d9ceb205148'), level: 42);
 
     expect(ForumMemberTrust::query()->count())->toBe(1)
         ->and(app(ForumTrust::class)->levelFor('717982dd-6ff5-72fd-8e4c-2d9ceb205148'))->toBe(42);
@@ -468,10 +469,10 @@ it('never caps a low-trust message with many links (gate is forum-space only)', 
     ChatomConfig::set('chatom-forum.moderation.content_limits.max_links', 1);
 
     // A DEFAULT-space (chat) channel + membership; a stored trust of 0 for the sender.
-    $channel = Channel::query()->create(['type' => 'messaging', 'created_by' => 'bef9cf35-0a01-92ad-b592-78b4335b0ad3']);
+    $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => 'bef9cf35-0a01-92ad-b592-78b4335b0ad3']);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'bef9cf35-0a01-92ad-b592-78b4335b0ad3',
+        'user_type' => 'user', 'user_id' => 'bef9cf35-0a01-92ad-b592-78b4335b0ad3',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

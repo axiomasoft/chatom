@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Internal\Persistence;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Internal\Data\ChannelTransitionResult;
@@ -157,7 +158,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     }
 
     public function paginateForUser(
-        string|int $userId,
+        ActorRef $userId,
         ?string $type = null,
         bool $includeArchived = false,
         ?string $cursor = null,
@@ -201,7 +202,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             );
     }
 
-    public function totalUnreadForUser(string|int $userId, ?string $space = null): int
+    public function totalUnreadForUser(ActorRef $userId, ?string $space = null): int
     {
         $member = $this->member(space: $space);
         $message = $this->message(space: $space);
@@ -211,10 +212,10 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         return (int) $message->getConnection()->table($messagesTable)
             ->join($membersTable, function ($join) use ($membersTable, $messagesTable, $userId): void {
                 $join->on("{$membersTable}.channel_id", '=', "{$messagesTable}.channel_id")
-                    ->where("{$membersTable}.user_id", '=', $userId)
+                    ->where("{$membersTable}.user_type", '=', $userId->type)->where("{$membersTable}.user_id", '=', $userId->id)
                     ->whereNull("{$membersTable}.left_at");
             })
-            ->where("{$messagesTable}.sender_id", '!=', $userId)
+            ->where(fn ($query) => $query->where("{$messagesTable}.sender_type", '!=', $userId->type)->orWhere("{$messagesTable}.sender_id", '!=', $userId->id))
             ->where("{$messagesTable}.silent", false)
             ->whereNotIn("{$messagesTable}.status", [MessageStatus::Pending->value, MessageStatus::Hidden->value])
             ->where("{$messagesTable}.position_source", PositionSource::Commit->value)
@@ -234,7 +235,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->first();
     }
 
-    public function getForUser(string|int $userId, ?string $space = null): Collection
+    public function getForUser(ActorRef $userId, ?string $space = null): Collection
     {
         $channel = $this->channel(space: $space);
         $query = $channel->newQuery();
@@ -250,11 +251,11 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $channel->forceFill(['archived_at' => now()])->save();
     }
 
-    public function memberOf(string $channelId, string|int $userId, ?string $space = null): ?ChannelMember
+    public function memberOf(string $channelId, ActorRef $userId, ?string $space = null): ?ChannelMember
     {
         return $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
-            ->where('user_id', $userId)
+            ->where('user_type', $userId->type)->where('user_id', $userId->id)
             ->whereNull('left_at')
             ->first();
     }
@@ -267,10 +268,10 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->get();
     }
 
-    public function membershipsOf(string|int $userId, ?string $space = null): Collection
+    public function membershipsOf(ActorRef $userId, ?string $space = null): Collection
     {
         return $this->member(space: $space)->newQuery()
-            ->where('user_id', $userId)
+            ->where('user_type', $userId->type)->where('user_id', $userId->id)
             ->whereNull('left_at')
             ->get();
     }
@@ -291,12 +292,12 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
     public function lockMemberForReadMark(
         string $channelId,
-        string|int $userId,
+        ActorRef $userId,
         ?string $space = null,
     ): ?ChannelMember {
         return $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
-            ->where('user_id', $userId)
+            ->where('user_type', $userId->type)->where('user_id', $userId->id)
             ->whereNull('left_at')
             ->lockForUpdate()
             ->first();
@@ -344,7 +345,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
     public function lockMembershipTransition(
         string $channelId,
-        string|int $userId,
+        ActorRef $userId,
         ?string $space = null,
     ): MembershipTransitionContext {
         $channel = $this->channel(space: $space)->newQuery()
@@ -358,7 +359,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
         $member = $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
-            ->where('user_id', $userId)
+            ->where('user_type', $userId->type)->where('user_id', $userId->id)
             ->lockForUpdate()
             ->first();
 
@@ -387,8 +388,8 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     public function projectLastMessageIfNewer(Channel $channel, Message $message): void
     {
         $position = (int) $message->getAttribute('position');
-        $space = $channel->getAttribute('space');
-        $spaceId = is_string($space) && $space !== '' ? $space : 'default';
+        $space = $channel->chatomSpaceId();
+        $spaceId = $space;
         $lastId = $channel->getAttribute('last_message_id');
 
         if ($lastId !== null) {
@@ -423,7 +424,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         if (! $member instanceof ChannelMember) {
             $member = $this->member(space: $context->space)->newQuery()->create([
                 'channel_id' => $channelId,
-                'user_id' => $context->userId,
+                'user_type' => $context->userId->type, 'user_id' => $context->userId->id,
                 'channel_role' => $role,
                 'revision' => 1,
                 'joined_at' => now(),
@@ -540,7 +541,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
     public function addMember(
         string $channelId,
-        string|int $userId,
+        ActorRef $userId,
         MemberRole $role,
         ?string $space = null,
     ): ChannelMember {
@@ -564,7 +565,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         return $result->member;
     }
 
-    public function removeMember(string $channelId, string|int $userId, ?string $space = null): void
+    public function removeMember(string $channelId, ActorRef $userId, ?string $space = null): void
     {
         $context = $this->lockMembershipTransition(
             channelId: $channelId,
@@ -599,7 +600,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
     public function updateMemberRole(
         string $channelId,
-        string|int $userId,
+        ActorRef $userId,
         MemberRole $role,
         ?string $space = null,
     ): ChannelMember {
@@ -632,7 +633,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
     public function setMemberMute(
         string $channelId,
-        string|int $userId,
+        ActorRef $userId,
         ?DateTimeInterface $until,
         ?string $space = null,
     ): ChannelMember {
@@ -652,23 +653,23 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         return $result->member;
     }
 
-    public function isMember(string $channelId, string|int $userId, ?string $space = null): bool
+    public function isMember(string $channelId, ActorRef $userId, ?string $space = null): bool
     {
         return $this->memberOf(channelId: $channelId, userId: $userId, space: $space) instanceof ChannelMember;
     }
 
-    public function roleOf(string $channelId, string|int $userId, ?string $space = null): ?MemberRole
+    public function roleOf(string $channelId, ActorRef $userId, ?string $space = null): ?MemberRole
     {
         return $this->memberOf(channelId: $channelId, userId: $userId, space: $space)?->channel_role;
     }
 
-    public function notifiableMemberIds(string $channelId, string|int $exceptUserId, ?string $space = null): Collection
+    public function notifiableMemberIds(string $channelId, ActorRef $exceptUserId, ?string $space = null): Collection
     {
         return $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
             ->whereNull('left_at')
             ->where('notifications', true)
-            ->where('user_id', '!=', $exceptUserId)
+            ->where(fn ($query) => $query->where('user_type', '!=', $exceptUserId->type)->orWhere('user_id', '!=', $exceptUserId->id))
             ->pluck('user_id');
     }
 
@@ -678,7 +679,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
      *
      * @param  Builder<Channel>  $query
      */
-    private function restrictToMemberChannels(Builder $query, string|int $userId, ?string $space): void
+    private function restrictToMemberChannels(Builder $query, ActorRef $userId, ?string $space): void
     {
         $channel = $this->channel(space: $space);
         $member = $this->member(space: $space);
@@ -690,7 +691,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             $sub->selectRaw('1')
                 ->from($membersTable)
                 ->whereColumn("{$membersTable}.channel_id", "{$channelsTable}.{$key}")
-                ->where("{$membersTable}.user_id", $userId)
+                ->where("{$membersTable}.user_type", $userId->type)->where("{$membersTable}.user_id", $userId->id)
                 ->whereNull("{$membersTable}.left_at");
         });
     }

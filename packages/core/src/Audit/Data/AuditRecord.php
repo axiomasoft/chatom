@@ -6,6 +6,7 @@ namespace Chatom\Audit\Data;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Attributes\Spi;
 use Chatom\Audit\Enums\AuditAction;
 use DateTimeImmutable;
@@ -21,8 +22,7 @@ final readonly class AuditRecord
      */
     public function __construct(
         public AuditAction $action,
-        public string $actorNamespace,
-        public string $actorId,
+        public ActorRef $actor,
         public array $target,
         public string $outcome,
         public DateTimeImmutable $occurredAt,
@@ -44,8 +44,7 @@ final readonly class AuditRecord
 
         return new self(
             action: $action,
-            actorNamespace: $identity->type,
-            actorId: $identity->id,
+            actor: $identity,
             target: $target,
             outcome: $outcome,
             occurredAt: new DateTimeImmutable,
@@ -61,8 +60,8 @@ final readonly class AuditRecord
         return [
             'id' => $this->id,
             'action' => $this->action->value,
-            'actor_namespace' => $this->actorNamespace,
-            'actor_id' => $this->actorId,
+            'actor_type' => $this->actor->type,
+            'actor_id' => $this->actor->id,
             'target' => $this->target,
             'outcome' => $this->outcome,
             'correlation_id' => $this->correlationId,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Internal\Pipeline;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Events\ChannelCreated;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
@@ -28,7 +29,7 @@ final readonly class ChannelCreation
 {
     public function __construct(private ChannelRepository $channels, private ChannelViewMapper $channelViews, private MemberViewMapper $memberViews, private SpaceRegistry $spaces) {}
 
-    public function seat(Channel $channel, string|int $userId, MemberRole $role, string $space): ChannelMember
+    public function seat(Channel $channel, ActorRef $userId, MemberRole $role, string $space): ChannelMember
     {
         $channelId = (string) $channel->getKey();
         $locked = $this->channels->lockMembershipTransition(channelId: $channelId, userId: $userId, space: $space);

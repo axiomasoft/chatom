@@ -1,0 +1,49 @@
+{
+    "tree": "final",
+    "discriminator_column": "space",
+    "discriminator": {
+        "rows": 272,
+        "src_rows": 225,
+        "test_rows": 47,
+        "files": 136,
+        "kinds": {
+            "array-read": 11,
+            "filter": 5,
+            "property-read-other": 188,
+            "property-read-row": 4,
+            "read-attribute": 22,
+            "write-or-array-key": 42
+        }
+    },
+    "actor": {
+        "rows": 394,
+        "src_rows": 197,
+        "test_rows": 197,
+        "files": 118,
+        "kinds": {
+            "array-key": 215,
+            "property": 17,
+            "query": 51,
+            "string": 111
+        }
+    },
+    "legacy": {
+        "rows": 303,
+        "src_rows": 235,
+        "test_rows": 68,
+        "files": 80,
+        "kinds": {
+            "legacy-schema": 303
+        }
+    },
+    "table": {
+        "rows": 133,
+        "src_rows": 124,
+        "test_rows": 9,
+        "files": 38,
+        "kinds": {
+            "table-constant": 133
+        }
+    },
+    "unprojected_src_files": 0
+}

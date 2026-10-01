@@ -162,7 +162,7 @@ final class ConfigurationCompiler
             $materialized = $builder->materialize(
                 tableNames: $storage->tables,
                 models: $storage->models,
-                defaultIdStrategy: $ids->default,
+                defaultIdStrategy: $ids->default->value,
                 defaultConnection: $context->defaultConnection,
                 defaultMemberModel: $sections->get(ActorSettings::class)->userModel,
             );

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Services;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Messages\Internal\Contracts\RecoveryReader;
 use Chatom\Messages\Internal\Data\RecoveryRequest;
 use Chatom\Operations\Pipeline\OperationSnapshot;
@@ -53,7 +54,7 @@ final readonly class RecoveryService
         $read = $this->reader->read(
             spaceId: $context->spaceId,
             channelId: $request->channelId,
-            actorId: (string) $context->actor->getChatomId(),
+            actorId: app(ActorDirectory::class)->refOf($context->actor),
             messageLimit: $request->messageLimit,
         );
 

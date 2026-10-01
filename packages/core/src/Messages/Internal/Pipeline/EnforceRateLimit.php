@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Pipeline;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
@@ -70,7 +71,7 @@ final readonly class EnforceRateLimit implements Stage
             channelId: $data->channelId,
             clientMessageId: $data->clientMessageId,
             space: $data->space,
-            senderId: $data->sender->getChatomId(),
+            senderId: app(ActorDirectory::class)->refOf($data->sender),
         ) instanceof Message;
     }
 

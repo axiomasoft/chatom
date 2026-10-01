@@ -7,13 +7,15 @@ namespace Chatom\Documents\Internal\Services;
 use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\ExtensionRegistry;
+use Chatom\Schema\Internal\Data\CompiledSchema;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Database\Eloquent\Model;
 
 /**
  * The single owner of the stateful-extension child-row write (Part A3/A6). Both
  * the send pipe (PersistExtensionNodeState) and the edit path (MessageService::edit) drive
  * their child-row persistence through here so the column shape and idempotency seam
- * live in ONE place — the per-node updateOrCreate keyed by (space, message_id,
+ * live in ONE place — the per-node updateOrCreate keyed by (message_id,
  * instance_id) is not duplicated across the two callers (review finding #3).
  *
  * Two entry points:
@@ -36,7 +38,7 @@ final readonly class ExtensionChildWriter
     /**
      * Write/refresh the typed child row for every stateful extension node in the
      * document, keyed by the node's instanceId. Idempotent on
-     * (space, message_id, instance_id) via updateOrCreate. Returns the set of
+     * (message_id, instance_id) via updateOrCreate. Returns the set of
      * stateful instanceIds the document carries (the survivors a reconcile keeps).
      *
      * @return array<int, string>
@@ -83,9 +85,8 @@ final readonly class ExtensionChildWriter
         $survivors = $this->persist(document: $document, messageId: $messageId, space: $space);
 
         foreach ($this->statefulModels() as $modelClass) {
-            $query = (new $modelClass)->newQuery()
-                ->where('message_id', $messageId)
-                ->where('space', $space);
+            $query = (method_exists($modelClass, 'forSpace') ? $modelClass::forSpace(app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space)) : new $modelClass)->newQuery()
+                ->where('message_id', $messageId);
 
             if ($survivors !== []) {
                 $query->whereNotIn('instance_id', $survivors);
@@ -137,12 +138,11 @@ final readonly class ExtensionChildWriter
         string $space,
     ): void {
         $key = [
-            'space' => $space,
             'message_id' => $messageId,
             'instance_id' => $instanceId,
         ];
 
-        $existing = $this->childModel(definition: $definition)
+        $existing = $this->childModel(definition: $definition, space: $space)
             ->newQuery()
             ->where($key)
             ->first();
@@ -169,7 +169,7 @@ final readonly class ExtensionChildWriter
             ...$this->sourcePointer(attrs: $attrs, definition: $definition),
         ];
 
-        $this->childModel(definition: $definition)->newQuery()->create($values);
+        $this->childModel(definition: $definition, space: $space)->newQuery()->create($values);
     }
 
     /**
@@ -266,11 +266,11 @@ final readonly class ExtensionChildWriter
      * config block, so resolving the class from the definition keeps the write
      * space-aware without a hardcoded table name.
      */
-    private function childModel(ExtensionTypeDefinition $definition): Model
+    private function childModel(ExtensionTypeDefinition $definition, string $space): Model
     {
         /** @var class-string<Model> $class */
         $class = $definition->model;
 
-        return new $class;
+        return method_exists($class, 'forSpace') ? $class::forSpace(app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space)) : new $class;
     }
 }

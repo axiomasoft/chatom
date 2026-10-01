@@ -31,17 +31,7 @@ final class StorageSection implements ConfigSection
 
     public function compile(ConfigReader $config): StorageSettings
     {
-        $tables = $config->stringMap('table_names', [
-            'channels' => 'chatom_channels',
-            'members' => 'chatom_members',
-            'messages' => 'chatom_messages',
-            'reactions' => 'chatom_reactions',
-            'pins' => 'chatom_pins',
-            'mentions' => 'chatom_mentions',
-            'receipts' => 'chatom_receipts',
-            'outbox' => 'chatom_outbox',
-            'webhook_deliveries' => 'chatom_webhook_deliveries',
-        ]);
+        $tables = $config->stringMap('table_names', []);
         $models = $config->stringMap('models', ['channel' => DefaultChannel::class, 'member' => DefaultChannelMember::class, 'message' => DefaultMessage::class, 'reaction' => DefaultReaction::class, 'pin' => DefaultPin::class, 'mention' => DefaultMention::class, 'receipt' => IdempotencyReceipt::class, 'outbox' => OutboxMessage::class]);
         foreach ($tables as $key => $name) {
             if (strlen($name) > 63 || preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $name) !== 1) {

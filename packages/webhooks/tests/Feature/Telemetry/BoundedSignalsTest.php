@@ -72,11 +72,11 @@ it('records no metrics under the default no-op recorder', function (): void {
     $actor = signalTestActor();
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => (string) $actor->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $actor->getChatomId(),
     ]);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $actor->getChatomId(),
+        'user_type' => 'user', 'user_id' => $actor->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -96,11 +96,11 @@ it('records send created with closed labels and a correlation trace', function (
     $actor = signalTestActor('bbbbbbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbb');
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => (string) $actor->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $actor->getChatomId(),
     ]);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $actor->getChatomId(),
+        'user_type' => 'user', 'user_id' => $actor->getChatomId(),
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
         'notifications' => true,
@@ -142,11 +142,11 @@ it('records rejected when a stage refuses send and keeps cardinality bounded', f
     $actor = signalTestActor('cccccccc-cccc-7ccc-8ccc-cccccccccccc');
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => (string) $actor->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $actor->getChatomId(),
     ]);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $actor->getChatomId(),
+        'user_type' => 'user', 'user_id' => $actor->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -187,11 +187,11 @@ it('records recovery failure without a checkpoint token label', function (): voi
     $actor = signalTestActor('dddddddd-dddd-7ddd-8ddd-dddddddddddd');
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => (string) $actor->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $actor->getChatomId(),
     ]);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $actor->getChatomId(),
+        'user_type' => 'user', 'user_id' => $actor->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

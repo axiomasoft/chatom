@@ -24,4 +24,4 @@ it('rejects raw self-parent inserts and updates while preserving parent deletion
     expect(DB::table($table)->where('id', $child)->value('parent_id'))->toBe($parent);
     DB::table($table)->where('id', $parent)->delete();
     expect(DB::table($table)->where('id', $child)->value('parent_id'))->toBeNull();
-})->with([ForumCategory::TABLE, ForumTag::TABLE]);
+})->with([(new ForumCategory)->getTable(), (new ForumTag)->getTable()]);

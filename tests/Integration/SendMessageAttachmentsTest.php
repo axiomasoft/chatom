@@ -103,12 +103,12 @@ function attachChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => (string) $sender->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId(),
     ]);
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $sender->getChatomId(),
+        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -129,7 +129,7 @@ function attachStaged(AttachmentData $data, Actor $sender, Channel $channel): At
     $row = Attachment::query()->create([
         'message_id' => null,
         'channel_id' => (string) $channel->getKey(),
-        'actor_namespace' => $identity->type,
+        'actor_type' => $identity->type,
         'actor_id' => $identity->id,
         'state' => MediaState::Validated,
         'storage_key' => $data->url,
@@ -782,7 +782,7 @@ it('binds a staged token to the uploader and channel', function (): void {
     $otherChannel = attachChannel($owner);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $other->getChatomId(),
+        'user_type' => 'user', 'user_id' => $other->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

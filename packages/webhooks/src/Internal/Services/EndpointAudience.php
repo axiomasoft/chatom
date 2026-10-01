@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Services;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
@@ -173,8 +174,7 @@ final class EndpointAudience
     {
         $this->audits->record(new AuditRecord(
             action: AuditAction::Endpoint,
-            actorNamespace: 'system',
-            actorId: 'endpoint',
+            actor: ActorRef::of('system', 'endpoint'),
             target: [
                 'endpoint_id' => (string) $endpoint->getKey(),
                 'action' => $outcome,

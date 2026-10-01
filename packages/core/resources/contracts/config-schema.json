@@ -4,13 +4,6 @@
     "root": "chatom",
     "keys": [
         {
-            "path": "chatom.actors.default_type",
-            "type": "string",
-            "default": "user",
-            "doc": "",
-            "pattern": "/^[a-z][a-z0-9_-]*$/"
-        },
-        {
             "path": "chatom.actors.providers",
             "type": "list<class-string>",
             "default": [
@@ -96,16 +89,6 @@
                 "ulid",
                 "bigint"
             ]
-        },
-        {
-            "path": "chatom.ids.strategies",
-            "type": "map<string,string>",
-            "default": {
-                "uuid7": "Chatom\\Schema\\Internal\\Uuid7Ids",
-                "ulid": "Chatom\\Schema\\Internal\\UlidIds",
-                "bigint": "Chatom\\Schema\\Internal\\AutoIncrementIds"
-            },
-            "doc": ""
         },
         {
             "path": "chatom.messages.max_content_bytes",
@@ -244,17 +227,7 @@
         {
             "path": "chatom.table_names",
             "type": "map<string,string>",
-            "default": {
-                "channels": "chatom_channels",
-                "members": "chatom_members",
-                "messages": "chatom_messages",
-                "reactions": "chatom_reactions",
-                "pins": "chatom_pins",
-                "mentions": "chatom_mentions",
-                "receipts": "chatom_receipts",
-                "outbox": "chatom_outbox",
-                "webhook_deliveries": "chatom_webhook_deliveries"
-            },
+            "default": [],
             "doc": ""
         },
         {

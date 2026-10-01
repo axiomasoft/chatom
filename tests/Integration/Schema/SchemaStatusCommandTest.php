@@ -23,7 +23,7 @@ afterEach(function (): void {
 /** @return array{0: int, 1: array<string, string>} exit code and migration => state */
 function schemaStatus(array $options = []): array
 {
-    $code = Artisan::call('chatom:schema:status', ['--json' => true, ...$options]);
+    $code = Artisan::call('chatom:schema:status', ['--json' => true, '--space' => 'sales', ...$options]);
     $rows = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
 
     return [$code, array_column($rows, 'state', 'migration')];
@@ -82,7 +82,7 @@ it('reports a deleted file as applied-without-file and a stray chatom file as or
     unlink($this->directory.'/'.SALES_STEP_NAMES['notes'].'.php');
     file_put_contents($this->directory.'/2026_10_01_000999_chatom_sales_ghost_create_x.php', '<?php return null;');
 
-    [$code, $states] = schemaStatus();
+    [$code, $states] = schemaStatus(['--space' => null]);
 
     expect($code)->toBe(1)
         ->and($states[SALES_STEP_NAMES['notes']])->toBe('applied-without-file')

@@ -45,7 +45,7 @@ final readonly class SearchService
     {
         $space = $this->spaceOf($channel);
 
-        $driver = $this->spaces->get(SpaceId::from($space ?? 'default'))->driverOverride('search');
+        $driver = $this->spaces->get(SpaceId::from($space))->driverOverride('search');
 
         $results = $this->manager->searchDriver($driver)->search(
             channelId: (string) $channel->getKey(),
@@ -96,10 +96,10 @@ final readonly class SearchService
      * The space a channel lives on, read from its discriminator attribute (null
      * for the default space).
      */
-    private function spaceOf(Channel $channel): ?string
+    private function spaceOf(Channel $channel): string
     {
-        $space = $channel->getAttribute('space');
+        $space = $channel->chatomSpaceId();
 
-        return is_string($space) ? $space : null;
+        return $space;
     }
 }

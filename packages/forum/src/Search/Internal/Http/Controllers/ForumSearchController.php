@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Search\Internal\Http\Controllers;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Search\Internal\Data\ForumSearchQuery;
 use Chatom\Forum\Search\Internal\Data\ForumSearchResults;
@@ -52,7 +53,7 @@ final class ForumSearchController extends HttpController
             term: $request->term(),
             categoryId: $this->categoryId($request),
             tagId: $this->tagId($request),
-            authorId: $request->authorId(),
+            authorId: $request->authorId() === null ? null : ActorRef::of('user', $request->authorId()),
             solved: $request->solved(),
             sort: $request->sort(),
             // Search always excludes hidden/pending posts. A cross-channel moderator

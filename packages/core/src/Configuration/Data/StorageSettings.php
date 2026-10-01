@@ -22,7 +22,7 @@ final readonly class StorageSettings
 
     public function table(string $key): string
     {
-        return $this->tables[$key] ?? throw FrozenDefinitionException::forMessage("Compiled storage has no table for [{$key}].");
+        return $this->tables[$key] ?? "chatom_{$key}";
     }
 
     /** @return class-string<Model> */

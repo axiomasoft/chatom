@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Artisan;
  * the override must land BEFORE the migration builds the integer-typed key
  * column, and migrate:fresh must run outside the trait's wrapping transaction.
  * The strategy is read at runtime by HasChatomKey::initializeHasChatomKey and by
- * ChatomSchema at build time, so the override must precede both the model
+ * the immutable schema step at build time, so the override must precede both the model
  * instantiation and the migration.
  */
 beforeEach(function (): void {
@@ -57,7 +57,7 @@ it('assigns an auto-increment integer key on create under bigint', function (): 
     // the fixture must itself be a plain integer — a uuid string does not fit.
     $channel = Channel::query()->create([
         'type' => 'group',
-        'created_by' => '1',
+        'created_by_type' => 'user', 'created_by_id' => '1',
     ]);
 
     expect($channel->getKey())->toBeInt()
@@ -65,7 +65,7 @@ it('assigns an auto-increment integer key on create under bigint', function (): 
 
     $message = Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => '1',
+        'sender_type' => 'user', 'sender_id' => '1',
         'type' => MessageType::Regular,
         'status' => 'sent',
     ]);
@@ -76,7 +76,7 @@ it('assigns an auto-increment integer key on create under bigint', function (): 
     // one-off cast.
     $second = Channel::query()->create([
         'type' => 'group',
-        'created_by' => '1',
+        'created_by_type' => 'user', 'created_by_id' => '1',
     ]);
 
     expect($second->getKey())->toBe($channel->getKey() + 1);

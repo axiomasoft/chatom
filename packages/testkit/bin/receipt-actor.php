@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\ChatomServiceProvider;
 use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Data\StorageSettings;
@@ -100,8 +101,7 @@ function runReceiptActor(array $payload): array
     $registry = app(SpaceRegistry::class);
     app()->instance(SpaceRegistry::class, new SpaceRegistry([...$registry->all(), 'race' => $space]));
     $intent = new ReceiptIntent(
-        actorNamespace: 'user',
-        actorId: 'actor-race',
+        actor: ActorRef::of('user', 'actor-race'),
         operation: 'message.send',
         targetKey: 'channel:race',
         clientKey: 'race-key',

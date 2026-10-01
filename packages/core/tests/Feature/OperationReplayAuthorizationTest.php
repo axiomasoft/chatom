@@ -139,7 +139,7 @@ it('does not return another actor\'s message for the same client key', function 
     $channel = replayChannel($sender);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $other->getChatomId(),
+        'user_type' => 'user', 'user_id' => $other->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -244,12 +244,12 @@ function replayChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => (string) $sender->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId(),
     ]);
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $sender->getChatomId(),
+        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

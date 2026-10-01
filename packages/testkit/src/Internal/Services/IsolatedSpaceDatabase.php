@@ -12,6 +12,11 @@ final class IsolatedSpaceDatabase
         self::resources()->register($name);
     }
 
+    public static function ownsSqlite(string $name): bool
+    {
+        return self::resources()->ownsSqlite($name);
+    }
+
     public static function forget(string $name): void
     {
         self::resources()->forget($name);

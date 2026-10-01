@@ -134,6 +134,7 @@ abstract class TestCase extends PackageTestCase
         );
 
         if (is_dir($directory)) {
+            $this->app['migrator']->path($directory);
             $this->loadMigrationsFrom($directory);
         }
     }

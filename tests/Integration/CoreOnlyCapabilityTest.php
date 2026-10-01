@@ -13,11 +13,11 @@ use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Models\Message;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -48,7 +48,7 @@ function coreOnlyRegisterSpace(Space $space): void
 afterEach(function (): void {
     $prefix = coreOnlyPrefix();
     $space = spaceRegistryFixture(app(SpaceRegistry::class), (new Space)->id('coreonly')->tablePrefix($prefix))->get('coreonly');
-    (new SpaceTablesBuilder)->dropAll($space);
+    (new SchemaFixtures)->rollback($space);
 });
 
 it('serves nonempty history without querying a missing attachments table (N11)', function (): void {
@@ -64,18 +64,18 @@ it('serves nonempty history without querying a missing attachments table (N11)',
 
     $space = materializeSpaceFixture($space);
     coreOnlyRegisterSpace($space);
-    (new SpaceTablesBuilder)->createAll($space);
+    (new SchemaFixtures)->migrate($space);
 
     expect(Schema::hasTable("{$prefix}_attachments"))->toBeFalse();
 
     $channel = CoreOnlyCapChannel::query()->create([
         'type' => 'messaging',
-        'created_by' => 'a6048cbd-ca02-ecd4-9376-1171122c6735',
+        'created_by_type' => 'user', 'created_by_id' => 'a6048cbd-ca02-ecd4-9376-1171122c6735',
     ]);
 
     app(MessageRepository::class)->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'a6048cbd-ca02-ecd4-9376-1171122c6735',
+        'sender_type' => 'user', 'sender_id' => 'a6048cbd-ca02-ecd4-9376-1171122c6735',
         'type' => MessageType::Regular,
         'body' => 'hello',
         'status' => MessageStatus::Sent,

@@ -194,17 +194,17 @@ Two tables, both keyed by the space's [id strategy](/concepts/spaces) so the key
 
 ### `chatom_poll_extensions` — the instance child row
 
-Built by **core's** `SpaceTablesBuilder::createExtensionTable` (the migration is a one-liner), so the column shape never drifts from the shared stateful-extension schema: `instance_id`, a `message_id` FK (cascade), a smallint `version`, the aggregate `data` `json` (Laravel `$table->json()`, PostgreSQL `json` not `jsonb`), the cold `source_type`/`source_id` pointer, and the `(space, message_id, instance_id)` idempotency unique. Its `data` holds the denormalized aggregate `{ tallies, totalVotes }` — the exact shape the renderer and the `extension.updated` broadcast carry.
+Created by the immutable poll component step. Rows have `instance_id`, `message_id` with a cascading FK, `version`, `data`, an optional `source_type/source_id` pointer and a `(message_id, instance_id)` unique key. Its `data` holds the denormalized aggregate `{ tallies, totalVotes }` — the exact shape the renderer and the `extension.updated` broadcast carry.
 
 ### `chatom_poll_votes` — the per-ballot table
 
-The source of truth the aggregate is recomputed from (modeled on `chatom_reactions`). Its column shape lives in the package's `PollTables` helper:
+The source of truth the aggregate is recomputed from (modeled on `chatom_reactions`). Its column shape lives in the package's immutable schema steps:
 
 | Column | Notes |
 | --- | --- |
 | `id` | per-space id-strategy primary key |
 | `poll_instance_id` | FK → `chatom_poll_extensions.id`, **`cascadeOnDelete`** — ballots die with the poll |
-| `user_id` | the voter (a `Actor` key) |
+| `user_type` + `user_id` | the voter (a `Actor` key) |
 | `option_id` | the chosen `PollData` option id (the tally key), indexed |
 | `created_at` | when the ballot was cast — **no `updated_at`** (a ballot is immutable, toggled by delete/insert) |
 
@@ -213,24 +213,17 @@ The source of truth the aggregate is recomputed from (modeled on `chatom_reactio
 
 ## Migrations
 
-The package's migrations are **auto-loaded** from the package (`loadMigrationsFrom`) — there is nothing to `vendor:publish`. After installing, run the migrator:
+After installation, run `php artisan chatom:schema:sync` followed by `php artisan chatom:schema:sync
+php artisan migrate`. The package loads two default-space migrations; each other storage owner receives the same poll component steps.
 
-```bash
-php artisan migrate
-```
-
-The instance-table migration must run **before** the votes-table migration (the file timestamps order them): `poll_instance_id` is a hard FK to `chatom_poll_extensions.id`, so a deleted poll takes its ballots with it.
-
-::: tip Single-space by default
-Both migrations pin the **`default`** space (`(new Space)->id('default')`), and `PollExtension` / `PollVote` pin their physical table names. The package ships for a single-space deployment; running the poll on a **non-default** space is not wired in this slice (see [Known limitations](#known-limitations)).
-:::
+Poll models use `forSpace()` to retain the table, connection and key strategy of the operation. Pass scalar space and instance identities to queued jobs; do not serialize poll model instances.
 
 ## Known limitations {#known-limitations}
 
 This slice ships the vote round-trip and the live tally. Deliberately **out of scope** for now:
 
 - **No poll closing / expiry.** A poll never locks — there is no "closed" state, no deadline, no result-freeze. Any member with the `InteractWithExtension` grant can vote (or re-vote) indefinitely.
-- **No anonymity.** Every ballot records the voter's `user_id` in `chatom_poll_votes`, and the per-viewer projection returns each viewer's own `voted` state. There is no anonymous-poll mode that withholds authorship.
+- **No anonymity.** Every ballot records the voter's `user_type` + `user_id` in `chatom_poll_votes`, and the per-viewer projection returns each viewer's own `voted` state. There is no anonymous-poll mode that withholds authorship.
 - **Single-space only.** The instance and votes tables are pinned to the `default` space. A multi-space deployment (a poll on a `forum_*` or other space) is not wired — the model/table names and the migration space are fixed, not resolved from the space registry.
 - **No question edit.** The poll config is frozen into the document node at send; there is no endpoint to edit the question or the option set after the fact.
 

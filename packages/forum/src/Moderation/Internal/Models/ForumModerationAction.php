@@ -26,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property string $action
  * @property string|null $reason_code
  * @property string|null $note
+ * @property string $actor_type
  * @property string $actor_id
  * @property string|null $prev_status
  * @property string|null $new_status
@@ -40,7 +41,7 @@ final class ForumModerationAction extends Model
         UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
     }
 
-    public const TABLE = 'chatom_forum_moderation';
+    protected string $forumTable = 'moderation';
 
     public const ACTION_HIDE = 'hide';
 
@@ -64,6 +65,7 @@ final class ForumModerationAction extends Model
         'action',
         'reason_code',
         'note',
+        'actor_type',
         'actor_id',
         'prev_status',
         'new_status',
@@ -71,7 +73,7 @@ final class ForumModerationAction extends Model
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->forumSpace()?->table($this->forumTable) ?? 'chatom_forum_'.$this->forumTable;
     }
 
     /**

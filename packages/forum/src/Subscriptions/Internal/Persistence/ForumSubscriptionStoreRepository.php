@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Subscriptions\Internal\Persistence;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
@@ -26,14 +27,14 @@ final readonly class ForumSubscriptionStoreRepository
      * a repeat with a new level switches it. Returns the resulting row.
      */
     public function upsert(
-        string $memberId,
+        ActorRef $memberId,
         ForumSubscriptionTarget $targetType,
         string $targetId,
         ForumSubscriptionLevel $level,
     ): ForumSubscription {
         return ForumSubscription::query()->updateOrCreate(
             attributes: [
-                'member_id' => $memberId,
+                'member_type' => $memberId->type, 'member_id' => $memberId->id,
                 'target_type' => $targetType->value,
                 'target_id' => $targetId,
             ],
@@ -48,7 +49,7 @@ final readonly class ForumSubscriptionStoreRepository
      * subscription is a no-op. Returns whether a row was removed.
      */
     public function delete(
-        string $memberId,
+        ActorRef $memberId,
         ForumSubscriptionTarget $targetType,
         string $targetId,
     ): bool {

@@ -74,7 +74,7 @@ function rstateChannel(): Channel
 {
     return Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => '4ead0000-0000-4000-8000-000000000000',
+        'created_by_type' => 'user', 'created_by_id' => '4ead0000-0000-4000-8000-000000000000',
     ]);
 }
 
@@ -82,7 +82,7 @@ function rstateMember(Channel $channel, string $userId): ChannelMember
 {
     return ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $userId,
+        'user_type' => 'user', 'user_id' => $userId,
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -93,7 +93,7 @@ function rstateMessage(Channel $channel, string $senderId, string $body): Messag
 {
     return Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => $senderId,
+        'sender_type' => 'user', 'sender_id' => $senderId,
         'type' => MessageType::Regular,
         'body' => $body,
         'status' => MessageStatus::Sent,

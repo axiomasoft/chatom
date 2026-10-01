@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
@@ -57,7 +58,7 @@ it('sends the same message through PHP, HTTP and a queued job', function (): voi
     $actor = phpContractActor($actorId);
     $channel = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: $actorId,
+        createdBy: ActorRef::of('user', $actorId),
         name: 'parity',
     ));
 
@@ -93,7 +94,7 @@ it('returns stale_revision from PHP and HTTP for the same expected revision', fu
     $actor = phpContractActor($actorId);
     $channel = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: $actorId,
+        createdBy: ActorRef::of('user', $actorId),
         name: 'revisions',
     ));
     $message = app(MessageService::class)->send(new SendMessageInput(
@@ -131,7 +132,7 @@ it('cannot bypass MessageType rules through PHP and rejects the same value over 
     $actorId = 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b';
     $channel = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: $actorId,
+        createdBy: ActorRef::of('user', $actorId),
         name: 'types',
     ));
 

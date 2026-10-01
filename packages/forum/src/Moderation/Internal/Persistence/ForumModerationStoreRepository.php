@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Persistence;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 
 /**
@@ -25,7 +26,7 @@ final readonly class ForumModerationStoreRepository
     public function record(
         string $messageId,
         string $action,
-        string $actorId,
+        ActorRef $actorId,
         ?string $prevStatus = null,
         ?string $newStatus = null,
         ?string $reasonCode = null,
@@ -34,7 +35,7 @@ final readonly class ForumModerationStoreRepository
         return ForumModerationAction::query()->create([
             'message_id' => $messageId,
             'action' => $action,
-            'actor_id' => $actorId,
+            'actor_type' => $actorId->type, 'actor_id' => $actorId->id,
             'prev_status' => $prevStatus,
             'new_status' => $newStatus,
             'reason_code' => $reasonCode,

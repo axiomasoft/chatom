@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Documents\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ProjectsActionState;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
@@ -16,6 +17,8 @@ use Chatom\Documents\ExtensionRegistry;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
+use Chatom\Schema\Internal\Data\CompiledSchema;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 
@@ -105,7 +108,7 @@ final readonly class NodeActions
 
     /**
      * Load the child row a stateful interactive kind keyed by
-     * (space, message_id, instance_id). A send/edit always created this row, so its
+     * (message_id, instance_id). A send/edit always created this row, so its
      * absence is an error state (404) — the service never silently creates it here.
      */
     public function childRow(ExtensionTypeDefinition $definition, string $messageId, string $instanceId, string $space): Model
@@ -113,8 +116,7 @@ final readonly class NodeActions
         /** @var class-string<Model> $class */
         $class = $definition->model;
 
-        $instance = (new $class)->newQuery()
-            ->where('space', $space)
+        $instance = (method_exists($class, 'forSpace') ? $class::forSpace(app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space)) : new $class)->newQuery()
             ->where('message_id', $messageId)
             ->where('instance_id', $instanceId)
             ->first();
@@ -157,13 +159,15 @@ final readonly class NodeActions
      *
      * @return array<string, mixed>|null the read-path per-viewer overlay for (message, instance)
      */
-    public function viewerState(ExtensionHandler $handler, string $messageId, string $instanceId, string $actorId): ?array
+    public function viewerState(ExtensionHandler $handler, string $messageId, string $instanceId, ActorRef $actorId, string $space): ?array
     {
         if (! $handler instanceof ProvidesViewerProjection) {
             return null;
         }
 
-        $projection = $handler->projectForViewer($actorId, [[
+        $projection = $handler->projectForViewer($actorId->id, [[
+            'actorType' => $actorId->type,
+            'space' => $space,
             'messageId' => $messageId,
             'instanceId' => $instanceId,
         ]]);

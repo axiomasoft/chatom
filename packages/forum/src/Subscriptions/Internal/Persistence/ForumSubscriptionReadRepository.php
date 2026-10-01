@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Subscriptions\Internal\Persistence;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
 use Illuminate\Database\Eloquent\Collection;
@@ -22,7 +23,7 @@ final readonly class ForumSubscriptionReadRepository
      *
      * @return Collection<int, ForumSubscription>
      */
-    public function forMember(string $memberId): Collection
+    public function forMember(ActorRef $memberId): Collection
     {
         /** @var Collection<int, ForumSubscription> $subscriptions */
         $subscriptions = ForumSubscription::query()
@@ -38,7 +39,7 @@ final readonly class ForumSubscriptionReadRepository
      * The single subscription a member holds on a target, or null when absent.
      */
     public function findForTarget(
-        string $memberId,
+        ActorRef $memberId,
         ForumSubscriptionTarget $targetType,
         string $targetId,
     ): ?ForumSubscription {

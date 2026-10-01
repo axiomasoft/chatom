@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
@@ -20,12 +21,12 @@ it('lists an actor channel page with exists rather than an unbounded membership 
     for ($i = 0; $i < 30; $i++) {
         $channel = Channel::query()->create([
             'type' => 'messaging',
-            'created_by' => $actor,
+            'created_by_type' => 'user', 'created_by_id' => $actor,
             'last_message_at' => now()->addSeconds($i),
         ]);
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_id' => $actor,
+            'user_type' => 'user', 'user_id' => $actor,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -33,7 +34,7 @@ it('lists an actor channel page with exists rather than an unbounded membership 
     }
 
     $trace = QueryProbe::capture(fn () => app(ChannelRepository::class)->paginateForUser(
-        userId: $actor,
+        userId: ActorRef::of('user', $actor),
         limit: 10,
     ));
 
@@ -49,19 +50,19 @@ it('does not grow total-unread query count with memberships', function (): void 
         for ($i = 0; $i < $channels; $i++) {
             $channel = Channel::query()->create([
                 'type' => 'messaging',
-                'created_by' => $peer,
+                'created_by_type' => 'user', 'created_by_id' => $peer,
                 'last_message_at' => now(),
             ]);
             ChannelMember::query()->create([
                 'channel_id' => $channel->getKey(),
-                'user_id' => $actor,
+                'user_type' => 'user', 'user_id' => $actor,
                 'channel_role' => MemberRole::Member,
                 'joined_at' => now(),
                 'notifications' => true,
             ]);
             Message::query()->create([
                 'channel_id' => $channel->getKey(),
-                'sender_id' => $peer,
+                'sender_type' => 'user', 'sender_id' => $peer,
                 'type' => MessageType::Regular,
                 'status' => MessageStatus::Sent,
                 'body' => 'unread',
@@ -70,11 +71,11 @@ it('does not grow total-unread query count with memberships', function (): void 
     };
 
     $seed(4);
-    $small = QueryProbe::capture(fn () => app(ChannelRepository::class)->totalUnreadForUser($actor))->count();
+    $small = QueryProbe::capture(fn () => app(ChannelRepository::class)->totalUnreadForUser(ActorRef::of('user', $actor)))->count();
     $seed(8);
-    $large = QueryProbe::capture(fn () => app(ChannelRepository::class)->totalUnreadForUser($actor))->count();
+    $large = QueryProbe::capture(fn () => app(ChannelRepository::class)->totalUnreadForUser(ActorRef::of('user', $actor)))->count();
 
     expect($small)->toBe(1)
         ->and($large)->toBe($small)
-        ->and(app(ChannelRepository::class)->totalUnreadForUser($actor))->toBe(12);
+        ->and(app(ChannelRepository::class)->totalUnreadForUser(ActorRef::of('user', $actor)))->toBe(12);
 });

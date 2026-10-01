@@ -113,7 +113,7 @@ final readonly class AttachmentService
             'state' => MediaState::Staging,
             'channel_id' => (string) $channel->getKey(),
             'storage_driver' => $driverName,
-            'actor_namespace' => $identity->type,
+            'actor_type' => $identity->type,
             'actor_id' => $identity->id,
         ]);
         $row->save();

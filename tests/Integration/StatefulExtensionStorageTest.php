@@ -17,7 +17,6 @@ use Chatom\Messages\Internal\MessageExtensionResolver;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
@@ -27,7 +26,9 @@ use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\CounterData;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +46,7 @@ use Illuminate\Support\Facades\Schema;
  *
  * The fixture's child table lives outside the default-space schema RefreshDatabase
  * owns, so install()/uninstall() create and drop it by hand — exactly the
- * SpaceTablesBuilderTest discipline. Runs on the default-space SQLite schema with
+ * SchemaFixturesTest discipline. Runs on the default-space SQLite schema with
  * the Null broadcast driver, mirroring SendExtensionContentTest / SpaceAwareSendTest.
  */
 uses(RefreshDatabase::class);
@@ -119,12 +120,12 @@ function statefulChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => (string) $sender->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId(),
     ]);
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $sender->getChatomId(),
+        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -185,7 +186,7 @@ it('writes exactly one child row keyed by the node instanceId, message_id, versi
     expect($row->getAttribute('instance_id'))->toBe('cnt-1')
         ->and((string) $row->getAttribute('message_id'))->toBe((string) $message->getKey())
         ->and($row->getAttribute('version'))->toBe(1)
-        ->and($row->getAttribute('space'))->toBe('default')
+        ->and($row->chatomSpaceId())->toBe('default')
         ->and($row->getAttribute('data'))->toBe(['label' => 'Votes', 'count' => 3]);
 });
 
@@ -515,11 +516,11 @@ it('writes the child row to the prefixed space table and resolves it space-scope
     app()->instance(SpaceRegistry::class, $registry);
 
     $space = $registry->get('crm');
-    (new SpaceTablesBuilder)->createAll($space);
+    (new SchemaFixtures)->migrate($space);
 
     // The crm space's stateful kind writes into its own prefixed child table.
     $crmTable = 'crm_chat_test_counter_extensions';
-    (new SpaceTablesBuilder)->createExtensionTable(space: $space, tableName: $crmTable);
+    CounterExtensionFixture::migrate(space: $space, tableName: $crmTable);
 
     // A per-space child model bound to the crm table, registered as a distinct
     // stateful kind so PersistExtensionNodeState routes its rows there.
@@ -537,12 +538,12 @@ it('writes the child row to the prefixed space table and resolves it space-scope
 
     $channel = StatefulCrmChannel::query()->create([
         'type' => 'messaging',
-        'created_by' => (string) $sender->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId(),
     ]);
 
     StatefulCrmMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $sender->getChatomId(),
+        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -570,7 +571,7 @@ it('writes the child row to the prefixed space table and resolves it space-scope
     try {
         // The row physically lives in the prefixed child table...
         expect(StatefulCrmCounterExtension::query()->count())->toBe(1)
-            ->and(StatefulCrmCounterExtension::query()->firstOrFail()->getAttribute('space'))->toBe('crm')
+            ->and(StatefulCrmCounterExtension::query()->firstOrFail()->chatomSpaceId())->toBe('crm')
             // ...and NOT in the shared default-space child table.
             ->and(CounterExtension::query()->count())->toBe(0);
 
@@ -591,7 +592,7 @@ it('writes the child row to the prefixed space table and resolves it space-scope
             ->and($entries[0]->data)->toBe(['label' => 'CRM', 'count' => 11]);
     } finally {
         Schema::dropIfExists($crmTable);
-        (new SpaceTablesBuilder)->dropAll($space);
+        (new SchemaFixtures)->rollback($space);
     }
 });
 
@@ -605,7 +606,7 @@ it('resolves nodes[] space-scoped from the message when no batch is stashed (FIX
     $channel = statefulChannel($sender);
 
     // A default-space message carrying a stateful counter node — its child row is
-    // written to the shared default table with space = 'default'.
+    // written to the shared default table owned by the default space.
     $message = statefulService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
@@ -613,22 +614,18 @@ it('resolves nodes[] space-scoped from the message when no batch is stashed (FIX
         content: counterDocument(instanceId: 'cnt-1', data: ['label' => 'Votes', 'count' => 3], version: 1),
     ));
 
-    // The message's own child row holds count = 3 under space 'default'.
+    // The message's own child row holds count = 3 in the default table.
     CounterExtension::query()
         ->where('instance_id', 'cnt-1')
         ->update(['data' => ['label' => 'Votes', 'count' => 3]]);
 
-    // A HOSTILE cross-space row: SAME message_id and instance_id, but a DIFFERENT
-    // space and a different count. Under a null-space resolve it would be matched
-    // by message_id alone and clobber the read surface; FIX 3 scopes the fallback
-    // to the message's own space, so this row must NOT be merged.
-    CounterExtension::query()->create([
-        'space' => 'other',
+    // Physical storage has one row per message/node pair; a second row cannot spoof an owner.
+    expect(fn () => CounterExtension::query()->create([
         'message_id' => (string) $message->getKey(),
         'instance_id' => 'cnt-1',
         'version' => 1,
         'data' => ['label' => 'Votes', 'count' => 999],
-    ]);
+    ]))->toThrow(UniqueConstraintViolationException::class);
 
     // Build the view through its mapper — the standalone/nested
     // path that falls back to a per-message resolve through the container resolver.
@@ -669,7 +666,7 @@ it('batch-resolves a message list with one child-row query per stateful kind (no
     $queries = [];
 
     DB::listen(function ($query) use (&$queries): void {
-        if (str_contains($query->sql, CounterExtension::TABLE)) {
+        if (str_contains($query->sql, (new CounterExtension)->getTable())) {
             $queries[] = $query->sql;
         }
     });
@@ -730,13 +727,15 @@ class StatefulCrmCounterExtension extends Model
 {
     use HasChatomKey;
 
-    public const TABLE = 'crm_chat_test_counter_extensions';
+    protected $table = 'crm_chat_test_counter_extensions';
+
+    protected string $chatomSpace = 'crm';
 
     protected $guarded = [];
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->table;
     }
 
     /**

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Operations\Exceptions\ReceiptIsolationException;
@@ -11,11 +12,12 @@ use Chatom\Operations\Internal\Data\ReceiptIntent;
 use Chatom\Operations\Internal\Data\ReceiptResult;
 use Chatom\Operations\Internal\Models\IdempotencyReceipt;
 use Chatom\Operations\Internal\Services\OperationFingerprint;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Schema\Internal\Services\SchemaNames;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -42,8 +44,7 @@ function receiptIntent(string $key = 'client-1', string $body = 'same', int $ver
         : OperationFingerprint::fromDigest($version, hash('sha256', 'version-'.$version.'-'.$body));
 
     return new ReceiptIntent(
-        actorNamespace: 'user',
-        actorId: 'actor-1',
+        actor: ActorRef::of('user', 'actor-1'),
         operation: 'message.send',
         targetKey: 'channel:1',
         clientKey: $key,
@@ -66,7 +67,7 @@ function receiptRun(ReceiptIntent $intent, Closure $work, ?Space $space = null):
 
 it('stores the named receipt key on the space connection', function (): void {
     $space = receiptSpace();
-    $name = (new SpaceTablesBuilder)->receiptKeyConstraint($space);
+    $name = SchemaNames::identifier($space->table('receipts'), 'receipt_key');
     $table = $space->table('receipts');
 
     expect(Schema::hasTable($table))->toBeTrue()
@@ -129,8 +130,7 @@ it('reads the winner through the write PDO', function (): void {
 
 it('rejects an empty caller key before writing a row', function (): void {
     expect(fn () => new ReceiptIntent(
-        actorNamespace: 'user',
-        actorId: 'actor-1',
+        actor: ActorRef::of('user', 'actor-1'),
         operation: 'message.send',
         targetKey: 'channel:1',
         clientKey: '',
@@ -222,6 +222,10 @@ it('lets a fully rolled-back winner be claimed again', function (): void {
 it('rethrows another unique, foreign-key or check failure', function (string $kind): void {
     $space = receiptSpace();
 
+    if ($kind === 'check' && DB::connection()->getDriverName() === 'sqlite') {
+        $this->markTestSkipped('SQLite cannot enforce the baseline named CHECK objects.');
+    }
+
     if ($kind === 'unique') {
         Schema::create('receipt_probe_side', function ($table): void {
             $table->string('id')->primary();
@@ -231,7 +235,7 @@ it('rethrows another unique, foreign-key or check failure', function (string $ki
     if ($kind === 'fk') {
         IsolatedSpaceDatabase::register('fk_probe');
         $space = spaceRegistryFixture(app(SpaceRegistry::class), (new Space)->id('fk')->connection('fk_probe')->tablePrefix('fk_probe'))->get('fk');
-        (new SpaceTablesBuilder)->createTable(space: $space, entity: 'receipts');
+        (new SchemaFixtures)->table(space: $space, entity: 'receipts');
         Schema::connection('fk_probe')->create('receipt_probe_parent', function ($table): void {
             $table->string('id')->primary();
         });
@@ -282,26 +286,29 @@ it('rethrows another unique, foreign-key or check failure', function (string $ki
 
 it('keeps two space ids and two connections from sharing a receipt', function (): void {
     $connectionName = receiptSpace()->connectionName();
-    $alpha = spaceRegistryFixture(app(SpaceRegistry::class), (new Space)->id('alpha')->connection($connectionName))->get('alpha');
-    $beta = spaceRegistryFixture(app(SpaceRegistry::class), (new Space)->id('beta')->connection($connectionName))->get('beta');
+    $alpha = spaceRegistryFixture(app(SpaceRegistry::class), (new Space)->id('alpha')->connection($connectionName)->tablePrefix('alpha'))->get('alpha');
+    $beta = spaceRegistryFixture(app(SpaceRegistry::class), (new Space)->id('beta')->connection($connectionName)->tablePrefix('beta'))->get('beta');
+    (new SchemaFixtures)->table($alpha, 'receipts');
+    (new SchemaFixtures)->table($beta, 'receipts');
     $intent = receiptIntent('spaces');
     $ok = fn (): ReceiptCompletion => new ReceiptCompletion(outcome: ReceiptCode::Created, resourceType: 'message', resourceId: 'row');
 
     expect(receiptStore()->execute($alpha, $intent, $ok)->code)->toBe(ReceiptCode::Created)
         ->and(receiptStore()->execute($beta, $intent, $ok)->code)->toBe(ReceiptCode::Created)
-        ->and(DB::table(receiptSpace()->table('receipts'))->count())->toBe(2);
+        ->and(DB::table($alpha->table('receipts'))->count())->toBe(1)
+        ->and(DB::table($beta->table('receipts'))->count())->toBe(1);
 
     IsolatedSpaceDatabase::register('left');
     IsolatedSpaceDatabase::register('right');
     $left = materializeSpaceFixture((new Space)->id('same')->connection('left')->tablePrefix('iso_left'));
     $right = materializeSpaceFixture((new Space)->id('same')->connection('right')->tablePrefix('iso_right'));
-    $builder = new SpaceTablesBuilder;
+    $builder = new SchemaFixtures;
     spaceRegistryFixture(app(SpaceRegistry::class), $left);
     $leftConnection = app(SpaceTransactions::class)->connection($left->spaceId());
-    $builder->createTable(space: $left, entity: 'receipts');
+    $builder->table(space: $left, entity: 'receipts');
     spaceRegistryFixture(app(SpaceRegistry::class), $right);
     $rightConnection = app(SpaceTransactions::class)->connection($right->spaceId());
-    $builder->createTable(space: $right, entity: 'receipts');
+    $builder->table(space: $right, entity: 'receipts');
     $intent = receiptIntent('overlap');
     $ok = fn (): ReceiptCompletion => new ReceiptCompletion(outcome: ReceiptCode::Created, resourceType: 'message', resourceId: 'one');
 

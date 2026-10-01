@@ -159,7 +159,7 @@ it('nests own_reactions for the acting viewer on GET history', function (): void
 
     Reaction::query()->create([
         'message_id' => $message->getKey(),
-        'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
+        'user_type' => 'user', 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'emoji' => '👍',
     ]);
 
@@ -192,7 +192,7 @@ it('nests both own_reactions and poll state on the same message', function (): v
 
     Reaction::query()->create([
         'message_id' => $message->getKey(),
-        'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
+        'user_type' => 'user', 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'emoji' => '🔥',
     ]);
     vpVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: 'k1')->assertOk();
@@ -243,8 +243,8 @@ it('shows each distinct viewer ONLY their own reactions', function (): void {
     $channel = vpChannel(['717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'dc8f4435-2c64-e562-95f3-3e636b555252']);
     $message = vpPlainMessage($channel, $sender);
 
-    Reaction::query()->create(['message_id' => $message->getKey(), 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'emoji' => '👍']);
-    Reaction::query()->create(['message_id' => $message->getKey(), 'user_id' => 'dc8f4435-2c64-e562-95f3-3e636b555252', 'emoji' => '😀']);
+    Reaction::query()->create(['message_id' => $message->getKey(), 'user_type' => 'user', 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'emoji' => '👍']);
+    Reaction::query()->create(['message_id' => $message->getKey(), 'user_type' => 'user', 'user_id' => 'dc8f4435-2c64-e562-95f3-3e636b555252', 'emoji' => '😀']);
 
     $aEntry = vpEntry(vpHistory($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk(), (string) $message->getKey());
     $bEntry = vpEntry(vpHistory($channel, 'dc8f4435-2c64-e562-95f3-3e636b555252')->assertOk(), (string) $message->getKey());
@@ -309,7 +309,7 @@ it('computes viewer_state with batched queries that do not scale per message', f
     foreach (range(1, 5) as $i) {
         $instanceId = "poll-{$i}";
         $message = vpPollMessage($channel, $sender, instanceId: $instanceId);
-        Reaction::query()->create(['message_id' => $message->getKey(), 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'emoji' => '👍']);
+        Reaction::query()->create(['message_id' => $message->getKey(), 'user_type' => 'user', 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'emoji' => '👍']);
         vpVote($message, $instanceId, 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: "k-{$i}")->assertOk();
         $messages[] = $message;
     }
@@ -345,7 +345,7 @@ it('keeps the GET history query count flat as the page grows (no per-message N+1
     // Small page (2 reacted+voted poll messages).
     foreach (['s-1', 's-2'] as $i => $instanceId) {
         $m = vpPollMessage($channel, $sender, instanceId: $instanceId);
-        Reaction::query()->create(['message_id' => $m->getKey(), 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'emoji' => '👍']);
+        Reaction::query()->create(['message_id' => $m->getKey(), 'user_type' => 'user', 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'emoji' => '👍']);
         vpVote($m, $instanceId, 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: "s{$i}")->assertOk();
     }
 
@@ -354,7 +354,7 @@ it('keeps the GET history query count flat as the page grows (no per-message N+1
     // Grow the channel to a larger page (5 more poll messages, all reacted+voted).
     foreach (['b-1', 'b-2', 'b-3', 'b-4', 'b-5'] as $i => $instanceId) {
         $m = vpPollMessage($channel, $sender, instanceId: $instanceId);
-        Reaction::query()->create(['message_id' => $m->getKey(), 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'emoji' => '👍']);
+        Reaction::query()->create(['message_id' => $m->getKey(), 'user_type' => 'user', 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148', 'emoji' => '👍']);
         vpVote($m, $instanceId, 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: "b{$i}")->assertOk();
     }
 
@@ -423,7 +423,7 @@ it('shows a forum reader NO foreign viewer_state (per-distinct-viewer on the for
     // so they may view it — membership reads against the channel's space.
     ForumMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'dc131bc5-6fc2-6141-5d26-6c7270631024',
+        'user_type' => 'user', 'user_id' => 'dc131bc5-6fc2-6141-5d26-6c7270631024',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -712,7 +712,7 @@ it('carries read alongside own_reactions and poll viewer_state on the same messa
     Carbon::setTestNow();
 
     // The reader reacts and votes on the AUTHOR's poll message.
-    Reaction::query()->create(['message_id' => $message->getKey(), 'user_id' => '1de9b0a3-0075-ae8c-303e-b420c103c320', 'emoji' => '🔥']);
+    Reaction::query()->create(['message_id' => $message->getKey(), 'user_type' => 'user', 'user_id' => '1de9b0a3-0075-ae8c-303e-b420c103c320', 'emoji' => '🔥']);
     vpVote($message, 'combo-poll', 'A', '1de9b0a3-0075-ae8c-303e-b420c103c320', key: 'r1')->assertOk();
 
     // Cursor past the message so read is true.

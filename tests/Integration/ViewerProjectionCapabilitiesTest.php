@@ -86,13 +86,13 @@ function vpcChannel(array $roles): Channel
 
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => $ids[0] ?? 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
+        'created_by_type' => 'user', 'created_by_id' => $ids[0] ?? 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 
     foreach ($roles as $userId => $role) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_id' => $userId,
+            'user_type' => 'user', 'user_id' => $userId,
             'channel_role' => $role,
             'joined_at' => now(),
             'notifications' => true,
@@ -359,7 +359,7 @@ it('carries capabilities alongside read, own_reactions and poll viewer_state on 
     Carbon::setTestNow();
 
     // The reader reacts and votes on the AUTHOR's poll message, and reads past it.
-    Reaction::query()->create(['message_id' => $message->getKey(), 'user_id' => '1de9b0a3-0075-ae8c-303e-b420c103c320', 'emoji' => '🔥']);
+    Reaction::query()->create(['message_id' => $message->getKey(), 'user_type' => 'user', 'user_id' => '1de9b0a3-0075-ae8c-303e-b420c103c320', 'emoji' => '🔥']);
     vpVote($message, 'combo-poll', 'A', '1de9b0a3-0075-ae8c-303e-b420c103c320', key: 'r1')->assertOk();
     vpSetCursor($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', $t1->copy()->addMinute());
 

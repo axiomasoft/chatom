@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Actions;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
@@ -48,7 +49,7 @@ final readonly class FlagPostAction
         $this->assertBelongsToTopic($command);
 
         $messageId = (string) $command->message->getKey();
-        $flaggerId = (string) $command->flagger->getChatomId();
+        $flaggerId = app(ActorDirectory::class)->refOf($command->flagger);
 
         $space = app(SpaceDefinitions::class)->get(SpaceId::from($this->forumSettings->space));
 

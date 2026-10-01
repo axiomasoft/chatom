@@ -52,14 +52,14 @@ function repairMessagingChannel(array $memberIds): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => $memberIds[0],
+        'created_by_type' => 'user', 'created_by_id' => $memberIds[0],
         'member_count' => count($memberIds),
     ]);
 
     foreach ($memberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_id' => $userId,
+            'user_type' => 'user', 'user_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -127,7 +127,7 @@ it('applies member_count from live seats and catches up after a concurrent join'
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $late,
+        'user_type' => 'user', 'user_id' => $late,
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -196,7 +196,7 @@ it('rebuilds reaction, activity, unread and public-read without moving the mark'
     $channel = repairMessagingChannel([$reader, $sender]);
     $message = Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => $sender,
+        'sender_type' => 'user', 'sender_id' => $sender,
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => 'hello',
@@ -207,7 +207,7 @@ it('rebuilds reaction, activity, unread and public-read without moving the mark'
     ]);
     Reaction::query()->create([
         'message_id' => $message->getKey(),
-        'user_id' => $reader,
+        'user_type' => 'user', 'user_id' => $reader,
         'emoji' => '👍',
     ]);
     DB::table('chatom_channels')->where('id', $channel->getKey())->update([

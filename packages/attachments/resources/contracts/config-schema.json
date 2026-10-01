@@ -47,14 +47,6 @@
             "doc": ""
         },
         {
-            "path": "chatom-attachments.table_names",
-            "type": "map<string,string>",
-            "default": {
-                "attachments": "chatom_attachments"
-            },
-            "doc": ""
-        },
-        {
             "path": "chatom-attachments.unsafe_unbounded",
             "type": "bool",
             "default": false,

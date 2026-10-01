@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Pins\Internal\Views;
 
-use Chatom\Actors\Internal\Services\ActorRefs;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageView;
@@ -18,7 +18,6 @@ use DateTimeInterface;
 final readonly class PinViewMapper
 {
     public function __construct(
-        private ActorRefs $actors,
         private MessageViewMapper $messages,
         private ScopeResolver $scopes,
     ) {}
@@ -31,7 +30,7 @@ final readonly class PinViewMapper
             id: (string) $pin->getKey(),
             channel: ChannelId::from($pin->getAttribute('channel_id')),
             message: MessageId::from($pin->getAttribute('message_id')),
-            pinnedBy: $this->actors->fromStoredId($pin->getAttribute('pinned_by')),
+            pinnedBy: ActorRef::of($pin->getAttribute('pinned_by_type'), $pin->getAttribute('pinned_by_id')),
             pinnedAt: $pinnedAt instanceof DateTimeInterface
                 ? DateTimeImmutable::createFromInterface($pinnedAt)
                 : new DateTimeImmutable('@0'),

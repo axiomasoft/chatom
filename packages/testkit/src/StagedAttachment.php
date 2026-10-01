@@ -25,7 +25,7 @@ final class StagedAttachment
         $row = $class::query()->create([
             'message_id' => null,
             'channel_id' => (string) $channel->getKey(),
-            'actor_namespace' => $identity->type,
+            'actor_type' => $identity->type,
             'actor_id' => $identity->id,
             'state' => MediaState::Validated,
             'storage_key' => $data->url,

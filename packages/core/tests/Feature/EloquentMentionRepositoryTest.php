@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Carbon\CarbonInterface;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Mentions\Internal\Contracts\MentionRepository;
@@ -30,7 +31,7 @@ function mentionRepoChannel(): Channel
 {
     return Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
+        'created_by_type' => 'user', 'created_by_id' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 }
 
@@ -38,7 +39,7 @@ function mentionRepoMessage(Channel $channel, string $body = 'mentioning body'):
 {
     return Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => '40e4f843-43db-52b4-6146-28f98abcc391',
+        'sender_type' => 'user', 'sender_id' => '40e4f843-43db-52b4-6146-28f98abcc391',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => $body,
@@ -49,7 +50,7 @@ function mentionRepoRow(Message $message, string|int $userId, ?CarbonInterface $
 {
     return Mention::query()->create([
         'message_id' => $message->getKey(),
-        'user_id' => $userId,
+        'user_type' => 'user', 'user_id' => $userId,
         'created_at' => $at ?? now(),
     ]);
 }
@@ -64,7 +65,7 @@ it('returns only the given user mentions', function (): void {
     $mine = mentionRepoRow(mentionRepoMessage($channel), 'd6d77053-92bc-7af6-3332-8bea8c4c6904');
     mentionRepoRow(mentionRepoMessage($channel), '3d58ce20-fe80-2793-e0b2-21905baa60b3');
 
-    $page = mentionRepo()->forUser(userId: 'd6d77053-92bc-7af6-3332-8bea8c4c6904');
+    $page = mentionRepo()->forUser(userId: ActorRef::of('user', 'd6d77053-92bc-7af6-3332-8bea8c4c6904'));
 
     expect($page)->toBeInstanceOf(CursorPaginator::class)
         ->and($page->pluck('id')->all())->toBe([$mine->getKey()]);
@@ -80,7 +81,7 @@ it('orders the mentions newest first by created_at', function (): void {
     $older = mentionRepoRow(mentionRepoMessage($channel), 'd6d77053-92bc-7af6-3332-8bea8c4c6904', now()->subMinutes(10));
     $newer = mentionRepoRow(mentionRepoMessage($channel), 'd6d77053-92bc-7af6-3332-8bea8c4c6904', now());
 
-    $page = mentionRepo()->forUser(userId: 'd6d77053-92bc-7af6-3332-8bea8c4c6904');
+    $page = mentionRepo()->forUser(userId: ActorRef::of('user', 'd6d77053-92bc-7af6-3332-8bea8c4c6904'));
 
     expect($page->pluck('id')->all())->toBe([$newer->getKey(), $older->getKey()]);
 });
@@ -94,7 +95,7 @@ it('eager-loads the mentioning message', function (): void {
     $message = mentionRepoMessage($channel, 'eager body');
     mentionRepoRow($message, 'd6d77053-92bc-7af6-3332-8bea8c4c6904');
 
-    $page = mentionRepo()->forUser(userId: 'd6d77053-92bc-7af6-3332-8bea8c4c6904');
+    $page = mentionRepo()->forUser(userId: ActorRef::of('user', 'd6d77053-92bc-7af6-3332-8bea8c4c6904'));
 
     /** @var Mention $first */
     $first = $page->first();
@@ -115,7 +116,7 @@ it('cursor-paginates the mentions with the requested limit', function (): void {
         mentionRepoRow(mentionRepoMessage($channel), 'd6d77053-92bc-7af6-3332-8bea8c4c6904', now()->subSeconds(60 - $i));
     }
 
-    $page = mentionRepo()->forUser(userId: 'd6d77053-92bc-7af6-3332-8bea8c4c6904', limit: 2);
+    $page = mentionRepo()->forUser(userId: ActorRef::of('user', 'd6d77053-92bc-7af6-3332-8bea8c4c6904'), limit: 2);
 
     expect($page->perPage())->toBe(2)
         ->and($page->count())->toBe(2)
@@ -130,9 +131,9 @@ it('walks to the next page via the encoded cursor without overlap', function ():
         mentionRepoRow(mentionRepoMessage($channel), 'd6d77053-92bc-7af6-3332-8bea8c4c6904', now()->subSeconds(60 - $i));
     }
 
-    $first = mentionRepo()->forUser(userId: 'd6d77053-92bc-7af6-3332-8bea8c4c6904', limit: 2);
+    $first = mentionRepo()->forUser(userId: ActorRef::of('user', 'd6d77053-92bc-7af6-3332-8bea8c4c6904'), limit: 2);
     $second = mentionRepo()->forUser(
-        userId: 'd6d77053-92bc-7af6-3332-8bea8c4c6904',
+        userId: ActorRef::of('user', 'd6d77053-92bc-7af6-3332-8bea8c4c6904'),
         cursor: $first->nextCursor()?->encode(),
         limit: 2,
     );
@@ -159,7 +160,7 @@ it('clamps the per-page limit to the configured maximum', function (): void {
     }
 
     // Ask for more than the configured maximum; the repository clamps to 3.
-    $page = mentionRepo()->forUser(userId: 'd6d77053-92bc-7af6-3332-8bea8c4c6904', limit: 50);
+    $page = mentionRepo()->forUser(userId: ActorRef::of('user', 'd6d77053-92bc-7af6-3332-8bea8c4c6904'), limit: 50);
 
     expect($page->perPage())->toBe(3)
         ->and($page->count())->toBe(3);

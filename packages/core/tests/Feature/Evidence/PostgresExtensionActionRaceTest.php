@@ -7,7 +7,6 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Actors\TestActor;
@@ -16,6 +15,7 @@ use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -185,9 +185,9 @@ function seedExtensionRace(): array
 
     $space = (new Space)->id('default')->connection('extension_race');
     $space = spaceRegistryFixture(app(SpaceRegistry::class), $space)->get($space->getId());
-    $builder = new SpaceTablesBuilder;
-    $builder->createAll($space);
-    $builder->createExtensionTable($space, CounterExtension::TABLE);
+    $builder = new SchemaFixtures;
+    $builder->migrate($space);
+    CounterExtensionFixture::migrate($space);
     Schema::connection('extension_race')->create('message_race_gate', function (Blueprint $table): void {
         $table->integer('id')->primary();
     });
@@ -197,14 +197,14 @@ function seedExtensionRace(): array
     $race->table('chatom_channels')->insert([
         'id' => $channelId,
         'type' => 'messaging',
-        'created_by' => $senderId,
+        'created_by_type' => 'user', 'created_by_id' => $senderId,
         'created_at' => $now,
         'updated_at' => $now,
     ]);
     $race->table('chatom_members')->insert([
         'id' => 'd46304e6-b54e-47f0-ba31-897fcb5d783a',
         'channel_id' => $channelId,
-        'user_id' => $senderId,
+        'user_type' => 'user', 'user_id' => $senderId,
         'channel_role' => 'member',
         'joined_at' => $now,
         'notifications' => true,
@@ -213,12 +213,11 @@ function seedExtensionRace(): array
     ]);
     $race->table('chatom_messages')->insert([
         'id' => $messageId,
-        'space' => 'default',
         'channel_id' => $channelId,
         'position' => 1,
         'position_source' => 'commit',
         'revision' => 1,
-        'sender_id' => $senderId,
+        'sender_type' => 'user', 'sender_id' => $senderId,
         'type' => 'regular',
         'content' => json_encode([
             'type' => 'doc',
@@ -239,9 +238,8 @@ function seedExtensionRace(): array
         'created_at' => $now,
         'updated_at' => $now,
     ]);
-    $race->table(CounterExtension::TABLE)->insert([
+    $race->table((new CounterExtension)->getTable())->insert([
         'id' => 'e46304e6-b54e-47f0-ba31-897fcb5d783a',
-        'space' => 'default',
         'instance_id' => 'cnt-race',
         'message_id' => $messageId,
         'version' => 1,
@@ -329,7 +327,7 @@ function decodeExtensionActionActor(Process $process): array
 
 function extensionRaceCount(Connection $race): int
 {
-    $data = $race->table(CounterExtension::TABLE)->value('data');
+    $data = $race->table((new CounterExtension)->getTable())->value('data');
 
     if (is_string($data)) {
         $data = json_decode($data, true);

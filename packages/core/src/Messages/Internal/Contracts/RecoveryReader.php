@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Contracts;
 
+use Chatom\Actors\Data\ActorRef;
+
 /**
  * Current-rights read of one channel scope on the space connection.
  * History pagination, the private read mark, and the recovery checkpoint
@@ -30,5 +32,5 @@ interface RecoveryReader
     /**
      * @return RecoveryRead
      */
-    public function read(string $spaceId, string $channelId, string $actorId, int $messageLimit): array;
+    public function read(string $spaceId, string $channelId, ActorRef $actorId, int $messageLimit): array;
 }

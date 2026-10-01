@@ -17,9 +17,14 @@ trait UsesForumSpace
         return $this->forumSpace()?->connectionName() ?? parent::getConnectionName();
     }
 
+    protected function chatomSpaceName(): string
+    {
+        return app(ForumSettings::class)->space;
+    }
+
     protected function chatomIdStrategyKey(): string
     {
-        return $this->forumSpace()?->idStrategyKey() ?? app(IdStrategySettings::class)->default;
+        return $this->forumSpace()?->idStrategyKey() ?? app(IdStrategySettings::class)->default->value;
     }
 
     private function forumSpace(): ?Space

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Events\ChannelCreated;
 use Chatom\Channels\Exceptions\DirectChannelsUnsupportedException;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
@@ -95,7 +96,7 @@ function registerBigintSpace(string $id = 'bigint-space', string $strategy = 'bi
 // ---------------------------------------------------------------------------
 
 it('soft-deletes via delete(): trashed() true, deleted_at set, default scope hides, withTrashed finds', function (): void {
-    $channel = unit9bService()->create(new CreateChannelInput(type: 'messaging', createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
+    $channel = unit9bService()->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49')));
     $id = $channel->getKey();
 
     unit9bService()->delete($channel, unit9bActor((string) $channel->created_by), (int) $channel->revision);
@@ -116,7 +117,7 @@ it('soft-deletes via delete(): trashed() true, deleted_at set, default scope hid
 });
 
 it('restores a soft-deleted channel back into the default scope', function (): void {
-    $channel = unit9bService()->create(new CreateChannelInput(type: 'messaging', createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
+    $channel = unit9bService()->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49')));
     $id = $channel->getKey();
 
     unit9bService()->delete($channel, unit9bActor((string) $channel->created_by), (int) $channel->revision);
@@ -138,7 +139,7 @@ it('restores a soft-deleted channel back into the default scope', function (): v
 // ---------------------------------------------------------------------------
 
 it('seeds last_message_at on create so a message-less channel has a non-null cursor key', function (): void {
-    $channel = unit9bService()->create(new CreateChannelInput(type: 'messaging', createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
+    $channel = unit9bService()->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49')));
 
     // No message has ever landed, yet the order-key is populated by the repository.
     expect($channel->last_message_at)->not->toBeNull()
@@ -153,7 +154,7 @@ it('cursor-paginates message-less channels created via the service without an il
     foreach (range(1, 3) as $i) {
         unit9bService()->create(new CreateChannelInput(
             type: 'messaging',
-            createdBy: '4b2a1529-867b-8d69-7685-b1722ccd0149',
+            createdBy: ActorRef::of('user', '4b2a1529-867b-8d69-7685-b1722ccd0149'),
             name: "channel {$i}",
         ));
     }
@@ -184,7 +185,7 @@ it('cursor-paginates message-less channels created via the service without an il
 it('lists a single message-less channel on its own (degenerate cursor page)', function (): void {
     $actor = unit9bActor('5653c6b1-f518-52a6-351e-c69c8452abc6');
 
-    unit9bService()->create(new CreateChannelInput(type: 'messaging', createdBy: '5653c6b1-f518-52a6-351e-c69c8452abc6'));
+    unit9bService()->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', '5653c6b1-f518-52a6-351e-c69c8452abc6')));
 
     $page = unit9bService()->query($actor, new QueryChannelsInput(limit: 50));
 
@@ -208,7 +209,7 @@ it('reports a failing ChannelCreated listener and returns the committed channel'
 
     $channel = unit9bService()->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+        createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'),
     ));
     expect($channel->exists)->toBeTrue()
         ->and(Channel::query()->count())->toBe(1)
@@ -263,8 +264,8 @@ it('allows direct() on the default uuid7 space and yields exactly one channel', 
 it('counts the creator plus the seated roster in member_count on create', function (): void {
     $channel = unit9bService()->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
-        memberIds: ['dc8f4435-2c64-e562-95f3-3e636b555252', '87d7fb39-42de-bc5c-1a11-682f600495ee'],
+        createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'),
+        memberIds: [ActorRef::of('user', 'dc8f4435-2c64-e562-95f3-3e636b555252'), ActorRef::of('user', '87d7fb39-42de-bc5c-1a11-682f600495ee')],
     ));
 
     // creator (Owner) + two roster members = 3.
@@ -274,8 +275,8 @@ it('counts the creator plus the seated roster in member_count on create', functi
 it('does not double-count the creator in member_count when they appear in memberIds', function (): void {
     $channel = unit9bService()->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
-        memberIds: ['7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49', 'dc8f4435-2c64-e562-95f3-3e636b555252'],
+        createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'),
+        memberIds: [ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'), ActorRef::of('user', 'dc8f4435-2c64-e562-95f3-3e636b555252')],
     ));
 
     // creator deduplicated against the roster = 2 distinct active members.
@@ -283,7 +284,7 @@ it('does not double-count the creator in member_count when they appear in member
 });
 
 it('increments member_count by one when a new member is added', function (): void {
-    $channel = unit9bService()->create(new CreateChannelInput(type: 'messaging', createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'));
+    $channel = unit9bService()->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49')));
 
     expect($channel->fresh()->member_count)->toBe(1);
 
@@ -300,8 +301,8 @@ it('increments member_count by one when a new member is added', function (): voi
 it('decrements member_count by one when an active member is removed', function (): void {
     $channel = unit9bService()->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
-        memberIds: ['e5298c13-f338-1611-1854-672becf3331d'],
+        createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'),
+        memberIds: [ActorRef::of('user', 'e5298c13-f338-1611-1854-672becf3331d')],
     ));
 
     expect($channel->fresh()->member_count)->toBe(2);
@@ -314,8 +315,8 @@ it('decrements member_count by one when an active member is removed', function (
 it('leaves member_count unchanged when an active member only changes role via updateRole', function (): void {
     $channel = unit9bService()->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
-        memberIds: ['af37d08a-e228-a87d-c6b2-65fd1019c97d'],
+        createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'),
+        memberIds: [ActorRef::of('user', 'af37d08a-e228-a87d-c6b2-65fd1019c97d')],
     ));
 
     expect($channel->fresh()->member_count)->toBe(2);
@@ -338,8 +339,8 @@ it('leaves member_count unchanged when an active member only changes role via up
 it('re-increments member_count when a previously-removed member rejoins', function (): void {
     $channel = unit9bService()->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
-        memberIds: ['ffa6ba74-2986-a942-06bc-13095549cc31'],
+        createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'),
+        memberIds: [ActorRef::of('user', 'ffa6ba74-2986-a942-06bc-13095549cc31')],
     ));
 
     expect($channel->fresh()->member_count)->toBe(2);
@@ -360,8 +361,8 @@ it('re-increments member_count when a previously-removed member rejoins', functi
 it('clamps member_count at zero: a double remove never drives it negative', function (): void {
     $channel = unit9bService()->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
-        memberIds: ['e5298c13-f338-1611-1854-672becf3331d'],
+        createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'),
+        memberIds: [ActorRef::of('user', 'e5298c13-f338-1611-1854-672becf3331d')],
     ));
 
     unit9bService()->removeMember($channel, unit9bActor('e5298c13-f338-1611-1854-672becf3331d'));

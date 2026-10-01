@@ -6,7 +6,6 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMessage;
-use Chatom\Forum\Internal\Schema\ForumIntegritySchema;
 use Chatom\Forum\Moderation\Internal\Actions\HidePostAction;
 use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
@@ -41,8 +40,8 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
 
     $space = app(SpaceRegistry::class)->get('forum');
     expect($space->connectionName())->toBe('forum_testing')
-        ->and(Schema::connection('forum_testing')->hasTable(ForumTopic::TABLE))->toBeTrue()
-        ->and(Schema::connection('testing')->hasTable(ForumTopic::TABLE))->toBeFalse();
+        ->and(Schema::connection('forum_testing')->hasTable((new ForumTopic)->getTable()))->toBeTrue()
+        ->and(Schema::connection('testing')->hasTable((new ForumTopic)->getTable()))->toBeFalse();
 
     $actor = new class implements Actor
     {
@@ -64,18 +63,18 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
 
     $channel = ForumChannel::query()->create([
         'type' => 'forum_topic',
-        'created_by' => $actor->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => $actor->getChatomId(),
     ]);
     ForumMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $actor->getChatomId(),
+        'user_type' => 'user', 'user_id' => $actor->getChatomId(),
         'channel_role' => MemberRole::Moderator,
         'joined_at' => now(),
         'notifications' => true,
     ]);
     $message = ForumMessage::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => $actor->getChatomId(),
+        'sender_type' => 'user', 'sender_id' => $actor->getChatomId(),
         'type' => 'regular',
         'status' => 'sent',
         'body' => 'named connection post',
@@ -108,7 +107,7 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
     config()->set('database.connections.forum_competitor', config('database.connections.forum_testing'));
     $competitor = DB::connection('forum_competitor');
     $competitor->beginTransaction();
-    $competitor->table(ForumMessageVoteStat::TABLE)
+    $competitor->table((new ForumMessageVoteStat)->getTable())
         ->where('message_id', $message->getKey())
         ->lockForUpdate()
         ->first();
@@ -140,13 +139,13 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
         ->and($readState->latestPostNumber((string) $channel->getKey()))->toBe(1)
         ->and($signal[(string) $channel->getKey()]->voteScore)->toBe(-1);
     app(ForumTaxonomyGraph::class)->assertParent(
-        ForumCategory::TABLE,
+        (new ForumCategory)->getTable(),
         null,
         '62f815a4-1d74-4b62-aaf8-105f1746a3be',
     );
 
     $competitor->beginTransaction();
-    $competitor->table(ForumTopic::TABLE)
+    $competitor->table((new ForumTopic)->getTable())
         ->where('channel_id', $channel->getKey())
         ->lockForUpdate()
         ->first();
@@ -217,11 +216,6 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
     expect(ForumModerationAction::query()->count())->toBe(1)
         ->and(ForumMessage::query()->findOrFail($message->getKey())->getRawOriginal('status'))->toBe('hidden');
 
-    $integrity = new ForumIntegritySchema;
-    $integrity->revert($space);
-    expect(Schema::connection('forum_testing')->hasColumn(ForumTopic::TABLE, 'hot_rank_key'))->toBeFalse();
-
-    $integrity->apply($space);
     $topic = ForumTopic::query()->findOrFail($channel->getKey());
     expect($topic->hot_rank_key)->toBe(ForumRankKey::fromFloat(12.5))
         ->and($topic->top_rank_key)->toBe(ForumRankKey::fromFloat(3.25))

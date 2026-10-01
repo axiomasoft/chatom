@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Mentions\Internal\Persistence;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
@@ -34,7 +35,7 @@ final readonly class EloquentMentionRepository implements MentionRepository
             $model->newQuery()->firstOrCreate(
                 attributes: [
                     'message_id' => $messageId,
-                    'user_id' => $userId,
+                    'user_type' => $userId->type, 'user_id' => $userId->id,
                 ],
                 values: [
                     'created_at' => now(),
@@ -44,7 +45,7 @@ final readonly class EloquentMentionRepository implements MentionRepository
     }
 
     public function forUser(
-        string|int $userId,
+        ActorRef $userId,
         ?string $cursor = null,
         int $limit = 50,
         ?string $space = null,
@@ -54,7 +55,7 @@ final readonly class EloquentMentionRepository implements MentionRepository
         $model = $this->query(space: $space);
 
         return $model->newQuery()
-            ->where('user_id', $userId)
+            ->where('user_type', $userId->type)->where('user_id', $userId->id)
             ->with('message')
             ->latest('created_at')
             ->orderByDesc($model->getKeyName())

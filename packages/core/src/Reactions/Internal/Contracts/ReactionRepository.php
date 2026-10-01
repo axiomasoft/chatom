@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Reactions\Internal\Contracts;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Reactions\Internal\Data\ReactionTransitionContext;
 use Chatom\Reactions\Internal\Data\ReactionTransitionResult;
 use Chatom\Reactions\Models\Reaction;
@@ -22,7 +23,7 @@ interface ReactionRepository
     public function lockReactionTransition(
         string $channelId,
         string $messageId,
-        string|int $userId,
+        ActorRef $userId,
         string $emoji,
         ?string $space = null,
     ): ReactionTransitionContext;
@@ -46,12 +47,12 @@ interface ReactionRepository
     /**
      * @deprecated Prefer {@see transitionReactionAdd()} under {@see lockReactionTransition()}.
      */
-    public function add(string $messageId, string|int $userId, string $emoji, ?string $space = null): Reaction;
+    public function add(string $messageId, ActorRef $userId, string $emoji, ?string $space = null): Reaction;
 
     /**
      * @deprecated Prefer {@see transitionReactionRemove()} under {@see lockReactionTransition()}.
      */
-    public function remove(string $messageId, string|int $userId, string $emoji, ?string $space = null): bool;
+    public function remove(string $messageId, ActorRef $userId, string $emoji, ?string $space = null): bool;
 
     /**
      * Every reaction on a message.
@@ -78,5 +79,5 @@ interface ReactionRepository
      * @param  array<int, string>  $messageIds
      * @return array<string, array<int, string>>
      */
-    public function ownReactionsForViewer(array $messageIds, string|int $userId, ?string $space = null): array;
+    public function ownReactionsForViewer(array $messageIds, ActorRef $userId, ?string $space = null): array;
 }

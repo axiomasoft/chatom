@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\ReadState\Internal\Persistence;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
@@ -122,11 +123,11 @@ final readonly class ForumReadStateReadRepository
      * @param  array<int, string>  $channelIds
      * @return array<string, int> channel id => last_seen_post_number
      */
-    public function watermarksFor(string $memberId, array $channelIds): array
+    public function watermarksFor(ActorRef $memberId, array $channelIds): array
     {
         $channelIds = $this->normalizeIds($channelIds);
 
-        if ($channelIds === [] || $memberId === '') {
+        if ($channelIds === [] || $memberId->id === '') {
             return [];
         }
 
@@ -153,11 +154,11 @@ final readonly class ForumReadStateReadRepository
      * @param  array<int, string>  $channelIds
      * @return array<string, bool> channel id => true
      */
-    public function mutedTopicChannelIds(string $memberId, array $channelIds): array
+    public function mutedTopicChannelIds(ActorRef $memberId, array $channelIds): array
     {
         $channelIds = $this->normalizeIds($channelIds);
 
-        if ($channelIds === [] || $memberId === '') {
+        if ($channelIds === [] || $memberId->id === '') {
             return [];
         }
 

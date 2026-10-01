@@ -23,7 +23,7 @@ use Illuminate\Support\Str;
  * write runs inside the send pipeline's surrounding transaction.
  *
  * Attachments are keyed by message_id alone: the attachments table is per-space
- * (SpaceTablesBuilder creates it under the space's own table map) and carries no
+ * (the component baseline creates it under the space's own table map) and carries no
  * space discriminator column — the space is encoded in the physical table, exactly
  * like messages and channels.
  */
@@ -76,7 +76,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
 
             if (! $staged instanceof Attachment
                 || $staged->channel_id !== $channelId
-                || $staged->actor_namespace !== $identity->type
+                || $staged->actor_type !== $identity->type
                 || $staged->actor_id !== $identity->id
                 || $staged->type !== $attachment->type
                 || $staged->size_bytes !== $attachment->sizeBytes

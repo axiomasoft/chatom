@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Reactions\Internal\Data;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
@@ -19,7 +20,7 @@ final readonly class ReactionTransitionContext
         public ?ChannelMember $member,
         public ?Message $message,
         public ?Reaction $reaction,
-        public string|int $userId,
+        public ActorRef $userId,
         public string $emoji,
         public ?string $space,
     ) {}

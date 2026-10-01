@@ -127,13 +127,13 @@ function fixChannel(array $memberIds = ['717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
 {
     $channel = Channel::query()->create([
         'type' => $type,
-        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
+        'created_by_type' => 'user', 'created_by_id' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 
     foreach ($memberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_id' => $userId,
+            'user_type' => 'user', 'user_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -330,7 +330,7 @@ it('returns a uniform 403 for a MEMBER WITHOUT the interact grant on a real inst
     $channel->forceFill(['type' => 'no-interact'])->save();
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => '95cf9869-b2e0-edff-f0ba-fb4ffea27a70',
+        'user_type' => 'user', 'user_id' => '95cf9869-b2e0-edff-f0ba-fb4ffea27a70',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -355,7 +355,7 @@ it('returns a uniform 403 for a MUTED member on a real instance', function (): v
     // 'fc9314d4-d3b1-08a4-012b-70b19f965d6a' holds the grant but is muted into the future.
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'fc9314d4-d3b1-08a4-012b-70b19f965d6a',
+        'user_type' => 'user', 'user_id' => 'fc9314d4-d3b1-08a4-012b-70b19f965d6a',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

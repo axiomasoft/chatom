@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Messages;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Attributes\Spi;
 use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Channels\Enums\ChannelAction;
@@ -82,7 +84,7 @@ final readonly class ViewerProjection
             return [];
         }
 
-        $viewerId = (string) $viewer->getChatomId();
+        $viewerId = app(ActorDirectory::class)->refOf($viewer);
         $messageIds = array_keys($messages);
 
         $ownReactions = $this->reactions()->ownReactionsForViewer(
@@ -130,7 +132,7 @@ final readonly class ViewerProjection
      * memberOf() lookup (O(1) in page size); null for a standalone-resource path
      * (channelId === null) or a non-member.
      */
-    private function resolveMember(string $viewerId, ?string $space, ?string $channelId): ?ChannelMember
+    private function resolveMember(ActorRef $viewerId, ?string $space, ?string $channelId): ?ChannelMember
     {
         if ($channelId === null) {
             return null;
@@ -165,7 +167,7 @@ final readonly class ViewerProjection
      * @param  array<string, Message>  $messages
      * @return array<string, bool> message id => read
      */
-    private function loadReadState(array $messages, string $viewerId, ?string $space, ?ChannelMember $member): array
+    private function loadReadState(array $messages, ActorRef $viewerId, ?string $space, ?ChannelMember $member): array
     {
         if (! $member instanceof ChannelMember) {
             return [];
@@ -177,7 +179,7 @@ final readonly class ViewerProjection
         $readState = [];
 
         foreach ($messages as $messageId => $message) {
-            if ((string) $message->getAttribute('sender_id') === $viewerId) {
+            if (ActorRef::of((string) $message->getAttribute('sender_type'), (string) $message->getAttribute('sender_id'))->equals($viewerId)) {
                 continue;
             }
 
@@ -233,7 +235,7 @@ final readonly class ViewerProjection
      */
     private function loadCapabilities(
         array $messages,
-        string $viewerId,
+        ActorRef $viewerId,
         ?string $space,
         ?string $channelId,
         ?ChannelMember $member,
@@ -253,7 +255,7 @@ final readonly class ViewerProjection
         $capabilities = [];
 
         foreach ($messages as $messageId => $message) {
-            $owns = (string) $message->getAttribute('sender_id') === $viewerId;
+            $owns = ActorRef::of((string) $message->getAttribute('sender_type'), (string) $message->getAttribute('sender_id'))->equals($viewerId);
 
             // Mirrors MessagePolicy::update(): edit requires ownership AND the
             // EditOwnMessage grant for the member's role.
@@ -287,7 +289,7 @@ final readonly class ViewerProjection
      * @param  array<string, Message>  $messages
      * @return array{nodes: array<string, array<int, array{slug: string, instanceId: string}>>, projections: array<string, array<string, array<string, array<string, mixed>>>>}
      */
-    private function projectExtensions(array $messages, string $viewerId): array
+    private function projectExtensions(array $messages, ActorRef $viewerId): array
     {
         [$nodesByMessage, $pairsByKind] = $this->collectExtensionNodes(messages: $messages);
 
@@ -301,8 +303,8 @@ final readonly class ViewerProjection
             }
 
             $projections[$slug] = $handler->projectForViewer(
-                viewerId: $viewerId,
-                instances: $pairs,
+                viewerId: $viewerId->id,
+                instances: array_map(static fn (array $pair): array => [...$pair, 'actorType' => $viewerId->type], $pairs),
             );
         }
 
@@ -316,7 +318,7 @@ final readonly class ViewerProjection
      * node instance_id is unique only within its message). One pass, no per-node query.
      *
      * @param  array<string, Message>  $messages
-     * @return array{0: array<string, array<int, array{slug: string, instanceId: string}>>, 1: array<string, array<int, array{messageId: string, instanceId: string}>>}
+     * @return array{0: array<string, array<int, array{slug: string, instanceId: string}>>, 1: array<string, array<int, array{messageId: string, instanceId: string, space: string}>>}
      */
     private function collectExtensionNodes(array $messages): array
     {
@@ -339,7 +341,7 @@ final readonly class ViewerProjection
                 }
 
                 $nodesByMessage[$messageId][] = ['slug' => $slug, 'instanceId' => $instanceId];
-                $pairsByKind[$slug][] = ['messageId' => (string) $messageId, 'instanceId' => $instanceId];
+                $pairsByKind[$slug][] = ['messageId' => (string) $messageId, 'instanceId' => $instanceId, 'space' => $message->chatomSpaceId()];
             }
         }
 

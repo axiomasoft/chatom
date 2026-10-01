@@ -52,7 +52,7 @@ it('marks Pending and Hidden as hidden-from-stream and the rest as visible', fun
 it('persists a message under the Hidden gate status without altering the default', function (): void {
     $channel = Channel::query()->create([
         'type' => 'forum_topic',
-        'created_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'created_by_type' => 'user', 'created_by_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
     ]);
 
     // A visible message keeps the Sent default.
@@ -61,7 +61,7 @@ it('persists a message under the Hidden gate status without altering the default
         'position' => 1,
         'position_source' => 'backfill',
         'revision' => 1,
-        'sender_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'sender_type' => 'user', 'sender_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
     ]);
@@ -72,7 +72,7 @@ it('persists a message under the Hidden gate status without altering the default
         'position' => 2,
         'position_source' => 'backfill',
         'revision' => 1,
-        'sender_id' => '2a2a6eea-b75d-a7e4-9511-6eed614c74c9',
+        'sender_type' => 'user', 'sender_id' => '2a2a6eea-b75d-a7e4-9511-6eed614c74c9',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Hidden,
     ]);

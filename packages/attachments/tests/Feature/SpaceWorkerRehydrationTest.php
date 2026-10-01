@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Internal\Http\Middleware\ResolveChatomUser;
 use Chatom\Authorization\Internal\Jobs\ReauthorizeScopedWork;
 use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
@@ -15,7 +16,6 @@ use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Exceptions\StaleScopeException;
 use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Internal\Data\RestoredScope;
@@ -26,6 +26,7 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 
@@ -97,12 +98,12 @@ function scopeWorkDefaultChannel(string|int $actorId): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => (string) $actorId,
+        'created_by_type' => 'user', 'created_by_id' => (string) $actorId,
     ]);
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $actorId,
+        'user_type' => 'user', 'user_id' => $actorId,
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -117,7 +118,7 @@ it('rehydrates serialized scope from ids and the definition digest', function ()
     $scopes = app(ScopeResolver::class);
     $identity = $scopes->identity(
         spaceId: 'default',
-        actorId: $actorId,
+        actorId: ActorRef::of('user', $actorId),
         channelId: (string) $channel->getKey(),
     );
 
@@ -133,7 +134,7 @@ it('rehydrates serialized scope from ids and the definition digest', function ()
 it('fails closed when the serialized digest does not match', function (): void {
     $payload = app(ScopeResolver::class)->identity(
         spaceId: 'default',
-        actorId: 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa',
+        actorId: ActorRef::of('user', 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa'),
     )->toArray();
     $payload['definition_digest'] = 'deadbeef';
 
@@ -149,7 +150,7 @@ it('fails closed when serialized scope is missing required fields', function ():
 it('fails closed when the serialized actor cannot be resolved', function (): void {
     $identity = app(ScopeResolver::class)->identity(
         spaceId: 'default',
-        actorId: 'missing-actor',
+        actorId: ActorRef::of('user', 'missing-actor'),
     );
 
     expect(fn () => app(ScopeRehydrator::class)->restore($identity))
@@ -161,7 +162,7 @@ it('re-authorizes a job against the reloaded channel', function (): void {
     $channel = scopeWorkDefaultChannel($actorId);
     $identity = app(ScopeResolver::class)->identity(
         spaceId: 'default',
-        actorId: $actorId,
+        actorId: ActorRef::of('user', $actorId),
         channelId: (string) $channel->getKey(),
     );
 
@@ -177,7 +178,7 @@ it('403s a job whose reloaded actor is not a member', function (): void {
     $channel = scopeWorkDefaultChannel($owner);
     $identity = app(ScopeResolver::class)->identity(
         spaceId: 'default',
-        actorId: $outsider,
+        actorId: ActorRef::of('user', $outsider),
         channelId: (string) $channel->getKey(),
     );
 
@@ -191,7 +192,7 @@ it('does not keep a prior actor from leftover request state', function (): void 
     request()->attributes->set(ResolveChatomUser::ATTRIBUTE, scopeWorkActor($first));
 
     $restored = app(ScopeRehydrator::class)->restore(
-        app(ScopeResolver::class)->identity(spaceId: 'default', actorId: $second),
+        app(ScopeResolver::class)->identity(spaceId: 'default', actorId: ActorRef::of('user', $second)),
     );
 
     expect((string) $restored->actor->getChatomId())->toBe($second)
@@ -201,7 +202,7 @@ it('does not keep a prior actor from leftover request state', function (): void 
 it('fails closed when a queued payload names an unknown space', function (): void {
     $payload = app(ScopeResolver::class)->identity(
         spaceId: 'default',
-        actorId: 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa',
+        actorId: ActorRef::of('user', 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa'),
     )->toArray();
     $payload['space'] = 'ghost';
 
@@ -243,8 +244,8 @@ it('404s a job that carries an overlapping id for the wrong space', function ():
 
     $alpha = $registry->get('alpha');
     $beta = $registry->get('beta');
-    (new SpaceTablesBuilder)->createAll($alpha);
-    (new SpaceTablesBuilder)->createAll($beta);
+    (new SchemaFixtures)->migrate($alpha);
+    (new SchemaFixtures)->migrate($beta);
 
     $actorId = 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa';
     $channelId = 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb';
@@ -252,11 +253,11 @@ it('404s a job that carries an overlapping id for the wrong space', function ():
     ScopeWorkAlphaChannel::query()->create([
         'id' => $channelId,
         'type' => 'messaging',
-        'created_by' => $actorId,
+        'created_by_type' => 'user', 'created_by_id' => $actorId,
     ]);
     ScopeWorkAlphaMember::query()->create([
         'channel_id' => $channelId,
-        'user_id' => $actorId,
+        'user_type' => 'user', 'user_id' => $actorId,
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
         'notifications' => true,
@@ -264,7 +265,7 @@ it('404s a job that carries an overlapping id for the wrong space', function ():
 
     $identity = app(ScopeResolver::class)->identity(
         spaceId: 'beta',
-        actorId: $actorId,
+        actorId: ActorRef::of('user', $actorId),
         channelId: $channelId,
     );
 

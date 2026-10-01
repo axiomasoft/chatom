@@ -151,7 +151,7 @@ function seatReader(string $channelId, string|int $actorId, MemberRole $role = M
 {
     ForumMember::query()->create([
         'channel_id' => $channelId,
-        'user_id' => $actorId,
+        'user_type' => 'user', 'user_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -314,7 +314,7 @@ it('keeps exactly one row per (member, channel) across two sequential reads (rac
 
     // A second insert path is structurally impossible: the table's primary key is the
     // composite (member_id, channel_id), so a duplicate watermark collides and updates.
-    $indexes = Schema::getIndexes(ForumTopicUserState::TABLE);
+    $indexes = Schema::getIndexes((new ForumTopicUserState)->getTable());
     $primary = collect($indexes)->firstWhere('primary', true);
 
     expect($primary)->not->toBeNull()
@@ -642,7 +642,7 @@ it('is UNIQUE per (member, target): a second create updates rather than duplicat
         ->and(ForumSubscription::query()->first()->level)->toBe(ForumSubscriptionLevel::Tracking);
 
     // The DB constraint backing the upsert: unique (member_id, target_type, target_id).
-    $indexes = Schema::getIndexes(ForumSubscription::TABLE);
+    $indexes = Schema::getIndexes((new ForumSubscription)->getTable());
     $unique = collect($indexes)->first(
         fn (array $index): bool => $index['unique']
             && ! ($index['primary'] ?? false)

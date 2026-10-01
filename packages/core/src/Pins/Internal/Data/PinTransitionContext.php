@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Pins\Internal\Data;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
@@ -19,7 +20,7 @@ final readonly class PinTransitionContext
         public ?ChannelMember $member,
         public ?Message $message,
         public ?Pin $pin,
-        public string|int $pinnedBy,
+        public ActorRef $pinnedBy,
         public ?string $space,
     ) {}
 }

@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Models\Internal;
 
+use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Messages\Models\Message;
 use Chatom\Poll\Internal\Models\PollVote;
+use Chatom\Schema\Data\SchemaSpace;
+use Chatom\Schema\Internal\Data\CompiledSchema;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,7 +31,7 @@ use Illuminate\Support\Carbon;
  *
  * The individual ballots live in the sibling `chatom_poll_votes` table (PollVote);
  * PollHandler recomputes this aggregate from those rows on every vote. The table is
- * created by this package's migration through SpaceTablesBuilder::createExtensionTable,
+ * created by this package's migration through the immutable poll baseline step,
  * so the column shape never drifts from the shared stateful-extension schema.
  *
  * @property string $instance_id
@@ -49,13 +53,73 @@ final class PollExtension extends Model
      * physical name through that space's table map / prefix instead; a single-space
      * package pins one default-space name here, like CounterExtension.
      */
-    public const TABLE = 'chatom_poll_extensions';
+    private ?SchemaSpace $schemaSpace = null;
+
+    public const LOGICAL = 'poll_extensions';
+
+    public static function forSpace(SchemaSpace $space): static
+    {
+        $model = new self;
+        $model->schemaSpace = $space;
+        $model->setConnection($space->connection);
+        $model->setTable($space->table(self::LOGICAL));
+        $model->setIncrementing($space->idStrategy->value === 'bigint');
+        $model->setKeyType($model->getIncrementing() ? 'int' : 'string');
+
+        return $model;
+    }
+
+    public function newInstance($attributes = [], $exists = false)
+    {
+        $model = parent::newInstance($attributes, $exists);
+        $model->schemaSpace = $this->schemaSpace;
+        $model->setKeyType($this->getKeyType());
+        $model->setIncrementing($this->getIncrementing());
+
+        return $model;
+    }
+
+    public function chatomSpaceId(): string
+    {
+        return ($this->schemaSpace ?? app(CompiledSchema::class)->space('default'))->id;
+    }
+
+    protected function chatomIdStrategyKey(): string
+    {
+        return $this->schemaSpace?->idStrategy->value ?? app(IdStrategySettings::class)->default->value;
+    }
+
+    public function getConnectionName(): string
+    {
+        return $this->connection ?? ($this->schemaSpace ?? app(CompiledSchema::class)->space('default'))->connection;
+    }
+
+    protected function newRelatedInstance($class)
+    {
+        if ($class === PollVote::class || $class === PollExtension::class) {
+            return $class::forSpace($this->schemaSpace ?? app(CompiledSchema::class)->space('default'));
+        }
+        $model = parent::newRelatedInstance($class);
+
+        if ($model instanceof Message) {
+            $space = $this->schemaSpace ?? app(CompiledSchema::class)->space('default');
+            $model->setConnection($space->connection);
+            $model->setTable($space->table('messages'));
+        }
+
+        return $model;
+    }
+
+    public function schemaSpace(): SchemaSpace
+    {
+        return $this->schemaSpace ?? app(CompiledSchema::class)->space('default');
+    }
 
     protected $guarded = [];
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->table ?? ($this->schemaSpace ?? app(CompiledSchema::class)->space('default'))->table(self::LOGICAL);
     }
 
     /**
@@ -63,8 +127,11 @@ final class PollExtension extends Model
      */
     public function message(): BelongsTo
     {
+        $registry = app(SpaceRegistry::class);
         /** @var class-string<Message> $related */
-        $related = self::chatomSettings(StorageSettings::class)->model('message');
+        $related = $registry->has($this->schemaSpace()->id)
+            ? $registry->get($this->schemaSpace()->id)->model('message')
+            : self::chatomSettings(StorageSettings::class)->model('message');
 
         return $this->belongsTo(related: $related, foreignKey: 'message_id');
     }

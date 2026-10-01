@@ -57,7 +57,7 @@ final readonly class ProjectSearchDocument implements Stage
             messageId: $message->id->value,
             channelId: $channelId,
             categoryId: $topic->category_id !== null ? (string) $topic->category_id : null,
-            authorId: $message->sender->id,
+            authorId: $message->sender,
             bodyText: $message->body,
             createdAt: $message->createdAt,
         );

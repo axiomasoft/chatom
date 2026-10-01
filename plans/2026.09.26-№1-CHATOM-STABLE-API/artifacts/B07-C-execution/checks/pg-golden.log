@@ -1,0 +1,8 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790838357_2793142_32121_test","actual_database":"chatom_1790838357_2793142_32121_test","configured_user":"chatom","select1":true}
+
+  [90;1m.[39;22m
+
+  [90mTests:[39m    [32;1m1 passed[39;22m[90m (1 assertions)[39m
+  [90mDuration:[39m [39m0.45s[39m
+  [90mRandom Order Seed:[39m [39m1790838360[39m
+

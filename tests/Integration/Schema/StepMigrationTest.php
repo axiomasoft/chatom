@@ -41,7 +41,7 @@ function stepMigrate(string $directory, string $command = 'migrate'): string
 /** @return list<string> */
 function chatomJournal(): array
 {
-    return DB::table('migrations')->where('migration', 'like', '%_chatom_%')->orderBy('migration')->pluck('migration')->all();
+    return DB::table('migrations')->where('migration', 'like', '%_chatom_sales_%')->orderBy('migration')->pluck('migration')->all();
 }
 
 it('writes thin files whose content is the pure rendering of the step', function (): void {

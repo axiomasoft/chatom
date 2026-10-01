@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Services;
 
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 
@@ -20,10 +22,10 @@ final readonly class MessageSendFingerprint
 {
     public static function version1(SendMessageInput $data, string $spaceId): OperationFingerprint
     {
-        $actor = ReceiptActorNamespace::for($data->sender);
+        $actor = app(ActorDirectory::class)->refOf($data->sender);
         $intent = [
-            'actor_id' => $actor['id'],
-            'actor_namespace' => $actor['namespace'],
+            'actor_id' => $actor->id,
+            'actor_type' => $actor->type,
             'body' => $data->body,
             'channel_id' => $data->channelId,
             'space' => $spaceId,
@@ -40,7 +42,7 @@ final readonly class MessageSendFingerprint
         }
 
         if ($data->mentions !== []) {
-            $intent['mentions'] = array_map(static fn (string|int $id): string => (string) $id, $data->mentions);
+            $intent['mentions'] = array_map(static fn (ActorRef $id): string => (string) $id, $data->mentions);
         }
 
         if ($data->parentId !== null) {

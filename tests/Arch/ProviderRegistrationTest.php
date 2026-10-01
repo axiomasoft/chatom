@@ -62,7 +62,7 @@ it('registers each package publish group commands sections and optimize hooks', 
         'chatom:attachments:sweep', 'chatom:backfill-message-positions', 'chatom:clear', 'chatom:doctor',
         'chatom:forum:rerank', 'chatom:install', 'chatom:make-extension', 'chatom:make-space',
         'chatom:optimize', 'chatom:pipelines', 'chatom:prune', 'chatom:redrive', 'chatom:relay', 'chatom:repair',
-        'chatom:restore-rehearse', 'chatom:schema:status', 'chatom:schema:sync', 'chatom:space:migrations',
+        'chatom:restore-rehearse', 'chatom:schema:status', 'chatom:schema:sync',
     ]);
     expect(array_filter(ServiceProvider::$optimizeCommands, static fn (string $command): bool => str_starts_with($command, 'chatom:')))->toBe(['chatom' => 'chatom:optimize'])
         ->and(array_filter(ServiceProvider::$optimizeClearCommands, static fn (string $command): bool => str_starts_with($command, 'chatom:')))->toBe(['chatom' => 'chatom:clear']);

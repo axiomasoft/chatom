@@ -16,7 +16,6 @@ use Chatom\Plugins\Legacy\DoctorSliceContributor;
 use Chatom\Plugins\Legacy\MessageContribution;
 use Chatom\Plugins\Legacy\MessagePurgeMember;
 use Chatom\Plugins\Legacy\Pruner;
-use Chatom\Plugins\Legacy\SpaceSchemaContributor;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Spaces\Space;
 use Illuminate\Contracts\Foundation\Application;
@@ -178,18 +177,6 @@ final class LegacyRegistration
     public static function doctorSlices(Application $app): iterable
     {
         return $app->tagged('chatom.legacy.doctor-slices');
-    }
-
-    /** @param class-string<SpaceSchemaContributor> $contributor */
-    public static function spaceSchema(Application $app, string $contributor): void
-    {
-        $app->tag([$contributor], 'chatom.legacy.space-schema');
-    }
-
-    /** @return iterable<SpaceSchemaContributor> */
-    public static function spaceSchemas(Application $app): iterable
-    {
-        return $app->tagged('chatom.legacy.space-schema');
     }
 
     /** @param array<string, string> $values */

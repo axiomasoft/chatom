@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Contracts;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;
 use Chatom\Operations\Internal\Data\MessageTransitionResult;
@@ -49,7 +50,7 @@ interface MessageRepository
         string $channelId,
         string $clientMessageId,
         ?string $space = null,
-        string|int|null $senderId = null,
+        ?ActorRef $senderId = null,
     ): ?Message;
 
     /**
@@ -108,7 +109,7 @@ interface MessageRepository
      */
     public function countUnread(
         string $channelId,
-        string|int $readerId,
+        ActorRef $readerId,
         ?int $afterPosition,
         ?string $space = null,
     ): int;

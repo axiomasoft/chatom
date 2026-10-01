@@ -27,8 +27,8 @@ use Illuminate\Support\Facades\Schema;
 uses(RefreshDatabase::class);
 
 it('applies the chatom_poll_extensions instance table on SQLite', function (): void {
-    expect(Schema::hasTable(PollExtension::TABLE))->toBeTrue()
-        ->and(Schema::hasColumns(PollExtension::TABLE, [
+    expect(Schema::hasTable((new PollExtension)->getTable()))->toBeTrue()
+        ->and(Schema::hasColumns((new PollExtension)->getTable(), [
             'space',
             'instance_id',
             'message_id',
@@ -40,8 +40,8 @@ it('applies the chatom_poll_extensions instance table on SQLite', function (): v
 });
 
 it('applies the chatom_poll_votes ballots table on SQLite', function (): void {
-    expect(Schema::hasTable(PollVote::TABLE))->toBeTrue()
-        ->and(Schema::hasColumns(PollVote::TABLE, [
+    expect(Schema::hasTable((new PollVote)->getTable()))->toBeTrue()
+        ->and(Schema::hasColumns((new PollVote)->getTable(), [
             'poll_instance_id',
             'user_id',
             'option_id',
@@ -52,16 +52,15 @@ it('applies the chatom_poll_votes ballots table on SQLite', function (): void {
 it('blocks a duplicate ballot via the unique(poll_instance_id, user_id, option_id) constraint', function (): void {
     // Seed the FK parents locally; this schema test does not need the send path.
     $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
-    $channel = Channel::query()->create(['type' => 'messaging', 'created_by' => $actorId]);
+    $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => $actorId]);
     $message = Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => $actorId,
+        'sender_type' => 'user', 'sender_id' => $actorId,
         'type' => 'regular',
         'status' => 'sent',
         'body' => 'poll schema fixture',
     ]);
     $instance = PollExtension::query()->create([
-        'space' => 'default',
         'instance_id' => 'poll-1',
         'message_id' => $message->getKey(),
         'version' => 1,
@@ -71,7 +70,7 @@ it('blocks a duplicate ballot via the unique(poll_instance_id, user_id, option_i
     // The first ballot is accepted.
     PollVote::query()->create([
         'poll_instance_id' => $instance->getKey(),
-        'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
+        'user_type' => 'user', 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'option_id' => 'A',
     ]);
 
@@ -80,14 +79,14 @@ it('blocks a duplicate ballot via the unique(poll_instance_id, user_id, option_i
     // without ever accumulating duplicate rows.
     expect(fn () => app(SpaceTransactions::class)->run(app(SpaceDefinitions::class)->default()->spaceId(), fn () => PollVote::query()->create([
         'poll_instance_id' => $instance->getKey(),
-        'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
+        'user_type' => 'user', 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'option_id' => 'A',
     ])))->toThrow(QueryException::class);
 
     // A different option by the same voter is a distinct, allowed ballot.
     PollVote::query()->create([
         'poll_instance_id' => $instance->getKey(),
-        'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
+        'user_type' => 'user', 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'option_id' => 'B',
     ]);
 

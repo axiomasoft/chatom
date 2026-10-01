@@ -40,7 +40,7 @@ final class ForumCategory extends Model
         UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
     }
 
-    public const TABLE = 'chatom_forum_categories';
+    protected string $forumTable = 'categories';
 
     /**
      * Server-built allow-list (security canon): category rows are written by the
@@ -58,14 +58,14 @@ final class ForumCategory extends Model
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->forumSpace()?->table($this->forumTable) ?? 'chatom_forum_'.$this->forumTable;
     }
 
     protected static function booted(): void
     {
         self::saving(function (self $category): void {
             app(ForumTaxonomyGraph::class)->assertParent(
-                table: self::TABLE,
+                table: $category->getTable(),
                 id: $category->getKey() !== null ? (string) $category->getKey() : null,
                 parentId: $category->parent_id !== null ? (string) $category->parent_id : null,
             );

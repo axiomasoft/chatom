@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Votes\Internal\Persistence;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Illuminate\Support\Carbon;
@@ -32,7 +33,7 @@ final readonly class ForumVoteStoreRepository
      * (it would key on a single missing `id`). The query-builder upsert sidesteps that
      * by naming the unique-by columns explicitly.
      */
-    public function setVote(string $messageId, string $memberId, int $value): void
+    public function setVote(string $messageId, ActorRef $memberId, int $value): void
     {
         $now = Carbon::now();
 
@@ -40,13 +41,13 @@ final readonly class ForumVoteStoreRepository
             values: [
                 [
                     'message_id' => $messageId,
-                    'member_id' => $memberId,
+                    'member_type' => $memberId->type, 'member_id' => $memberId->id,
                     'vote' => $value,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ],
             ],
-            uniqueBy: ['message_id', 'member_id'],
+            uniqueBy: ['message_id', 'member_type', 'member_id'],
             update: ['vote', 'updated_at'],
         );
     }
@@ -55,7 +56,7 @@ final readonly class ForumVoteStoreRepository
      * Clear the voter's ballot (value=0). Idempotent: deleting an absent
      * ballot is a no-op.
      */
-    public function clearVote(string $messageId, string $memberId): void
+    public function clearVote(string $messageId, ActorRef $memberId): void
     {
         ForumMessageVote::query()
             ->forBallot($messageId, $memberId)

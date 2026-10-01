@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\ReadState\Internal\Persistence;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
 use Illuminate\Support\Carbon;
 
@@ -35,7 +36,7 @@ final readonly class ForumReadStateStoreRepository
      * possibly-higher, watermark).
      */
     public function advanceWatermark(
-        string $memberId,
+        ActorRef $memberId,
         string $channelId,
         int $postNumber,
         Carbon $readAt,
@@ -46,7 +47,7 @@ final readonly class ForumReadStateStoreRepository
         ForumTopicUserState::query()->upsert(
             values: [
                 [
-                    'member_id' => $memberId,
+                    'member_type' => $memberId->type, 'member_id' => $memberId->id,
                     'channel_id' => $channelId,
                     'last_seen_post_number' => max($postNumber, 0),
                     'last_read_at' => $readAt,
@@ -55,7 +56,7 @@ final readonly class ForumReadStateStoreRepository
                     'updated_at' => $readAt,
                 ],
             ],
-            uniqueBy: ['member_id', 'channel_id'],
+            uniqueBy: ['member_type', 'member_id', 'channel_id'],
             update: ['last_read_at', 'updated_at'],
         );
 

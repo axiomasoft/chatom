@@ -111,11 +111,12 @@ function messagingChannelWithMember(
 ): Channel {
     $channel = Channel::query()->create([
         'type' => $type,
-        'created_by' => (string) $sender->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId(),
     ]);
 
     ChannelMember::query()->create(array_merge([
         'channel_id' => $channel->getKey(),
+        'user_type' => 'user',
         'user_id' => $sender->getChatomId(),
         'channel_role' => $role,
         'joined_at' => now(),
@@ -214,7 +215,7 @@ it('rejects a non-member with NotAMemberException', function (): void {
     // A channel the sender is NOT a member of.
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => '2bb75db2-8b66-54f8-3fa4-be70f6dc6bfc',
+        'created_by_type' => 'user', 'created_by_id' => '2bb75db2-8b66-54f8-3fa4-be70f6dc6bfc',
     ]);
 
     $data = new SendMessageInput(
@@ -411,7 +412,7 @@ it('stages a message.created outbox row through the Null-driver side-effects', f
     // path (Null push driver = silent, must not throw).
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => '7578fb50-0843-9df3-3709-ddc32d449b49',
+        'user_type' => 'user', 'user_id' => '7578fb50-0843-9df3-3709-ddc32d449b49',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

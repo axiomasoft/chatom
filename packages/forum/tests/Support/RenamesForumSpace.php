@@ -8,8 +8,8 @@ use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\ExtensionRegistry;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Testkit\SchemaFixtures;
 
 /**
  * Test helper that RENAMES the forum's own space to a dedicated custom name and rebuilds
@@ -23,7 +23,7 @@ use Chatom\Spaces\Internal\SpaceRegistry;
  *   2. forget the compiled RuntimeDefinitions snapshot (and the registries it
  *      owns) so the next resolve recompiles from config and re-maps the
  *      provider's id + table map to {name}_*,
- *   3. physically build the renamed space's conversational tables via SpaceTablesBuilder
+ *   3. physically build the renamed space's conversational tables via SchemaFixtures
  *      (the exact path the 100000_create_chatom_forum_space_tables migration takes),
  * after which the concrete per-space models (whose chatomSpaceName() reads the same config)
  * resolve getTable() to {name}_* and rows persist into the renamed schema.
@@ -45,7 +45,7 @@ final class RenamesForumSpace
 
         $registry = app(SpaceRegistry::class);
 
-        (new SpaceTablesBuilder)->createAll($registry->get($name));
+        (new SchemaFixtures)->migrate($registry->get($name));
 
         return $registry;
     }

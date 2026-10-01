@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Internal\Data;
 
+use Chatom\Actors\Data\ActorRef;
 /**
  * Command describing a channel to create. The channel type is a key into the
  * channel-type registry (kept as a string, not an enum).
@@ -13,13 +14,13 @@ use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
 final readonly class CreateChannelInput implements OperationCommand
 {
     /**
-     * @param  array<int, string|int>  $memberIds
+     * @param  list<ActorRef>  $memberIds
      * @param  array<string, mixed>  $extraData
      * @param  array<string, mixed>  $settings  overrides on top of the channel-type definition
      */
     public function __construct(
         public string $type,
-        public string|int $createdBy,
+        public ActorRef $createdBy,
         public ?string $space = null,
         public ?string $name = null,
         public ?string $title = null,

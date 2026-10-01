@@ -15,7 +15,7 @@ use Chatom\Operations\Internal\Data\ReceiptIntent;
 use Chatom\Operations\Internal\Data\ReceiptResult;
 use Chatom\Operations\Internal\Models\IdempotencyReceipt;
 use Chatom\Operations\Internal\Services\FingerprintVersions;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
+use Chatom\Schema\Internal\Services\SchemaNames;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Closure;
@@ -42,8 +42,7 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
 
     /** @var list<string> */
     private const array KEY_COLUMNS = [
-        'space',
-        'actor_namespace',
+        'actor_type',
         'actor_id',
         'operation',
         'target_key',
@@ -58,7 +57,6 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
 
     public function __construct(
         private SpaceTransactions $transactions,
-        private SpaceTablesBuilder $tables,
     ) {}
 
     public function execute(
@@ -489,9 +487,8 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
     private function key(Space $space, ReceiptIntent $intent): array
     {
         return [
-            'space' => $space->getId(),
-            'actor_namespace' => $intent->actorNamespace,
-            'actor_id' => $intent->actorId,
+            'actor_type' => $intent->actor->type,
+            'actor_id' => $intent->actor->id,
             'operation' => $intent->operation,
             'target_key' => $intent->targetKey,
             'client_key' => $intent->clientKey,
@@ -500,7 +497,7 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
 
     private function isReceiptKey(Space $space, UniqueConstraintViolationException $exception): bool
     {
-        $expected = $this->tables->receiptKeyConstraint($space);
+        $expected = SchemaNames::identifier($space->table('receipts'), 'receipt_key');
         [$index, $columns] = $this->uniqueIdentity($exception);
 
         if ($index === $expected) {

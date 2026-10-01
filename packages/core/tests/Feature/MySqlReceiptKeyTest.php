@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Internal\Contracts\IdempotencyReceiptStore;
 use Chatom\Operations\Internal\Data\ReceiptCompletion;
@@ -24,7 +25,7 @@ it('preserves full utf8 receipt keys and replays only the exact six-part identit
     };
     $long = str_repeat('🙂', 255);
     $make = fn (string $clientKey, ?string $actor = null, string $body = 'same'): ReceiptIntent => new ReceiptIntent(
-        actorNamespace: $long, actorId: $actor ?? $long, operation: $long, targetKey: $long,
+        actor: ActorRef::of($long, $actor ?? $long), operation: $long, targetKey: $long,
         clientKey: $clientKey, fingerprint: OperationFingerprint::version1(['body' => $body]),
     );
     expect($store->execute($space, $make($long), $work)->code)->toBe(ReceiptCode::Created);

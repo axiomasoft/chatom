@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Actions;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
@@ -40,7 +41,7 @@ final readonly class ResolveFlagAction
     {
         $flagId = (string) $flag->getKey();
         $messageId = (string) $flag->getAttribute('message_id');
-        $resolverId = (string) $resolver->getChatomId();
+        $resolverId = app(ActorDirectory::class)->refOf($resolver);
 
         $space = app(SpaceDefinitions::class)->get(SpaceId::from($this->forumSettings->space));
 

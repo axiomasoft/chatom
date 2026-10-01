@@ -47,39 +47,6 @@ use Illuminate\Database\Eloquent\Model;
 trait HasChatomSpace
 {
     /**
-     * The base entity keys whose per-space tables carry the `space` discriminator
-     * column (SpaceTablesBuilder adds it to channels + messages only, NOT members/
-     * reactions/etc.). Only these models self-stamp the discriminator.
-     */
-    private const SPACE_DISCRIMINATOR_ENTITIES = ['channels', 'messages'];
-
-    /**
-     * Stamp the space discriminator on a per-space row at construction (Eloquent calls
-     * initialize{Trait} for each booted trait). The channels and messages tables carry
-     * a `space` column defaulting to 'default'; a per-space concrete model of those
-     * entities must instead self-identify with its declared space so the space-aware
-     * read paths (membership, ChannelPolicy::spaceOf, history) resolve the row against
-     * the RIGHT per-space tables. Without this a forum_channels row would persist
-     * space='default' and the view policy would look its membership up in the default
-     * member table (a false 403). Inert when no space is declared, and only for the
-     * entities whose table actually has the column.
-     */
-    public function initializeHasChatomSpace(): void
-    {
-        $space = $this->chatomSpaceName();
-
-        if ($space === '') {
-            return;
-        }
-
-        if (! in_array($this->chatomEntityKey(), self::SPACE_DISCRIMINATOR_ENTITIES, strict: true)) {
-            return;
-        }
-
-        $this->setAttribute('space', $space);
-    }
-
-    /**
      * Resolve the physical table from the space's table map (D3) instead of the
      * shared default-space config. Falls back to the parent resolution when no
      * space is declared.

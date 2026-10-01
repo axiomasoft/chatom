@@ -36,7 +36,7 @@ final class ForumMessageVoteStat extends Model
 {
     use UsesForumSpace;
 
-    public const TABLE = 'chatom_forum_message_vote_stats';
+    protected string $forumTable = 'message_vote_stats';
 
     protected $primaryKey = 'message_id';
 
@@ -64,6 +64,6 @@ final class ForumMessageVoteStat extends Model
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->forumSpace()?->table($this->forumTable) ?? 'chatom_forum_'.$this->forumTable;
     }
 }

@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-10-01
-inputs_sha256: e3371dda24888d66dbc99e4651fc9f8ff54a20d300be19d0ceec162a79f67bc6
+inputs_sha256: 4c11ac57008b0d27f88fbfb357e7f6da382209d9bffc78f9d45efde16a72a81d
 generated_by: task plan-views status
 -->
 
@@ -114,8 +114,8 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P07.1 | SPI `SchemaComponent/SchemaStep/SpaceSchema`, детерминированный нейминг, compile-коллизии | 🟢 Done | 2026-09-30 |
 | P07.2 | Исполнитель по D25 + `sync/status` | 🟢 Done | 2026-10-01 |
-| P07.3 | Baseline v1 core (сквош, bigint, индексы, дискриминатор, enum→string) | ⬜ Not started | — |
-| P07.4 | Baseline v1 companions (attachments, webhooks, poll, forum, …) | ⬜ Not started | — |
+| P07.3 | Baseline v1 core (сквош, bigint, индексы, дискриминатор, enum→string) | 🟠 Done with deviations | 2026-10-01 |
+| P07.4 | Baseline v1 companions (attachments, webhooks, poll, forum, …) | 🟠 Done with deviations | 2026-10-01 |
 | P07.5 | `doctor/repair`, partial-failure поведение | ⬜ Not started | — |
 | P07.6 | Two-space матрица + fresh≡upgraded (PG/MySQL/SQLite) + docs data-model | ⬜ Not started | — |
 
@@ -385,7 +385,12 @@ write-site: pre_mutation: allow · pre_final: allow |
 write-site: pre_mutation: allow · pre_final: VALIDATION_RECEIPT_MISSING |
 | 2026-10-01 | claude | plan-run · in-progress · — |
 | 2026-10-01 | claude-code/sonnet-5-5/high | plan-run · closed-green · P07.2 GREEN: StepMigration executor, schema sync/status, install->sync, migration publishes removed; composer check 879 passed, packages/golden GREEN. Deviations D-P07-X05..X06. review: deferred to A07 (D54). Completion Notes: artifacts/P07.2-execution/completion.md. |
+| 2026-10-01 | codex | plan-run · in-progress · — |
+| 2026-10-01 | codex | plan-run · in-progress · — |
+| 2026-10-01 | codex | plan-run · closed-deviations · B07-C implemented with owner-scoped lightweight checks. Completion Notes: artifacts/B07-C-execution/completion.md. Independent review/full matrix and Rector structural suggestions deferred by owner instruction. |
+| 2026-10-01 | codex | plan-run · closed-deviations · B07-C implemented with owner-scoped lightweight checks. Completion Notes: artifacts/B07-C-execution/completion.md. Independent review/full matrix and Rector structural suggestions deferred by owner instruction. |
 
 ## Owner Gates
 
-- —
+- P07.3: known deviation
+- P07.4: known deviation

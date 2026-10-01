@@ -9,8 +9,8 @@ use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 
 /**
- * First-run installer for chatom (F1): publishes the config and the base
- * default-space migrations, asks for the default primary-key strategy (D6) and
+ * First-run installer for chatom (F1): publishes the config, synchronizes non-default-space
+ * migrations, asks for the default primary-key strategy (D6) and
  * persists it to .env idempotently, then optionally runs the migrations. Thin and
  * friendly — every step is a published-artifact or an Artisan call, no schema
  * logic lives here.
@@ -19,7 +19,7 @@ final class InstallCommand extends Command
 {
     protected $signature = 'chatom:install {--force : Overwrite published files}';
 
-    protected $description = 'Install chatom: publish config & migrations, choose the id strategy, run migrations';
+    protected $description = 'Install chatom: publish config & sync schema, choose the id strategy, run migrations';
 
     public function __construct(
         private readonly IdStrategySettings $ids,
@@ -64,7 +64,7 @@ final class InstallCommand extends Command
 
     private function askIdStrategy(): string
     {
-        $default = $this->ids->default;
+        $default = $this->ids->default->value;
 
         /** @var string $choice */
         $choice = $this->choice(
@@ -114,7 +114,7 @@ final class InstallCommand extends Command
         $this->components->info('chatom installed.');
         $this->line('Next steps:');
         $this->line('  - Embed a domain chat: <info>php artisan chatom:make-space <name> --host=App\\Models\\YourModel</info>');
-        $this->line('  - Then register the space and run <info>php artisan chatom:space:migrations <name></info>');
+        $this->line('  - Then register the space and run <info>php artisan chatom:schema:sync --space=<name></info>');
         $this->line('  - After adding a space or a chatom package: <info>php artisan chatom:schema:sync && php artisan migrate</info>');
     }
 }

@@ -11,7 +11,7 @@ use Chatom\Spaces\Space;
  * Chat space provider for the "{{ id }}" space.
  *
  * You own this class: edit the feature flags, table/model maps, id strategy and
- * pipes below, then run `chatom:space:migrations {{ id }}` to generate the
+ * pipes below, then run `chatom:schema:sync --space={{ id }}` to generate the
  * per-space tables. Register it by adding {{ class }}::class to
  * config('chatom.spaces').
  */

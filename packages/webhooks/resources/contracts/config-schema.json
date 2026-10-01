@@ -97,15 +97,6 @@
             "max": 2592000
         },
         {
-            "path": "chatom-webhooks.table_names",
-            "type": "map<string,string>",
-            "default": {
-                "webhook_endpoints": "chatom_webhook_endpoints",
-                "webhook_deliveries": "chatom_webhook_deliveries"
-            },
-            "doc": ""
-        },
-        {
             "path": "chatom-webhooks.timeout",
             "type": "int",
             "default": 10,

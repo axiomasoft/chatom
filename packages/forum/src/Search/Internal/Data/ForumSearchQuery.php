@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Search\Internal\Data;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Search\Internal\Enums\ForumSearchSort;
 
 /**
@@ -29,7 +30,7 @@ final readonly class ForumSearchQuery
         public string $term,
         public ?string $categoryId,
         public ?string $tagId,
-        public ?string $authorId,
+        public ?ActorRef $authorId,
         public ?bool $solved,
         public ForumSearchSort $sort,
         public bool $includeHidden,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Subscriptions\Internal\Actions;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Forum\Internal\Services\ForumCompanionContext;
 use Chatom\Forum\Subscriptions\Internal\Data\DeleteSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Persistence\ForumSubscriptionStoreRepository;
@@ -28,7 +29,7 @@ final readonly class DeleteSubscriptionAction
      */
     public function execute(DeleteSubscriptionCommand $command): bool
     {
-        $memberId = (string) $command->subscriber->getChatomId();
+        $memberId = app(ActorDirectory::class)->refOf($command->subscriber);
 
         return app(SpaceTransactions::class)->run(SpaceId::from(($this->context->space())->getId()), fn (): bool => $this->store->delete(
             memberId: $memberId,

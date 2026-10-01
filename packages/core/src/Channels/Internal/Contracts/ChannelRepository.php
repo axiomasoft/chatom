@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Internal\Contracts;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Internal\Data\ChannelTransitionResult;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
@@ -78,7 +79,7 @@ interface ChannelRepository
      * @return CursorPaginator<int, Channel>
      */
     public function paginateForUser(
-        string|int $userId,
+        ActorRef $userId,
         ?string $type = null,
         bool $includeArchived = false,
         ?string $cursor = null,
@@ -104,7 +105,7 @@ interface ChannelRepository
      * statement (CH-107 / QRY-UNREAD). Does not pluck memberships then count
      * per channel.
      */
-    public function totalUnreadForUser(string|int $userId, ?string $space = null): int;
+    public function totalUnreadForUser(ActorRef $userId, ?string $space = null): int;
 
     /**
      * Lock the channel row and the target membership row (when present) for update.
@@ -112,7 +113,7 @@ interface ChannelRepository
      */
     public function lockMembershipTransition(
         string $channelId,
-        string|int $userId,
+        ActorRef $userId,
         ?string $space = null,
     ): MembershipTransitionContext;
 
@@ -168,7 +169,7 @@ interface ChannelRepository
      */
     public function addMember(
         string $channelId,
-        string|int $userId,
+        ActorRef $userId,
         MemberRole $role,
         ?string $space = null,
     ): ChannelMember;
@@ -177,14 +178,14 @@ interface ChannelRepository
      * Soft-remove an actor's active membership (sets left_at). Idempotent: a
      * non-member is a no-op.
      */
-    public function removeMember(string $channelId, string|int $userId, ?string $space = null): void;
+    public function removeMember(string $channelId, ActorRef $userId, ?string $space = null): void;
 
     /**
      * Set the role of an active member and return the refreshed row.
      */
     public function updateMemberRole(
         string $channelId,
-        string|int $userId,
+        ActorRef $userId,
         MemberRole $role,
         ?string $space = null,
     ): ChannelMember;
@@ -195,7 +196,7 @@ interface ChannelRepository
      */
     public function setMemberMute(
         string $channelId,
-        string|int $userId,
+        ActorRef $userId,
         ?DateTimeInterface $until,
         ?string $space = null,
     ): ChannelMember;
@@ -211,7 +212,7 @@ interface ChannelRepository
      *
      * @return Collection<int, Channel>
      */
-    public function getForUser(string|int $userId, ?string $space = null): Collection;
+    public function getForUser(ActorRef $userId, ?string $space = null): Collection;
 
     /**
      * Mark a channel archived (soft archive via archived_at).
@@ -222,7 +223,7 @@ interface ChannelRepository
      * The active membership of an actor in a channel, or null when they are not
      * a current member (left_at is null = active).
      */
-    public function memberOf(string $channelId, string|int $userId, ?string $space = null): ?ChannelMember;
+    public function memberOf(string $channelId, ActorRef $userId, ?string $space = null): ?ChannelMember;
 
     /**
      * Every active membership of a channel (left_at is null). Used by presence
@@ -239,7 +240,7 @@ interface ChannelRepository
      *
      * @return Collection<int, ChannelMember>
      */
-    public function membershipsOf(string|int $userId, ?string $space = null): Collection;
+    public function membershipsOf(ActorRef $userId, ?string $space = null): Collection;
 
     /**
      * Advance a member's watermark to a message and reset their unread counter.
@@ -256,7 +257,7 @@ interface ChannelRepository
      */
     public function lockMemberForReadMark(
         string $channelId,
-        string|int $userId,
+        ActorRef $userId,
         ?string $space = null,
     ): ?ChannelMember;
 
@@ -274,12 +275,12 @@ interface ChannelRepository
     /**
      * Whether an actor is an active member of a channel.
      */
-    public function isMember(string $channelId, string|int $userId, ?string $space = null): bool;
+    public function isMember(string $channelId, ActorRef $userId, ?string $space = null): bool;
 
     /**
      * The role an actor holds in a channel, or null when they are not a member.
      */
-    public function roleOf(string $channelId, string|int $userId, ?string $space = null): ?MemberRole;
+    public function roleOf(string $channelId, ActorRef $userId, ?string $space = null): ?MemberRole;
 
     /**
      * Ids of active members of a channel who have notifications enabled,
@@ -287,5 +288,5 @@ interface ChannelRepository
      *
      * @return Collection<int, string|int>
      */
-    public function notifiableMemberIds(string $channelId, string|int $exceptUserId, ?string $space = null): Collection;
+    public function notifiableMemberIds(string $channelId, ActorRef $exceptUserId, ?string $space = null): Collection;
 }

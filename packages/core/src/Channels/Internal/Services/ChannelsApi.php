@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Internal\Services;
 
-use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Contracts\Channels;
@@ -39,17 +38,13 @@ final readonly class ChannelsApi implements Channels
     public function create(CreateChannel $command): ChannelView
     {
         $space = $this->space($command->space?->value);
-        $members = array_map($this->actors->resolve(...), $command->members);
         $model = $this->channels->create(new CreateChannelInput(
             type: $command->type,
-            createdBy: $this->actors->resolve($command->createdBy)->getChatomId(),
+            createdBy: $command->createdBy,
             space: $space->getId(),
             name: $command->name,
             title: $command->title,
-            memberIds: array_map(
-                static fn (Actor $actor): string|int => $actor->getChatomId(),
-                $members,
-            ),
+            memberIds: $command->members,
             extraData: $command->extraData,
             settings: $command->settings,
         ));

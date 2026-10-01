@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Pipeline;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Pipeline\SentMessage;
@@ -15,7 +16,6 @@ use Chatom\Operations\Internal\Data\ReceiptResult;
 use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptPolicy;
 use Chatom\Operations\Internal\Services\MessageReplayGuard;
 use Chatom\Operations\Internal\Services\MessageSendFingerprint;
-use Chatom\Operations\Internal\Services\ReceiptActorNamespace;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 
@@ -37,11 +37,10 @@ final readonly class SendMessageReceipts implements ReceiptPolicy
             return null;
         }
 
-        $actor = ReceiptActorNamespace::for($data->sender);
+        $actor = app(ActorDirectory::class)->refOf($data->sender);
 
         return new ReceiptIntent(
-            actorNamespace: $actor['namespace'],
-            actorId: $actor['id'],
+            actor: $actor,
             operation: 'message.send',
             targetKey: 'channel:'.$data->channelId,
             clientKey: $clientKey,

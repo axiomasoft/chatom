@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Space;
+use Chatom\Testkit\SchemaFixtures;
 
 it('keeps the D24 retain spellings loadable', function (): void {
     expect(class_exists(ChannelMember::class))->toBeTrue()
         ->and(class_exists(Space::class))->toBeTrue()
-        ->and(class_exists(SpaceTablesBuilder::class))->toBeTrue()
+        ->and(class_exists(SchemaFixtures::class))->toBeTrue()
         ->and((new (config('chatom.models.member')))->getTable())->toBe('chatom_members');
 });
 

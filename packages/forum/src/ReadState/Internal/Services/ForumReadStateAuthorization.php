@@ -42,19 +42,19 @@ final readonly class ForumReadStateAuthorization
         return $this->authorization->memberOf(
             ChannelId::from((string) $channel->getKey()),
             $this->actors->refOf($actor),
-            $space === null || $space === '' ? null : SpaceId::from($space),
+            SpaceId::from($space),
         ) !== null;
     }
 
     /**
-     * The space the channel lives on, read from its discriminator column, so the
+     * The space the channel lives on, read from its model storage owner, so the
      * membership lookup hits the RIGHT per-space roster (forum_members on the forum
      * space) rather than the default chatom_channel_members. Null = the default space.
      */
-    private function spaceOf(Channel $channel): ?string
+    private function spaceOf(Channel $channel): string
     {
-        $space = $channel->getAttribute('space');
+        $space = $channel->chatomSpaceId();
 
-        return is_string($space) ? $space : null;
+        return $space;
     }
 }

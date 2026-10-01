@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit;
 
+use Chatom\Schema\Internal\Console\MigrationJournal;
+use Chatom\Schema\Internal\Data\CompiledSchema;
+use Chatom\Schema\Internal\Data\SchemaPaths;
+use Chatom\Schema\Internal\Services\SchemaMigrationFiles;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
+use Illuminate\Filesystem\Filesystem;
 use Orchestra\Testbench\TestCase as Orchestra;
 
 abstract class PackageTestCase extends Orchestra
@@ -27,6 +32,23 @@ abstract class PackageTestCase extends Orchestra
     public static function supportFile(string $file): string
     {
         return __DIR__.'/'.$file;
+    }
+
+    protected function defineDatabaseMigrations(): void
+    {
+        $compiled = $this->app->make(CompiledSchema::class);
+        $directory = sys_get_temp_dir().'/chatom-package-schema-'.getmypid();
+        $files = new Filesystem;
+        $files->deleteDirectory($directory);
+        $this->app->instance(SchemaPaths::class, new SchemaPaths($directory));
+        (new SchemaMigrationFiles($files))->sync(
+            $compiled, $directory, $this->app->make(MigrationJournal::class)->files(), dryRun: false,
+        );
+
+        if (is_dir($directory)) {
+            $this->app['migrator']->path($directory);
+            $this->loadMigrationsFrom($directory);
+        }
     }
 
     /**

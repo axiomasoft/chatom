@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Internal\Persistence;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Illuminate\Support\Carbon;
 
@@ -49,12 +50,12 @@ final readonly class ForumTopicStoreRepository
      * different message replaces the old pointer atomically. Runs inside the Action's
      * transaction.
      */
-    public function acceptAnswer(ForumTopic $topic, string $messageId, string|int $acceptorId): ForumTopic
+    public function acceptAnswer(ForumTopic $topic, string $messageId, ActorRef $acceptorId): ForumTopic
     {
         return $this->update($topic, [
             'accepted_message_id' => $messageId,
             'accepted_at' => Carbon::now(),
-            'accepted_by_member_id' => (string) $acceptorId,
+            'accepted_by_member_type' => $acceptorId->type, 'accepted_by_member_id' => $acceptorId->id,
             'needs_rerank' => true,
         ]);
     }

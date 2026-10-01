@@ -19,6 +19,11 @@
 - Preserve unrelated worktree changes. Validate the affected scope with the
   relevant Composer checks (`lint:check`, `analyse`, `refactor:check`, `test`)
   and client package checks where applicable.
+- For large tasks, prioritize implementation with lightweight affected checks.
+  Defer independent review to a separate owner-requested session; do not add
+  SKM review loops or repeat successful checks solely for workflow ceremony.
+  Expand validation only for a concrete risk or failure. The owner's instruction
+  takes precedence over skill and plan review defaults.
 
 <!-- swissknifeman:hub:start -->
 <!-- swissknifeman hub: stub — скиллы и task-команды подключаются нативно; индекс и правила приоритета здесь не дублируются. -->

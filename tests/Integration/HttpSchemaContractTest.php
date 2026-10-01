@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Http\Resources\ChannelResource;
 use Chatom\Channels\Internal\Services\ChannelService;
@@ -68,7 +69,7 @@ it('validates live channel and message resources against JSON Schema 2020-12', f
     $actor = '25f2b827-1f7f-fa7e-5a33-96421f54155f';
     $channel = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: $actor,
+        createdBy: ActorRef::of('user', $actor),
         name: 'schema',
     ));
 

@@ -40,7 +40,7 @@ interface ProvidesViewerProjection
      * id then instance id. An instance with no viewer state (the viewer has not
      * interacted) MAY be omitted from the map.
      *
-     * @param  array<int, array{messageId: string, instanceId: string}>  $instances  the page's nodes of this kind
+     * @param  array<int, array{messageId: string, instanceId: string, space: string, actorType: string}>  $instances  the page's nodes of this kind
      * @return array<string, array<string, array<string, mixed>>> messageId => instanceId => viewer projection
      */
     public function projectForViewer(string $viewerId, array $instances): array;

@@ -41,13 +41,13 @@ final class CounterExtension extends Model
      * The fixture child table. A real kind resolves this through its space table
      * map / prefix; the fixture pins one default-space name.
      */
-    public const TABLE = 'chatom_test_counter_extensions';
+    protected $table = 'chatom_test_counter_extensions';
 
     protected $guarded = [];
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->table;
     }
 
     /**

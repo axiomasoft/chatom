@@ -34,8 +34,7 @@ final readonly class Audits
     ): void {
         $this->recorder->record(new AuditRecord(
             action: $action,
-            actorNamespace: $actor->type,
-            actorId: $actor->id,
+            actor: $actor,
             target: DatabaseAuditRecorder::target($target),
             outcome: $outcome,
             occurredAt: new DateTimeImmutable,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Pipeline;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Forum\Internal\Settings\ForumContentLimits;
 use Chatom\Forum\Moderation\Internal\Services\ForumDocumentInventory;
@@ -47,7 +48,7 @@ final readonly class ContentLimitsStage implements Stage
         $threshold = $this->limits->belowTrustLevel;
 
         return ! $this->trust->isAtLeast(
-            memberId: (string) $data->sender()->getChatomId(),
+            memberId: app(ActorDirectory::class)->refOf($data->sender()),
             threshold: $threshold,
         );
     }

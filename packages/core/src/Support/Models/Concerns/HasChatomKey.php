@@ -7,6 +7,7 @@ namespace Chatom\Support\Models\Concerns;
 use Chatom\Attributes\Spi;
 use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Data\StorageSettings;
+use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
@@ -75,8 +76,8 @@ trait HasChatomKey
      */
     protected function newChatomKey(): string
     {
-        return match ($this->chatomIdStrategyKey()) {
-            'ulid' => (string) Str::ulid(),
+        return match (IdStrategy::from($this->chatomIdStrategyKey())) {
+            IdStrategy::Ulid => (string) Str::ulid(),
             default => (string) Str::uuid7(),
         };
     }
@@ -87,7 +88,7 @@ trait HasChatomKey
      */
     protected function usesGeneratedStringKey(): bool
     {
-        return in_array($this->chatomIdStrategyKey(), ['uuid7', 'ulid'], strict: true);
+        return IdStrategy::from($this->chatomIdStrategyKey()) !== IdStrategy::Bigint;
     }
 
     /**
@@ -99,7 +100,7 @@ trait HasChatomKey
      */
     protected function chatomIdStrategyKey(): string
     {
-        return static::chatomSettings(IdStrategySettings::class)->default;
+        return static::chatomSettings(IdStrategySettings::class)->default->value;
     }
 
     /**
@@ -109,6 +110,10 @@ trait HasChatomKey
      */
     public function getConnectionName(): ?string
     {
+        if ($this->connection !== null) {
+            return $this->connection;
+        }
+
         if (! $this->usesSpaceConnection()) {
             return parent::getConnectionName();
         }
@@ -143,8 +148,23 @@ trait HasChatomKey
             && $this->chatomEntity !== '';
     }
 
+    public function chatomSpaceId(): string
+    {
+        $id = $this->chatomConnectionSpaceId();
+
+        if (app()->bound(SpaceRegistry::class) && app(SpaceRegistry::class)->has($id)) {
+            return app(SpaceRegistry::class)->get($id)->aliasOfId() ?? $id;
+        }
+
+        return $id;
+    }
+
     private function chatomConnectionSpaceId(): string
     {
+        if (method_exists($this, 'chatomSpaceName') && $this->chatomSpaceName() !== '') {
+            return $this->chatomSpaceName();
+        }
+
         if (property_exists($this, 'chatomSpace')) {
             $declared = $this->chatomSpace;
 
@@ -153,9 +173,7 @@ trait HasChatomKey
             }
         }
 
-        $space = $this->attributes['space'] ?? null;
-
-        return is_string($space) && $space !== '' ? $space : 'default';
+        return 'default';
     }
 
     /**

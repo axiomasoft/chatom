@@ -115,7 +115,7 @@ final class PerformanceDataset
         return Channel::query()->create([
             'id' => fakeId('perf-channel-'.$suffix),
             'type' => 'messaging',
-            'created_by' => self::ACTOR,
+            'created_by_type' => 'user', 'created_by_id' => self::ACTOR,
             'last_message_at' => $at,
             'created_at' => $at,
             'updated_at' => $at,
@@ -126,7 +126,7 @@ final class PerformanceDataset
     {
         return ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_id' => $userId,
+            'user_type' => 'user', 'user_id' => $userId,
             'channel_role' => $role,
             'joined_at' => now(),
             'notifications' => true,
@@ -180,7 +180,8 @@ final class PerformanceDataset
             Pin::query()->create([
                 'channel_id' => $channelId,
                 'message_id' => fakeId('perf-msg-'.$i),
-                'pinned_by' => self::ACTOR,
+                'pinned_by_type' => 'user',
+                'pinned_by_id' => self::ACTOR,
                 'pinned_at' => now()->addSeconds($i),
             ]);
         }
@@ -192,12 +193,11 @@ final class PerformanceDataset
 
         Reaction::query()->create([
             'message_id' => $messageId,
-            'user_id' => self::ACTOR,
+            'user_type' => 'user', 'user_id' => self::ACTOR,
             'emoji' => '👍',
         ]);
 
         $instance = PollExtension::query()->create([
-            'space' => 'default',
             'instance_id' => 'perf-poll',
             'message_id' => $messageId,
             'version' => 1,
@@ -206,7 +206,7 @@ final class PerformanceDataset
 
         PollVote::query()->create([
             'poll_instance_id' => $instance->getKey(),
-            'user_id' => self::ACTOR,
+            'user_type' => 'user', 'user_id' => self::ACTOR,
             'option_id' => 'A',
         ]);
     }
@@ -219,12 +219,12 @@ final class PerformanceDataset
             $channel = ForumChannel::query()->create([
                 'id' => fakeId('perf-forum-ch-'.$i),
                 'type' => 'forum_topic',
-                'created_by' => self::ACTOR,
+                'created_by_type' => 'user', 'created_by_id' => self::ACTOR,
                 'last_message_at' => $now->copy()->addSeconds($i),
             ]);
             ForumMember::query()->create([
                 'channel_id' => $channel->getKey(),
-                'user_id' => self::ACTOR,
+                'user_type' => 'user', 'user_id' => self::ACTOR,
                 'channel_role' => MemberRole::Owner,
                 'joined_at' => $now,
                 'notifications' => true,
@@ -232,7 +232,7 @@ final class PerformanceDataset
             $message = ForumMessage::query()->create([
                 'id' => fakeId('perf-forum-msg-'.$i),
                 'channel_id' => $channel->getKey(),
-                'sender_id' => self::ACTOR,
+                'sender_type' => 'user', 'sender_id' => self::ACTOR,
                 'type' => MessageType::Regular->value,
                 'status' => MessageStatus::Sent->value,
                 'body' => 'forum needle '.$i,
@@ -253,7 +253,7 @@ final class PerformanceDataset
             ForumSearchDocument::query()->create([
                 'message_id' => $message->getKey(),
                 'channel_id' => $channel->getKey(),
-                'author_id' => self::ACTOR,
+                'author_type' => 'user', 'author_id' => self::ACTOR,
                 'body_text' => 'forum needle '.$i,
                 'created_at' => $now->copy()->addSeconds($i),
             ]);

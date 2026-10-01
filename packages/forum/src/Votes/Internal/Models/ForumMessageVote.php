@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Votes\Internal\Models;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -25,6 +26,7 @@ use Illuminate\Support\Carbon;
  * declares no single keyType.
  *
  * @property string $message_id
+ * @property string $member_type
  * @property string $member_id
  * @property int $vote
  * @property Carbon|null $created_at
@@ -36,7 +38,7 @@ final class ForumMessageVote extends Model
 {
     use UsesForumSpace;
 
-    public const TABLE = 'chatom_forum_message_votes';
+    protected string $forumTable = 'message_votes';
 
     public const UP = 1;
 
@@ -60,7 +62,7 @@ final class ForumMessageVote extends Model
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->forumSpace()?->table($this->forumTable) ?? 'chatom_forum_'.$this->forumTable;
     }
 
     /**
@@ -81,8 +83,8 @@ final class ForumMessageVote extends Model
      * @param  Builder<ForumMessageVote>  $query
      * @return Builder<ForumMessageVote>
      */
-    public function scopeForBallot(Builder $query, string $messageId, string $memberId): Builder
+    public function scopeForBallot(Builder $query, string $messageId, ActorRef $memberId): Builder
     {
-        return $query->where('message_id', $messageId)->where('member_id', $memberId);
+        return $query->where('message_id', $messageId)->where('member_type', $memberId->type)->where('member_id', $memberId->id);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Repair\Internal\Services;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Repair\Data\RepairManifest;
@@ -50,12 +51,12 @@ final readonly class UnreadRebuilder implements ProjectionRebuilder
             $rows = $connection->table($members)
                 ->where('channel_id', $channelId)
                 ->whereNull('left_at')
-                ->get(['id', 'user_id', 'unread_count', 'last_read_position']);
+                ->get(['id', 'user_type', 'user_id', 'unread_count', 'last_read_position']);
 
             foreach ($rows as $row) {
                 $expected = $this->messages->countUnread(
                     channelId: $channelId,
-                    readerId: (string) $row->user_id,
+                    readerId: ActorRef::of($row->user_type, $row->user_id),
                     afterPosition: $row->last_read_position === null ? null : (int) $row->last_read_position,
                     space: $space->getId(),
                 );
@@ -91,13 +92,13 @@ final readonly class UnreadRebuilder implements ProjectionRebuilder
             ->where('channel_id', $id)
             ->whereNull('left_at')
             ->lockForUpdate()
-            ->get(['id', 'user_id', 'last_read_position']);
+            ->get(['id', 'user_type', 'user_id', 'last_read_position']);
 
         foreach ($rows as $row) {
             $mark = $row->last_read_position;
             $expected = $this->messages->countUnread(
                 channelId: $id,
-                readerId: (string) $row->user_id,
+                readerId: ActorRef::of($row->user_type, $row->user_id),
                 afterPosition: $mark === null ? null : (int) $mark,
                 space: $space->getId(),
             );

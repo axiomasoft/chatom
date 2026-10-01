@@ -11,10 +11,10 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -50,11 +50,11 @@ beforeEach(function (): void {
     $this->space = $registry->get($this->space->getId());
     app()->instance(SpaceRegistry::class, $registry);
 
-    (new SpaceTablesBuilder)->createAll($this->space);
+    (new SchemaFixtures)->migrate($this->space);
 });
 
 afterEach(function (): void {
-    (new SpaceTablesBuilder)->dropAll($this->space);
+    (new SchemaFixtures)->rollback($this->space);
 });
 
 function crmSender(): Actor
@@ -83,12 +83,12 @@ it('sends a message into the space-prefixed messages table, not the default one'
 
     $channel = CrmSpaceChannel::query()->create([
         'type' => 'messaging',
-        'created_by' => (string) $sender->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId(),
     ]);
 
     CrmSpaceMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $sender->getChatomId(),
+        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

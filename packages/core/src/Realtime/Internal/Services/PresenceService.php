@@ -7,6 +7,7 @@ namespace Chatom\Realtime\Internal\Services;
 use Carbon\CarbonInterface;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Internal\Settings\PresenceSettings;
@@ -86,11 +87,10 @@ final readonly class PresenceService
      */
     public function onlineInChannel(Channel $channel): Collection
     {
-        $space = $channel->getAttribute('space');
-        $space = is_string($space) ? $space : null;
+        $space = $channel->chatomSpaceId();
 
         return $this->channels->activeMembers(channelId: (string) $channel->getKey(), space: $space)
-            ->map(fn (ChannelMember $member): string => (string) $member->getAttribute('user_id'))
+            ->map(fn (ChannelMember $member): string => (string) ActorRef::of($member->getAttribute('user_type'), $member->getAttribute('user_id')))
             ->filter(fn (string $userId): bool => $this->presence->exists("online:{$userId}"))
             ->values();
     }
@@ -106,6 +106,6 @@ final readonly class PresenceService
 
     private function key(Actor $actor): string
     {
-        return "online:{$actor->getChatomId()}";
+        return 'online:'.app(ActorDirectory::class)->refOf($actor);
     }
 }

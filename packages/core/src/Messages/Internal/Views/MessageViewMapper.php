@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Views;
 
 use ArrayObject;
-use Chatom\Actors\Internal\Services\ActorRefs;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\ResolvedExtension;
@@ -23,7 +23,6 @@ use Illuminate\Database\Eloquent\Collection;
 final readonly class MessageViewMapper
 {
     public function __construct(
-        private ActorRefs $actors,
         private ReactionViewMapper $reactions,
         private MessageExtensionResolver $nodes,
     ) {}
@@ -40,7 +39,7 @@ final readonly class MessageViewMapper
         return new MessageView(
             id: MessageId::from($message->getKey()),
             channel: ChannelId::from($message->getAttribute('channel_id')),
-            sender: $this->actors->fromStoredId($message->getAttribute('sender_id')),
+            sender: ActorRef::of($message->getAttribute('sender_type'), $message->getAttribute('sender_id')),
             type: $message->type,
             status: $message->status,
             content: MessageDocument::fromArray(is_array($content) ? $content : ['type' => 'doc', 'content' => []]),

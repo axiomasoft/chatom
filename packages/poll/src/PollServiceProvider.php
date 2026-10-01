@@ -10,6 +10,7 @@ use Chatom\Plugins\LegacyRegistration;
 use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Internal\Handlers\PollHandler;
 use Chatom\Poll\Internal\Repair\PollTallyRebuilder;
+use Chatom\Poll\Internal\Schema\PollSchemaComponent;
 use Chatom\Poll\Models\Internal\PollExtension;
 use Illuminate\Support\ServiceProvider;
 
@@ -26,6 +27,7 @@ final class PollServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        LegacyRegistration::schemaComponent($this->app, PollSchemaComponent::class);
         $this->registerDefinition();
         $this->app->tag([PollTallyRebuilder::class], 'chatom.repair.rebuilders');
     }

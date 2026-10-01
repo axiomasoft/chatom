@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
@@ -44,9 +45,9 @@ it('audits role change and remove without bodies or secrets', function (): void 
     $service = app(ChannelService::class);
     $channel = $service->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: $ownerId,
+        createdBy: ActorRef::of('user', $ownerId),
         name: 'Audit channel',
-        memberIds: [$memberId],
+        memberIds: [ActorRef::of('user', $memberId)],
     ));
 
     $service->updateRole(

@@ -6,7 +6,6 @@ namespace Chatom\ReadState\Internal\Services;
 
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Actors\Internal\Services\ActorRefs;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
@@ -28,7 +27,6 @@ final readonly class ReadStateApi implements ReadState
         private ChannelRepository $channels,
         private MessageRepository $messages,
         private ActorDirectory $actors,
-        private ActorRefs $refs,
     ) {}
 
     public function markRead(MarkRead $command): void
@@ -47,14 +45,14 @@ final readonly class ReadStateApi implements ReadState
     {
         return $this->readState->unreadCountForActorId(
             $this->channel($query->channel->value, $query->space?->value),
-            $query->actor->id,
+            $query->actor,
         );
     }
 
     public function totalUnread(TotalUnread $query): int
     {
         return $this->readState->totalUnreadForActorId(
-            $query->actor->id,
+            $query->actor,
             $query->space?->value,
         );
     }
@@ -62,7 +60,7 @@ final readonly class ReadStateApi implements ReadState
     public function readBy(ReadBy $query): array
     {
         return $this->readState->readBy($this->message($query->message->value, $query->space?->value))
-            ->map(fn (ChannelMember $member): ActorRef => $this->refs->fromStoredId($member->getAttribute('user_id')))
+            ->map(fn (ChannelMember $member): ActorRef => ActorRef::of($member->getAttribute('user_type'), $member->getAttribute('user_id')))
             ->values()
             ->all();
     }

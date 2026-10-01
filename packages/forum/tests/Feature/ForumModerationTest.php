@@ -156,7 +156,7 @@ function seatMember(string $channelId, string|int $actorId, MemberRole $role = M
 {
     ForumMember::query()->create([
         'channel_id' => $channelId,
-        'user_id' => $actorId,
+        'user_type' => 'user', 'user_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -348,7 +348,7 @@ it('422s flagging a message that does not belong to a forum topic', function ():
     // Action's belonging guard (findByChannelId returns null) rejects it with a 422.
     $channel = ForumChannel::query()->create([
         'type' => 'forum_topic',
-        'created_by' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
+        'created_by_type' => 'user', 'created_by_id' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
     ]);
 
     $message = ForumMessage::query()->create([
@@ -356,7 +356,7 @@ it('422s flagging a message that does not belong to a forum topic', function ():
         'position' => 1,
         'position_source' => 'backfill',
         'revision' => 1,
-        'sender_id' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
+        'sender_type' => 'user', 'sender_id' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
     ]);

@@ -194,6 +194,6 @@ it('overwrites existing files when --force is passed', function (): void {
 it('prints the next-step guidance after scaffolding', function (): void {
     $this->artisan('chatom:make-space', ['name' => 'guide', '--prefix' => 'guide_chat'])
         ->expectsOutputToContain('Space [guide] scaffolded.')
-        ->expectsOutputToContain('php artisan chatom:space:migrations guide')
+        ->expectsOutputToContain('php artisan chatom:schema:sync --space=guide')
         ->assertExitCode(0);
 });

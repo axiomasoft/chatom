@@ -94,7 +94,7 @@ Use `Space::stage()` to declare a contribution to an operation pipeline. Provide
 | `tablePrefix(string)` | own-table prefix | `null` (default space tables; a **second** space must prefix/map or `aliasOf()`) |
 | `aliasOf(string)` | explicit alias of another space's storage | `null` (this id is its own boundary) |
 | `connection(string)` | named Laravel DB connection for atomic writes | `config('database.default')` |
-| `tables(array)` | explicit entity → table map | prefix, then `chatom.table_names.*` |
+| `tables(array)` | explicit entity → table map | space prefix; the default space also accepts `chatom.table_names` overrides |
 | `models(array)` | entity → model class map | `chatom.models.*` |
 | `policies(array)` | `channel\|message` → policy class | default policies |
 | `driver(string,string)` / `drivers(array)` | kind → driver name | `chatom.drivers.*` |
@@ -114,7 +114,7 @@ Every entity (`channels`, `members`, `messages`, `reactions`, `attachments`, `pi
 2. **Prefix** — `tablePrefix('crm_chat')` yields `crm_chat_{base}` (e.g. `crm_chat_messages`).
 3. **Global default** — `config("chatom.table_names.{$base}")`, i.e. the shared `chatom_*` table.
 
-A space is considered to **own its tables** (`hasOwnTables()` is true) when it has a prefix or an explicit table map. The built-in `default` space uses the shipped `chatom_*` names. A **second** space id that resolves to those same tables **on the same connection** without `aliasOf('default')` fails at compile (`SharedStorageException`, D06). Two spaces may share table *names* across distinct named connections; that is physical isolation, not shared storage. A discriminator column is not isolation. Atomic writes open `DB::connection($space->connectionName())->transaction(...)` — never the implicit default. Global outbox/webhook rows stay on the application connection and are **not** in that atomic claim (P06).
+Every storage owner has a compiled table map. Two owners claiming the same physical table on the same database fail compilation. An explicit `aliasOf()` shares the target storage. Writes, receipts, outbox and companion rows use the space connection and its transaction. Rows derive their storage owner from `chatomSpaceId()`; only outbox emitter metadata and webhook endpoint subscriptions retain a `space` field.
 
 ### Dedicated storage, or an explicit alias
 
@@ -190,7 +190,7 @@ Each space chooses how its primary keys and references are typed, via `idStrateg
 | `ulid` | `ulid` primary | `ulid` (indexed) | `string` | `HasUlids` |
 | `bigint` | `id` auto-increment | `foreignId` (unsigned bigint) | `integer` | — (none) |
 
-The map of key → implementation lives in `config('chatom.ids.strategies')` and is resolved by `IdStrategyResolver`; an unknown key fails loudly with the list of available strategies.
+The strategy is the closed `IdStrategy` enum (`uuid7`, `ulid`, `bigint`). Choose it before the first migration; actor identities use independent type/id pairs.
 
 ::: warning Direct (1:1) channels require a uuid key
 `Chatom::channels()->direct()` derives a deterministic, idempotent channel id from a UUIDv5 hash of the sorted member pair, so it needs a uuid key column. On a space whose id strategy is `bigint` or `ulid`, `direct()` throws `DirectChannelsUnsupportedException`. The default space is `uuid7`, so direct channels work there out of the box.
@@ -211,7 +211,7 @@ The map of key → implementation lives in `config('chatom.ids.strategies')` and
 | `threads` | off | — |
 | `mixed_members` | off | — |
 
-Feature flags are not just behavioural — they shape the schema. `SpaceTablesBuilder` only creates the `members`, `reactions`, `attachments` and `pins` tables when their flag is on (`channels`, `messages` and `mentions` are always present), and only adds the `extra_data` column when `extra_data` is enabled for the space. So toggling a feature off **before** generating the space's migration removes the corresponding tables/columns entirely.
+Feature flags control behavior. The installed components always create their complete baseline regardless of feature flags, so changing a flag does not alter the schema.
 
 ## Channel type and the fill/present hooks
 
@@ -225,7 +225,7 @@ Beyond storage, a space can override almost every behavioural seam. Each overrid
 
 ### Policy override
 
-`policies(['channel' => CrmChannelPolicy::class, 'message' => CrmMessagePolicy::class])` swaps the authorization policy for that space's channels and/or messages — custom logic layered on top of the channel-type grants. The override class **must extend** the matching default policy (`ChannelPolicy` / `MessagePolicy`) or `SpacePolicyResolver` throws an `InvalidArgumentException` at resolve time rather than failing later. The model's `space` discriminator selects which space's policy applies; an unknown/missing one falls back to the default policy.
+`policies(['channel' => CrmChannelPolicy::class, 'message' => CrmMessagePolicy::class])` swaps the authorization policy for that space's channels and/or messages — custom logic layered on top of the channel-type grants. The override class **must extend** the matching default policy (`ChannelPolicy` / `MessagePolicy`) or `SpacePolicyResolver` throws an `InvalidArgumentException` at resolve time rather than failing later. The model's `chatomSpaceId()` selects the storage owner's policy.
 
 ```php
 $space->policies([
@@ -307,36 +307,13 @@ Add the printed FQCN to `config/chatom.php`:
 
 Tune feature flags, the table/model maps, id strategy, policy/driver/setting overrides and the fill/present hooks. This is your file — chatom never regenerates it.
 
-### 4. Generate the per-space migration
+### 4. Sync the per-space migrations
 
-```bash
-php artisan chatom:space:migrations crm_tasks
+```sh
+php artisan chatom:schema:sync --space=crm_tasks
 ```
 
-This resolves the **registered** space from the registry and emits a real, timestamped migration to `config('chatom.migrations.path')` (or `database/migrations` when null). The generated file is intentionally thin and git-visible — at migration time it resolves the space and delegates column definitions to `SpaceTablesBuilder`, so it can never drift from the shared schema:
-
-```php
-return new class extends Migration
-{
-    public function up(): void
-    {
-        (new SpaceTablesBuilder)->createAll(
-            app(SpaceRegistry::class)->get('crm_tasks'),
-        );
-    }
-
-    public function down(): void
-    {
-        (new SpaceTablesBuilder)->dropAll(
-            app(SpaceRegistry::class)->get('crm_tasks'),
-        );
-    }
-};
-```
-
-::: warning No migration for a shared-schema space
-`chatom:space:migrations` rejects a prefix-less, default-style space — it writes to the shipped `chatom_*` schema and needs no generated file. Give it a `tablePrefix()` or a `tables()` map first. The command also refuses to overwrite an existing migration unless you pass `--force`. An unknown space id is rejected with a hint to register its provider first.
-:::
+The command writes one thin migration per component step into `database/migrations/chatom` (or `chatom.migrations.path`). Existing files are never overwritten. Each file identifies its space, component and immutable step. The Laravel migrations journal records execution. A non-default storage owner requires a table prefix; an alias shares its owner's schema and creates no tables.
 
 ### 5. Run migrations and add your custom columns
 
@@ -345,7 +322,7 @@ php artisan migrate
 ```
 
 ::: tip Custom columns live in your own follow-up migrations — not the space definition
-`SpaceTablesBuilder` builds **only** the base per-space tables. Custom domain columns (e.g. a `task_id` on messages, a `priority` on channels) are deliberately **your** job: add them in your own follow-up migration against the space's tables, and surface them on your per-space models (casts/accessors) and through the `fillMessage()` / `presentMessage()` hooks. The generated migration stays canonical and drift-free; schema **evolution** is a separate concern handled by versioned delta migrations, never by regenerating the space file.
+Schema components create their package-owned baseline tables. Custom domain columns (e.g. a `task_id` on messages, a `priority` on channels) are deliberately **your** job: add them in your own follow-up migration against the space's tables, and surface them on your per-space models (casts/accessors) and through the `fillMessage()` / `presentMessage()` hooks. The generated migration stays canonical and drift-free; schema **evolution** is a separate concern handled by versioned delta migrations, never by regenerating the space file.
 :::
 
 ```php
@@ -413,4 +390,4 @@ It uses the shared `chatom_*` tables (no prefix), the application's user model a
 - [Channels & messages](./channels-and-messages) — the entities a space stores.
 - [Members, roles & grants](./members-and-grants) — the channel-type behaviour axis.
 - [Drivers reference](/reference/drivers) — the broadcast/storage/search/push contracts a space can override.
-- [Events & console commands](/reference/events-and-commands) — `chatom:make-space` and `chatom:space:migrations` in the command reference.
+- [Events & console commands](/reference/events-and-commands) — `chatom:make-space` and `chatom:schema:sync` in the command reference.

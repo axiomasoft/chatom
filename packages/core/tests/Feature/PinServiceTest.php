@@ -68,13 +68,13 @@ function pinServiceChannel(string $type = 'messaging', array $members = ['72122c
 {
     $channel = Channel::query()->create([
         'type' => $type,
-        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
+        'created_by_type' => 'user', 'created_by_id' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 
     foreach ($members as $userId => $role) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_id' => $userId,
+            'user_type' => 'user', 'user_id' => $userId,
             'channel_role' => $role,
             'joined_at' => now(),
             'notifications' => true,
@@ -93,7 +93,7 @@ function pinServiceMessage(Channel $channel, string|int $senderId = '02bd92fa-a3
         'position' => max(1, $position),
         'position_source' => 'backfill',
         'revision' => 1,
-        'sender_id' => $senderId,
+        'sender_type' => 'user', 'sender_id' => $senderId,
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => $body,
@@ -284,13 +284,15 @@ it('paginates channel pins newest-first with the message eager-loaded', function
     Pin::query()->create([
         'channel_id' => $channel->getKey(),
         'message_id' => $older->getKey(),
-        'pinned_by' => '72122ce9-6bfe-c66e-2396-d2e25225d70a',
+        'pinned_by_type' => 'user',
+        'pinned_by_id' => '72122ce9-6bfe-c66e-2396-d2e25225d70a',
         'pinned_at' => now()->subMinutes(10),
     ]);
     Pin::query()->create([
         'channel_id' => $channel->getKey(),
         'message_id' => $newer->getKey(),
-        'pinned_by' => '72122ce9-6bfe-c66e-2396-d2e25225d70a',
+        'pinned_by_type' => 'user',
+        'pinned_by_id' => '72122ce9-6bfe-c66e-2396-d2e25225d70a',
         'pinned_at' => now(),
     ]);
 
@@ -317,13 +319,15 @@ it('scopes pinsFor to the given channel only', function (): void {
     Pin::query()->create([
         'channel_id' => $channel->getKey(),
         'message_id' => $mine->getKey(),
-        'pinned_by' => '72122ce9-6bfe-c66e-2396-d2e25225d70a',
+        'pinned_by_type' => 'user',
+        'pinned_by_id' => '72122ce9-6bfe-c66e-2396-d2e25225d70a',
         'pinned_at' => now(),
     ]);
     Pin::query()->create([
         'channel_id' => $other->getKey(),
         'message_id' => $theirs->getKey(),
-        'pinned_by' => '72122ce9-6bfe-c66e-2396-d2e25225d70a',
+        'pinned_by_type' => 'user',
+        'pinned_by_id' => '72122ce9-6bfe-c66e-2396-d2e25225d70a',
         'pinned_at' => now(),
     ]);
 

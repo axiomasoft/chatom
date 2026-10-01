@@ -503,7 +503,12 @@ final class Space
     ): self {
         $copy = clone $this;
         $copy->ownsTables = $this->hasOwnTables();
-        $copy->tableOverrides = $this->tableOverrides();
+        $copy->tableOverrides = $this->id === 'default' ? [...$tableNames, ...$this->tableOverrides()] : $this->tableOverrides();
+
+        if ($this->id === 'default') {
+            $copy->tableMap = [...$tableNames, ...$copy->tableMap];
+        }
+        $copy->tablePrefix ??= $this->id === 'default' ? 'chatom' : null;
         $copy->frozen = false;
 
         foreach ($tableNames as $key => $name) {

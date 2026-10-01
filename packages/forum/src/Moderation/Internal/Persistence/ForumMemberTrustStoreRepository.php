@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Persistence;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Moderation\Internal\Models\ForumMemberTrust;
 
 /**
@@ -22,10 +23,10 @@ final readonly class ForumMemberTrustStoreRepository
      * Set (upsert) a member's stored trust level. Creates the band row on first set and
      * overwrites the level on a subsequent set — the administered, idempotent write.
      */
-    public function setLevel(string $memberId, int $level): ForumMemberTrust
+    public function setLevel(ActorRef $memberId, int $level): ForumMemberTrust
     {
         return ForumMemberTrust::query()->updateOrCreate(
-            attributes: ['member_id' => $memberId],
+            attributes: ['member_type' => $memberId->type, 'member_id' => $memberId->id],
             values: ['level' => $level],
         );
     }

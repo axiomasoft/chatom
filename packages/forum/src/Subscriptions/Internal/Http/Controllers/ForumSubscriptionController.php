@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Subscriptions\Internal\Http\Controllers;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Subscriptions\Internal\Actions\DeleteSubscriptionAction;
 use Chatom\Forum\Subscriptions\Internal\Actions\SetSubscriptionAction;
@@ -49,7 +50,7 @@ final class ForumSubscriptionController extends HttpController
     public function index(Request $request): JsonResponse
     {
         $subscriptions = $this->subscriptions->forMember(
-            (string) $this->actor($request)->getChatomId(),
+            app(ActorDirectory::class)->refOf($this->actor($request)),
         );
 
         return ForumSubscriptionResource::collection($subscriptions)->response();
@@ -65,7 +66,7 @@ final class ForumSubscriptionController extends HttpController
     public function store(SetSubscriptionRequest $request): JsonResponse
     {
         $existed = $this->subscriptions->findForTarget(
-            memberId: (string) $this->actor($request)->getChatomId(),
+            memberId: app(ActorDirectory::class)->refOf($this->actor($request)),
             targetType: $request->targetType(),
             targetId: $request->targetId(),
         ) !== null;

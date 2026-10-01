@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Reactions\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Pipeline\Facts\TransitionOutcome;
@@ -89,7 +90,7 @@ readonly class ReactionService
 
         $mine = $for instanceof Actor
             ? $this->reactions->forMessage(messageId: $messageId, space: $space)
-                ->where('user_id', $for->getChatomId())
+                ->where('user_type', app(ActorDirectory::class)->refOf($for)->type)->where('user_id', $for->getChatomId())
                 ->pluck('emoji')
                 ->all()
             : [];
@@ -162,7 +163,7 @@ readonly class ReactionService
 
     private function runReaction(string $operation, Message $message, Actor $actor, string $emoji): ReactionTransitionResult
     {
-        $space = $this->spaces->get($this->spaceOf($message) ?? 'default');
+        $space = $this->spaces->get($this->spaceOf($message));
         $channelId = (string) $message->getAttribute('channel_id');
         $run = $this->runner->run($this->starts->for(
             operation: $operation, space: $space, actor: $actor,
@@ -179,10 +180,10 @@ readonly class ReactionService
      * The space a message lives on, read from its discriminator column (null for
      * the default space).
      */
-    private function spaceOf(Message $message): ?string
+    private function spaceOf(Message $message): string
     {
-        $space = $message->getAttribute('space');
+        $space = $message->chatomSpaceId();
 
-        return is_string($space) ? $space : null;
+        return $space;
     }
 }

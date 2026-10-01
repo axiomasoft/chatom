@@ -43,8 +43,6 @@
             "chatom-webhooks.replay_window_seconds": 300,
             "chatom-webhooks.retention_days": 30,
             "chatom-webhooks.rotation_window_seconds": 86400,
-            "chatom-webhooks.table_names.webhook_deliveries": "chatom_webhook_deliveries",
-            "chatom-webhooks.table_names.webhook_endpoints": "chatom_webhook_endpoints",
             "chatom-webhooks.timeout": 10
         },
         "commands": [

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Pipeline;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -25,8 +26,8 @@ final class ParseMentions implements Stage
             ? $data->content->mentionUserIds()
             : $this->fromBody(body: $data->body);
 
-        /** @var array<int, string|int> $mentions */
-        $mentions = array_values(array_unique([...$data->mentions, ...$parsed]));
+        $references = array_map(static fn (string $id): ActorRef => ActorRef::of('user', $id), $parsed);
+        $mentions = array_values(array_unique([...$data->mentions, ...$references]));
 
         $context->replaceCommand($data->with(mentions: $mentions));
     }

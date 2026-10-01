@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Pipeline;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\ChatManager;
 use Chatom\Messages\Internal\Data\SendMessageInput;
@@ -56,7 +57,7 @@ final readonly class NotifyOfflineMembers implements Stage
     {
         return $this->channels->notifiableMemberIds(
             channelId: $data->channelId,
-            exceptUserId: $data->sender->getChatomId(),
+            exceptUserId: app(ActorDirectory::class)->refOf($data->sender),
             space: $data->space,
         )
             ->reject(fn (string|int $userId): bool => $this->isOnline((string) $userId))

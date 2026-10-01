@@ -49,13 +49,13 @@ function vpChannel(array $memberIds): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => $memberIds[0] ?? 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
+        'created_by_type' => 'user', 'created_by_id' => $memberIds[0] ?? 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 
     foreach ($memberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_id' => $userId,
+            'user_type' => 'user', 'user_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Authorization\Internal\Policies;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
@@ -60,7 +62,7 @@ readonly class MessagePolicy
 
     private function owns(Actor $actor, Message $message): bool
     {
-        return (string) $message->getAttribute('sender_id') === (string) $actor->getChatomId();
+        return ActorRef::of($message->getAttribute('sender_type'), $message->getAttribute('sender_id'))->equals(app(ActorDirectory::class)->refOf($actor));
     }
 
     /**
@@ -79,7 +81,7 @@ readonly class MessagePolicy
 
         $member = $this->authorization->memberOf(
             channelId: $channelId,
-            userId: $actor->getChatomId(),
+            userId: app(ActorDirectory::class)->refOf($actor),
             space: $space,
         );
 
@@ -94,10 +96,10 @@ readonly class MessagePolicy
         );
     }
 
-    private function spaceOf(Message $message): ?string
+    private function spaceOf(Message $message): string
     {
-        $space = $message->getAttribute('space');
+        $space = $message->chatomSpaceId();
 
-        return is_string($space) ? $space : null;
+        return $space;
     }
 }

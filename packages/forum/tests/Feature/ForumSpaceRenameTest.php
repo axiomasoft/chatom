@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Schema;
  * — not a value read in some places and hardcoded to 'forum' in others. RenamesForumSpace
  * flips the config to a dedicated 'community' name, forgets the SpaceRegistry singleton so
  * the provider re-maps from config, and builds the renamed space's tables via the same
- * SpaceTablesBuilder path the forum space migration uses. Every forum reference then
+ * SchemaFixtures path the forum space migration uses. Every forum reference then
  * re-points to community_*; a hardcoded 'forum' anywhere would fail one of these.
  *
  * (Pest forbids binding a second concrete TestCase onto a Feature file, so the rename runs
@@ -72,7 +72,7 @@ it('re-points the concrete per-space models getTable() to the config name', func
 it('builds the renamed space schema and persists a post round-trip into community_*', function (): void {
     RenamesForumSpace::to('community');
 
-    // The renamed conversational tables exist (built via SpaceTablesBuilder, the exact
+    // The renamed conversational tables exist (built via SchemaFixtures, the exact
     // path the forum space migration takes) and carry the canonical space schema.
     expect(Schema::hasTable('community_channels'))->toBeTrue()
         ->and(Schema::hasTable('community_messages'))->toBeTrue()
@@ -83,7 +83,7 @@ it('builds the renamed space schema and persists a post round-trip into communit
     // models write where config points — real isolation under the rename, not a string.
     $channel = ForumChannel::query()->create([
         'type' => ForumServiceProvider::TYPE,
-        'created_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'created_by_type' => 'user', 'created_by_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'name' => 'Community topic',
     ]);
 
@@ -92,14 +92,14 @@ it('builds the renamed space schema and persists a post round-trip into communit
         'position' => 1,
         'position_source' => 'backfill',
         'revision' => 1,
-        'sender_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'sender_type' => 'user', 'sender_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'type' => 'regular',
         'status' => 'sent',
     ]);
 
     expect(ForumMessage::query()->getQuery()->from)->toBe('community_messages')
         ->and(ForumMessage::query()->whereKey($message->getKey())->exists())->toBeTrue()
-        ->and((string) $channel->getAttribute('space'))->toBe('community')
+        ->and((string) $channel->chatomSpaceId())->toBe('community')
         // Isolation holds under the rename: nothing leaks into the default chatom_* tables.
         ->and(Channel::query()->count())->toBe(0)
         ->and(Message::query()->count())->toBe(0);

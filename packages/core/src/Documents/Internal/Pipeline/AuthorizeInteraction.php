@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Internal\Pipeline;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
@@ -27,7 +28,7 @@ final readonly class AuthorizeInteraction implements Stage
         if (! $channel instanceof Channel) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$input->channelId}].");
         }
-        $member = $this->authorization->memberOf(channelId: $input->channelId, userId: $input->actor->getChatomId(), space: $input->space);
+        $member = $this->authorization->memberOf(channelId: $input->channelId, userId: app(ActorDirectory::class)->refOf($input->actor), space: $input->space);
 
         if (! $member instanceof ChannelMember || ! $this->authorization->canInteract(member: $member, channelType: (string) $channel->getAttribute('type'))) {
             throw ActionNotAllowedException::forMessage("Actor [{$input->actor->getChatomId()}] may not interact with nodes in channel [{$input->channelId}].");

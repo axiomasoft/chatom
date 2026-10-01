@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  *
  * @property string $id
  * @property string $message_id
+ * @property string $flagger_member_type
  * @property string $flagger_member_id
  * @property string $reason
  * @property Carbon|null $resolved_at
@@ -40,7 +41,7 @@ final class ForumFlag extends Model
         UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
     }
 
-    public const TABLE = 'chatom_forum_flags';
+    protected string $forumTable = 'flags';
 
     /**
      * Server-built allow-list (security canon): flag rows are written by the store
@@ -50,15 +51,17 @@ final class ForumFlag extends Model
      */
     protected $fillable = [
         'message_id',
+        'flagger_member_type',
         'flagger_member_id',
         'reason',
         'resolved_at',
+        'resolved_by_member_type',
         'resolved_by_member_id',
     ];
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->forumSpace()?->table($this->forumTable) ?? 'chatom_forum_'.$this->forumTable;
     }
 
     /**

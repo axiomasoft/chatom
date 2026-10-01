@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
@@ -142,11 +143,11 @@ it('accepts an AttachmentType instance and camelCase size in AttachmentData::fro
 it('builds CreateChannelInput from named arguments with defaults', function (): void {
     $data = new CreateChannelInput(
         type: 'direct',
-        createdBy: 'a6048cbd-ca02-ecd4-9376-1171122c6735',
+        createdBy: ActorRef::of('user', 'a6048cbd-ca02-ecd4-9376-1171122c6735'),
     );
 
     expect($data->type)->toBe('direct')
-        ->and($data->createdBy)->toBe('a6048cbd-ca02-ecd4-9376-1171122c6735')
+        ->and($data->createdBy->id)->toBe('a6048cbd-ca02-ecd4-9376-1171122c6735')
         ->and($data->space)->toBeNull()
         ->and($data->name)->toBeNull()
         ->and($data->memberIds)->toBe([])
@@ -157,18 +158,18 @@ it('builds CreateChannelInput from named arguments with defaults', function (): 
 it('keeps every explicit value passed to CreateChannelInput', function (): void {
     $data = new CreateChannelInput(
         type: 'group',
-        createdBy: 42,
+        createdBy: ActorRef::of('user', 42),
         space: 'crm',
         name: 'Sales',
-        memberIds: ['u-2', 3],
+        memberIds: [ActorRef::of('user', 'u-2'), ActorRef::of('user', 3)],
         extraData: ['topic' => 'q3'],
         settings: ['max' => 100],
     );
 
-    expect($data->createdBy)->toBe(42)
+    expect($data->createdBy->id)->toBe('42')
         ->and($data->space)->toBe('crm')
         ->and($data->name)->toBe('Sales')
-        ->and($data->memberIds)->toBe(['u-2', 3])
+        ->and($data->memberIds)->toEqual([ActorRef::of('user', 'u-2'), ActorRef::of('user', 3)])
         ->and($data->extraData)->toBe(['topic' => 'q3'])
         ->and($data->settings)->toBe(['max' => 100]);
 });

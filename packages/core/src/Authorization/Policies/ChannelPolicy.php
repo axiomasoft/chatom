@@ -134,10 +134,10 @@ readonly class ChannelPolicy
         ) instanceof MemberView;
     }
 
-    private function spaceId(Channel $channel): ?SpaceId
+    private function spaceId(Channel $channel): SpaceId
     {
-        $space = $channel->getAttribute('space');
+        $space = $channel->chatomSpaceId();
 
-        return is_string($space) && $space !== '' ? SpaceId::from($space) : null;
+        return SpaceId::from($space);
     }
 }

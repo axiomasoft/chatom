@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Outbox\OutboxWriter;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
+use Chatom\Testkit\SchemaFixtures;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Enums\Internal\DeliveryScope;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
@@ -36,7 +36,7 @@ it('keeps endpoint, intent, retry, and HTTP acknowledgement on the owning space 
     $registry = spaceRegistryFixture($registry, $space);
     app()->instance(SpaceRegistry::class, $registry);
     $space = $registry->get('audit');
-    (new SpaceTablesBuilder)->createAll($space);
+    (new SchemaFixtures)->migrate($space);
 
     app()->instance(DnsResolver::class, new class implements DnsResolver
     {

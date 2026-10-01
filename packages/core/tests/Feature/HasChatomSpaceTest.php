@@ -5,10 +5,10 @@ declare(strict_types=1);
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -91,18 +91,18 @@ it('generates a ulid key on create under an explicit ulid space strategy', funct
     ChatomConfig::set('chatom.ids.default', 'uuid7');
     $space = registerProbeSpace(idStrategy: 'ulid');
 
-    (new SpaceTablesBuilder)->createAll($space);
+    (new SchemaFixtures)->migrate($space);
 
     // actor_id columns follow the space's own id strategy too (char(26) here), so
     // the fixture must be ULID-shaped — a 36-char dashed uuid does not fit.
     $channel = ProbeChannel::query()->create([
         'type' => 'group',
-        'created_by' => '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+        'created_by_type' => 'user', 'created_by_id' => '01ARZ3NDEKTSV4RRFFQ69G5FAV',
     ]);
 
     $message = ProbeMessage::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+        'sender_type' => 'user', 'sender_id' => '01ARZ3NDEKTSV4RRFFQ69G5FAV',
         'type' => MessageType::Regular,
         'status' => 'sent',
     ]);
@@ -119,11 +119,11 @@ it('generates a uuid7 key on create when the space inherits the global default',
     ChatomConfig::set('chatom.ids.default', 'uuid7');
     $space = registerProbeSpace();
 
-    (new SpaceTablesBuilder)->createAll($space);
+    (new SchemaFixtures)->migrate($space);
 
     $channel = ProbeChannel::query()->create([
         'type' => 'group',
-        'created_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'created_by_type' => 'user', 'created_by_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
     ]);
 
     expect($channel->getKey())->toBeString()

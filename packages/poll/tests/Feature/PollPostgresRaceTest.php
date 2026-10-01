@@ -11,7 +11,6 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Poll\Internal\Models\PollVote;
-use Chatom\Poll\Internal\Schema\PollIntegritySchema;
 use Chatom\Poll\Models\Internal\PollExtension;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Artisan;
@@ -54,11 +53,11 @@ it('serializes poll votes and close on a populated PostgreSQL instance', functio
 
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => $actor->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => $actor->getChatomId(),
     ]);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $actor->getChatomId(),
+        'user_type' => 'user', 'user_id' => $actor->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -94,7 +93,7 @@ it('serializes poll votes and close on a populated PostgreSQL instance', functio
     config()->set('database.connections.poll_competitor', config('database.connections.testing'));
     $competitor = DB::connection('poll_competitor');
     $competitor->beginTransaction();
-    $competitor->table(PollExtension::TABLE)->where('id', $poll->getKey())->lockForUpdate()->first();
+    $competitor->table((new PollExtension)->getTable())->where('id', $poll->getKey())->lockForUpdate()->first();
     DB::connection('testing')->statement("SET lock_timeout TO '300ms'");
 
     try {
@@ -119,7 +118,7 @@ it('serializes poll votes and close on a populated PostgreSQL instance', functio
     expect(PollVote::query()->count())->toBe(1);
 
     $competitor->beginTransaction();
-    $competitor->table(PollExtension::TABLE)->where('id', $poll->getKey())->lockForUpdate()->first();
+    $competitor->table((new PollExtension)->getTable())->where('id', $poll->getKey())->lockForUpdate()->first();
     DB::connection('testing')->statement("SET lock_timeout TO '300ms'");
 
     try {
@@ -149,9 +148,6 @@ it('serializes poll votes and close on a populated PostgreSQL instance', functio
         ->and($data['totalVotes'])->toBe(1)
         ->and(PollVote::query()->count())->toBe(1);
 
-    $integrity = new PollIntegritySchema;
-    $integrity->revert();
-    $integrity->apply();
     expect(PollVote::query()->where('poll_instance_id', $poll->getKey())->count())->toBe(1);
 
     $invalidOption = null;
@@ -159,7 +155,7 @@ it('serializes poll votes and close on a populated PostgreSQL instance', functio
     try {
         PollVote::query()->create([
             'poll_instance_id' => $poll->getKey(),
-            'user_id' => $actor->getChatomId(),
+            'user_type' => 'user', 'user_id' => $actor->getChatomId(),
             'option_id' => '',
         ]);
     } catch (QueryException $exception) {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Members\Internal\Views;
 
-use Chatom\Actors\Internal\Services\ActorRefs;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Members\Data\MemberView;
 use Chatom\Members\Models\ChannelMember;
@@ -14,7 +14,7 @@ use DateTimeInterface;
 
 final readonly class MemberViewMapper
 {
-    public function __construct(private ActorRefs $actors) {}
+    public function __construct() {}
 
     public function map(ChannelMember $member): MemberView
     {
@@ -22,7 +22,7 @@ final readonly class MemberViewMapper
 
         return new MemberView(
             channel: ChannelId::from($member->getAttribute('channel_id')),
-            actor: $this->actors->fromStoredId($member->getAttribute('user_id')),
+            actor: ActorRef::of($member->getAttribute('user_type'), $member->getAttribute('user_id')),
             role: $member->channel_role,
             unreadCount: (int) $member->getAttribute('unread_count'),
             notifications: (bool) $member->getAttribute('notifications') ? 'all' : 'none',

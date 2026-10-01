@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Persistence;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Illuminate\Support\Carbon;
 
@@ -25,17 +26,17 @@ final readonly class ForumFlagStoreRepository
      * re-OPENS the reporter's flag (resolved_at/resolved_by cleared), so the queue sees
      * the fresh report. Returns the persisted row.
      */
-    public function flag(string $messageId, string $flaggerMemberId, string $reason): ForumFlag
+    public function flag(string $messageId, ActorRef $flaggerMemberId, string $reason): ForumFlag
     {
         return ForumFlag::query()->updateOrCreate(
             attributes: [
                 'message_id' => $messageId,
-                'flagger_member_id' => $flaggerMemberId,
+                'flagger_member_type' => $flaggerMemberId->type, 'flagger_member_id' => $flaggerMemberId->id,
             ],
             values: [
                 'reason' => $reason,
                 'resolved_at' => null,
-                'resolved_by_member_id' => null,
+                'resolved_by_member_type' => null, 'resolved_by_member_id' => null,
             ],
         );
     }
@@ -46,14 +47,14 @@ final readonly class ForumFlagStoreRepository
      * zero-row no-op (idempotent). Returns the number of rows resolved (0 when the flag
      * is absent or already resolved).
      */
-    public function resolve(string $flagId, string $resolverMemberId, Carbon $resolvedAt): int
+    public function resolve(string $flagId, ActorRef $resolverMemberId, Carbon $resolvedAt): int
     {
         return ForumFlag::query()
             ->whereKey($flagId)
             ->open()
             ->update([
                 'resolved_at' => $resolvedAt,
-                'resolved_by_member_id' => $resolverMemberId,
+                'resolved_by_member_type' => $resolverMemberId->type, 'resolved_by_member_id' => $resolverMemberId->id,
             ]);
     }
 
@@ -62,14 +63,14 @@ final readonly class ForumFlagStoreRepository
      * shows reports on an already-hidden post. A single scoped UPDATE over the open set;
      * returns the number of flags resolved.
      */
-    public function resolveAllForMessage(string $messageId, string $resolverMemberId, Carbon $resolvedAt): int
+    public function resolveAllForMessage(string $messageId, ActorRef $resolverMemberId, Carbon $resolvedAt): int
     {
         return ForumFlag::query()
             ->forMessage($messageId)
             ->open()
             ->update([
                 'resolved_at' => $resolvedAt,
-                'resolved_by_member_id' => $resolverMemberId,
+                'resolved_by_member_type' => $resolverMemberId->type, 'resolved_by_member_id' => $resolverMemberId->id,
             ]);
     }
 }

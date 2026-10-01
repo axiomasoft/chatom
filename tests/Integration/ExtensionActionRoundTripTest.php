@@ -127,13 +127,13 @@ function actionChannel(array $memberIds = ['717982dd-6ff5-72fd-8e4c-2d9ceb205148
 {
     $channel = Channel::query()->create([
         'type' => $type,
-        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
+        'created_by_type' => 'user', 'created_by_id' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 
     foreach ($memberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_id' => $userId,
+            'user_type' => 'user', 'user_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -300,7 +300,7 @@ it('denies the action with 403 and changes nothing for an unauthorized actor', f
         $channel->forceFill(['type' => 'no-interact'])->save();
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_id' => $actorId,
+            'user_type' => 'user', 'user_id' => $actorId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -310,7 +310,7 @@ it('denies the action with 403 and changes nothing for an unauthorized actor', f
     'muted member' => ['fc9314d4-d3b1-08a4-012b-70b19f965d6a', function (Channel $channel, string $actorId): void {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_id' => $actorId,
+            'user_type' => 'user', 'user_id' => $actorId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,

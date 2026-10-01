@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Pins\Internal\Contracts;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Pins\Internal\Data\PinTransitionContext;
 use Chatom\Pins\Internal\Data\PinTransitionResult;
 use Chatom\Pins\Models\Pin;
@@ -22,7 +23,7 @@ interface PinRepository
     public function lockPinTransition(
         string $channelId,
         string $messageId,
-        string|int $pinnedBy,
+        ActorRef $pinnedBy,
         ?string $space = null,
     ): PinTransitionContext;
 
@@ -41,7 +42,7 @@ interface PinRepository
     public function pin(
         string $channelId,
         string $messageId,
-        string|int $pinnedBy,
+        ActorRef $pinnedBy,
         ?string $space = null,
     ): Pin;
 

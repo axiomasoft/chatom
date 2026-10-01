@@ -77,8 +77,8 @@ it('places every forum class under its tech-folder/Domain-subfolder namespace', 
 })->with('forum_domain_classes');
 
 it('keeps the forum Schema namespace FLAT (no domain subfolder, like core)', function (): void {
-    expect(class_exists('Chatom\Forum\Internal\Schema\ForumTables'))->toBeTrue()
-        ->and(class_exists('Chatom\Forum\Internal\Schema\ForumVoteTables'))->toBeTrue();
+    expect(class_exists('Chatom\Forum\Internal\Schema\ForumSchemaComponent'))->toBeTrue()
+        ->and(class_exists('Chatom\Forum\Internal\Schema\Steps\V1\CreateVotes'))->toBeTrue();
 });
 
 it('keeps the ForumServiceProvider at the package src root namespace', function (): void {

@@ -15,11 +15,11 @@ use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -67,12 +67,12 @@ function txnSeat(Actor $sender): Channel
 {
     $channel = TxnAlphaChannel::query()->create([
         'type' => 'messaging',
-        'created_by' => (string) $sender->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId(),
     ]);
 
     TxnAlphaMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $sender->getChatomId(),
+        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
         'notifications' => true,
@@ -96,7 +96,7 @@ it('opens the send transaction on the space connection and shares it with atomic
         ]);
     txnBind($space);
     $space = app(SpaceRegistry::class)->get($space->getId());
-    (new SpaceTablesBuilder)->createAll($space);
+    (new SchemaFixtures)->migrate($space);
 
     $sender = txnSender();
     $channel = txnSeat($sender);
@@ -140,7 +140,7 @@ it('rolls back declared space writes when a post-persist pipe fails', function (
         ]);
     txnBind($space);
     $space = app(SpaceRegistry::class)->get($space->getId());
-    (new SpaceTablesBuilder)->createAll($space);
+    (new SchemaFixtures)->migrate($space);
 
     $sender = txnSender();
     $channel = txnSeat($sender);
@@ -194,7 +194,7 @@ it('cannot let a default-connection failure commit or roll back a custom-space t
         ]);
     txnBind($space);
     $space = app(SpaceRegistry::class)->get($space->getId());
-    (new SpaceTablesBuilder)->createAll($space);
+    (new SchemaFixtures)->migrate($space);
 
     $sender = txnSender();
     $channel = txnSeat($sender);
@@ -202,7 +202,7 @@ it('cannot let a default-connection failure commit or roll back a custom-space t
     DB::connection('space_alpha')->beginTransaction();
     TxnAlphaMessage::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => (string) $sender->getChatomId(),
+        'sender_type' => 'user', 'sender_id' => (string) $sender->getChatomId(),
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => 'independent of default',

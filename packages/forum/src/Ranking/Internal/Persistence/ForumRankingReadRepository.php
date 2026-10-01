@@ -47,7 +47,7 @@ final readonly class ForumRankingReadRepository
      */
     public function lockDirtyChunk(int $limit): Collection
     {
-        $topics = ForumTopic::TABLE;
+        $topics = (new ForumTopic)->getTable();
         $channels = $this->spaceTable('channels');
 
         $query = ForumTopic::query()
@@ -117,7 +117,7 @@ final readonly class ForumRankingReadRepository
     private function voteScoreByChannel(array $channelIds): array
     {
         $messages = $this->spaceTable('messages');
-        $stats = ForumMessageVoteStat::TABLE;
+        $stats = (new ForumMessageVoteStat)->getTable();
 
         $rows = ForumMessageVoteStat::query()
             ->join($messages, "{$messages}.id", '=', "{$stats}.message_id")

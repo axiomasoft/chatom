@@ -46,7 +46,7 @@ it('does not let the same client key collide across messages that share an insta
 
     expect(CounterExtension::query()->count())->toBe(2)
         ->and(IdempotencyReceipt::query()->count())->toBe(2)
-        ->and(IdempotencyReceipt::query()->pluck('actor_namespace')->unique()->values()->all())
+        ->and(IdempotencyReceipt::query()->pluck('actor_type')->unique()->values()->all())
         ->toBe([str_replace("\0", '\\0', $sender::class)])
         ->and(CounterExtension::query()->where('message_id', $first->getKey())->firstOrFail()->getAttribute('data')['count'])->toBe(1)
         ->and(CounterExtension::query()->where('message_id', $second->getKey())->firstOrFail()->getAttribute('data')['count'])->toBe(1);
@@ -151,11 +151,11 @@ function extensionChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => (string) $sender->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId(),
     ]);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $sender->getChatomId(),
+        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

@@ -43,7 +43,6 @@ use Chatom\Plugins\LegacyRegistration;
 use Chatom\Reactions\Internal\Services\ReactionService;
 use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Chatom\Realtime\Contracts\BroadcastDriver;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Contracts\SignalRecorder;
@@ -53,6 +52,7 @@ use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
+use Chatom\Testkit\SchemaFixtures;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
@@ -75,7 +75,7 @@ beforeEach(function (): void {
 afterEach(function (): void {
     IsolatedSpaceDatabase::tearDown();
 
-    if (Schema::hasTable(CounterExtension::TABLE)) {
+    if (Schema::hasTable((new CounterExtension)->getTable())) {
         CounterExtensionFixture::uninstall();
     }
 });
@@ -105,10 +105,10 @@ function matrixActor(string $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Actor
 
 function matrixChannel(Actor $actor): Channel
 {
-    $channel = Channel::query()->create(['type' => 'messaging', 'created_by' => (string) $actor->getChatomId()]);
+    $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => (string) $actor->getChatomId()]);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $actor->getChatomId(),
+        'user_type' => 'user', 'user_id' => $actor->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -236,7 +236,7 @@ it('M8 replays one keyed send without duplicate broadcast, push or outbox', func
     $spy = matrixTransportSpy();
     $actor = matrixActor();
     $channel = matrixChannel($actor);
-    ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'user_id' => '2578fb50-0843-9df3-3709-ddc32d449b49', 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true]);
+    ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'user_type' => 'user', 'user_id' => '2578fb50-0843-9df3-3709-ddc32d449b49', 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true]);
     $input = matrixSend($channel, $actor, 'm8');
 
     $first = app(MessageService::class)->sendWithReceipt($input);
@@ -290,13 +290,13 @@ it('M12 reauthorizes a sender after a concurrent membership removal holds the ch
     IsolatedSpaceDatabase::register('matrix_membership_race');
     $config = config('database.connections.matrix_membership_race');
     $space = spaceRegistryFixture(app(SpaceRegistry::class), (new Space)->id('default')->connection('matrix_membership_race'))->get('default');
-    (new SpaceTablesBuilder)->createAll($space);
+    (new SchemaFixtures)->migrate($space);
     $race = DB::connection('matrix_membership_race');
     $race->statement(<<<'SQL'
         create table chatom_audit_records (
             id uuid primary key,
             action varchar(255) not null,
-            actor_namespace varchar(255) not null,
+            actor_type varchar(255) not null,
             actor_id varchar(255) not null,
             target json not null,
             outcome varchar(255) not null,
@@ -307,8 +307,8 @@ it('M12 reauthorizes a sender after a concurrent membership removal holds the ch
     $channelId = 'a46304e6-b54e-47f0-ba31-897fcb5d783a';
     $senderId = 'b46304e6-b54e-47f0-ba31-897fcb5d783a';
     $now = now();
-    $race->table('chatom_channels')->insert(['id' => $channelId, 'type' => 'messaging', 'created_by' => $senderId, 'created_at' => $now, 'updated_at' => $now]);
-    $race->table('chatom_members')->insert(['id' => 'c46304e6-b54e-47f0-ba31-897fcb5d783a', 'channel_id' => $channelId, 'user_id' => $senderId, 'channel_role' => 'member', 'joined_at' => $now, 'notifications' => true, 'created_at' => $now, 'updated_at' => $now]);
+    $race->table('chatom_channels')->insert(['id' => $channelId, 'type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => $senderId, 'created_at' => $now, 'updated_at' => $now]);
+    $race->table('chatom_members')->insert(['id' => 'c46304e6-b54e-47f0-ba31-897fcb5d783a', 'channel_id' => $channelId, 'user_type' => 'user', 'user_id' => $senderId, 'channel_role' => 'member', 'joined_at' => $now, 'notifications' => true, 'created_at' => $now, 'updated_at' => $now]);
     $previousConnection = DB::getDefaultConnection();
     DB::setDefaultConnection('matrix_membership_race');
     $payloadPath = sys_get_temp_dir().'/chatom-matrix-send-'.bin2hex(random_bytes(6)).'.json';
@@ -372,8 +372,8 @@ it('M13 sends agents through the same authorization stages and records agent ori
     ChatomConfig::override(['chatom.actors.providers' => [PipelineBotProvider::class], 'chatom.drivers.broadcast' => 'null']);
     $agentId = 'a8d31cf3-68af-4f8d-8710-fc56aa968b8d';
     $outsiderId = 'b8d31cf3-68af-4f8d-8710-fc56aa968b8d';
-    $channel = Channel::query()->create(['type' => 'messaging', 'created_by' => $agentId]);
-    ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'user_id' => $agentId, 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true]);
+    $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => $agentId]);
+    ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'user_type' => 'user', 'user_id' => $agentId, 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true]);
     $service = app(Messages::class);
     $sent = $service->send(SendMessage::text(ChannelId::from($channel->getKey()), ActorRef::of('bot', $agentId), 'agent matrix'));
 
@@ -407,7 +407,7 @@ function matrixOperationFixture(string $operation): Closure
     $other = matrixActor('2578fb50-0843-4df3-8709-ddc32d449b49');
 
     if ($operation === 'channel.create') {
-        return static fn () => app(ChannelService::class)->create(new CreateChannelInput(type: 'messaging', createdBy: $actor->getChatomId()));
+        return static fn () => app(ChannelService::class)->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', $actor->getChatomId())));
     }
 
     if ($operation === 'channel.open-direct') {
@@ -433,7 +433,7 @@ function matrixOperationFixture(string $operation): Closure
 
     if (str_starts_with($operation, 'member.')) {
         if ($operation !== 'member.add') {
-            ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'user_id' => $other->getChatomId(), 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true, 'muted_until' => $operation === 'member.unmute' ? now()->addHour() : null]);
+            ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'user_type' => 'user', 'user_id' => $other->getChatomId(), 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true, 'muted_until' => $operation === 'member.unmute' ? now()->addHour() : null]);
         }
 
         $member = ChannelMember::query()->where('channel_id', $channel->getKey())->where('user_id', $other->getChatomId())->first();
@@ -474,7 +474,7 @@ function matrixOperationFixture(string $operation): Closure
     }
 
     if ($operation === 'read.mark') {
-        ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'user_id' => $other->getChatomId(), 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true]);
+        ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'user_type' => 'user', 'user_id' => $other->getChatomId(), 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true]);
         $message = $messages->send(matrixSend($channel, $other));
 
         return static fn () => app(ReadReceiptService::class)->markRead($channel, $actor, $message);
@@ -516,7 +516,7 @@ function matrixSnapshot(): array
 {
     $rows = [];
 
-    foreach (['chatom_channels', 'chatom_members', 'chatom_messages', 'chatom_reactions', 'chatom_pins', 'chatom_mentions', 'chatom_outbox', 'chatom_receipts', CounterExtension::TABLE] as $table) {
+    foreach (['chatom_channels', 'chatom_members', 'chatom_messages', 'chatom_reactions', 'chatom_pins', 'chatom_mentions', 'chatom_outbox', 'chatom_receipts', (new CounterExtension)->getTable()] as $table) {
         if (! Schema::hasTable($table)) {
             continue;
         }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Members\Internal\Data;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Models\ChannelMember;
 
@@ -14,7 +15,7 @@ final readonly class MembershipTransitionContext
 {
     public function __construct(
         public Channel $channel,
-        public string|int $userId,
+        public ActorRef $userId,
         public ?ChannelMember $member,
         public ?string $space,
     ) {}

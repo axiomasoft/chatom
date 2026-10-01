@@ -75,7 +75,6 @@ use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Contracts\MessageTransitions;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Exceptions\RateLimitExceededException;
-use Chatom\Messages\Internal\Console\BackfillMessagePositionsCommand;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Contracts\RecoveryReader;
 use Chatom\Messages\Internal\Persistence\EloquentMessageRepository;
@@ -100,6 +99,7 @@ use Chatom\Pins\Contracts\Pins;
 use Chatom\Pins\Internal\Contracts\PinRepository;
 use Chatom\Pins\Internal\Persistence\EloquentPinRepository;
 use Chatom\Pins\Internal\Services\PinsApi;
+use Chatom\Plugins\LegacyRegistration;
 use Chatom\Reactions\Contracts\Reactions;
 use Chatom\Reactions\Internal\Contracts\ReactionRepository;
 use Chatom\Reactions\Internal\Persistence\EloquentReactionRepository;
@@ -118,7 +118,8 @@ use Chatom\Repair\Internal\Services\PublicReadRebuilder;
 use Chatom\Repair\Internal\Services\ReactionRebuilder;
 use Chatom\Repair\Internal\Services\UnreadRebuilder;
 use Chatom\Repair\Internal\Services\VerifyOnlyRebuilder;
-use Chatom\Schema\IdStrategyResolver;
+use Chatom\Schema\Internal\Components\AuditSchemaComponent;
+use Chatom\Schema\Internal\Components\CoreSchemaComponent;
 use Chatom\Schema\Internal\Console\MigrationJournal;
 use Chatom\Schema\Internal\Console\SchemaStatusCommand;
 use Chatom\Schema\Internal\Console\SchemaSyncCommand;
@@ -129,7 +130,6 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\Spaces;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\Console\MakeSpaceCommand;
-use Chatom\Spaces\Internal\Console\SpaceMigrationsCommand;
 use Chatom\Spaces\Internal\Services\ConnectionSpaceTransactions;
 use Chatom\Spaces\Internal\Services\RegistrySpaceDefinitions;
 use Chatom\Spaces\Internal\Services\SpacesApi;
@@ -179,6 +179,8 @@ final class ChatomServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        LegacyRegistration::schemaComponent($this->app, CoreSchemaComponent::class);
+        LegacyRegistration::schemaComponent($this->app, AuditSchemaComponent::class);
         $this->mergeConfigFrom(__DIR__.'/../config/chatom.php', 'chatom');
         SectionRegistrar::register($this->app, ...self::CONFIG_SECTIONS);
         $this->app->bind(DefinitionsLoader::class);
@@ -283,7 +285,6 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->bind(MessageTransitions::class, RepositoryMessageTransitions::class);
 
         // Stateless resolver obtains immutable settings from the current definitions.
-        $this->app->bind(IdStrategyResolver::class);
         $this->app->singleton(EventFamilyRegistry::class, static fn (): EventFamilyRegistry => EventFamilyRegistry::withDefaults());
 
         // Read/store repositories (the swap seam for a non-Eloquent store at
@@ -326,7 +327,9 @@ final class ChatomServiceProvider extends ServiceProvider
         );
         $this->app->when(DatabaseAuditRecorder::class)
             ->needs(ConnectionInterface::class)
-            ->give(static fn (Application $app) => $app->make('db')->connection());
+            ->give(static fn (Application $app) => $app->make('db')->connection($app->make(CompiledSchema::class)->space('default')->connection));
+        $this->app->when(DatabaseAuditRecorder::class)->needs('$table')
+            ->give(static fn (Application $app): string => $app->make(CompiledSchema::class)->space('default')->table('audit_records'));
         $this->app->singleton(Signals::class);
         $this->app->singleton(Audits::class);
 
@@ -385,10 +388,8 @@ final class ChatomServiceProvider extends ServiceProvider
                 SchemaStatusCommand::class,
                 MakeExtensionCommand::class,
                 MakeSpaceCommand::class,
-                SpaceMigrationsCommand::class,
                 PruneCommand::class,
                 DoctorCommand::class,
-                BackfillMessagePositionsCommand::class,
                 RepairCommand::class,
                 RestoreRehearseCommand::class,
             ]);

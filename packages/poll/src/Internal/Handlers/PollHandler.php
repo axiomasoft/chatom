@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Poll\Internal\Handlers;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ProjectsActionState;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
@@ -12,6 +14,8 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Poll\Models\Internal\PollExtension;
+use Chatom\Schema\Internal\Data\CompiledSchema;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 
@@ -95,13 +99,26 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      * instance the viewer never voted on is omitted (absence = not voted), so the
      * map stays sparse.
      *
-     * @param  array<int, array{messageId: string, instanceId: string}>  $instances
+     * @param  array<int, array{messageId: string, instanceId: string, space: string, actorType: string}>  $instances
      * @return array<string, array<string, array<string, mixed>>> messageId => instanceId => { voted, option_ids }
      */
     public function projectForViewer(string $viewerId, array $instances): array
     {
-        if ($viewerId === '') {
+        if ($viewerId === '' || $instances === []) {
             return [];
+        }
+        $groups = [];
+        foreach ($instances as $pair) {
+            $groups[$pair['space']][] = $pair;
+        }
+
+        if (count($groups) > 1) {
+            $result = [];
+            foreach ($groups as $pairs) {
+                $result = array_replace_recursive($result, $this->projectForViewer($viewerId, $pairs));
+            }
+
+            return $result;
         }
 
         // The requested (message_id, instance_id) pairs — the child-row key.
@@ -126,19 +143,21 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
             return [];
         }
 
-        $votesTable = PollVote::TABLE;
-        $instancesTable = PollExtension::TABLE;
+        $space = app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($instances[0]['space'])->aliasOfId() ?? $instances[0]['space']);
+        $votes = PollVote::forSpace($space);
+        $votesTable = $votes->getTable();
+        $instancesTable = PollExtension::forSpace($space)->getTable();
 
         // The base query builder (not the model builder) carries no per-model column
         // typing, so a joined SELECT over qualified columns stays type-clean while
         // mapping the page's (message_id, instance_id) nodes to their ballot rows in
         // ONE go. whereIn × whereIn is a SUPERSET of the requested pairs; we keep only
         // the real pairs below so a shared instance_id across messages can't leak.
-        $rows = PollVote::query()->getQuery()
+        $rows = $votes->newQuery()->getQuery()
             ->join($instancesTable, "{$instancesTable}.id", '=', "{$votesTable}.poll_instance_id")
             ->whereIn("{$instancesTable}.message_id", array_keys($messageIds))
             ->whereIn("{$instancesTable}.instance_id", array_keys($instanceIds))
-            ->where("{$votesTable}.user_id", $viewerId)
+            ->where("{$votesTable}.user_type", $instances[0]['actorType'])->where("{$votesTable}.user_id", $viewerId)
             ->orderBy("{$votesTable}.created_at")
             ->get([
                 "{$instancesTable}.message_id as message_id",
@@ -191,6 +210,13 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
         return $instance;
     }
 
+    private function votes(Model $instance): PollVote
+    {
+        assert($instance instanceof PollExtension);
+
+        return PollVote::forSpace($instance->schemaSpace());
+    }
+
     private function close(Model $instance): void
     {
         $data = $this->data(instance: $instance);
@@ -235,16 +261,16 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
     private function writeVotes(Model $instance, Actor $actor, array $chosen, bool $allowMultiselect): void
     {
         $instanceId = (string) $instance->getKey();
-        $userId = (string) $actor->getChatomId();
+        $userId = app(ActorDirectory::class)->refOf($actor);
 
         if (! $allowMultiselect) {
-            $this->writeSingleSelect(instanceId: $instanceId, userId: $userId, optionId: $chosen[0]);
+            $this->writeSingleSelect(instance: $instance, userId: $userId, optionId: $chosen[0]);
 
             return;
         }
 
         foreach ($chosen as $optionId) {
-            $this->toggleVote(instanceId: $instanceId, userId: $userId, optionId: $optionId);
+            $this->toggleVote(instance: $instance, userId: $userId, optionId: $optionId);
         }
     }
 
@@ -254,17 +280,17 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      * tally is unchanged and the service fires no event); switching options replaces
      * the prior ballot.
      */
-    private function writeSingleSelect(string $instanceId, string $userId, string $optionId): void
+    private function writeSingleSelect(Model $instance, ActorRef $userId, string $optionId): void
     {
-        PollVote::query()
-            ->where('poll_instance_id', $instanceId)
-            ->where('user_id', $userId)
+        $this->votes($instance)->newQuery()
+            ->where('poll_instance_id', (string) $instance->getKey())
+            ->where('user_type', $userId->type)->where('user_id', $userId->id)
             ->where('option_id', '!=', $optionId)
             ->delete();
 
-        PollVote::query()->firstOrCreate([
-            'poll_instance_id' => $instanceId,
-            'user_id' => $userId,
+        $this->votes($instance)->newQuery()->firstOrCreate([
+            'poll_instance_id' => (string) $instance->getKey(),
+            'user_type' => $userId->type, 'user_id' => $userId->id,
             'option_id' => $optionId,
         ]);
     }
@@ -273,15 +299,15 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      * Multiselect: toggle a single option for the actor — remove the ballot if it
      * exists, otherwise add it.
      */
-    private function toggleVote(string $instanceId, string $userId, string $optionId): void
+    private function toggleVote(Model $instance, ActorRef $userId, string $optionId): void
     {
         $key = [
-            'poll_instance_id' => $instanceId,
-            'user_id' => $userId,
+            'poll_instance_id' => (string) $instance->getKey(),
+            'user_type' => $userId->type, 'user_id' => $userId->id,
             'option_id' => $optionId,
         ];
 
-        $existing = PollVote::query()->where($key)->first();
+        $existing = $this->votes($instance)->newQuery()->where($key)->first();
 
         if ($existing instanceof PollVote) {
             $existing->delete();
@@ -289,7 +315,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
             return;
         }
 
-        PollVote::query()->create($key);
+        $this->votes($instance)->newQuery()->create($key);
     }
 
     /**
@@ -323,7 +349,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      */
     private function computeAggregate(Model $instance, PollData $config): array
     {
-        $counts = PollVote::query()
+        $counts = $this->votes($instance)->newQuery()
             ->where('poll_instance_id', (string) $instance->getKey())
             ->selectRaw('option_id, COUNT(*) as aggregate')
             ->groupBy('option_id')
@@ -357,9 +383,9 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
         $config = $this->config(instance: $instance);
         $aggregate = $this->computeAggregate(instance: $instance, config: $config);
 
-        $own = PollVote::query()
+        $own = $this->votes($instance)->newQuery()
             ->where('poll_instance_id', (string) $instance->getKey())
-            ->where('user_id', (string) $actor->getChatomId())
+            ->where('user_type', app(ActorDirectory::class)->refOf($actor)->type)->where('user_id', (string) $actor->getChatomId())
             ->orderBy('created_at')
             ->pluck('option_id')
             ->all();

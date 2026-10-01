@@ -20,7 +20,7 @@ final class ForumTagGroupMember extends Model
 {
     use UsesForumSpace;
 
-    public const TABLE = 'chatom_forum_tag_group_members';
+    protected string $forumTable = 'tag_group_members';
 
     public $incrementing = false;
 
@@ -30,6 +30,6 @@ final class ForumTagGroupMember extends Model
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->forumSpace()?->table($this->forumTable) ?? 'chatom_forum_'.$this->forumTable;
     }
 }

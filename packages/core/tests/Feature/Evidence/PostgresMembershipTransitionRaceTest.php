@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
@@ -75,7 +75,7 @@ function assertMembershipRace(
     $config = config('database.connections.membership_race');
     $space = (new Space)->id('default')->connection('membership_race');
     $space = spaceRegistryFixture(app(SpaceRegistry::class), $space)->get($space->getId());
-    (new SpaceTablesBuilder)->createAll($space);
+    (new SchemaFixtures)->migrate($space);
     $lockKey = random_int(1, 2_000_000_000);
     $channelId = 'f46304e6-b54e-47f0-ba31-897fcb5d783a';
     $ownerId = 'a46304e6-b54e-47f0-ba31-897fcb5d783a';
@@ -153,7 +153,7 @@ function seedMembershipRace(
     $race->table('chatom_channels')->insert([
         'id' => $channelId,
         'type' => 'messaging',
-        'created_by' => $ownerId,
+        'created_by_type' => 'user', 'created_by_id' => $ownerId,
         'member_count' => 1,
         'created_at' => $now,
         'updated_at' => $now,
@@ -161,7 +161,7 @@ function seedMembershipRace(
     $race->table('chatom_members')->insert([
         'id' => 'c46304e6-b54e-47f0-ba31-897fcb5d783a',
         'channel_id' => $channelId,
-        'user_id' => $ownerId,
+        'user_type' => 'user', 'user_id' => $ownerId,
         'channel_role' => MemberRole::Owner->value,
         'revision' => 1,
         'joined_at' => $now,
@@ -174,7 +174,7 @@ function seedMembershipRace(
         $race->table('chatom_members')->insert([
             'id' => 'd46304e6-b54e-47f0-ba31-897fcb5d783a',
             'channel_id' => $channelId,
-            'user_id' => $targetId,
+            'user_type' => 'user', 'user_id' => $targetId,
             'channel_role' => $scenario === 'last_owner' ? MemberRole::Owner->value : MemberRole::Member->value,
             'revision' => 1,
             'joined_at' => $now,
@@ -198,7 +198,7 @@ function seedMembershipRace(
         create table if not exists chatom_audit_records (
             id uuid primary key,
             action varchar(255) not null,
-            actor_namespace varchar(255) not null,
+            actor_type varchar(255) not null,
             actor_id varchar(255) not null,
             target json not null,
             outcome varchar(255) not null,

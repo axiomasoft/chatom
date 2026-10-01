@@ -80,13 +80,13 @@ function bdeChannel(string $type = 'messaging', array $memberIds = []): Channel
 {
     $channel = Channel::query()->create([
         'type' => $type,
-        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
+        'created_by_type' => 'user', 'created_by_id' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 
     foreach ($memberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_id' => $userId,
+            'user_type' => 'user', 'user_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -103,6 +103,7 @@ function bdeMessage(Channel $channel, string|int $senderId = '02bd92fa-a38a-aa6c
         'position' => 1,
         'position_source' => 'backfill',
         'revision' => 1,
+        'sender_type' => 'user',
         'sender_id' => $senderId,
         'type' => MessageType::Regular,
         'body' => 'original body',
@@ -283,7 +284,7 @@ it('broadcasts member.added with channel_id, user_id and role when a member is a
     $channel = bdeChannel();
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
+        'user_type' => 'user', 'user_id' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
         'notifications' => true,

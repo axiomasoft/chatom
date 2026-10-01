@@ -132,7 +132,7 @@ No `timestamps()` — `pinned_at` plays that role.
 
 ### Extension child-table shape — `TBL-EXT`
 
-The generic, typed child-table an plugin creates via `createExtensionTable()`. The physical table is owned by the plugin; the **column shape** below is owned by the core and frozen alongside the six tables above.
+A plugin owns its typed child table and creates it through immutable schema steps. Poll uses the baseline shape below.
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |

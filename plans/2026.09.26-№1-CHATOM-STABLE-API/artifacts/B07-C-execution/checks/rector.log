@@ -1,0 +1,4579 @@
+
+139 files with changes
+======================
+
+1) packages/attachments/src/AttachmentsServiceProvider.php:35
+
+    ---------- begin diff ----------
+@@ Line 35 @@
+ #[Spi(kind: Spi::CALL, since: '1.0')]
+ final class AttachmentsServiceProvider extends ServiceProvider
+ {
+-    public const CONFIG_SECTIONS = [AttachmentsSection::class, AttachmentStorageSection::class];
++    public const array CONFIG_SECTIONS = [AttachmentsSection::class, AttachmentStorageSection::class];
+
+     public function register(): void
+     {
+    ----------- end diff -----------
+
+Applied rules:
+ * AddTypeToConstRector
+
+
+2) packages/attachments/src/Internal/Persistence/EloquentAttachmentStoreRepository.php:83
+
+    ---------- begin diff ----------
+@@ Line 83 @@
+                 || ! is_string($staged->storage_key)
+                 || $staged->storage_key === ''
+                 || ($staged->state !== MediaState::Validated
+-                    && ! ($staged->state === MediaState::Finalized && $staged->message_id === $messageId))) {
++                    && ($staged->state !== MediaState::Finalized || $staged->message_id !== $messageId))) {
+                 throw new MessageRejectedException(reason: 'attachment_not_validated');
+             }
+    ----------- end diff -----------
+
+Applied rules:
+ * NegatedAndsToPositiveOrsRector
+
+
+3) packages/attachments/src/Internal/Services/AttachmentService.php:47
+
+    ---------- begin diff ----------
+@@ Line 47 @@
+         private AttachmentProbe $probe,
+         private ChannelPolicies $policies,
+         private ActorDirectory $actors,
+-        private readonly AttachmentSettings $settings,
+-        private readonly DriverSettings $drivers,
++        private AttachmentSettings $settings,
++        private DriverSettings $drivers,
+     ) {}
+
+     /**
+@@ Line 184 @@
+             return 'application/octet-stream';
+         }
+
+-        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($path);
++        $mime = new finfo(FILEINFO_MIME_TYPE)->file($path);
+
+         return is_string($mime) && $mime !== '' ? $mime : 'application/octet-stream';
+     }
+@@ Line 191 @@
+
+     private function assertNotSpoofed(UploadedFile $file, string $serverMime): void
+     {
+-        $client = strtolower((string) $file->getClientMimeType());
++        $client = strtolower($file->getClientMimeType());
+
+         if (str_starts_with($client, 'image/') && ! str_starts_with($serverMime, 'image/')) {
+             throw new MessageRejectedException(reason: 'attachment_mime_spoofed');
+@@ Line 267 @@
+         $name = str_replace(['\\', "\0"], '/', $file->getClientOriginalName());
+         $base = basename($name);
+
+-        return $base === '' || $base === '.' || $base === '..' ? 'upload' : $base;
++        return in_array($base, ['', '.', '..'], true) ? 'upload' : $base;
+     }
+ }
+    ----------- end diff -----------
+
+Applied rules:
+ * RepeatedOrEqualToInArrayRector
+ * RemoveReadonlyPropertyVisibilityOnReadonlyClassRector
+ * RecastingRemovalRector
+ * NewMethodCallWithoutParenthesesRector
+
+
+4) packages/attachments/tests/Feature/AttachmentResolvedSpacePathTest.php:121
+
+    ---------- begin diff ----------
+@@ Line 121 @@
+
+     $driver = capturingStorageDriver();
+
+-    $manager = new ChatManager(container: app(), drivers: app(DriverSettings::class));
++    $manager = new ChatManager(drivers: app(DriverSettings::class), container: app());
+     $manager->extend('storage', 'capture', fn (): StorageDriver => $driver);
+     $service = new AttachmentService(
+         manager: $manager,
+    ----------- end diff -----------
+
+Applied rules:
+ * SortCallLikeNamedArgsRector
+
+
+5) packages/attachments/tests/Feature/AttachmentUploadTest.php:57
+
+    ---------- begin diff ----------
+@@ Line 57 @@
+
+ function attachmentActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 92 @@
+             return $id === null || $id === '' ? null : attachmentActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return attachmentActor($id);
+         }
+@@ Line 584 @@
+             return $url;
+         }
+     };
+-    app(ChatManager::class)->extend('storage', 'retry-cleanup', fn () => $driver);
++    app(ChatManager::class)->extend('storage', 'retry-cleanup', fn (): object => $driver);
+
+     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+     $row = Attachment::query()->create([
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+ * AddArrowFunctionReturnTypeRector
+
+
+6) packages/attachments/tests/Feature/Evidence/SpaceTransactionConnectionTest.php:39
+
+    ---------- begin diff ----------
+@@ Line 39 @@
+ {
+     return new class implements Actor
+     {
+-        public function getChatomId(): string|int
++        public function getChatomId(): string
+         {
+             return 'cccccccc-cccc-7ccc-cccc-cccccccccccc';
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+
+
+7) packages/attachments/tests/Feature/MakeSpaceCommandTest.php:54
+
+    ---------- begin diff ----------
+@@ Line 54 @@
+
+     // Each generated model imports the full class name of its owning package.
+     $cases = [
+-        'CrmChannel' => ['Channel', 'Chatom\\Channels\\Models\\Channel'],
+-        'CrmMember' => ['ChannelMember', 'Chatom\\Members\\Models\\ChannelMember'],
+-        'CrmMessage' => ['Message', 'Chatom\\Messages\\Models\\Message'],
+-        'CrmReaction' => ['Reaction', 'Chatom\\Reactions\\Models\\Reaction'],
+-        'CrmAttachment' => ['Attachment', 'Chatom\\Attachments\\Models\\Attachment'],
+-        'CrmPin' => ['Pin', 'Chatom\\Pins\\Models\\Pin'],
+-        'CrmMention' => ['Mention', 'Chatom\\Mentions\\Models\\Mention'],
++        'CrmChannel' => ['Channel', \Chatom\Channels\Models\Channel::class],
++        'CrmMember' => ['ChannelMember', \Chatom\Members\Models\ChannelMember::class],
++        'CrmMessage' => ['Message', \Chatom\Messages\Models\Message::class],
++        'CrmReaction' => ['Reaction', \Chatom\Reactions\Models\Reaction::class],
++        'CrmAttachment' => ['Attachment', \Chatom\Attachments\Models\Attachment::class],
++        'CrmPin' => ['Pin', \Chatom\Pins\Models\Pin::class],
++        'CrmMention' => ['Mention', \Chatom\Mentions\Models\Mention::class],
+     ];
+
+     foreach ($cases as $class => [$base, $import]) {
+    ----------- end diff -----------
+
+Applied rules:
+ * StringClassNameToClassConstantRector
+
+
+8) packages/attachments/tests/Feature/SpaceSettingsPipelineTest.php:40
+
+    ---------- begin diff ----------
+@@ Line 40 @@
+
+ function settingsSender(string|int $id = '7c50b789-5b09-66ab-108e-280496a9c171', string $name = 'Bob'): Actor
+ {
+-    return new class($id, $name) implements Actor
++    return new readonly class($id, $name) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
+-            private readonly string $name,
++            private string|int $id,
++            private string $name,
+         ) {}
+
+         public function getChatomId(): string|int
+    ----------- end diff -----------
+
+Applied rules:
+ * ReadOnlyAnonymousClassRector
+
+
+9) packages/attachments/tests/Feature/SpaceWorkerRehydrationTest.php:37
+
+    ---------- begin diff ----------
+@@ Line 37 @@
+
+ function scopeWorkActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+-        public function __construct(private readonly string|int $id) {}
++        public function __construct(private string|int $id) {}
+
+         public function getChatomId(): string|int
+         {
+@@ Line 86 @@
+
+ function scopeWorkRun(array $payload): RestoredScope
+ {
+-    return (new ReauthorizeScopedWork($payload))->handle(
++    return new ReauthorizeScopedWork($payload)->handle(
+         app(ScopeRehydrator::class),
+         app(ChannelRepository::class),
+         app(SpacePolicyResolver::class),
+@@ Line 142 @@
+ });
+
+ it('fails closed when serialized scope is missing required fields', function (): void {
+-    expect(fn () => ScopeIdentity::fromArray([]))
++    expect(fn (): \Chatom\Spaces\Internal\Data\ScopeIdentity => ScopeIdentity::fromArray([]))
+         ->toThrow(StaleScopeException::class);
+ });
+
+@@ Line 181 @@
+         channelId: (string) $channel->getKey(),
+     );
+
+-    expect(fn () => scopeWorkRun($identity->toArray()))
++    expect(fn (): \Chatom\Spaces\Internal\Data\RestoredScope => scopeWorkRun($identity->toArray()))
+         ->toThrow(NotAMemberException::class);
+ });
+
+@@ Line 205 @@
+     )->toArray();
+     $payload['space'] = 'ghost';
+
+-    expect(fn () => scopeWorkRun($payload))
++    expect(fn (): \Chatom\Spaces\Internal\Data\RestoredScope => scopeWorkRun($payload))
+         ->toThrow(UnknownSpaceException::class);
+ });
+
+@@ Line 268 @@
+         channelId: $channelId,
+     );
+
+-    expect(fn () => scopeWorkRun($identity->toArray()))
++    expect(fn (): \Chatom\Spaces\Internal\Data\RestoredScope => scopeWorkRun($identity->toArray()))
+         ->toThrow(ChannelNotFoundException::class, "Unknown chatom channel [{$channelId}].");
+ });
+    ----------- end diff -----------
+
+Applied rules:
+ * ReadOnlyAnonymousClassRector
+ * NewMethodCallWithoutParenthesesRector
+ * AddArrowFunctionReturnTypeRector
+
+
+10) packages/attachments/tests/Unit/DataTest.php:19
+
+    ---------- begin diff ----------
+@@ Line 19 @@
+  */
+ function makeActor(string|int $id = 'a6048cbd-ca02-ecd4-9376-1171122c6735', string $name = 'Alice', ?string $avatar = null): Actor
+ {
+-    return new class($id, $name, $avatar) implements Actor
++    return new readonly class($id, $name, $avatar) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
+-            private readonly string $name,
+-            private readonly ?string $avatar,
++            private string|int $id,
++            private string $name,
++            private ?string $avatar,
+         ) {}
+
+         public function getChatomId(): string|int
+    ----------- end diff -----------
+
+Applied rules:
+ * ReadOnlyAnonymousClassRector
+
+
+11) packages/core/config/chatom.php:64
+
+    ---------- begin diff ----------
+@@ Line 64 @@
+         'pin' => DefaultPin::class,
+         'mention' => DefaultMention::class,
+         'receipt' => IdempotencyReceipt::class,
+-        'outbox' => 'Chatom\\Outbox\\Internal\\Models\\OutboxMessage',
++        'outbox' => \Chatom\Outbox\Internal\Models\OutboxMessage::class,
+     ],
+
+     /*
+    ----------- end diff -----------
+
+Applied rules:
+ * StringClassNameToClassConstantRector
+
+
+12) packages/core/src/Authorization/Internal/Policies/MessagePolicy.php:98
+
+    ---------- begin diff ----------
+@@ Line 98 @@
+
+     private function spaceOf(Message $message): string
+     {
+-        $space = $message->chatomSpaceId();
+-
+-        return $space;
++        return $message->chatomSpaceId();
+     }
+ }
+    ----------- end diff -----------
+
+Applied rules:
+ * SimplifyUselessVariableRector
+
+
+13) packages/core/src/Channels/Internal/Services/ChannelService.php:410
+
+    ---------- begin diff ----------
+@@ Line 410 @@
+      */
+     private function spaceOf(Channel $channel): string
+     {
+-        $space = $channel->chatomSpaceId();
+-
+-        return $space;
++        return $channel->chatomSpaceId();
+     }
+ }
+    ----------- end diff -----------
+
+Applied rules:
+ * SimplifyUselessVariableRector
+
+
+14) packages/core/src/Diagnostics/Internal/Services/DoctorReportBuilder.php:184
+
+    ---------- begin diff ----------
+@@ Line 184 @@
+         $schemaSpace = $this->compiledSchema->space($space->aliasOfId() ?? $space->getId());
+         $expected = [];
+
+-        if ($schemaSpace !== null) {
++        if ($schemaSpace instanceof \Chatom\Schema\Data\SchemaSpace) {
+             foreach ($this->compiledSchema->applicable[$schemaSpace->id] ?? [] as $component) {
+                 foreach ($this->compiledSchema->components[$component]['tables'] as $logical) {
+                     $expected[] = $schemaSpace->table($logical);
+    ----------- end diff -----------
+
+Applied rules:
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+15) packages/core/src/Members/Internal/Views/MemberViewMapper.php:14
+
+    ---------- begin diff ----------
+@@ Line 14 @@
+
+ final readonly class MemberViewMapper
+ {
+-    public function __construct() {}
+-
+     public function map(ChannelMember $member): MemberView
+     {
+         $lastRead = $member->getAttribute('last_read_message_id');
+    ----------- end diff -----------
+
+Applied rules:
+ * RemoveEmptyClassMethodRector
+
+
+16) packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php:82
+
+    ---------- begin diff ----------
+@@ Line 82 @@
+         return $this->query(space: $space)->newQuery()
+             ->where('channel_id', $channelId)
+             ->where('client_message_id', $clientMessageId)
+-            ->when($senderId !== null, fn ($query) => $query->where('sender_type', $senderId->type)->where('sender_id', $senderId->id))
++            ->when($senderId instanceof \Chatom\Actors\Data\ActorRef, fn ($query) => $query->where('sender_type', $senderId->type)->where('sender_id', $senderId->id))
+             ->first();
+     }
+    ----------- end diff -----------
+
+Applied rules:
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+17) packages/core/src/Messages/Internal/Services/MessageService.php:190
+
+    ---------- begin diff ----------
+@@ Line 190 @@
+      */
+     private function spaceOf(Message $message): string
+     {
+-        $space = $message->chatomSpaceId();
+-
+-        return $space;
++        return $message->chatomSpaceId();
+     }
+
+     private function finishMessageMutation(Message $message, MessageTransitionResult $result): Message
+    ----------- end diff -----------
+
+Applied rules:
+ * SimplifyUselessVariableRector
+
+
+18) packages/core/src/Pins/Internal/Services/PinService.php:204
+
+    ---------- begin diff ----------
+@@ Line 204 @@
+      */
+     private function spaceOf(Channel|Message $model): string
+     {
+-        $space = $model->chatomSpaceId();
+-
+-        return $space;
++        return $model->chatomSpaceId();
+     }
+ }
+    ----------- end diff -----------
+
+Applied rules:
+ * SimplifyUselessVariableRector
+
+
+19) packages/core/src/Reactions/Internal/Services/ReactionService.php:182
+
+    ---------- begin diff ----------
+@@ Line 182 @@
+      */
+     private function spaceOf(Message $message): string
+     {
+-        $space = $message->chatomSpaceId();
+-
+-        return $space;
++        return $message->chatomSpaceId();
+     }
+ }
+    ----------- end diff -----------
+
+Applied rules:
+ * SimplifyUselessVariableRector
+
+
+20) packages/core/src/Reactions/Internal/Views/ReactionEntryViewMapper.php:13
+
+    ---------- begin diff ----------
+@@ Line 13 @@
+
+ final readonly class ReactionEntryViewMapper
+ {
+-    public function __construct() {}
+-
+     public function map(Reaction $reaction): ReactionEntryView
+     {
+         $createdAt = $reaction->getAttribute('created_at');
+    ----------- end diff -----------
+
+Applied rules:
+ * RemoveEmptyClassMethodRector
+
+
+21) packages/core/src/ReadState/Internal/Services/ReadReceiptService.php:149
+
+    ---------- begin diff ----------
+@@ Line 149 @@
+
+     private function spaceOf(Channel $channel): string
+     {
+-        $space = $channel->chatomSpaceId();
+-
+-        return $space;
++        return $channel->chatomSpaceId();
+     }
+ }
+    ----------- end diff -----------
+
+Applied rules:
+ * SimplifyUselessVariableRector
+
+
+22) packages/core/src/Schema/Internal/Steps/V1/CreateSpaceState.php:29
+
+    ---------- begin diff ----------
+@@ Line 29 @@
+         $row = $schema->stateRow();
+         $table = $schema->table('space_state');
+         $schema->backfill(static function (Connection $database) use ($row, $table): void {
+-            $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
++            $now = new DateTimeImmutable('now', new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+             $database->table($table)->insert([...$row, 'created_at' => $now, 'updated_at' => $now]);
+         });
+     }
+    ----------- end diff -----------
+
+Applied rules:
+ * NewMethodCallWithoutParenthesesRector
+
+
+23) packages/core/tests/Feature/Audit/MembershipAuditTest.php:15
+
+    ---------- begin diff ----------
+@@ Line 15 @@
+
+ function auditChannelActor(string $id, string $name = 'Actor'): Actor
+ {
+-    return new class($id, $name) implements Actor
++    return new readonly class($id, $name) implements Actor
+     {
+         public function __construct(
+-            private readonly string $id,
+-            private readonly string $name,
++            private string $id,
++            private string $name,
+         ) {}
+
+-        public function getChatomId(): string|int
++        public function getChatomId(): string
+         {
+             return $this->id;
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+24) packages/core/tests/Feature/ChannelServiceTest.php:40
+
+    ---------- begin diff ----------
+@@ Line 40 @@
+  */
+ function channelActor(string|int $id = 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686', string $name = 'Alice'): Actor
+ {
+-    return new class($id, $name) implements Actor
++    return new readonly class($id, $name) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
+-            private readonly string $name,
++            private string|int $id,
++            private string $name,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 104 @@
+         memberIds: [\Chatom\Actors\Data\ActorRef::of('user', 'dc8f4435-2c64-e562-95f3-3e636b555252'), \Chatom\Actors\Data\ActorRef::of('user', '87d7fb39-42de-bc5c-1a11-682f600495ee')],
+     ));
+
+-    Event::assertDispatched(ChannelCreated::class, function (ChannelCreated $event) use ($channel): bool {
+-        return $event->channel->id->value === (string) $channel->getKey();
+-    });
++    Event::assertDispatched(ChannelCreated::class, fn(ChannelCreated $event): bool => $event->channel->id->value === (string) $channel->getKey());
+     Event::assertDispatchedTimes(ChannelCreated::class, 1);
+
+     // creator (Owner) + the two roster members = 3 seatings.
+@@ Line 231 @@
+         ->and($member->channel_role)->toBe(MemberRole::Moderator)
+         ->and($member->left_at)->toBeNull();
+
+-    Event::assertDispatched(MemberAdded::class, function (MemberAdded $event): bool {
+-        return (string) $event->member->actor->id === 'b856b4dc-fe88-cedf-7f61-6034d4485c33';
+-    });
++    Event::assertDispatched(MemberAdded::class, fn(MemberAdded $event): bool => $event->member->actor->id === 'b856b4dc-fe88-cedf-7f61-6034d4485c33');
+ });
+
+ it('does not fire MemberAdded when the same seat is added again unchanged', function (): void {
+@@ Line 292 @@
+     expect($member->left_at)->not->toBeNull()
+         ->and($member->left_at)->toBeInstanceOf(Carbon::class);
+
+-    Event::assertDispatched(MemberRemoved::class, function (MemberRemoved $event): bool {
+-        return $event->member->id === 'e5298c13-f338-1611-1854-672becf3331d';
+-    });
++    Event::assertDispatched(MemberRemoved::class, fn(MemberRemoved $event): bool => $event->member->id === 'e5298c13-f338-1611-1854-672becf3331d');
+ });
+
+ // ---------------------------------------------------------------------------
+@@ Line 319 @@
+
+     expect($member->channel_role)->toBe(MemberRole::Moderator);
+
+-    Event::assertDispatched(MemberRoleChanged::class, function (MemberRoleChanged $event): bool {
+-        return (string) $event->member->actor->id === '1fe57d62-02c7-cfbb-0ee3-44b1e0a6fb37'
+-            && $event->member->role === MemberRole::Moderator
+-            && $event->previousRole === MemberRole::Member;
+-    });
++    Event::assertDispatched(MemberRoleChanged::class, fn(MemberRoleChanged $event): bool => $event->member->actor->id === '1fe57d62-02c7-cfbb-0ee3-44b1e0a6fb37'
++        && $event->member->role === MemberRole::Moderator
++        && $event->previousRole === MemberRole::Member);
+ });
+
+ // ---------------------------------------------------------------------------
+@@ Line 366 @@
+
+     expect($channel->fresh()->archived_at)->not->toBeNull();
+
+-    Event::assertDispatched(ChannelArchived::class, function (ChannelArchived $event) use ($channel): bool {
+-        return $event->channel->id->value === (string) $channel->getKey() && $event->archived === true;
+-    });
++    Event::assertDispatched(ChannelArchived::class, fn(ChannelArchived $event): bool => $event->channel->id->value === (string) $channel->getKey() && $event->archived);
+ });
+
+ it('unarchives a channel (clears archived_at) and fires ChannelArchived(false)', function (): void {
+@@ Line 381 @@
+
+     expect($unarchived->fresh()->archived_at)->toBeNull();
+
+-    Event::assertDispatched(ChannelArchived::class, function (ChannelArchived $event): bool {
+-        return $event->archived === false;
+-    });
++    Event::assertDispatched(ChannelArchived::class, fn(ChannelArchived $event): bool => $event->archived === false);
+ });
+
+ it('excludes archived channels from query() unless includeArchived is set', function (): void {
+@@ Line 423 @@
+         ->and($channel->deleted_at)->not->toBeNull()
+         ->and(Channel::withTrashed()->whereKey($key)->exists())->toBeTrue()
+         // Channel uses SoftDeletes, mirroring Message.
+-        ->and(in_array('Illuminate\Database\Eloquent\SoftDeletes', class_uses_recursive(Channel::class), true))
++        ->and(in_array(\Illuminate\Database\Eloquent\SoftDeletes::class, class_uses_recursive(Channel::class), true))
+         ->toBeTrue();
+ });
+    ----------- end diff -----------
+
+Applied rules:
+ * SimplifyBoolIdenticalTrueRector
+ * RecastingRemovalRector
+ * StringClassNameToClassConstantRector
+ * ClosureToArrowFunctionRector
+ * ReadOnlyAnonymousClassRector
+
+
+25) packages/core/tests/Feature/ChannelServiceUnit9bTest.php:47
+
+    ---------- begin diff ----------
+@@ Line 47 @@
+  */
+ function unit9bActor(string|int $id = 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686', string $name = 'Alice'): Actor
+ {
+-    return new class($id, $name) implements Actor
++    return new readonly class($id, $name) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
+-            private readonly string $name,
++            private string|int $id,
++            private string $name,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 87 @@
+     /** @var SpaceRegistry $registry */
+     $registry = app(SpaceRegistry::class);
+
+-    $registry = spaceRegistryFixture($registry, (new Space)->id($id)->idStrategy($strategy));
++    spaceRegistryFixture($registry, (new Space)->id($id)->idStrategy($strategy));
+ }
+
+ // ---------------------------------------------------------------------------
+@@ Line 228 @@
+     $a = unit9bActor('ba513e5d-1619-1430-cd09-0b44b34598d5');
+     $b = unit9bActor('2549140f-3853-bbd8-0593-0f68ab627390');
+
+-    expect(fn () => unit9bService()->direct($a, $b, 'bigint-space'))
++    expect(fn (): \Chatom\Channels\Models\Channel => unit9bService()->direct($a, $b, 'bigint-space'))
+         ->toThrow(DirectChannelsUnsupportedException::class);
+
+     // Failed fast: no channel touched the database.
+@@ Line 238 @@
+ it('rejects direct() on a ulid-keyed space with DirectChannelsUnsupportedException', function (): void {
+     registerBigintSpace('ulid-space', 'ulid');
+
+-    expect(fn () => unit9bService()->direct(unit9bActor('ba513e5d-1619-1430-cd09-0b44b34598d5'), unit9bActor('2549140f-3853-bbd8-0593-0f68ab627390'), 'ulid-space'))
++    expect(fn (): \Chatom\Channels\Models\Channel => unit9bService()->direct(unit9bActor('ba513e5d-1619-1430-cd09-0b44b34598d5'), unit9bActor('2549140f-3853-bbd8-0593-0f68ab627390'), 'ulid-space'))
+         ->toThrow(DirectChannelsUnsupportedException::class);
+
+     expect(Channel::query()->count())->toBe(0);
+    ----------- end diff -----------
+
+Applied rules:
+ * RemoveUnusedVariableAssignRector
+ * ReadOnlyAnonymousClassRector
+ * AddArrowFunctionReturnTypeRector
+
+
+26) packages/core/tests/Feature/EditMessageContentTest.php:53
+
+    ---------- begin diff ----------
+@@ Line 53 @@
+             return $id === null || $id === '' ? null : editSender($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return editSender($id);
+         }
+@@ Line 68 @@
+  */
+ function editSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+27) packages/core/tests/Feature/Evidence/PostgresDirectChannelRaceTest.php:45
+
+    ---------- begin diff ----------
+@@ Line 45 @@
+
+         // Both actors pass the absent-row reads, then their inserts block on the
+         // parent's SHARE table lock. Releasing it creates a real unique-key race.
+-        waitForDirectRace($race, $actors, static function () use ($race): bool {
+-            return (int) $race->selectOne("select count(distinct activity.pid) as total from pg_stat_activity activity join pg_locks lock on lock.pid = activity.pid where activity.application_name like 'chatom_direct_%' and lock.granted = false and lock.relation = 'chatom_channels'::regclass")->total === 2;
+-        });
++        waitForDirectRace($race, $actors, static fn(): bool => (int) $race->selectOne("select count(distinct activity.pid) as total from pg_stat_activity activity join pg_locks lock on lock.pid = activity.pid where activity.application_name like 'chatom_direct_%' and lock.granted = false and lock.relation = 'chatom_channels'::regclass")->total === 2);
+         $race->commit();
+
+         $outcomes = [];
+    ----------- end diff -----------
+
+Applied rules:
+ * ClosureToArrowFunctionRector
+
+
+28) packages/core/tests/Feature/Evidence/PostgresExtensionActionRaceTest.php:112
+
+    ---------- begin diff ----------
+@@ Line 112 @@
+             $race->rollBack();
+         }
+
+-        if ($worker !== null && $worker->isRunning()) {
++        if ($worker instanceof \Symfony\Component\Process\Process && $worker->isRunning()) {
+             $worker->stop();
+         }
+     }
+@@ Line 164 @@
+             $race->rollBack();
+         }
+
+-        if ($worker !== null && $worker->isRunning()) {
++        if ($worker instanceof \Symfony\Component\Process\Process && $worker->isRunning()) {
+             $worker->stop();
+         }
+         DB::setDefaultConnection($previousConnection);
+    ----------- end diff -----------
+
+Applied rules:
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+29) packages/core/tests/Feature/ExtensionActionIdempotencyTest.php:79
+
+    ---------- begin diff ----------
+@@ Line 79 @@
+     $message = extensionMessage($channel, $sender, 'cnt-open');
+     $service = app(ExtensionActionService::class);
+
+-    $service->act(message: $message, instanceId: 'cnt-open', actionId: 'increment', value: null, actor: $sender, idempotencyKey: null, space: 'default');
+-    $service->act(message: $message->fresh() ?? $message, instanceId: 'cnt-open', actionId: 'increment', value: null, actor: $sender, idempotencyKey: null, space: 'default');
++    $service->act(message: $message, instanceId: 'cnt-open', actionId: 'increment', value: null, actor: $sender, space: 'default');
++    $service->act(message: $message->fresh() ?? $message, instanceId: 'cnt-open', actionId: 'increment', value: null, actor: $sender, space: 'default');
+
+     expect(IdempotencyReceipt::query()->count())->toBe(0)
+         ->and(CounterExtension::query()->where('instance_id', 'cnt-open')->firstOrFail()->getAttribute('data')['count'])->toBe(1);
+@@ Line 126 @@
+
+ function extensionActor(string $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+-        public function __construct(private readonly string $id) {}
++        public function __construct(private string $id) {}
+
+         public function getChatomId(): string
+         {
+    ----------- end diff -----------
+
+Applied rules:
+ * RemoveNullNamedArgOnNullDefaultParamRector
+ * ReadOnlyAnonymousClassRector
+
+
+30) packages/core/tests/Feature/ForumChannelColumnsTest.php:68
+
+    ---------- begin diff ----------
+@@ Line 68 @@
+         'locked_at' => $lockedAt,
+     ]);
+
+-    $payload = (new ChannelResource(app(ChannelViewMapper::class)->map($channel, app(ScopeResolver::class)->spaceFromModel($channel))))->toArray(Request::create('/'));
++    $payload = new ChannelResource(app(ChannelViewMapper::class)->map($channel, app(ScopeResolver::class)->spaceFromModel($channel)))->toArray(Request::create('/'));
+
+     expect($payload)->toHaveKey('title')
+         ->and($payload)->toHaveKey('locked_at')
+@@ Line 82 @@
+         'created_by_type' => 'user', 'created_by_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+     ]);
+
+-    $payload = (new ChannelResource(app(ChannelViewMapper::class)->map($channel, app(ScopeResolver::class)->spaceFromModel($channel))))->toArray(Request::create('/'));
++    $payload = new ChannelResource(app(ChannelViewMapper::class)->map($channel, app(ScopeResolver::class)->spaceFromModel($channel)))->toArray(Request::create('/'));
+
+     expect($payload['title'])->toBeNull()
+         ->and($payload['locked_at'])->toBeNull();
+    ----------- end diff -----------
+
+Applied rules:
+ * NewMethodCallWithoutParenthesesRector
+
+
+31) packages/core/tests/Feature/HttpConcurrencyContractTest.php:16
+
+    ---------- begin diff ----------
+@@ Line 16 @@
+
+ function concurrencyActor(string $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+-        public function __construct(private readonly string $id) {}
++        public function __construct(private string $id) {}
+
+-        public function getChatomId(): string|int
++        public function getChatomId(): string
+         {
+             return $this->id;
+         }
+@@ Line 49 @@
+             return $id === null || $id === '' ? null : concurrencyActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return concurrencyActor((string) $id);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+32) packages/core/tests/Feature/HttpPaginationContractTest.php:18
+
+    ---------- begin diff ----------
+@@ Line 18 @@
+
+ function pageActor(string $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+-        public function __construct(private readonly string $id) {}
++        public function __construct(private string $id) {}
+
+-        public function getChatomId(): string|int
++        public function getChatomId(): string
+         {
+             return $this->id;
+         }
+@@ Line 51 @@
+             return $id === null || $id === '' ? null : pageActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return pageActor((string) $id);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+33) packages/core/tests/Feature/IdempotencyReceiptRetentionTest.php:88
+
+    ---------- begin diff ----------
+@@ Line 88 @@
+
+ function retentionActor(string $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+-        public function __construct(private readonly string $id) {}
++        public function __construct(private string $id) {}
+
+         public function getChatomId(): string
+         {
+    ----------- end diff -----------
+
+Applied rules:
+ * ReadOnlyAnonymousClassRector
+
+
+34) packages/core/tests/Feature/IdempotencyReceiptStoreTest.php:129
+
+    ---------- begin diff ----------
+@@ Line 129 @@
+ );
+
+ it('rejects an empty caller key before writing a row', function (): void {
+-    expect(fn () => new ReceiptIntent(
++    expect(fn (): \Chatom\Operations\Internal\Data\ReceiptIntent => new ReceiptIntent(
+         actor: ActorRef::of('user', 'actor-1'),
+         operation: 'message.send',
+         targetKey: 'channel:1',
+@@ Line 324 @@
+ });
+
+ it('states the sqlite isolation limit instead of claiming a postgres result', function (): void {
+-    expect(fn () => receiptStore()->execute(
++    expect(fn (): \Chatom\Operations\Internal\Data\ReceiptResult => receiptStore()->execute(
+         receiptSpace(),
+         receiptIntent('iso'),
+         fn (): ReceiptCompletion => new ReceiptCompletion(outcome: ReceiptCode::Created),
+    ----------- end diff -----------
+
+Applied rules:
+ * AddArrowFunctionReturnTypeRector
+
+
+35) packages/core/tests/Feature/MentionsHttpTest.php:36
+
+    ---------- begin diff ----------
+@@ Line 36 @@
+
+ function mentionsHttpActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 71 @@
+             return $id === null || $id === '' ? null : mentionsHttpActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return mentionsHttpActor($id);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+36) packages/core/tests/Feature/MessageIdempotencyOutcomeTest.php:282
+
+    ---------- begin diff ----------
+@@ Line 282 @@
+
+ function outcomeSender(string $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+-        public function __construct(private readonly string $id) {}
++        public function __construct(private string $id) {}
+
+         public function getChatomId(): string
+         {
+    ----------- end diff -----------
+
+Applied rules:
+ * ReadOnlyAnonymousClassRector
+
+
+37) packages/core/tests/Feature/MessageOperationContextTest.php:28
+
+    ---------- begin diff ----------
+@@ Line 28 @@
+
+ function opctx2Actor(string $id = 'b22c0220-c002-4000-8000-000000000002'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+-        public function __construct(private readonly string $id) {}
++        public function __construct(private string $id) {}
+
+-        public function getChatomId(): string|int
++        public function getChatomId(): string
+         {
+             return $this->id;
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+38) packages/core/tests/Feature/MessagePipelineAtomicityTest.php:94
+
+    ---------- begin diff ----------
+@@ Line 94 @@
+
+ function atomicitySender(string $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+-        public function __construct(private readonly string $id) {}
++        public function __construct(private string $id) {}
+
+         public function getChatomId(): string
+         {
+    ----------- end diff -----------
+
+Applied rules:
+ * ReadOnlyAnonymousClassRector
+
+
+39) packages/core/tests/Feature/OperationParityTest.php:42
+
+    ---------- begin diff ----------
+@@ Line 42 @@
+             return $id === null || $id === '' ? null : phpContractActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return phpContractActor((string) $id);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+
+
+40) packages/core/tests/Feature/OperationReplayAuthorizationTest.php:219
+
+    ---------- begin diff ----------
+@@ Line 219 @@
+
+ function replayActor(string $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+-        public function __construct(private readonly string $id) {}
++        public function __construct(private string $id) {}
+
+         public function getChatomId(): string
+         {
+    ----------- end diff -----------
+
+Applied rules:
+ * ReadOnlyAnonymousClassRector
+
+
+41) packages/core/tests/Feature/PersistMentionsTest.php:42
+
+    ---------- begin diff ----------
+@@ Line 42 @@
+  */
+ function persistMentionsSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+    ----------- end diff -----------
+
+Applied rules:
+ * ReadOnlyAnonymousClassRector
+
+
+42) packages/core/tests/Feature/PinHttpTest.php:42
+
+    ---------- begin diff ----------
+@@ Line 42 @@
+
+ function pinHttpActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 77 @@
+             return $id === null || $id === '' ? null : pinHttpActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return pinHttpActor($id);
+         }
+@@ Line 439 @@
+         pinHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
+     )->assertCreated();
+
+-    Event::assertDispatched(MessagePinned::class, function (MessagePinned $event) use ($channel, $message): bool {
+-        return $event->pin->channel->value === (string) $channel->getKey()
+-            && $event->pin->message->value === (string) $message->getKey();
+-    });
++    Event::assertDispatched(MessagePinned::class, fn(MessagePinned $event): bool => $event->pin->channel->value === (string) $channel->getKey()
++        && $event->pin->message->value === (string) $message->getKey());
+ });
+
+ it('dispatches MessageUnpinned when a message is unpinned', function (): void {
+@@ Line 464 @@
+         pinHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
+     )->assertNoContent();
+
+-    Event::assertDispatched(MessageUnpinned::class, function (MessageUnpinned $event) use ($channel, $message): bool {
+-        return $event->channel->value === (string) $channel->getKey()
+-            && $event->message->value === (string) $message->getKey()
+-            && $event->actor->id === '25f2b827-1f7f-fa7e-5a33-96421f54155f';
+-    });
++    Event::assertDispatched(MessageUnpinned::class, fn(MessageUnpinned $event): bool => $event->channel->value === (string) $channel->getKey()
++        && $event->message->value === (string) $message->getKey()
++        && $event->actor->id === '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+ });
+
+ // ===========================================================================
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ClosureToArrowFunctionRector
+ * ReadOnlyAnonymousClassRector
+
+
+43) packages/core/tests/Feature/PinServiceTest.php:33
+
+    ---------- begin diff ----------
+@@ Line 33 @@
+
+ function pinServiceActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+    ----------- end diff -----------
+
+Applied rules:
+ * ReadOnlyAnonymousClassRector
+
+
+44) packages/core/tests/Feature/ReactionServiceTest.php:29
+
+    ---------- begin diff ----------
+@@ Line 29 @@
+
+ function reactionActor(string|int $id, string $name = 'Reactor'): Actor
+ {
+-    return new class($id, $name) implements Actor
++    return new readonly class($id, $name) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
+-            private readonly string $name,
++            private string|int $id,
++            private string $name,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 118 @@
+     // The denormalised summary on the message reflects the new count.
+     expect($message->fresh()->reaction_summary)->toBe(['👍' => 1]);
+
+-    Event::assertDispatched(ReactionAdded::class, function (ReactionAdded $event) use ($message): bool {
+-        return $event->message->value === (string) $message->getKey()
+-            && $event->emoji === '👍';
+-    });
++    Event::assertDispatched(ReactionAdded::class, fn(ReactionAdded $event): bool => $event->message->value === (string) $message->getKey()
++        && $event->emoji === '👍');
+ });
+
+ it('aggregates distinct emojis and counts in the message summary', function (): void {
+@@ Line 213 @@
+         ->and(Reaction::query()->where('message_id', $message->getKey())->where('user_id', '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c')->count())
+         ->toBe(0);
+
+-    Event::assertDispatched(ReactionRemoved::class, function (ReactionRemoved $event) use ($message): bool {
+-        return $event->message->value === (string) $message->getKey()
+-            && $event->actor->id === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'
+-            && $event->emoji === '👍';
+-    });
++    Event::assertDispatched(ReactionRemoved::class, fn(ReactionRemoved $event): bool => $event->message->value === (string) $message->getKey()
++        && $event->actor->id === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'
++        && $event->emoji === '👍');
+ });
+
+ it('nulls the message summary when the last reaction is removed', function (): void {
+    ----------- end diff -----------
+
+Applied rules:
+ * ClosureToArrowFunctionRector
+ * ReadOnlyAnonymousClassRector
+
+
+45) packages/core/tests/Feature/SendContentDocumentTest.php:55
+
+    ---------- begin diff ----------
+@@ Line 55 @@
+             return $id === null || $id === '' ? null : contentSender($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return contentSender($id);
+         }
+@@ Line 71 @@
+  */
+ function contentSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 327 @@
+         ],
+     ]);
+
+-    expect(fn () => contentService()->send(new SendMessageInput(
++    expect(fn (): \Chatom\Messages\Models\Message => contentService()->send(new SendMessageInput(
+         channelId: (string) $channel->getKey(),
+         sender: $sender,
+         body: '',
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+ * AddArrowFunctionReturnTypeRector
+
+
+46) packages/core/tests/Feature/SpaceAwareSendTest.php:61
+
+    ---------- begin diff ----------
+@@ Line 61 @@
+ {
+     return new class implements Actor
+     {
+-        public function getChatomId(): string|int
++        public function getChatomId(): string
+         {
+             return 'eb7dd81b-c817-047f-0a97-6e6b3b1db5ff';
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+
+
+47) packages/core/tests/Feature/SpaceChannelTypesScopeTest.php:37
+
+    ---------- begin diff ----------
+@@ Line 37 @@
+
+ function scopeActor(string|int $id = 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686', string $name = 'Alice'): Actor
+ {
+-    return new class($id, $name) implements Actor
++    return new readonly class($id, $name) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
+-            private readonly string $name,
++            private string|int $id,
++            private string $name,
+         ) {}
+
+         public function getChatomId(): string|int
+    ----------- end diff -----------
+
+Applied rules:
+ * ReadOnlyAnonymousClassRector
+
+
+48) packages/core/tests/Feature/SpaceDriverOverrideTest.php:46
+
+    ---------- begin diff ----------
+@@ Line 46 @@
+
+ function driverSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a', string $name = 'Alice'): Actor
+ {
+-    return new class($id, $name) implements Actor
++    return new readonly class($id, $name) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
+-            private readonly string $name,
++            private string|int $id,
++            private string $name,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 143 @@
+     /** @var ChatManager $manager */
+     $manager = app(ChatManager::class);
+
+-    $manager->extend('broadcast', 'spy', static function () use ($spy): BroadcastDriver {
+-        return new class($spy) implements BroadcastDriver
++    $manager->extend('broadcast', 'spy', static fn(): BroadcastDriver => new readonly class($spy) implements BroadcastDriver
++    {
++        public function __construct(private stdClass $spy) {}
++
++        public function toChannel(string $channelId, string $event, array $payload): void
+         {
+-            public function __construct(private readonly stdClass $spy) {}
+-
+-            public function toChannel(string $channelId, string $event, array $payload): void
+-            {
+-                $this->spy->channelCalls[] = [
+-                    'channelId' => $channelId,
+-                    'event' => $event,
+-                    'payload' => $payload,
+-                ];
+-            }
++            $this->spy->channelCalls[] = [
++                'channelId' => $channelId,
++                'event' => $event,
++                'payload' => $payload,
++            ];
++        }
+
+-            public function toUser(string|int $userId, string $event, array $payload): void {}
++        public function toUser(string|int $userId, string $event, array $payload): void {}
+
+-            public function toPresence(string $channelId, string $event, array $payload): void {}
+-        };
++        public function toPresence(string $channelId, string $event, array $payload): void {}
+     });
+
+     return $spy;
+@@ Line 179 @@
+     /** @var ChatManager $manager */
+     $manager = app(ChatManager::class);
+
+-    $manager->extend('push', 'spy', static function () use ($spy): PushDriver {
+-        return new class($spy) implements PushDriver
+-        {
+-            public function __construct(private readonly stdClass $spy) {}
++    $manager->extend('push', 'spy', static fn(): PushDriver => new readonly class($spy) implements PushDriver
++    {
++        public function __construct(private stdClass $spy) {}
+
+-            public function send(string|int $userId, PushNotificationData $notification): void {}
++        public function send(string|int $userId, PushNotificationData $notification): void {}
+
+-            public function sendBulk(array $userIds, PushNotificationData $notification): void
+-            {
+-                $this->spy->bulkCalls[] = $userIds;
+-            }
+-        };
++        public function sendBulk(array $userIds, PushNotificationData $notification): void
++        {
++            $this->spy->bulkCalls[] = $userIds;
++        }
+     });
+
+     return $spy;
+@@ Line 291 @@
+
+     expect($spy->bulkCalls)->toHaveCount(1)
+         // The offline recipient (not the sender) is the only push target.
+-        ->and(array_map('strval', $spy->bulkCalls[0]))->toBe(['7578fb50-0843-9df3-3709-ddc32d449b49']);
++        ->and(array_map(strval(...), $spy->bulkCalls[0]))->toBe(['7578fb50-0843-9df3-3709-ddc32d449b49']);
+ });
+
+ it('does NOT route the push into the spy on the default space (parity)', function (): void {
+    ----------- end diff -----------
+
+Applied rules:
+ * FunctionFirstClassCallableRector
+ * ClosureToArrowFunctionRector
+ * ReadOnlyAnonymousClassRector
+
+
+49) packages/core/tests/Feature/SpacePipelineOverrideTest.php:29
+
+    ---------- begin diff ----------
+@@ Line 29 @@
+
+ function overrideSender(string|int $id = '73c79ae4-6cbd-9efc-b124-f3b63f4ecad9'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+-        public function __construct(private readonly string|int $id) {}
++        public function __construct(private string|int $id) {}
+
+         public function getChatomId(): string|int
+         {
+    ----------- end diff -----------
+
+Applied rules:
+ * ReadOnlyAnonymousClassRector
+
+
+50) packages/core/tests/Feature/SpacePolicyOverrideTest.php:40
+
+    ---------- begin diff ----------
+@@ Line 40 @@
+
+ function overrideActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 75 @@
+             return $id === null || $id === '' ? null : overrideActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return overrideActor($id);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+51) packages/core/tests/Feature/SpaceRecoverySnapshotTest.php:30
+
+    ---------- begin diff ----------
+@@ Line 30 @@
+     IsolatedSpaceDatabase::register('a05_recovery');
+     $actor = recoveryActor('11111111-1111-7111-8111-111111111111');
+     $actorId = (string) $actor->getChatomId();
+-    $resolver = new class($actor) implements ActorProvider
++    $resolver = new readonly class($actor) implements ActorProvider
+     {
+         use ProvidesTestActorType;
+
+-        public function __construct(private readonly Actor $actor) {}
++        public function __construct(private Actor $actor) {}
+
+         public function fromRequest(Request $request): ?Actor
+         {
+    ----------- end diff -----------
+
+Applied rules:
+ * ReadOnlyAnonymousClassRector
+
+
+52) packages/forum/src/ForumServiceProvider.php:37
+
+    ---------- begin diff ----------
+@@ Line 37 @@
+     /**
+      * The channel-type name this package owns.
+      */
+-    public const TYPE = 'forum_topic';
++    public const string TYPE = 'forum_topic';
+
+-    public const CONFIG_SECTIONS = [ForumSection::class, ForumModerationSection::class, ForumContentLimitsSection::class];
++    public const array CONFIG_SECTIONS = [ForumSection::class, ForumModerationSection::class, ForumContentLimitsSection::class];
+
+     public function register(): void
+     {
+    ----------- end diff -----------
+
+Applied rules:
+ * AddTypeToConstRector
+
+
+53) packages/forum/src/Internal/Pipeline/ProjectSearchDocument.php:49
+
+    ---------- begin diff ----------
+@@ Line 49 @@
+         $channelId = $message->channel->value;
+         $topic = $this->topics->findByChannelId($channelId);
+
+-        if ($topic === null) {
++        if (!$topic instanceof \Chatom\Forum\Topics\Internal\Models\ForumTopic) {
+             return;
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+54) packages/forum/src/Internal/Schema/ForumSchemaComponent.php:12
+
+    ---------- begin diff ----------
+@@ Line 12 @@
+  * Forum tables exist only in the forum space (chatom-forum.space). Logical names carry no `forum_` prefix: the forum
+  * space's own table prefix (default `chatom_{space}`) already scopes them — `chatom_forum_topics`.
+  */
+-final class ForumSchemaComponent implements SchemaComponent
++final readonly class ForumSchemaComponent implements SchemaComponent
+ {
+-    public function __construct(private readonly string $forumSpace) {}
++    public function __construct(private string $forumSpace) {}
+
+     public function id(): string
+     {
+    ----------- end diff -----------
+
+Applied rules:
+ * ReadOnlyClassRector
+
+
+55) packages/forum/src/Internal/Schema/Steps/V1/CreateTopics.php:14
+
+    ---------- begin diff ----------
+@@ Line 14 @@
+  */
+ final class CreateTopics implements SchemaStep
+ {
+-    private const ZERO_RANK_KEY = '100000000000.00000000';
++    private const string ZERO_RANK_KEY = '100000000000.00000000';
+
+     public function up(SpaceSchema $schema): void
+     {
+    ----------- end diff -----------
+
+Applied rules:
+ * AddTypeToConstRector
+
+
+56) packages/forum/src/Internal/Services/ForumCompanionContext.php:18
+
+    ---------- begin diff ----------
+@@ Line 18 @@
+  * the same companion table name on that connection fails before a write.
+  * Distinct connections may reuse the name.
+  */
+-final class ForumCompanionContext
++final readonly class ForumCompanionContext
+ {
+-    public function __construct(private readonly ?SpaceDefinitions $registry = null) {}
++    public function __construct(private ?SpaceDefinitions $registry = null) {}
+
+     public function space(): Space
+     {
+    ----------- end diff -----------
+
+Applied rules:
+ * ReadOnlyClassRector
+
+
+57) packages/forum/src/Moderation/Internal/Actions/FlagPostAction.php:41
+
+    ---------- begin diff ----------
+@@ Line 41 @@
+     public function __construct(
+         private ForumFlagStoreRepository $store,
+         private ForumTopicReadRepository $topics,
+-        private readonly ForumSettings $forumSettings,
++        private ForumSettings $forumSettings,
+     ) {}
+
+     public function execute(FlagPostCommand $command): ForumFlag
+@@ Line 70 @@
+     {
+         $channelId = (string) $command->message->getAttribute('channel_id');
+
+-        if ($this->topics->findByChannelId($channelId) === null) {
++        if (!$this->topics->findByChannelId($channelId) instanceof \Chatom\Forum\Topics\Internal\Models\ForumTopic) {
+             throw ValidationException::withMessages([
+                 'message_id' => ['The post does not belong to a forum topic.'],
+             ]);
+    ----------- end diff -----------
+
+Applied rules:
+ * RemoveReadonlyPropertyVisibilityOnReadonlyClassRector
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+58) packages/forum/src/Moderation/Internal/Actions/HidePostAction.php:75
+
+    ---------- begin diff ----------
+@@ Line 75 @@
+                 space: $space->getId(),
+             );
+
+-            if ($context->message === null) {
++            if (!$context->message instanceof \Chatom\Messages\Models\Message) {
+                 throw MessageTransitionException::fromOutcome(
+                     outcome: ErrorCode::InvalidIntent->value,
+                     message: "Hide for message [{$messageId}] has no live target.",
+@@ Line 111 @@
+                 }
+             }
+
+-            if ($result->message === null) {
++            if (!$result->message instanceof \Chatom\Messages\Models\Message) {
+                 throw MessageTransitionException::fromOutcome(
+                     outcome: ErrorCode::InvalidIntent->value,
+                     message: "Hide for message [{$messageId}] finished without a row.",
+@@ Line 171 @@
+
+     private function spaceOf(Message $message): string
+     {
+-        $space = $message->chatomSpaceId();
+-
+-        return $space;
++        return $message->chatomSpaceId();
+     }
+ }
+    ----------- end diff -----------
+
+Applied rules:
+ * SimplifyUselessVariableRector
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+59) packages/forum/src/Moderation/Internal/Actions/ResolveFlagAction.php:34
+
+    ---------- begin diff ----------
+@@ Line 34 @@
+     public function __construct(
+         private ForumFlagStoreRepository $store,
+         private ForumModerationStoreRepository $audit,
+-        private readonly ForumSettings $forumSettings,
++        private ForumSettings $forumSettings,
+     ) {}
+
+     public function execute(ForumFlag $flag, Actor $resolver): void
+    ----------- end diff -----------
+
+Applied rules:
+ * RemoveReadonlyPropertyVisibilityOnReadonlyClassRector
+
+
+60) packages/forum/src/Moderation/Internal/Actions/RestorePostAction.php:64
+
+    ---------- begin diff ----------
+@@ Line 64 @@
+                 space: $space->getId(),
+             );
+
+-            if ($context->message === null) {
++            if (!$context->message instanceof \Chatom\Messages\Models\Message) {
+                 throw MessageTransitionException::fromOutcome(
+                     outcome: ErrorCode::InvalidIntent->value,
+                     message: "Restore for message [{$messageId}] has no live target.",
+@@ Line 88 @@
+                 expectedRevision: $command->expectedRevision,
+             );
+
+-            if ($result->code !== 'created' || $result->message === null) {
++            if ($result->code !== 'created' || !$result->message instanceof \Chatom\Messages\Models\Message) {
+                 throw MessageTransitionException::fromOutcome(
+                     outcome: $result->code,
+                     message: "Restore for message [{$messageId}] was rejected [{$result->code}].",
+    ----------- end diff -----------
+
+Applied rules:
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+61) packages/forum/src/Moderation/Internal/Models/ForumModerationAction.php:43
+
+    ---------- begin diff ----------
+@@ Line 43 @@
+
+     protected string $forumTable = 'moderation';
+
+-    public const ACTION_HIDE = 'hide';
++    public const string ACTION_HIDE = 'hide';
+
+-    public const ACTION_RESTORE = 'restore';
++    public const string ACTION_RESTORE = 'restore';
+
+-    public const ACTION_RESOLVE_FLAG = 'resolve_flag';
++    public const string ACTION_RESOLVE_FLAG = 'resolve_flag';
+
+     /**
+      * Append-only: the audit row keeps only created_at, never updated_at.
+    ----------- end diff -----------
+
+Applied rules:
+ * AddTypeToConstRector
+
+
+62) packages/forum/src/Moderation/Internal/Services/ForumModerationAuthorization.php:49
+
+    ---------- begin diff ----------
+@@ Line 49 @@
+             ChannelId::from((string) $channel->getKey()),
+             $this->actors->refOf($actor),
+             $this->spaceId($channel),
+-        ) !== null;
++        ) instanceof \Chatom\Members\Data\MemberView;
+     }
+
+     /**
+@@ Line 82 @@
+      */
+     private function spaceOf(Channel $channel): string
+     {
+-        $space = $channel->chatomSpaceId();
+-
+-        return $space;
++        return $channel->chatomSpaceId();
+     }
+ }
+    ----------- end diff -----------
+
+Applied rules:
+ * SimplifyUselessVariableRector
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+63) packages/forum/src/Moderation/Internal/Services/ForumTrust.php:26
+
+    ---------- begin diff ----------
+@@ Line 26 @@
+ {
+     public function __construct(
+         private ForumMemberTrustReadRepository $trust,
+-        private readonly ForumModerationSettings $moderationSettings,
++        private ForumModerationSettings $moderationSettings,
+     ) {}
+
+     /**
+@@ Line 38 @@
+     {
+         $band = $this->trust->findByMember($memberId);
+
+-        if ($band !== null) {
++        if ($band instanceof \Chatom\Forum\Moderation\Internal\Models\ForumMemberTrust) {
+             return $band->level;
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * RemoveReadonlyPropertyVisibilityOnReadonlyClassRector
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+64) packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php:28
+
+    ---------- begin diff ----------
+@@ Line 28 @@
+  */
+ final readonly class ForumRankingReadRepository
+ {
+-    public function __construct(private readonly ForumSettings $forumSettings) {}
++    public function __construct(private ForumSettings $forumSettings) {}
+
+     /**
+      * A locked chunk of topics the reranker must recompute: those flagged needs_rerank
+    ----------- end diff -----------
+
+Applied rules:
+ * RemoveReadonlyPropertyVisibilityOnReadonlyClassRector
+
+
+65) packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php:31
+
+    ---------- begin diff ----------
+@@ Line 31 @@
+  */
+ final readonly class ForumReadStateReadRepository
+ {
+-    public function __construct(private readonly ForumSettings $forumSettings) {}
++    public function __construct(private ForumSettings $forumSettings) {}
+
+     /**
+      * The 1-based ordinal of a message within its topic channel, or null when the
+    ----------- end diff -----------
+
+Applied rules:
+ * RemoveReadonlyPropertyVisibilityOnReadonlyClassRector
+
+
+66) packages/forum/src/ReadState/Internal/Services/ForumReadStateAuthorization.php:43
+
+    ---------- begin diff ----------
+@@ Line 43 @@
+             ChannelId::from((string) $channel->getKey()),
+             $this->actors->refOf($actor),
+             SpaceId::from($space),
+-        ) !== null;
++        ) instanceof \Chatom\Members\Data\MemberView;
+     }
+
+     /**
+@@ Line 53 @@
+      */
+     private function spaceOf(Channel $channel): string
+     {
+-        $space = $channel->chatomSpaceId();
+-
+-        return $space;
++        return $channel->chatomSpaceId();
+     }
+ }
+    ----------- end diff -----------
+
+Applied rules:
+ * SimplifyUselessVariableRector
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+67) packages/forum/src/Search/Internal/Http/Controllers/ForumSearchController.php:83
+
+    ---------- begin diff ----------
+@@ Line 83 @@
+      */
+     private function respond(ForumSearchResults $results, SearchRequest $request): JsonResponse
+     {
+-        if ($results->isPaginated() && $results->page !== null) {
++        if ($results->isPaginated() && $results->page instanceof \Illuminate\Pagination\CursorPaginator) {
+             return ForumSearchResultResource::collection($results->page)->response($request);
+         }
+
+@@ Line 105 @@
+
+         $category = $this->categories->findBySlug($slug);
+
+-        return $category !== null ? (string) $category->id : ForumSearchQuery::noMatch();
++        return $category instanceof \Chatom\Forum\Taxonomy\Internal\Models\ForumCategory ? (string) $category->id : ForumSearchQuery::noMatch();
+     }
+
+     /**
+@@ Line 122 @@
+
+         $tag = $this->tags->findBySlug($slug);
+
+-        return $tag !== null ? (string) $tag->id : ForumSearchQuery::noMatch();
++        return $tag instanceof \Chatom\Forum\Taxonomy\Internal\Models\ForumTag ? (string) $tag->id : ForumSearchQuery::noMatch();
+     }
+ }
+    ----------- end diff -----------
+
+Applied rules:
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+68) packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php:51
+
+    ---------- begin diff ----------
+@@ Line 51 @@
+      * returns a single bounded page of the best-ranked posts. Recent-sort pagination is
+      * unbounded via the cursor.
+      */
+-    private const RELEVANCE_LIMIT = 50;
++    private const int RELEVANCE_LIMIT = 50;
+
+     public function __construct(
+         private SpaceDefinitions $spaces,
+-        private readonly ForumSettings $forumSettings,
++        private ForumSettings $forumSettings,
+     ) {}
+
+     /**
+@@ Line 246 @@
+             $builder->whereIn("{$document}.category_id", [$query->categoryId]);
+         }
+
+-        if ($query->authorId !== null) {
++        if ($query->authorId instanceof \Chatom\Actors\Data\ActorRef) {
+             $builder->whereIn("{$document}.author_id", [$query->authorId]);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * RemoveReadonlyPropertyVisibilityOnReadonlyClassRector
+ * FlipTypeControlToUseExclusiveTypeRector
+ * AddTypeToConstRector
+
+
+69) packages/forum/src/Subscriptions/Internal/Http/Controllers/ForumSubscriptionController.php:69
+
+    ---------- begin diff ----------
+@@ Line 69 @@
+             memberId: app(ActorDirectory::class)->refOf($this->actor($request)),
+             targetType: $request->targetType(),
+             targetId: $request->targetId(),
+-        ) !== null;
++        ) instanceof \Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
+
+         $subscription = $this->setSubscription->execute(
+             new SetSubscriptionCommand(
+    ----------- end diff -----------
+
+Applied rules:
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+70) packages/forum/src/Subscriptions/Internal/Services/ForumSubscriptionTargetValidator.php:51
+
+    ---------- begin diff ----------
+@@ Line 51 @@
+     ): void {
+         match ($targetType) {
+             ForumSubscriptionTarget::Topic => $this->assertTopic(subscriber: $subscriber, channelId: $targetId, space: $space),
+-            ForumSubscriptionTarget::Category => $this->assertExists(exists: $this->categories->findById($targetId) !== null),
+-            ForumSubscriptionTarget::Tag => $this->assertExists(exists: $this->tags->findById($targetId) !== null),
++            ForumSubscriptionTarget::Category => $this->assertExists(exists: $this->categories->findById($targetId) instanceof \Chatom\Forum\Taxonomy\Internal\Models\ForumCategory),
++            ForumSubscriptionTarget::Tag => $this->assertExists(exists: $this->tags->findById($targetId) instanceof \Chatom\Forum\Taxonomy\Internal\Models\ForumTag),
+         };
+     }
+
+@@ Line 66 @@
+     {
+         $topic = $this->topics->findByChannelId($channelId);
+
+-        $this->assertExists(exists: $topic !== null);
++        $this->assertExists(exists: $topic instanceof \Chatom\Forum\Topics\Internal\Models\ForumTopic);
+
+         $member = $this->authorization->memberOf(
+             ChannelId::from($channelId),
+@@ Line 74 @@
+             SpaceId::from($space),
+         );
+
+-        if ($member === null) {
++        if (!$member instanceof \Chatom\Members\Data\MemberView) {
+             throw ValidationException::withMessages([
+                 'target_id' => ['You must be a member of the topic to subscribe to it.'],
+             ]);
+    ----------- end diff -----------
+
+Applied rules:
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+71) packages/forum/src/Topics/Internal/Http/Controllers/ForumTopicController.php:311
+
+    ---------- begin diff ----------
+@@ Line 311 @@
+     {
+         $topic = $this->topics->findBySlug($slug);
+
+-        if ($topic === null) {
++        if (!$topic instanceof \Chatom\Forum\Topics\Internal\Models\ForumTopic) {
+             throw ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}].");
+         }
+
+@@ Line 402 @@
+     {
+         $message = $this->messages->find(id: $id, space: $this->space($request));
+
+-        if ($message === null) {
++        if (!$message instanceof \Chatom\Messages\Models\Message) {
+             throw MessageNotFoundException::forMessage("Unknown chatom message [{$id}].");
+         }
+
+@@ Line 417 @@
+     {
+         $channel = $this->channels->find(id: $id, space: $this->space($request));
+
+-        if ($channel === null) {
++        if (!$channel instanceof \Chatom\Channels\Models\Channel) {
+             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
+         }
+
+@@ Line 450 @@
+
+         $category = $this->categories->findBySlug($slug);
+
+-        return $category !== null ? (string) $category->id : ForumTopicReadRepository::NO_MATCH;
++        return $category instanceof \Chatom\Forum\Taxonomy\Internal\Models\ForumCategory ? (string) $category->id : ForumTopicReadRepository::NO_MATCH;
+     }
+
+     /**
+@@ Line 467 @@
+
+         $tag = $this->tags->findBySlug($slug);
+
+-        return $tag !== null ? (string) $tag->id : ForumTopicReadRepository::NO_MATCH;
++        return $tag instanceof \Chatom\Forum\Taxonomy\Internal\Models\ForumTag ? (string) $tag->id : ForumTopicReadRepository::NO_MATCH;
+     }
+ }
+    ----------- end diff -----------
+
+Applied rules:
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+72) packages/forum/src/Topics/Internal/Persistence/ForumTopicReadRepository.php:27
+
+    ---------- begin diff ----------
+@@ Line 27 @@
+      * simply matching zero rows. list() intercepts it and applies an always-false
+      * predicate instead of comparing the column to this string.
+      */
+-    public const NO_MATCH = '__chatom_forum_topics_no_match__';
++    public const string NO_MATCH = '__chatom_forum_topics_no_match__';
+
+     /**
+      * The topic for a public slug, or null when absent. The canonical read key
+    ----------- end diff -----------
+
+Applied rules:
+ * AddTypeToConstRector
+
+
+73) packages/forum/src/Topics/Internal/Services/ForumTopicAuthorization.php:41
+
+    ---------- begin diff ----------
+@@ Line 41 @@
+      * The channel type the forum owns; the grant matrix is read from its
+      * definition.
+      */
+-    private const TYPE = 'forum_topic';
++    private const string TYPE = 'forum_topic';
+
+     public function __construct(
+         private ChannelTypeRegistry $types,
+         private Authorizer $authorization,
+         private ActorDirectory $actors,
+-        private readonly ForumSettings $forumSettings,
++        private ForumSettings $forumSettings,
+     ) {}
+
+     /**
+@@ Line 105 @@
+      */
+     private function spaceOf(Channel $channel): string
+     {
+-        $space = $channel->chatomSpaceId();
+-
+-        return $space;
++        return $channel->chatomSpaceId();
+     }
+
+     /**
+    ----------- end diff -----------
+
+Applied rules:
+ * RemoveReadonlyPropertyVisibilityOnReadonlyClassRector
+ * SimplifyUselessVariableRector
+ * AddTypeToConstRector
+
+
+74) packages/forum/src/Votes/Internal/Models/ForumMessageVote.php:40
+
+    ---------- begin diff ----------
+@@ Line 40 @@
+
+     protected string $forumTable = 'message_votes';
+
+-    public const UP = 1;
++    public const int UP = 1;
+
+-    public const DOWN = -1;
++    public const int DOWN = -1;
+
+-    public const CLEAR = 0;
++    public const int CLEAR = 0;
+
+     public $incrementing = false;
+    ----------- end diff -----------
+
+Applied rules:
+ * AddTypeToConstRector
+
+
+75) packages/forum/src/Votes/Internal/Services/ForumVoteAuthorization.php:66
+
+    ---------- begin diff ----------
+@@ Line 66 @@
+      */
+     private function spaceOf(Channel $channel): string
+     {
+-        $space = $channel->chatomSpaceId();
+-
+-        return $space;
++        return $channel->chatomSpaceId();
+     }
+ }
+    ----------- end diff -----------
+
+Applied rules:
+ * SimplifyUselessVariableRector
+
+
+76) packages/forum/tests/Feature/ForumAcceptAnswerTest.php:40
+
+    ---------- begin diff ----------
+@@ Line 40 @@
+
+ function acceptActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 75 @@
+             return $id === null || $id === '' ? null : acceptActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return acceptActor($id);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+77) packages/forum/tests/Feature/ForumCanAcceptCapabilityTest.php:49
+
+    ---------- begin diff ----------
+@@ Line 49 @@
+
+ function capActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 84 @@
+             return $id === null || $id === '' ? null : capActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return capActor($id);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+78) packages/forum/tests/Feature/ForumModerationTest.php:56
+
+    ---------- begin diff ----------
+@@ Line 56 @@
+
+ function modActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 91 @@
+             return $id === null || $id === '' ? null : modActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return modActor($id);
+         }
+@@ Line 626 @@
+
+     $queue = flagQueue($slug, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
+
+-    $ids = collect($queue->json('data'))->pluck('id')->map(fn ($v) => (string) $v)->all();
++    $ids = collect($queue->json('data'))->pluck('id')->map(fn ($v): string => (string) $v)->all();
+
+     expect($ids)->toContain((string) $openFlag->json('data.id'))
+         ->and($ids)->not->toContain((string) $toResolve->json('data.id'));
+@@ Line 701 @@
+
+     // The queue shows the open flag before the hide.
+     $before = collect(flagQueue($slug, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk()->json('data'))
+-        ->pluck('id')->map(fn ($v) => (string) $v)->all();
++        ->pluck('id')->map(fn ($v): string => (string) $v)->all();
+     expect($before)->toContain($flagId);
+
+     // Hiding the post auto-resolves its open flags...
+@@ Line 709 @@
+
+     // ...so the queue no longer lists it, and it stays gone.
+     $after = collect(flagQueue($slug, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk()->json('data'))
+-        ->pluck('id')->map(fn ($v) => (string) $v)->all();
++        ->pluck('id')->map(fn ($v): string => (string) $v)->all();
+
+     expect($after)->not->toContain($flagId)
+         ->and(ForumFlag::query()->findOrFail($flagId)->resolved_at)->not->toBeNull();
+@@ Line 718 @@
+     restorePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
+
+     $afterRestore = collect(flagQueue($slug, '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk()->json('data'))
+-        ->pluck('id')->map(fn ($v) => (string) $v)->all();
++        ->pluck('id')->map(fn ($v): string => (string) $v)->all();
+
+     expect($afterRestore)->not->toContain($flagId);
+ });
+@@ Line 759 @@
+     $queue = test()->getJson(modUrl('topics.flags', ['slug' => $slug]).'?limit=1', modHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
+         ->assertOk();
+
+-    $ids = collect($queue->json('data'))->pluck('id')->map(fn ($v) => (string) $v)->all();
++    $ids = collect($queue->json('data'))->pluck('id')->map(fn ($v): string => (string) $v)->all();
+
+     expect($ids)->toContain($flagId);
+ });
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+ * AddArrowFunctionReturnTypeRector
+
+
+79) packages/forum/tests/Feature/ForumPublishGateTest.php:60
+
+    ---------- begin diff ----------
+@@ Line 60 @@
+
+ function gateActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 95 @@
+             return $id === null || $id === '' ? null : gateActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return gateActor($id);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+80) packages/forum/tests/Feature/ForumRankingTest.php:42
+
+    ---------- begin diff ----------
+@@ Line 42 @@
+
+ function rankActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 77 @@
+             return $id === null || $id === '' ? null : rankActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return rankActor($id);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+81) packages/forum/tests/Feature/ForumReadStateTest.php:52
+
+    ---------- begin diff ----------
+@@ Line 52 @@
+
+ function readActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 87 @@
+             return $id === null || $id === '' ? null : readActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return readActor($id);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+82) packages/forum/tests/Feature/ForumSpaceRegistrationTest.php:156
+
+    ---------- begin diff ----------
+@@ Line 156 @@
+ it('leaves the forum space registration config-cache safe (idempotent push)', function (): void {
+     // Re-running register() against an already-populated config map must NOT add a
+     // duplicate provider — mirroring how the channel-type push de-dupes.
+-    (new ForumServiceProvider(app()))->register();
++    new ForumServiceProvider(app())->register();
+
+     $spaces = config('chatom.spaces');
+    ----------- end diff -----------
+
+Applied rules:
+ * NewMethodCallWithoutParenthesesRector
+
+
+83) packages/forum/tests/Feature/ForumTaxonomyTest.php:48
+
+    ---------- begin diff ----------
+@@ Line 48 @@
+
+ function taxoActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 83 @@
+             return $id === null || $id === '' ? null : taxoActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return taxoActor($id);
+         }
+@@ Line 240 @@
+
+     // The two tags are applied via the topic-tags pivot.
+     $applied = ForumTopicTag::query()->where('channel_id', $channelId)->pluck('tag_id')->all();
+-    expect(collect($applied)->map(fn ($id) => (string) $id)->sort()->values()->all())
++    expect(collect($applied)->map(fn ($id): string => (string) $id)->sort()->values()->all())
+         ->toBe(collect([(string) $bug->id, (string) $help->id])->sort()->values()->all());
+ });
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+ * AddArrowFunctionReturnTypeRector
+
+
+84) packages/forum/tests/Feature/ForumVoteTest.php:41
+
+    ---------- begin diff ----------
+@@ Line 41 @@
+
+ function voteActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 76 @@
+             return $id === null || $id === '' ? null : voteActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return voteActor($id);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+85) packages/poll/src/Internal/Handlers/PollHandler.php:50
+
+    ---------- begin diff ----------
+@@ Line 50 @@
+  */
+ final readonly class PollHandler implements ExtensionHandler, ProjectsActionState, ProvidesViewerProjection
+ {
+-    public const ACTION_VOTE = 'vote';
++    public const string ACTION_VOTE = 'vote';
+
+-    public const ACTION_CLOSE = 'close';
++    public const string ACTION_CLOSE = 'close';
+
+     /**
+      * @return array<string, mixed> the actor's projected state after the action
+@@ Line 260 @@
+      */
+     private function writeVotes(Model $instance, Actor $actor, array $chosen, bool $allowMultiselect): void
+     {
+-        $instanceId = (string) $instance->getKey();
++        $instance->getKey();
+         $userId = app(ActorDirectory::class)->refOf($actor);
+
+         if (! $allowMultiselect) {
+    ----------- end diff -----------
+
+Applied rules:
+ * RemoveUnusedVariableAssignRector
+ * AddTypeToConstRector
+
+
+86) packages/poll/src/Internal/Models/PollVote.php:38
+
+    ---------- begin diff ----------
+@@ Line 38 @@
+
+     private ?SchemaSpace $schemaSpace = null;
+
+-    public const LOGICAL = 'poll_votes';
++    public const string LOGICAL = 'poll_votes';
+
+     public const UPDATED_AT = null;
+    ----------- end diff -----------
+
+Applied rules:
+ * AddTypeToConstRector
+
+
+87) packages/poll/src/Models/Internal/PollExtension.php:55
+
+    ---------- begin diff ----------
+@@ Line 55 @@
+      */
+     private ?SchemaSpace $schemaSpace = null;
+
+-    public const LOGICAL = 'poll_extensions';
++    public const string LOGICAL = 'poll_extensions';
+
+     public static function forSpace(SchemaSpace $space): static
+     {
+    ----------- end diff -----------
+
+Applied rules:
+ * AddTypeToConstRector
+
+
+88) packages/poll/src/PollServiceProvider.php:23
+
+    ---------- begin diff ----------
+@@ Line 23 @@
+     /**
+      * The registry slug this package owns.
+      */
+-    public const SLUG = 'chatom.poll';
++    public const string SLUG = 'chatom.poll';
+
+     public function register(): void
+     {
+    ----------- end diff -----------
+
+Applied rules:
+ * AddTypeToConstRector
+
+
+89) packages/presence/tests/Feature/PresenceServiceTest.php:29
+
+    ---------- begin diff ----------
+@@ Line 29 @@
+
+ function presenceActor(string|int $id, string $name = 'User'): Actor
+ {
+-    return new class($id, $name) implements Actor
++    return new readonly class($id, $name) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
+-            private readonly string $name,
++            private string|int $id,
++            private string $name,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 114 @@
+     presenceService()->heartbeat($actor);
+
+     Event::assertDispatchedTimes(PresenceChanged::class, 1);
+-    Event::assertDispatched(PresenceChanged::class, function (PresenceChanged $event): bool {
+-        return (string) $event->actor->id === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c' && $event->online === true;
+-    });
++    Event::assertDispatched(PresenceChanged::class, fn(PresenceChanged $event): bool => $event->actor->id === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c' && $event->online);
+ });
+
+ // ---------------------------------------------------------------------------
+@@ Line 134 @@
+     expect(presenceService()->isOnline($actor))->toBeFalse();
+
+     Event::assertDispatchedTimes(PresenceChanged::class, 1);
+-    Event::assertDispatched(PresenceChanged::class, function (PresenceChanged $event): bool {
+-        return (string) $event->actor->id === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c' && $event->online === false;
+-    });
++    Event::assertDispatched(PresenceChanged::class, fn(PresenceChanged $event): bool => $event->actor->id === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c' && $event->online === false);
+ });
+
+ it('markOffline is a no-op (no event) for an already-offline actor', function (): void {
+    ----------- end diff -----------
+
+Applied rules:
+ * SimplifyBoolIdenticalTrueRector
+ * RecastingRemovalRector
+ * ClosureToArrowFunctionRector
+ * ReadOnlyAnonymousClassRector
+
+
+90) packages/presence/tests/Feature/TypingServiceTest.php:28
+
+    ---------- begin diff ----------
+@@ Line 28 @@
+
+ function typingActor(string|int $id, string $name = 'Typer'): Actor
+ {
+-    return new class($id, $name) implements Actor
++    return new readonly class($id, $name) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
+-            private readonly string $name,
++            private string|int $id,
++            private string $name,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 81 @@
+     expect($typing)->toBeInstanceOf(Collection::class)
+         ->and($typing->all())->toContain('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
+
+-    Event::assertDispatched(TypingStarted::class, function (TypingStarted $event) use ($channel): bool {
+-        return $event->channel->value === $channel->getKey()
+-            && (string) $event->actor->id === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c';
+-    });
++    Event::assertDispatched(TypingStarted::class, fn(TypingStarted $event): bool => $event->channel->value === $channel->getKey()
++        && $event->actor->id === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
+ });
+
+ it('lists every actor currently typing in a channel', function (): void {
+@@ Line 121 @@
+
+     expect(typingService()->typingIn($channel)->all())->not->toContain('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
+
+-    Event::assertDispatched(TypingStopped::class, function (TypingStopped $event) use ($channel): bool {
+-        return $event->channel->value === $channel->getKey()
+-            && (string) $event->actor->id === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c';
+-    });
++    Event::assertDispatched(TypingStopped::class, fn(TypingStopped $event): bool => $event->channel->value === $channel->getKey()
++        && $event->actor->id === '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c');
+ });
+
+ // ---------------------------------------------------------------------------
+    ----------- end diff -----------
+
+Applied rules:
+ * RecastingRemovalRector
+ * ClosureToArrowFunctionRector
+ * ReadOnlyAnonymousClassRector
+
+
+91) packages/search/tests/Feature/SearchHttpTest.php:38
+
+    ---------- begin diff ----------
+@@ Line 38 @@
+
+ function searchHttpActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 73 @@
+             return $id === null || $id === '' ? null : searchHttpActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return searchHttpActor($id);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+92) packages/testkit/bin/receipt-actor.php:134
+
+    ---------- begin diff ----------
+@@ Line 134 @@
+                     outcome: ReceiptCode::Created,
+                     resourceType: 'message',
+                     resourceId: 'winner',
+-                    deliveryIntentId: null,
+                 );
+             },
+             isolation: $isolation,
+    ----------- end diff -----------
+
+Applied rules:
+ * RemoveNullNamedArgOnNullDefaultParamRector
+
+
+93) packages/testkit/src/Fixtures/ViewerProjectionFixtures.php:19
+
+    ---------- begin diff ----------
+@@ Line 19 @@
+
+ function vpActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+-        public function __construct(private readonly string|int $id) {}
++        public function __construct(private string|int $id) {}
+
+         public function getChatomId(): string|int
+         {
+@@ Line 102 @@
+         channelId: (string) $channel->getKey(),
+         sender: $sender,
+         body: '',
+-        space: $space,
+         content: MessageDocument::fromArray([
+             'type' => 'doc',
+             'content' => [[
+@@ Line 120 @@
+                 ],
+             ]],
+         ]),
++        space: $space,
+     ));
+ }
+
+@@ Line 172 @@
+     $cursorMessageId = null;
+     $cursorPosition = null;
+
+-    if ($readAt !== null) {
++    if ($readAt instanceof \Illuminate\Support\Carbon) {
+         $cursor = Message::query()
+             ->where('channel_id', $channel->getKey())
+             ->where('created_at', '<=', $readAt)
+    ----------- end diff -----------
+
+Applied rules:
+ * SortCallLikeNamedArgsRector
+ * FlipTypeControlToUseExclusiveTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+94) packages/testkit/src/Internal/Services/CounterExtensionFixture.php:25
+
+    ---------- begin diff ----------
+@@ Line 25 @@
+  */
+ final class CounterExtensionFixture
+ {
+-    public const SLUG = 'test.counter';
++    public const string SLUG = 'test.counter';
+
+     /**
+      * Register the kind into the bound registry AND create its child table, so a
+    ----------- end diff -----------
+
+Applied rules:
+ * AddTypeToConstRector
+
+
+95) packages/testkit/src/Internal/Services/CounterHandler.php:114
+
+    ---------- begin diff ----------
+@@ Line 114 @@
+
+         $channel = $this->channels->find(id: $channelId, space: $space);
+
+-        if ($channel === null) {
++        if (!$channel instanceof \Chatom\Channels\Models\Channel) {
+             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$channelId}].");
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+96) packages/testkit/src/PackageTestCase.php:41
+
+    ---------- begin diff ----------
+@@ Line 41 @@
+         $files = new Filesystem;
+         $files->deleteDirectory($directory);
+         $this->app->instance(SchemaPaths::class, new SchemaPaths($directory));
+-        (new SchemaMigrationFiles($files))->sync(
++        new SchemaMigrationFiles($files)->sync(
+             $compiled, $directory, $this->app->make(MigrationJournal::class)->files(), dryRun: false,
+         );
+    ----------- end diff -----------
+
+Applied rules:
+ * NewMethodCallWithoutParenthesesRector
+
+
+97) packages/testkit/src/RecoveryFixtures.php:11
+
+    ---------- begin diff ----------
+@@ Line 11 @@
+
+ function recoveryActor(string $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+-        public function __construct(private readonly string $id) {}
++        public function __construct(private string $id) {}
+
+         public function getChatomId(): string
+         {
+    ----------- end diff -----------
+
+Applied rules:
+ * ReadOnlyAnonymousClassRector
+
+
+98) packages/testkit/src/SchemaFixtures.php:90
+
+    ---------- begin diff ----------
+@@ Line 90 @@
+         foreach ($ids as $id) {
+             $components[] = new class($id, $baseline->components[$id]) implements SchemaComponent
+             {
+-                public function __construct(private string $name, private array $definition) {}
++                public function __construct(private readonly string $name, private array $definition) {}
+
+                 public function id(): string
+                 {
+    ----------- end diff -----------
+
+Applied rules:
+ * ReadOnlyPropertyRector
+
+
+99) packages/voice-message/tests/Feature/VoiceAttachmentProbeSeamTest.php:35
+
+    ---------- begin diff ----------
+@@ Line 35 @@
+
+ function probeActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 70 @@
+             return $id === null || $id === '' ? null : probeActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return probeActor($id);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+100) packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php:55
+
+    ---------- begin diff ----------
+@@ Line 55 @@
+             return $id === null || $id === '' ? null : voiceSender($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return voiceSender($id);
+         }
+@@ Line 67 @@
+
+ function voiceSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 175 @@
+     ChatomConfig::set('chatom.nodes', ['chatom.voice-message' => $override]);
+
+     // Re-run the provider's registration against the now-populated config map.
+-    (new VoiceMessageServiceProvider(app()))->register();
++    new VoiceMessageServiceProvider(app())->register();
+
+     $nodes = config('chatom.nodes');
+
+@@ Line 188 @@
+ // ===========================================================================
+
+ it('accepts a chatom.voice-message block node through the registry-aware DocumentValidator', function (): void {
+-    $validator = new DocumentValidator(nodes: app(ExtensionRegistry::class), limits: app(MessageLimits::class));
++    $validator = new DocumentValidator(limits: app(MessageLimits::class), nodes: app(ExtensionRegistry::class));
+
+     $document = MessageDocument::fromArray([
+         'type' => 'doc',
+@@ Line 213 @@
+ });
+
+ it('rejects a chatom.voice-message node whose attachmentIndex is negative', function (): void {
+-    $validator = new DocumentValidator(nodes: app(ExtensionRegistry::class), limits: app(MessageLimits::class));
++    $validator = new DocumentValidator(limits: app(MessageLimits::class), nodes: app(ExtensionRegistry::class));
+
+     $document = MessageDocument::fromArray([
+         'type' => 'doc',
+    ----------- end diff -----------
+
+Applied rules:
+ * SortCallLikeNamedArgsRector
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+ * NewMethodCallWithoutParenthesesRector
+
+
+101) packages/voice-message/tests/Feature/VoiceWaveformReadBackTest.php:53
+
+    ---------- begin diff ----------
+@@ Line 53 @@
+             return $id === null || $id === '' ? null : waveformSender($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return waveformSender($id);
+         }
+@@ Line 65 @@
+
+ function waveformSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+102) packages/webhooks/src/Internal/Services/EndpointAudience.php:20
+
+    ---------- begin diff ----------
+@@ Line 20 @@
+  * Create, update, disable, revoke, and rotate an endpoint. Scope and URL
+  * changes bump the destination revision so older deliveries are suppressed.
+  */
+-final class EndpointAudience
++final readonly class EndpointAudience
+ {
+     public function __construct(
+-        private readonly DeliveryGate $gate,
+-        private readonly WebhookEgress $egress,
+-        private readonly AuditRecorder $audits,
+-        private readonly WebhookDeliveryPolicy $policy,
++        private DeliveryGate $gate,
++        private WebhookEgress $egress,
++        private AuditRecorder $audits,
++        private WebhookDeliveryPolicy $policy,
+     ) {}
+
+     /**
+    ----------- end diff -----------
+
+Applied rules:
+ * ReadOnlyClassRector
+
+
+103) packages/webhooks/src/WebhooksServiceProvider.php:24
+
+    ---------- begin diff ----------
+@@ Line 24 @@
+ #[Spi(kind: Spi::CALL, since: '1.0')]
+ final class WebhooksServiceProvider extends ServiceProvider
+ {
+-    public const CONFIG_SECTIONS = [WebhooksSection::class, WebhookStorageSection::class];
++    public const array CONFIG_SECTIONS = [WebhooksSection::class, WebhookStorageSection::class];
+
+     public function register(): void
+     {
+    ----------- end diff -----------
+
+Applied rules:
+ * AddTypeToConstRector
+
+
+104) packages/webhooks/tests/Feature/Diagnostics/DoctorCommandTest.php:20
+
+    ---------- begin diff ----------
+@@ Line 20 @@
+
+ function doctorOpsActor(string $id = '33333333-3333-7333-8333-333333333333'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string $id,
++            private string $id,
+         ) {}
+
+-        public function getChatomId(): string|int
++        public function getChatomId(): string
+         {
+             return $this->id;
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+105) packages/webhooks/tests/Feature/SpaceWebhookDeliveryTest.php:74
+
+    ---------- begin diff ----------
+@@ Line 74 @@
+
+     $delivery->forceFill(['status' => 'retryable', 'next_retry_at' => now()->subSecond()])->save();
+     $this->artisan('chatom:relay')->assertSuccessful();
+-    Bus::assertDispatched(DeliverWebhook::class, function (DeliverWebhook $job) use ($delivery): bool {
+-        return (new ReflectionProperty($job, 'deliveryId'))->getValue($job) === (string) $delivery->getKey()
+-            && (new ReflectionProperty($job, 'spaceId'))->getValue($job) === 'audit';
+-    });
++    Bus::assertDispatched(DeliverWebhook::class, fn(DeliverWebhook $job): bool => new ReflectionProperty($job, 'deliveryId')->getValue($job) === (string) $delivery->getKey()
++        && new ReflectionProperty($job, 'spaceId')->getValue($job) === 'audit');
+
+-    (new DeliverWebhook(deliveryId: (string) $delivery->getKey(), spaceId: 'audit'))
++    new DeliverWebhook(deliveryId: (string) $delivery->getKey(), spaceId: 'audit')
+         ->handle(app(WebhookDispatcher::class));
+
+     expect($delivery->refresh()->status)->toBe('delivered');
+    ----------- end diff -----------
+
+Applied rules:
+ * ClosureToArrowFunctionRector
+ * NewMethodCallWithoutParenthesesRector
+
+
+106) packages/webhooks/tests/Feature/Telemetry/BoundedSignalsTest.php:32
+
+    ---------- begin diff ----------
+@@ Line 32 @@
+
+ function signalTestActor(string $id = 'aaaaaaaa-aaaa-7aaa-8aaa-aaaaaaaaaaaa'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string $id,
++            private string $id,
+         ) {}
+
+-        public function getChatomId(): string|int
++        public function getChatomId(): string
+         {
+             return $this->id;
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+107) tests/Arch/ContainerLifecycleTest.php:42
+
+    ---------- begin diff ----------
+@@ Line 42 @@
+             continue;
+         }
+         $class = $app->make($abstract)::class;
+-        foreach ((new ReflectionClass($class))->getConstructor()?->getParameters() ?? [] as $parameter) {
++        foreach (new ReflectionClass($class)->getConstructor()?->getParameters() ?? [] as $parameter) {
+             $type = $parameter->getType();
+             $types = $type instanceof ReflectionNamedType ? [$type] : ($type?->getTypes() ?? []);
+             foreach ($types as $type) {
+@@ Line 119 @@
+
+                 return;
+             }
+-            foreach ((new ReflectionObject($value))->getProperties() as $property) {
++            foreach (new ReflectionObject($value)->getProperties() as $property) {
+                 if (! $property->isStatic() && $property->isInitialized($value)) {
+                     $walk($property->getValue($value), $path.'->'.$property->getName());
+                 }
+    ----------- end diff -----------
+
+Applied rules:
+ * NewMethodCallWithoutParenthesesRector
+
+
+108) tests/Arch/ForumStructureTest.php:14
+
+    ---------- begin diff ----------
+@@ Line 14 @@
+  */
+ dataset('forum_domain_classes', [
+     // Models / <Domain>
+-    'Models\\Topics\\ForumTopic' => ['Chatom\Forum\Topics\Internal\Models\ForumTopic'],
+-    'Models\\Taxonomy\\ForumCategory' => ['Chatom\Forum\Taxonomy\Internal\Models\ForumCategory'],
+-    'Models\\Taxonomy\\ForumTag' => ['Chatom\Forum\Taxonomy\Internal\Models\ForumTag'],
+-    'Models\\Taxonomy\\ForumTagGroup' => ['Chatom\Forum\Taxonomy\Internal\Models\ForumTagGroup'],
+-    'Models\\Taxonomy\\ForumTagGroupMember' => ['Chatom\Forum\Taxonomy\Internal\Models\ForumTagGroupMember'],
+-    'Models\\Taxonomy\\ForumCategoryTagRule' => ['Chatom\Forum\Taxonomy\Internal\Models\ForumCategoryTagRule'],
+-    'Models\\Taxonomy\\ForumTopicTag' => ['Chatom\Forum\Taxonomy\Internal\Models\ForumTopicTag'],
+-    'Models\\Votes\\ForumMessageVote' => ['Chatom\Forum\Votes\Internal\Models\ForumMessageVote'],
+-    'Models\\Votes\\ForumMessageVoteStat' => ['Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat'],
++    'Models\\Topics\\ForumTopic' => [\Chatom\Forum\Topics\Internal\Models\ForumTopic::class],
++    'Models\\Taxonomy\\ForumCategory' => [\Chatom\Forum\Taxonomy\Internal\Models\ForumCategory::class],
++    'Models\\Taxonomy\\ForumTag' => [\Chatom\Forum\Taxonomy\Internal\Models\ForumTag::class],
++    'Models\\Taxonomy\\ForumTagGroup' => [\Chatom\Forum\Taxonomy\Internal\Models\ForumTagGroup::class],
++    'Models\\Taxonomy\\ForumTagGroupMember' => [\Chatom\Forum\Taxonomy\Internal\Models\ForumTagGroupMember::class],
++    'Models\\Taxonomy\\ForumCategoryTagRule' => [\Chatom\Forum\Taxonomy\Internal\Models\ForumCategoryTagRule::class],
++    'Models\\Taxonomy\\ForumTopicTag' => [\Chatom\Forum\Taxonomy\Internal\Models\ForumTopicTag::class],
++    'Models\\Votes\\ForumMessageVote' => [\Chatom\Forum\Votes\Internal\Models\ForumMessageVote::class],
++    'Models\\Votes\\ForumMessageVoteStat' => [\Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat::class],
+
+     // Repositories / <Domain>
+-    'Repositories\\Topics\\ForumTopicReadRepository' => ['Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository'],
+-    'Repositories\\Topics\\ForumTopicStoreRepository' => ['Chatom\Forum\Topics\Internal\Persistence\ForumTopicStoreRepository'],
+-    'Repositories\\Taxonomy\\ForumCategoryReadRepository' => ['Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository'],
+-    'Repositories\\Taxonomy\\ForumTagReadRepository' => ['Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository'],
+-    'Repositories\\Taxonomy\\ForumCategoryTagRuleReadRepository' => ['Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryTagRuleReadRepository'],
+-    'Repositories\\Taxonomy\\ForumTopicTagStoreRepository' => ['Chatom\Forum\Taxonomy\Internal\Persistence\ForumTopicTagStoreRepository'],
+-    'Repositories\\Votes\\ForumVoteReadRepository' => ['Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository'],
+-    'Repositories\\Votes\\ForumVoteStoreRepository' => ['Chatom\Forum\Votes\Internal\Persistence\ForumVoteStoreRepository'],
++    'Repositories\\Topics\\ForumTopicReadRepository' => [\Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository::class],
++    'Repositories\\Topics\\ForumTopicStoreRepository' => [\Chatom\Forum\Topics\Internal\Persistence\ForumTopicStoreRepository::class],
++    'Repositories\\Taxonomy\\ForumCategoryReadRepository' => [\Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository::class],
++    'Repositories\\Taxonomy\\ForumTagReadRepository' => [\Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository::class],
++    'Repositories\\Taxonomy\\ForumCategoryTagRuleReadRepository' => [\Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryTagRuleReadRepository::class],
++    'Repositories\\Taxonomy\\ForumTopicTagStoreRepository' => [\Chatom\Forum\Taxonomy\Internal\Persistence\ForumTopicTagStoreRepository::class],
++    'Repositories\\Votes\\ForumVoteReadRepository' => [\Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository::class],
++    'Repositories\\Votes\\ForumVoteStoreRepository' => [\Chatom\Forum\Votes\Internal\Persistence\ForumVoteStoreRepository::class],
+
+     // Actions / <Domain>
+-    'Actions\\Topics\\CreateTopicAction' => ['Chatom\Forum\Topics\Internal\Actions\CreateTopicAction'],
+-    'Actions\\Votes\\CastVoteAction' => ['Chatom\Forum\Votes\Internal\Actions\CastVoteAction'],
++    'Actions\\Topics\\CreateTopicAction' => [\Chatom\Forum\Topics\Internal\Actions\CreateTopicAction::class],
++    'Actions\\Votes\\CastVoteAction' => [\Chatom\Forum\Votes\Internal\Actions\CastVoteAction::class],
+
+     // Data / <Domain>
+-    'Data\\Topics\\CreateTopicCommand' => ['Chatom\Forum\Topics\Internal\Data\CreateTopicCommand'],
+-    'Data\\Votes\\CastVoteCommand' => ['Chatom\Forum\Votes\Internal\Data\CastVoteCommand'],
+-    'Data\\Votes\\ForumVoteProjection' => ['Chatom\Forum\Votes\Internal\Data\ForumVoteProjection'],
+-    'Data\\Votes\\ForumVoteTally' => ['Chatom\Forum\Votes\Internal\Data\ForumVoteTally'],
++    'Data\\Topics\\CreateTopicCommand' => [\Chatom\Forum\Topics\Internal\Data\CreateTopicCommand::class],
++    'Data\\Votes\\CastVoteCommand' => [\Chatom\Forum\Votes\Internal\Data\CastVoteCommand::class],
++    'Data\\Votes\\ForumVoteProjection' => [\Chatom\Forum\Votes\Internal\Data\ForumVoteProjection::class],
++    'Data\\Votes\\ForumVoteTally' => [\Chatom\Forum\Votes\Internal\Data\ForumVoteTally::class],
+
+     // Services / <Domain>
+-    'Services\\Topics\\ForumTopicAuthorization' => ['Chatom\Forum\Topics\Internal\Services\ForumTopicAuthorization'],
+-    'Services\\Taxonomy\\ForumTagRuleValidator' => ['Chatom\Forum\Taxonomy\Internal\Services\ForumTagRuleValidator'],
+-    'Services\\Votes\\ForumVoteAuthorization' => ['Chatom\Forum\Votes\Internal\Services\ForumVoteAuthorization'],
+-    'Services\\Votes\\WilsonScore' => ['Chatom\Forum\Votes\Internal\Services\WilsonScore'],
++    'Services\\Topics\\ForumTopicAuthorization' => [\Chatom\Forum\Topics\Internal\Services\ForumTopicAuthorization::class],
++    'Services\\Taxonomy\\ForumTagRuleValidator' => [\Chatom\Forum\Taxonomy\Internal\Services\ForumTagRuleValidator::class],
++    'Services\\Votes\\ForumVoteAuthorization' => [\Chatom\Forum\Votes\Internal\Services\ForumVoteAuthorization::class],
++    'Services\\Votes\\WilsonScore' => [\Chatom\Forum\Votes\Internal\Services\WilsonScore::class],
+
+     // Http\Controllers / <Domain>
+-    'Http\\Controllers\\Topics\\ForumTopicController' => ['Chatom\Forum\Topics\Internal\Http\Controllers\ForumTopicController'],
+-    'Http\\Controllers\\Taxonomy\\ForumTaxonomyController' => ['Chatom\Forum\Taxonomy\Internal\Http\Controllers\ForumTaxonomyController'],
+-    'Http\\Controllers\\Votes\\ForumVoteController' => ['Chatom\Forum\Votes\Internal\Http\Controllers\ForumVoteController'],
++    'Http\\Controllers\\Topics\\ForumTopicController' => [\Chatom\Forum\Topics\Internal\Http\Controllers\ForumTopicController::class],
++    'Http\\Controllers\\Taxonomy\\ForumTaxonomyController' => [\Chatom\Forum\Taxonomy\Internal\Http\Controllers\ForumTaxonomyController::class],
++    'Http\\Controllers\\Votes\\ForumVoteController' => [\Chatom\Forum\Votes\Internal\Http\Controllers\ForumVoteController::class],
+
+     // Http\Requests / <Domain>
+-    'Http\\Requests\\Topics\\CreateTopicRequest' => ['Chatom\Forum\Topics\Internal\Http\Requests\CreateTopicRequest'],
+-    'Http\\Requests\\Votes\\CastVoteRequest' => ['Chatom\Forum\Votes\Internal\Http\Requests\CastVoteRequest'],
++    'Http\\Requests\\Topics\\CreateTopicRequest' => [\Chatom\Forum\Topics\Internal\Http\Requests\CreateTopicRequest::class],
++    'Http\\Requests\\Votes\\CastVoteRequest' => [\Chatom\Forum\Votes\Internal\Http\Requests\CastVoteRequest::class],
+
+     // Http\Resources / <Domain>
+-    'Http\\Resources\\Topics\\ForumTopicResource' => ['Chatom\Forum\Topics\Internal\Http\Resources\ForumTopicResource'],
+-    'Http\\Resources\\Taxonomy\\ForumCategoryResource' => ['Chatom\Forum\Taxonomy\Internal\Http\Resources\ForumCategoryResource'],
+-    'Http\\Resources\\Taxonomy\\ForumTagResource' => ['Chatom\Forum\Taxonomy\Internal\Http\Resources\ForumTagResource'],
+-    'Http\\Resources\\Votes\\ForumPostVote' => ['Chatom\Forum\Votes\Internal\Http\Resources\ForumPostVote'],
++    'Http\\Resources\\Topics\\ForumTopicResource' => [\Chatom\Forum\Topics\Internal\Http\Resources\ForumTopicResource::class],
++    'Http\\Resources\\Taxonomy\\ForumCategoryResource' => [\Chatom\Forum\Taxonomy\Internal\Http\Resources\ForumCategoryResource::class],
++    'Http\\Resources\\Taxonomy\\ForumTagResource' => [\Chatom\Forum\Taxonomy\Internal\Http\Resources\ForumTagResource::class],
++    'Http\\Resources\\Votes\\ForumPostVote' => [\Chatom\Forum\Votes\Internal\Http\Resources\ForumPostVote::class],
+
+     // Enums / <Domain>
+-    'Enums\\Taxonomy\\ForumTagType' => ['Chatom\Forum\Taxonomy\Internal\Enums\ForumTagType'],
++    'Enums\\Taxonomy\\ForumTagType' => [\Chatom\Forum\Taxonomy\Internal\Enums\ForumTagType::class],
+ ]);
+
+ it('places every forum class under its tech-folder/Domain-subfolder namespace', function (string $fqcn): void {
+@@ Line 77 @@
+ })->with('forum_domain_classes');
+
+ it('keeps the forum Schema namespace FLAT (no domain subfolder, like core)', function (): void {
+-    expect(class_exists('Chatom\Forum\Internal\Schema\ForumSchemaComponent'))->toBeTrue()
++    expect(class_exists(\Chatom\Forum\Internal\Schema\ForumSchemaComponent::class))->toBeTrue()
+         ->and(class_exists('Chatom\Forum\Internal\Schema\Steps\V1\CreateVotes'))->toBeTrue();
+ });
+
+ it('keeps the ForumServiceProvider at the package src root namespace', function (): void {
+-    expect(class_exists('Chatom\Forum\ForumServiceProvider'))->toBeTrue();
++    expect(class_exists(\Chatom\Forum\ForumServiceProvider::class))->toBeTrue();
+ });
+
+ it('leaves no forum class in a flat tech-folder namespace after the relocation', function (): void {
+    ----------- end diff -----------
+
+Applied rules:
+ * StringClassNameToClassConstantRector
+
+
+109) tests/Consumer/smoke.php:41
+
+    ---------- begin diff ----------
+@@ Line 41 @@
+     $kernel->bootstrap();
+
+     $requiredProviders = array_values(array_filter(
+-        explode(',', getenv('CHATOM_SMOKE_PROVIDERS') ?: 'Chatom\\ChatomServiceProvider'),
++        explode(',', getenv('CHATOM_SMOKE_PROVIDERS') ?: \Chatom\ChatomServiceProvider::class),
+         static fn (string $class): bool => $class !== '',
+     ));
+
+@@ Line 72 @@
+
+     // Exercise an optional event through the packed core. Boot alone would not
+     // catch a core service still referring to a class moved to chatom-delivery.
+-    if (! isset($loaded['Chatom\\Webhooks\\WebhooksServiceProvider'])) {
++    if (! isset($loaded[\Chatom\Webhooks\WebhooksServiceProvider::class])) {
+         OutboundIntent::stage(
+             space: $app->make(SpaceRegistry::class)->get('default'),
+             event: OutboxEvent::MessageCreated,
+@@ Line 81 @@
+             topic: 'consumer-smoke',
+         );
+
+-        if (! isset($loaded['Chatom\\Attachments\\AttachmentsServiceProvider'])) {
++        if (! isset($loaded[\Chatom\Attachments\AttachmentsServiceProvider::class])) {
+             $actor = new class extends User implements Actor
+             {
+                 public function getChatomId(): string
+    ----------- end diff -----------
+
+Applied rules:
+ * StringClassNameToClassConstantRector
+
+
+110) tests/Feature/Operations/PipelineSafetyMatrixTest.php:82
+
+    ---------- begin diff ----------
+@@ Line 82 @@
+
+ function matrixActor(string $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+-        public function __construct(private readonly string $id) {}
++        public function __construct(private string $id) {}
+
+         public function getChatomId(): string
+         {
+@@ Line 585 @@
+     $spy->broadcasts = [];
+     $spy->pushes = [];
+     $manager = app(ChatManager::class);
+-    $manager->extend('broadcast', 'matrix', static fn (): BroadcastDriver => new class($spy, $baseline) implements BroadcastDriver
++    $manager->extend('broadcast', 'matrix', static fn (): BroadcastDriver => new readonly class($spy, $baseline) implements BroadcastDriver
+     {
+-        public function __construct(private readonly stdClass $spy, private readonly ?int $baseline) {}
++        public function __construct(private stdClass $spy, private ?int $baseline) {}
+
+         public function toChannel(string $channelId, string $event, array $payload): void
+         {
+@@ Line 604 @@
+
+         public function toPresence(string $channelId, string $event, array $payload): void {}
+     });
+-    $manager->extend('push', 'matrix', static fn (): PushDriver => new class($spy) implements PushDriver
++    $manager->extend('push', 'matrix', static fn (): PushDriver => new readonly class($spy) implements PushDriver
+     {
+-        public function __construct(private readonly stdClass $spy) {}
++        public function __construct(private stdClass $spy) {}
+
+         public function send(string|int $userId, PushNotificationData $notification): void
+         {
+    ----------- end diff -----------
+
+Applied rules:
+ * ReadOnlyAnonymousClassRector
+
+
+111) tests/Feature/Operations/ReceiptWorkSavepointTest.php:165
+
+    ---------- begin diff ----------
+@@ Line 165 @@
+     {
+         public int $replays = 0;
+
+-        public function __construct(private bool $keyed) {}
++        public function __construct(private readonly bool $keyed) {}
+
+         public function intent(OperationContext $context): ?ReceiptIntent
+         {
+@@ Line 182 @@
+             $this->replays++;
+         }
+     };
+-    $command = new class($this->space->spaceId()) implements OperationCommand
++    $command = new readonly class($this->space->spaceId()) implements OperationCommand
+     {
+         public function __construct(private SpaceId $space) {}
+
+-        public function targetSpace(): ?string
++        public function targetSpace(): string
+         {
+             return $this->space->value;
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyPropertyRector
+ * ReadOnlyAnonymousClassRector
+
+
+112) tests/Fixtures/Performance/PerformanceDataset.php:34
+
+    ---------- begin diff ----------
+@@ Line 34 @@
+  */
+ final class PerformanceDataset
+ {
+-    public const ID = 'DS-CI-CORE';
++    public const string ID = 'DS-CI-CORE';
+
+-    public const ACTOR = 'aa010000-0000-4000-8000-000000000001';
++    public const string ACTOR = 'aa010000-0000-4000-8000-000000000001';
+
+-    public const PEER = 'aa010000-0000-4000-8000-000000000002';
++    public const string PEER = 'aa010000-0000-4000-8000-000000000002';
+
+-    public const CHANNEL_COUNT = 40;
++    public const int CHANNEL_COUNT = 40;
+
+-    public const HISTORY_COUNT = 120;
++    public const int HISTORY_COUNT = 120;
+
+-    public const MEMBER_COUNT = 80;
++    public const int MEMBER_COUNT = 80;
+
+-    public const FORUM_TOPIC_COUNT = 40;
++    public const int FORUM_TOPIC_COUNT = 40;
+
+-    public const PIN_COUNT = 12;
++    public const int PIN_COUNT = 12;
+
+-    public const OUTBOX_COUNT = 40;
++    public const int OUTBOX_COUNT = 40;
+
+-    public const PAGE = 20;
++    public const int PAGE = 20;
+
+     public Channel $hotChannel;
+    ----------- end diff -----------
+
+Applied rules:
+ * AddTypeToConstRector
+
+
+113) tests/Integration/AttachmentPurgeLifecycleTest.php:62
+
+    ---------- begin diff ----------
+@@ Line 62 @@
+             return $url;
+         }
+     };
+-    app(ChatManager::class)->extend('storage', 'purge-retry', fn () => $driver);
++    app(ChatManager::class)->extend('storage', 'purge-retry', fn (): object => $driver);
+     $message = purgeMessageWithAttachment('purge-retry');
+
+     expect(fn () => app(MessageService::class)->purge($message))
+@@ Line 98 @@
+             return $url;
+         }
+     };
+-    app(ChatManager::class)->extend('storage', 'purge-delivery', fn () => $driver);
++    app(ChatManager::class)->extend('storage', 'purge-delivery', fn (): object => $driver);
+     $message = purgeMessageWithAttachment('purge-delivery');
+     $endpoint = WebhookEndpoint::query()->create([
+         'url' => 'https://hooks.example.test/in',
+    ----------- end diff -----------
+
+Applied rules:
+ * AddArrowFunctionReturnTypeRector
+
+
+114) tests/Integration/BroadcastDomainEventsTest.php:52
+
+    ---------- begin diff ----------
+@@ Line 52 @@
+
+ function bdeActor(string|int $id, string $name = 'Actor'): Actor
+ {
+-    return new class($id, $name) implements Actor
++    return new readonly class($id, $name) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
+-            private readonly string $name,
++            private string|int $id,
++            private string $name,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 124 @@
+     /** @var ChatManager $manager */
+     $manager = app(ChatManager::class);
+
+-    $manager->extend('broadcast', 'spy', static function () use ($spy): BroadcastDriver {
+-        return new class($spy) implements BroadcastDriver
+-        {
+-            public function __construct(private readonly stdClass $spy) {}
++    $manager->extend('broadcast', 'spy', static fn(): BroadcastDriver => new readonly class($spy) implements BroadcastDriver
++    {
++        public function __construct(private stdClass $spy) {}
+
+-            public function toChannel(string $channelId, string $event, array $payload): void
+-            {
+-                $this->spy->channelCalls[] = [
+-                    'channelId' => $channelId,
+-                    'event' => $event,
+-                    'payload' => $payload,
+-                ];
+-            }
++        public function toChannel(string $channelId, string $event, array $payload): void
++        {
++            $this->spy->channelCalls[] = [
++                'channelId' => $channelId,
++                'event' => $event,
++                'payload' => $payload,
++            ];
++        }
+
+-            public function toUser(string|int $userId, string $event, array $payload): void {}
++        public function toUser(string|int $userId, string $event, array $payload): void {}
+
+-            public function toPresence(string $channelId, string $event, array $payload): void {}
+-        };
++        public function toPresence(string $channelId, string $event, array $payload): void {}
+     });
+
+     return $spy;
+    ----------- end diff -----------
+
+Applied rules:
+ * ClosureToArrowFunctionRector
+ * ReadOnlyAnonymousClassRector
+
+
+115) tests/Integration/BroadcastViewerExtensionStateTest.php:59
+
+    ---------- begin diff ----------
+@@ Line 59 @@
+             return $id === null || $id === '' ? null : vesActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return vesActor($id);
+         }
+@@ Line 77 @@
+
+ function vesActor(string|int $id = '717982dd-6ff5-72fd-8e4c-2d9ceb205148'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+-        public function __construct(private readonly string|int $id) {}
++        public function __construct(private string|int $id) {}
+
+         public function getChatomId(): string|int
+         {
+@@ Line 210 @@
+     /** @var ChatManager $manager */
+     $manager = app(ChatManager::class);
+
+-    $manager->extend('broadcast', 'spy', static function () use ($spy): BroadcastDriver {
+-        return new class($spy) implements BroadcastDriver
+-        {
+-            public function __construct(private readonly stdClass $spy) {}
++    $manager->extend('broadcast', 'spy', static fn(): BroadcastDriver => new readonly class($spy) implements BroadcastDriver
++    {
++        public function __construct(private stdClass $spy) {}
+
+-            public function toChannel(string $channelId, string $event, array $payload): void
+-            {
+-                $this->spy->channelCalls[] = [
+-                    'channelId' => $channelId,
+-                    'event' => $event,
+-                    'payload' => $payload,
+-                ];
+-            }
++        public function toChannel(string $channelId, string $event, array $payload): void
++        {
++            $this->spy->channelCalls[] = [
++                'channelId' => $channelId,
++                'event' => $event,
++                'payload' => $payload,
++            ];
++        }
+
+-            public function toUser(string|int $userId, string $event, array $payload): void
+-            {
+-                $this->spy->userCalls[] = [
+-                    'userId' => $userId,
+-                    'event' => $event,
+-                    'payload' => $payload,
+-                ];
+-            }
++        public function toUser(string|int $userId, string $event, array $payload): void
++        {
++            $this->spy->userCalls[] = [
++                'userId' => $userId,
++                'event' => $event,
++                'payload' => $payload,
++            ];
++        }
+
+-            public function toPresence(string $channelId, string $event, array $payload): void {}
+-        };
++        public function toPresence(string $channelId, string $event, array $payload): void {}
+     });
+
+     return $spy;
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ClosureToArrowFunctionRector
+ * ReadOnlyAnonymousClassRector
+
+
+116) tests/Integration/BroadcastViewerReadTest.php:45
+
+    ---------- begin diff ----------
+@@ Line 45 @@
+
+ function vrActor(string|int $id, string $name = 'Actor'): Actor
+ {
+-    return new class($id, $name) implements Actor
++    return new readonly class($id, $name) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
+-            private readonly string $name,
++            private string|int $id,
++            private string $name,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 114 @@
+     /** @var ChatManager $manager */
+     $manager = app(ChatManager::class);
+
+-    $manager->extend('broadcast', 'spy', static function () use ($spy): BroadcastDriver {
+-        return new class($spy) implements BroadcastDriver
+-        {
+-            public function __construct(private readonly stdClass $spy) {}
++    $manager->extend('broadcast', 'spy', static fn(): BroadcastDriver => new readonly class($spy) implements BroadcastDriver
++    {
++        public function __construct(private stdClass $spy) {}
+
+-            public function toChannel(string $channelId, string $event, array $payload): void
+-            {
+-                $this->spy->channelCalls[] = [
+-                    'channelId' => $channelId,
+-                    'event' => $event,
+-                    'payload' => $payload,
+-                ];
+-            }
++        public function toChannel(string $channelId, string $event, array $payload): void
++        {
++            $this->spy->channelCalls[] = [
++                'channelId' => $channelId,
++                'event' => $event,
++                'payload' => $payload,
++            ];
++        }
+
+-            public function toUser(string|int $userId, string $event, array $payload): void
+-            {
+-                $this->spy->userCalls[] = [
+-                    'userId' => $userId,
+-                    'event' => $event,
+-                    'payload' => $payload,
+-                ];
+-            }
++        public function toUser(string|int $userId, string $event, array $payload): void
++        {
++            $this->spy->userCalls[] = [
++                'userId' => $userId,
++                'event' => $event,
++                'payload' => $payload,
++            ];
++        }
+
+-            public function toPresence(string $channelId, string $event, array $payload): void {}
+-        };
++        public function toPresence(string $channelId, string $event, array $payload): void {}
+     });
+
+     return $spy;
+    ----------- end diff -----------
+
+Applied rules:
+ * ClosureToArrowFunctionRector
+ * ReadOnlyAnonymousClassRector
+
+
+117) tests/Integration/DefaultSpaceModelsTest.php:97
+
+    ---------- begin diff ----------
+@@ Line 97 @@
+ });
+
+ it('marks the model non-incrementing with a string key type under uuid7', function (string $model): void {
+-    /** @var Model $instance */
+     $instance = defaultSpaceInstance($model);
+
+     expect($instance->getIncrementing())->toBeFalse()
+@@ Line 132 @@
+ // ---------------------------------------------------------------------------
+
+ it('resolves getTable() from config for every model', function (string $model, string $configKey): void {
+-    /** @var Model $instance */
+     $instance = defaultSpaceInstance($model);
+
+     expect($instance->getTable())->toBe(config("chatom.table_names.{$configKey}"));
+    ----------- end diff -----------
+
+Applied rules:
+ * RemoveUselessVarTagRector
+
+
+118) tests/Integration/DomainViewWireTest.php:179
+
+    ---------- begin diff ----------
+@@ Line 179 @@
+     $queries = DB::getQueryLog();
+     DB::disableQueryLog();
+
+-    expect(array_map(fn ($view): string => $view->id->value, $views))->toBe([$second->value, $first->value])
++    expect(array_map(fn (\Chatom\Messages\Data\MessageView $view): string => $view->id->value, $views))->toBe([$second->value, $first->value])
+         ->and(array_filter($queries, fn (array $query): bool => str_contains($query['query'], 'from "chatom_messages"')))->toHaveCount(1)
+         ->and(array_filter($queries, fn (array $query): bool => str_contains($query['query'], 'from "chatom_attachments"')))->toHaveCount(1)
+         ->and($api->messages()->findMany(new FindMessages(messages: [])))->toBe([]);
+-    expect(fn () => new FindMessages(messages: array_fill(0, 1001, $first)))->toThrow(InvalidCommandException::class);
++    expect(fn (): \Chatom\Messages\Data\FindMessages => new FindMessages(messages: array_fill(0, 1001, $first)))->toThrow(InvalidCommandException::class);
+ });
+
+ it('preserves primitive forward and backward cursor coordinates when projecting pin rows', function (): void {
+    ----------- end diff -----------
+
+Applied rules:
+ * AddArrowFunctionReturnTypeRector
+ * AddArrayFunctionClosureParamTypeRector
+
+
+119) tests/Integration/ErrorContractTest.php:55
+
+    ---------- begin diff ----------
+@@ Line 55 @@
+  */
+ function errorContractActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 90 @@
+             return $id === null || $id === '' ? null : errorContractActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return errorContractActor($id);
+         }
+@@ Line 483 @@
+         'message' => $exception->getMessage(),
+     ]);
+ })->with([
+-    'forum configuration' => [static fn () => ForumSpaceMisconfiguredException::sharedCompanionTable('forum', 'other', 'forum_topics'), 'forum.space_misconfigured', 500],
+-    'voice-message probe' => [static fn () => MediaProbeUnavailableException::binaryMissing(), 'voice_message.probe_unavailable', 503],
+-    'disabled attachments' => [static fn () => AttachmentsDisabledException::forSpace('default'), 'attachments.disabled', 422],
+-    'oversized attachment' => [static fn () => new AttachmentTooLargeException(maxBytes: 1, actualBytes: 2), 'attachments.too_large', 413],
++    'forum configuration' => [static fn (): \Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException => ForumSpaceMisconfiguredException::sharedCompanionTable('forum', 'other', 'forum_topics'), 'forum.space_misconfigured', 500],
++    'voice-message probe' => [MediaProbeUnavailableException::binaryMissing(...), 'voice_message.probe_unavailable', 503],
++    'disabled attachments' => [static fn (): \Chatom\Attachments\Exceptions\AttachmentsDisabledException => AttachmentsDisabledException::forSpace('default'), 'attachments.disabled', 422],
++    'oversized attachment' => [static fn (): \Chatom\Attachments\Exceptions\AttachmentTooLargeException => new AttachmentTooLargeException(maxBytes: 1, actualBytes: 2), 'attachments.too_large', 413],
+ ]);
+    ----------- end diff -----------
+
+Applied rules:
+ * ArrowFunctionDelegatingCallToFirstClassCallableRector
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+ * AddArrowFunctionReturnTypeRector
+
+
+120) tests/Integration/ExtensionActionReviewFixesTest.php:70
+
+    ---------- begin diff ----------
+@@ Line 70 @@
+             return $id === null || $id === '' ? null : fixActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return fixActor($id);
+         }
+@@ Line 94 @@
+
+ function fixActor(string|int $id = '717982dd-6ff5-72fd-8e4c-2d9ceb205148'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 211 @@
+     $spy->channelCalls = [];
+
+     app()->extend(ChatManager::class, static function (ChatManager $manager) use ($spy): ChatManager {
+-        $manager->extend('broadcast', 'spy', static function () use ($spy): BroadcastDriver {
+-            return new class($spy) implements BroadcastDriver
+-            {
+-                public function __construct(private readonly stdClass $spy) {}
++        $manager->extend('broadcast', 'spy', static fn(): BroadcastDriver => new readonly class($spy) implements BroadcastDriver
++        {
++            public function __construct(private stdClass $spy) {}
+
+-                public function toChannel(string $channelId, string $event, array $payload): void
+-                {
+-                    $this->spy->channelCalls[] = [
+-                        'channelId' => $channelId,
+-                        'event' => $event,
+-                        'payload' => $payload,
+-                    ];
+-                }
++            public function toChannel(string $channelId, string $event, array $payload): void
++            {
++                $this->spy->channelCalls[] = [
++                    'channelId' => $channelId,
++                    'event' => $event,
++                    'payload' => $payload,
++                ];
++            }
+
+-                public function toUser(string|int $userId, string $event, array $payload): void {}
++            public function toUser(string|int $userId, string $event, array $payload): void {}
+
+-                public function toPresence(string $channelId, string $event, array $payload): void {}
+-            };
++            public function toPresence(string $channelId, string $event, array $payload): void {}
+         });
+
+         return $manager;
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ClosureToArrowFunctionRector
+ * ReadOnlyAnonymousClassRector
+
+
+121) tests/Integration/ExtensionActionRoundTripTest.php:64
+
+    ---------- begin diff ----------
+@@ Line 64 @@
+             return $id === null || $id === '' ? null : actionActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return actionActor($id);
+         }
+@@ Line 94 @@
+
+ function actionActor(string|int $id = '717982dd-6ff5-72fd-8e4c-2d9ceb205148'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 191 @@
+     /** @var ChatManager $manager */
+     $manager = app(ChatManager::class);
+
+-    $manager->extend('broadcast', 'spy', static function () use ($spy): BroadcastDriver {
+-        return new class($spy) implements BroadcastDriver
+-        {
+-            public function __construct(private readonly stdClass $spy) {}
++    $manager->extend('broadcast', 'spy', static fn(): BroadcastDriver => new readonly class($spy) implements BroadcastDriver
++    {
++        public function __construct(private stdClass $spy) {}
+
+-            public function toChannel(string $channelId, string $event, array $payload): void
+-            {
+-                $this->spy->channelCalls[] = [
+-                    'channelId' => $channelId,
+-                    'event' => $event,
+-                    'payload' => $payload,
+-                ];
+-            }
++        public function toChannel(string $channelId, string $event, array $payload): void
++        {
++            $this->spy->channelCalls[] = [
++                'channelId' => $channelId,
++                'event' => $event,
++                'payload' => $payload,
++            ];
++        }
+
+-            public function toUser(string|int $userId, string $event, array $payload): void {}
++        public function toUser(string|int $userId, string $event, array $payload): void {}
+
+-            public function toPresence(string $channelId, string $event, array $payload): void {}
+-        };
++        public function toPresence(string $channelId, string $event, array $payload): void {}
+     });
+
+     return $spy;
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ClosureToArrowFunctionRector
+ * ReadOnlyAnonymousClassRector
+
+
+122) tests/Integration/Forum/ForumSearchTest.php:55
+
+    ---------- begin diff ----------
+@@ Line 55 @@
+
+ function fsearchActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 90 @@
+             return $id === null || $id === '' ? null : fsearchActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return fsearchActor($id);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+123) tests/Integration/HttpAccessLayerTest.php:46
+
+    ---------- begin diff ----------
+@@ Line 46 @@
+  */
+ function httpActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 87 @@
+             return $id === null || $id === '' ? null : httpActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return httpActor($id);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+124) tests/Integration/HttpSchemaContractTest.php:22
+
+    ---------- begin diff ----------
+@@ Line 22 @@
+
+ function schemaActor(string $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+-        public function __construct(private readonly string $id) {}
++        public function __construct(private string $id) {}
+
+-        public function getChatomId(): string|int
++        public function getChatomId(): string
+         {
+             return $this->id;
+         }
+@@ Line 55 @@
+             return $id === null || $id === '' ? null : schemaActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return schemaActor((string) $id);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+125) tests/Integration/MessagePipelineTest.php:74
+
+    ---------- begin diff ----------
+@@ Line 74 @@
+  */
+ function messageSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a', string $name = 'Alice'): Actor
+ {
+-    return new class($id, $name) implements Actor
++    return new readonly class($id, $name) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
+-            private readonly string $name,
++            private string|int $id,
++            private string $name,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 177 @@
+
+     expect(Message::query()->count())->toBe(1);
+
+-    Event::assertDispatched(MessageSent::class, function (MessageSent $event) use ($message): bool {
+-        return $event->message->id->value === (string) $message->getKey();
+-    });
++    Event::assertDispatched(MessageSent::class, fn(MessageSent $event): bool => $event->message->id->value === (string) $message->getKey());
+ });
+
+ // ---------------------------------------------------------------------------
+@@ Line 367 @@
+         ->and($captured->mentions)->toContain('alice')
+         ->and($captured->mentions)->toContain('bob_42')
+         // de-duplicated despite the repeated @alice
+-        ->and(array_count_values(array_map('strval', $captured->mentions))['alice'])->toBe(1);
++        ->and(array_count_values(array_map(strval(...), $captured->mentions))['alice'])->toBe(1);
+ });
+
+ // ---------------------------------------------------------------------------
+@@ Line 486 @@
+         ->and($edited->edited_at)->toBeInstanceOf(Carbon::class)
+         ->and($edited->fresh()->body)->toBe('updated body');
+
+-    Event::assertDispatched(MessageEdited::class, function (MessageEdited $event) use ($message): bool {
+-        return $event->message->id->value === (string) $message->getKey();
+-    });
++    Event::assertDispatched(MessageEdited::class, fn(MessageEdited $event): bool => $event->message->id->value === (string) $message->getKey());
+ });
+
+ it('publishes the edit projection only after Project contributions finish', function (): void {
+@@ Line 535 @@
+         ->and($trashed)->not->toBeNull()
+         ->and($trashed->deleted_at)->toBeInstanceOf(Carbon::class);
+
+-    Event::assertDispatched(MessageDeleted::class, function (MessageDeleted $event) use ($message): bool {
+-        return $event->message->id->value === (string) $message->getKey()
+-            && $event->scope === DeleteScope::Everyone;
+-    });
++    Event::assertDispatched(MessageDeleted::class, fn(MessageDeleted $event): bool => $event->message->id->value === (string) $message->getKey()
++        && $event->scope === DeleteScope::Everyone);
+ });
+
+ // ---------------------------------------------------------------------------
+    ----------- end diff -----------
+
+Applied rules:
+ * FunctionFirstClassCallableRector
+ * ClosureToArrowFunctionRector
+ * ReadOnlyAnonymousClassRector
+
+
+126) tests/Integration/PollVoteRoundTripTest.php:55
+
+    ---------- begin diff ----------
+@@ Line 55 @@
+             return $id === null || $id === '' ? null : pollActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return pollActor($id);
+         }
+@@ Line 73 @@
+
+ function pollActor(string|int $id = '717982dd-6ff5-72fd-8e4c-2d9ceb205148'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 183 @@
+     /** @var ChatManager $manager */
+     $manager = app(ChatManager::class);
+
+-    $manager->extend('broadcast', 'spy', static function () use ($spy): BroadcastDriver {
+-        return new class($spy) implements BroadcastDriver
+-        {
+-            public function __construct(private readonly stdClass $spy) {}
++    $manager->extend('broadcast', 'spy', static fn(): BroadcastDriver => new readonly class($spy) implements BroadcastDriver
++    {
++        public function __construct(private stdClass $spy) {}
+
+-            public function toChannel(string $channelId, string $event, array $payload): void
+-            {
+-                $this->spy->channelCalls[] = [
+-                    'channelId' => $channelId,
+-                    'event' => $event,
+-                    'payload' => $payload,
+-                ];
+-            }
++        public function toChannel(string $channelId, string $event, array $payload): void
++        {
++            $this->spy->channelCalls[] = [
++                'channelId' => $channelId,
++                'event' => $event,
++                'payload' => $payload,
++            ];
++        }
+
+-            public function toUser(string|int $userId, string $event, array $payload): void {}
++        public function toUser(string|int $userId, string $event, array $payload): void {}
+
+-            public function toPresence(string $channelId, string $event, array $payload): void {}
+-        };
++        public function toPresence(string $channelId, string $event, array $payload): void {}
+     });
+
+     return $spy;
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ClosureToArrowFunctionRector
+ * ReadOnlyAnonymousClassRector
+
+
+127) tests/Integration/Schema/FreshMigrationOrderTest.php:9
+
+    ---------- begin diff ----------
+@@ Line 9 @@
+     $files = app('migrator')->getMigrationFiles(app('migrator')->paths());
+     $default = array_filter($files, static fn (string $path): bool => str_starts_with($path, $root.'/packages/'));
+     expect($default)->toHaveCount(15);
+-    $expected = array_map(static fn ($step): string => $step->migration, app(CompiledSchema::class)->plan('default'));
++    $expected = array_map(static fn (\Chatom\Schema\Internal\Data\PlannedStep $step): string => $step->migration, app(CompiledSchema::class)->plan('default'));
+     expect(array_keys($default))->toBe($expected);
+-    $forum = array_filter(app(CompiledSchema::class)->plan('forum'), static fn ($step): bool => $step->component === 'forum');
++    $forum = array_filter(app(CompiledSchema::class)->plan('forum'), static fn (\Chatom\Schema\Internal\Data\PlannedStep $step): bool => $step->component === 'forum');
+     expect($forum)->toHaveCount(15);
+     foreach ($forum as $step) {
+         expect(substr($step->step, 11, 6))->toBeGreaterThan('000302');
+    ----------- end diff -----------
+
+Applied rules:
+ * AddArrayFunctionClosureParamTypeRector
+
+
+128) tests/Integration/SendExtensionContentTest.php:48
+
+    ---------- begin diff ----------
+@@ Line 48 @@
+             return $id === null || $id === '' ? null : extSender($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return extSender($id);
+         }
+@@ Line 63 @@
+  */
+ function extSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 130 @@
+     // Prove the validator the app uses is registry-aware: a fresh container-built
+     // validator (the same wiring the ValidateContent pipe relies on) rejects an
+     // unregistered slug, which only the BOUND registry path does.
+-    $validator = new DocumentValidator(nodes: app(ExtensionRegistry::class), limits: app(MessageLimits::class));
++    $validator = new DocumentValidator(limits: app(MessageLimits::class), nodes: app(ExtensionRegistry::class));
+
+     $document = MessageDocument::fromArray([
+         'type' => 'doc',
+    ----------- end diff -----------
+
+Applied rules:
+ * SortCallLikeNamedArgsRector
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+129) tests/Integration/SendMessageAttachmentsTest.php:57
+
+    ---------- begin diff ----------
+@@ Line 57 @@
+             return $id === null || $id === '' ? null : attachSender($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return attachSender($id);
+         }
+@@ Line 72 @@
+  */
+ function attachSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+@@ Line 599 @@
+         ],
+     ]);
+
+-    expect(fn () => attachService()->send(new SendMessageInput(
++    expect(fn (): \Chatom\Messages\Models\Message => attachService()->send(new SendMessageInput(
+         channelId: (string) $channel->getKey(),
+         sender: $sender,
+         body: '',
+@@ Line 764 @@
+     $sender = attachSender();
+     $channel = attachChannel($sender);
+
+-    expect(fn () => attachService()->send(new SendMessageInput(
++    expect(fn (): \Chatom\Messages\Models\Message => attachService()->send(new SendMessageInput(
+         channelId: (string) $channel->getKey(),
+         sender: $sender,
+         body: 'unvalidated reference',
+@@ Line 790 @@
+     $staged = attachStaged(new AttachmentData(AttachmentType::Image, 'https://cdn.test/owned.png', 10), $owner, $channel);
+
+     foreach ([[$other, $channel], [$owner, $otherChannel]] as [$sender, $target]) {
+-        expect(fn () => attachService()->send(new SendMessageInput(
++        expect(fn (): \Chatom\Messages\Models\Message => attachService()->send(new SendMessageInput(
+             channelId: (string) $target->getKey(),
+             sender: $sender,
+             body: 'wrong owner or channel',
+@@ Line 813 @@
+         ['width' => 40],
+     ), $sender, $channel);
+
+-    expect(fn () => attachService()->send(new SendMessageInput(
++    expect(fn (): \Chatom\Messages\Models\Message => attachService()->send(new SendMessageInput(
+         channelId: (string) $channel->getKey(),
+         sender: $sender,
+         body: 'wrong size',
+@@ Line 831 @@
+     expect($row->name)->toBe('verified.png')
+         ->and($row->meta)->toBe(['width' => 40]);
+
+-    expect(fn () => attachService()->send(new SendMessageInput(
++    expect(fn (): \Chatom\Messages\Models\Message => attachService()->send(new SendMessageInput(
+         channelId: (string) $channel->getKey(),
+         sender: $sender,
+         body: 'token replay',
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+ * AddArrowFunctionReturnTypeRector
+
+
+130) tests/Integration/SpaceConnectionIsolationTest.php:95
+
+    ---------- begin diff ----------
+@@ Line 95 @@
+ {
+     return new class implements Actor
+     {
+-        public function getChatomId(): string|int
++        public function getChatomId(): string
+         {
+             return 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa';
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+
+
+131) tests/Integration/SpaceScopeBoundaryTest.php:46
+
+    ---------- begin diff ----------
+@@ Line 46 @@
+
+ function scopeBoundActor(string|int $id): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+-        public function __construct(private readonly string|int $id) {}
++        public function __construct(private string|int $id) {}
+
+         public function getChatomId(): string|int
+         {
+@@ Line 79 @@
+             return $id === null || $id === '' ? null : scopeBoundActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return scopeBoundActor($id);
+         }
+@@ Line 227 @@
+     )->assertOk()
+         ->assertJsonPath('data.id', (string) $channel->getKey());
+
+-    $found = app(ChannelService::class)->find(id: (string) $channel->getKey(), space: null);
++    $found = app(ChannelService::class)->find(id: (string) $channel->getKey());
+
+     expect($found)->not->toBeNull()
+         ->and((string) $found->getKey())->toBe((string) $channel->getKey());
+@@ Line 328 @@
+     $spy = new stdClass;
+     $spy->channelCalls = [];
+
+-    app(ChatManager::class)->extend('broadcast', 'scope-spy', static function () use ($spy): BroadcastDriver {
+-        return new class($spy) implements BroadcastDriver
+-        {
+-            public function __construct(private readonly stdClass $spy) {}
++    app(ChatManager::class)->extend('broadcast', 'scope-spy', static fn(): BroadcastDriver => new readonly class($spy) implements BroadcastDriver
++    {
++        public function __construct(private stdClass $spy) {}
+
+-            public function toChannel(string $channelId, string $event, array $payload): void
+-            {
+-                $this->spy->channelCalls[] = [
+-                    'channelId' => $channelId,
+-                    'event' => $event,
+-                    'payload' => $payload,
+-                ];
+-            }
++        public function toChannel(string $channelId, string $event, array $payload): void
++        {
++            $this->spy->channelCalls[] = [
++                'channelId' => $channelId,
++                'event' => $event,
++                'payload' => $payload,
++            ];
++        }
+
+-            public function toUser(string|int $userId, string $event, array $payload): void {}
++        public function toUser(string|int $userId, string $event, array $payload): void {}
+
+-            public function toPresence(string $channelId, string $event, array $payload): void {}
+-        };
++        public function toPresence(string $channelId, string $event, array $payload): void {}
+     });
+
+     $actorId = 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa';
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * RemoveNullNamedArgOnNullDefaultParamRector
+ * ClosureToArrowFunctionRector
+ * ReadOnlyAnonymousClassRector
+
+
+132) tests/Integration/StatefulExtensionStorageTest.php:64
+
+    ---------- begin diff ----------
+@@ Line 64 @@
+             return $id === null || $id === '' ? null : statefulSender($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return statefulSender($id);
+         }
+@@ Line 88 @@
+  */
+ function statefulSender(string|int $id = '136304e6-b54e-b7f0-ba31-897fcb5d783a'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+         public function __construct(
+-            private readonly string|int $id,
++            private string|int $id,
+         ) {}
+
+         public function getChatomId(): string|int
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+133) tests/Integration/ViewerProjectionCapabilitiesTest.php:60
+
+    ---------- begin diff ----------
+@@ Line 60 @@
+             return $id === null || $id === '' ? null : vpActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return vpActor($id);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+
+
+134) tests/Integration/ViewerProjectionReadPathTest.php:55
+
+    ---------- begin diff ----------
+@@ Line 55 @@
+             return $id === null || $id === '' ? null : vpActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return vpActor($id);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+
+
+135) tests/Regression/IdempotencyReproducerTest.php:30
+
+    ---------- begin diff ----------
+@@ Line 30 @@
+
+ function idemActor(string $id = '1de901d0-0001-4000-8000-000000000001'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+-        public function __construct(private readonly string $id) {}
++        public function __construct(private string $id) {}
+
+-        public function getChatomId(): string|int
++        public function getChatomId(): string
+         {
+             return $this->id;
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+136) tests/Regression/OperationContextReproducerTest.php:41
+
+    ---------- begin diff ----------
+@@ Line 41 @@
+
+ function opctxActor(string $id = 'a11c0110-c001-4000-8000-000000000001'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+-        public function __construct(private readonly string $id) {}
++        public function __construct(private string $id) {}
+
+-        public function getChatomId(): string|int
++        public function getChatomId(): string
+         {
+             return $this->id;
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+137) tests/Regression/ReadStateReproducerTest.php:33
+
+    ---------- begin diff ----------
+@@ Line 33 @@
+             return $id === null || $id === '' ? null : rstateActor($id);
+         }
+
+-        public function resolveById(string|int $id): ?Actor
++        public function resolveById(string|int $id): \Chatom\Actors\Contracts\Actor
+         {
+             return rstateActor((string) $id);
+         }
+@@ Line 49 @@
+
+ function rstateActor(string $id = '4ead0000-0004-4000-8000-000000000004'): Actor
+ {
+-    return new class($id) implements Actor
++    return new readonly class($id) implements Actor
+     {
+-        public function __construct(private readonly string $id) {}
++        public function __construct(private string $id) {}
+
+-        public function getChatomId(): string|int
++        public function getChatomId(): string
+         {
+             return $this->id;
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * NarrowWideUnionReturnTypeRector
+ * ReadOnlyAnonymousClassRector
+
+
+138) tests/Support/Schema/CompilesTestSpaces.php:75
+
+    ---------- begin diff ----------
+@@ Line 75 @@
+             }
+         }
+
+-        if (self::$fixtureApp !== null && self::$baseline !== null) {
++        if (self::$fixtureApp instanceof \Illuminate\Contracts\Foundation\Application && self::$baseline instanceof \Chatom\Schema\Internal\Data\CompiledSchema) {
+             self::$fixtureApp->instance(CompiledSchema::class, self::$baseline);
+             self::$fixtureApp = null;
+             self::$baseline = null;
+    ----------- end diff -----------
+
+Applied rules:
+ * FlipTypeControlToUseExclusiveTypeRector
+
+
+139) tests/Support/Schema/SchemaDdl.php:53
+
+    ---------- begin diff ----------
+@@ Line 53 @@
+             new SchemaSpace('crm', false, $name, '', IdStrategy::Bigint, 'crm_chat'),
+         ]);
+         $connection = DB::connection($name);
+-        $writer = new class(new LiveSchemaWriter($connection)) implements SchemaWriter
++        $writer = new readonly class(new LiveSchemaWriter($connection)) implements SchemaWriter
+         {
+             public function __construct(private LiveSchemaWriter $live) {}
+    ----------- end diff -----------
+
+Applied rules:
+ * ReadOnlyPropertyRector
+ * ReadOnlyAnonymousClassRector
+
+
+ [OK] 139 files would have been changed (dry-run) by Rector                     
+

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldStage;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -30,7 +30,7 @@ it('rejects a concurrent edit at the same expected revision', function (): void 
 
     $space = (new Space)->id('default')->connection('message_revision_race');
     $space = spaceRegistryFixture(app(SpaceRegistry::class), $space)->get($space->getId());
-    (new SpaceTablesBuilder)->createAll($space);
+    (new SchemaFixtures)->migrate($space);
     Schema::connection('message_revision_race')->create('message_race_gate', function (Blueprint $table): void {
         $table->integer('id')->primary();
     });
@@ -40,14 +40,14 @@ it('rejects a concurrent edit at the same expected revision', function (): void 
     $race->table('chatom_channels')->insert([
         'id' => $channelId,
         'type' => 'messaging',
-        'created_by' => $senderId,
+        'created_by_type' => 'user', 'created_by_id' => $senderId,
         'created_at' => $now,
         'updated_at' => $now,
     ]);
     $race->table('chatom_members')->insert([
         'id' => 'a56304e6-b54e-47f0-ba31-897fcb5d783a',
         'channel_id' => $channelId,
-        'user_id' => $senderId,
+        'user_type' => 'user', 'user_id' => $senderId,
         'channel_role' => 'member',
         'revision' => 1,
         'joined_at' => $now,
@@ -61,7 +61,7 @@ it('rejects a concurrent edit at the same expected revision', function (): void 
         'position' => 1,
         'position_source' => 'commit',
         'revision' => 1,
-        'sender_id' => $senderId,
+        'sender_type' => 'user', 'sender_id' => $senderId,
         'type' => 'regular',
         'body' => 'seed',
         'status' => 'sent',

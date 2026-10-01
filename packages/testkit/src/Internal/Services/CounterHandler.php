@@ -156,7 +156,7 @@ final readonly class CounterHandler implements ExtensionHandler, ProjectsActionS
 
     private function spaceOf(Model $instance): ?string
     {
-        $space = $instance->getAttribute('space');
+        $space = $instance->chatomSpaceId();
 
         return is_string($space) && $space !== '' ? $space : null;
     }

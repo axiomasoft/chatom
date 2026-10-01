@@ -26,7 +26,7 @@ final class ForumTopicTag extends Model
 {
     use UsesForumSpace;
 
-    public const TABLE = 'chatom_forum_topic_tags';
+    protected string $forumTable = 'topic_tags';
 
     public $incrementing = false;
 
@@ -36,7 +36,7 @@ final class ForumTopicTag extends Model
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->forumSpace()?->table($this->forumTable) ?? 'chatom_forum_'.$this->forumTable;
     }
 
     /**

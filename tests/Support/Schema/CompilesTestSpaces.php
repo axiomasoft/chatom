@@ -26,12 +26,20 @@ use Illuminate\Support\Facades\Schema;
  */
 final class CompilesTestSpaces
 {
+    private static ?Application $fixtureApp = null;
+
+    private static ?CompiledSchema $baseline = null;
+
     /**
      * @param  list<string>  $spaces  non-default space ids; each gets prefix = id and the ulid strategy
      * @param  list<SchemaComponent>|null  $components  defaults to {@see self::components()}
      */
     public static function bind(Application $app, array $spaces = ['sales'], ?array $components = null, bool $withDefault = false): CompiledSchema
     {
+        if (self::$fixtureApp !== $app) {
+            self::$fixtureApp = $app;
+            self::$baseline = $app->make(CompiledSchema::class);
+        }
         $config = $app['config']->get('database.connections.testing');
         $identities = ['testing' => ConnectionIdentity::of('testing', $config)];
         $prefix = is_string($config['prefix'] ?? null) ? $config['prefix'] : '';
@@ -65,6 +73,12 @@ final class CompilesTestSpaces
             if (Schema::hasTable('migrations')) {
                 DB::table('migrations')->where('migration', 'like', "%_chatom_{$id}_%")->delete();
             }
+        }
+
+        if (self::$fixtureApp !== null && self::$baseline !== null) {
+            self::$fixtureApp->instance(CompiledSchema::class, self::$baseline);
+            self::$fixtureApp = null;
+            self::$baseline = null;
         }
     }
 

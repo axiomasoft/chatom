@@ -185,7 +185,7 @@ final class MakeExtensionCommand extends Command
 
     /**
      * The timestamped, git-visible, rollback-able child-table migration — mirroring
-     * SpaceMigrationGenerator's MigrationCreator discipline (stub -> token swap ->
+     * SchemaMigrationFiles's MigrationCreator discipline (stub -> token swap ->
      * Y_m_d_His filename -> Filesystem::put), with a name-collision check that
      * ignores the timestamp so a re-run without --force is rejected cleanly.
      *

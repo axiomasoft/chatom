@@ -71,7 +71,7 @@ final readonly class ForumSubscriptionTargetValidator
         $member = $this->authorization->memberOf(
             ChannelId::from($channelId),
             $this->actors->refOf($subscriber),
-            $space === null || $space === '' ? null : SpaceId::from($space),
+            SpaceId::from($space),
         );
 
         if ($member === null) {

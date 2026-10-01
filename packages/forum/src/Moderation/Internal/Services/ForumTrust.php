@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Services;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Internal\Settings\ForumModerationSettings;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumMemberTrustReadRepository;
 
@@ -33,7 +34,7 @@ final readonly class ForumTrust
      * else the configured default baseline. The single number the gates compare against
      * their thresholds.
      */
-    public function levelFor(string $memberId): int
+    public function levelFor(ActorRef $memberId): int
     {
         $band = $this->trust->findByMember($memberId);
 
@@ -48,7 +49,7 @@ final readonly class ForumTrust
      * Whether the member is AT OR ABOVE a threshold — i.e. trusted enough to skip a
      * gate. A gate that finds this true does nothing to the post.
      */
-    public function isAtLeast(string $memberId, int $threshold): bool
+    public function isAtLeast(ActorRef $memberId, int $threshold): bool
     {
         return $this->levelFor($memberId) >= $threshold;
     }

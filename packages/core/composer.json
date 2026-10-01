@@ -87,7 +87,6 @@
                     "chatom:make-space",
                     "chatom:schema:sync",
                     "chatom:schema:status",
-                    "chatom:space:migrations",
                     "chatom:prune",
                     "chatom:doctor",
                     "chatom:backfill-message-positions",

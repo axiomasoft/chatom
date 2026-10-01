@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Persistence;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Configuration\Data\PaginationLimits;
@@ -76,12 +77,12 @@ final readonly class EloquentMessageRepository implements MessageRepository
         string $channelId,
         string $clientMessageId,
         ?string $space = null,
-        string|int|null $senderId = null,
+        ?ActorRef $senderId = null,
     ): ?Message {
         return $this->query(space: $space)->newQuery()
             ->where('channel_id', $channelId)
             ->where('client_message_id', $clientMessageId)
-            ->when($senderId !== null, fn ($query) => $query->where('sender_id', $senderId))
+            ->when($senderId !== null, fn ($query) => $query->where('sender_type', $senderId->type)->where('sender_id', $senderId->id))
             ->first();
     }
 
@@ -224,7 +225,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
 
     public function countUnread(
         string $channelId,
-        string|int $readerId,
+        ActorRef $readerId,
         ?int $afterPosition,
         ?string $space = null,
     ): int {
@@ -232,7 +233,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
 
         return $model->newQuery()
             ->where('channel_id', $channelId)
-            ->where('sender_id', '!=', $readerId)
+            ->where(fn ($query) => $query->where('sender_type', '!=', $readerId->type)->orWhere('sender_id', '!=', $readerId->id))
             ->where('silent', false)
             ->whereNotIn('status', [MessageStatus::Pending->value, MessageStatus::Hidden->value])
             ->where('position_source', PositionSource::Commit->value)

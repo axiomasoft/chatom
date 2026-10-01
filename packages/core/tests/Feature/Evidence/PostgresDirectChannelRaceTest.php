@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
@@ -23,7 +23,7 @@ it('converges on one direct channel after two concurrent inserts contend on its 
     $config = config('database.connections.direct_race');
     $space = (new Space)->id('default')->connection('direct_race');
     $space = spaceRegistryFixture(app(SpaceRegistry::class), $space)->get($space->getId());
-    (new SpaceTablesBuilder)->createAll($space);
+    (new SchemaFixtures)->migrate($space);
 
     $race = DB::connection('direct_race');
     $race->statement('create table direct_race_gate (id integer primary key)');

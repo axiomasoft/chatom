@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Subscriptions\Internal\Actions;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Forum\Internal\Services\ForumCompanionContext;
 use Chatom\Forum\Subscriptions\Internal\Data\SetSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
@@ -40,7 +41,7 @@ final readonly class SetSubscriptionAction
             space: $space,
         );
 
-        $memberId = (string) $command->subscriber->getChatomId();
+        $memberId = app(ActorDirectory::class)->refOf($command->subscriber);
 
         return app(SpaceTransactions::class)->run(SpaceId::from(($this->context->space())->getId()), fn (): ForumSubscription => $this->store->upsert(
             memberId: $memberId,

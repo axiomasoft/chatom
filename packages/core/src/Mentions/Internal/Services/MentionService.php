@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Mentions\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
@@ -38,7 +39,7 @@ final readonly class MentionService
         ?string $space = null,
     ): CursorPaginator {
         return $this->mentions->forUser(
-            userId: $actor->getChatomId(),
+            userId: app(ActorDirectory::class)->refOf($actor),
             cursor: $cursor,
             limit: $limit ?? $this->pagination->defaultLimit,
             space: $space,

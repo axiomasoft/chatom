@@ -12,13 +12,13 @@ use Chatom\Attachments\Internal\ImagePreset;
 use Chatom\Attachments\Internal\Persistence\EloquentAttachmentStoreRepository;
 use Chatom\Attachments\Internal\Pipeline\PersistAttachments;
 use Chatom\Attachments\Internal\Pipeline\ValidateAttachments;
+use Chatom\Attachments\Internal\Schema\AttachmentsSchemaComponent;
 use Chatom\Attachments\Internal\Sections\AttachmentsSection;
 use Chatom\Attachments\Internal\Sections\AttachmentStorageSection;
 use Chatom\Attachments\Internal\Services\NullAttachmentProbe;
 use Chatom\Attachments\Legacy\Internal\AttachmentMessageContribution;
 use Chatom\Attachments\Legacy\Internal\AttachmentPurgeMember;
 use Chatom\Attachments\Legacy\Internal\AttachmentsCapabilityEvaluator;
-use Chatom\Attachments\Legacy\Internal\AttachmentSpaceSchema;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Attributes\Spi;
 use Chatom\Capabilities\Enums\Capability;
@@ -39,15 +39,14 @@ final class AttachmentsServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        LegacyRegistration::schemaComponent($this->app, AttachmentsSchemaComponent::class);
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-attachments.php', 'chatom-attachments');
         LegacyRegistration::configSections($this->app, ...self::CONFIG_SECTIONS);
         LegacyRegistration::provideFeature($this->app, 'attachments');
-        LegacyRegistration::spaceTables($this->app, config('chatom-attachments.table_names', []));
         LegacyRegistration::spaceModels($this->app, config('chatom-attachments.models', []));
         LegacyRegistration::spaceEntity($this->app, 'attachments', 'Attachment', Attachment::class);
         LegacyRegistration::messageContribution($this->app, AttachmentMessageContribution::class);
         LegacyRegistration::purgeMember($this->app, AttachmentPurgeMember::class);
-        LegacyRegistration::spaceSchema($this->app, AttachmentSpaceSchema::class);
         LegacyRegistration::capabilityEvaluator($this->app, Capability::Attachments, AttachmentsCapabilityEvaluator::class);
         LegacyRegistration::stage($this->app, StageDefinition::make('attachments.validate')->for('message.send')->in(Phase::Validate)
             ->after('core.parse-mentions')->before('core.content-filters')->handledBy(ValidateAttachments::class));

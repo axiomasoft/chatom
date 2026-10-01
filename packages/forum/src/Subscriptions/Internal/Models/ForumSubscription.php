@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Subscriptions\Internal\Models;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
@@ -26,6 +27,7 @@ use Illuminate\Support\Carbon;
  * enqueues anything.
  *
  * @property string $id
+ * @property string $member_type
  * @property string $member_id
  * @property ForumSubscriptionTarget $target_type
  * @property string $target_id
@@ -42,7 +44,7 @@ final class ForumSubscription extends Model
         UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
     }
 
-    public const TABLE = 'chatom_forum_subscriptions';
+    protected string $forumTable = 'subscriptions';
 
     /**
      * Server-built allow-list (security canon): subscription rows are written by the
@@ -52,6 +54,7 @@ final class ForumSubscription extends Model
      * @var list<string>
      */
     protected $fillable = [
+        'member_type',
         'member_id',
         'target_type',
         'target_id',
@@ -60,7 +63,7 @@ final class ForumSubscription extends Model
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->forumSpace()?->table($this->forumTable) ?? 'chatom_forum_'.$this->forumTable;
     }
 
     /**
@@ -81,9 +84,9 @@ final class ForumSubscription extends Model
      * @param  Builder<ForumSubscription>  $query
      * @return Builder<ForumSubscription>
      */
-    public function scopeForMember(Builder $query, string $memberId): Builder
+    public function scopeForMember(Builder $query, ActorRef $memberId): Builder
     {
-        return $query->where('member_id', $memberId);
+        return $query->where('member_type', $memberId->type)->where('member_id', $memberId->id);
     }
 
     /**
@@ -95,12 +98,12 @@ final class ForumSubscription extends Model
      */
     public function scopeForTarget(
         Builder $query,
-        string $memberId,
+        ActorRef $memberId,
         ForumSubscriptionTarget $targetType,
         string $targetId,
     ): Builder {
         return $query
-            ->where('member_id', $memberId)
+            ->where('member_type', $memberId->type)->where('member_id', $memberId->id)
             ->where('target_type', $targetType->value)
             ->where('target_id', $targetId);
     }

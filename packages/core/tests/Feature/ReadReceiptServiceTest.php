@@ -64,7 +64,7 @@ function rrChannel(array $attributes = []): Channel
 {
     return Channel::query()->create(array_merge([
         'type' => 'messaging',
-        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
+        'created_by_type' => 'user', 'created_by_id' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ], $attributes));
 }
 
@@ -72,6 +72,7 @@ function rrMember(Channel $channel, string|int $userId, array $attributes = []):
 {
     return ChannelMember::query()->create(array_merge([
         'channel_id' => $channel->getKey(),
+        'user_type' => 'user',
         'user_id' => $userId,
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
@@ -83,6 +84,7 @@ function rrMessage(Channel $channel, string|int $senderId, array $attributes = [
 {
     return Message::query()->create(array_merge([
         'channel_id' => $channel->getKey(),
+        'sender_type' => 'user',
         'sender_id' => $senderId,
         'type' => MessageType::Regular,
         'body' => 'hi',

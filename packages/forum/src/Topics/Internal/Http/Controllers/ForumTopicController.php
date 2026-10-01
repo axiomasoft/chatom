@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Internal\Http\Controllers;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Contracts\ChannelLookup;
@@ -104,7 +105,7 @@ final class ForumTopicController extends HttpController
         // into each topic resource's viewer_state (null when nothing is unread), correct
         // per DISTINCT viewer.
         $viewer = $this->actor($request);
-        $memberId = (string) $viewer->getChatomId();
+        $memberId = app(ActorDirectory::class)->refOf($viewer);
 
         $channelIds = array_map(
             static fn (ForumTopic $topic): string => (string) $topic->channel_id,
@@ -254,7 +255,7 @@ final class ForumTopicController extends HttpController
 
         $ownVotes = $this->votes->ownVotesForViewer(
             messageIds: $messageIds,
-            memberId: (string) $actor->getChatomId(),
+            memberId: app(ActorDirectory::class)->refOf($actor),
         );
 
         $voteStats = $this->votes->statsForMessages(messageIds: $messageIds);

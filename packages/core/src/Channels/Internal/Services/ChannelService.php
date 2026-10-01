@@ -6,7 +6,6 @@ namespace Chatom\Channels\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
-use Chatom\Actors\Internal\Services\ActorRefs;
 use Chatom\Audit\Audits;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
@@ -63,7 +62,6 @@ final readonly class ChannelService
         private SpaceRegistry $spaces,
         private Audits $audits,
         private ActorDirectory $actors,
-        private ActorRefs $actorRefs,
     ) {}
 
     /**
@@ -75,7 +73,7 @@ final readonly class ChannelService
     public function create(CreateChannelInput $data): Channel
     {
         $space = $this->space($data->space);
-        $run = $this->runner->run($this->starts->for(operation: 'channel.create', space: $space, actor: $this->actorRefs->fromStoredId($data->createdBy), command: $data, channelType: $data->type));
+        $run = $this->runner->run($this->starts->for(operation: 'channel.create', space: $space, actor: $data->createdBy, command: $data, channelType: $data->type));
         $channel = $run->get(TransitionOutcome::class)->result;
         assert($channel instanceof Channel);
 
@@ -143,7 +141,7 @@ final readonly class ChannelService
     public function query(Actor $actor, QueryChannelsInput $criteria): CursorPaginator
     {
         return $this->channels->paginateForUser(
-            userId: $actor->getChatomId(),
+            userId: app(ActorDirectory::class)->refOf($actor),
             type: $criteria->type,
             includeArchived: $criteria->includeArchived,
             cursor: $criteria->cursor,
@@ -410,10 +408,10 @@ final readonly class ChannelService
      * The space a channel lives on, read from its discriminator column (null for
      * the default space, matching the repository's null-resolves-default rule).
      */
-    private function spaceOf(Channel $channel): ?string
+    private function spaceOf(Channel $channel): string
     {
-        $space = $channel->getAttribute('space');
+        $space = $channel->chatomSpaceId();
 
-        return is_string($space) ? $space : null;
+        return $space;
     }
 }

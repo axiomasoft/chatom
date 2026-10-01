@@ -33,7 +33,7 @@ it('persists and reads title and locked_at through the Channel model', function 
 
     $channel = Channel::query()->create([
         'type' => 'forum_topic',
-        'created_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'created_by_type' => 'user', 'created_by_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'title' => 'Release planning',
         'locked_at' => $lockedAt,
     ]);
@@ -49,7 +49,7 @@ it('persists and reads title and locked_at through the Channel model', function 
 it('leaves title and locked_at null on an ordinary channel', function (): void {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'created_by_type' => 'user', 'created_by_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
     ]);
 
     $fresh = $channel->fresh();
@@ -63,7 +63,7 @@ it('exposes title and locked_at on the ChannelResource', function (): void {
 
     $channel = Channel::query()->create([
         'type' => 'forum_topic',
-        'created_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'created_by_type' => 'user', 'created_by_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'title' => 'Release planning',
         'locked_at' => $lockedAt,
     ]);
@@ -79,7 +79,7 @@ it('exposes title and locked_at on the ChannelResource', function (): void {
 it('renders a null locked_at on an open channel resource', function (): void {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'created_by_type' => 'user', 'created_by_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
     ]);
 
     $payload = (new ChannelResource(app(ChannelViewMapper::class)->map($channel, app(ScopeResolver::class)->spaceFromModel($channel))))->toArray(Request::create('/'));

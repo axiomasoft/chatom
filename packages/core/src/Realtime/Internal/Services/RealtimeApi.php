@@ -6,7 +6,6 @@ namespace Chatom\Realtime\Internal\Services;
 
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Actors\Internal\Services\ActorRefs;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
@@ -27,7 +26,6 @@ final readonly class RealtimeApi implements Realtime
         private PresenceService $presenceService,
         private ChannelRepository $channels,
         private ActorDirectory $actors,
-        private ActorRefs $refs,
     ) {}
 
     public function startTyping(StartTyping $command): void
@@ -43,7 +41,7 @@ final readonly class RealtimeApi implements Realtime
     public function typing(TypingIn $query): array
     {
         return $this->typingService->typingIn($this->channel($query->channel->value, $query->space?->value))
-            ->map(fn (string|int $id): ActorRef => $this->refs->fromStoredId($id))
+            ->map(fn (string|int $id): ActorRef => ActorRef::parse((string) $id))
             ->values()
             ->all();
     }
@@ -71,7 +69,7 @@ final readonly class RealtimeApi implements Realtime
     public function online(OnlineIn $query): array
     {
         return $this->presenceService->onlineInChannel($this->channel($query->channel->value, $query->space?->value))
-            ->map(fn (string|int $id): ActorRef => $this->refs->fromStoredId($id))
+            ->map(fn (string|int $id): ActorRef => ActorRef::parse((string) $id))
             ->values()
             ->all();
     }

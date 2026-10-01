@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Search\Internal\Persistence;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use DateTimeInterface;
 
@@ -35,7 +36,7 @@ final readonly class ForumSearchStoreRepository
         string $messageId,
         string $channelId,
         ?string $categoryId,
-        string $authorId,
+        ActorRef $authorId,
         string $bodyText,
         ?DateTimeInterface $createdAt,
     ): void {
@@ -45,13 +46,13 @@ final readonly class ForumSearchStoreRepository
                     'message_id' => $messageId,
                     'channel_id' => $channelId,
                     'category_id' => $categoryId,
-                    'author_id' => $authorId,
+                    'author_type' => $authorId->type, 'author_id' => $authorId->id,
                     'body_text' => $bodyText,
                     'created_at' => $createdAt,
                 ],
             ],
             uniqueBy: ['message_id'],
-            update: ['channel_id', 'category_id', 'author_id', 'body_text', 'created_at'],
+            update: ['channel_id', 'category_id', 'author_type', 'author_id', 'body_text', 'created_at'],
         );
     }
 

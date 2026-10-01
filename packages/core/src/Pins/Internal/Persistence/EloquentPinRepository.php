@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Pins\Internal\Persistence;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Members\Models\ChannelMember;
@@ -36,14 +37,14 @@ final readonly class EloquentPinRepository implements PinRepository
     public function lockPinTransition(
         string $channelId,
         string $messageId,
-        string|int $pinnedBy,
+        ActorRef $pinnedBy,
         ?string $space = null,
     ): PinTransitionContext {
         $channel = $this->channels->lockChannelForSend(channelId: $channelId, space: $space);
 
         $member = $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
-            ->where('user_id', $pinnedBy)
+            ->where('user_type', $pinnedBy->type)->where('user_id', $pinnedBy->id)
             ->lockForUpdate()
             ->first();
 
@@ -87,7 +88,7 @@ final readonly class EloquentPinRepository implements PinRepository
         $pin->fill([
             'channel_id' => (string) $context->channel->getKey(),
             'message_id' => (string) $context->message->getKey(),
-            'pinned_by' => $context->pinnedBy,
+            'pinned_by_type' => $context->pinnedBy->type, 'pinned_by_id' => $context->pinnedBy->id,
             'pinned_at' => now(),
         ]);
 
@@ -124,7 +125,7 @@ final readonly class EloquentPinRepository implements PinRepository
         return PinTransitionResult::created($context->pin);
     }
 
-    public function pin(string $channelId, string $messageId, string|int $pinnedBy, ?string $space = null): Pin
+    public function pin(string $channelId, string $messageId, ActorRef $pinnedBy, ?string $space = null): Pin
     {
         return $this->query(space: $space)->newQuery()->firstOrCreate(
             attributes: [
@@ -132,7 +133,7 @@ final readonly class EloquentPinRepository implements PinRepository
                 'message_id' => $messageId,
             ],
             values: [
-                'pinned_by' => $pinnedBy,
+                'pinned_by_type' => $pinnedBy->type, 'pinned_by_id' => $pinnedBy->id,
                 'pinned_at' => now(),
             ],
         );

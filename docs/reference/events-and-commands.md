@@ -219,7 +219,7 @@ Event::listen(function (ChannelCreated $event, WebhookDispatcher $webhooks): voi
 
 ## Console commands
 
-chatom registers five artisan commands. `chatom:install` and `chatom:make-space`/`chatom:space:migrations` are one-time setup; `chatom:relay` and `chatom:prune` are operational and meant for the scheduler.
+chatom registers five artisan commands. `chatom:install` and `chatom:make-space`/`chatom:schema:sync` are one-time setup; `chatom:relay` and `chatom:prune` are operational and meant for the scheduler.
 
 ### `chatom:install`
 
@@ -255,7 +255,7 @@ php artisan chatom:make-space <name> \
 
 Scaffolds a [space](/concepts/spaces): a consumer-owned `ChatSpaceProvider` subclass in `app/Chatom/Spaces/{Studly}ChatSpace.php` plus the **concrete per-space models** its tables need in `app/Chatom/Models/`. `channels`, `messages` and `mentions` models are always generated; `reactions`, `attachments` and `pins` follow the space feature defaults (on); the `members` model is dropped with `--no-members`.
 
-It deliberately does **not** touch the published config or generate migrations — registering the provider FQCN in `config('chatom.spaces')` and running [`chatom:space:migrations`](#chatom-space-migrations) are the next steps it prints.
+It deliberately does **not** touch the published config or generate migrations — registering the provider FQCN in `config('chatom.spaces')` and running [`chatom:schema:sync`](#chatom-space-migrations) are the next steps it prints.
 
 | Argument / Option | Effect |
 | --- | --- |
@@ -266,25 +266,14 @@ It deliberately does **not** touch the published config or generate migrations �
 | `--id=` | Primary-key strategy for this space (`uuid7` \| `ulid` \| `bigint`). Falls back to `config('chatom.ids.default')`. |
 | `--force` | Overwrite existing model/provider files (otherwise the command errors and aborts on a collision). |
 
-### `chatom:space:migrations` {#chatom-space-migrations}
+### `chatom:schema:sync`
 
-```bash
-php artisan chatom:space:migrations <name> [--force]
+```sh
+php artisan chatom:schema:sync [--space=<id>] [--check]
+php artisan migrate
 ```
 
-Generates the per-space chat table migration for a **registered** space. It resolves the space from the `SpaceRegistry` and delegates file generation to `SpaceMigrationGenerator`.
-
-| Argument / Option | Effect |
-| --- | --- |
-| `name` (required) | The registered space id. |
-| `--force` | Overwrite an existing generated migration. |
-
-Failure modes (both exit with a friendly error, no file written):
-
-- **Unknown space** — the provider FQCN isn't registered in `config('chatom.spaces')` yet.
-- **Prefix-less / default-style space** — a space without its own tables (it would collide with the shared `chatom_*` tables).
-
-After generation, run `php artisan migrate` to create the tables, then add your custom domain columns in a follow-up migration.
+Writes missing step migrations for non-default spaces. Default-space migrations ship with their packages; migration files are never published or overwritten. Use `chatom:schema:status [--space=<id>] [--json]` to inspect the migration journal and object presence. See [Schema commands](/reference/commands).
 
 ### `chatom:relay` {#chatom-relay}
 

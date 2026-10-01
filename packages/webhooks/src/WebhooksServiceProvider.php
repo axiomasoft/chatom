@@ -10,6 +10,7 @@ use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Enums\Internal\SuppressionReason;
 use Chatom\Webhooks\Internal\Console\RedriveCommand;
 use Chatom\Webhooks\Internal\Console\RelayCommand;
+use Chatom\Webhooks\Internal\Schema\WebhooksSchemaComponent;
 use Chatom\Webhooks\Internal\Sections\WebhooksSection;
 use Chatom\Webhooks\Internal\Sections\WebhookStorageSection;
 use Chatom\Webhooks\Internal\Services\SystemDnsResolver;
@@ -17,7 +18,6 @@ use Chatom\Webhooks\Internal\Services\WebhookFanout;
 use Chatom\Webhooks\Legacy\Internal\WebhookBacklogDoctorSlice;
 use Chatom\Webhooks\Legacy\Internal\WebhookDeliveryPruner;
 use Chatom\Webhooks\Legacy\Internal\WebhookPurgeGuard;
-use Chatom\Webhooks\Legacy\Internal\WebhookSpaceSchema;
 use Chatom\Webhooks\Legacy\Internal\WebhookWorkerDoctorSlice;
 use Illuminate\Support\ServiceProvider;
 
@@ -28,16 +28,15 @@ final class WebhooksServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        LegacyRegistration::schemaComponent($this->app, WebhooksSchemaComponent::class);
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-webhooks.php', 'chatom-webhooks');
         LegacyRegistration::configSections($this->app, ...self::CONFIG_SECTIONS);
-        LegacyRegistration::spaceTables($this->app, (array) config('chatom-webhooks.table_names'));
         LegacyRegistration::spaceModels($this->app, (array) config('chatom-webhooks.models'));
         LegacyRegistration::outboxConsumer($this->app, WebhookFanout::class);
         LegacyRegistration::purgeMember($this->app, WebhookPurgeGuard::class);
         LegacyRegistration::pruner($this->app, WebhookDeliveryPruner::class);
         LegacyRegistration::doctorSlice($this->app, WebhookBacklogDoctorSlice::class);
         LegacyRegistration::doctorSlice($this->app, WebhookWorkerDoctorSlice::class);
-        LegacyRegistration::spaceSchema($this->app, WebhookSpaceSchema::class);
         LegacyRegistration::telemetryLabelValues($this->app, 'failure_class', array_column(SuppressionReason::cases(), 'value'));
         $this->app->bind(DnsResolver::class, SystemDnsResolver::class);
     }

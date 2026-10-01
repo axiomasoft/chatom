@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Authorization\Internal;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Enums\ChannelAction;
@@ -34,7 +35,7 @@ final readonly class SenderAuthorization
     /**
      * The active membership of the actor, or null when they are not a member.
      */
-    public function memberOf(string $channelId, string|int $userId, ?string $space = null): ?ChannelMember
+    public function memberOf(string $channelId, ActorRef $userId, ?string $space = null): ?ChannelMember
     {
         return $this->channels()->memberOf(channelId: $channelId, userId: $userId, space: $space);
     }

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
@@ -45,7 +45,7 @@ function assertReadWatermarkRace(
     $config = config('database.connections.read_watermark_race');
     $space = (new Space)->id('default')->connection('read_watermark_race');
     $space = spaceRegistryFixture(app(SpaceRegistry::class), $space)->get($space->getId());
-    (new SpaceTablesBuilder)->createAll($space);
+    (new SchemaFixtures)->migrate($space);
     $lockKey = random_int(1, 2_000_000_000);
     $channelId = 'a56304e6-b54e-47f0-ba31-897fcb5d783a';
     $messageLow = 'b56304e6-b54e-47f0-ba31-897fcb5d783a';
@@ -138,7 +138,7 @@ function seedReadWatermarkRace(
     $race->table('chatom_channels')->insert([
         'id' => $channelId,
         'type' => 'messaging',
-        'created_by' => $ownerId,
+        'created_by_type' => 'user', 'created_by_id' => $ownerId,
         'member_count' => 2,
         'next_message_position' => 2,
         'created_at' => $now,
@@ -149,7 +149,7 @@ function seedReadWatermarkRace(
         $race->table('chatom_members')->insert([
             'id' => $index === 0 ? 'f56304e6-b54e-47f0-ba31-897fcb5d783a' : '0656304e-b54e-47f0-ba31-897fcb5d783a',
             'channel_id' => $channelId,
-            'user_id' => $userId,
+            'user_type' => 'user', 'user_id' => $userId,
             'channel_role' => 'member',
             'revision' => 1,
             'joined_at' => $now,
@@ -166,7 +166,7 @@ function seedReadWatermarkRace(
             'position' => $position,
             'position_source' => 'commit',
             'revision' => 1,
-            'sender_id' => $ownerId,
+            'sender_type' => 'user', 'sender_id' => $ownerId,
             'type' => 'regular',
             'body' => "msg-{$position}",
             'status' => 'sent',

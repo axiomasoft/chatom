@@ -92,10 +92,10 @@ final readonly class TypingService
         $space = $this->scopes->spaceFromModel($channel);
 
         $channelId = (string) $channel->getKey();
-        $userId = (string) $actor->getChatomId();
+        $userId = (string) app(ActorDirectory::class)->refOf($actor);
         $data = [
             'channel_id' => $channelId,
-            'user_id' => $userId,
+            'user_id' => (string) $actor->getChatomId(),
         ];
 
         if ($event === 'typing.started') {
@@ -117,7 +117,7 @@ final readonly class TypingService
 
     private function key(Channel $channel, Actor $actor): string
     {
-        return $this->prefix($channel).$actor->getChatomId();
+        return $this->prefix($channel).app(ActorDirectory::class)->refOf($actor);
     }
 
     private function prefix(Channel $channel): string

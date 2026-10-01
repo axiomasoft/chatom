@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
@@ -134,12 +135,12 @@ function errorContractChannelWithMember(
     $channel = Channel::query()->create([
         'type' => $type,
         'name' => null,
-        'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
+        'created_by_type' => 'user', 'created_by_id' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
     ]);
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $actorId,
+        'user_type' => 'user', 'user_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -155,7 +156,7 @@ function errorContractSeat(Channel $channel, string|int $actorId, MemberRole $ro
 {
     return ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $actorId,
+        'user_type' => 'user', 'user_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -172,7 +173,7 @@ function errorContractMessage(Channel $channel, string|int $senderId, string $bo
         'position' => 1,
         'position_source' => 'backfill',
         'revision' => 1,
-        'sender_id' => $senderId,
+        'sender_type' => 'user', 'sender_id' => $senderId,
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => $body,
@@ -442,7 +443,7 @@ it('uses DISTINCT 403 codes for a grant denial vs a membership denial (the split
 it('lets the owner update the channel — proving the 403 is the missing grant, not blanket', function (): void {
     $channel = errorContractChannelSvc()->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: '25f2b827-1f7f-fa7e-5a33-96421f54155f',
+        createdBy: ActorRef::of('user', '25f2b827-1f7f-fa7e-5a33-96421f54155f'),
         name: 'Before',
     ));
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Testkit\Internal\Services\QueryProbe;
@@ -20,7 +21,7 @@ it('records a PostgreSQL plan for each critical QRY-* owner', function (): void 
     $owners = [];
 
     $channelList = QueryProbe::capture(fn () => app(ChannelRepository::class)->paginateForUser(
-        userId: PerformanceDataset::ACTOR,
+        userId: ActorRef::of('user', PerformanceDataset::ACTOR),
         limit: PerformanceDataset::PAGE,
     ));
     $history = QueryProbe::capture(fn () => app(MessageRepository::class)->getHistory(
@@ -28,7 +29,7 @@ it('records a PostgreSQL plan for each critical QRY-* owner', function (): void 
         limit: PerformanceDataset::PAGE,
     ));
     $unread = QueryProbe::capture(fn () => app(ChannelRepository::class)->totalUnreadForUser(
-        userId: PerformanceDataset::ACTOR,
+        userId: ActorRef::of('user', PerformanceDataset::ACTOR),
     ));
     $members = QueryProbe::capture(fn () => app(ChannelRepository::class)->paginateMembers(
         channelId: (string) $this->dataset->rosterChannel->getKey(),

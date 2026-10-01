@@ -91,7 +91,7 @@ The core declares 20 write operations with mandatory authorization, locking, per
 | `Chatom\Plugins\Legacy\DoctorSliceContributor` | Add package diagnostics and health facts | PLAN3.P08 |
 | `Chatom\Plugins\Legacy\MessageContribution` | Contribute send rules, payloads, eager loads and wire resource fields | PLAN3.P08.3 |
 | `Chatom\Plugins\Legacy\MessagePurgeMember` | Coordinate package-owned cleanup during message purge | PLAN3.P08 |
-| `Chatom\Plugins\Legacy\SpaceSchemaContributor` | Create and drop package-owned space schema and indexes | P07 |
+| `Chatom\Schema\Contracts\SchemaComponent` | Declare package-owned immutable schema steps | P07 |
 | `Chatom\Plugins\Legacy\Pruner` | Register package-owned retention cleanup | PLAN3.P08 |
 
 `OutboxConsumer` lives under `Chatom\Outbox\Contracts` and is registered through the same bridge. It is outside the Legacy-directory inventory.

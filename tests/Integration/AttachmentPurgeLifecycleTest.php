@@ -21,10 +21,10 @@ uses(DatabaseMigrations::class);
 function purgeMessageWithAttachment(string $driver): Message
 {
     $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
-    $channel = Channel::query()->create(['type' => 'messaging', 'created_by' => $actor]);
+    $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => $actor]);
     $message = Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => $actor,
+        'sender_type' => 'user', 'sender_id' => $actor,
         'type' => 'regular',
         'status' => 'sent',
         'body' => 'purge me',

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Members\Internal\Pipeline;
 
-use Chatom\Actors\Internal\Services\ActorRefs;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Members\Enums\MemberRole;
@@ -27,7 +27,7 @@ use Chatom\Outbox\Enums\OutboxEvent;
 /** Membership transitions preserve their repository outcomes and creation-only facts. */
 final readonly class MembershipMutations
 {
-    public function __construct(private ChannelRepository $channels, private MemberViewMapper $views, private ActorRefs $actors) {}
+    public function __construct(private ChannelRepository $channels, private MemberViewMapper $views) {}
 
     public function apply(OperationContext $context, string $verb): void
     {
@@ -72,7 +72,7 @@ final readonly class MembershipMutations
         OutboxIntents::of($context)->add(event: $event, eventId: $eventId, payload: ['channel_id' => $input->channelId], topic: $input->channelId, resourceRevision: $member instanceof ChannelMember ? (int) $member->revision : null);
 
         if ($verb === 'remove') {
-            PendingEvents::of($context)->add(fn (): MemberRemoved => new MemberRemoved(space: $context->space(), channel: ChannelId::from($input->channelId), member: $this->actors->fromStoredId($userId)));
+            PendingEvents::of($context)->add(fn (): MemberRemoved => new MemberRemoved(space: $context->space(), channel: ChannelId::from($input->channelId), member: app(ActorDirectory::class)->refOf($input->member)));
 
             return;
         }

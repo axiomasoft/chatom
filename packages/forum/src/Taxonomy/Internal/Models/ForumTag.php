@@ -41,7 +41,7 @@ final class ForumTag extends Model
         UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
     }
 
-    public const TABLE = 'chatom_forum_tags';
+    protected string $forumTable = 'tags';
 
     /**
      * Server-built allow-list (security canon): tag rows are written by the
@@ -59,14 +59,14 @@ final class ForumTag extends Model
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->forumSpace()?->table($this->forumTable) ?? 'chatom_forum_'.$this->forumTable;
     }
 
     protected static function booted(): void
     {
         self::saving(function (self $tag): void {
             app(ForumTaxonomyGraph::class)->assertParent(
-                table: self::TABLE,
+                table: $tag->getTable(),
                 id: $tag->getKey() !== null ? (string) $tag->getKey() : null,
                 parentId: $tag->parent_id !== null ? (string) $tag->parent_id : null,
             );

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
@@ -64,7 +65,7 @@ it('rejects non-integer and out-of-range limits instead of coercing them', funct
     $actor = '25f2b827-1f7f-fa7e-5a33-96421f54155f';
     $channel = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: $actor,
+        createdBy: ActorRef::of('user', $actor),
         name: 'limits',
     ));
     $url = route('chatom.messages.index', ['channel' => $channel->getKey()]);
@@ -83,7 +84,7 @@ it('rejects malformed, oversized and cross-scope cursors', function (): void {
     $actor = 'a6048cbd-ca02-ecd4-9376-1171122c6735';
     $channel = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: $actor,
+        createdBy: ActorRef::of('user', $actor),
         name: 'cursors',
     ));
     $url = route('chatom.messages.index', ['channel' => $channel->getKey()]);
@@ -99,7 +100,7 @@ it('rejects malformed, oversized and cross-scope cursors', function (): void {
 
     $other = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: $actor,
+        createdBy: ActorRef::of('user', $actor),
         name: 'other',
     ));
     $this->postJson(route('chatom.messages.store', ['channel' => $other->getKey()]), ['body' => '1'], $headers);

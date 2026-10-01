@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\Process\Process;
@@ -65,7 +65,7 @@ function assertReactionPinRace(
     $config = config('database.connections.reaction_pin_race');
     $space = (new Space)->id('default')->connection('reaction_pin_race');
     $space = spaceRegistryFixture(app(SpaceRegistry::class), $space)->get($space->getId());
-    (new SpaceTablesBuilder)->createAll($space);
+    (new SchemaFixtures)->migrate($space);
     $lockKey = random_int(1, 2_000_000_000);
     $channelId = 'a56304e6-b54e-47f0-ba31-897fcb5d783a';
     $messageId = 'b56304e6-b54e-47f0-ba31-897fcb5d783a';
@@ -149,7 +149,7 @@ function seedReactionPinRace(
     $race->table('chatom_channels')->insert([
         'id' => $channelId,
         'type' => 'messaging',
-        'created_by' => $ownerId,
+        'created_by_type' => 'user', 'created_by_id' => $ownerId,
         'member_count' => 2,
         'next_message_position' => 1,
         'created_at' => $now,
@@ -160,7 +160,7 @@ function seedReactionPinRace(
         $race->table('chatom_members')->insert([
             'id' => $userId === $ownerId ? 'e56304e6-b54e-47f0-ba31-897fcb5d783a' : 'f56304e6-b54e-47f0-ba31-897fcb5d783a',
             'channel_id' => $channelId,
-            'user_id' => $userId,
+            'user_type' => 'user', 'user_id' => $userId,
             'channel_role' => 'owner',
             'revision' => 1,
             'joined_at' => $now,
@@ -176,7 +176,7 @@ function seedReactionPinRace(
         'position' => 1,
         'position_source' => 'commit',
         'revision' => 1,
-        'sender_id' => $ownerId,
+        'sender_type' => 'user', 'sender_id' => $ownerId,
         'type' => 'regular',
         'body' => 'race target',
         'status' => 'sent',
@@ -189,7 +189,7 @@ function seedReactionPinRace(
         $race->table('chatom_reactions')->insert([
             'id' => '0656304e-b54e-47f0-ba31-897fcb5d783a',
             'message_id' => $messageId,
-            'user_id' => $actorId,
+            'user_type' => 'user', 'user_id' => $actorId,
             'emoji' => '👍',
             'created_at' => $now,
         ]);
@@ -203,7 +203,8 @@ function seedReactionPinRace(
             'id' => '1656304e-b54e-47f0-ba31-897fcb5d783a',
             'channel_id' => $channelId,
             'message_id' => $messageId,
-            'pinned_by' => $ownerId,
+            'pinned_by_type' => 'user',
+            'pinned_by_id' => $ownerId,
             'pinned_at' => $now,
         ]);
     }

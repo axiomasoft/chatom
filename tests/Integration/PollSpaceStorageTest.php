@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Poll\Internal\Models\PollVote;
+use Chatom\Poll\Models\Internal\PollExtension;
+use Chatom\Schema\Data\SchemaSpace;
+use Chatom\Schema\Enums\IdStrategy;
+use Chatom\Schema\Internal\Services\SchemaStepRunner;
+use Chatom\Tests\Support\Schema\SchemaDdl;
+use Illuminate\Support\Facades\DB;
+
+it('retains poll space and key strategy through hydration and related ballot writes', function (): void {
+    config()->set('database.connections.poll_storage', ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => true]);
+    $spaces = [
+        new SchemaSpace('a', false, 'poll_storage', '', IdStrategy::Bigint, 'a'),
+        new SchemaSpace('b', false, 'poll_storage', '', IdStrategy::Bigint, 'b'),
+    ];
+    $compiled = SchemaDdl::compile($spaces);
+    $runner = new SchemaStepRunner($compiled, app('db'));
+    foreach ($compiled->plan() as $step) {
+        $runner->up($step->space, $step->component, $step->step);
+    }
+    foreach ($spaces as $space) {
+        $connection = DB::connection($space->connection);
+        $connection->table($space->table('channels'))->insert(['id' => 1, 'type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => '1']);
+        $connection->table($space->table('messages'))->insert(['id' => 1, 'channel_id' => 1, 'position' => 1, 'position_source' => 'commit', 'sender_type' => 'user', 'sender_id' => '1', 'type' => 'text', 'status' => 'sent']);
+        $poll = PollExtension::forSpace($space)->newQuery()->create(['message_id' => 1, 'instance_id' => 'poll-1', 'version' => 1, 'data' => []]);
+        $poll = $poll->fresh();
+        expect($poll->chatomSpaceId())->toBe($space->id)
+            ->and($poll->getKeyType())->toBe('int')->and($poll->getIncrementing())->toBeTrue()
+            ->and($poll->message->getTable())->toBe($space->table('messages'));
+        $poll->votes()->create(['user_type' => 'user', 'user_id' => '1', 'option_id' => 'A']);
+        $poll->votes()->create(['user_type' => 'bot', 'user_id' => '1', 'option_id' => 'B']);
+        expect($poll->votes()->count())->toBe(2)
+            ->and($poll->votes()->first()->poll->chatomSpaceId())->toBe($space->id)
+            ->and(PollVote::forSpace($space)->newQuery()->where('user_type', 'bot')->value('option_id'))->toBe('B');
+    }
+    DB::connection('poll_storage')->table('a_messages')->delete();
+    expect(DB::connection('poll_storage')->table('a_poll_votes')->count())->toBe(0)
+        ->and(DB::connection('poll_storage')->table('b_poll_votes')->count())->toBe(2);
+});

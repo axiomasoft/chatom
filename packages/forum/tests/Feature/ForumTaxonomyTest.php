@@ -169,22 +169,22 @@ function makeGroupRule(ForumCategory $category, string $name, array $tags, array
 // ===========================================================================
 
 it('applies all six taxonomy tables on SQLite', function (): void {
-    expect(Schema::hasTable(ForumCategory::TABLE))->toBeTrue()
-        ->and(Schema::hasColumns(ForumCategory::TABLE, [
+    expect(Schema::hasTable((new ForumCategory)->getTable()))->toBeTrue()
+        ->and(Schema::hasColumns((new ForumCategory)->getTable(), [
             'id', 'parent_id', 'slug', 'title', 'position', 'config', 'created_at', 'updated_at',
         ]))->toBeTrue()
-        ->and(Schema::hasTable(ForumTag::TABLE))->toBeTrue()
-        ->and(Schema::hasColumns(ForumTag::TABLE, [
+        ->and(Schema::hasTable((new ForumTag)->getTable()))->toBeTrue()
+        ->and(Schema::hasColumns((new ForumTag)->getTable(), [
             'id', 'parent_id', 'slug', 'title', 'type', 'is_restricted',
         ]))->toBeTrue()
-        ->and(Schema::hasTable(ForumTagGroup::TABLE))->toBeTrue()
-        ->and(Schema::hasColumns(ForumTagGroup::TABLE, ['id', 'name', 'parent_tag_id']))->toBeTrue()
-        ->and(Schema::hasTable(ForumTagGroupMember::TABLE))->toBeTrue()
-        ->and(Schema::hasColumns(ForumTagGroupMember::TABLE, ['tag_group_id', 'tag_id']))->toBeTrue()
-        ->and(Schema::hasTable(ForumTopicTag::TABLE))->toBeTrue()
-        ->and(Schema::hasColumns(ForumTopicTag::TABLE, ['channel_id', 'tag_id']))->toBeTrue()
-        ->and(Schema::hasTable(ForumCategoryTagRule::TABLE))->toBeTrue()
-        ->and(Schema::hasColumns(ForumCategoryTagRule::TABLE, [
+        ->and(Schema::hasTable((new ForumTagGroup)->getTable()))->toBeTrue()
+        ->and(Schema::hasColumns((new ForumTagGroup)->getTable(), ['id', 'name', 'parent_tag_id']))->toBeTrue()
+        ->and(Schema::hasTable((new ForumTagGroupMember)->getTable()))->toBeTrue()
+        ->and(Schema::hasColumns((new ForumTagGroupMember)->getTable(), ['tag_group_id', 'tag_id']))->toBeTrue()
+        ->and(Schema::hasTable((new ForumTopicTag)->getTable()))->toBeTrue()
+        ->and(Schema::hasColumns((new ForumTopicTag)->getTable(), ['channel_id', 'tag_id']))->toBeTrue()
+        ->and(Schema::hasTable((new ForumCategoryTagRule)->getTable()))->toBeTrue()
+        ->and(Schema::hasColumns((new ForumCategoryTagRule)->getTable(), [
             'id', 'category_id', 'tag_group_id', 'required', 'min_count', 'max_count', 'exclusive', 'display_order',
         ]))->toBeTrue();
 });

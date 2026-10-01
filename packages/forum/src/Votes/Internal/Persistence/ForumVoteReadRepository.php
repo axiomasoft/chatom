@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Votes\Internal\Persistence;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Votes\Internal\Data\ForumVoteTally;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
@@ -53,7 +54,7 @@ final readonly class ForumVoteReadRepository
      * The signed value of the voter's current ballot on a post: +1, -1, or 0 when they
      * hold no ballot — the myVote the vote response and the read path project.
      */
-    public function myVote(string $messageId, string $memberId): int
+    public function myVote(string $messageId, ActorRef $memberId): int
     {
         $vote = ForumMessageVote::query()
             ->forBallot($messageId, $memberId)
@@ -71,14 +72,14 @@ final readonly class ForumVoteReadRepository
      * @param  array<int, string>  $messageIds
      * @return array<string, int> message id => signed vote (+1 | -1)
      */
-    public function ownVotesForViewer(array $messageIds, string $memberId): array
+    public function ownVotesForViewer(array $messageIds, ActorRef $memberId): array
     {
         $messageIds = array_values(array_unique(array_filter(
             $messageIds,
             static fn (string $id): bool => $id !== '',
         )));
 
-        if ($messageIds === [] || $memberId === '') {
+        if ($messageIds === [] || $memberId->id === '') {
             return [];
         }
 
@@ -86,7 +87,7 @@ final readonly class ForumVoteReadRepository
 
         $rows = ForumMessageVote::query()
             ->whereIn('message_id', $messageIds)
-            ->where('member_id', $memberId)
+            ->where('member_type', $memberId->type)->where('member_id', $memberId->id)
             ->get(['message_id', 'vote']);
 
         foreach ($rows as $row) {

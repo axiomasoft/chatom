@@ -47,13 +47,13 @@ final class ForumCompanionContext
                 continue;
             }
 
-            $key = $space->connectionName().'|'.ForumTopic::TABLE;
+            $key = $space->connectionName().'|'.(new ForumTopic)->getTable();
 
             if (isset($owners[$key])) {
                 throw ForumSpaceMisconfiguredException::sharedCompanionTable(
                     spaceId: $space->getId(),
                     otherId: $owners[$key],
-                    table: ForumTopic::TABLE,
+                    table: (new ForumTopic)->getTable(),
                 );
             }
 
@@ -64,7 +64,7 @@ final class ForumCompanionContext
     private function claimsCompanionTable(Space $space): bool
     {
         try {
-            return $space->table('forum_topics') === ForumTopic::TABLE;
+            return ($space->tableOverrides()['topics'] ?? null) === (new ForumTopic)->getTable();
         } catch (FrozenDefinitionException) {
             return false;
         }

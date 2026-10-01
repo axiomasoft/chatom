@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Reactions\Internal\Persistence;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
@@ -33,7 +34,7 @@ readonly class EloquentReactionRepository implements ReactionRepository
     public function lockReactionTransition(
         string $channelId,
         string $messageId,
-        string|int $userId,
+        ActorRef $userId,
         string $emoji,
         ?string $space = null,
     ): ReactionTransitionContext {
@@ -41,7 +42,7 @@ readonly class EloquentReactionRepository implements ReactionRepository
 
         $member = $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
-            ->where('user_id', $userId)
+            ->where('user_type', $userId->type)->where('user_id', $userId->id)
             ->lockForUpdate()
             ->first();
 
@@ -56,7 +57,7 @@ readonly class EloquentReactionRepository implements ReactionRepository
         if ($message instanceof Message) {
             $reaction = $this->query(space: $space)->newQuery()
                 ->where('message_id', $messageId)
-                ->where('user_id', $userId)
+                ->where('user_type', $userId->type)->where('user_id', $userId->id)
                 ->where('emoji', $emoji)
                 ->lockForUpdate()
                 ->first();
@@ -90,7 +91,7 @@ readonly class EloquentReactionRepository implements ReactionRepository
         $reaction = $this->query(space: $context->space);
         $reaction->fill([
             'message_id' => (string) $context->message->getKey(),
-            'user_id' => $context->userId,
+            'user_type' => $context->userId->type, 'user_id' => $context->userId->id,
             'emoji' => $context->emoji,
             'created_at' => now(),
         ]);
@@ -104,7 +105,7 @@ readonly class EloquentReactionRepository implements ReactionRepository
 
             $existing = $this->query(space: $context->space)->newQuery()
                 ->where('message_id', (string) $context->message->getKey())
-                ->where('user_id', $context->userId)
+                ->where('user_type', $context->userId->type)->where('user_id', $context->userId->id)
                 ->where('emoji', $context->emoji)
                 ->first();
 
@@ -143,12 +144,12 @@ readonly class EloquentReactionRepository implements ReactionRepository
         ])->save();
     }
 
-    public function add(string $messageId, string|int $userId, string $emoji, ?string $space = null): Reaction
+    public function add(string $messageId, ActorRef $userId, string $emoji, ?string $space = null): Reaction
     {
         return $this->query(space: $space)->newQuery()->firstOrCreate(
             attributes: [
                 'message_id' => $messageId,
-                'user_id' => $userId,
+                'user_type' => $userId->type, 'user_id' => $userId->id,
                 'emoji' => $emoji,
             ],
             values: [
@@ -157,11 +158,11 @@ readonly class EloquentReactionRepository implements ReactionRepository
         );
     }
 
-    public function remove(string $messageId, string|int $userId, string $emoji, ?string $space = null): bool
+    public function remove(string $messageId, ActorRef $userId, string $emoji, ?string $space = null): bool
     {
         $deleted = $this->query(space: $space)->newQuery()
             ->where('message_id', $messageId)
-            ->where('user_id', $userId)
+            ->where('user_type', $userId->type)->where('user_id', $userId->id)
             ->where('emoji', $emoji)
             ->delete();
 
@@ -186,7 +187,7 @@ readonly class EloquentReactionRepository implements ReactionRepository
             ->all();
     }
 
-    public function ownReactionsForViewer(array $messageIds, string|int $userId, ?string $space = null): array
+    public function ownReactionsForViewer(array $messageIds, ActorRef $userId, ?string $space = null): array
     {
         $messageIds = array_values(array_unique(array_filter(
             array_map(static fn (string $id): string => $id, $messageIds),
@@ -201,7 +202,7 @@ readonly class EloquentReactionRepository implements ReactionRepository
 
         $rows = $this->query(space: $space)->newQuery()
             ->whereIn('message_id', $messageIds)
-            ->where('user_id', $userId)
+            ->where('user_type', $userId->type)->where('user_id', $userId->id)
             ->get(['message_id', 'emoji']);
 
         foreach ($rows as $row) {

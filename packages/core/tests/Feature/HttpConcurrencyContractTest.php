@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Configuration\Testing\ChatomConfig;
@@ -62,7 +63,7 @@ it('accepts If-Match as the same revision clock and returns 412 when it is stale
     $actor = '25f2b827-1f7f-fa7e-5a33-96421f54155f';
     $channel = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: $actor,
+        createdBy: ActorRef::of('user', $actor),
         name: 'etag',
     ));
     $sent = $this->postJson(
@@ -97,7 +98,7 @@ it('rejects a missing revision and a mismatched If-Match/body pair', function ()
     $actor = 'a6048cbd-ca02-ecd4-9376-1171122c6735';
     $channel = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: $actor,
+        createdBy: ActorRef::of('user', $actor),
         name: 'precondition',
     ));
     $id = $this->postJson(
@@ -123,7 +124,7 @@ it('returns 409 fingerprint_mismatch when the same client key carries a differen
     $actor = 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b';
     $channel = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: $actor,
+        createdBy: ActorRef::of('user', $actor),
         name: 'receipt',
     ));
 

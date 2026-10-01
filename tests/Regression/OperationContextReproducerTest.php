@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
@@ -19,7 +20,6 @@ use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\LegacyRegistration;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Exceptions\SharedStorageException;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
@@ -27,6 +27,7 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
@@ -83,12 +84,12 @@ function opctxChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => (string) $sender->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId(),
     ]);
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $sender->getChatomId(),
+        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -164,13 +165,13 @@ it('REG-CH-005: send transaction uses a named space connection', function (): vo
             ->models(['channel' => RegNamedChannel::class, 'member' => RegNamedMember::class, 'message' => RegNamedMessage::class]);
         opctxRegister($space);
         $space = app(SpaceRegistry::class)->get('reg_named');
-        (new SpaceTablesBuilder)->createAll($space);
+        (new SchemaFixtures)->migrate($space);
         $sender = opctxActor();
         $channel = app(ChannelRepository::class)->create([
-            'type' => 'messaging', 'created_by' => (string) $sender->getChatomId(),
+            'type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId(),
         ], space: 'reg_named');
         app(ChannelRepository::class)->addMember(
-            channelId: (string) $channel->getKey(), userId: $sender->getChatomId(), role: MemberRole::Member, space: 'reg_named',
+            channelId: (string) $channel->getKey(), userId: ActorRef::of('user', $sender->getChatomId()), role: MemberRole::Member, space: 'reg_named',
         );
         $message = app(MessageService::class)->send(new SendMessageInput(
             channelId: (string) $channel->getKey(), sender: $sender, body: 'named connection', space: 'reg_named',

@@ -47,18 +47,18 @@ function companionForumPost(): array
     $actor = 'aaaaaaaa-aaaa-7aaa-8aaa-aaaaaaaaaaaa';
     $channel = ForumChannel::query()->create([
         'type' => 'forum_topic',
-        'created_by' => $actor,
+        'created_by_type' => 'user', 'created_by_id' => $actor,
     ]);
     ForumMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $actor,
+        'user_type' => 'user', 'user_id' => $actor,
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
         'notifications' => true,
     ]);
     $message = ForumMessage::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => $actor,
+        'sender_type' => 'user', 'sender_id' => $actor,
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => 'live post body',
@@ -84,7 +84,7 @@ it('rebuilds forum vote stats from ballots and refuses the default space', funct
 
     ForumMessageVote::query()->create([
         'message_id' => $messageId,
-        'member_id' => $memberId,
+        'member_type' => 'user', 'member_id' => $memberId,
         'vote' => ForumMessageVote::UP,
     ]);
     ForumMessageVoteStat::query()->create([
@@ -139,7 +139,7 @@ it('rebuilds forum search documents from the post body', function (): void {
     ForumSearchDocument::query()->create([
         'message_id' => $messageId,
         'channel_id' => $message->channel_id,
-        'author_id' => $message->sender_id,
+        'author_type' => 'user', 'author_id' => $message->sender_id,
         'body_text' => 'stale',
         'created_at' => now(),
     ]);
@@ -155,11 +155,11 @@ it('rebuilds forum search documents from the post body', function (): void {
 it('rebuilds poll tallies from ballots and keeps closed without storing viewer votes', function (): void {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => 'cccccccc-cccc-7ccc-8ccc-cccccccccccc',
+        'created_by_type' => 'user', 'created_by_id' => 'cccccccc-cccc-7ccc-8ccc-cccccccccccc',
     ]);
     $message = Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'cccccccc-cccc-7ccc-8ccc-cccccccccccc',
+        'sender_type' => 'user', 'sender_id' => 'cccccccc-cccc-7ccc-8ccc-cccccccccccc',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => 'poll',
@@ -176,7 +176,7 @@ it('rebuilds poll tallies from ballots and keeps closed without storing viewer v
     ]);
     PollVote::query()->create([
         'poll_instance_id' => $instance->getKey(),
-        'user_id' => 'dddddddd-dddd-7ddd-8ddd-dddddddddddd',
+        'user_type' => 'user', 'user_id' => 'dddddddd-dddd-7ddd-8ddd-dddddddddddd',
         'option_id' => 'A',
     ]);
 

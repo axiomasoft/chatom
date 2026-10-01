@@ -179,7 +179,7 @@ final readonly class MessageService
             channelId: (string) $channel->getKey(),
             cursor: $cursor,
             limit: $limit ?? $this->pagination->defaultLimit,
-            space: $channel->getAttribute('space'),
+            space: $channel->chatomSpaceId(),
         );
     }
 
@@ -190,9 +190,9 @@ final readonly class MessageService
      */
     private function spaceOf(Message $message): string
     {
-        $space = $message->getAttribute('space');
+        $space = $message->chatomSpaceId();
 
-        return is_string($space) && $space !== '' ? $space : 'default';
+        return $space;
     }
 
     private function finishMessageMutation(Message $message, MessageTransitionResult $result): Message

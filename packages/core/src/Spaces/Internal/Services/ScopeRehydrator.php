@@ -7,7 +7,6 @@ namespace Chatom\Spaces\Internal\Services;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Configuration\Internal\Settings\ActorSettings;
 use Chatom\Spaces\Exceptions\StaleScopeException;
 use Chatom\Spaces\Internal\Data\RestoredScope;
 use Chatom\Spaces\Internal\Data\ScopeIdentity;
@@ -22,7 +21,6 @@ use Throwable;
 final readonly class ScopeRehydrator
 {
     public function __construct(
-        private ActorSettings $settings,
         private ScopeResolver $scopes,
         private ActorDirectory $actors,
     ) {}
@@ -41,7 +39,7 @@ final readonly class ScopeRehydrator
         return new RestoredScope(
             identity: new ScopeIdentity(
                 spaceId: $space->getId(),
-                actorId: (string) $actor->getChatomId(),
+                actorId: (string) $this->actors->refOf($actor),
                 definitionDigest: $this->scopes->digest(),
                 channelId: $scope->channelId,
                 objectId: $scope->objectId,
@@ -61,10 +59,8 @@ final readonly class ScopeRehydrator
 
     private function actor(string $actorId): Actor
     {
-        $type = $this->settings->defaultType;
-
         try {
-            return $this->actors->resolve(ActorRef::of($type, $actorId));
+            return $this->actors->resolve(ActorRef::parse($actorId));
         } catch (Throwable) {
             throw StaleScopeException::forMessage("Unknown chatom actor [{$actorId}].");
         }

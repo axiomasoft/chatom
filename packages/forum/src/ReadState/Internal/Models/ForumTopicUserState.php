@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\ReadState\Internal\Models;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +27,7 @@ use Illuminate\Support\Carbon;
  * The model owns no surrogate key (composite PK), so it disables incrementing and
  * declares no single keyType.
  *
+ * @property string $member_type
  * @property string $member_id
  * @property string $channel_id
  * @property int $last_seen_post_number
@@ -40,7 +42,7 @@ final class ForumTopicUserState extends Model
 {
     use UsesForumSpace;
 
-    public const TABLE = 'chatom_forum_topic_user_state';
+    protected string $forumTable = 'topic_user_state';
 
     public $incrementing = false;
 
@@ -59,7 +61,7 @@ final class ForumTopicUserState extends Model
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->forumSpace()?->table($this->forumTable) ?? 'chatom_forum_'.$this->forumTable;
     }
 
     /**
@@ -68,9 +70,9 @@ final class ForumTopicUserState extends Model
      * @param  Builder<ForumTopicUserState>  $query
      * @return Builder<ForumTopicUserState>
      */
-    public function scopeForMember(Builder $query, string $memberId): Builder
+    public function scopeForMember(Builder $query, ActorRef $memberId): Builder
     {
-        return $query->where('member_id', $memberId);
+        return $query->where('member_type', $memberId->type)->where('member_id', $memberId->id);
     }
 
     /**
@@ -80,8 +82,8 @@ final class ForumTopicUserState extends Model
      * @param  Builder<ForumTopicUserState>  $query
      * @return Builder<ForumTopicUserState>
      */
-    public function scopeForWatermark(Builder $query, string $memberId, string $channelId): Builder
+    public function scopeForWatermark(Builder $query, ActorRef $memberId, string $channelId): Builder
     {
-        return $query->where('member_id', $memberId)->where('channel_id', $channelId);
+        return $query->where('member_type', $memberId->type)->where('member_id', $memberId->id)->where('channel_id', $channelId);
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Internal\Actions;
 
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
@@ -59,12 +61,12 @@ final readonly class AcceptAnswerAction
                 ->firstOrFail();
 
             $this->assertBelongsToTopic(topic: $topic, message: $message);
-            $this->assertActorKey($topic, $command->acceptor->getChatomId());
+            $this->assertActorKey($topic, app(ActorDirectory::class)->refOf($command->acceptor));
 
             return $this->store->acceptAnswer(
                 topic: $topic,
                 messageId: (string) $message->getKey(),
-                acceptorId: $command->acceptor->getChatomId(),
+                acceptorId: app(ActorDirectory::class)->refOf($command->acceptor),
             );
         });
 
@@ -106,16 +108,16 @@ final readonly class AcceptAnswerAction
      * The stored acceptor is the Actor key. A channel-membership row id is a
      * different identity and is rejected (D23 DATA-ACTOR).
      */
-    private function assertActorKey(ForumTopic $topic, string|int $acceptorId): void
+    private function assertActorKey(ForumTopic $topic, ActorRef $acceptorId): void
     {
-        $member = ForumMember::query()->whereKey((string) $acceptorId)->first();
+        $member = ForumMember::query()->whereKey($acceptorId->id)->first();
 
         if ($member === null) {
             return;
         }
 
         if ((string) $member->getAttribute('channel_id') === (string) $topic->getKey()
-            && (string) $member->getAttribute('user_id') !== (string) $acceptorId) {
+            && ! ActorRef::of((string) $member->getAttribute('user_type'), (string) $member->getAttribute('user_id'))->equals($acceptorId)) {
             throw ValidationException::withMessages([
                 'accepted_by_member_id' => ['The acceptor must be an actor key, not a membership row id.'],
             ]);

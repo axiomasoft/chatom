@@ -33,6 +33,6 @@ final class ActorsSection implements ConfigSection
             $config->fail('user_model', 'must be set when auth.providers.users.model is not');
         }
 
-        return new ActorSettings($providers === [] ? [EloquentUserProvider::class] : $providers, $model ?? User::class, $config->string('default_type', 'user', pattern: '/^[a-z][a-z0-9_-]*$/'));
+        return new ActorSettings($providers === [] ? [EloquentUserProvider::class] : $providers, $model ?? User::class);
     }
 }

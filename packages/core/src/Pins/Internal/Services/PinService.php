@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Pins\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
@@ -159,7 +160,7 @@ final readonly class PinService
         if ($result->code === PinTransitionCode::Unauthorized) {
             $member = $this->authorization->memberOf(
                 channelId: (string) $channel->getKey(),
-                userId: $actor->getChatomId(),
+                userId: app(ActorDirectory::class)->refOf($actor),
                 space: $this->spaceOf($channel),
             );
 
@@ -184,7 +185,7 @@ final readonly class PinService
 
     private function runPin(string $operation, Message $message, Actor $actor): PinTransitionResult
     {
-        $space = $this->spaces->get($this->spaceOf($message) ?? 'default');
+        $space = $this->spaces->get($this->spaceOf($message));
         $channelId = (string) $message->getAttribute('channel_id');
         $run = $this->runner->run($this->starts->for(
             operation: $operation, space: $space, actor: $actor,
@@ -201,10 +202,10 @@ final readonly class PinService
      * The space a model lives on, read from its discriminator attribute (null for
      * the default space).
      */
-    private function spaceOf(Channel|Message $model): ?string
+    private function spaceOf(Channel|Message $model): string
     {
-        $space = $model->getAttribute('space');
+        $space = $model->chatomSpaceId();
 
-        return is_string($space) ? $space : null;
+        return $space;
     }
 }

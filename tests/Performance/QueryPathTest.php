@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\Search\Internal\Data\ForumSearchQuery;
@@ -44,7 +45,7 @@ it('keeps QRY-CHANNEL-LIST on an exists membership predicate without plucking id
     $dataset = $this->dataset;
     $trace = QueryProbe::capture(function () use ($dataset): void {
         $dataset->channels()->paginateForUser(
-            userId: PerformanceDataset::ACTOR,
+            userId: ActorRef::of('user', PerformanceDataset::ACTOR),
             limit: PerformanceDataset::PAGE,
         );
     });
@@ -58,19 +59,19 @@ it('keeps QRY-CHANNEL-LIST on an exists membership predicate without plucking id
 
 it('keeps QRY-CHANNEL-LIST query count independent of membership cardinality', function (): void {
     $small = QueryProbe::capture(fn () => $this->dataset->channels()->paginateForUser(
-        userId: PerformanceDataset::ACTOR,
+        userId: ActorRef::of('user', PerformanceDataset::ACTOR),
         limit: 10,
     ))->count();
 
     for ($i = 0; $i < 20; $i++) {
         $channel = Channel::query()->create([
             'type' => 'messaging',
-            'created_by' => PerformanceDataset::ACTOR,
+            'created_by_type' => 'user', 'created_by_id' => PerformanceDataset::ACTOR,
             'last_message_at' => now()->addMinutes($i),
         ]);
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_id' => PerformanceDataset::ACTOR,
+            'user_type' => 'user', 'user_id' => PerformanceDataset::ACTOR,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -78,7 +79,7 @@ it('keeps QRY-CHANNEL-LIST query count independent of membership cardinality', f
     }
 
     $large = QueryProbe::capture(fn () => $this->dataset->channels()->paginateForUser(
-        userId: PerformanceDataset::ACTOR,
+        userId: ActorRef::of('user', PerformanceDataset::ACTOR),
         limit: 10,
     ))->count();
 
@@ -109,7 +110,7 @@ it('keeps QRY-HISTORY-FIRST query count independent of channel depth', function 
 
 it('computes QRY-UNREAD in one statement regardless of membership count', function (): void {
     $trace = QueryProbe::capture(fn () => $this->dataset->channels()->totalUnreadForUser(
-        userId: PerformanceDataset::ACTOR,
+        userId: ActorRef::of('user', PerformanceDataset::ACTOR),
     ));
 
     expect($trace->count())->toBe(1)
@@ -142,7 +143,7 @@ it('batches QRY-REACTION own-reactions for a history page', function (): void {
 
     $trace = QueryProbe::capture(fn () => app(ReactionRepository::class)->ownReactionsForViewer(
         messageIds: $ids,
-        userId: PerformanceDataset::ACTOR,
+        userId: ActorRef::of('user', PerformanceDataset::ACTOR),
     ));
 
     expect($trace->count())->toBe(1);
@@ -273,7 +274,7 @@ it('derives a query-count ceiling from a repeated series (median × 1.5)', funct
 
     for ($i = 0; $i < 5; $i++) {
         $samples[] = QueryProbe::capture(fn () => $this->dataset->channels()->paginateForUser(
-            userId: PerformanceDataset::ACTOR,
+            userId: ActorRef::of('user', PerformanceDataset::ACTOR),
             limit: PerformanceDataset::PAGE,
         ))->count();
     }

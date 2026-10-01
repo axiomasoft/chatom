@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Schema;
  * acceptance criteria:
  *  1. SpaceRegistry resolves a 'forum' space with an explicit table map and a
  *     CONCRETE model map (D13, no runtime-$table).
- *  2. The forum space conversational tables are created via SpaceTablesBuilder
+ *  2. The forum space conversational tables are created via SchemaFixtures
  *     (ordered before the forum side-tables) and apply on SQLite.
  *  3. config('chatom-forum.space') exists (default 'forum') and is the single source.
  *  4. Existing forum behaviour stays green (the side-tables still target the
@@ -88,7 +88,7 @@ it('uses the uuid7 id strategy matching the channels key type', function (): voi
 });
 
 it('creates the forum space conversational tables via the migration on SQLite', function (): void {
-    // RefreshDatabase already ran the forum space migration (SpaceTablesBuilder).
+    // RefreshDatabase already ran the forum space migration (SchemaFixtures).
     expect(Schema::hasTable('forum_channels'))->toBeTrue()
         ->and(Schema::hasTable('forum_members'))->toBeTrue()
         ->and(Schema::hasTable('forum_messages'))->toBeTrue()
@@ -112,7 +112,7 @@ it('carries the canonical space schema on the forum tables', function (): void {
         ]))->toBeTrue();
 
     // title/locked_at are an ADDITIVE migration on top of the canonical
-    // SpaceTablesBuilder channels schema. The default space gains them via core's
+    // SchemaFixtures channels schema. The default space gains them via core's
     // add_title_and_locked_at_to_chatom_channels; the forum space gains them on its
     // own forum_channels via the P2 add_title_and_locked_at_to_forum_channels
     // migration (folding them into the builder would double-add on the default space).
@@ -122,7 +122,7 @@ it('carries the canonical space schema on the forum tables', function (): void {
 });
 
 it('does NOT create a forum_pins table — pins are not a forum facet', function (): void {
-    // The space disables the pins feature, so SpaceTablesBuilder skips its table
+    // The space disables the pins feature, so SchemaFixtures skips its table
     // and never falls back to the shared default chatom_pins.
     expect(Schema::hasTable('forum_pins'))->toBeFalse()
         ->and(app(SpaceRegistry::class)->get('forum')->featureEnabled('pins'))->toBeFalse();
@@ -131,7 +131,7 @@ it('does NOT create a forum_pins table — pins are not a forum facet', function
 it('persists a forum post round-trip through the isolated forum_* schema', function (): void {
     $channel = ForumChannel::query()->create([
         'type' => ForumServiceProvider::TYPE,
-        'created_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'created_by_type' => 'user', 'created_by_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'name' => 'Release planning',
     ]);
 
@@ -140,7 +140,7 @@ it('persists a forum post round-trip through the isolated forum_* schema', funct
         'position' => 1,
         'position_source' => 'backfill',
         'revision' => 1,
-        'sender_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'sender_type' => 'user', 'sender_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'type' => 'regular',
         'status' => 'sent',
     ]);

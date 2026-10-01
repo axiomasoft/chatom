@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Messages\Enums\MessageType;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Schema;
  * default-space config — without a runtime $table footgun.
  *
  * A prefixed space ('demo' -> demo_chat_*) is registered into the container
- * registry and its tables are built via SpaceTablesBuilder; the per-space models
+ * registry and its tables are built via SchemaFixtures; the per-space models
  * then read/write that prefixed schema. RefreshDatabase is intentionally absent:
  * the space tables are created directly so they coexist with the shipped
  * chatom_* schema and prove physical isolation between spaces.
@@ -30,12 +30,12 @@ beforeEach(function (): void {
     $this->space = $registry->get($this->space->getId());
     app()->instance(SpaceRegistry::class, $registry);
 
-    (new SpaceTablesBuilder)->createAll($this->space);
+    (new SchemaFixtures)->migrate($this->space);
 });
 
 afterEach(function (): void {
     spaceRegistryFixture(app(SpaceRegistry::class), $this->space);
-    (new SpaceTablesBuilder)->dropAll($this->space);
+    (new SchemaFixtures)->rollback($this->space);
 });
 
 it('resolves getTable() through the space for a per-space model', function (): void {
@@ -56,7 +56,7 @@ it('leaves the base default-space models on the shared schema', function (): voi
 it('persists a per-space model into the prefixed table', function (): void {
     $channel = DemoChannel::query()->create([
         'type' => 'group',
-        'created_by' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'created_by_type' => 'user', 'created_by_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
     ]);
 
     expect($channel->getKey())->toBeString()->not->toBeEmpty()
@@ -64,7 +64,7 @@ it('persists a per-space model into the prefixed table', function (): void {
 
     $message = DemoMessage::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'sender_type' => 'user', 'sender_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'type' => MessageType::Regular,
         'status' => 'sent',
     ]);

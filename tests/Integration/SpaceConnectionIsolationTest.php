@@ -12,7 +12,6 @@ use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Forum\ForumSpaceProvider;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMessage;
-use Chatom\Forum\Internal\Schema\ForumModerationTables;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 use Chatom\Members\Enums\MemberRole;
@@ -22,7 +21,6 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Models\DefaultMessage;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Exceptions\MixedConnectionException;
 use Chatom\Spaces\Exceptions\UnknownSpaceConnectionException;
@@ -30,6 +28,7 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -46,23 +45,22 @@ it('keeps forum moderation and flag rows in the forum space transaction', functi
     $registry = spaceRegistryFixture(app(SpaceRegistry::class), $space);
     $space = $registry->get($space->getId());
 
-    (new SpaceTablesBuilder)->createAll($space);
-    (new ForumModerationTables)->createModerationTables($space);
+    (new SchemaFixtures)->migrate($space);
 
     expect((new ForumFlag)->getConnectionName())->toBe('space_forum')
         ->and((new ForumModerationAction)->getConnectionName())->toBe('space_forum')
-        ->and(Schema::connection('space_forum')->hasTable(ForumFlag::TABLE))->toBeTrue()
-        ->and(Schema::connection('space_forum')->hasTable(ForumModerationAction::TABLE))->toBeTrue();
+        ->and(Schema::connection('space_forum')->hasTable((new ForumFlag)->getTable()))->toBeTrue()
+        ->and(Schema::connection('space_forum')->hasTable((new ForumModerationAction)->getTable()))->toBeTrue();
 
     ForumChannel::query()->create([
         'id' => 'cccccccc-cccc-7ccc-cccc-cccccccccccc',
         'type' => 'forum_topic',
-        'created_by' => 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa',
+        'created_by_type' => 'user', 'created_by_id' => 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa',
     ]);
     ForumMessage::query()->create([
         'id' => 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb',
         'channel_id' => 'cccccccc-cccc-7ccc-cccc-cccccccccccc',
-        'sender_id' => 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa',
+        'sender_type' => 'user', 'sender_id' => 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa',
         'type' => 'regular',
         'status' => 'sent',
         'body' => 'moderation fixture',
@@ -72,12 +70,14 @@ it('keeps forum moderation and flag rows in the forum space transaction', functi
         app(SpaceTransactions::class)->run($space->spaceId(), function (): void {
             ForumFlag::query()->create([
                 'message_id' => 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb',
+                'flagger_member_type' => 'user',
                 'flagger_member_id' => 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa',
                 'reason' => 'review',
             ]);
             ForumModerationAction::query()->create([
                 'message_id' => 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb',
                 'action' => ForumModerationAction::ACTION_HIDE,
+                'actor_type' => 'user',
                 'actor_id' => 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa',
             ]);
 
@@ -89,8 +89,8 @@ it('keeps forum moderation and flag rows in the forum space transaction', functi
 
     expect(ForumFlag::query()->count())->toBe(0)
         ->and(ForumModerationAction::query()->count())->toBe(0)
-        ->and(DB::connection('space_forum')->table(ForumFlag::TABLE)->count())->toBe(0)
-        ->and(DB::connection('space_forum')->table(ForumModerationAction::TABLE)->count())->toBe(0);
+        ->and(DB::connection('space_forum')->table((new ForumFlag)->getTable())->count())->toBe(0)
+        ->and(DB::connection('space_forum')->table((new ForumModerationAction)->getTable())->count())->toBe(0);
 });
 
 function isolationSender(): Actor
@@ -134,12 +134,12 @@ function isolationSeat(string $space, Actor $sender): Channel
     $channel = $channelClass::query()->create([
         'id' => $sharedId,
         'type' => 'messaging',
-        'created_by' => (string) $sender->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId(),
     ]);
 
     $memberClass::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $sender->getChatomId(),
+        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
         'notifications' => true,
@@ -176,8 +176,8 @@ it('keeps overlapping ids on two named connections physically isolated', functio
     $registry = isolationBindSpaces($alpha, $beta);
     $alpha = $registry->get('alpha');
     $beta = $registry->get('beta');
-    (new SpaceTablesBuilder)->createAll($alpha);
-    (new SpaceTablesBuilder)->createAll($beta);
+    (new SchemaFixtures)->migrate($alpha);
+    (new SchemaFixtures)->migrate($beta);
 
     expect(Schema::connection('space_alpha')->hasTable('chatom_messages'))->toBeTrue()
         ->and(Schema::connection('space_beta')->hasTable('chatom_messages'))->toBeTrue()
@@ -223,7 +223,7 @@ it('does not create tables on another named connection', function (): void {
     $registry = isolationBindSpaces($alpha, $beta);
     $alpha = $registry->get('alpha');
 
-    (new SpaceTablesBuilder)->createAll($alpha);
+    (new SchemaFixtures)->migrate($alpha);
 
     expect(Schema::connection('space_alpha')->hasTable('chatom_messages'))->toBeTrue()
         ->and(Schema::connection('space_beta')->hasTable('chatom_messages'))->toBeFalse();
@@ -236,7 +236,7 @@ it('fails closed when the named connection is not declared', function (): void {
     $registry = spaceRegistryFixture($registry, $space);
     app()->instance(SpaceRegistry::class, $registry);
 
-    expect(fn () => (new SpaceTablesBuilder)->createAll($space))
+    expect(fn () => (new SchemaFixtures)->migrate($space))
         ->toThrow(UnknownSpaceConnectionException::class, 'Unknown space database connection [missing_tenant].');
 });
 
@@ -271,7 +271,7 @@ it('lets an explicit alias share the named connection and channel rows', functio
     $registry = spaceRegistryFixture($registry, $alias);
     app()->instance(SpaceRegistry::class, $registry);
     $alpha = $registry->get('alpha');
-    (new SpaceTablesBuilder)->createAll($alpha);
+    (new SchemaFixtures)->migrate($alpha);
 
     $sender = isolationSender();
     isolationSeat('alpha', $sender);
@@ -306,12 +306,12 @@ it('rejects a model that would write on a different connection than the space', 
     $registry = spaceRegistryFixture($registry, $space);
     app()->instance(SpaceRegistry::class, $registry);
     $space = $registry->get('alpha');
-    (new SpaceTablesBuilder)->createAll($space);
+    (new SchemaFixtures)->migrate($space);
 
     expect(fn () => app(ChannelRepository::class)->create(
         attributes: [
             'type' => 'messaging',
-            'created_by' => 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa',
+            'created_by_type' => 'user', 'created_by_id' => 'aaaaaaaa-aaaa-7aaa-aaaa-aaaaaaaaaaaa',
         ],
         space: 'alpha',
     ))->toThrow(MixedConnectionException::class);

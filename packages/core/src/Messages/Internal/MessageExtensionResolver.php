@@ -10,6 +10,8 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\ResolvedExtension;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Messages\Models\Message;
+use Chatom\Schema\Internal\Data\CompiledSchema;
+use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -206,11 +208,7 @@ final readonly class MessageExtensionResolver
      */
     private function loadRowsFor(string $modelClass, array $messageIds, array $idToKey, ?string $space): array
     {
-        $query = (new $modelClass)->newQuery()->whereIn('message_id', $messageIds);
-
-        if ($space !== null && $space !== '') {
-            $query->where('space', $space);
-        }
+        $query = (method_exists($modelClass, 'forSpace') ? $modelClass::forSpace(app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($space ?? 'default')->aliasOfId() ?? $space ?? 'default')) : new $modelClass)->newQuery()->whereIn('message_id', $messageIds);
 
         $rows = [];
 

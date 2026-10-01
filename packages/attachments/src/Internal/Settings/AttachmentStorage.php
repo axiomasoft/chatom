@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Internal\Settings;
 
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Eloquent\Model;
 
 final readonly class AttachmentStorage
@@ -19,7 +21,7 @@ final readonly class AttachmentStorage
 
     public function table(string $key): string
     {
-        return $this->tables[$key];
+        return app(SpaceDefinitions::class)->get(SpaceId::from('default'))->table($key);
     }
 
     /** @return class-string<Model> */

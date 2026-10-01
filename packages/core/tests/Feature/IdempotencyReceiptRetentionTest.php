@@ -33,8 +33,7 @@ it('keeps in-flight and committed receipts when prune runs twice', function (): 
     $message = app(MessageService::class)->send($payload);
 
     IdempotencyReceipt::query()->insert([
-        'space' => 'default',
-        'actor_namespace' => 'user',
+        'actor_type' => 'user',
         'actor_id' => 'inflight-actor',
         'operation' => 'message.send',
         'target_key' => 'channel:inflight',
@@ -114,12 +113,12 @@ function retentionChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => (string) $sender->getChatomId(),
+        'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId(),
     ]);
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $sender->getChatomId(),
+        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

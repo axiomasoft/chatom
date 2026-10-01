@@ -57,7 +57,7 @@ final class ForumTopic extends Model
         UsesForumSpace::chatomIdStrategyKey insteadof \Chatom\Support\Models\Concerns\HasChatomKey;
     }
 
-    public const TABLE = 'chatom_forum_topics';
+    protected string $forumTable = 'topics';
 
     protected $primaryKey = 'channel_id';
 
@@ -79,6 +79,7 @@ final class ForumTopic extends Model
         'first_message_id',
         'accepted_message_id',
         'accepted_at',
+        'accepted_by_member_type',
         'accepted_by_member_id',
         'forum_mode',
         'sort_mode',
@@ -97,7 +98,7 @@ final class ForumTopic extends Model
 
     public function getTable(): string
     {
-        return self::TABLE;
+        return $this->forumSpace()?->table($this->forumTable) ?? 'chatom_forum_'.$this->forumTable;
     }
 
     /**
@@ -146,7 +147,7 @@ final class ForumTopic extends Model
     {
         return $this->belongsToMany(
             related: ForumTag::class,
-            table: ForumTopicTag::TABLE,
+            table: (new ForumTopicTag)->getTable(),
             foreignPivotKey: 'channel_id',
             relatedPivotKey: 'tag_id',
             parentKey: 'channel_id',
@@ -194,7 +195,7 @@ final class ForumTopic extends Model
      */
     public function scopeNeedsRerank(Builder $query, string $channelsTable): Builder
     {
-        $topics = self::TABLE;
+        $topics = (new self)->getTable();
 
         // needs_rerank / score_updated_at exist only on forum_topics, so they need no
         // table qualifier even under the join; last_message_at exists only on the

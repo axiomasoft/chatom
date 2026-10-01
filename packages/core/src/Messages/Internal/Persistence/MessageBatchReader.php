@@ -25,6 +25,6 @@ final readonly class MessageBatchReader
         $model = new $class;
         $this->transactions->assertSame(space: $space->spaceId(), model: $model);
 
-        return $model->newQuery()->where('space', $space->getId())->whereKey($ids)->get()->all();
+        return $model->newQuery()->whereKey($ids)->get()->all();
     }
 }

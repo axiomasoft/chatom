@@ -5,9 +5,10 @@ declare(strict_types=1);
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\ChatManager;
+use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Presence\Internal\Drivers\CachePresenceStore;
 use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
-use Chatom\Schema\IdStrategyResolver;
+use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Internal\Services\SpaceTableResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
 
@@ -24,9 +25,8 @@ it('resolves ChannelTypeRegistry from immutable definitions', function (): void 
     expect(app(ChannelTypeRegistry::class))->toBe(app(ChannelTypeRegistry::class));
 });
 
-it('resolves IdStrategyResolver without sharing mutable instances', function (): void {
-    $resolver = app(IdStrategyResolver::class);
-    expect(app(IdStrategyResolver::class) !== $resolver)->toBeTrue();
+it('resolves the compiled immutable id strategy', function (): void {
+    expect(app(IdStrategySettings::class)->default)->toBe(IdStrategy::Uuid7);
 });
 
 it('resolves SpaceRegistry as a singleton', function (): void {

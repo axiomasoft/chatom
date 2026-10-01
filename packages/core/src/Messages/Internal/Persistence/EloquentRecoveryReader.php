@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Persistence;
 
 use BackedEnum;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Members\Enums\MemberRole;
@@ -32,7 +33,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
     public function __construct(
         private SpaceTransactions $transactions, private SpaceRegistry $spaces, private PaginationLimits $pagination) {}
 
-    public function read(string $spaceId, string $channelId, string $actorId, int $messageLimit): array
+    public function read(string $spaceId, string $channelId, ActorRef $actorId, int $messageLimit): array
     {
         if (! $this->spaces->has($spaceId)) {
             return $this->emptyRead($spaceId);
@@ -46,7 +47,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
     }
 
     /** @return array<string, mixed> */
-    private function readSpace(Space $space, string $channelId, string $actorId, int $messageLimit): array
+    private function readSpace(Space $space, string $channelId, ActorRef $actorId, int $messageLimit): array
     {
         $spaceId = $space->getId();
         $empty = $this->emptyRead($spaceId);
@@ -78,7 +79,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
             )
             : new Collection;
         $actor = $members->first(
-            fn (ChannelMember $member): bool => (string) $member->getAttribute('user_id') === $actorId && $member->left_at === null,
+            fn (ChannelMember $member): bool => ActorRef::of((string) $member->getAttribute('user_type'), (string) $member->getAttribute('user_id'))->equals($actorId) && $member->left_at === null,
         );
 
         if ($actor === null) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Pins\Internal\Pipeline;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Pins\Internal\Contracts\PinRepository;
@@ -17,6 +18,6 @@ final readonly class LockPin implements Stage
     {
         $input = $context->command();
         assert($input instanceof PinInput);
-        $context->put(new LockedPin($this->pins->lockPinTransition(channelId: $input->channelId, messageId: $input->messageId, pinnedBy: $input->actor->getChatomId(), space: $input->space)));
+        $context->put(new LockedPin($this->pins->lockPinTransition(channelId: $input->channelId, messageId: $input->messageId, pinnedBy: app(ActorDirectory::class)->refOf($input->actor), space: $input->space)));
     }
 }

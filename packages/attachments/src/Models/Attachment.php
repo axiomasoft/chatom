@@ -28,7 +28,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $storage_key
  * @property string|null $storage_driver
  * @property string|null $channel_id
- * @property string|null $actor_namespace
+ * @property string|null $actor_type
  * @property string|null $actor_id
  * @property string|null $message_id
  *
@@ -51,7 +51,7 @@ abstract class Attachment extends Model
         'storage_key',
         'storage_driver',
         'channel_id',
-        'actor_namespace',
+        'actor_type',
         'actor_id',
     ];
 

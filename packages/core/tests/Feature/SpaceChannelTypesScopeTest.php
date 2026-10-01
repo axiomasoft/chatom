@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Exceptions\InvalidChannelTypeException;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
@@ -93,7 +94,7 @@ it('rejects creating a channel of a type outside the space scope', function (): 
 
     scopeChannelService()->create(new CreateChannelInput(
         type: 'team',
-        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+        createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'),
         space: 'scoped',
     ));
 })->throws(
@@ -110,7 +111,7 @@ it('does not persist anything when the scope rejects the type (guard precedes th
     try {
         scopeChannelService()->create(new CreateChannelInput(
             type: 'team',
-            createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+            createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'),
             space: 'scoped',
         ));
         test()->fail('Expected InvalidChannelTypeException for a type outside the space scope.');
@@ -128,7 +129,7 @@ it('creates a channel whose type IS within the space scope', function (): void {
 
     $channel = scopeChannelService()->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+        createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'),
         space: 'scoped',
     ));
 
@@ -145,7 +146,7 @@ it('allows every type a multi-type scope lists', function (string $type): void {
 
     $channel = scopeChannelService()->create(new CreateChannelInput(
         type: $type,
-        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+        createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'),
         space: 'multi',
     ));
 
@@ -169,7 +170,7 @@ it('creates any valid type on a space without a channel-type scope (parity)', fu
 
     $channel = scopeChannelService()->create(new CreateChannelInput(
         type: $type,
-        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+        createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'),
         space: 'open',
     ));
 
@@ -186,7 +187,7 @@ it('creates any valid type on the default space, which carries no scope (parity)
 
     $channel = scopeChannelService()->create(new CreateChannelInput(
         type: 'team',
-        createdBy: '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49',
+        createdBy: ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'),
     ));
 
     expect($channel->exists)->toBeTrue()

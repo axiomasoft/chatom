@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Reactions\Internal\Pipeline;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Reactions\Internal\Contracts\ReactionRepository;
@@ -17,6 +18,6 @@ final readonly class LockReaction implements Stage
     {
         $input = $context->command();
         assert($input instanceof ReactionInput);
-        $context->put(new LockedReaction($this->reactions->lockReactionTransition(channelId: $input->channelId, messageId: $input->messageId, userId: $input->actor->getChatomId(), emoji: $input->emoji, space: $input->space)));
+        $context->put(new LockedReaction($this->reactions->lockReactionTransition(channelId: $input->channelId, messageId: $input->messageId, userId: app(ActorDirectory::class)->refOf($input->actor), emoji: $input->emoji, space: $input->space)));
     }
 }

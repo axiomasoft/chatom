@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Audit\Internal;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
@@ -51,8 +52,8 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder
         $this->connection->table($this->table)->insert([
             'id' => $record->id ?? (string) Str::uuid(),
             'action' => $record->action->value,
-            'actor_namespace' => $record->actorNamespace,
-            'actor_id' => $record->actorId,
+            'actor_type' => $record->actor->type,
+            'actor_id' => $record->actor->id,
             'target' => json_encode(self::target($record->target), JSON_THROW_ON_ERROR),
             'outcome' => $record->outcome,
             'correlation_id' => $record->correlationId,
@@ -67,8 +68,7 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder
             ->get()
             ->map(fn (object $row): AuditRecord => new AuditRecord(
                 action: AuditAction::from((string) $row->action),
-                actorNamespace: (string) $row->actor_namespace,
-                actorId: (string) $row->actor_id,
+                actor: ActorRef::of((string) $row->actor_type, (string) $row->actor_id),
                 target: is_string($row->target)
                     ? (array) json_decode($row->target, true, 512, JSON_THROW_ON_ERROR)
                     : (array) $row->target,

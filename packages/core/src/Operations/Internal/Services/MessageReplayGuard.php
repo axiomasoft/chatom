@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Operations\Internal\Services;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
@@ -36,7 +37,7 @@ final readonly class MessageReplayGuard
     ): Message {
         $member = $this->authorization->memberOf(
             channelId: $channelId,
-            userId: $actor->getChatomId(),
+            userId: app(ActorDirectory::class)->refOf($actor),
             space: $space->getId(),
         );
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Pins\Internal\Pipeline;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Channels\Enums\ChannelAction;
@@ -33,7 +34,7 @@ final readonly class AuthorizePin implements Stage
         $channel = $locked->channel ?? $this->channels->find(id: $input->channelId, space: $input->space)
             ?? throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$input->channelId}].");
         $message = $locked === null ? $this->messages->findWithTrashed(id: $input->messageId, space: $input->space) : $locked->message;
-        $member = $locked === null ? $this->authorization->memberOf(channelId: $input->channelId, userId: $input->actor->getChatomId(), space: $input->space) : $locked->member;
+        $member = $locked === null ? $this->authorization->memberOf(channelId: $input->channelId, userId: app(ActorDirectory::class)->refOf($input->actor), space: $input->space) : $locked->member;
 
         if ($message instanceof Message && (string) $message->getAttribute('channel_id') === (string) $channel->getKey()
             && $member instanceof ChannelMember && $member->left_at === null

@@ -9,9 +9,6 @@ use Chatom\Messages\Internal\Models\DefaultMessage;
 use Chatom\Operations\Internal\Models\IdempotencyReceipt;
 use Chatom\Pins\Internal\Models\DefaultPin;
 use Chatom\Reactions\Internal\Models\DefaultReaction;
-use Chatom\Schema\Internal\AutoIncrementIds;
-use Chatom\Schema\Internal\UlidIds;
-use Chatom\Schema\Internal\Uuid7Ids;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Telemetry\Internal\NullSignalRecorder;
 
@@ -42,7 +39,6 @@ return [
     'actors' => [
         'providers' => [],
         'user_model' => env('CHATOM_USER_MODEL'),
-        'default_type' => 'user',
     ],
 
     /*
@@ -51,17 +47,7 @@ return [
     |--------------------------------------------------------------------------
     | Migrations read these in runtime; spaces override per-entity via map (D3).
     */
-    'table_names' => [
-        'channels' => 'chatom_channels',
-        'members' => 'chatom_members',
-        'messages' => 'chatom_messages',
-        'reactions' => 'chatom_reactions',
-        'pins' => 'chatom_pins',
-        'mentions' => 'chatom_mentions',
-        'receipts' => 'chatom_receipts',
-        'outbox' => 'chatom_outbox',
-        'webhook_deliveries' => 'chatom_webhook_deliveries',
-    ],
+    'table_names' => [],
 
     /*
     |--------------------------------------------------------------------------
@@ -89,11 +75,7 @@ return [
     */
     'ids' => [
         'default' => env('CHATOM_ID_STRATEGY', 'uuid7'),
-        'strategies' => [
-            'uuid7' => Uuid7Ids::class,
-            'ulid' => UlidIds::class,
-            'bigint' => AutoIncrementIds::class,
-        ],
+
     ],
 
     /*
@@ -145,7 +127,7 @@ return [
     |--------------------------------------------------------------------------
     | Generated per-space migrations
     |--------------------------------------------------------------------------
-    | Output directory for SpaceMigrationGenerator. Null resolves to the app's
+    | Output directory for SchemaMigrationFiles. Null resolves to the app's
     | database/migrations at generation time.
     */
     'migrations' => [
@@ -284,8 +266,8 @@ return [
     |                     writes the instance row through (REQUIRED for a
     |                     storage:child_table kind, FORBIDDEN otherwise — its state
     |                     rides inline in the document node). The kind's own package
-    |                     ships this model + its migration (SpaceTablesBuilder::
-    |                     createExtensionTable). Slice 4.
+    |                     ships this model + its migration (the component baseline::
+    |                     the node schema step). Slice 4.
     |
     | Example — register a custom render-only inline badge and an interactive poll:
     |

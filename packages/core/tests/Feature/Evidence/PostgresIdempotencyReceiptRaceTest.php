@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\Schema\Internal\SpaceTablesBuilder;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\ProcessWorker;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
+use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -25,7 +25,7 @@ it('gives one session the receipt and the other a replay without 25P02', functio
     $space = spaceRegistryFixture(app(SpaceRegistry::class), $space)->get($space->getId());
 
     try {
-        (new SpaceTablesBuilder)->createTable(space: $space, entity: 'receipts');
+        (new SchemaFixtures)->table(space: $space, entity: 'receipts');
         Schema::connection('receipt_race')->create($prefix.'_side', function ($table): void {
             $table->string('id')->primary();
         });

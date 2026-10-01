@@ -61,7 +61,7 @@ function typingChannel(): Channel
 {
     return Channel::query()->create([
         'type' => 'messaging',
-        'created_by' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
+        'created_by_type' => 'user', 'created_by_id' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
     ]);
 }
 

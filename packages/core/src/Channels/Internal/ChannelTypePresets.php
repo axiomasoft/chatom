@@ -19,7 +19,7 @@ use Chatom\Members\Enums\MemberRole;
  * Why grants are the typed-config win and id-strategy / driver are not (G3):
  * grants range over CLOSED sets — the finite MemberRole and ChannelAction enums
  * — so an enum is the natural source of truth and a typed grant matrix catches
- * typos at the boundary. By contrast `ids.strategies` (a class-string map) and
+ * typos at the boundary. By contrast
  * the swappable `drivers` are OPEN registries: a consumer registers its own
  * strategy or extends ChatManager with a new driver, so an enum there would
  * wrongly close an extension point. Hence no IdStrategyType / DriverType enum.

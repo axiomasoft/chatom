@@ -117,12 +117,12 @@ function pinChannelWithMember(
     $channel = Channel::query()->create([
         'type' => $type,
         'name' => null,
-        'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
+        'created_by_type' => 'user', 'created_by_id' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
     ]);
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $actorId,
+        'user_type' => 'user', 'user_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -138,7 +138,7 @@ function pinSeat(Channel $channel, string|int $actorId, MemberRole $role): Chann
 {
     return ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $actorId,
+        'user_type' => 'user', 'user_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -149,7 +149,7 @@ function pinMessage(Channel $channel, string|int $senderId = '02bd92fa-a38a-aa6c
 {
     return Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => $senderId,
+        'sender_type' => 'user', 'sender_id' => $senderId,
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => $body,
@@ -289,7 +289,8 @@ it('lets an owner unpin a pin: 204 and the pin row is removed', function (): voi
     Pin::query()->create([
         'channel_id' => $channel->getKey(),
         'message_id' => $message->getKey(),
-        'pinned_by' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
+        'pinned_by_type' => 'user',
+        'pinned_by_id' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
         'pinned_at' => now(),
     ]);
 
@@ -338,7 +339,8 @@ it('403s action_not_allowed when a member without the grant unpins', function ()
     Pin::query()->create([
         'channel_id' => $channel->getKey(),
         'message_id' => $message->getKey(),
-        'pinned_by' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
+        'pinned_by_type' => 'user',
+        'pinned_by_id' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
         'pinned_at' => now(),
     ]);
 
@@ -370,13 +372,15 @@ it('lists a channel pins for a member: 200, pinned_at desc, with the message and
     Pin::query()->create([
         'channel_id' => $channel->getKey(),
         'message_id' => $older->getKey(),
-        'pinned_by' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
+        'pinned_by_type' => 'user',
+        'pinned_by_id' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
         'pinned_at' => now()->subMinutes(5),
     ]);
     Pin::query()->create([
         'channel_id' => $channel->getKey(),
         'message_id' => $newer->getKey(),
-        'pinned_by' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
+        'pinned_by_type' => 'user',
+        'pinned_by_id' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
         'pinned_at' => now(),
     ]);
 
@@ -452,7 +456,8 @@ it('dispatches MessageUnpinned when a message is unpinned', function (): void {
     Pin::query()->create([
         'channel_id' => $channel->getKey(),
         'message_id' => $message->getKey(),
-        'pinned_by' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
+        'pinned_by_type' => 'user',
+        'pinned_by_id' => '25f2b827-1f7f-fa7e-5a33-96421f54155f',
         'pinned_at' => now(),
     ]);
 

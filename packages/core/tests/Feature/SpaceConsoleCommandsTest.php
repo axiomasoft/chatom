@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\File;
  * Drives the two registry-backed console commands end to end through Testbench's
  * Artisan kernel:
  *
- *  - chatom:space:migrations resolves a space from the container SpaceRegistry and
- *    asks SpaceMigrationGenerator to write a file. Generation output is redirected
+ *  - chatom:schema:sync resolves a space from the container SpaceRegistry and
+ *    asks SchemaMigrationFiles to write a file. Generation output is redirected
  *    to a throwaway temp dir via config('chatom.migrations.path') so the real
  *    package migrations are never touched; the dir is wiped in afterEach.
  *  - chatom:install runs the first-run installer: it asks for the id strategy
@@ -69,64 +69,6 @@ function bindRegistry(Space ...$spaces): SpaceRegistry
 
     return $registry;
 }
-
-// ---------------------------------------------------------------------------
-// chatom:space:migrations
-// ---------------------------------------------------------------------------
-
-it('generates a per-space migration for a registered prefixed space', function (): void {
-    bindRegistry((new Space)->id('support')->tablePrefix('support_chat'));
-
-    $this->artisan('chatom:space:migrations', ['name' => 'support'])
-        ->expectsOutputToContain('Generated per-space migration for [support].')
-        ->assertExitCode(0);
-
-    $generated = (new Filesystem)->glob($this->genDir.'/*_create_support_chat_chat_tables.php');
-
-    expect($generated)->toHaveCount(1)
-        ->and(is_file($generated[0]))->toBeTrue();
-});
-
-it('fails when the requested space is not registered', function (): void {
-    bindRegistry((new Space)->id('support')->tablePrefix('support_chat'));
-
-    $this->artisan('chatom:space:migrations', ['name' => 'ghost'])
-        ->assertExitCode(1);
-
-    // Nothing was written for the unknown space.
-    expect((new Filesystem)->glob($this->genDir.'/*.php'))->toBe([]);
-});
-
-it('surfaces the unknown-space hint and writes no file for an empty registry', function (): void {
-    bindRegistry();
-
-    $this->artisan('chatom:space:migrations', ['name' => 'whatever'])
-        ->expectsOutputToContain("Register its provider FQCN in config('chatom.spaces') first")
-        ->assertExitCode(1);
-});
-
-it('rejects a registered prefix-less default-style space', function (): void {
-    // A space without a prefix or table map writes to the shared schema and needs
-    // no generated migration — the command must refuse with a non-zero exit.
-    bindRegistry((new Space)->id('plain'));
-
-    $this->artisan('chatom:space:migrations', ['name' => 'plain'])
-        ->assertExitCode(1);
-
-    expect((new Filesystem)->glob($this->genDir.'/*.php'))->toBe([]);
-});
-
-it('refuses to regenerate without --force and overwrites with it', function (): void {
-    bindRegistry((new Space)->id('support')->tablePrefix('support_chat'));
-
-    $this->artisan('chatom:space:migrations', ['name' => 'support'])->assertExitCode(0);
-
-    // Second run without force collides on the migration name.
-    $this->artisan('chatom:space:migrations', ['name' => 'support'])->assertExitCode(1);
-
-    // With force it succeeds again.
-    $this->artisan('chatom:space:migrations', ['name' => 'support', '--force' => true])->assertExitCode(0);
-});
 
 it('resolves the registry binding the generator depends on (sanity)', function (): void {
     $registry = bindRegistry((new Space)->id('support')->tablePrefix('support_chat'));

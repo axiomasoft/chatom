@@ -51,15 +51,8 @@ class ForumSpaceProvider extends ChatSpaceProvider
         $forum = $space
             ->id($name)
             ->channelType($settings->channelType)
-            ->idStrategy($this->settings()->get(IdStrategySettings::class)->default)
-            ->tables([
-                'channels' => "{$name}_channels",
-                'members' => "{$name}_members",
-                'messages' => "{$name}_messages",
-                'reactions' => "{$name}_reactions",
-                'attachments' => "{$name}_attachments",
-                'mentions' => "{$name}_mentions",
-            ])
+            ->idStrategy($this->settings()->get(IdStrategySettings::class)->default->value)
+            ->tablePrefix("chatom_{$name}")
             ->models([
                 'channel' => ForumChannel::class,
                 'member' => ForumMember::class,

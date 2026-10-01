@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
@@ -142,12 +143,12 @@ function channelWithMember(
     $channel = Channel::query()->create([
         'type' => $type,
         'name' => $name,
-        'created_by' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
+        'created_by_type' => 'user', 'created_by_id' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
     ]);
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => $actorId,
+        'user_type' => 'user', 'user_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -397,7 +398,7 @@ it('creates a channel: 201 with the ChannelResource shape and the actor as Owner
 it('indexes only the channels the actor belongs to', function (): void {
     $mine = channelWithMember('4b2a1529-867b-8d69-7685-b1722ccd0149', name: 'Mine');
     // A channel the actor is NOT a member of.
-    channelSvc()->create(new CreateChannelInput(type: 'messaging', createdBy: '2bb75db2-8b66-54f8-3fa4-be70f6dc6bfc'));
+    channelSvc()->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', '2bb75db2-8b66-54f8-3fa4-be70f6dc6bfc')));
 
     $response = $this->getJson(chatomUrl('channels.index'), actingHeaders('4b2a1529-867b-8d69-7685-b1722ccd0149'));
 
@@ -429,7 +430,7 @@ it('updates a channel for a privileged actor: 200', function (): void {
     // The actor is the Owner (granted update_channel) of a freshly created channel.
     $channel = channelSvc()->create(new CreateChannelInput(
         type: 'messaging',
-        createdBy: '25f2b827-1f7f-fa7e-5a33-96421f54155f',
+        createdBy: ActorRef::of('user', '25f2b827-1f7f-fa7e-5a33-96421f54155f'),
         name: 'Before',
     ));
 
@@ -445,7 +446,7 @@ it('updates a channel for a privileged actor: 200', function (): void {
 
 it('requires a channel revision and rejects a stale channel update', function (): void {
     $actor = '25f2b827-1f7f-fa7e-5a33-96421f54155f';
-    $channel = channelSvc()->create(new CreateChannelInput(type: 'messaging', createdBy: $actor, name: 'Before'));
+    $channel = channelSvc()->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', $actor), name: 'Before'));
     $url = chatomUrl('channels.update', ['channel' => $channel->getKey()]);
 
     $this->patchJson($url, ['name' => 'No revision'], actingHeaders($actor))
@@ -467,7 +468,7 @@ it('403s a channel update for a plain member without the grant', function (): vo
 });
 
 it('soft-deletes a channel for the owner', function (): void {
-    $channel = channelSvc()->create(new CreateChannelInput(type: 'messaging', createdBy: '25f2b827-1f7f-fa7e-5a33-96421f54155f'));
+    $channel = channelSvc()->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', '25f2b827-1f7f-fa7e-5a33-96421f54155f')));
     $key = $channel->getKey();
 
     $this->deleteJson(chatomUrl('channels.destroy', ['channel' => $key]), ['revision' => (int) $channel->fresh()->revision], actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
@@ -478,7 +479,7 @@ it('soft-deletes a channel for the owner', function (): void {
 });
 
 it('adds and removes a member through the channel members routes', function (): void {
-    $channel = channelSvc()->create(new CreateChannelInput(type: 'messaging', createdBy: '25f2b827-1f7f-fa7e-5a33-96421f54155f'));
+    $channel = channelSvc()->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', '25f2b827-1f7f-fa7e-5a33-96421f54155f')));
 
     // Owner adds a member.
     $this->postJson(
@@ -511,7 +512,7 @@ it('adds and removes a member through the channel members routes', function (): 
 });
 
 it('archives and unarchives a channel for the owner', function (): void {
-    $channel = channelSvc()->create(new CreateChannelInput(type: 'messaging', createdBy: '25f2b827-1f7f-fa7e-5a33-96421f54155f'));
+    $channel = channelSvc()->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', '25f2b827-1f7f-fa7e-5a33-96421f54155f')));
 
     $this->postJson(chatomUrl('channels.archive', ['channel' => $channel->getKey()]), ['revision' => (int) $channel->fresh()->revision], actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertOk()
@@ -540,7 +541,7 @@ it('adds a reaction: 201 with the ReactionResource shape and refreshes the summa
 
     $message = Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
+        'sender_type' => 'user', 'sender_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => 'react to me',
@@ -563,7 +564,7 @@ it('removes a reaction (idempotent): 204', function (): void {
 
     $message = Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
+        'sender_type' => 'user', 'sender_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => 'react',
@@ -571,7 +572,7 @@ it('removes a reaction (idempotent): 204', function (): void {
 
     Reaction::query()->create([
         'message_id' => $message->getKey(),
-        'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
+        'user_type' => 'user', 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'emoji' => '👍',
     ]);
 
@@ -590,7 +591,7 @@ it('403s a reaction in a type where reactions are disabled (support)', function 
 
     $message = Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
+        'sender_type' => 'user', 'sender_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => 'no reactions here',
@@ -611,7 +612,7 @@ it('422s a reaction with no emoji (FormRequest validation)', function (): void {
 
     $message = Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
+        'sender_type' => 'user', 'sender_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => 'react',
@@ -635,14 +636,14 @@ it('marks a channel read and returns the unread count', function (): void {
     // A message by someone else so there is something to read.
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_id' => '17aafa3d-4b44-4fe7-bd99-8a8350729460',
+        'user_type' => 'user', 'user_id' => '17aafa3d-4b44-4fe7-bd99-8a8350729460',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
     ]);
     Message::query()->create([
         'channel_id' => $channel->getKey(),
-        'sender_id' => '17aafa3d-4b44-4fe7-bd99-8a8350729460',
+        'sender_type' => 'user', 'sender_id' => '17aafa3d-4b44-4fe7-bd99-8a8350729460',
         'type' => MessageType::Regular,
         'status' => MessageStatus::Sent,
         'body' => 'hi reader',

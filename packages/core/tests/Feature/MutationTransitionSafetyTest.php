@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Events\ChannelArchived;
@@ -26,7 +27,7 @@ it('linearizes channel changes, ignores repeated intent and rejects stale revisi
     Event::fake([ChannelUpdated::class, ChannelArchived::class]);
     $actor = new IdActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
     $service = app(ChannelService::class);
-    $channel = $service->create(new CreateChannelInput(type: 'messaging', createdBy: $actor->getChatomId(), name: 'Before'));
+    $channel = $service->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', $actor->getChatomId()), name: 'Before'));
 
     $same = $service->update($channel, ['name' => 'Before'], $actor, 1);
     expect($same->revision)->toBe(1);
@@ -56,7 +57,7 @@ it('rechecks the actor after loading a channel or message for mutation', functio
     $actor = new IdActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
     $channels = app(ChannelService::class);
     $messages = app(MessageService::class);
-    $channel = $channels->create(new CreateChannelInput(type: 'messaging', createdBy: $actor->getChatomId()));
+    $channel = $channels->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', $actor->getChatomId())));
     $message = $messages->send(new SendMessageInput(channelId: (string) $channel->getKey(), sender: $actor, body: 'original'));
 
     ChannelMember::query()->where('channel_id', $channel->getKey())->where('user_id', $actor->getChatomId())->update(['left_at' => now()]);
@@ -74,7 +75,7 @@ it('rechecks the actor after loading a channel or message for mutation', functio
 it('deletes a message once and rejects an edit based on an old revision', function (): void {
     Event::fake([MessageDeleted::class]);
     $actor = new IdActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
-    $channel = app(ChannelService::class)->create(new CreateChannelInput(type: 'messaging', createdBy: $actor->getChatomId()));
+    $channel = app(ChannelService::class)->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', $actor->getChatomId())));
     $service = app(MessageService::class);
     $message = $service->send(new SendMessageInput(channelId: (string) $channel->getKey(), sender: $actor, body: 'secret'));
 
