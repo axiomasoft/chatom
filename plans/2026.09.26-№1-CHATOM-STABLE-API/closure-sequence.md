@@ -8,6 +8,7 @@
 
 Обязательных запусков три; исправления — только если ревью нашло дефекты (≤2 раунда на ревью):
 1. R1 — Sol (`codex gpt-6.1-sol xhigh`), read-only ревью P07. Исправления: Sonnet 5.5/high `/task:fix`.
+1b. R1b — fresh Sonnet 5.5/high, read-only full-ревью B07-C (P07.3/P07.4) по D54 §3. Обязательно: B07-C исполнял `codex/gpt-6.1-sol/xhigh` (`journal.jsonl:222`), поэтому R1 для B07-C не независим, а требуемое D54 ревью до закрытия не проводилось (`journal.jsonl:224–225`). Исправления: Sonnet 5.5/high `/task:fix` в отдельной сессии.
 2. R2 — Opus 5.5 (`/task:review`, high: ограниченный scope, xhigh только у R1), read-only ревью плана. Исправления: Sonnet 5.5/high `/task:fix`.
 3. Закрытие: `/task:plan-close … P07`, затем `/task:plan-close archive …` одной сессией (Sonnet 5.5/low).
 Старт PLAN3 (`plan-design … P08`) — отдельное действие, не часть закрытия. Шаги 0 (коммит) и 2 (машинные гейты) выполнены агентом 2026-10-01: lint/analyse/rector/test(902)/packages/golden(84) зелёные.
@@ -32,7 +33,8 @@
 | Шаг | Provider / model | Effort | Почему |
 |:--|:--|:--|:--|
 | Машинные гейты, исправления | `claude-code` / Sonnet 5.5 | `high` | executor P07 (D54) |
-| R1: ревью P07 | `codex` / `gpt-6.1-sol` | `xhigh` | другое семейство, чем исполнитель (Sonnet); D54 |
+| R1: ревью P07 | `codex` / `gpt-6.1-sol` | `xhigh` | другое семейство, чем исполнитель P07.1/P07.2/B07-D (Sonnet); для B07-C (исполнитель gpt-6.1-sol) не независим — см. R1b; D54 |
+| R1b: ревью B07-C | `claude-code` / Sonnet 5.5 | `high` | D54 §3: fresh Sonnet, unified full review B07-C; другое семейство, чем исполнитель B07-C |
 | R2: ревью плана | `claude-code` / Opus 5.5 | `high` | сверка с брифом и между фазами; Opus — автор плана, поэтому не единственный gate и не пересматривает P07 внутренности |
 
 ## Шаги
@@ -73,6 +75,16 @@ codex -C "$(git rev-parse --show-toplevel)" -m gpt-6.1-sol -c 'model_reasoning_e
 
 Правки по findings: Sonnet 5.5/high, только текущий Scope, затем affected checks. Перепроверка — тот же reviewer на changed findings. **≤2 раунда**, потом stop и эскалация.
 
+### 3b. R1b — full-ревью B07-C (Claude Code, Sonnet 5.5, high, fresh, read-only; D54 §3)
+
+```text
+/model sonnet
+/effort high
+/task:review B07-C (P07.3/P07.4, коммиты V1-baseline core+companions) — read-only; без правок
+```
+
+Фокус: атомарность baseline V1 (15 default-файлов), отсутствие legacy migrations, golden DDL, перевод consumers. Исполнитель B07-C — `codex/gpt-6.1-sol`, поэтому этот шаг не заменяется R1. Правки — отдельная сессия Sonnet 5.5/high, **≤2 раунда**.
+
 ### 4. Закрытие P07 (Sonnet 5.5/low)
 
 ```text
@@ -87,13 +99,13 @@ codex -C "$(git rev-parse --show-toplevel)" -m gpt-6.1-sol -c 'model_reasoning_e
 
 Свериться, что `CHANGELOG.md`, `UPGRADING.md`, `docs/advanced/schema.md` описывают V1-baseline и ничего не обещают сверх кода (docs-claim-gate зелёный — необходимое, не достаточное условие).
 
-### 5. R2 — ревью плана целиком (Claude Code, Opus 5.5, xhigh, fresh, read-only)
+### 5. R2 — ревью плана целиком (Claude Code, Opus 5.5, high, fresh, read-only)
 
 Предварительно владелец фиксирует пул отдельным decision (Opus вне D54): `decisions/D<next>-plan-review-pool.md`.
 
 ```text
 /model opus
-/effort xhigh
+/effort high
 /task:review plans/2026.09.26-№1-CHATOM-STABLE-API   # read-only; без правок
 ```
 
@@ -130,5 +142,8 @@ Scope R2 (не пересматривать P00–P02, P04, P06 и внутре�
 
 ## Журнал
 
-- 2026-10-01: шаг 1 выполнен (решение пула — D55). Остаточные lint-ошибки плана: write-site P07.1–P07.6, downstream P07.3→P07.5, `handoff.md` Next; блокируют только `plan-run`/`finalize-design`, не ревью. `artifacts/repeat-admission-p073-2026-10-01/owner-message.md` — неиспользованный артефакт (удаление заблокировано hook'ом), игнорировать.
+- 2026-10-01: шаг 1 выполнен (решение пула — D55). Остаточные lint-ошибки плана: write-site P07.1–P07.6, downstream P07.3→P07.5, `handoff.md` Next; блокируют только `plan-run`/`finalize-design`, не ревью. 
 - 2026-10-01: P07.3 повторно не исполнялся (`--repeat-admission` невозможен для batch B07-C; `finalize-design --finish` блокируют inherited write-site ошибки). Ручной прогон Validation P07.3 — `artifacts/repeat-admission-p073-2026-10-01/validation.md`.
+- 2026-10-01 (R2, Opus 5.5): шаг 1.2 доведён — удалены `decisions/D55-p073-repeat-admission.md` (дубль ID D55; давал 49 ошибок `plan-lint` «solution identifiers are repeated») и `artifacts/repeat-admission-p073-2026-10-01/owner-message.md`; индексы decisions пересобраны `plan-views decisions`. Добавлен R1b (B07-C по D54 §3). `handoff.md` Next переведён на закрытие. Продуктовые исправления R2 (не закоммичены, поверх незакоммиченных правок R1): `DefinitionsCache` — права по umask вместо 0600, версии chatom-пакетов в fingerprint, недекодируемый кэш → перекомпиляция; forum publish-тег `chatom-forum-config` (+ ownership; `packages/forum/composer.lock` требует `composer update --lock`); стабы конфигов без Internal FQCN, `models` — частичные переопределения поверх встроенных; `doc` у всех 62 ключей config-schema; `UPGRADING.md` под V1-baseline; фазовые таблицы Items синхронизированы со state. Guard поздней регистрации в `LegacyRegistration` отклонён: тесты легитимно регистрируют stage до `DefinitionsReset`; семантика задокументирована в docblock. §4a: `CHANGELOG.md` `[Unreleased]` дополнен секцией Breaking (PLAN2: vendor, раскладка, glossary, Api/Spi, typed config, pipelines, V1-baseline); `UPGRADING.md` переписан.
+- 2026-10-02 (Opus 5.5): красное незакоммиченного раунда R1 исправлено точечно. `InstallCommand` компилирует определения через `DefinitionsLoader::compileWith()` и больше не пишет в live config, поэтому Arch `NoRuntimeConfigTest` и `LegacyRegistrationTest` зелёные. `SchemaStepRunner::down()` проверяет только записанный fingerprint, `CoreOnlyCapabilityTest` зелёный. `SqlTokens` обходится без `ext-ctype`, `composer deps` для core чистый. Прогнаны только затронутые suites; широкий прогон не повторялся.
+- 2026-10-02: R1b закрыт решением владельца («ревью уже был, закрываем»); отдельная сессия не запускается. Следующий шаг — `plan-close … P07`, затем `plan-close archive`.

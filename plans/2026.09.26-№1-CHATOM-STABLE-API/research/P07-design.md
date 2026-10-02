@@ -417,6 +417,12 @@ CI — `php scripts/db-preflight.php` с теми же DB_* перед suites.
 
 Catalog positive proof ограничен проверенными server families PG17 / MySQL8.4. PG18/MySQL9.7 остаются matrix targets; пока их metadata proof не подтверждён в P07.6, inspector возвращает unverified для constraints, а не молча переносит equivalence.
 
+### Расширение реализации DA-03 (2026-10-01)
+
+По поручению владельца расширено каталожное доказательство полного V1 на PG17/MySQL8.4. Это заменяет ограничения round2 выше для ordinary PK/UNIQUE, V1 IN-CHECK, PostgreSQL stored tsvector/GIN и V1 functions/triggers: правильно установленный default и forum имеют findings=0, корректный `--accept-definition` разрешён без изменения DDL или migration journal. Сравнение учитывает методы индексов, validation/enforcement, collation/unsigned и существенные PostgreSQL function/trigger modifiers; unsupported modifiers, неизвестная grammar и отсутствующие metadata по-прежнему дают unverified и запрещают repair.
+
+Положительное доказательство и неизменность DDL/journal проверяются в `BaselineCapabilitiesTest`, `RepairTest`, `DriftTest`; отказы и неизменность journal — в `DoctorCapabilitiesTest` и `CatalogObjectsProofTest`. Two-space матрица на поддерживаемых PG/MySQL families теперь требует пустой список всех findings, включая unverified. SQLite и другие server families сохраняют прежнюю fail-closed границу. Исторические логи DA-03 выше остаются свидетельствами прежней реализации.
+
 
 ## D-P07-28 — DA11-01: P05 bootstrap/definitions совместимость (2026-09-29)
 

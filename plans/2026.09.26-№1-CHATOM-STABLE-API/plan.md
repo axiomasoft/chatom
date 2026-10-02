@@ -232,7 +232,7 @@ D-P07-01). Окончательная группировка и команды �
 | B06-D | P06.5 | implementation/high | manual | full | recommended: broadcasting/forum side effects стадиями пакетов, prune outbox; первым в B06-D. |
 | B06-D | P06.6 | implementation/high | manual | full | recommended: негативная матрица M1–M14, docs, reconciliation; вторым в B06-D. |
 | solo | P07.1 | implementation/high | manual | light | Граница маршрута: owner D53 (2026-09-30) понизил P07.1 с frontier до implementation/high, исполнитель claude-code/sonnet-5-5 (SPI схемы, нейминг, компиляция и коллизии); готовое ядро + worked example в досье, отклонения — `D-P07-X*`. |
-| solo | P07.2 | implementation/high | manual | light | Граница маршрута/контекста: implementation/high между frontier P07.1 и xhigh P07.3; исполнитель миграций D25 на реальном миграторе, full-ревью. |
+| solo | P07.2 | implementation/high | manual | light | Граница маршрута/контекста: implementation/high между frontier P07.1 и xhigh P07.3; исполнитель миграций D25 на реальном миграторе; review `light` (self-check), независимое ревью — phase-end A07 (D54 §3). |
 | B07-C | P07.3 | implementation/xhigh | manual | full | required: DA-02 атомарный baseline core + companions; весь B07-C проходит объединённые Validation до первого закрытия. |
 | B07-C | P07.4 | implementation/high | manual | full | required: DA-02 перевод consumers, удаление старых migrations и timestamp order в общей границе P07.3/P07.4; отдельный ready subset запрещён. |
 | B07-D | P07.5 | implementation/high | manual | light | recommended: doctor/repair/uninstall без destructive действий, негативные контроли по харнессу; первым в B07-D после полного B07-C. |
@@ -246,7 +246,7 @@ D-P07-01). Окончательная группировка и команды �
 
 ### Exported
 
-| Контракт | Версия | Статус | Потребители | Уведомлены |
+| Contract | Version | Status | Consumers | Notified |
 |:--|:--|:--|:--|:--|
 | `resources/contracts/php-api.json` (Application API + Extension SPI, манифест P04.1) | foundation (P04.5; `1.0.0-rc.1` — `PLAN3.P14`) | draft | PLAN3 (`PLAN3.P08`–`PLAN3.P14`), внешние приложения/плагины | 2026-09-27 (D33) |
 | `packages/*/resources/contracts/config-schema.json` (typed config sections) | foundation (P05) | draft | PLAN3, приложения | 2026-09-27 (D33) |
@@ -254,6 +254,6 @@ D-P07-01). Окончательная группировка и команды �
 
 ### Consumed
 
-| Контракт | Донор-план | Pinned | Замечено | Реакция |
+| Contract | Donor plan | Pinned | Spotted | Reaction |
 |:--|:--|:--|:--|:--|
 | Candidate `0.5.0` evidence, docs/reference | `chatom:PLAN1` (archive) | `v0.5.0` / `a99c90a` | 2026-09-26 | Исходная точка; совместимость не обязательна (D16). |
