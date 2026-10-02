@@ -11,7 +11,7 @@ The compiled `RuntimeDefinitions` and the event family registry belong to the ap
 | --- | --- | --- |
 | `singleton` | `RuntimeDefinitions`, `SpaceRegistry`, `CapabilityRegistry`, `Capabilities`, `EventFamilyRegistry`, recorders, `Signals`, `Audits`, repair registry | Share immutable definitions and stateless collaborators. Constructors must not capture request, config repository, container/application, auth guard/factory, or session objects. A singleton object graph must not retain a scoped object. |
 | `scoped` | `ChatManager`, `Chatom` and its `chatom` alias | Cache drivers and orchestration collaborators for one lifecycle. The manager may hold the current container to build drivers. |
-| `bind` | Typed settings, `ChannelTypeRegistry`, `ExtensionRegistry`, `IdStrategySettings`, repositories, driver contracts, `DefinitionsLoader`, `SpaceDefinitions`, `SpaceTransactions`, `Authorizer`, `ChannelPolicies` | Resolve from the current container. Settings are references into the single immutable definitions object. |
+| `bind` | Typed settings, `ChannelTypeRegistry`, `NodeRegistry`, `IdStrategySettings`, repositories, driver contracts, `DefinitionsLoader`, `SpaceDefinitions`, `SpaceTransactions`, `Authorizer`, `ChannelPolicies` | Resolve from the current container. Settings are references into the single immutable definitions object. |
 
 `Chatom` holds realtime collaborators which capture `ChatManager` and `PresenceStore`. Sharing the public root as a singleton would keep those objects alive across jobs, even when the container forgets the scoped manager. The root therefore uses the same scope as its drivers. Container-resolving adapters use `bind` so that they do not pin an earlier container or its collaborators.
 

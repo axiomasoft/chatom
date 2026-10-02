@@ -6,7 +6,7 @@ namespace Chatom\Messages\Internal\Pipeline;
 
 use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Documents\Data\MessageDocument;
-use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\DocumentValidator;
 use Chatom\Documents\Internal\Services\PlainTextRenderer;
 use Chatom\Messages\Exceptions\MessageRejectedException;
@@ -24,7 +24,7 @@ final readonly class ValidateContent implements Stage
         MessageLimits $limits,
         ?DocumentValidator $validator = null,
         ?PlainTextRenderer $renderer = null,
-        ?ExtensionRegistry $nodes = null,
+        ?NodeRegistry $nodes = null,
     ) {
         $this->validator = $validator ?? new DocumentValidator(limits: $limits, nodes: $nodes);
         $this->renderer = $renderer ?? new PlainTextRenderer;

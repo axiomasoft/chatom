@@ -6,9 +6,11 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
-use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\ResolvedExtension;
+use Chatom\Documents\Enums\NodeStorage;
+use Chatom\Documents\Enums\ReferencePolicy;
+use Chatom\Documents\NodeDefinition;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Http\Resources\MessageResource;
@@ -23,7 +25,7 @@ use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
 use Chatom\Support\Models\Concerns\HasChatomKey;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
-use Chatom\Testkit\Internal\Services\CounterData;
+use Chatom\Testkit\Internal\Services\CounterCodec;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
 use Chatom\Testkit\SchemaFixtures;
@@ -341,7 +343,7 @@ it('surfaces the live child-row state in nodes[], overriding the node snapshot',
 
     $entry = $resolved[0]->toArray();
 
-    expect(array_keys($entry))->toBe(['type', 'version', 'instanceId', 'fallbackText', 'data'])
+    expect(array_keys($entry))->toBe(['type', 'version', 'instanceId', 'fallbackText', 'data', 'status', 'reason'])
         ->and($entry['type'])->toBe(CounterExtensionFixture::SLUG)
         ->and($entry['version'])->toBe(1)
         ->and($entry['instanceId'])->toBe('cnt-1')
@@ -484,15 +486,10 @@ it('maps the reference policy onto the persisted child columns', function (strin
  */
 function registerPolicyKind(string $slug, string $policy): void
 {
-    bindExtensionFixture(new ExtensionTypeDefinition(
-        slug: $slug,
-        version: 1,
-        payload: CounterData::class,
-        interactive: false,
-        storage: ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
-        referencePolicy: $policy,
-        model: CounterExtension::class,
-    ));
+    bindExtensionFixture(NodeDefinition::make($slug)
+        ->codec(CounterCodec::class)
+        ->storage(NodeStorage::ChildState, CounterExtension::class)
+        ->reference(ReferencePolicy::from($policy)));
 }
 
 // ===========================================================================
@@ -524,15 +521,10 @@ it('writes the child row to the prefixed space table and resolves it space-scope
 
     // A per-space child model bound to the crm table, registered as a distinct
     // stateful kind so PersistExtensionNodeState routes its rows there.
-    bindExtensionFixture(new ExtensionTypeDefinition(
-        slug: 'test.crm-counter',
-        version: 1,
-        payload: CounterData::class,
-        interactive: false,
-        storage: ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
-        referencePolicy: ExtensionTypeDefinition::POLICY_BOTH,
-        model: StatefulCrmCounterExtension::class,
-    ));
+    bindExtensionFixture(NodeDefinition::make('test.crm-counter')
+        ->codec(CounterCodec::class)
+        ->storage(NodeStorage::ChildState, StatefulCrmCounterExtension::class)
+        ->reference(ReferencePolicy::Both));
 
     $sender = statefulSender('eb7dd81b-c817-047f-0a97-6e6b3b1db5ff');
 

@@ -10,8 +10,10 @@ use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Services\CompileJournal;
 use Chatom\Configuration\Internal\Services\JournalingConfigReader;
-use Chatom\Documents\Data\ExtensionTypeDefinition;
-use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Internal\LegacyNodeDefinition;
+use Chatom\Documents\Internal\NodeRegistry;
+use Chatom\Documents\NodeDefinition;
+use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Illuminate\Foundation\Auth\User;
@@ -37,9 +39,10 @@ function channelTypeFixture(array $values): ChannelTypeDefinition
     return compileDefinitionFixture(ChannelTypeDefinition::fromReader(...), $values);
 }
 
-function extensionTypeFixture(array $values): ExtensionTypeDefinition
+/** A NodeDefinition from the array shape of LegacyRegistration::extension() (slug included). */
+function nodeDefinitionFixture(array $values): NodeDefinition
 {
-    return compileDefinitionFixture(ExtensionTypeDefinition::fromReader(...), $values);
+    return LegacyNodeDefinition::fromArray($values['slug'], $values)[0];
 }
 
 function channelTypesFixture(array $values): ChannelTypeRegistry
@@ -47,14 +50,23 @@ function channelTypesFixture(array $values): ChannelTypeRegistry
     return ChannelTypeRegistry::withPresets(array_map(channelTypeFixture(...), $values));
 }
 
-function extensionsFixture(array $values): ExtensionRegistry
+/** The built-in nodes plus the given definitions (array shape of LegacyRegistration::extension(), keyed by slug). */
+function extensionsFixture(array $values): NodeRegistry
 {
-    $types = [];
+    $nodes = [];
+    $payloads = [];
+    foreach (PluginGraphCompiler::coreNodes() as $core) {
+        $nodes[$core->slug] = $core;
+    }
     foreach ($values as $slug => $value) {
-        $types[$slug] = extensionTypeFixture(['slug' => $slug, ...$value]);
+        [$nodes[$slug], $payload] = LegacyNodeDefinition::fromArray($slug, $value);
+
+        if ($payload !== null) {
+            $payloads[$slug] = $payload;
+        }
     }
 
-    return ExtensionRegistry::withPresets($types);
+    return new NodeRegistry($nodes, $payloads);
 }
 
 function materializeSpaceFixture(Space $space): Space
@@ -80,10 +92,7 @@ function channelTypeRegistryFixture(ChannelTypeRegistry $registry, string $type,
     return new ChannelTypeRegistry([...$registry->all(), $type => $definition]);
 }
 
-function bindExtensionFixture(ExtensionTypeDefinition $definition): void
+function bindExtensionFixture(NodeDefinition $definition): void
 {
-    $registry = app(ExtensionRegistry::class);
-    app()->instance(ExtensionRegistry::class, new ExtensionRegistry([
-        ...$registry->all(), $definition->slug => $definition,
-    ]));
+    app()->instance(NodeRegistry::class, app(NodeRegistry::class)->with($definition));
 }

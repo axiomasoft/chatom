@@ -91,3 +91,31 @@ The runner never repairs state on its own:
 
 - a step whose tables already exist but are not journalled fails with the `schema_conflict` error and names the `chatom:schema:repair` command. After a step fails halfway, PostgreSQL has rolled the whole step back; MySQL and SQLite keep the half-built tables, repair refuses them, and you drop them by hand before migrating again;
 - a step after the first fails with `space_definition_drift` when the space's id strategy, table prefix or table map changed since its first `migrate`.
+
+# Node commands
+
+## `chatom:nodes:upgrade`
+
+```
+chatom:nodes:upgrade [--node=<slug>] [--space=<id>...] [--chunk=500] [--dry-run]
+```
+
+Reads upgrade a stored node of an older version lazily; this command makes the stored data current. For each node
+(`--node`, or every node that has an upgrade chain) it scans the messages of the spaces (`--space`, default all) in
+chunks of `--chunk` (1 to 1000), upgrades the nodes of older versions through their chain, checks that the result
+decodes into the node's payload, passes its rules and keeps the message size bound (`chatom.messages.max_content_bytes`), and rewrites the message with one
+`UPDATE … WHERE id = ? AND revision = ?`. The revision, body and update time of a message are not changed, and a
+message that a concurrent edit changed meanwhile is skipped. It prints one line per node:
+
+```
+chatom:nodes:upgrade node=acme.badge scanned=3 upgraded=3 conflicts=0 invalid=0
+```
+
+| Counter | Meaning |
+| --- | --- |
+| `scanned` | messages that carry a node of that slug at an older version |
+| `upgraded` | messages rewritten (with `--dry-run`: that would be rewritten) |
+| `conflicts` | messages skipped because their revision changed under the scan |
+| `invalid` | messages left untouched because an upgrader failed, the upgraded data does not decode or the upgraded message exceeds the size bound; the command then exits `1` |
+
+`--dry-run` writes nothing. A node that is not registered, or a space that is not defined, is refused with exit `1`.

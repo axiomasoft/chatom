@@ -125,44 +125,41 @@ The one rule that keeps the read path O(k): the method is handed the **whole pag
 
 ## The extension framework
 
-An extension **kind** is described by one `Chatom\Documents\Data\ExtensionTypeDefinition` — a `final readonly` value object holding cheap, synchronous, app-global facts about a node type. Like `ChannelTypeDefinition` it is **config-cache safe**: every field is a scalar or class-string, hydrated through `fromArray()` from the `chatom.nodes` config block, and guarded at construction so a malformed definition fails fast at boot.
+An extension **kind** is described by one `Chatom\Documents\NodeDefinition` — a `final readonly` value object holding cheap, synchronous, app-global facts about a node type. Like `ChannelTypeDefinition` it is **config-cache safe**: every field is a scalar, an enum or a class-string. A plugin contributes it with `PluginRegistrar::node()`; the plugin graph compiler validates it at boot, so a malformed definition fails fast with a `NODE_*` code (see [Plugins](/advanced/plugins#nodes)).
 
 ```php
-new ExtensionTypeDefinition(
-    slug: 'chatom.poll',        // `vendor.kind`, the registry key
-    version: 1,
-    payload: PollData::class,   // MessageNodePayload contract, or null
-    interactive: true,          // opts into an action round-trip
-    storage: 'child_table',     // where instance state lives
-    referencePolicy: 'snapshot',
-    handler: PollHandler::class, // ExtensionHandler, required when interactive
-    nodeKind: 'block',
-    model: PollExtension::class, // required for child_table, forbidden otherwise
-);
+NodeDefinition::make('chatom.poll')          // `vendor.kind`, the registry key
+    ->version(1)
+    ->codec(PollCodec::class)                // NodeCodec: data <-> typed payload, or none
+    ->storage(NodeStorage::ChildState, PollExtension::class, 'poll') // where instance state lives
+    ->reference(ReferencePolicy::Snapshot)
+    ->interactive(PollHandler::class)        // ExtensionHandler: opts into an action round-trip
+    ->kind(NodeKind::Block);
 ```
 
 ### Storage modes
 
 The `storage` field decides where a kind's instance state lives:
 
-| Constant | Value | State lives in |
+| `NodeStorage` case | Value | State lives in |
 | --- | --- | --- |
-| `STORAGE_CHILD_TABLE` | `child_table` | a per-kind typed child table keyed by `instanceId` (requires a `model`). |
-| `STORAGE_INLINE` | `inline` | the document node's `attrs` — no row, no join. |
-| `STORAGE_ATTACHMENT` | `attachment` | an existing chatom attachment the node points at; the node carries no state of its own. |
+| `ChildState` | `child_state` | a per-kind typed child table keyed by `instanceId` (requires a state model and the id of the plugin's schema component). |
+| `Inline` | `inline` | the document node's `attrs` — no row, no join. |
+| `External` | `external` | data stored elsewhere (e.g. an existing chatom attachment) the node points at; the node carries no state of its own. |
 
-`chatom.voice-message` is a `STORAGE_ATTACHMENT` kind (it points at an audio attachment); a stateful, interactive kind like `chatom.poll` is `STORAGE_CHILD_TABLE`. The definition guards the pairing: a `child_table` kind **must** name a child model, and an `inline`/`attachment` kind **must not** (a model on a rowless kind would silently never be used).
+`chatom.voice-message` is an `External` kind (it points at an audio attachment); a stateful, interactive kind like `chatom.poll` is `ChildState`. The plugin graph compiler guards the pairing (`NODE_CHILD_STATE`): a `ChildState` node **must** name a state model and a schema component of its plugin, and any other storage **must not** (a model on a rowless kind would silently never be used).
 
 ### The other fields
 
 | Field | Values | Meaning |
 | --- | --- | --- |
-| `reference_policy` | `snapshot` \| `reference` \| `both` | how a shared source object is referenced — a frozen copy, a live pointer, or both. |
-| `node_kind` | `block` \| `inline` | whether the node sits on its own line or inside a paragraph. |
-| `interactive` | `bool` | whether the kind has an action round-trip; when `true`, a `handler` is required. |
-| `payload` | class-string \| `null` | the `MessageNodePayload` that validates/hydrates the node's `data` (null for payload-less kinds). |
+| `reference` | `ReferencePolicy::Snapshot` \| `Reference` \| `Both` | how a shared source object is referenced — a frozen copy, a live pointer, or both. |
+| `kind` | `NodeKind::Block` \| `Inline` | whether the node sits on its own line or inside a paragraph. |
+| `handler` | class-string \| `null` | the `ExtensionHandler` that owns the action round-trip; setting it makes the node interactive. |
+| `codec` | class-string \| `null` | the `NodeCodec` that decodes the node's `data` into a `MessageNodePayload` (null for payload-less kinds). |
+| `upgraders` | `list<class-string>` | one `NodeUpgrader` per past version, applied when stored data is older than `version`. |
 
-Registration is config-cache safe by design — a companion package (`axiomasoft/chatom-voice-message`, the poll package) pushes its definition block onto `chatom.nodes` in `register()`, **before** the registry singleton is lazily built, so `ExtensionRegistry::fromConfig` hydrates it exactly like a host-declared kind. A host app that pre-declares the same slug always wins.
+Registration is config-cache safe by design — a plugin contributes its nodes in `Plugin::register()`; the compiled plugin graph is part of the definitions cache, and the `NodeRegistry` is built from it, so a node a plugin contributes behaves exactly like a built-in one. A slug cannot be redefined: two contributions of one slug fail the graph compile (`PLUGIN_DUPLICATE_CONTRIBUTION node`).
 
 ## Where it plugs in
 

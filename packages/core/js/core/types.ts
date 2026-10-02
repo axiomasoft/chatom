@@ -290,6 +290,10 @@ export interface MessageExtension {
   fallbackText: string | null;
   /** The resolved instance state (node snapshot with any child-row state merged over). */
   data: Record<string, unknown>;
+  /** `unknown` when the node is opaque (its plugin is gone or older than the data); show `fallbackText`. Absent on older servers. */
+  status?: "ok" | "unknown";
+  /** Why a node is `unknown`: `unregistered`, `future_version`, `invalid_version` or `upgrade_failed`. */
+  reason?: "unregistered" | "future_version" | "invalid_version" | "upgrade_failed" | null;
 }
 
 /** Mirror of `MessageResource`. */

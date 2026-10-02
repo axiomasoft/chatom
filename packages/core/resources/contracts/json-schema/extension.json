@@ -9,7 +9,9 @@
     "version",
     "instanceId",
     "fallbackText",
-    "data"
+    "data",
+    "status",
+    "reason"
   ],
   "properties": {
     "type": {
@@ -29,6 +31,26 @@
     },
     "data": {
       "type": "object"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "unknown"
+      ]
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "unregistered",
+        "future_version",
+        "invalid_version",
+        "upgrade_failed",
+        null
+      ]
     }
   }
 }

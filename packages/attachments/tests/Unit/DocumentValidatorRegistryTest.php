@@ -6,7 +6,7 @@ use Chatom\Attachments\Internal\ImagePreset;
 use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
-use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\DocumentValidator;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 
@@ -181,7 +181,7 @@ it('degrades to shape-only when constructed without a registry (unbound path)', 
 it('degrades to shape-only when handed an EMPTY registry', function (): void {
     // An empty registry is also treated as "no registry context" (isEmpty) — the
     // slug allowlist is skipped, shape-only check stands.
-    (new DocumentValidator(nodes: new ExtensionRegistry, limits: app(MessageLimits::class)))->validate(registryDocOf([
+    (new DocumentValidator(nodes: new NodeRegistry, limits: app(MessageLimits::class)))->validate(registryDocOf([
         [
             'type' => 'extension',
             'attrs' => [

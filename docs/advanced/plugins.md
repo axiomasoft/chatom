@@ -89,6 +89,7 @@ Every argument is a class name, a scalar or a readonly value object, so the grap
 | `outboxConsumer(string $consumer)` | an `OutboxConsumer` |
 | `messageContributor(string $contributor)` | a `MessageContributor` (send rules, payloads, eager loads, wire fields) |
 | `spaceEntity(string $key, string $tableSuffix, string $model)` | a default space entity model (`chatom.models.<key>` wins) scaffolded by `chatom:make-space` |
+| `node(NodeDefinition $node)` | a versioned document node (below) |
 | `eventFamily(EventFamily $family)` | an event family |
 | `telemetryLabels(string $label, string ...$values)` | allowed values of a telemetry label |
 
@@ -134,6 +135,57 @@ keeps the core fallback of `chatom.drivers.<type>`.
 feature get `defaultEnabled`; a `CapabilityEvaluator` decides the state, otherwise the capability is enabled while
 the space feature is on. `Capabilities::enabled()` and stage `requires()` accept core `Capability` cases and plugin ids.
 
+### Nodes
+
+A document node is a versioned contribution: the `attrs` of an `extension` node in a message document carry the slug
+(`ext`), the `version` the data was written at and the `data` itself. The `chatom.nodes` config key no longer exists —
+an application declares its own nodes with its own plugin, like any other package.
+
+```php
+use Chatom\Documents\NodeDefinition;
+
+$registrar->node(
+    NodeDefinition::make('acme.badge')
+        ->version(2)
+        ->codec(BadgeCodec::class)
+        ->upgraders(BadgeV1ToV2::class),
+);
+```
+
+| `NodeDefinition` | Meaning |
+| --- | --- |
+| `make(string $slug)` | `vendor.kind`, unique across core and every enabled plugin |
+| `version(int $version)` | the current version, at least 1 |
+| `codec(string $codec)` | a `NodeCodec`: `decode(array $data): MessageNodePayload` and `encode()`; `decode` throws `NodePayloadException` (reason, path). None: the node carries no typed payload |
+| `upgraders(string ...$upgraders)` | one `NodeUpgrader` per past version, in order (v1→v2, v2→v3 …) |
+| `kind(NodeKind $kind)` | `Block` (its own line, default) or `Inline` |
+| `storage(NodeStorage $storage, ?string $stateModel, ?string $schemaComponent)` | `Inline` (default), `External` (data stored elsewhere, e.g. an attachment) or `ChildState`, which also names the typed child model and the **id** of the plugin's schema component that creates its table |
+| `reference(ReferencePolicy $policy)` | `Snapshot` (default), `Reference` or `Both` |
+| `interactive(string $handler)` | an `ExtensionHandler` owns the node's actions |
+
+Codecs and upgraders are created with `new`: no container, no constructor arguments, and pure functions of their
+input, because the same upgrade chain runs lazily on read, on edit and in `chatom:nodes:upgrade`. A `NodeUpgrader`
+upgrades the data of version `from()` to `from() + 1`.
+
+**Versions and unknown nodes.** The policy is deterministic; only the stored data of a node is ever rewritten.
+
+| The stored node is | Send | Edit | Read |
+| --- | --- | --- | --- |
+| known, current version | accepted after `decode` and the payload rules | the same | as stored (`status: ok`) |
+| known, older version | rejected, `extension_version_outdated` (send the current one) | upgraded through the chain, validated at the current version and **persisted upgraded** | upgraded in the view only, the database is not touched (`status: ok`) |
+| known, newer version | rejected, `extension_version_unsupported` | rejected, `extension_version_unsupported` | opaque (`status: unknown`, `reason: future_version`) |
+| unknown or disabled slug | rejected, `extension_not_registered` | accepted only unchanged: the stored document carried a node with the same `instanceId` and identical attrs (key order aside); otherwise `extension_unknown_modified` | opaque (`status: unknown`, `reason: unregistered`): attrs and `fallbackText` are returned as stored |
+
+An upgrade chain rewrites the node `data` only, never the rows of a `ChildState` node; therefore a `ChildState` node stays at
+version 1 without upgraders (`NODE_CHILD_STATE`). An action is routed only to a node shown as `status: ok`: an opaque node
+accepts none (`extension_not_interactive`).
+
+A node that cannot be upgraded (an upgrader throws) is shown as `status: unknown`, `reason: upgrade_failed`, and an
+edit that carries it is rejected as `extension_payload_invalid`. A node is never dropped or rewritten because its
+plugin is disabled or older than the data.
+
+`chatom:nodes:upgrade` makes the stored data current eagerly — see [Commands](../reference/commands#chatom-nodes-upgrade).
+
 ## Disabling plugins
 
 ```php
@@ -173,10 +225,13 @@ each line starts with its code and names the plugin ids involved. A malformed cl
 | `PLUGIN_REQUIRES_DISABLED` | a required plugin is disabled |
 | `PLUGIN_CYCLE` | a cycle over requires and present optional edges |
 | `PLUGIN_DATABASE` | a space connection driver is outside the plugin's databases |
-| `PLUGIN_DUPLICATE_CONTRIBUTION` | one key from two plugins (stage, operation, channel type, capability, driver, default driver, schema component, config section, event family, space entity, command) |
+| `PLUGIN_DUPLICATE_CONTRIBUTION` | one key from two plugins (stage, operation, channel type, capability, driver, default driver, schema component, config section, event family, space entity, command, node) |
 | `PLUGIN_FOREIGN_NAMESPACE` | a contributed class outside the plugin namespace root and not core SPI |
 | `PLUGIN_FOREIGN_OPERATION` | an operation id outside the plugin's segment |
-| `PLUGIN_INVALID_CONTRIBUTION` | a contribution of the wrong type |
+| `PLUGIN_INVALID_CONTRIBUTION` | a contribution of the wrong type, or a node with a malformed slug, a version below 1 or an unusable codec |
+| `NODE_UPGRADE_CHAIN` | a node's upgraders do not cover exactly 1 … version-1, one step each in order, or one is not an instantiable `NodeUpgrader` |
+| `NODE_CHILD_STATE` | `ChildState` without a state model or the id of a schema component of the same plugin, `ChildState` above version 1 or with upgraders, or another storage that declares a model or component |
+| `NODE_HANDLER` | a node handler that is not an `ExtensionHandler` |
 
 ## Companions not yet moved to a plugin
 

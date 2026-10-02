@@ -30,8 +30,8 @@ abstract class TestCase extends PackageTestCase
     /**
      * The test app boots EXACTLY like a real consumer that installed both the core
      * package and the axiomasoft/chatom-poll companion: ChatomServiceProvider wires the domain,
-     * PollServiceProvider then PUSHES the chatom.poll definition into chatom.nodes
-     * (before the ExtensionRegistry singleton lazily hydrates from config) and
+     * PollServiceProvider then declares the chatom.poll node through the legacy bridge
+     * (before the plugin graph compiles into the NodeRegistry) and
      * loadMigrationsFrom() its two migrations, so RefreshDatabase applies
      * chatom_poll_extensions + chatom_poll_votes alongside core's default-space schema.
      *
@@ -40,7 +40,7 @@ abstract class TestCase extends PackageTestCase
      * suites: it only adds the chatom.poll slug to the registry (no core test asserts
      * an exact registry size) and two extra tables (no core test asserts an exact
      * table count). Provider order matters — PollServiceProvider must register so its
-     * register() runs before anything resolves ExtensionRegistry; Testbench registers
+     * register() runs before anything resolves the RuntimeDefinitions; Testbench registers
      * both before the first boot, so this declared order is the only requirement.
      *
      * ForumServiceProvider joins on the same terms on the channel-type axis: its
@@ -51,7 +51,7 @@ abstract class TestCase extends PackageTestCase
      * core test asserts an exact channel-type count) and no tables yet.
      *
      * VoiceMessageServiceProvider joins on the extension axis like PollServiceProvider: its
-     * register() PUSHES the chatom.voice-message definition onto chatom.nodes and binds
+     * register() declares the chatom.voice-message node through the legacy bridge and binds
      * a real AttachmentProbe (FfprobeAttachmentProbe) over core's Null default. It
      * ships no migration; suites that upload voice re-bind FakeAttachmentProbe so no
      * ffprobe binary is needed.

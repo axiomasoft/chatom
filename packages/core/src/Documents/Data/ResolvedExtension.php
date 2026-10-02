@@ -23,6 +23,8 @@ final readonly class ResolvedExtension
     /**
      * @param  array<string, mixed>  $data  the resolved instance state (node snapshot
      *                                      with any child-row state merged over it)
+     * @param  string  $status  `ok`, or `unknown` when the node is opaque: stored as is, to be shown by its fallbackText
+     * @param  string|null  $reason  why it is unknown: `unregistered`, `future_version`, `invalid_version` or `upgrade_failed`
      */
     public function __construct(
         public string $type,
@@ -30,6 +32,8 @@ final readonly class ResolvedExtension
         public string $instanceId,
         public ?string $fallbackText,
         public array $data,
+        public string $status = 'ok',
+        public ?string $reason = null,
     ) {}
 
     /**
@@ -43,6 +47,8 @@ final readonly class ResolvedExtension
             'instanceId' => $this->instanceId,
             'fallbackText' => $this->fallbackText,
             'data' => $this->data,
+            'status' => $this->status,
+            'reason' => $this->reason,
         ];
     }
 }

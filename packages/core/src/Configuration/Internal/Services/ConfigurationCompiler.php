@@ -15,7 +15,7 @@ use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Settings\ActorSettings;
 use Chatom\Configuration\Internal\Settings\SpaceProviders;
-use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Operations\Internal\Pipeline\CoreOperations;
 use Chatom\Operations\Internal\Pipeline\OperationChain;
 use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
@@ -55,7 +55,7 @@ final class ConfigurationCompiler
         $ids = $sections->get(IdStrategySettings::class);
         $providers = $sections->get(SpaceProviders::class);
         $channelTypes = $sections->get(ChannelTypeRegistry::class);
-        $nodes = $sections->get(ExtensionRegistry::class);
+        $nodes = NodeRegistry::fromGraph($plugins);
         $spaces = self::compileSpaces(
             providers: $providers,
             storage: $storage,

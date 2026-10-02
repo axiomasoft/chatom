@@ -9,9 +9,11 @@ use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Configuration\Testing\ChatomConfig;
-use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\Data\MessageDocument;
-use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Enums\NodeKind;
+use Chatom\Documents\Enums\NodeStorage;
+use Chatom\Documents\Enums\ReferencePolicy;
+use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\DocumentValidator;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -27,12 +29,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 
 /**
- * Pins the config-path registration of the chatom.voice-message definition (voice slice 1):
- * VoiceMessageServiceProvider PUSHES its scalar/FQCN config block into chatom.nodes in
- * register(), and the lazily-built ExtensionRegistry hydrates it via
- * extensionTypeFixture — so the slug resolves from the registry EXACTLY
- * like the built-in chatom.image (render-only, storage:attachment, no child table),
- * WITHOUT clobbering the in-core presets.
+ * Pins the registration of the chatom.voice-message node (voice-message slice 1): VoiceMessageServiceProvider declares its
+ * scalar/FQCN definition through the legacy bridge, and the plugin graph builds the NodeRegistry from it — so the slug
+ * resolves from the registry EXACTLY like the built-in chatom.image (render-only, storage:attachment, no child table),
+ * next to the in-core built-ins.
  *
  * It then proves the document write path accepts a chatom.voice-message BLOCK node: the
  * DocumentValidator validates it, and MessageService persists a message carrying the
@@ -114,73 +114,41 @@ function voiceService(): MessageService
 }
 
 // ===========================================================================
-// 1. registry resolution — the slug hydrates from the config path
+// 1. registry resolution — the slug comes from the plugin graph
 // ===========================================================================
 
-it('resolves the chatom.voice-message definition from the registry via the config path', function (): void {
-    $registry = app(ExtensionRegistry::class);
+it('resolves the chatom.voice-message definition from the node registry', function (): void {
+    $registry = app(NodeRegistry::class);
 
     expect($registry->has('chatom.voice-message'))->toBeTrue();
 
     $definition = $registry->get('chatom.voice-message');
 
-    // The hydrated definition is the render-only, attachment-backed, snapshot-policy
-    // block the package declared — the audio analogue of chatom.image.
-    expect($definition)->toBeInstanceOf(ExtensionTypeDefinition::class)
-        ->and($definition->slug)->toBe('chatom.voice-message')
-        ->and($definition->interactive)->toBeFalse()
-        ->and($definition->payload)->toBe(VoiceMessageData::class)
+    // The render-only, attachment-backed, snapshot-policy node the package declared — the audio analogue of
+    // chatom.image.
+    expect($definition->slug)->toBe('chatom.voice-message')
+        ->and($definition->isInteractive())->toBeFalse()
+        ->and($registry->decode($definition, ['attachmentIndex' => 0]))->toBeInstanceOf(VoiceMessageData::class)
         ->and($definition->handler)->toBeNull()
-        ->and($definition->model)->toBeNull()
-        ->and($definition->storage)->toBe(ExtensionTypeDefinition::STORAGE_ATTACHMENT)
-        ->and($definition->referencePolicy)->toBe(ExtensionTypeDefinition::POLICY_SNAPSHOT)
-        ->and($definition->nodeKind)->toBe(ExtensionTypeDefinition::NODE_BLOCK);
+        ->and($definition->stateModel)->toBeNull()
+        ->and($definition->storage)->toBe(NodeStorage::External)
+        ->and($definition->reference)->toBe(ReferencePolicy::Snapshot)
+        ->and($definition->kind)->toBe(NodeKind::Block);
 });
 
 it('shapes chatom.voice-message as a render-only attachment-backed kind using no child table', function (): void {
-    $definition = app(ExtensionRegistry::class)->get('chatom.voice-message');
+    $registry = app(NodeRegistry::class);
+    $definition = $registry->get('chatom.voice-message');
 
-    expect($definition->hasPayload())->toBeTrue()
-        ->and($definition->usesChildTable())->toBeFalse();
+    expect($registry->hasPayload($definition))->toBeTrue()
+        ->and($definition->usesChildState())->toBeFalse();
 });
 
-it('pushes the voice definition into chatom.nodes config without clobbering presets', function (): void {
-    // The provider PUSHED chatom.voice-message into the config map (the cache-safe path). The
-    // slug contains a dot, so it is a LITERAL array key — read it directly, not via
-    // config() dot-notation traversal.
-    $nodes = config('chatom.nodes');
-
-    expect($nodes)->toHaveKey('chatom.voice-message')
-        ->and($nodes['chatom.voice-message'])->toBe(VoiceMessageServiceProvider::definition());
-
-    // Config layering is preserved: the two in-core render-only presets still resolve.
-    $registry = app(ExtensionRegistry::class);
+it('keeps the in-core built-ins next to the voice-message node', function (): void {
+    $registry = app(NodeRegistry::class);
 
     expect($registry->has('chatom.image'))->toBeTrue()
         ->and($registry->has('chatom.link-card'))->toBeTrue();
-});
-
-it('lets a host app pre-declaring chatom.voice-message win over the package default', function (): void {
-    // An app that declares chatom.voice-message in its OWN config keeps its block — the
-    // provider skips the push when the slug is already present (explicit override wins).
-    $override = [
-        'version' => 9,
-        'payload' => VoiceMessageData::class,
-        'interactive' => false,
-        'storage' => ExtensionTypeDefinition::STORAGE_ATTACHMENT,
-        'reference_policy' => ExtensionTypeDefinition::POLICY_SNAPSHOT,
-        'node_kind' => ExtensionTypeDefinition::NODE_BLOCK,
-    ];
-
-    ChatomConfig::set('chatom.nodes', ['chatom.voice-message' => $override]);
-
-    // Re-run the provider's registration against the now-populated config map.
-    (new VoiceMessageServiceProvider(app()))->register();
-
-    $nodes = config('chatom.nodes');
-
-    expect($nodes['chatom.voice-message'])->toBe($override)
-        ->and($nodes['chatom.voice-message']['version'])->toBe(9);
 });
 
 // ===========================================================================
@@ -188,7 +156,7 @@ it('lets a host app pre-declaring chatom.voice-message win over the package defa
 // ===========================================================================
 
 it('accepts a chatom.voice-message block node through the registry-aware DocumentValidator', function (): void {
-    $validator = new DocumentValidator(nodes: app(ExtensionRegistry::class), limits: app(MessageLimits::class));
+    $validator = new DocumentValidator(nodes: app(NodeRegistry::class), limits: app(MessageLimits::class));
 
     $document = MessageDocument::fromArray([
         'type' => 'doc',
@@ -213,7 +181,7 @@ it('accepts a chatom.voice-message block node through the registry-aware Documen
 });
 
 it('rejects a chatom.voice-message node whose attachmentIndex is negative', function (): void {
-    $validator = new DocumentValidator(nodes: app(ExtensionRegistry::class), limits: app(MessageLimits::class));
+    $validator = new DocumentValidator(nodes: app(NodeRegistry::class), limits: app(MessageLimits::class));
 
     $document = MessageDocument::fromArray([
         'type' => 'doc',

@@ -20,7 +20,7 @@ composer require axiomasoft/chatom-voice-message
 
 The `Chatom\VoiceMessage\VoiceMessageServiceProvider` is auto-discovered. On `register()` it:
 
-1. **Registers the `chatom.voice-message` extension-node** by pushing its definition onto `chatom.nodes` — config-cache safe, hydrated by `ExtensionTypeDefinition::fromArray` exactly like any consumer-declared extension. This is what makes the document allowlist accept a `chatom.voice-message` node. A host app that pre-declares `chatom.voice-message` in its own config **wins**.
+1. **Registers the `chatom.voice-message` extension-node** by declaring its definition — config-cache safe; the plugin graph turns it into a `NodeDefinition` exactly like a node a plugin contributes with `PluginRegistrar::node()`. This is what makes the document allowlist accept a `chatom.voice-message` node.
 2. **Binds the real probe** — `FfprobeAttachmentProbe` over core's `NullAttachmentProbe` default, so a voice upload gains a measured `duration_ms`.
 
 ::: tip ffmpeg / ffprobe on the host
@@ -36,7 +36,7 @@ The kind is declared in `VoiceMessageServiceProvider::definition()` — scalars 
 | `version` | `1` | |
 | `payload` | `VoiceMessageData::class` | validates the node's `attachmentIndex` |
 | `interactive` | `false` | render-only — no handler, no action round-trip |
-| `storage` | `attachment` (`STORAGE_ATTACHMENT`) | the node points at an existing attachment; carries no state of its own |
+| `storage` | `external` (`NodeStorage::External`) | the node points at an existing attachment; carries no state of its own |
 | `reference_policy` | `snapshot` | a self-contained node in the document |
 | `node_kind` | `block` | its own line |
 

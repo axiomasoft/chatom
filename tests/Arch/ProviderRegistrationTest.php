@@ -21,7 +21,7 @@ uses(TestCase::class);
 
 it('registers each package publish group commands sections and optimize hooks', function (): void {
     $providers = [
-        ChatomServiceProvider::class => ['core', ['config'], 'Chatom\\Configuration\\Internal\\Sections\\', ['Unsafe', 'Route', 'Actors', 'Storage', 'Ids', 'Drivers', 'Presence', 'Pagination', 'ExtraData', 'Migrations', 'Spaces', 'Messages', 'ContentFilters', 'ChannelTypes', 'Nodes', 'Operations', 'Plugins']],
+        ChatomServiceProvider::class => ['core', ['config'], 'Chatom\\Configuration\\Internal\\Sections\\', ['Unsafe', 'Route', 'Actors', 'Storage', 'Ids', 'Drivers', 'Presence', 'Pagination', 'ExtraData', 'Migrations', 'Spaces', 'Messages', 'ContentFilters', 'ChannelTypes', 'Operations', 'Plugins']],
         AttachmentsServiceProvider::class => ['attachments', ['config'], 'Chatom\\Attachments\\Internal\\Sections\\', ['Attachments', 'AttachmentStorage']],
         WebhooksServiceProvider::class => ['webhooks', ['config'], 'Chatom\\Webhooks\\Internal\\Sections\\', ['Webhooks', 'WebhookStorage']],
         VoiceMessageServiceProvider::class => ['voice-message', ['config'], 'Chatom\\VoiceMessage\\Internal\\Sections\\', ['VoiceProbe', 'VoiceWaveform']],
@@ -66,7 +66,7 @@ it('registers each package publish group commands sections and optimize hooks', 
     expect($commands)->toBe([
         'chatom:attachments:sweep', 'chatom:clear', 'chatom:doctor',
         'chatom:forum:rerank', 'chatom:install', 'chatom:make-extension', 'chatom:make-space',
-        'chatom:optimize', 'chatom:pipelines', 'chatom:prune', 'chatom:redrive', 'chatom:relay', 'chatom:repair',
+        'chatom:nodes:upgrade', 'chatom:optimize', 'chatom:pipelines', 'chatom:prune', 'chatom:redrive', 'chatom:relay', 'chatom:repair',
         'chatom:restore-rehearse', 'chatom:schema:doctor', 'chatom:schema:repair', 'chatom:schema:status', 'chatom:schema:sync',
         'chatom:schema:uninstall',
     ]);

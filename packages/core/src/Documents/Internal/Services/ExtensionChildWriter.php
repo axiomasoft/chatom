@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Internal\Services;
 
-use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\Data\MessageDocument;
-use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Enums\ReferencePolicy;
+use Chatom\Documents\Internal\NodeRegistry;
+use Chatom\Documents\NodeDefinition;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Database\Eloquent\Model;
@@ -32,7 +33,7 @@ use Illuminate\Database\Eloquent\Model;
 final readonly class ExtensionChildWriter
 {
     public function __construct(
-        private ExtensionRegistry $nodes,
+        private NodeRegistry $nodes,
     ) {}
 
     /**
@@ -50,7 +51,7 @@ final readonly class ExtensionChildWriter
         foreach ($document->extensionNodes() as $attrs) {
             $definition = $this->statefulDefinition(attrs: $attrs);
 
-            if (! $definition instanceof ExtensionTypeDefinition) {
+            if (! $definition instanceof NodeDefinition) {
                 continue;
             }
 
@@ -68,7 +69,7 @@ final readonly class ExtensionChildWriter
                 space: $space,
             );
 
-            $kept[$definition->model.':'.$instanceId] = $instanceId;
+            $kept[$definition->stateModel.':'.$instanceId] = $instanceId;
         }
 
         return array_values($kept);
@@ -103,7 +104,7 @@ final readonly class ExtensionChildWriter
      *
      * @param  array<string, mixed>  $attrs
      */
-    private function statefulDefinition(array $attrs): ?ExtensionTypeDefinition
+    private function statefulDefinition(array $attrs): ?NodeDefinition
     {
         $slug = $attrs['ext'] ?? null;
 
@@ -113,7 +114,7 @@ final readonly class ExtensionChildWriter
 
         $definition = $this->nodes->get($slug);
 
-        return $definition->usesChildTable() ? $definition : null;
+        return $definition->usesChildState() ? $definition : null;
     }
 
     /**
@@ -131,7 +132,7 @@ final readonly class ExtensionChildWriter
      * @param  array<string, mixed>  $attrs
      */
     private function writeRow(
-        ExtensionTypeDefinition $definition,
+        NodeDefinition $definition,
         array $attrs,
         string $instanceId,
         string $messageId,
@@ -181,9 +182,9 @@ final readonly class ExtensionChildWriter
      * @param  array<string, mixed>  $attrs
      * @return array<string, mixed>
      */
-    private function snapshotData(array $attrs, ExtensionTypeDefinition $definition): array
+    private function snapshotData(array $attrs, NodeDefinition $definition): array
     {
-        if ($definition->referencePolicy === ExtensionTypeDefinition::POLICY_REFERENCE) {
+        if ($definition->reference === ReferencePolicy::Reference) {
             return [];
         }
 
@@ -198,9 +199,9 @@ final readonly class ExtensionChildWriter
      * @param  array<string, mixed>  $attrs
      * @return array<string, string|null>
      */
-    private function sourcePointer(array $attrs, ExtensionTypeDefinition $definition): array
+    private function sourcePointer(array $attrs, NodeDefinition $definition): array
     {
-        if ($definition->referencePolicy === ExtensionTypeDefinition::POLICY_SNAPSHOT) {
+        if ($definition->reference === ReferencePolicy::Snapshot) {
             return ['source_type' => null, 'source_id' => null];
         }
 
@@ -220,7 +221,7 @@ final readonly class ExtensionChildWriter
      *
      * @param  array<string, mixed>  $attrs
      */
-    private function version(array $attrs, ExtensionTypeDefinition $definition): int
+    private function version(array $attrs, NodeDefinition $definition): int
     {
         return is_int($attrs['version'] ?? null) ? $attrs['version'] : $definition->version;
     }
@@ -249,9 +250,9 @@ final readonly class ExtensionChildWriter
         $models = [];
 
         foreach ($this->nodes->all() as $definition) {
-            if ($definition->usesChildTable() && $definition->model !== null) {
+            if ($definition->usesChildState() && $definition->stateModel !== null) {
                 /** @var class-string<Model> $model */
-                $model = $definition->model;
+                $model = $definition->stateModel;
                 $models[$model] = $model;
             }
         }
@@ -261,15 +262,15 @@ final readonly class ExtensionChildWriter
 
     /**
      * A fresh instance of the kind's typed child Eloquent model (guaranteed non-null
-     * by ExtensionTypeDefinition::guard for a child_table kind). A prefixed space
+     * by NodeDefinition::guard for a child_table kind). A prefixed space
      * supplies its own per-space child subclass through that space's `nodes`
      * config block, so resolving the class from the definition keeps the write
      * space-aware without a hardcoded table name.
      */
-    private function childModel(ExtensionTypeDefinition $definition, string $space): Model
+    private function childModel(NodeDefinition $definition, string $space): Model
     {
         /** @var class-string<Model> $class */
-        $class = $definition->model;
+        $class = $definition->stateModel;
 
         return method_exists($class, 'forSpace') ? $class::forSpace(app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space)) : new $class;
     }

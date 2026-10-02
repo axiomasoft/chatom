@@ -6,6 +6,8 @@ namespace Chatom\Plugins\Internal;
 
 use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Channels\Data\ChannelTypeDefinition;
+use Chatom\Documents\Contracts\MessageNodePayload;
+use Chatom\Documents\NodeDefinition;
 use Chatom\Events\EventFamily;
 use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\StageDefinition;
@@ -47,6 +49,10 @@ final readonly class CompiledPluginGraph
      * @param  array<string, class-string>  $models  default `chatom.models` of plugin space entities (host config wins)
      * @param  list<EventFamily>  $eventFamilies
      * @param  array<string, list<string>>  $telemetryLabels
+     * @param  array<string, NodeDefinition>  $nodes  slug => definition, core nodes first
+     * @param  array<string, string>  $nodeOwners  slug => plugin id ('core' for built-in nodes)
+     * @param  array<class-string, string>  $schemaOwners  schema component class => plugin id of the enabled plugins
+     * @param  array<string, class-string<MessageNodePayload>>  $nodePayloads  payload classes of LegacyBridge nodes (removed with the bridge in PLAN3.P08.5)
      */
     public function __construct(
         public string $key = '',
@@ -77,6 +83,10 @@ final readonly class CompiledPluginGraph
         public array $models = [],
         public array $eventFamilies = [],
         public array $telemetryLabels = [],
+        public array $nodes = [],
+        public array $nodePayloads = [],
+        public array $nodeOwners = [],
+        public array $schemaOwners = [],
     ) {}
 
     /** @return list<string> capability ids contributed by the enabled plugins */

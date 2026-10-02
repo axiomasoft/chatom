@@ -531,12 +531,14 @@ Properties:
 - `readonly array $data`
 - `readonly ?string $fallbackText`
 - `readonly string $instanceId`
+- `readonly ?string $reason`
+- `readonly string $status`
 - `readonly string $type`
 - `readonly int $version`
 
 Methods:
 
-- `__construct(string $type, int $version, string $instanceId, ?string $fallbackText, array $data)`
+- `__construct(string $type, int $version, string $instanceId, ?string $fallbackText, array $data, string $status = 'ok', ?string $reason = null)`
 - `toArray(): array`
 
 ### `Chatom\Documents\Events\ExtensionUpdated` <Badge text="since 1.0" />
@@ -2275,6 +2277,24 @@ Methods:
 - `rules(): array`
 - `toArray(): array`
 
+### `Chatom\Documents\Contracts\NodeCodec` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `decode(array $data): \Chatom\Documents\Contracts\MessageNodePayload`
+- `encode(\Chatom\Documents\Contracts\MessageNodePayload $payload): array`
+
+### `Chatom\Documents\Contracts\NodeUpgrader` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `from(): int`
+- `upgrade(array $data): array`
+
 ### `Chatom\Documents\Contracts\ProjectsActionState` <Badge text="since 1.0" />
 
 interface
@@ -3019,7 +3039,7 @@ Extends `Illuminate\Support\ServiceProvider`.
 
 Constants:
 
-- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\RouteSection', 'Chatom\Configuration\Internal\Sections\ActorsSection', 'Chatom\Configuration\Internal\Sections\StorageSection', 'Chatom\Configuration\Internal\Sections\IdsSection', 'Chatom\Configuration\Internal\Sections\DriversSection', 'Chatom\Configuration\Internal\Sections\PresenceSection', 'Chatom\Configuration\Internal\Sections\PaginationSection', 'Chatom\Configuration\Internal\Sections\ExtraDataSection', 'Chatom\Configuration\Internal\Sections\MigrationsSection', 'Chatom\Configuration\Internal\Sections\SpacesSection', 'Chatom\Configuration\Internal\Sections\MessagesSection', 'Chatom\Configuration\Internal\Sections\ContentFiltersSection', 'Chatom\Configuration\Internal\Sections\ChannelTypesSection', 'Chatom\Configuration\Internal\Sections\NodesSection', 'Chatom\Configuration\Internal\Sections\OperationsSection', 'Chatom\Configuration\Internal\Sections\PluginsSection']`
+- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\RouteSection', 'Chatom\Configuration\Internal\Sections\ActorsSection', 'Chatom\Configuration\Internal\Sections\StorageSection', 'Chatom\Configuration\Internal\Sections\IdsSection', 'Chatom\Configuration\Internal\Sections\DriversSection', 'Chatom\Configuration\Internal\Sections\PresenceSection', 'Chatom\Configuration\Internal\Sections\PaginationSection', 'Chatom\Configuration\Internal\Sections\ExtraDataSection', 'Chatom\Configuration\Internal\Sections\MigrationsSection', 'Chatom\Configuration\Internal\Sections\SpacesSection', 'Chatom\Configuration\Internal\Sections\MessagesSection', 'Chatom\Configuration\Internal\Sections\ContentFiltersSection', 'Chatom\Configuration\Internal\Sections\ChannelTypesSection', 'Chatom\Configuration\Internal\Sections\OperationsSection', 'Chatom\Configuration\Internal\Sections\PluginsSection']`
 
 Methods:
 
@@ -3209,44 +3229,6 @@ Methods:
 - `__construct(bool $ok, array $findings, array $slices, string $space, string $generatedAt)`
 - `toArray(): array`
 
-### `Chatom\Documents\Data\ExtensionTypeDefinition` <Badge text="since 1.0" />
-
-final readonly class
-
-Constants:
-
-- `const NODE_BLOCK = 'block'`
-- `const NODE_INLINE = 'inline'`
-- `const NODE_KINDS = ['block', 'inline']`
-- `const POLICY_BOTH = 'both'`
-- `const POLICY_REFERENCE = 'reference'`
-- `const POLICY_SNAPSHOT = 'snapshot'`
-- `const REFERENCE_POLICIES = ['snapshot', 'reference', 'both']`
-- `const STORAGES = ['child_table', 'inline', 'attachment']`
-- `const STORAGE_ATTACHMENT = 'attachment'`
-- `const STORAGE_CHILD_TABLE = 'child_table'`
-- `const STORAGE_INLINE = 'inline'`
-
-Properties:
-
-- `readonly ?string $handler`
-- `readonly bool $interactive`
-- `readonly ?string $model`
-- `readonly string $nodeKind`
-- `readonly ?string $payload`
-- `readonly string $referencePolicy`
-- `readonly string $slug`
-- `readonly string $storage`
-- `readonly int $version`
-
-Methods:
-
-- `__construct(string $slug, int $version = 1, ?string $payload = null, bool $interactive = false, string $storage = self::STORAGE_INLINE, string $referencePolicy = self::POLICY_SNAPSHOT, ?string $handler = null, string $nodeKind = self::NODE_BLOCK, ?string $model = null)`
-- `static fromReader(\Chatom\Configuration\Contracts\ConfigReader $config, string $defaultSlug = ''): \self`
-- `hasPayload(): bool`
-- `usesChildTable(): bool`
-- `with(?string $slug = null, ?int $version = null, ?string $payload = null, ?bool $interactive = null, ?string $storage = null, ?string $referencePolicy = null, ?string $handler = null, ?string $nodeKind = null, ?string $model = null): \self`
-
 ### `Chatom\Documents\Data\LinkCardData` <Badge text="since 1.0" />
 
 final readonly class
@@ -3267,18 +3249,83 @@ Methods:
 - `rules(): array`
 - `toArray(): array`
 
-### `Chatom\Documents\ExtensionRegistry` <Badge text="since 1.0" />
+### `Chatom\Documents\Enums\NodeKind` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Block = 'block'`
+- `Inline = 'inline'`
+
+### `Chatom\Documents\Enums\NodeStorage` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Inline = 'inline'`
+- `ChildState = 'child_state'`
+- `External = 'external'`
+
+### `Chatom\Documents\Enums\ReferencePolicy` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `Snapshot = 'snapshot'`
+- `Reference = 'reference'`
+- `Both = 'both'`
+
+### `Chatom\Documents\Exceptions\NodePayloadException` <Badge text="since 1.0" />
 
 final class
 
+Extends `InvalidArgumentException`.
+
+Implements `Stringable`, `Throwable`.
+
+Properties:
+
+- `readonly string $path`
+- `readonly string $reason`
+
 Methods:
 
-- `__construct(array $types = [])`
-- `all(): array`
-- `get(string $slug): \Chatom\Documents\Data\ExtensionTypeDefinition`
-- `has(string $slug): bool`
-- `isEmpty(): bool`
-- `static withPresets(array $types): \self`
+- `__construct(string $reason, string $path = '', string $message = '')`
+
+### `Chatom\Documents\NodeDefinition` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly ?string $codec`
+- `readonly ?string $handler`
+- `readonly \Chatom\Documents\Enums\NodeKind $kind`
+- `readonly \Chatom\Documents\Enums\ReferencePolicy $reference`
+- `readonly ?string $schemaComponent`
+- `readonly string $slug`
+- `readonly ?string $stateModel`
+- `readonly \Chatom\Documents\Enums\NodeStorage $storage`
+- `readonly array $upgraders`
+- `readonly int $version`
+
+Methods:
+
+- `__construct(string $slug, int $version = 1, ?string $codec = null, array $upgraders = [], \Chatom\Documents\Enums\NodeKind $kind = Chatom\Documents\Enums\NodeKind::Block, \Chatom\Documents\Enums\NodeStorage $storage = Chatom\Documents\Enums\NodeStorage::Inline, \Chatom\Documents\Enums\ReferencePolicy $reference = Chatom\Documents\Enums\ReferencePolicy::Snapshot, ?string $handler = null, ?string $stateModel = null, ?string $schemaComponent = null)`
+- `codec(string $codec): \self`
+- `hasCodec(): bool`
+- `interactive(string $handler): \self`
+- `isInteractive(): bool`
+- `kind(\Chatom\Documents\Enums\NodeKind $kind): \self`
+- `static make(string $slug): \self`
+- `reference(\Chatom\Documents\Enums\ReferencePolicy $policy): \self`
+- `storage(\Chatom\Documents\Enums\NodeStorage $storage, ?string $stateModel = null, ?string $schemaComponent = null): \self`
+- `upgraders(string ...$upgraders): \self`
+- `usesChildState(): bool`
+- `version(int $version): \self`
 
 ### `Chatom\Documents\Pipeline\NodeMutation` <Badge text="since 1.0" />
 
@@ -3491,7 +3538,7 @@ final readonly class
 
 Methods:
 
-- `__construct(\Chatom\Documents\ExtensionRegistry $nodes, \Illuminate\Contracts\Container\Container $container)`
+- `__construct(\Illuminate\Contracts\Container\Container $container)`
 - `forPage(iterable $messages, \Chatom\Actors\Contracts\Actor $viewer, ?string $space = null, ?string $channelId = null): array`
 
 ### `Chatom\Notifications\Data\PushNotificationData` <Badge text="since 1.0" />
@@ -3864,6 +3911,7 @@ Methods:
 - `eventFamily(\Chatom\Events\EventFamily $family): \self`
 - `healthCheck(string $check): \self`
 - `messageContributor(string $contributor): \self`
+- `node(\Chatom\Documents\NodeDefinition $node): \self`
 - `operation(\Chatom\Operations\Pipeline\OperationDefinition $operation): \self`
 - `outboxConsumer(string $consumer): \self`
 - `pruner(string $pruner): \self`

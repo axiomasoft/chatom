@@ -9,8 +9,8 @@ use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 
 /**
- * Raised when a slug is requested from the ExtensionRegistry that was never
- * registered (neither a preset nor a config-declared definition). The write
+ * Raised when a slug is requested from the node registry that was never
+ * registered (neither built in nor contributed by an enabled plugin). The write
  * boundary maps this to a content rejection (extension_not_registered) so a
  * document may only carry registered extension slugs.
  */

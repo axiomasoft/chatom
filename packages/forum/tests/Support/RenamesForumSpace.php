@@ -7,7 +7,6 @@ namespace Chatom\Forum\Tests\Support;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
-use Chatom\Documents\ExtensionRegistry;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Testkit\SchemaFixtures;
 
@@ -41,7 +40,6 @@ final class RenamesForumSpace
         app()->forgetInstance(RuntimeDefinitions::class);
         app()->forgetInstance(SpaceRegistry::class);
         app()->forgetInstance(ChannelTypeRegistry::class);
-        app()->forgetInstance(ExtensionRegistry::class);
 
         $registry = app(SpaceRegistry::class);
 

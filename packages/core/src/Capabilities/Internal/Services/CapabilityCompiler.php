@@ -9,7 +9,7 @@ use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
-use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Illuminate\Database\Eloquent\Model;
@@ -23,7 +23,7 @@ final class CapabilityCompiler
      * @param  array<string, mixed>  $config
      * @param  list<CapabilityDefinition>  $definitions  plugin capabilities (graph)
      */
-    public static function compile(SpaceRegistry $spaces, ExtensionRegistry $nodes, array $config, array $definitions = []): CapabilityRegistry
+    public static function compile(SpaceRegistry $spaces, NodeRegistry $nodes, array $config, array $definitions = []): CapabilityRegistry
     {
         $compiled = [];
 
@@ -50,7 +50,7 @@ final class CapabilityCompiler
     public static function forSpace(
         string $spaceId,
         Space $space,
-        ExtensionRegistry $nodes,
+        NodeRegistry $nodes,
         array $config,
         array $definitions = [],
     ): SpaceCapabilities {
@@ -141,18 +141,18 @@ final class CapabilityCompiler
             : CapabilityState::Misconfigured;
     }
 
-    private static function extensionChildStorage(ExtensionRegistry $nodes): CapabilityState
+    private static function extensionChildStorage(NodeRegistry $nodes): CapabilityState
     {
         foreach ($nodes->all() as $definition) {
-            if (! $definition->usesChildTable()) {
+            if (! $definition->usesChildState()) {
                 continue;
             }
 
-            if ($definition->model === null) {
+            if ($definition->stateModel === null) {
                 return CapabilityState::Misconfigured;
             }
 
-            if (! is_a($definition->model, Model::class, true)) {
+            if (! is_a($definition->stateModel, Model::class, true)) {
                 return CapabilityState::Misconfigured;
             }
 

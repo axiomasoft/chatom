@@ -224,57 +224,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Extension types (ADR, Part A1) — the document node allowlist
-    |--------------------------------------------------------------------------
-    | An extension is a typed custom node inside a message document. The in-core
-    | built-ins (chatom.link-card) live in typed PHP
-    | (Chatom\Documents\Internal\ExtensionPresets); this block is the OVERRIDE/EXTEND
-    | surface, hydrated on top of the presets into the ExtensionRegistry. A slug
-    | matching a preset replaces it wholesale; a new slug adds a custom kind. The
-    | registry doubles as the write-boundary allowlist: a document may only carry
-    | a registered extension slug (content_invalid:extension_not_registered).
-    |
-    | Config-cache safe: every value is a scalar or an FQCN string — no closures.
-    | Keys (per slug):
-    |   version:          int schema version of the node (default 1).
-    |   payload:          FQCN implementing Chatom\Contracts\Extensions\
-    |                     MessageNodePayload; its rules() validate the node `data`.
-    |                     Omit (null) for a payload-less node.
-    |   interactive:      bool — does the node accept a server action round-trip?
-    |                     An interactive kind REQUIRES a handler.
-    |   storage:          child_table | inline | attachment.
-    |   reference_policy: snapshot | reference | both (how a shared source is kept).
-    |   handler:          FQCN implementing Chatom\Contracts\Extensions\
-    |                     ExtensionHandler (interactive kinds only; Slice 6).
-    |   node_kind:        block | inline.
-    |   model:            FQCN of the typed child Eloquent model PersistExtensionNodeState
-    |                     writes the instance row through (REQUIRED for a
-    |                     storage:child_table kind, FORBIDDEN otherwise — its state
-    |                     rides inline in the document node). The kind's own package
-    |                     ships this model + its migration (the component baseline::
-    |                     the node schema step). Slice 4.
-    |
-    | Example — register a custom render-only inline badge and an interactive poll:
-    |
-    | 'acme.badge' => [
-    |     'version' => 1,
-    |     'payload' => \Acme\Chatom\BadgeData::class,
-    |     'storage' => 'inline',
-    |     'node_kind' => 'inline',
-    | ],
-    | 'chatom.poll' => [
-    |     'version' => 1,
-    |     'payload' => \Chatom\Poll\PollData::class,
-    |     'interactive' => true,
-    |     'storage' => 'child_table',
-    |     'handler' => \Chatom\Poll\PollHandler::class,
-    |     'model' => \Chatom\Poll\Models\Internal\PollExtension::class,
-    | ],
-    */
-    'nodes' => [],
-
-    /*
-    |--------------------------------------------------------------------------
     | Plugins
     |--------------------------------------------------------------------------
     | Installed plugins register themselves (Plugins::add). List plugin ids here

@@ -9,6 +9,7 @@ use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Diagnostics\Contracts\HealthCheck;
+use Chatom\Documents\NodeDefinition;
 use Chatom\Events\EventFamily;
 use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessagePurgeMember;
@@ -141,6 +142,12 @@ final class PluginRegistrar
     public function spaceEntity(string $key, string $tableSuffix, string $model): self
     {
         return $this->add('spaceEntities', [$key, $tableSuffix, $model]);
+    }
+
+    /** A versioned document node: its codec, upgrade chain and interaction policy (PLUGIN_DUPLICATE_CONTRIBUTION on a taken slug). */
+    public function node(NodeDefinition $node): self
+    {
+        return $this->add('nodes', $node);
     }
 
     public function eventFamily(EventFamily $family): self

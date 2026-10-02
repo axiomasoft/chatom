@@ -5,13 +5,15 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\ChatomServiceProvider;
-use Chatom\Documents\Data\ExtensionTypeDefinition;
-use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Enums\NodeStorage;
+use Chatom\Documents\Enums\ReferencePolicy;
+use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\ExtensionActionService;
+use Chatom\Documents\NodeDefinition;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptContentionException;
 use Chatom\Testkit\Internal\Providers\TestActorProvider;
-use Chatom\Testkit\Internal\Services\CounterData;
+use Chatom\Testkit\Internal\Services\CounterCodec;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\ExtensionRaceHoldHandler;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldStage;
@@ -81,19 +83,12 @@ function runExtensionActionActor(array $payload): array
     DB::statement("set lock_timeout = '15s'");
     DB::statement("set statement_timeout = '20s'");
 
-    $definition = new ExtensionTypeDefinition(
-        slug: 'test.counter',
-        version: 1,
-        payload: CounterData::class,
-        interactive: true,
-        storage: ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
-        referencePolicy: ExtensionTypeDefinition::POLICY_BOTH,
-        handler: ExtensionRaceHoldHandler::class,
-        nodeKind: ExtensionTypeDefinition::NODE_BLOCK,
-        model: CounterExtension::class,
-    );
-    $registry = app(ExtensionRegistry::class);
-    app()->instance(ExtensionRegistry::class, new ExtensionRegistry([...$registry->all(), 'test.counter' => $definition]));
+    $definition = NodeDefinition::make('test.counter')
+        ->codec(CounterCodec::class)
+        ->storage(NodeStorage::ChildState, CounterExtension::class)
+        ->reference(ReferencePolicy::Both)
+        ->interactive(ExtensionRaceHoldHandler::class);
+    app()->instance(NodeRegistry::class, app(NodeRegistry::class)->with($definition));
 
     $role = (string) $payload['role'];
     DB::select('select set_config(?, ?, false)', ['application_name', 'chatom_extension_'.$role]);

@@ -105,6 +105,7 @@ final readonly class DefinitionsLoader
             }
             $components[] = $copy;
         }
+        PluginGraphCompiler::assertNodeSchemas($graph, $components);
         $fingerprint = DefinitionsCache::fingerprint(
             $roots,
             array_map(static fn (ConfigSection $s): string => $s::class, $sections),

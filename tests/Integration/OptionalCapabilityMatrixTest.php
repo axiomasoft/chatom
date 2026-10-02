@@ -8,6 +8,7 @@ use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Diagnostics\Internal\Services\ConfigurationDiagnostics;
+use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 
@@ -17,7 +18,7 @@ function capabilityMatrixConfig(array $overlay = []): array
 }
 
 it('maps attachments to disabled, enabled, or misconfigured from compiled inputs only', function (): void {
-    $nodes = extensionsFixture(config('chatom.nodes', []));
+    $nodes = NodeRegistry::fromGraph(app(RuntimeDefinitions::class)->plugins);
 
     $disabled = CapabilityCompiler::forSpace(
         spaceId: 'd',
@@ -69,7 +70,7 @@ it('includes capability posture in the compiled digest generation', function ():
 });
 
 it('emits stable CAP-* diagnostics for disabled capabilities without I/O', function (): void {
-    $nodes = extensionsFixture(config('chatom.nodes', []));
+    $nodes = NodeRegistry::fromGraph(app(RuntimeDefinitions::class)->plugins);
     $registry = new SpaceRegistry;
     $registry = spaceRegistryFixture($registry, (new Space)->id('bare')->feature('attachments', false));
 

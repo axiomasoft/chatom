@@ -79,7 +79,7 @@ beforeEach(function (): void {
     ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
     app()->instance($resolver::class, $resolver);
 
-    ChatomConfig::set('chatom.nodes', [...config('chatom.nodes'), CounterExtensionFixture::SLUG => CounterExtensionFixture::config()]);
+    CounterExtensionFixture::register();
     CounterExtensionFixture::migrate();
     $this->spy = fixBroadcastSpy();
 });

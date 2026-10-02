@@ -5,19 +5,21 @@ declare(strict_types=1);
 namespace Chatom\Documents\Internal\Console;
 
 use Chatom\Configuration\Internal\Settings\MigrationSettings;
-use Chatom\Documents\Data\ExtensionTypeDefinition;
+use Chatom\Documents\Enums\NodeKind;
+use Chatom\Documents\Enums\NodeStorage;
+use Chatom\Documents\Enums\ReferencePolicy;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * Scaffolds a chatom EXTENSION (Part A7): the typed payload DTO, the per-engine
+ * Scaffolds a chatom EXTENSION (Part A7): the typed payload DTO and its codec, the per-engine
  * renderer, and — for a stateful kind — the typed child-table migration plus its
  * thin child model and (interactive) action handler. Mirrors MakeSpaceCommand: it
  * STUBS consumer-owned files under app/Chatom/Extensions/<Studly> and PRINTS the
- * ExtensionTypeDefinition registration snippet + next steps; it NEVER mutates the
- * published config (config-cache safe) and never auto-registers a renderer.
+ * NodeDefinition registration snippet + next steps; it NEVER edits your plugin
+ * and never auto-registers a renderer.
  *
  * The three shapes the flags select:
  *   - default (no flag)  STATEFUL, non-interactive: child table + child model, no
@@ -128,6 +130,12 @@ final class MakeExtensionCommand extends Command
             }
         }
 
+        $codec = $this->writeCodec(namespace: $namespace, directory: $directory, studly: $studly, tokens: $tokens, force: $force);
+
+        if ($codec === null) {
+            return self::FAILURE;
+        }
+
         $this->writeRenderer(directory: $directory, studly: $studly, tokens: $tokens, force: $force);
 
         $this->printRegistration(
@@ -151,6 +159,20 @@ final class MakeExtensionCommand extends Command
             path: "{$directory}/{$studly}Data.php",
             label: "Payload app/Chatom/Extensions/{$studly}/{$studly}Data.php",
             tokens: [...$tokens, 'namespace' => $namespace, 'class' => "{$studly}Data"],
+            force: $force,
+        );
+    }
+
+    /**
+     * @param  array<string, string>  $tokens
+     */
+    private function writeCodec(string $namespace, string $directory, string $studly, array $tokens, bool $force): ?string
+    {
+        return $this->generateFile(
+            stub: 'extension-codec',
+            path: "{$directory}/{$studly}Codec.php",
+            label: "Codec app/Chatom/Extensions/{$studly}/{$studly}Codec.php",
+            tokens: [...$tokens, 'namespace' => $namespace, 'class' => "{$studly}Codec", 'payload' => "{$studly}Data"],
             force: $force,
         );
     }
@@ -293,10 +315,9 @@ final class MakeExtensionCommand extends Command
     }
 
     /**
-     * Print — never write — the ExtensionTypeDefinition config block implied by the
-     * flags (slug, version, payload, interactive, storage, referencePolicy, handler?,
-     * model?, nodeKind), then the next steps (run the migration, register the
-     * renderer, supply real rules()). Mirrors MakeSpaceCommand::printNextSteps.
+     * Print — never write — the NodeDefinition registration implied by the flags (slug, codec, storage, reference
+     * policy, handler?, state model?, kind), then the next steps (run the migration, register the renderer, supply
+     * real rules()). Mirrors MakeSpaceCommand::printNextSteps.
      */
     private function printRegistration(
         string $slug,
@@ -305,35 +326,28 @@ final class MakeExtensionCommand extends Command
         bool $stateful,
         bool $interactive,
     ): void {
-        $storage = $stateful
-            ? ExtensionTypeDefinition::STORAGE_CHILD_TABLE
-            : ExtensionTypeDefinition::STORAGE_INLINE;
-
-        $referencePolicy = $this->source() !== null
-            ? ExtensionTypeDefinition::POLICY_BOTH
-            : ExtensionTypeDefinition::POLICY_SNAPSHOT;
+        $referencePolicy = $this->source() !== null ? ReferencePolicy::Both : ReferencePolicy::Snapshot;
 
         $this->newLine();
         $this->components->info("Extension [{$slug}] scaffolded.");
 
-        $this->line("Register it in <info>config/chatom.php</info> under 'nodes':");
-        $this->line("    '{$slug}' => [");
-        $this->line("        'version' => 1,");
-        $this->line("        'payload' => \\{$namespace}\\{$studly}Data::class,");
-        $this->line("        'interactive' => ".($interactive ? 'true' : 'false').',');
-        $this->line("        'storage' => '{$storage}',");
-        $this->line("        'reference_policy' => '{$referencePolicy}',");
-
-        if ($interactive) {
-            $this->line("        'handler' => \\{$namespace}\\{$studly}Handler::class,");
-        }
+        $this->line('Register it in your <info>Plugin::register()</info>:');
+        $this->line("    \$plugin->node(NodeDefinition::make('{$slug}')");
+        $this->line('        ->version(1)');
+        $this->line("        ->codec(\\{$namespace}\\{$studly}Codec::class)");
 
         if ($stateful) {
-            $this->line("        'model' => \\{$namespace}\\{$studly}Extension::class,");
+            $this->line('        ->storage(NodeStorage::'.NodeStorage::ChildState->name.", \\{$namespace}\\{$studly}Extension::class, YourSchemaComponent::class)");
+        } else {
+            $this->line('        ->storage(NodeStorage::'.NodeStorage::Inline->name.')');
+        }
+        $this->line('        ->reference(ReferencePolicy::'.$referencePolicy->name.')');
+
+        if ($interactive) {
+            $this->line("        ->interactive(\\{$namespace}\\{$studly}Handler::class)");
         }
 
-        $this->line("        'node_kind' => '".ExtensionTypeDefinition::NODE_BLOCK."',");
-        $this->line('    ],');
+        $this->line('        ->kind(NodeKind::'.NodeKind::Block->name.'));');
 
         $this->newLine();
         $this->line('Next steps:');
@@ -341,6 +355,7 @@ final class MakeExtensionCommand extends Command
 
         if ($stateful) {
             $this->line("  {$step}. Run the child-table migration: <info>php artisan migrate</info>");
+            $this->line('     storage() names the SchemaComponent of this plugin that owns the child table (<info>$plugin->schema()</info>).');
             $step++;
         }
 

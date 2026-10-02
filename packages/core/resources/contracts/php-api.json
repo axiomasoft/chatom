@@ -916,7 +916,7 @@
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
             "constants": {
-                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\NodesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection', 'Chatom\\Configuration\\Internal\\Sections\\PluginsSection']"
+                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection', 'Chatom\\Configuration\\Internal\\Sections\\PluginsSection']"
             },
             "methods": {
                 "boot": "boot(): void",
@@ -1236,6 +1236,26 @@
                 "toArray": "toArray(): array"
             }
         },
+        "Chatom\\Documents\\Contracts\\NodeCodec": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "decode": "decode(array $data): \\Chatom\\Documents\\Contracts\\MessageNodePayload",
+                "encode": "encode(\\Chatom\\Documents\\Contracts\\MessageNodePayload $payload): array"
+            }
+        },
+        "Chatom\\Documents\\Contracts\\NodeUpgrader": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "from": "from(): int",
+                "upgrade": "upgrade(array $data): array"
+            }
+        },
         "Chatom\\Documents\\Contracts\\ProjectsActionState": {
             "kind": "interface",
             "layer": "spi",
@@ -1273,47 +1293,6 @@
             },
             "methods": {
                 "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $message, string $instanceId, string $actionId, mixed $value, \\Chatom\\Actors\\Data\\ActorRef $actor, ?string $idempotencyKey = null, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null)"
-            }
-        },
-        "Chatom\\Documents\\Data\\ExtensionTypeDefinition": {
-            "kind": "class",
-            "layer": "spi",
-            "spiKind": "call",
-            "since": "1.0",
-            "modifiers": [
-                "final",
-                "readonly"
-            ],
-            "constants": {
-                "NODE_BLOCK": "'block'",
-                "NODE_INLINE": "'inline'",
-                "NODE_KINDS": "['block', 'inline']",
-                "POLICY_BOTH": "'both'",
-                "POLICY_REFERENCE": "'reference'",
-                "POLICY_SNAPSHOT": "'snapshot'",
-                "REFERENCE_POLICIES": "['snapshot', 'reference', 'both']",
-                "STORAGES": "['child_table', 'inline', 'attachment']",
-                "STORAGE_ATTACHMENT": "'attachment'",
-                "STORAGE_CHILD_TABLE": "'child_table'",
-                "STORAGE_INLINE": "'inline'"
-            },
-            "properties": {
-                "handler": "readonly ?string",
-                "interactive": "readonly bool",
-                "model": "readonly ?string",
-                "nodeKind": "readonly string",
-                "payload": "readonly ?string",
-                "referencePolicy": "readonly string",
-                "slug": "readonly string",
-                "storage": "readonly string",
-                "version": "readonly int"
-            },
-            "methods": {
-                "__construct": "__construct(string $slug, int $version = 1, ?string $payload = null, bool $interactive = false, string $storage = self::STORAGE_INLINE, string $referencePolicy = self::POLICY_SNAPSHOT, ?string $handler = null, string $nodeKind = self::NODE_BLOCK, ?string $model = null)",
-                "fromReader": "static fromReader(\\Chatom\\Configuration\\Contracts\\ConfigReader $config, string $defaultSlug = ''): \\self",
-                "hasPayload": "hasPayload(): bool",
-                "usesChildTable": "usesChildTable(): bool",
-                "with": "with(?string $slug = null, ?int $version = null, ?string $payload = null, ?bool $interactive = null, ?string $storage = null, ?string $referencePolicy = null, ?string $handler = null, ?string $nodeKind = null, ?string $model = null): \\self"
             }
         },
         "Chatom\\Documents\\Data\\LinkCardData": {
@@ -1397,12 +1376,46 @@
                 "data": "readonly array",
                 "fallbackText": "readonly ?string",
                 "instanceId": "readonly string",
+                "reason": "readonly ?string",
+                "status": "readonly string",
                 "type": "readonly string",
                 "version": "readonly int"
             },
             "methods": {
-                "__construct": "__construct(string $type, int $version, string $instanceId, ?string $fallbackText, array $data)",
+                "__construct": "__construct(string $type, int $version, string $instanceId, ?string $fallbackText, array $data, string $status = 'ok', ?string $reason = null)",
                 "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Documents\\Enums\\NodeKind": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "cases": {
+                "Block": "block",
+                "Inline": "inline"
+            }
+        },
+        "Chatom\\Documents\\Enums\\NodeStorage": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "cases": {
+                "Inline": "inline",
+                "ChildState": "child_state",
+                "External": "external"
+            }
+        },
+        "Chatom\\Documents\\Enums\\ReferencePolicy": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "cases": {
+                "Snapshot": "snapshot",
+                "Reference": "reference",
+                "Both": "both"
             }
         },
         "Chatom\\Documents\\Events\\ExtensionUpdated": {
@@ -1493,6 +1506,27 @@
                 "forMessage": "static forMessage(string $message, array $context = []): \\self"
             }
         },
+        "Chatom\\Documents\\Exceptions\\NodePayloadException": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "InvalidArgumentException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "properties": {
+                "path": "readonly string",
+                "reason": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $reason, string $path = '', string $message = '')"
+            }
+        },
         "Chatom\\Documents\\Exceptions\\UnknownExtensionException": {
             "kind": "class",
             "layer": "api",
@@ -1509,21 +1543,40 @@
                 "forMessage": "static forMessage(string $message, array $context = []): \\self"
             }
         },
-        "Chatom\\Documents\\ExtensionRegistry": {
+        "Chatom\\Documents\\NodeDefinition": {
             "kind": "class",
             "layer": "spi",
             "spiKind": "call",
             "since": "1.0",
             "modifiers": [
-                "final"
+                "final",
+                "readonly"
             ],
+            "properties": {
+                "codec": "readonly ?string",
+                "handler": "readonly ?string",
+                "kind": "readonly \\Chatom\\Documents\\Enums\\NodeKind",
+                "reference": "readonly \\Chatom\\Documents\\Enums\\ReferencePolicy",
+                "schemaComponent": "readonly ?string",
+                "slug": "readonly string",
+                "stateModel": "readonly ?string",
+                "storage": "readonly \\Chatom\\Documents\\Enums\\NodeStorage",
+                "upgraders": "readonly array",
+                "version": "readonly int"
+            },
             "methods": {
-                "__construct": "__construct(array $types = [])",
-                "all": "all(): array",
-                "get": "get(string $slug): \\Chatom\\Documents\\Data\\ExtensionTypeDefinition",
-                "has": "has(string $slug): bool",
-                "isEmpty": "isEmpty(): bool",
-                "withPresets": "static withPresets(array $types): \\self"
+                "__construct": "__construct(string $slug, int $version = 1, ?string $codec = null, array $upgraders = [], \\Chatom\\Documents\\Enums\\NodeKind $kind = Chatom\\Documents\\Enums\\NodeKind::Block, \\Chatom\\Documents\\Enums\\NodeStorage $storage = Chatom\\Documents\\Enums\\NodeStorage::Inline, \\Chatom\\Documents\\Enums\\ReferencePolicy $reference = Chatom\\Documents\\Enums\\ReferencePolicy::Snapshot, ?string $handler = null, ?string $stateModel = null, ?string $schemaComponent = null)",
+                "codec": "codec(string $codec): \\self",
+                "hasCodec": "hasCodec(): bool",
+                "interactive": "interactive(string $handler): \\self",
+                "isInteractive": "isInteractive(): bool",
+                "kind": "kind(\\Chatom\\Documents\\Enums\\NodeKind $kind): \\self",
+                "make": "static make(string $slug): \\self",
+                "reference": "reference(\\Chatom\\Documents\\Enums\\ReferencePolicy $policy): \\self",
+                "storage": "storage(\\Chatom\\Documents\\Enums\\NodeStorage $storage, ?string $stateModel = null, ?string $schemaComponent = null): \\self",
+                "upgraders": "upgraders(string ...$upgraders): \\self",
+                "usesChildState": "usesChildState(): bool",
+                "version": "version(int $version): \\self"
             }
         },
         "Chatom\\Documents\\Pipeline\\NodeMutation": {
@@ -2805,7 +2858,7 @@
                 "readonly"
             ],
             "methods": {
-                "__construct": "__construct(\\Chatom\\Documents\\ExtensionRegistry $nodes, \\Illuminate\\Contracts\\Container\\Container $container)",
+                "__construct": "__construct(\\Illuminate\\Contracts\\Container\\Container $container)",
                 "forPage": "forPage(iterable $messages, \\Chatom\\Actors\\Contracts\\Actor $viewer, ?string $space = null, ?string $channelId = null): array"
             }
         },
@@ -3667,6 +3720,7 @@
                 "eventFamily": "eventFamily(\\Chatom\\Events\\EventFamily $family): \\self",
                 "healthCheck": "healthCheck(string $check): \\self",
                 "messageContributor": "messageContributor(string $contributor): \\self",
+                "node": "node(\\Chatom\\Documents\\NodeDefinition $node): \\self",
                 "operation": "operation(\\Chatom\\Operations\\Pipeline\\OperationDefinition $operation): \\self",
                 "outboxConsumer": "outboxConsumer(string $consumer): \\self",
                 "pruner": "pruner(string $pruner): \\self",
@@ -5076,26 +5130,6 @@
             "chatom.models.receipt": "Chatom\\Operations\\Internal\\Models\\IdempotencyReceipt",
             "chatom.models.webhook_delivery": "Chatom\\Webhooks\\Models\\Internal\\WebhookDelivery",
             "chatom.models.webhook_endpoint": "Chatom\\Webhooks\\Models\\Internal\\WebhookEndpoint",
-            "chatom.nodes.chatom.image.interactive": false,
-            "chatom.nodes.chatom.image.node_kind": "block",
-            "chatom.nodes.chatom.image.payload": "Chatom\\Attachments\\Data\\ImageData",
-            "chatom.nodes.chatom.image.reference_policy": "snapshot",
-            "chatom.nodes.chatom.image.storage": "attachment",
-            "chatom.nodes.chatom.image.version": 1,
-            "chatom.nodes.chatom.poll.handler": "Chatom\\Poll\\Internal\\Handlers\\PollHandler",
-            "chatom.nodes.chatom.poll.interactive": true,
-            "chatom.nodes.chatom.poll.model": "Chatom\\Poll\\Models\\Internal\\PollExtension",
-            "chatom.nodes.chatom.poll.node_kind": "block",
-            "chatom.nodes.chatom.poll.payload": "Chatom\\Poll\\Data\\PollData",
-            "chatom.nodes.chatom.poll.reference_policy": "snapshot",
-            "chatom.nodes.chatom.poll.storage": "child_table",
-            "chatom.nodes.chatom.poll.version": 1,
-            "chatom.nodes.chatom.voice-message.interactive": false,
-            "chatom.nodes.chatom.voice-message.node_kind": "block",
-            "chatom.nodes.chatom.voice-message.payload": "Chatom\\VoiceMessage\\Data\\VoiceMessageData",
-            "chatom.nodes.chatom.voice-message.reference_policy": "snapshot",
-            "chatom.nodes.chatom.voice-message.storage": "attachment",
-            "chatom.nodes.chatom.voice-message.version": 1,
             "chatom.operations.audit_recorder": "Chatom\\Audit\\Internal\\DatabaseAuditRecorder",
             "chatom.operations.signal_recorder": "Chatom\\Telemetry\\Internal\\NullSignalRecorder",
             "chatom.pagination.default_limit": 50,
@@ -5250,6 +5284,10 @@
             {
                 "name": "chatom:make-space",
                 "signature": "chatom:make-space [options] [--] <name>"
+            },
+            {
+                "name": "chatom:nodes:upgrade",
+                "signature": "chatom:nodes:upgrade [options]"
             },
             {
                 "name": "chatom:optimize",

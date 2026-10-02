@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Poll;
 
 use Chatom\Attributes\Spi;
-use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Poll\Data\PollData;
 use Chatom\Poll\Internal\Handlers\PollHandler;
@@ -45,8 +44,8 @@ final class PollServiceProvider extends ServiceProvider
 
     /**
      * The config-cache-safe definition block for chatom.poll — scalars and FQCN
-     * strings only, hydrated by ExtensionTypeDefinition::fromArray. An interactive,
-     * storage:child_table, snapshot-policy block: PollData validates the node, the
+     * strings only, translated to a NodeDefinition by the legacy bridge. An interactive,
+     * storage:child_state, snapshot-policy block: PollData validates the node, the
      * PollExtension child row holds the aggregate, PollHandler owns the vote.
      *
      * @return array<string, mixed>
@@ -57,11 +56,11 @@ final class PollServiceProvider extends ServiceProvider
             'version' => 1,
             'payload' => PollData::class,
             'interactive' => true,
-            'storage' => ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
-            'reference_policy' => ExtensionTypeDefinition::POLICY_SNAPSHOT,
+            'storage' => 'child_state',
+            'reference_policy' => 'snapshot',
             'handler' => PollHandler::class,
             'model' => PollExtension::class,
-            'node_kind' => ExtensionTypeDefinition::NODE_BLOCK,
+            'node_kind' => 'block',
         ];
     }
 }

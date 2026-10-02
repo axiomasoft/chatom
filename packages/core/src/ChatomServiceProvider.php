@@ -42,7 +42,6 @@ use Chatom\Configuration\Internal\Sections\ExtraDataSection;
 use Chatom\Configuration\Internal\Sections\IdsSection;
 use Chatom\Configuration\Internal\Sections\MessagesSection;
 use Chatom\Configuration\Internal\Sections\MigrationsSection;
-use Chatom\Configuration\Internal\Sections\NodesSection;
 use Chatom\Configuration\Internal\Sections\OperationsSection;
 use Chatom\Configuration\Internal\Sections\PaginationSection;
 use Chatom\Configuration\Internal\Sections\PluginsSection;
@@ -60,6 +59,8 @@ use Chatom\Configuration\Internal\Settings\OperationRecorders;
 use Chatom\Diagnostics\Internal\Console\DoctorCommand;
 use Chatom\Documents\Contracts\Documents;
 use Chatom\Documents\Internal\Console\MakeExtensionCommand;
+use Chatom\Documents\Internal\Console\UpgradeNodesCommand;
+use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\DocumentsApi;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Events\EventFamilyRegistry;
@@ -154,6 +155,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Symfony\Component\HttpFoundation\Response;
+use WeakMap;
 
 /**
  * Minimal bootstrap provider (scaffold baseline).
@@ -180,7 +182,6 @@ final class ChatomServiceProvider extends ServiceProvider
         MessagesSection::class,
         ContentFiltersSection::class,
         ChannelTypesSection::class,
-        NodesSection::class,
         OperationsSection::class,
         PluginsSection::class,
     ];
@@ -297,6 +298,13 @@ final class ChatomServiceProvider extends ServiceProvider
             ...$app->make(RuntimeDefinitions::class)->plugins->eventFamilies,
         ]));
         $this->app->bind(PluginContributions::class, static fn (Application $app): PluginContributions => new PluginContributions($app));
+        // One registry per definitions snapshot, like every settings object: resetting the snapshot resets it.
+        $this->app->bind(NodeRegistry::class, static function (Application $app): NodeRegistry {
+            static $registries = new WeakMap;
+            $definitions = $app->make(RuntimeDefinitions::class);
+
+            return $registries[$definitions] ??= NodeRegistry::fromGraph($definitions->plugins);
+        });
         $this->app->bind(Operations::class, PipelineOperations::class);
 
         // Read/store repositories (the swap seam for a non-Eloquent store at
@@ -403,6 +411,7 @@ final class ChatomServiceProvider extends ServiceProvider
                 SchemaRepairCommand::class,
                 SchemaUninstallCommand::class,
                 MakeExtensionCommand::class,
+                UpgradeNodesCommand::class,
                 MakeSpaceCommand::class,
                 PruneCommand::class,
                 DoctorCommand::class,

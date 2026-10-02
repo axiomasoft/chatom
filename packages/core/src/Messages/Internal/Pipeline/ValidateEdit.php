@@ -27,7 +27,7 @@ final readonly class ValidateEdit implements Stage
         }
         $document = $input->content;
         assert($document instanceof MessageDocument);
-        $this->validator->validate(document: $document);
+        $document = $this->validator->validateEdit(document: $document, stored: $input->stored);
         $body = $this->renderer->render(document: $document);
         $attributes = ['content' => $document->toArray(), 'body' => $body, 'edited_at' => now()];
 

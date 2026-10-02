@@ -58,6 +58,8 @@
                         },
                         "fallbackText": "[poll] Pick a fruit",
                         "instanceId": "poll-1",
+                        "reason": null,
+                        "status": "ok",
                         "type": "chatom.poll",
                         "version": 1
                     }

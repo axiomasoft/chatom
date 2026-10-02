@@ -86,6 +86,7 @@
                     "chatom:install",
                     "chatom:make-extension",
                     "chatom:make-space",
+                    "chatom:nodes:upgrade",
                     "chatom:schema:sync",
                     "chatom:schema:status",
                     "chatom:schema:doctor",

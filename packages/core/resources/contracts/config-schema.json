@@ -151,12 +151,6 @@
             "doc": "Default-space model overrides; unlisted entities keep the built-in models."
         },
         {
-            "path": "chatom.nodes",
-            "type": "map",
-            "default": [],
-            "doc": "Message document node and extension type definitions that override or extend the built-in presets."
-        },
-        {
             "path": "chatom.operations.audit_recorder",
             "type": "class-string",
             "default": "Chatom\\Audit\\Internal\\DatabaseAuditRecorder",

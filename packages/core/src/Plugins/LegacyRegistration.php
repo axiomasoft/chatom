@@ -11,6 +11,7 @@ use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Internal\Services\SectionRegistrar;
 use Chatom\Diagnostics\Contracts\HealthCheck;
+use Chatom\Documents\Internal\LegacyNodeDefinition;
 use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessagePurgeMember;
 use Chatom\Operations\Pipeline\StageDefinition;
@@ -27,7 +28,7 @@ use LogicException;
  * recorded in the LegacyBridge under the calling class, which the plugin graph compiler treats as a pseudo-plugin
  * "legacy.<sha8(class)>": the same duplicate checks apply and core reads every contribution from the graph.
  *
- * The config-writing methods (spaceModels, defaultDriver, channelType, extension, space) still write host config
+ * The config-writing methods (spaceModels, defaultDriver, channelType, space) still write host config
  * with "an explicit host setting wins" (D06, D-P08-X3). Call from a provider's register(); declarations made after
  * RuntimeDefinitions are resolved apply only after DefinitionsReset (schema components are refused).
  *
@@ -160,10 +161,19 @@ final class LegacyRegistration
         self::addKeyed($app, 'chatom.channel_types', $key, $definition);
     }
 
-    /** @param array<string, mixed> $definition */
+    /**
+     * Declare a document node; the array keys are version, payload, interactive, storage (a NodeStorage value), reference_policy, handler, node_kind and model.
+     *
+     * @param  array<string, mixed>  $definition
+     */
     public static function extension(Application $app, string $slug, array $definition): void
     {
-        self::addKeyed($app, 'chatom.nodes', $slug, $definition);
+        [$node, $payload] = LegacyNodeDefinition::fromArray($slug, $definition);
+        LegacyBridge::recordOnce($app, self::owner(), 'nodes', $node);
+
+        if ($payload !== null) {
+            LegacyBridge::recordOnce($app, self::owner(), 'nodePayloads', [$slug, $payload]);
+        }
     }
 
     /** @param class-string $provider */

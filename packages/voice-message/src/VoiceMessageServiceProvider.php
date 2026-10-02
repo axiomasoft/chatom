@@ -6,7 +6,6 @@ namespace Chatom\VoiceMessage;
 
 use Chatom\Attachments\Contracts\AttachmentProbe;
 use Chatom\Attributes\Spi;
-use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\VoiceMessage\Data\VoiceMessageData;
 use Chatom\VoiceMessage\Internal\Probes\FfprobeAttachmentProbe;
@@ -60,8 +59,8 @@ final class VoiceMessageServiceProvider extends ServiceProvider
 
     /**
      * The config-cache-safe definition block for chatom.voice-message — scalars and FQCN
-     * strings only, hydrated by ExtensionTypeDefinition::fromArray. A render-only,
-     * storage:attachment, snapshot-policy block, identical in shape to chatom.image
+     * strings only, translated to a NodeDefinition by the legacy bridge. A render-only,
+     * storage:external, snapshot-policy block, identical in shape to chatom.image
      * but for audio: VoiceMessageData validates the node's attachmentIndex, the referenced
      * attachment carries the binary and its probed duration. No handler, no model.
      *
@@ -73,9 +72,9 @@ final class VoiceMessageServiceProvider extends ServiceProvider
             'version' => 1,
             'payload' => VoiceMessageData::class,
             'interactive' => false,
-            'storage' => ExtensionTypeDefinition::STORAGE_ATTACHMENT,
-            'reference_policy' => ExtensionTypeDefinition::POLICY_SNAPSHOT,
-            'node_kind' => ExtensionTypeDefinition::NODE_BLOCK,
+            'storage' => 'external',
+            'reference_policy' => 'snapshot',
+            'node_kind' => 'block',
         ];
     }
 }

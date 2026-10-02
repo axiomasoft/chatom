@@ -27,6 +27,7 @@ final readonly class EditMessageInput implements OperationCommand
      *                                         plain-string edit (wrapped by the request)
      * @param  array<string, mixed>|null  $extraData  null = leave extra data untouched
      * @param  array<string, mixed>  $attributes
+     * @param  MessageDocument|null  $stored  the document as stored when the edit started: the only source of unknown nodes an edit may carry
      */
     public function __construct(
         public string $body,
@@ -38,6 +39,7 @@ final readonly class EditMessageInput implements OperationCommand
         public ?string $space = null,
         public ?Actor $actor = null,
         public array $attributes = [],
+        public ?MessageDocument $stored = null,
     ) {}
 
     public function targetSpace(): ?string
@@ -47,9 +49,12 @@ final readonly class EditMessageInput implements OperationCommand
 
     public function forOperation(Message $message, Actor $actor, string $space): self
     {
+        $stored = $message->getAttribute('content');
+
         return new self(
             body: $this->body, content: $this->content, extraData: $this->extraData, expectedRevision: $this->expectedRevision,
             messageId: (string) $message->getKey(), channelId: (string) $message->getAttribute('channel_id'), space: $space, actor: $actor,
+            stored: is_array($stored) && ($stored['type'] ?? null) === 'doc' ? MessageDocument::fromArray($stored) : null,
         );
     }
 
@@ -59,6 +64,7 @@ final readonly class EditMessageInput implements OperationCommand
         return new self(
             body: $body, content: $document, extraData: $this->extraData, expectedRevision: $this->expectedRevision,
             messageId: $this->messageId, channelId: $this->channelId, space: $this->space, actor: $this->actor, attributes: $attributes,
+            stored: $this->stored,
         );
     }
 

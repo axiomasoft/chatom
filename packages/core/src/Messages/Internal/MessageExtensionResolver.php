@@ -8,7 +8,8 @@ use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\ResolvedExtension;
-use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Internal\NodeRegistry;
+use Chatom\Documents\Internal\Services\NodeVersioning;
 use Chatom\Messages\Models\Message;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -32,10 +33,14 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class MessageExtensionResolver
 {
+    private NodeVersioning $versioning;
+
     public function __construct(
-        private ExtensionRegistry $nodes,
+        private NodeRegistry $nodes,
         private CapabilityRegistry $capabilities,
-    ) {}
+    ) {
+        $this->versioning = new NodeVersioning($nodes);
+    }
 
     /**
      * Resolve the nodes[] for a single message (a one-message batch).
@@ -116,24 +121,28 @@ final readonly class MessageExtensionResolver
             return null;
         }
 
-        $nodeData = is_array($attrs['data'] ?? null) ? $attrs['data'] : [];
-        $version = is_int($attrs['version'] ?? null) ? $attrs['version'] : 1;
+        $standing = $this->versioning->standing($attrs);
         $fallback = is_string($attrs['fallbackText'] ?? null) ? $attrs['fallbackText'] : null;
 
-        $data = $this->mergeChildState(
-            slug: $slug,
-            nodeData: $nodeData,
-            messageKey: $messageKey,
-            instanceId: $instanceId,
-            state: $state,
-        );
+        // An unknown node is opaque: its stored data is shown untouched, with no child state merged over it.
+        $data = $standing->known()
+            ? $this->mergeChildState(
+                slug: $slug,
+                nodeData: $standing->data,
+                messageKey: $messageKey,
+                instanceId: $instanceId,
+                state: $state,
+            )
+            : $standing->data;
 
         return new ResolvedExtension(
             type: $slug,
-            version: $version,
+            version: $standing->version,
             instanceId: $instanceId,
             fallbackText: $fallback,
             data: $data,
+            status: $standing->status,
+            reason: $standing->reason,
         );
     }
 
@@ -153,11 +162,11 @@ final readonly class MessageExtensionResolver
 
         $definition = $this->nodes->get($slug);
 
-        if (! $definition->usesChildTable() || $definition->model === null) {
+        if (! $definition->usesChildState() || $definition->stateModel === null) {
             return $nodeData;
         }
 
-        $rowData = $state[$definition->model][$this->stateKey(messageKey: $messageKey, instanceId: $instanceId)] ?? null;
+        $rowData = $state[$definition->stateModel][$this->stateKey(messageKey: $messageKey, instanceId: $instanceId)] ?? null;
 
         if (! is_array($rowData)) {
             return $nodeData;
@@ -239,9 +248,9 @@ final readonly class MessageExtensionResolver
         $models = [];
 
         foreach ($this->nodes->all() as $definition) {
-            if ($definition->usesChildTable() && $definition->model !== null) {
+            if ($definition->usesChildState() && $definition->stateModel !== null) {
                 /** @var class-string<Model> $model */
-                $model = $definition->model;
+                $model = $definition->stateModel;
                 $models[$model] = $model;
             }
         }

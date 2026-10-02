@@ -20,27 +20,27 @@ composer require axiomasoft/chatom-poll
 
 The `Chatom\Poll\PollServiceProvider` is auto-discovered. It:
 
-1. **Registers the `chatom.poll` extension-node** in `register()` by pushing its scalar/FQCN definition block onto `chatom.nodes` — config-cache safe, hydrated by `ExtensionTypeDefinition::fromArray` exactly like any consumer-declared extension. This is what makes the document allowlist accept a `chatom.poll` node, `PersistExtensionNodeState` resolve its child model, and `ExtensionActionService` route a `vote` to `PollHandler`. A host app that pre-declares `chatom.poll` in its own config **wins** (an explicit override is never clobbered).
+1. **Registers the `chatom.poll` extension-node** in `register()` by declaring its scalar/FQCN definition — config-cache safe; the plugin graph turns it into a `NodeDefinition` exactly like a node a plugin contributes with `PluginRegistrar::node()`. This is what makes the document allowlist accept a `chatom.poll` node, `PersistExtensionNodeState` resolve its child model, and `ExtensionActionService` route a `vote` to `PollHandler`.
 2. **Loads the two migrations** in `boot()` (`loadMigrationsFrom`) — the instance child table and the per-ballot votes table.
 
 The package depends on `chatom/core`; core never depends back.
 
 ## The `chatom.poll` extension-node
 
-The kind is declared in `PollServiceProvider::definition()` — scalars and FQCN strings only, hydrated through `ExtensionTypeDefinition::fromArray`:
+The kind is declared in `PollServiceProvider::definition()` — scalars and FQCN strings only, translated to a `NodeDefinition`:
 
 | Field | Value | Meaning |
 | --- | --- | --- |
 | `version` | `1` | |
 | `payload` | `PollData::class` | validates the node's `data` (question / options / multiselect flag) |
 | `interactive` | `true` | opts into an action round-trip — a `handler` is required |
-| `storage` | `child_table` (`STORAGE_CHILD_TABLE`) | instance state lives in a per-kind typed child row keyed by `instanceId` |
+| `storage` | `child_state` (`NodeStorage::ChildState`) | instance state lives in a per-kind typed child row keyed by `instanceId` |
 | `reference_policy` | `snapshot` | the poll config is frozen into the document node when the message is sent |
 | `handler` | `PollHandler::class` | owns the `vote` transition and the per-viewer projection |
 | `model` | `PollExtension::class` | the child row holding the aggregate `data` |
 | `node_kind` | `block` | its own line |
 
-See [the extension framework](/features/per-viewer-projection#the-extension-framework) for what each field means and the guards on the pairing (a `child_table` kind **must** name a `model`).
+See [the extension framework](/features/per-viewer-projection#the-extension-framework) for what each field means and the guards on the pairing (a `child_state` node **must** name a state `model`).
 
 ### The poll node
 

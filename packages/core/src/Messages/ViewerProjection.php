@@ -14,7 +14,7 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Documents\Data\MessageDocument;
-use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Internal\Contracts\ReactionRepository;
@@ -44,7 +44,6 @@ use Illuminate\Contracts\Container\Container;
 final readonly class ViewerProjection
 {
     public function __construct(
-        private ExtensionRegistry $nodes,
         private Container $container,
     ) {}
 
@@ -435,11 +434,13 @@ final readonly class ViewerProjection
      */
     private function viewerHandler(string $slug): ?ProvidesViewerProjection
     {
-        if (! $this->nodes->has($slug)) {
+        $nodes = $this->container->make(NodeRegistry::class);
+
+        if (! $nodes->has($slug)) {
             return null;
         }
 
-        $definition = $this->nodes->get($slug);
+        $definition = $nodes->get($slug);
 
         if ($definition->handler === null) {
             return null;

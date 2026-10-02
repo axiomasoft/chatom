@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Enums\NodeStorage;
+use Chatom\Documents\Internal\NodeRegistry;
+use Chatom\Poll\Data\PollData;
 use Chatom\Poll\PollServiceProvider;
 
-it('pushes the poll definition into chatom.nodes config without clobbering presets', function (): void {
-    // The provider PUSHED chatom.poll into the config map (the cache-safe path). The
-    // slug itself contains a dot, so it is a LITERAL array key — read it directly, not
-    // through config() dot-notation traversal (which would descend into chatom->poll).
-    $nodes = config('chatom.nodes');
+it('registers the poll node through the plugin graph next to the built-ins', function (): void {
+    $registry = app(NodeRegistry::class);
 
-    expect($nodes)->toHaveKey('chatom.poll')
-        ->and($nodes['chatom.poll'])->toBe(PollServiceProvider::definition());
+    expect($registry->has('chatom.poll'))->toBeTrue()
+        ->and($registry->get('chatom.poll')->storage)->toBe(NodeStorage::ChildState)
+        ->and($registry->get('chatom.poll')->isInteractive())->toBeTrue()
+        ->and($registry->hasPayload($registry->get('chatom.poll')))->toBeTrue()
+        ->and(PollServiceProvider::definition()['payload'])->toBe(PollData::class);
 
-    // Config layering is preserved: the two in-core render-only presets still resolve.
-    $registry = app(ExtensionRegistry::class);
-
+    // The two in-core render-only nodes still resolve.
     expect($registry->has('chatom.image'))->toBeTrue()
         ->and($registry->has('chatom.link-card'))->toBeTrue()
-        ->and($registry->get('chatom.image')->interactive)->toBeFalse()
-        ->and($registry->get('chatom.link-card')->interactive)->toBeFalse();
+        ->and($registry->get('chatom.image')->isInteractive())->toBeFalse()
+        ->and($registry->get('chatom.link-card')->isInteractive())->toBeFalse();
 });

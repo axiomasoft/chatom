@@ -6,7 +6,6 @@ use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Internal\Services\CompileJournal;
 use Chatom\Configuration\Internal\Services\JournalingConfigReader;
-use Chatom\Documents\Data\ExtensionTypeDefinition;
 
 function definitionReader(array $values, CompileJournal $journal): JournalingConfigReader
 {
@@ -26,10 +25,4 @@ it('aggregates invalid roles, action names and action-list shapes', function ():
     ChannelTypeDefinition::fromReader(definitionReader(['grants' => ['ghost' => [], 'member' => ['ghost_action'], 'owner' => 'send_message']], $journal));
     expect($journal->problems())->toHaveCount(3)
         ->and(implode('\n', $journal->problems()))->toContain('grants.ghost', 'grants.member', 'grants.owner');
-});
-
-it('collects definition field and cross-field errors before constructing a safe placeholder', function (): void {
-    $journal = new CompileJournal;
-    ExtensionTypeDefinition::fromReader(definitionReader(['slug' => '', 'version' => 0, 'interactive' => true, 'storage' => 'child_table'], $journal));
-    expect(implode('\n', $journal->problems()))->toContain('slug', 'version', 'handler', 'model');
 });

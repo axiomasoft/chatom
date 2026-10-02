@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Services;
 
-use Chatom\Documents\Data\ExtensionTypeDefinition;
-use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Enums\NodeStorage;
+use Chatom\Documents\Enums\ReferencePolicy;
+use Chatom\Documents\Internal\NodeRegistry;
+use Chatom\Documents\NodeDefinition;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Space;
@@ -14,8 +16,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Turnkey wiring for the in-tests stateful `test.counter` extension (Slice 4).
- * It registers the kind into the live ExtensionRegistry, exposes the matching
- * config block, and creates/drops the fixture-owned typed child table, proving
+ * It registers the kind into the live NodeRegistry and creates/drops the fixture-owned typed child table, proving
  * (write child row keyed by instanceId + read-side state merge) without shipping
  * a stateful built-in in core.
  *
@@ -44,18 +45,14 @@ final class CounterExtensionFixture
     }
 
     /**
-     * Rebind an immutable ExtensionRegistry with the fixture kind so the
+     * Rebind an immutable NodeRegistry with the fixture kind so the
      * DocumentValidator allowlists it and PersistExtensionNodeState resolves its child
      * model. The fixture replaces the test container binding without mutating
      * the compiled configuration snapshot.
      */
     public static function register(): void
     {
-        $registry = app(ExtensionRegistry::class);
-        app()->instance(ExtensionRegistry::class, new ExtensionRegistry([
-            ...$registry->all(),
-            self::SLUG => self::definition(),
-        ]));
+        app()->instance(NodeRegistry::class, app(NodeRegistry::class)->with(self::definition()));
     }
 
     public static function migrate(?Space $space = null, ?string $tableName = null): void
@@ -85,39 +82,13 @@ final class CounterExtensionFixture
         });
     }
 
-    public static function definition(): ExtensionTypeDefinition
+    public static function definition(): NodeDefinition
     {
-        return new ExtensionTypeDefinition(
-            slug: self::SLUG,
-            version: 1,
-            payload: CounterData::class,
-            interactive: true,
-            storage: ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
-            referencePolicy: ExtensionTypeDefinition::POLICY_BOTH,
-            handler: CounterHandler::class,
-            nodeKind: ExtensionTypeDefinition::NODE_BLOCK,
-            model: CounterExtension::class,
-        );
-    }
-
-    /**
-     * The config-block shape (config-cache safe) a consumer would drop into
-     * chatom.nodes to register the same kind — handy for a config-path test.
-     *
-     * @return array<string, mixed>
-     */
-    public static function config(): array
-    {
-        return [
-            'version' => 1,
-            'payload' => CounterData::class,
-            'interactive' => true,
-            'storage' => ExtensionTypeDefinition::STORAGE_CHILD_TABLE,
-            'reference_policy' => ExtensionTypeDefinition::POLICY_BOTH,
-            'handler' => CounterHandler::class,
-            'model' => CounterExtension::class,
-            'node_kind' => ExtensionTypeDefinition::NODE_BLOCK,
-        ];
+        return NodeDefinition::make(self::SLUG)
+            ->codec(CounterCodec::class)
+            ->storage(NodeStorage::ChildState, CounterExtension::class)
+            ->reference(ReferencePolicy::Both)
+            ->interactive(CounterHandler::class);
     }
 
     private static function space(): Space

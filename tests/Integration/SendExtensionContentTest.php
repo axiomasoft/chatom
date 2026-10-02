@@ -8,7 +8,7 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
-use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\DocumentValidator;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -22,7 +22,7 @@ use Illuminate\Http\Request;
 
 /**
  * Drives the extension-aware write path end-to-end (slice 3, Part A1/A8) through
- * the BOUND ExtensionRegistry — the container singleton wired in
+ * the BOUND NodeRegistry — the container singleton wired in
  * ChatomServiceProvider and injected into the DocumentValidator via the
  * ValidateContent pipe. SendContentDocumentTest already pins the happy path
  * (a valid chatom.link-card persists) and the unregistered-slug rollback; here
@@ -117,10 +117,10 @@ function extService(): MessageService
 // the registry is genuinely bound and reaches the validator in the real app
 // ===========================================================================
 
-it('binds the ExtensionRegistry as a shared singleton seeded with the presets', function (): void {
-    $registry = app(ExtensionRegistry::class);
+it('binds the NodeRegistry as a shared singleton seeded with the presets', function (): void {
+    $registry = app(NodeRegistry::class);
 
-    expect($registry)->toBe(app(ExtensionRegistry::class))
+    expect($registry)->toBe(app(NodeRegistry::class))
         ->and($registry->has('chatom.image'))->toBeTrue()
         ->and($registry->has('chatom.link-card'))->toBeTrue()
         ->and($registry->isEmpty())->toBeFalse();
@@ -130,7 +130,7 @@ it('resolves the DocumentValidator from the container carrying the bound registr
     // Prove the validator the app uses is registry-aware: a fresh container-built
     // validator (the same wiring the ValidateContent pipe relies on) rejects an
     // unregistered slug, which only the BOUND registry path does.
-    $validator = new DocumentValidator(nodes: app(ExtensionRegistry::class), limits: app(MessageLimits::class));
+    $validator = new DocumentValidator(nodes: app(NodeRegistry::class), limits: app(MessageLimits::class));
 
     $document = MessageDocument::fromArray([
         'type' => 'doc',

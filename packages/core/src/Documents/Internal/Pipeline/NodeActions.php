@@ -9,11 +9,12 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ProjectsActionState;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
-use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Exceptions\ExtensionInstanceNotFoundException;
 use Chatom\Documents\Exceptions\ExtensionNotInteractiveException;
-use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Internal\NodeRegistry;
+use Chatom\Documents\Internal\Services\NodeVersioning;
+use Chatom\Documents\NodeDefinition;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
@@ -25,7 +26,7 @@ use Illuminate\Database\Eloquent\Model;
 /** Resolves a registered node's stored state and its handler projections. */
 final readonly class NodeActions
 {
-    public function __construct(private ExtensionRegistry $nodes, private Container $container, private MessageRepository $messages) {}
+    public function __construct(private NodeRegistry $nodes, private Container $container, private MessageRepository $messages) {}
 
     public function resolve(string $messageId, string $instanceId, string $space): ResolvedNode
     {
@@ -89,7 +90,7 @@ final readonly class NodeActions
      *
      * @param  array<string, mixed>  $node
      */
-    public function interactiveDefinition(array $node): ExtensionTypeDefinition
+    public function interactiveDefinition(array $node): NodeDefinition
     {
         $slug = $node['ext'] ?? null;
 
@@ -97,9 +98,14 @@ final readonly class NodeActions
             throw ExtensionNotInteractiveException::forMessage('The targeted extension is not registered for interaction.');
         }
 
+        $standing = new NodeVersioning($this->nodes)->standing($node);
+
+        if (! $standing->known()) {
+            throw ExtensionNotInteractiveException::forMessage("Extension [{$slug}] is opaque ({$standing->reason}) and accepts no actions.");
+        }
         $definition = $this->nodes->get($slug);
 
-        if (! $definition->interactive || $definition->handler === null) {
+        if (! $definition->isInteractive()) {
             throw ExtensionNotInteractiveException::forMessage("Extension [{$slug}] is not interactive and accepts no actions.");
         }
 
@@ -111,10 +117,10 @@ final readonly class NodeActions
      * (message_id, instance_id). A send/edit always created this row, so its
      * absence is an error state (404) — the service never silently creates it here.
      */
-    public function childRow(ExtensionTypeDefinition $definition, string $messageId, string $instanceId, string $space): Model
+    public function childRow(NodeDefinition $definition, string $messageId, string $instanceId, string $space): Model
     {
         /** @var class-string<Model> $class */
-        $class = $definition->model;
+        $class = $definition->stateModel;
 
         $instance = (method_exists($class, 'forSpace') ? $class::forSpace(app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space)) : new $class)->newQuery()
             ->where('message_id', $messageId)
@@ -135,7 +141,7 @@ final readonly class NodeActions
      * collaborators (e.g. SenderAuthorization for the membership + grant check) via
      * constructor injection — its authz is defense-in-depth behind the service gate.
      */
-    public function handler(ExtensionTypeDefinition $definition): ExtensionHandler
+    public function handler(NodeDefinition $definition): ExtensionHandler
     {
         /** @var class-string<ExtensionHandler> $class */
         $class = $definition->handler;
@@ -195,7 +201,7 @@ final readonly class NodeActions
      *
      * @param  array<string, mixed>  $node
      */
-    public function version(array $node, ExtensionTypeDefinition $definition): int
+    public function version(array $node, NodeDefinition $definition): int
     {
         return is_int($node['version'] ?? null) ? $node['version'] : $definition->version;
     }

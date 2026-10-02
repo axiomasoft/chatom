@@ -12,6 +12,11 @@ use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
 use Chatom\Diagnostics\Contracts\HealthCheck;
+use Chatom\Documents\Contracts\ExtensionHandler;
+use Chatom\Documents\Contracts\NodeCodec;
+use Chatom\Documents\Contracts\NodeUpgrader;
+use Chatom\Documents\Internal\LinkCardCodec;
+use Chatom\Documents\NodeDefinition;
 use Chatom\Events\EventFamily;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Messages\Contracts\MessageContributor;
@@ -55,6 +60,9 @@ final class PluginGraphCompiler
     /** Core contributions compiled into every graph; not a plugin. @var list<class-string<SchemaComponent>> */
     public const array CORE_SCHEMA_COMPONENTS = [CoreSchemaComponent::class, AuditSchemaComponent::class];
 
+    /** `vendor.kind`, the slug of a document node. */
+    private const string NODE_SLUG = '/^[a-z0-9]+(?:-[a-z0-9]+)*\.[a-z0-9]+(?:-[a-z0-9]+)*$/';
+
     /** Class-string contributions: registrar kind => required parent type. */
     private const array CLASS_KINDS = [
         'config' => ConfigSection::class,
@@ -71,6 +79,16 @@ final class PluginGraphCompiler
 
     /** @var list<string> */
     private array $problems = [];
+
+    /**
+     * Built-in document nodes compiled into every graph; not a plugin.
+     *
+     * @return list<NodeDefinition>
+     */
+    public static function coreNodes(): array
+    {
+        return [NodeDefinition::make('chatom.link-card')->codec(LinkCardCodec::class)];
+    }
 
     /**
      * @param  list<class-string>  $plugins  Plugins::registered()
@@ -129,6 +147,38 @@ final class PluginGraphCompiler
                     $problems[] = "PLUGIN_DATABASE {$id} does not support [{$driver}] of space [{$space}] (supports ".implode(', ', $databases).')';
                 }
             }
+        }
+
+        if ($problems !== []) {
+            throw InvalidPluginGraphException::fromProblems($problems);
+        }
+    }
+
+    /**
+     * NODE_CHILD_STATE: the `schemaComponent` id of a child-state node must be the id of a schema component of the
+     * same plugin. Needs the built components (an id comes from an instance), so the definitions loader runs it after
+     * building them.
+     *
+     * @param  list<SchemaComponent>  $components  built from `$graph->schemaComponents`, same order
+     *
+     * @throws InvalidPluginGraphException
+     */
+    public static function assertNodeSchemas(CompiledPluginGraph $graph, array $components): void
+    {
+        $ids = [];
+        foreach ($graph->schemaComponents as $index => $class) {
+            if (isset($components[$index], $graph->schemaOwners[$class])) {
+                $ids[$graph->schemaOwners[$class]][] = $components[$index]->id();
+            }
+        }
+        $problems = [];
+        foreach ($graph->nodes as $slug => $definition) {
+            $owner = $graph->nodeOwners[$slug] ?? 'core';
+
+            if ($definition->schemaComponent === null || in_array($definition->schemaComponent, $ids[$owner] ?? [], true)) {
+                continue;
+            }
+            $problems[] = "NODE_CHILD_STATE {$owner} node {$slug} schemaComponent [{$definition->schemaComponent}] is not a schema component of the plugin (it has: ".implode(', ', $ids[$owner] ?? ['none']).')';
         }
 
         if ($problems !== []) {
@@ -399,6 +449,21 @@ final class PluginGraphCompiler
             }
         }
 
+        $slugs = [];
+        foreach ($declarations['nodes'] ?? [] as $definition) {
+            if (! $definition instanceof NodeDefinition) {
+                $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} node";
+
+                continue;
+            }
+
+            if (isset($slugs[$definition->slug])) {
+                $this->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION node {$definition->slug} ({$id}, {$id})";
+            }
+            $slugs[$definition->slug] = true;
+            $this->checkNode($id, $node, $definition);
+        }
+
         foreach ($declarations['capabilities'] ?? [] as $capability) {
             if (! $capability instanceof CapabilityDefinition || preg_match('/^[a-z][a-z0-9_]*$/', $capability->id) !== 1) {
                 $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} capability";
@@ -441,6 +506,136 @@ final class PluginGraphCompiler
                 $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} eventFamily";
             }
         }
+    }
+
+    /**
+     * One node definition: slug and version, codec, upgrade chain (NODE_UPGRADE_CHAIN), child state
+     * (NODE_CHILD_STATE) and handler (NODE_HANDLER).
+     *
+     * @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>, legacy: bool}  $node
+     */
+    private function checkNode(string $id, array $node, NodeDefinition $definition): void
+    {
+        $slug = $definition->slug;
+
+        if (preg_match(self::NODE_SLUG, $slug) !== 1) {
+            $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} node {$slug} slug must be a lowercase vendor.kind";
+        }
+
+        if ($definition->version < 1) {
+            $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} node {$slug} version must be at least 1";
+        }
+
+        if ($definition->codec !== null) {
+            $this->checkNodeClass($id, $node, 'PLUGIN_INVALID_CONTRIBUTION', "node {$slug} codec", 'node codec', $definition->codec, NodeCodec::class, instantiable: true);
+        }
+        $this->checkUpgraders($id, $node, $definition);
+        $this->checkChildState($id, $node, $definition);
+
+        if ($definition->handler !== null) {
+            $this->checkNodeClass($id, $node, 'NODE_HANDLER', "node {$slug} handler", 'node handler', $definition->handler, ExtensionHandler::class, instantiable: false);
+        }
+    }
+
+    /**
+     * A node's codec, upgrader or handler: a class of the required type inside the plugin namespace, and — for codecs
+     * and upgraders, which are created with `new` — instantiable without arguments. Takes mixed because a plugin may
+     * pass anything at runtime. Returns whether the class is usable.
+     *
+     * @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>, legacy: bool}  $node
+     * @param  class-string  $parent
+     */
+    private function checkNodeClass(string $id, array $node, string $code, string $label, string $kind, mixed $class, string $parent, bool $instantiable): bool
+    {
+        if (! is_string($class) || ! is_a($class, $parent, true)) {
+            $this->problems[] = "{$code} {$id} {$label} ".(is_string($class) ? $class : get_debug_type($class))." is not a {$parent}";
+
+            return false;
+        }
+        $this->checkNamespace($id, $node, $kind, $class);
+
+        if ($instantiable && ! $this->instantiable($class)) {
+            $this->problems[] = "{$code} {$id} {$label} {$class} must be instantiable without arguments";
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * NODE_UPGRADE_CHAIN: the upgraders cover exactly 1 … version-1, one step each, in order.
+     *
+     * @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>, legacy: bool}  $node
+     */
+    private function checkUpgraders(string $id, array $node, NodeDefinition $definition): void
+    {
+        $slug = $definition->slug;
+        $steps = max(0, $definition->version - 1);
+
+        if (count($definition->upgraders) !== $steps) {
+            $this->problems[] = "NODE_UPGRADE_CHAIN {$id} node {$slug} version {$definition->version} needs {$steps} upgraders (one per past version), got ".count($definition->upgraders);
+        }
+
+        foreach ($definition->upgraders as $index => $upgrader) {
+            if (! $this->checkNodeClass($id, $node, 'NODE_UPGRADE_CHAIN', "node {$slug} upgrader", 'node upgrader', $upgrader, NodeUpgrader::class, instantiable: true)) {
+                continue;
+            }
+            $from = (new $upgrader)->from();
+
+            if ($from !== $index + 1) {
+                $this->problems[] = "NODE_UPGRADE_CHAIN {$id} node {$slug} upgrader {$upgrader} at position ".($index + 1)." upgrades from version {$from}, expected ".($index + 1);
+            }
+        }
+    }
+
+    /**
+     * NODE_CHILD_STATE: child state needs a typed model and the id of a schema component of the same plugin (assertNodeSchemas()
+     * proves the id exists once the components are built) and stays at version 1, because an upgrade chain rewrites the
+     * node data only, never the child rows; no other storage may declare either. A LegacyBridge
+     * pseudo-plugin is exempt from the schema component rule (P08.5 removes the bridge).
+     *
+     * @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>, legacy: bool}  $node
+     */
+    private function checkChildState(string $id, array $node, NodeDefinition $definition): void
+    {
+        $slug = $definition->slug;
+
+        if (! $definition->usesChildState()) {
+            if ($definition->stateModel !== null || $definition->schemaComponent !== null) {
+                $this->problems[] = "NODE_CHILD_STATE {$id} node {$slug} storage {$definition->storage->value} must not declare a stateModel or schemaComponent";
+            }
+
+            return;
+        }
+
+        if ($definition->version > 1 || $definition->upgraders !== []) {
+            $this->problems[] = "NODE_CHILD_STATE {$id} node {$slug} child_state storage must stay at version 1 without upgraders: stored child rows are not upgraded";
+        }
+
+        if ($definition->stateModel === null || ! is_a($definition->stateModel, Model::class, true)) {
+            $this->problems[] = "NODE_CHILD_STATE {$id} node {$slug} child_state storage requires a stateModel that is an Eloquent model";
+        } else {
+            $this->checkNamespace($id, $node, 'node state model', $definition->stateModel);
+        }
+
+        if ($node['legacy']) {
+            return;
+        }
+
+        if ($definition->schemaComponent === null || preg_match('/^[a-z][a-z0-9_]{0,23}$/', $definition->schemaComponent) !== 1) {
+            $this->problems[] = "NODE_CHILD_STATE {$id} node {$slug} child_state storage requires the schemaComponent id of a schema component of the same plugin";
+        }
+    }
+
+    private function instantiable(string $class): bool
+    {
+        if (! class_exists($class)) {
+            return false;
+        }
+        $reflection = new ReflectionClass($class);
+
+        return $reflection->isInstantiable() && ($reflection->getConstructor()?->getNumberOfRequiredParameters() ?? 0) === 0;
     }
 
     /** @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>, legacy: bool}  $node */
@@ -514,7 +709,13 @@ final class PluginGraphCompiler
         $listKinds = ['config' => 'sections', 'spaces' => 'spaces', 'commands' => 'commands', 'rebuilders' => 'rebuilders', 'healthChecks' => 'healthChecks', 'pruners' => 'pruners', 'purgeMembers' => 'purgeMembers', 'outboxConsumers' => 'outboxConsumers', 'messageContributors' => 'messageContributors', 'routes' => 'routes'];
         $unique = ['config' => 'config section', 'commands' => 'command'];
         $schema = self::CORE_SCHEMA_COMPONENTS;
-        $stages = $stageOwners = $operations = $operationOwners = $channelTypes = $capabilities = [];
+        $stages = $stageOwners = $operations = $operationOwners = $channelTypes = $capabilities = $nodePayloads = [];
+        $nodes = $nodeOwners = $schemaOwners = [];
+        foreach (self::coreNodes() as $core) {
+            $owners['node'][$core->slug] = 'core';
+            $nodes[$core->slug] = $core;
+            $nodeOwners[$core->slug] = 'core';
+        }
         $drivers = $driverDefaults = $spaceEntities = $models = $eventFamilies = $telemetry = $packages = $databases = [];
 
         foreach ($order as $id) {
@@ -542,6 +743,7 @@ final class PluginGraphCompiler
             foreach ($declarations['schema'] ?? [] as $component) {
                 if (is_string($component) && $claim('schema component', $component, $id) && ! in_array($component, $schema, true)) {
                     $schema[] = $component;
+                    $schemaOwners[$component] = $id;
                 }
             }
 
@@ -596,6 +798,19 @@ final class PluginGraphCompiler
                 }
             }
 
+            foreach ($declarations['nodes'] ?? [] as $definition) {
+                if ($definition instanceof NodeDefinition && $claim('node', $definition->slug, $id)) {
+                    $nodes[$definition->slug] = $definition;
+                    $nodeOwners[$definition->slug] = $id;
+                }
+            }
+
+            foreach ($declarations['nodePayloads'] ?? [] as [$slug, $payload]) {
+                if (($owners['node'][$slug] ?? null) === $id && isset($nodes[$slug])) {
+                    $nodePayloads[$slug] = $payload;
+                }
+            }
+
             foreach ($declarations['eventFamilies'] ?? [] as $family) {
                 if ($family instanceof EventFamily && $claim('event family', $family->family, $id)) {
                     $eventFamilies[] = $family;
@@ -641,6 +856,10 @@ final class PluginGraphCompiler
             models: $models,
             eventFamilies: $eventFamilies,
             telemetryLabels: $telemetry,
+            nodes: $nodes,
+            nodePayloads: $nodePayloads,
+            nodeOwners: $nodeOwners,
+            schemaOwners: $schemaOwners,
         );
     }
 }

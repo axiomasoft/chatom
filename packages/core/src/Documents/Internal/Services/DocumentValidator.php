@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Documents\Internal\Services;
 
 use Chatom\Configuration\Internal\Settings\MessageLimits;
-use Chatom\Documents\Contracts\MessageNodePayload;
-use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Documents\Data\MessageDocument;
-use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Exceptions\NodePayloadException;
+use Chatom\Documents\Internal\NodeRegistry;
+use Chatom\Documents\NodeDefinition;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Illuminate\Support\Facades\Validator;
 use Throwable;
@@ -34,12 +34,16 @@ use Throwable;
  * a client-parity cap), both folded into this single traversal rather than a
  * separate O(N) pass.
  *
- * Extension nodes are gated against the ExtensionRegistry (the slug allowlist):
- * a doc may only carry a REGISTERED extension slug, and when the definition
- * declares a payload contract the node's `data` is hydrated and run through the
- * payload's rules(). The registry is optional — constructed without one (a
- * minimal/unit context) the validator degrades to the shape-only check, exactly
- * as before the registry existed; in the app the singleton is always injected.
+ * Extension nodes are gated against the NodeRegistry (the slug allowlist):
+ * a doc may only carry a REGISTERED extension slug at its current version, and
+ * when the definition declares a codec the node's `data` is decoded and run
+ * through the payload's rules(). The registry is optional — constructed without
+ * one (a minimal/unit context) the validator degrades to the shape-only check;
+ * in the app it is always injected.
+ *
+ * Send and edit differ only in how stored nodes are treated (§Ex-7): a send must
+ * carry current versions of registered nodes; an edit upgrades outdated nodes
+ * through their upgrade chain and may carry an unknown node only unchanged.
  */
 final class DocumentValidator
 {
@@ -101,14 +105,23 @@ final class DocumentValidator
     private array $seenInstanceIds = [];
 
     /**
+     * Whether the current walk validates an edit, and the extension nodes of the
+     * stored document by instanceId (the only unknown nodes an edit may carry).
+     *
+     * @var array<string, array<string, mixed>>
+     */
+    private array $storedNodes = [];
+
+    private bool $editing = false;
+
+    /**
      * The extension-node allowlist + payload-rule source. Optional: a null or
      * empty registry means "no registry context" and the extension check falls
-     * back to the shape-only seam (instanceId/version/fallbackText present), the
-     * same behaviour as before the registry existed.
+     * back to the shape-only seam (instanceId/version/fallbackText present).
      */
     public function __construct(
         private readonly MessageLimits $limits,
-        private readonly ?ExtensionRegistry $nodes = null,
+        private readonly ?NodeRegistry $nodes = null,
     ) {}
 
     /**
@@ -119,8 +132,57 @@ final class DocumentValidator
      */
     public function validate(MessageDocument $document): void
     {
+        $this->walk(document: $document, editing: false, stored: null);
+    }
+
+    /**
+     * Validate an edited document: outdated registered nodes are upgraded through their upgrade chain, and the
+     * returned document is the one to persist (the same instance when nothing was upgraded). An unknown node is
+     * accepted only when the stored document carried it with the same instanceId and identical attrs.
+     *
+     * @throws MessageRejectedException
+     */
+    public function validateEdit(MessageDocument $document, ?MessageDocument $stored = null): MessageDocument
+    {
+        $this->walk(document: $document, editing: true, stored: $stored);
+
+        if (! $this->nodes instanceof NodeRegistry || $this->nodes->isEmpty()) {
+            return $document;
+        }
+        // Only a document that passed the byte, node and depth bounds is walked again to upgrade it.
+        [$upgraded, $failed, $nodes] = new NodeVersioning($this->nodes)->upgradeDocument($document);
+
+        if ($failed !== []) {
+            $this->reject(
+                detail: "extension_payload_invalid:{$failed[0]}:upgrade_failed",
+                message: "Extension [{$failed[0]}] could not be upgraded to its current version.",
+            );
+        }
+
+        if ($upgraded !== $document) {
+            $this->enforceByteBound(document: $upgraded);
+
+            foreach ($nodes as $attrs) {
+                $slug = (string) $attrs['ext'];
+                $this->validatePayload(definition: $this->nodes->get($slug), slug: $slug, attrs: $attrs);
+            }
+        }
+
+        return $upgraded;
+    }
+
+    private function walk(MessageDocument $document, bool $editing, ?MessageDocument $stored): void
+    {
         $this->nodeCount = 0;
         $this->seenInstanceIds = [];
+        $this->editing = $editing;
+        $this->storedNodes = [];
+
+        foreach ($stored?->extensionNodes() ?? [] as $attrs) {
+            if (is_string($attrs['instanceId'] ?? null)) {
+                $this->storedNodes[$attrs['instanceId']] = $attrs;
+            }
+        }
 
         $this->enforceByteBound(document: $document);
 
@@ -142,7 +204,7 @@ final class DocumentValidator
      * body is turned away without paying the traversal cost (DoS guard, FIX 2).
      * Only the explicit unsafe switch disables the bound.
      */
-    private function enforceByteBound(MessageDocument $document): void
+    public function enforceByteBound(MessageDocument $document): void
     {
         $max = $this->limits->maxContentBytes;
 
@@ -458,30 +520,49 @@ final class DocumentValidator
     }
 
     /**
-     * Gate an extension node against the registry: reject an unregistered slug,
-     * and when the definition declares a payload contract hydrate and validate the
-     * node's `data`. A null/empty registry means no registry context — accept as
-     * before (shape-only, slug-opaque), preserving the unit/minimal path.
+     * Gate an extension node against the registry (§Ex-7). An unregistered slug is rejected on send and accepted on
+     * edit only unchanged; a registered node must carry the current version on send (an edit accepts an older one, to
+     * be upgraded), never a newer one. When the definition declares a payload the node's `data` is decoded and
+     * validated. A null/empty registry means no registry context — accept as before (shape-only, slug-opaque).
      *
      * @param  array<string, mixed>  $attrs
      */
     private function validateAgainstRegistry(string $slug, array $attrs): void
     {
-        if (! $this->nodes instanceof ExtensionRegistry || $this->nodes->isEmpty()) {
+        if (! $this->nodes instanceof NodeRegistry || $this->nodes->isEmpty()) {
             return;
         }
 
         if (! $this->nodes->has($slug)) {
-            $this->reject(
-                detail: "extension_not_registered:{$slug}",
-                message: "Extension [{$slug}] is not registered.",
-            );
+            $this->validateUnknown(slug: $slug, attrs: $attrs);
+
+            return;
         }
 
         // has() proved the slug is registered, so get() cannot throw here.
         $definition = $this->nodes->get($slug);
+        $version = (int) $attrs['version'];
 
-        if (! $definition->hasPayload()) {
+        if ($version < 1 || $version > $definition->version) {
+            $this->reject(
+                detail: "extension_version_unsupported:{$slug}:{$version}",
+                message: "Extension [{$slug}] version {$version} is not supported; the current version is {$definition->version}.",
+            );
+        }
+
+        if ($version < $definition->version) {
+            if (! $this->editing) {
+                $this->reject(
+                    detail: "extension_version_outdated:{$slug}:{$version}",
+                    message: "Extension [{$slug}] version {$version} is outdated; send version {$definition->version}.",
+                );
+            }
+
+            // Validated against the current version once the upgrade chain has run (validateEdit()).
+            return;
+        }
+
+        if (! $this->nodes->hasPayload($definition)) {
             return;
         }
 
@@ -489,24 +570,68 @@ final class DocumentValidator
     }
 
     /**
-     * Hydrate the node's `data` through the definition's payload contract and run
-     * its rules() with a Laravel validator. The hydration call itself is guarded
-     * so a payload that throws on malformed input still surfaces a precise
-     * rejection rather than an uncaught error.
+     * An unknown (unregistered or disabled) node is opaque: a send is rejected; an edit may only carry it back exactly
+     * as stored — same instanceId, identical attrs (key order aside, jsonb does not keep it).
      *
      * @param  array<string, mixed>  $attrs
      */
-    private function validatePayload(ExtensionTypeDefinition $definition, string $slug, array $attrs): void
+    private function validateUnknown(string $slug, array $attrs): void
     {
+        if (! $this->editing) {
+            $this->reject(
+                detail: "extension_not_registered:{$slug}",
+                message: "Extension [{$slug}] is not registered.",
+            );
+        }
+        $stored = $this->storedNodes[(string) $attrs['instanceId']] ?? null;
+
+        if ($stored === null || $this->canonical($stored) !== $this->canonical($attrs)) {
+            $this->reject(
+                detail: "extension_unknown_modified:{$slug}",
+                message: "Extension [{$slug}] is not registered; an edit may only keep its stored node unchanged.",
+            );
+        }
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $value
+     * @return array<array-key, mixed>
+     */
+    private function canonical(array $value): array
+    {
+        foreach ($value as $key => $item) {
+            if (is_array($item)) {
+                $value[$key] = $this->canonical($item);
+            }
+        }
+
+        if (! array_is_list($value)) {
+            ksort($value);
+        }
+
+        return $value;
+    }
+
+    /**
+     * Decode the node's `data` through the definition's codec and run its rules() with a Laravel validator. Decoding
+     * is guarded so a codec that throws on malformed input still surfaces a precise rejection.
+     *
+     * @param  array<string, mixed>  $attrs
+     */
+    private function validatePayload(NodeDefinition $definition, string $slug, array $attrs): void
+    {
+        assert($this->nodes instanceof NodeRegistry);
         /** @var array<string, mixed> $data */
         $data = is_array($attrs['data'] ?? null) ? $attrs['data'] : [];
 
-        /** @var class-string<MessageNodePayload> $payloadClass */
-        $payloadClass = $definition->payload;
-
         try {
-            $payload = $payloadClass::fromArray($data);
-            $rules = $payload->rules();
+            $payload = $this->nodes->decode($definition, $data);
+            $rules = $payload?->rules() ?? [];
+        } catch (NodePayloadException $exception) {
+            $this->reject(
+                detail: "extension_payload_invalid:{$slug}:{$exception->reason}",
+                message: "Extension [{$slug}] payload is invalid: {$exception->getMessage()}",
+            );
         } catch (Throwable $exception) {
             $this->reject(
                 detail: "extension_payload_invalid:{$slug}:hydration_failed",

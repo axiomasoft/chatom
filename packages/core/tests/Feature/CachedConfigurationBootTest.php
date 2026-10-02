@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
-use Chatom\Documents\ExtensionRegistry;
+use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Spaces\Internal\SpaceRegistry;
 
 it('resolves the same compiled digest after forgetting container singletons', function (): void {
@@ -16,7 +16,7 @@ it('resolves the same compiled digest after forgetting container singletons', fu
     app()->forgetInstance(RuntimeDefinitions::class);
     app()->forgetInstance(SpaceRegistry::class);
     app()->forgetInstance(ChannelTypeRegistry::class);
-    app()->forgetInstance(ExtensionRegistry::class);
+    app()->forgetInstance(NodeRegistry::class);
 
     $second = app(RuntimeDefinitions::class);
 

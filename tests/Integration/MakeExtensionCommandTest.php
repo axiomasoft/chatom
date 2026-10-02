@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Chatom\Configuration\Testing\ChatomConfig;
-use Chatom\Documents\Data\ExtensionTypeDefinition;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\SchemaFixtures;
@@ -299,25 +298,26 @@ it('applies the generated child-table schema on SQLite via up()/down()', functio
 
 // 4. Printed registration snippet matches flags ------------------------------
 
-it('prints the stateful non-interactive registration snippet (model, child_table, snapshot)', function (): void {
-    $this->artisan('chatom:make-extension', ['slug' => 'acme.poll'])
-        ->expectsOutputToContain("'acme.poll' => [")
-        ->expectsOutputToContain("'version' => 1,")
-        ->expectsOutputToContain('PollData::class,')
-        ->expectsOutputToContain("'interactive' => false,")
-        ->expectsOutputToContain("'storage' => '".ExtensionTypeDefinition::STORAGE_CHILD_TABLE."',")
-        ->expectsOutputToContain("'reference_policy' => '".ExtensionTypeDefinition::POLICY_SNAPSHOT."',")
-        ->expectsOutputToContain('PollExtension::class,')
-        ->expectsOutputToContain("'node_kind' => '".ExtensionTypeDefinition::NODE_BLOCK."',")
-        ->assertExitCode(0);
+it('prints the stateful non-interactive registration snippet (state model, child state, snapshot)', function (): void {
+    expect(Artisan::call('chatom:make-extension', ['slug' => 'acme.poll']))->toBe(0);
+    $output = Artisan::output();
+
+    expect($output)->toContain("NodeDefinition::make('acme.poll')")
+        ->and($output)->toContain('->version(1)')
+        ->and($output)->toContain('PollCodec::class')
+        ->and($output)->toContain('->storage(NodeStorage::ChildState, ')
+        ->and($output)->toContain('PollExtension::class')
+        ->and($output)->toContain('->reference(ReferencePolicy::Snapshot)')
+        ->and($output)->toContain('->kind(NodeKind::Block)');
 });
 
-it('prints the handler line ONLY for --interactive and flips interactive to true', function (): void {
-    $this->artisan('chatom:make-extension', ['slug' => 'acme.poll', '--interactive' => true])
-        ->expectsOutputToContain("'interactive' => true,")
-        ->expectsOutputToContain('PollHandler::class,')
-        ->expectsOutputToContain('PollExtension::class,')
-        ->assertExitCode(0);
+it('prints the handler line ONLY for --interactive', function (): void {
+    expect(Artisan::call('chatom:make-extension', ['slug' => 'acme.poll', '--interactive' => true]))->toBe(0);
+    $output = Artisan::output();
+
+    expect($output)->toContain('->interactive(')
+        ->and($output)->toContain('PollHandler::class')
+        ->and($output)->toContain('PollExtension::class');
 });
 
 it('omits the handler line for the default (non-interactive) snippet', function (): void {
@@ -325,23 +325,34 @@ it('omits the handler line for the default (non-interactive) snippet', function 
     $output = Artisan::output();
 
     expect($output)->not->toContain('PollHandler::class')
+        ->and($output)->not->toContain('->interactive(')
         ->and($output)->toContain('PollExtension::class');
 });
 
-it('prints storage:inline and no model line for --render-only', function (): void {
+it('prints inline storage and no state model line for --render-only', function (): void {
     Artisan::call('chatom:make-extension', ['slug' => 'acme.banner', '--render-only' => true]);
     $output = Artisan::output();
 
-    expect($output)->toContain("'storage' => '".ExtensionTypeDefinition::STORAGE_INLINE."',")
+    expect($output)->toContain('->storage(NodeStorage::Inline)')
         ->and($output)->not->toContain('BannerExtension::class')
         ->and($output)->not->toContain('BannerHandler::class')
-        ->and($output)->toContain("'interactive' => false,");
+        ->and($output)->not->toContain('->interactive(');
 });
 
-it('switches reference_policy to both when --source is given', function (): void {
+it('switches the reference policy to both when --source is given', function (): void {
     $this->artisan('chatom:make-extension', ['slug' => 'acme.poll', '--source' => 'App\\Models\\Survey'])
-        ->expectsOutputToContain("'reference_policy' => '".ExtensionTypeDefinition::POLICY_BOTH."',")
+        ->expectsOutputToContain('->reference(ReferencePolicy::Both)')
         ->assertExitCode(0);
+});
+
+it('writes the codec next to the payload and names it in the printed registration', function (): void {
+    $this->artisan('chatom:make-extension', ['slug' => 'acme.poll'])->assertExitCode(0);
+
+    $codec = app_path('Chatom/Extensions/Poll/PollCodec.php');
+
+    expect(is_file($codec))->toBeTrue()
+        ->and((string) file_get_contents($codec))->toContain('final class PollCodec implements NodeCodec')
+        ->and((string) file_get_contents($codec))->toContain('PollData::fromArray($data)');
 });
 
 it('weaves --source into the generated payload stub as an @see reference (leading backslash normalized)', function (): void {
