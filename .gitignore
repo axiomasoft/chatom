@@ -27,15 +27,15 @@ dist/
 .claude/auto-approve.env.ini
 .claude/memory.env.ini
 .claude/review-gate.env.ini
-.claude/maind-memory.sh
+.claude/maind-*.sh
 .claude/agent-pack.lock.json
 .swissknife/
 .swissknife.json.bak
 .swissknifeman/
 
-# connect-канал: скиллы/плагины из реестра swissknifeman — не исходники пакета
-.claude/skills/
-.agents/
+# connect-канал: плагины из реестра swissknifeman — не исходники пакета
+# Skills (.claude/skills/, .agents/skills/) — shared artifacts, must be committed
+.agents/plugins/
 
 # Codex / Cursor: артефакты провайдеров (harness render), не коммитим
 .codex/
