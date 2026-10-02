@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
@@ -63,8 +64,8 @@ it('leaves the base Message and Channel on the shared default-space schema', fun
     // NOT use HasChatomSpace — physical isolation between spaces (D13).
     registerProbeSpace();
 
-    $message = config('chatom.models.message');
-    $channel = config('chatom.models.channel');
+    $message = app(StorageSettings::class)->model('message');
+    $channel = app(StorageSettings::class)->model('channel');
 
     expect((new $message)->getTable())->toBe('chatom_messages')
         ->and((new $channel)->getTable())->toBe('chatom_channels');

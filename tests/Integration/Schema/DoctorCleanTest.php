@@ -40,10 +40,14 @@ it('proves the provable table clean (no finding for it, none unverified) where t
         ->and(Harness::kinds())->toBe([]);
 });
 
-it('never reports findings=0 for a space with a primary key until its modifiers are proven', function (): void {
+it('reports findings=0 for the complete fixture on supported catalogs', function (): void {
     [$code, $output] = Harness::command('chatom:schema:doctor', ['--space' => 'sales']);
 
-    expect($code)->toBe(1)->and($output)->toContain('index-definition-unverified')->and($output)->not->toContain('findings=0');
+    if (Harness::provable()) {
+        expect($code)->toBe(0)->and($output)->toContain('findings=0');
+    } else {
+        expect($code)->toBe(1)->and($output)->toContain('unverified');
+    }
 });
 
 it('is read-only', function (): void {

@@ -198,7 +198,7 @@
             "chatom-attachments.allowed_types": [],
             "chatom-attachments.disk": null,
             "chatom-attachments.max_size.default": 26214400,
-            "chatom-attachments.models.attachment": "Chatom\\Attachments\\Internal\\Models\\DefaultAttachment",
+            "chatom-attachments.models": [],
             "chatom-attachments.unsafe_unbounded": false
         },
         "routes": [

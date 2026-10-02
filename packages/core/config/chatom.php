@@ -1,16 +1,6 @@
 <?php
 
 declare(strict_types=1);
-use Chatom\Audit\Internal\DatabaseAuditRecorder;
-use Chatom\Channels\Internal\Models\DefaultChannel;
-use Chatom\Members\Internal\Models\DefaultChannelMember;
-use Chatom\Mentions\Internal\Models\DefaultMention;
-use Chatom\Messages\Internal\Models\DefaultMessage;
-use Chatom\Operations\Internal\Models\IdempotencyReceipt;
-use Chatom\Pins\Internal\Models\DefaultPin;
-use Chatom\Reactions\Internal\Models\DefaultReaction;
-use Chatom\Spaces\Internal\DefaultSpaceProvider;
-use Chatom\Telemetry\Internal\NullSignalRecorder;
 
 return [
     // Explicit acceptance of unsafe settings in production.
@@ -54,17 +44,11 @@ return [
     | Default-space Eloquent models — swappable per entity (D3)
     |--------------------------------------------------------------------------
     | Relations resolve the related class through this map, so an application
-    | may extend/replace a model without forking the package.
+    | may extend/replace a model without forking the package. List only the
+    | entities you replace, e.g. 'message' => App\Models\ChatMessage::class;
+    | unlisted entities keep the package's built-in models.
     */
     'models' => [
-        'channel' => DefaultChannel::class,
-        'member' => DefaultChannelMember::class,
-        'message' => DefaultMessage::class,
-        'reaction' => DefaultReaction::class,
-        'pin' => DefaultPin::class,
-        'mention' => DefaultMention::class,
-        'receipt' => IdempotencyReceipt::class,
-        'outbox' => 'Chatom\\Outbox\\Internal\\Models\\OutboxMessage',
     ],
 
     /*
@@ -121,7 +105,8 @@ return [
     */
     'spaces' => [],
 
-    'default_space' => DefaultSpaceProvider::class,
+    // ChatSpaceProvider FQCN of the default space; null keeps the built-in provider.
+    'default_space' => null,
 
     /*
     |--------------------------------------------------------------------------
@@ -292,12 +277,13 @@ return [
     |--------------------------------------------------------------------------
     | Operations — telemetry and A24 audit recorders (D25)
     |--------------------------------------------------------------------------
-    | Config-cache safe FQCN swap. The core default signal recorder is no-op;
-    | audit persists privacy-safe rows on the application connection.
+    | Config-cache safe FQCN swap; null keeps the built-in recorder. The core
+    | default signal recorder is no-op; audit persists privacy-safe rows on the
+    | application connection.
     */
     'operations' => [
-        'signal_recorder' => NullSignalRecorder::class,
-        'audit_recorder' => DatabaseAuditRecorder::class,
+        'signal_recorder' => null,
+        'audit_recorder' => null,
     ],
 
 ];

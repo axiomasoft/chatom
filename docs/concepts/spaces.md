@@ -60,7 +60,7 @@ final class CrmTasksChatSpace extends ChatSpaceProvider
     App\Chatom\Spaces\CrmTasksChatSpace::class,
 ],
 
-'default_space' => Chatom\Spaces\Internal\DefaultSpaceProvider::class,
+'default_space' => null, // built-in default space provider
 ```
 
 The `default_space` is registered **first**, so an explicit space may override the `default` id if it chooses to. Unknown space ids throw `UnknownSpaceException`.

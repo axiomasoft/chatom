@@ -23,6 +23,6 @@ final class IdsSection implements ConfigSection
 
     public function compile(ConfigReader $config): IdStrategySettings
     {
-        return new IdStrategySettings(IdStrategy::from($config->oneOf('default', 'uuid7', ['uuid7', 'ulid', 'bigint'])));
+        return new IdStrategySettings(IdStrategy::from($config->oneOf('default', 'uuid7', ['uuid7', 'ulid', 'bigint'], doc: 'Primary key strategy of the default space; recorded at first migration.')));
     }
 }

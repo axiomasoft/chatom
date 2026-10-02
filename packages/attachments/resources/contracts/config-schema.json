@@ -7,7 +7,7 @@
             "path": "chatom-attachments.allowed_types",
             "type": "list<string>",
             "default": [],
-            "doc": "",
+            "doc": "Allow-list of AttachmentType values; empty allows every type.",
             "allowed": [
                 "image",
                 "document",
@@ -19,7 +19,7 @@
             "path": "chatom-attachments.disk",
             "type": "?string",
             "default": null,
-            "doc": ""
+            "doc": "Filesystem disk for attachment binaries; null uses the application default disk."
         },
         {
             "path": "chatom-attachments.max_size",
@@ -27,7 +27,7 @@
             "default": {
                 "default": 26214400
             },
-            "doc": "",
+            "doc": "Maximum upload size in bytes per attachment type, plus the required default entry.",
             "min": 1,
             "max": 10737418240,
             "allowed_keys": [
@@ -44,13 +44,13 @@
             "default": {
                 "attachment": "Chatom\\Attachments\\Internal\\Models\\DefaultAttachment"
             },
-            "doc": ""
+            "doc": "Attachment model overrides; unlisted entities keep the built-in model."
         },
         {
             "path": "chatom-attachments.unsafe_unbounded",
             "type": "bool",
             "default": false,
-            "doc": "",
+            "doc": "Lift every attachment size limit. Unsafe: production requires chatom.unsafe.allow_in_production.",
             "unsafe": true
         }
     ]

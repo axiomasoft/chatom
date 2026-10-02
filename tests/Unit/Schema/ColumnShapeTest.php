@@ -14,6 +14,8 @@ it('maps length, precision, scale and unsigned into the physical type', function
     'mysql uuid' => ['mysql', ['type' => 'uuid'], 'char(36)'],
     'pgsql decimal' => ['pgsql', ['type' => 'decimal', 'total' => 10, 'places' => 4], 'numeric(10,4)'],
     'mysql decimal default' => ['mysql', ['type' => 'decimal'], 'decimal(8,2)'],
+    'mysql unsigned decimal' => ['mysql', ['type' => 'decimal', 'total' => 8, 'places' => 2, 'unsigned' => true], 'decimal(8,2) unsigned'],
+    'mysql unsupported unsigned text' => ['mysql', ['type' => 'text', 'unsigned' => true], null],
     'pgsql timestamp default precision' => ['pgsql', ['type' => 'dateTime'], 'timestamp without time zone'],
     'pgsql timestamp precision' => ['pgsql', ['type' => 'timestampTz', 'precision' => 3], 'timestamp(3) with time zone'],
     'mysql datetime precision' => ['mysql', ['type' => 'dateTime', 'precision' => 3], 'datetime(3)'],

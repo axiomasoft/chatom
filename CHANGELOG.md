@@ -36,12 +36,25 @@ Pre-1.0 candidate qualified on git tag `v0.5.0`. Rebuild the local freeze with `
 
 ## [Unreleased]
 
+### Breaking — stable API foundation
+
+No upgrade path from `0.x` databases or code; see [UPGRADING](UPGRADING.md).
+
+- Composer vendor is `axiomasoft/*` (`axiomasoft/chatom`, `-attachments`, `-broadcasting`, `-forum`, `-poll`, `-presence`, `-search`, `-voice-message`, `-webhooks`, `-testkit`, `-full`); npm packages are `@axiomasoft/chatom[-<package>]` and live in `packages/<package>/js`. Delivery is split into `chatom-webhooks` and `chatom-broadcasting`; `voice` is renamed `voice-message`.
+- PHP namespaces follow the module layout `Chatom\<Module>\{Contracts,Data,Enums,Events,Exceptions,Models}` with everything else under `Internal`; companions own `Chatom\<Package>\`.
+- Glossary v1 renames: `Panel` → `Space` (`chatom.spaces`, `chatom:make-space`), `Chatable` → `Actor` with typed `ActorRef`, participants → members.
+- Public surface is classified with `#[Api]` / `#[Spi]` and recorded in each package's `resources/contracts/php-api.json`; `Internal` types are not covered by SemVer.
+- Configuration is compiled from typed sections with closed schemas (`resources/contracts/config-schema.json`); unknown keys and out-of-range values fail together, `0` no longer disables limits, and only explicit `unsafe_unbounded` flags lift them. `chatom:optimize` / `chatom:clear` cache the compiled definitions. Model maps list only overrides.
+- Operations run on declared pipeline stages with fixed phases; side effects run after commit.
+- Schema is the V1 baseline built from immutable schema steps: `chatom:schema:sync`, `status`, `doctor`, `repair` and `uninstall`. Earlier migration files are removed.
+- Platform: PHP 8.4, Laravel 12 / 13.
+
 ### Changed
 
-- Расширена верхняя граница `illuminate/*` до `^13.0` (Laravel 13) во всех
-  publishable-пакетах монорепо (`axioma-studio/chatom`, `chatom/forum`,
-  `chatom/poll`, `chatom/voice`); CI-матрица дополнена Laravel `13.*` /
-  Testbench `11.*`. SemVer: MINOR (совместимое расширение коридора поддержки).
+- The upper bound of `illuminate/*` is `^13.0` (Laravel 13) in every publishable
+  package; the CI matrix includes Laravel `13.*` / Testbench `11.*`.
+
+### Initial release notes (historical, before 0.5.0)
 
 First cut of the **chatom** chat-domain core — the MIT open-core of the academici
 messaging ecosystem. A lightweight, self-hosted Laravel package for embeddable

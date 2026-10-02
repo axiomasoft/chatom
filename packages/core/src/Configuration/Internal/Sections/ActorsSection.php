@@ -26,8 +26,8 @@ final class ActorsSection implements ConfigSection
 
     public function compile(ConfigReader $config): ActorSettings
     {
-        $providers = $config->classList('providers', [EloquentUserProvider::class], ActorProvider::class);
-        $model = $config->nullableClassName('user_model', null, Model::class) ?? $config->context()->userModelFallback;
+        $providers = $config->classList('providers', [EloquentUserProvider::class], ActorProvider::class, doc: 'ActorProvider classes, one per stable actor type.');
+        $model = $config->nullableClassName('user_model', null, Model::class, doc: 'Model of the built-in user actor provider; null falls back to auth.providers.users.model.') ?? $config->context()->userModelFallback;
 
         if ($model === null) {
             $config->fail('user_model', 'must be set when auth.providers.users.model is not');

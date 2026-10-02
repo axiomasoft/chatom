@@ -61,6 +61,25 @@ it('compiles registered components into a separate typed output and keeps refere
         ->and($definitions->pipelines->pipelines)->not->toBeEmpty();
 });
 
+it('materializes the connection prefix and identity from the effective Laravel URL', function (): void {
+    $connection = config('database.connections.testing');
+
+    try {
+        config(['database.connections.testing' => [
+            ...$connection,
+            'host' => 'ignored.invalid',
+            'database' => 'ignored_database',
+            'url' => 'mysql://review@database/fixture_test?prefix=url_',
+        ]]);
+        $definitions = schemaFixtureLoader()->load();
+        $space = $definitions->compiledSchema->space('default');
+        expect($space->connectionPrefix)->toBe('url_')
+            ->and($space->databaseTable('fixture'))->toBe('url_chatom_fixture');
+    } finally {
+        config(['database.connections.testing' => $connection]);
+    }
+});
+
 it('hydrates both outputs and the pipelines from the optimized cache', function (): void {
     $loader = schemaFixtureLoader();
     $compiled = $loader->optimize();

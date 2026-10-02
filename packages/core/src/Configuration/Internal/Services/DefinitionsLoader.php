@@ -12,6 +12,8 @@ use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Internal\Services\ConnectionIdentity;
 use Chatom\Schema\Internal\Services\SchemaComponentInputs;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\ConfigurationUrlParser;
+use Illuminate\Support\Arr;
 use LogicException;
 
 /**
@@ -37,6 +39,18 @@ final readonly class DefinitionsLoader
         return $this->cache()->read($fingerprint) ?? ConfigurationCompiler::build($compiled, $context, $components);
     }
 
+    /**
+     * Compile from the live config with dotted-path overrides, without changing the config or the cache.
+     *
+     * @param  array<string, mixed>  $overrides  e.g. ['chatom.ids.default' => 'ulid']
+     */
+    public function compileWith(array $overrides): RuntimeDefinitions
+    {
+        [$compiled, , $context, $components] = $this->prepare($overrides);
+
+        return ConfigurationCompiler::build($compiled, $context, $components);
+    }
+
     /** Compile from the live config and write the cache (chatom:optimize). */
     public function optimize(): RuntimeDefinitions
     {
@@ -59,11 +73,15 @@ final readonly class DefinitionsLoader
      * The one preparation path of load() and optimize(): stage 1 and schema component materialization run
      * before the cache lookup; a cached stage 2 is never repeated.
      *
+     * @param  array<string, mixed>  $overrides
      * @return array{CompiledSections, array<string, mixed>, CompileContext, list<SchemaComponent>, string}
      */
-    private function prepare(): array
+    private function prepare(array $overrides = []): array
     {
         [$sections, $roots, $context] = $this->inputs();
+        foreach ($overrides as $path => $value) {
+            Arr::set($roots, $path, $value);
+        }
         $compiled = $this->sections->compile($sections, $roots, $context);
         $codec = new DefinitionsCodec;
         $components = [];
@@ -105,8 +123,9 @@ final readonly class DefinitionsLoader
         $connections = $config->get('database.connections', []);
         $identities = $prefixes = [];
         foreach (is_array($connections) ? $connections : [] as $name => $connection) {
-            $identities[(string) $name] = ConnectionIdentity::of((string) $name, (array) $connection);
-            $prefixes[(string) $name] = (string) (((array) $connection)['prefix'] ?? '');
+            $connection = (new ConfigurationUrlParser)->parseConfiguration($connection);
+            $identities[(string) $name] = ConnectionIdentity::of((string) $name, $connection);
+            $prefixes[(string) $name] = (string) ($connection['prefix'] ?? '');
         }
         $context = new CompileContext(
             environment: (string) $this->app->environment(),

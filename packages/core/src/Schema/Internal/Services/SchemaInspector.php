@@ -25,7 +25,7 @@ final class SchemaInspector
 
     /**
      * @param  list<string>  $tables  database table names to read (those that exist)
-     * @return array<string, array{columns: list<array<string, mixed>>, indexes: list<array<string, mixed>>, foreign_keys: list<array<string, mixed>>, objects: array<string, array{kind: string, definition: string, enforced?: bool}>}>
+     * @return array<string, array{columns: list<array<string, mixed>>, indexes: list<array<string, mixed>>, foreign_keys: list<array<string, mixed>>, objects: array<string, array{kind: string, definition: string, enforced?: bool, modifiers_verified?: bool, catalog?: array<string, mixed>|null, schema?: string}>}>
      */
     public function actual(Connection $connection, array $tables, ExpectedSchema $expected): array
     {
@@ -44,6 +44,11 @@ final class SchemaInspector
                 $collations = array_column($collations, 'identity', 'name');
                 foreach ($columns as &$column) {
                     $column['collation_identity'] = $collations[$column['name']] ?? null;
+
+                    if ($column['generation'] !== null) {
+                        $builtins = $connection->selectOne("select to_regprocedure('to_tsvector(regconfig,text)') = 'pg_catalog.to_tsvector(regconfig,text)'::regprocedure and 'simple'::regconfig = 'pg_catalog.simple'::regconfig as verified");
+                        $column['generation']['definition_verified'] = $this->catalogVersionSupported($connection) && (bool) $builtins->verified;
+                    }
                 }
                 unset($column);
             }
@@ -69,7 +74,7 @@ final class SchemaInspector
     }
 
     /**
-     * Only ordinary nonunique btree indexes have modifier proof in this design.
+     * Ordinary PK/UNIQUE/btree and the V1 tsvector GIN index, including catalog modifier proof.
      *
      * @param  list<array<string, mixed>>  $indexes
      * @return list<array<string, mixed>>
@@ -79,18 +84,20 @@ final class SchemaInspector
         $proof = [];
 
         if ($connection->getDriverName() === 'pgsql') {
-            $rows = $connection->select("select ic.relname as name, (am.amname = 'btree' and not i.indisunique and not i.indisprimary and i.indisvalid and i.indisready and i.indislive and i.indpred is null and i.indexprs is null and i.indnkeyatts = i.indnatts and not i.indnullsnotdistinct and not exists (select 1 from unnest(i.indoption) o where o <> 0) and not exists (select 1 from unnest(i.indclass) oc join pg_opclass op on op.oid = oc where not op.opcdefault) and not exists (select 1 from unnest(i.indkey, i.indcollation) k(attnum, coll) join pg_attribute a on a.attrelid = t.oid and a.attnum = k.attnum where a.attcollation <> k.coll)) as verified from pg_index i join pg_class ic on ic.oid = i.indexrelid join pg_class t on t.oid = i.indrelid join pg_namespace n on n.oid = t.relnamespace join pg_am am on am.oid = ic.relam where t.relname = ? and n.nspname = current_schema()", [$table]);
+            $rows = $connection->select("select ic.relname as name, am.amname as algorithm, (am.amname in ('btree', 'gin') and ic.reloptions is null and i.indisvalid and i.indisready and i.indislive and i.indimmediate and i.indpred is null and i.indexprs is null and i.indnkeyatts = i.indnatts and not i.indnullsnotdistinct and not exists (select 1 from unnest(i.indoption) o where o <> 0) and not exists (select 1 from unnest(i.indclass) oc join pg_opclass op on op.oid = oc where not op.opcdefault) and not exists (select 1 from unnest(i.indkey, i.indcollation) k(attnum, coll) join pg_attribute a on a.attrelid = t.oid and a.attnum = k.attnum where a.attcollation <> k.coll) and not exists (select 1 from pg_constraint c where c.conindid = i.indexrelid and c.contype in ('p','u','x') and (c.contype = 'x' or c.condeferrable or c.condeferred or not c.convalidated or not c.conislocal or c.coninhcount <> 0))) as verified from pg_index i join pg_class ic on ic.oid = i.indexrelid join pg_class t on t.oid = i.indrelid join pg_namespace n on n.oid = t.relnamespace join pg_am am on am.oid = ic.relam where t.relname = ? and n.nspname = current_schema()", [$table]);
             foreach ($rows as $row) {
-                $proof[$row->name] = (bool) $row->verified;
+                $proof[strtolower($row->name)] = ['verified' => (bool) $row->verified, 'algorithm' => $row->algorithm];
             }
         } elseif ($connection->getDriverName() === 'mysql') {
-            $rows = $connection->select("select index_name as name, min(non_unique = 1 and index_type = 'BTREE' and sub_part is null and expression is null and collation = 'A' and is_visible = 'YES') as verified from information_schema.statistics where table_schema = database() and table_name = ? group by index_name", [$table]);
+            $rows = $connection->select("select index_name as name, min(index_type = 'BTREE' and sub_part is null and expression is null and collation = 'A' and is_visible = 'YES') as verified from information_schema.statistics where table_schema = database() and table_name = ? group by index_name", [$table]);
             foreach ($rows as $row) {
-                $proof[$row->name] = (bool) $row->verified;
+                $proof[strtolower($row->name)] = ['verified' => (bool) $row->verified, 'algorithm' => 'btree'];
             }
         }
         foreach ($indexes as &$index) {
-            $index['definition_verified'] = $this->catalogVersionSupported($connection) && ($proof[$index['name']] ?? false);
+            $metadata = $proof[strtolower($index['name'])] ?? [];
+            $index['definition_verified'] = $this->catalogVersionSupported($connection) && ($metadata['verified'] ?? false);
+            $index['algorithm'] = $metadata['algorithm'] ?? null;
         }
         unset($index);
 
@@ -134,7 +141,7 @@ final class SchemaInspector
 
     /**
      * @param  array<string, array{kind: string, definition: string}>  $expectedObjects
-     * @return array<string, array{kind: string, definition: string, enforced?: bool}>
+     * @return array<string, array{kind: string, definition: string, enforced?: bool, modifiers_verified?: bool, catalog?: array<string, mixed>|null, schema?: string}>
      */
     private function objects(Connection $connection, string $table, array $expectedObjects): array
     {
@@ -149,19 +156,20 @@ final class SchemaInspector
                     $objects[$row->name] = ['kind' => SchemaObject::CHECK, 'definition' => $row->definition, 'enforced' => (bool) $row->enforced, 'modifiers_verified' => $this->catalogVersionSupported($connection) && ! $row->no_inherit && (bool) $row->is_local && (int) $row->inherited === 0];
                 }
                 $triggers = $connection->select(
-                    'select g.tgname as name, pg_get_triggerdef(g.oid) as definition from pg_trigger g join pg_class t on t.oid = g.tgrelid join pg_namespace n on n.oid = t.relnamespace where not g.tgisinternal and t.relname = ? and n.nspname = current_schema()', [$table],
+                    "select g.tgname as name, pg_get_triggerdef(g.oid) as definition, n.nspname as schema, (g.tgenabled = 'O' and g.tgconstraint = 0 and not g.tgdeferrable and not g.tginitdeferred and g.tgnargs = 0 and g.tgqual is null and g.tgoldtable is null and g.tgnewtable is null and pn.nspname = n.nspname) as verified from pg_trigger g join pg_class t on t.oid = g.tgrelid join pg_namespace n on n.oid = t.relnamespace join pg_proc p on p.oid = g.tgfoid join pg_namespace pn on pn.oid = p.pronamespace where not g.tgisinternal and t.relname = ? and n.nspname = current_schema()", [$table],
                 );
                 foreach ($triggers as $row) {
-                    $objects[$row->name] = ['kind' => SchemaObject::TRIGGER, 'definition' => $row->definition];
+                    $objects[$row->name] = ['kind' => SchemaObject::TRIGGER, 'definition' => $row->definition, 'modifiers_verified' => $this->catalogVersionSupported($connection) && (bool) $row->verified, 'catalog' => CatalogObjectDefinition::trigger($row->definition, $row->schema), 'schema' => $row->schema];
                 }
                 foreach ($expectedObjects as $name => $object) {
                     if ($object['kind'] !== SchemaObject::FUNCTION) {
                         continue;
                     }
-                    $rows = $connection->select('select pg_get_functiondef(p.oid) as definition from pg_proc p join pg_namespace n on n.oid = p.pronamespace where p.proname = ? and n.nspname = current_schema()', [$name]);
+                    $rows = $connection->select("select pg_get_functiondef(p.oid) as definition, p.prosrc as body, (l.lanname = 'plpgsql' and p.prokind = 'f' and p.pronargs = 0 and p.proallargtypes is null and p.proargnames is null and p.provariadic = 0 and p.pronargdefaults = 0 and p.prorettype = 'pg_catalog.trigger'::regtype and not p.proretset and p.provolatile = 'v' and not p.proisstrict and not p.prosecdef and not p.proleakproof and p.proparallel = 'u' and p.proconfig is null and p.prosupport = 0 and p.procost = 100 and p.prorows = 0 and p.probin is null) as verified from pg_proc p join pg_namespace n on n.oid = p.pronamespace join pg_language l on l.oid = p.prolang where p.proname = ? and n.nspname = current_schema()", [$name]);
 
                     if ($rows !== []) {
-                        $objects[$name] = ['kind' => SchemaObject::FUNCTION, 'definition' => implode("\n", array_column($rows, 'definition'))];
+                        $body = count($rows) === 1 ? SqlTokens::read($rows[0]->body) : null;
+                        $objects[$name] = ['kind' => SchemaObject::FUNCTION, 'definition' => implode("\n", array_column($rows, 'definition')), 'modifiers_verified' => $this->catalogVersionSupported($connection) && count($rows) === 1 && (bool) $rows[0]->verified, 'catalog' => $body === null ? null : ['name' => $name, 'body' => $body]];
                     }
                 }
 
@@ -170,8 +178,18 @@ final class SchemaInspector
                 $checks = $connection->select(
                     "select t.constraint_name as name, c.check_clause as definition, t.enforced from information_schema.table_constraints t join information_schema.check_constraints c on c.constraint_schema = t.constraint_schema and c.constraint_name = t.constraint_name where t.table_schema = database() and t.table_name = ? and t.constraint_type = 'CHECK'", [$table],
                 );
+                // CHECK_CLAUSE escapes quote delimiters. SHOW CREATE provides SQL without that catalog encoding.
+                $definitions = [];
+
+                if ($checks !== []) {
+                    $ddl = (array) $connection->selectOne('show create table '.$connection->getSchemaGrammar()->wrap($table));
+                    preg_match_all('/^\s*CONSTRAINT `([a-z_][a-z0-9_]*)` CHECK \((.*)\)(?: \/\*![0-9]+ NOT ENFORCED \*\/)?[,]?\s*$/m', $ddl['Create Table'] ?? '', $matches, PREG_SET_ORDER);
+                    foreach ($matches as $match) {
+                        $definitions[$match[1]] = $match[2];
+                    }
+                }
                 foreach ($checks as $row) {
-                    $objects[$row->name] = ['kind' => SchemaObject::CHECK, 'definition' => $row->definition, 'enforced' => strtoupper((string) ($row->enforced ?? $row->ENFORCED)) === 'YES', 'modifiers_verified' => $this->catalogVersionSupported($connection)];
+                    $objects[$row->name] = ['kind' => SchemaObject::CHECK, 'definition' => $definitions[$row->name] ?? $row->definition, 'enforced' => strtoupper((string) ($row->enforced ?? $row->ENFORCED)) === 'YES', 'modifiers_verified' => $this->catalogVersionSupported($connection)];
                 }
                 $triggers = $connection->select('select trigger_name as name, action_statement as definition from information_schema.triggers where event_object_schema = database() and event_object_table = ?', [$table]);
                 foreach ($triggers as $row) {

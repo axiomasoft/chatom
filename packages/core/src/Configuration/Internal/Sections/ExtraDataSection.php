@@ -22,6 +22,6 @@ final class ExtraDataSection implements ConfigSection
 
     public function compile(ConfigReader $config): ExtraDataSettings
     {
-        return new ExtraDataSettings($config->bool('enabled', true));
+        return new ExtraDataSettings($config->bool('enabled', true, doc: 'Create and expose the extra_data column; false omits it from new installs.'));
     }
 }

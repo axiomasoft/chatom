@@ -13,6 +13,8 @@ chatom's tables are created by **schema steps**: small classes, one per table (o
 
 Every space is migrated independently, on its own connection, with its own table prefix. Steps of one space run in the order of their file names; a component that depends on another (for example `poll` on `core`) always sorts after it.
 
+`chatom:install` applies the chosen id strategy to the current process before synchronizing or migrating. Choosing a different strategy requires access to the configured databases: the installer refuses to change an already installed space, before updating `.env`. Keeping the configured strategy and declining migration lets you prepare an install without a database connection.
+
 ## Looking at the state
 
 | Command | Question it answers |
@@ -32,9 +34,13 @@ On PostgreSQL a step runs in a transaction, so a failure leaves nothing behind a
 
 The id strategy, table prefix and table map of a space are recorded in its `space_state` table on first install. Changing them afterwards makes the next step fail with `space_definition_drift`; chatom does not rename tables for you. Rename the objects yourself, then `chatom:schema:repair --space=<id> --accept-definition` rewrites the record once `doctor` finds nothing for that space.
 
+On PostgreSQL 17 and MySQL 8.4, the catalog proof covers the complete V1 baseline, including primary and UNIQUE keys, its CHECK expressions and PostgreSQL generated search columns, functions and triggers. A correctly installed baseline has no findings, and a correct manual rename can pass `--accept-definition`. The proof checks column collation and MySQL unsigned types, constraint validation and enforcement, foreign-key actions and MATCH, index methods and PostgreSQL function and trigger modifiers. Unknown expressions, unsupported modifiers or missing metadata remain `unverified` and block repair; the proof does not accept arbitrary SQL definitions by text alone.
+
 ## Removing a component
 
 `chatom:schema:uninstall --space=<id> --component=<id>` runs the `down()` of the component's applied steps in reverse order and removes their journal rows. It destroys the data of those tables, refuses while an applied component depends on it, and needs `--force` in production and non-interactive runs. Running `migrate` again recreates the tables empty.
+
+Uninstall and migration rollback also verify the recorded space fingerprint before dropping anything. A changed id strategy, prefix or table map refuses the operation and leaves its journal entries in place.
 
 ## Forward-fix, not rollback
 

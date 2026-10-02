@@ -62,9 +62,9 @@ Compares the tables, columns, primary keys, indexes, foreign keys, CHECK constra
 | --- | --- |
 | `missing-table`, `missing-column`, `missing-index`, `missing-foreign-key`, `missing-object` | Expected by an applied step, absent. |
 | `unexpected-table`, `unexpected-column`, `unexpected-index`, `unexpected-foreign-key`, `unexpected-object` | Present, expected by no applied step. |
-| `column-type`, `column-nullable`, `column-collation`, `column-auto-increment`, `primary-key`, `index-shape`, `foreign-key-shape`, `object-definition` | Present, but different. |
+| `column-type`, `column-nullable`, `column-collation`, `column-auto-increment`, `column-generation`, `primary-key`, `index-shape`, `foreign-key-shape`, `object-definition` | Present, but different. |
 | `space-drift` | The recorded `space_state` fingerprint differs from the current space definition. |
-| `column-definition-unverified`, `index-definition-unverified`, `object-definition-unverified` | The catalog cannot attest the shape (for example SQLite varchar lengths, primary-key and unique modifiers, CHECK expression text). Never counted as clean. |
+| `column-definition-unverified`, `index-definition-unverified`, `foreign-key-definition-unverified`, `object-definition-unverified` | The catalog cannot attest the shape (for example SQLite varchar lengths or foreign-key deferrability, unsupported key modifiers or CHECK expressions). Never counted as clean. |
 
 Exit code `1` on any finding, including unverified ones: `findings=0` means every compared shape was proven. `chatom:doctor` reports the same findings in its `DOC-SCHEMA` slice as `schema.<kind>` (unverified ones as warnings).
 

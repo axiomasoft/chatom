@@ -5,11 +5,15 @@ declare(strict_types=1);
 use Chatom\Attachments\Internal\Schema\AttachmentsSchemaComponent;
 use Chatom\Forum\Internal\Schema\ForumSchemaComponent;
 use Chatom\Poll\Internal\Schema\PollSchemaComponent;
+use Chatom\Schema\Data\SchemaSpace;
+use Chatom\Schema\Exceptions\SchemaStateException;
 use Chatom\Schema\Internal\Components\CoreSchemaComponent;
 use Chatom\Schema\Internal\Data\CompiledSchema;
+use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Chatom\Tests\Support\Schema\SchemaDoctorHarness as Harness;
 use Chatom\Tests\Support\Schema\SchemaDump;
 use Chatom\Webhooks\Internal\Schema\WebhooksSchemaComponent;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -63,6 +67,38 @@ it('succeeds with nothing to do for a component without applied steps', function
     [$code, $output] = Harness::command('chatom:schema:uninstall', ['--space' => 'sales', '--component' => 'rich', '--force' => true]);
 
     expect($code)->toBe(0)->and($output)->toContain('no applied steps');
+});
+
+it('refuses a changed table map before dropping objects or forgetting journal rows', function (): void {
+    Schema::create('sales_outside', static fn (Blueprint $table) => $table->integer('id'));
+    $compiled = app(CompiledSchema::class);
+    $space = $compiled->space('sales');
+    $changed = new SchemaSpace(
+        id: $space->id, isDefault: $space->isDefault, connection: $space->connection,
+        connectionPrefix: $space->connectionPrefix, idStrategy: $space->idStrategy,
+        tablePrefix: $space->tablePrefix, tables: ['rich' => 'sales_outside'],
+    );
+    app()->instance(CompiledSchema::class, new CompiledSchema($compiled->components, ['sales' => $changed], $compiled->applicable));
+    $before = DB::table('migrations')->orderBy('id')->get()->toArray();
+
+    try {
+        [$code, $output] = Harness::command('chatom:schema:uninstall', ['--space' => 'sales', '--component' => 'rich', '--force' => true]);
+
+        expect($code)->toBe(1)->and($output)->toContain('changed after its first migrate')
+            ->and(Schema::hasTable('sales_outside'))->toBeTrue()
+            ->and(Schema::hasTable('sales_rich'))->toBeTrue()
+            ->and(DB::table('migrations')->orderBy('id')->get()->toArray())->toEqual($before);
+    } finally {
+        Schema::dropIfExists('sales_outside');
+    }
+});
+
+it('guards direct down calls against a changed definition too', function (): void {
+    DB::table('sales_space_state')->update(['fingerprint' => str_repeat('0', 64)]);
+
+    expect(fn () => app(SchemaStepRunner::class)->down('sales', 'rich', '2026_10_01_000401_create_rich'))
+        ->toThrow(SchemaStateException::class)
+        ->and(Schema::hasTable('sales_rich'))->toBeTrue();
 });
 
 it('removes the tables of a real component without leftovers and restores them with the next migrate', function (string $component, string $space): void {

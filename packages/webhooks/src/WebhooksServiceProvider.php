@@ -31,7 +31,7 @@ final class WebhooksServiceProvider extends ServiceProvider
         LegacyRegistration::schemaComponent($this->app, WebhooksSchemaComponent::class);
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-webhooks.php', 'chatom-webhooks');
         LegacyRegistration::configSections($this->app, ...self::CONFIG_SECTIONS);
-        LegacyRegistration::spaceModels($this->app, (array) config('chatom-webhooks.models'));
+        LegacyRegistration::spaceModels($this->app, [...WebhookStorageSection::MODEL_DEFAULTS, ...(array) config('chatom-webhooks.models', [])]);
         LegacyRegistration::outboxConsumer($this->app, WebhookFanout::class);
         LegacyRegistration::purgeMember($this->app, WebhookPurgeGuard::class);
         LegacyRegistration::pruner($this->app, WebhookDeliveryPruner::class);

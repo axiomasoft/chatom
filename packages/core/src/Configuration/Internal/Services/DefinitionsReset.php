@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Facade;
 
 /**
  * Forgets every resolved chatom instance so the next resolution recompiles from the current config.
- * Only for tests and tooling that change config after boot; production code never calls it.
+ * Only for tests and tooling (including the installer) that deliberately change config after boot.
  */
 final readonly class DefinitionsReset
 {

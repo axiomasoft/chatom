@@ -121,7 +121,7 @@ final readonly class SchemaDoctor
      */
     public function uninstallPlan(string $spaceId, string $component, array $journal): array
     {
-        $this->space($spaceId);
+        $space = $this->space($spaceId);
 
         foreach ($this->schema->components as $id => $definition) {
             if (! in_array($component, $definition['depends_on'], true)) {
@@ -136,6 +136,10 @@ final readonly class SchemaDoctor
         }
 
         $steps = array_values(array_filter($this->applied($spaceId, $journal), static fn (PlannedStep $step): bool => $step->component === $component));
+
+        if ($steps !== []) {
+            $this->runner->assertNoDrift($space, $this->runner->connection($space));
+        }
 
         return array_reverse($steps);
     }

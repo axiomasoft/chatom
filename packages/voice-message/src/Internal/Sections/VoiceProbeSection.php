@@ -22,6 +22,6 @@ final class VoiceProbeSection implements ConfigSection
 
     public function compile(ConfigReader $config): VoiceProbeSettings
     {
-        return new VoiceProbeSettings(timeoutSeconds: $config->float('timeout_seconds', 15.0, 0.05, 15.0));
+        return new VoiceProbeSettings(timeoutSeconds: $config->float('timeout_seconds', 15.0, 0.05, 15.0, doc: 'Timeout of the media probe in seconds.'));
     }
 }

@@ -42,9 +42,14 @@ final class ColumnShape
                 'integer' => 'int', 'tinyInteger' => 'tinyint', default => $sql,
             };
 
-            if ($column['unsigned'] ?? false) {
-                $sql .= ' unsigned';
+        }
+
+        if ($driver === 'mysql' && ($column['unsigned'] ?? false)) {
+            if (! isset($integer[$type]) && ! in_array($type, ['decimal', 'double', 'boolean'], true)) {
+                return null;
             }
+
+            $sql .= ' unsigned';
         }
 
         return $sql;

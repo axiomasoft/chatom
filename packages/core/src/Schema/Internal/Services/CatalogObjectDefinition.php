@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Schema\Internal\Services;
+
+/** Structural proof of V1's zero-argument PL/pgSQL trigger functions and ordinary row triggers. */
+final class CatalogObjectDefinition
+{
+    /** @return array<string, mixed>|null */
+    public static function function(string $sql): ?array
+    {
+        if (! preg_match('/^\s*CREATE\s+FUNCTION\s+"?([a-z_][a-z0-9_]*)"?\s*\(\s*\)\s+RETURNS\s+trigger\s+AS\s+(\$[a-z_]*\$)(.*?)\2\s+LANGUAGE\s+plpgsql\s*;?\s*$/isD', $sql, $m)) {
+            return null;
+        }
+        $body = SqlTokens::read($m[3]);
+
+        if ($body === null) {
+            return null;
+        }
+
+        return ['name' => $m[1], 'body' => $body];
+    }
+
+    /** @return array<string, mixed>|null */
+    public static function trigger(string $sql, string $schema): ?array
+    {
+        $identifier = '(?:"[a-z_][a-z0-9_]*"|[a-z_][a-z0-9_]*)';
+        $qualified = $identifier.'(?:\s*\.\s*'.$identifier.')?';
+
+        if (! preg_match('/^\s*CREATE\s+TRIGGER\s+('.$identifier.')\s+(BEFORE|AFTER)\s+(INSERT|DELETE|UPDATE(?:\s+OF\s+'.$identifier.'(?:\s*,\s*'.$identifier.')*)?)(?:\s+OR\s+(INSERT|DELETE|UPDATE(?:\s+OF\s+'.$identifier.'(?:\s*,\s*'.$identifier.')*)?))?\s+ON\s+('.$qualified.')\s+FOR\s+EACH\s+ROW\s+EXECUTE\s+FUNCTION\s+('.$qualified.')\s*\(\s*\)\s*;?\s*$/iD', $sql, $m)) {
+            return null;
+        }
+        $table = self::qualified($m[5], $schema);
+        $function = self::qualified($m[6], $schema);
+
+        if ($table === null || $function === null) {
+            return null;
+        }
+        $events = [];
+        $columns = [];
+        foreach (array_filter([$m[3], $m[4]]) as $event) {
+            $parts = preg_split('/\s+OF\s+/i', $event);
+            $events[] = strtolower($parts[0]);
+
+            if (isset($parts[1])) {
+                $columns = array_map(static fn (string $name): string => trim($name, " \t\n\r\""), explode(',', $parts[1]));
+                sort($columns);
+            }
+        }
+        sort($events);
+
+        return ['name' => trim($m[1], '"'), 'timing' => strtolower($m[2]), 'events' => $events, 'columns' => $columns, 'table' => $table, 'function' => $function];
+    }
+
+    private static function qualified(string $name, string $schema): ?string
+    {
+        $parts = array_map(static fn (string $part): string => trim($part, " \t\n\r\""), explode('.', $name));
+
+        return count($parts) === 1 ? $parts[0] : ($parts[0] === $schema ? $parts[1] : null);
+    }
+}

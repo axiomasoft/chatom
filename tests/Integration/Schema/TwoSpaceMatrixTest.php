@@ -60,14 +60,19 @@ function matrixMigrate(array $spaces): CompiledSchema
     return $compiled;
 }
 
-/** @return list<string> finding kinds of one space that are not the expected DA-03 unverified ones */
+/** @return list<string> finding kinds, including unverified ones on the supported PostgreSQL/MySQL families */
 function matrixStructuralKinds(CompiledSchema $compiled, string $space): array
 {
     $doctor = new SchemaDoctor($compiled, new SchemaStepRunner($compiled, app('db')), new SchemaInspector, new SchemaComparator);
     $journal = array_map(static fn (PlannedStep $step): string => $step->migration, $compiled->plan($space));
     $kinds = array_map(static fn (SchemaFinding $finding): string => $finding->kind, $doctor->inspect($space, $journal));
 
-    return array_values(array_unique(array_filter($kinds, static fn (string $kind): bool => ! str_ends_with($kind, '-unverified'))));
+    $connection = DB::connection($compiled->space($space)?->connection);
+    $version = $connection->getServerVersion();
+    $provable = ($connection->getDriverName() === 'pgsql' && str_starts_with($version, '17.'))
+        || ($connection->getDriverName() === 'mysql' && str_starts_with($version, '8.4.'));
+
+    return array_values(array_unique($provable ? $kinds : array_filter($kinds, static fn (string $kind): bool => ! str_ends_with($kind, '-unverified'))));
 }
 
 it('M1: two spaces in one database migrate independently and stay isolated', function (): void {
@@ -120,7 +125,7 @@ it('M3: a prefixed space with its own models stores a titled channel, and an ali
 });
 
 it('M4: uuid and bigint spaces use their key types and keep their foreign keys', function (): void {
-    matrixMigrate([
+    $compiled = matrixMigrate([
         new SchemaSpace('a', false, 'testing', '', IdStrategy::Uuid7, 'tsm_a'),
         new SchemaSpace('b', false, 'testing', '', IdStrategy::Bigint, 'tsm_b'),
     ]);
@@ -132,7 +137,9 @@ it('M4: uuid and bigint spaces use their key types and keep their foreign keys',
         ->and($key('tsm_b_channels')['auto_increment'])->toBeTrue()
         ->and($key('tsm_a_channels')['type_name'])->not->toBe($key('tsm_b_channels')['type_name'])
         ->and($channelKey('tsm_a_messages'))->not->toBeNull()
-        ->and($channelKey('tsm_b_messages'))->not->toBeNull();
+        ->and($channelKey('tsm_b_messages'))->not->toBeNull()
+        ->and(matrixStructuralKinds($compiled, 'a'))->toBe([])
+        ->and(matrixStructuralKinds($compiled, 'b'))->toBe([]);
 });
 
 it('M5: spaces with different features have the same schema', function (): void {

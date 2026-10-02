@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Forum\Internal\Models\ForumChannel;
@@ -575,8 +576,8 @@ it('never persists the read overlay: reading history leaves message and member r
 
     vpSetCursor($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', $t1->copy()->addMinute());
 
-    $messagesTable = (new (config('chatom.models.message')))->getTable();
-    $membersTable = (new (config('chatom.models.member')))->getTable();
+    $messagesTable = (new (app(StorageSettings::class)->model('message')))->getTable();
+    $membersTable = (new (app(StorageSettings::class)->model('member')))->getTable();
 
     // Snapshot the raw storage before the read.
     $messageBefore = DB::table($messagesTable)->where('id', $message->getKey())->first();

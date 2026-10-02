@@ -23,8 +23,8 @@ final class VoiceWaveformSection implements ConfigSection
     public function compile(ConfigReader $config): VoiceWaveformSettings
     {
         return new VoiceWaveformSettings(
-            peaks: $config->int('peaks', 64, 1, 1024),
-            maxSeconds: $config->int('max_seconds', 300, 1, 300),
+            peaks: $config->int('peaks', 64, 1, 1024, doc: 'Number of peak buckets in the stored waveform envelope.'),
+            maxSeconds: $config->int('max_seconds', 300, 1, 300, doc: 'Seconds of audio decoded for the waveform envelope.'),
         );
     }
 }

@@ -35,13 +35,16 @@ it('refuses an unknown step', function (): void {
     expect($code)->toBe(1)->and($output)->toContain('has no step');
 });
 
-it('refuses a step with unverified shapes (primary key modifiers) even when nothing differs', function (): void {
+it('repairs a matching step including primary, UNIQUE and IN-CHECK on supported catalogs', function (): void {
     DB::table('migrations')->where('migration', RICH_MIGRATION)->delete();
 
     [$code, $output] = Harness::command('chatom:schema:repair', RICH_OPTIONS);
 
-    expect($code)->toBe(1)->and($output)->toContain('does not match the database')->and($output)->toContain('unverified')
-        ->and(journalHas(RICH_MIGRATION))->toBeFalse();
+    if (Harness::provable()) {
+        expect($code)->toBe(0)->and(journalHas(RICH_MIGRATION))->toBeTrue();
+    } else {
+        expect($code)->toBe(1)->and($output)->toContain('unverified')->and(journalHas(RICH_MIGRATION))->toBeFalse();
+    }
 });
 
 it('refuses with the differences and leaves the journal untouched when an object differs', function (): void {

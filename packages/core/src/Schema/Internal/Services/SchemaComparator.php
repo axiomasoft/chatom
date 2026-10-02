@@ -16,7 +16,7 @@ use Chatom\Schema\Internal\Data\SchemaFinding;
 final class SchemaComparator
 {
     /**
-     * @param  array<string, array{columns: list<array<string, mixed>>, indexes: list<array<string, mixed>>, foreign_keys: list<array<string, mixed>>, objects: array<string, array{kind: string, definition: string, enforced?: bool, modifiers_verified?: bool}>}>  $actual  by database table name
+     * @param  array<string, array{columns: list<array<string, mixed>>, indexes: list<array<string, mixed>>, foreign_keys: list<array<string, mixed>>, objects: array<string, array{kind: string, definition: string, enforced?: bool, modifiers_verified?: bool, catalog?: array<string, mixed>|null, schema?: string}>}>  $actual  by database table name
      * @param  list<string>  $candidates  existing tables that belong to this space by name but are not expected
      * @return list<SchemaFinding>
      */
@@ -47,7 +47,7 @@ final class SchemaComparator
 
     /**
      * @param  array<string, mixed>  $want
-     * @param  array{columns: list<array<string, mixed>>, indexes: list<array<string, mixed>>, foreign_keys: list<array<string, mixed>>, objects: array<string, array{kind: string, definition: string, enforced?: bool, modifiers_verified?: bool}>}  $have
+     * @param  array{columns: list<array<string, mixed>>, indexes: list<array<string, mixed>>, foreign_keys: list<array<string, mixed>>, objects: array<string, array{kind: string, definition: string, enforced?: bool, modifiers_verified?: bool, catalog?: array<string, mixed>|null, schema?: string}>}  $have
      * @return list<SchemaFinding>
      */
     private function table(string $table, array $want, array $have, string $driver): array
@@ -69,7 +69,13 @@ final class SchemaComparator
             $type = ColumnShape::expected($driver, $column);
             $actualType = ColumnShape::actual($driver, $columns[$name]);
 
-            if ($type === null || $actualType === null || ColumnShape::unsupported($column) !== []) {
+            $attributes = $column;
+
+            if ($driver === 'pgsql' && $column['type'] === 'tsvector' && isset($column['storedAs'])) {
+                unset($attributes['storedAs']);
+            }
+
+            if ($type === null || $actualType === null || ColumnShape::unsupported($attributes) !== []) {
                 $findings[] = new SchemaFinding($table, 'column-definition-unverified', $name);
             } elseif ($type !== $actualType) {
                 $findings[] = new SchemaFinding($table, 'column-type', $name, $type, $actualType);
@@ -79,8 +85,19 @@ final class SchemaComparator
                 $findings[] = new SchemaFinding($table, 'column-auto-increment', $name);
             }
 
-            if (($columns[$name]['generation'] ?? null) !== null) {
-                $findings[] = new SchemaFinding($table, 'column-definition-unverified', $name);
+            $generation = $columns[$name]['generation'] ?? null;
+
+            if (($column['storedAs'] ?? null) !== null || $generation !== null) {
+                $wantedExpression = $driver === 'pgsql' && $column['type'] === 'tsvector' && is_string($column['storedAs'] ?? null)
+                    ? SchemaExpression::normalize($column['storedAs'], $want['columns'], generated: true) : null;
+                $observedExpression = is_string($generation['expression'] ?? null)
+                    ? SchemaExpression::normalize($generation['expression'], $want['columns'], generated: true) : null;
+
+                if ($wantedExpression === null || $observedExpression === null || ($generation['type'] ?? null) !== 'stored' || ($generation['definition_verified'] ?? false) !== true) {
+                    $findings[] = new SchemaFinding($table, 'column-definition-unverified', $name);
+                } elseif ($wantedExpression !== $observedExpression) {
+                    $findings[] = new SchemaFinding($table, 'column-generation', $name, $wantedExpression, $observedExpression);
+                }
             }
 
             if (array_key_exists('effectiveCollation', $column) && $driver !== 'sqlite') {
@@ -105,16 +122,21 @@ final class SchemaComparator
         $primary = [];
         $indexes = [];
 
+        if ($want['primary'] !== [] && ! isset($want['primary_definition'])) {
+            $findings[] = new SchemaFinding($table, 'index-definition-unverified', '(primary)');
+        }
+
         foreach ($want['index_definitions'] ?? [] as $name => $definition) {
             $unknown = array_diff(array_keys($definition), ['name', 'index', 'columns', 'algorithm', 'operatorClass']);
+            $algorithms = $driver === 'pgsql' && ($definition['name'] ?? null) === 'index' ? [null, 'btree', 'gin'] : [null, 'btree'];
 
-            if ($unknown !== [] || ($definition['operatorClass'] ?? null) !== null || ! in_array($definition['algorithm'] ?? null, [null, 'btree'], true)) {
+            if ($unknown !== [] || ($definition['operatorClass'] ?? null) !== null || ! in_array($definition['algorithm'] ?? null, $algorithms, true)) {
                 $findings[] = new SchemaFinding($table, 'index-definition-unverified', $name);
             }
         }
 
         foreach ($have['indexes'] as $index) {
-            if (($index['definition_verified'] ?? false) !== true) {
+            if (($index['definition_verified'] ?? false) !== true || ! is_string($index['algorithm'] ?? null)) {
                 $findings[] = new SchemaFinding($table, 'index-definition-unverified', (string) $index['name']);
             }
 
@@ -124,7 +146,7 @@ final class SchemaComparator
                 continue;
             }
 
-            $indexes[(string) $index['name']] = ['columns' => array_values($index['columns']), 'unique' => (bool) $index['unique']];
+            $indexes[(string) $index['name']] = ['columns' => array_values($index['columns']), 'unique' => (bool) $index['unique'], 'algorithm' => $index['algorithm'] ?? null];
         }
 
         if ($primary !== $want['primary']) {
@@ -132,13 +154,16 @@ final class SchemaComparator
         }
 
         foreach ($want['indexes'] as $name => $index) {
+            $index['algorithm'] = $want['index_definitions'][$name]['algorithm'] ?? 'btree';
+
             if (! isset($want['index_definitions'][$name])) {
                 $findings[] = new SchemaFinding($table, 'index-definition-unverified', $name);
             }
 
             if (! isset($indexes[$name])) {
                 $findings[] = new SchemaFinding($table, 'missing-index', $name);
-            } elseif ($indexes[$name] !== $index) {
+            } elseif ($indexes[$name]['columns'] !== $index['columns'] || $indexes[$name]['unique'] !== $index['unique']
+                || ($indexes[$name]['algorithm'] !== null && $indexes[$name]['algorithm'] !== $index['algorithm'])) {
                 $findings[] = new SchemaFinding($table, 'index-shape', $name, $this->index($index), $this->index($indexes[$name]));
             }
         }
@@ -157,13 +182,18 @@ final class SchemaComparator
 
                 continue;
             }
-            $definition = $object['kind'] === 'check' ? ObjectDefinition::check($object['definition']) : null;
-            $actualDefinition = $actual['kind'] === 'check' ? ObjectDefinition::check($actual['definition']) : null;
+            $definition = match ($object['kind']) {
+                'check' => ObjectDefinition::check($object['definition'], $want['columns']),
+                'function' => CatalogObjectDefinition::function($object['definition']),
+                'trigger' => CatalogObjectDefinition::trigger($object['definition'], $actual['schema'] ?? ''),
+                default => null,
+            };
+            $actualDefinition = $actual['kind'] === 'check' ? ObjectDefinition::check($actual['definition'], $want['columns']) : ($actual['catalog'] ?? null);
 
             if ($definition === null || $actualDefinition === null || ($actual['modifiers_verified'] ?? false) !== true) {
                 $findings[] = new SchemaFinding($table, 'object-definition-unverified', $name, $object['definition'], $actual['definition']);
-            } elseif ($definition !== $actualDefinition || ($actual['enforced'] ?? false) !== true) {
-                $findings[] = new SchemaFinding($table, 'object-definition', $name, $definition, $actualDefinition);
+            } elseif ($definition !== $actualDefinition || ($object['kind'] === 'check' && ($actual['enforced'] ?? false) !== true)) {
+                $findings[] = new SchemaFinding($table, 'object-definition', $name, $object['definition'], $actual['definition']);
             }
         }
 
@@ -296,9 +326,9 @@ final class SchemaComparator
         return '('.implode(',', $shape['columns']).') -> '.$shape['on'].'('.implode(',', $shape['references']).') on delete '.$shape['on_delete'].' on update '.$shape['on_update'];
     }
 
-    /** @param  array{columns: list<string>, unique: bool}  $index */
+    /** @param  array{columns: list<string>, unique: bool, algorithm?: string|null}  $index */
     private function index(array $index): string
     {
-        return ($index['unique'] ? 'unique ' : '').'('.implode(',', $index['columns']).')';
+        return ($index['unique'] ? 'unique ' : '').'('.implode(',', $index['columns']).')'.' '.($index['algorithm'] ?? 'unknown method');
     }
 }

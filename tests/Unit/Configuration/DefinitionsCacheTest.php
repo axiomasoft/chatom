@@ -7,6 +7,7 @@ use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Internal\Services\DefinitionsCache;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Composer\InstalledVersions;
 
 function p051CacheContext(string $env = 'testing'): CompileContext
 {
@@ -58,4 +59,36 @@ it('fingerprints connection identities and prefixes', function (): void {
 
     expect(DefinitionsCache::fingerprint([], [], $moved))->not->toBe($base)
         ->and(DefinitionsCache::fingerprint([], [], $prefixed))->not->toBe($base);
+});
+it('writes the cache readable by other users according to the umask', function (): void {
+    $dir = sys_get_temp_dir().'/chatom-cache-'.bin2hex(random_bytes(8));
+    $cache = new DefinitionsCache($dir.'/chatom.php');
+    $previous = umask(0022);
+
+    try {
+        $cache->write(new RuntimeDefinitions([], new SpaceRegistry, new CapabilityRegistry([]), str_repeat('a', 64), [], []), 'same');
+        expect(fileperms($cache->path()) & 0777)->toBe(0644);
+    } finally {
+        umask($previous);
+        $cache->clear();
+    }
+});
+it('ignores a matching cache that no longer decodes against the installed code', function (): void {
+    $dir = sys_get_temp_dir().'/chatom-cache-'.bin2hex(random_bytes(8));
+    $cache = new DefinitionsCache($dir.'/chatom.php');
+    mkdir($dir);
+    file_put_contents($cache->path(), '<?php return '.var_export(['format' => DefinitionsCache::FORMAT, 'fingerprint' => 'same', 'definitions' => ['@c' => 'Chatom\\Missing\\Settings', 'a' => []]], true).';');
+
+    try {
+        expect($cache->read('same'))->toBeNull();
+    } finally {
+        $cache->clear();
+    }
+});
+it('fingerprints the installed chatom package versions', function (): void {
+    $versions = DefinitionsCache::codeVersions();
+
+    expect($versions)->toHaveKey('axiomasoft/chatom')
+        ->and($versions['axiomasoft/chatom'])->toBe(InstalledVersions::getVersion('axiomasoft/chatom').'@'.InstalledVersions::getReference('axiomasoft/chatom'))
+        ->and(array_keys($versions))->each->toStartWith('axiomasoft/chatom');
 });

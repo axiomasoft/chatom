@@ -56,7 +56,7 @@ PHP;
             $content = self::render($step);
             $path = $existing[$step->migration] ?? $directory.DIRECTORY_SEPARATOR.$step->migration.'.php';
 
-            if (isset($existing[$step->migration])) {
+            if (isset($existing[$step->migration]) || $this->files->exists($path)) {
                 $action = $this->files->get($path) === $content ? 'present' : 'conflict';
             } elseif ($dryRun) {
                 $action = 'would-write';

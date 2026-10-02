@@ -95,39 +95,24 @@ Your actor model must implement `Chatom\Actors\Contracts\Actor`. Custom resoluti
 
 Every default-space entity resolves its class through this map (D3). Relations resolve the *related* class through the same map, so you can extend or replace a model without forking the package.
 
-```php
-'models' => [
-    'channel' => Channel::class,
-    'member' => ChannelMember::class,
-    'message' => Message::class,
-    'reaction' => Reaction::class,
-    'attachment' => Attachment::class,
-    'pin' => Pin::class,
-    'mention' => Mention::class,
-    'outbox' => OutboxMessage::class,
-    'webhook_endpoint' => WebhookEndpoint::class,
-    'webhook_delivery' => WebhookDelivery::class,
-],
-```
+The published file ships an empty map. List only the entities you replace; every unlisted entity keeps the package's built-in model. Built-in model classes are internal and are not named in your configuration.
 
-| Key | Default model |
+| Key | Extend from |
 | --- | --- |
 | `models.channel` | `Chatom\Channels\Models\Channel` |
 | `models.member` | `Chatom\Members\Models\ChannelMember` |
 | `models.message` | `Chatom\Messages\Models\Message` |
 | `models.reaction` | `Chatom\Reactions\Models\Reaction` |
-| `models.attachment` | `Chatom\Attachments\Models\Attachment` |
+| `models.attachment` | `Chatom\Attachments\Models\Attachment` (in `chatom-attachments.models`) |
 | `models.pin` | `Chatom\Pins\Models\Pin` |
 | `models.mention` | `Chatom\Mentions\Models\Mention` |
-| `models.outbox` | `Chatom\Outbox\Internal\Models\OutboxMessage` |
-| `models.webhook_endpoint` | `Chatom\Webhooks\Models\Internal\WebhookEndpoint` |
-| `models.webhook_delivery` | `Chatom\Webhooks\Models\Internal\WebhookDelivery` |
+| `models.receipt`, `models.outbox` | internal storage records; replacing them is not supported |
+| `models.webhook_endpoint`, `models.webhook_delivery` | internal (in `chatom-webhooks.models`); replacing them is not supported |
 
-To override, extend the model and swap the binding:
+To override, extend the model and list it:
 
 ```php
 'models' => [
-    // …
     'message' => \App\Chat\Models\Message::class,
 ],
 ```
@@ -192,15 +177,15 @@ Choose the strategy before migrating. The first step records the space definitio
 
 ```php
 'spaces' => [],
-'default_space' => DefaultSpaceProvider::class,
+'default_space' => null, // null keeps the built-in default space provider
 ```
 
 | Key | Default | Purpose |
 | --- | --- | --- |
 | `spaces` | `[]` | List of `ChatSpaceProvider` FQCNs to register (config-cache safe — class-strings only). |
-| `default_space` | `Chatom\Spaces\Internal\DefaultSpaceProvider` | The provider used when a call omits a space. Ships pre-registered so the core works out of the box. |
+| `default_space` | `null` (built-in provider) | The provider used when a call omits a space. The built-in provider ships pre-registered so the core works out of the box; set a `ChatSpaceProvider` FQCN to replace it. |
 
-The `DefaultSpaceProvider` simply sets `id('default')` and `channelType('messaging')`, mapping onto the `chatom_*` tables and your user model.
+The built-in default provider simply sets `id('default')` and `channelType('messaging')`, mapping onto the `chatom_*` tables and your user model.
 
 Register custom spaces by listing their providers:
 

@@ -2,10 +2,16 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Schema\Data\SchemaSpace;
+use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Schema\Internal\Data\CompiledSchema;
+use Chatom\Schema\Internal\Data\SchemaPaths;
 use Chatom\Tests\Support\Schema\CompilesTestSpaces;
+use Chatom\Tests\Support\Schema\SchemaDdl;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schema;
 
 beforeEach(function (): void {
     CompilesTestSpaces::reset();
@@ -52,6 +58,29 @@ it('limits the work to one space', function (): void {
         ->and(glob($this->directory.'/*_chatom_sales_*.php') ?: [])->toBe([]);
 });
 
+it('makes a newly created migration directory visible to migrate in the same process', function (): void {
+    $directory = $this->directory.'/first-install';
+    $baseline = $this->app->make(RuntimeDefinitions::class)->compiledSchema;
+    $compiled = SchemaDdl::compile([
+        ...array_values($baseline->spaces),
+        new SchemaSpace('sales', false, 'testing', '', IdStrategy::Ulid, 'sales'),
+    ]);
+    $this->app->instance(CompiledSchema::class, $compiled);
+    $this->app->instance(SchemaPaths::class, new SchemaPaths($directory));
+    expect($this->app['migrator']->paths())->not->toContain($directory);
+
+    [$code] = syncCommand();
+
+    expect($code)->toBe(0)->and($this->app['migrator']->paths())->toContain($directory);
+
+    try {
+        expect(Artisan::call('migrate'))->toBe(0)
+            ->and(Schema::hasTable('sales_channels'))->toBeTrue();
+    } finally {
+        Artisan::call('migrate:reset');
+    }
+});
+
 it('reports a changed file as a conflict and leaves it alone', function (): void {
     syncCommand();
     $file = $this->directory.'/2026_10_01_000002_chatom_sales_core_create_fixture.php';
@@ -62,6 +91,22 @@ it('reports a changed file as a conflict and leaves it alone', function (): void
     expect($code)->toBe(1)->and($output)->toContain('conflict')
         ->and(file_get_contents($file))->toBe("<?php\n// edited by hand\n");
 });
+
+it('preserves a changed file in a directory not yet registered with the migrator', function (bool $check): void {
+    $directory = $this->directory.'/first-install';
+    (new Filesystem)->ensureDirectoryExists($directory);
+    $step = app(CompiledSchema::class)->plan('sales')[0];
+    $path = $directory.'/'.$step->migration.'.php';
+    $content = "<?php\n// edited by hand\n";
+    file_put_contents($path, $content);
+    $this->app->instance(SchemaPaths::class, new SchemaPaths($directory));
+    expect($this->app['migrator']->paths())->not->toContain($directory);
+
+    [$code, $output] = syncCommand(['--check' => $check]);
+
+    expect($code)->toBe(1)->and($output)->toContain('conflict')
+        ->and(file_get_contents($path))->toBe($content);
+})->with([false, true]);
 
 it('has nothing to write while no schema component is registered', function (): void {
     $this->app->forgetInstance(CompiledSchema::class);

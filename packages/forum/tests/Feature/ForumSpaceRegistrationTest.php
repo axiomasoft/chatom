@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Forum\ForumSpaceProvider;
 use Chatom\Forum\Internal\Models\ForumAttachment;
@@ -172,6 +173,6 @@ it('keeps the default space resolving alongside the forum space', function (): v
         ->and($registry->default()->getId())->toBe('default')
         // The base default-space models stay on the shared schema (P2 has not
         // re-pointed the forum side-tables yet).
-        ->and((new (config('chatom.models.channel')))->getTable())->toBe('chatom_channels')
-        ->and((new (config('chatom.models.message')))->getTable())->toBe('chatom_messages');
+        ->and((new (app(StorageSettings::class)->model('channel')))->getTable())->toBe('chatom_channels')
+        ->and((new (app(StorageSettings::class)->model('message')))->getTable())->toBe('chatom_messages');
 });

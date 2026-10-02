@@ -1,15 +1,11 @@
 <?php
 
 declare(strict_types=1);
-use Chatom\Webhooks\Models\Internal\WebhookDelivery;
-use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 
 return [
     'enabled' => true,
-    'models' => [
-        'webhook_endpoint' => WebhookEndpoint::class,
-        'webhook_delivery' => WebhookDelivery::class,
-    ],
+    // Replace only the models you extend; unlisted entities keep the built-in models.
+    'models' => [],
     'timeout' => env('CHATOM_WEBHOOK_TIMEOUT', 10),
     'lease_seconds' => env('CHATOM_WEBHOOK_LEASE_SECONDS', 40),
     'max_attempts' => env('CHATOM_WEBHOOK_MAX_ATTEMPTS', 5),

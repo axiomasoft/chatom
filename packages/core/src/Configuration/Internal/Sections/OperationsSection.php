@@ -26,6 +26,6 @@ final class OperationsSection implements ConfigSection
 
     public function compile(ConfigReader $config): OperationRecorders
     {
-        return new OperationRecorders($config->className('signal_recorder', NullSignalRecorder::class, SignalRecorder::class), $config->className('audit_recorder', DatabaseAuditRecorder::class, AuditRecorder::class));
+        return new OperationRecorders($config->className('signal_recorder', NullSignalRecorder::class, SignalRecorder::class, doc: 'SignalRecorder class for operation telemetry; null keeps the built-in no-op recorder.'), $config->className('audit_recorder', DatabaseAuditRecorder::class, AuditRecorder::class, doc: 'AuditRecorder class; null keeps the built-in database recorder.'));
     }
 }

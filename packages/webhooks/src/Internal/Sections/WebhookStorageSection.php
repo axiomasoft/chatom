@@ -13,6 +13,9 @@ use Illuminate\Database\Eloquent\Model;
 
 final class WebhookStorageSection implements ConfigSection
 {
+    /** Built-in models; the package registers them into chatom.models before compilation. */
+    public const array MODEL_DEFAULTS = ['webhook_endpoint' => WebhookEndpoint::class, 'webhook_delivery' => WebhookDelivery::class];
+
     public function key(): string
     {
         return 'chatom-webhooks';
@@ -25,14 +28,9 @@ final class WebhookStorageSection implements ConfigSection
 
     public function compile(ConfigReader $config): WebhookStorage
     {
-        $modelDefaults = ['webhook_endpoint' => WebhookEndpoint::class, 'webhook_delivery' => WebhookDelivery::class];
         $tables = [];
-        $models = $config->stringMap('models', $modelDefaults);
-        foreach ($modelDefaults as $key => $value) {
-            if (! isset($models[$key])) {
-                $config->fail("models.{$key}", 'is required');
-            }
-        }
+        // Partial overrides: unlisted entities keep the built-in models.
+        $models = [...self::MODEL_DEFAULTS, ...$config->stringMap('models', self::MODEL_DEFAULTS, doc: 'Webhook model overrides; replacing them is not supported.')];
         foreach ($models as $key => $class) {
             if (! is_a($class, Model::class, true)) {
                 $config->fail("models.{$key}", 'must name an Eloquent model');

@@ -101,6 +101,7 @@ final readonly class RecordingSchemaWriter implements SchemaWriter
 
             if (($column->autoIncrement ?? false) === true) {
                 $table['primary'] = [$column->get('name')];
+                $table['primary_definition'] = ['name' => 'primary', 'columns' => [$column->get('name')], 'index' => null];
             }
         }
 
@@ -114,6 +115,10 @@ final readonly class RecordingSchemaWriter implements SchemaWriter
             if (in_array($command->get('name'), ['primary', 'unique', 'index'], true)) {
                 // Retain definition attrs even where this narrow proof cannot establish equivalence.
                 $table['index_definitions'][$command->get('index')] = $command->getAttributes();
+
+                if ($command->get('name') === 'primary') {
+                    $table['primary_definition'] = $command->getAttributes();
+                }
             }
 
             match ($command->get('name')) {

@@ -26,6 +26,10 @@ use LogicException;
  * configuration or register a temporary core seam. Every method keeps the
  * "an explicit host setting wins" rule the providers used individually.
  *
+ * Call it from a provider's register(). Sections, stages, features and config
+ * written after RuntimeDefinitions are resolved apply only after
+ * DefinitionsReset (as ChatomConfig does); schema components are refused.
+ *
  * @internal Temporary seam; replaced by the plugin registrar.
  */
 #[Spi(kind: Spi::CALL, since: '1.0')]

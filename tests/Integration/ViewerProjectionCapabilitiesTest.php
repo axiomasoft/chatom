@@ -6,6 +6,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -383,8 +384,8 @@ it('never persists capabilities: reading history leaves the message and member r
 
     $message = vpPlainMessage($channel, $viewer, body: 'post');
 
-    $messagesTable = (new (config('chatom.models.message')))->getTable();
-    $membersTable = (new (config('chatom.models.member')))->getTable();
+    $messagesTable = (new (app(StorageSettings::class)->model('message')))->getTable();
+    $membersTable = (new (app(StorageSettings::class)->model('member')))->getTable();
 
     $messageBefore = DB::table($messagesTable)->where('id', $message->getKey())->first();
     $memberBefore = DB::table($membersTable)

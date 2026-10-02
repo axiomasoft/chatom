@@ -178,6 +178,9 @@
                 "name": "chatom:forum:rerank",
                 "signature": "chatom:forum:rerank [options]"
             }
+        ],
+        "publishTags": [
+            "chatom-forum-config"
         ]
     }
 }

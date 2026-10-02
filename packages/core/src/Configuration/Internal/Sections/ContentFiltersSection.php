@@ -22,6 +22,6 @@ final class ContentFiltersSection implements ConfigSection
 
     public function compile(ConfigReader $config): ContentFilterSettings
     {
-        return new ContentFilterSettings($config->stringList('blocklist', []));
+        return new ContentFilterSettings($config->stringList('blocklist', [], doc: 'Case-insensitive substrings that reject a message body.'));
     }
 }

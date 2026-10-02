@@ -43,7 +43,7 @@ final class AttachmentsServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-attachments.php', 'chatom-attachments');
         LegacyRegistration::configSections($this->app, ...self::CONFIG_SECTIONS);
         LegacyRegistration::provideFeature($this->app, 'attachments');
-        LegacyRegistration::spaceModels($this->app, config('chatom-attachments.models', []));
+        LegacyRegistration::spaceModels($this->app, [...AttachmentStorageSection::MODEL_DEFAULTS, ...(array) config('chatom-attachments.models', [])]);
         LegacyRegistration::spaceEntity($this->app, 'attachments', 'Attachment', Attachment::class);
         LegacyRegistration::messageContribution($this->app, AttachmentMessageContribution::class);
         LegacyRegistration::purgeMember($this->app, AttachmentPurgeMember::class);

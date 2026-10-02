@@ -11,6 +11,7 @@ namespace Chatom\Schema\Internal\Data;
  * @phpstan-type Table array{
  *     columns: array<string, array<string, mixed>>,
  *     primary: list<string>,
+ *     primary_definition?: array<string, mixed>,
  *     index_definitions?: array<string, array<string, mixed>>,
  *     indexes: array<string, array{columns: list<string>, unique: bool}>,
  *     foreign: array<string, array{columns: list<string>, on: string, references: list<string>, on_delete: string, on_update: string, definition: array<string, mixed>}>,

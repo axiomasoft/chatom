@@ -23,6 +23,6 @@ final class NodesSection implements ConfigSection
 
     public function compile(ConfigReader $config): ExtensionRegistry
     {
-        return ExtensionRegistry::withPresets($config->each('nodes', static fn (ConfigReader $reader, string $slug): ExtensionTypeDefinition => ExtensionTypeDefinition::fromReader($reader, $slug)));
+        return ExtensionRegistry::withPresets($config->each('nodes', static fn (ConfigReader $reader, string $slug): ExtensionTypeDefinition => ExtensionTypeDefinition::fromReader($reader, $slug), doc: 'Message document node and extension type definitions that override or extend the built-in presets.'));
     }
 }

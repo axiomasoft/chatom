@@ -27,6 +27,8 @@ The `Chatom\Forum\ForumServiceProvider` is auto-discovered. On boot it:
 
 ### The forum space
 
+Publish the forum configuration with `php artisan vendor:publish --tag=chatom-forum-config`.
+
 ```php
 // config/chatom-forum.php
 'space' => 'forum',

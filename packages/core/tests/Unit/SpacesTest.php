@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Messages\Internal\Models\DefaultMessage;
 use Chatom\Messages\Models\Message;
@@ -101,7 +102,7 @@ it('resolves the compiled global model when the space has no override', function
     $space = materializeSpaceFixture(new Space);
 
     expect($space->model('message'))->toBe(DefaultMessage::class)
-        ->and($space->model('message'))->toBe(config('chatom.models.message'));
+        ->and($space->model('message'))->toBe(app(StorageSettings::class)->model('message'));
 });
 
 /*

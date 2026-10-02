@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace Chatom\Configuration\Internal\Services;
 
 use Chatom\Configuration\Data\CompileContext;
+use Composer\InstalledVersions;
 use JsonException;
 use LogicException;
+use Throwable;
 
 /**
  * bootstrap/cache/chatom.php: the compiled RuntimeDefinitions plus the fingerprint of every input they were
- * compiled from. A cache whose fingerprint differs from the live inputs is ignored (and definitions are
- * compiled as without a cache), so a forgotten `chatom:optimize` can never serve stale settings.
+ * compiled from, including the installed chatom package versions. A cache whose fingerprint differs from the
+ * live inputs, or that no longer decodes against the installed code, is ignored (and definitions are compiled
+ * as without a cache), so a forgotten `chatom:optimize` after a config change or package update never serves
+ * stale settings.
  */
 final readonly class DefinitionsCache
 {
@@ -38,7 +42,7 @@ final readonly class DefinitionsCache
 
         try {
             $json = json_encode(
-                self::canonical(['format' => self::FORMAT, 'roots' => $roots, 'sections' => $sectionClasses, 'context' => (new DefinitionsCodec)->encode($context->toArray()), 'schema_components' => $schemaInputs]),
+                self::canonical(['format' => self::FORMAT, 'code' => self::codeVersions(), 'roots' => $roots, 'sections' => $sectionClasses, 'context' => (new DefinitionsCodec)->encode($context->toArray()), 'schema_components' => $schemaInputs]),
                 JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION,
             );
         } catch (JsonException $e) {
@@ -59,7 +63,13 @@ final readonly class DefinitionsCache
         if (! is_array($data) || ($data['format'] ?? null) !== self::FORMAT || ($data['fingerprint'] ?? null) !== $fingerprint) {
             return null;
         }
-        $definitions = $this->codec->decode($data['definitions']);
+
+        try {
+            $definitions = $this->codec->decode($data['definitions'] ?? null);
+        } catch (Throwable) {
+            // Written by other code (a package update without chatom:optimize): recompile instead of failing boot.
+            return null;
+        }
 
         return $definitions instanceof RuntimeDefinitions ? $definitions : null;
     }
@@ -80,7 +90,8 @@ final readonly class DefinitionsCache
         }
         $tmp = tempnam($dir, 'chatom');
 
-        if ($tmp === false || file_put_contents($tmp, $php) === false || ! rename($tmp, $this->path)) {
+        // tempnam() creates 0600; the web server user may differ from the user running chatom:optimize.
+        if ($tmp === false || file_put_contents($tmp, $php) === false || ! chmod($tmp, 0666 & ~umask()) || ! rename($tmp, $this->path)) {
             throw new LogicException("Cannot write {$this->path}.");
         }
 
@@ -92,6 +103,28 @@ final readonly class DefinitionsCache
     public function clear(): bool
     {
         return ! is_file($this->path) || unlink($this->path);
+    }
+
+    /**
+     * Version and source reference of every installed chatom package: code-derived defaults (presets, stage
+     * graphs, settings shapes) change with them while the raw configuration stays the same.
+     *
+     * @return array<string, string>
+     */
+    public static function codeVersions(): array
+    {
+        if (! class_exists(InstalledVersions::class)) {
+            return [];
+        }
+        $versions = [];
+        foreach (InstalledVersions::getInstalledPackages() as $package) {
+            if ($package === 'axiomasoft/chatom' || str_starts_with($package, 'axiomasoft/chatom-')) {
+                $versions[$package] = (InstalledVersions::getVersion($package) ?? '').'@'.(InstalledVersions::getReference($package) ?? '');
+            }
+        }
+        ksort($versions);
+
+        return $versions;
     }
 
     private static function canonical(mixed $value): mixed

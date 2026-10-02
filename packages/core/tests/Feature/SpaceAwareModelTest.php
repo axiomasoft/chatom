@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -46,8 +47,8 @@ it('resolves getTable() through the space for a per-space model', function (): v
 it('leaves the base default-space models on the shared schema', function (): void {
     // The base models do NOT use HasChatomSpace, so the registered demo definition
     // must not change where they write — physical isolation between spaces.
-    $channel = config('chatom.models.channel');
-    $message = config('chatom.models.message');
+    $channel = app(StorageSettings::class)->model('channel');
+    $message = app(StorageSettings::class)->model('message');
 
     expect((new $channel)->getTable())->toBe('chatom_channels')
         ->and((new $message)->getTable())->toBe('chatom_messages');

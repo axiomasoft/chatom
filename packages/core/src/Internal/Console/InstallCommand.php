@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Internal\Console;
 
 use Chatom\Configuration\Data\IdStrategySettings;
+use Chatom\Configuration\Internal\Services\DefinitionsLoader;
+use Chatom\Configuration\Internal\Services\DefinitionsReset;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Schema\Exceptions\SchemaStateException;
+use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 
@@ -22,13 +27,12 @@ final class InstallCommand extends Command
     protected $description = 'Install chatom: publish config & sync schema, choose the id strategy, run migrations';
 
     public function __construct(
-        private readonly IdStrategySettings $ids,
         private readonly Filesystem $files,
     ) {
         parent::__construct();
     }
 
-    public function handle(): int
+    public function handle(IdStrategySettings $ids, DefinitionsLoader $loader, DefinitionsReset $reset): int
     {
         $this->components->info('Installing chatom.');
 
@@ -36,13 +40,41 @@ final class InstallCommand extends Command
 
         $this->publishTag(tag: 'chatom-config', force: $force);
 
-        $strategy = $this->askIdStrategy();
+        $strategy = $this->askIdStrategy($ids);
+
+        try {
+            $definitions = $loader->compileWith(['chatom.ids.default' => $strategy]);
+            $runner = new SchemaStepRunner($definitions->compiledSchema, $this->laravel->make('db'));
+
+            // Keeping the configured strategy permits preparing an install before the database is available.
+            // A changed storage strategy needs the live state check before it can be persisted.
+            if ($strategy !== $ids->default->value) {
+                foreach ($definitions->compiledSchema->spaces as $space) {
+                    $connection = $runner->connection($space);
+
+                    if ($connection->getSchemaBuilder()->hasTable($space->table('space_state'))) {
+                        $runner->assertNoDrift($space, $connection);
+                    }
+                }
+            }
+        } catch (SchemaStateException $exception) {
+            $this->components->error($exception->getMessage());
+
+            return self::FAILURE;
+        }
+
+        $reset->reset();
+        $this->laravel->instance(RuntimeDefinitions::class, $definitions);
         $this->persistIdStrategy(strategy: $strategy);
 
-        $this->call('chatom:schema:sync');
+        if ($this->call('chatom:schema:sync') !== self::SUCCESS) {
+            return self::FAILURE;
+        }
 
         if ($this->confirm('Run migrations now?', default: true)) {
-            $this->call('migrate');
+            if ($this->call('migrate') !== self::SUCCESS) {
+                return self::FAILURE;
+            }
         } else {
             $this->line('Skipped migrations — run <info>php artisan migrate</info> when ready.');
         }
@@ -62,9 +94,9 @@ final class InstallCommand extends Command
         $this->components->task("Published [{$tag}]");
     }
 
-    private function askIdStrategy(): string
+    private function askIdStrategy(IdStrategySettings $ids): string
     {
-        $default = $this->ids->default->value;
+        $default = $ids->default->value;
 
         /** @var string $choice */
         $choice = $this->choice(
@@ -80,13 +112,13 @@ final class InstallCommand extends Command
 
     /**
      * Write CHATOM_ID_STRATEGY to .env idempotently: replace an existing line in
-     * place, append when absent, and skip entirely when .env is missing (the
-     * config default still applies). The choice is informational if the consumer
-     * later edits config/chatom.php directly.
+     * place, append when absent, and skip when .env is missing. The choice still
+     * applies in this process; without .env the consumer must set it in external
+     * configuration before the next boot. Explicit config/chatom.php values take precedence.
      */
     private function persistIdStrategy(string $strategy): void
     {
-        $path = $this->laravel->basePath('.env');
+        $path = $this->laravel->environmentFilePath();
 
         if (! $this->files->exists($path)) {
             $this->line("Set <info>CHATOM_ID_STRATEGY={$strategy}</info> in your .env to lock the choice.");

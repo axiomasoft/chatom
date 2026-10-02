@@ -13,6 +13,7 @@ use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Members\Enums\MemberRole;
@@ -176,7 +177,7 @@ function attachmentRegisterDefaultSpace(callable $mutate): void
         CapabilityCompiler::compile(
             spaces: $registry,
             nodes: app(ExtensionRegistry::class),
-            config: config('chatom', []),
+            config: ['models' => app(StorageSettings::class)->models, 'table_names' => app(StorageSettings::class)->tables],
         ),
     );
 }

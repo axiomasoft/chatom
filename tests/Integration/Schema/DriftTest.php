@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Tests\Support\Schema\SchemaDoctorHarness as Harness;
+use Chatom\Tests\Support\Schema\SchemaDump;
 use Illuminate\Support\Facades\DB;
 
 beforeEach(function (): void {
@@ -17,12 +18,21 @@ it('reports the drift of the recorded space definition', function (): void {
     expect(Harness::kinds())->toBe(['space-drift']);
 });
 
-it('refuses to accept the definition while unverified shapes remain, and leaves the state row alone', function (): void {
-    // space_state itself has a primary key whose modifiers are unverified (DA-03), so a full space cannot reach doctor = 0 yet.
+it('accepts a proven current definition without changing DDL or the migration journal', function (): void {
+    $journal = DB::table('migrations')->orderBy('id')->get()->toArray();
+    $ddl = SchemaDump::normalize(DB::connection('testing'), 'sales_');
     [$code, $output] = Harness::command('chatom:schema:repair', ['--space' => 'sales', '--accept-definition' => true]);
 
-    expect($code)->toBe(1)->and($output)->toContain('does not match its current definition')
-        ->and(DB::table('sales_space_state')->where('space', 'sales')->value('table_prefix'))->toBe('old');
+    if (Harness::provable()) {
+        expect($code)->toBe(0)
+            ->and(DB::table('sales_space_state')->where('space', 'sales')->value('table_prefix'))->toBe('sales')
+            ->and(Harness::doctor())->toBe([0, []]);
+    } else {
+        expect($code)->toBe(1)->and($output)->toContain('unverified')
+            ->and(DB::table('sales_space_state')->where('space', 'sales')->value('table_prefix'))->toBe('old');
+    }
+    expect(DB::table('migrations')->orderBy('id')->get()->toArray())->toEqual($journal)
+        ->and(SchemaDump::normalize(DB::connection('testing'), 'sales_'))->toBe($ddl);
 });
 
 it('refuses to accept the definition while a structural difference remains', function (): void {

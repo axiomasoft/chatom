@@ -7,19 +7,19 @@
             "path": "chatom-forum.channel_type",
             "type": "string",
             "default": "forum_topic",
-            "doc": ""
+            "doc": "Channel type the forum registers for topics."
         },
         {
             "path": "chatom-forum.connection",
             "type": "?string",
             "default": null,
-            "doc": ""
+            "doc": "Database connection for forum tables; null follows database.default."
         },
         {
             "path": "chatom-forum.creator_role",
             "type": "enum",
             "default": "member",
-            "doc": "",
+            "doc": "Member role a topic author is seated with; the CreateTopic grant is checked against it.",
             "allowed": [
                 "owner",
                 "moderator",
@@ -31,7 +31,7 @@
             "path": "chatom-forum.forum_mode",
             "type": "enum",
             "default": "flat",
-            "doc": "",
+            "doc": "Default mode of new topics.",
             "allowed": [
                 "flat",
                 "flat_with_reply_refs"
@@ -44,7 +44,7 @@
                 "flat",
                 "flat_with_reply_refs"
             ],
-            "doc": "",
+            "doc": "Topic modes a client may choose.",
             "allowed": [
                 "flat",
                 "flat_with_reply_refs"
@@ -54,7 +54,7 @@
             "path": "chatom-forum.moderation.content_limits.below_trust_level",
             "type": "int",
             "default": 10,
-            "doc": "",
+            "doc": "Members below this trust level are subject to the content limits.",
             "min": 0,
             "max": 1000
         },
@@ -62,7 +62,7 @@
             "path": "chatom-forum.moderation.content_limits.max_links",
             "type": "?int",
             "default": null,
-            "doc": "",
+            "doc": "Maximum links per post for members below the trust threshold; null disables the check.",
             "min": 0,
             "max": 1000
         },
@@ -70,7 +70,7 @@
             "path": "chatom-forum.moderation.content_limits.max_mentions",
             "type": "?int",
             "default": null,
-            "doc": "",
+            "doc": "Maximum mentions per post for members below the trust threshold; null disables the check.",
             "min": 0,
             "max": 1000
         },
@@ -78,7 +78,7 @@
             "path": "chatom-forum.moderation.default_trust_level",
             "type": "int",
             "default": 100,
-            "doc": "",
+            "doc": "Trust level of a member without a stored trust row.",
             "min": 0,
             "max": 1000
         },
@@ -86,7 +86,7 @@
             "path": "chatom-forum.moderation.new_member_trust_level",
             "type": "?int",
             "default": null,
-            "doc": "",
+            "doc": "Reserved; not read yet. Null keeps default_trust_level.",
             "min": 0,
             "max": 1000
         },
@@ -94,7 +94,7 @@
             "path": "chatom-forum.space",
             "type": "string",
             "default": "forum",
-            "doc": "",
+            "doc": "Dedicated space the forum owns; must not be default.",
             "pattern": "/^[a-z][a-z0-9_]*$/"
         }
     ]

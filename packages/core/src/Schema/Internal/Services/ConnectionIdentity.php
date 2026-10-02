@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Internal\Services;
 
+use Illuminate\Database\ConfigurationUrlParser;
+
 /**
  * Which physical database (and PostgreSQL schema) a Laravel connection writes to. Two connection names with the
  * same identity are the same storage: their tables can collide. Pure — takes the connection's config array.
@@ -13,6 +15,7 @@ final class ConnectionIdentity
     /** @param  array<string, mixed>  $config  config('database.connections.<name>') */
     public static function of(string $name, array $config): string
     {
+        $config = (new ConfigurationUrlParser)->parseConfiguration($config);
         $driver = (string) ($config['driver'] ?? '');
 
         return match ($driver) {

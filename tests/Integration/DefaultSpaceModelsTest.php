@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -41,14 +42,15 @@ uses(RefreshDatabase::class);
  */
 function defaultSpaceInstance(string $model): Model
 {
+    $settings = app(StorageSettings::class);
     $configured = match ($model) {
-        Channel::class => config('chatom.models.channel'),
-        ChannelMember::class => config('chatom.models.member'),
-        Message::class => config('chatom.models.message'),
-        Reaction::class => config('chatom.models.reaction'),
-        Pin::class => config('chatom.models.pin'),
-        Mention::class => config('chatom.models.mention'),
-        Attachment::class => config('chatom-attachments.models.attachment'),
+        Channel::class => $settings->model('channel'),
+        ChannelMember::class => $settings->model('member'),
+        Message::class => $settings->model('message'),
+        Reaction::class => $settings->model('reaction'),
+        Pin::class => $settings->model('pin'),
+        Mention::class => $settings->model('mention'),
+        Attachment::class => $settings->model('attachment'),
         default => $model,
     };
 

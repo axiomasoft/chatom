@@ -7,6 +7,7 @@ use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Messages\Enums\MessageStatus;
@@ -40,7 +41,7 @@ function coreOnlyRegisterSpace(Space $space): void
         CapabilityCompiler::compile(
             spaces: $registry,
             nodes: app(ExtensionRegistry::class),
-            config: config('chatom', []),
+            config: ['models' => app(StorageSettings::class)->models, 'table_names' => app(StorageSettings::class)->tables],
         ),
     );
 }
@@ -113,7 +114,7 @@ it('reports disabled attachments in compiled capability state and diagnostics', 
     $capabilities = CapabilityCompiler::compile(
         spaces: $registry,
         nodes: $definitions->get(ExtensionRegistry::class),
-        config: config('chatom', []),
+        config: ['models' => app(StorageSettings::class)->models, 'table_names' => app(StorageSettings::class)->tables],
     );
 
     expect($capabilities->forSpace('bare')->state(Capability::Attachments))

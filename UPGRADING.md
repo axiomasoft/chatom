@@ -1,8 +1,31 @@
 # Upgrading
 
-## 0.5.0 candidate
+## 1.0 schema baseline V1 (from any 0.x install)
 
-Not tagged and not published. Install only from the frozen `dist/p12.1` archives named in `findings/P12/candidate-manifest.md`. Do not treat a dirty worktree checkout as that candidate.
+The 1.0 line replaces every earlier migration with the schema baseline V1. There is
+no in-place upgrade from `0.1.0` or `0.5.0` databases.
+
+1. Install 1.0 into a new database. The previous migration files are gone: core ships
+   ten default-space files, attachments one, webhooks two and poll two, all named
+   `2026_10_01_*_chatom_default_*`. Forum and every non-default space get their thin
+   migrations from `php artisan chatom:schema:sync`.
+2. Run `php artisan chatom:install` (or `chatom:schema:sync` followed by `migrate`).
+   `chatom:schema:status` lists the steps per space; `chatom:schema:doctor` checks the
+   live tables against them. See [Schema lifecycle](docs/advanced/schema.md).
+3. Move data from a 0.x database with your own export and import. Chatom does not ship
+   a 0.x → V1 data migration.
+4. Choose the id strategy, table prefix and table map before the first migration. They are
+   recorded per space; changing them later is rejected as definition drift.
+5. Publish configuration again (`chatom-config` and `chatom-<package>-config` tags). Model
+   maps now list only the models you replace; the built-in models are not named in your
+   configuration.
+6. After every package update, run `php artisan optimize` (or `chatom:optimize`). A
+   cache written by other package versions is ignored and recompiled on each boot until you do.
+
+## 0.5.0 candidate (historical)
+
+Not tagged and not published. Superseded by the 1.0 baseline above; kept for the frozen
+`dist/p12.1` archives named in `findings/P12/candidate-manifest.md`.
 
 1. Install the same `0.5.0` generation for every package you enable. Mixed `0.5.0` engine with `0.1.0` forum is rejected.
 2. Run forward migrations. Do not use `migrate:down()` as a restore.
@@ -21,8 +44,6 @@ Version-anchored package extraction and naming retain live in the docs:
   [p08-forum-connection](docs/upgrade/p08-forum-connection.md),
   [p08-attachment-staging](docs/upgrade/p08-attachment-staging.md).
 
-There is no generic “run migrations and you are upgraded” path. Extraction keeps
-published migration filenames; `migrate:down()` is not a restore. Production
-cutover is a P12 concern.
+These notes apply to 0.x only. `migrate:down()` is never a restore.
 
 Release notes and git tags are not this file.

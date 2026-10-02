@@ -23,6 +23,6 @@ final class ChannelTypesSection implements ConfigSection
 
     public function compile(ConfigReader $config): ChannelTypeRegistry
     {
-        return ChannelTypeRegistry::withPresets($config->each('channel_types', static fn (ConfigReader $reader): ChannelTypeDefinition => ChannelTypeDefinition::fromReader($reader)));
+        return ChannelTypeRegistry::withPresets($config->each('channel_types', static fn (ConfigReader $reader): ChannelTypeDefinition => ChannelTypeDefinition::fromReader($reader), doc: 'Channel type definitions that override or extend the built-in presets, keyed by type name.'));
     }
 }

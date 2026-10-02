@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\SchemaFixtures;
@@ -10,7 +11,7 @@ it('keeps the D24 retain spellings loadable', function (): void {
     expect(class_exists(ChannelMember::class))->toBeTrue()
         ->and(class_exists(Space::class))->toBeTrue()
         ->and(class_exists(SchemaFixtures::class))->toBeTrue()
-        ->and((new (config('chatom.models.member')))->getTable())->toBe('chatom_members');
+        ->and((new (app(StorageSettings::class)->model('member')))->getTable())->toBe('chatom_members');
 });
 
 it('keeps accepted_by_member_id as the actor column spelling', function (): void {

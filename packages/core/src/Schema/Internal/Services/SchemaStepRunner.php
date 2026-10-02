@@ -68,7 +68,14 @@ final readonly class SchemaStepRunner
     public function down(string $space, string $component, string $step): void
     {
         [$target, $planned] = $this->resolve($space, $component, $step);
-        $this->step($planned)->down($this->spaceSchema($target, $component, new LiveSchemaWriter($this->connection($target))));
+        $connection = $this->connection($target);
+        $recorded = $this->recordedFingerprint($target, $connection);
+
+        // Verify a recorded definition; a space whose state was never recorded has nothing to drift from.
+        if ($recorded !== null && $recorded !== $target->fingerprint()) {
+            throw SchemaStateException::drift($target->id, $recorded, $target->fingerprint());
+        }
+        $this->step($planned)->down($this->spaceSchema($target, $component, new LiveSchemaWriter($connection)));
     }
 
     /**

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
@@ -42,8 +43,8 @@ afterEach(function (): void {
 it('keeps an auto-incrementing integer key on the models under bigint', function (): void {
     foreach ([Channel::class, Message::class] as $model) {
         $configured = $model === Channel::class
-            ? config('chatom.models.channel')
-            : config('chatom.models.message');
+            ? app(StorageSettings::class)->model('channel')
+            : app(StorageSettings::class)->model('message');
         /** @var Model $instance */
         $instance = new $configured;
 

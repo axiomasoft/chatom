@@ -8,7 +8,7 @@ namespace Chatom\Schema\Internal\Data;
 final readonly class SchemaFinding
 {
     public const array KINDS = [
-        'column-definition-unverified', 'index-definition-unverified', 'column-auto-increment', 'column-collation', 'object-definition-unverified', 'object-definition',
+        'column-definition-unverified', 'index-definition-unverified', 'column-auto-increment', 'column-collation', 'column-generation', 'object-definition-unverified', 'object-definition', 'foreign-key-definition-unverified',
         'missing-table', 'unexpected-table', 'missing-column', 'unexpected-column', 'column-type', 'column-nullable',
         'primary-key', 'missing-index', 'index-shape', 'unexpected-index', 'missing-foreign-key', 'foreign-key-shape',
         'unexpected-foreign-key', 'missing-object', 'unexpected-object', 'space-drift',

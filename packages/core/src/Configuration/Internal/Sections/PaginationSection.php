@@ -22,8 +22,8 @@ final class PaginationSection implements ConfigSection
 
     public function compile(ConfigReader $config): PaginationLimits
     {
-        $default = $config->int('default_limit', 50, 1, 1000);
-        $max = $config->int('max_limit', 100, 1, 1000);
+        $default = $config->int('default_limit', 50, 1, 1000, doc: 'Page size when a request omits a limit; must not exceed max_limit.');
+        $max = $config->int('max_limit', 100, 1, 1000, doc: 'Upper bound for a requested page size.');
 
         if ($default > $max) {
             $config->fail('default_limit', 'must not exceed max_limit');

@@ -102,6 +102,7 @@ final class ForumServiceProvider extends ServiceProvider
             return;
         }
 
+        $this->publishes([__DIR__.'/../config/chatom-forum.php' => config_path('chatom-forum.php')], 'chatom-forum-config');
         $this->commands([RerankTopicsCommand::class]);
     }
 

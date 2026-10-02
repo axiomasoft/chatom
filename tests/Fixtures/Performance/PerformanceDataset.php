@@ -6,6 +6,7 @@ namespace Chatom\Tests\Fixtures\Performance;
 
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMessage;
@@ -160,7 +161,7 @@ final class PerformanceDataset
         }
 
         foreach (array_chunk($rows, 100) as $chunk) {
-            DB::table((new (config('chatom.models.message')))->getTable())->insert($chunk);
+            DB::table((new (app(StorageSettings::class)->model('message')))->getTable())->insert($chunk);
         }
 
         $channel->forceFill([
