@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Attachments\AttachmentsServiceProvider;
 use Chatom\Broadcasting\BroadcastingServiceProvider;
 use Chatom\ChatomServiceProvider;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Internal\Services\SectionRegistrar;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Poll\PollServiceProvider;
@@ -20,7 +21,7 @@ uses(TestCase::class);
 
 it('registers each package publish group commands sections and optimize hooks', function (): void {
     $providers = [
-        ChatomServiceProvider::class => ['core', ['config'], 'Chatom\\Configuration\\Internal\\Sections\\', ['Unsafe', 'Route', 'Actors', 'Storage', 'Ids', 'Drivers', 'Presence', 'Pagination', 'ExtraData', 'Migrations', 'Spaces', 'Messages', 'ContentFilters', 'ChannelTypes', 'Nodes', 'Operations']],
+        ChatomServiceProvider::class => ['core', ['config'], 'Chatom\\Configuration\\Internal\\Sections\\', ['Unsafe', 'Route', 'Actors', 'Storage', 'Ids', 'Drivers', 'Presence', 'Pagination', 'ExtraData', 'Migrations', 'Spaces', 'Messages', 'ContentFilters', 'ChannelTypes', 'Nodes', 'Operations', 'Plugins']],
         AttachmentsServiceProvider::class => ['attachments', ['config'], 'Chatom\\Attachments\\Internal\\Sections\\', ['Attachments', 'AttachmentStorage']],
         WebhooksServiceProvider::class => ['webhooks', ['config'], 'Chatom\\Webhooks\\Internal\\Sections\\', ['Webhooks', 'WebhookStorage']],
         VoiceMessageServiceProvider::class => ['voice-message', ['config'], 'Chatom\\VoiceMessage\\Internal\\Sections\\', ['VoiceProbe', 'VoiceWaveform']],
@@ -51,7 +52,11 @@ it('registers each package publish group commands sections and optimize hooks', 
     sort($expectedGroups);
     expect(array_values($groups))->toBe($expectedGroups);
 
-    $sections = array_map(static fn (object $section): string => $section::class, iterator_to_array($this->app->tagged(SectionRegistrar::TAG), false));
+    // Core sections are tagged; companion sections reach the loader through the plugin graph.
+    $sections = [
+        ...array_map(static fn (object $section): string => $section::class, iterator_to_array($this->app->tagged(SectionRegistrar::TAG), false)),
+        ...$this->app->make(RuntimeDefinitions::class)->plugins->sections,
+    ];
     sort($sections);
     sort($expectedSections);
     expect($sections)->toBe($expectedSections);

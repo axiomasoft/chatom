@@ -1,0 +1,36 @@
+Own network ID: 5224d88504f3bc08701225d496b585e908daede451e21a7265bca0184c4ef006; own container IDs: 0bb1f7b9eb77d7c0cbd5cc4327014f9da4d0f392e39af3fea4b45e8f2d5ea18b 4799cb65a472b76e0ac03be0a076f7a3feeb6ed1060b512ad035146da627e595
+== pgsql
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1790940918_1709306_6923_test","actual_database":"chatom_1790940918_1709306_6923_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Feature\Plugins\PluginOperationTest
+  ✓ it writes the row, one outbox event and a created receipt            0.60s  
+  ✓ it runs only plugin operations with their declared command class     0.45s  
+  ✓ it writes nothing when the plugin authorize stage refuses            0.50s  
+  ✓ it rolls the write and the outbox back when Persist throws           0.50s  
+  ✓ it replays a retry with the same client key without a second write   0.44s  
+  ✓ it requires an authorize stage and exactly one persist stage of the… 0.46s  
+  ✓ it compiles the plugin operation inside the core envelope            0.44s  
+
+  Tests:    7 passed (34 assertions)
+  Duration: 3.44s
+  Random Order Seed: 1790940926
+
+rc_pgsql=0
+== mysql
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1790940918_1709306_6923_test","actual_database":"chatom_1790940918_1709306_6923_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Feature\Plugins\PluginOperationTest
+  ✓ it rolls the write and the outbox back when Persist throws           4.27s  
+  ✓ it replays a retry with the same client key without a second write   3.93s  
+  ✓ it requires an authorize stage and exactly one persist stage of the… 3.91s  
+  ✓ it writes nothing when the plugin authorize stage refuses            3.35s  
+  ✓ it runs only plugin operations with their declared command class     3.11s  
+  ✓ it writes the row, one outbox event and a created receipt            3.07s  
+  ✓ it compiles the plugin operation inside the core envelope            3.06s  
+
+  Tests:    7 passed (34 assertions)
+  Duration: 24.75s
+  Random Order Seed: 1790940929
+
+rc_mysql=0
+all-done

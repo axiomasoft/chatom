@@ -13,12 +13,12 @@ final readonly class RegistryCapabilities implements Capabilities
 {
     public function __construct(private CapabilityRegistry $capabilities) {}
 
-    public function enabled(SpaceId $space, Capability $capability): bool
+    public function enabled(SpaceId $space, Capability|string $capability): bool
     {
         return $this->capabilities->forSpace($space->value)->allowsWrite($capability);
     }
 
-    public function requireEnabled(SpaceId $space, Capability $capability): void
+    public function requireEnabled(SpaceId $space, Capability|string $capability): void
     {
         $this->capabilities->requireEnabled($space->value, $capability);
     }

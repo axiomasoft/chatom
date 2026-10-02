@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Plugins\Legacy;
+namespace Chatom\Messages\Contracts;
 
 use Chatom\Attributes\Spi;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Space;
 
-/** @internal Temporary seam; replaced by the plugin registrar. */
+/** Coordinates plugin-owned cleanup when a message is purged. */
 #[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 interface MessagePurgeMember
 {

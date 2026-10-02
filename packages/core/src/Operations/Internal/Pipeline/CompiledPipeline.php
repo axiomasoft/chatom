@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Pipeline;
 
-use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptPolicy;
+use Chatom\Operations\Contracts\ReceiptPolicy as PublicReceiptPolicy;
+use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptStrategy;
 use Chatom\Operations\Pipeline\Phase;
 
 final readonly class CompiledPipeline
 {
     /**
      * @param  list<CompiledStage>  $stages  phase order, then compiled order within the phase
-     * @param  class-string<ReceiptPolicy>|null  $receipts
+     * @param  class-string<ReceiptStrategy|PublicReceiptPolicy>|null  $receipts
      */
     public function __construct(
         public string $operation,

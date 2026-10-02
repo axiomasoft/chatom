@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Legacy\Internal;
 
+use Chatom\Messages\Contracts\MessagePurgeMember;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Models\Message;
-use Chatom\Plugins\Legacy\MessagePurgeMember;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;

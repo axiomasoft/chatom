@@ -13,7 +13,7 @@ use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Internal\MessageExtensionResolver;
 use Chatom\Messages\Models\Message;
-use Chatom\Plugins\LegacyRegistration;
+use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Reactions\Internal\Views\ReactionViewMapper;
 use Chatom\Spaces\Space;
 use DateTimeImmutable;
@@ -31,7 +31,7 @@ final readonly class MessageViewMapper
     public function map(Message $message, Space $space, ?array $resolvedNodes = null, bool $loadContributions = true): MessageView
     {
         if ($loadContributions) {
-            $message->loadMissing(LegacyRegistration::messageEagerLoads(app(), $space));
+            $message->loadMissing(app(PluginContributions::class)->messageEagerLoads($space));
         }
         $content = $message->getAttribute('content');
         $summary = $message->getAttribute('reaction_summary');
@@ -69,7 +69,7 @@ final readonly class MessageViewMapper
      */
     public function mapMany(array $messages, Space $space, bool $loadContributions = true): array
     {
-        $relations = LegacyRegistration::messageEagerLoads(app(), $space);
+        $relations = app(PluginContributions::class)->messageEagerLoads($space);
 
         if ($loadContributions && $relations !== [] && $messages !== []) {
             new Collection($messages)->loadMissing($relations);
@@ -110,7 +110,7 @@ final readonly class MessageViewMapper
     {
         $fields = [];
 
-        foreach (LegacyRegistration::messageContributions(app()) as $contribution) {
+        foreach (app(PluginContributions::class)->messageContributors() as $contribution) {
             $fields = array_merge($fields, $contribution->viewFields($message));
         }
 

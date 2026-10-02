@@ -7,7 +7,10 @@ namespace Chatom\Configuration\Internal\Services;
 use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Data\CompileContext;
 use Chatom\Operations\Internal\Pipeline\UnsafePipelineOverrides;
-use Chatom\Plugins\LegacyRegistration;
+use Chatom\Plugins\Internal\CompiledPluginGraph;
+use Chatom\Plugins\Internal\LegacyBridge;
+use Chatom\Plugins\Internal\PluginGraphCompiler;
+use Chatom\Plugins\Plugins;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Internal\Services\ConnectionIdentity;
 use Chatom\Schema\Internal\Services\SchemaComponentInputs;
@@ -30,13 +33,14 @@ final readonly class DefinitionsLoader
 
     public function load(): RuntimeDefinitions
     {
-        [$compiled, $roots, $context, $components, $fingerprint] = $this->prepare();
+        $cache = $this->cache();
+        [$compiled, , $context, $components, $fingerprint, $graph] = $this->prepare(cache: $cache);
 
         if ($this->app->bound(UnsafePipelineOverrides::class)) {
-            return ConfigurationCompiler::build($compiled, $context, $components);
+            return ConfigurationCompiler::build($compiled, $context, $components, $graph);
         }
 
-        return $this->cache()->read($fingerprint) ?? ConfigurationCompiler::build($compiled, $context, $components);
+        return $cache->read($fingerprint) ?? ConfigurationCompiler::build($compiled, $context, $components, $graph);
     }
 
     /**
@@ -46,9 +50,9 @@ final readonly class DefinitionsLoader
      */
     public function compileWith(array $overrides): RuntimeDefinitions
     {
-        [$compiled, , $context, $components] = $this->prepare($overrides);
+        [$compiled, , $context, $components, , $graph] = $this->prepare($overrides);
 
-        return ConfigurationCompiler::build($compiled, $context, $components);
+        return ConfigurationCompiler::build($compiled, $context, $components, $graph);
     }
 
     /** Compile from the live config and write the cache (chatom:optimize). */
@@ -57,8 +61,8 @@ final readonly class DefinitionsLoader
         if ($this->app->bound(UnsafePipelineOverrides::class)) {
             throw new LogicException('Cannot cache definitions with unsafe pipeline overrides.');
         }
-        [$compiled, , $context, $components, $fingerprint] = $this->prepare();
-        $definitions = ConfigurationCompiler::build($compiled, $context, $components);
+        [$compiled, , $context, $components, $fingerprint, $graph] = $this->prepare();
+        $definitions = ConfigurationCompiler::build($compiled, $context, $components, $graph);
         $this->cache()->write($definitions, $fingerprint);
 
         return $definitions;
@@ -70,23 +74,25 @@ final readonly class DefinitionsLoader
     }
 
     /**
-     * The one preparation path of load() and optimize(): stage 1 and schema component materialization run
-     * before the cache lookup; a cached stage 2 is never repeated.
+     * The one preparation path of load() and optimize(): the plugin graph (from the cache when its key matches, so no
+     * plugin is instantiated), stage 1 and schema component materialization run before the cache lookup; a cached
+     * stage 2 is never repeated.
      *
      * @param  array<string, mixed>  $overrides
-     * @return array{CompiledSections, array<string, mixed>, CompileContext, list<SchemaComponent>, string}
+     * @return array{CompiledSections, array<string, mixed>, CompileContext, list<SchemaComponent>, string, CompiledPluginGraph}
      */
-    private function prepare(array $overrides = []): array
+    private function prepare(array $overrides = [], ?DefinitionsCache $cache = null): array
     {
-        [$sections, $roots, $context] = $this->inputs();
+        $graph = $this->graph($overrides, $cache);
+        [$sections, $roots, $context] = $this->inputs($graph);
         foreach ($overrides as $path => $value) {
             Arr::set($roots, $path, $value);
         }
-        $compiled = $this->sections->compile($sections, $roots, $context);
+        $compiled = ConfigurationCompiler::withPluginContributions($this->sections->compile($sections, $roots, $context), $graph);
         $codec = new DefinitionsCodec;
         $components = [];
-        foreach (LegacyRegistration::schemaComponents($this->app) as $class) {
-            // The companion factory only receives the compiled sections; its result is codec-safe pure data.
+        foreach ($graph->schemaComponents as $class) {
+            // The component factory only receives the compiled sections; its result is codec-safe pure data.
             $component = $this->app->makeWith($class, ['sections' => $compiled]);
 
             if (! $component instanceof SchemaComponent) {
@@ -104,16 +110,42 @@ final readonly class DefinitionsLoader
             array_map(static fn (ConfigSection $s): string => $s::class, $sections),
             $context,
             SchemaComponentInputs::fingerprintPayload($components, $codec),
+            $codec->encode($graph),
         );
 
-        return [$compiled, $roots, $context, $components, $fingerprint];
+        return [$compiled, $roots, $context, $components, $fingerprint, $graph];
+    }
+
+    /**
+     * The compiled plugin graph. Its key covers every compiler input without instantiating a plugin
+     * (DefinitionsCache::graphKey()).
+     *
+     * @param  array<string, mixed>  $overrides
+     */
+    private function graph(array $overrides, ?DefinitionsCache $cache): CompiledPluginGraph
+    {
+        $plugins = Plugins::registered($this->app);
+        $legacy = LegacyBridge::declarations($this->app);
+        $disabled = array_key_exists('chatom.plugins.disabled', $overrides)
+            ? $overrides['chatom.plugins.disabled']
+            : $this->app->make('config')->get('chatom.plugins.disabled', []);
+        // A malformed value is reported by PluginsSection; the graph compiles without it.
+        $disabled = is_array($disabled) ? array_values(array_filter($disabled, is_string(...))) : [];
+        $key = DefinitionsCache::graphKey($plugins, (new DefinitionsCodec)->encode($legacy, 'plugins.legacy'), $disabled);
+        $graph = $cache?->graph($key) ?? (new PluginGraphCompiler)->compile($plugins, $legacy, $disabled, $key);
+        SectionRegistrar::bindSettings($this->app, ...$graph->sections);
+
+        return $graph;
     }
 
     /** @return array{list<ConfigSection>, array<string, mixed>, CompileContext} */
-    private function inputs(): array
+    private function inputs(CompiledPluginGraph $graph): array
     {
         /** @var list<ConfigSection> $sections */
-        $sections = iterator_to_array($this->app->tagged(SectionRegistrar::TAG), false);
+        $sections = [
+            ...iterator_to_array($this->app->tagged(SectionRegistrar::TAG), false),
+            ...array_map(static fn (string $class): ConfigSection => new $class, $graph->sections),
+        ];
         $config = $this->app->make('config');
         $roots = [];
         foreach ($sections as $section) {
@@ -133,8 +165,8 @@ final readonly class DefinitionsLoader
             connections: is_array($connections) ? array_map(strval(...), array_keys($connections)) : [],
             userModelFallback: is_string($model = $config->get('auth.providers.users.model')) ? $model : null,
             allowUnsafe: filter_var($config->get('chatom.unsafe.allow_in_production', false), FILTER_VALIDATE_BOOL),
-            providedFeatures: LegacyRegistration::providedFeatures($this->app),
-            stages: LegacyRegistration::stages($this->app),
+            providedFeatures: $graph->capabilityIds(),
+            stages: $graph->stages,
             unsafePipelineReplacements: $this->app->bound(UnsafePipelineOverrides::class) ? $this->app->make(UnsafePipelineOverrides::class)->replacements() : [],
             connectionIdentities: $identities,
             connectionPrefixes: $prefixes,

@@ -9,6 +9,7 @@ use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Configuration\Data\CompileContext;
+use Chatom\Configuration\Data\DriverSettings;
 use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
@@ -16,8 +17,11 @@ use Chatom\Configuration\Internal\Settings\ActorSettings;
 use Chatom\Configuration\Internal\Settings\SpaceProviders;
 use Chatom\Documents\ExtensionRegistry;
 use Chatom\Operations\Internal\Pipeline\CoreOperations;
+use Chatom\Operations\Internal\Pipeline\OperationChain;
 use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
 use Chatom\Operations\Internal\Services\FingerprintVersions;
+use Chatom\Plugins\Internal\CompiledPluginGraph;
+use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Exceptions\InvalidSchemaException;
 use Chatom\Schema\Internal\Data\CompiledSchema;
@@ -35,14 +39,18 @@ use Chatom\Spaces\Space;
  */
 final class ConfigurationCompiler
 {
+    /** Core fallback of each driver type (DriversSection defaults): a plugin default driver replaces only these. */
+    public const array DRIVER_FALLBACKS = ['broadcast' => 'null', 'storage' => 'null', 'push' => 'null', 'search' => 'null', 'presence' => 'array'];
+
     /**
      * Build stage 2 registries from compiled sections, without opening a database.
      *
      * @param  list<SchemaComponent>  $components
      */
-    public static function build(CompiledSections $sections, CompileContext $context, array $components = []): RuntimeDefinitions
+    public static function build(CompiledSections $sections, CompileContext $context, array $components = [], CompiledPluginGraph $plugins = new CompiledPluginGraph): RuntimeDefinitions
     {
         FingerprintVersions::assertSupported(FingerprintVersions::CURRENT);
+        $sections = self::withPluginContributions($sections, $plugins);
         $storage = $sections->get(StorageSettings::class);
         $ids = $sections->get(IdStrategySettings::class);
         $providers = $sections->get(SpaceProviders::class);
@@ -56,21 +64,32 @@ final class ConfigurationCompiler
             context: $context,
             sections: $sections,
             schemaActive: $components !== [],
+            plugins: $plugins,
         );
+        PluginGraphCompiler::assertDatabases($plugins, self::spaceDrivers($spaces, $context));
         $capabilities = CapabilityCompiler::compile(
             spaces: $spaces,
             nodes: $nodes,
             config: ['models' => $storage->models, 'table_names' => $storage->tables],
+            definitions: $plugins->capabilities,
         );
         $contributed = $context->stages;
         foreach ($spaces->all() as $space) {
             array_push($contributed, ...$space->stages());
         }
+        $operations = CoreOperations::definitions();
+        foreach ($plugins->operations as $operation) {
+            $operations[] = OperationChain::forPlugin($operation->id, $plugins->operationOwners[$operation->id], $operation->receipts);
+        }
         $pipelines = (new PipelineCompiler)->compile(
-            operations: CoreOperations::definitions(),
+            operations: $operations,
             contributed: $contributed,
-            capabilities: array_map(static fn (Capability $capability): string => $capability->value, Capability::cases()),
+            capabilities: array_values(array_unique([
+                ...array_map(static fn (Capability $capability): string => $capability->value, Capability::cases()),
+                ...$plugins->capabilityIds(),
+            ])),
             unsafeReplacements: $context->unsafePipelineReplacements,
+            stageOwners: $plugins->stageOwners,
         );
 
         // An empty registry keeps the legacy storage checks and table maps; the schema compiles only with components.
@@ -90,6 +109,7 @@ final class ConfigurationCompiler
             'capabilities' => self::capabilityDigest($capabilities),
             'pipelines' => (new DefinitionsCodec)->encode($pipelines),
             'compiled_schema' => (new DefinitionsCodec)->encode($compiledSchema),
+            'plugins' => (new DefinitionsCodec)->encode($plugins),
         ]);
 
         return new RuntimeDefinitions(
@@ -101,7 +121,59 @@ final class ConfigurationCompiler
             unsafePaths: $sections->unsafePaths,
             pipelines: $pipelines,
             compiledSchema: $compiledSchema,
+            plugins: $plugins,
         );
+    }
+
+    /**
+     * Plugin contributions to sections a host also configures; the explicit host setting always wins: plugin space
+     * providers, channel types (after presets and config), default space-entity models and default drivers (only
+     * while the host keeps the core fallback). Idempotent: the loader applies it before building schema components.
+     */
+    public static function withPluginContributions(CompiledSections $sections, CompiledPluginGraph $plugins): CompiledSections
+    {
+        $settings = $sections->settings;
+        $providers = $settings[SpaceProviders::class] ?? null;
+        $channelTypes = $settings[ChannelTypeRegistry::class] ?? null;
+        $storage = $settings[StorageSettings::class] ?? null;
+        $drivers = $settings[DriverSettings::class] ?? null;
+
+        if ($plugins->spaces !== [] && $providers instanceof SpaceProviders) {
+            $settings[SpaceProviders::class] = new SpaceProviders($providers->default, array_values(array_unique([...$providers->providers, ...$plugins->spaces])));
+        }
+
+        if ($plugins->channelTypes !== [] && $channelTypes instanceof ChannelTypeRegistry) {
+            $settings[ChannelTypeRegistry::class] = new ChannelTypeRegistry($channelTypes->all() + $plugins->channelTypes);
+        }
+
+        if ($plugins->models !== [] && $storage instanceof StorageSettings) {
+            $settings[StorageSettings::class] = new StorageSettings($storage->tables, $storage->models + $plugins->models);
+        }
+
+        if ($plugins->driverDefaults !== [] && $drivers instanceof DriverSettings) {
+            $names = [];
+            foreach (self::DRIVER_FALLBACKS as $type => $fallback) {
+                $current = $drivers->for($type);
+                $names[$type] = $current === $fallback && isset($plugins->driverDefaults[$type]) ? $plugins->driverDefaults[$type] : $current;
+            }
+            $settings[DriverSettings::class] = new DriverSettings(...$names);
+        }
+
+        return new CompiledSections($settings, $sections->schema, $sections->unsafePaths);
+    }
+
+    /** @return array<string, string> space id => database driver of its connection */
+    private static function spaceDrivers(SpaceRegistry $spaces, CompileContext $context): array
+    {
+        $drivers = [];
+        foreach ($spaces->all() as $id => $space) {
+            $identity = $context->connectionIdentities[$space->connectionName()] ?? '';
+            $drivers[$id] = str_starts_with($identity, 'unsupported:')
+                ? explode('@', substr($identity, strlen('unsupported:')), 2)[0]
+                : explode(':', $identity, 2)[0];
+        }
+
+        return $drivers;
     }
 
     private static function compileSpaces(
@@ -112,6 +184,7 @@ final class ConfigurationCompiler
         CompileContext $context,
         CompiledSections $sections,
         bool $schemaActive = false,
+        CompiledPluginGraph $plugins = new CompiledPluginGraph,
     ): SpaceRegistry {
         $defaultClass = $providers->default;
         $providerClasses = $providers->providers;
@@ -151,6 +224,13 @@ final class ConfigurationCompiler
         foreach ($builders as $id => $builder) {
             if (! in_array('attachments', $providedFeatures, true) && ! $builder->featureIsSet('attachments')) {
                 $builder->feature('attachments', false);
+            }
+
+            foreach ($plugins->capabilities as $capability) {
+                // An unset feature takes the capability default (built-in feature defaults stay untouched).
+                if (! $builder->featureIsSet($capability->id) && $builder->featureEnabled($capability->id) !== $capability->defaultEnabled) {
+                    $builder->feature($capability->id, $capability->defaultEnabled);
+                }
             }
 
             // An alias owns no tables of its own: it names the storage of its target, so it takes the target's prefix.

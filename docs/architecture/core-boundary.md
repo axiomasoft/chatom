@@ -83,24 +83,28 @@ The core declares 20 write operations with mandatory authorization, locking, per
 
 ## Временные швы
 
-`Chatom\Plugins\LegacyRegistration` is the temporary registration bridge. These interfaces under `packages/core/src/Plugins/Legacy/` are tracked debt; they are replaced by the indicated plugin/SPI work. The architecture gate requires every interface to have a row with a removal owner.
+Companions register through the plugin SPI (`Chatom\Plugins\Plugins::add()` + `Chatom\Plugins\PluginRegistrar`, see
+[Plugins](../advanced/plugins.md)). Until each companion is moved to a `Plugin` (PLAN3.P08.3–P08.5), the temporary bridge below
+records its `LegacyRegistration` calls as a pseudo-plugin `legacy.<sha8(class)>` of the same compiled graph, so the graph
+checks apply and core reads every contribution from one place. The architecture gate requires every class marked
+`@internal Temporary seam` under `packages/core/src/Plugins/` to have a row with a removal owner.
 
 | Класс | Назначение | Владелец удаления |
 | --- | --- | --- |
-| `Chatom\Plugins\Legacy\CapabilityEvaluator` | Evaluate a contributed capability | PLAN3.P08.1 |
-| `Chatom\Plugins\Legacy\DoctorSliceContributor` | Add package diagnostics and health facts | PLAN3.P08 |
-| `Chatom\Plugins\Legacy\MessageContribution` | Contribute send rules, payloads, eager loads and wire resource fields | PLAN3.P08.3 |
-| `Chatom\Plugins\Legacy\MessagePurgeMember` | Coordinate package-owned cleanup during message purge | PLAN3.P08 |
-| `Chatom\Schema\Contracts\SchemaComponent` | Declare package-owned immutable schema steps | P07 |
-| `Chatom\Plugins\Legacy\Pruner` | Register package-owned retention cleanup | PLAN3.P08 |
+| `Chatom\Plugins\LegacyRegistration` | Companion registration calls not yet moved to a plugin; config-writing defaults (spaces, channel types, nodes, models, default drivers) | PLAN3.P08.5 |
+| `Chatom\Plugins\Internal\LegacyBridge` | Records LegacyRegistration declarations as graph pseudo-plugins | PLAN3.P08.5 |
 
-`OutboxConsumer` lives under `Chatom\Outbox\Contracts` and is registered through the same bridge. It is outside the Legacy-directory inventory.
+`ChatManager::extend()` closures stay until PLAN3.P08.5; plugin drivers (`DriverFactory`) are resolved before them. The former
+`Plugins\Legacy` interfaces are permanent SPI contracts now: `Capabilities\Contracts\CapabilityEvaluator`,
+`Diagnostics\Contracts\HealthCheck`, `Messages\Contracts\MessageContributor`, `Messages\Contracts\MessagePurgeMember` and
+`Retention\Contracts\RetentionPruner`; `OutboxConsumer` (`Chatom\Outbox\Contracts`) and `SchemaComponent`
+(`Chatom\Schema\Contracts`) are registered the same way.
 
 ## Residual core vocabulary
 
 `tests/Arch/core-companion-residue.json` records the exact remaining attachment and webhook lines, maximum match counts and removal owners. The gate rejects unlisted lines, count growth and entries with no remaining matches. Entries can only shrink; a new entry or higher limit requires a new decision.
 
-Attachment error cases belong to P04.3; the capability and feature flags to P08.1; extension storage kinds to P08.2; message guards and contributions to P08.3. The event-family webhook flag belongs to P10.1. These are temporary couplings tracked separately from namespace imports: the L1 gate already forbids core → companion imports.
+Attachment error cases belong to P04.3; the capability and feature flags to P08.3 (D-P08-05); extension storage kinds to P08.2; message guards and contributions to P08.3. The event-family webhook flag belongs to P10.1. These are temporary couplings tracked separately from namespace imports: the L1 gate already forbids core → companion imports.
 
 ## See also
 

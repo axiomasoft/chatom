@@ -10,7 +10,7 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Models\Mention;
 use Chatom\Messages\Models\Message;
 use Chatom\Pins\Models\Pin;
-use Chatom\Plugins\LegacyRegistration;
+use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Reactions\Models\Reaction;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
@@ -119,7 +119,7 @@ final class MakeSpaceCommand extends Command
     {
         // Contributed child models precede the pin and mention models in the scaffold.
         return array_slice(self::ENTITIES, 0, 4, true)
-            + LegacyRegistration::spaceEntities(app())
+            + app(PluginContributions::class)->spaceEntities()
             + array_slice(self::ENTITIES, 4, null, true);
     }
 

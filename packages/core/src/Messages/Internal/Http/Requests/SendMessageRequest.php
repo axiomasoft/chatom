@@ -9,7 +9,7 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Http\Requests\ChatomFormRequest;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Exceptions\MessageRejectedException;
-use Chatom\Plugins\LegacyRegistration;
+use Chatom\Plugins\Internal\PluginContributions;
 use Closure;
 use Illuminate\Validation\Rules\Enum;
 
@@ -37,7 +37,7 @@ final class SendMessageRequest extends ChatomFormRequest
     {
         $keys = [];
         $contributed = [];
-        foreach (LegacyRegistration::messageContributions(app()) as $contribution) {
+        foreach (app(PluginContributions::class)->messageContributors() as $contribution) {
             $keys[] = $contribution->contentKey();
             $contributed = array_merge($contributed, $contribution->sendRules());
         }
@@ -118,7 +118,7 @@ final class SendMessageRequest extends ChatomFormRequest
     public function contributionPayloads(): array
     {
         $payloads = [];
-        foreach (LegacyRegistration::messageContributions(app()) as $contribution) {
+        foreach (app(PluginContributions::class)->messageContributors() as $contribution) {
             $payloads[$contribution->key()] = $contribution->fromValidated($this->validated());
         }
 

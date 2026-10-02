@@ -5,31 +5,31 @@
       "path": "packages/core/src/Capabilities/Enums/Capability.php",
       "pattern": "~^(?:case Attachments \\= 'attachments';)$~",
       "max": 1,
-      "owner": "PLAN3.P08.1"
+      "owner": "PLAN3.P08.3"
     },
     {
       "path": "packages/core/src/Diagnostics/Internal/Services/ConfigurationDiagnostics.php",
       "pattern": "~^(?:Capability\\:\\:Attachments\\-\\>value \\=\\> 'CAP\\-ATT\\-001',|Capability\\:\\:Attachments\\-\\>value \\=\\> 'CAP\\-ATT\\-010',|Capability\\:\\:Attachments\\-\\>value \\=\\> 'Set chatom\\.models\\.attachment to an existing model class or disable attachments on the space\\.',|Capability\\:\\:Attachments\\-\\>value,)$~",
       "max": 4,
-      "owner": "PLAN3.P08.1"
+      "owner": "PLAN3.P08.3"
     },
     {
       "path": "packages/core/src/Spaces/Space.php",
       "pattern": "~^(?:'reactions', 'attachments', 'pins', 'reads', 'extra_data' \\=\\> true,)$~",
       "max": 1,
-      "owner": "PLAN3.P08.1"
+      "owner": "PLAN3.P08.3"
     },
     {
       "path": "packages/core/src/Channels/Data/ChannelTypeDefinition.php",
       "pattern": "~^(?:\\?bool \\$attachments \\= null,|attachments\\: \\$attachments \\?\\? \\$this\\-\\>attachments,|attachments\\: \\$config\\-\\>bool\\('attachments', true\\),|public bool \\$attachments \\= true,)$~",
       "max": 4,
-      "owner": "PLAN3.P08.1"
+      "owner": "PLAN3.P08.3"
     },
     {
       "path": "packages/core/src/Channels/Internal/ChannelTypePresets.php",
       "pattern": "~^(?:attachments\\: true,)$~",
       "max": 3,
-      "owner": "PLAN3.P08.1"
+      "owner": "PLAN3.P08.3"
     },
     {
       "path": "packages/core/src/Documents/Data/ExtensionTypeDefinition.php",
@@ -47,7 +47,7 @@
       "path": "packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php",
       "pattern": "~^(?:\\$builder\\-\\>feature\\('attachments', false\\);|if \\(\\! in_array\\('attachments', \\$providedFeatures, true\\) && \\! \\$builder\\-\\>featureIsSet\\('attachments'\\)\\) \\{)$~",
       "max": 2,
-      "owner": "PLAN3.P08.1"
+      "owner": "PLAN3.P08.3"
     },
     {
       "path": "packages/core/src/Events/EventFamily.php",
@@ -71,7 +71,7 @@
       "path": "packages/core/src/Capabilities/Internal/Services/CapabilityCompiler.php",
       "pattern": "~^(?:Capability\\:\\:Attachments\\-\\>value \\=\\> self\\:\\:evaluated\\(Capability\\:\\:Attachments, \\$space, \\$config\\),)$~",
       "max": 1,
-      "owner": "PLAN3.P08.1"
+      "owner": "PLAN3.P08.3"
     },
     {
       "path": "packages/core/src/Messages/Internal/Http/Requests/SendMessageRequest.php",

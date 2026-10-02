@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Plugins\Legacy;
+namespace Chatom\Retention\Contracts;
 
 use Carbon\CarbonInterface;
 use Chatom\Attributes\Spi;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 
-/** @internal Temporary seam; replaced by the plugin registrar. */
+/** Prunes plugin-owned rows older than its retention window (`chatom:prune`). */
 #[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
-interface Pruner
+interface RetentionPruner
 {
     public function retentionDays(): int;
 

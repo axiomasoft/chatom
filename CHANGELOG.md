@@ -48,6 +48,7 @@ No upgrade path from `0.x` databases or code; see [UPGRADING](UPGRADING.md).
 - Operations run on declared pipeline stages with fixed phases; side effects run after commit.
 - Schema is the V1 baseline built from immutable schema steps: `chatom:schema:sync`, `status`, `doctor`, `repair` and `uninstall`. Earlier migration files are removed.
 - Platform: PHP 8.4, Laravel 12 / 13.
+- Plugin SPI (`Chatom\Plugins\{Contracts\Plugin,PluginManifest,Plugins,PluginRegistrar}`): one compiled, cached plugin graph; `chatom.plugins.disabled`; plugin operations (`Operations\Contracts\{Operations,ReceiptPolicy}`), `Storage\Contracts\DriverFactory`, `Capabilities\Data\CapabilityDefinition`. The `Plugins\Legacy\*` seams are SPI contracts now: `CapabilityEvaluator`, `HealthCheck` (`sliceCode()` → `code()`), `MessageContributor`, `MessagePurgeMember`, `RetentionPruner`. `Capabilities` and `CapabilityAbsentException::$capability` accept `Capability|string` (plugin capability ids).
 
 ### Changed
 

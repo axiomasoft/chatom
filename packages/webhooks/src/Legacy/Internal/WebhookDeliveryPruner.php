@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Legacy\Internal;
 
 use Carbon\CarbonInterface;
-use Chatom\Plugins\Legacy\Pruner;
+use Chatom\Retention\Contracts\RetentionPruner;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -13,7 +13,7 @@ use Chatom\Spaces\Space;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
-final class WebhookDeliveryPruner implements Pruner
+final class WebhookDeliveryPruner implements RetentionPruner
 {
     public function __construct(private readonly WebhookDeliveryPolicy $policy) {}
 

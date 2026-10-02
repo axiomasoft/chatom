@@ -52,7 +52,7 @@ final class ArchitectureGateScanner
         'Actors', 'Agents', 'Attributes', 'Audit', 'Authorization', 'Capabilities', 'Channels', 'Configuration',
         'Diagnostics', 'Documents', 'Errors', 'Events', 'Facades', 'Http', 'Internal', 'Members',
         'Mentions', 'Messages', 'Notifications', 'Operations', 'Outbox', 'Pins', 'Plugins',
-        'Reactions', 'ReadState', 'Realtime', 'Repair', 'Schema', 'Spaces', 'Storage', 'Support',
+        'Reactions', 'ReadState', 'Realtime', 'Repair', 'Retention', 'Schema', 'Spaces', 'Storage', 'Support',
         'Telemetry',
     ];
 

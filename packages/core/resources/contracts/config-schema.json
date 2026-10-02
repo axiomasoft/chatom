@@ -187,6 +187,12 @@
             "max": 1000
         },
         {
+            "path": "chatom.plugins.disabled",
+            "type": "list<string>",
+            "default": [],
+            "doc": "Plugin ids to leave out of the plugin graph, e.g. [\"chatom.poll\"]; an unknown id fails the compile."
+        },
+        {
             "path": "chatom.presence.heartbeat_ttl",
             "type": "int",
             "default": 30,

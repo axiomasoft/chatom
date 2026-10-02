@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Operations\Internal\Pipeline;
 
+use Chatom\Operations\Contracts\ReceiptPolicy as PublicReceiptPolicy;
 use Chatom\Operations\Internal\Contracts\OperationTransactions;
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationObserver;
 use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
@@ -45,6 +46,10 @@ final readonly class OperationRunner
         }
 
         $policy = $pipeline->receipts === null ? null : $this->resolver->make($pipeline->receipts);
+
+        if ($policy instanceof PublicReceiptPolicy) {
+            $policy = new PluginReceiptStrategy($policy);
+        }
 
         $outcome = $this->transactions->transaction(
             $operation->connection(),

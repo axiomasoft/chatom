@@ -6,7 +6,6 @@ namespace Chatom\Operations\Internal\Pipeline;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
-use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
 use Chatom\Spaces\Data\SpaceId;
 
 /**
@@ -14,7 +13,10 @@ use Chatom\Spaces\Data\SpaceId;
  */
 final readonly class OperationStart
 {
-    /** @param  list<string>  $capabilities  capabilities enabled for writes in the space */
+    /**
+     * @param  object  $command  an OperationCommand for core operations; the plugin command for plugin operations
+     * @param  list<string>  $capabilities  capabilities enabled for writes in the space
+     */
     public function __construct(
         public string $operation,
         public string $operationId,
@@ -22,7 +24,7 @@ final readonly class OperationStart
         public string $connection,
         public ActorRef $actor,
         public ActorKind $origin,
-        public OperationCommand $command,
+        public object $command,
         public ?string $channelType = null,
         public array $capabilities = [],
     ) {}

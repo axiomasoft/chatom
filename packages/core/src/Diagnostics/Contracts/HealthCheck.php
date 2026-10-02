@@ -2,18 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Plugins\Legacy;
+namespace Chatom\Diagnostics\Contracts;
 
 use Chatom\Attributes\Spi;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Spaces\Space;
 
-/** @internal Temporary seam; replaced by the plugin registrar. */
+/** A plugin health check: one `chatom:doctor` slice of findings and facts for a space. */
 #[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
-interface DoctorSliceContributor
+interface HealthCheck
 {
     /** @return array{0: list<DoctorFinding>, 1: array<string, mixed>} */
     public function slice(Space $space): array;
 
-    public function sliceCode(): string;
+    /** Stable slice code, e.g. `DOC-BACKLOG`. */
+    public function code(): string;
 }

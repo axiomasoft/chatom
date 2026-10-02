@@ -11,7 +11,8 @@ use Chatom\Spaces\Data\SpaceId;
 #[Spi(kind: Spi::CALL, since: '1.0')]
 interface Capabilities
 {
-    public function enabled(SpaceId $space, Capability $capability): bool;
+    /** @param  Capability|string  $capability  a core capability or a plugin capability id */
+    public function enabled(SpaceId $space, Capability|string $capability): bool;
 
-    public function requireEnabled(SpaceId $space, Capability $capability): void;
+    public function requireEnabled(SpaceId $space, Capability|string $capability): void;
 }

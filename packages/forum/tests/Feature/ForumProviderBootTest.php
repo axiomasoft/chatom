@@ -80,7 +80,7 @@ it('lets a host app pre-declaring forum_topic win over the package default', fun
 
     // Re-run the provider's registration against the now-populated config map: the
     // provider skips its push when the type is already present (explicit override wins).
-    $stages = app('chatom.legacy.stages');
+    $declarations = app('chatom.legacy.bridge');
 
     try {
         (new ForumServiceProvider(app()))->register();
@@ -90,7 +90,7 @@ it('lets a host app pre-declaring forum_topic win over the package default', fun
         expect($types[ForumServiceProvider::TYPE])->toBe($override)
             ->and($types[ForumServiceProvider::TYPE]['slow_mode_seconds'])->toBe(99);
     } finally {
-        // Registering again declared the forum stages twice; the Testbench teardown compiles the pipelines.
-        app()->instance('chatom.legacy.stages', $stages);
+        // Registering again declared the forum stages twice in the legacy bridge; the Testbench teardown compiles the pipelines.
+        app()->instance('chatom.legacy.bridge', $declarations);
     }
 });

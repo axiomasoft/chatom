@@ -30,7 +30,7 @@ use Chatom\Operations\Exceptions\InvalidPipelineException;
 use Chatom\Operations\Exceptions\PipelineViolationException;
 use Chatom\Operations\Internal\Models\IdempotencyReceipt;
 use Chatom\Operations\Internal\Pipeline\CoreOperations;
-use Chatom\Operations\Internal\Pipeline\OperationDefinition;
+use Chatom\Operations\Internal\Pipeline\OperationChain;
 use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -383,7 +383,7 @@ it('M13 sends agents through the same authorization stages and records agent ori
     expect(fn () => $service->send(SendMessage::text(ChannelId::from($channel->getKey()), ActorRef::of('bot', $outsiderId), 'denied')))->toThrow(NotAMemberException::class);
 });
 
-it('M14 rolls each real operation back when its Project stage refuses', function (OperationDefinition $operation): void {
+it('M14 rolls each real operation back when its Project stage refuses', function (OperationChain $operation): void {
     $invoke = matrixOperationFixture($operation->id);
     MatrixRealRefuseStage::$before = matrixSnapshot();
     MatrixRealRefuseStage::$observedWrite = false;
@@ -400,7 +400,7 @@ it('M14 rolls each real operation back when its Project stage refuses', function
     expect(MatrixRealRefuseStage::$observedWrite)->toBeTrue()
         ->and(matrixSnapshot())->toBe(MatrixRealRefuseStage::$before);
     Event::assertNothingDispatched();
-})->with(array_combine(array_map(static fn (OperationDefinition $operation): string => $operation->id, CoreOperations::definitions()), CoreOperations::definitions()));
+})->with(array_combine(array_map(static fn (OperationChain $operation): string => $operation->id, CoreOperations::definitions()), CoreOperations::definitions()));
 
 function matrixOperationFixture(string $operation): Closure
 {

@@ -11,7 +11,7 @@ use Chatom\Operations\Internal\Data\ReceiptIntent;
 use Chatom\Operations\Internal\Data\ReceiptResult;
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
 use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
-use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptPolicy;
+use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptStrategy;
 use Chatom\Operations\Internal\Pipeline\OperationStart;
 use Chatom\Operations\Internal\Pipeline\ReceiptVerdict;
 use Chatom\Operations\Internal\Pipeline\RunningOperation;
@@ -161,7 +161,7 @@ it('discards failed SQL work callbacks before the caller can commit', function (
 it('binds the real receipt gate and distinguishes fresh work from replay', function (bool $keyed): void {
     $gate = app(ReceiptGate::class);
     expect($gate)->toBeInstanceOf(StoreReceiptGate::class);
-    $policy = new class($keyed) implements ReceiptPolicy
+    $policy = new class($keyed) implements ReceiptStrategy
     {
         public int $replays = 0;
 

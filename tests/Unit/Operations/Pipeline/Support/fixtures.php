@@ -14,9 +14,9 @@ use Chatom\Operations\Internal\Pipeline\CompiledPipelines;
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationObserver;
 use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
-use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptPolicy;
+use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptStrategy;
 use Chatom\Operations\Internal\Pipeline\Contracts\StageResolver;
-use Chatom\Operations\Internal\Pipeline\OperationDefinition;
+use Chatom\Operations\Internal\Pipeline\OperationChain;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStart;
 use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
@@ -203,7 +203,7 @@ final class FakeReceipts implements ReceiptGate
 
     public function __construct(private FakeDb $db) {}
 
-    public function execute(ReceiptPolicy $policy, OperationContext $context, Closure $work): ReceiptOutcome
+    public function execute(ReceiptStrategy $policy, OperationContext $context, Closure $work): ReceiptOutcome
     {
         $key = $context->command()->clientKey;
 
@@ -236,7 +236,7 @@ final class FakeReceipts implements ReceiptGate
     }
 }
 
-final class SendReceipts implements ReceiptPolicy
+final class SendReceipts implements ReceiptStrategy
 {
     public function intent(OperationContext $context): ?ReceiptIntent
     {
@@ -267,10 +267,10 @@ function core(string $id, Phase $phase, Effects $effects = Effects::None): Stage
     return StageDefinition::make($id)->in($phase)->effects($effects)->handledBy(stageClass($id));
 }
 
-/** @return list<OperationDefinition> */
+/** @return list<OperationChain> */
 function operations(): array
 {
-    return [new OperationDefinition('message.send', [
+    return [new OperationChain('message.send', [
         core('core.resolve-document', Phase::Prepare),
         core('core.authorize-sender', Phase::Authorize),
         core('core.validate-content', Phase::Validate),

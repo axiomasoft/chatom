@@ -12,7 +12,7 @@ use Chatom\Operations\Internal\Contracts\IdempotencyReceiptStore;
 use Chatom\Operations\Internal\Data\ReceiptCompletion;
 use Chatom\Operations\Internal\Data\ReceiptIntent;
 use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
-use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptPolicy;
+use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptStrategy;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Closure;
@@ -27,7 +27,7 @@ final readonly class StoreReceiptGate implements ReceiptGate
         private SpaceDefinitions $spaces,
     ) {}
 
-    public function execute(ReceiptPolicy $policy, OperationContext $context, Closure $work): ReceiptOutcome
+    public function execute(ReceiptStrategy $policy, OperationContext $context, Closure $work): ReceiptOutcome
     {
         $intent = $policy->intent($context);
 

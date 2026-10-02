@@ -50,7 +50,7 @@ final readonly class CapabilityRegistry
      * owning service; Absent/Misconfigured never become a missing-class or
      * accidental query failure.
      */
-    public function requireEnabled(string $spaceId, Capability $capability): void
+    public function requireEnabled(string $spaceId, Capability|string $capability): void
     {
         $state = $this->forSpace($spaceId)->state($capability);
 

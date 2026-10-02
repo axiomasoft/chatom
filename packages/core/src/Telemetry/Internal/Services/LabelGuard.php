@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Telemetry\Internal\Services;
 
 use BackedEnum;
-use Chatom\Plugins\LegacyRegistration;
+use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Telemetry\Enums\MetricOperation;
 use Chatom\Telemetry\Enums\MetricOutcome;
 use Chatom\Telemetry\Enums\ProjectionCode;
@@ -55,7 +55,7 @@ final class LabelGuard
         return match ($key) {
             'operation' => MetricOperation::fromOperation($raw)->value,
             'outcome' => self::outcome(signal: $signal, raw: $raw),
-            'failure_class' => in_array($raw, LegacyRegistration::telemetryLabelValues(app(), 'failure_class'), true) ? $raw : null,
+            'failure_class' => in_array($raw, app(PluginContributions::class)->telemetryLabels('failure_class'), true) ? $raw : null,
             'projection' => ProjectionCode::tryFrom($raw)?->value,
             default => null,
         };

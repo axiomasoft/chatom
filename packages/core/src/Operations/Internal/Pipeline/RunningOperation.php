@@ -22,7 +22,7 @@ final class RunningOperation implements OperationContext
 
     private string $stage = '-';
 
-    private OperationCommand $command;
+    private object $command;
 
     /** @var array<class-string, object> */
     private array $facts = [];
@@ -82,7 +82,7 @@ final class RunningOperation implements OperationContext
         return $this->phase;
     }
 
-    public function command(): OperationCommand
+    public function command(): object
     {
         return $this->command;
     }
@@ -93,11 +93,11 @@ final class RunningOperation implements OperationContext
             throw $this->violation("replaced the command in phase [{$this->phase->value}]; only prepare and validate may");
         }
 
-        if ($command::class !== $this->command::class || ! $command instanceof OperationCommand) {
+        if ($command::class !== $this->command::class) {
             throw $this->violation('replaced the command with a '.get_debug_type($command).'; expected '.$this->command::class);
         }
 
-        if ($command->targetSpace() !== $this->command->targetSpace()) {
+        if ($command instanceof OperationCommand && $this->command instanceof OperationCommand && $command->targetSpace() !== $this->command->targetSpace()) {
             throw $this->violation('changed the target space of the operation');
         }
 
@@ -142,6 +142,12 @@ final class RunningOperation implements OperationContext
     public function changed(): bool
     {
         return $this->changed;
+    }
+
+    /** @return array<class-string, object> the blackboard, for the operation result */
+    public function facts(): array
+    {
+        return $this->facts;
     }
 
     /** @internal runner bookkeeping */

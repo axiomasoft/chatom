@@ -25,16 +25,24 @@ final class PipelineCompiler
     private array $problems = [];
 
     /**
-     * @param  list<OperationDefinition>  $operations
+     * @param  list<OperationChain>  $operations
      * @param  list<StageDefinition>  $contributed
      * @param  list<string>  $capabilities  capability names a stage may require
      * @param  array<string, class-string<Stage>>  $unsafeReplacements  "operation:core.stage" => handler; tests only
+     * @param  array<string, string>  $stageOwners  contributed stage id => plugin id (plugin operations only)
      */
-    public function compile(array $operations, array $contributed, array $capabilities, array $unsafeReplacements = []): CompiledPipelines
+    public function compile(array $operations, array $contributed, array $capabilities, array $unsafeReplacements = [], array $stageOwners = []): CompiledPipelines
     {
         $this->problems = [];
         $core = $this->coreChains($operations, $unsafeReplacements);
-        $plugins = $this->validContributed($contributed, array_keys($core), $capabilities);
+        $owners = [];
+
+        foreach ($operations as $operation) {
+            if ($operation->owner !== null) {
+                $owners[$operation->id] = $operation->owner;
+            }
+        }
+        $plugins = $this->validContributed($contributed, array_keys($core), $capabilities, $owners, $stageOwners);
         $pipelines = [];
 
         foreach ($operations as $operation) {
@@ -65,6 +73,10 @@ final class PipelineCompiler
                 }
             }
 
+            if ($operation->owner !== null) {
+                $this->checkPluginOperation($operation->id, $operation->owner, $stages, $stageOwners);
+            }
+
             $pipelines[$operation->id] = new CompiledPipeline($operation->id, $stages, $operation->receipts);
         }
 
@@ -83,7 +95,7 @@ final class PipelineCompiler
     }
 
     /**
-     * @param  list<OperationDefinition>  $operations
+     * @param  list<OperationChain>  $operations
      * @param  array<string, class-string<Stage>>  $unsafeReplacements
      * @return array<string, list<StageDefinition>>
      */
@@ -129,8 +141,12 @@ final class PipelineCompiler
                 $chain[] = $stage;
             }
 
-            if ($persist !== 1) {
+            if ($operation->owner === null && $persist !== 1) {
                 $this->problems[] = "{$operation->id}: needs exactly one core Persist stage, has {$persist}";
+            }
+
+            if ($operation->owner !== null && $persist !== 0) {
+                $this->problems[] = "{$operation->id}: a plugin operation has no core Persist stage";
             }
 
             foreach ($operation->terminal as $terminal) {
@@ -156,9 +172,11 @@ final class PipelineCompiler
      * @param  list<StageDefinition>  $contributed
      * @param  list<string>  $operations
      * @param  list<string>  $capabilities
+     * @param  array<string, string>  $operationOwners  plugin operation id => plugin id
+     * @param  array<string, string>  $stageOwners  stage id => plugin id
      * @return list<StageDefinition>
      */
-    private function validContributed(array $contributed, array $operations, array $capabilities): array
+    private function validContributed(array $contributed, array $operations, array $capabilities, array $operationOwners = [], array $stageOwners = []): array
     {
         $valid = [];
         $seen = [];
@@ -199,7 +217,7 @@ final class PipelineCompiler
                 }
             }
 
-            if ($stage->phase === Phase::Persist) {
+            if ($stage->phase === Phase::Persist && ! $this->ownsPersist($stage, $operationOwners, $stageOwners)) {
                 $this->problems[] = "{$id}: phase [persist] holds only the core write; write derived rows in [project]";
                 $ok = false;
             }
@@ -227,6 +245,47 @@ final class PipelineCompiler
         usort($valid, static fn (StageDefinition $a, StageDefinition $b): int => strcmp($a->id, $b->id));
 
         return $valid;
+    }
+
+    /**
+     * A Persist stage is the write of a plugin operation when every operation it names belongs to the stage's plugin.
+     *
+     * @param  array<string, string>  $operationOwners
+     * @param  array<string, string>  $stageOwners
+     */
+    private function ownsPersist(StageDefinition $stage, array $operationOwners, array $stageOwners): bool
+    {
+        $owner = $stageOwners[$stage->id] ?? null;
+
+        if ($owner === null || $stage->operations === []) {
+            return false;
+        }
+
+        return array_all($stage->operations, fn (string $operation): bool => ! (($operationOwners[$operation] ?? null) !== $owner));
+    }
+
+    /**
+     * §Ex-4: a plugin operation authorizes with at least one unconditional Authorize stage of its own plugin (a stage of
+     * another plugin, or one limited by capability, space or channel type, leaves runs unauthorized) and writes exactly
+     * once (one Persist stage).
+     *
+     * @param  list<CompiledStage>  $stages
+     * @param  array<string, string>  $stageOwners
+     */
+    private function checkPluginOperation(string $operation, string $owner, array $stages, array $stageOwners): void
+    {
+        $authorize = array_filter($stages, static fn (CompiledStage $s): bool => $s->phase === Phase::Authorize
+            && ($stageOwners[$s->id] ?? null) === $owner
+            && $s->requires === null && $s->spaces === [] && $s->channelTypes === []);
+        $persist = count(array_filter($stages, static fn (CompiledStage $s): bool => $s->phase === Phase::Persist));
+
+        if ($authorize === []) {
+            $this->problems[] = "{$operation}: PIPELINE_UNAUTHORIZED_OPERATION a plugin operation needs an unconditional [authorize] stage of its plugin";
+        }
+
+        if ($persist !== 1) {
+            $this->problems[] = "{$operation}: a plugin operation needs exactly one [persist] stage of its plugin, has {$persist}";
+        }
     }
 
     /** @param  list<StageDefinition>  $chain */

@@ -1,0 +1,61 @@
+
+   PASS  Tests\Feature\Plugins\PluginOperationTest
+  ✓ it runs only plugin operations with their declared command class     0.69s  
+  ✓ it requires an authorize stage and exactly one persist stage of the… 0.61s  
+  ✓ it rolls the write and the outbox back when Persist throws           0.63s  
+  ✓ it writes nothing when the plugin authorize stage refuses            0.61s  
+  ✓ it compiles the plugin operation inside the core envelope            0.61s  
+  ✓ it writes the row, one outbox event and a created receipt            0.61s  
+  ✓ it replays a retry with the same client key without a second write   0.63s  
+
+   PASS  Tests\Feature\Plugins\DriverFactoryTest
+  ✓ it refuses a plugin driver named like a core built-in driver         0.38s  
+  ✓ it refuses two plugins that both claim the default driver of a type  0.37s  
+  ✓ it names the plugin drivers among the available ones                 0.38s  
+  ✓ it keeps an explicit host driver over the plugin default             0.40s  
+  ✓ it uses the plugin default driver while the host keeps the core fal… 0.38s  
+  ✓ it resolves a graph driver before an extend() closure of the same n… 0.39s  
+
+   PASS  Tests\Arch\PluginRegistrarTypesTest
+  ✓ it refuses closures in plugin registrations at analysis time         1.35s  
+
+   PASS  Tests\Feature\Plugins\PluginGraphCacheTest
+  ✓ it misses the cache when chatom.plugins.disabled changes             0.42s  
+  ✓ it refuses an unknown disabled plugin id at compile time             0.38s  
+  ✓ it caches config and the plugin graph, then loads them without inst… 0.44s  
+
+   PASS  Tests\Feature\Plugins\LegacyBridgeTest
+  ✓ it reads no LegacyRegistration seam from core code outside the plug… 0.38s  
+  ✓ it serves the companion contributions to core consumers from the gr… 0.38s  
+  ✓ it compiles one legacy provider as a pseudo-plugin of the graph      0.40s  
+  ✓ it rejects two legacy providers that register the same stage as a p… 0.38s  
+
+   PASS  Tests\Unit\Plugins\PluginGraphCompilerTest
+  ✓ it compiles without a disabled optional plugin and drops its contributions
+  ✓ it reports a disabled id that no plugin registers
+  ✓ it orders a dependency before its dependent regardless of registration order
+  ✓ it accepts core SPI classes but not the SPI of another first-party package
+  ✓ it builds the core schema components into every graph and merges contributions in order
+  ✓ it compiles LegacyBridge owners as pseudo-plugins with the same duplicate checks
+  ✓ it rejects a plugin capability that redefines a core capability
+  ✓ it prefixes plugin operation ids with the last plugin id segment
+  ✓ it reports the same stage contributed by two plugins
+  ✓ it reports a required plugin that is disabled
+  ✓ it collects every problem into one sorted exception
+  ✓ it reports two classes with one id
+  ✓ it reports a cycle through requires and present optional edges
+  ✓ it reports a plugin whose id collides with a legacy pseudo-plugin id
+  ✓ it reserves chatom ids for classes in the Chatom namespace
+  ✓ it breaks ties between unrelated plugins by id
+  ✓ it compiles an identical graph for every registration order
+  ✓ it reports a required plugin that is not registered
+  ✓ it checks the space connection drivers against the plugin databases
+  ✓ it changes the graph cache key when a plugin class file changes
+  ✓ it keeps contributed classes inside the plugin namespace root or core SPI
+  ✓ it refuses malformed plugins and manifests before compiling
+
+  Tests:    43 passed (130 assertions)
+  Duration: 10.93s
+  Random Order Seed: 1790941168
+
+rc=0

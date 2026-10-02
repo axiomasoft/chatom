@@ -15,5 +15,5 @@ use Closure;
 interface ReceiptGate
 {
     /** @param  Closure(): void  $work */
-    public function execute(ReceiptPolicy $policy, OperationContext $context, Closure $work): ReceiptOutcome;
+    public function execute(ReceiptStrategy $policy, OperationContext $context, Closure $work): ReceiptOutcome;
 }

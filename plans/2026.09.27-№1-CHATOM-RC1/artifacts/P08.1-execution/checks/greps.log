@@ -1,0 +1,7 @@
+$ grep -rn "LegacyRegistration::" packages/core/src | grep -v "packages/core/src/Plugins/"
+(exit: empty)
+$ grep -rn "Plugins\\\\Legacy\\\\" packages tests
+(namespace Plugins\Legacy\: empty)
+$ git diff --stat packages/core/resources/contracts/php-api.json
+ packages/core/resources/contracts/php-api.json | 370 +++++++++++++++++++++----
+ 1 file changed, 313 insertions(+), 57 deletions(-)

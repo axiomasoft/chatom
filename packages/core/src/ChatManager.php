@@ -6,6 +6,7 @@ namespace Chatom;
 
 use Chatom\Attributes\Spi;
 use Chatom\Configuration\Data\DriverSettings;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Messages\Contracts\SearchDriver;
 use Chatom\Messages\Internal\Drivers\NullSearchDriver;
 use Chatom\Notifications\Contracts\PushDriver;
@@ -14,6 +15,7 @@ use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Realtime\Internal\Drivers\ArrayPresenceStore;
 use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
+use Chatom\Storage\Contracts\DriverFactory;
 use Chatom\Storage\Contracts\StorageDriver;
 use Chatom\Storage\Internal\Drivers\NullStorageDriver;
 use Closure;
@@ -127,6 +129,19 @@ final class ChatManager
             return $this->resolved[$type][$name];
         }
 
+        $plugin = $this->pluginFactory(type: $type, name: $name);
+
+        if ($plugin !== null) {
+            $driver = $this->container->make($plugin)->make($this->container, $name);
+            $contract = self::TYPE_CONTRACTS[$type];
+
+            if (! $driver instanceof $contract) {
+                throw new InvalidArgumentException("Chatom [{$type}] driver [{$name}] from {$plugin} does not implement {$contract}.");
+            }
+
+            return $this->resolved[$type][$name] = $driver;
+        }
+
         if (! isset($this->factories[$type][$name])) {
             throw new InvalidArgumentException(
                 "Chatom [{$type}] driver [{$name}] is not registered. ".
@@ -136,6 +151,21 @@ final class ChatManager
         }
 
         return $this->resolved[$type][$name] = ($this->factories[$type][$name])($this->container);
+    }
+
+    /**
+     * A plugin driver (PluginRegistrar::driver()) wins over extend() closures and built-ins of the same name.
+     *
+     * @return class-string<DriverFactory>|null
+     */
+    private function pluginFactory(string $type, string $name): ?string
+    {
+        if (! $this->container->bound(RuntimeDefinitions::class)) {
+            return null;
+        }
+
+        /** @var class-string<DriverFactory>|null */
+        return $this->container->make(RuntimeDefinitions::class)->plugins->driver($type, $name);
     }
 
     private function configuredName(string $type): string
@@ -197,7 +227,10 @@ final class ChatManager
 
     private function availableNames(string $type): string
     {
-        $names = array_keys($this->factories[$type] ?? []);
+        $plugins = $this->container->bound(RuntimeDefinitions::class)
+            ? array_keys($this->container->make(RuntimeDefinitions::class)->plugins->drivers[$type] ?? [])
+            : [];
+        $names = array_values(array_unique([...array_keys($this->factories[$type] ?? []), ...$plugins]));
 
         return $names === [] ? '(none)' : implode(', ', $names);
     }

@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Tests\Unit\Plugins\Support {
+    use Chatom\Plugins\Contracts\Plugin;
+    use Chatom\Plugins\PluginManifest;
+    use Chatom\Plugins\PluginRegistrar;
+    use Closure;
+    use LogicException;
+
+    /**
+     * A fixture plugin configured per test: the static map holds the manifest and the registrar callback of each
+     * concrete class, because the compiler instantiates plugins with `new $class()`.
+     */
+    abstract class FixturePlugin implements Plugin
+    {
+        /** @var array<class-string, array{0: PluginManifest, 1: Closure(PluginRegistrar): void}> */
+        public static array $definitions = [];
+
+        /** @var array<class-string, int> */
+        public static array $instances = [];
+
+        public function __construct()
+        {
+            self::$instances[static::class] = (self::$instances[static::class] ?? 0) + 1;
+        }
+
+        /** @param  (Closure(PluginRegistrar): void)|null  $register */
+        public static function define(PluginManifest $manifest, ?Closure $register = null): string
+        {
+            self::$definitions[static::class] = [$manifest, $register ?? static function (PluginRegistrar $registrar): void {}];
+
+            return static::class;
+        }
+
+        public static function reset(): void
+        {
+            self::$definitions = [];
+            self::$instances = [];
+        }
+
+        public function manifest(): PluginManifest
+        {
+            return (self::$definitions[static::class] ?? throw new LogicException('Undefined fixture plugin '.static::class))[0];
+        }
+
+        public function register(PluginRegistrar $registrar): void
+        {
+            (self::$definitions[static::class][1])($registrar);
+        }
+    }
+
+    /** A first-party-namespaced fixture (reserved ids allowed). */
+    final class ChatomNamedPlugin extends FixturePlugin {}
+
+    final class NeedsArguments extends FixturePlugin
+    {
+        public function __construct(public string $required)
+        {
+            parent::__construct();
+        }
+    }
+}
+
+namespace Acme\A {
+    use Chatom\Operations\Pipeline\OperationContext;
+    use Chatom\Operations\Pipeline\Stage;
+    use Chatom\Tests\Unit\Plugins\Support\FixturePlugin;
+
+    final class APlugin extends FixturePlugin {}
+
+    final class ValidateStage implements Stage
+    {
+        public function handle(OperationContext $context): void {}
+    }
+}
+
+namespace Acme\B {
+    use Chatom\Operations\Pipeline\OperationContext;
+    use Chatom\Operations\Pipeline\Stage;
+    use Chatom\Tests\Unit\Plugins\Support\FixturePlugin;
+
+    final class BPlugin extends FixturePlugin {}
+
+    final class ValidateStage implements Stage
+    {
+        public function handle(OperationContext $context): void {}
+    }
+}
+
+namespace Acme\C {
+    use Chatom\Tests\Unit\Plugins\Support\FixturePlugin;
+
+    final class CPlugin extends FixturePlugin {}
+}
+
+namespace Acme\X {
+    use Chatom\Tests\Unit\Plugins\Support\FixturePlugin;
+
+    final class XPlugin extends FixturePlugin {}
+}

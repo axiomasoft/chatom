@@ -29,7 +29,11 @@ function compileTestConfiguration(array $config, array $components = []): Runtim
         connectionIdentities: array_map(static fn (string $name): string => ConnectionIdentity::of($name, config("database.connections.{$name}")), array_combine(array_keys(config('database.connections')), array_keys(config('database.connections')))),
         connectionPrefixes: array_map(static fn (array $connection): string => (string) ($connection['prefix'] ?? ''), config('database.connections')),
     );
-    $registered = iterator_to_array(app()->tagged(SectionRegistrar::TAG), false);
+    $plugins = app(RuntimeDefinitions::class)->plugins;
+    $registered = [
+        ...iterator_to_array(app()->tagged(SectionRegistrar::TAG), false),
+        ...array_map(static fn (string $class): object => new $class, $plugins->sections),
+    ];
     $roots = ['chatom' => $config];
     foreach ($registered as $section) {
         $root = explode('.', $section->key())[0];
@@ -37,7 +41,7 @@ function compileTestConfiguration(array $config, array $components = []): Runtim
     }
     $sections = (new SectionCompiler)->compile($registered, $roots, $context);
 
-    return ConfigurationCompiler::build($sections, $context, $components);
+    return ConfigurationCompiler::build($sections, $context, $components, $plugins);
 }
 
 it('compiles the live config into a frozen snapshot without querying the database', function (): void {

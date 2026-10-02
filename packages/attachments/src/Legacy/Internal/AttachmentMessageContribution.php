@@ -9,15 +9,15 @@ use Chatom\Attachments\Internal\Http\Resources\AttachmentResource;
 use Chatom\Attachments\Internal\Views\AttachmentViewMapper;
 use Chatom\Capabilities\Contracts\Capabilities;
 use Chatom\Capabilities\Enums\Capability;
+use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Models\Message;
-use Chatom\Plugins\Legacy\MessageContribution;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\MissingValue;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
-final readonly class AttachmentMessageContribution implements MessageContribution
+final readonly class AttachmentMessageContribution implements MessageContributor
 {
     public function __construct(private Capabilities $capabilities) {}
 

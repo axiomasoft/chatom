@@ -321,8 +321,36 @@
             "spiKind": "call",
             "since": "1.0",
             "methods": {
-                "enabled": "enabled(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Capabilities\\Enums\\Capability $capability): bool",
-                "requireEnabled": "requireEnabled(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Capabilities\\Enums\\Capability $capability): void"
+                "enabled": "enabled(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Capabilities\\Enums\\Capability|string $capability): bool",
+                "requireEnabled": "requireEnabled(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Capabilities\\Enums\\Capability|string $capability): void"
+            }
+        },
+        "Chatom\\Capabilities\\Contracts\\CapabilityEvaluator": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "state": "state(\\Chatom\\Spaces\\Space $space, array $config): \\Chatom\\Capabilities\\Enums\\CapabilityState"
+            }
+        },
+        "Chatom\\Capabilities\\Data\\CapabilityDefinition": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "defaultEnabled": "readonly bool",
+                "diagnosticCode": "readonly ?string",
+                "evaluator": "readonly ?string",
+                "id": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $id, ?string $evaluator = null, bool $defaultEnabled = false, ?string $diagnosticCode = null)"
             }
         },
         "Chatom\\Capabilities\\Enums\\Capability": {
@@ -364,11 +392,11 @@
                 "Throwable"
             ],
             "properties": {
-                "capability": "readonly \\Chatom\\Capabilities\\Enums\\Capability",
+                "capability": "readonly \\Chatom\\Capabilities\\Enums\\Capability|string",
                 "state": "readonly \\Chatom\\Capabilities\\Enums\\CapabilityState"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Capabilities\\Enums\\Capability $capability, \\Chatom\\Capabilities\\Enums\\CapabilityState $state, string $message = '')"
+                "__construct": "__construct(\\Chatom\\Capabilities\\Enums\\Capability|string $capability, \\Chatom\\Capabilities\\Enums\\CapabilityState $state, string $message = '')"
             }
         },
         "Chatom\\Channels\\ChannelTypeRegistry": {
@@ -888,7 +916,7 @@
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
             "constants": {
-                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\NodesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection']"
+                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\NodesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection', 'Chatom\\Configuration\\Internal\\Sections\\PluginsSection']"
             },
             "methods": {
                 "boot": "boot(): void",
@@ -1104,6 +1132,16 @@
             "methods": {
                 "override": "static override(array $values): void",
                 "set": "static set(string $key, mixed $value): void"
+            }
+        },
+        "Chatom\\Diagnostics\\Contracts\\HealthCheck": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "code": "code(): string",
+                "slice": "slice(\\Chatom\\Spaces\\Space $space): array"
             }
         },
         "Chatom\\Diagnostics\\Data\\CapabilityDiagnostic": {
@@ -1557,6 +1595,8 @@
                 "InvalidExtensionDefinition": "invalid_extension_definition",
                 "InvalidIntent": "invalid_intent",
                 "InvalidPipeline": "invalid_pipeline",
+                "InvalidPlugin": "invalid_plugin",
+                "InvalidPluginGraph": "invalid_plugin_graph",
                 "InvalidSchema": "invalid_schema",
                 "PipelineViolation": "pipeline_violation",
                 "MessageNotFound": "message_not_found",
@@ -2201,6 +2241,21 @@
                 "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
             }
         },
+        "Chatom\\Messages\\Contracts\\MessageContributor": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "contentKey": "contentKey(): string",
+                "eagerLoads": "eagerLoads(\\Chatom\\Spaces\\Space $space): array",
+                "fromValidated": "fromValidated(array $validated): array",
+                "key": "key(): string",
+                "resourceFields": "resourceFields(\\Chatom\\Messages\\Models\\Message $message, \\Illuminate\\Http\\Request $request): array",
+                "sendRules": "sendRules(): array",
+                "viewFields": "viewFields(\\Chatom\\Messages\\Models\\Message $message): array"
+            }
+        },
         "Chatom\\Messages\\Contracts\\MessageLookup": {
             "kind": "interface",
             "layer": "spi",
@@ -2223,6 +2278,16 @@
                 "sender": "sender(): \\Chatom\\Actors\\Contracts\\Actor",
                 "space": "space(): ?string",
                 "type": "type(): \\Chatom\\Messages\\Enums\\MessageType"
+            }
+        },
+        "Chatom\\Messages\\Contracts\\MessagePurgeMember": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "blocksPurge": "blocksPurge(\\Chatom\\Spaces\\Space $space, string $messageId): bool",
+                "purge": "purge(\\Chatom\\Spaces\\Space $space, \\Chatom\\Messages\\Models\\Message $message): void"
             }
         },
         "Chatom\\Messages\\Contracts\\MessageTransitions": {
@@ -2773,6 +2838,26 @@
                 "from": "static from(array $attributes): \\self"
             }
         },
+        "Chatom\\Operations\\Contracts\\Operations": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "methods": {
+                "run": "run(string $operation, \\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Actors\\Data\\ActorRef $actor, object $command): \\Chatom\\Operations\\Data\\OperationResult"
+            }
+        },
+        "Chatom\\Operations\\Contracts\\ReceiptPolicy": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "completion": "completion(\\Chatom\\Operations\\Pipeline\\OperationContext $context): \\Chatom\\Operations\\Data\\ReceiptResource",
+                "intent": "intent(\\Chatom\\Operations\\Pipeline\\OperationContext $context): ?\\Chatom\\Operations\\Data\\ReceiptRequest",
+                "replay": "replay(\\Chatom\\Operations\\Pipeline\\OperationContext $context, \\Chatom\\Operations\\Data\\ReceiptReplay $replay): void"
+            }
+        },
         "Chatom\\Operations\\Data\\MessageTransition": {
             "kind": "class",
             "layer": "spi",
@@ -2806,6 +2891,80 @@
             },
             "methods": {
                 "__construct": "__construct(string $code, ?\\Chatom\\Messages\\Models\\Message $message = null)"
+            }
+        },
+        "Chatom\\Operations\\Data\\OperationResult": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "operation": "readonly string",
+                "operationId": "readonly string",
+                "outcome": "readonly \\Chatom\\Operations\\Enums\\ReceiptCode"
+            },
+            "methods": {
+                "__construct": "__construct(string $operation, string $operationId, \\Chatom\\Operations\\Enums\\ReceiptCode $outcome, array $facts = [])",
+                "changed": "changed(): bool",
+                "fact": "fact(string $fact): ?object",
+                "replayed": "replayed(): bool"
+            }
+        },
+        "Chatom\\Operations\\Data\\ReceiptReplay": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "code": "readonly \\Chatom\\Operations\\Enums\\ReceiptCode",
+                "resourceId": "readonly ?string",
+                "resourceType": "readonly ?string"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Operations\\Enums\\ReceiptCode $code, ?string $resourceType = null, ?string $resourceId = null)"
+            }
+        },
+        "Chatom\\Operations\\Data\\ReceiptRequest": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "clientKey": "readonly string",
+                "intent": "readonly array",
+                "targetKey": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $targetKey, string $clientKey, array $intent)"
+            }
+        },
+        "Chatom\\Operations\\Data\\ReceiptResource": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "id": "readonly ?string",
+                "type": "readonly ?string"
+            },
+            "methods": {
+                "__construct": "__construct(?string $type = null, ?string $id = null)"
             }
         },
         "Chatom\\Operations\\Enums\\ReceiptCode": {
@@ -2978,6 +3137,27 @@
                 "put": "put(object $fact): void",
                 "replaceCommand": "replaceCommand(object $command): void",
                 "space": "space(): \\Chatom\\Spaces\\Data\\SpaceId"
+            }
+        },
+        "Chatom\\Operations\\Pipeline\\OperationDefinition": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "command": "readonly ?string",
+                "id": "readonly string",
+                "receipts": "readonly ?string"
+            },
+            "methods": {
+                "__construct": "__construct(string $id, ?string $receipts = null, ?string $command = null)",
+                "command": "command(string $command): \\self",
+                "make": "static make(string $id): \\self",
+                "receipts": "receipts(string $policy): \\self"
             }
         },
         "Chatom\\Operations\\Pipeline\\OperationSnapshot": {
@@ -3363,6 +3543,53 @@
                 "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
             }
         },
+        "Chatom\\Plugins\\Contracts\\Plugin": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "manifest": "manifest(): \\Chatom\\Plugins\\PluginManifest",
+                "register": "register(\\Chatom\\Plugins\\PluginRegistrar $registrar): void"
+            }
+        },
+        "Chatom\\Plugins\\Exceptions\\InvalidPluginException": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "constructor": "static constructor(string $class): \\self",
+                "fromProblems": "static fromProblems(array $problems): \\self",
+                "notAPlugin": "static notAPlugin(string $class): \\self",
+                "problems": "problems(): array"
+            }
+        },
+        "Chatom\\Plugins\\Exceptions\\InvalidPluginGraphException": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "codes": "codes(): array",
+                "fromProblems": "static fromProblems(array $problems): \\self",
+                "problems": "problems(): array"
+            }
+        },
         "Chatom\\Plugins\\LegacyRegistration": {
             "kind": "class",
             "layer": "spi",
@@ -3373,88 +3600,97 @@
             ],
             "methods": {
                 "capabilityEvaluator": "static capabilityEvaluator(\\Illuminate\\Contracts\\Foundation\\Application $app, \\Chatom\\Capabilities\\Enums\\Capability $capability, string $class): void",
-                "capabilityEvaluatorFor": "static capabilityEvaluatorFor(\\Illuminate\\Contracts\\Foundation\\Application $app, \\Chatom\\Capabilities\\Enums\\Capability $capability): ?\\Chatom\\Plugins\\Legacy\\CapabilityEvaluator",
                 "channelType": "static channelType(\\Illuminate\\Contracts\\Foundation\\Application $app, string $key, array $definition): void",
                 "configSections": "static configSections(\\Illuminate\\Contracts\\Foundation\\Application $app, string ...$sections): void",
                 "defaultDriver": "static defaultDriver(\\Illuminate\\Contracts\\Foundation\\Application $app, string $type, string $name, string $coreFallback): void",
                 "doctorSlice": "static doctorSlice(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
-                "doctorSlices": "static doctorSlices(\\Illuminate\\Contracts\\Foundation\\Application $app): iterable",
                 "extension": "static extension(\\Illuminate\\Contracts\\Foundation\\Application $app, string $slug, array $definition): void",
                 "messageContribution": "static messageContribution(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
-                "messageContributions": "static messageContributions(\\Illuminate\\Contracts\\Foundation\\Application $app): iterable",
-                "messageEagerLoads": "static messageEagerLoads(\\Illuminate\\Contracts\\Foundation\\Application $app, \\Chatom\\Spaces\\Space $space): array",
+                "messageContributions": "static messageContributions(\\Illuminate\\Contracts\\Foundation\\Application $app): array",
                 "outboxConsumer": "static outboxConsumer(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
-                "outboxConsumers": "static outboxConsumers(\\Illuminate\\Contracts\\Foundation\\Application $app): iterable",
                 "provideFeature": "static provideFeature(\\Illuminate\\Contracts\\Foundation\\Application $app, string $feature): void",
-                "providedFeatures": "static providedFeatures(\\Illuminate\\Contracts\\Foundation\\Application $app): array",
                 "pruner": "static pruner(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
-                "pruners": "static pruners(\\Illuminate\\Contracts\\Foundation\\Application $app): iterable",
                 "purgeMember": "static purgeMember(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
-                "purgeMembers": "static purgeMembers(\\Illuminate\\Contracts\\Foundation\\Application $app): iterable",
+                "purgeMembers": "static purgeMembers(\\Illuminate\\Contracts\\Foundation\\Application $app): array",
                 "schemaComponent": "static schemaComponent(\\Illuminate\\Contracts\\Foundation\\Application $app, string $class): void",
                 "schemaComponents": "static schemaComponents(\\Illuminate\\Contracts\\Foundation\\Application $app): array",
                 "space": "static space(\\Illuminate\\Contracts\\Foundation\\Application $app, string $provider): void",
-                "spaceEntities": "static spaceEntities(\\Illuminate\\Contracts\\Foundation\\Application $app): array",
                 "spaceEntity": "static spaceEntity(\\Illuminate\\Contracts\\Foundation\\Application $app, string $key, string $suffix, string $model): void",
                 "spaceModels": "static spaceModels(\\Illuminate\\Contracts\\Foundation\\Application $app, array $values): void",
-                "spaceTables": "static spaceTables(\\Illuminate\\Contracts\\Foundation\\Application $app, array $values): void",
                 "stage": "static stage(\\Illuminate\\Contracts\\Foundation\\Application $app, \\Chatom\\Operations\\Pipeline\\StageDefinition $stage): void",
-                "stages": "static stages(\\Illuminate\\Contracts\\Foundation\\Application $app): array",
-                "telemetryLabelValues": "static telemetryLabelValues(\\Illuminate\\Contracts\\Foundation\\Application $app, string $key, ?array $values = null): array"
+                "telemetryLabelValues": "static telemetryLabelValues(\\Illuminate\\Contracts\\Foundation\\Application $app, string $key, array $values): void"
             }
         },
-        "Chatom\\Plugins\\Legacy\\CapabilityEvaluator": {
-            "kind": "interface",
+        "Chatom\\Plugins\\PluginManifest": {
+            "kind": "class",
             "layer": "spi",
-            "spiKind": "implement",
+            "spiKind": "call",
             "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "constants": {
+                "DATABASES": "['pgsql', 'mysql', 'mariadb', 'sqlite']",
+                "ID_PATTERN": "'/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+$/'"
+            },
+            "properties": {
+                "databases": "readonly array",
+                "id": "readonly string",
+                "optional": "readonly array",
+                "package": "readonly string",
+                "requires": "readonly array"
+            },
             "methods": {
-                "state": "state(\\Chatom\\Spaces\\Space $space, array $config): \\Chatom\\Capabilities\\Enums\\CapabilityState"
+                "__construct": "__construct(string $id, string $package, array $requires = [], array $optional = [], array $databases = [])"
             }
         },
-        "Chatom\\Plugins\\Legacy\\DoctorSliceContributor": {
-            "kind": "interface",
+        "Chatom\\Plugins\\PluginRegistrar": {
+            "kind": "class",
             "layer": "spi",
-            "spiKind": "implement",
+            "spiKind": "call",
             "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "properties": {
+                "plugin": "readonly string"
+            },
             "methods": {
-                "slice": "slice(\\Chatom\\Spaces\\Space $space): array",
-                "sliceCode": "sliceCode(): string"
+                "__construct": "__construct(string $plugin)",
+                "capability": "capability(\\Chatom\\Capabilities\\Data\\CapabilityDefinition $capability): \\self",
+                "channelType": "channelType(string $key, \\Chatom\\Channels\\Data\\ChannelTypeDefinition $type): \\self",
+                "commands": "commands(string ...$commands): \\self",
+                "config": "config(string ...$sections): \\self",
+                "declarations": "declarations(): array",
+                "driver": "driver(string $type, string $name, string $factory, bool $default = false): \\self",
+                "eventFamily": "eventFamily(\\Chatom\\Events\\EventFamily $family): \\self",
+                "healthCheck": "healthCheck(string $check): \\self",
+                "messageContributor": "messageContributor(string $contributor): \\self",
+                "operation": "operation(\\Chatom\\Operations\\Pipeline\\OperationDefinition $operation): \\self",
+                "outboxConsumer": "outboxConsumer(string $consumer): \\self",
+                "pruner": "pruner(string $pruner): \\self",
+                "purgeMember": "purgeMember(string $member): \\self",
+                "rebuilder": "rebuilder(string $rebuilder): \\self",
+                "routes": "routes(string $file): \\self",
+                "schema": "schema(string $component): \\self",
+                "space": "space(string $provider): \\self",
+                "spaceEntity": "spaceEntity(string $key, string $tableSuffix, string $model): \\self",
+                "stage": "stage(\\Chatom\\Operations\\Pipeline\\StageDefinition $stage): \\self",
+                "telemetryLabels": "telemetryLabels(string $label, string ...$values): \\self"
             }
         },
-        "Chatom\\Plugins\\Legacy\\MessageContribution": {
-            "kind": "interface",
+        "Chatom\\Plugins\\Plugins": {
+            "kind": "class",
             "layer": "spi",
-            "spiKind": "implement",
+            "spiKind": "call",
             "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
             "methods": {
-                "contentKey": "contentKey(): string",
-                "eagerLoads": "eagerLoads(\\Chatom\\Spaces\\Space $space): array",
-                "fromValidated": "fromValidated(array $validated): array",
-                "key": "key(): string",
-                "resourceFields": "resourceFields(\\Chatom\\Messages\\Models\\Message $message, \\Illuminate\\Http\\Request $request): array",
-                "sendRules": "sendRules(): array",
-                "viewFields": "viewFields(\\Chatom\\Messages\\Models\\Message $message): array"
-            }
-        },
-        "Chatom\\Plugins\\Legacy\\MessagePurgeMember": {
-            "kind": "interface",
-            "layer": "spi",
-            "spiKind": "implement",
-            "since": "1.0",
-            "methods": {
-                "blocksPurge": "blocksPurge(\\Chatom\\Spaces\\Space $space, string $messageId): bool",
-                "purge": "purge(\\Chatom\\Spaces\\Space $space, \\Chatom\\Messages\\Models\\Message $message): void"
-            }
-        },
-        "Chatom\\Plugins\\Legacy\\Pruner": {
-            "kind": "interface",
-            "layer": "spi",
-            "spiKind": "implement",
-            "since": "1.0",
-            "methods": {
-                "prune": "prune(\\Chatom\\Spaces\\Contracts\\SpaceDefinitions $spaces, \\Carbon\\CarbonInterface $cutoff): string",
-                "retentionDays": "retentionDays(): int"
+                "add": "static add(\\Illuminate\\Contracts\\Foundation\\Application $app, string ...$plugins): void",
+                "registered": "static registered(\\Illuminate\\Contracts\\Foundation\\Application $app): array"
             }
         },
         "Chatom\\Reactions\\Contracts\\Reactions": {
@@ -4105,6 +4341,16 @@
                 "forMessage": "static forMessage(string $message, array $context = []): \\self"
             }
         },
+        "Chatom\\Retention\\Contracts\\RetentionPruner": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "prune": "prune(\\Chatom\\Spaces\\Contracts\\SpaceDefinitions $spaces, \\Carbon\\CarbonInterface $cutoff): string",
+                "retentionDays": "retentionDays(): int"
+            }
+        },
         "Chatom\\Schema\\Contracts\\SchemaComponent": {
             "kind": "interface",
             "layer": "spi",
@@ -4544,6 +4790,15 @@
                 "storeAt": "storeAt(\\Illuminate\\Http\\UploadedFile $file, string $key): void"
             }
         },
+        "Chatom\\Storage\\Contracts\\DriverFactory": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "make": "make(\\Illuminate\\Contracts\\Container\\Container $container, string $name): object"
+            }
+        },
         "Chatom\\Storage\\Contracts\\StorageDriver": {
             "kind": "interface",
             "layer": "spi",
@@ -4845,6 +5100,7 @@
             "chatom.operations.signal_recorder": "Chatom\\Telemetry\\Internal\\NullSignalRecorder",
             "chatom.pagination.default_limit": 50,
             "chatom.pagination.max_limit": 100,
+            "chatom.plugins.disabled": [],
             "chatom.presence.heartbeat_ttl": 30,
             "chatom.presence.typing_ttl": 5,
             "chatom.route.middleware": [

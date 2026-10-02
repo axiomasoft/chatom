@@ -8,9 +8,9 @@ use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
 
 /**
- * Immutable capability map for one compiled space id.
+ * Immutable capability map for one compiled space id, keyed by core Capability value or plugin capability id.
  *
- * @phpstan-type CapabilityMap array<value-of<Capability>, CapabilityState>
+ * @phpstan-type CapabilityMap array<string, CapabilityState>
  */
 final readonly class SpaceCapabilities
 {
@@ -22,17 +22,17 @@ final readonly class SpaceCapabilities
         private array $states,
     ) {}
 
-    public function state(Capability $capability): CapabilityState
+    public function state(Capability|string $capability): CapabilityState
     {
-        return $this->states[$capability->value] ?? CapabilityState::Absent;
+        return $this->states[$capability instanceof Capability ? $capability->value : $capability] ?? CapabilityState::Absent;
     }
 
-    public function allowsRead(Capability $capability): bool
+    public function allowsRead(Capability|string $capability): bool
     {
         return $this->state($capability)->allowsRead();
     }
 
-    public function allowsWrite(Capability $capability): bool
+    public function allowsWrite(Capability|string $capability): bool
     {
         return $this->state($capability)->allowsWrite();
     }

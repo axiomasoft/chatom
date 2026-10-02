@@ -526,7 +526,7 @@ CHATOM_WEBHOOK_RETENTION_DAYS=30
 ```
 
 ::: tip Reading config in code
-Runtime code reads compiled settings, not raw configuration. Core CALL values include `StorageSettings`, `IdStrategySettings`, `DriverSettings`, `PaginationLimits` and `RouteSettings`; companions own their internal settings and register sections through `LegacyRegistration::configSections()`. Configure before boot; use `ChatomConfig` to reset a generation in tests.
+Runtime code reads compiled settings, not raw configuration. Core CALL values include `StorageSettings`, `IdStrategySettings`, `DriverSettings`, `PaginationLimits` and `RouteSettings`; plugins own their internal settings and register sections through `PluginRegistrar::config()` (see [Plugins](../advanced/plugins)). Configure before boot; use `ChatomConfig` to reset a generation in tests.
 :::
 
 ## Related

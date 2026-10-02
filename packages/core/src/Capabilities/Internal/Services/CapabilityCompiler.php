@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Capabilities\Internal\Services;
 
+use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Documents\ExtensionRegistry;
-use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Illuminate\Database\Eloquent\Model;
@@ -21,8 +21,9 @@ final class CapabilityCompiler
 {
     /**
      * @param  array<string, mixed>  $config
+     * @param  list<CapabilityDefinition>  $definitions  plugin capabilities (graph)
      */
-    public static function compile(SpaceRegistry $spaces, ExtensionRegistry $nodes, array $config): CapabilityRegistry
+    public static function compile(SpaceRegistry $spaces, ExtensionRegistry $nodes, array $config, array $definitions = []): CapabilityRegistry
     {
         $compiled = [];
 
@@ -32,6 +33,7 @@ final class CapabilityCompiler
                 space: $space,
                 nodes: $nodes,
                 config: $config,
+                definitions: $definitions,
             );
         }
 
@@ -43,40 +45,66 @@ final class CapabilityCompiler
 
     /**
      * @param  array<string, mixed>  $config
+     * @param  list<CapabilityDefinition>  $definitions
      */
     public static function forSpace(
         string $spaceId,
         Space $space,
         ExtensionRegistry $nodes,
         array $config,
+        array $definitions = [],
     ): SpaceCapabilities {
-        return new SpaceCapabilities(
-            spaceId: $spaceId,
-            states: [
-                Capability::Attachments->value => self::evaluated(Capability::Attachments, $space, $config),
-                Capability::Reactions->value => self::featureBacked(
-                    space: $space,
-                    feature: 'reactions',
-                    modelKey: 'reaction',
-                    config: $config,
-                ),
-                Capability::Pins->value => self::featureBacked(
-                    space: $space,
-                    feature: 'pins',
-                    modelKey: 'pin',
-                    config: $config,
-                ),
-                Capability::ExtensionChildStorage->value => self::extensionChildStorage(nodes: $nodes),
-            ],
-        );
+        $states = [
+            Capability::Attachments->value => self::evaluated(Capability::Attachments, $space, $config),
+            Capability::Reactions->value => self::featureBacked(
+                space: $space,
+                feature: 'reactions',
+                modelKey: 'reaction',
+                config: $config,
+            ),
+            Capability::Pins->value => self::featureBacked(
+                space: $space,
+                feature: 'pins',
+                modelKey: 'pin',
+                config: $config,
+            ),
+            Capability::ExtensionChildStorage->value => self::extensionChildStorage(nodes: $nodes),
+        ];
+        $plugins = [];
+        foreach ($definitions as $definition) {
+            $plugins[$definition->id] = $definition;
+        }
+        ksort($plugins, SORT_STRING);
+
+        // A plugin capability definition decides the state of its id (a core optional capability or a new one).
+        foreach ($plugins as $id => $definition) {
+            $states[$id] = self::evaluated($id, $space, $config, $definition);
+        }
+
+        return new SpaceCapabilities(spaceId: $spaceId, states: $states);
     }
 
-    /** @param array<string, mixed> $config */
-    private static function evaluated(Capability $capability, Space $space, array $config): CapabilityState
+    /**
+     * Without a plugin definition the capability is absent (or disabled with its feature); with one, its evaluator
+     * decides, or it is enabled while the space feature is on.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    private static function evaluated(Capability|string $capability, Space $space, array $config, ?CapabilityDefinition $definition = null): CapabilityState
     {
-        $evaluator = LegacyRegistration::capabilityEvaluatorFor(app(), $capability);
+        $id = $capability instanceof Capability ? $capability->value : $capability;
 
-        return $evaluator?->state($space, $config) ?? ($space->featureEnabled($capability->value) ? CapabilityState::Absent : CapabilityState::Disabled);
+        if ($definition?->evaluator !== null) {
+            $evaluator = app($definition->evaluator);
+
+            return $evaluator->state($space, $config);
+        }
+
+        if (! $space->featureEnabled($id)) {
+            return CapabilityState::Disabled;
+        }
+
+        return $definition instanceof CapabilityDefinition ? CapabilityState::Enabled : CapabilityState::Absent;
     }
 
     public static function assertNoMisconfigured(CapabilityRegistry $registry): void

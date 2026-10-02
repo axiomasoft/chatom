@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Legacy\Internal;
 
+use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Diagnostics\Data\DoctorFinding;
-use Chatom\Plugins\Legacy\DoctorSliceContributor;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Signals;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
-final readonly class WebhookBacklogDoctorSlice implements DoctorSliceContributor
+final readonly class WebhookBacklogDoctorSlice implements HealthCheck
 {
     public function __construct(private Signals $signals) {}
 
-    public function sliceCode(): string
+    public function code(): string
     {
         return 'DOC-BACKLOG';
     }

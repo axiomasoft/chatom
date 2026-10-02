@@ -26,7 +26,7 @@ use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStarts;
 use Chatom\Operations\Internal\Pipeline\ReceiptVerdict;
 use Chatom\Operations\Internal\Services\ReceiptRetention;
-use Chatom\Plugins\LegacyRegistration;
+use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
@@ -154,7 +154,7 @@ final readonly class MessageService
         $messageId = (string) $message->getKey();
 
         $this->transactions->run($space->spaceId(), function () use ($message, $space, $messageId): void {
-            foreach (LegacyRegistration::purgeMembers(app()) as $member) {
+            foreach (app(PluginContributions::class)->purgeMembers() as $member) {
                 $member->purge($space, $message);
             }
             $this->retention->mark(

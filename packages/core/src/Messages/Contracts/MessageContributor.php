@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Plugins\Legacy;
+namespace Chatom\Messages\Contracts;
 
 use Chatom\Attributes\Spi;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Space;
 use Illuminate\Http\Request;
 
-/** @internal Temporary seam; replaced by the plugin registrar. */
+/** Contributes send rules, payload objects, eager loads and wire fields of a plugin to messages. */
 #[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
-interface MessageContribution
+interface MessageContributor
 {
     public function key(): string;
 

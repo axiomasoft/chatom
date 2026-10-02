@@ -25,7 +25,7 @@ use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\ViewerProjection;
-use Chatom\Plugins\LegacyRegistration;
+use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Http\JsonResponse;
@@ -145,7 +145,7 @@ final class MessageController extends Controller
             actor: $this->actor($request),
         );
 
-        $edited->loadMissing(LegacyRegistration::messageEagerLoads(app(), app(SpaceRegistry::class)->get($this->space($request) ?? 'default')));
+        $edited->loadMissing(app(PluginContributions::class)->messageEagerLoads(app(SpaceRegistry::class)->get($this->space($request) ?? 'default')));
 
         return MessageResource::make($this->views->map($edited, $this->scopes->space($this->space($request))));
     }

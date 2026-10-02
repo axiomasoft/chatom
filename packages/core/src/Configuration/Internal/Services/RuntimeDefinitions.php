@@ -6,13 +6,14 @@ namespace Chatom\Configuration\Internal\Services;
 
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Operations\Internal\Pipeline\CompiledPipelines;
+use Chatom\Plugins\Internal\CompiledPluginGraph;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use LogicException;
 
 /**
  * The immutable result of compiling all configuration: one typed settings object per registered section,
- * plus the registries derived from them. Built once per application (or hydrated from bootstrap/cache),
+ * plus the registries derived from them and the compiled plugin graph. Built once per application (or hydrated from bootstrap/cache),
  * never mutated, safe to share across requests and jobs.
  */
 final readonly class RuntimeDefinitions
@@ -31,6 +32,7 @@ final readonly class RuntimeDefinitions
         public array $unsafePaths,
         public CompiledPipelines $pipelines = new CompiledPipelines([]),
         public CompiledSchema $compiledSchema = new CompiledSchema([], [], []),
+        public CompiledPluginGraph $plugins = new CompiledPluginGraph,
     ) {}
 
     /**

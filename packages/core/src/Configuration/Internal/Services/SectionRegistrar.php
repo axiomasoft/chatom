@@ -12,7 +12,8 @@ use InvalidArgumentException;
  * Registers sections in ServiceProvider::register(): tags the section for the loader and binds its
  * settings class to the compiled definitions. Settings are resolved per call from the one immutable
  * RuntimeDefinitions instance, so resetting that instance (tests) resets every settings object.
- * Companions reach this through LegacyRegistration::configSections() until the plugin registrar (PLAN3.P08).
+ * Core sections are tagged here; plugin sections come from the compiled plugin graph and only get their settings
+ * binding (bindSettings()).
  */
 final class SectionRegistrar
 {
@@ -40,5 +41,20 @@ final class SectionRegistrar
         }
 
         $app->instance(self::REGISTERED, $registered);
+    }
+
+    /** Bind each section's settings class to the current definitions without tagging the section. @param class-string ...$sections */
+    public static function bindSettings(Application $app, string ...$sections): void
+    {
+        foreach ($sections as $class) {
+            if (! is_a($class, ConfigSection::class, true)) {
+                throw new InvalidArgumentException("{$class} is not a ConfigSection.");
+            }
+            $settings = (new $class)->settingsClass();
+
+            if (! $app->bound($settings)) {
+                $app->bind($settings, static fn (Application $app): object => $app->make(RuntimeDefinitions::class)->get($settings));
+            }
+        }
     }
 }

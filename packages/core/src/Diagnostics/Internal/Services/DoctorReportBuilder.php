@@ -8,7 +8,7 @@ use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Internal\Settings\OperationRecorders;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Data\DoctorReport;
-use Chatom\Plugins\LegacyRegistration;
+use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Internal\Console\MigrationJournal;
 use Chatom\Schema\Internal\Data\CompiledSchema;
@@ -84,8 +84,8 @@ final readonly class DoctorReportBuilder
             $findings = [...$findings, ...$sliceFindings];
             $slices[$code] = $payload;
         }
-        foreach (LegacyRegistration::doctorSlices(app()) as $contributor) {
-            $code = $contributor->sliceCode();
+        foreach (app(PluginContributions::class)->healthChecks() as $contributor) {
+            $code = $contributor->code();
 
             if ($connectionFailed && $code !== 'DOC-WORKER') {
                 continue;

@@ -32,6 +32,8 @@ enum ErrorCode: string
     case InvalidExtensionDefinition = 'invalid_extension_definition';
     case InvalidIntent = 'invalid_intent';
     case InvalidPipeline = 'invalid_pipeline';
+    case InvalidPlugin = 'invalid_plugin';
+    case InvalidPluginGraph = 'invalid_plugin_graph';
     case InvalidSchema = 'invalid_schema';
     case PipelineViolation = 'pipeline_violation';
     case MessageNotFound = 'message_not_found';
@@ -85,6 +87,8 @@ enum ErrorCode: string
             self::FeatureUnavailable => ErrorCategory::NotImplemented,
             self::InvalidExtensionDefinition,
             self::InvalidPipeline,
+            self::InvalidPlugin,
+            self::InvalidPluginGraph,
             self::PipelineViolation,
             self::InternalError => ErrorCategory::Internal,
             self::InvalidCommand,

@@ -9,7 +9,7 @@ use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\Data\OutboxRecord;
 use Chatom\Outbox\Data\OutboxStageResult;
 use Chatom\Outbox\Enums\OutboxEvent;
-use Chatom\Plugins\LegacyRegistration;
+use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -87,7 +87,7 @@ final readonly class OutboxWriter implements OutboundEventSink
         $record = new OutboxRecord($eventId, (string) $row->event, is_array($stored) ? $stored : [], $row->topic === null ? null : (string) $row->topic);
         $worked = [];
 
-        foreach (LegacyRegistration::outboxConsumers(app()) as $consumer) {
+        foreach (app(PluginContributions::class)->outboxConsumers() as $consumer) {
             if ($consumer->consume($space, $record)) {
                 $worked[] = $consumer->key();
             }

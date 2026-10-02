@@ -87,22 +87,22 @@ cp -a "$ROOT/packages/core/src/." "$copy/packages/core/src/"
 php -r '$d=json_decode(file_get_contents($argv[1]),true,flags:JSON_THROW_ON_ERROR); $e=$d["entries"][0]; $p=$argv[2]."/".$e["path"]; foreach(file($p) as $line) {if(preg_match($e["pattern"],trim($line))) {$repeat=$line;break;}} file_put_contents($p,str_repeat($repeat,$e["max"]+1),FILE_APPEND);' "$copy/base.json" "$copy"
 residue_reject excess-count 'residue count'
 
-# GATE-LEGACY — undocumented interfaces and missing removal owners fail
+# GATE-LEGACY — undocumented temporary seams and missing removal owners fail
 copy="$TMP/legacy"
-mkdir -p "$copy/packages/core/src/Plugins" "$copy/docs/architecture"
-cp -a "$ROOT/packages/core/src/Plugins/Legacy" "$copy/packages/core/src/Plugins/Legacy"
+mkdir -p "$copy/packages/core/src" "$copy/docs/architecture"
+cp -a "$ROOT/packages/core/src/Plugins" "$copy/packages/core/src/Plugins"
 cp "$ROOT/docs/architecture/core-boundary.md" "$copy/docs/architecture/core-boundary.md"
-printf '<?php\ninterface UndocumentedSeam {}\n' > "$copy/packages/core/src/Plugins/Legacy/UndocumentedSeam.php"
+printf '<?php\n/** @internal Temporary seam. */\ninterface UndocumentedSeam {}\n' > "$copy/packages/core/src/Plugins/UndocumentedSeam.php"
 if CHATOM_LEGACY_ROOT="$copy" vendor/bin/pest "$ROOT/tests/Arch/LegacyRegistrationTest.php" --filter 'removal owner' > "$copy/new.log" 2>&1; then
   fail "GATE-LEGACY accepted an undocumented seam"
 fi
 grep -q 'UndocumentedSeam' "$copy/new.log" || fail "GATE-LEGACY failed for another reason"
-rm "$copy/packages/core/src/Plugins/Legacy/UndocumentedSeam.php"
-sed -i '/Legacy\\CapabilityEvaluator/ s/PLAN3.P08.1/—/' "$copy/docs/architecture/core-boundary.md"
+rm "$copy/packages/core/src/Plugins/UndocumentedSeam.php"
+sed -i '/Plugins\\LegacyRegistration`/ s/PLAN3.P08.5/—/' "$copy/docs/architecture/core-boundary.md"
 if CHATOM_LEGACY_ROOT="$copy" vendor/bin/pest "$ROOT/tests/Arch/LegacyRegistrationTest.php" --filter 'removal owner' > "$copy/owner.log" 2>&1; then
   fail "GATE-LEGACY accepted a missing removal owner"
 fi
-grep -q 'CapabilityEvaluator' "$copy/owner.log" || fail "GATE-LEGACY owner control failed for another reason"
+grep -q 'LegacyRegistration' "$copy/owner.log" || fail "GATE-LEGACY owner control failed for another reason"
 log "GATE-LEGACY rejects undocumented seams and missing removal owners"
 
 # GATE-API — an unmarked public type must turn the live classification gate red

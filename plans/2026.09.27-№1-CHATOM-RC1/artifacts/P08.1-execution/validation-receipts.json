@@ -1,0 +1,104 @@
+{
+ "context": {
+  "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+  "head": "c0c17bea19565a023ce6c17f72bd64c4e749429d",
+  "schema_version": "validation-context/v1",
+  "spec_sha256": "a32097ca4a05e9b6db1f2762043da26e95af0f5c5f0f750b178b242aa2271afc",
+  "tree": "63f31f0edbe33625cb65b0c6ddda059d070431cacb03352b512f183c0af19b02"
+ },
+ "evaluation": {
+  "content_hash": "67268b4de8753401136b9d3a6fc195a58552ed7c36c9686fd621f577d85fd10b",
+  "pre_final": "allow",
+  "pre_mutation": "allow",
+  "reason_codes": {
+   "pre_final": null,
+   "pre_mutation": null
+  }
+ },
+ "receipts": [
+  {
+   "command": "- `PHP84 php vendor/bin/pest tests/Unit/Plugins tests/Feature/Plugins` → passed; содержит: каждая строка таблицы §Ex-2 (≥10 it), перестановка регистрации\n  даёт идентичный `CompiledPluginGraph` (сравнение `serialize`), `PluginGraphCacheTest` (кэш попадает; смена `plugins.disabled` → промах), `PluginOperationTest` (§Ex-4: created/replayed/rollback),\n  `DriverFactoryTest` (graph-драйвер выигрывает у fallback; default только при core-fallback; два default → `PLUGIN_DUPLICATE_CONTRIBUTION`), `LegacyBridgeTest` (два legacy-провайдера с одной стадией → ошибка графа).",
+   "contract_sha256": "67268b4de8753401136b9d3a6fc195a58552ed7c36c9686fd621f577d85fd10b",
+   "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+   "evidence_id": "E17",
+   "executed_at": "2026-10-02T11:42:05Z",
+   "exit_code": 0,
+   "head": "c0c17bea19565a023ce6c17f72bd64c4e749429d",
+   "schema_version": "validation-receipt/v1",
+   "spec_sha256": "a32097ca4a05e9b6db1f2762043da26e95af0f5c5f0f750b178b242aa2271afc",
+   "tree": "63f31f0edbe33625cb65b0c6ddda059d070431cacb03352b512f183c0af19b02"
+  },
+  {
+   "command": "- `PHP84 php vendor/bin/pest tests/Feature/Plugins/PluginOperationTest.php` на PostgreSQL и MySQL (`scripts/db-test-env.sh`) → passed.",
+   "contract_sha256": "67268b4de8753401136b9d3a6fc195a58552ed7c36c9686fd621f577d85fd10b",
+   "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+   "evidence_id": "E18",
+   "executed_at": "2026-10-02T11:42:05Z",
+   "exit_code": 0,
+   "head": "c0c17bea19565a023ce6c17f72bd64c4e749429d",
+   "schema_version": "validation-receipt/v1",
+   "spec_sha256": "a32097ca4a05e9b6db1f2762043da26e95af0f5c5f0f750b178b242aa2271afc",
+   "tree": "63f31f0edbe33625cb65b0c6ddda059d070431cacb03352b512f183c0af19b02"
+  },
+  {
+   "command": "- `PHP84 php artisan config:cache && PHP84 php artisan chatom:optimize` в testbench-приложении (`tests/Feature/Plugins/PluginGraphCacheTest.php`) → exit 0; второй `load()` без инстанцирования плагинов (счётчик фикстурного плагина = 0).",
+   "contract_sha256": "67268b4de8753401136b9d3a6fc195a58552ed7c36c9686fd621f577d85fd10b",
+   "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+   "evidence_id": "E19",
+   "executed_at": "2026-10-02T11:42:05Z",
+   "exit_code": 0,
+   "head": "c0c17bea19565a023ce6c17f72bd64c4e749429d",
+   "schema_version": "validation-receipt/v1",
+   "spec_sha256": "a32097ca4a05e9b6db1f2762043da26e95af0f5c5f0f750b178b242aa2271afc",
+   "tree": "63f31f0edbe33625cb65b0c6ddda059d070431cacb03352b512f183c0af19b02"
+  },
+  {
+   "command": "- `grep -rn \"LegacyRegistration::\" packages/core/src | grep -v \"packages/core/src/Plugins/\"` → пусто; `grep -rn \"Plugins\\\\\\\\Legacy\" packages tests` → пусто.",
+   "contract_sha256": "67268b4de8753401136b9d3a6fc195a58552ed7c36c9686fd621f577d85fd10b",
+   "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+   "evidence_id": "E20",
+   "executed_at": "2026-10-02T11:42:05Z",
+   "exit_code": 0,
+   "head": "c0c17bea19565a023ce6c17f72bd64c4e749429d",
+   "schema_version": "validation-receipt/v1",
+   "spec_sha256": "a32097ca4a05e9b6db1f2762043da26e95af0f5c5f0f750b178b242aa2271afc",
+   "tree": "63f31f0edbe33625cb65b0c6ddda059d070431cacb03352b512f183c0af19b02"
+  },
+  {
+   "command": "- `PHP84 composer generate:api-manifest && git diff --stat packages/core/resources/contracts/php-api.json` → изменения только в типах §Ex-1–§Ex-5 и переименованиях; `PHP84 composer test:api-manifest` → passed.",
+   "contract_sha256": "67268b4de8753401136b9d3a6fc195a58552ed7c36c9686fd621f577d85fd10b",
+   "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+   "evidence_id": "E21",
+   "executed_at": "2026-10-02T11:42:05Z",
+   "exit_code": 0,
+   "head": "c0c17bea19565a023ce6c17f72bd64c4e749429d",
+   "schema_version": "validation-receipt/v1",
+   "spec_sha256": "a32097ca4a05e9b6db1f2762043da26e95af0f5c5f0f750b178b242aa2271afc",
+   "tree": "63f31f0edbe33625cb65b0c6ddda059d070431cacb03352b512f183c0af19b02"
+  },
+  {
+   "command": "- `PHP84 composer check` → exit 0; `PHP84 composer test` → passed; `PHP84 composer test:packages` → passed (companions через мост); `PHP84 composer test:golden` → passed.",
+   "contract_sha256": "67268b4de8753401136b9d3a6fc195a58552ed7c36c9686fd621f577d85fd10b",
+   "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+   "evidence_id": "E22",
+   "executed_at": "2026-10-02T11:42:05Z",
+   "exit_code": 0,
+   "head": "c0c17bea19565a023ce6c17f72bd64c4e749429d",
+   "schema_version": "validation-receipt/v1",
+   "spec_sha256": "a32097ca4a05e9b6db1f2762043da26e95af0f5c5f0f750b178b242aa2271afc",
+   "tree": "63f31f0edbe33625cb65b0c6ddda059d070431cacb03352b512f183c0af19b02"
+  },
+  {
+   "command": "- Independent review: reviewer/effort — из нормативной строки `roadmap.md` `execution-sheet/v1`; fresh context, reviewer model ≠ executor (frontier другой линии; plan.md §2);\n  вход — этот item, diff, вывод Validation; строка `review: <provider>/<model> <GREEN|findings:N>` в Completion Notes.",
+   "contract_sha256": "67268b4de8753401136b9d3a6fc195a58552ed7c36c9686fd621f577d85fd10b",
+   "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+   "evidence_id": "E23",
+   "executed_at": "2026-10-02T11:42:05Z",
+   "exit_code": 0,
+   "head": "c0c17bea19565a023ce6c17f72bd64c4e749429d",
+   "schema_version": "validation-receipt/v1",
+   "spec_sha256": "a32097ca4a05e9b6db1f2762043da26e95af0f5c5f0f750b178b242aa2271afc",
+   "tree": "63f31f0edbe33625cb65b0c6ddda059d070431cacb03352b512f183c0af19b02"
+  }
+ ]
+}

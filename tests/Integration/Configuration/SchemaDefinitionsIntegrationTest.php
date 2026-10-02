@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Chatom\Configuration\Internal\Services\DefinitionsCache;
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
+use Chatom\Plugins\Internal\LegacyBridge;
 use Chatom\Plugins\LegacyRegistration;
 use Chatom\Tests\Fixtures\Schema\ClosureComponent;
 use Chatom\Tests\Fixtures\Schema\FixtureComponent;
@@ -14,16 +16,31 @@ use Illuminate\Foundation\Application;
 
 /**
  * Fixture applications use only spaces that own a prefix; the delivered forum space still relies on explicit
- * table names until the atomic B07-C baseline converts it.
+ * table names until the atomic B07-C baseline converts it. The companion components are replaced by the fixture
+ * classes (registered through the LegacyBridge); the core and audit components are part of every graph.
  *
  * @param  list<class-string>  $classes
  */
 function schemaFixtureLoader(array $classes = [FixtureComponent::class]): DefinitionsLoader
 {
     config(['chatom.spaces' => []]);
-    app()->instance('chatom.legacy.schema-components', $classes);
+    $bridge = LegacyBridge::declarations(app());
+    foreach (array_keys($bridge) as $owner) {
+        unset($bridge[$owner]['schema']);
+    }
+
+    if ($classes !== []) {
+        $bridge['schema-fixture'] = ['schema' => $classes];
+    }
+    app()->instance('chatom.legacy.bridge', $bridge);
 
     return new DefinitionsLoader(app());
+}
+
+/** @return list<string> component ids besides the built-in core and audit components */
+function fixtureComponentIds(RuntimeDefinitions $definitions): array
+{
+    return array_values(array_diff(array_keys($definitions->compiledSchema->components), ['core', 'audit']));
 }
 
 function cachedFingerprint(DefinitionsLoader $loader): string
@@ -34,13 +51,13 @@ function cachedFingerprint(DefinitionsLoader $loader): string
 }
 
 beforeEach(function (): void {
-    $this->registeredComponents = app('chatom.legacy.schema-components');
+    $this->legacyBridge = LegacyBridge::declarations(app());
 });
 
 afterEach(function (): void {
     (new DefinitionsLoader(app()))->cache()->clear();
     // The Testbench teardown rolls the delivered step migrations back, so the delivered components must be back.
-    app()->instance('chatom.legacy.schema-components', $this->registeredComponents);
+    app()->instance('chatom.legacy.bridge', $this->legacyBridge);
 });
 
 it('keeps legacy storage checks and compiles the delivered baseline components', function (): void {
@@ -55,8 +72,9 @@ it('keeps legacy storage checks and compiles the delivered baseline components',
 it('compiles registered components into a separate typed output and keeps reference rows and pipelines', function (): void {
     $definitions = schemaFixtureLoader()->optimize();
 
-    expect(array_keys($definitions->compiledSchema->components))->toBe(['fixture'])
-        ->and($definitions->compiledSchema->plan('default')[0]->migration)->toBe('2026_10_01_000900_chatom_default_fixture_create_fixture')
+    expect(fixtureComponentIds($definitions))->toBe(['fixture'])
+        ->and(array_keys($definitions->compiledSchema->components))->toContain('core', 'audit')
+        ->and(array_map(static fn (object $step): string => $step->migration, $definitions->compiledSchema->plan('default')))->toContain('2026_10_01_000900_chatom_default_fixture_create_fixture')
         ->and($definitions->schema)->toBeArray()->not->toBeEmpty()
         ->and($definitions->pipelines->pipelines)->not->toBeEmpty();
 });
@@ -123,11 +141,11 @@ it('rejects a component holding a closure and a non-component class before any c
     app()->bind(ClosureComponent::class, static fn (): ClosureComponent => new ClosureComponent(static fn (): bool => true));
     expect(fn () => schemaFixtureLoader([ClosureComponent::class])->load())->toThrow(LogicException::class);
 
-    expect(fn () => schemaFixtureLoader([stdClass::class])->load())->toThrow(LogicException::class, 'Invalid schema component');
+    expect(fn () => schemaFixtureLoader([stdClass::class])->load())->toThrow(InvalidPluginGraphException::class, 'PLUGIN_INVALID_CONTRIBUTION');
 });
 
 it('registers a component class once and refuses registration after definitions are resolved', function (): void {
-    app()->instance('chatom.legacy.schema-components', [FixtureComponent::class]);
+    app()->instance('chatom.legacy.bridge', ['schema-fixture' => ['schema' => [FixtureComponent::class]]]);
 
     LegacyRegistration::schemaComponent(app(), FixtureComponent::class);
     expect(LegacyRegistration::schemaComponents(app()))->toBe([FixtureComponent::class])
@@ -136,7 +154,7 @@ it('registers a component class once and refuses registration after definitions 
 });
 
 it('does not inherit the registration list in a new application', function (): void {
-    app()->instance('chatom.legacy.schema-components', [FixtureComponent::class]);
+    app()->instance('chatom.legacy.bridge', ['schema-fixture' => ['schema' => [FixtureComponent::class]]]);
 
     $current = app();
 

@@ -18,15 +18,20 @@ use Chatom\Errors\Exceptions\ChatomException;
 final class CapabilityAbsentException extends ChatomException
 {
     public function __construct(
-        public readonly Capability $capability,
+        public readonly Capability|string $capability,
         public readonly CapabilityState $state,
         string $message = '',
     ) {
         parent::__construct(
             ErrorCode::CapabilityAbsent->value,
             ErrorCode::CapabilityAbsent->category(),
-            $message !== '' ? $message : "Capability [{$capability->value}] is {$state->value}.",
-            ['capability' => $capability->value, 'state' => $state->value],
+            $message !== '' ? $message : 'Capability ['.$this->id($capability)."] is {$state->value}.",
+            ['capability' => $this->id($capability), 'state' => $state->value],
         );
+    }
+
+    private function id(Capability|string $capability): string
+    {
+        return $capability instanceof Capability ? $capability->value : $capability;
     }
 }

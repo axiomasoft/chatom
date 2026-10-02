@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Plugins\Legacy;
+namespace Chatom\Capabilities\Contracts;
 
 use Chatom\Attributes\Spi;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Spaces\Space;
 
-/** @internal Temporary seam; replaced by the plugin registrar. */
+/** Computes the state of a plugin capability for one space at compile time (pure: no I/O). */
 #[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 interface CapabilityEvaluator
 {

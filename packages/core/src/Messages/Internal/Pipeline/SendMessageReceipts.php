@@ -13,13 +13,13 @@ use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Operations\Internal\Data\ReceiptCompletion;
 use Chatom\Operations\Internal\Data\ReceiptIntent;
 use Chatom\Operations\Internal\Data\ReceiptResult;
-use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptPolicy;
+use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptStrategy;
 use Chatom\Operations\Internal\Services\MessageReplayGuard;
 use Chatom\Operations\Internal\Services\MessageSendFingerprint;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 
-final readonly class SendMessageReceipts implements ReceiptPolicy
+final readonly class SendMessageReceipts implements ReceiptStrategy
 {
     public function __construct(
         private MessageRepository $messages,

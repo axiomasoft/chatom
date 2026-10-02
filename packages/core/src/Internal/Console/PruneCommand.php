@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Internal\Console;
 
-use Chatom\Plugins\LegacyRegistration;
+use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
@@ -49,7 +49,7 @@ final class PruneCommand extends Command
 
         $this->components->info("Pruned {$outbox} outbox row(s). Kept {$protected} idempotency receipt(s).");
 
-        foreach (LegacyRegistration::pruners(app()) as $pruner) {
+        foreach (app(PluginContributions::class)->pruners() as $pruner) {
             $this->components->info($pruner->prune($spaces, $cutoff));
         }
 
@@ -105,7 +105,7 @@ final class PruneCommand extends Command
             return (int) $days;
         }
 
-        foreach (LegacyRegistration::pruners(app()) as $pruner) {
+        foreach (app(PluginContributions::class)->pruners() as $pruner) {
             return $pruner->retentionDays();
         }
 

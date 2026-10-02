@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Chatom\Configuration\Internal\Services;
 
 use Chatom\Configuration\Data\CompileContext;
+use Chatom\Plugins\Internal\CompiledPluginGraph;
 use Composer\InstalledVersions;
 use JsonException;
 use LogicException;
+use ReflectionClass;
 use Throwable;
 
 /**
@@ -19,7 +21,7 @@ use Throwable;
  */
 final readonly class DefinitionsCache
 {
-    public const int FORMAT = 3;
+    public const int FORMAT = 4;
 
     public function __construct(
         private string $path,
@@ -35,14 +37,15 @@ final readonly class DefinitionsCache
      * @param  array<string, mixed>  $roots
      * @param  list<class-string>  $sectionClasses
      * @param  list<array<string, mixed>>  $schemaInputs  SchemaComponentInputs::fingerprintPayload()
+     * @param  mixed  $plugins  the codec-encoded CompiledPluginGraph
      */
-    public static function fingerprint(array $roots, array $sectionClasses, CompileContext $context, array $schemaInputs = []): string
+    public static function fingerprint(array $roots, array $sectionClasses, CompileContext $context, array $schemaInputs = [], mixed $plugins = null): string
     {
         sort($sectionClasses);
 
         try {
             $json = json_encode(
-                self::canonical(['format' => self::FORMAT, 'code' => self::codeVersions(), 'roots' => $roots, 'sections' => $sectionClasses, 'context' => (new DefinitionsCodec)->encode($context->toArray()), 'schema_components' => $schemaInputs]),
+                self::canonical(['format' => self::FORMAT, 'code' => self::codeVersions(), 'roots' => $roots, 'sections' => $sectionClasses, 'context' => (new DefinitionsCodec)->encode($context->toArray()), 'schema_components' => $schemaInputs, 'plugins' => $plugins]),
                 JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION,
             );
         } catch (JsonException $e) {
@@ -55,12 +58,9 @@ final readonly class DefinitionsCache
     /** The cached definitions when the file exists and matches $fingerprint; null otherwise. */
     public function read(string $fingerprint): ?RuntimeDefinitions
     {
-        if (! is_file($this->path)) {
-            return null;
-        }
-        $data = require $this->path;
+        $data = $this->data();
 
-        if (! is_array($data) || ($data['format'] ?? null) !== self::FORMAT || ($data['fingerprint'] ?? null) !== $fingerprint) {
+        if ($data === null || ($data['fingerprint'] ?? null) !== $fingerprint) {
             return null;
         }
 
@@ -72,6 +72,38 @@ final readonly class DefinitionsCache
         }
 
         return $definitions instanceof RuntimeDefinitions ? $definitions : null;
+    }
+
+    /**
+     * The cached plugin graph when its compiler-input key matches: the loader uses it instead of instantiating the
+     * plugins, then the definitions fingerprint (which includes the graph) decides whether stage 2 is reused.
+     */
+    public function graph(string $key): ?CompiledPluginGraph
+    {
+        $encoded = $this->data()['definitions']['a']['plugins'] ?? null;
+
+        if (! is_array($encoded) || ($encoded['a']['key'] ?? null) !== $key) {
+            return null;
+        }
+
+        try {
+            $graph = $this->codec->decode($encoded);
+        } catch (Throwable) {
+            return null;
+        }
+
+        return $graph instanceof CompiledPluginGraph ? $graph : null;
+    }
+
+    /** @return array<string, mixed>|null */
+    private function data(): ?array
+    {
+        if (! is_file($this->path)) {
+            return null;
+        }
+        $data = require $this->path;
+
+        return is_array($data) && ($data['format'] ?? null) === self::FORMAT ? $data : null;
     }
 
     /** Encode, prove the round trip, then replace the file atomically. */
@@ -103,6 +135,49 @@ final readonly class DefinitionsCache
     public function clear(): bool
     {
         return ! is_file($this->path) || unlink($this->path);
+    }
+
+    /**
+     * Key of the plugin graph compiler inputs, computed without instantiating a plugin: the registered classes with a
+     * hash of each class file (an app-local plugin edited in place), the LegacyBridge declarations, the disabled ids
+     * and the version and reference of every installed Composer package (a plugin package updated without
+     * chatom:optimize). A changed key recompiles the graph instead of serving a stale cache.
+     *
+     * @param  list<class-string>  $plugins
+     * @param  list<string>  $disabled
+     */
+    public static function graphKey(array $plugins, mixed $legacy, array $disabled): string
+    {
+        $files = [];
+        foreach ($plugins as $plugin) {
+            $file = class_exists($plugin) ? new ReflectionClass($plugin)->getFileName() : false;
+            $files[$plugin] = is_string($file) && is_file($file) ? hash_file('sha256', $file) : null;
+        }
+        ksort($files, SORT_STRING);
+        sort($disabled, SORT_STRING);
+
+        return hash('sha256', serialize([
+            'format' => self::FORMAT,
+            'plugins' => $files,
+            'legacy' => $legacy,
+            'disabled' => $disabled,
+            'packages' => self::installedPackages(),
+        ]));
+    }
+
+    /** @return array<string, string> every installed Composer package => version@reference */
+    private static function installedPackages(): array
+    {
+        if (! class_exists(InstalledVersions::class)) {
+            return [];
+        }
+        $versions = [];
+        foreach (InstalledVersions::getInstalledPackages() as $package) {
+            $versions[$package] = (InstalledVersions::getVersion($package) ?? '').'@'.(InstalledVersions::getReference($package) ?? '');
+        }
+        ksort($versions);
+
+        return $versions;
     }
 
     /**

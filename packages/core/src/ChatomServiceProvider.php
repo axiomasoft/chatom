@@ -30,6 +30,7 @@ use Chatom\Channels\Internal\Services\ChannelsApi;
 use Chatom\Channels\Internal\Services\RepositoryChannelLookup;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\DriverSettings;
+use Chatom\Configuration\Data\RouteSettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Console\ClearDefinitionsCommand;
 use Chatom\Configuration\Internal\Console\OptimizeDefinitionsCommand;
@@ -44,6 +45,7 @@ use Chatom\Configuration\Internal\Sections\MigrationsSection;
 use Chatom\Configuration\Internal\Sections\NodesSection;
 use Chatom\Configuration\Internal\Sections\OperationsSection;
 use Chatom\Configuration\Internal\Sections\PaginationSection;
+use Chatom\Configuration\Internal\Sections\PluginsSection;
 use Chatom\Configuration\Internal\Sections\PresenceSection;
 use Chatom\Configuration\Internal\Sections\RouteSection;
 use Chatom\Configuration\Internal\Sections\SpacesSection;
@@ -84,6 +86,7 @@ use Chatom\Messages\Internal\Services\RepositoryMessageLookup;
 use Chatom\Messages\Internal\Services\RepositoryMessageTransitions;
 use Chatom\Messages\Models\Message;
 use Chatom\Notifications\Contracts\PushDriver;
+use Chatom\Operations\Contracts\Operations;
 use Chatom\Operations\Internal\Console\PipelinesCommand;
 use Chatom\Operations\Internal\Contracts\IdempotencyReceiptStore;
 use Chatom\Operations\Internal\Contracts\OperationTransactions;
@@ -93,13 +96,14 @@ use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\SignalsOperationObserver;
 use Chatom\Operations\Internal\Pipeline\StoreReceiptGate;
+use Chatom\Operations\Internal\Services\PipelineOperations;
 use Chatom\Outbox\Contracts\OutboundEventSink;
 use Chatom\Outbox\OutboxWriter;
 use Chatom\Pins\Contracts\Pins;
 use Chatom\Pins\Internal\Contracts\PinRepository;
 use Chatom\Pins\Internal\Persistence\EloquentPinRepository;
 use Chatom\Pins\Internal\Services\PinsApi;
-use Chatom\Plugins\LegacyRegistration;
+use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Reactions\Contracts\Reactions;
 use Chatom\Reactions\Internal\Contracts\ReactionRepository;
 use Chatom\Reactions\Internal\Persistence\EloquentReactionRepository;
@@ -119,8 +123,6 @@ use Chatom\Repair\Internal\Services\ReactionRebuilder;
 use Chatom\Repair\Internal\Services\UnreadRebuilder;
 use Chatom\Repair\Internal\Services\VerifyOnlyRebuilder;
 use Chatom\Schema\Contracts\SchemaSpaceResolver;
-use Chatom\Schema\Internal\Components\AuditSchemaComponent;
-use Chatom\Schema\Internal\Components\CoreSchemaComponent;
 use Chatom\Schema\Internal\Console\MigrationJournal;
 use Chatom\Schema\Internal\Console\SchemaDoctorCommand;
 use Chatom\Schema\Internal\Console\SchemaRepairCommand;
@@ -180,12 +182,11 @@ final class ChatomServiceProvider extends ServiceProvider
         ChannelTypesSection::class,
         NodesSection::class,
         OperationsSection::class,
+        PluginsSection::class,
     ];
 
     public function register(): void
     {
-        LegacyRegistration::schemaComponent($this->app, CoreSchemaComponent::class);
-        LegacyRegistration::schemaComponent($this->app, AuditSchemaComponent::class);
         $this->mergeConfigFrom(__DIR__.'/../config/chatom.php', 'chatom');
         SectionRegistrar::register($this->app, ...self::CONFIG_SECTIONS);
         $this->app->bind(DefinitionsLoader::class);
@@ -291,7 +292,12 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->bind(MessageTransitions::class, RepositoryMessageTransitions::class);
 
         // Stateless resolver obtains immutable settings from the current definitions.
-        $this->app->singleton(EventFamilyRegistry::class, static fn (): EventFamilyRegistry => EventFamilyRegistry::withDefaults());
+        $this->app->singleton(EventFamilyRegistry::class, static fn (Application $app): EventFamilyRegistry => new EventFamilyRegistry([
+            ...EventFamilyRegistry::withDefaults()->all(),
+            ...$app->make(RuntimeDefinitions::class)->plugins->eventFamilies,
+        ]));
+        $this->app->bind(PluginContributions::class, static fn (Application $app): PluginContributions => new PluginContributions($app));
+        $this->app->bind(Operations::class, PipelineOperations::class);
 
         // Read/store repositories (the swap seam for a non-Eloquent store at
         // extreme scale): the default space-aware Eloquent implementations.
@@ -388,6 +394,7 @@ final class ChatomServiceProvider extends ServiceProvider
                 __DIR__.'/../config/chatom.php' => $this->app->configPath('chatom.php'),
             ], 'chatom-config');
 
+            $this->commands($this->app->make(RuntimeDefinitions::class)->plugins->commands);
             $this->commands([
                 InstallCommand::class,
                 SchemaSyncCommand::class,
@@ -406,7 +413,8 @@ final class ChatomServiceProvider extends ServiceProvider
     }
 
     /**
-     * Tagged PRJ-* rebuilders. Companions append to the same tag in register().
+     * Core PRJ-* rebuilders (tagged); plugin rebuilders come from the plugin graph (PluginRegistrar::rebuilder()).
+     * Companions not yet moved to a Plugin still append to the tag in register() (until PLAN3.P08.4).
      */
     private function registerRepair(): void
     {
@@ -432,9 +440,10 @@ final class ChatomServiceProvider extends ServiceProvider
 
         $this->app->singleton(
             ProjectionRepairRegistry::class,
-            static fn (Application $app): ProjectionRepairRegistry => new ProjectionRepairRegistry(
-                $app->tagged('chatom.repair.rebuilders'),
-            ),
+            static fn (Application $app): ProjectionRepairRegistry => new ProjectionRepairRegistry([
+                ...$app->tagged('chatom.repair.rebuilders'),
+                ...$app->make(PluginContributions::class)->rebuilders(),
+            ]),
         );
     }
 
@@ -450,6 +459,20 @@ final class ChatomServiceProvider extends ServiceProvider
         $router->aliasMiddleware('chatom.user', ResolveChatomUser::class);
 
         $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
+
+        $routes = $this->app->make(RuntimeDefinitions::class)->plugins->routes;
+
+        if ($routes !== [] && ! $this->app->routesAreCached()) {
+            $settings = $this->app->make(RouteSettings::class);
+            $router->prefix($settings->prefix)
+                ->middleware([...$settings->middleware, 'chatom.user'])
+                ->name('chatom.')
+                ->group(static function (Router $router) use ($routes): void {
+                    foreach ($routes as $file) {
+                        $router->group([], $file);
+                    }
+                });
+        }
     }
 
     /**

@@ -20,7 +20,7 @@ Every write command runs through a compiled, immutable operation pipeline. Core 
 | Record | Yes | None, Db | Rolls back |
 | AfterCommit | No | None, External | Reported; later stages continue |
 
-`Phase::allows()` admits External effects only outside the transaction. Contributed Db effects belong in Project or Record; Lock reserves Db effects for core. Persist has exactly one mandatory core stage. The runner uses the space connection and a receipt work transaction, then schedules one after-commit callback on that connection.
+`Phase::allows()` admits External effects only outside the transaction. Contributed Db effects belong in Project or Record; Lock reserves Db effects for core. Persist has exactly one mandatory core stage; a [plugin operation](./plugins#plugin-operations) has exactly one Persist stage of its own plugin instead. The runner uses the space connection and a receipt work transaction, then schedules one after-commit callback on that connection.
 
 ## Operations
 
@@ -163,7 +163,7 @@ read.mark  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeli
 
 ## Add a stage
 
-Implement `Stage`, then register a `StageDefinition` from a provider or on a space. This example rejects a phrase on `messaging` channels after core content validation:
+Implement `Stage`, then register a `StageDefinition` from a [plugin](./plugins) or on a space. This example rejects a phrase on `messaging` channels after core content validation:
 
 ```php
 use Chatom\Operations\Pipeline\Effects;
@@ -171,7 +171,7 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
-use Chatom\Plugins\LegacyRegistration;
+use Chatom\Plugins\PluginRegistrar;
 use Chatom\Messages\Contracts\MessagePipeData;
 
 final class RejectSpam implements Stage
@@ -185,7 +185,8 @@ final class RejectSpam implements Stage
     }
 }
 
-LegacyRegistration::stage(app(), StageDefinition::make('app.reject-spam')
+// In AppPlugin::register(PluginRegistrar $registrar):
+$registrar->stage(StageDefinition::make('app.reject-spam')
     ->for('message.send')
     ->in(Phase::Validate)
     ->after('core.validate-content')

@@ -125,12 +125,12 @@ Implements `Stringable`, `Throwable`.
 
 Properties:
 
-- `readonly \Chatom\Capabilities\Enums\Capability $capability`
+- `readonly \Chatom\Capabilities\Enums\Capability|string $capability`
 - `readonly \Chatom\Capabilities\Enums\CapabilityState $state`
 
 Methods:
 
-- `__construct(\Chatom\Capabilities\Enums\Capability $capability, \Chatom\Capabilities\Enums\CapabilityState $state, string $message = '')`
+- `__construct(\Chatom\Capabilities\Enums\Capability|string $capability, \Chatom\Capabilities\Enums\CapabilityState $state, string $message = '')`
 
 ### `Chatom\Channels\Contracts\Channels` <Badge text="since 1.0" />
 
@@ -670,6 +670,8 @@ Enum cases:
 - `InvalidExtensionDefinition = 'invalid_extension_definition'`
 - `InvalidIntent = 'invalid_intent'`
 - `InvalidPipeline = 'invalid_pipeline'`
+- `InvalidPlugin = 'invalid_plugin'`
+- `InvalidPluginGraph = 'invalid_plugin_graph'`
 - `InvalidSchema = 'invalid_schema'`
 - `PipelineViolation = 'pipeline_violation'`
 - `MessageNotFound = 'message_not_found'`
@@ -1504,6 +1506,35 @@ Methods:
 
 - `static fromOutcome(string $outcome, string $message): \self`
 
+### `Chatom\Plugins\Exceptions\InvalidPluginException` <Badge text="since 1.0" />
+
+final class
+
+Extends `Chatom\Errors\Exceptions\ChatomException`.
+
+Implements `Stringable`, `Throwable`.
+
+Methods:
+
+- `static constructor(string $class): \self`
+- `static fromProblems(array $problems): \self`
+- `static notAPlugin(string $class): \self`
+- `problems(): array`
+
+### `Chatom\Plugins\Exceptions\InvalidPluginGraphException` <Badge text="since 1.0" />
+
+final class
+
+Extends `Chatom\Errors\Exceptions\ChatomException`.
+
+Implements `Stringable`, `Throwable`.
+
+Methods:
+
+- `codes(): array`
+- `static fromProblems(array $problems): \self`
+- `problems(): array`
+
 ### `Chatom\Reactions\Contracts\Reactions` <Badge text="since 1.0" />
 
 interface
@@ -2143,6 +2174,14 @@ Methods:
 - `update(\Chatom\Actors\Contracts\Actor $actor, \Chatom\Channels\Models\Channel $channel): bool`
 - `view(\Chatom\Actors\Contracts\Actor $actor, \Chatom\Channels\Models\Channel $channel): bool`
 
+### `Chatom\Capabilities\Contracts\CapabilityEvaluator` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `state(\Chatom\Spaces\Space $space, array $config): \Chatom\Capabilities\Enums\CapabilityState`
+
 ### `Chatom\Channels\Models\Channel` <Badge text="since 1.0" />
 
 abstract class
@@ -2208,6 +2247,15 @@ Methods:
 - `compile(\Chatom\Configuration\Contracts\ConfigReader $config): object`
 - `key(): string`
 - `settingsClass(): string`
+
+### `Chatom\Diagnostics\Contracts\HealthCheck` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `code(): string`
+- `slice(\Chatom\Spaces\Space $space): array`
 
 ### `Chatom\Documents\Contracts\ExtensionHandler` <Badge text="since 1.0" />
 
@@ -2350,6 +2398,29 @@ Methods:
 - `static query()`
 - `protected usesGeneratedStringKey(): bool`
 
+### `Chatom\Messages\Contracts\MessageContributor` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `contentKey(): string`
+- `eagerLoads(\Chatom\Spaces\Space $space): array`
+- `fromValidated(array $validated): array`
+- `key(): string`
+- `resourceFields(\Chatom\Messages\Models\Message $message, \Illuminate\Http\Request $request): array`
+- `sendRules(): array`
+- `viewFields(\Chatom\Messages\Models\Message $message): array`
+
+### `Chatom\Messages\Contracts\MessagePurgeMember` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `blocksPurge(\Chatom\Spaces\Space $space, string $messageId): bool`
+- `purge(\Chatom\Spaces\Space $space, \Chatom\Messages\Models\Message $message): void`
+
 ### `Chatom\Messages\Contracts\SearchDriver` <Badge text="since 1.0" />
 
 interface
@@ -2426,6 +2497,16 @@ Methods:
 - `send(int|string $userId, \Chatom\Notifications\Data\PushNotificationData $notification): void`
 - `sendBulk(array $userIds, \Chatom\Notifications\Data\PushNotificationData $notification): void`
 
+### `Chatom\Operations\Contracts\ReceiptPolicy` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `completion(\Chatom\Operations\Pipeline\OperationContext $context): \Chatom\Operations\Data\ReceiptResource`
+- `intent(\Chatom\Operations\Pipeline\OperationContext $context): ?\Chatom\Operations\Data\ReceiptRequest`
+- `replay(\Chatom\Operations\Pipeline\OperationContext $context, \Chatom\Operations\Data\ReceiptReplay $replay): void`
+
 ### `Chatom\Operations\Pipeline\Stage` <Badge text="since 1.0" />
 
 interface
@@ -2491,54 +2572,14 @@ Methods:
 - `static query()`
 - `protected usesGeneratedStringKey(): bool`
 
-### `Chatom\Plugins\Legacy\CapabilityEvaluator` <Badge text="since 1.0" />
+### `Chatom\Plugins\Contracts\Plugin` <Badge text="since 1.0" />
 
 interface
 
 Methods:
 
-- `state(\Chatom\Spaces\Space $space, array $config): \Chatom\Capabilities\Enums\CapabilityState`
-
-### `Chatom\Plugins\Legacy\DoctorSliceContributor` <Badge text="since 1.0" />
-
-interface
-
-Methods:
-
-- `slice(\Chatom\Spaces\Space $space): array`
-- `sliceCode(): string`
-
-### `Chatom\Plugins\Legacy\MessageContribution` <Badge text="since 1.0" />
-
-interface
-
-Methods:
-
-- `contentKey(): string`
-- `eagerLoads(\Chatom\Spaces\Space $space): array`
-- `fromValidated(array $validated): array`
-- `key(): string`
-- `resourceFields(\Chatom\Messages\Models\Message $message, \Illuminate\Http\Request $request): array`
-- `sendRules(): array`
-- `viewFields(\Chatom\Messages\Models\Message $message): array`
-
-### `Chatom\Plugins\Legacy\MessagePurgeMember` <Badge text="since 1.0" />
-
-interface
-
-Methods:
-
-- `blocksPurge(\Chatom\Spaces\Space $space, string $messageId): bool`
-- `purge(\Chatom\Spaces\Space $space, \Chatom\Messages\Models\Message $message): void`
-
-### `Chatom\Plugins\Legacy\Pruner` <Badge text="since 1.0" />
-
-interface
-
-Methods:
-
-- `prune(\Chatom\Spaces\Contracts\SpaceDefinitions $spaces, \Carbon\CarbonInterface $cutoff): string`
-- `retentionDays(): int`
+- `manifest(): \Chatom\Plugins\PluginManifest`
+- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
 
 ### `Chatom\Reactions\Models\Reaction` <Badge text="since 1.0" />
 
@@ -2611,6 +2652,15 @@ Methods:
 - `inspect(\Chatom\Spaces\Space $space, \Chatom\Repair\Data\RepairScope $scope): \Chatom\Repair\Data\RepairManifest`
 - `projection(): \Chatom\Telemetry\Enums\ProjectionCode`
 - `rebuildable(): bool`
+
+### `Chatom\Retention\Contracts\RetentionPruner` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `prune(\Chatom\Spaces\Contracts\SpaceDefinitions $spaces, \Carbon\CarbonInterface $cutoff): string`
+- `retentionDays(): int`
 
 ### `Chatom\Schema\Contracts\SchemaComponent` <Badge text="since 1.0" />
 
@@ -2687,6 +2737,14 @@ Methods:
 
 - `locator(string $key): string`
 - `storeAt(\Illuminate\Http\UploadedFile $file, string $key): void`
+
+### `Chatom\Storage\Contracts\DriverFactory` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `make(\Illuminate\Contracts\Container\Container $container, string $name): object`
 
 ### `Chatom\Storage\Contracts\StorageDriver` <Badge text="since 1.0" />
 
@@ -2859,8 +2917,23 @@ interface
 
 Methods:
 
-- `enabled(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Capabilities\Enums\Capability $capability): bool`
-- `requireEnabled(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Capabilities\Enums\Capability $capability): void`
+- `enabled(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Capabilities\Enums\Capability|string $capability): bool`
+- `requireEnabled(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Capabilities\Enums\Capability|string $capability): void`
+
+### `Chatom\Capabilities\Data\CapabilityDefinition` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly bool $defaultEnabled`
+- `readonly ?string $diagnosticCode`
+- `readonly ?string $evaluator`
+- `readonly string $id`
+
+Methods:
+
+- `__construct(string $id, ?string $evaluator = null, bool $defaultEnabled = false, ?string $diagnosticCode = null)`
 
 ### `Chatom\Channels\ChannelTypeRegistry` <Badge text="since 1.0" />
 
@@ -2946,7 +3019,7 @@ Extends `Illuminate\Support\ServiceProvider`.
 
 Constants:
 
-- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\RouteSection', 'Chatom\Configuration\Internal\Sections\ActorsSection', 'Chatom\Configuration\Internal\Sections\StorageSection', 'Chatom\Configuration\Internal\Sections\IdsSection', 'Chatom\Configuration\Internal\Sections\DriversSection', 'Chatom\Configuration\Internal\Sections\PresenceSection', 'Chatom\Configuration\Internal\Sections\PaginationSection', 'Chatom\Configuration\Internal\Sections\ExtraDataSection', 'Chatom\Configuration\Internal\Sections\MigrationsSection', 'Chatom\Configuration\Internal\Sections\SpacesSection', 'Chatom\Configuration\Internal\Sections\MessagesSection', 'Chatom\Configuration\Internal\Sections\ContentFiltersSection', 'Chatom\Configuration\Internal\Sections\ChannelTypesSection', 'Chatom\Configuration\Internal\Sections\NodesSection', 'Chatom\Configuration\Internal\Sections\OperationsSection']`
+- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\RouteSection', 'Chatom\Configuration\Internal\Sections\ActorsSection', 'Chatom\Configuration\Internal\Sections\StorageSection', 'Chatom\Configuration\Internal\Sections\IdsSection', 'Chatom\Configuration\Internal\Sections\DriversSection', 'Chatom\Configuration\Internal\Sections\PresenceSection', 'Chatom\Configuration\Internal\Sections\PaginationSection', 'Chatom\Configuration\Internal\Sections\ExtraDataSection', 'Chatom\Configuration\Internal\Sections\MigrationsSection', 'Chatom\Configuration\Internal\Sections\SpacesSection', 'Chatom\Configuration\Internal\Sections\MessagesSection', 'Chatom\Configuration\Internal\Sections\ContentFiltersSection', 'Chatom\Configuration\Internal\Sections\ChannelTypesSection', 'Chatom\Configuration\Internal\Sections\NodesSection', 'Chatom\Configuration\Internal\Sections\OperationsSection', 'Chatom\Configuration\Internal\Sections\PluginsSection']`
 
 Methods:
 
@@ -3436,6 +3509,14 @@ Methods:
 - `__construct(string $title, string $body, array $data = [])`
 - `static from(array $attributes): \self`
 
+### `Chatom\Operations\Contracts\Operations` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `run(string $operation, \Chatom\Spaces\Data\SpaceId $space, \Chatom\Actors\Data\ActorRef $actor, object $command): \Chatom\Operations\Data\OperationResult`
+
 ### `Chatom\Operations\Data\MessageTransition` <Badge text="since 1.0" />
 
 final readonly class
@@ -3462,6 +3543,64 @@ Properties:
 Methods:
 
 - `__construct(string $code, ?\Chatom\Messages\Models\Message $message = null)`
+
+### `Chatom\Operations\Data\OperationResult` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $operation`
+- `readonly string $operationId`
+- `readonly \Chatom\Operations\Enums\ReceiptCode $outcome`
+
+Methods:
+
+- `__construct(string $operation, string $operationId, \Chatom\Operations\Enums\ReceiptCode $outcome, array $facts = [])`
+- `changed(): bool`
+- `fact(string $fact): ?object`
+- `replayed(): bool`
+
+### `Chatom\Operations\Data\ReceiptReplay` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \Chatom\Operations\Enums\ReceiptCode $code`
+- `readonly ?string $resourceId`
+- `readonly ?string $resourceType`
+
+Methods:
+
+- `__construct(\Chatom\Operations\Enums\ReceiptCode $code, ?string $resourceType = null, ?string $resourceId = null)`
+
+### `Chatom\Operations\Data\ReceiptRequest` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $clientKey`
+- `readonly array $intent`
+- `readonly string $targetKey`
+
+Methods:
+
+- `__construct(string $targetKey, string $clientKey, array $intent)`
+
+### `Chatom\Operations\Data\ReceiptResource` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly ?string $id`
+- `readonly ?string $type`
+
+Methods:
+
+- `__construct(?string $type = null, ?string $id = null)`
 
 ### `Chatom\Operations\Pipeline\Effects` <Badge text="since 1.0" />
 
@@ -3494,6 +3633,23 @@ Methods:
 - `put(object $fact): void`
 - `replaceCommand(object $command): void`
 - `space(): \Chatom\Spaces\Data\SpaceId`
+
+### `Chatom\Operations\Pipeline\OperationDefinition` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly ?string $command`
+- `readonly string $id`
+- `readonly ?string $receipts`
+
+Methods:
+
+- `__construct(string $id, ?string $receipts = null, ?string $command = null)`
+- `command(string $command): \self`
+- `static make(string $id): \self`
+- `receipts(string $policy): \self`
 
 ### `Chatom\Operations\Pipeline\OperationSnapshot` <Badge text="since 1.0" />
 
@@ -3647,34 +3803,87 @@ final class
 Methods:
 
 - `static capabilityEvaluator(\Illuminate\Contracts\Foundation\Application $app, \Chatom\Capabilities\Enums\Capability $capability, string $class): void`
-- `static capabilityEvaluatorFor(\Illuminate\Contracts\Foundation\Application $app, \Chatom\Capabilities\Enums\Capability $capability): ?\Chatom\Plugins\Legacy\CapabilityEvaluator`
 - `static channelType(\Illuminate\Contracts\Foundation\Application $app, string $key, array $definition): void`
 - `static configSections(\Illuminate\Contracts\Foundation\Application $app, string ...$sections): void`
 - `static defaultDriver(\Illuminate\Contracts\Foundation\Application $app, string $type, string $name, string $coreFallback): void`
 - `static doctorSlice(\Illuminate\Contracts\Foundation\Application $app, string $contributor): void`
-- `static doctorSlices(\Illuminate\Contracts\Foundation\Application $app): iterable`
 - `static extension(\Illuminate\Contracts\Foundation\Application $app, string $slug, array $definition): void`
 - `static messageContribution(\Illuminate\Contracts\Foundation\Application $app, string $contributor): void`
-- `static messageContributions(\Illuminate\Contracts\Foundation\Application $app): iterable`
-- `static messageEagerLoads(\Illuminate\Contracts\Foundation\Application $app, \Chatom\Spaces\Space $space): array`
+- `static messageContributions(\Illuminate\Contracts\Foundation\Application $app): array`
 - `static outboxConsumer(\Illuminate\Contracts\Foundation\Application $app, string $contributor): void`
-- `static outboxConsumers(\Illuminate\Contracts\Foundation\Application $app): iterable`
 - `static provideFeature(\Illuminate\Contracts\Foundation\Application $app, string $feature): void`
-- `static providedFeatures(\Illuminate\Contracts\Foundation\Application $app): array`
 - `static pruner(\Illuminate\Contracts\Foundation\Application $app, string $contributor): void`
-- `static pruners(\Illuminate\Contracts\Foundation\Application $app): iterable`
 - `static purgeMember(\Illuminate\Contracts\Foundation\Application $app, string $contributor): void`
-- `static purgeMembers(\Illuminate\Contracts\Foundation\Application $app): iterable`
+- `static purgeMembers(\Illuminate\Contracts\Foundation\Application $app): array`
 - `static schemaComponent(\Illuminate\Contracts\Foundation\Application $app, string $class): void`
 - `static schemaComponents(\Illuminate\Contracts\Foundation\Application $app): array`
 - `static space(\Illuminate\Contracts\Foundation\Application $app, string $provider): void`
-- `static spaceEntities(\Illuminate\Contracts\Foundation\Application $app): array`
 - `static spaceEntity(\Illuminate\Contracts\Foundation\Application $app, string $key, string $suffix, string $model): void`
 - `static spaceModels(\Illuminate\Contracts\Foundation\Application $app, array $values): void`
-- `static spaceTables(\Illuminate\Contracts\Foundation\Application $app, array $values): void`
 - `static stage(\Illuminate\Contracts\Foundation\Application $app, \Chatom\Operations\Pipeline\StageDefinition $stage): void`
-- `static stages(\Illuminate\Contracts\Foundation\Application $app): array`
-- `static telemetryLabelValues(\Illuminate\Contracts\Foundation\Application $app, string $key, ?array $values = null): array`
+- `static telemetryLabelValues(\Illuminate\Contracts\Foundation\Application $app, string $key, array $values): void`
+
+### `Chatom\Plugins\PluginManifest` <Badge text="since 1.0" />
+
+final readonly class
+
+Constants:
+
+- `const DATABASES = ['pgsql', 'mysql', 'mariadb', 'sqlite']`
+- `const ID_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)+$/'`
+
+Properties:
+
+- `readonly array $databases`
+- `readonly string $id`
+- `readonly array $optional`
+- `readonly string $package`
+- `readonly array $requires`
+
+Methods:
+
+- `__construct(string $id, string $package, array $requires = [], array $optional = [], array $databases = [])`
+
+### `Chatom\Plugins\PluginRegistrar` <Badge text="since 1.0" />
+
+final class
+
+Properties:
+
+- `readonly string $plugin`
+
+Methods:
+
+- `__construct(string $plugin)`
+- `capability(\Chatom\Capabilities\Data\CapabilityDefinition $capability): \self`
+- `channelType(string $key, \Chatom\Channels\Data\ChannelTypeDefinition $type): \self`
+- `commands(string ...$commands): \self`
+- `config(string ...$sections): \self`
+- `declarations(): array`
+- `driver(string $type, string $name, string $factory, bool $default = false): \self`
+- `eventFamily(\Chatom\Events\EventFamily $family): \self`
+- `healthCheck(string $check): \self`
+- `messageContributor(string $contributor): \self`
+- `operation(\Chatom\Operations\Pipeline\OperationDefinition $operation): \self`
+- `outboxConsumer(string $consumer): \self`
+- `pruner(string $pruner): \self`
+- `purgeMember(string $member): \self`
+- `rebuilder(string $rebuilder): \self`
+- `routes(string $file): \self`
+- `schema(string $component): \self`
+- `space(string $provider): \self`
+- `spaceEntity(string $key, string $tableSuffix, string $model): \self`
+- `stage(\Chatom\Operations\Pipeline\StageDefinition $stage): \self`
+- `telemetryLabels(string $label, string ...$values): \self`
+
+### `Chatom\Plugins\Plugins` <Badge text="since 1.0" />
+
+final class
+
+Methods:
+
+- `static add(\Illuminate\Contracts\Foundation\Application $app, string ...$plugins): void`
+- `static registered(\Illuminate\Contracts\Foundation\Application $app): array`
 
 ### `Chatom\Reactions\Pipeline\ReactionMutation` <Badge text="since 1.0" />
 

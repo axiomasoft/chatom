@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Legacy\Internal;
 
 use Chatom\Attachments\Models\Attachment;
+use Chatom\Capabilities\Contracts\CapabilityEvaluator;
 use Chatom\Capabilities\Enums\CapabilityState;
-use Chatom\Plugins\Legacy\CapabilityEvaluator;
 use Chatom\Spaces\Space;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */

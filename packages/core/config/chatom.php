@@ -275,6 +275,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Plugins
+    |--------------------------------------------------------------------------
+    | Installed plugins register themselves (Plugins::add). List plugin ids here
+    | to leave them out of the plugin graph; a plugin that requires a disabled
+    | one fails the compile (PLUGIN_REQUIRES_DISABLED). A change recompiles the
+    | plugin graph even when the definitions are cached.
+    */
+    'plugins' => [
+        'disabled' => [],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Operations — telemetry and A24 audit recorders (D25)
     |--------------------------------------------------------------------------
     | Config-cache safe FQCN swap; null keeps the built-in recorder. The core

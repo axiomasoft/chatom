@@ -15,7 +15,7 @@ use Chatom\Messages\Internal\Enums\PositionSource;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Data\MessageTransitionContext;
 use Chatom\Operations\Internal\Data\MessageTransitionResult;
-use Chatom\Plugins\LegacyRegistration;
+use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -203,7 +203,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
             ->orderByDesc('position')
             ->orderByDesc($model->getKeyName());
 
-        $query->with(LegacyRegistration::messageEagerLoads(app(), $resolvedSpace));
+        $query->with(app(PluginContributions::class)->messageEagerLoads($resolvedSpace));
 
         return $query->cursorPaginate(
             perPage: $limit,

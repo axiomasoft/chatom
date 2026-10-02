@@ -7,9 +7,8 @@ namespace Chatom\Operations\Internal\Pipeline;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Capabilities\Enums\Capability;
+use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
-use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
 use Chatom\Spaces\Space;
 use Illuminate\Support\Str;
 
@@ -17,7 +16,8 @@ final readonly class OperationStarts
 {
     public function __construct(private ActorDirectory $actors, private CapabilityRegistry $capabilities) {}
 
-    public function for(string $operation, Space $space, Actor|ActorRef $actor, OperationCommand $command, ?string $channelType = null): OperationStart
+    /** @param  object  $command  an OperationCommand for core operations; the plugin command for plugin operations */
+    public function for(string $operation, Space $space, Actor|ActorRef $actor, object $command, ?string $channelType = null): OperationStart
     {
         $ref = $actor instanceof ActorRef ? $actor : $this->actors->refOf($actor);
         $state = $this->capabilities->forSpace($space->getId());
@@ -31,9 +31,9 @@ final readonly class OperationStarts
             origin: $this->actors->kindOf($ref),
             command: $command,
             channelType: $channelType,
-            capabilities: array_values(array_map(
-                static fn (Capability $capability): string => $capability->value,
-                array_filter(Capability::cases(), $state->allowsWrite(...)),
+            capabilities: array_keys(array_filter(
+                $state->all(),
+                static fn (CapabilityState $capability): bool => $capability->allowsWrite(),
             )),
         );
     }

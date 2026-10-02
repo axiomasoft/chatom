@@ -24,6 +24,7 @@ it('maps attachments to disabled, enabled, or misconfigured from compiled inputs
         space: (new Space)->id('d')->feature('attachments', false),
         nodes: $nodes,
         config: capabilityMatrixConfig(),
+        definitions: app(RuntimeDefinitions::class)->plugins->capabilities,
     );
 
     expect($disabled->state(Capability::Attachments))->toBe(CapabilityState::Disabled);
@@ -33,6 +34,7 @@ it('maps attachments to disabled, enabled, or misconfigured from compiled inputs
         space: (new Space)->id('e')->feature('attachments', true),
         nodes: $nodes,
         config: capabilityMatrixConfig(),
+        definitions: app(RuntimeDefinitions::class)->plugins->capabilities,
     );
 
     expect($enabled->state(Capability::Attachments))->toBe(CapabilityState::Enabled);
@@ -42,6 +44,7 @@ it('maps attachments to disabled, enabled, or misconfigured from compiled inputs
         space: (new Space)->id('core')->feature('attachments', false),
         nodes: $nodes,
         config: capabilityMatrixConfig(),
+        definitions: app(RuntimeDefinitions::class)->plugins->capabilities,
     );
 
     expect($defaultOff->state(Capability::Attachments))->toBe(CapabilityState::Disabled);
@@ -53,6 +56,7 @@ it('maps attachments to disabled, enabled, or misconfigured from compiled inputs
         spaces: $registry,
         nodes: $nodes,
         config: capabilityMatrixConfig(['models' => ['attachment' => '']]),
+        definitions: app(RuntimeDefinitions::class)->plugins->capabilities,
     ))->toThrow(InvalidConfigurationException::class);
 });
 

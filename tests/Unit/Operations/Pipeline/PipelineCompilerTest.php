@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Operations\Exceptions\InvalidPipelineException;
-use Chatom\Operations\Internal\Pipeline\OperationDefinition;
+use Chatom\Operations\Internal\Pipeline\OperationChain;
 use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
 use Chatom\Operations\Internal\Pipeline\UnsafePipelineOverrides;
 use Chatom\Operations\Pipeline\Effects;
@@ -64,7 +64,7 @@ it('permits only the internal targeted unsafe replacement', function (): void {
 it('requires exactly one core persist stage', function (): void {
     $operation = operations()[0];
     $stages = array_values(array_filter($operation->stages, static fn (StageDefinition $stage): bool => $stage->phase !== Phase::Persist));
-    (new PipelineCompiler)->compile([new OperationDefinition('message.send', $stages)], [], []);
+    (new PipelineCompiler)->compile([new OperationChain('message.send', $stages)], [], []);
 })->throws(InvalidPipelineException::class, 'needs exactly one core Persist stage, has 0');
 
 it('resets errors between compilations', function (): void {

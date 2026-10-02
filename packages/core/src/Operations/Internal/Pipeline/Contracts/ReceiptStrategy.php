@@ -12,7 +12,7 @@ use Chatom\Operations\Pipeline\OperationContext;
 /**
  * Idempotency of one operation whose command may carry a client key (message.send, node.act).
  */
-interface ReceiptPolicy
+interface ReceiptStrategy
 {
     /** The receipt key and fingerprint; null when the command carries no client key (no receipt). */
     public function intent(OperationContext $context): ?ReceiptIntent;
