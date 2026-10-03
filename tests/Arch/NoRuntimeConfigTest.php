@@ -91,7 +91,6 @@ function noRuntimeConfigViolations(string $root, array $allowed): array
 const NO_RUNTIME_CONFIG_ALLOWED = [
     'packages/core/src/Configuration/Internal/Services/DefinitionsLoader.php', // the single raw-config reader
     'packages/core/src/Configuration/Testing/ChatomConfig.php',                  // test-time writes
-    'packages/core/src/Plugins/LegacyRegistration.php',                          // companion registration seam until PLAN3.P08
 ];
 
 it('reads configuration only through compiled settings', function (): void {

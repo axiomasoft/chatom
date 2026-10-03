@@ -14,10 +14,10 @@ use Chatom\Operations\Internal\Contracts\OperationTransactions;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
-use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Chatom\Testkit\Internal\Plugins\FixturePlugins;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -59,7 +59,9 @@ function txnSender(): Actor
 function txnBind(Space $space): void
 {
     TransactionTestSpaceProvider::$definition = $space;
-    LegacyRegistration::space(app(), TransactionTestSpaceProvider::class);
+    $provider = TransactionTestSpaceProvider::class;
+    $namespace = FixturePlugins::namespaceOf($provider);
+    FixturePlugins::add(app(), $namespace, [['space', [$provider]]]);
     ChatomConfig::override([]);
 }
 

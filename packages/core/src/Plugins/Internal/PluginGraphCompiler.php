@@ -42,7 +42,7 @@ use Illuminate\Database\Eloquent\Model;
 use ReflectionClass;
 
 /**
- * Compiles the registered plugins (and the LegacyBridge pseudo-plugins) into one CompiledPluginGraph:
+ * Compiles the registered plugins into one CompiledPluginGraph:
  *
  *   1. instantiate each class with `new $class()` and collect manifest + registrar declarations;
  *   2. validate ids, disabled ids, requires/optional edges, namespaces and contribution keys — every problem
@@ -92,16 +92,15 @@ final class PluginGraphCompiler
 
     /**
      * @param  list<class-string>  $plugins  Plugins::registered()
-     * @param  array<string, array<string, list<mixed>>>  $legacy  LegacyBridge::declarations()
      * @param  list<string>  $disabled  chatom.plugins.disabled
      *
      * @throws InvalidPluginException a plugin class or manifest is malformed
      * @throws InvalidPluginGraphException
      */
-    public function compile(array $plugins, array $legacy = [], array $disabled = [], string $key = ''): CompiledPluginGraph
+    public function compile(array $plugins, array $disabled = [], string $key = ''): CompiledPluginGraph
     {
         $this->problems = [];
-        $nodes = $this->nodes($plugins, $legacy);
+        $nodes = $this->nodes($plugins);
         $disabled = array_values(array_unique($disabled));
         sort($disabled, SORT_STRING);
 
@@ -196,10 +195,9 @@ final class PluginGraphCompiler
 
     /**
      * @param  list<class-string>  $plugins
-     * @param  array<string, array<string, list<mixed>>>  $legacy
-     * @return array<string, array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>, legacy: bool}>
+     * @return array<string, array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}>
      */
-    private function nodes(array $plugins, array $legacy): array
+    private function nodes(array $plugins): array
     {
         $nodes = [];
         $classes = [];
@@ -222,23 +220,7 @@ final class PluginGraphCompiler
                 $this->problems[] = "PLUGIN_RESERVED_ID {$manifest->id} ({$class})";
             }
 
-            $nodes[$manifest->id] = ['class' => $class, 'manifest' => $manifest, 'declarations' => $registrar->declarations(), 'legacy' => false];
-        }
-
-        foreach ($legacy as $owner => $declarations) {
-            $id = LegacyBridge::pluginId($owner);
-
-            if (isset($nodes[$id])) {
-                $this->problems[] = "PLUGIN_DUPLICATE_ID {$id} ({$nodes[$id]['class']}, {$owner})";
-
-                continue;
-            }
-            $nodes[$id] = [
-                'class' => $owner,
-                'manifest' => new PluginManifest($id, 'axiomasoft/chatom'),
-                'declarations' => $this->legacyDeclarations($declarations),
-                'legacy' => true,
-            ];
+            $nodes[$manifest->id] = ['class' => $class, 'manifest' => $manifest, 'declarations' => $registrar->declarations()];
         }
 
         ksort($nodes, SORT_STRING);
@@ -281,35 +263,10 @@ final class PluginGraphCompiler
     }
 
     /**
-     * LegacyRegistration features and capability evaluators become capability definitions.
-     *
-     * @param  array<string, list<mixed>>  $declarations
-     * @return array<string, list<mixed>>
-     */
-    private function legacyDeclarations(array $declarations): array
-    {
-        $evaluators = [];
-        foreach ($declarations['capabilityEvaluators'] ?? [] as [$capability, $evaluator]) {
-            $evaluators[$capability] = $evaluator;
-        }
-        $ids = array_values(array_unique([...($declarations['features'] ?? []), ...array_keys($evaluators)]));
-        foreach ($ids as $id) {
-            $declarations['capabilities'][] = new CapabilityDefinition(
-                id: $id,
-                evaluator: $evaluators[$id] ?? null,
-                defaultEnabled: in_array($id, $declarations['features'] ?? [], true),
-            );
-        }
-        unset($declarations['features'], $declarations['capabilityEvaluators']);
-
-        return $declarations;
-    }
-
-    /**
      * Edges of the enabled plugins: requires (must be registered and enabled) ∪ optional present and enabled.
      *
-     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>, legacy: bool}>  $nodes
-     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>, legacy: bool}>  $enabled
+     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}>  $nodes
+     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}>  $enabled
      * @param  list<string>  $disabled
      * @return array<string, list<string>> plugin id => ids it depends on
      */
@@ -403,7 +360,7 @@ final class PluginGraphCompiler
         }
     }
 
-    /** @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>, legacy: bool}  $node */
+    /** @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}  $node */
     private function checkContributions(string $id, array $node): void
     {
         $declarations = $node['declarations'];
@@ -521,7 +478,7 @@ final class PluginGraphCompiler
      * One node definition: slug and version, codec, upgrade chain (NODE_UPGRADE_CHAIN), child state
      * (NODE_CHILD_STATE) and handler (NODE_HANDLER).
      *
-     * @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>, legacy: bool}  $node
+     * @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}  $node
      */
     private function checkNode(string $id, array $node, NodeDefinition $definition): void
     {
@@ -551,7 +508,7 @@ final class PluginGraphCompiler
      * and upgraders, which are created with `new` — instantiable without arguments. Takes mixed because a plugin may
      * pass anything at runtime. Returns whether the class is usable.
      *
-     * @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>, legacy: bool}  $node
+     * @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}  $node
      * @param  class-string  $parent
      */
     private function checkNodeClass(string $id, array $node, string $code, string $label, string $kind, mixed $class, string $parent, bool $instantiable): bool
@@ -575,7 +532,7 @@ final class PluginGraphCompiler
     /**
      * NODE_UPGRADE_CHAIN: the upgraders cover exactly 1 … version-1, one step each, in order.
      *
-     * @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>, legacy: bool}  $node
+     * @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}  $node
      */
     private function checkUpgraders(string $id, array $node, NodeDefinition $definition): void
     {
@@ -601,10 +558,9 @@ final class PluginGraphCompiler
     /**
      * NODE_CHILD_STATE: child state needs a typed model and the id of a schema component of the same plugin (assertNodeSchemas()
      * proves the id exists once the components are built) and stays at version 1, because an upgrade chain rewrites the
-     * node data only, never the child rows; no other storage may declare either. A LegacyBridge
-     * pseudo-plugin is exempt from the schema component rule (P08.5 removes the bridge).
+     * node data only, never the child rows; no other storage may declare either.
      *
-     * @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>, legacy: bool}  $node
+     * @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}  $node
      */
     private function checkChildState(string $id, array $node, NodeDefinition $definition): void
     {
@@ -628,10 +584,6 @@ final class PluginGraphCompiler
             $this->checkNamespace($id, $node, 'node state model', $definition->stateModel);
         }
 
-        if ($node['legacy']) {
-            return;
-        }
-
         if ($definition->schemaComponent === null || preg_match('/^[a-z][a-z0-9_]{0,23}$/', $definition->schemaComponent) !== 1) {
             $this->problems[] = "NODE_CHILD_STATE {$id} node {$slug} child_state storage requires the schemaComponent id of a schema component of the same plugin";
         }
@@ -647,7 +599,7 @@ final class PluginGraphCompiler
         return $reflection->isInstantiable() && ($reflection->getConstructor()?->getNumberOfRequiredParameters() ?? 0) === 0;
     }
 
-    /** @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>, legacy: bool}  $node */
+    /** @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}  $node */
     private function checkClass(string $id, array $node, string $kind, mixed $class, string $parent): void
     {
         if (! is_string($class) || ! is_a($class, $parent, true)) {
@@ -661,15 +613,12 @@ final class PluginGraphCompiler
 
     /**
      * D-P08-07: a contributed class lives under the plugin's namespace root (its first two segments) or is a core
-     * #[Spi] class. LegacyBridge pseudo-plugins are exempt: they are not plugins and disappear in P08.5.
+     * #[Spi] class.
      *
-     * @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>, legacy: bool}  $node
+     * @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}  $node
      */
     private function checkNamespace(string $id, array $node, string $kind, string $class): void
     {
-        if ($node['legacy']) {
-            return;
-        }
         $segments = explode('\\', ltrim($node['class'], '\\'));
         $root = implode('\\', array_slice($segments, 0, max(1, min(2, count($segments) - 1)))).'\\';
         $class = ltrim($class, '\\');
@@ -687,7 +636,7 @@ final class PluginGraphCompiler
 
     /**
      * @param  list<string>  $order
-     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>, legacy: bool}>  $enabled
+     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}>  $enabled
      * @param  list<string>  $disabled
      */
     private function merge(string $key, array $order, array $enabled, array $disabled): CompiledPluginGraph
@@ -718,7 +667,7 @@ final class PluginGraphCompiler
         $listKinds = ['config' => 'sections', 'spaces' => 'spaces', 'commands' => 'commands', 'rebuilders' => 'rebuilders', 'healthChecks' => 'healthChecks', 'pruners' => 'pruners', 'purgeMembers' => 'purgeMembers', 'outboxConsumers' => 'outboxConsumers', 'messageContributors' => 'messageContributors', 'routes' => 'routes'];
         $unique = ['config' => 'config section', 'commands' => 'command'];
         $schema = self::CORE_SCHEMA_COMPONENTS;
-        $stages = $stageOwners = $operations = $operationOwners = $channelTypes = $capabilities = $nodePayloads = [];
+        $stages = $stageOwners = $operations = $operationOwners = $channelTypes = $capabilities = [];
         $nodes = $nodeOwners = $schemaOwners = [];
         foreach (self::coreNodes() as $core) {
             $owners['node'][$core->slug] = 'core';
@@ -731,10 +680,8 @@ final class PluginGraphCompiler
             $node = $enabled[$id];
             $declarations = $node['declarations'];
 
-            if (! $node['legacy']) {
-                $packages[$id] = $node['manifest']->package;
-                $databases[$id] = $node['manifest']->databases;
-            }
+            $packages[$id] = $node['manifest']->package;
+            $databases[$id] = $node['manifest']->databases;
 
             foreach ($listKinds as $kind => $field) {
                 foreach ($declarations[$kind] ?? [] as $value) {
@@ -801,9 +748,7 @@ final class PluginGraphCompiler
                 if ($claim('space entity', (string) $entity, $id)) {
                     $spaceEntities[(string) $entity] = [(string) $suffix, $model];
 
-                    if (! $node['legacy']) {
-                        $models[(string) $entity] = $model;
-                    }
+                    $models[(string) $entity] = $model;
                 }
             }
 
@@ -817,12 +762,6 @@ final class PluginGraphCompiler
                 if ($definition instanceof NodeDefinition && $claim('node', $definition->slug, $id)) {
                     $nodes[$definition->slug] = $definition;
                     $nodeOwners[$definition->slug] = $id;
-                }
-            }
-
-            foreach ($declarations['nodePayloads'] ?? [] as [$slug, $payload]) {
-                if (($owners['node'][$slug] ?? null) === $id && isset($nodes[$slug])) {
-                    $nodePayloads[$slug] = $payload;
                 }
             }
 
@@ -872,7 +811,6 @@ final class PluginGraphCompiler
             eventFamilies: $eventFamilies,
             telemetryLabels: $telemetry,
             nodes: $nodes,
-            nodePayloads: $nodePayloads,
             nodeOwners: $nodeOwners,
             schemaOwners: $schemaOwners,
         );

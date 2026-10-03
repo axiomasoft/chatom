@@ -13,9 +13,9 @@ use Chatom\Documents\Enums\NodeStorage;
 use Chatom\Operations\Exceptions\InvalidPipelineException;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
-use Chatom\Plugins\LegacyRegistration;
 use Chatom\Plugins\Plugins;
 use Chatom\Storage\Contracts\StorageDriver;
+use Chatom\Testkit\PipelineTesting;
 use Illuminate\Support\Facades\Artisan;
 
 it('registers the attachments plugin and compiles every contribution into the graph', function (): void {
@@ -56,7 +56,7 @@ it('places attachment stages around their mandatory core anchors', function (): 
 });
 
 it('rejects a missing core anchor when compiling a contribution', function (): void {
-    LegacyRegistration::stage(app(), StageDefinition::make('test.invalid')->for('message.send')->in(Phase::Validate)
+    PipelineTesting::stage(app(), StageDefinition::make('test.invalid')->for('message.send')->in(Phase::Validate)
         ->after('core.missing')->handledBy(ValidateAttachments::class));
     ChatomConfig::override([]);
     expect(fn () => app(RuntimeDefinitions::class))->toThrow(InvalidPipelineException::class);

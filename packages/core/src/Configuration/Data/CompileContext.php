@@ -17,7 +17,6 @@ final readonly class CompileContext
 {
     /**
      * @param  list<string>  $connections  names of the declared database connections
-     * @param  list<string>  $providedFeatures  features installed companions provide
      * @param  list<StageDefinition>  $stages
      * @param  array<string, class-string<Stage>>  $unsafePipelineReplacements
      * @param  array<string, string>  $connectionIdentities  name => ConnectionIdentity::of()
@@ -29,7 +28,6 @@ final readonly class CompileContext
         public array $connections,
         public ?string $userModelFallback,
         public bool $allowUnsafe,
-        public array $providedFeatures = [],
         public array $stages = [],
         public array $unsafePipelineReplacements = [],
         public array $connectionIdentities = [],

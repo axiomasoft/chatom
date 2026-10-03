@@ -14,9 +14,10 @@ use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
-use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Chatom\Testkit\Internal\Plugins\FixturePlugins;
+use Chatom\Testkit\PipelineTesting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -57,7 +58,9 @@ function overrideSender(string|int $id = '73c79ae4-6cbd-9efc-b124-f3b63f4ecad9')
 function registerOverrideSpace(Space $space): void
 {
     ContributedStageSpaceProvider::$definition = $space;
-    LegacyRegistration::space(app(), ContributedStageSpaceProvider::class);
+    $provider = ContributedStageSpaceProvider::class;
+    $namespace = FixturePlugins::namespaceOf($provider);
+    FixturePlugins::add(app(), $namespace, [['space', [$provider]]]);
     ChatomConfig::override([]);
 }
 
@@ -85,7 +88,7 @@ function overrideChannelWithMember(Actor $sender, string $type = 'messaging'): C
 }
 
 it('places channel-scoped and space-owned stages around the fixed core chain', function (): void {
-    LegacyRegistration::stage(app(), StageDefinition::make('test.type-marker')->for('message.send')->in(Phase::Validate)
+    PipelineTesting::stage(app(), StageDefinition::make('test.type-marker')->for('message.send')->in(Phase::Validate)
         ->onlyFor(channelType: 'messaging')->after('core.content-filters')->handledBy(TypeMarkerStage::class));
     $space = (new Space)->id('contributed')->aliasOf('default')->channelType('messaging')
         ->stage(StageDefinition::make('test.first')->for('message.send')->in(Phase::Validate)

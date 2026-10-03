@@ -19,7 +19,7 @@ use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
-use Chatom\Plugins\LegacyRegistration;
+use Chatom\Testkit\PipelineTesting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 
@@ -33,7 +33,7 @@ beforeEach(function (): void {
 });
 
 it('replays the same key and intent without a second message, child, or after-commit', function (): void {
-    LegacyRegistration::stage(app(), StageDefinition::make('test.after-commit')->for('message.send')->in(Phase::Project)->effects(Effects::Db)->handledBy(OutcomeAfterCommitStage::class));
+    PipelineTesting::stage(app(), StageDefinition::make('test.after-commit')->for('message.send')->in(Phase::Project)->effects(Effects::Db)->handledBy(OutcomeAfterCommitStage::class));
     ChatomConfig::override([]);
 
     $sender = outcomeSender('136304e6-b54e-47f0-ba31-897fcb5d783a');
@@ -154,7 +154,7 @@ it('does not let two actors share a client key in one channel', function (): voi
 });
 
 it('rolls the message and delivery intent back with the receipt, then accepts a retry', function (): void {
-    LegacyRegistration::stage(app(), StageDefinition::make('test.failure')->for('message.send')->in(Phase::Record)->effects(Effects::Db)->after('core.record-outbox')->handledBy(OutcomeFailureStage::class));
+    PipelineTesting::stage(app(), StageDefinition::make('test.failure')->for('message.send')->in(Phase::Record)->effects(Effects::Db)->after('core.record-outbox')->handledBy(OutcomeFailureStage::class));
     ChatomConfig::override([]);
     OutcomeFailureStage::$armed = true;
 

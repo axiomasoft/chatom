@@ -17,13 +17,11 @@ use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\Exceptions\InvalidPluginException;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
-use Chatom\Plugins\Internal\LegacyBridge;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Schema\Internal\Components\AuditSchemaComponent;
 use Chatom\Schema\Internal\Components\CoreSchemaComponent;
-use Chatom\Tests\Unit\Plugins\Support\ChatomNamedPlugin;
 use Chatom\Tests\Unit\Plugins\Support\FixturePlugin;
 use Chatom\Tests\Unit\Plugins\Support\NeedsArguments;
 
@@ -36,9 +34,9 @@ beforeEach(fn () => FixturePlugin::reset());
  * @param  list<string>  $disabled
  * @param  array<string, array<string, list<mixed>>>  $legacy
  */
-function graphOf(array $plugins, array $disabled = [], array $legacy = []): CompiledPluginGraph
+function graphOf(array $plugins, array $disabled = []): CompiledPluginGraph
 {
-    return (new PluginGraphCompiler)->compile($plugins, $legacy, $disabled, 'fixture');
+    return (new PluginGraphCompiler)->compile($plugins, $disabled, 'fixture');
 }
 
 /**
@@ -219,33 +217,6 @@ it('builds the core schema components into every graph and merges contributions 
         ->and(FixturePlugin::$instances)->toBe([APlugin::class => 1, BPlugin::class => 1]);
 });
 
-it('compiles LegacyBridge owners as pseudo-plugins with the same duplicate checks', function (): void {
-    $stage = StageDefinition::make('legacy.validate')->for('message.send')->in(Phase::Validate)->handledBy(AValidateStage::class);
-    $legacy = [
-        'Vendor\\One\\Provider' => ['stages' => [$stage], 'features' => ['legacy_cap'], 'capabilityEvaluators' => []],
-        'Vendor\\Two\\Provider' => ['stages' => [$stage]],
-    ];
-
-    expect(fn () => graphOf([], legacy: $legacy))->toThrow(function (InvalidPluginGraphException $exception): void {
-        $ids = [LegacyBridge::pluginId('Vendor\\One\\Provider'), LegacyBridge::pluginId('Vendor\\Two\\Provider')];
-        sort($ids);
-        expect($exception->problems())->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION stage legacy.validate ('.implode(', ', $ids).')']);
-    });
-
-    $graph = graphOf([], legacy: ['Vendor\\One\\Provider' => $legacy['Vendor\\One\\Provider']]);
-    expect($graph->order)->toBe([LegacyBridge::pluginId('Vendor\\One\\Provider')])
-        ->and($graph->capabilities)->toEqual([new CapabilityDefinition('legacy_cap', defaultEnabled: true)])
-        ->and($graph->packages)->toBe([]);
-});
-
-it('reports a plugin whose id collides with a legacy pseudo-plugin id', function (): void {
-    $id = LegacyBridge::pluginId('Vendor\\One\\Provider');
-    $plugin = ChatomNamedPlugin::define(new PluginManifest($id, 'axiomasoft/chatom'));
-
-    expect(fn () => graphOf([$plugin], legacy: ['Vendor\\One\\Provider' => ['features' => ['x']]]))
-        ->toThrow(InvalidPluginGraphException::class, "PLUGIN_DUPLICATE_ID {$id} (".ChatomNamedPlugin::class.', Vendor\\One\\Provider)');
-});
-
 it('accepts core SPI classes but not the SPI of another first-party package', function (): void {
     $a = APlugin::define(new PluginManifest('acme.a', 'acme/a'), static fn (PluginRegistrar $r) => $r->spaceEntity('acme_thing', 'Thing', Attachment::class));
 
@@ -259,11 +230,11 @@ it('changes the graph cache key when a plugin class file changes', function (): 
     require $file;
 
     try {
-        $before = DefinitionsCache::graphKey([$class], [], []);
+        $before = DefinitionsCache::graphKey([$class], []);
         file_put_contents($file, '<?php namespace Acme\\Key; final class '.substr($class, 9).' { /* edited */ }');
 
-        expect(DefinitionsCache::graphKey([$class], [], []))->not->toBe($before)
-            ->and(DefinitionsCache::graphKey([$class], [], ['acme.x']))->not->toBe(DefinitionsCache::graphKey([$class], [], []));
+        expect(DefinitionsCache::graphKey([$class], []))->not->toBe($before)
+            ->and(DefinitionsCache::graphKey([$class], ['acme.x']))->not->toBe(DefinitionsCache::graphKey([$class], []));
     } finally {
         unlink($file);
     }

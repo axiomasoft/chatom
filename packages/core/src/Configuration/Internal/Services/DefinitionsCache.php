@@ -21,7 +21,7 @@ use Throwable;
  */
 final readonly class DefinitionsCache
 {
-    public const int FORMAT = 5;
+    public const int FORMAT = 6;
 
     public function __construct(
         private string $path,
@@ -139,14 +139,14 @@ final readonly class DefinitionsCache
 
     /**
      * Key of the plugin graph compiler inputs, computed without instantiating a plugin: the registered classes with a
-     * hash of each class file (an app-local plugin edited in place), the LegacyBridge declarations, the disabled ids
+     * hash of each class file (an app-local plugin edited in place), the disabled ids
      * and the version and reference of every installed Composer package (a plugin package updated without
      * chatom:optimize). A changed key recompiles the graph instead of serving a stale cache.
      *
      * @param  list<class-string>  $plugins
      * @param  list<string>  $disabled
      */
-    public static function graphKey(array $plugins, mixed $legacy, array $disabled): string
+    public static function graphKey(array $plugins, array $disabled): string
     {
         $files = [];
         foreach ($plugins as $plugin) {
@@ -159,7 +159,6 @@ final readonly class DefinitionsCache
         return hash('sha256', serialize([
             'format' => self::FORMAT,
             'plugins' => $files,
-            'legacy' => $legacy,
             'disabled' => $disabled,
             'packages' => self::installedPackages(),
         ]));

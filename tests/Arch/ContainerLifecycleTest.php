@@ -142,7 +142,7 @@ it('keeps scoped dependencies out of singleton object graphs', function (): void
 });
 
 it('shares immutable definitions and resets the driver cache per scope', function (): void {
-    ChatomConfig::set('chatom.drivers.presence', 'array');
+    ChatomConfig::override(['chatom.drivers.presence' => 'array', 'chatom.plugins.disabled' => ['chatom.presence']]);
     $definitions = $this->app->make(RuntimeDefinitions::class);
     $manager = $this->app->make(ChatManager::class);
     $driver = $manager->presenceStore();

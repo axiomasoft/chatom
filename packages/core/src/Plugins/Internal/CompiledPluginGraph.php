@@ -6,7 +6,6 @@ namespace Chatom\Plugins\Internal;
 
 use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Channels\Data\ChannelTypeDefinition;
-use Chatom\Documents\Contracts\MessageNodePayload;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Events\EventFamily;
 use Chatom\Operations\Pipeline\OperationDefinition;
@@ -21,7 +20,7 @@ use Chatom\Spaces\ChatSpaceProvider;
 final readonly class CompiledPluginGraph
 {
     /**
-     * @param  string  $key  fingerprint of the compiler inputs (registered classes, legacy declarations, disabled ids)
+     * @param  string  $key  fingerprint of the compiler inputs (registered classes, disabled ids)
      * @param  list<string>  $order  enabled plugin ids, dependencies first
      * @param  array<string, string>  $packages  enabled plugin id => Composer package
      * @param  array<string, list<string>>  $databases  enabled plugin id => supported database drivers (empty = all)
@@ -52,7 +51,6 @@ final readonly class CompiledPluginGraph
      * @param  array<string, NodeDefinition>  $nodes  slug => definition, core nodes first
      * @param  array<string, string>  $nodeOwners  slug => plugin id ('core' for built-in nodes)
      * @param  array<class-string, string>  $schemaOwners  schema component class => plugin id of the enabled plugins
-     * @param  array<string, class-string<MessageNodePayload>>  $nodePayloads  payload classes of LegacyBridge nodes (removed with the bridge in PLAN3.P08.5)
      */
     public function __construct(
         public string $key = '',
@@ -84,7 +82,6 @@ final readonly class CompiledPluginGraph
         public array $eventFamilies = [],
         public array $telemetryLabels = [],
         public array $nodes = [],
-        public array $nodePayloads = [],
         public array $nodeOwners = [],
         public array $schemaOwners = [],
     ) {}

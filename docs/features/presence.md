@@ -315,15 +315,11 @@ The store is chosen by the `drivers.presence` config key (default `cache`, env `
 ],
 ```
 
-Register your own implementation via the driver manager — implement `PresenceStore` and `extend`:
+Register your own implementation in a plugin — implement `PresenceStore` and provide a `DriverFactory`:
 
 ```php
-use Chatom\ChatManager;
-use Chatom\Realtime\Contracts\PresenceStore;
-
-app(ChatManager::class)->extend('presence', 'my-store', function (): PresenceStore {
-    return new MyPresenceStore(/* ... */);
-});
+// Inside your plugin's register(PluginRegistrar $registrar):
+$registrar->driver('presence', 'my-store', MyPresenceDriverFactory::class);
 ```
 
 Then point config at it: `'presence' => 'my-store'`. See the [drivers reference](/reference/drivers) for the full driver-manager pattern.

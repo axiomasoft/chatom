@@ -318,9 +318,9 @@ Five concerns are interfaces resolved by `ChatManager` against these driver name
 Drivers are an **open registry** — register a custom one and reference it by name:
 
 ```php
-// In a service provider:
-$this->app->make(\Chatom\ChatManager::class)
-    ->extend('search', 'meilisearch', fn () => new \App\Chat\MeilisearchDriver());
+// Inside your plugin's register(PluginRegistrar $registrar):
+$registrar->driver('search', 'meilisearch', \App\Chat\MeilisearchDriverFactory::class);
+// Register the plugin with Plugins::add() in the provider's register().
 ```
 
 ```ini

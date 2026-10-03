@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Webhooks;
+
+use Chatom\Attributes\Spi;
+use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\PluginRegistrar;
+use Chatom\Webhooks\Enums\Internal\SuppressionReason;
+use Chatom\Webhooks\Internal\Console\RedriveCommand;
+use Chatom\Webhooks\Internal\Console\RelayCommand;
+use Chatom\Webhooks\Internal\Schema\WebhooksSchemaComponent;
+use Chatom\Webhooks\Internal\Sections\WebhooksSection;
+use Chatom\Webhooks\Internal\Sections\WebhookStorageSection;
+use Chatom\Webhooks\Internal\Services\WebhookFanout;
+use Chatom\Webhooks\Legacy\Internal\WebhookBacklogDoctorSlice;
+use Chatom\Webhooks\Legacy\Internal\WebhookDeliveryPruner;
+use Chatom\Webhooks\Legacy\Internal\WebhookPurgeGuard;
+use Chatom\Webhooks\Legacy\Internal\WebhookWorkerDoctorSlice;
+
+/** Webhook schema, durable fanout, retention, diagnostics and bounded telemetry labels. */
+#[Spi(kind: Spi::CALL, since: '1.0')]
+final class WebhooksPlugin implements Plugin
+{
+    public const string ID = 'chatom.webhooks';
+
+    public const array CONFIG_SECTIONS = [WebhooksSection::class, WebhookStorageSection::class];
+
+    public function manifest(): PluginManifest
+    {
+        return new PluginManifest(id: self::ID, package: 'axiomasoft/chatom-webhooks');
+    }
+
+    public function register(PluginRegistrar $registrar): void
+    {
+        $registrar
+            ->config(...self::CONFIG_SECTIONS)
+            ->schema(WebhooksSchemaComponent::class)
+            ->spaceEntity('webhook_endpoint', 'WebhookEndpoint', WebhookStorageSection::MODEL_DEFAULTS['webhook_endpoint'])
+            ->spaceEntity('webhook_delivery', 'WebhookDelivery', WebhookStorageSection::MODEL_DEFAULTS['webhook_delivery'])
+            ->outboxConsumer(WebhookFanout::class)
+            ->purgeMember(WebhookPurgeGuard::class)
+            ->pruner(WebhookDeliveryPruner::class)
+            ->healthCheck(WebhookBacklogDoctorSlice::class)
+            ->healthCheck(WebhookWorkerDoctorSlice::class)
+            ->telemetryLabels('failure_class', ...array_column(SuppressionReason::cases(), 'value'))
+            ->commands(RelayCommand::class, RedriveCommand::class);
+    }
+}

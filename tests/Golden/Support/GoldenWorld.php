@@ -7,7 +7,6 @@ namespace Chatom\Tests\Golden\Support;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\Models\Channel;
-use Chatom\ChatManager;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Events\EventFamilyRegistry;
@@ -16,6 +15,7 @@ use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Testkit\DriverTesting;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Tests\TestCase;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
@@ -56,7 +56,7 @@ final class GoldenWorld implements ActorProvider
         ChatomConfig::override(['chatom.actors.providers' => [self::class], 'chatom.drivers.broadcast' => 'golden']);
         app()->instance(self::class, $this);
         $this->broadcast = new GoldenBroadcastDriver;
-        app(ChatManager::class)->extend('broadcast', 'golden', fn () => $this->broadcast);
+        DriverTesting::register(app(), 'broadcast', 'golden', fn () => $this->broadcast);
         Storage::fake(config('chatom.attachments.disk', 'local'));
 
         if ($captureWebhooks) {

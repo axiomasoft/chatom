@@ -8,7 +8,6 @@ use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Data\CompileContext;
 use Chatom\Operations\Internal\Pipeline\UnsafePipelineOverrides;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
-use Chatom\Plugins\Internal\LegacyBridge;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\Plugins;
 use Chatom\Schema\Contracts\SchemaComponent;
@@ -126,14 +125,13 @@ final readonly class DefinitionsLoader
     private function graph(array $overrides, ?DefinitionsCache $cache): CompiledPluginGraph
     {
         $plugins = Plugins::registered($this->app);
-        $legacy = LegacyBridge::declarations($this->app);
         $disabled = array_key_exists('chatom.plugins.disabled', $overrides)
             ? $overrides['chatom.plugins.disabled']
             : $this->app->make('config')->get('chatom.plugins.disabled', []);
         // A malformed value is reported by PluginsSection; the graph compiles without it.
         $disabled = is_array($disabled) ? array_values(array_filter($disabled, is_string(...))) : [];
-        $key = DefinitionsCache::graphKey($plugins, (new DefinitionsCodec)->encode($legacy, 'plugins.legacy'), $disabled);
-        $graph = $cache?->graph($key) ?? (new PluginGraphCompiler)->compile($plugins, $legacy, $disabled, $key);
+        $key = DefinitionsCache::graphKey($plugins, $disabled);
+        $graph = $cache?->graph($key) ?? (new PluginGraphCompiler)->compile($plugins, $disabled, $key);
         SectionRegistrar::bindSettings($this->app, ...$graph->sections);
 
         return $graph;
@@ -166,7 +164,6 @@ final readonly class DefinitionsLoader
             connections: is_array($connections) ? array_map(strval(...), array_keys($connections)) : [],
             userModelFallback: is_string($model = $config->get('auth.providers.users.model')) ? $model : null,
             allowUnsafe: filter_var($config->get('chatom.unsafe.allow_in_production', false), FILTER_VALIDATE_BOOL),
-            providedFeatures: $graph->capabilityIds(),
             stages: $graph->stages,
             unsafePipelineReplacements: $this->app->bound(UnsafePipelineOverrides::class) ? $this->app->make(UnsafePipelineOverrides::class)->replacements() : [],
             connectionIdentities: $identities,

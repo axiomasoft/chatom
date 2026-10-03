@@ -9,10 +9,10 @@ use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Outbox\Internal\Data\OutboundIntent;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Outbox\OutboxWriter;
-use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Chatom\Testkit\Internal\Plugins\FixturePlugins;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -144,7 +144,10 @@ it('calls a durable consumer once and reports replay without calling it again', 
         }
     };
     app()->instance($consumer::class, $consumer);
-    LegacyRegistration::outboxConsumer(app(), $consumer::class);
+    $class = $consumer::class;
+    $namespace = FixturePlugins::namespaceOf($class);
+    app()->instance($class, $consumer);
+    FixturePlugins::add(app(), $namespace, [['outboxConsumer', [$class]]]);
     $space = app(SpaceRegistry::class)->get('default');
     $writer = app(OutboxWriter::class);
     $first = $writer->stage($space, 'message.created', 'core:once', []);

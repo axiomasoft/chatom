@@ -10,7 +10,6 @@ use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Services\CompileJournal;
 use Chatom\Configuration\Internal\Services\JournalingConfigReader;
-use Chatom\Documents\Internal\LegacyNodeDefinition;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
@@ -39,34 +38,15 @@ function channelTypeFixture(array $values): ChannelTypeDefinition
     return compileDefinitionFixture(ChannelTypeDefinition::fromReader(...), $values);
 }
 
-/** A NodeDefinition from the array shape of LegacyRegistration::extension() (slug included). */
-function nodeDefinitionFixture(array $values): NodeDefinition
-{
-    return LegacyNodeDefinition::fromArray($values['slug'], $values)[0];
-}
-
 function channelTypesFixture(array $values): ChannelTypeRegistry
 {
     return ChannelTypeRegistry::withPresets(array_map(channelTypeFixture(...), $values));
 }
 
-/** The built-in nodes plus the given definitions (array shape of LegacyRegistration::extension(), keyed by slug). */
-function extensionsFixture(array $values): NodeRegistry
+/** @param  list<NodeDefinition>  $definitions */
+function extensionsFixture(array $definitions): NodeRegistry
 {
-    $nodes = [];
-    $payloads = [];
-    foreach (PluginGraphCompiler::coreNodes() as $core) {
-        $nodes[$core->slug] = $core;
-    }
-    foreach ($values as $slug => $value) {
-        [$nodes[$slug], $payload] = LegacyNodeDefinition::fromArray($slug, $value);
-
-        if ($payload !== null) {
-            $payloads[$slug] = $payload;
-        }
-    }
-
-    return new NodeRegistry($nodes, $payloads);
+    return (new NodeRegistry(array_column(PluginGraphCompiler::coreNodes(), null, 'slug')))->with(...$definitions);
 }
 
 function materializeSpaceFixture(Space $space): Space

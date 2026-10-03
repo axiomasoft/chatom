@@ -10,7 +10,6 @@ use Chatom\Attachments\Models\Attachment;
 use Chatom\Broadcasting\Internal\Services\RealtimePublisher;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
-use Chatom\ChatManager;
 use Chatom\Chatom;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
@@ -32,6 +31,7 @@ use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
+use Chatom\Testkit\DriverTesting;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\SchemaFixtures;
@@ -328,7 +328,7 @@ it('stamps space on broadcast payloads and never defaults an unknown discriminat
     $spy = new stdClass;
     $spy->channelCalls = [];
 
-    app(ChatManager::class)->extend('broadcast', 'scope-spy', static function () use ($spy): BroadcastDriver {
+    DriverTesting::register(app(), 'broadcast', 'scope-spy', static function () use ($spy): BroadcastDriver {
         return new class($spy) implements BroadcastDriver
         {
             public function __construct(private readonly stdClass $spy) {}

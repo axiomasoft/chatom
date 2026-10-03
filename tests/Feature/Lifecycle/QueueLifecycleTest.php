@@ -12,7 +12,7 @@ beforeEach(function (): void {
     $this->loadLaravelMigrations();
     expect(Schema::hasTable('jobs'))->toBeTrue();
     config(['queue.default' => 'database', 'queue.connections.database.connection' => 'testing']);
-    ChatomConfig::set('chatom.drivers.presence', 'array');
+    ChatomConfig::override(['chatom.drivers.presence' => 'array', 'chatom.plugins.disabled' => ['chatom.presence']]);
     RecordContextJob::$seen = [];
 });
 

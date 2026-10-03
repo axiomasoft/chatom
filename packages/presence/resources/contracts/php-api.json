@@ -2,6 +2,25 @@
     "schema": "chatom.php-api/1",
     "package": "presence",
     "types": {
+        "Chatom\\Presence\\PresencePlugin": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "implements": [
+                "Chatom\\Plugins\\Contracts\\Plugin"
+            ],
+            "constants": {
+                "ID": "'chatom.presence'"
+            },
+            "methods": {
+                "manifest": "manifest(): \\Chatom\\Plugins\\PluginManifest",
+                "register": "register(\\Chatom\\Plugins\\PluginRegistrar $registrar): void"
+            }
+        },
         "Chatom\\Presence\\PresenceServiceProvider": {
             "kind": "class",
             "layer": "spi",
@@ -12,7 +31,6 @@
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
             "methods": {
-                "boot": "boot(): void",
                 "register": "register(): void"
             }
         }

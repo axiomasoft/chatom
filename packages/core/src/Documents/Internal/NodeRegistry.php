@@ -23,13 +23,12 @@ final readonly class NodeRegistry
 {
     /**
      * @param  array<string, NodeDefinition>  $nodes
-     * @param  array<string, class-string<MessageNodePayload>>  $legacyPayloads  payload classes of LegacyBridge nodes (removed with the bridge in PLAN3.P08.5)
      */
-    public function __construct(private array $nodes = [], private array $legacyPayloads = []) {}
+    public function __construct(private array $nodes = []) {}
 
     public static function fromGraph(CompiledPluginGraph $graph): self
     {
-        return new self($graph->nodes, $graph->nodePayloads);
+        return new self($graph->nodes);
     }
 
     /** A registry that also knows `$definitions` (a definition of the same slug replaces the registered one). */
@@ -41,7 +40,7 @@ final readonly class NodeRegistry
             $nodes[$definition->slug] = $definition;
         }
 
-        return new self($nodes, $this->legacyPayloads);
+        return new self($nodes);
     }
 
     public function has(string $slug): bool
@@ -70,7 +69,7 @@ final readonly class NodeRegistry
     /** Whether the node validates a typed payload. */
     public function hasPayload(NodeDefinition $definition): bool
     {
-        return $definition->hasCodec() || isset($this->legacyPayloads[$definition->slug]);
+        return $definition->hasCodec();
     }
 
     /**
@@ -82,20 +81,7 @@ final readonly class NodeRegistry
      */
     public function decode(NodeDefinition $definition, array $data): ?MessageNodePayload
     {
-        if ($definition->codec !== null) {
-            return $this->codec($definition->codec)->decode($data);
-        }
-        $payload = $this->legacyPayloads[$definition->slug] ?? null;
-
-        if ($payload === null) {
-            return null;
-        }
-
-        try {
-            return $payload::fromArray($data);
-        } catch (Throwable $exception) {
-            throw new NodePayloadException('hydration_failed', message: $exception->getMessage());
-        }
+        return $definition->codec === null ? null : $this->codec($definition->codec)->decode($data);
     }
 
     /**

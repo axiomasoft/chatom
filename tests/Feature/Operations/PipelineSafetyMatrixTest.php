@@ -39,7 +39,6 @@ use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Pins\Internal\Services\PinService;
-use Chatom\Plugins\LegacyRegistration;
 use Chatom\Reactions\Internal\Services\ReactionService;
 use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Chatom\Realtime\Contracts\BroadcastDriver;
@@ -47,11 +46,13 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Internal\Services\RecordingSignalRecorder;
+use Chatom\Testkit\DriverTesting;
 use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
+use Chatom\Testkit\PipelineTesting;
 use Chatom\Testkit\SchemaFixtures;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
@@ -130,7 +131,7 @@ function matrixContribute(string $id, Phase $phase, string $handler, Effects $ef
         $stage = $stage->after($after);
     }
 
-    LegacyRegistration::stage(app(), $stage);
+    PipelineTesting::stage(app(), $stage);
     ChatomConfig::override([]);
 }
 
@@ -369,7 +370,7 @@ it('M12 reauthorizes a sender after a concurrent membership removal holds the ch
 it('M13 sends agents through the same authorization stages and records agent origin', function (): void {
     require_once dirname(__DIR__, 3).'/packages/core/tests/Fixtures/AgentSenderTest.php';
     CaptureAgentOrigin::$observed = [];
-    LegacyRegistration::stage(app(), StageDefinition::make('test.capture-origin')->for('message.send')->in(Phase::AfterCommit)->after('core.dispatch-events')->handledBy(CaptureAgentOrigin::class));
+    PipelineTesting::stage(app(), StageDefinition::make('test.capture-origin')->for('message.send')->in(Phase::AfterCommit)->after('core.dispatch-events')->handledBy(CaptureAgentOrigin::class));
     ChatomConfig::override(['chatom.actors.providers' => [PipelineBotProvider::class], 'chatom.drivers.broadcast' => 'null']);
     $agentId = 'a8d31cf3-68af-4f8d-8710-fc56aa968b8d';
     $outsiderId = 'b8d31cf3-68af-4f8d-8710-fc56aa968b8d';
@@ -387,7 +388,7 @@ it('M14 rolls each real operation back when its Project stage refuses', function
     $invoke = matrixOperationFixture($operation->id);
     MatrixRealRefuseStage::$before = matrixSnapshot();
     MatrixRealRefuseStage::$observedWrite = false;
-    LegacyRegistration::stage(app(), StageDefinition::make('test.refuse-real')->for($operation->id)->in(Phase::Project)->effects(Effects::Db)->handledBy(MatrixRealRefuseStage::class));
+    PipelineTesting::stage(app(), StageDefinition::make('test.refuse-real')->for($operation->id)->in(Phase::Project)->effects(Effects::Db)->handledBy(MatrixRealRefuseStage::class));
     ChatomConfig::override([]);
 
     if ($operation->id === 'node.act') {
@@ -586,7 +587,7 @@ function matrixTransportSpy(?int $baseline = null): stdClass
     $spy->broadcasts = [];
     $spy->pushes = [];
     $manager = app(ChatManager::class);
-    $manager->extend('broadcast', 'matrix', static fn (): BroadcastDriver => new class($spy, $baseline) implements BroadcastDriver
+    DriverTesting::register(app(), 'broadcast', 'matrix', static fn (): BroadcastDriver => new class($spy, $baseline) implements BroadcastDriver
     {
         public function __construct(private readonly stdClass $spy, private readonly ?int $baseline) {}
 
@@ -605,7 +606,7 @@ function matrixTransportSpy(?int $baseline = null): stdClass
 
         public function toPresence(string $channelId, string $event, array $payload): void {}
     });
-    $manager->extend('push', 'matrix', static fn (): PushDriver => new class($spy) implements PushDriver
+    DriverTesting::register(app(), 'push', 'matrix', static fn (): PushDriver => new class($spy) implements PushDriver
     {
         public function __construct(private readonly stdClass $spy) {}
 

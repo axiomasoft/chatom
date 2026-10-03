@@ -14,10 +14,10 @@ use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
-use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Chatom\Testkit\PipelineTesting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -91,7 +91,7 @@ it('does not install OperationContext on the container during a send', function 
 it('keeps each context and persisted fact separate when a stage sends a nested message', function (): void {
     NestedSendStage::$observed = [];
     NestedSendStage::$inside = false;
-    LegacyRegistration::stage(app(), StageDefinition::make('test.nested-send')->for('message.send')
+    PipelineTesting::stage(app(), StageDefinition::make('test.nested-send')->for('message.send')
         ->in(Phase::Project)->effects(Effects::Db)->handledBy(NestedSendStage::class));
     ChatomConfig::override([]);
     $sender = opctx2Actor();

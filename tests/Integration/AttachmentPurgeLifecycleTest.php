@@ -6,11 +6,11 @@ use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Channels\Models\Channel;
-use Chatom\ChatManager;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Storage\Contracts\StorageDriver;
+use Chatom\Testkit\DriverTesting;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
@@ -62,7 +62,7 @@ it('retains the message and attachment reference until blob deletion succeeds', 
             return $url;
         }
     };
-    app(ChatManager::class)->extend('storage', 'purge-retry', fn () => $driver);
+    DriverTesting::register(app(), 'storage', 'purge-retry', fn () => $driver);
     $message = purgeMessageWithAttachment('purge-retry');
 
     expect(fn () => app(MessageService::class)->purge($message))
@@ -98,7 +98,7 @@ it('waits for pending delivery but lets suppressed delivery release the blob', f
             return $url;
         }
     };
-    app(ChatManager::class)->extend('storage', 'purge-delivery', fn () => $driver);
+    DriverTesting::register(app(), 'storage', 'purge-delivery', fn () => $driver);
     $message = purgeMessageWithAttachment('purge-delivery');
     $endpoint = WebhookEndpoint::query()->create([
         'space' => 'default',

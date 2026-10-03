@@ -3026,7 +3026,6 @@ Methods:
 
 - `__construct(\Chatom\Configuration\Data\DriverSettings $drivers, \Illuminate\Contracts\Container\Container $container)`
 - `broadcastDriver(?string $name = null): \Chatom\Realtime\Contracts\BroadcastDriver`
-- `extend(string $type, string $name, \Closure $factory): \static`
 - `presenceStore(?string $name = null): \Chatom\Realtime\Contracts\PresenceStore`
 - `pushDriver(?string $name = null): \Chatom\Notifications\Contracts\PushDriver`
 - `searchDriver(?string $name = null): \Chatom\Messages\Contracts\SearchDriver`
@@ -3096,14 +3095,13 @@ Properties:
 - `readonly array $connections`
 - `readonly string $defaultConnection`
 - `readonly string $environment`
-- `readonly array $providedFeatures`
 - `readonly array $stages`
 - `readonly array $unsafePipelineReplacements`
 - `readonly ?string $userModelFallback`
 
 Methods:
 
-- `__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $providedFeatures = [], array $stages = [], array $unsafePipelineReplacements = [], array $connectionIdentities = [], array $connectionPrefixes = [])`
+- `__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $stages = [], array $unsafePipelineReplacements = [], array $connectionIdentities = [], array $connectionPrefixes = [])`
 - `isProduction(): bool`
 - `toArray(): array`
 
@@ -3844,33 +3842,6 @@ Methods:
 - `dispatch(\Chatom\Outbox\Enums\OutboxEvent $event, array $payload, ?string $space = null): void`
 - `stage(\Chatom\Spaces\Space $space, string $event, string $eventId, array $payload, ?string $topic = null): \Chatom\Outbox\Data\OutboxStageResult`
 
-### `Chatom\Plugins\LegacyRegistration` <Badge text="since 1.0" />
-
-final class
-
-Methods:
-
-- `static capabilityEvaluator(\Illuminate\Contracts\Foundation\Application $app, \Chatom\Capabilities\Enums\Capability $capability, string $class): void`
-- `static channelType(\Illuminate\Contracts\Foundation\Application $app, string $key, array $definition): void`
-- `static configSections(\Illuminate\Contracts\Foundation\Application $app, string ...$sections): void`
-- `static defaultDriver(\Illuminate\Contracts\Foundation\Application $app, string $type, string $name, string $coreFallback): void`
-- `static doctorSlice(\Illuminate\Contracts\Foundation\Application $app, string $contributor): void`
-- `static extension(\Illuminate\Contracts\Foundation\Application $app, string $slug, array $definition): void`
-- `static messageContribution(\Illuminate\Contracts\Foundation\Application $app, string $contributor): void`
-- `static messageContributions(\Illuminate\Contracts\Foundation\Application $app): array`
-- `static outboxConsumer(\Illuminate\Contracts\Foundation\Application $app, string $contributor): void`
-- `static provideFeature(\Illuminate\Contracts\Foundation\Application $app, string $feature): void`
-- `static pruner(\Illuminate\Contracts\Foundation\Application $app, string $contributor): void`
-- `static purgeMember(\Illuminate\Contracts\Foundation\Application $app, string $contributor): void`
-- `static purgeMembers(\Illuminate\Contracts\Foundation\Application $app): array`
-- `static schemaComponent(\Illuminate\Contracts\Foundation\Application $app, string $class): void`
-- `static schemaComponents(\Illuminate\Contracts\Foundation\Application $app): array`
-- `static space(\Illuminate\Contracts\Foundation\Application $app, string $provider): void`
-- `static spaceEntity(\Illuminate\Contracts\Foundation\Application $app, string $key, string $suffix, string $model): void`
-- `static spaceModels(\Illuminate\Contracts\Foundation\Application $app, array $values): void`
-- `static stage(\Illuminate\Contracts\Foundation\Application $app, \Chatom\Operations\Pipeline\StageDefinition $stage): void`
-- `static telemetryLabelValues(\Illuminate\Contracts\Foundation\Application $app, string $key, array $values): void`
-
 ### `Chatom\Plugins\PluginManifest` <Badge text="since 1.0" />
 
 final readonly class
@@ -4441,6 +4412,22 @@ Enum cases:
 
 ## axiomasoft/chatom-broadcasting — Extension SPI (call)
 
+### `Chatom\Broadcasting\BroadcastingPlugin` <Badge text="since 1.0" />
+
+final class
+
+Implements `Chatom\Plugins\Contracts\Plugin`.
+
+Constants:
+
+- `const ID = 'chatom.broadcasting'`
+
+Methods:
+
+- `manifest(): \Chatom\Plugins\PluginManifest`
+- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
+- `static stages(): array`
+
 ### `Chatom\Broadcasting\BroadcastingServiceProvider` <Badge text="since 1.0" />
 
 final class
@@ -4450,7 +4437,6 @@ Extends `Illuminate\Support\ServiceProvider`.
 Methods:
 
 - `register(): void`
-- `static stages(): array`
 
 ## axiomasoft/chatom-forum — Application API
 
@@ -4618,6 +4604,21 @@ Methods:
 
 ## axiomasoft/chatom-presence — Extension SPI (call)
 
+### `Chatom\Presence\PresencePlugin` <Badge text="since 1.0" />
+
+final class
+
+Implements `Chatom\Plugins\Contracts\Plugin`.
+
+Constants:
+
+- `const ID = 'chatom.presence'`
+
+Methods:
+
+- `manifest(): \Chatom\Plugins\PluginManifest`
+- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
+
 ### `Chatom\Presence\PresenceServiceProvider` <Badge text="since 1.0" />
 
 final class
@@ -4626,10 +4627,24 @@ Extends `Illuminate\Support\ServiceProvider`.
 
 Methods:
 
-- `boot(): void`
 - `register(): void`
 
 ## axiomasoft/chatom-search — Extension SPI (call)
+
+### `Chatom\Search\SearchPlugin` <Badge text="since 1.0" />
+
+final class
+
+Implements `Chatom\Plugins\Contracts\Plugin`.
+
+Constants:
+
+- `const ID = 'chatom.search'`
+
+Methods:
+
+- `manifest(): \Chatom\Plugins\PluginManifest`
+- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
 
 ### `Chatom\Search\SearchServiceProvider` <Badge text="since 1.0" />
 
@@ -4639,7 +4654,6 @@ Extends `Illuminate\Support\ServiceProvider`.
 
 Methods:
 
-- `boot(): void`
 - `register(): void`
 
 ## axiomasoft/chatom-voice-message — Application API
@@ -4739,6 +4753,22 @@ Methods:
 - `register(): void`
 
 ## axiomasoft/chatom-webhooks — Extension SPI (call)
+
+### `Chatom\Webhooks\WebhooksPlugin` <Badge text="since 1.0" />
+
+final class
+
+Implements `Chatom\Plugins\Contracts\Plugin`.
+
+Constants:
+
+- `const CONFIG_SECTIONS = ['Chatom\Webhooks\Internal\Sections\WebhooksSection', 'Chatom\Webhooks\Internal\Sections\WebhookStorageSection']`
+- `const ID = 'chatom.webhooks'`
+
+Methods:
+
+- `manifest(): \Chatom\Plugins\PluginManifest`
+- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
 
 ### `Chatom\Webhooks\WebhooksServiceProvider` <Badge text="since 1.0" />
 

@@ -22,9 +22,9 @@ use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
-use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
+use Chatom\Testkit\PipelineTesting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -168,7 +168,7 @@ function openTopic(string|int $actorId, string $title, string $body = 'first pos
  */
 function appendForumSendPipe(string $pipe): void
 {
-    LegacyRegistration::stage(app(), StageDefinition::make('test.forum-failure')->for('message.send')->in(Phase::Record)
+    PipelineTesting::stage(app(), StageDefinition::make('test.forum-failure')->for('message.send')->in(Phase::Record)
         ->effects(Effects::Db)->after('core.record-outbox')->handledBy($pipe));
     ChatomConfig::override([]);
 }

@@ -12,8 +12,7 @@ use Chatom\Realtime\Contracts\PresenceStore;
 use Illuminate\Contracts\Container\Container;
 
 /**
- * Builds a plugin driver by name (registered with PluginRegistrar::driver()); replaces ChatManager::extend() closures
- * so the plugin graph stays cacheable.
+ * Builds a plugin driver by name (registered with PluginRegistrar::driver()) so the plugin graph stays cacheable.
  */
 #[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 interface DriverFactory

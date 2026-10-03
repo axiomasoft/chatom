@@ -12,7 +12,6 @@ use Chatom\Attachments\Models\Attachment;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
 use Chatom\Channels\Models\Channel;
-use Chatom\ChatManager;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Internal\NodeRegistry;
@@ -24,6 +23,7 @@ use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Storage\Contracts\StorageDriver;
+use Chatom\Testkit\DriverTesting;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Request;
@@ -585,7 +585,7 @@ it('retains an unfinished row when blob deletion fails and retries it later', fu
             return $url;
         }
     };
-    app(ChatManager::class)->extend('storage', 'retry-cleanup', fn () => $driver);
+    DriverTesting::register(app(), 'storage', 'retry-cleanup', fn () => $driver);
 
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
     $row = Attachment::query()->create([

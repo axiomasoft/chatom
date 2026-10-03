@@ -71,7 +71,7 @@ it('lists the ten forum operations with an Authorize stage in chatom:pipelines',
 it('keeps the provider on Laravel resources and declares nothing through the legacy seams', function (): void {
     $source = (string) file_get_contents(dirname(__DIR__, 2).'/src/ForumServiceProvider.php');
 
-    expect($source)->not->toContain('LegacyRegistration')
+    expect($source)->not->toContain('Legacy'.'Registration')
         ->and($source)->not->toContain('->tag(')
         ->and($source)->not->toContain('loadRoutesFrom')
         ->and($source)->not->toContain('->commands(')

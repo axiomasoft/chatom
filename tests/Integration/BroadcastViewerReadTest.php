@@ -15,6 +15,7 @@ use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
 use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Testkit\DriverTesting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**
@@ -115,7 +116,7 @@ function registerViewerSpy(): stdClass
     /** @var ChatManager $manager */
     $manager = app(ChatManager::class);
 
-    $manager->extend('broadcast', 'spy', static function () use ($spy): BroadcastDriver {
+    DriverTesting::register(app(), 'broadcast', 'spy', static function () use ($spy): BroadcastDriver {
         return new class($spy) implements BroadcastDriver
         {
             public function __construct(private readonly stdClass $spy) {}

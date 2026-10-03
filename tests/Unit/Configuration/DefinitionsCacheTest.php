@@ -47,7 +47,7 @@ it('adds schema component inputs to the fingerprint and rejects the delivered ca
     $base = DefinitionsCache::fingerprint($roots, [stdClass::class], p051CacheContext());
     $withSchema = DefinitionsCache::fingerprint($roots, [stdClass::class], p051CacheContext(), [['id' => 'fixture', 'sources' => ['A' => 'h1']]]);
 
-    expect(DefinitionsCache::FORMAT)->toBe(5)
+    expect(DefinitionsCache::FORMAT)->toBe(6)
         ->and($withSchema)->not->toBe($base)
         ->and(DefinitionsCache::fingerprint($roots, [stdClass::class], p051CacheContext(), [['id' => 'fixture', 'sources' => ['A' => 'h2']]]))->not->toBe($withSchema)
         ->and(DefinitionsCache::fingerprint($roots, [stdClass::class], p051CacheContext(), []))->toBe($base);

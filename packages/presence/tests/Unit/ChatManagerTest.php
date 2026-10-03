@@ -13,6 +13,7 @@ use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Realtime\Internal\Drivers\ArrayPresenceStore;
 use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
 use Chatom\Storage\Internal\Drivers\NullStorageDriver;
+use Chatom\Testkit\DriverTesting;
 
 function makeChatManager(): ChatManager
 {
@@ -60,37 +61,13 @@ it('caches each type+name pair independently', function (): void {
         ->and($array)->not->toBe($cache);
 });
 
-it('registers and resolves a custom driver via extend', function (): void {
+it('registers and resolves a custom driver through a plugin', function (): void {
     $manager = makeChatManager();
     $custom = new NullBroadcastDriver;
 
-    $manager->extend('broadcast', 'spy', static fn (): BroadcastDriver => $custom);
+    DriverTesting::register(app(), 'broadcast', 'spy', static fn (): BroadcastDriver => $custom);
 
     expect($manager->broadcastDriver('spy'))->toBe($custom);
-});
-
-it('returns itself from extend for fluent chaining', function (): void {
-    $manager = makeChatManager();
-
-    expect($manager->extend('broadcast', 'spy', static fn (): BroadcastDriver => new NullBroadcastDriver))
-        ->toBe($manager);
-});
-
-it('re-registering the same name clears the cached instance and rebuilds it', function (): void {
-    $manager = makeChatManager();
-
-    $first = new NullBroadcastDriver;
-    $second = new NullBroadcastDriver;
-
-    $manager->extend('broadcast', 'spy', static fn (): BroadcastDriver => $first);
-    $resolvedFirst = $manager->broadcastDriver('spy');
-
-    $manager->extend('broadcast', 'spy', static fn (): BroadcastDriver => $second);
-    $resolvedSecond = $manager->broadcastDriver('spy');
-
-    expect($resolvedFirst)->toBe($first)
-        ->and($resolvedSecond)->toBe($second)
-        ->and($resolvedSecond)->not->toBe($resolvedFirst);
 });
 
 it('fails fast when an unknown driver name is requested', function (): void {
@@ -100,10 +77,6 @@ it('fails fast when an unknown driver name is requested', function (): void {
 it('fails fast for an unknown storage driver name', function (): void {
     makeChatManager()->storageDriver('s3-glacier');
 })->throws(InvalidArgumentException::class, 'Chatom [storage] driver [s3-glacier] is not registered');
-
-it('rejects an unknown type in extend', function (): void {
-    makeChatManager()->extend('telemetry', 'spy', static fn (): object => new stdClass);
-})->throws(InvalidArgumentException::class, 'Unknown chatom driver type [telemetry]');
 
 it('resolves the configured driver name when none is passed explicitly', function (): void {
     ChatomConfig::set('chatom.drivers.broadcast', 'null');
@@ -117,10 +90,10 @@ it('prefers an explicit name over the configured driver', function (): void {
     expect(app(ChatManager::class)->presenceStore('cache'))->toBeInstanceOf(CachePresenceStore::class);
 });
 
-it('falls back to the configured presence store when no name is passed', function (): void {
+it('uses the companion default while the host keeps the core fallback', function (): void {
     ChatomConfig::set('chatom.drivers.presence', 'array');
 
-    expect(makeChatManager()->presenceStore())->toBeInstanceOf(ArrayPresenceStore::class);
+    expect(makeChatManager()->presenceStore())->toBeInstanceOf(CachePresenceStore::class);
 });
 
 it('fails fast when the configured driver name is not registered', function (): void {

@@ -21,7 +21,7 @@ chatom's architecture is layered, and the layering is meant to be a checkable ru
 
 Knowledge flows strictly downward through this list. The host application sits outside the pyramid as a *supplier* of contract implementations, not as a layer of it.
 
-The forum → attachments edge is the manifest `requires` of `chatom.forum` and is accepted by the [plugin dependency rule](./core-boundary#plugin-dependency-edges) (D04). All internal Composer edges use `self.version`. Core outbox owns intent and generic fanout; webhooks and broadcasting own delivery mechanisms. Contributions use the plugin SPI ([Plugins](../advanced/plugins)); not yet moved companions use `LegacyRegistration` and the [removal-owner inventory](./core-boundary#временные-швы), never a direct companion write to core configuration.
+The forum → attachments edge is the manifest `requires` of `chatom.forum` and is accepted by the [plugin dependency rule](./core-boundary#plugin-dependency-edges) (D04). All internal Composer edges use `self.version`. Core outbox owns intent and generic fanout; webhooks and broadcasting own delivery mechanisms. Contributions use the plugin SPI ([Plugins](../advanced/plugins)); companions never write directly to core configuration.
 
 ## The invariants
 
@@ -43,7 +43,7 @@ Every legitimate way a feature package reaches into the core is one of these; an
 
 | Mechanism | How it's declared | Example |
 | --- | --- | --- |
-| **Manager / driver** (the five driver axes: broadcast, storage, push, search, presence) | `ChatManager`: `chatom.drivers.{type}` name resolves to a factory; extendable at runtime via `ChatManager::extend()`; fails fast on an unknown name | `Contracts\Drivers\{BroadcastDriver,PushDriver,SearchDriver,StorageDriver}`, `Contracts\Presence\PresenceStore` |
+| **Manager / driver** (the five driver axes: broadcast, storage, push, search, presence) | `ChatManager`: `chatom.drivers.{type}` name resolves to a factory; declared via `PluginRegistrar::driver()`; fails fast on an unknown name | `Contracts\Drivers\{BroadcastDriver,PushDriver,SearchDriver,StorageDriver}`, `Contracts\Presence\PresenceStore` |
 | **Space provider** | An abstract `ChatSpaceProvider` base class listed by fully-qualified class name in `chatom.spaces[]` (config-cache safe) | A forum space provider extending `ChatSpaceProvider` |
 | **Node registry** (document nodes) | `PluginRegistrar::node(NodeDefinition)` in a plugin; the compiled plugin graph feeds the `NodeRegistry`; each node names a codec, an upgrade chain and, when interactive, a handler | The built-in link card; poll and voice-message packages contribute their own node types |
 | **Config-swappable FQCN** | A contract plus a `chatom.<key>` config value naming the implementing class, with a default | `ActorProvider` (`chatom.actors.providers`), driver selection (`chatom.drivers`) |

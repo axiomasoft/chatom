@@ -2,6 +2,26 @@
     "schema": "chatom.php-api/1",
     "package": "broadcasting",
     "types": {
+        "Chatom\\Broadcasting\\BroadcastingPlugin": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "implements": [
+                "Chatom\\Plugins\\Contracts\\Plugin"
+            ],
+            "constants": {
+                "ID": "'chatom.broadcasting'"
+            },
+            "methods": {
+                "manifest": "manifest(): \\Chatom\\Plugins\\PluginManifest",
+                "register": "register(\\Chatom\\Plugins\\PluginRegistrar $registrar): void",
+                "stages": "static stages(): array"
+            }
+        },
         "Chatom\\Broadcasting\\BroadcastingServiceProvider": {
             "kind": "class",
             "layer": "spi",
@@ -12,8 +32,7 @@
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
             "methods": {
-                "register": "register(): void",
-                "stages": "static stages(): array"
+                "register": "register(): void"
             }
         }
     },

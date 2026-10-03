@@ -125,8 +125,7 @@ Run it with `Chatom\Operations\Contracts\Operations::run($operation, $space, $ac
 $registrar->driver('push', 'acme', AcmePushFactory::class, default: true);
 ```
 
-A `Chatom\Storage\Contracts\DriverFactory` builds the driver by name. Plugin drivers resolve before
-`ChatManager::extend()` closures of the same name; the names of the core built-in drivers (`null`, and `array` for
+A `Chatom\Storage\Contracts\DriverFactory` builds the driver by name. Plugin drivers resolve from the compiled graph; the names of the core built-in drivers (`null`, and `array` for
 presence) are reserved. `default: true` selects the driver only while the host
 keeps the core fallback of `chatom.drivers.<type>`.
 
@@ -242,7 +241,7 @@ change is part of the graph key, so cached definitions are recompiled, not serve
 
 The compiler orders enabled plugins topologically over `requires` and present `optional` edges, ties broken by id, and
 merges their contributions in that order. Its key covers the registered classes and a hash of each plugin class file,
-the disabled ids, the LegacyBridge declarations and the version of every installed Composer package; `chatom:optimize`
+the disabled ids and the version of every installed Composer package; `chatom:optimize`
 stores the graph with the definitions, and a matching key loads it without instantiating a plugin. A changed key
 recompiles the graph. Run `chatom:optimize` after editing other files a plugin's `register()` depends on.
 
@@ -275,6 +274,6 @@ each line starts with its code and names the plugin ids involved. A malformed cl
 
 ## Companions not yet moved to a plugin
 
-`Chatom\Plugins\LegacyRegistration` remains as a temporary bridge until the remaining first-party companions (webhooks, broadcasting, presence, search) move to plugins; attachments, voice-message, poll and forum already have.
+All eight first-party companions register through `Plugins::add()`: attachments, voice-message, poll, forum, webhooks, broadcasting, presence and search. Drivers use `DriverFactory` class names; each companion declares its routes and commands through the registrar. Tests can add stages with `Chatom\Testkit\PipelineTesting::stage($app, $stage)`.
 Its declarations become pseudo-plugins `legacy.<sha8(class)>` of the same graph, so duplicates between a legacy
 companion and a plugin fail the same way. See [Core boundary](../architecture/core-boundary#временные-швы).

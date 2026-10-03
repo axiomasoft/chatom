@@ -16,12 +16,12 @@ use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Pipeline\OperationSnapshot;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
-use Chatom\Plugins\LegacyRegistration;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
 use Chatom\Telemetry\Internal\NullSignalRecorder;
 use Chatom\Telemetry\Internal\Services\RecordingSignalRecorder;
 use Chatom\Telemetry\Signals;
+use Chatom\Testkit\PipelineTesting;
 use Chatom\Webhooks\Internal\Services\WebhookDeliveryAttempt;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
@@ -135,7 +135,7 @@ it('records send created with closed labels and a correlation trace', function (
 });
 
 it('records rejected when a stage refuses send and keeps cardinality bounded', function (): void {
-    LegacyRegistration::stage(app(), StageDefinition::make('test.reject-send')->for('message.send')->in(Phase::Validate)->handledBy(SignalRejectSendStage::class));
+    PipelineTesting::stage(app(), StageDefinition::make('test.reject-send')->for('message.send')->in(Phase::Validate)->handledBy(SignalRejectSendStage::class));
     ChatomConfig::override([]);
     $recorder = bindSignalRecorder();
 

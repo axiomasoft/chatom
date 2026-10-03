@@ -338,11 +338,11 @@ chatom is headless: it never registers the broadcast auth callbacks. Authorize `
 Because the default driver is `null`, the domain runs end-to-end without any gateway and broadcasts are silently dropped — tests never need a running socket server. To assert that a fan-out happened, register a custom driver that records calls:
 
 ```php
-app(ChatManager::class)->extend('broadcast', 'spy', fn () => $spy = new SpyBroadcastDriver);
-config()->set('chatom.drivers.broadcast', 'spy');
+Chatom\Testkit\DriverTesting::register(app(), 'broadcast', 'spy', fn () => $spy = new SpyBroadcastDriver);
+Chatom\Configuration\Testing\ChatomConfig::set('chatom.drivers.broadcast', 'spy');
 ```
 
-See the [drivers reference](/reference/drivers) for the full `ChatManager::extend()` contract and per-space driver overrides.
+See the [drivers reference](/reference/drivers) for the full `DriverFactory` contract and per-space driver overrides.
 
 ## Related
 

@@ -98,23 +98,24 @@ final readonly class MeilisearchSearchDriver implements SearchDriver
 }
 ```
 
-### Register it with the ChatManager
+### Register it in a plugin
 
-Register the driver under its type and name from a service provider's `boot()`, then
-point config (or a space override) at the name:
+Declare a factory in the plugin's namespace and register it with `PluginRegistrar::driver()`. Register the plugin through `Plugins::add()` from the provider's `register()` method (see [Plugins](./plugins)).
 
 ```php
-use Chatom\ChatManager;
+use Chatom\Storage\Contracts\DriverFactory;
 use Illuminate\Contracts\Container\Container;
 
-public function boot(): void
+final class MeilisearchDriverFactory implements DriverFactory
 {
-    $this->app->make(ChatManager::class)->extend(
-        type: 'search',
-        name: 'meilisearch',
-        factory: static fn (Container $app): SearchDriver => $app->make(\App\Chat\Search\MeilisearchSearchDriver::class),
-    );
+    public function make(Container $container, string $name): object
+    {
+        return $container->make(MeilisearchSearchDriver::class);
+    }
 }
+
+// Inside Plugin::register(PluginRegistrar $registrar):
+$registrar->driver('search', 'meilisearch', MeilisearchDriverFactory::class);
 ```
 
 ```php
@@ -124,14 +125,12 @@ public function boot(): void
 ],
 ```
 
-`extend()` accepts the types `broadcast | storage | push | search | presence`. It
-overrides any built-in of the same name and clears the cached instance so the next
-resolution rebuilds it.
+`driver()` accepts the types `broadcast | storage | push | search | presence`. The graph compiler rejects duplicate names and collisions with core built-ins. Each factory result must implement the matching driver contract.
 
 ::: warning Config means what it says
 Resolving an unknown or unregistered driver name **fails fast** with a clear
 `InvalidArgumentException` (it names the available drivers) rather than silently falling
-back. If you set `chatom.drivers.search = 'meilisearch'` but never called `extend()`,
+back. If you set `chatom.drivers.search = 'meilisearch'` but never registered the factory,
 the first search throws — register the driver first.
 :::
 
@@ -329,7 +328,7 @@ For your own stages, drivers, resolvers and id strategies, mirror the package's 
 - **Stages** — unit-test the `OperationContext` and declared phase/effects; verify that a rejection rolls back the expected rows and never publishes an external effect.
 - **Drivers** — unit-test the contract methods directly; in feature tests keep the
   defaults on **Null drivers** so no real transport is hit. Register a fake via
-  `ChatManager::extend()` when you need to assert fan-out.
+  `Chatom\Testkit\DriverTesting::register()` when you need to assert fan-out.
 - **Id strategies** — feature-test under each configured strategy; type mismatches
   (e.g. writing a string id into a bigint column) are exactly the class of bug a
   single-strategy test misses.

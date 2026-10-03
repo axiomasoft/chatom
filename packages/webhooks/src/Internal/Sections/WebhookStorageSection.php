@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 
 final class WebhookStorageSection implements ConfigSection
 {
-    /** Built-in models; the package registers them into chatom.models before compilation. */
+    /** Built-in models; the plugin contributes them as space entities during compilation. */
     public const array MODEL_DEFAULTS = ['webhook_endpoint' => WebhookEndpoint::class, 'webhook_delivery' => WebhookDelivery::class];
 
     public function key(): string

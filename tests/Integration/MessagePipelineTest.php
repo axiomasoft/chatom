@@ -37,9 +37,9 @@ use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
-use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Testkit\PipelineTesting;
 use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -380,7 +380,7 @@ it('parses @-mentions from the body into the command, merging caller mentions', 
 // ---------------------------------------------------------------------------
 
 it('rejects the send when a contributed validation stage refuses it', function (): void {
-    LegacyRegistration::stage(app(), StageDefinition::make('test.reject-send')->for('message.send')->in(Phase::Validate)->handledBy(RejectSendStage::class));
+    PipelineTesting::stage(app(), StageDefinition::make('test.reject-send')->for('message.send')->in(Phase::Validate)->handledBy(RejectSendStage::class));
     ChatomConfig::override([]);
 
     $sender = messageSender();
@@ -497,8 +497,8 @@ it('edits a message body, stamps edited_at and fires MessageEdited', function ()
 });
 
 it('publishes the edit projection only after Project contributions finish', function (): void {
-    LegacyRegistration::stage(app(), StageDefinition::make('test.project-edit')->for('message.edit')->in(Phase::Project)->effects(Effects::Db)->handledBy(ProjectEditStage::class));
-    LegacyRegistration::stage(app(), StageDefinition::make('test.observe-edit')->for('message.edit')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(ObserveEditStage::class));
+    PipelineTesting::stage(app(), StageDefinition::make('test.project-edit')->for('message.edit')->in(Phase::Project)->effects(Effects::Db)->handledBy(ProjectEditStage::class));
+    PipelineTesting::stage(app(), StageDefinition::make('test.observe-edit')->for('message.edit')->in(Phase::AfterCommit)->effects(Effects::None)->handledBy(ObserveEditStage::class));
     ChatomConfig::override([]);
     ProjectEditStage::$sawEarlyProjection = false;
     ObserveEditStage::$extraData = null;

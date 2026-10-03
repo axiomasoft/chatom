@@ -19,14 +19,15 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
-use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Exceptions\SharedStorageException;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use Chatom\Spaces\Space;
+use Chatom\Testkit\Internal\Plugins\FixturePlugins;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
+use Chatom\Testkit\PipelineTesting;
 use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -66,7 +67,9 @@ function opctxActor(string $id = 'a11c0110-c001-4000-8000-000000000001'): Actor
 function opctxRegister(Space $space): void
 {
     RegOperationSpaceProvider::$definition = $space;
-    LegacyRegistration::space(app(), RegOperationSpaceProvider::class);
+    $provider = RegOperationSpaceProvider::class;
+    $namespace = FixturePlugins::namespaceOf($provider);
+    FixturePlugins::add(app(), $namespace, [['space', [$provider]]]);
     ChatomConfig::override([]);
 }
 
@@ -133,7 +136,7 @@ it('REG-CH-001: nested send keeps an independent operation context', function ()
 it('REG-CH-004: replacing the mandatory persist stage is rejected before the command', function (): void {
     $sender = opctxActor('a11c0110-c004-4000-8000-000000000004');
     $channel = opctxChannel($sender);
-    LegacyRegistration::stage(app(), StageDefinition::make('core.persist-message')->for('message.send')
+    PipelineTesting::stage(app(), StageDefinition::make('core.persist-message')->for('message.send')
         ->in(Phase::Persist)->effects(Effects::Db)->handledBy(RegCh004RecordingPipe::class));
     ChatomConfig::override([]);
 

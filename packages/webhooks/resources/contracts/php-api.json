@@ -2,6 +2,26 @@
     "schema": "chatom.php-api/1",
     "package": "webhooks",
     "types": {
+        "Chatom\\Webhooks\\WebhooksPlugin": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "implements": [
+                "Chatom\\Plugins\\Contracts\\Plugin"
+            ],
+            "constants": {
+                "CONFIG_SECTIONS": "['Chatom\\Webhooks\\Internal\\Sections\\WebhooksSection', 'Chatom\\Webhooks\\Internal\\Sections\\WebhookStorageSection']",
+                "ID": "'chatom.webhooks'"
+            },
+            "methods": {
+                "manifest": "manifest(): \\Chatom\\Plugins\\PluginManifest",
+                "register": "register(\\Chatom\\Plugins\\PluginRegistrar $registrar): void"
+            }
+        },
         "Chatom\\Webhooks\\WebhooksServiceProvider": {
             "kind": "class",
             "layer": "spi",

@@ -39,7 +39,7 @@ There are exactly **five driver types**, each tied to one contract:
 You resolve a driver through the manager. Pass `null` (or omit the argument) to use the configured default; pass a name to force a specific driver:
 
 ```php
-use Chatom\ChatManager;
+use Chatom\Storage\Contracts\DriverFactory;
 
 $manager = app(ChatManager::class);
 
@@ -257,16 +257,10 @@ See [Configuration](/guide/configuration) for the full config reference.
 
 ## Registering a custom driver
 
-Register your own transport with `ChatManager::extend(string $type, string $name, Closure $factory)`. The factory receives the container and returns an instance of the contract for that `$type`. A custom driver **overrides any built-in of the same name** and clears its cached instance, so the next resolution rebuilds it. `extend()` returns the manager (chainable).
+Declare a `DriverFactory` class in a plugin's `register()` method, then register that plugin from the service provider's `register()` with `Plugins::add()`. The factory receives the container and requested driver name and returns the matching driver contract. Core checks contribution keys and namespaces when it compiles the graph.
 
 ```php
-public function extend(string $type, string $name, Closure $factory): static;
-```
-
-Wire it up in a service provider's `boot()`, *after* `ChatManager` is bound (it's a singleton, so resolving it gives the shared registry):
-
-```php
-use Chatom\ChatManager;
+use Chatom\Storage\Contracts\DriverFactory;
 use Chatom\Notifications\Contracts\PushDriver;
 use Chatom\Notifications\Data\PushNotificationData;
 use Illuminate\Contracts\Container\Container;
@@ -288,14 +282,16 @@ final class FcmPushDriver implements PushDriver
     }
 }
 
-// AppServiceProvider::boot()
-$this->app->make(ChatManager::class)->extend(
-    type: 'push',
-    name: 'fcm',
-    factory: static fn (Container $container): PushDriver => new FcmPushDriver(
-        client: $container->make(FcmClient::class),
-    ),
-);
+final class FcmDriverFactory implements DriverFactory
+{
+    public function make(Container $container, string $name): object
+    {
+        return new FcmPushDriver(client: $container->make(FcmClient::class));
+    }
+}
+
+// Inside your Plugin::register(PluginRegistrar $registrar):
+$registrar->driver('push', 'fcm', FcmDriverFactory::class);
 ```
 
 Then select it in config:
@@ -304,11 +300,7 @@ Then select it in config:
 CHATOM_PUSH=fcm
 ```
 
-The same shape works for `broadcast`, `storage`, `search` and `presence` — return the matching contract from the factory. The factory closure runs **once** (the result is cached per `type` + `name`), so do connection setup lazily inside the driver, not in the factory, if you need it to stay test-safe.
-
-::: warning Unknown `$type` is rejected immediately
-`extend()` validates the type against the five known keys (`broadcast`, `storage`, `push`, `search`, `presence`). An unknown type throws `InvalidArgumentException` with the list of valid types — there is no sixth driver category to invent.
-:::
+The same shape works for `broadcast`, `storage`, `search` and `presence`. The result is cached per type and name. Set `default: true` to supply a default while the host keeps the core fallback; an explicit host choice wins. Unknown driver types, duplicate names and names that collide with core built-ins are rejected during graph compilation.
 
 See [Extending chatom](/advanced/extending) for the broader extension surface (operation stages, spaces, channel types).
 
@@ -363,7 +355,7 @@ chatom never silently falls back to a no-op when a configured driver is wrong �
 
 ```
 Chatom [broadcast] driver [pusher] is not registered. Available: null, echo, redis.
-Register it via ChatManager::extend('broadcast', 'pusher', ...) or fix chatom.drivers.broadcast.
+Register it via PluginRegistrar::driver() or fix chatom.drivers.broadcast.
 ```
 
 **2. Nothing configured** — `chatom.drivers.<type>` is empty or not a string:

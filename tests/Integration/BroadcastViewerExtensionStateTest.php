@@ -17,6 +17,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Poll\Internal\Handlers\PollHandler;
 use Chatom\Poll\PollServiceProvider;
 use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Testkit\DriverTesting;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
@@ -210,7 +211,7 @@ function registerViewerExtSpy(): stdClass
     /** @var ChatManager $manager */
     $manager = app(ChatManager::class);
 
-    $manager->extend('broadcast', 'spy', static function () use ($spy): BroadcastDriver {
+    DriverTesting::register(app(), 'broadcast', 'spy', static function () use ($spy): BroadcastDriver {
         return new class($spy) implements BroadcastDriver
         {
             public function __construct(private readonly stdClass $spy) {}

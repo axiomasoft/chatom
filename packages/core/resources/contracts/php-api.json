@@ -877,7 +877,6 @@
             "methods": {
                 "__construct": "__construct(\\Chatom\\Configuration\\Data\\DriverSettings $drivers, \\Illuminate\\Contracts\\Container\\Container $container)",
                 "broadcastDriver": "broadcastDriver(?string $name = null): \\Chatom\\Realtime\\Contracts\\BroadcastDriver",
-                "extend": "extend(string $type, string $name, \\Closure $factory): \\static",
                 "presenceStore": "presenceStore(?string $name = null): \\Chatom\\Realtime\\Contracts\\PresenceStore",
                 "pushDriver": "pushDriver(?string $name = null): \\Chatom\\Notifications\\Contracts\\PushDriver",
                 "searchDriver": "searchDriver(?string $name = null): \\Chatom\\Messages\\Contracts\\SearchDriver",
@@ -989,13 +988,12 @@
                 "connections": "readonly array",
                 "defaultConnection": "readonly string",
                 "environment": "readonly string",
-                "providedFeatures": "readonly array",
                 "stages": "readonly array",
                 "unsafePipelineReplacements": "readonly array",
                 "userModelFallback": "readonly ?string"
             },
             "methods": {
-                "__construct": "__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $providedFeatures = [], array $stages = [], array $unsafePipelineReplacements = [], array $connectionIdentities = [], array $connectionPrefixes = [])",
+                "__construct": "__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $stages = [], array $unsafePipelineReplacements = [], array $connectionIdentities = [], array $connectionPrefixes = [])",
                 "isProduction": "isProduction(): bool",
                 "toArray": "toArray(): array"
             }
@@ -3643,37 +3641,6 @@
                 "problems": "problems(): array"
             }
         },
-        "Chatom\\Plugins\\LegacyRegistration": {
-            "kind": "class",
-            "layer": "spi",
-            "spiKind": "call",
-            "since": "1.0",
-            "modifiers": [
-                "final"
-            ],
-            "methods": {
-                "capabilityEvaluator": "static capabilityEvaluator(\\Illuminate\\Contracts\\Foundation\\Application $app, \\Chatom\\Capabilities\\Enums\\Capability $capability, string $class): void",
-                "channelType": "static channelType(\\Illuminate\\Contracts\\Foundation\\Application $app, string $key, array $definition): void",
-                "configSections": "static configSections(\\Illuminate\\Contracts\\Foundation\\Application $app, string ...$sections): void",
-                "defaultDriver": "static defaultDriver(\\Illuminate\\Contracts\\Foundation\\Application $app, string $type, string $name, string $coreFallback): void",
-                "doctorSlice": "static doctorSlice(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
-                "extension": "static extension(\\Illuminate\\Contracts\\Foundation\\Application $app, string $slug, array $definition): void",
-                "messageContribution": "static messageContribution(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
-                "messageContributions": "static messageContributions(\\Illuminate\\Contracts\\Foundation\\Application $app): array",
-                "outboxConsumer": "static outboxConsumer(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
-                "provideFeature": "static provideFeature(\\Illuminate\\Contracts\\Foundation\\Application $app, string $feature): void",
-                "pruner": "static pruner(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
-                "purgeMember": "static purgeMember(\\Illuminate\\Contracts\\Foundation\\Application $app, string $contributor): void",
-                "purgeMembers": "static purgeMembers(\\Illuminate\\Contracts\\Foundation\\Application $app): array",
-                "schemaComponent": "static schemaComponent(\\Illuminate\\Contracts\\Foundation\\Application $app, string $class): void",
-                "schemaComponents": "static schemaComponents(\\Illuminate\\Contracts\\Foundation\\Application $app): array",
-                "space": "static space(\\Illuminate\\Contracts\\Foundation\\Application $app, string $provider): void",
-                "spaceEntity": "static spaceEntity(\\Illuminate\\Contracts\\Foundation\\Application $app, string $key, string $suffix, string $model): void",
-                "spaceModels": "static spaceModels(\\Illuminate\\Contracts\\Foundation\\Application $app, array $values): void",
-                "stage": "static stage(\\Illuminate\\Contracts\\Foundation\\Application $app, \\Chatom\\Operations\\Pipeline\\StageDefinition $stage): void",
-                "telemetryLabelValues": "static telemetryLabelValues(\\Illuminate\\Contracts\\Foundation\\Application $app, string $key, array $values): void"
-            }
-        },
         "Chatom\\Plugins\\PluginManifest": {
             "kind": "class",
             "layer": "spi",
@@ -5061,9 +5028,9 @@
             "chatom.content_filters.blocklist": [],
             "chatom.default_space": "Chatom\\Spaces\\Internal\\DefaultSpaceProvider",
             "chatom.drivers.broadcast": "null",
-            "chatom.drivers.presence": "cache",
+            "chatom.drivers.presence": "array",
             "chatom.drivers.push": "null",
-            "chatom.drivers.search": "database",
+            "chatom.drivers.search": "null",
             "chatom.drivers.storage": "null",
             "chatom.extra_data.enabled": true,
             "chatom.ids.default": "uuid7",
@@ -5081,8 +5048,6 @@
             "chatom.models.pin": "Chatom\\Pins\\Internal\\Models\\DefaultPin",
             "chatom.models.reaction": "Chatom\\Reactions\\Internal\\Models\\DefaultReaction",
             "chatom.models.receipt": "Chatom\\Operations\\Internal\\Models\\IdempotencyReceipt",
-            "chatom.models.webhook_delivery": "Chatom\\Webhooks\\Models\\Internal\\WebhookDelivery",
-            "chatom.models.webhook_endpoint": "Chatom\\Webhooks\\Models\\Internal\\WebhookEndpoint",
             "chatom.operations.audit_recorder": "Chatom\\Audit\\Internal\\DatabaseAuditRecorder",
             "chatom.operations.signal_recorder": "Chatom\\Telemetry\\Internal\\NullSignalRecorder",
             "chatom.pagination.default_limit": 50,

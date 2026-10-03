@@ -6,8 +6,8 @@ use Chatom\Configuration\Internal\Services\DefinitionsCache;
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
-use Chatom\Plugins\Internal\LegacyBridge;
-use Chatom\Plugins\LegacyRegistration;
+use Chatom\Plugins\Plugins;
+use Chatom\Testkit\Internal\Plugins\FixturePlugins;
 use Chatom\Tests\Fixtures\Schema\ClosureComponent;
 use Chatom\Tests\Fixtures\Schema\FixtureComponent;
 use Chatom\Tests\Fixtures\Schema\FixtureStep;
@@ -17,22 +17,19 @@ use Illuminate\Foundation\Application;
 /**
  * Fixture applications use only spaces that own a prefix; the delivered forum space still relies on explicit
  * table names until the atomic B07-C baseline converts it. The companion components are replaced by the fixture
- * classes (registered through the LegacyBridge); the core and audit components are part of every graph.
+ * classes (registered through fixture plugins); the core and audit components are part of every graph.
  *
  * @param  list<class-string>  $classes
  */
 function schemaFixtureLoader(array $classes = [FixtureComponent::class]): DefinitionsLoader
 {
     config(['chatom.spaces' => []]);
-    $bridge = LegacyBridge::declarations(app());
-    foreach (array_keys($bridge) as $owner) {
-        unset($bridge[$owner]['schema']);
-    }
+    app()->instance('chatom.plugins', array_values(array_filter(Plugins::registered(app()),
+        static fn (string $class): bool => ! str_starts_with($class, 'Chatom\\Tests\\Fixtures\\Schema\\ChatomFixture'))));
 
     if ($classes !== []) {
-        $bridge['schema-fixture'] = ['schema' => $classes];
+        FixturePlugins::add(app(), 'Chatom\\Tests\\Fixtures\\Schema', array_map(static fn (string $class): array => ['schema', [$class]], $classes));
     }
-    app()->instance('chatom.legacy.bridge', $bridge);
 
     return new DefinitionsLoader(app());
 }
@@ -40,7 +37,7 @@ function schemaFixtureLoader(array $classes = [FixtureComponent::class]): Defini
 /** @return list<string> component ids besides the built-in core and audit components and the schema components of the installed plugins */
 function fixtureComponentIds(RuntimeDefinitions $definitions): array
 {
-    return array_values(array_diff(array_keys($definitions->compiledSchema->components), ['core', 'audit', 'attachments', 'forum', 'poll']));
+    return array_values(array_diff(array_keys($definitions->compiledSchema->components), ['core', 'audit', 'attachments', 'forum', 'poll', 'webhooks']));
 }
 
 function cachedFingerprint(DefinitionsLoader $loader): string
@@ -51,13 +48,12 @@ function cachedFingerprint(DefinitionsLoader $loader): string
 }
 
 beforeEach(function (): void {
-    $this->legacyBridge = LegacyBridge::declarations(app());
+    $this->fixturePlugins = Plugins::registered(app());
 });
 
 afterEach(function (): void {
     (new DefinitionsLoader(app()))->cache()->clear();
-    // The Testbench teardown rolls the delivered step migrations back, so the delivered components must be back.
-    app()->instance('chatom.legacy.bridge', $this->legacyBridge);
+    app()->instance('chatom.plugins', $this->fixturePlugins);
 });
 
 it('keeps legacy storage checks and compiles the delivered baseline components', function (): void {
@@ -144,24 +140,13 @@ it('rejects a component holding a closure and a non-component class before any c
     expect(fn () => schemaFixtureLoader([stdClass::class])->load())->toThrow(InvalidPluginGraphException::class, 'PLUGIN_INVALID_CONTRIBUTION');
 });
 
-it('registers a component class once and refuses registration after definitions are resolved', function (): void {
-    app()->instance('chatom.legacy.bridge', ['schema-fixture' => ['schema' => [FixtureComponent::class]]]);
-
-    LegacyRegistration::schemaComponent(app(), FixtureComponent::class);
-    expect(LegacyRegistration::schemaComponents(app()))->toBe([FixtureComponent::class])
-        ->and(fn () => LegacyRegistration::schemaComponent(app(), ClosureComponent::class))
-        ->toThrow(LogicException::class, 'Schema components must register before definitions are resolved.');
-});
-
-it('does not inherit the registration list in a new application', function (): void {
-    app()->instance('chatom.legacy.bridge', ['schema-fixture' => ['schema' => [FixtureComponent::class]]]);
-
+it('does not inherit the plugin registration list in a new application', function (): void {
+    schemaFixtureLoader();
     $current = app();
 
     try {
-        expect(LegacyRegistration::schemaComponents(new Application(sys_get_temp_dir())))->toBe([]);
+        expect(Plugins::registered(new Application(sys_get_temp_dir())))->toBe([]);
     } finally {
-        // A new Application makes itself the global container; the Testbench teardown must find the test application.
         Container::setInstance($current);
     }
 });

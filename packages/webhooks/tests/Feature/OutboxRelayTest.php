@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Chatom\ChatManager;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
 use Chatom\Outbox\OutboxRelay;
 use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Testkit\DriverTesting;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
@@ -464,7 +464,7 @@ it('does not broadcast during relay: the broadcast driver is never touched', fun
     };
 
     ChatomConfig::set('chatom.drivers.broadcast', 'spy');
-    app(ChatManager::class)->extend('broadcast', 'spy', static fn (): BroadcastDriver => $spy);
+    DriverTesting::register(app(), 'broadcast', 'spy', static fn (): BroadcastDriver => $spy);
 
     relayEndpoint();
     relayOutbox();
@@ -501,7 +501,7 @@ it('chatom:relay does not broadcast: no double broadcast on the reliable channel
     };
 
     ChatomConfig::set('chatom.drivers.broadcast', 'spy');
-    app(ChatManager::class)->extend('broadcast', 'spy', static fn (): BroadcastDriver => $spy);
+    DriverTesting::register(app(), 'broadcast', 'spy', static fn (): BroadcastDriver => $spy);
 
     relayEndpoint();
     relayOutbox();

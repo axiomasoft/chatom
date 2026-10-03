@@ -13,10 +13,10 @@ use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Internal\Models\OutboxMessage;
-use Chatom\Plugins\LegacyRegistration;
 use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldStage;
 use Chatom\Testkit\PackageTestCase;
+use Chatom\Testkit\PipelineTesting;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
 
@@ -41,7 +41,7 @@ $case = new class('message-send-actor') extends PackageTestCase
     {
         parent::defineEnvironment($app);
         $app['config']->set('chatom.actors.providers', [TestActorProvider::class]);
-        LegacyRegistration::stage($app, StageDefinition::make('test.race-hold')->for('message.send')->in(Phase::Project)->effects(Effects::Db)->handledBy(MessageRaceHoldStage::class));
+        PipelineTesting::stage($app, StageDefinition::make('test.race-hold')->for('message.send')->in(Phase::Project)->effects(Effects::Db)->handledBy(MessageRaceHoldStage::class));
     }
 
     public function boot(): Application

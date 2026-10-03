@@ -9,6 +9,7 @@ use Chatom\Notifications\Contracts\PushDriver;
 use Chatom\Notifications\Internal\Drivers\NullPushDriver;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
+use Chatom\Testkit\DriverTesting;
 use Chatom\Tests\Fixtures\Plugins\Drivers\BuiltinNamePlugin;
 use Chatom\Tests\Fixtures\Plugins\Drivers\DriversPlugin;
 use Chatom\Tests\Fixtures\Plugins\Drivers\RecordingPushDriver;
@@ -25,16 +26,6 @@ it('uses the plugin default driver while the host keeps the core fallback', func
         ->and($driver->name)->toBe('recording');
 });
 
-it('resolves a graph driver before an extend() closure of the same name', function (): void {
-    $manager = app(ChatManager::class);
-    $manager->extend('push', 'echo-push', static fn (): PushDriver => new NullPushDriver);
-
-    $driver = $manager->pushDriver('echo-push');
-
-    expect($driver)->toBeInstanceOf(RecordingPushDriver::class)
-        ->and($driver->name)->toBe('echo-push');
-});
-
 it('refuses a plugin driver named like a core built-in driver', function (): void {
     expect(fn () => (new PluginGraphCompiler)->compile([BuiltinNamePlugin::class]))
         ->toThrow(InvalidPluginGraphException::class, 'PLUGIN_DUPLICATE_CONTRIBUTION driver push:null (core, test.builtin-name)');
@@ -42,7 +33,7 @@ it('refuses a plugin driver named like a core built-in driver', function (): voi
 
 it('keeps an explicit host driver over the plugin default', function (): void {
     ChatomConfig::set('chatom.drivers.push', 'custom');
-    app(ChatManager::class)->extend('push', 'custom', static fn (): PushDriver => new NullPushDriver);
+    DriverTesting::register(app(), 'push', 'custom', static fn (): PushDriver => new NullPushDriver);
 
     expect(app(DriverSettings::class)->push)->toBe('custom')
         ->and(app(PushDriver::class))->toBeInstanceOf(NullPushDriver::class);

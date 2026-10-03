@@ -61,7 +61,7 @@ Core owns channel tables (channels, members, messages, reactions, mentions and p
 
 `broadcast`, `storage`, `push`, `search`, `presence` remain in the core purely as configuration axes: a contract plus an infrastructure-free default. After a companion package for one of these is installed, the core itself never calls the real driver directly — it only exposes the axis as configuration, resolved through `ChatManager`.
 
-Core-only uses null broadcast/storage/push/search drivers and an in-memory presence store. Installing a companion can register a real default through `LegacyRegistration`; explicitly selected drivers remain authoritative. The outbox does not need a queue or outbound HTTP to record and settle intent.
+Core-only uses null broadcast/storage/push/search drivers and an in-memory presence store. Installing a companion can register a real default through `PluginRegistrar::driver(..., default: true)`; explicitly selected drivers remain authoritative. The outbox does not need a queue or outbound HTTP to record and settle intent.
 
 ## Companion packages
 
@@ -96,24 +96,8 @@ core contract. A plugin never writes to a table another plugin owns.
 
 The core declares 20 write operations with mandatory authorization, locking, persistence and outbox stages where applicable. Companions contribute `StageDefinition` entries at **named core anchors**. They cannot remove or reorder core stages, or anchor to another companion's stage. A plugin can also own whole operations — the ten `forum.*` operations are the largest example — each with an Authorize stage and exactly one Persist stage inside core's envelope (see [Plugins](../advanced/plugins.md)). The compiler checks phase order, effects and dependencies before execution. Persist, Project and Record run in one space-connection transaction; external effects run only after commit. Stage IDs and anchors are versioned extension contracts. See [Operation pipelines](/advanced/pipelines) for the generated graph.
 
-## Временные швы
-
-Companions register through the plugin SPI (`Chatom\Plugins\Plugins::add()` + `Chatom\Plugins\PluginRegistrar`, see
-[Plugins](../advanced/plugins.md)). Until each companion is moved to a `Plugin` (PLAN3.P08.3–P08.5), the temporary bridge below
-records its `LegacyRegistration` calls as a pseudo-plugin `legacy.<sha8(class)>` of the same compiled graph, so the graph
-checks apply and core reads every contribution from one place. The architecture gate requires every class marked
-`@internal Temporary seam` under `packages/core/src/Plugins/` to have a row with a removal owner.
-
-| Класс | Назначение | Владелец удаления |
-| --- | --- | --- |
-| `Chatom\Plugins\LegacyRegistration` | Companion registration calls not yet moved to a plugin; config-writing defaults (spaces, channel types, nodes, models, default drivers) | PLAN3.P08.5 |
-| `Chatom\Plugins\Internal\LegacyBridge` | Records LegacyRegistration declarations as graph pseudo-plugins | PLAN3.P08.5 |
-
-`ChatManager::extend()` closures stay until PLAN3.P08.5; plugin drivers (`DriverFactory`) are resolved before them. The former
-`Plugins\Legacy` interfaces are permanent SPI contracts now: `Capabilities\Contracts\CapabilityEvaluator`,
-`Diagnostics\Contracts\HealthCheck`, `Messages\Contracts\MessageContributor`, `Messages\Contracts\MessagePurgeMember` and
-`Retention\Contracts\RetentionPruner`; `OutboxConsumer` (`Chatom\Outbox\Contracts`) and `SchemaComponent`
-(`Chatom\Schema\Contracts`) are registered the same way.
+Companions register their schema, stages, drivers, diagnostics and other contributions through
+`Plugins::add()` and `PluginRegistrar`. See [Plugins](../advanced/plugins.md) for the extension contracts.
 
 ## Residual core vocabulary
 

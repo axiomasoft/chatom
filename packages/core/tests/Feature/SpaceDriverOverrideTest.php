@@ -16,6 +16,7 @@ use Chatom\Realtime\Contracts\BroadcastDriver;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Chatom\Testkit\DriverTesting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**
@@ -143,7 +144,7 @@ function registerBroadcastSpyDriver(): stdClass
     /** @var ChatManager $manager */
     $manager = app(ChatManager::class);
 
-    $manager->extend('broadcast', 'spy', static function () use ($spy): BroadcastDriver {
+    DriverTesting::register(app(), 'broadcast', 'spy', static function () use ($spy): BroadcastDriver {
         return new class($spy) implements BroadcastDriver
         {
             public function __construct(private readonly stdClass $spy) {}
@@ -179,7 +180,7 @@ function registerPushSpyDriver(): stdClass
     /** @var ChatManager $manager */
     $manager = app(ChatManager::class);
 
-    $manager->extend('push', 'spy', static function () use ($spy): PushDriver {
+    DriverTesting::register(app(), 'push', 'spy', static function () use ($spy): PushDriver {
         return new class($spy) implements PushDriver
         {
             public function __construct(private readonly stdClass $spy) {}

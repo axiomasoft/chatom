@@ -87,23 +87,15 @@ cp -a "$ROOT/packages/core/src/." "$copy/packages/core/src/"
 php -r '$d=json_decode(file_get_contents($argv[1]),true,flags:JSON_THROW_ON_ERROR); $e=$d["entries"][0]; $p=$argv[2]."/".$e["path"]; foreach(file($p) as $line) {if(preg_match($e["pattern"],trim($line))) {$repeat=$line;break;}} file_put_contents($p,str_repeat($repeat,$e["max"]+1),FILE_APPEND);' "$copy/base.json" "$copy"
 residue_reject excess-count 'residue count'
 
-# GATE-LEGACY — undocumented temporary seams and missing removal owners fail
-copy="$TMP/legacy"
-mkdir -p "$copy/packages/core/src" "$copy/docs/architecture"
-cp -a "$ROOT/packages/core/src/Plugins" "$copy/packages/core/src/Plugins"
-cp "$ROOT/docs/architecture/core-boundary.md" "$copy/docs/architecture/core-boundary.md"
-printf '<?php\n/** @internal Temporary seam. */\ninterface UndocumentedSeam {}\n' > "$copy/packages/core/src/Plugins/UndocumentedSeam.php"
-if CHATOM_LEGACY_ROOT="$copy" vendor/bin/pest "$ROOT/tests/Arch/LegacyRegistrationTest.php" --filter 'removal owner' > "$copy/new.log" 2>&1; then
-  fail "GATE-LEGACY accepted an undocumented seam"
+# GATE-PLUGIN — direct companion writes to core config fail
+copy="$TMP/plugin-registration"
+mkdir -p "$copy/packages/poll/src"
+printf '<?php config(["chatom.drivers.search" => "leak"]);\n' > "$copy/packages/poll/src/Leaks.php"
+if CHATOM_PLUGIN_ROOT="$copy" vendor/bin/pest "$ROOT/tests/Arch/PluginRegistrationTest.php" --filter 'only core writes' > "$copy/write.log" 2>&1; then
+  fail "GATE-PLUGIN accepted a direct core config write"
 fi
-grep -q 'UndocumentedSeam' "$copy/new.log" || fail "GATE-LEGACY failed for another reason"
-rm "$copy/packages/core/src/Plugins/UndocumentedSeam.php"
-sed -i '/Plugins\\LegacyRegistration`/ s/PLAN3.P08.5/—/' "$copy/docs/architecture/core-boundary.md"
-if CHATOM_LEGACY_ROOT="$copy" vendor/bin/pest "$ROOT/tests/Arch/LegacyRegistrationTest.php" --filter 'removal owner' > "$copy/owner.log" 2>&1; then
-  fail "GATE-LEGACY accepted a missing removal owner"
-fi
-grep -q 'LegacyRegistration' "$copy/owner.log" || fail "GATE-LEGACY owner control failed for another reason"
-log "GATE-LEGACY rejects undocumented seams and missing removal owners"
+grep -q 'Leaks.php' "$copy/write.log" || fail "GATE-PLUGIN failed for another reason"
+log "GATE-PLUGIN rejects direct companion config writes"
 
 # GATE-API — an unmarked public type must turn the live classification gate red
 copy="$TMP/api-gate"

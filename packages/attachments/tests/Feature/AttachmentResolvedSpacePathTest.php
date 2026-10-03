@@ -22,6 +22,7 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Storage\Contracts\AddressableStorageDriver;
 use Chatom\Storage\Contracts\StorageDriver;
+use Chatom\Testkit\DriverTesting;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\UploadedFile;
 
@@ -122,7 +123,7 @@ function attachmentServiceWith(array $spacesByLookupKey): array
     $driver = capturingStorageDriver();
 
     $manager = new ChatManager(container: app(), drivers: app(DriverSettings::class));
-    $manager->extend('storage', 'capture', fn (): StorageDriver => $driver);
+    DriverTesting::register(app(), 'storage', 'capture', fn (): StorageDriver => $driver);
     $service = new AttachmentService(
         manager: $manager,
         spaces: app(SpaceDefinitions::class),

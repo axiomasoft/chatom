@@ -6,7 +6,6 @@ use Acme\A\APlugin;
 use Acme\A\BadgeSchema;
 use Acme\A\CodecNeedsArguments;
 use Acme\A\NodeHandler;
-use Acme\A\NodePayload;
 use Acme\A\NotACodec;
 use Acme\A\NotAHandler;
 use Acme\A\NotAnUpgrader;
@@ -51,9 +50,9 @@ function nodePlugin(array $nodes, string $schema = ''): string
 }
 
 /** @param  list<class-string>  $plugins */
-function nodeGraphOf(array $plugins, array $disabled = [], array $legacy = []): CompiledPluginGraph
+function nodeGraphOf(array $plugins, array $disabled = []): CompiledPluginGraph
 {
-    return (new PluginGraphCompiler)->compile($plugins, $legacy, $disabled, 'fixture');
+    return (new PluginGraphCompiler)->compile($plugins, $disabled, 'fixture');
 }
 
 /**
@@ -240,16 +239,4 @@ it('survives the definitions cache round trip with enums and class names intact'
     $codec = new DefinitionsCodec;
 
     expect($codec->decode($codec->encode($graph)))->toEqual($graph);
-});
-
-it('takes the nodes of a legacy bridge provider, with its payload class and without the schema component rule', function (): void {
-    $legacy = ['App\\LegacyProvider' => [
-        'nodes' => [NodeDefinition::make('acme.legacy')->storage(NodeStorage::ChildState, StateModel::class)],
-        'nodePayloads' => [['acme.legacy', NodePayload::class]],
-    ]];
-
-    $graph = nodeGraphOf([], legacy: $legacy);
-
-    expect($graph->nodes)->toHaveKey('acme.legacy')
-        ->and($graph->nodePayloads)->toBe(['acme.legacy' => NodePayload::class]);
 });

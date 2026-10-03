@@ -7,7 +7,6 @@ use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Models\Channel;
-use Chatom\ChatManager;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
@@ -17,6 +16,7 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Testkit\DriverTesting;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\CounterExtension;
 use Chatom\Testkit\Internal\Services\CounterExtensionFixture;
@@ -210,28 +210,24 @@ function fixBroadcastSpy(): stdClass
     $spy = new stdClass;
     $spy->channelCalls = [];
 
-    app()->extend(ChatManager::class, static function (ChatManager $manager) use ($spy): ChatManager {
-        $manager->extend('broadcast', 'spy', static function () use ($spy): BroadcastDriver {
-            return new class($spy) implements BroadcastDriver
+    DriverTesting::register(app(), 'broadcast', 'spy', static function () use ($spy): BroadcastDriver {
+        return new class($spy) implements BroadcastDriver
+        {
+            public function __construct(private readonly stdClass $spy) {}
+
+            public function toChannel(string $channelId, string $event, array $payload): void
             {
-                public function __construct(private readonly stdClass $spy) {}
+                $this->spy->channelCalls[] = [
+                    'channelId' => $channelId,
+                    'event' => $event,
+                    'payload' => $payload,
+                ];
+            }
 
-                public function toChannel(string $channelId, string $event, array $payload): void
-                {
-                    $this->spy->channelCalls[] = [
-                        'channelId' => $channelId,
-                        'event' => $event,
-                        'payload' => $payload,
-                    ];
-                }
+            public function toUser(string|int $userId, string $event, array $payload): void {}
 
-                public function toUser(string|int $userId, string $event, array $payload): void {}
-
-                public function toPresence(string $channelId, string $event, array $payload): void {}
-            };
-        });
-
-        return $manager;
+            public function toPresence(string $channelId, string $event, array $payload): void {}
+        };
     });
 
     return $spy;

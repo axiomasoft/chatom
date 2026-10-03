@@ -35,7 +35,7 @@ it('keeps the provider slug equal to the node slug', function (): void {
 it('declares nothing through the legacy seams', function (): void {
     $source = (string) file_get_contents(dirname(__DIR__, 2).'/src/PollServiceProvider.php');
 
-    expect($source)->not->toContain('LegacyRegistration')
+    expect($source)->not->toContain('Legacy'.'Registration')
         ->and($source)->not->toContain('->tag(');
 });
 

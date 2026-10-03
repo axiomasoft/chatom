@@ -11,8 +11,8 @@ use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\UnsafePipelineOverrides;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
-use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Space;
+use Chatom\Testkit\PipelineTesting;
 
 use function Chatom\Tests\Unit\Operations\Pipeline\Support\compile;
 use function Chatom\Tests\Unit\Operations\Pipeline\Support\plugins;
@@ -26,11 +26,13 @@ function unknownOperationStage(string $id): StageDefinition
 }
 
 beforeEach(function (): void {
+    $this->pipelineBaseline = app(RuntimeDefinitions::class);
     $this->pipelineCacheRoot = sys_get_temp_dir().'/chatom-pipeline-'.bin2hex(random_bytes(8));
     app()->useBootstrapPath($this->pipelineCacheRoot);
 });
 
 afterEach(function (): void {
+    app()->instance(RuntimeDefinitions::class, $this->pipelineBaseline);
     app(DefinitionsLoader::class)->cache()->clear();
 
     if (is_dir($this->pipelineCacheRoot.'/cache')) {
@@ -42,8 +44,8 @@ afterEach(function (): void {
     }
 });
 
-it('rejects a legacy registration for an unknown operation', function (): void {
-    LegacyRegistration::stage(app(), StageDefinition::make('test.unknown')->for('missing.operation')->in(Phase::Validate)->handledBy(stageClass('x.y')));
+it('rejects a test plugin stage for an unknown operation', function (): void {
+    PipelineTesting::stage(app(), StageDefinition::make('test.unknown')->for('missing.operation')->in(Phase::Validate)->handledBy(stageClass('x.y')));
     app(DefinitionsLoader::class)->load();
 })->throws(InvalidPipelineException::class, 'unknown operation [missing.operation]');
 
@@ -68,7 +70,7 @@ it('round trips a populated graph and hydrates it without compiling unknown live
 
     // A stage for an unknown operation passes the plugin graph but fails the real pipeline compiler.
     // A successful load therefore proves hydration did not invoke PipelineCompiler.
-    LegacyRegistration::stage(app(), unknownOperationStage('test.hydrate'));
+    PipelineTesting::stage(app(), unknownOperationStage('test.hydrate'));
     $loader = app(DefinitionsLoader::class);
     // The loader's own cache identity (config roots, sections, context and schema component inputs); prepare() is private.
     $fingerprint = (new ReflectionMethod($loader, 'prepare'))->invoke($loader)[4];
@@ -79,7 +81,7 @@ it('round trips a populated graph and hydrates it without compiling unknown live
     try {
         $this->artisan('chatom:pipelines message.send')->expectsOutput($pipelines->describe()[0])->assertExitCode(0);
 
-        LegacyRegistration::stage(app(), unknownOperationStage('test.recompile'));
+        PipelineTesting::stage(app(), unknownOperationStage('test.recompile'));
         expect(fn () => $loader->load())->toThrow(InvalidPipelineException::class);
     } finally {
         // The Testbench teardown rolls the chatom migrations back from the live definitions.
@@ -91,7 +93,7 @@ it('round trips a populated graph and hydrates it without compiling unknown live
 it('never reads or writes a cache with bound unsafe overrides', function (): void {
     $this->artisan('chatom:optimize')->assertExitCode(0);
     app()->instance(UnsafePipelineOverrides::class, new UnsafePipelineOverrides);
-    LegacyRegistration::stage(app(), unknownOperationStage('test.unsafe'));
+    PipelineTesting::stage(app(), unknownOperationStage('test.unsafe'));
     expect(fn () => app(DefinitionsLoader::class)->load())->toThrow(InvalidPipelineException::class)
         ->and(fn () => app(DefinitionsLoader::class)->optimize())->toThrow(LogicException::class, 'Cannot cache');
 });

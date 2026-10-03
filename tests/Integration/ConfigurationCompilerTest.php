@@ -26,7 +26,7 @@ function compilerConfig(array $overlay = []): array
 function compileTestConfiguration(array $config, array $components = []): RuntimeDefinitions
 {
     $plugins = app(RuntimeDefinitions::class)->plugins;
-    $context = new CompileContext('testing', config('database.default'), array_keys(config('database.connections')), config('auth.providers.users.model'), false, ['attachments'],
+    $context = new CompileContext('testing', config('database.default'), array_keys(config('database.connections')), config('auth.providers.users.model'), false,
         stages: $plugins->stages,
         connectionIdentities: array_map(static fn (string $name): string => ConnectionIdentity::of($name, config("database.connections.{$name}")), array_combine(array_keys(config('database.connections')), array_keys(config('database.connections')))),
         connectionPrefixes: array_map(static fn (array $connection): string => (string) ($connection['prefix'] ?? ''), config('database.connections')),

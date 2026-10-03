@@ -52,6 +52,7 @@ it('isolates actors spaces and the public realtime state across two request scop
         'chatom.actors.providers' => [LifecycleActorProvider::class],
         'chatom.spaces' => [LifecycleSupportSpace::class],
         'chatom.drivers.presence' => 'array',
+        'chatom.plugins.disabled' => ['chatom.presence'],
     ]);
     $actorA = fakeId('lifecycle:A');
     $actorB = fakeId('lifecycle:B');
