@@ -29,6 +29,39 @@
                 "sharedCompanionTable": "static sharedCompanionTable(string $spaceId, string $otherId, string $table): \\self"
             }
         },
+        "Chatom\\Forum\\ForumPlugin": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "implements": [
+                "Chatom\\Plugins\\Contracts\\Plugin"
+            ],
+            "constants": {
+                "ACCEPT_ANSWER": "'forum.accept-answer'",
+                "CAST_VOTE": "'forum.cast-vote'",
+                "CONFIG_SECTIONS": "['Chatom\\Forum\\Internal\\Sections\\ForumSection', 'Chatom\\Forum\\Internal\\Sections\\ForumModerationSection', 'Chatom\\Forum\\Internal\\Sections\\ForumContentLimitsSection']",
+                "CREATE_TOPIC": "'forum.create-topic'",
+                "DELETE_SUBSCRIPTION": "'forum.delete-subscription'",
+                "FLAG_POST": "'forum.flag-post'",
+                "HIDE_POST": "'forum.hide-post'",
+                "ID": "'chatom.forum'",
+                "MARK_READ": "'forum.mark-read'",
+                "RESOLVE_FLAG": "'forum.resolve-flag'",
+                "RESTORE_POST": "'forum.restore-post'",
+                "SET_SUBSCRIPTION": "'forum.set-subscription'",
+                "TYPE": "'forum_topic'"
+            },
+            "methods": {
+                "channelType": "static channelType(): \\Chatom\\Channels\\Data\\ChannelTypeDefinition",
+                "manifest": "manifest(): \\Chatom\\Plugins\\PluginManifest",
+                "register": "register(\\Chatom\\Plugins\\PluginRegistrar $registrar): void",
+                "stages": "static stages(): array"
+            }
+        },
         "Chatom\\Forum\\ForumServiceProvider": {
             "kind": "class",
             "layer": "spi",
@@ -44,9 +77,7 @@
             },
             "methods": {
                 "boot": "boot(): void",
-                "definition": "static definition(): array",
-                "register": "register(): void",
-                "stages": "static stages(): array"
+                "register": "register(): void"
             }
         },
         "Chatom\\Forum\\ForumSpaceProvider": {
@@ -56,7 +87,8 @@
             "since": "1.0",
             "extends": "Chatom\\Spaces\\ChatSpaceProvider",
             "methods": {
-                "space": "space(\\Chatom\\Spaces\\Space $space): \\Chatom\\Spaces\\Space"
+                "space": "space(\\Chatom\\Spaces\\Space $space): \\Chatom\\Spaces\\Space",
+                "validate": "validate(array $spaces): void"
             }
         }
     },

@@ -10,7 +10,7 @@ use Chatom\Forum\Moderation\Internal\Models\ForumMemberTrust;
 /**
  * Write side of the forum trust-band store: the administered set of a member's trust
  * level and the seed of a first band row. Opens no transactions and dispatches no
- * events — it runs inside a caller's Action transaction and the Action owns the
+ * events — it runs inside a caller's operation transaction and its Persist stage owns the
  * lifecycle.
  *
  * The band is STORED / administered — there is deliberately NO engagement-driven

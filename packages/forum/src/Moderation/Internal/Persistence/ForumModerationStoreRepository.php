@@ -9,8 +9,8 @@ use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 
 /**
  * Write side of the append-only moderator audit store. Opens no transactions and
- * dispatches no events — it runs inside a moderation Action's transaction and the
- * Action owns the lifecycle.
+ * dispatches no events — it runs inside a moderation operation's transaction and its
+ * Persist stage owns the lifecycle.
  *
  * The table is APPEND-ONLY: this repository only ever INSERTS a decision row; it never
  * updates or deletes one. Each hide/restore/resolve accretes exactly one row recording

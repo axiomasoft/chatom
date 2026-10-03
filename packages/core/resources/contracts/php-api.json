@@ -4590,7 +4590,8 @@
                 "presentMessage": "presentMessage(\\Chatom\\Messages\\Models\\Message $message): array",
                 "resolve": "resolve(\\Chatom\\Configuration\\Contracts\\SettingsLookup $settings): \\Chatom\\Spaces\\Space",
                 "settings": "protected settings(): \\Chatom\\Configuration\\Contracts\\SettingsLookup",
-                "space": "abstract space(\\Chatom\\Spaces\\Space $space): \\Chatom\\Spaces\\Space"
+                "space": "abstract space(\\Chatom\\Spaces\\Space $space): \\Chatom\\Spaces\\Space",
+                "validate": "validate(array $spaces): void"
             }
         },
         "Chatom\\Spaces\\Contracts\\SpaceDefinitions": {
@@ -5056,55 +5057,7 @@
                 "Chatom\\Testkit\\Internal\\Providers\\TestActorProvider"
             ],
             "chatom.actors.user_model": null,
-            "chatom.channel_types.forum_topic.features.attachments": true,
-            "chatom.channel_types.forum_topic.grants.guest": [
-                "add_reaction"
-            ],
-            "chatom.channel_types.forum_topic.grants.member": [
-                "send_message",
-                "edit_own_message",
-                "delete_own_message",
-                "add_reaction",
-                "interact_with_extension",
-                "create_topic",
-                "accept_answer"
-            ],
-            "chatom.channel_types.forum_topic.grants.moderator": [
-                "send_message",
-                "edit_own_message",
-                "delete_own_message",
-                "delete_any_message",
-                "update_channel",
-                "remove_members",
-                "pin_message",
-                "mute_members",
-                "add_reaction",
-                "interact_with_extension",
-                "create_topic",
-                "accept_answer",
-                "manage_tags"
-            ],
-            "chatom.channel_types.forum_topic.grants.owner": [
-                "send_message",
-                "edit_own_message",
-                "delete_own_message",
-                "delete_any_message",
-                "add_members",
-                "remove_members",
-                "update_channel",
-                "pin_message",
-                "mute_members",
-                "add_reaction",
-                "interact_with_extension",
-                "create_topic",
-                "accept_answer",
-                "manage_tags"
-            ],
-            "chatom.channel_types.forum_topic.reactions": true,
-            "chatom.channel_types.forum_topic.read_events": true,
-            "chatom.channel_types.forum_topic.slow_mode_seconds": 5,
-            "chatom.channel_types.forum_topic.threads": true,
-            "chatom.channel_types.forum_topic.typing_events": true,
+            "chatom.channel_types": [],
             "chatom.content_filters.blocklist": [],
             "chatom.default_space": "Chatom\\Spaces\\Internal\\DefaultSpaceProvider",
             "chatom.drivers.broadcast": "null",
@@ -5141,9 +5094,7 @@
                 "api"
             ],
             "chatom.route.prefix": "api/v1/chatom",
-            "chatom.spaces": [
-                "Chatom\\Forum\\ForumSpaceProvider"
-            ],
+            "chatom.spaces": [],
             "chatom.table_names": [],
             "chatom.unsafe.allow_in_production": false
         },

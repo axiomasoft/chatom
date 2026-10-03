@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace Chatom\Forum\Subscriptions\Internal\Http\Controllers;
 
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
-use Chatom\Forum\Subscriptions\Internal\Actions\DeleteSubscriptionAction;
-use Chatom\Forum\Subscriptions\Internal\Actions\SetSubscriptionAction;
+use Chatom\Forum\Internal\Services\ForumOperations;
 use Chatom\Forum\Subscriptions\Internal\Data\DeleteSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Data\SetSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Http\Requests\DeleteSubscriptionRequest;
 use Chatom\Forum\Subscriptions\Internal\Http\Requests\SetSubscriptionRequest;
 use Chatom\Forum\Subscriptions\Internal\Http\Resources\ForumSubscriptionResource;
+use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
 use Chatom\Forum\Subscriptions\Internal\Persistence\ForumSubscriptionReadRepository;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Illuminate\Http\JsonResponse;
@@ -21,12 +22,12 @@ use Illuminate\Routing\Controller as HttpController;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
- * Thin HTTP entry for forum subscriptions (watch levels). Writes go through Actions —
- * SetSubscriptionAction (create/update, POST + PUT) and DeleteSubscriptionAction
+ * Thin HTTP entry for forum subscriptions (watch levels). Writes go through operations —
+ * forum.set-subscription (create/update, POST + PUT) and forum.delete-subscription
  * (DELETE), each its own transactional boundary — reads through the
  * ForumSubscriptionReadRepository. A subscription is a per-viewer object, so there is
  * no cross-member authorization gate here beyond the acting-Actor resolution (the
- * chatom.user middleware 401s a no-actor request); the SetSubscriptionAction validates
+ * chatom.user middleware 401s a no-actor request); the forum.set-subscription operation validates
  * target EXISTENCE and, for a topic, channel membership (422 / not-a-member). Every
  * read/write is scoped to the acting member — a member only ever touches their OWN
  * subscriptions. No Eloquent calls live here.
@@ -38,8 +39,7 @@ final class ForumSubscriptionController extends HttpController
     }
 
     public function __construct(
-        private readonly SetSubscriptionAction $setSubscription,
-        private readonly DeleteSubscriptionAction $deleteSubscription,
+        private readonly ForumOperations $operations,
         private readonly ForumSubscriptionReadRepository $subscriptions,
     ) {}
 
@@ -59,8 +59,8 @@ final class ForumSubscriptionController extends HttpController
     /**
      * Create or update the acting viewer's subscription on a target (write). An
      * idempotent upsert keyed on the unique (member, target_type, target_id) triple:
-     * POST creates, PUT switches the level — both land here. The Action validates the
-     * target exists (422) and, for a topic, channel membership. Returns the resulting
+     * POST creates, PUT switches the level — both land here. The forum.set-subscription
+     * operation validates the target exists (422) and, for a topic, channel membership. Returns the resulting
      * subscription (201 on create, 200 on update).
      */
     public function store(SetSubscriptionRequest $request): JsonResponse
@@ -71,15 +71,14 @@ final class ForumSubscriptionController extends HttpController
             targetId: $request->targetId(),
         ) !== null;
 
-        $subscription = $this->setSubscription->execute(
-            new SetSubscriptionCommand(
-                subscriber: $this->actor($request),
-                targetType: $request->targetType(),
-                targetId: $request->targetId(),
-                level: $request->level(),
-            ),
-            space: $this->space($request),
-        );
+        $subscriber = $this->actor($request);
+
+        $subscription = $this->operations->runFor(ForumSubscription::class, ForumPlugin::SET_SUBSCRIPTION, $subscriber, new SetSubscriptionCommand(
+            subscriber: $subscriber,
+            targetType: $request->targetType(),
+            targetId: $request->targetId(),
+            level: $request->level(),
+        ));
 
         return ForumSubscriptionResource::make($subscription)
             ->response()
@@ -93,8 +92,10 @@ final class ForumSubscriptionController extends HttpController
      */
     public function destroy(DeleteSubscriptionRequest $request): JsonResponse
     {
-        $this->deleteSubscription->execute(new DeleteSubscriptionCommand(
-            subscriber: $this->actor($request),
+        $subscriber = $this->actor($request);
+
+        $this->operations->run(ForumPlugin::DELETE_SUBSCRIPTION, $subscriber, new DeleteSubscriptionCommand(
+            subscriber: $subscriber,
             targetType: $request->targetType(),
             targetId: $request->targetId(),
         ));

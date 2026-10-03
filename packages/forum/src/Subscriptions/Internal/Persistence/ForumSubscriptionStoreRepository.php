@@ -12,7 +12,7 @@ use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
 /**
  * Write side of the forum subscription store: the idempotent per-(member, target)
  * upsert of a level and the delete. Opens no transactions and dispatches no events —
- * it runs inside the subscription Actions and each owns its lifecycle.
+ * it runs inside the subscription operations and each owns its lifecycle.
  *
  * The one-subscription-per-(member, target) rule is the DATABASE's job (UNIQUE
  * member_id, target_type, target_id). The upsert is keyed on that unique triple via

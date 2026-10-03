@@ -25,7 +25,7 @@ use Illuminate\Validation\ValidationException;
  *
  * No persistence, no Request — a pure evaluator (canon: *Service read-only). It only
  * throws ValidationException (422) on an unknown target and NotAMember on a
- * non-member topic — the Action calls it before the upsert.
+ * non-member topic — the Authorize stage calls it before the upsert.
  */
 final readonly class ForumSubscriptionTargetValidator
 {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Artisan;
 
-it('prints all 20 pipelines and matches every new operation to the approved catalog', function (): void {
+it('prints every pipeline: the 20 core operations match the approved catalog and every plugin operation authorizes', function (): void {
     expect(Artisan::call('chatom:pipelines'))->toBe(0);
     $output = Artisan::output();
     $golden = __DIR__.'/all.txt';
@@ -41,8 +41,16 @@ it('prints all 20 pipelines and matches every new operation to the approved cata
     ];
     $expectedIds = array_keys($catalog);
     $expectedIds[] = 'message.send';
-    expect(array_keys($actual))->toHaveCount(20)->toEqualCanonicalizing($expectedIds);
+    // Plugin operations (the installed forum plugin's) are checked below; the catalog is the core's.
+    $plugin = array_filter($actual, static fn (string $operation): bool => str_starts_with($operation, 'forum.'), ARRAY_FILTER_USE_KEY);
+    $core = array_diff_key($actual, $plugin);
+    expect(array_keys($core))->toHaveCount(20)->toEqualCanonicalizing($expectedIds);
     foreach ($catalog as $operation => $stages) {
-        expect($actual[$operation])->toBe($stages);
+        expect($core[$operation])->toBe($stages);
+    }
+    expect(array_keys($plugin))->toHaveCount(10);
+    foreach ($plugin as $operation => $stages) {
+        expect(array_values(array_filter($stages, static fn (string $stage): bool => str_starts_with($stage, 'authorize:forum.authorize-'))))->not->toBeEmpty($operation)
+            ->and(array_values(array_filter($stages, static fn (string $stage): bool => str_starts_with($stage, 'persist:forum.persist-'))))->toHaveCount(1, $operation);
     }
 });

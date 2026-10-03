@@ -14,7 +14,7 @@ use Illuminate\Validation\Rule;
  * ForumSubscriptionController. The subscriber is resolved from the request attribute
  * (the chatom.actor provider), not the body; the body carries the target (type + id) and
  * the level. target_type and level are constrained to their enum values so the
- * controller receives a known case; target EXISTENCE + membership is the Action's job.
+ * controller receives a known case; target EXISTENCE + membership is the operation's job.
  */
 final class SetSubscriptionRequest extends FormRequest
 {

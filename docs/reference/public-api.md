@@ -2732,6 +2732,7 @@ Methods:
 - `resolve(\Chatom\Configuration\Contracts\SettingsLookup $settings): \Chatom\Spaces\Space`
 - `protected settings(): \Chatom\Configuration\Contracts\SettingsLookup`
 - `abstract space(\Chatom\Spaces\Space $space): \Chatom\Spaces\Space`
+- `validate(array $spaces): void`
 
 ### `Chatom\Spaces\Models\Concerns\HasChatomSpace` <Badge text="since 1.0" />
 
@@ -4488,8 +4489,38 @@ Extends `Chatom\Spaces\ChatSpaceProvider`.
 Methods:
 
 - `space(\Chatom\Spaces\Space $space): \Chatom\Spaces\Space`
+- `validate(array $spaces): void`
 
 ## axiomasoft/chatom-forum — Extension SPI (call)
+
+### `Chatom\Forum\ForumPlugin` <Badge text="since 1.0" />
+
+final class
+
+Implements `Chatom\Plugins\Contracts\Plugin`.
+
+Constants:
+
+- `const ACCEPT_ANSWER = 'forum.accept-answer'`
+- `const CAST_VOTE = 'forum.cast-vote'`
+- `const CONFIG_SECTIONS = ['Chatom\Forum\Internal\Sections\ForumSection', 'Chatom\Forum\Internal\Sections\ForumModerationSection', 'Chatom\Forum\Internal\Sections\ForumContentLimitsSection']`
+- `const CREATE_TOPIC = 'forum.create-topic'`
+- `const DELETE_SUBSCRIPTION = 'forum.delete-subscription'`
+- `const FLAG_POST = 'forum.flag-post'`
+- `const HIDE_POST = 'forum.hide-post'`
+- `const ID = 'chatom.forum'`
+- `const MARK_READ = 'forum.mark-read'`
+- `const RESOLVE_FLAG = 'forum.resolve-flag'`
+- `const RESTORE_POST = 'forum.restore-post'`
+- `const SET_SUBSCRIPTION = 'forum.set-subscription'`
+- `const TYPE = 'forum_topic'`
+
+Methods:
+
+- `static channelType(): \Chatom\Channels\Data\ChannelTypeDefinition`
+- `manifest(): \Chatom\Plugins\PluginManifest`
+- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
+- `static stages(): array`
 
 ### `Chatom\Forum\ForumServiceProvider` <Badge text="since 1.0" />
 
@@ -4505,9 +4536,7 @@ Constants:
 Methods:
 
 - `boot(): void`
-- `static definition(): array`
 - `register(): void`
-- `static stages(): array`
 
 ## axiomasoft/chatom-poll — Application API
 
@@ -4557,6 +4586,21 @@ Methods:
 
 ## axiomasoft/chatom-poll — Extension SPI (call)
 
+### `Chatom\Poll\PollPlugin` <Badge text="since 1.0" />
+
+final class
+
+Implements `Chatom\Plugins\Contracts\Plugin`.
+
+Constants:
+
+- `const ID = 'chatom.poll'`
+
+Methods:
+
+- `manifest(): \Chatom\Plugins\PluginManifest`
+- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
+
 ### `Chatom\Poll\PollServiceProvider` <Badge text="since 1.0" />
 
 final class
@@ -4570,7 +4614,6 @@ Constants:
 Methods:
 
 - `boot(): void`
-- `static definition(): array`
 - `register(): void`
 
 ## axiomasoft/chatom-presence — Extension SPI (call)

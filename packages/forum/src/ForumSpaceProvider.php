@@ -12,6 +12,7 @@ use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMention;
 use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Internal\Models\ForumReaction;
+use Chatom\Forum\Internal\Services\ForumCompanionContext;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Space;
@@ -77,5 +78,14 @@ class ForumSpaceProvider extends ChatSpaceProvider
         }
 
         return $forum;
+    }
+
+    /**
+     * The forum is one closed context per connection: a second space that claims the forum topic table on the
+     * same connection is a compile error (FORUM_MULTIPLE_CONTEXTS), not a boot-time surprise.
+     */
+    public function validate(array $spaces): void
+    {
+        (new ForumCompanionContext)->assertCompiled($spaces, $this->settings()->get(ForumSettings::class)->space);
     }
 }

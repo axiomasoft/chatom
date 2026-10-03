@@ -10,6 +10,7 @@ use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Configuration\Internal\Settings\PresenceSettings;
 use Chatom\Configuration\Internal\Settings\SpaceProviders;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Forum\ForumSpaceProvider;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
@@ -26,11 +27,11 @@ it('adds the forum companion type to the compiled core presets', function (): vo
     // The built-in messaging/team/support presets are the typed source of truth
     // in Chatom\Channels\Internal\ChannelTypePresets; this raw config map is the override/
     // extend surface, resolved into ChannelTypeRegistry. CORE ships it empty —
-    // the only entry here is forum_topic, pushed by the axiomasoft/chatom-forum companion
-    // registered in the shared TestCase (an installed companion legitimately
-    // extends this surface, exactly as axiomasoft/chatom-poll extends chatom.nodes).
+    // the only entry here is forum_topic, contributed by the chatom.forum plugin
+    // registered in the shared TestCase (an installed plugin legitimately
+    // extends this surface, exactly as chatom.poll extends the node registry).
     expect(app(ChannelTypeRegistry::class)->get(ForumServiceProvider::TYPE))
-        ->toEqual(channelTypeFixture(ForumServiceProvider::definition()));
+        ->toEqual(ForumPlugin::channelType());
 });
 
 it('reads the heartbeat presence TTL', function (): void {

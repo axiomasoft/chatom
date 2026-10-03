@@ -9,8 +9,8 @@ use Chatom\Forum\Taxonomy\Internal\Models\ForumTopicTag;
 /**
  * Write side of the applied-tags pivot (chatom_forum_topic_tags). Replaces a topic's
  * tag set idempotently: clears the current rows and inserts the requested ones. Opens
- * no transactions and dispatches no events — it runs inside the Action's transaction
- * and the Action owns the lifecycle.
+ * no transactions and dispatches no events — it runs inside the operation's transaction
+ * and its Persist stage owns the lifecycle.
  *
  * Applying a tag NEVER changes the topic's visibility; whether a restricted tag MAY
  * be applied is decided upstream (the ManageTags grant), not here.

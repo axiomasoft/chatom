@@ -1,0 +1,12 @@
+# Larastan boots this Testbench application to resolve model, container and config types. The companion models take
+# their space and settings from the compiled definitions, so the Chatom providers must be registered for the analysis.
+providers:
+  - Chatom\ChatomServiceProvider
+  - Chatom\Attachments\AttachmentsServiceProvider
+  - Chatom\Broadcasting\BroadcastingServiceProvider
+  - Chatom\Forum\ForumServiceProvider
+  - Chatom\Poll\PollServiceProvider
+  - Chatom\Presence\PresenceServiceProvider
+  - Chatom\Search\SearchServiceProvider
+  - Chatom\VoiceMessage\VoiceMessageServiceProvider
+  - Chatom\Webhooks\WebhooksServiceProvider

@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
  * Write side of the forum topic store. Persists the topic row and applies partial
  * updates (e.g. stamping first_message_id after the first post is sent, or the
  * accepted-answer pointer). Opens no transactions and dispatches no events — it runs
- * inside the Action's transaction and the Action owns the lifecycle.
+ * inside the operation's transaction and its Persist stage owns the lifecycle.
  */
 final readonly class ForumTopicStoreRepository
 {
@@ -47,7 +47,7 @@ final readonly class ForumTopicStoreRepository
      * Move the topic's single accepted-answer pointer to $messageId, stamping who
      * accepted it and when, and flagging the topic for re-rank. Re-stamping the
      * already-accepted message is a no-op switch (the pointer is single); switching to a
-     * different message replaces the old pointer atomically. Runs inside the Action's
+     * different message replaces the old pointer atomically. Runs inside the operation's
      * transaction.
      */
     public function acceptAnswer(ForumTopic $topic, string $messageId, ActorRef $acceptorId): ForumTopic

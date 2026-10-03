@@ -5,18 +5,20 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Data;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Models\Message;
 
 /**
- * Command describing a community flag on a forum post: the post, the reporting member
- * and the free-text reason. The single input shape for FlagPostAction — built by the
- * controller from the resolved + authorized message and validated request, never a
+ * Command describing a community FLAG (report) of a forum post: the post, its channel, the
+ * reporting member and the reason text. The single input of the forum.flag-post operation —
+ * built by the controller from the resolved message + channel and validated request, never a
  * Request itself.
  */
 final readonly class FlagPostCommand
 {
     public function __construct(
         public Message $message,
+        public Channel $channel,
         public Actor $flagger,
         public string $reason,
     ) {}

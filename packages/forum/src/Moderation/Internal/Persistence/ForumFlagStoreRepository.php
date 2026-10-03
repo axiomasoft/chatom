@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 /**
  * Write side of the forum flag store: the once-per-user flag upsert and the
  * open-flag resolve. Opens no transactions and dispatches no events — it runs inside a
- * moderation Action's transaction and the Action owns the lifecycle.
+ * moderation operation's transaction and its Persist stage owns the lifecycle.
  *
  * The once-per-user rule is the database's job (UNIQUE message_id, flagger_member_id).
  * The flag write is an idempotent UPSERT keyed on that pair (a repeated flag by the

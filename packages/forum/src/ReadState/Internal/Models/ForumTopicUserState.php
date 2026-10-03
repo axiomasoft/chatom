@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
  * high-watermark — the highest post ordinal the viewer has read — never moved
  * backwards. The composite primary key (member_id, channel_id) is the
  * one-row-per-(viewer, topic) rule as a database constraint, the unique key the
- * race-safe forward-only upsert in MarkTopicReadAction targets.
+ * race-safe forward-only upsert in PersistMarkRead targets.
  *
  * This is forum read-tracking, DISTINCT from chat's core last_read pointer
  * (channel_members.last_read_at): a forum derives unread/new-since from a high-water

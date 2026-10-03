@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 /**
  * Write side of the forum read-state store: the FORWARD-ONLY, race-safe advance of a
  * viewer's topic watermark. Opens no transactions and dispatches no events — it runs
- * inside MarkTopicReadAction's transaction and the Action owns the lifecycle.
+ * inside PersistMarkRead's transaction and that stage owns the lifecycle.
  *
  * The forward-only rule (a watermark never moves backwards, only the max is kept) is
  * the DATABASE's job, not a read-then-write in PHP that would race. Two statements:

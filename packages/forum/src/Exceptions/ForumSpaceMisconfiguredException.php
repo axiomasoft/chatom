@@ -24,7 +24,7 @@ final class ForumSpaceMisconfiguredException extends ChatomException
         return new self(
             ForumErrorCode::SpaceMisconfigured->value,
             ForumErrorCode::SpaceMisconfigured->category(),
-            "Space [{$spaceId}] would share forum companion table [{$table}] on the same connection as [{$otherId}]. "
+            "FORUM_MULTIPLE_CONTEXTS: Space [{$spaceId}] would share forum companion table [{$table}] on the same connection as [{$otherId}]. "
             .'Dedicated spaces fail closed; an alias of one storage namespace or a distinct connection is required.',
         );
     }

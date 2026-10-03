@@ -67,7 +67,7 @@ final class ForumTopic extends Model
 
     /**
      * Explicit allow-list (security canon). Every attribute is built server-side by
-     * CreateTopicAction / the forum store repository — request data never reaches
+     * PersistCreateTopic / the forum store repository — request data never reaches
      * this model — but an explicit list keeps that guarantee enforced if a future
      * caller ever passes an attribute bag through fill().
      *

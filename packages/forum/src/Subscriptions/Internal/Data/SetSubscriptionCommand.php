@@ -10,9 +10,9 @@ use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 
 /**
  * Command describing a subscription create/update: the subscriber, the target
- * (type + id) and the desired level. The single input shape for
- * SetSubscriptionAction — built by the controller from the acting Actor +
- * validated request, never a Request itself.
+ * (type + id) and the desired level. The single input of the forum.set-subscription
+ * operation — built by the controller from the acting Actor + validated request,
+ * never a Request itself.
  */
 final readonly class SetSubscriptionCommand
 {

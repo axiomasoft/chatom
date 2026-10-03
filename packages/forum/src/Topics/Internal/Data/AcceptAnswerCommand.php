@@ -5,24 +5,25 @@ declare(strict_types=1);
 namespace Chatom\Forum\Topics\Internal\Data;
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
-use Chatom\Messages\Models\Message;
 
 /**
- * Command describing an accepted-answer stamp: the topic, the post to mark as its
- * answer and the acting member. The single input shape for AcceptAnswerAction — built
- * by the controller from the resolved topic + message + acting Actor, never a
- * Request itself.
+ * Command describing an accepted-answer stamp: the topic, its channel, the id of the
+ * post to mark as its answer and the acting member. The single input of the
+ * forum.accept-answer operation — built by the controller from the resolved topic +
+ * channel + acting Actor, never a Request itself.
  *
- * Both the topic and the message are already-resolved models (the controller resolved
- * and authorized them), so the Action never re-queries them; the acceptor is a Actor
- * object so the Action reads its key directly for accepted_by_member_id.
+ * The topic and its channel are already-resolved models (the grant is checked on the
+ * channel); the post is resolved by the Persist stage, after the grant, so an
+ * unauthorized actor learns nothing about which posts exist.
  */
 final readonly class AcceptAnswerCommand
 {
     public function __construct(
         public ForumTopic $topic,
-        public Message $message,
+        public Channel $channel,
+        public string $messageId,
         public Actor $acceptor,
     ) {}
 }

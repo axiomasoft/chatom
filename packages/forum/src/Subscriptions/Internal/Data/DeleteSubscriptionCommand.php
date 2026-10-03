@@ -9,7 +9,7 @@ use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 
 /**
  * Command describing a subscription delete: the subscriber and the target (type + id).
- * The single input shape for DeleteSubscriptionAction — built by the controller from
+ * The single input shape for the forum.delete-subscription operation — built by the controller from
  * the acting Actor + validated request, never a Request itself.
  */
 final readonly class DeleteSubscriptionCommand

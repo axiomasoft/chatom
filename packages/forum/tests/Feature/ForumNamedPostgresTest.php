@@ -3,10 +3,11 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMessage;
-use Chatom\Forum\Moderation\Internal\Actions\HidePostAction;
+use Chatom\Forum\Internal\Services\ForumOperations;
 use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingReadRepository;
@@ -15,11 +16,10 @@ use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Forum\Taxonomy\Internal\Services\ForumTaxonomyGraph;
-use Chatom\Forum\Topics\Internal\Actions\AcceptAnswerAction;
 use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
-use Chatom\Forum\Votes\Internal\Actions\CastVoteAction;
 use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
+use Chatom\Forum\Votes\Internal\Data\ForumVoteProjection;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Chatom\Members\Enums\MemberRole;
@@ -98,9 +98,14 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
         }
     });
 
-    $action = app(CastVoteAction::class);
-    $command = new CastVoteCommand($message, $actor, 1);
-    expect($action->execute($command)->myVote)->toBe(1)
+    $operations = app(ForumOperations::class);
+    $vote = static fn (int $value): ForumVoteProjection => $operations->runFor(
+        ForumVoteProjection::class,
+        ForumPlugin::CAST_VOTE,
+        $actor,
+        new CastVoteCommand($message, $channel, $actor, $value),
+    );
+    expect($vote(1)->myVote)->toBe(1)
         ->and($levels)->not->toBeEmpty()
         ->and(collect($levels)->every(fn (array $level): bool => $level === [1, 0]))->toBeTrue();
 
@@ -117,7 +122,7 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
         $blockedVote = null;
 
         try {
-            $action->execute(new CastVoteCommand($message, $actor, -1));
+            $vote(-1);
         } catch (QueryException $exception) {
             $blockedVote = $exception;
         }
@@ -131,7 +136,7 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
 
     expect(ForumMessageVote::query()->value('vote'))->toBe(1)
         ->and(ForumMessageVoteStat::query()->value('score'))->toBe(1);
-    expect($action->execute(new CastVoteCommand($message, $actor, -1))->myVote)->toBe(-1);
+    expect($vote(-1)->myVote)->toBe(-1);
 
     $readState = app(ForumReadStateReadRepository::class);
     $signal = app(ForumRankingReadRepository::class)->signalsFor([(string) $channel->getKey()]);
@@ -155,9 +160,10 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
         $blockedAccept = null;
 
         try {
-            app(AcceptAnswerAction::class)->execute(new AcceptAnswerCommand(
+            $operations->run(ForumPlugin::ACCEPT_ANSWER, $actor, new AcceptAnswerCommand(
                 ForumTopic::query()->findOrFail($channel->getKey()),
-                $message,
+                $channel,
+                (string) $message->getKey(),
                 $actor,
             ));
         } catch (QueryException $exception) {
@@ -172,9 +178,10 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
     }
 
     expect(ForumTopic::query()->findOrFail($channel->getKey())->accepted_message_id)->toBeNull();
-    app(AcceptAnswerAction::class)->execute(new AcceptAnswerCommand(
+    $operations->run(ForumPlugin::ACCEPT_ANSWER, $actor, new AcceptAnswerCommand(
         ForumTopic::query()->findOrFail($channel->getKey()),
-        $message,
+        $channel,
+        (string) $message->getKey(),
         $actor,
     ));
     expect(ForumTopic::query()->findOrFail($channel->getKey())->accepted_message_id)->toBe((string) $message->getKey());
@@ -190,8 +197,9 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
         $blockedHide = null;
 
         try {
-            app(HidePostAction::class)->execute(new HidePostCommand(
+            $operations->run(ForumPlugin::HIDE_POST, $actor, new HidePostCommand(
                 $message,
+                $channel,
                 $actor,
                 (int) $message->getAttribute('revision'),
             ));
@@ -208,8 +216,9 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
 
     expect(ForumModerationAction::query()->count())->toBe(0);
     $message = ForumMessage::query()->findOrFail($message->getKey());
-    app(HidePostAction::class)->execute(new HidePostCommand(
+    $operations->run(ForumPlugin::HIDE_POST, $actor, new HidePostCommand(
         $message,
+        $channel,
         $actor,
         (int) $message->getAttribute('revision'),
     ));

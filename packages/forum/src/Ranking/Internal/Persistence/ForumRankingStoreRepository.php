@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 /**
  * Write side of the topic ranking store: the dirty-flag flip on the hot path and the
  * recomputed-score persist on the reranker path. Opens no transactions and dispatches
- * no events — the dirty flip runs inside CastVoteAction's transaction, and the score
+ * no events — the dirty flip runs inside PersistCastVote's transaction, and the score
  * persist runs inside the reranker's per-chunk transaction; each owner owns its
  * lifecycle.
  *

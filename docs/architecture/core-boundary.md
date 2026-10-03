@@ -77,9 +77,24 @@ Webhooks provides at-least-once delivery; broadcasting provides realtime dispatc
 
 Companion packages that add a **domain** rather than infrastructure (a forum, polls, voice messages) are the proof that extensibility actually works: they are built entirely from the core's public surface — its contracts, its facade and its declared extension points (spaces, channel types, the pipeline, the nodes framework, id strategies) — never from its internals.
 
+## Plugin dependency edges
+
+A plugin's `PluginManifest::$requires` is the contract form of its Composer dependency. The graph compiler refuses a missing
+or disabled requirement (`PLUGIN_REQUIRES_MISSING`, `PLUGIN_REQUIRES_DISABLED`), and the package gate refuses a Composer
+edge that is not on this list. The rule has three edges:
+
+| Edge | Why | Surface it may use |
+| --- | --- | --- |
+| `companion → core` | Every plugin builds on the engine | `#[Spi]` and `#[Api]` types of `axiomasoft/chatom` |
+| `voice-message → attachments` | A voice-message is an uploaded file with a duration probe | `#[Spi]` and `#[Api]` types of `axiomasoft/chatom-attachments` |
+| `forum → attachments` (D04) | Forum posts keep their files in the forum space through the attachments model (`ForumAttachment extends Attachment`) | `Chatom\Attachments\Models\Attachment` and `AttachmentsPlugin::ID`, never `Chatom\Attachments\…\Internal` |
+
+Any other edge between two plugins is a change to this rule, not a convenience: two companions that need each other go through a
+core contract. A plugin never writes to a table another plugin owns.
+
 ## Operation pipelines as an open seam
 
-The core declares 20 write operations with mandatory authorization, locking, persistence and outbox stages where applicable. Companions contribute `StageDefinition` entries at **named core anchors**. They cannot remove or reorder core stages, or anchor to another companion's stage. The compiler checks phase order, effects and dependencies before execution. Persist, Project and Record run in one space-connection transaction; external effects run only after commit. Stage IDs and anchors are versioned extension contracts. See [Operation pipelines](/advanced/pipelines) for the generated graph.
+The core declares 20 write operations with mandatory authorization, locking, persistence and outbox stages where applicable. Companions contribute `StageDefinition` entries at **named core anchors**. They cannot remove or reorder core stages, or anchor to another companion's stage. A plugin can also own whole operations — the ten `forum.*` operations are the largest example — each with an Authorize stage and exactly one Persist stage inside core's envelope (see [Plugins](../advanced/plugins.md)). The compiler checks phase order, effects and dependencies before execution. Persist, Project and Record run in one space-connection transaction; external effects run only after commit. Stage IDs and anchors are versioned extension contracts. See [Operation pipelines](/advanced/pipelines) for the generated graph.
 
 ## Временные швы
 

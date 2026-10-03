@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Moderation\Internal\Pipeline;
+
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Channels\Models\Channel;
+use Chatom\Forum\Internal\Services\ForumActorGuard;
+use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
+use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
+use Chatom\Forum\Moderation\Internal\Data\ResolveFlagCommand;
+use Chatom\Forum\Moderation\Internal\Data\RestorePostCommand;
+use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
+use InvalidArgumentException;
+
+/**
+ * Authorize for forum.flag-post, forum.hide-post, forum.restore-post and forum.resolve-flag. Flagging asks for channel
+ * membership only; hide, restore and resolve ask for membership plus the DeleteAnyMessage grant. A denied actor is a 403
+ * and nothing is written.
+ */
+final readonly class AuthorizeModeration implements Stage
+{
+    public function __construct(
+        private ForumActorGuard $guard,
+        private ForumModerationAuthorization $authorization,
+    ) {}
+
+    public function handle(OperationContext $context): void
+    {
+        $command = $context->command();
+
+        match (true) {
+            $command instanceof FlagPostCommand => $this->flag($context, $command),
+            $command instanceof HidePostCommand => $this->moderate($context, $command->actor, $command->channel),
+            $command instanceof RestorePostCommand => $this->moderate($context, $command->actor, $command->channel),
+            $command instanceof ResolveFlagCommand => $this->moderate($context, $command->resolver, $command->channel),
+            default => throw new InvalidArgumentException('Unexpected moderation command '.$command::class.'.'),
+        };
+    }
+
+    private function flag(OperationContext $context, FlagPostCommand $command): void
+    {
+        $this->guard->assertActsAs($context, $command->flagger);
+        $this->guard->assertAllowed($this->authorization->canFlag(channel: $command->channel, actor: $command->flagger));
+    }
+
+    private function moderate(OperationContext $context, Actor $actor, Channel $channel): void
+    {
+        $this->guard->assertActsAs($context, $actor);
+        $this->guard->assertAllowed($this->authorization->canModerate(channel: $channel, actor: $actor));
+    }
+}

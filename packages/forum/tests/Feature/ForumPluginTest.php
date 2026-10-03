@@ -1,0 +1,143 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Attachments\AttachmentsPlugin;
+use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Diagnostics\Data\DoctorFinding;
+use Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException;
+use Chatom\Forum\ForumPlugin;
+use Chatom\Forum\ForumServiceProvider;
+use Chatom\Forum\ForumSpaceProvider;
+use Chatom\Forum\Internal\Console\RerankTopicsCommand;
+use Chatom\Forum\Internal\ForumContextHealthCheck;
+use Chatom\Forum\Internal\Repair\ForumRankRebuilder;
+use Chatom\Forum\Internal\Repair\ForumSearchRebuilder;
+use Chatom\Forum\Internal\Repair\ForumVoteRebuilder;
+use Chatom\Forum\Internal\Schema\ForumSchemaComponent;
+use Chatom\Forum\Tests\Support\ForumContextPeerSpace;
+use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
+use Chatom\Plugins\Plugins;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Space;
+use Illuminate\Support\Facades\Artisan;
+
+/**
+ * chatom.forum is a plugin (PLAN3.P08.4): every contribution lands in the compiled plugin graph, the provider keeps
+ * only Laravel resources of its own config key, and the forum -> attachments edge is declared by the manifest (D04).
+ */
+it('registers the forum plugin and compiles every contribution into the graph', function (): void {
+    $graph = app(RuntimeDefinitions::class)->plugins;
+
+    expect(Plugins::registered(app()))->toContain(ForumPlugin::class)
+        ->and($graph->order)->toContain(ForumPlugin::ID)
+        ->and($graph->packages[ForumPlugin::ID])->toBe('axiomasoft/chatom-forum')
+        ->and(array_search(AttachmentsPlugin::ID, $graph->order, true))->toBeLessThan(array_search(ForumPlugin::ID, $graph->order, true))
+        ->and($graph->sections)->toContain(...ForumPlugin::CONFIG_SECTIONS)
+        ->and($graph->schemaComponents)->toContain(ForumSchemaComponent::class)
+        ->and($graph->channelTypes[ForumPlugin::TYPE])->toEqual(ForumPlugin::channelType())
+        ->and($graph->spaces)->toContain(ForumSpaceProvider::class)
+        ->and($graph->rebuilders)->toContain(ForumVoteRebuilder::class, ForumRankRebuilder::class, ForumSearchRebuilder::class)
+        ->and($graph->commands)->toContain(RerankTopicsCommand::class)
+        ->and($graph->healthChecks)->toContain(ForumContextHealthCheck::class)
+        ->and(array_filter($graph->routes, static fn (string $file): bool => str_ends_with($file, 'packages/forum/src/../routes/api.php') || str_ends_with($file, '/forum/src/../routes/api.php')))->toHaveCount(1)
+        ->and($graph->stageOwners['forum.content-limits'])->toBe(ForumPlugin::ID)
+        ->and($graph->stageOwners['forum.mark-rerank'])->toBe(ForumPlugin::ID)
+        ->and($graph->stageOwners['forum.project-search'])->toBe(ForumPlugin::ID);
+});
+
+it('serves the forum routes under the core group and the rerank command from the plugin graph', function (): void {
+    expect(route('chatom.forum.topics.store'))->toEndWith('/forum/topics')
+        ->and(route('chatom.forum.messages.vote', ['id' => 'x']))->toContain('/forum/messages/x/vote')
+        ->and(array_keys(Artisan::all()))->toContain('chatom:forum:rerank');
+});
+
+it('lists the ten forum operations with an Authorize stage in chatom:pipelines', function (): void {
+    Artisan::call('chatom:pipelines');
+    $output = Artisan::output();
+
+    foreach ([
+        'forum.accept-answer', 'forum.cast-vote', 'forum.create-topic', 'forum.delete-subscription', 'forum.flag-post',
+        'forum.hide-post', 'forum.mark-read', 'forum.resolve-flag', 'forum.restore-post', 'forum.set-subscription',
+    ] as $operation) {
+        expect($output)->toMatch('/^'.preg_quote($operation, '/').'\s+authorize\s+forum\.authorize-/m');
+    }
+});
+
+it('keeps the provider on Laravel resources and declares nothing through the legacy seams', function (): void {
+    $source = (string) file_get_contents(dirname(__DIR__, 2).'/src/ForumServiceProvider.php');
+
+    expect($source)->not->toContain('LegacyRegistration')
+        ->and($source)->not->toContain('->tag(')
+        ->and($source)->not->toContain('loadRoutesFrom')
+        ->and($source)->not->toContain('->commands(')
+        ->and($source)->not->toContain('->booted(')
+        ->and(ForumServiceProvider::TYPE)->toBe(ForumPlugin::TYPE);
+});
+
+it('requires the attachments plugin: disabling it fails the graph with PLUGIN_REQUIRES_DISABLED', function (): void {
+    ChatomConfig::set('chatom.plugins.disabled', [AttachmentsPlugin::ID]);
+
+    try {
+        expect(fn () => app(RuntimeDefinitions::class))
+            ->toThrow(InvalidPluginGraphException::class, 'PLUGIN_REQUIRES_DISABLED chatom.forum → chatom.attachments');
+    } finally {
+        // The Testbench teardown compiles the definitions again: leave it a valid graph.
+        ChatomConfig::set('chatom.plugins.disabled', []);
+    }
+});
+
+it('does not hide the forum channel type behind the host config and lets a host override win', function (): void {
+    expect(config('chatom.channel_types'))->not->toHaveKey(ForumPlugin::TYPE)
+        ->and(app(ChannelTypeRegistry::class)->get(ForumPlugin::TYPE)->slowModeSeconds)->toBe(5);
+
+    ChatomConfig::set('chatom.channel_types', [ForumPlugin::TYPE => ['slow_mode_seconds' => 42]]);
+
+    expect(app(ChannelTypeRegistry::class)->get(ForumPlugin::TYPE)->slowModeSeconds)->toBe(42);
+});
+
+it('fails closed at compile time with FORUM_MULTIPLE_CONTEXTS when a second space claims the forum topic table', function (): void {
+    ChatomConfig::set('chatom.spaces', [ForumContextPeerSpace::class]);
+
+    try {
+        expect(fn () => app(RuntimeDefinitions::class))
+            ->toThrow(ForumSpaceMisconfiguredException::class, 'FORUM_MULTIPLE_CONTEXTS');
+    } finally {
+        // The Testbench teardown compiles the definitions again: leave it a valid space set.
+        ChatomConfig::set('chatom.spaces', []);
+    }
+});
+
+it('compiles when the peer space lives on another connection', function (): void {
+    ForumContextPeerSpace::$connection = 'mysql';
+    ChatomConfig::set('chatom.spaces', [ForumContextPeerSpace::class]);
+
+    try {
+        expect(app(RuntimeDefinitions::class)->spaces->has('board'))->toBeTrue();
+    } finally {
+        ForumContextPeerSpace::$connection = null;
+    }
+});
+
+it('reports a clean forum.context doctor slice, and FORUM_MULTIPLE_CONTEXTS when a peer claims the topic table at runtime', function (): void {
+    $check = app(ForumContextHealthCheck::class);
+    $forum = app(SpaceDefinitions::class)->get(SpaceId::from('forum'));
+
+    expect($check->code())->toBe('forum.context')
+        ->and($check->slice($forum))->toBe([[], ['single_context' => true]]);
+
+    $peer = (new ForumContextPeerSpace)->space(new Space);
+    spaceRegistryFixture(app(SpaceRegistry::class), $peer);
+    [$findings, $payload] = app(ForumContextHealthCheck::class)->slice($forum);
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0])->toBeInstanceOf(DoctorFinding::class)
+        ->and($findings[0]->code)->toBe('FORUM_MULTIPLE_CONTEXTS')
+        ->and($findings[0]->severity)->toBe('error')
+        ->and($findings[0]->slice)->toBe('forum.context')
+        ->and($payload)->toBe(['single_context' => false]);
+});

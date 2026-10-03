@@ -6,6 +6,7 @@ namespace Chatom\Spaces;
 
 use Chatom\Attributes\Spi;
 use Chatom\Configuration\Contracts\SettingsLookup;
+use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Models\Message;
 use LogicException;
@@ -68,4 +69,16 @@ abstract class ChatSpaceProvider
      * Run after the space has been registered (space hook, no-op by default).
      */
     public function booted(Space $space): void {}
+
+    /**
+     * Reject a compiled set of spaces this provider cannot live with (space hook, no-op by default). Called once while
+     * definitions compile, after every provider resolved and every space froze, on each provider that took part; the
+     * spaces are keyed by id. A companion that owns one physical table per connection uses it to fail closed when a
+     * second space claims that table.
+     *
+     * @param  array<string, Space>  $spaces  every compiled space, frozen
+     *
+     * @throws InvalidConfigurationException to refuse the set; the message names the offending spaces
+     */
+    public function validate(array $spaces): void {}
 }

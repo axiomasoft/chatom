@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
  * One up/down ballot on a forum post: a single (message_id, member_id) row in
  * `chatom_forum_message_votes`, with vote = +1 (up) or -1 (down). The composite
  * primary key (message_id, member_id) is the one-vote-per-user rule as a database
- * constraint — the unique key the race-safe upsert in CastVoteAction targets.
+ * constraint — the unique key the race-safe upsert in PersistCastVote targets.
  *
  * A vote of 0 NEVER persists: it clears the row (toggle-off), so the mere PRESENCE
  * of a row always means a live up- or down-vote. The aggregate

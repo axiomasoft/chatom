@@ -79,7 +79,7 @@ it('compiles the plugin operation inside the core envelope', function (): void {
         'persist ops.persist',
         'record core.record-outbox',
         'after_commit core.dispatch-events',
-    ])->and(app(RuntimeDefinitions::class)->plugins->operationOwners)->toBe(['ops.touch' => 'test.ops']);
+    ])->and(array_filter(app(RuntimeDefinitions::class)->plugins->operationOwners, static fn (string $owner): bool => $owner === 'test.ops'))->toBe(['ops.touch' => 'test.ops']);
     $this->artisan('chatom:pipelines ops.touch')->assertExitCode(0);
 });
 

@@ -24,7 +24,7 @@ Every write command runs through a compiled, immutable operation pipeline. Core 
 
 ## Operations
 
-This core-only graph is generated from `chatom:pipelines` in the core Testbench application. Installed companion packages may add more stages.
+This core-only graph is generated from `chatom:pipelines` in the core Testbench application. Installed companion packages may add more stages and whole operations — `chatom.forum` adds the ten `forum.*` operations, each with an Authorize stage; inspect them with `php artisan chatom:pipelines forum.create-topic`.
 
 <!-- chatom:pipelines -->
 

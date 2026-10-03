@@ -46,7 +46,7 @@ final class CreateTopicRequest extends FormRequest
     /**
      * The placement category slug, or null when the topic is opened at the root. The
      * category is the SECURITY/visibility boundary; existence and the category↔tag
-     * rules are enforced in the Action, not here.
+     * rules are enforced by the create-topic operation, not here.
      */
     public function categorySlug(): ?string
     {
@@ -57,7 +57,7 @@ final class CreateTopicRequest extends FormRequest
 
     /**
      * The requested tag slugs to apply. Existence, the restricted-tag grant and the
-     * category rules are enforced in the Action. Tags never change visibility.
+     * category rules are enforced by the create-topic operation. Tags never change visibility.
      *
      * @return array<int, string>
      */
@@ -101,6 +101,17 @@ final class CreateTopicRequest extends FormRequest
 
         /** @var array<string, mixed> $content */
         return MessageDocument::fromArray($content);
+    }
+
+    /**
+     * The client's idempotency key (the X-Idempotency-Key header), or null when absent: a retry with the same key
+     * replays the topic the first call opened instead of opening a second one.
+     */
+    public function idempotencyKey(): ?string
+    {
+        $key = $this->header('X-Idempotency-Key');
+
+        return is_string($key) && trim($key) !== '' ? trim($key) : null;
     }
 
     public function forumMode(): string

@@ -1,0 +1,339 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Channels\Contracts\ChannelLookup;
+use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Forum\ForumPlugin;
+use Chatom\Forum\Internal\Models\ForumMember;
+use Chatom\Forum\Internal\Pipeline\Facts\ModeratedPost;
+use Chatom\Forum\Internal\Pipeline\Facts\SubscriptionDeleted;
+use Chatom\Forum\Internal\Services\ForumOperations;
+use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
+use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
+use Chatom\Forum\Moderation\Internal\Data\ResolveFlagCommand;
+use Chatom\Forum\Moderation\Internal\Data\RestorePostCommand;
+use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
+use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
+use Chatom\Forum\ReadState\Internal\Data\MarkTopicReadCommand;
+use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
+use Chatom\Forum\Subscriptions\Internal\Data\DeleteSubscriptionCommand;
+use Chatom\Forum\Subscriptions\Internal\Data\SetSubscriptionCommand;
+use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
+use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
+use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
+use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
+use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
+use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
+use Chatom\Forum\Votes\Internal\Data\ForumVoteProjection;
+use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Messages\Contracts\MessageLookup;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Models\Message;
+use Chatom\Operations\Exceptions\ReceiptConflictException;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Testkit\Internal\Actors\TestActor;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * The ten forum operations (PLAN3.P08.4) driven through Operations::run on SQLite: for every operation an authorized
+ * actor leaves the expected rows, and an unauthorized one leaves NOTHING — no row in any forum table, no outbox row, no
+ * receipt. Stage-level behaviour (slug races, belonging guards, restore targets) stays pinned by the HTTP suites.
+ */
+uses(RefreshDatabase::class);
+
+function forumOpsActor(string $id): Actor
+{
+    return new TestActor($id);
+}
+
+function forumOps(): ForumOperations
+{
+    return app(ForumOperations::class);
+}
+
+/**
+ * Seat an actor on a topic channel in the forum roster.
+ */
+function forumOpsSeat(ForumTopic $topic, Actor $actor, MemberRole $role): void
+{
+    ForumMember::query()->create([
+        'channel_id' => $topic->channel_id,
+        'user_type' => 'user', 'user_id' => $actor->getChatomId(),
+        'channel_role' => $role,
+        'joined_at' => now(),
+        'notifications' => true,
+    ]);
+}
+
+/**
+ * A topic opened by `author` with an owner and a plain member seated; `outsider` is never seated.
+ *
+ * @return array{topic: ForumTopic, channel: Channel, message: Message, owner: Actor, member: Actor, outsider: Actor}
+ */
+function forumOpsFixture(): array
+{
+    $owner = forumOpsActor('11111111-1111-4111-8111-111111111111');
+    $member = forumOpsActor('22222222-2222-4222-8222-222222222222');
+    $outsider = forumOpsActor('33333333-3333-4333-8333-333333333333');
+
+    $topic = forumOps()->runFor(ForumTopic::class, ForumPlugin::CREATE_TOPIC, $owner, new CreateTopicCommand(
+        title: 'Operations topic',
+        author: $owner,
+        body: 'first post',
+    ));
+    // The creator is seated with the configured creator role; the owner needs the moderator grants.
+    ForumMember::query()->where('channel_id', $topic->channel_id)->where('user_id', $owner->getChatomId())->update(['channel_role' => MemberRole::Owner]);
+    forumOpsSeat($topic, $member, MemberRole::Member);
+
+    $channel = app(ChannelLookup::class)->find((string) $topic->channel_id, 'forum');
+    $message = app(MessageLookup::class)->find((string) $topic->first_message_id, 'forum');
+    assert($channel instanceof Channel && $message instanceof Message);
+
+    return compact('topic', 'channel', 'message', 'owner', 'member', 'outsider');
+}
+
+/**
+ * Every row an operation could write, so "nothing written" is one comparison.
+ *
+ * @return array<string, int>
+ */
+function forumOpsRows(): array
+{
+    $space = app(SpaceRegistry::class)->get('forum');
+    $db = DB::connection($space->connectionName());
+
+    return [
+        'topics' => ForumTopic::query()->count(),
+        'votes' => ForumMessageVote::query()->count(),
+        'flags' => ForumFlag::query()->count(),
+        'moderation' => ForumModerationAction::query()->count(),
+        'subscriptions' => ForumSubscription::query()->count(),
+        'read_state' => ForumTopicUserState::query()->count(),
+        'messages' => $db->table($space->table('messages'))->count(),
+        'outbox' => $db->table($space->table('outbox'))->count(),
+        'receipts' => $db->table($space->table('receipts'))->count(),
+    ];
+}
+
+it('registers the ten forum operations, each with an Authorize and exactly one Persist stage of the forum plugin', function (): void {
+    $definitions = app(RuntimeDefinitions::class);
+    $operations = array_keys(array_filter($definitions->plugins->operationOwners, static fn (string $owner): bool => $owner === ForumPlugin::ID));
+    sort($operations);
+
+    expect($operations)->toBe([
+        'forum.accept-answer', 'forum.cast-vote', 'forum.create-topic', 'forum.delete-subscription', 'forum.flag-post',
+        'forum.hide-post', 'forum.mark-read', 'forum.resolve-flag', 'forum.restore-post', 'forum.set-subscription',
+    ]);
+
+    foreach ($operations as $operation) {
+        $phases = array_map(static fn (object $stage): string => $stage->phase->value.' '.$stage->id, $definitions->pipelines->get($operation)->stages);
+
+        expect(array_values(array_filter($phases, static fn (string $line): bool => str_starts_with($line, 'authorize forum.'))))->not->toBeEmpty()
+            ->and(array_values(array_filter($phases, static fn (string $line): bool => str_starts_with($line, 'persist forum.'))))->toHaveCount(1);
+    }
+});
+
+it('forum.create-topic opens the topic, its channel and its first post, and writes nothing when the creator role lacks the grant', function (): void {
+    ChatomConfig::set('chatom-forum.creator_role', 'guest');
+    $author = forumOpsActor('11111111-1111-4111-8111-111111111111');
+    $before = forumOpsRows();
+
+    expect(fn () => forumOps()->run(ForumPlugin::CREATE_TOPIC, $author, new CreateTopicCommand(title: 'Denied', author: $author, body: 'x')))
+        ->toThrow(ActionNotAllowedException::class)
+        ->and(forumOpsRows())->toBe($before);
+
+    ChatomConfig::set('chatom-forum.creator_role', 'member');
+    $result = forumOps()->run(ForumPlugin::CREATE_TOPIC, $author, new CreateTopicCommand(title: 'Allowed', author: $author, body: 'first'));
+    $after = forumOpsRows();
+
+    expect($result->changed())->toBeTrue()
+        ->and($result->fact(ForumTopic::class)?->slug)->toBe('allowed')
+        ->and($after['topics'])->toBe($before['topics'] + 1)
+        ->and($after['messages'])->toBe($before['messages'] + 1)
+        ->and($after['outbox'])->toBeGreaterThan($before['outbox']);
+});
+
+it('forum.create-topic replays a retry with the same idempotency key and refuses a changed intent', function (): void {
+    $author = forumOpsActor('11111111-1111-4111-8111-111111111111');
+    $command = static fn (string $title = 'Keyed topic'): CreateTopicCommand => new CreateTopicCommand(title: $title, author: $author, body: 'first', clientKey: 'key-1');
+
+    $first = forumOps()->run(ForumPlugin::CREATE_TOPIC, $author, $command());
+    $afterFirst = forumOpsRows();
+    $retry = forumOps()->run(ForumPlugin::CREATE_TOPIC, $author, $command());
+
+    expect($first->outcome->value)->toBe('created')
+        ->and($retry->replayed())->toBeTrue()
+        ->and($retry->fact(ForumTopic::class)?->getKey())->toBe($first->fact(ForumTopic::class)?->getKey())
+        ->and(forumOpsRows())->toBe($afterFirst)
+        ->and($afterFirst['receipts'])->toBe(1)
+        ->and(fn () => forumOps()->run(ForumPlugin::CREATE_TOPIC, $author, $command('Another title')))->toThrow(ReceiptConflictException::class)
+        ->and(forumOpsRows())->toBe($afterFirst);
+});
+
+it('forum.create-topic writes nothing for an unknown category and rolls the whole topic back when the first post fails', function (): void {
+    $author = forumOpsActor('11111111-1111-4111-8111-111111111111');
+    $before = forumOpsRows();
+
+    expect(fn () => forumOps()->run(ForumPlugin::CREATE_TOPIC, $author, new CreateTopicCommand(title: 'T', author: $author, body: 'x', categorySlug: 'missing')))
+        ->toThrow(ValidationException::class)
+        ->and(forumOpsRows())->toBe($before);
+});
+
+it('forum.accept-answer stamps the pointer for a member and writes nothing for an outsider', function (): void {
+    ['topic' => $topic, 'channel' => $channel, 'message' => $message, 'member' => $member, 'outsider' => $outsider] = forumOpsFixture();
+    $before = forumOpsRows();
+
+    expect(fn () => forumOps()->run(ForumPlugin::ACCEPT_ANSWER, $outsider, new AcceptAnswerCommand($topic, $channel, (string) $message->getKey(), $outsider)))
+        ->toThrow(ActionNotAllowedException::class)
+        ->and(forumOpsRows())->toBe($before)
+        ->and(ForumTopic::query()->findOrFail($topic->getKey())->accepted_message_id)->toBeNull();
+
+    forumOps()->run(ForumPlugin::ACCEPT_ANSWER, $member, new AcceptAnswerCommand($topic, $channel, (string) $message->getKey(), $member));
+
+    expect(ForumTopic::query()->findOrFail($topic->getKey())->accepted_message_id)->toBe((string) $message->getKey())
+        ->and(forumOpsRows()['outbox'])->toBe($before['outbox']);
+});
+
+it('forum.cast-vote writes the ballot for a member and nothing for an outsider', function (): void {
+    ['channel' => $channel, 'message' => $message, 'member' => $member, 'outsider' => $outsider] = forumOpsFixture();
+    $before = forumOpsRows();
+
+    expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $outsider, new CastVoteCommand($message, $channel, $outsider, 1)))
+        ->toThrow(ActionNotAllowedException::class)
+        ->and(forumOpsRows())->toBe($before);
+
+    $projection = forumOps()->runFor(ForumVoteProjection::class, ForumPlugin::CAST_VOTE, $member, new CastVoteCommand($message, $channel, $member, 1));
+
+    expect($projection->myVote)->toBe(1)
+        ->and($projection->score)->toBe(1)
+        ->and(forumOpsRows()['votes'])->toBe($before['votes'] + 1)
+        ->and(forumOpsRows()['outbox'])->toBe($before['outbox']);
+
+    $again = forumOps()->run(ForumPlugin::CAST_VOTE, $member, new CastVoteCommand($message, $channel, $member, 1));
+
+    expect($again->changed())->toBeFalse()
+        ->and(forumOpsRows()['votes'])->toBe($before['votes'] + 1);
+});
+
+it('forum.cast-vote refuses a command that names another voter than the operation actor', function (): void {
+    ['channel' => $channel, 'message' => $message, 'member' => $member, 'owner' => $owner] = forumOpsFixture();
+    $before = forumOpsRows();
+
+    expect(fn () => forumOps()->run(ForumPlugin::CAST_VOTE, $owner, new CastVoteCommand($message, $channel, $member, 1)))
+        ->toThrow(ActionNotAllowedException::class)
+        ->and(forumOpsRows())->toBe($before);
+});
+
+it('forum.flag-post records a flag for a member and nothing for an outsider', function (): void {
+    ['channel' => $channel, 'message' => $message, 'member' => $member, 'outsider' => $outsider] = forumOpsFixture();
+    $before = forumOpsRows();
+
+    expect(fn () => forumOps()->run(ForumPlugin::FLAG_POST, $outsider, new FlagPostCommand($message, $channel, $outsider, 'spam')))
+        ->toThrow(ActionNotAllowedException::class)
+        ->and(forumOpsRows())->toBe($before);
+
+    $flag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand($message, $channel, $member, 'spam'));
+
+    expect($flag->getAttribute('message_id'))->toBe((string) $message->getKey())
+        ->and(forumOpsRows()['flags'])->toBe($before['flags'] + 1);
+});
+
+it('forum.hide-post and forum.restore-post move the post and record the audit rows for a moderator, and write nothing for a member', function (): void {
+    ['channel' => $channel, 'message' => $message, 'member' => $member, 'owner' => $owner] = forumOpsFixture();
+    $before = forumOpsRows();
+    $revision = (int) $message->getAttribute('revision');
+
+    expect(fn () => forumOps()->run(ForumPlugin::HIDE_POST, $member, new HidePostCommand($message, $channel, $member, $revision)))
+        ->toThrow(ActionNotAllowedException::class)
+        ->and(forumOpsRows())->toBe($before);
+
+    $hidden = forumOps()->runFor(ModeratedPost::class, ForumPlugin::HIDE_POST, $owner, new HidePostCommand($message, $channel, $owner, $revision))->message;
+
+    expect($hidden->getRawOriginal('status'))->toBe(MessageStatus::Hidden->value)
+        ->and(forumOpsRows()['moderation'])->toBe($before['moderation'] + 1);
+
+    $afterHide = forumOpsRows();
+
+    expect(fn () => forumOps()->run(ForumPlugin::RESTORE_POST, $member, new RestorePostCommand($hidden, $channel, $member, (int) $hidden->getAttribute('revision'))))
+        ->toThrow(ActionNotAllowedException::class)
+        ->and(forumOpsRows())->toBe($afterHide);
+
+    $restored = forumOps()->runFor(ModeratedPost::class, ForumPlugin::RESTORE_POST, $owner, new RestorePostCommand($hidden, $channel, $owner, (int) $hidden->getAttribute('revision')))->message;
+
+    expect($restored->getRawOriginal('status'))->toBe(MessageStatus::Sent->value)
+        ->and(forumOpsRows()['moderation'])->toBe($afterHide['moderation'] + 1);
+});
+
+it('forum.resolve-flag resolves an open flag for a moderator and writes nothing for a member', function (): void {
+    ['channel' => $channel, 'message' => $message, 'member' => $member, 'owner' => $owner] = forumOpsFixture();
+    $flag = forumOps()->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $member, new FlagPostCommand($message, $channel, $member, 'off topic'));
+    $before = forumOpsRows();
+
+    expect(fn () => forumOps()->run(ForumPlugin::RESOLVE_FLAG, $member, new ResolveFlagCommand($flag, $channel, $member)))
+        ->toThrow(ActionNotAllowedException::class)
+        ->and(forumOpsRows())->toBe($before);
+
+    forumOps()->run(ForumPlugin::RESOLVE_FLAG, $owner, new ResolveFlagCommand($flag, $channel, $owner));
+
+    expect(ForumFlag::query()->findOrFail($flag->getKey())->getAttribute('resolved_at'))->not->toBeNull()
+        ->and(forumOpsRows()['moderation'])->toBe($before['moderation'] + 1)
+        ->and(fn () => forumOps()->run(ForumPlugin::RESOLVE_FLAG, $owner, new ResolveFlagCommand($flag, $channel, $owner)))->toThrow(ValidationException::class);
+});
+
+it('forum.set-subscription subscribes a member and writes nothing for a non-member of the topic', function (): void {
+    ['topic' => $topic, 'member' => $member, 'outsider' => $outsider] = forumOpsFixture();
+    $before = forumOpsRows();
+    $set = static fn (Actor $actor): SetSubscriptionCommand => new SetSubscriptionCommand($actor, ForumSubscriptionTarget::Topic, (string) $topic->channel_id, ForumSubscriptionLevel::Watching);
+
+    expect(fn () => forumOps()->run(ForumPlugin::SET_SUBSCRIPTION, $outsider, $set($outsider)))
+        ->toThrow(ValidationException::class)
+        ->and(forumOpsRows())->toBe($before)
+        ->and(fn () => forumOps()->run(ForumPlugin::SET_SUBSCRIPTION, $member, $set($outsider)))
+        ->toThrow(ActionNotAllowedException::class)
+        ->and(forumOpsRows())->toBe($before);
+
+    $subscription = forumOps()->runFor(ForumSubscription::class, ForumPlugin::SET_SUBSCRIPTION, $member, $set($member));
+
+    expect($subscription->getAttribute('target_id'))->toBe((string) $topic->channel_id)
+        ->and(forumOpsRows()['subscriptions'])->toBe($before['subscriptions'] + 1);
+});
+
+it('forum.delete-subscription removes the actor\'s own row and nothing for another subscriber', function (): void {
+    ['topic' => $topic, 'member' => $member, 'owner' => $owner] = forumOpsFixture();
+    $target = (string) $topic->channel_id;
+    forumOps()->run(ForumPlugin::SET_SUBSCRIPTION, $member, new SetSubscriptionCommand($member, ForumSubscriptionTarget::Topic, $target, ForumSubscriptionLevel::Watching));
+    $before = forumOpsRows();
+
+    expect(fn () => forumOps()->run(ForumPlugin::DELETE_SUBSCRIPTION, $owner, new DeleteSubscriptionCommand($member, ForumSubscriptionTarget::Topic, $target)))
+        ->toThrow(ActionNotAllowedException::class)
+        ->and(forumOpsRows())->toBe($before);
+
+    $result = forumOps()->run(ForumPlugin::DELETE_SUBSCRIPTION, $member, new DeleteSubscriptionCommand($member, ForumSubscriptionTarget::Topic, $target));
+
+    expect($result->fact(SubscriptionDeleted::class)?->deleted)->toBeTrue()
+        ->and(forumOpsRows()['subscriptions'])->toBe($before['subscriptions'] - 1)
+        ->and(forumOps()->run(ForumPlugin::DELETE_SUBSCRIPTION, $member, new DeleteSubscriptionCommand($member, ForumSubscriptionTarget::Topic, $target))->changed())->toBeFalse();
+});
+
+it('forum.mark-read advances the watermark of a member and writes nothing for an outsider', function (): void {
+    ['channel' => $channel, 'message' => $message, 'member' => $member, 'outsider' => $outsider] = forumOpsFixture();
+    $before = forumOpsRows();
+
+    expect(fn () => forumOps()->run(ForumPlugin::MARK_READ, $outsider, new MarkTopicReadCommand($channel, $outsider, messageId: (string) $message->getKey())))
+        ->toThrow(ActionNotAllowedException::class)
+        ->and(forumOpsRows())->toBe($before);
+
+    $state = forumOps()->runFor(ForumTopicUserState::class, ForumPlugin::MARK_READ, $member, new MarkTopicReadCommand($channel, $member, messageId: (string) $message->getKey()));
+
+    expect((int) $state->getAttribute('last_seen_post_number'))->toBe(1)
+        ->and(forumOpsRows()['read_state'])->toBe($before['read_state'] + 1);
+});

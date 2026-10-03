@@ -18,12 +18,16 @@ It runs on its **own [space](/concepts/spaces)**, so its channels, messages and 
 composer require axiomasoft/chatom-forum
 ```
 
-The `Chatom\Forum\ForumServiceProvider` is auto-discovered. On boot it:
+The `Chatom\Forum\ForumServiceProvider` is auto-discovered and registers one plugin, `Chatom\Forum\ForumPlugin` (`chatom.forum`, see [Plugins](/advanced/plugins)). The plugin requires `chatom.attachments`: forum posts keep their files through the attachments model, so `axiomasoft/chatom-attachments` is installed with it and cannot be disabled while the forum is enabled. Its declarations are compiled once into the plugin graph — config-cache safe — and:
 
-1. **Registers the `forum_topic` channel type** by pushing its scalar/array definition onto `chatom.channel_types` in `register()` — config-cache safe, hydrated by `ChannelTypeDefinition::fromArray` exactly like a consumer-declared type. A host app that pre-declares `forum_topic` in its own `chatom.channel_types` **wins** (an explicit override is never clobbered).
-2. **Registers the forum space provider** (`Chatom\Forum\ForumSpaceProvider`) onto `chatom.spaces`, again config-cache safe.
-3. **Loads the migrations and the REST routes** (`boot()`), mounted under the same prefix + middleware as core.
-4. **Wires the rerank and search-projection listeners** onto core's message lifecycle, and registers the `chatom:forum:rerank` command.
+1. **Declare the `forum_topic` channel type** as a readonly `ChannelTypeDefinition` (`ForumPlugin::channelType()`). A host app that pre-declares `forum_topic` under its own `chatom.channel_types` **wins** (an explicit override is never clobbered).
+2. **Declare the forum space provider** (`Chatom\Forum\ForumSpaceProvider`) and the forum schema, config sections and projection rebuilders.
+3. **Mount the REST routes** under the same prefix + middleware as core, and register the `chatom:forum:rerank` command.
+4. **Contribute the content-limit, rerank and search-projection stages** to core's message lifecycle, and **declare the ten `forum.*` operations** that every write endpoint runs through ([Operations](#operations)).
+
+The provider itself only merges the `chatom-forum` config, loads the migrations and offers the config for publishing.
+
+A second space that claims the forum topic table on the forum's connection is refused when definitions compile (`FORUM_MULTIPLE_CONTEXTS`); `php artisan chatom:doctor` reports the same condition in its `forum.context` slice.
 
 ### The forum space
 
@@ -42,7 +46,7 @@ The forum requires its own space. Sharing the default messenger space is unsuppo
 
 ## The `forum_topic` channel type
 
-The type is declared entirely in `ForumServiceProvider::definition()` — plain scalars and arrays, hydrated through `ChannelTypeDefinition::fromArray`:
+The type is declared entirely in `ForumPlugin::channelType()` — one readonly `ChannelTypeDefinition`:
 
 | Flag | Value | Meaning |
 | --- | --- | --- |
@@ -55,7 +59,7 @@ The type is declared entirely in `ForumServiceProvider::definition()` — plain 
 
 ### The grant matrix
 
-Every forum capability is a `ChannelAction` grant on the `forum_topic` type, derived from the `ChannelAction` / `MemberRole` enums (no magic strings). The matrix from `ForumServiceProvider::grants()`:
+Every forum capability is a `ChannelAction` grant on the `forum_topic` type, derived from the `ChannelAction` / `MemberRole` enums (no magic strings). The matrix from `ForumPlugin::channelType()`:
 
 | `MemberRole` | Granted `ChannelAction`s |
 | --- | --- |
@@ -93,7 +97,7 @@ Authorized by the `forum_topic` **`CreateTopic`** grant for the configured creat
 | `category` | `sometimes, nullable, string` | Placement category **slug** (the visibility boundary). |
 | `tags` | `sometimes, array` of `string` | Facet tag slugs. |
 
-`CreateTopicAction` opens the topic in **one `DB::transaction`**:
+The `forum.create-topic` operation opens the topic in **one space transaction**:
 
 1. Create a `forum_topic` channel (the title travels on the create — no follow-up update).
 2. Insert the `chatom_forum_topics` sidecar row with the derived slug, the `forum_mode` and the resolved category.
@@ -104,12 +108,14 @@ Authorized by the `forum_topic` **`CreateTopic`** grant for the configured creat
 A failure at any step rolls the channel *and* the topic back whole — no orphans.
 
 ::: tip Taxonomy is validated before the transaction opens
-Category existence, tag existence, the restricted-tag grant and the category↔tag-group rules are all enforced **before** `DB::transaction` opens, so a taxonomy violation never leaves a half-open topic. An unknown category or tag slug is `422`; applying a restricted tag without the `ManageTags` grant is `403`.
+Category existence, tag existence, the restricted-tag grant and the category↔tag-group rules are all enforced in the operation's Authorize and Validate stages, **before** the transaction opens, so a taxonomy violation never leaves a half-open topic. An unknown category or tag slug is `422`; applying a restricted tag without the `ManageTags` grant is `403`.
 :::
 
 ::: tip Slug uniqueness is race-safe
-The slug unique index is the source of truth. An optimistic probe picks `base`, `base-2`, `base-3`, … for the common sequential-duplicate case; a rare concurrent collision throws `UniqueConstraintViolationException`, the whole transaction rolls back, and the Action re-derives against the now-committed competitor and retries (bounded at 5 attempts).
+The slug unique index is the source of truth. An optimistic probe picks `base`, `base-2`, `base-3`, … for the common sequential-duplicate case; a rare concurrent collision throws `UniqueConstraintViolationException`, that attempt's savepoint rolls back, and the operation re-derives against the now-committed competitor and retries (bounded at 5 attempts).
 :::
+
+An optional **`X-Idempotency-Key`** header makes the call safe to retry: the same key and the same body replays the topic the first call opened (`201`, same resource, no second topic, post or event); the same key with a different body is a conflict.
 
 **Response** `201` — a [topic resource](#the-topic-resource).
 
@@ -203,7 +209,7 @@ Marks a single post as the topic's answer. Authorized by the member+grant path (
 
 **Body**: `message_id` — the post to accept.
 
-`AcceptAnswerAction` runs a **belonging guard + pointer stamp + rerank flag** in one `DB::transaction`:
+The `forum.accept-answer` operation runs a **belonging guard + pointer stamp + rerank flag** in one space transaction:
 
 - **Belonging guard** — the post must belong to the topic's own channel (the topic and channel share a key). A foreign message is `422` (`message_id`: "The post does not belong to this topic.") — you cannot stamp an unrelated message as this topic's answer.
 - **Single pointer** — a topic has at most one accepted answer, stamped with `accepted_at` / `accepted_by_member_id`, and `needs_rerank` is flipped.
@@ -222,7 +228,7 @@ Up/down voting on a post, stored in a **dedicated `forum_message_votes` table** 
 
 **Body**: `value` — `required, integer, in:-1,0,1` (`+1` up, `-1` down, `0` clear).
 
-`CastVoteAction` runs the ballot write + tally recompute + stats upsert in one `DB::transaction`:
+The `forum.cast-vote` operation runs the ballot write + tally recompute + stats upsert in one space transaction:
 
 - **`value = +1`/`-1`** sets or switches the voter's ballot.
 - **`value = 0`**, *or re-sending the value the voter already holds*, clears it — so the vote button is a pure toggle (tap up twice to undo).
@@ -248,7 +254,7 @@ With `n = 0` there is no evidence, so `wilson = 0`. This makes a `9/1` post outr
 
 ## Moderation
 
-Post-hoc moderation — community flags, moderator hide/restore, and the flag queue. Every write goes through an Action (the only transactional boundary); moderator actions are grant-gated on **`DeleteAnyMessage`**.
+Post-hoc moderation — community flags, moderator hide/restore, and the flag queue. Every write goes through a forum operation (the only transactional boundary); moderator actions are grant-gated on **`DeleteAnyMessage`**.
 
 | Endpoint | Route name | Who | Effect |
 | --- | --- | --- | --- |
@@ -331,7 +337,7 @@ PUT    {prefix}/forum/subscriptions   → chatom.forum.subscriptions.update
 DELETE {prefix}/forum/subscriptions   → chatom.forum.subscriptions.destroy
 ```
 
-`POST` and `PUT` both **upsert** on the unique `(member, target_type, target_id)` triple — `POST` creates (`201`), `PUT` switches the level (`200`). `SetSubscriptionAction` validates target **existence** (`422`) and, for a topic, channel membership. `DELETE` is idempotent (removing an absent row still returns `204`).
+`POST` and `PUT` both **upsert** on the unique `(member, target_type, target_id)` triple — `POST` creates (`201`), `PUT` switches the level (`200`). `forum.set-subscription` validates target **existence** (`422`) and, for a topic, channel membership. `DELETE` is idempotent (removing an absent row still returns `204`).
 
 **Body** (`SetSubscriptionRequest`):
 
@@ -425,6 +431,31 @@ Full-text search over forum posts, fed out-of-band by the `ProjectSearchDocument
 - `relevance` is **PostgreSQL-only** (`ts_rank` over the tsvector) and is **not** cursor-paginated — a rank is a computed expression, not a stored column, so it degrades to a bounded top-N. On any non-pgsql driver a `relevance` request **falls back to `recent`**, so the endpoint behaves identically everywhere the tests run.
 
 Hidden/pending posts are excluded from results (the search visibility gate); a cross-channel moderator override is a deferred follow-up.
+
+## Operations
+
+Every forum write is a **plugin operation** run by `Chatom\Operations\Contracts\Operations::run()` — the same runner as `message.send`. The controllers only resolve the route's records (404), build the command and run the operation; core wraps each one in its mandatory envelope (space transaction, receipt when the command carries a client key, outbox record, event dispatch). An operation has an **Authorize** stage that refuses an unauthorized actor before a single row is written, and exactly one **Persist** stage with the write itself.
+
+| Operation | Endpoint | Authorize stage | Persist | Receipt |
+| --- | --- | --- | --- | --- |
+| `forum.create-topic` | `POST forum/topics` | `forum.authorize-create-topic` — `CreateTopic` grant, then category/tag resolution and the restricted-tag grant | `forum.persist-create-topic` | yes (`X-Idempotency-Key`) |
+| `forum.accept-answer` | `POST forum/topics/{slug}/accept` | `forum.authorize-accept-answer` | `forum.persist-accept-answer` | — |
+| `forum.cast-vote` | `POST forum/messages/{id}/vote` | `forum.authorize-vote` | `forum.persist-cast-vote` | — (a same-value vote is an unchanged run) |
+| `forum.flag-post` | `POST forum/messages/{id}/flag` | `forum.authorize-moderation` — membership | `forum.persist-flag-post` | — |
+| `forum.hide-post` | `POST forum/messages/{id}/hide` | `forum.authorize-moderation` — `DeleteAnyMessage` | `forum.persist-hide-post` | — |
+| `forum.restore-post` | `POST forum/messages/{id}/restore` | `forum.authorize-moderation` — `DeleteAnyMessage` | `forum.persist-restore-post` | — |
+| `forum.resolve-flag` | `POST forum/flags/{id}/resolve` | `forum.authorize-moderation` — `DeleteAnyMessage` | `forum.persist-resolve-flag` | — |
+| `forum.set-subscription` | `POST`/`PUT forum/subscriptions` | `forum.authorize-subscription` — target exists, topic membership | `forum.persist-set-subscription` | — |
+| `forum.delete-subscription` | `DELETE forum/subscriptions` | `forum.authorize-subscription` — own row only | `forum.persist-delete-subscription` | — |
+| `forum.mark-read` | `POST forum/topics/{slug}/read` | `forum.authorize-read` — membership | `forum.persist-mark-read` | — |
+
+Every Authorize stage first checks that the actor named in the command is the actor the operation runs as, so `Operations::run()` cannot be used to act as someone else. Hide and restore re-check the `DeleteAnyMessage` grant on the locked post inside the transaction. The audit rows of accept, hide and restore are written after commit by `forum.record-audit`.
+
+See the compiled stages with:
+
+```sh
+php artisan chatom:pipelines forum.create-topic
+```
 
 ## See also
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\StorageSettings;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Forum\ForumSpaceProvider;
 use Chatom\Forum\Internal\Models\ForumAttachment;
@@ -13,6 +15,7 @@ use Chatom\Forum\Internal\Models\ForumMention;
 use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Internal\Models\ForumReaction;
 use Chatom\Messages\Models\Message;
+use Chatom\Plugins\Plugins;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -154,15 +157,13 @@ it('persists a forum post round-trip through the isolated forum_* schema', funct
         ->and(Message::query()->count())->toBe(0);
 });
 
-it('leaves the forum space registration config-cache safe (idempotent push)', function (): void {
-    // Re-running register() against an already-populated config map must NOT add a
-    // duplicate provider — mirroring how the channel-type push de-dupes.
+it('registers the forum space once through the plugin graph (idempotent)', function (): void {
+    // Re-running register() against an already-registered plugin list must NOT add the plugin twice.
     (new ForumServiceProvider(app()))->register();
 
-    $spaces = config('chatom.spaces');
-
-    expect(array_filter($spaces, fn (string $p): bool => $p === ForumSpaceProvider::class))
-        ->toHaveCount(1);
+    expect(array_keys(Plugins::registered(app()), ForumPlugin::class, true))->toHaveCount(1)
+        ->and(array_filter(app(RuntimeDefinitions::class)->plugins->spaces, fn (string $p): bool => $p === ForumSpaceProvider::class))->toHaveCount(1)
+        ->and(config('chatom.spaces'))->not->toContain(ForumSpaceProvider::class);
 });
 
 it('keeps the default space resolving alongside the forum space', function (): void {

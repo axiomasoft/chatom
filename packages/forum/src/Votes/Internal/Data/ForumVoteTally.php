@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * The recomputed up/down tally of a single post, read FROM the vote rows. The
- * intermediate shape CastVoteAction carries from the read repository (the recompute)
+ * intermediate shape PersistCastVote carries from the read repository (the recompute)
  * to the store repository (the aggregate upsert) and into the per-viewer projection —
  * keeping the count math in one place.
  *

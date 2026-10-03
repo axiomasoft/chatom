@@ -5,18 +5,19 @@ declare(strict_types=1);
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\ForumServiceProvider;
 use Chatom\Members\Enums\MemberRole;
 
 /**
  * Pins the forum scaffold (Slice forum-0-scaffold, criterion 1): ForumServiceProvider
- * is auto-discovered and boots in the Testbench test app, and registers the
- * `forum_topic` channel type on the SAME config-cache-safe path PollServiceProvider
- * uses on the extension axis — it PUSHES a scalar/array definition block onto
- * chatom.channel_types in register(), BEFORE the ChannelTypeRegistry singleton is
- * lazily hydrated from config, so the type resolves from the registry EXACTLY like a
- * consumer-declared type WITHOUT clobbering the in-core presets.
+ * is auto-discovered and boots in the Testbench test app, and registers the ForumPlugin
+ * whose `forum_topic` channel type is a readonly value object in the compiled plugin
+ * graph (config-cache safe), so the type resolves from the registry EXACTLY like a
+ * consumer-declared type WITHOUT clobbering the in-core presets; a host's
+ * chatom.channel_types.forum_topic still wins.
  *
  * No DB needed: container/config-layering assertions only.
  */
@@ -24,7 +25,7 @@ it('boots the ForumServiceProvider in the test app', function (): void {
     expect(app()->getProvider(ForumServiceProvider::class))->not->toBeNull();
 });
 
-it('resolves the forum_topic channel type from the registry via the config path', function (): void {
+it('resolves the forum_topic channel type from the registry', function (): void {
     $registry = app(ChannelTypeRegistry::class);
 
     expect($registry->has(ForumServiceProvider::TYPE))->toBeTrue();
@@ -54,11 +55,13 @@ it('encodes a moderation-leaning grant matrix on forum_topic', function (): void
         ->and($definition->allows(MemberRole::Guest, ChannelAction::AddReaction))->toBeTrue();
 });
 
-it('pushes forum_topic onto chatom.channel_types without clobbering core presets', function (): void {
-    $types = config('chatom.channel_types');
+it('contributes forum_topic through the plugin graph without clobbering core presets', function (): void {
+    $graph = app(RuntimeDefinitions::class)->plugins;
 
-    expect($types)->toHaveKey(ForumServiceProvider::TYPE)
-        ->and($types[ForumServiceProvider::TYPE])->toBe(ForumServiceProvider::definition());
+    // The chatom.forum plugin declares the type; nothing is written into the host's chatom.channel_types map.
+    expect($graph->channelTypes)->toHaveKey(ForumServiceProvider::TYPE)
+        ->and($graph->channelTypes[ForumServiceProvider::TYPE])->toEqual(ForumPlugin::channelType())
+        ->and(config('chatom.channel_types'))->not->toHaveKey(ForumServiceProvider::TYPE);
 
     // Config layering is preserved: the three in-core typed presets still resolve.
     $registry = app(ChannelTypeRegistry::class);
@@ -68,7 +71,7 @@ it('pushes forum_topic onto chatom.channel_types without clobbering core presets
         ->and($registry->has('support'))->toBeTrue();
 });
 
-it('lets a host app pre-declaring forum_topic win over the package default', function (): void {
+it('lets a host app pre-declaring forum_topic win over the plugin default', function (): void {
     $override = [
         'typing_events' => false,
         'threads' => false,
@@ -78,19 +81,9 @@ it('lets a host app pre-declaring forum_topic win over the package default', fun
 
     ChatomConfig::set('chatom.channel_types', [ForumServiceProvider::TYPE => $override]);
 
-    // Re-run the provider's registration against the now-populated config map: the
-    // provider skips its push when the type is already present (explicit override wins).
-    $declarations = app('chatom.legacy.bridge');
+    $definition = app(ChannelTypeRegistry::class)->get(ForumServiceProvider::TYPE);
 
-    try {
-        (new ForumServiceProvider(app()))->register();
-
-        $types = config('chatom.channel_types');
-
-        expect($types[ForumServiceProvider::TYPE])->toBe($override)
-            ->and($types[ForumServiceProvider::TYPE]['slow_mode_seconds'])->toBe(99);
-    } finally {
-        // Registering again declared the forum stages twice in the legacy bridge; the Testbench teardown compiles the pipelines.
-        app()->instance('chatom.legacy.bridge', $declarations);
-    }
+    expect($definition->slowModeSeconds)->toBe(99)
+        ->and($definition->threads)->toBeFalse()
+        ->and($definition->typingEvents)->toBeFalse();
 });

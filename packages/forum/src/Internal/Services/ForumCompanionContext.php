@@ -20,6 +20,8 @@ use Chatom\Spaces\Space;
  */
 final class ForumCompanionContext
 {
+    private const string DEFAULT_TOPICS_TABLE = 'chatom_forum_topics';
+
     public function __construct(private readonly ?SpaceDefinitions $registry = null) {}
 
     public function space(): Space
@@ -28,11 +30,38 @@ final class ForumCompanionContext
     }
 
     /**
+     * Runtime form (doctor, tests): the forum topic table is the one the topic model resolves from the live registry.
+     *
      * @param  iterable<Space>  $spaces
      */
     public function assertSingleContext(iterable $spaces, ?string $forumSpaceId = null): void
     {
-        $forumSpaceId ??= app(ForumSettings::class)->space;
+        $this->assertTable($spaces, $forumSpaceId ?? app(ForumSettings::class)->space, (new ForumTopic)->getTable());
+    }
+
+    /**
+     * Compile form (FORUM_MULTIPLE_CONTEXTS, ForumSpaceProvider::validate): definitions are still being built, so no
+     * model and no registry — the forum topic table is the forum space's own, the default the model falls back to when
+     * the space is unknown.
+     *
+     * @param  array<string, Space>  $spaces
+     */
+    public function assertCompiled(array $spaces, string $forumSpaceId): void
+    {
+        try {
+            $table = isset($spaces[$forumSpaceId]) ? $spaces[$forumSpaceId]->table('topics') : self::DEFAULT_TOPICS_TABLE;
+        } catch (FrozenDefinitionException) {
+            $table = self::DEFAULT_TOPICS_TABLE;
+        }
+
+        $this->assertTable($spaces, $forumSpaceId, $table);
+    }
+
+    /**
+     * @param  iterable<Space>  $spaces
+     */
+    private function assertTable(iterable $spaces, string $forumSpaceId, string $topicsTable): void
+    {
         $owners = [];
 
         foreach ($spaces as $space) {
@@ -41,19 +70,19 @@ final class ForumCompanionContext
             }
 
             $ownsCompanion = $space->getId() === $forumSpaceId
-                || $this->claimsCompanionTable($space);
+                || $this->claimsCompanionTable($space, $topicsTable);
 
             if (! $ownsCompanion) {
                 continue;
             }
 
-            $key = $space->connectionName().'|'.(new ForumTopic)->getTable();
+            $key = $space->connectionName().'|'.$topicsTable;
 
             if (isset($owners[$key])) {
                 throw ForumSpaceMisconfiguredException::sharedCompanionTable(
                     spaceId: $space->getId(),
                     otherId: $owners[$key],
-                    table: (new ForumTopic)->getTable(),
+                    table: $topicsTable,
                 );
             }
 
@@ -61,10 +90,10 @@ final class ForumCompanionContext
         }
     }
 
-    private function claimsCompanionTable(Space $space): bool
+    private function claimsCompanionTable(Space $space, string $topicsTable): bool
     {
         try {
-            return ($space->tableOverrides()['topics'] ?? null) === (new ForumTopic)->getTable();
+            return ($space->tableOverrides()['topics'] ?? null) === $topicsTable;
         } catch (FrozenDefinitionException) {
             return false;
         }

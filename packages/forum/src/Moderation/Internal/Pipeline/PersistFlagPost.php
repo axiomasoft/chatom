@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Moderation\Internal\Pipeline;
+
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
+use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
+use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * forum.flag-post / Persist: records a community flag (report) on a forum post. A member may flag a given post ONCE —
+ * a repeat refreshes the open flag instead of failing. The post must belong to a forum topic (else 422).
+ */
+final readonly class PersistFlagPost implements Stage
+{
+    public function __construct(
+        private ForumFlagStoreRepository $store,
+        private ForumTopicReadRepository $topics,
+        private ActorDirectory $actors,
+    ) {}
+
+    public function handle(OperationContext $context): void
+    {
+        $command = $context->command();
+        assert($command instanceof FlagPostCommand);
+
+        if ($this->topics->findByChannelId((string) $command->message->getAttribute('channel_id')) === null) {
+            throw ValidationException::withMessages([
+                'message_id' => ['The post does not belong to a forum topic.'],
+            ]);
+        }
+
+        $context->put($this->store->flag(
+            messageId: (string) $command->message->getKey(),
+            flaggerMemberId: $this->actors->refOf($command->flagger),
+            reason: $command->reason,
+        ));
+    }
+}

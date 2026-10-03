@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Forum\Moderation\Internal\Pipeline;
+
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Forum\Moderation\Internal\Data\ResolveFlagCommand;
+use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
+use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
+use Chatom\Forum\Moderation\Internal\Persistence\ForumModerationStoreRepository;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * forum.resolve-flag / Persist: stamps one open community flag resolved and appends the resolve audit row, in the
+ * operation's one transaction. An already-resolved flag is a 422 and writes nothing.
+ */
+final readonly class PersistResolveFlag implements Stage
+{
+    public function __construct(
+        private ForumFlagStoreRepository $store,
+        private ForumModerationStoreRepository $audit,
+        private ActorDirectory $actors,
+    ) {}
+
+    public function handle(OperationContext $context): void
+    {
+        $command = $context->command();
+        assert($command instanceof ResolveFlagCommand);
+
+        $resolverId = $this->actors->refOf($command->resolver);
+
+        $resolved = $this->store->resolve(
+            flagId: (string) $command->flag->getKey(),
+            resolverMemberId: $resolverId,
+            resolvedAt: Carbon::now(),
+        );
+
+        if ($resolved === 0) {
+            throw ValidationException::withMessages([
+                'flag' => ['The flag is already resolved.'],
+            ]);
+        }
+
+        $this->audit->record(
+            messageId: (string) $command->flag->getAttribute('message_id'),
+            action: ForumModerationAction::ACTION_RESOLVE_FLAG,
+            actorId: $resolverId,
+        );
+    }
+}

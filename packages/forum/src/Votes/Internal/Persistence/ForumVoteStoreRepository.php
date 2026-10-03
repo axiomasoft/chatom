@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
 /**
  * Write side of the forum vote store: the race-safe single-ballot upsert/clear and
  * the recomputed-aggregate upsert. Opens no transactions and dispatches no events —
- * it runs inside CastVoteAction's transaction and the Action owns the lifecycle.
+ * it runs inside PersistCastVote's transaction and that stage owns the lifecycle.
  *
  * The one-vote-per-user rule is the database's job (composite PK message_id,
  * member_id). The write paths NEVER read-then-write a counter: a vote is set through

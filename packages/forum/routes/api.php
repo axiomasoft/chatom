@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Chatom\Configuration\Data\RouteSettings;
 use Chatom\Forum\Moderation\Internal\Http\Controllers\ForumModerationController;
 use Chatom\Forum\ReadState\Internal\Http\Controllers\ForumReadStateController;
 use Chatom\Forum\Search\Internal\Http\Controllers\ForumSearchController;
@@ -16,20 +15,16 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | axiomasoft/chatom-forum HTTP access layer
 |--------------------------------------------------------------------------
-| The forum REST surface, mounted UNDER the same prefix and base middleware as
-| core's chatom routes (chatom.route.prefix + chatom.route.middleware + the
-| 'chatom.user' resolver) so a forum endpoint is indistinguishable from a core
-| one to the client and shares the acting-Actor resolution.
+| The forum REST surface. Core loads this file for the forum plugin inside its
+| own API route group — the same chatom.route.prefix and chatom.route.middleware
+| plus the 'chatom.user' resolver and the `chatom.` name prefix — so a forum
+| endpoint is indistinguishable from a core one to the client and shares the
+| acting-Actor resolution. Names stay `chatom.forum.*`.
 |
-| This scaffold slice registers the group only; topic/moderation endpoints
-| (lock a topic, hide/restore a message) are added by later forum slices as
-| thin controllers delegating to Actions. The group is intentionally empty for
-| now — adding it here keeps later slices a one-line route append.
+| Every write is a thin controller running a forum operation (ForumPlugin).
 */
 
-Route::prefix(app(RouteSettings::class)->prefix)
-    ->middleware([...app(RouteSettings::class)->middleware, 'chatom.user'])
-    ->name('chatom.forum.')
+Route::name('forum.')
     ->group(function (): void {
         Route::get('forum/categories', [ForumTaxonomyController::class, 'categories'])
             ->name('categories.index');

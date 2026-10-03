@@ -6,11 +6,12 @@ namespace Chatom\Forum\Topics\Internal\Http\Controllers;
 
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Contracts\ChannelPolicies;
-use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
+use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
+use Chatom\Forum\Internal\Services\ForumOperations;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumPostReadRepository;
 use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
 use Chatom\Forum\Ranking\Internal\Enums\ForumFeedSort;
@@ -18,8 +19,6 @@ use Chatom\Forum\ReadState\Internal\Http\Resources\ForumTopicViewerState;
 use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
-use Chatom\Forum\Topics\Internal\Actions\AcceptAnswerAction;
-use Chatom\Forum\Topics\Internal\Actions\CreateTopicAction;
 use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
 use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
 use Chatom\Forum\Topics\Internal\Http\Requests\AcceptAnswerRequest;
@@ -32,11 +31,9 @@ use Chatom\Forum\Topics\Internal\Services\ForumTopicAuthorization;
 use Chatom\Forum\Votes\Internal\Http\Resources\ForumPostVote;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
-use Chatom\Messages\Contracts\MessageLookup;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\FindMessages;
 use Chatom\Messages\Data\MessageId;
-use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Messages\Models\Message;
 use Chatom\Messages\ViewerProjection;
@@ -48,8 +45,8 @@ use Illuminate\Routing\Controller as HttpController;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
- * Thin HTTP entry for forum topics. Writes go through Actions — CreateTopicAction and
- * AcceptAnswerAction, each its own transactional boundary — reads through the
+ * Thin HTTP entry for forum topics. Writes go through the forum.create-topic and
+ * forum.accept-answer operations, each its own transactional boundary — reads through the
  * ForumTopicReadRepository and core's MessageService (the existing cursor-paginated
  * history). Authorization flows through the forum_topic grant matrix
  * (ForumTopicAuthorization); reads respect channel visibility via the space channel
@@ -63,8 +60,7 @@ final class ForumTopicController extends HttpController
 
     public function __construct(
         private readonly ChannelLookup $channels,
-        private readonly CreateTopicAction $createTopic,
-        private readonly AcceptAnswerAction $acceptAnswer,
+        private readonly ForumOperations $operations,
         private readonly ForumTopicReadRepository $topics,
         private readonly ForumCategoryReadRepository $categories,
         private readonly ForumTagReadRepository $tags,
@@ -72,7 +68,6 @@ final class ForumTopicController extends HttpController
         private readonly ChannelPolicies $policies,
         private readonly ViewerProjection $viewerProjection,
         private readonly ForumVoteReadRepository $votes,
-        private readonly MessageLookup $messages,
         private readonly ForumReadStateReadRepository $readState,
         private readonly ForumPostReadRepository $posts,
         private readonly ForumModerationAuthorization $moderation,
@@ -130,27 +125,25 @@ final class ForumTopicController extends HttpController
     }
 
     /**
-     * Open a topic (write). The forum_topic CreateTopic grant for the configured
-     * creator role gates this — an unauthorized actor gets 403, no ad-hoc role
-     * check. The Action atomically creates the channel, the topic row and the
-     * first post.
+     * Open a topic (write) through the forum.create-topic operation. The forum_topic
+     * CreateTopic grant for the configured creator role gates it — an unauthorized
+     * actor gets 403, no ad-hoc role check, and nothing is written. The operation
+     * atomically creates the channel, the topic row and the first post; an
+     * X-Idempotency-Key header makes a retry replay the topic the first call opened.
      */
     public function store(CreateTopicRequest $request): JsonResponse
     {
-        $this->authorizeOrFail(
-            $this->authorization->canCreateTopic(),
-            exception: ActionNotAllowedException::class,
-        );
+        $author = $this->actor($request);
 
-        $topic = $this->createTopic->execute(new CreateTopicCommand(
+        $topic = $this->operations->runFor(ForumTopic::class, ForumPlugin::CREATE_TOPIC, $author, new CreateTopicCommand(
             title: $request->title(),
-            author: $this->actor($request),
+            author: $author,
             body: $request->body(),
             content: $request->contentDocument(),
             forumMode: $request->forumMode(),
-            space: $this->space($request),
             categorySlug: $request->categorySlug(),
             tagSlugs: $request->tagSlugs(),
+            clientKey: $request->idempotencyKey(),
         ));
 
         return ForumTopicResource::make($topic)
@@ -159,13 +152,14 @@ final class ForumTopicController extends HttpController
     }
 
     /**
-     * Accept a post as the topic's answer (write). Authorization goes through the
-     * member+grant path (ForumTopicAuthorization::canAcceptAnswer): the acting member
-     * must be a member of the topic channel WITH the AcceptAnswer grant — a non-member
-     * or a member lacking it gets a 403, no ad-hoc role check. The Action atomically
-     * verifies the post belongs to the topic's channel (else 422) and moves the single
-     * accepted-answer pointer, stamping who/when and flagging needs_rerank. Idempotent:
-     * re-accepting the same post re-stamps, accepting another switches the pointer.
+     * Accept a post as the topic's answer (write) through the forum.accept-answer
+     * operation. Authorization goes through the member+grant path
+     * (ForumTopicAuthorization::canAcceptAnswer): the acting member must be a member of
+     * the topic channel WITH the AcceptAnswer grant — a non-member or a member lacking
+     * it gets a 403, no ad-hoc role check. The operation resolves the post (404), verifies
+     * it belongs to the topic's channel (else 422) and moves the single accepted-answer
+     * pointer, stamping who/when and flagging needs_rerank. Idempotent: re-accepting the
+     * same post re-stamps, accepting another switches the pointer.
      */
     public function accept(AcceptAnswerRequest $request, string $slug): JsonResponse
     {
@@ -174,20 +168,14 @@ final class ForumTopicController extends HttpController
 
         $actor = $this->actor($request);
 
-        $this->authorizeOrFail(
-            $this->authorization->canAcceptAnswer(channel: $channel, actor: $actor),
-            exception: ActionNotAllowedException::class,
-        );
-
-        $message = $this->resolveMessage($request, $request->messageId());
-
-        $topic = $this->acceptAnswer->execute(new AcceptAnswerCommand(
+        $accepted = $this->operations->runFor(ForumTopic::class, ForumPlugin::ACCEPT_ANSWER, $actor, new AcceptAnswerCommand(
             topic: $topic,
-            message: $message,
+            channel: $channel,
+            messageId: $request->messageId(),
             acceptor: $actor,
         ));
 
-        return ForumTopicResource::make($topic)->response();
+        return ForumTopicResource::make($accepted)->response();
     }
 
     /**
@@ -391,22 +379,6 @@ final class ForumTopicController extends HttpController
         $state['capabilities']['can_accept'] = $canAccept;
 
         return $state;
-    }
-
-    /**
-     * Resolve the post to accept through the space-aware message repository, 404 on
-     * absence. The controller never queries Eloquent directly; whether the post belongs
-     * to THIS topic's channel is the Action's guard (a 422), not resolution.
-     */
-    private function resolveMessage(AcceptAnswerRequest $request, string $id): Message
-    {
-        $message = $this->messages->find(id: $id, space: $this->space($request));
-
-        if ($message === null) {
-            throw MessageNotFoundException::forMessage("Unknown chatom message [{$id}].");
-        }
-
-        return $message;
     }
 
     /**

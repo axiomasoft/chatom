@@ -48,7 +48,7 @@ it('serves the companion contributions to core consumers from the graph', functi
     expect(array_map(static fn (object $contributor): string => $contributor::class, $contributions->messageContributors()))
         ->toBe([AttachmentMessageContribution::class])
         ->and($contributions->telemetryLabels('failure_class'))->not->toBeEmpty()
-        ->and($contributions->healthChecks())->toHaveCount(3)
+        ->and($contributions->healthChecks())->toHaveCount(4)
         ->and(app(RuntimeDefinitions::class)->plugins->capabilityIds())->toContain('attachments');
 });
 

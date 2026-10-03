@@ -189,7 +189,8 @@ final class ConfigurationCompiler
         $defaultClass = $providers->default;
         $providerClasses = $providers->providers;
         $builders = [];
-        $register = static function (string $class) use (&$builders, $sections): void {
+        $instances = [];
+        $register = static function (string $class) use (&$builders, &$instances, $sections): void {
             /** @var class-string<ChatSpaceProvider> $class */
             $provider = new $class;
             $built = $provider->resolve($sections);
@@ -204,6 +205,7 @@ final class ConfigurationCompiler
             }
 
             $builders[$id] = $built;
+            $instances[] = $provider;
         };
 
         $register($defaultClass);
@@ -279,6 +281,10 @@ final class ConfigurationCompiler
         }
 
         self::assertStorageIsolation($frozen, $schemaActive);
+
+        foreach ($instances as $provider) {
+            $provider->validate($frozen);
+        }
 
         return new SpaceRegistry($frozen);
     }

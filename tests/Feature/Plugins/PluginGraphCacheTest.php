@@ -39,7 +39,7 @@ it('caches config and the plugin graph, then loads them without instantiating a 
     $definitions = app(DefinitionsLoader::class)->load();
 
     expect(OpsPlugin::$instances)->toBe(0)
-        ->and($definitions->plugins->operationOwners)->toBe(['ops.touch' => 'test.ops'])
+        ->and(array_filter($definitions->plugins->operationOwners, static fn (string $owner): bool => $owner === 'test.ops'))->toBe(['ops.touch' => 'test.ops'])
         ->and($definitions->pipelines->get('ops.touch')->stages)->not->toBeEmpty();
 });
 
@@ -54,7 +54,7 @@ it('misses the cache when chatom.plugins.disabled changes', function (): void {
 
     expect(OpsPlugin::$instances)->toBe(1)
         ->and($definitions->plugins->disabled)->toBe(['test.ops'])
-        ->and($definitions->plugins->operationOwners)->toBe([])
+        ->and(array_filter($definitions->plugins->operationOwners, static fn (string $owner): bool => $owner === 'test.ops'))->toBe([])
         ->and(fn () => $definitions->pipelines->get('ops.touch'))->toThrow(LogicException::class)
         ->and($loader->cache()->graph($definitions->plugins->key))->toBeNull()
         ->and((require $loader->cache()->path())['fingerprint'])->toBe($cached);

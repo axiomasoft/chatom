@@ -34,9 +34,11 @@ dataset('forum_domain_classes', [
     'Repositories\\Votes\\ForumVoteReadRepository' => ['Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository'],
     'Repositories\\Votes\\ForumVoteStoreRepository' => ['Chatom\Forum\Votes\Internal\Persistence\ForumVoteStoreRepository'],
 
-    // Actions / <Domain>
-    'Actions\\Topics\\CreateTopicAction' => ['Chatom\Forum\Topics\Internal\Actions\CreateTopicAction'],
-    'Actions\\Votes\\CastVoteAction' => ['Chatom\Forum\Votes\Internal\Actions\CastVoteAction'],
+    // Operation stages / <Domain> (the old Actions: one Authorize and one Persist stage per forum operation)
+    'Pipeline\\Topics\\AuthorizeCreateTopic' => ['Chatom\Forum\Topics\Internal\Pipeline\AuthorizeCreateTopic'],
+    'Pipeline\\Topics\\PersistCreateTopic' => ['Chatom\Forum\Topics\Internal\Pipeline\PersistCreateTopic'],
+    'Pipeline\\Votes\\AuthorizeVote' => ['Chatom\Forum\Votes\Internal\Pipeline\AuthorizeVote'],
+    'Pipeline\\Votes\\PersistCastVote' => ['Chatom\Forum\Votes\Internal\Pipeline\PersistCastVote'],
 
     // Data / <Domain>
     'Data\\Topics\\CreateTopicCommand' => ['Chatom\Forum\Topics\Internal\Data\CreateTopicCommand'],
@@ -95,6 +97,12 @@ it('leaves no forum class in a flat tech-folder namespace after the relocation',
         'Chatom\Forum\Repositories\ForumTopicReadRepository',
         'Chatom\Forum\Actions\CreateTopicAction',
         'Chatom\Forum\Actions\CastVoteAction',
+        'Chatom\Forum\Topics\Internal\Actions\CreateTopicAction',
+        'Chatom\Forum\Topics\Internal\Actions\AcceptAnswerAction',
+        'Chatom\Forum\Votes\Internal\Actions\CastVoteAction',
+        'Chatom\Forum\Moderation\Internal\Actions\HidePostAction',
+        'Chatom\Forum\ReadState\Internal\Actions\MarkTopicReadAction',
+        'Chatom\Forum\Subscriptions\Internal\Actions\SetSubscriptionAction',
         'Chatom\Forum\Services\WilsonScore',
         'Chatom\Forum\Enums\ForumTagType',
     ];

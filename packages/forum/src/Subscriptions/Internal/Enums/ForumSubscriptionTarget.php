@@ -13,7 +13,7 @@ namespace Chatom\Forum\Subscriptions\Internal\Enums;
  *   tag      → a facet tag; target_id is a forum_tags id
  *
  * The target-existence (and membership, for a topic) is validated by the create/update
- * Action before the row is written.
+ * Authorize stage before the row is written.
  */
 enum ForumSubscriptionTarget: string
 {

@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 /**
  * The recomputed up/down aggregate of a single forum post — one row per voted
  * message in `chatom_forum_message_vote_stats`, keyed by message_id. It is NEVER
- * incremented blindly: CastVoteAction recomputes it FROM the vote rows inside the
+ * incremented blindly: PersistCastVote recomputes it FROM the vote rows inside the
  * vote transaction (exactly as ReactionService recomputes reaction_summary), so the
  * aggregate cannot drift from the ballots even under concurrency.
  *

@@ -21,7 +21,7 @@ chatom's architecture is layered, and the layering is meant to be a checkable ru
 
 Knowledge flows strictly downward through this list. The host application sits outside the pyramid as a *supplier* of contract implementations, not as a layer of it.
 
-The forum → attachments edge makes the existing space model dependency explicit; P08.4 owns the final SPI decision. All internal Composer edges use `self.version`. Core outbox owns intent and generic fanout; webhooks and broadcasting own delivery mechanisms. Contributions use the plugin SPI ([Plugins](../advanced/plugins)); not yet moved companions use `LegacyRegistration` and the [removal-owner inventory](./core-boundary#временные-швы), never a direct companion write to core configuration.
+The forum → attachments edge is the manifest `requires` of `chatom.forum` and is accepted by the [plugin dependency rule](./core-boundary#plugin-dependency-edges) (D04). All internal Composer edges use `self.version`. Core outbox owns intent and generic fanout; webhooks and broadcasting own delivery mechanisms. Contributions use the plugin SPI ([Plugins](../advanced/plugins)); not yet moved companions use `LegacyRegistration` and the [removal-owner inventory](./core-boundary#временные-швы), never a direct companion write to core configuration.
 
 ## The invariants
 

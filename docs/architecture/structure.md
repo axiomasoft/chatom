@@ -43,7 +43,7 @@ chatom-voice-message   → chatom + chatom-attachments
 chatom-testkit → chatom
 ```
 
-The forum → attachments edge explicitly records the existing `ForumAttachment` model dependency (D32); P08.4 owns its final SPI design. Voice requires attachments for its storage lifecycle. Presence uses the core broadcast-driver contract, so it has no hard dependency on broadcasting. The old delivery and push packages are absent; core retains the push contract and null driver.
+The forum → attachments edge is part of the plugin dependency rule ([core boundary](./core-boundary#plugin-dependency-edges), D04): `chatom.forum` declares `requires: ['chatom.attachments']` and uses only the public `Attachment` model. Voice requires attachments for its storage lifecycle. Presence uses the core broadcast-driver contract, so it has no hard dependency on broadcasting. The old delivery and push packages are absent; core retains the push contract and null driver.
 
 ## Directory layout
 

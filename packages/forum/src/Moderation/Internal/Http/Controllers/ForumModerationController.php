@@ -8,13 +8,13 @@ use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
+use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
-use Chatom\Forum\Moderation\Internal\Actions\FlagPostAction;
-use Chatom\Forum\Moderation\Internal\Actions\HidePostAction;
-use Chatom\Forum\Moderation\Internal\Actions\ResolveFlagAction;
-use Chatom\Forum\Moderation\Internal\Actions\RestorePostAction;
+use Chatom\Forum\Internal\Pipeline\Facts\ModeratedPost;
+use Chatom\Forum\Internal\Services\ForumOperations;
 use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
 use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
+use Chatom\Forum\Moderation\Internal\Data\ResolveFlagCommand;
 use Chatom\Forum\Moderation\Internal\Data\RestorePostCommand;
 use Chatom\Forum\Moderation\Internal\Http\Requests\FlagPostRequest;
 use Chatom\Forum\Moderation\Internal\Http\Requests\HidePostRequest;
@@ -41,8 +41,8 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
  * Thin HTTP entry for post-hoc forum moderation — community flags, moderator
- * hide/restore, and the flag queue. Every write goes through an Action (the only
- * transactional boundary); authorization flows through ForumModerationAuthorization
+ * hide/restore, and the flag queue. Every write goes through a forum operation (the only
+ * transactional boundary) whose Authorize stage checks ForumModerationAuthorization
  * (membership for a flag; membership + the DeleteAnyMessage grant for a moderator
  * action) — a denied actor gets a 403 ActionNotAllowedException, a non-authenticated one
  * a 401 from the chatom.user middleware. No Eloquent calls live here: the message is
@@ -63,10 +63,7 @@ final class ForumModerationController extends HttpController
         private readonly MessageLookup $messages,
         private readonly ForumTopicReadRepository $topics,
         private readonly ForumFlagReadRepository $flags,
-        private readonly FlagPostAction $flagPost,
-        private readonly HidePostAction $hidePost,
-        private readonly RestorePostAction $restorePost,
-        private readonly ResolveFlagAction $resolveFlag,
+        private readonly ForumOperations $operations,
         private readonly ForumModerationAuthorization $authorization,
         private readonly Messages $messageViews,
     ) {}
@@ -74,7 +71,7 @@ final class ForumModerationController extends HttpController
     /**
      * Flag (report) a post (write). Any active MEMBER of the topic channel may flag; a
      * non-member gets a 403, a non-authenticated request a 401. A member may flag a given
-     * post ONCE — a repeat is an idempotent refresh, not an error. The Action verifies the
+     * post ONCE — a repeat is an idempotent refresh, not an error. The operation verifies the
      * post belongs to a forum topic (else 422) and records the flag.
      */
     public function flag(FlagPostRequest $request, string $id): JsonResponse
@@ -84,13 +81,9 @@ final class ForumModerationController extends HttpController
 
         $flagger = $this->actor($request);
 
-        $this->authorizeOrFail(
-            $this->authorization->canFlag(channel: $channel, actor: $flagger),
-            exception: ActionNotAllowedException::class,
-        );
-
-        $flag = $this->flagPost->execute(new FlagPostCommand(
+        $flag = $this->operations->runFor(ForumFlag::class, ForumPlugin::FLAG_POST, $flagger, new FlagPostCommand(
             message: $message,
+            channel: $channel,
             flagger: $flagger,
             reason: $request->reason(),
         ));
@@ -102,7 +95,7 @@ final class ForumModerationController extends HttpController
 
     /**
      * Hide a post (moderator write). Grant-gated: the actor must be a member WITH the
-     * DeleteAnyMessage grant — a non-moderator gets a 403. The Action sets the status to
+     * DeleteAnyMessage grant — a non-moderator gets a 403. The operation sets the status to
      * Hidden, records an audit row (prev->new) and resolves any open flags on the post.
      */
     public function hide(HidePostRequest $request, string $id): JsonResponse
@@ -112,24 +105,20 @@ final class ForumModerationController extends HttpController
 
         $actor = $this->actor($request);
 
-        $this->authorizeOrFail(
-            $this->authorization->canModerate(channel: $channel, actor: $actor),
-            exception: ActionNotAllowedException::class,
-        );
-
-        $message = $this->hidePost->execute(new HidePostCommand(
+        $hidden = $this->operations->runFor(ModeratedPost::class, ForumPlugin::HIDE_POST, $actor, new HidePostCommand(
             message: $message,
+            channel: $channel,
             actor: $actor,
             expectedRevision: $request->expectedRevision(),
             reasonCode: $request->reasonCode(),
             note: $request->note(),
-        ));
+        ))->message;
 
-        return MessageResource::make($this->messageViews->find(new FindMessage(message: MessageId::from($message->getKey()), space: SpaceId::from($this->space($request) ?? 'default'), includeContributions: false)))->response();
+        return MessageResource::make($this->messageViews->find(new FindMessage(message: MessageId::from($hidden->getKey()), space: SpaceId::from($this->space($request) ?? 'default'), includeContributions: false)))->response();
     }
 
     /**
-     * Restore a hidden post (moderator write). Grant-gated as hide. The Action reverts
+     * Restore a hidden post (moderator write). Grant-gated as hide. The operation reverts
      * the status to the value it held before the hide and records an audit row.
      */
     public function restore(RestorePostRequest $request, string $id): JsonResponse
@@ -139,18 +128,14 @@ final class ForumModerationController extends HttpController
 
         $actor = $this->actor($request);
 
-        $this->authorizeOrFail(
-            $this->authorization->canModerate(channel: $channel, actor: $actor),
-            exception: ActionNotAllowedException::class,
-        );
-
-        $message = $this->restorePost->execute(new RestorePostCommand(
+        $restored = $this->operations->runFor(ModeratedPost::class, ForumPlugin::RESTORE_POST, $actor, new RestorePostCommand(
             message: $message,
+            channel: $channel,
             actor: $actor,
             expectedRevision: $request->expectedRevision(),
-        ));
+        ))->message;
 
-        return MessageResource::make($this->messageViews->find(new FindMessage(message: MessageId::from($message->getKey()), space: SpaceId::from($this->space($request) ?? 'default'), includeContributions: false)))->response();
+        return MessageResource::make($this->messageViews->find(new FindMessage(message: MessageId::from($restored->getKey()), space: SpaceId::from($this->space($request) ?? 'default'), includeContributions: false)))->response();
     }
 
     /**
@@ -182,7 +167,7 @@ final class ForumModerationController extends HttpController
     /**
      * Resolve a single open flag (moderator write). Grant-gated on the flagged post's
      * topic channel: the actor must hold DeleteAnyMessage — a non-moderator gets a 403.
-     * The Action stamps the flag resolved and records an audit row; an already-resolved
+     * The operation stamps the flag resolved and records an audit row; an already-resolved
      * flag is a 422.
      */
     public function resolve(Request $request, string $id): JsonResponse
@@ -193,12 +178,11 @@ final class ForumModerationController extends HttpController
 
         $actor = $this->actor($request);
 
-        $this->authorizeOrFail(
-            $this->authorization->canModerate(channel: $channel, actor: $actor),
-            exception: ActionNotAllowedException::class,
-        );
-
-        $this->resolveFlag->execute(flag: $flag, resolver: $actor);
+        $this->operations->run(ForumPlugin::RESOLVE_FLAG, $actor, new ResolveFlagCommand(
+            flag: $flag,
+            channel: $channel,
+            resolver: $actor,
+        ));
 
         return new JsonResponse(status: HttpResponse::HTTP_NO_CONTENT);
     }

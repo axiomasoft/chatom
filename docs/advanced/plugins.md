@@ -275,6 +275,6 @@ each line starts with its code and names the plugin ids involved. A malformed cl
 
 ## Companions not yet moved to a plugin
 
-`Chatom\Plugins\LegacyRegistration` remains as a temporary bridge until the remaining first-party companions (poll, forum, webhooks, broadcasting, presence, search) move to plugins; attachments and voice-message already have.
+`Chatom\Plugins\LegacyRegistration` remains as a temporary bridge until the remaining first-party companions (webhooks, broadcasting, presence, search) move to plugins; attachments, voice-message, poll and forum already have.
 Its declarations become pseudo-plugins `legacy.<sha8(class)>` of the same graph, so duplicates between a legacy
 companion and a plugin fail the same way. See [Core boundary](../architecture/core-boundary#временные-швы).
