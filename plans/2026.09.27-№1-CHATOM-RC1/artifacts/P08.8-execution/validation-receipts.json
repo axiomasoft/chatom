@@ -1,0 +1,74 @@
+[
+  {
+    "schema_version": "validation-receipt/v1",
+    "evidence_id": "E14",
+    "command": "- `(cd examples/acme-badge && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test)` → passed (Plugin/Node/Stage/Operation contract наборы testkit).",
+    "contract_sha256": "dd03b15fff51fdd22ca48a2323758190eaa2bb3615de0f14a14f679973e89055",
+    "spec_sha256": "5685bd2fd45d28dfc2f5bd61b7b207aafce930254078e25d443e5a873a2b5492",
+    "head": "581333da6190589acab19db3c7b343e22f1a24ab",
+    "tree": "babfd815ada56a270fa29bbcb13af1a581a71e7b12a7092a2c82d44809e33bad",
+    "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+    "exit_code": 0,
+    "executed_at": "2026-10-03T11:48:49Z"
+  },
+  {
+    "schema_version": "validation-receipt/v1",
+    "evidence_id": "E15",
+    "command": "- `pnpm --filter @acme/chatom-badge test` → passed (renderNode v2, fallback при отключённом плагине).",
+    "contract_sha256": "dd03b15fff51fdd22ca48a2323758190eaa2bb3615de0f14a14f679973e89055",
+    "spec_sha256": "5685bd2fd45d28dfc2f5bd61b7b207aafce930254078e25d443e5a873a2b5492",
+    "head": "581333da6190589acab19db3c7b343e22f1a24ab",
+    "tree": "babfd815ada56a270fa29bbcb13af1a581a71e7b12a7092a2c82d44809e33bad",
+    "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+    "exit_code": 0,
+    "executed_at": "2026-10-03T11:43:15Z"
+  },
+  {
+    "schema_version": "validation-receipt/v1",
+    "evidence_id": "E16",
+    "command": "- `CONSUMER_ROW_ID=cell-php84-l13-sqlite-acme-badge bash scripts/test-consumer-install.sh` → exit 0; лог содержит `chatom:nodes:upgrade node=acme.badge scanned=1 upgraded=1 conflicts=0 invalid=0` и `chatom:schema:doctor structural-findings=0 unverified=N`;\n  raw doctor JSON и настоящий exit сохраняются, допускаются только документированные ограничения SQLite (D13). v1 отправляется под историческим v1 плагином, затем v2 проверяет read/upgrade (D13).",
+    "contract_sha256": "dd03b15fff51fdd22ca48a2323758190eaa2bb3615de0f14a14f679973e89055",
+    "spec_sha256": "5685bd2fd45d28dfc2f5bd61b7b207aafce930254078e25d443e5a873a2b5492",
+    "head": "581333da6190589acab19db3c7b343e22f1a24ab",
+    "tree": "babfd815ada56a270fa29bbcb13af1a581a71e7b12a7092a2c82d44809e33bad",
+    "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+    "exit_code": 0,
+    "executed_at": "2026-10-03T12:09:19Z"
+  },
+  {
+    "schema_version": "validation-receipt/v1",
+    "evidence_id": "E17",
+    "command": "- `PHP84 php vendor/bin/pest tests/Arch/PackageBoundaryTest.php` → passed с `examples/*`; негативный контроль (internal-импорт в фикстуре примера) → fail.",
+    "contract_sha256": "dd03b15fff51fdd22ca48a2323758190eaa2bb3615de0f14a14f679973e89055",
+    "spec_sha256": "5685bd2fd45d28dfc2f5bd61b7b207aafce930254078e25d443e5a873a2b5492",
+    "head": "581333da6190589acab19db3c7b343e22f1a24ab",
+    "tree": "babfd815ada56a270fa29bbcb13af1a581a71e7b12a7092a2c82d44809e33bad",
+    "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+    "exit_code": 0,
+    "executed_at": "2026-10-03T11:49:06Z"
+  },
+  {
+    "schema_version": "validation-receipt/v1",
+    "evidence_id": "E18",
+    "command": "- `PHP84 composer check` → exit 0; `PHP84 composer test:docs-claims` → exit 0.",
+    "contract_sha256": "dd03b15fff51fdd22ca48a2323758190eaa2bb3615de0f14a14f679973e89055",
+    "spec_sha256": "5685bd2fd45d28dfc2f5bd61b7b207aafce930254078e25d443e5a873a2b5492",
+    "head": "581333da6190589acab19db3c7b343e22f1a24ab",
+    "tree": "babfd815ada56a270fa29bbcb13af1a581a71e7b12a7092a2c82d44809e33bad",
+    "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+    "exit_code": 0,
+    "executed_at": "2026-10-03T12:01:57Z"
+  },
+  {
+    "schema_version": "validation-receipt/v1",
+    "evidence_id": "E19",
+    "command": "- Independent review: owner-selected `xai/grok-4.7` high (D13); fresh context, reviewer model ≠ executor; вход — этот item, diff, вывод Validation;\n  строка `review: <provider>/<model> <GREEN|findings:N>` в Completion Notes.",
+    "contract_sha256": "dd03b15fff51fdd22ca48a2323758190eaa2bb3615de0f14a14f679973e89055",
+    "spec_sha256": "5685bd2fd45d28dfc2f5bd61b7b207aafce930254078e25d443e5a873a2b5492",
+    "head": "581333da6190589acab19db3c7b343e22f1a24ab",
+    "tree": "babfd815ada56a270fa29bbcb13af1a581a71e7b12a7092a2c82d44809e33bad",
+    "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+    "exit_code": 0,
+    "executed_at": "2026-10-03T12:12:48Z"
+  }
+]

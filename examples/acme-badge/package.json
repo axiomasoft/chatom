@@ -1,0 +1,22 @@
+{
+  "name": "@acme/chatom-badge",
+  "version": "1.0.0-rc.1",
+  "description": "Unpublished external Chatom plugin example.",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./js/index.ts", "./vue": "./js/vue/index.ts" },
+  "scripts": { "test": "vitest run", "typecheck": "vue-tsc --noEmit" },
+  "peerDependencies": { "@axiomasoft/chatom": "^1.0.0-rc.1", "vue": "^3.3.0" },
+  "devDependencies": {
+    "@axiomasoft/chatom": "workspace:^",
+    "@axiomasoft/chatom-testkit": "workspace:^",
+    "@vitejs/plugin-vue": "^5.2.0",
+    "@vue/test-utils": "^2.4.0",
+    "happy-dom": "^15.11.0",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.0",
+    "vitest": "^2.1.8",
+    "vue": "^3.5.0",
+    "vue-tsc": "^2.2.0"
+  }
+}

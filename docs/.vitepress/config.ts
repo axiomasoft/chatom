@@ -104,7 +104,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     collapsed: false,
     items: [
       { text: 'Extending chatom', link: '/advanced/extending' },
-      { text: 'Plugins', link: '/advanced/plugins' },
+      { text: 'Writing a plugin', link: '/advanced/plugins' },
       { text: 'Schema lifecycle', link: '/advanced/schema' },
     ],
   },

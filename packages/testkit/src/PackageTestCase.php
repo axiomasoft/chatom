@@ -47,7 +47,11 @@ abstract class PackageTestCase extends Orchestra
 
         if (is_dir($directory)) {
             $this->app['migrator']->path($directory);
-            $this->loadMigrationsFrom($directory);
+            // Testbench immediately migrates these paths for suites without RefreshDatabase.
+            // Include provider migrations so external default-space steps follow their core dependencies.
+            $this->loadMigrationsFrom(static::usesRefreshDatabaseTestingConcern()
+                ? $directory
+                : ['--path' => $this->app['migrator']->paths(), '--realpath' => true]);
         }
     }
 

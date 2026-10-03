@@ -10,7 +10,7 @@ use Chatom\Schema\Internal\Services\SchemaMigrationFiles;
 use Illuminate\Console\Command;
 use Illuminate\Database\Migrations\Migrator;
 
-/** Writes the missing thin migration files of every non-default space (never overwrites). --check: exit 1 if any would be written or conflicts. */
+/** Writes missing thin migrations of every space, including external default-space components (never overwrites). */
 final class SchemaSyncCommand extends Command
 {
     protected $signature = 'chatom:schema:sync {--space= : Only this space} {--check : Report without writing}';

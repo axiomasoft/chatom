@@ -8,7 +8,7 @@ test('the Laravel comments example uses only documented public seams', function 
     $root = dirname(__DIR__, 3);
     $surface = ApiSurface::fromRoot($root);
     $files = new RecursiveIteratorIterator(
-        new RecursiveDirectoryIterator($root.'/examples', FilesystemIterator::SKIP_DOTS),
+        new RecursiveDirectoryIterator($root.'/examples/laravel-comments', FilesystemIterator::SKIP_DOTS),
     );
 
     $scanned = 0;

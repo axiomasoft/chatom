@@ -9,8 +9,8 @@ use Chatom\Schema\Internal\Data\PlannedStep;
 use Illuminate\Filesystem\Filesystem;
 
 /**
- * Thin migration files. Default-space files are committed in the packages (scripts/generate-schema-migrations.php);
- * files of every other space are written into the application by chatom:schema:sync. Content is a pure function of
+ * Thin migration files. First-party default-space files are committed in the packages; missing files, including
+ * external components of the default space, are written into the application by chatom:schema:sync. Content is a pure function of
  * the planned step, so --check can compare byte for byte. Existing files are never overwritten.
  */
 final readonly class SchemaMigrationFiles
@@ -49,10 +49,6 @@ PHP;
         $report = [];
 
         foreach ($schema->plan($space) as $step) {
-            if ($step->space === 'default') {
-                continue;
-            }
-
             $content = self::render($step);
             $path = $existing[$step->migration] ?? $directory.DIRECTORY_SEPARATOR.$step->migration.'.php';
 

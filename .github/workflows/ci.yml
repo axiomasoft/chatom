@@ -201,6 +201,7 @@ jobs:
       matrix:
         row:
           - cell-php84-l13-sqlite-core
+          - cell-php84-l13-sqlite-acme-badge
           - cell-php84-l13-sqlite-full
           - cell-php84-l13-sqlite-forum
           - cell-php84-l13-sqlite-poll

@@ -1,14 +1,55 @@
 ---
-title: Plugins
+title: Writing a plugin
 ---
 
-# Plugins
+# Writing a plugin
 
 A plugin is the single extension point of chatom. It is a class that declares what it contributes — configuration
 sections, schema components, pipeline stages and operations, channel types, spaces, capabilities, drivers, routes,
 commands and maintenance hooks — and a service provider that registers the class. Core compiles every registered
 plugin into one deterministic plugin graph, which is part of the compiled definitions and of the `chatom:optimize`
 cache.
+
+The unpublished [`examples/acme-badge`](https://github.com/axiomasoft/chatom/tree/main/examples/acme-badge)
+package is a complete external example. Its Composer name is `acme/chatom-badge`, its namespace is
+`Acme\ChatomBadge\`, and its npm name is `@acme/chatom-badge`. It adds an inline badge node, a v1→v2
+upgrade, a child award table, validation and projection stages, an in-process event, a protected read
+route and a Vue renderer. It depends on core and testkit, and is never included in `chatom-full`.
+
+## Start from the external example
+
+In this checkout, run its PHP contract suites and renderer tests:
+
+```bash
+cd examples/acme-badge
+COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install
+composer test
+cd ../..
+pnpm install
+pnpm --filter @acme/chatom-badge test
+CONSUMER_ROW_ID=cell-php84-l13-sqlite-acme-badge bash scripts/test-consumer-install.sh
+```
+
+The consumer row creates a disposable Laravel 13 application and installs both core and the example
+through Composer path repositories with `options.symlink: false`. Changes in the checkout cannot
+silently change the installed copy. It checks discovery and optimize/clear, synchronizes and migrates
+the external schema, sends and replays a v1 badge through a frozen v1 release fixture, then restores
+the v2 plugin in a new PHP process. It proves lazy read upgrades, eager `chatom:nodes:upgrade`,
+the authorized/denied route and preservation of opaque data after disable. SQLite doctor output
+retains catalog limitations as `unverified`; structural findings must be zero.
+
+For your own package, replace the example's names and declare `axiomasoft/chatom` in `require`,
+`axiomasoft/chatom-testkit` in `require-dev`, your PSR-4 namespace in `autoload` and your provider in
+`extra.laravel.providers`. Composer package versions and dependencies are SemVer surfaces. The
+example's local path repositories belong to development; root-only repository configuration must
+also be present in the consuming application when installing an unpublished plugin. Its private
+npm package exposes source files for this workspace; publish compiled JavaScript and declaration
+files with explicit exports when turning it into a real distributable package.
+
+Use `#[Api]` types for application contracts and `#[Spi]` types for extension points. Import no
+`Chatom\…\Internal\…` classes or unclassified core types. The architecture gate scans the example's
+source with PHP name resolution, so aliases and fully qualified references cannot hide a dependency.
+The PHP plugin has no dependency on its Vue renderer or a transport.
 
 ## SPI reference
 
@@ -119,6 +160,72 @@ Run it with `Chatom\Operations\Contracts\Operations::run($operation, $space, $ac
 `Chatom\Operations\Contracts\ReceiptPolicy` names the receipt key (`ReceiptRequest`), the produced resource
 (`ReceiptResource`) and restores the facts of an earlier run on replay (`ReceiptReplay`).
 
+### Extend an existing operation
+
+The badge example contributes `badge.reject-empty` to `message.send` in `Phase::Validate`, with
+`->after('core.validate-content')`. It sees `MessagePipeData` through `OperationContext::command()`,
+rejects whitespace-only titles with `MessageRejectedException('badge_empty')`, and puts a
+`ValidatedBadges` fact on the context. Facts are typed and write-once. The definition stores class
+names and scalars; the resolved stage may receive dependencies through its constructor.
+
+`badge.record` runs in `Phase::Project` with `Effects::Db`. It reads the public `SentMessage` fact,
+resolves the table through `SpaceDefinitions`, and writes only its `badge_awards` table on
+`OperationContext::connection()`. Core authorization, transaction, receipts and persistence remain
+mandatory. Receipt replay skips the projection and prevents a second award row.
+
+`badge.announce` runs after `core.dispatch-events` in `Phase::AfterCommit`, with `Effects::External`.
+It dispatches `BadgeAwarded` to Laravel listeners once per award. Its registered event family is
+`acme.badge.awarded`, `EventKind::InProcess`, `EventAudience::Process`, with `webhook: false`.
+Registering a family describes its contract; it does not enqueue it or send it to clients. This
+example has no durable badge event delivery. For durable delivery, implement an explicitly supported
+outbox integration. A listener failure after commit cannot roll back the message or award.
+
+Inspect the actual compiled order with `php artisan chatom:pipelines message.send`. Custom Validate
+stages can reject before database writes; contributed database effects belong in Project or Record,
+while a plugin's own operation owns its one Persist stage. Avoid network calls inside transactions.
+
+### Schema components and child state
+
+`BadgeSchemaComponent` implements `SchemaComponent`: id `acme_badge`, owned logical table
+`badge_awards`, dependency `core`, and an ordered map of immutable step IDs to `SchemaStep` classes.
+`V1_CreateBadgeAwards` creates a compound primary key `(message_id, instance_id)`, a title and
+award time, and a cascading foreign key to the space's messages. The foreign key reads a dependency's
+identity; the plugin never writes a core table. Every space gets its own award table.
+
+Steps receive `SpaceSchema` and use `reference()`, `time()`, `index()`, `unique()` and `foreign()`
+for consistent ID shapes and names. A primary key uses Blueprint's `primary()`; indexes and foreign
+keys use the space helpers. A foreign key needs an index with its columns first. Do not use global
+DB calls, configuration or changing shared helpers inside a released step. Append a new step for a
+schema change instead of editing a released step.
+
+```bash
+php artisan chatom:schema:sync
+php artisan migrate
+php artisan chatom:schema:sync --check
+php artisan chatom:schema:doctor
+```
+
+Sync recognizes migration files supplied by installed packages and generates missing steps, including
+an external component in the default space. A changed existing file is a conflict and is never
+overwritten. PostgreSQL/MySQL doctor checks full catalog definitions. SQLite cannot prove every
+column, index or foreign-key definition and reports `unverified`; it is not proof of zero catalog
+findings. See [Schema](./schema) for repair, uninstall and forward fixes.
+
+The badge node uses `NodeStorage::Inline`: its versioned payload stays in the message document.
+The child table records awards at send time and does not replace that payload or become its mutable
+node state. Editing a badge later does not change the award recorded at send time. An interactive
+node whose data lives in a child model instead declares `NodeStorage::ChildState`, a state model,
+schema component ID and an `ExtensionHandler`; its restrictions are listed below.
+
+### Routes
+
+`PluginRegistrar::routes()` loads the absolute file path inside the configured chatom API prefix,
+base middleware and `chatom.user` middleware. Use controller class names so route caching works.
+The example's `GET badges/{id}` uses a message ID, accepts the optional `space` query, authenticates
+through `ActorDirectory`, and requires `Authorizer::memberOf()` before returning that message's
+awards. Authentication alone does not grant access to channel data. Test an authenticated outsider
+as well as the allowed viewer, and resolve every query through the selected space and connection.
+
 ### Drivers
 
 ```php
@@ -128,6 +235,13 @@ $registrar->driver('push', 'acme', AcmePushFactory::class, default: true);
 A `Chatom\Storage\Contracts\DriverFactory` builds the driver by name. Plugin drivers resolve from the compiled graph; the names of the core built-in drivers (`null`, and `array` for
 presence) are reserved. `default: true` selects the driver only while the host
 keeps the core fallback of `chatom.drivers.<type>`.
+
+The result must implement the selected driver contract: `Realtime\Contracts\BroadcastDriver`,
+`Storage\Contracts\StorageDriver`, `Notifications\Contracts\PushDriver`,
+`Messages\Contracts\SearchDriver` or `Realtime\Contracts\PresenceStore`. Select a registered driver
+through `chatom.drivers.<type>`; an unknown name fails explicitly rather than silently changing the
+backend. The factory can obtain its dependencies from the supplied Laravel container. Keep network
+and backend-specific logic in the driver, with the transport-agnostic core depending on its contract.
 
 ### Capabilities
 
@@ -189,6 +303,19 @@ plugin is disabled or older than the data.
 
 `chatom:nodes:upgrade` makes the stored data current eagerly — see [Commands](../reference/commands#chatom-nodes-upgrade).
 
+### Payload JSON schemas
+
+Ship a schema for the node's current `data`, separate from its envelope and event schemas. The
+example's `resources/contracts/payload.schema.json` describes v2 `{ "title": "Gold" }`, requires a
+nonblank string of at most 80 characters and rejects extra properties. Its codec rejects malformed
+shape, while the Validate stage enforces the nonblank title before projection. A v1→v2 upgrader maps
+`label` to `title` deterministically. Supply every historical version in the node contract suite.
+
+Keep payload schemas compatible with the package's Opis validation subset: use `properties`,
+`required`, `items`, bounds and `additionalProperties`; avoid `prefixItems` and `$dynamicRef`.
+Laravel payload rules and the codec are the runtime write boundary, so a shipped JSON schema alone
+does not enforce an invariant. Keep the schema and executable validation in agreement.
+
 ## First-party example
 
 `axiomasoft/chatom-attachments` is a plugin like any other. Its provider only merges its config, calls `Plugins::add()` and
@@ -237,6 +364,16 @@ attachments working and shows stored voice-message nodes as `unknown`.
 A disabled plugin contributes nothing. Disabling a plugin that another enabled plugin requires fails the compile. A
 change is part of the graph key, so cached definitions are recompiled, not served stale.
 
+Set `chatom.plugins.disabled` to registered plugin IDs, for example `['acme.badge']`, then rebuild
+the definitions cache with `chatom:clear` / `chatom:optimize`. The graph omits their contributions:
+nodes, stages, routes and schema components. Remove the frontend factory in the corresponding
+application. Existing badge documents remain opaque and show their escaped `fallbackText`;
+disabling does not delete messages or award rows. A disabled required dependency refuses graph
+compilation instead of leaving a partially installed dependent plugin. Re-enable the same plugin
+before running component maintenance. `chatom:schema:uninstall` is a separate destructive operation;
+see [Schema](./schema#removing-a-component).
+
+
 ## The graph and the cache
 
 The compiler orders enabled plugins topologically over `requires` and present `optional` edges, ties broken by id, and
@@ -272,11 +409,10 @@ each line starts with its code and names the plugin ids involved. A malformed cl
 | `NODE_CHILD_STATE` | `ChildState` without a state model or the id of a schema component of the same plugin, `ChildState` above version 1 or with upgraders, or another storage that declares a model or component |
 | `NODE_HANDLER` | a node handler that is not an `ExtensionHandler` |
 
-## Companions not yet moved to a plugin
+## First-party companions
 
 All eight first-party companions register through `Plugins::add()`: attachments, voice-message, poll, forum, webhooks, broadcasting, presence and search. Drivers use `DriverFactory` class names; each companion declares its routes and commands through the registrar. Tests can add stages with `Chatom\Testkit\PipelineTesting::stage($app, $stage)`.
-Its declarations become pseudo-plugins `legacy.<sha8(class)>` of the same graph, so duplicates between a legacy
-companion and a plugin fail the same way. See [Core boundary](../architecture/core-boundary#временные-швы).
+The test helper is development-only; external packages use the registrar for their declarations.
 
 ## Frontend
 
@@ -285,6 +421,7 @@ node slugs/versions and framework components; it has no framework dependency or 
 
 ```ts
 import { createChatom } from "@axiomasoft/chatom/vue";
+import { badge } from "@acme/chatom-badge/vue";
 import { attachments } from "@axiomasoft/chatom-attachments/vue";
 import { poll } from "@axiomasoft/chatom-poll/vue";
 import { voiceMessage } from "@axiomasoft/chatom-voice-message/vue";
@@ -294,7 +431,7 @@ import "@axiomasoft/chatom-attachments/vue/style.css";
 import "@axiomasoft/chatom-poll/vue/style.css";
 import "@axiomasoft/chatom-voice-message/vue/style.css";
 
-app.use(createChatom({ chat, plugins: [attachments(), poll(), voiceMessage(), forum()] }));
+app.use(createChatom({ chat, plugins: [badge(), attachments(), poll(), voiceMessage(), forum()] }));
 ```
 
 Register a custom renderer inside Vue `setup()` with `registerNodeRenderer("acme.badge", BadgeRenderer)`.
@@ -336,8 +473,8 @@ Install `axiomasoft/chatom-testkit` as a dev dependency. Its six abstract PHP co
 `chatomProviders()`; the testkit does not install feature packages for you.
 
 ```php
-use Acme\Badge\BadgePlugin;
-use Acme\Badge\BadgeServiceProvider;
+use Acme\ChatomBadge\BadgePlugin;
+use Acme\ChatomBadge\BadgeServiceProvider;
 use Chatom\ChatomServiceProvider;
 use Chatom\Testkit\Contracts\PluginContractTestCase;
 
@@ -388,13 +525,14 @@ The harness loads only the selected adapter.
 
 ```ts
 import { nodeFixtures, nodeVersionMatches, renderNode, type NodesManifest } from "@axiomasoft/chatom-testkit";
-import { badge } from "acme-badge/vue";
+import { badge } from "@acme/chatom-badge/vue";
 import manifest from "../resources/contracts/nodes.json";
 
 const plugin = badge();
 expect(nodeVersionMatches(plugin, manifest as NodesManifest)).toEqual([]);
 const fixtures = nodeFixtures("acme.badge");
-fixtures.current.attrs.data = { label: "Gold" }; // supply this node's valid payload
+fixtures.current.attrs.version = 2;
+fixtures.current.attrs.data = { title: "Gold" };
 const view = await renderNode(plugin, fixtures.current, { framework: "vue" });
 try {
   expect(view.element.textContent).toContain("Gold");
@@ -413,3 +551,47 @@ checks. Its default chat refuses network calls. `unmount()` is idempotent and re
 `resources/contracts/nodes.json`. `composer check` runs the generator with `--check`; edit PHP definitions
 and regenerate instead of changing manifests by hand. `nodeVersionMatches` reports version differences,
 missing declarations in either direction, duplicate JS slugs and mismatched plugin IDs.
+
+## Host overrides and identity
+
+A host can add `Space::stage(StageDefinition)` declarations, choose drivers, override policies and
+set typed settings per embedding. Space contributions extend the fixed core chain and cannot
+remove its mandatory authorization or persistence stages. Resolve the compiled space through
+`SpaceDefinitions`; use its connection and physical table names instead of constructing them.
+
+Chatom does not own the host's identity tables. Actors implement `Actors\Contracts\Actor` with
+`getChatomId()`, `getChatomName()` and `getChatomAvatar()`. An `ActorProvider` declares a stable type
+and kind, implements batch `resolveMany()`, recognizes its actors and authenticates requests through
+`fromRequest()`. Register provider classes through `chatom.actors.providers`; `ActorDirectory` maps
+actors to typed `ActorRef` values. The default user provider uses the configured user model. On a
+protected route an unresolved actor returns 401. Actor references have no foreign key to the
+host's tables, and their identity type is independent of the space's key strategy.
+
+Choose `Schema\Enums\IdStrategy` (`uuid7`, `ulid`, `bigint`) through `chatom.ids.default` or
+`Space::idStrategy()` before migrating a space. A schema step uses `SpaceSchema::key()` and
+`reference()` to follow that strategy; a plugin must not assume every message ID is a UUID.
+
+The agent contracts remain a backend-independent extension boundary. Agent adapters live outside
+core, register their actors with the host's identity layer and send replies through the normal
+message operation. Keep AI backends, hosted billing, tenant control planes and specialized scale
+infrastructure in adapters or host applications. See the
+[roadmap](https://github.com/axiomasoft/chatom/blob/main/ROADMAP.md) for planned agent integration
+and scaling work; those plans are separate from the badge example.
+
+## When the public seam is insufficient
+
+Before shipping, check the external package rather than relying on a monorepo-only binding:
+
+- Install into a clean Laravel application with copied path repositories or packed artifacts.
+- Check every core import for `#[Api]` / `#[Spi]` and keep dependency direction toward core.
+- Check cache reload, two independent schema spaces, historical node versions, unknown nodes,
+  authorized/denied operations and render fallback with the testkit suites.
+- If a needed operation requires an internal class or another package's table write, reduce it to a
+  reproducible SPI issue: include the use case, failing external example, affected versions and
+  expected public contract. Prefer a declared registrar contribution or a narrow public contract.
+- Add a core regression test and record the compatibility decision when extending that seam.
+  Never bind internal repositories or bypass authorization in a released plugin.
+
+The badge example exposed a missing default-space schema sync and an incomplete testkit migration
+path. The fixes keep existing supplied migrations intact and let the same external schema work in
+both a clean application and testkit. No extra migration loader belongs in the plugin provider.

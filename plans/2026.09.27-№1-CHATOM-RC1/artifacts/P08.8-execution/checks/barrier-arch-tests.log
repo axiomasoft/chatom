@@ -1,0 +1,21 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Schema\SchemaSyncCommandTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit makes a newly created migration directory visible to migrate in[39m[90m… [39m [90m0.24s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit limits the work to one space[39m[90m                                     [39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit synchronizes an external component in default space without dupl[39m[90m…[39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit has nothing to write while no schema component is registered[39m[90m     [39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports a changed file as a conflict and leaves it alone[39m[90m         [39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fails the check before writing and passes after[39m[90m                  [39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit preserves a changed file in a directory not yet registered with[39m[90m… [39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit preserves a changed file in a directory not yet registered with[39m[90m… [39m [90m0.10s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Arch\PackageBoundaryTest[39m
+  [32;1m✓[39;22m[90m [39m[90mnegative control: external example internal and unclassified refere[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mexternal examples use only classified Chatom API and SPI types[39m[90m      [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mpackages/core source never imports companion namespaces[39m[90m             [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mnegative control: a synthetic companion import would fail the boundary scan[39m
+
+  [90mTests:[39m    [32;1m12 passed[39;22m[90m (45 assertions)[39m
+  [90mDuration:[39m [39m1.06s[39m
+  [90mRandom Order Seed:[39m [39m1791027957[39m
+

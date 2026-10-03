@@ -1,0 +1,27 @@
+{
+    "name": "acme/chatom-badge",
+    "description": "Unpublished example of an external Chatom plugin using only public extension points.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "axiomasoft/chatom": "^1.0@RC"
+    },
+    "require-dev": {
+        "axiomasoft/chatom-testkit": "1.0.0-rc.1"
+    },
+    "autoload": { "psr-4": { "Acme\\ChatomBadge\\": "src/" } },
+    "autoload-dev": { "psr-4": { "Acme\\ChatomBadge\\Tests\\": "tests/" } },
+    "extra": { "laravel": { "providers": ["Acme\\ChatomBadge\\BadgeServiceProvider"] } },
+    "repositories": [{
+        "type": "path", "url": "../../packages/*",
+        "options": { "versions": {
+            "axiomasoft/chatom": "1.0.0-rc.1",
+            "axiomasoft/chatom-testkit": "1.0.0-rc.1"
+        } }
+    }],
+    "minimum-stability": "RC",
+    "prefer-stable": true,
+    "config": { "allow-plugins": { "pestphp/pest-plugin": true } },
+    "scripts": { "test": "@php vendor/bin/pest" }
+}

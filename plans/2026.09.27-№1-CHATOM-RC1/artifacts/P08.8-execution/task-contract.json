@@ -1,0 +1,428 @@
+{
+  "schema_version": "task-contract/v1",
+  "contract_id": "2026.09.27-№1-chatom-rc1-p08-8",
+  "version": {
+    "revision": 1,
+    "content_hash": "dd03b15fff51fdd22ca48a2323758190eaa2bb3615de0f14a14f679973e89055",
+    "supersedes": null
+  },
+  "goal": {
+    "outcome": "Внешний синтетический плагин `acme/chatom-badge` (namespace `Acme\\ChatomBadge\\`, npm `@acme/chatom-badge`) использует только\n`#[Api]`/`#[Spi]` и testkit и добавляет: inline-узел `acme.badge` v1→v2 с upgrader, child-state таблицу через свой schema component,\nстадию Validate с якорем, событие `acme.badge.awarded`, маршрут, Vue-renderer. Устанавливается в чистое Laravel-приложение через path-repo в\nconsumer matrix; `docs/advanced/plugins.md` становится полным руководством автора плагина.",
+    "non_goals": [
+      "публикация acme-badge (не публикуется)",
+      "React-renderer примера (Vue достаточно для доказательства",
+      "React доказан P08.6)",
+      "agent (P08.9)."
+    ]
+  },
+  "must": [
+    {
+      "id": "M1",
+      "requirement": "- `examples/acme-badge/**` по §Ex-10 (composer.json, package.json, `BadgePlugin`, provider, узел + codec + `V1ToV2`, schema component + `V1_CreateBadgeAwards`,\n  стадия `badge.reject-empty` `->after('core.validate-content')`, `eventFamily` `acme.badge.awarded`, `routes/api.php`, `js/{index.ts,vue/index.ts,vue/BadgeRenderer.vue}`, тесты только на testkit).\n- `tests/Consumer/matrix.json` строка `cell-php84-l13-sqlite-acme-badge` (`profile: \"acme-badge\"`), профиль в `scripts/test-consumer-install.sh`, smoke `tests/Consumer/acme-badge-smoke.php`",
+      "source_ref": "phases/P08.md:11"
+    },
+    {
+      "id": "M2",
+      "requirement": "CI: строка в matrix job `consumer-install` (`.github/workflows/ci.yml`).\n- Корневой `composer.json`/`pnpm-workspace.yaml`: `examples/*` в path-repo/workspace только для dev-прогона тестов примера (не в metapackage `full`).\n- `docs/advanced/plugins.md` — полное руководство (manifest, registrar, schema, stages/операции, узлы и версии, frontend, testkit, disable, правило payload-схем E14,\n  чеклист «барьер → SPI issue»)",
+      "source_ref": "phases/P08.md:11"
+    },
+    {
+      "id": "M3",
+      "requirement": "`docs/advanced/extending.md` — заменяется ссылкой на plugins.md (содержимое переносится, дублей нет).\n- Барьеры: каждый — правка SPI core + `decisions/D##-*.md` (`D-P08-X`) + регрессионный тест в core.",
+      "source_ref": "phases/P08.md:11"
+    }
+  ],
+  "never": [
+    {
+      "id": "N1",
+      "prohibition": "публикация acme-badge (не публикуется)",
+      "source_ref": "phases/P08.md:21"
+    },
+    {
+      "id": "N2",
+      "prohibition": "React-renderer примера (Vue достаточно для доказательства",
+      "source_ref": "phases/P08.md:21"
+    },
+    {
+      "id": "N3",
+      "prohibition": "React доказан P08.6)",
+      "source_ref": "phases/P08.md:21"
+    },
+    {
+      "id": "N4",
+      "prohibition": "agent (P08.9).",
+      "source_ref": "phases/P08.md:21"
+    }
+  ],
+  "done": {
+    "public_acceptance": [
+      {
+        "id": "A1",
+        "predicate": "`examples/acme-badge`, consumer-matrix строка с зелёным прогоном, полный «Writing a plugin», D-P08-X по каждому барьеру.",
+        "scope": "public",
+        "check": "- `(cd examples/acme-badge && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test)` → passed (Plugin/Node/Stage/Operation contract наборы testkit).",
+        "evidence_ref": "E14"
+      },
+      {
+        "id": "A2",
+        "predicate": "`examples/acme-badge`, consumer-matrix строка с зелёным прогоном, полный «Writing a plugin», D-P08-X по каждому барьеру.",
+        "scope": "public",
+        "check": "- `pnpm --filter @acme/chatom-badge test` → passed (renderNode v2, fallback при отключённом плагине).",
+        "evidence_ref": "E15"
+      },
+      {
+        "id": "A3",
+        "predicate": "`examples/acme-badge`, consumer-matrix строка с зелёным прогоном, полный «Writing a plugin», D-P08-X по каждому барьеру.",
+        "scope": "public",
+        "check": "- `CONSUMER_ROW_ID=cell-php84-l13-sqlite-acme-badge bash scripts/test-consumer-install.sh` → exit 0; лог содержит `chatom:nodes:upgrade node=acme.badge scanned=1 upgraded=1 conflicts=0 invalid=0` и `chatom:schema:doctor structural-findings=0 unverified=N`;\n  raw doctor JSON и настоящий exit сохраняются, допускаются только документированные ограничения SQLite (D13). v1 отправляется под историческим v1 плагином, затем v2 проверяет read/upgrade (D13).",
+        "evidence_ref": "E16"
+      },
+      {
+        "id": "A4",
+        "predicate": "`examples/acme-badge`, consumer-matrix строка с зелёным прогоном, полный «Writing a plugin», D-P08-X по каждому барьеру.",
+        "scope": "public",
+        "check": "- `PHP84 php vendor/bin/pest tests/Arch/PackageBoundaryTest.php` → passed с `examples/*`; негативный контроль (internal-импорт в фикстуре примера) → fail.",
+        "evidence_ref": "E17"
+      },
+      {
+        "id": "A5",
+        "predicate": "`examples/acme-badge`, consumer-matrix строка с зелёным прогоном, полный «Writing a plugin», D-P08-X по каждому барьеру.",
+        "scope": "public",
+        "check": "- `PHP84 composer check` → exit 0; `PHP84 composer test:docs-claims` → exit 0.",
+        "evidence_ref": "E18"
+      },
+      {
+        "id": "A6",
+        "predicate": "`examples/acme-badge`, consumer-matrix строка с зелёным прогоном, полный «Writing a plugin», D-P08-X по каждому барьеру.",
+        "scope": "public",
+        "check": "- Independent review: owner-selected `xai/grok-4.7` high (D13); fresh context, reviewer model ≠ executor; вход — этот item, diff, вывод Validation;\n  строка `review: <provider>/<model> <GREEN|findings:N>` в Completion Notes.",
+        "evidence_ref": "E19"
+      }
+    ]
+  },
+  "authority": {
+    "class": "routine",
+    "granted": true,
+    "granted_by": "phases/P08/P08.8.md:P08.8",
+    "auto_allowed": [
+      "write the item's declared Files",
+      "run the item's Validation",
+      "close the item with the two-commit topology"
+    ],
+    "stop_boundaries": [
+      "tag/push/release",
+      "fleet rollout",
+      "consumer repositories",
+      "FOREMAN outward parts"
+    ],
+    "loop_budget": {
+      "audit_rounds_max": 2,
+      "same_finding_max": 2
+    },
+    "observed_rounds": 0,
+    "audit_cap_remediation": false
+  },
+  "next": {
+    "form": "run-items",
+    "carrier": "task:plan-run 2026.09.27-№1-CHATOM-RC1 P08.8",
+    "context": "continue-root",
+    "origin": "approved-goal",
+    "changed_by": null
+  },
+  "route": {
+    "required": {
+      "model_class": "frontier",
+      "effort": "high"
+    },
+    "actual": {
+      "model_class": "frontier",
+      "effort": "high"
+    },
+    "capabilities": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "path": "research/P08-design.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E2",
+      "path": "research/P08-design-rag.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E3",
+      "path": "artifacts/P08-design/examples.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E4",
+      "path": "phases/P08/P08.6.state.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E5",
+      "path": "phases/P08/P08.7.state.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E6",
+      "path": "artifacts/P08-design-rag/pplx-15-path-repo-ci.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E7",
+      "path": "research/P08-design.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E8",
+      "path": "artifacts/P08-design/examples.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E9",
+      "path": "scripts/test-consumer-install.sh",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E10",
+      "path": "tests/Consumer/matrix.json",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E11",
+      "path": "docs/advanced/extending.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E12",
+      "path": "docs/advanced/schema.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E13",
+      "path": "phases/P08/P08.7.state.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E14",
+      "path": "- `(cd examples/acme-badge && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test)` → passed (Plugin/Node/Stage/Operation contract наборы testkit).",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E15",
+      "path": "- `pnpm --filter @acme/chatom-badge test` → passed (renderNode v2, fallback при отключённом плагине).",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E16",
+      "path": "- `CONSUMER_ROW_ID=cell-php84-l13-sqlite-acme-badge bash scripts/test-consumer-install.sh` → exit 0; лог содержит `chatom:nodes:upgrade node=acme.badge scanned=1 upgraded=1 conflicts=0 invalid=0` и `chatom:schema:doctor structural-findings=0 unverified=N`;\n  raw doctor JSON и настоящий exit сохраняются, допускаются только документированные ограничения SQLite (D13). v1 отправляется под историческим v1 плагином, затем v2 проверяет read/upgrade (D13).",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E17",
+      "path": "- `PHP84 php vendor/bin/pest tests/Arch/PackageBoundaryTest.php` → passed с `examples/*`; негативный контроль (internal-импорт в фикстуре примера) → fail.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E18",
+      "path": "- `PHP84 composer check` → exit 0; `PHP84 composer test:docs-claims` → exit 0.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E19",
+      "path": "- Independent review: owner-selected `xai/grok-4.7` high (D13); fresh context, reviewer model ≠ executor; вход — этот item, diff, вывод Validation;\n  строка `review: <provider>/<model> <GREEN|findings:N>` в Completion Notes.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    }
+  ],
+  "portability": {
+    "tier": "committed-bundle",
+    "execution_inputs": [
+      {
+        "path": "research/P08-design.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "research/P08-design.md",
+        "normalized": "research/P08-design.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "research/P08-design-rag.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "research/P08-design-rag.md",
+        "normalized": "research/P08-design-rag.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "artifacts/P08-design/examples.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "artifacts/P08-design/examples.md",
+        "normalized": "artifacts/P08-design/examples.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "phases/P08/P08.6.state.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "phases/P08/P08.6.state.md",
+        "normalized": "phases/P08/P08.6.state.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "phases/P08/P08.7.state.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "phases/P08/P08.7.state.md",
+        "normalized": "phases/P08/P08.7.state.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "artifacts/P08-design-rag/pplx-15-path-repo-ci.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "artifacts/P08-design-rag/pplx-15-path-repo-ci.md",
+        "normalized": "artifacts/P08-design-rag/pplx-15-path-repo-ci.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "research/P08-design.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "research/P08-design.md",
+        "normalized": "research/P08-design.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "artifacts/P08-design/examples.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "artifacts/P08-design/examples.md",
+        "normalized": "artifacts/P08-design/examples.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "scripts/test-consumer-install.sh",
+        "kind": "committed",
+        "producer": null,
+        "original": "scripts/test-consumer-install.sh",
+        "normalized": "scripts/test-consumer-install.sh",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "tests/Consumer/matrix.json",
+        "kind": "committed",
+        "producer": null,
+        "original": "tests/Consumer/matrix.json",
+        "normalized": "tests/Consumer/matrix.json",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "docs/advanced/extending.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "docs/advanced/extending.md",
+        "normalized": "docs/advanced/extending.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "docs/advanced/schema.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "docs/advanced/schema.md",
+        "normalized": "docs/advanced/schema.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "phases/P08/P08.7.state.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "phases/P08/P08.7.state.md",
+        "normalized": "phases/P08/P08.7.state.md",
+        "path_kind": "internal",
+        "rejection": null
+      }
+    ],
+    "provenance_only": [],
+    "privacy": {
+      "minimized": true,
+      "excluded_classes": [
+        "chain-of-thought",
+        "raw-transcript-bodies",
+        "secrets",
+        "tool-payloads"
+      ]
+    },
+    "semantic_carrier": "task:plan-run",
+    "provider_renderers": {
+      "claude": "/task:plan-run 2026.09.27-№1-CHATOM-RC1 P08.8",
+      "codex": "$ task:plan-run 2026.09.27-№1-CHATOM-RC1 P08.8"
+    }
+  },
+  "conflicts": [],
+  "slice": {
+    "subagent_keys": [
+      "goal",
+      "must",
+      "never",
+      "done",
+      "authority",
+      "next",
+      "route",
+      "version"
+    ],
+    "root_only_keys": [
+      "evidence",
+      "portability",
+      "conflicts"
+    ]
+  },
+  "cold_start": {
+    "plan_id": "2026.09.27-№1-CHATOM-RC1",
+    "item_id": "P08.8",
+    "reads": [
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13"
+    ],
+    "carrier": "task:plan-run 2026.09.27-№1-CHATOM-RC1 P08.8"
+  }
+}

@@ -1,0 +1,2 @@
+tests/Arch/fixtures/examples/Forbidden.php references internal Chatom\Documents\Internal\NodeRegistry
+tests/Arch/fixtures/examples/Forbidden.php references unclassified Chatom\Testkit\PackageTestCase

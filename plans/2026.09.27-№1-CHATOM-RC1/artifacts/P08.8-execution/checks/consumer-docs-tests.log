@@ -1,0 +1,13 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Consumers\Docs\DocsClaimGateTest[39m
+  [32;1m✓[39;22m[90m [39m[90mAPI-reference inputs are a subset of the P07 public inventory[39m[90m       [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mdeliberately broken command, import, link and target-as-current are[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mcurrent documentation claims bind packed artifacts and pass the rel[39m[90m…[39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Consumers\Laravel\ExampleSurfaceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mthe Laravel comments example uses only documented public seams[39m[90m      [39m [90m0.01s[39m  
+
+  [90mTests:[39m    [32;1m4 passed[39;22m[90m (32 assertions)[39m
+  [90mDuration:[39m [39m0.09s[39m
+  [90mRandom Order Seed:[39m [39m1791028608[39m
+

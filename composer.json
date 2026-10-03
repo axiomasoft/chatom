@@ -44,6 +44,11 @@
     "repositories": [
         {
             "type": "path",
+            "url": "examples/*",
+            "options": { "versions": { "acme/chatom-badge": "1.0.0-rc.1" } }
+        },
+        {
+            "type": "path",
             "url": "packages/*",
             "options": {
                 "versions": {

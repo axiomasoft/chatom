@@ -1,0 +1,25 @@
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Integration\Schema\SchemaSyncCommandTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mit synchronizes an external component in default space without dupl[39m[90m…[39m [90m0.29s[39m  
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Integration\Schema\SchemaSyncCommandTest[22m [90m>[39m it synchronizes…    
+[39;1m  Failed asserting that 0 is identical to 1.[39;22m
+
+  at [32mtests/Integration/Schema/SchemaSyncCommandTest.php[39m:[32m47[39m
+     43▕     }
+     44▕     $this->app['migrator']->path($this->directory.'/supplied');
+     45▕ 
+     46▕     [$code, $output] = syncCommand(['--space' => 'default', '--check' => true]);
+  ➜  47▕     expect($code)->toBe(1)->and($output)->toContain('{"present":2,"would-write":1}');
+     48▕     [$code, $output] = syncCommand(['--space' => 'default']);
+     49▕     expect($code)->toBe(0)->and($output)->toContain('{"present":2,"written":1}')
+     50▕         ->and(glob($this->directory.'/*.php'))->toHaveCount(1);
+     51▕     [$code, $output] = syncCommand(['--space' => 'default', '--check' => true]);
+
+  [33m1   [39m[39;1mtests/Integration/Schema/SchemaSyncCommandTest.php[39;22m:[39;1m47[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m (1 assertions)[39m
+  [90mDuration:[39m [39m0.41s[39m
+  [90mRandom Order Seed:[39m [39m1791027903[39m
+

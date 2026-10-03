@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "space": { "type": "string" }, "messageId": { "type": "string" },
+    "instanceId": { "type": "string" }, "title": { "type": "string" }
+  },
+  "required": ["space", "messageId", "instanceId", "title"],
+  "additionalProperties": false
+}

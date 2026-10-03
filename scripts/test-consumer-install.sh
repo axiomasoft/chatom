@@ -91,6 +91,7 @@ profile_requirements() {
     forum) echo "axiomasoft/chatom axiomasoft/chatom-forum" ;;
     poll) echo "axiomasoft/chatom axiomasoft/chatom-poll" ;;
     voice-message) echo "axiomasoft/chatom axiomasoft/chatom-voice-message" ;;
+    acme-badge) echo "acme/chatom-badge" ;;
     *) die "unknown profile: $1" ;;
   esac
 }
@@ -109,6 +110,7 @@ profile_providers() {
     forum) echo "Chatom\\ChatomServiceProvider,Chatom\\Forum\\ForumServiceProvider" ;;
     poll) echo "Chatom\\ChatomServiceProvider,Chatom\\Poll\\PollServiceProvider" ;;
     voice-message) echo "Chatom\\ChatomServiceProvider,Chatom\\VoiceMessage\\VoiceMessageServiceProvider,Chatom\\Attachments\\AttachmentsServiceProvider" ;;
+    acme-badge) echo "Chatom\\ChatomServiceProvider,Acme\\ChatomBadge\\BadgeServiceProvider" ;;
     *) echo "Chatom\\ChatomServiceProvider" ;;
   esac
 }
@@ -184,6 +186,22 @@ run_row() {
     composer config repositories.chatom-artifact artifact "$ARTIFACTS"
     composer config minimum-stability RC
     composer config prefer-stable true
+    if [[ "$profile" == "acme-badge" ]]; then
+      # Copy both owning sources: the disposable app must never consume symlinks.
+      php -r '
+        $path = $argv[1];
+        $root = $argv[2];
+        $version = $argv[3];
+        $data = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+        $repos = [];
+        foreach (["core" => "axiomasoft/chatom", "../../examples/acme-badge" => "acme/chatom-badge"] as $dir => $name) {
+          $url = $dir === "core" ? $root."/packages/core" : $root."/examples/acme-badge";
+          $repos[] = ["type" => "path", "url" => $url, "options" => ["symlink" => false, "versions" => [$name => $version]]];
+        }
+        $data["repositories"] = [...$repos, ...array_values($data["repositories"] ?? [])];
+        file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
+      ' composer.json "$ROOT" "$PACKAGE_VERSION"
+    fi
     reqs="$(profile_requirements "$profile")"
     # shellcheck disable=SC2086
     composer require $reqs:"$PACKAGE_VERSION" --no-interaction --with-all-dependencies
@@ -202,6 +220,16 @@ run_row() {
     check_smoke_output smoke-cleared.txt
     diff -u smoke-uncached.txt smoke-optimized.txt || die "smoke differs under optimize"
     diff -u smoke-uncached.txt smoke-cleared.txt || die "smoke differs after optimize:clear"
+    if [[ "$profile" == "acme-badge" ]]; then
+      cp "$ROOT/tests/Consumer/acme-badge-smoke.php" ./acme-badge-smoke.php
+      # Seed through the real public send API of a historical v1 release. A new
+      # PHP process after restoring v2 proves package upgrade without editing core tables.
+      cp vendor/acme/chatom-badge/src/BadgePlugin.php badge-current-plugin.php
+      cp "$ROOT/tests/Consumer/fixtures/acme-badge-v1/BadgePlugin.php" vendor/acme/chatom-badge/src/BadgePlugin.php
+      php acme-badge-smoke.php --seed-v1 | tee acme-badge-seed.txt
+      cp badge-current-plugin.php vendor/acme/chatom-badge/src/BadgePlugin.php
+      php acme-badge-smoke.php | tee acme-badge-smoke.txt
+    fi
   )
 
   write_receipt "$row_file" "$app_dir" "green"

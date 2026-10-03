@@ -7,6 +7,7 @@ use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\SchemaPaths;
+use Chatom\Schema\Internal\Services\SchemaMigrationFiles;
 use Chatom\Tests\Support\Schema\CompilesTestSpaces;
 use Chatom\Tests\Support\Schema\SchemaDdl;
 use Illuminate\Filesystem\Filesystem;
@@ -31,6 +32,32 @@ function syncCommand(array $options = []): array
 
     return [$code, Artisan::output()];
 }
+
+it('synchronizes an external component in default space without duplicating supplied migrations', function (): void {
+    $compiled = CompilesTestSpaces::bind($this->app, [], withDefault: true);
+    $plans = $compiled->plan('default');
+    $files = new Filesystem;
+    $files->ensureDirectoryExists($this->directory.'/supplied');
+    foreach (array_slice($plans, 0, 2) as $step) {
+        $files->put($this->directory.'/supplied/'.$step->migration.'.php',
+            SchemaMigrationFiles::render($step));
+    }
+    $this->app['migrator']->path($this->directory.'/supplied');
+
+    [$code, $output] = syncCommand(['--space' => 'default', '--check' => true]);
+    expect($code)->toBe(1)->and($output)->toContain('{"present":2,"would-write":1}');
+    [$code, $output] = syncCommand(['--space' => 'default']);
+    expect($code)->toBe(0)->and($output)->toContain('{"present":2,"written":1}')
+        ->and(glob($this->directory.'/*.php'))->toHaveCount(1);
+    [$code, $output] = syncCommand(['--space' => 'default', '--check' => true]);
+    expect($code)->toBe(0)->and($output)->toContain('{"present":3}');
+
+    $path = $this->directory.'/'.$plans[2]->migration.'.php';
+    $files->put($path, '<?php // changed default-space file');
+    [$code, $output] = syncCommand(['--space' => 'default']);
+    expect($code)->toBe(1)->and($output)->toContain('conflict')
+        ->and($files->get($path))->toBe('<?php // changed default-space file');
+});
 
 it('fails the check before writing and passes after', function (): void {
     [$code, $output] = syncCommand(['--check' => true]);
