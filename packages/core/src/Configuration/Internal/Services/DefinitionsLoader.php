@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Internal\Services;
 
+use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Enums\ActorKind;
 use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Data\CompileContext;
+use Chatom\Configuration\Internal\Settings\ActorSettings;
 use Chatom\Operations\Internal\Pipeline\UnsafePipelineOverrides;
+use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\Plugins;
@@ -17,6 +21,8 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConfigurationUrlParser;
 use Illuminate\Support\Arr;
 use LogicException;
+use ReflectionClass;
+use ReflectionNamedType;
 
 /**
  * The only runtime reader of the framework config repository (besides ServiceProvider::register()).
@@ -88,6 +94,38 @@ final readonly class DefinitionsLoader
             Arr::set($roots, $path, $value);
         }
         $compiled = ConfigurationCompiler::withPluginContributions($this->sections->compile($sections, $roots, $context), $graph);
+        $actorKinds = [];
+
+        if ($graph->agents !== []) {
+            foreach ($compiled->get(ActorSettings::class)->providers as $class) {
+                $parameters = [];
+                foreach (new ReflectionClass($class)->getConstructor()?->getParameters() ?? [] as $parameter) {
+                    $type = $parameter->getType();
+
+                    if ($type instanceof ReflectionNamedType && isset($compiled->settings[$type->getName()])) {
+                        $parameters[$parameter->getName()] = $compiled->settings[$type->getName()];
+                    }
+                }
+                $provider = $this->app->makeWith($class, $parameters);
+                assert($provider instanceof ActorProvider);
+                $actorKinds[$provider->type()] = $provider->kind();
+            }
+            $problems = [];
+            foreach ($graph->agents as $type => $definition) {
+                if (($actorKinds[$type] ?? null) !== ActorKind::Agent) {
+                    $problems[] = "AGENT_ACTOR_PROVIDER {$type} requires a registered ActorKind::Agent provider";
+                }
+                foreach ($definition->allowedAgentOrigins as $origin) {
+                    if (($actorKinds[$origin] ?? null) !== ActorKind::Agent) {
+                        $problems[] = "AGENT_ACTOR_PROVIDER {$origin} in origin allowlist requires an agent provider";
+                    }
+                }
+            }
+
+            if ($problems !== []) {
+                throw InvalidPluginGraphException::fromProblems($problems);
+            }
+        }
         $codec = new DefinitionsCodec;
         $components = [];
         foreach ($graph->schemaComponents as $class) {

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Internal;
 
+use Chatom\Agents\Contracts\AgentHandler;
+use Chatom\Agents\Contracts\TriggerPolicy;
+use Chatom\Agents\Data\AgentDefinition;
 use Chatom\Attributes\Spi;
 use Chatom\Capabilities\Contracts\CapabilityEvaluator;
 use Chatom\Capabilities\Data\CapabilityDefinition;
@@ -406,6 +409,36 @@ final class PluginGraphCompiler
             }
         }
 
+        $agents = [];
+        foreach ($declarations['agents'] ?? [] as $definition) {
+            if (! $definition instanceof AgentDefinition) {
+                $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} agent";
+
+                continue;
+            }
+
+            if (isset($agents[$definition->actorType])) {
+                $this->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION agent {$definition->actorType} ({$id}, {$id})";
+            }
+            $agents[$definition->actorType] = true;
+
+            if (preg_match('/^[a-z][a-z0-9_-]{0,31}$/', $definition->actorType) !== 1 || $definition->maxDepth < 1 || $definition->maxDepth > 100) {
+                $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} agent type or maxDepth";
+            }
+            foreach ($definition->allowedAgentOrigins as $origin) {
+                if (preg_match('/^[a-z][a-z0-9_-]{0,31}$/', $origin) !== 1) {
+                    $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} agent origin allowlist";
+                }
+            }
+            $this->checkClass($id, $node, 'agent handler', $definition->handler, AgentHandler::class);
+            $this->checkClass($id, $node, 'agent trigger', $definition->trigger, TriggerPolicy::class);
+            foreach ([$definition->handler, $definition->trigger] as $class) {
+                if (! class_exists($class) || ! new ReflectionClass($class)->isInstantiable()) {
+                    $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} agent {$class} must be concrete";
+                }
+            }
+        }
+
         $slugs = [];
         foreach ($declarations['nodes'] ?? [] as $definition) {
             if (! $definition instanceof NodeDefinition) {
@@ -668,7 +701,7 @@ final class PluginGraphCompiler
         $unique = ['config' => 'config section', 'commands' => 'command'];
         $schema = self::CORE_SCHEMA_COMPONENTS;
         $stages = $stageOwners = $operations = $operationOwners = $channelTypes = $capabilities = [];
-        $nodes = $nodeOwners = $schemaOwners = [];
+        $nodes = $nodeOwners = $schemaOwners = $agents = [];
         foreach (self::coreNodes() as $core) {
             $owners['node'][$core->slug] = 'core';
             $nodes[$core->slug] = $core;
@@ -758,6 +791,12 @@ final class PluginGraphCompiler
                 }
             }
 
+            foreach ($declarations['agents'] ?? [] as $definition) {
+                if ($definition instanceof AgentDefinition && $claim('agent', $definition->actorType, $id)) {
+                    $agents[$definition->actorType] = $definition;
+                }
+            }
+
             foreach ($declarations['nodes'] ?? [] as $definition) {
                 if ($definition instanceof NodeDefinition && $claim('node', $definition->slug, $id)) {
                     $nodes[$definition->slug] = $definition;
@@ -813,6 +852,7 @@ final class PluginGraphCompiler
             nodes: $nodes,
             nodeOwners: $nodeOwners,
             schemaOwners: $schemaOwners,
+            agents: $agents,
         );
     }
 }

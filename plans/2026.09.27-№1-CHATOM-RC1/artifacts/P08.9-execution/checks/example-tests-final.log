@@ -1,0 +1,18 @@
+> @php vendor/bin/pest
+
+  [30;42;1m PASS [39;49;22m[39m Acme\EchoBot\Tests\EchoBotTest[39m
+  [32;1m✓[39;22m[90m [39m[90ma progressive reply revises its draft and replays the send[39m[90m          [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mthe depth limit stops a job and records a metric[39m[90m                    [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mqueue serialization preserves the original trigger on retry[39m[90m         [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mdefinitions require an agent provider and survive the cache round t[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mremoving membership before a queued reply denies the send[39m[90m           [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mtrigger policies match exact channel types and command boundaries[39m[90m   [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90ma rollback does not enqueue and a commit does[39m[90m                       [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90man unmentioned bot stays silent and typed ids do not prefix match[39m[90m   [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90ma direct channel triggers without a mention[39m[90m                         [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mtyped members reply once and retry without new messages[39m[90m             [39m [90m0.04s[39m  
+
+  [90mTests:[39m    [32;1m10 passed[39;22m[90m (38 assertions)[39m
+  [90mDuration:[39m [39m0.52s[39m
+  [90mRandom Order Seed:[39m [39m1791031488[39m
+

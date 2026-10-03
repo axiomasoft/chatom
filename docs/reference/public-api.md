@@ -2835,8 +2835,10 @@ interface
 
 Methods:
 
+- `draft(string $body): \Chatom\Messages\Data\MessageId`
 - `edit(\Chatom\Messages\Data\MessageId $message, string $body): void`
-- `send(string $body): void`
+- `revise(\Chatom\Messages\Data\MessageId $message, string $body): void`
+- `send(string $body): \Chatom\Messages\Data\MessageId`
 
 ### `Chatom\Agents\Contracts\AgentTrigger` <Badge text="since 1.0" />
 
@@ -2846,12 +2848,72 @@ Properties:
 
 - `readonly \Chatom\Actors\Data\ActorRef $agent`
 - `readonly \Chatom\Channels\Data\ChannelId $channel`
+- `readonly string $channelType`
+- `readonly int $depth`
 - `readonly \Chatom\Messages\Data\MessageView $message`
 - `readonly \Chatom\Spaces\Data\SpaceId $space`
 
 Methods:
 
-- `__construct(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Messages\Data\MessageView $message, \Chatom\Actors\Data\ActorRef $agent)`
+- `__construct(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Messages\Data\MessageView $message, \Chatom\Actors\Data\ActorRef $agent, string $channelType = 'messaging', int $depth = 0)`
+
+### `Chatom\Agents\Data\AgentDefinition` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly string $actorType`
+- `readonly array $allowedAgentOrigins`
+- `readonly string $handler`
+- `readonly int $maxDepth`
+- `readonly string $trigger`
+
+Methods:
+
+- `__construct(string $actorType, string $handler, string $trigger, int $maxDepth = 3, array $allowedAgentOrigins = [])`
+
+### `Chatom\Agents\Triggers\ChannelTypeTrigger` <Badge text="since 1.0" />
+
+final readonly class
+
+Implements `Chatom\Agents\Contracts\TriggerPolicy`.
+
+Methods:
+
+- `__construct(string $channelType)`
+- `shouldTrigger(\Chatom\Agents\Contracts\AgentTrigger $trigger): bool`
+
+### `Chatom\Agents\Triggers\CommandTrigger` <Badge text="since 1.0" />
+
+final readonly class
+
+Implements `Chatom\Agents\Contracts\TriggerPolicy`.
+
+Methods:
+
+- `__construct(string $command)`
+- `shouldTrigger(\Chatom\Agents\Contracts\AgentTrigger $trigger): bool`
+
+### `Chatom\Agents\Triggers\DirectChannelTrigger` <Badge text="since 1.0" />
+
+final readonly class
+
+Implements `Chatom\Agents\Contracts\TriggerPolicy`.
+
+Methods:
+
+- `shouldTrigger(\Chatom\Agents\Contracts\AgentTrigger $trigger): bool`
+
+### `Chatom\Agents\Triggers\MentionTrigger` <Badge text="since 1.0" />
+
+final readonly class
+
+Implements `Chatom\Agents\Contracts\TriggerPolicy`.
+
+Methods:
+
+- `shouldTrigger(\Chatom\Agents\Contracts\AgentTrigger $trigger): bool`
 
 ### `Chatom\Attributes\Spi` <Badge text="since 1.0" />
 
@@ -3874,6 +3936,7 @@ Properties:
 Methods:
 
 - `__construct(string $plugin)`
+- `agent(\Chatom\Agents\Data\AgentDefinition $agent): \self`
 - `capability(\Chatom\Capabilities\Data\CapabilityDefinition $capability): \self`
 - `channelType(string $key, \Chatom\Channels\Data\ChannelTypeDefinition $type): \self`
 - `commands(string ...$commands): \self`
@@ -4217,6 +4280,7 @@ Enum cases:
 - `ProjDrift = 'SIG-PROJ-DRIFT'`
 - `RecoveryFail = 'SIG-RECOVERY-FAIL'`
 - `Corr = 'SIG-CORR'`
+- `AgentsLoopStopped = 'agents.loop_stopped'`
 - `AfterCommitFail = 'SIG-AFTER-COMMIT-FAIL'`
 
 ### `Chatom\Telemetry\Signals` <Badge text="since 1.0" />

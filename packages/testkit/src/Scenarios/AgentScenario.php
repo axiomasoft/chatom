@@ -1,0 +1,266 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Testkit\Scenarios;
+
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Agents\Contracts\AgentHandler;
+use Chatom\Agents\Contracts\AgentReply;
+use Chatom\Agents\Contracts\AgentTrigger;
+use Chatom\Agents\Internal\Jobs\RunAgentHandler;
+use Chatom\Agents\Triggers\ChannelTypeTrigger;
+use Chatom\Agents\Triggers\CommandTrigger;
+use Chatom\Agents\Triggers\DirectChannelTrigger;
+use Chatom\Agents\Triggers\MentionTrigger;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Configuration\Internal\Settings\ActorSettings;
+use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Exceptions\NotAMemberException;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Contracts\Messages;
+use Chatom\Messages\Data\SendMessage;
+use Chatom\Messages\Models\Message;
+use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
+use Chatom\Telemetry\Contracts\SignalRecorder;
+use Chatom\Telemetry\Enums\SignalName;
+use Chatom\Testkit\PackageTestCase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\Test;
+
+/** The consumer fixture supplies actual users and bots tables with overlapping ids. */
+abstract class AgentScenario extends PackageTestCase
+{
+    /** @return array{ActorRef, ActorRef, ActorRef} human, first bot, second bot */
+    abstract protected function createActors(): array;
+
+    #[Test]
+    public function typed_members_reply_once_and_retry_without_new_messages(): void
+    {
+        [$human, $first, $second] = $this->createActors();
+        self::assertSame($human->id, $first->id);
+        self::assertFalse($human->equals($first));
+        $directory = $this->app->make(ActorDirectory::class);
+        self::assertNotSame($directory->resolve($human)::class, $directory->resolve($first)::class);
+        $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => $human->type, 'created_by_id' => $human->id]);
+        foreach ([$human, $first, $second] as $actor) {
+            ChannelMember::query()->create([
+                'channel_id' => $channel->getKey(), 'user_type' => $actor->type, 'user_id' => $actor->id,
+                'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true,
+            ]);
+        }
+        $queue = $this->app->make('queue');
+        Queue::fake();
+        $body = '@'.$first.' @'.$second.' hello';
+        $sent = $this->app->make(Messages::class)->send(SendMessage::text(ChannelId::from($channel->getKey()), $human, $body));
+        Queue::assertPushed(RunAgentHandler::class, 2);
+        $jobs = Queue::pushed(RunAgentHandler::class)->all();
+        Queue::swap($queue);
+        foreach ($jobs as $job) {
+            $this->app->call([$job, 'handle']);
+        }
+        self::assertSame(3, Message::query()->count());
+        $replies = Message::query()->where('sender_type', $first->type)->get();
+        self::assertCount(2, $replies);
+        foreach ($replies as $reply) {
+            self::assertSame('echo: '.$body, $reply->getAttribute('body'));
+        }
+        foreach ($jobs as $job) {
+            $this->app->call([$job, 'handle']);
+        }
+        self::assertSame(3, Message::query()->count());
+        self::assertSame($sent->message->id->value, $jobs[0]->trigger->message->id->value);
+    }
+
+    /** @param list<ActorRef> $actors */
+    protected function channel(array $actors, string $type = 'messaging'): ChannelId
+    {
+        $channel = Channel::query()->create(['type' => $type, 'created_by_type' => $actors[0]->type, 'created_by_id' => $actors[0]->id]);
+        foreach ($actors as $actor) {
+            ChannelMember::query()->create([
+                'channel_id' => $channel->getKey(), 'user_type' => $actor->type, 'user_id' => $actor->id,
+                'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true,
+            ]);
+        }
+
+        return ChannelId::from($channel->getKey());
+    }
+
+    #[Test]
+    public function a_direct_channel_triggers_without_a_mention(): void
+    {
+        [$human, $bot] = $this->createActors();
+        ChatomConfig::override(['chatom.channel_types.direct' => ['grants' => ['member' => ['send_message', 'edit_own_message']]]]);
+        $this->app->bind(MentionTrigger::class, DirectChannelTrigger::class);
+        $this->app->make(Messages::class)->send(SendMessage::text($this->channel([$human, $bot], 'direct'), $human, 'hello'));
+        self::assertSame(2, Message::query()->count());
+        self::assertSame('echo: hello', Message::query()->where('sender_type', 'bot')->firstOrFail()->getAttribute('body'));
+    }
+
+    #[Test]
+    public function an_unmentioned_bot_stays_silent_and_typed_ids_do_not_prefix_match(): void
+    {
+        [$human, $bot] = $this->createActors();
+        Queue::fake();
+        $channel = $this->channel([$human, $bot]);
+        foreach (['hello', '@user:1', '@bot:10', '@bot:1-other'] as $body) {
+            $this->app->make(Messages::class)->send(SendMessage::text($channel, $human, $body));
+        }
+        Queue::assertNotPushed(RunAgentHandler::class);
+        self::assertSame(4, Message::query()->count());
+    }
+
+    #[Test]
+    public function removing_membership_before_a_queued_reply_denies_the_send(): void
+    {
+        [$human, $bot] = $this->createActors();
+        Queue::fake();
+        $channel = $this->channel([$human, $bot]);
+        $this->app->make(Messages::class)->send(SendMessage::text($channel, $human, '@'.$bot));
+        $job = Queue::pushed(RunAgentHandler::class)->first();
+        ChannelMember::query()->where('user_type', $bot->type)->where('user_id', $bot->id)->delete();
+
+        try {
+            $this->app->call([$job, 'handle']);
+            self::fail('Removed agent must not send.');
+        } catch (NotAMemberException) {
+            self::assertSame(1, Message::query()->count());
+        }
+    }
+
+    #[Test]
+    public function a_rollback_does_not_enqueue_and_a_commit_does(): void
+    {
+        [$human, $bot] = $this->createActors();
+        Queue::fake();
+        $channel = $this->channel([$human, $bot]);
+        DB::beginTransaction();
+        $this->app->make(Messages::class)->send(SendMessage::text($channel, $human, '@'.$bot));
+        Queue::assertNotPushed(RunAgentHandler::class);
+        DB::rollBack();
+        Queue::assertNotPushed(RunAgentHandler::class);
+        self::assertSame(0, Message::query()->count());
+        DB::beginTransaction();
+        $this->app->make(Messages::class)->send(SendMessage::text($channel, $human, '@'.$bot));
+        Queue::assertNotPushed(RunAgentHandler::class);
+        DB::commit();
+        Queue::assertPushed(RunAgentHandler::class, 1);
+    }
+
+    #[Test]
+    public function a_progressive_reply_revises_its_draft_and_replays_the_send(): void
+    {
+        [$human, $bot] = $this->createActors();
+        Queue::fake();
+        $channel = $this->channel([$human, $bot]);
+        $this->app->make(Messages::class)->send(SendMessage::text($channel, $human, '@'.$bot));
+        $job = Queue::pushed(RunAgentHandler::class)->first();
+        $definition = $this->app->make(RuntimeDefinitions::class)->plugins->agents[$bot->type];
+        $this->app->bind($definition->handler, static fn (): AgentHandler => new class implements AgentHandler
+        {
+            public function key(): string
+            {
+                return 'echo';
+            }
+
+            public function handle(AgentTrigger $trigger, AgentReply $reply): void
+            {
+                $id = $reply->draft('thinking');
+                $reply->revise($id, 'finished');
+                $reply->send('second');
+            }
+        });
+        $this->app->call([$job, 'handle']);
+        $draft = Message::query()->where('body', 'finished')->firstOrFail();
+        self::assertSame(2, (int) $draft->getAttribute('revision'));
+        self::assertSame(1, $draft->getAttribute('extra_data')['chatom.agent.depth']);
+        $this->app->call([$job, 'handle']);
+        self::assertSame(3, Message::query()->count());
+        self::assertSame(2, (int) $draft->fresh()->getAttribute('revision'));
+    }
+
+    #[Test]
+    public function the_depth_limit_stops_a_job_and_records_a_metric(): void
+    {
+        [$human, $bot] = $this->createActors();
+        Queue::fake();
+        $channel = $this->channel([$human, $bot]);
+        $message = $this->app->make(Messages::class)->send(SendMessage::text($channel, $human, '@'.$bot))->message;
+        $recorder = new class implements SignalRecorder
+        {
+            public int $stopped = 0;
+
+            public function count(SignalName $signal, int $value, array $labels = []): void
+            {
+                if ($signal === SignalName::AgentsLoopStopped) {
+                    $this->stopped += $value;
+                }
+            }
+
+            public function gauge(SignalName $signal, float $value, array $labels = []): void {}
+
+            public function trace(string $name, array $fields = []): void {}
+        };
+        $this->app->instance(SignalRecorder::class, $recorder);
+        $trigger = new AgentTrigger(Queue::pushed(RunAgentHandler::class)->first()->trigger->space, $channel, $message, $bot, 'messaging', 3);
+        $this->app->call([new RunAgentHandler($trigger), 'handle']);
+        self::assertSame(1, $recorder->stopped);
+        self::assertSame(1, Message::query()->count());
+    }
+
+    #[Test]
+    public function trigger_policies_match_exact_channel_types_and_command_boundaries(): void
+    {
+        [$human, $bot] = $this->createActors();
+        Queue::fake();
+        $channel = $this->channel([$human, $bot]);
+        $this->app->make(Messages::class)->send(SendMessage::text($channel, $human, '@'.$bot));
+        $trigger = Queue::pushed(RunAgentHandler::class)->first()->trigger;
+        self::assertTrue((new ChannelTypeTrigger('messaging'))->shouldTrigger($trigger));
+        self::assertFalse((new ChannelTypeTrigger('direct'))->shouldTrigger($trigger));
+        foreach (['/echo' => true, '/echo hello' => true, '/echoes' => false, 'x /echo' => false] as $body => $expected) {
+            $message = $this->app->make(Messages::class)->send(SendMessage::text($channel, $human, $body))->message;
+            self::assertSame($expected, (new CommandTrigger('/echo'))->shouldTrigger(new AgentTrigger($trigger->space, $channel, $message, $bot)));
+        }
+    }
+
+    #[Test]
+    public function definitions_require_an_agent_provider_and_survive_the_cache_round_trip(): void
+    {
+        $this->artisan('chatom:optimize')->assertExitCode(0);
+        $graph = $this->app->make(RuntimeDefinitions::class)->plugins;
+        self::assertArrayHasKey('bot', $graph->agents);
+        $providers = $this->app->make(ActorSettings::class)->providers;
+
+        try {
+            ChatomConfig::override(['chatom.actors.providers' => []]);
+            $this->app->make(RuntimeDefinitions::class);
+            self::fail('An agent definition requires an agent provider.');
+        } catch (InvalidPluginGraphException $exception) {
+            self::assertStringContainsString('AGENT_ACTOR_PROVIDER bot', $exception->getMessage());
+        } finally {
+            ChatomConfig::override(['chatom.actors.providers' => $providers]);
+        }
+    }
+
+    #[Test]
+    public function queue_serialization_preserves_the_original_trigger_on_retry(): void
+    {
+        [$human, $bot] = $this->createActors();
+        Queue::fake();
+        $channel = $this->channel([$human, $bot]);
+        $this->app->make(Messages::class)->send(SendMessage::text($channel, $human, '@'.$bot));
+        $original = Queue::pushed(RunAgentHandler::class)->first();
+        $restored = unserialize(serialize($original));
+        self::assertSame($original->uniqueId(), $restored->uniqueId());
+        self::assertTrue($restored->afterCommit);
+        $this->app->call([$restored, 'handle']);
+        $this->app->call([$restored, 'handle']);
+        self::assertSame(2, Message::query()->count());
+    }
+}

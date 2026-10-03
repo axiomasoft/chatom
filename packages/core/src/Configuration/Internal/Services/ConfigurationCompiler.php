@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Internal\Services;
 
+use Chatom\Agents\Internal\Pipeline\TriggerAgents;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
@@ -20,6 +21,9 @@ use Chatom\Operations\Internal\Pipeline\CoreOperations;
 use Chatom\Operations\Internal\Pipeline\OperationChain;
 use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
 use Chatom\Operations\Internal\Services\FingerprintVersions;
+use Chatom\Operations\Pipeline\Effects;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Schema\Contracts\SchemaComponent;
@@ -73,7 +77,10 @@ final class ConfigurationCompiler
             config: ['models' => $storage->models, 'table_names' => $storage->tables],
             definitions: $plugins->capabilities,
         );
-        $contributed = $context->stages;
+        $contributed = [
+            StageDefinition::make('agents.trigger')->for('message.send')->in(Phase::AfterCommit)->after('core.dispatch-events')->effects(Effects::External)->handledBy(TriggerAgents::class),
+            ...$context->stages,
+        ];
         foreach ($spaces->all() as $space) {
             array_push($contributed, ...$space->stages());
         }

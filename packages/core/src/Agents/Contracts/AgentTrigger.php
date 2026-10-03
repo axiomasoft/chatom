@@ -18,5 +18,7 @@ final readonly class AgentTrigger
         public ChannelId $channel,
         public MessageView $message,
         public ActorRef $agent,
+        public string $channelType = 'messaging',
+        public int $depth = 0,
     ) {}
 }

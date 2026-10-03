@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins;
 
+use Chatom\Agents\Data\AgentDefinition;
 use Chatom\Attributes\Spi;
 use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Channels\Data\ChannelTypeDefinition;
@@ -156,6 +157,11 @@ final class PluginRegistrar
     }
 
     /** A versioned document node: its codec, upgrade chain and interaction policy (PLUGIN_DUPLICATE_CONTRIBUTION on a taken slug). */
+    public function agent(AgentDefinition $agent): self
+    {
+        return $this->add('agents', $agent);
+    }
+
     public function node(NodeDefinition $node): self
     {
         return $this->add('nodes', $node);

@@ -130,8 +130,10 @@
             "spiKind": "call",
             "since": "1.0",
             "methods": {
+                "draft": "draft(string $body): \\Chatom\\Messages\\Data\\MessageId",
                 "edit": "edit(\\Chatom\\Messages\\Data\\MessageId $message, string $body): void",
-                "send": "send(string $body): void"
+                "revise": "revise(\\Chatom\\Messages\\Data\\MessageId $message, string $body): void",
+                "send": "send(string $body): \\Chatom\\Messages\\Data\\MessageId"
             }
         },
         "Chatom\\Agents\\Contracts\\AgentTrigger": {
@@ -146,11 +148,13 @@
             "properties": {
                 "agent": "readonly \\Chatom\\Actors\\Data\\ActorRef",
                 "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",
+                "channelType": "readonly string",
+                "depth": "readonly int",
                 "message": "readonly \\Chatom\\Messages\\Data\\MessageView",
                 "space": "readonly \\Chatom\\Spaces\\Data\\SpaceId"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Messages\\Data\\MessageView $message, \\Chatom\\Actors\\Data\\ActorRef $agent)"
+                "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Messages\\Data\\MessageView $message, \\Chatom\\Actors\\Data\\ActorRef $agent, string $channelType = 'messaging', int $depth = 0)"
             }
         },
         "Chatom\\Agents\\Contracts\\TriggerPolicy": {
@@ -158,6 +162,92 @@
             "layer": "spi",
             "spiKind": "implement",
             "since": "1.0",
+            "methods": {
+                "shouldTrigger": "shouldTrigger(\\Chatom\\Agents\\Contracts\\AgentTrigger $trigger): bool"
+            }
+        },
+        "Chatom\\Agents\\Data\\AgentDefinition": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "actorType": "readonly string",
+                "allowedAgentOrigins": "readonly array",
+                "handler": "readonly string",
+                "maxDepth": "readonly int",
+                "trigger": "readonly string"
+            },
+            "methods": {
+                "__construct": "__construct(string $actorType, string $handler, string $trigger, int $maxDepth = 3, array $allowedAgentOrigins = [])"
+            }
+        },
+        "Chatom\\Agents\\Triggers\\ChannelTypeTrigger": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Agents\\Contracts\\TriggerPolicy"
+            ],
+            "methods": {
+                "__construct": "__construct(string $channelType)",
+                "shouldTrigger": "shouldTrigger(\\Chatom\\Agents\\Contracts\\AgentTrigger $trigger): bool"
+            }
+        },
+        "Chatom\\Agents\\Triggers\\CommandTrigger": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Agents\\Contracts\\TriggerPolicy"
+            ],
+            "methods": {
+                "__construct": "__construct(string $command)",
+                "shouldTrigger": "shouldTrigger(\\Chatom\\Agents\\Contracts\\AgentTrigger $trigger): bool"
+            }
+        },
+        "Chatom\\Agents\\Triggers\\DirectChannelTrigger": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Agents\\Contracts\\TriggerPolicy"
+            ],
+            "methods": {
+                "shouldTrigger": "shouldTrigger(\\Chatom\\Agents\\Contracts\\AgentTrigger $trigger): bool"
+            }
+        },
+        "Chatom\\Agents\\Triggers\\MentionTrigger": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "Chatom\\Agents\\Contracts\\TriggerPolicy"
+            ],
             "methods": {
                 "shouldTrigger": "shouldTrigger(\\Chatom\\Agents\\Contracts\\AgentTrigger $trigger): bool"
             }
@@ -3678,6 +3768,7 @@
             },
             "methods": {
                 "__construct": "__construct(string $plugin)",
+                "agent": "agent(\\Chatom\\Agents\\Data\\AgentDefinition $agent): \\self",
                 "capability": "capability(\\Chatom\\Capabilities\\Data\\CapabilityDefinition $capability): \\self",
                 "channelType": "channelType(string $key, \\Chatom\\Channels\\Data\\ChannelTypeDefinition $type): \\self",
                 "commands": "commands(string ...$commands): \\self",
@@ -4985,6 +5076,7 @@
                 "ProjDrift": "SIG-PROJ-DRIFT",
                 "RecoveryFail": "SIG-RECOVERY-FAIL",
                 "Corr": "SIG-CORR",
+                "AgentsLoopStopped": "agents.loop_stopped",
                 "AfterCommitFail": "SIG-AFTER-COMMIT-FAIL"
             },
             "methods": {

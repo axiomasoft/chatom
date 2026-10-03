@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Agents\Internal\Pipeline;
+
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Actors\Enums\ActorKind;
+use Chatom\Agents\Contracts\AgentTrigger;
+use Chatom\Agents\Internal\Data\AgentDepth;
+use Chatom\Agents\Internal\Jobs\RunAgentHandler;
+use Chatom\Channels\Internal\Contracts\ChannelRepository;
+use Chatom\Messages\Internal\Views\MessageViewMapper;
+use Chatom\Messages\Pipeline\SentMessage;
+use Chatom\Operations\Pipeline\OperationContext;
+use Chatom\Operations\Pipeline\Stage;
+use Chatom\Plugins\Internal\PluginContributions;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Telemetry\Contracts\SignalRecorder;
+use Chatom\Telemetry\Enums\SignalName;
+use Illuminate\Contracts\Container\Container;
+
+final readonly class TriggerAgents implements Stage
+{
+    public function __construct(
+        private PluginContributions $plugins,
+        private ChannelRepository $channels,
+        private SpaceDefinitions $spaces,
+        private MessageViewMapper $views,
+        private Container $container,
+        private SignalRecorder $signals,
+    ) {}
+
+    public function handle(OperationContext $context): void
+    {
+        $definitions = $this->plugins->graph()->agents;
+
+        if ($definitions === []) {
+            return;
+        }
+        $space = $this->spaces->get($context->space());
+        $message = $this->views->map($context->get(SentMessage::class)->message, $space);
+        $depth = $context->origin() === ActorKind::Agent ? ($message->extraData['chatom.agent.depth'] ?? 0) : 0;
+        $depth = is_int($depth) && $depth >= 0 ? $depth : 0;
+        $context->put(new AgentDepth($depth));
+        $cursor = null;
+        do {
+            $members = $this->channels->paginateMembers($message->channel->value, $cursor, 100, $space->getId());
+            foreach ($members->items() as $member) {
+                $agent = ActorRef::of((string) $member->getAttribute('user_type'), (string) $member->getAttribute('user_id'));
+                $definition = $definitions[$agent->type] ?? null;
+
+                if ($definition === null || ($context->origin() === ActorKind::Agent && ! in_array($message->sender->type, $definition->allowedAgentOrigins, true))) {
+                    continue;
+                }
+
+                if ($depth + 1 > $definition->maxDepth) {
+                    $this->signals->count(SignalName::AgentsLoopStopped, 1);
+
+                    continue;
+                }
+                $trigger = new AgentTrigger($context->space(), $message->channel, $message, $agent, $context->channelType() ?? 'messaging', $depth);
+                $policy = $this->container->make($definition->trigger);
+
+                if ($policy->shouldTrigger($trigger)) {
+                    RunAgentHandler::dispatch($trigger);
+                }
+            }
+            $cursor = $members->nextCursor()?->encode();
+        } while ($cursor !== null);
+    }
+}

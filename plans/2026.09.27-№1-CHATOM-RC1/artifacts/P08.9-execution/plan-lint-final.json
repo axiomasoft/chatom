@@ -1,0 +1,1294 @@
+{
+  "plans": {
+    "2026.09.27-№1-CHATOM-RC1": {
+      "id": "2026.09.27-№1-CHATOM-RC1",
+      "path": "plans/2026.09.27-№1-CHATOM-RC1",
+      "meta": {
+        "Plan ID": "2026.09.27-№1-CHATOM-RC1",
+        "Short ID": "PLAN3",
+        "Title": "Plan №1 — Chatom 1.0.0-rc.1: плагины, security, wire, performance, качество, docs и квалификация",
+        "Layout": "v2",
+        "Document Type": "Executable Master Plan (P08 детализирована 2026-10-01; P09–P14 — скелеты, катящийся дизайн PLAN2.D33/D01)",
+        "Authoring Model": "claude-opus-5-5/high (Claude Code, 2026-09-27)",
+        "Repository": "chatom",
+        "Related Packages": "все `packages/*` (после PLAN2), `examples/*`, `docs/`, CI, tooling, release",
+        "Input": "PLAN2 `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/` (фундамент `PLAN2.P00`–`PLAN2.P07`, решения `PLAN2.D16`–`PLAN2.D33`, research, findings, brief)",
+        "Predecessor": "PLAN2 — `plans/archive/2026.09.26-№1-CHATOM-STABLE-API` (D33: фазы P08–P14 перенесены без смены номеров)",
+        "Execution Mode": "катящийся дизайн (D05): design Pn → исполнение Pn по execution-sheet → close Pn → design Pn+1; старт P08 — после закрытия `PLAN2.P07` и архивации PLAN2 (D02); whole-plan audit не требуется",
+        "Target Operator Classes": "per-item class/effort — §3 Routing; конкретные модели, дизайн фаз и аудиты — `session-routing.md`",
+        "Approval Owner": "repository owner",
+        "Home": "repo:chatom",
+        "visibility": "private",
+        "supersedes": "—",
+        "Paused By": "—",
+        "Version": "—",
+        "Status": "🟡 In progress",
+        "Last Updated": "2026-10-03"
+      },
+      "contracts": {
+        "exported": [
+          {
+            "Contract": "`resources/contracts/php-api.json` (Application API + Extension SPI)",
+            "Version": "1.0.0-rc.1 (цель P14)",
+            "Status": "draft",
+            "Consumers": "внешние приложения/плагины",
+            "Notified": "—",
+            "_lineno": 238
+          },
+          {
+            "Contract": "`resources/contracts/{openapi.json,events/}` (wire)",
+            "Version": "1 (цель P10)",
+            "Status": "draft",
+            "Consumers": "HTTP/realtime/webhook клиенты",
+            "Notified": "—",
+            "_lineno": 239
+          }
+        ],
+        "consumed": [
+          {
+            "Contract": "`resources/contracts/php-api.json` (foundation), `config-schema.json` пакетов, schema baseline v1 + golden DDL",
+            "Donor plan": "`chatom:PLAN2`",
+            "Pinned": "закрытие `PLAN2.P07` (commit фиксируется при дизайне P08)",
+            "Spotted": "2026-09-27",
+            "Reaction": "Вход P08; отклонения фундамента — через решения PLAN2 (`D-P0x-X*`) до его закрытия, после — D# этого плана.",
+            "_lineno": 245
+          }
+        ]
+      },
+      "status_board": [
+        {
+          "Phase": "P08",
+          "Title": "Плагинная модель, lifecycle расширений, testkit",
+          "Items 🟢/total": "9/9",
+          "Status": "🟢 Done"
+        },
+        {
+          "Phase": "P09",
+          "Title": "Security hardening",
+          "Items 🟢/total": "0/5",
+          "Status": "⬜ Not started"
+        },
+        {
+          "Phase": "P10",
+          "Title": "Wire-контракты и TS-клиенты",
+          "Items 🟢/total": "0/6",
+          "Status": "⬜ Not started"
+        },
+        {
+          "Phase": "P11",
+          "Title": "Performance envelope",
+          "Items 🟢/total": "0/5",
+          "Status": "⬜ Not started"
+        },
+        {
+          "Phase": "P12",
+          "Title": "Quality convergence («идеальная кодовая база»)",
+          "Items 🟢/total": "0/5",
+          "Status": "⬜ Not started"
+        },
+        {
+          "Phase": "P13",
+          "Title": "Документация и DX",
+          "Items 🟢/total": "0/5",
+          "Status": "⬜ Not started"
+        },
+        {
+          "Phase": "P14",
+          "Title": "Релизная квалификация 1.0.0-rc.1",
+          "Items 🟢/total": "0/5",
+          "Status": "⬜ Not started"
+        }
+      ],
+      "phases": {
+        "P08": {
+          "path": "plans/2026.09.27-№1-CHATOM-RC1/phases/P08/P08.md",
+          "status_table": [
+            {
+              "ID": "P08.1",
+              "Title": "Plugin/Manifest/Registrar SPI + компилятор графа + кэш + disable",
+              "Status": "🟢 Done",
+              "Updated": "2026-10-02",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P08.2",
+              "Title": "Nodes: NodeDefinition, codecs/upgraders, UnknownNode, eager upgrade команда",
+              "Status": "🟢 Done",
+              "Updated": "2026-10-02",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P08.3",
+              "Title": "Перевод attachments + voice-message (включая финальные SPI вместо временных точек PLAN2.P02)",
+              "Status": "🟢 Done",
+              "Updated": "2026-10-03",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P08.4",
+              "Title": "Перевод poll, forum",
+              "Status": "🟢 Done",
+              "Updated": "2026-10-03",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P08.5",
+              "Title": "Перевод webhooks, broadcasting, presence, search; удаление LegacyRegistration",
+              "Status": "🟢 Done",
+              "Updated": "2026-10-03",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P08.6",
+              "Title": "Frontend registry в `@axiomasoft/chatom` + плагинные фабрики в JS-пакетах",
+              "Status": "🟢 Done",
+              "Updated": "2026-10-03",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P08.7",
+              "Title": "Testkit (PHP+JS)",
+              "Status": "🟢 Done",
+              "Updated": "2026-10-03",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P08.8",
+              "Title": "`examples/acme-badge` + CI-доказательство + docs «Writing a plugin»",
+              "Status": "🟢 Done",
+              "Updated": "2026-10-03",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P08.9",
+              "Title": "Agent SPI (боты-участники) + пример бота из отдельной таблицы",
+              "Status": "🟢 Done",
+              "Updated": "2026-10-03",
+              "Layout": "v2"
+            }
+          ],
+          "items": {
+            "P08.1": {
+              "title": "Plugin/Manifest/Registrar SPI + компилятор графа + кэш + disable",
+              "fields": {
+                "Status": "🟢 Done",
+                "Intent": "Ввести единственную точку расширения chatom: `Plugin` (manifest + register), `Plugins::add`, `PluginRegistrar` и компилятор\nплагин-графа, встроенный в `DefinitionsLoader`/`RuntimeDefinitions` (кэш `chatom:optimize`), с отключением плагинов config-ом, plugin\noperations, драйверами без closures и строковыми capabilities. Существующие companions продолжают работать через `LegacyRegistration`,\nкоторый становится тонким мостом в тот же граф; core-потребители читают только граф.",
+                "Why": "R2 §6 и `PLAN2.D20`: companions подключаются только через SPI; сейчас 28 статических швов `LegacyRegistration` + теги контейнера\n(`research/P08-design.md` §3.1). D03 (Composer — источник версий), E1–E3, E11, E16 (`research/P08-design-rag.md`). Frontier: публичный SPI 1.0\nи компилятор, review full.",
+                "Scope Included": "- `packages/core/src/Plugins/{Contracts/Plugin.php,PluginManifest.php,Plugins.php,PluginRegistrar.php}` (§Ex-1); исключения\n  `Plugins/Exceptions/{InvalidPluginException,InvalidPluginGraphException}.php` с кодами §Ex-2.\n- `Plugins/Internal/{PluginGraphCompiler,CompiledPluginGraph,PluginContributions,LegacyBridge}.php`; граф — promoted-поле `RuntimeDefinitions`,\n  codec round-trip, fingerprint `DefinitionsCache` включает граф; встроенные core/audit schema components — вклад компилятора (не плагин).\n- `Configuration/Internal/Sections/PluginsSection.php` + ключ `plugins.disabled` в `packages/core/config/chatom.php`; регенерация config-schema.\n- Публичный `Operations\\Pipeline\\OperationDefinition` (builder), `Operations\\Contracts\\{Operations,ReceiptPolicy}`, plugin operations (§Ex-4).\n- `Chatom\\Storage\\Contracts\\DriverFactory` (§Ex-5); `ChatManager` резолвит graph-драйверы до `extend`.\n- `Capabilities\\Data\\CapabilityDefinition` (§Ex-3); `CapabilityCompiler` принимает capability id строкой; `Capability` enum без изменений состава (attachments — P08.3).\n- Rector-переименование 5 legacy-интерфейсов (§Ex-1 таблица) во всём репо; карта `artifacts/P08.1-execution/rename-map.php`.\n- Все core-потребители (`research/P08-design.md` §2: MessageViewMapper, EloquentMessageRepository, MessageController, SendMessageRequest, MessageService,\n  OutboxWriter, DoctorReportBuilder, PruneCommand, LabelGuard, CapabilityCompiler, MakeSpaceCommand, DefinitionsLoader) читают `PluginContributions`.\n- `LegacyRegistration::*` → запись в `LegacyBridge` (псевдоплагин `legacy.<sha8>` с проверками графа); `spaceTables` удалить.\n- Routes/commands из графа: `ChatomServiceProvider::boot()` загружает `routes()` вкладов (`loadRoutesFrom` в группе `RouteSettings`) и `commands()`.\n- `docs/architecture/core-boundary.md` §«Временные швы» — новые имена; `docs/advanced/plugins.md` — раздел SPI reference (manifest, registrar, коды ошибок).",
+                "Scope Excluded": "`node()` и узлы (P08.2); перевод companions (P08.3–P08.5); удаление `LegacyRegistration` и `ChatManager::extend` (P08.5);\nattachments-residue (P08.3, D-P08-05); `agent()` (P08.9); policy/ability (D-P08-09); frontend (P08.6).",
+                "Inputs": "`research/P08-design.md` (§2, §3.1–§3.4, §4.0, §4.1, §5) · `research/P08-design-rag.md` (E1–E3, E11, E16) · `artifacts/P08-design/examples.md`\n(§Ex-1–§Ex-5) · `decisions/D02-p08-design-before-plan2-close.md` · `decisions/D03-plugin-manifest-version-authority.md` ·\n`artifacts/P08-design/facts/legacy-call-sites.txt` · `artifacts/P08-design/facts/residue-owners.txt` ·\n`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` (§6, §8)",
+                "Files": "`packages/core/src/Plugins/**`; `packages/core/src/Configuration/Internal/Services/{DefinitionsLoader,RuntimeDefinitions,DefinitionsCodec,DefinitionsCache,ConfigurationCompiler}.php`;\n`packages/core/src/Configuration/Internal/Sections/PluginsSection.php`; `packages/core/config/chatom.php`; `packages/core/resources/contracts/{config-schema.json,php-api.json}`;\n`packages/core/src/Operations/{Pipeline/OperationDefinition.php,Contracts/Operations.php,Contracts/ReceiptPolicy.php,Internal/Pipeline/**}`;\n`packages/core/src/Storage/Contracts/DriverFactory.php`; `packages/core/src/ChatManager.php`; `packages/core/src/Capabilities/**`;\n`packages/core/src/{Messages,Outbox,Diagnostics,Internal/Console,Telemetry,Spaces/Internal/Console}/**` (потребители из §2 досье);\n`packages/core/src/{Capabilities,Diagnostics,Messages,Retention}/Contracts/*.php` (переименования); `packages/core/src/ChatomServiceProvider.php`;\nвсе `packages/*/src` и `tests` с импортами переименованных интерфейсов; `tests/Arch/{LegacyRegistrationTest.php,Support/ArchitectureGateScanner.php,core-companion-residue.json}`;\n`tests/Unit/Plugins/**`, `tests/Feature/Plugins/**`; `docs/architecture/core-boundary.md`; `docs/advanced/plugins.md`; `docs/reference/config-schema.md`;\n`artifacts/P08.1-execution/rename-map.php`.",
+                "Required Reads": "1) `research/P08-design.md` §2, §3.1, §4.1, §5; 2) `artifacts/P08-design/examples.md` §Ex-1–§Ex-5;\n3) `packages/core/src/Plugins/LegacyRegistration.php`; 4) `packages/core/src/Configuration/Internal/Services/DefinitionsLoader.php`;\n5) `packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php`; 6) `packages/core/src/Operations/Internal/Pipeline/OperationRunner.php`;\n7) `packages/core/src/ChatManager.php`; 8) `decisions/D03-plugin-manifest-version-authority.md`",
+                "Implementation Rules": "- Первый шаг — preflight §4.0 досье; расхождение → стоп, Next `design-item` (D02 п.3).\n- Сигнатуры публичных типов — строго §Ex-1–§Ex-5; отклонение только через новый `decisions/D##-*.md` с пометкой `D-P08-X`.\n- Плагины инстанцируются `new $class()` без контейнера; `register()`/`manifest()` не делают I/O; при чтении из кэша плагины не инстанцируются.\n- Все проверки §Ex-2 собираются в одно исключение; сообщения содержат код и оба id; порядок problems отсортирован.\n- Один путь чтения у каждого потребителя: после item `grep -rn \"LegacyRegistration::\" packages/core/src | grep -v Plugins/` → пусто.\n- Переименования — Rector `RenameClassRector` по карте; ручные правки — только остаток.\n- PHP 8.4-синтаксис (D-P08-14); `final` для не-SPI классов; docs обновляются в этом же item.\n- Residue: записи attachments `owner: PLAN3.P08.1` → `PLAN3.P08.3` (D-P08-05); иных изменений residue нет.",
+                "Code Guidance": "вариант A сбора деклараций, вариант (a) plugin operations и (a) legacy-мост (`research/P08-design.md` §4.1); worked examples\nкомпилятора — таблица §Ex-2 (по одному `it()` на строку в `tests/Unit/Plugins/PluginGraphCompilerTest.php`); acceptance plugin operations — §Ex-4.",
+                "Validation": "- `PHP84 php vendor/bin/pest tests/Unit/Plugins tests/Feature/Plugins` → passed; содержит: каждая строка таблицы §Ex-2 (≥10 it), перестановка регистрации\n  даёт идентичный `CompiledPluginGraph` (сравнение `serialize`), `PluginGraphCacheTest` (кэш попадает; смена `plugins.disabled` → промах), `PluginOperationTest` (§Ex-4: created/replayed/rollback),\n  `DriverFactoryTest` (graph-драйвер выигрывает у fallback; default только при core-fallback; два default → `PLUGIN_DUPLICATE_CONTRIBUTION`), `LegacyBridgeTest` (два legacy-провайдера с одной стадией → ошибка графа).\n- `PHP84 php vendor/bin/pest tests/Feature/Plugins/PluginOperationTest.php` на PostgreSQL и MySQL (`scripts/db-test-env.sh`) → passed.\n- `PHP84 php artisan config:cache && PHP84 php artisan chatom:optimize` в testbench-приложении (`tests/Feature/Plugins/PluginGraphCacheTest.php`) → exit 0; второй `load()` без инстанцирования плагинов (счётчик фикстурного плагина = 0).\n- `grep -rn \"LegacyRegistration::\" packages/core/src | grep -v \"packages/core/src/Plugins/\"` → пусто; `grep -rn \"Plugins\\\\\\\\Legacy\" packages tests` → пусто.\n- `PHP84 composer generate:api-manifest && git diff --stat packages/core/resources/contracts/php-api.json` → изменения только в типах §Ex-1–§Ex-5 и переименованиях; `PHP84 composer test:api-manifest` → passed.\n- `PHP84 composer check` → exit 0; `PHP84 composer test` → passed; `PHP84 composer test:packages` → passed (companions через мост); `PHP84 composer test:golden` → passed.\n- Independent review: reviewer/effort — из нормативной строки `roadmap.md` `execution-sheet/v1`; fresh context, reviewer model ≠ executor (frontier другой линии; plan.md §2);\n  вход — этот item, diff, вывод Validation; строка `review: <provider>/<model> <GREEN|findings:N>` в Completion Notes.",
+                "Deliverables": "Plugin SPI + компилятор графа с кодами ошибок, `chatom.plugins.disabled`, кэш графа, plugin operations, `DriverFactory`,\n`CapabilityDefinition`, переименованные контракты, legacy-мост, обновлённые docs и манифест API.",
+                "Completion Notes": "P08.1 GREEN: Plugin SPI, graph compiler + cache, plugin operations, DriverFactory; check/packages/golden/PG/MySQL green. D06 X1-X6. review: claude-code/claude-opus-5-5 GREEN. Notes: artifacts/P08.1-execution/completion.md.\nwrite-site: pre_mutation: allow · pre_final: allow",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P08.2": {
+              "title": "Nodes: NodeDefinition, codecs/upgraders, UnknownNode, eager upgrade команда",
+              "fields": {
+                "Status": "🟢 Done",
+                "Intent": "Узлы документа сообщения становятся версионированными вкладами плагинов: `NodeDefinition` (регистрируется `PluginRegistrar::node()`),\n`NodeCodec` (decode/encode без контейнера), пошаговые `NodeUpgrader`, детерминированная политика версий и неизвестных узлов на send/edit/read\nи команда `chatom:nodes:upgrade` для eager-апгрейда. `ExtensionTypeDefinition`/`ExtensionRegistry`/`ExtensionPresets`/`NodesSection` удаляются.",
+                "Why": "Фаза-контракт: «жизненный цикл payload-версий узлов, unknown-узлы»; `PLAN2` handoff deferred «хранилище узлов → P08.2»; E4/E5\n(`research/P08-design-rag.md`): opaque unknown без потерь, lazy upcast + eager-команда. Целостность данных документов — implementation/xhigh, review full.",
+                "Scope Included": "- `packages/core/src/Documents/{NodeDefinition.php,Contracts/NodeCodec.php,Contracts/NodeUpgrader.php,Enums/NodeKind.php,Enums/NodeStorage.php,Enums/ReferencePolicy.php,Exceptions/NodePayloadException.php}` (§Ex-7).\n- `PluginRegistrar::node(NodeDefinition)`; проверки графа `NODE_UPGRADE_CHAIN`, `NODE_CHILD_STATE`, `NODE_HANDLER`, дубль slug.\n- `Documents/Internal/NodeRegistry.php` (из графа) вместо `ExtensionRegistry` во всех потребителях; core-узел `chatom.link-card` — встроенный вклад с `LinkCardCodec`.\n- `DocumentValidator` (send/edit ветки §Ex-7), `MessageViewMapper`/`ResolvedExtension` (lazy upgrade, `status`/`reason`), edit-путь передаёт сохранённый документ.\n- `Documents/Internal/Console/UpgradeNodesCommand.php` (`chatom:nodes:upgrade {--node=} {--space=*} {--chunk=500} {--dry-run}`), вывод строкой §Ex-7.\n- Мост: `LegacyRegistration::extension()` → `NodeDefinition::fromLegacyArray()` (internal, удаляется P08.5).\n- Удалить `ExtensionTypeDefinition`, `ExtensionRegistry`, `ExtensionPresets`, `NodesSection`, ключ `nodes` в `packages/core/config/chatom.php` (D-P08-08);\n  residue-записи `PLAN3.P08.2` из `tests/Arch/core-companion-residue.json`.\n- Docs: `docs/advanced/plugins.md` §Nodes (версии, upgraders, unknown-политика, команда), `docs/reference/commands.md` (`chatom:nodes:upgrade`), `docs/reference/config-schema.md` (генерация).",
+                "Scope Excluded": "перевод узлов companions на `node()` (P08.3/P08.4 — через мост до тех пор); JSON Schema payload и TS-типы (P10.4);\nfrontend upgrade (P08.6); индексы для поиска узлов (P11).",
+                "Inputs": "`research/P08-design.md` (§2, §4.0, §4.2, §5 D-P08-06/08) · `research/P08-design-rag.md` (E4, E5) · `artifacts/P08-design/examples.md` (§Ex-7) ·\n`phases/P08/P08.1.state.md` · `artifacts/P08-design-rag/pplx-04-editor-node-versioning.md` · `artifacts/P08-design/facts/residue-owners.txt`",
+                "Files": "`packages/core/src/Documents/**`; `packages/core/src/Plugins/{PluginRegistrar.php,Internal/**}`; `packages/core/src/Messages/Internal/{Views/MessageViewMapper.php,Services/**,Persistence/**}`\n(edit-путь и чтение); `packages/core/src/Configuration/Internal/Sections/NodesSection.php` (удаление); `packages/core/config/chatom.php`;\n`packages/core/src/ChatomServiceProvider.php`; `packages/core/resources/contracts/{php-api.json,config-schema.json}`; `tests/Arch/core-companion-residue.json`;\n`packages/{poll,voice-message,attachments}/src/**` только при сборке через мост (без смены поведения); `tests/Unit/Documents/**`, `tests/Feature/Documents/**`;\n`docs/advanced/plugins.md`, `docs/reference/{commands,config-schema}.md`.",
+                "Required Reads": "1) `research/P08-design.md` §4.2 и playbook; 2) `artifacts/P08-design/examples.md` §Ex-7; 3) `packages/core/src/Documents/Data/ExtensionTypeDefinition.php`;\n4) `packages/core/src/Documents/ExtensionRegistry.php`; 5) `packages/core/src/Documents/Internal/Services/DocumentValidator.php` (стр. 360–470);\n6) `packages/core/src/Messages/Internal/Views/MessageViewMapper.php`; 7) `packages/core/src/Documents/Data/ResolvedExtension.php`; 8) `phases/P08/P08.1.state.md`",
+                "Implementation Rules": "- Preflight §4.0; P08.1 🟢/🟠 в `phases/P08/P08.1.state.md`, иначе стоп.\n- Таблица §Ex-7 — норматив: каждая клетка = отдельный `it()`; новые reject-коды: `extension_version_outdated`, `extension_version_unsupported`, `extension_unknown_modified`.\n- Upgrader/codec — чистые функции без контейнера (G-07); validation payload — по текущей версии после upgrade.\n- Read-путь никогда не пишет в БД; edit сохраняет upgraded версию; unknown узел сохраняется байт-в-байт.\n- `chatom:nodes:upgrade` пишет только `UPDATE … WHERE id=? AND revision=?`; `--dry-run` — 0 записей; decode-ошибка → узел не меняется, exit 1.\n- Не ослаблять существующие проверки `DocumentValidator` (shape, instanceId, depth, byte bound).",
+                "Code Guidance": "runbook `research/P08-design.md` §4.2 шаги 1–9; worked example `acme.badge` V1ToV2 (§Ex-7) — фикстура `tests/Fixtures/Documents/BadgeV2Node.php`.",
+                "Validation": "- `PHP84 php vendor/bin/pest tests/Unit/Documents/NodeDefinitionGraphTest.php tests/Unit/Documents/NodeUpgradeTest.php tests/Feature/Documents/NodeVersionPolicyTest.php tests/Feature/Documents/UpgradeNodesCommandTest.php` → passed;\n  `NodeVersionPolicyTest` ≥ 12 it (4 строки × 3 колонки §Ex-7); `UpgradeNodesCommandTest`: dry-run → `scanned=3 upgraded=3 conflicts=0 invalid=0` и 0 изменений БД; реальный → 3 строки `version:2`; подменённая revision → `conflicts=1`; невалидный payload → `invalid=1`, exit 1.\n- `grep -rn \"ExtensionTypeDefinition\\|ExtensionRegistry\\|ExtensionPresets\\|NodesSection\" packages tests docs` → пусто (кроме CHANGELOG, если есть).\n- `PHP84 composer check` → exit 0; `PHP84 composer test` → passed; `PHP84 composer test:packages` → passed; `PHP84 composer test:golden` → passed.\n- `PHP84 composer test:api-manifest` → passed после `composer generate:api-manifest`.\n- Independent review: reviewer/effort — из нормативной строки `roadmap.md` `execution-sheet/v1`; fresh context, reviewer model ≠ executor; вход — этот item, diff, вывод Validation;\n  строка `review: <provider>/<model> <GREEN|findings:N>` в Completion Notes.",
+                "Deliverables": "версионированные узлы (NodeDefinition, codec, upgraders), политика unknown/версий, `chatom:nodes:upgrade`, удалённый config-путь узлов, docs.",
+                "Completion Notes": "P08.2 GREEN: versioned nodes, §Ex-7 policy, chatom:nodes:upgrade, ExtensionRegistry removed; check/packages/golden green. D07 X7-X11. review: claude-code/claude-opus-5-5 GREEN. Notes: artifacts/P08.2-execution/completion.md.\nwrite-site: pre_mutation: allow · pre_final: allow",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P08.3": {
+              "title": "Перевод attachments + voice-message (включая финальные SPI вместо временных точек PLAN2.P02)",
+              "fields": {
+                "Status": "🟢 Done",
+                "Intent": "`chatom.attachments` и `chatom.voice-message` регистрируются только как плагины (`AttachmentsPlugin`, `VoiceMessagePlugin` + `Plugins::add`);\nattachments-словарь удаляется из core (capability enum, space features, channel type flag, diagnostics, compiler, HTTP request/controller) и\nпереходит в плагин через `CapabilityDefinition`, `MessageContributor`, `DriverFactory`, `node()`.",
+                "Why": "R2 §1 принцип 1 (core ничего не знает о companions); residue-записи attachments (D-P08-05); `PLAN2.P02` временные точки.\nImplementation/high, review full (затрагивает отправку сообщений и вложения).",
+                "Scope Included": "- `packages/attachments/src/AttachmentsPlugin.php`: id `chatom.attachments`, package `axiomasoft/chatom-attachments`; вклады — строка attachments `research/P08-design.md` §3.2;\n  capability `new CapabilityDefinition('attachments', AttachmentsCapabilityEvaluator::class, defaultEnabled: true, diagnosticCode: 'CAP-ATT-001')`;\n  `Internal/Drivers/FlysystemDriverFactory.php` (`driver('storage','flysystem', …, default: true)`); узел `chatom.image` (`ImagePreset` → `Internal/ImageNode.php`, `NodeStorage::Attachment`).\n- `AttachmentsServiceProvider`: `mergeConfigFrom` + `Plugins::add`; `boot()` — `publishes`; без `LegacyRegistration`, без `ChatManager::extend`, без `loadRoutesFrom`/`commands` (из графа).\n- `packages/voice-message/src/{VoiceMessagePlugin.php,Internal/VoiceMessageNode.php,Internal/FfprobeHealthCheck.php}` (§Ex-6); provider — `mergeConfigFrom` + `Plugins::add`.\n- Core: удалить `Capability::Attachments`; Space features — открытая карта capability id; `ChannelTypeDefinition::$attachments` → `features: array<string,bool>`\n  (`fromReader`: `features` map; presets без `attachments`); ConfigurationDiagnostics/ConfigurationCompiler/CapabilityCompiler — без attachments-строк (диагностика из `CapabilityDefinition::$diagnosticCode`);\n  `MessageController`/`SendMessageRequest` — reject `attachments_disabled` переносится в attachments `MessageContributor`.\n- `tests/Arch/core-companion-residue.json`: удалить все attachments-записи (owner `PLAN3.P08.3`).\n- Тесты пакетов: `packages/attachments/tests/Feature/AttachmentsPluginTest.php`, `packages/voice-message/tests/Feature/VoiceMessagePluginTest.php`; удалить `LegacyAttachmentRegistrationTest.php`.\n- Docs: `docs/features/{attachments,voice-message}.md` (регистрация плагина), `docs/advanced/plugins.md` пример first-party плагина.",
+                "Scope Excluded": "JS-пакет attachments и `ImageRenderer` (P08.6); прочие companions (P08.4/P08.5); удаление моста (P08.5).",
+                "Inputs": "`research/P08-design.md` (§3.2, §3.3, §4.0, §4.3, §5 D-P08-05/13) · `research/P08-design-rag.md` (E16) · `artifacts/P08-design/examples.md` (§Ex-1, §Ex-3, §Ex-5, §Ex-6, §Ex-7) ·\n`phases/P08/P08.2.state.md` · `artifacts/P08-design/facts/provider-registrations.txt` · `artifacts/P08-design/facts/residue-owners.txt`",
+                "Files": "`packages/attachments/src/**`; `packages/attachments/tests/**`; `packages/attachments/resources/contracts/*.json`; `packages/voice-message/src/**`; `packages/voice-message/tests/**`;\n`packages/core/src/{Capabilities,Spaces,Channels,Diagnostics,Configuration/Internal/Services,Messages/Internal/Http}/**` (только attachments-residue);\n`packages/core/resources/contracts/{php-api.json,config-schema.json}`; `tests/Arch/core-companion-residue.json`; `tests/**` с `Capability::Attachments`; `docs/features/**`, `docs/advanced/plugins.md`.",
+                "Required Reads": "1) `research/P08-design.md` §3.2, §4.3; 2) `artifacts/P08-design/examples.md` §Ex-3, §Ex-6; 3) `packages/attachments/src/AttachmentsServiceProvider.php`;\n4) `packages/voice-message/src/VoiceMessageServiceProvider.php`; 5) `packages/core/src/Channels/Data/ChannelTypeDefinition.php`; 6) `packages/core/src/Capabilities/Internal/Services/CapabilityCompiler.php`;\n7) `packages/core/src/Messages/Internal/Http/Requests/SendMessageRequest.php`; 8) `phases/P08/P08.2.state.md`",
+                "Implementation Rules": "- Review: независимое ревью (roadmap, строка 3) вынесено в отдельную сессию владельца решением D08 и не входит в Validation этого item; в Completion Notes — `review: deferred (D08)`.\n- Preflight §4.0; P08.2 закрыт (🟢/🟠) в `phases/P08/P08.2.state.md`.\n- После item: `grep -rn \"LegacyRegistration\\|ChatManager\" packages/attachments/src packages/voice-message/src` → пусто; `tests/Arch/CoreCompanionResidueTest.php` зелёный без attachments-записей в `core-companion-residue.json` (гейт сканирует запрещённые паттерны).\n- HTTP-поведение отправки с вложениями не меняется: существующие Feature-тесты attachments и core проходят без правки ожиданий (кроме удалённого Legacy-теста).\n- Тест core, который требует attachments, переносится в `packages/attachments/tests` (принцип 1), а не остаётся в core с моками.\n- Отключение `chatom.attachments` при включённом voice-message → ошибка компиляции `PLUGIN_REQUIRES_DISABLED chatom.voice-message → chatom.attachments`.",
+                "Code Guidance": "runbook `research/P08-design.md` §4.3 шаги 1–9; образец плагина §Ex-6; маппинг вкладов §Ex-1.",
+                "Validation": "- `(cd packages/attachments && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test && composer deps)` → passed, deps 0 errors.\n- `(cd packages/voice-message && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test && composer deps)` → passed; `VoiceMessagePluginTest` содержит: compile, requires-disabled ошибка, voice отключён → документ с voice-узлом читается `status: unknown`.\n- `PHP84 php vendor/bin/pest tests/Arch/CoreCompanionResidueTest.php tests/Arch/LegacyRegistrationTest.php tests/Arch/OwnershipGateTest.php` → passed; residue json без attachments-записей.\n- `PHP84 composer check` → exit 0; `PHP84 composer test` → passed; `PHP84 composer test:packages` → passed; `PHP84 composer test:golden` → passed.",
+                "Deliverables": "attachments и voice-message как плагины; core без attachments-словаря; новые тесты плагинов.",
+                "Completion Notes": "P08.3 GREEN: attachments + voice-message are plugins, core attachments-free, residue emptied; check/packages/golden green. D08 defers review: review: deferred (D08). Notes: artifacts/P08.3-execution/completion.md.\nwrite-site: pre_mutation: allow · pre_final: allow",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P08.4": {
+              "title": "Перевод poll, forum",
+              "fields": {
+                "Status": "🟢 Done",
+                "Intent": "`chatom.poll` и `chatom.forum` регистрируются только как плагины; 10 forum actions становятся plugin operations с Authorize-стадиями,\nтранзакцией, receipts и outbox общего `OperationRunner`; ребро `forum → attachments` узаконено (D04).",
+                "Why": "`PLAN2` handoff deferred «forum actions на операциях → P08.4»; `PLAN2.P06` §6 (`PLAN3.P08.4`); `PLAN2.D32` → D04; forum — 11k строк,\nглавный тест полноты SPI (риск фазы). Implementation/xhigh, review full.",
+                "Scope Included": "- `packages/poll/src/PollPlugin.php`: id `chatom.poll`, package `axiomasoft/chatom-poll`; `schema(PollSchemaComponent)`, `rebuilder(PollTallyRebuilder)`,\n  `node(NodeDefinition::make('chatom.poll')->storage(NodeStorage::ChildState, PollExtension::class, 'poll')->interactive(PollHandler::class))` (реальные классы — из `PollServiceProvider::definition()`).\n- `packages/forum/src/ForumPlugin.php`: id `chatom.forum`, package `axiomasoft/chatom-forum`, `requires: ['chatom.attachments']`; вклады — строка forum `research/P08-design.md` §3.2:\n  config(3), schema (`ForumSchemaComponent` factory из `sections`), stages (`forum.content-limits`, `forum.mark-rerank`, `forum.project-search`), `channelType(forum_topic)`,\n  `space(ForumSpaceProvider)`, `rebuilder` ×3, `routes`, `commands(RerankTopicsCommand)`, `healthCheck(ForumContextHealthCheck)`.\n- `assertSingleContext` из `booted`-hook → проверка при компиляции space (`FORUM_MULTIPLE_CONTEXTS`) + HealthCheck.\n- 10 операций по таблице `research/P08-design.md` §3.6: `OperationDefinition` + Authorize-стадия + Persist-стадия (логика Action); контроллеры вызывают\n  `Operations::run()`; `CreateTopicAction` и др. удаляются или становятся internal-стадиями (без public API).\n- `docs/architecture/core-boundary.md` правило рёбер (`forum → attachments`); `docs/features/forum.md` — операции и `chatom:pipelines`.\n- Тесты: `packages/poll/tests/Feature/PollPluginTest.php`, `packages/forum/tests/Feature/{ForumPluginTest,ForumOperationsTest}.php`.",
+                "Scope Excluded": "frontend forum (P08.6); изменения HTTP-контракта forum (коды/тела остаются); webhooks/broadcasting события forum (P10).",
+                "Inputs": "`research/P08-design.md` (§3.2, §3.6, §4.0, §4.4, §5 D-P08-11) · `research/P08-design-rag.md` (E11, E16) · `artifacts/P08-design/examples.md` (§Ex-1, §Ex-4, §Ex-7) ·\n`decisions/D04-forum-attachments-edge-accepted.md` · `phases/P08/P08.3.state.md` · `artifacts/P08-design/facts/provider-registrations.txt` · `artifacts/P08-design/facts/package-sizes.txt`",
+                "Files": "`packages/poll/src/**`, `packages/poll/tests/**`; `packages/forum/src/**`, `packages/forum/tests/**`, `packages/forum/routes/api.php`; `packages/*/resources/contracts/*.json` (poll, forum);\n`packages/core/resources/contracts/php-api.json` (только если затронут SPI через D-P08-X); `docs/architecture/core-boundary.md`; `docs/features/forum.md`; `docs/advanced/pipelines.md` (генерация `scripts/generate-pipelines-doc.php`);\nSPI-барьер D09: `packages/core/src/Spaces/ChatSpaceProvider.php`, `packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php`, `tests/Integration/SpaceProviderValidationTest.php`, `tests/Fixtures/Spaces/ValidatingSpace.php`;\nследствия перехода forum/poll на плагины: `docs/architecture/structure.md`, `docs/architecture/layering-rules.md`, `docs/advanced/plugins.md`, `docs/features/poll.md`, `docs/reference/public-api.md` (генерация `scripts/generate-api-reference.php`),\n`tests/Arch/ForumStructureTest.php`, `tests/Feature/Plugins/LegacyBridgeTest.php`, `tests/Feature/Plugins/PluginGraphCacheTest.php`, `tests/Feature/Plugins/PluginOperationTest.php`,\n`tests/Integration/ConfigurationCompilerTest.php`, `tests/Integration/PollPresetLayeringTest.php`, `tests/Integration/Configuration/SchemaDefinitionsIntegrationTest.php`,\n`tests/Integration/Pipelines/AllPipelinesGraphTest.php`, `tests/Integration/Pipelines/all.txt`; `testbench.yaml` (среда Larastan, см. Completion Notes).",
+                "Required Reads": "1) `research/P08-design.md` §3.6, §4.4; 2) `artifacts/P08-design/examples.md` §Ex-4; 3) `packages/forum/src/ForumServiceProvider.php`;\n4) `packages/forum/src/ForumSpaceProvider.php`; 5) `packages/forum/src/Topics/Internal/Pipeline/PersistCreateTopic.php` (логика бывшего `CreateTopicAction`, удалённого этим item); 6) `packages/poll/src/PollServiceProvider.php`;\n7) `decisions/D04-forum-attachments-edge-accepted.md`; 8) `phases/P08/P08.3.state.md`",
+                "Implementation Rules": "- Review: независимое ревью (roadmap, строка 4) вынесено в отдельную сессию владельца решением D10 и не входит в Validation этого item; в Completion Notes — `review: deferred (D10)`.\n- Preflight §4.0 и V-1 (§3.6): каждая проверка доступа Action переносится в Authorize-стадию; запись в таблицы core не через публичные контракты → стоп, эскалация.\n- HTTP-поведение forum не меняется: существующие `packages/forum/tests/Feature/*` проходят без изменения ожиданий; изменение ожидания — только с объяснением в Completion Notes и review.\n- Каждая операция — одна транзакция (`SpaceTransaction`); unauthorized → 0 записей и 0 outbox.\n- Барьер SPI (нужен internal core) → правка SPI в core в этом item + `decisions/D##-*.md` (`D-P08-X`) + тест барьера; allowlist internal-импортов запрещён.\n- После item: `grep -rn \"LegacyRegistration\\|ChatManager\\|->tag(\\[\" packages/poll/src packages/forum/src` → пусто.",
+                "Code Guidance": "runbook §4.4; образец плагина §Ex-6; операции §Ex-4; таблица операций §3.6.",
+                "Validation": "- `(cd packages/poll && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test && composer deps)` → passed.\n- `(cd packages/forum && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test && composer deps)` → passed; `ForumOperationsTest` — 10 операций × (authorized пишет ожидаемое, unauthorized 0 строк/0 outbox); `CreateTopic` с тем же idempotency key → `replayed`.\n- `PHP84 php artisan chatom:pipelines` (testbench с forum) → выводит 10 `forum.*` операций с Authorize-стадией; `PHP84 composer test:pipelines-doc` → passed.\n- `PHP84 composer check` → exit 0; `PHP84 composer test` → passed; `PHP84 composer test:packages` → passed; `bash scripts/check-clients.sh` → exit 0.",
+                "Deliverables": "poll и forum как плагины; forum-операции через pipeline; правило рёбер с `forum → attachments`.",
+                "Completion Notes": "P08.4 GREEN: poll+forum plugins, 10 forum operations, D09 SPI barrier; review: deferred (D10). Notes: artifacts/P08.4-execution/completion.md.\nwrite-site: pre_mutation: allow · pre_final: allow",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P08.5": {
+              "title": "Перевод webhooks, broadcasting, presence, search; удаление LegacyRegistration",
+              "fields": {
+                "Status": "🟢 Done",
+                "Intent": "Последние четыре companions регистрируются как плагины; временный мост удаляется целиком (`LegacyRegistration`, `LegacyBridge`,\n`Plugins\\Legacy`, `NodeDefinition::fromLegacyArray`, `ChatManager::extend`); тесты получают `Chatom\\Testkit\\PipelineTesting` вместо\n`LegacyRegistration::stage`.",
+                "Why": "R2 §1/§6; `docs/architecture/core-boundary.md` §«Временные швы» назначает удаление P08; D16 — без алиасов. Implementation/high, review full.",
+                "Scope Included": "- `packages/webhooks/src/WebhooksPlugin.php` (`chatom.webhooks`): schema, config(2), `spaceEntity` для моделей webhooks (из `WebhookStorageSection::MODEL_DEFAULTS`),\n  `outboxConsumer(WebhookFanout)`, `purgeParticipant(WebhookPurgeGuard)`, `pruner(WebhookDeliveryPruner)`, `healthCheck` ×2 (бывшие doctor slices), `telemetryLabels('failure_class', …SuppressionReason values)`, `commands(RelayCommand, RedriveCommand)`.\n- `packages/broadcasting/src/BroadcastingPlugin.php` (`chatom.broadcasting`): stages, drivers broadcast `echo`, `redis` (`DriverFactory`).\n- `packages/presence/src/PresencePlugin.php` (`chatom.presence`): drivers presence `cache` (default), `redis`; routes.\n- `packages/search/src/SearchPlugin.php` (`chatom.search`): driver search `database` (default); routes.\n- `packages/testkit/src/PipelineTesting.php` (§Ex-9) + перевод тестов с `LegacyRegistration::stage` (`artifacts/P08-design/facts/legacy-call-sites.txt`).\n- Удаление моста и `ChatManager::extend`; `tests/Arch/LegacyRegistrationTest.php` → `tests/Arch/PluginRegistrationTest.php` (класса нет; `chatom.*` пишет только core; негативный контроль сохранён);\n  `docs/architecture/core-boundary.md` — секция «Временные швы» удалена, ссылка на `docs/advanced/plugins.md`.",
+                "Scope Excluded": "`EgressPolicy` (P09.1); envelope/подпись (P10.1/P10.2); frontend (P08.6); testkit-контракты (P08.7).",
+                "Inputs": "`research/P08-design.md` (§3.1, §3.2, §4.0, §4.5) · `research/P08-design-rag.md` (E16) · `artifacts/P08-design/examples.md` (§Ex-1, §Ex-5, §Ex-9) ·\n`phases/P08/P08.4.state.md` · `artifacts/P08-design/facts/legacy-call-sites.txt` · `artifacts/P08-design/facts/provider-registrations.txt`",
+                "Files": "`packages/{webhooks,broadcasting,presence,search}/src/**`, их `tests/**`; `packages/testkit/src/{PipelineTesting,DriverTesting}.php`, `packages/testkit/src/Internal/Plugins/**`; `packages/{presence,search}/routes/**`; `packages/broadcasting/composer.json`; `packages/core/src/Plugins/**`; `packages/core/src/ChatManager.php`;\n`packages/core/src/Documents/NodeDefinition.php` (проверка отсутствия `fromLegacyArray`), `packages/core/src/Documents/Internal/{LegacyNodeDefinition,NodeRegistry}.php`; `packages/core/src/Configuration/{Data/CompileContext.php,Internal/Services/{DefinitionsLoader,DefinitionsCache}.php}`; `packages/core/tests/**`, `packages/{attachments,forum,presence,search,broadcasting,webhooks}/tests/**`, `tests/**` (механический перевод тестовых вкладов); `packages/testkit/bin/*.php`;\n`tests/Arch/{LegacyRegistrationTest.php,PluginRegistrationTest.php,fixtures/legacy-registration/**}`; `packages/core/resources/contracts/php-api.json`; `docs/architecture/{core-boundary,structure,layering-rules}.md`; `docs/advanced/{plugins,extending}.md`; `docs/reference/{drivers,public-api}.md`; `docs/{guide/configuration,features/presence,realtime/broadcasting}.md`; `docs/adr/ADR-0004-architecture-gate-allowlists.md`; `scripts/test-quality-sensitivity.sh`.",
+                "Required Reads": "1) `research/P08-design.md` §4.5; 2) `artifacts/P08-design/examples.md` §Ex-1 (маппинг), §Ex-5, §Ex-9; 3) `packages/webhooks/src/WebhooksServiceProvider.php`;\n4) `packages/broadcasting/src/BroadcastingServiceProvider.php`; 5) `packages/presence/src/PresenceServiceProvider.php`; 6) `packages/search/src/SearchServiceProvider.php`;\n7) `artifacts/P08-design/facts/legacy-call-sites.txt`; 8) `phases/P08/P08.4.state.md`",
+                "Implementation Rules": "- Preflight §4.0; P08.4 закрыт.\n- Удаление — в этом item целиком (D16): никаких deprecated-обёрток.\n- Перевод тестов на `PipelineTesting::stage()` механический (скрипт sed/Rector), карта — `artifacts/P08.5-execution/stage-calls.txt`.\n- После item: `grep -rn \"LegacyRegistration\\|Plugins\\\\\\\\Legacy\\|LegacyBridge\\|fromLegacyArray\\|ChatManager.*extend(\" packages tests docs scripts` → пусто.\n\n- Independent review is deferred to a separate owner-requested session (D11); Completion Notes record `review: deferred (D11)`.",
+                "Code Guidance": "runbook §4.5; маппинг §Ex-1.",
+                "Validation": "- Для каждого `p` из webhooks, broadcasting, presence, search: `(cd packages/$p && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test && composer deps)` → passed.\n- `grep -rn \"LegacyRegistration\\|Plugins\\\\\\\\Legacy\\|LegacyBridge\\|fromLegacyArray\" packages tests docs scripts` → пусто.\n- `PHP84 php vendor/bin/pest tests/Arch/PluginRegistrationTest.php` → passed (включая негативный контроль прямой записи `chatom.*`).\n- `PHP84 composer check` → exit 0; `PHP84 composer test` → passed; `PHP84 composer test:packages` → passed; `PHP84 composer test:golden` → passed; `PHP84 composer test:api-manifest` → passed.",
+                "Deliverables": "все 8 companions — плагины; временный мост удалён; `PipelineTesting`.",
+                "Completion Notes": "P08.5 GREEN: all eight companions are plugins; registration bridge and manager extension removed; PipelineTesting; check/packages/golden/API green. review: deferred (D11). Commit 356accea. Notes: artifacts/P08.5-execution/completion.md.\nwrite-site: pre_mutation: allow · pre_final: allow",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P08.6": {
+              "title": "Frontend registry в `@axiomasoft/chatom` + плагинные фабрики в JS-пакетах",
+              "fields": {
+                "Status": "🟢 Done",
+                "Intent": "Per-app реестр рендереров узлов во Vue и React (`createChatom({ plugins })`, `registerNodeRenderer`, `ChatomProvider`) с ошибкой на\nдубликат slug и fallback для неизвестных/будущих узлов; React впервые рендерит документ сообщения (`ChatomContent`); каждый плагинный npm-пакет\nэкспортирует фабрику; `chatom.image`/`ImageRenderer` переезжают в новый JS-пакет `@axiomasoft/chatom-attachments`.",
+                "Why": "R2 §3 JS-правила (`registerNodeRenderer`, дубликат → ошибка); `PLAN2.D27` (JS колоцирован), `PLAN2.D30` (React для core); E10;\nD-P08-12/13. Implementation/high, review light.",
+                "Scope Included": "- `packages/core/js/core/plugins.ts` (`ChatomPlugin`, `ChatomNodeDefinition`), `packages/core/js/vue/plugins.ts` (`createChatom`, `registerNodeRenderer`, `RendererRegistry`, `ChatomRegistryError`),\n  экспорты в `packages/core/js/vue/index.ts`; `provideExtensions` остаётся внутренним механизмом поддерева (`registerNodeRenderer` — публичная форма).\n- `packages/core/js/react/{plugins.tsx,content/ChatomContent.tsx,content/nodes.tsx}` — порт Vue-рендера документа (paragraph, text+marks, mention, link, emoji, extension, unknown);\n  `MessageItem` использует `ChatomContent`, если у сообщения есть `content`, иначе текущий `MessageBody`.\n- Новый пакет `packages/attachments/js` (`@axiomasoft/chatom-attachments`, exports `./vue`, `./react`, `./package.json`; peer `@axiomasoft/chatom` `workspace:^`, vue/react optional peers):\n  `ImageRenderer` (Vue перенос из core + React), фабрика `attachments()`; `packages/attachments/package.json`, `.gitattributes` export-ignore JS (как у poll).\n- Core `DEFAULT_EXTENSIONS` = только `chatom.link-card`.\n- Фабрики: `voiceMessage()` (`./vue`, новый `./react`), `poll()` (`./vue`, новый `./react` — render-only голосование через существующий action API клиента), `forum()` (`./vue`; React — нет, `PLAN2.D30`).\n- Vitest: `packages/core/js/vue/__tests__/plugins.test.ts`, `packages/core/js/react/__tests__/{plugins,ChatomContent}.test.tsx`, тест фабрики в каждом плагинном пакете.\n- Docs: `docs/advanced/plugins.md` §Frontend, README пакетов (`createChatom` пример).",
+                "Scope Excluded": "генерация TS-типов payload из JSON Schema (P10.4); recovery/unknown-event клиента (P10.5); forum React; widget (использует Vue-путь без изменений).",
+                "Inputs": "`research/P08-design.md` (§3.5, §4.6, §5 D-P08-12/13) · `research/P08-design-rag.md` (E10, E14) · `artifacts/P08-design/examples.md` (§Ex-8) ·\n`artifacts/P08-design/facts/js-registries.txt` · `phases/P08/P08.5.state.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/artifacts/research-rag/pplx-14-js-subpath-exports.md`",
+                "Files": "`packages/core/js/{core,vue,react}/**`; `packages/core/package.json`; `packages/attachments/{js/**,package.json,.gitattributes,tsconfig*.json,vite.config.ts,vitest.config.ts}`;\n`packages/{poll,voice-message,forum}/js/**` и их `package.json`; `pnpm-lock.yaml`; `docs/advanced/plugins.md`; `packages/*/README.md` (JS-разделы).",
+                "Required Reads": "1) `research/P08-design.md` §4.6; 2) `artifacts/P08-design/examples.md` §Ex-8; 3) `packages/core/js/vue/content/registry.ts`; 4) `packages/core/js/vue/content/nodes.ts`;\n5) `packages/core/js/vue/content/ChatomContent.vue`; 6) `packages/core/js/react/components/MessageBody.tsx`; 7) `packages/poll/package.json`; 8) `packages/voice-message/js/vue/index.ts`",
+                "Implementation Rules": "- Registry per app (не module-level mutable singleton); дубликат без `replace: true` → `ChatomRegistryError` с текстом `Renderer already registered for \"<slug>\"`.\n- `ResolvedExtension.status === 'unknown'` → fallback даже при зарегистрированном renderer; fallback показывает `fallbackText` и `data-node-type`.\n- React рендер экранирует текст (без `dangerouslySetInnerHTML`); ссылки — те же правила протоколов, что Vue (`javascript:` не рендерится как ссылка).\n- Пакеты ESM-only, `exports` с `types` первым, vue/react — optional peers (R2 §3); `pnpm -r lint:package` зелёный.\n- Версия узла в фабрике = `NodeDefinition::version` PHP-стороны (сверка в P08.7 testkit).",
+                "Code Guidance": "runbook §4.6; сигнатуры и worked examples §Ex-8.",
+                "Validation": "- `pnpm --filter @axiomasoft/chatom test` → passed, включая `plugins.test.ts` (дубликат → ошибка с текстом; `replace` → второй; unknown slug → fallback; `status:'unknown'` → fallback) и React `ChatomContent.test.tsx` (все базовые узлы + extension + unknown; `javascript:` ссылка не активна).\n- `pnpm --filter @axiomasoft/chatom-attachments test`, `pnpm --filter @axiomasoft/chatom-poll test`, `pnpm --filter @axiomasoft/chatom-voice-message test`, `pnpm --filter @axiomasoft/chatom-forum test` → passed.\n- `bash scripts/check-clients.sh` → exit 0; `pnpm -r lint:package` → exit 0 (publint/attw).\n- `grep -rn \"chatom.image\\|ImageRenderer\" packages/core/js` → пусто.",
+                "Deliverables": "Vue/React plugin registry, React `ChatomContent`, `@axiomasoft/chatom-attachments`, фабрики плагинов, тесты, docs.",
+                "Completion Notes": "P08.6 GREEN. Validation: artifacts/P08.6-execution/completion.md. Heavy review deferred by owner.\nwrite-site: pre_mutation: allow · pre_final: allow",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P08.7": {
+              "title": "Testkit (PHP+JS)",
+              "fields": {
+                "Status": "🟢 Done",
+                "Intent": "`axiomasoft/chatom-testkit` даёт авторам плагинов абстрактные контрактные наборы (PHPUnit-совместимые, запускаются из Pest),\nпокрывающие 10 проверок аудита (compile, round-trip, invalid, upgrades, child table / id strategy, idempotent handler, unauthorized без\nэффектов, projection без утечек, `config:cache`, граница namespace); все first-party плагины проходят их; JS-harness `@axiomasoft/chatom-testkit`\nрендерит узлы плагина во Vue/React.",
+                "Why": "Аудит G-04/G-06/G-07 (`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` §Contract test kit); E9 (Pest 5.3.0 / PHPUnit 13,\nабстрактные test case). Implementation/high, review light.",
+                "Scope Included": "- `packages/testkit/src/Contracts/{PluginContractTestCase,NodeContractTestCase,StageContractTestCase,HandlerContractTestCase,OperationContractTestCase,ProjectionContractTestCase}.php` по §Ex-9 (таблица 10 проверок → методы).\n- Применение: `packages/<p>/tests/Contract/<P>PluginContractTest.php` для attachments, voice-message, poll, forum, webhooks, broadcasting, presence, search;\n  `NodeContractTest` для `chatom.image`, `chatom.voice-message`, `chatom.poll`, core `chatom.link-card` (`packages/core/tests/Contract/LinkCardNodeContractTest.php`);\n  `HandlerContractTest` для `PollHandler`; `OperationContractTest` для `forum.create-topic`; `ProjectionContractTest` для poll viewer projection.\n- Негативный контроль: `tests/Fixtures/Plugins/LeakyPlugin` (стадия вне namespace) и `BrokenCodecNode` (round-trip теряет поле) → `tests/Feature/Testkit/ContractSensitivityTest.php` доказывает падение соответствующих методов.\n- JS: `packages/testkit/js` + `packages/testkit/package.json` (`@axiomasoft/chatom-testkit`, private:false, exports `.`), `renderNode(plugin, node, { framework })`, `nodeFixtures(slug)`;\n  проверка «версия узла фабрики = PHP-версии» — `nodeVersionMatches(plugin, manifestJson)` против `resources/contracts/nodes.json` пакета\n  (генерируется `scripts/generate-node-manifest.php` из графа; добавить в `composer check`).\n- Docs: `docs/advanced/plugins.md` §Testing your plugin.",
+                "Scope Excluded": "acme-badge тесты (P08.8); agent-сценарий (P08.9); mutation-пороги (P12).",
+                "Inputs": "`research/P08-design.md` (§4.7) · `research/P08-design-rag.md` (E9) · `artifacts/P08-design/examples.md` (§Ex-9, §Ex-12) · `phases/P08/P08.5.state.md` ·\n`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `artifacts/P08-design-rag/pplx-09-pest5-contract-suites.md`",
+                "Files": "`packages/testkit/{src/Contracts/**,js/**,package.json,tsconfig*.json,vitest.config.ts,composer.json}`; `packages/*/tests/Contract/**`; `packages/*/resources/contracts/nodes.json`;\n`scripts/generate-node-manifest.php`; `composer.json` (script `check` + `generate:node-manifest`); `tests/Fixtures/Plugins/**`; `tests/Feature/Testkit/**`; `pnpm-lock.yaml`; `docs/advanced/plugins.md`.",
+                "Required Reads": "1) `research/P08-design.md` §4.7; 2) `artifacts/P08-design/examples.md` §Ex-9, §Ex-12; 3) `packages/testkit/src/PackageTestCase.php`; 4) `packages/testkit/src/SchemaFixtures.php`;\n5) `packages/testkit/composer.json`; 6) `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` (§Contract test kit); 7) `phases/P08/P08.5.state.md`",
+                "Implementation Rules": "- Абстрактные классы с суффиксом `ContractTestCase` (не `*Test`) — раннер не исполняет базу (E9).\n- Testkit не требует установленных companions: наборы получают всё через абстрактные фабрики.\n- Каждый из 10 пунктов — минимум один метод и один негативный контроль в `ContractSensitivityTest`.\n- `nodes.json` — генерируемый артефакт (`--check` в `composer check`), не правится руками.",
+                "Code Guidance": "runbook §4.7; таблица соответствия §Ex-9.",
+                "Validation": "- `PHP84 composer test:packages` → passed, у каждого из 8 плагинов есть и проходит `tests/Contract/*PluginContractTest.php`.\n- `PHP84 php vendor/bin/pest tests/Feature/Testkit/ContractSensitivityTest.php` → passed (LeakyPlugin → `test_namespace_boundary` fail; BrokenCodecNode → `test_round_trip` fail — проверяется через `Process` запуск суб-сьюта, ожидаемый exit 1).\n- `PHP84 php scripts/generate-node-manifest.php --check` → exit 0; `PHP84 composer check` → exit 0.\n- `pnpm --filter @axiomasoft/chatom-testkit test` → passed; `bash scripts/check-clients.sh` → exit 0.",
+                "Deliverables": "контрактные наборы testkit (PHP+JS), контракты всех first-party плагинов, `nodes.json` манифесты, docs.",
+                "Completion Notes": "P08.7 GREEN. Validation: artifacts/P08.7-execution/completion.md. Heavy review deferred by owner.\nwrite-site: pre_mutation: allow · pre_final: allow",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P08.8": {
+              "title": "`examples/acme-badge` + CI-доказательство + docs «Writing a plugin»",
+              "fields": {
+                "Status": "🟢 Done",
+                "Intent": "Внешний синтетический плагин `acme/chatom-badge` (namespace `Acme\\ChatomBadge\\`, npm `@acme/chatom-badge`) использует только\n`#[Api]`/`#[Spi]` и testkit и добавляет: inline-узел `acme.badge` v1→v2 с upgrader, child-state таблицу через свой schema component,\nстадию Validate с якорем, событие `acme.badge.awarded`, маршрут, Vue-renderer. Устанавливается в чистое Laravel-приложение через path-repo в\nconsumer matrix; `docs/advanced/plugins.md` становится полным руководством автора плагина.",
+                "Why": "Фаза-контракт: «доказательство гибкости — внешний плагин без правки core»; `PLAN2.P07` §6 (`PLAN3.P08.8`: внешний SchemaComponent, sync+migrate+doctor);\nE15 (path-repo `symlink:false`). Frontier/high: любой барьер = решение по SPI.",
+                "Scope Included": "- `examples/acme-badge/**` по §Ex-10 (composer.json, package.json, `BadgePlugin`, provider, узел + codec + `V1ToV2`, schema component + `V1_CreateBadgeAwards`,\n  стадия `badge.reject-empty` `->after('core.validate-content')`, `eventFamily` `acme.badge.awarded`, `routes/api.php`, `js/{index.ts,vue/index.ts,vue/BadgeRenderer.vue}`, тесты только на testkit).\n- `tests/Consumer/matrix.json` строка `cell-php84-l13-sqlite-acme-badge` (`profile: \"acme-badge\"`), профиль в `scripts/test-consumer-install.sh`, smoke `tests/Consumer/acme-badge-smoke.php`;\n  CI: строка в matrix job `consumer-install` (`.github/workflows/ci.yml`).\n- Корневой `composer.json`/`pnpm-workspace.yaml`: `examples/*` в path-repo/workspace только для dev-прогона тестов примера (не в metapackage `full`).\n- `docs/advanced/plugins.md` — полное руководство (manifest, registrar, schema, stages/операции, узлы и версии, frontend, testkit, disable, правило payload-схем E14,\n  чеклист «барьер → SPI issue»); `docs/advanced/extending.md` — заменяется ссылкой на plugins.md (содержимое переносится, дублей нет).\n- Барьеры: каждый — правка SPI core + `decisions/D##-*.md` (`D-P08-X`) + регрессионный тест в core.",
+                "Scope Excluded": "публикация acme-badge (не публикуется); React-renderer примера (Vue достаточно для доказательства; React доказан P08.6); agent (P08.9).",
+                "Inputs": "`research/P08-design.md` (§4.8, §6) · `research/P08-design-rag.md` (E14, E15) · `artifacts/P08-design/examples.md` (§Ex-7, §Ex-8, §Ex-9, §Ex-10) ·\n`phases/P08/P08.6.state.md` · `phases/P08/P08.7.state.md` · `artifacts/P08-design-rag/pplx-15-path-repo-ci.md`",
+                "Files": "`examples/acme-badge/**`; `tests/Consumer/{matrix.json,acme-badge-smoke.php}`; `scripts/test-consumer-install.sh`; `.github/workflows/ci.yml`; `composer.json`; `pnpm-workspace.yaml`;\n`pnpm-lock.yaml`; `docs/advanced/{plugins,extending}.md`; `docs/.vitepress/config.*` (навигация, если есть); `packages/core/**` только для барьеров с D#;\n`packages/testkit/src/PackageTestCase.php` (D12); `tests/Arch/{PackageBoundaryTest.php,Support/ExampleBoundary.php,fixtures/examples/**}`;\n`tests/Integration/Schema/SchemaSyncCommandTest.php`; `tests/Consumers/Laravel/ExampleSurfaceTest.php`;\n`tests/Consumer/{fixtures/acme-badge-v1/**,receipts/cell-php84-l13-sqlite-acme-badge.json}` (D13).",
+                "Required Reads": "1) `research/P08-design.md` §4.8; 2) `artifacts/P08-design/examples.md` §Ex-10; 3) `scripts/test-consumer-install.sh`; 4) `tests/Consumer/matrix.json`;\n5) `docs/advanced/extending.md`; 6) `docs/advanced/schema.md`; 7) `phases/P08/P08.7.state.md`",
+                "Implementation Rules": "- В `examples/acme-badge/src` нет импортов `Chatom\\…\\Internal\\…` и типов без `#[Api]`/`#[Spi]` (проверка `tests/Arch/PackageBoundaryTest.php` расширяется на `examples/*`).\n- `git diff --stat <commit P08.7>.. -- packages/core` в этом item — только изменения, перечисленные в D-P08-X решениях этого item; иначе — откат.\n- Тесты примера — только наборы testkit + один сценарный тест smoke.\n- Payload JSON Schema узла без `prefixItems`/`$dynamicRef` (E14).",
+                "Code Guidance": "acceptance ниже; варианты при барьере: (a) расширить registrar/контракт — предпочтительно; (b) сделать существующий internal тип `#[Spi]` — только если он уже стабилен и задокументирован.",
+                "Validation": "- `(cd examples/acme-badge && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test)` → passed (Plugin/Node/Stage/Operation contract наборы testkit).\n- `pnpm --filter @acme/chatom-badge test` → passed (renderNode v2, fallback при отключённом плагине).\n- `CONSUMER_ROW_ID=cell-php84-l13-sqlite-acme-badge bash scripts/test-consumer-install.sh` → exit 0; лог содержит `chatom:nodes:upgrade node=acme.badge scanned=1 upgraded=1 conflicts=0 invalid=0` и `chatom:schema:doctor structural-findings=0 unverified=N`;\n  raw doctor JSON и настоящий exit сохраняются, допускаются только документированные ограничения SQLite (D13). v1 отправляется под историческим v1 плагином, затем v2 проверяет read/upgrade (D13).\n- `PHP84 php vendor/bin/pest tests/Arch/PackageBoundaryTest.php` → passed с `examples/*`; негативный контроль (internal-импорт в фикстуре примера) → fail.\n- `PHP84 composer check` → exit 0; `PHP84 composer test:docs-claims` → exit 0.\n- Independent review: owner-selected `xai/grok-4.7` high (D13); fresh context, reviewer model ≠ executor; вход — этот item, diff, вывод Validation;\n  строка `review: <provider>/<model> <GREEN|findings:N>` в Completion Notes.",
+                "Deliverables": "`examples/acme-badge`, consumer-matrix строка с зелёным прогоном, полный «Writing a plugin», D-P08-X по каждому барьеру.",
+                "Completion Notes": "P08.8 GREEN. Validation: artifacts/P08.8-execution/completion.md. review: xai/grok-4.7 GREEN\nwrite-site: pre_mutation: allow · pre_final: allow",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P08.9": {
+              "title": "Agent SPI (боты-участники) + пример бота из отдельной таблицы",
+              "fields": {
+                "Status": "🟢 Done",
+                "Intent": "Модуль `Chatom\\Agents` становится рабочим SPI: агенты регистрируются `PluginRegistrar::agent(AgentDefinition)`, after-commit стадия\n`agents.trigger` по `TriggerPolicy` ставит queued-обработчик, ответ идёт только через операцию send (членство, pipeline, receipts) с\nпоэтапным draft → revise; анти-цикл (origin, глубина, идемпотентность). Доказательство — `examples/echo-bot`: таблицы `users` и `bots`\nс совпадающими id в одном канале, бот отвечает на mention, два бота не зацикливаются.",
+                "Why": "`PLAN2.D31` п.4–5; `PLAN2.P06` §6 (`agents.trigger` AfterCommit `->after('core.dispatch-events')`); E7, E8, E13; сейчас `Agents\\Contracts\\*` — стабы без\nреестра и диспетчеризации (`research/P08-design.md` §3.4). Frontier/high: новая публичная точка расширения, асинхронность.",
+                "Scope Included": "- `Agents\\Data\\AgentDefinition` (§Ex-11), `PluginRegistrar::agent()`, проверки графа: `actorType` зарегистрирован `ActorProvider` вида `ActorKind::Agent`, handler/trigger классы, дубль actorType.\n- `AgentReply` → `send(): MessageId`, `draft(): MessageId`, `revise(MessageId, string)`; реализация через `Messages` API (send/edit), idempotency key `agent:<actorType>:<agentId>:<trigger message id>[:<n>]`.\n- Стадия `agents.trigger` (AfterCommit, `->for('message.send')->after('core.dispatch-events')`), встроенные политики `MentionTrigger`, `DirectChannelTrigger`, `ChannelTypeTrigger`, `CommandTrigger`.\n- Job `Agents\\Internal\\Jobs\\RunAgentHandler` (`ShouldQueue`, `ShouldBeUnique`, `uniqueId` = агент + id триггерного сообщения, `$uniqueFor`, `afterCommit()`); глубина цепочки — факт контекста + `extra_data` ключ `chatom.agent.depth` (вариант (a) §4.9).\n- Анти-цикл: `origin == Agent` не триггерит, кроме явного allowlist `AgentDefinition` (по умолчанию пусто); `depth > maxDepth` → стоп + метрика `agents.loop_stopped`.\n- `examples/echo-bot/**` (Composer path, namespace `Acme\\EchoBot\\`): компонент схемы `bots`, `BotActorProvider` (`type: bot`, `ActorKind::Agent`), `EchoHandler`; тесты — testkit `AgentScenario`.\n- Testkit: `packages/testkit/src/Scenarios/AgentScenario.php` (users+bots с совпадающими id; mention → ответ; два бота → по одному ответу; повтор job → 0 новых сообщений).\n- Docs: `docs/advanced/agents.md` («Building a bot»: SPI, триггеры, анти-цикл, draft→revise, ограничения: нет durable inbox — риск E8).",
+                "Scope Excluded": "LLM/botkit мосты; нативный стриминг (E13 — SPI не закрывает путь); typing/presence агентов сверх существующих контрактов; wire `origin`/`chatomactor` (P10.1).",
+                "Inputs": "`research/P08-design.md` (§3.4, §4.9, §5 D-P08-15, §6) · `research/P08-design-rag.md` (E7, E8, E13) · `artifacts/P08-design/examples.md` (§Ex-11) ·\n`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/decisions/D31-actors-agents-accepted.md` · `phases/P08/P08.8.state.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/artifacts/research-rag/pplx-16-bot-actors.md` ·\n`artifacts/P08-design-rag/ctx7-02-laravel13-queues.md` · `decisions/D14-p08-9-owner-review-and-spi-details.md`",
+                "Files": "`packages/core/src/Agents/**`; `packages/core/src/Plugins/{PluginRegistrar.php,Internal/**}`; `packages/core/src/ChatomServiceProvider.php`; `packages/core/src/Configuration/Internal/Services/{ConfigurationCompiler,DefinitionsLoader}.php`;\n`packages/core/src/Telemetry/Enums/SignalName.php`; `packages/core/resources/contracts/php-api.json`;\n`packages/testkit/src/Scenarios/AgentScenario.php`; `examples/echo-bot/**`; `composer.json` (dev path-repo примера); `tests/Feature/Agents/**`; `tests/Integration/Pipelines/{SendPipelineGraphTest.php,message.send.txt,all.txt}`;\n`docs/advanced/{agents,pipelines}.md`; `docs/reference/public-api.md`; `docs/.vitepress/config.ts`.",
+                "Required Reads": "1) `research/P08-design.md` §4.9; 2) `artifacts/P08-design/examples.md` §Ex-11; 3) `packages/core/src/Agents/Contracts/AgentReply.php`; 4) `packages/core/src/Agents/Contracts/AgentTrigger.php`;\n5) `packages/core/src/Operations/Pipeline/OperationContext.php`; 6) `packages/core/tests/Feature/Operations/AgentSenderTest.php`; 7) `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/decisions/D31-actors-agents-accepted.md`; 8) `phases/P08/P08.8.state.md`",
+                "Implementation Rules": "- Ответ агента — только `Messages` API (никаких прямых insert); агент обязан быть членом канала (тот же `NotAMemberException`).\n- Job — dispatch после commit; повтор job не создаёт сообщений (receipt `replayed`).\n- `origin` вычисляется сервером из `ActorKind` типа отправителя; клиент не может его задать.\n- Core не зависит от LLM/HTTP-клиентов.",
+                "Code Guidance": "варианты §4.9 (рекомендованы (a)/(a)); сигнатуры §Ex-11; анти-цикл — E7/E8.",
+                "Validation": "- `PHP84 php vendor/bin/pest tests/Feature/Agents` → passed: mention → 1 ответ `echo: <text>`; direct-канал → ответ; не-член → `NotAMemberException`, 0 сообщений; два бота упоминают друг друга → ровно по 1 ответу и метрика `agents.loop_stopped` либо отсутствие триггера по origin; повтор job → 0 новых; rollback send → job не поставлен; draft → revise увеличивает `revision`.\n- `(cd examples/echo-bot && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test)` → passed (`AgentScenario`: `users.id=1` и `bots.id=1` в одном канале различимы).\n- `PHP84 composer check` → exit 0; `PHP84 composer test` → passed; `PHP84 composer test:packages` → passed; `PHP84 composer test:api-manifest` → passed.\n- Independent review: owner-selected `xai/grok-4.7` high (D14); fresh context, reviewer model ≠ executor; вход — этот item, diff, вывод Validation;\n  строка `review: <provider>/<model> <GREEN|findings:N>` в Completion Notes.",
+                "Deliverables": "рабочий Agent SPI, встроенные trigger-политики, анти-цикл, `examples/echo-bot`, `AgentScenario`, «Building a bot».",
+                "Completion Notes": "P08.9 GREEN. Validation: artifacts/P08.9-execution/completion.md. review: xai/grok-4.7 GREEN\nwrite-site: pre_mutation: allow · pre_final: allow",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            }
+          },
+          "phase_handoff": "—"
+        },
+        "P09": {
+          "path": "plans/2026.09.27-№1-CHATOM-RC1/phases/P09/P09.md",
+          "status_table": [
+            {
+              "ID": "P09.1",
+              "Title": "Egress profiles, metadata deny-list, privileged ability + audit",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P09.2",
+              "Title": "Secret store + no-leak сканеры + ротация",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P09.3",
+              "Title": "Voice-message probe + attachments lifecycle hardening",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P09.4",
+              "Title": "Негативная матрица авторизации (генерируемая)",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P09.5",
+              "Title": "Fuzz/property тесты + CI security гейты + SECURITY.md",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            }
+          ],
+          "items": {
+            "P09.1": {
+              "title": "Egress profiles, metadata deny-list, privileged ability + audit",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Egress profiles, metadata deny-list, privileged ability + audit. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P09`; исход описан в `phases/P09/P09.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P09/P09.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P09.2": {
+              "title": "Secret store + no-leak сканеры + ротация",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Secret store + no-leak сканеры + ротация. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P09`; исход описан в `phases/P09/P09.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P09/P09.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P09.3": {
+              "title": "Voice-message probe + attachments lifecycle hardening",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Voice-message probe + attachments lifecycle hardening. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P09`; исход описан в `phases/P09/P09.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P09/P09.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P09.4": {
+              "title": "Негативная матрица авторизации (генерируемая)",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Негативная матрица авторизации (генерируемая). Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P09`; исход описан в `phases/P09/P09.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P09/P09.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P09.5": {
+              "title": "Fuzz/property тесты + CI security гейты + SECURITY.md",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Fuzz/property тесты + CI security гейты + SECURITY.md. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P09`; исход описан в `phases/P09/P09.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P09/P09.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            }
+          },
+          "phase_handoff": "—"
+        },
+        "P10": {
+          "path": "plans/2026.09.27-№1-CHATOM-RC1/phases/P10/P10.md",
+          "status_table": [
+            {
+              "ID": "P10.1",
+              "Title": "Envelope v1 + event schemas по пакетам + эмиссия",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P10.2",
+              "Title": "Standard Webhooks подпись/заголовки + verifier + ротация",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P10.3",
+              "Title": "problem+json ошибки + OpenAPI по пакетам + conformance всех маршрутов",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P10.4",
+              "Title": "Генерация TS-типов, удаление ручных wire-типов, AsyncAPI",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P10.5",
+              "Title": "Клиенты: recovery/unknown-event контракт, lint/publint/attw/size, поверхности",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P10.6",
+              "Title": "Wire versioning policy + docs + reconciliation",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            }
+          ],
+          "items": {
+            "P10.1": {
+              "title": "Envelope v1 + event schemas по пакетам + эмиссия",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Envelope v1 + event schemas по пакетам + эмиссия. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P10`; исход описан в `phases/P10/P10.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P10/P10.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P10.2": {
+              "title": "Standard Webhooks подпись/заголовки + verifier + ротация",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Standard Webhooks подпись/заголовки + verifier + ротация. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P10`; исход описан в `phases/P10/P10.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P10/P10.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P10.3": {
+              "title": "problem+json ошибки + OpenAPI по пакетам + conformance всех маршрутов",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "problem+json ошибки + OpenAPI по пакетам + conformance всех маршрутов. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P10`; исход описан в `phases/P10/P10.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P10/P10.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P10.4": {
+              "title": "Генерация TS-типов, удаление ручных wire-типов, AsyncAPI",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Генерация TS-типов, удаление ручных wire-типов, AsyncAPI. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P10`; исход описан в `phases/P10/P10.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P10/P10.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P10.5": {
+              "title": "Клиенты: recovery/unknown-event контракт, lint/publint/attw/size, поверхности",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Клиенты: recovery/unknown-event контракт, lint/publint/attw/size, поверхности. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P10`; исход описан в `phases/P10/P10.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P10/P10.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P10.6": {
+              "title": "Wire versioning policy + docs + reconciliation",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Wire versioning policy + docs + reconciliation. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P10`; исход описан в `phases/P10/P10.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P10/P10.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            }
+          },
+          "phase_handoff": "—"
+        },
+        "P11": {
+          "path": "plans/2026.09.27-№1-CHATOM-RC1/phases/P11/P11.md",
+          "status_table": [
+            {
+              "ID": "P11.1",
+              "Title": "Окружение, датасеты, формат результатов",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P11.2",
+              "Title": "Профили + сбор метрик; baseline прогон",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P11.3",
+              "Title": "Query-plan регресс-тесты",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P11.4",
+              "Title": "Проверка гипотез hotspots + доказанные исправления",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P11.5",
+              "Title": "CI-гейт + публикация envelope",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            }
+          ],
+          "items": {
+            "P11.1": {
+              "title": "Окружение, датасеты, формат результатов",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Окружение, датасеты, формат результатов. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P11`; исход описан в `phases/P11/P11.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P11/P11.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P11.2": {
+              "title": "Профили + сбор метрик; baseline прогон",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Профили + сбор метрик; baseline прогон. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P11`; исход описан в `phases/P11/P11.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P11/P11.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P11.3": {
+              "title": "Query-plan регресс-тесты",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Query-plan регресс-тесты. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P11`; исход описан в `phases/P11/P11.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P11/P11.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P11.4": {
+              "title": "Проверка гипотез hotspots + доказанные исправления",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Проверка гипотез hotspots + доказанные исправления. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P11`; исход описан в `phases/P11/P11.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P11/P11.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P11.5": {
+              "title": "CI-гейт + публикация envelope",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "CI-гейт + публикация envelope. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P11`; исход описан в `phases/P11/P11.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P11/P11.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            }
+          },
+          "phase_handoff": "—"
+        },
+        "P12": {
+          "path": "plans/2026.09.27-№1-CHATOM-RC1/phases/P12/P12.md",
+          "status_table": [
+            {
+              "ID": "P12.1",
+              "Title": "PHPStan max+strict по пакетам (серия по размеру: search, presence, broadcasting, voice-message, poll, attachments, webhooks, testkit, forum, core)",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P12.2",
+              "Title": "Type coverage + Rector-наборы",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P12.3",
+              "Title": "Mutation per package + пороги + CI",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P12.4",
+              "Title": "Гигиена комментариев/стиля + dead code",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P12.5",
+              "Title": "JS lint/knip/coverage + Roave BC подготовка + reconciliation",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            }
+          ],
+          "items": {
+            "P12.1": {
+              "title": "PHPStan max+strict по пакетам (серия по размеру: search, presence, broadcasting, voice-message, poll, attachments, webhooks, testkit, forum, core)",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "PHPStan max+strict по пакетам (серия по размеру: search, presence, broadcasting, voice-message, poll, attachments, webhooks, testkit, forum, core). Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P12`; исход описан в `phases/P12/P12.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P12/P12.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P12.2": {
+              "title": "Type coverage + Rector-наборы",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Type coverage + Rector-наборы. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P12`; исход описан в `phases/P12/P12.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P12/P12.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P12.3": {
+              "title": "Mutation per package + пороги + CI",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Mutation per package + пороги + CI. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P12`; исход описан в `phases/P12/P12.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P12/P12.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P12.4": {
+              "title": "Гигиена комментариев/стиля + dead code",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Гигиена комментариев/стиля + dead code. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P12`; исход описан в `phases/P12/P12.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P12/P12.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P12.5": {
+              "title": "JS lint/knip/coverage + Roave BC подготовка + reconciliation",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "JS lint/knip/coverage + Roave BC подготовка + reconciliation. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P12`; исход описан в `phases/P12/P12.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P12/P12.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            }
+          },
+          "phase_handoff": "—"
+        },
+        "P13": {
+          "path": "plans/2026.09.27-№1-CHATOM-RC1/phases/P13/P13.md",
+          "status_table": [
+            {
+              "ID": "P13.1",
+              "Title": "IA + генераторы reference + CI актуальности",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P13.2",
+              "Title": "Tutorials/how-to/concepts под новую архитектуру",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P13.3",
+              "Title": "Plugin author guide + testkit docs + acme-badge walkthrough",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P13.4",
+              "Title": "Per-package README/docs, CHANGELOG-процесс, CONTRIBUTING, policies",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P13.5",
+              "Title": "DX: ошибки компиляции, `chatom:about`, Boost skill",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            }
+          ],
+          "items": {
+            "P13.1": {
+              "title": "IA + генераторы reference + CI актуальности",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "IA + генераторы reference + CI актуальности. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P13`; исход описан в `phases/P13/P13.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P13/P13.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P13.2": {
+              "title": "Tutorials/how-to/concepts под новую архитектуру",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Tutorials/how-to/concepts под новую архитектуру. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P13`; исход описан в `phases/P13/P13.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P13/P13.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P13.3": {
+              "title": "Plugin author guide + testkit docs + acme-badge walkthrough",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Plugin author guide + testkit docs + acme-badge walkthrough. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P13`; исход описан в `phases/P13/P13.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P13/P13.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P13.4": {
+              "title": "Per-package README/docs, CHANGELOG-процесс, CONTRIBUTING, policies",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Per-package README/docs, CHANGELOG-процесс, CONTRIBUTING, policies. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P13`; исход описан в `phases/P13/P13.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P13/P13.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P13.5": {
+              "title": "DX: ошибки компиляции, `chatom:about`, Boost skill",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "DX: ошибки компиляции, `chatom:about`, Boost skill. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P13`; исход описан в `phases/P13/P13.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P13/P13.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            }
+          },
+          "phase_handoff": "—"
+        },
+        "P14": {
+          "path": "plans/2026.09.27-№1-CHATOM-RC1/phases/P14/P14.md",
+          "status_table": [
+            {
+              "ID": "P14.1",
+              "Title": "Candidate freeze + manifest + инвалидация",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P14.2",
+              "Title": "Package combination matrix (PHP/Laravel/DB/JS)",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P14.3",
+              "Title": "BC baseline + release tooling dry-run",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P14.4",
+              "Title": "Release notes + readiness verdict",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            },
+            {
+              "ID": "P14.5",
+              "Title": "[OWNER-GATE] Публикация (manual, вне обычного исполнения)",
+              "Status": "⬜ Not started",
+              "Updated": "—",
+              "Layout": "v2"
+            }
+          ],
+          "items": {
+            "P14.1": {
+              "title": "Candidate freeze + manifest + инвалидация",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Candidate freeze + manifest + инвалидация. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P14`; исход описан в `phases/P14/P14.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P14/P14.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P14.2": {
+              "title": "Package combination matrix (PHP/Laravel/DB/JS)",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Package combination matrix (PHP/Laravel/DB/JS). Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P14`; исход описан в `phases/P14/P14.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P14/P14.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P14.3": {
+              "title": "BC baseline + release tooling dry-run",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "BC baseline + release tooling dry-run. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P14`; исход описан в `phases/P14/P14.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P14/P14.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P14.4": {
+              "title": "Release notes + readiness verdict",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "Release notes + readiness verdict. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P14`; исход описан в `phases/P14/P14.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P14/P14.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            },
+            "P14.5": {
+              "title": "[OWNER-GATE] Публикация (manual, вне обычного исполнения)",
+              "fields": {
+                "Status": "⬜ Not started",
+                "Intent": "[OWNER-GATE] Публикация (manual, вне обычного исполнения). Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P14`; исход описан в `phases/P14/P14.md` §Planned Outcomes.",
+                "Why": "—",
+                "Scope Included": "—",
+                "Scope Excluded": "—",
+                "Inputs": "`phases/P14/P14.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`",
+                "Files": "—",
+                "Required Reads": "—",
+                "Implementation Rules": "—",
+                "Code Guidance": "—",
+                "Validation": "—",
+                "Deliverables": "—",
+                "Completion Notes": "—",
+                "Pending Work": "—",
+                "Known Deviations": "—",
+                "Escalation Needed": "no"
+              }
+            }
+          },
+          "phase_handoff": "—"
+        }
+      },
+      "handoff": {
+        "path": "plans/2026.09.27-№1-CHATOM-RC1/handoff.md",
+        "title_ref": "P08.9",
+        "fields": {
+          "Next": "design-phase: task:plan-design 2026.09.27-№1-CHATOM-RC1 P09\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo |\n| Model class | frontier |\n| Effort | high |\n| Capabilities | repository-read, repository-write, shell |\n| Context | continue-root |\n| Суть | Дизайн P09 Security hardening по завершённой плагинной модели P08 |\n\n```session-continuity-decision/v1\n{\n  \"outcome\": \"continue-root\",\n  \"reason\": \"authorized-scope-complete\",\n  \"evidence\": [\n    \"batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\",\n    \"loaded-inputs:reusable\",\n    \"cold-start-cost:0\",\n    \"lifecycle:scope-complete\",\n    \"checkpoint:artifacts/P08.9-execution/completion.md\"\n  ],\n  \"runnable\": true,\n  \"schema_version\": \"session-continuity-decision/v1\"\n}\n```",
+          "Done": "P08.9 и P08 closed-green. Agent SPI, queued triggers, deterministic reply receipts, progressive replies, bounded agent chains, standalone echo-bot и общий AgentScenario. review: xai/grok-4.7 GREEN.",
+          "Validation": "composer check exit 0; root 1062 passed, 37 skipped; package suites 1231 passed, 33 skipped; standalone 10 passed; affected 19 passed; API manifest 3 passed. Evidence: artifacts/P08.9-execution/completion.md; phase-validation.md; checks/; review.md. Phase assurance and close gate allow direct close.",
+          "Remaining": "P09 и P10 остаются skeleton; D05 задаёт design после завершения предшествующей фазы. P09 — следующая рекомендация, выполнение не авторизовано этим handoff.",
+          "Open risks": "Нет durable agent inbox; commit/dispatch gap и внешние эффекты handler не имеют exactly-once гарантии. Скипы условных DB suites не объявлены выполненными. Сохранены предыдущие SQLite schema doctor ограничения P08.8. Эти ограничения документированы и не расширяют scope P08.9.",
+          "Sources of truth": "plan.md · decisions/D05-execute-phase-before-next-design.md · decisions/D14-p08-9-owner-review-and-spi-details.md · journal.jsonl · phases/P08/P08.closed.md · artifacts/P08.9-execution/completion.md. Чужие изменения worktree/index сохранены; generic plan carriers остаются вне scoped product commit."
+        }
+      }
+    }
+  }
+}

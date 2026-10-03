@@ -1,0 +1,21 @@
+{
+  "provider": "xai",
+  "selector": "grok-4.7",
+  "effort": "high",
+  "modelUsage": {
+    "grok-4.7-build": {
+      "inputTokens": 132584,
+      "outputTokens": 12934,
+      "cacheReadInputTokens": 1152,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.11673832
+    }
+  },
+  "sessionId": "01a101d0-e056-7da0-8736-cbee87f63e2e",
+  "requestId": "66867a3a-fb7d-42ed-a8e2-c59a5afb2555",
+  "stopReason": "end_turn",
+  "verdict": "GREEN",
+  "first_attempt": "cancelled: max turns reached; no verdict inferred",
+  "review": "review.md"
+}

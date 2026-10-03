@@ -122,6 +122,7 @@ message.send  project  core.attach-nodes  Chatom\Messages\Internal\Pipeline\Atta
 message.send  record  core.record-outbox  Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents
 message.send  after_commit  core.notify-offline  Chatom\Messages\Internal\Pipeline\NotifyOfflineMembers
 message.send  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents
+message.send  after_commit  agents.trigger  Chatom\Agents\Internal\Pipeline\TriggerAgents
 node.act  authorize  core.authorize-interaction  Chatom\Documents\Internal\Pipeline\AuthorizeInteraction
 node.act  validate  core.resolve-node  Chatom\Documents\Internal\Pipeline\ResolveNode
 node.act  lock  core.lock-channel  Chatom\Documents\Internal\Pipeline\LockMessageChannel

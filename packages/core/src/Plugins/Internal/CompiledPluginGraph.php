@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Plugins\Internal;
 
+use Chatom\Agents\Data\AgentDefinition;
 use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Documents\NodeDefinition;
@@ -20,6 +21,7 @@ use Chatom\Spaces\ChatSpaceProvider;
 final readonly class CompiledPluginGraph
 {
     /**
+     * @param  array<string, AgentDefinition>  $agents  actor type => definition
      * @param  string  $key  fingerprint of the compiler inputs (registered classes, disabled ids)
      * @param  list<string>  $order  enabled plugin ids, dependencies first
      * @param  array<string, string>  $packages  enabled plugin id => Composer package
@@ -84,6 +86,7 @@ final readonly class CompiledPluginGraph
         public array $nodes = [],
         public array $nodeOwners = [],
         public array $schemaOwners = [],
+        public array $agents = [],
     ) {}
 
     /** @return list<string> capability ids contributed by the enabled plugins */

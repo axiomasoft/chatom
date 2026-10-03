@@ -38,14 +38,21 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Chatom\\Tests\\": "tests/"
+            "Chatom\\Tests\\": "tests/",
+            "Acme\\EchoBot\\": "examples/echo-bot/src/",
+            "Acme\\EchoBot\\Tests\\": "examples/echo-bot/tests/"
         }
     },
     "repositories": [
         {
             "type": "path",
             "url": "examples/*",
-            "options": { "versions": { "acme/chatom-badge": "1.0.0-rc.1" } }
+            "options": {
+                "versions": {
+                    "acme/chatom-badge": "1.0.0-rc.1",
+                    "acme/chatom-echo-bot": "1.0.0-rc.1"
+                }
+            }
         },
         {
             "type": "path",

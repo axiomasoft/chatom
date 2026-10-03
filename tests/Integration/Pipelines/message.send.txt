@@ -19,3 +19,4 @@ message.send  after_commit  core.notify-offline  Chatom\Messages\Internal\Pipeli
 message.send  after_commit  forum.mark-rerank  Chatom\Forum\Internal\Pipeline\MarkTopicNeedsRerank  [channel_types=forum_topic]
 message.send  after_commit  forum.project-search  Chatom\Forum\Internal\Pipeline\ProjectSearchDocument  [channel_types=forum_topic]
 message.send  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents
+message.send  after_commit  agents.trigger  Chatom\Agents\Internal\Pipeline\TriggerAgents

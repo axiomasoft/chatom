@@ -10,7 +10,12 @@ use Chatom\Messages\Data\MessageId;
 #[Spi(kind: Spi::CALL, since: '1.0')]
 interface AgentReply
 {
-    public function send(string $body): void;
+    public function send(string $body): MessageId;
 
+    public function draft(string $body): MessageId;
+
+    public function revise(MessageId $message, string $body): void;
+
+    /** Alias of revise for existing handlers. */
     public function edit(MessageId $message, string $body): void;
 }

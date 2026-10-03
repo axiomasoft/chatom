@@ -1,0 +1,50 @@
+[
+  {
+    "schema_version": "validation-receipt/v1",
+    "evidence_id": "E17",
+    "command": "- `PHP84 php vendor/bin/pest tests/Feature/Agents` → passed: mention → 1 ответ `echo: <text>`; direct-канал → ответ; не-член → `NotAMemberException`, 0 сообщений; два бота упоминают друг друга → ровно по 1 ответу и метрика `agents.loop_stopped` либо отсутствие триггера по origin; повтор job → 0 новых; rollback send → job не поставлен; draft → revise увеличивает `revision`.",
+    "contract_sha256": "f553b0825153b3523c8cc4683bedbb22947d7fca253b2d78647a2e4d80c1ede4",
+    "spec_sha256": "7c76773f98a1e8dfef3ad296941d5f26aabe0db4bf366d74b9fe18086aec788d",
+    "head": "0d4659d80a8bf7482ccef46f28e37488d2918d01",
+    "tree": "99b38eec67d79f943adc0e2269c98acd61fbeb417454a2bbf0c9edce90903805",
+    "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+    "exit_code": 0,
+    "executed_at": "2026-10-03T13:04:07Z"
+  },
+  {
+    "schema_version": "validation-receipt/v1",
+    "evidence_id": "E18",
+    "command": "- `(cd examples/echo-bot && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test)` → passed (`AgentScenario`: `users.id=1` и `bots.id=1` в одном канале различимы).",
+    "contract_sha256": "f553b0825153b3523c8cc4683bedbb22947d7fca253b2d78647a2e4d80c1ede4",
+    "spec_sha256": "7c76773f98a1e8dfef3ad296941d5f26aabe0db4bf366d74b9fe18086aec788d",
+    "head": "0d4659d80a8bf7482ccef46f28e37488d2918d01",
+    "tree": "99b38eec67d79f943adc0e2269c98acd61fbeb417454a2bbf0c9edce90903805",
+    "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+    "exit_code": 0,
+    "executed_at": "2026-10-03T13:04:07Z"
+  },
+  {
+    "schema_version": "validation-receipt/v1",
+    "evidence_id": "E19",
+    "command": "- `PHP84 composer check` → exit 0; `PHP84 composer test` → passed; `PHP84 composer test:packages` → passed; `PHP84 composer test:api-manifest` → passed.",
+    "contract_sha256": "f553b0825153b3523c8cc4683bedbb22947d7fca253b2d78647a2e4d80c1ede4",
+    "spec_sha256": "7c76773f98a1e8dfef3ad296941d5f26aabe0db4bf366d74b9fe18086aec788d",
+    "head": "0d4659d80a8bf7482ccef46f28e37488d2918d01",
+    "tree": "99b38eec67d79f943adc0e2269c98acd61fbeb417454a2bbf0c9edce90903805",
+    "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+    "exit_code": 0,
+    "executed_at": "2026-10-03T13:04:07Z"
+  },
+  {
+    "schema_version": "validation-receipt/v1",
+    "evidence_id": "E20",
+    "command": "- Independent review: owner-selected `xai/grok-4.7` high (D14); fresh context, reviewer model ≠ executor; вход — этот item, diff, вывод Validation;\n  строка `review: <provider>/<model> <GREEN|findings:N>` в Completion Notes.",
+    "contract_sha256": "f553b0825153b3523c8cc4683bedbb22947d7fca253b2d78647a2e4d80c1ede4",
+    "spec_sha256": "7c76773f98a1e8dfef3ad296941d5f26aabe0db4bf366d74b9fe18086aec788d",
+    "head": "0d4659d80a8bf7482ccef46f28e37488d2918d01",
+    "tree": "99b38eec67d79f943adc0e2269c98acd61fbeb417454a2bbf0c9edce90903805",
+    "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+    "exit_code": 0,
+    "executed_at": "2026-10-03T13:04:07Z"
+  }
+]
