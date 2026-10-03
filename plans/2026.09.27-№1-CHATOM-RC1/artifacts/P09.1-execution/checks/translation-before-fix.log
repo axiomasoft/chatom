@@ -1,0 +1,499 @@
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\EgressProfileManagementTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rolls the profile revision back if audit recording fails[39m[90m         [39m [90m0.23s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit doctor denies transition addresses even if a stale profile CIDR[39m[90m… [39m [90m0.04s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit doctor denies transition addresses even if a stale profile CIDR[39m[90m… [39m [90m0.03s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit doctor denies transition addresses even if a stale profile CIDR[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports healthy egress when no profiles are configured[39m[90m           [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses unknown profiles and invalid command arguments without w[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit assigns and clears profiles through the operator command with it[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses unknown or untrusted private profiles before HTTP wit[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses unknown or untrusted private profiles before HTTP wit[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses unknown or untrusted private profiles before HTTP wit[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies private assignment unless the endpoint has trusted finite[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit checks the ability on the locked endpoint and records one profil[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies profile assignment without an ability and makes no endpoi[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit checks profile DNS without disclosing resolved addresses and rep[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit checks profile DNS without disclosing resolved addresses and rep[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit checks profile DNS without disclosing resolved addresses and rep[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit checks profile DNS without disclosing resolved addresses and rep[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit checks profile DNS without disclosing resolved addresses and rep[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses redirects to metadata even with an assigned private p[39m[90m…[39m [90m0.06s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit suppresses redirects to metadata even with an assigned private p[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses redirects to metadata even with an assigned private p[39m[90m…[39m [90m0.03s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit suppresses redirects to metadata even with an assigned private p[39m[90m…[39m [90m0.03s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit suppresses redirects to metadata even with an assigned private p[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit suppresses redirects to metadata even with an assigned private p[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit assigns in the selected space ledger even when the subscription[39m[90m… [39m [90m0.06s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Unit\EgressProfileTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit denies metadata returned by the second DNS resolution under a br[39m[90m…[39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit denies metadata returned by the second DNS resolution under a br[39m[90m…[39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit denies metadata returned by the second DNS resolution under a broad profile with ('64:ff9b:1:a9fe:a9:fe00::')[39m
+  [31;1m⨯[39;22m[90m [39m[90mit denies metadata returned by the second DNS resolution under a broad profile with ('2002:a9fe:a9fe::')[39m
+  [32;1m✓[39;22m[90m [39m[90mit requires both a profile CIDR and its optional host allowlist for[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit compiles a named private profile and keeps public implicit[39m[90m       [39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects invalid or unsafe profile configuration during compilati[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adversarial broad profile with ('192.0.0.192')[39m
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adversarial broad profile with ('::1')[39m
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adversarial broad profile with ('224.0.0.1')[39m
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adversarial broad profile with ('::ffff:a9fe:a9fe')[39m
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adversarial broad profile with ('0:0:0:0:0:ffff:a9fe:a9fe')[39m
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata and reserved addresses even under an adve[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata hostnames even when DNS returns a public[39m[90m… [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata hostnames even when DNS returns a public[39m[90m… [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata hostnames even when DNS returns a public[39m[90m… [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata hostnames even when DNS returns a public[39m[90m… [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata hostnames even when DNS returns a public[39m[90m… [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always denies metadata hostnames even when DNS returns a public[39m[90m… [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit normalizes mapped and compatible IPv6 before profile matching an[39m[90m…[39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit denies IPv4 translation and transition addresses before public o[39m[90m…[39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit denies IPv4 translation and transition addresses before public o[39m[90m…[39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit denies IPv4 translation and transition addresses before public o[39m[90m…[39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit denies IPv4 translation and transition addresses before public o[39m[90m…[39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit denies IPv4 translation and transition addresses before public o[39m[90m…[39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit denies IPv4 translation and transition addresses before public o[39m[90m…[39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit denies IPv4 translation and transition addresses before public o[39m[90m…[39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit denies IPv4 translation and transition addresses before public o[39m[90m…[39m [90m0.01s[39m  
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\EgressProfileManagementTest[22m [90m>[39m it doctor denies tran…   
+[39;1m  Failed asserting that actual size 0 matches expected size 1.[39;22m
+
+  at [32mtests/Feature/EgressProfileManagementTest.php[39m:[32m186[39m
+    182▕             return [$this->address];
+    183▕         }
+    184▕     });
+    185▕     [$findings] = app(EgressProfileDoctorSlice::class)->slice(app(SpaceDefinitions::class)->get(SpaceId::from('default')));
+  ➜ 186▕     expect($findings)->toHaveCount(1)->and($findings[0]->severity)->toBe('error');
+    187▕ })->with(['64:ff9b::a9fe:a9fe', '64:ff9b:1:a9fe:a9:fe00::', '2002:a9fe:a9fe::']);
+    188▕ 
+    189▕ it('checks profile DNS without disclosing resolved addresses and reports failures', function (array $answers, int $errors): void {
+    190▕     app()->instance(DnsResolver::class, new class($answers) implements DnsResolver
+
+  [33m1   [39m[39;1mtests/Feature/EgressProfileManagementTest.php[39;22m:[39;1m186[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\EgressProfileManagementTest[22m [90m>[39m it doctor denies tran…   
+[39;1m  Failed asserting that actual size 0 matches expected size 1.[39;22m
+
+  at [32mtests/Feature/EgressProfileManagementTest.php[39m:[32m186[39m
+    182▕             return [$this->address];
+    183▕         }
+    184▕     });
+    185▕     [$findings] = app(EgressProfileDoctorSlice::class)->slice(app(SpaceDefinitions::class)->get(SpaceId::from('default')));
+  ➜ 186▕     expect($findings)->toHaveCount(1)->and($findings[0]->severity)->toBe('error');
+    187▕ })->with(['64:ff9b::a9fe:a9fe', '64:ff9b:1:a9fe:a9:fe00::', '2002:a9fe:a9fe::']);
+    188▕ 
+    189▕ it('checks profile DNS without disclosing resolved addresses and reports failures', function (array $answers, int $errors): void {
+    190▕     app()->instance(DnsResolver::class, new class($answers) implements DnsResolver
+
+  [33m1   [39m[39;1mtests/Feature/EgressProfileManagementTest.php[39;22m:[39;1m186[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\EgressProfileManagementTest[22m [90m>[39m it doctor denies tran…   
+[39;1m  Failed asserting that actual size 0 matches expected size 1.[39;22m
+
+  at [32mtests/Feature/EgressProfileManagementTest.php[39m:[32m186[39m
+    182▕             return [$this->address];
+    183▕         }
+    184▕     });
+    185▕     [$findings] = app(EgressProfileDoctorSlice::class)->slice(app(SpaceDefinitions::class)->get(SpaceId::from('default')));
+  ➜ 186▕     expect($findings)->toHaveCount(1)->and($findings[0]->severity)->toBe('error');
+    187▕ })->with(['64:ff9b::a9fe:a9fe', '64:ff9b:1:a9fe:a9:fe00::', '2002:a9fe:a9fe::']);
+    188▕ 
+    189▕ it('checks profile DNS without disclosing resolved addresses and reports failures', function (array $answers, int $errors): void {
+    190▕     app()->instance(DnsResolver::class, new class($answers) implements DnsResolver
+
+  [33m1   [39m[39;1mtests/Feature/EgressProfileManagementTest.php[39;22m:[39;1m186[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\EgressProfileManagementTest[22m [90m>[39m it suppresses redirec…   
+[39;1m  Failed asserting that two strings are identical.
+  [39;22m[31m-'address_denied'[39m[39;1m
+  [39;22m[32m+'transport'[39m[39;1m
+  [39;22m
+
+  at [32mtests/Feature/EgressProfileManagementTest.php[39m:[32m165[39m
+    161▕     Http::fake(['https://hooks.test/*' => Http::response('', 307, ['Location' => $destination])]);
+    162▕     $delivery = profileDelivery(profileEndpoint(['egress_profile' => 'corp']));
+    163▕     (new DeliverWebhook((string) $delivery->getKey()))->handle(app(WebhookDispatcher::class));
+    164▕ 
+  ➜ 165▕     expect($delivery->refresh()->failure_class)->toBe('address_denied')->and($delivery->status)->toBe('suppressed');
+    166▕     Http::assertSentCount(1);
+    167▕ })->with([
+    168▕     'https://169.254.169.254/latest/meta-data', 'https://168.63.129.16/', 'https://metadata.google.internal/',
+    169▕     'https://[64:ff9b::a9fe:a9fe]/', 'https://[64:ff9b:1:a9fe:a9:fe00::]/', 'https://[2002:a9fe:a9fe::]/',
+
+  [33m1   [39m[39;1mtests/Feature/EgressProfileManagementTest.php[39;22m:[39;1m165[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\EgressProfileManagementTest[22m [90m>[39m it suppresses redirec…   
+[39;1m  Failed asserting that two strings are identical.
+  [39;22m[31m-'address_denied'[39m[39;1m
+  [39;22m[32m+'transport'[39m[39;1m
+  [39;22m
+
+  at [32mtests/Feature/EgressProfileManagementTest.php[39m:[32m165[39m
+    161▕     Http::fake(['https://hooks.test/*' => Http::response('', 307, ['Location' => $destination])]);
+    162▕     $delivery = profileDelivery(profileEndpoint(['egress_profile' => 'corp']));
+    163▕     (new DeliverWebhook((string) $delivery->getKey()))->handle(app(WebhookDispatcher::class));
+    164▕ 
+  ➜ 165▕     expect($delivery->refresh()->failure_class)->toBe('address_denied')->and($delivery->status)->toBe('suppressed');
+    166▕     Http::assertSentCount(1);
+    167▕ })->with([
+    168▕     'https://169.254.169.254/latest/meta-data', 'https://168.63.129.16/', 'https://metadata.google.internal/',
+    169▕     'https://[64:ff9b::a9fe:a9fe]/', 'https://[64:ff9b:1:a9fe:a9:fe00::]/', 'https://[2002:a9fe:a9fe::]/',
+
+  [33m1   [39m[39;1mtests/Feature/EgressProfileManagementTest.php[39;22m:[39;1m165[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\EgressProfileManagementTest[22m [90m>[39m it suppresses redirec…   
+[39;1m  Failed asserting that two strings are identical.
+  [39;22m[31m-'address_denied'[39m[39;1m
+  [39;22m[32m+'transport'[39m[39;1m
+  [39;22m
+
+  at [32mtests/Feature/EgressProfileManagementTest.php[39m:[32m165[39m
+    161▕     Http::fake(['https://hooks.test/*' => Http::response('', 307, ['Location' => $destination])]);
+    162▕     $delivery = profileDelivery(profileEndpoint(['egress_profile' => 'corp']));
+    163▕     (new DeliverWebhook((string) $delivery->getKey()))->handle(app(WebhookDispatcher::class));
+    164▕ 
+  ➜ 165▕     expect($delivery->refresh()->failure_class)->toBe('address_denied')->and($delivery->status)->toBe('suppressed');
+    166▕     Http::assertSentCount(1);
+    167▕ })->with([
+    168▕     'https://169.254.169.254/latest/meta-data', 'https://168.63.129.16/', 'https://metadata.google.internal/',
+    169▕     'https://[64:ff9b::a9fe:a9fe]/', 'https://[64:ff9b:1:a9fe:a9:fe00::]/', 'https://[2002:a9fe:a9fe::]/',
+
+  [33m1   [39m[39;1mtests/Feature/EgressProfileManagementTest.php[39;22m:[39;1m165[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\EgressProfileTest[22m [90m>[39m it denies metadata returned by the…   
+[39;1m  Failed asserting that two strings are identical.
+  [39;22m[31m-'address_denied'[39m[39;1m
+  [39;22m[32m+'rebinding_denied'[39m[39;1m
+  [39;22m
+
+  at [32mtests/Unit/EgressProfileTest.php[39m:[32m109[39m
+    105▕             return ++$this->calls === 1 ? ['93.184.216.34'] : [$this->address];
+    106▕         }
+    107▕     };
+    108▕     expect((new WebhookEgress($dns))->inspect('https://hooks.test/hook', new EgressProfile('adversarial', ['0.0.0.0/0'], []))->reason)
+  ➜ 109▕         ->toBe('address_denied');
+    110▕ })->with(['168.63.129.16', '64:ff9b::a9fe:a9fe', '64:ff9b:1:a9fe:a9:fe00::', '2002:a9fe:a9fe::']);
+    111▕
+
+  [33m1   [39m[39;1mtests/Unit/EgressProfileTest.php[39;22m:[39;1m109[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\EgressProfileTest[22m [90m>[39m it denies metadata returned by the…   
+[39;1m  Failed asserting that two strings are identical.
+  [39;22m[31m-'address_denied'[39m[39;1m
+  [39;22m[32m+'rebinding_denied'[39m[39;1m
+  [39;22m
+
+  at [32mtests/Unit/EgressProfileTest.php[39m:[32m109[39m
+    105▕             return ++$this->calls === 1 ? ['93.184.216.34'] : [$this->address];
+    106▕         }
+    107▕     };
+    108▕     expect((new WebhookEgress($dns))->inspect('https://hooks.test/hook', new EgressProfile('adversarial', ['0.0.0.0/0'], []))->reason)
+  ➜ 109▕         ->toBe('address_denied');
+    110▕ })->with(['168.63.129.16', '64:ff9b::a9fe:a9fe', '64:ff9b:1:a9fe:a9:fe00::', '2002:a9fe:a9fe::']);
+    111▕
+
+  [33m1   [39m[39;1mtests/Unit/EgressProfileTest.php[39;22m:[39;1m109[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\EgressProfileTest[22m [90m>[39m it denies metadata returned by the…   
+[39;1m  Failed asserting that two strings are identical.
+  [39;22m[31m-'address_denied'[39m[39;1m
+  [39;22m[32m+'rebinding_denied'[39m[39;1m
+  [39;22m
+
+  at [32mtests/Unit/EgressProfileTest.php[39m:[32m109[39m
+    105▕             return ++$this->calls === 1 ? ['93.184.216.34'] : [$this->address];
+    106▕         }
+    107▕     };
+    108▕     expect((new WebhookEgress($dns))->inspect('https://hooks.test/hook', new EgressProfile('adversarial', ['0.0.0.0/0'], []))->reason)
+  ➜ 109▕         ->toBe('address_denied');
+    110▕ })->with(['168.63.129.16', '64:ff9b::a9fe:a9fe', '64:ff9b:1:a9fe:a9:fe00::', '2002:a9fe:a9fe::']);
+    111▕
+
+  [33m1   [39m[39;1mtests/Unit/EgressProfileTest.php[39;22m:[39;1m109[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\EgressProfileTest[22m [90m>[39m it rejects invalid or unsafe profi…   
+[39;1m  Exception [Chatom\Configuration\Exceptions\InvalidConfigurationException] not thrown.[39;22m
+
+  at [32mtests/Unit/EgressProfileTest.php[39m:[32m73[39m
+     69▕ });
+     70▕ 
+     71▕ it('rejects invalid or unsafe profile configuration during compilation', function (string $name, array $definition): void {
+     72▕     ChatomConfig::set('chatom-webhooks.egress.profiles', [$name => $definition]);
+  ➜  73▕     expect(fn () => app(EgressProfiles::class))->toThrow(InvalidConfigurationException::class);
+     74▕ })->with([
+     75▕     ['public', []], ['Bad Name', []], ['corp', ['allowed_private_cidrs' => ['invalid']]],
+     76▕     ['corp', ['allowed_private_cidrs' => ['10.0.0.0/33']]], ['corp', ['allowed_hosts' => ['*.internal']]],
+     77▕     ['corp', ['allowed_hosts' => ['metadata.google.internal']]],
+
+  [33m1   [39m[39;1mtests/Unit/EgressProfileTest.php[39;22m:[39;1m73[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\EgressProfileTest[22m [90m>[39m it rejects invalid or unsafe profi…   
+[39;1m  Exception [Chatom\Configuration\Exceptions\InvalidConfigurationException] not thrown.[39;22m
+
+  at [32mtests/Unit/EgressProfileTest.php[39m:[32m73[39m
+     69▕ });
+     70▕ 
+     71▕ it('rejects invalid or unsafe profile configuration during compilation', function (string $name, array $definition): void {
+     72▕     ChatomConfig::set('chatom-webhooks.egress.profiles', [$name => $definition]);
+  ➜  73▕     expect(fn () => app(EgressProfiles::class))->toThrow(InvalidConfigurationException::class);
+     74▕ })->with([
+     75▕     ['public', []], ['Bad Name', []], ['corp', ['allowed_private_cidrs' => ['invalid']]],
+     76▕     ['corp', ['allowed_private_cidrs' => ['10.0.0.0/33']]], ['corp', ['allowed_hosts' => ['*.internal']]],
+     77▕     ['corp', ['allowed_hosts' => ['metadata.google.internal']]],
+
+  [33m1   [39m[39;1mtests/Unit/EgressProfileTest.php[39;22m:[39;1m73[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\EgressProfileTest[22m [90m>[39m it rejects invalid or unsafe profi…   
+[39;1m  Exception [Chatom\Configuration\Exceptions\InvalidConfigurationException] not thrown.[39;22m
+
+  at [32mtests/Unit/EgressProfileTest.php[39m:[32m73[39m
+     69▕ });
+     70▕ 
+     71▕ it('rejects invalid or unsafe profile configuration during compilation', function (string $name, array $definition): void {
+     72▕     ChatomConfig::set('chatom-webhooks.egress.profiles', [$name => $definition]);
+  ➜  73▕     expect(fn () => app(EgressProfiles::class))->toThrow(InvalidConfigurationException::class);
+     74▕ })->with([
+     75▕     ['public', []], ['Bad Name', []], ['corp', ['allowed_private_cidrs' => ['invalid']]],
+     76▕     ['corp', ['allowed_private_cidrs' => ['10.0.0.0/33']]], ['corp', ['allowed_hosts' => ['*.internal']]],
+     77▕     ['corp', ['allowed_hosts' => ['metadata.google.internal']]],
+
+  [33m1   [39m[39;1mtests/Unit/EgressProfileTest.php[39;22m:[39;1m73[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\EgressProfileTest[22m [90m>[39m it rejects invalid or unsafe profi…   
+[39;1m  Exception [Chatom\Configuration\Exceptions\InvalidConfigurationException] not thrown.[39;22m
+
+  at [32mtests/Unit/EgressProfileTest.php[39m:[32m73[39m
+     69▕ });
+     70▕ 
+     71▕ it('rejects invalid or unsafe profile configuration during compilation', function (string $name, array $definition): void {
+     72▕     ChatomConfig::set('chatom-webhooks.egress.profiles', [$name => $definition]);
+  ➜  73▕     expect(fn () => app(EgressProfiles::class))->toThrow(InvalidConfigurationException::class);
+     74▕ })->with([
+     75▕     ['public', []], ['Bad Name', []], ['corp', ['allowed_private_cidrs' => ['invalid']]],
+     76▕     ['corp', ['allowed_private_cidrs' => ['10.0.0.0/33']]], ['corp', ['allowed_hosts' => ['*.internal']]],
+     77▕     ['corp', ['allowed_hosts' => ['metadata.google.internal']]],
+
+  [33m1   [39m[39;1mtests/Unit/EgressProfileTest.php[39;22m:[39;1m73[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\EgressProfileTest[22m [90m>[39m it rejects invalid or unsafe profi…   
+[39;1m  Exception [Chatom\Configuration\Exceptions\InvalidConfigurationException] not thrown.[39;22m
+
+  at [32mtests/Unit/EgressProfileTest.php[39m:[32m73[39m
+     69▕ });
+     70▕ 
+     71▕ it('rejects invalid or unsafe profile configuration during compilation', function (string $name, array $definition): void {
+     72▕     ChatomConfig::set('chatom-webhooks.egress.profiles', [$name => $definition]);
+  ➜  73▕     expect(fn () => app(EgressProfiles::class))->toThrow(InvalidConfigurationException::class);
+     74▕ })->with([
+     75▕     ['public', []], ['Bad Name', []], ['corp', ['allowed_private_cidrs' => ['invalid']]],
+     76▕     ['corp', ['allowed_private_cidrs' => ['10.0.0.0/33']]], ['corp', ['allowed_hosts' => ['*.internal']]],
+     77▕     ['corp', ['allowed_hosts' => ['metadata.google.internal']]],
+
+  [33m1   [39m[39;1mtests/Unit/EgressProfileTest.php[39;22m:[39;1m73[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\EgressProfileTest[22m [90m>[39m it rejects invalid or unsafe profi…   
+[39;1m  Exception [Chatom\Configuration\Exceptions\InvalidConfigurationException] not thrown.[39;22m
+
+  at [32mtests/Unit/EgressProfileTest.php[39m:[32m73[39m
+     69▕ });
+     70▕ 
+     71▕ it('rejects invalid or unsafe profile configuration during compilation', function (string $name, array $definition): void {
+     72▕     ChatomConfig::set('chatom-webhooks.egress.profiles', [$name => $definition]);
+  ➜  73▕     expect(fn () => app(EgressProfiles::class))->toThrow(InvalidConfigurationException::class);
+     74▕ })->with([
+     75▕     ['public', []], ['Bad Name', []], ['corp', ['allowed_private_cidrs' => ['invalid']]],
+     76▕     ['corp', ['allowed_private_cidrs' => ['10.0.0.0/33']]], ['corp', ['allowed_hosts' => ['*.internal']]],
+     77▕     ['corp', ['allowed_hosts' => ['metadata.google.internal']]],
+
+  [33m1   [39m[39;1mtests/Unit/EgressProfileTest.php[39;22m:[39;1m73[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\EgressProfileTest[22m [90m>[39m it denies IPv4 translation and tra…   
+[39;1m  Failed asserting that null is identical to 'address_denied'.[39;22m
+
+  at [32mtests/Unit/EgressProfileTest.php[39m:[32m55[39m
+     51▕ })->with(['metadata.google.internal', 'METADATA.GOOGLE.INTERNAL', 'metadata.goog', 'metadata.tencentyun.com', 'instance-data', 'instance-data.ec2.internal']);
+     52▕ 
+     53▕ it('denies IPv4 translation and transition addresses before public or profile allowances', function (string $ip): void {
+     54▕     foreach ([EgressProfile::public(), new EgressProfile('adversarial', ['::/0'], [])] as $profile) {
+  ➜  55▕         expect(profileEgress([$ip])->inspect('https://hooks.test/hook', $profile)->reason)->toBe('address_denied')
+     56▕             ->and(profileEgress([])->inspect('https://['.$ip.']/hook', $profile)->reason)->toBe('address_denied');
+     57▕     }
+     58▕ })->with([
+     59▕     '64:ff9b::a9fe:a9fe', '64:ff9b::a00:1', '64:ff9b::5db8:d822',
+
+  [33m1   [39m[39;1mtests/Unit/EgressProfileTest.php[39;22m:[39;1m55[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\EgressProfileTest[22m [90m>[39m it denies IPv4 translation and tra…   
+[39;1m  Failed asserting that null is identical to 'address_denied'.[39;22m
+
+  at [32mtests/Unit/EgressProfileTest.php[39m:[32m55[39m
+     51▕ })->with(['metadata.google.internal', 'METADATA.GOOGLE.INTERNAL', 'metadata.goog', 'metadata.tencentyun.com', 'instance-data', 'instance-data.ec2.internal']);
+     52▕ 
+     53▕ it('denies IPv4 translation and transition addresses before public or profile allowances', function (string $ip): void {
+     54▕     foreach ([EgressProfile::public(), new EgressProfile('adversarial', ['::/0'], [])] as $profile) {
+  ➜  55▕         expect(profileEgress([$ip])->inspect('https://hooks.test/hook', $profile)->reason)->toBe('address_denied')
+     56▕             ->and(profileEgress([])->inspect('https://['.$ip.']/hook', $profile)->reason)->toBe('address_denied');
+     57▕     }
+     58▕ })->with([
+     59▕     '64:ff9b::a9fe:a9fe', '64:ff9b::a00:1', '64:ff9b::5db8:d822',
+
+  [33m1   [39m[39;1mtests/Unit/EgressProfileTest.php[39;22m:[39;1m55[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\EgressProfileTest[22m [90m>[39m it denies IPv4 translation and tra…   
+[39;1m  Failed asserting that null is identical to 'address_denied'.[39;22m
+
+  at [32mtests/Unit/EgressProfileTest.php[39m:[32m55[39m
+     51▕ })->with(['metadata.google.internal', 'METADATA.GOOGLE.INTERNAL', 'metadata.goog', 'metadata.tencentyun.com', 'instance-data', 'instance-data.ec2.internal']);
+     52▕ 
+     53▕ it('denies IPv4 translation and transition addresses before public or profile allowances', function (string $ip): void {
+     54▕     foreach ([EgressProfile::public(), new EgressProfile('adversarial', ['::/0'], [])] as $profile) {
+  ➜  55▕         expect(profileEgress([$ip])->inspect('https://hooks.test/hook', $profile)->reason)->toBe('address_denied')
+     56▕             ->and(profileEgress([])->inspect('https://['.$ip.']/hook', $profile)->reason)->toBe('address_denied');
+     57▕     }
+     58▕ })->with([
+     59▕     '64:ff9b::a9fe:a9fe', '64:ff9b::a00:1', '64:ff9b::5db8:d822',
+
+  [33m1   [39m[39;1mtests/Unit/EgressProfileTest.php[39;22m:[39;1m55[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\EgressProfileTest[22m [90m>[39m it denies IPv4 translation and tra…   
+[39;1m  Failed asserting that null is identical to 'address_denied'.[39;22m
+
+  at [32mtests/Unit/EgressProfileTest.php[39m:[32m55[39m
+     51▕ })->with(['metadata.google.internal', 'METADATA.GOOGLE.INTERNAL', 'metadata.goog', 'metadata.tencentyun.com', 'instance-data', 'instance-data.ec2.internal']);
+     52▕ 
+     53▕ it('denies IPv4 translation and transition addresses before public or profile allowances', function (string $ip): void {
+     54▕     foreach ([EgressProfile::public(), new EgressProfile('adversarial', ['::/0'], [])] as $profile) {
+  ➜  55▕         expect(profileEgress([$ip])->inspect('https://hooks.test/hook', $profile)->reason)->toBe('address_denied')
+     56▕             ->and(profileEgress([])->inspect('https://['.$ip.']/hook', $profile)->reason)->toBe('address_denied');
+     57▕     }
+     58▕ })->with([
+     59▕     '64:ff9b::a9fe:a9fe', '64:ff9b::a00:1', '64:ff9b::5db8:d822',
+
+  [33m1   [39m[39;1mtests/Unit/EgressProfileTest.php[39;22m:[39;1m55[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\EgressProfileTest[22m [90m>[39m it denies IPv4 translation and tra…   
+[39;1m  Failed asserting that null is identical to 'address_denied'.[39;22m
+
+  at [32mtests/Unit/EgressProfileTest.php[39m:[32m55[39m
+     51▕ })->with(['metadata.google.internal', 'METADATA.GOOGLE.INTERNAL', 'metadata.goog', 'metadata.tencentyun.com', 'instance-data', 'instance-data.ec2.internal']);
+     52▕ 
+     53▕ it('denies IPv4 translation and transition addresses before public or profile allowances', function (string $ip): void {
+     54▕     foreach ([EgressProfile::public(), new EgressProfile('adversarial', ['::/0'], [])] as $profile) {
+  ➜  55▕         expect(profileEgress([$ip])->inspect('https://hooks.test/hook', $profile)->reason)->toBe('address_denied')
+     56▕             ->and(profileEgress([])->inspect('https://['.$ip.']/hook', $profile)->reason)->toBe('address_denied');
+     57▕     }
+     58▕ })->with([
+     59▕     '64:ff9b::a9fe:a9fe', '64:ff9b::a00:1', '64:ff9b::5db8:d822',
+
+  [33m1   [39m[39;1mtests/Unit/EgressProfileTest.php[39;22m:[39;1m55[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\EgressProfileTest[22m [90m>[39m it denies IPv4 translation and tra…   
+[39;1m  Failed asserting that null is identical to 'address_denied'.[39;22m
+
+  at [32mtests/Unit/EgressProfileTest.php[39m:[32m55[39m
+     51▕ })->with(['metadata.google.internal', 'METADATA.GOOGLE.INTERNAL', 'metadata.goog', 'metadata.tencentyun.com', 'instance-data', 'instance-data.ec2.internal']);
+     52▕ 
+     53▕ it('denies IPv4 translation and transition addresses before public or profile allowances', function (string $ip): void {
+     54▕     foreach ([EgressProfile::public(), new EgressProfile('adversarial', ['::/0'], [])] as $profile) {
+  ➜  55▕         expect(profileEgress([$ip])->inspect('https://hooks.test/hook', $profile)->reason)->toBe('address_denied')
+     56▕             ->and(profileEgress([])->inspect('https://['.$ip.']/hook', $profile)->reason)->toBe('address_denied');
+     57▕     }
+     58▕ })->with([
+     59▕     '64:ff9b::a9fe:a9fe', '64:ff9b::a00:1', '64:ff9b::5db8:d822',
+
+  [33m1   [39m[39;1mtests/Unit/EgressProfileTest.php[39;22m:[39;1m55[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\EgressProfileTest[22m [90m>[39m it denies IPv4 translation and tra…   
+[39;1m  Failed asserting that null is identical to 'address_denied'.[39;22m
+
+  at [32mtests/Unit/EgressProfileTest.php[39m:[32m55[39m
+     51▕ })->with(['metadata.google.internal', 'METADATA.GOOGLE.INTERNAL', 'metadata.goog', 'metadata.tencentyun.com', 'instance-data', 'instance-data.ec2.internal']);
+     52▕ 
+     53▕ it('denies IPv4 translation and transition addresses before public or profile allowances', function (string $ip): void {
+     54▕     foreach ([EgressProfile::public(), new EgressProfile('adversarial', ['::/0'], [])] as $profile) {
+  ➜  55▕         expect(profileEgress([$ip])->inspect('https://hooks.test/hook', $profile)->reason)->toBe('address_denied')
+     56▕             ->and(profileEgress([])->inspect('https://['.$ip.']/hook', $profile)->reason)->toBe('address_denied');
+     57▕     }
+     58▕ })->with([
+     59▕     '64:ff9b::a9fe:a9fe', '64:ff9b::a00:1', '64:ff9b::5db8:d822',
+
+  [33m1   [39m[39;1mtests/Unit/EgressProfileTest.php[39;22m:[39;1m55[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\EgressProfileTest[22m [90m>[39m it denies IPv4 translation and tra…   
+[39;1m  Failed asserting that null is identical to 'address_denied'.[39;22m
+
+  at [32mtests/Unit/EgressProfileTest.php[39m:[32m55[39m
+     51▕ })->with(['metadata.google.internal', 'METADATA.GOOGLE.INTERNAL', 'metadata.goog', 'metadata.tencentyun.com', 'instance-data', 'instance-data.ec2.internal']);
+     52▕ 
+     53▕ it('denies IPv4 translation and transition addresses before public or profile allowances', function (string $ip): void {
+     54▕     foreach ([EgressProfile::public(), new EgressProfile('adversarial', ['::/0'], [])] as $profile) {
+  ➜  55▕         expect(profileEgress([$ip])->inspect('https://hooks.test/hook', $profile)->reason)->toBe('address_denied')
+     56▕             ->and(profileEgress([])->inspect('https://['.$ip.']/hook', $profile)->reason)->toBe('address_denied');
+     57▕     }
+     58▕ })->with([
+     59▕     '64:ff9b::a9fe:a9fe', '64:ff9b::a00:1', '64:ff9b::5db8:d822',
+
+  [33m1   [39m[39;1mtests/Unit/EgressProfileTest.php[39;22m:[39;1m55[39;22m
+
+
+  [90mTests:[39m    [31;1m23 failed[39;22m[90m,[39m[39m [39m[32;1m64 passed[39;22m[90m (165 assertions)[39m
+  [90mDuration:[39m [39m1.51s[39m
+  [90mRandom Order Seed:[39m [39m1791047181[39m
+

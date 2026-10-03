@@ -9,11 +9,16 @@ use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Enums\Internal\DeliveryScope;
+use Chatom\Webhooks\Internal\Settings\EgressProfile;
+use Chatom\Webhooks\Internal\Settings\EgressProfiles;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use DateTimeImmutable;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
 
 /**
@@ -27,6 +32,8 @@ final class EndpointAudience
         private readonly WebhookEgress $egress,
         private readonly AuditRecorder $audits,
         private readonly WebhookDeliveryPolicy $policy,
+        private readonly EgressProfiles $profiles,
+        private readonly SpaceTransactions $transactions,
     ) {}
 
     /**
@@ -43,16 +50,14 @@ final class EndpointAudience
         ?string $storageConnection = null,
         ?array $dataAllowlist = null,
         ?array $scopeAllowlist = null,
-        bool $allowPrivateNetwork = false,
     ): WebhookEndpoint {
         $this->assertEvents($events);
         $this->assertSecret($secret);
         $allowlist = $this->assertScope(
             scope: $scope,
             scopeAllowlist: $scopeAllowlist,
-            allowPrivateNetwork: $allowPrivateNetwork,
         );
-        $this->assertUrl(url: $url, allowPrivate: $allowPrivateNetwork && $scope === DeliveryScope::TrustedGlobal);
+        $this->assertUrl(url: $url, profile: EgressProfile::public());
 
         $storageSpace = app(SpaceDefinitions::class)->get(SpaceId::from($space ?? 'default'));
 
@@ -69,7 +74,7 @@ final class EndpointAudience
             'delivery_scope' => $scope->value,
             'scope_allowlist' => $allowlist,
             'allow_cross_scope' => $scope === DeliveryScope::TrustedGlobal,
-            'allow_private_network' => $allowPrivateNetwork && $scope === DeliveryScope::TrustedGlobal,
+            'egress_profile' => null,
         ]);
         $this->auditEndpoint($endpoint, 'created');
 
@@ -89,9 +94,6 @@ final class EndpointAudience
         $scopeAllowlist = array_key_exists('scope_allowlist', $changes)
             ? $changes['scope_allowlist']
             : $endpoint->scope_allowlist;
-        $allowPrivate = array_key_exists('allow_private_network', $changes)
-            ? (bool) $changes['allow_private_network']
-            : (bool) $endpoint->allow_private_network;
 
         if (! is_array($events)) {
             throw new InvalidArgumentException('event_allowlist_required');
@@ -102,11 +104,15 @@ final class EndpointAudience
         $allowlist = $this->assertScope(
             scope: $scope,
             scopeAllowlist: is_array($scopeAllowlist) ? $scopeAllowlist : null,
-            allowPrivateNetwork: $allowPrivate,
         );
+
+        if ($this->profile($endpoint->egress_profile)->name !== 'public' && $scope !== DeliveryScope::TrustedGlobal) {
+            throw new InvalidArgumentException('private_egress_requires_trusted_global');
+        }
+
         $this->assertUrl(
             url: $url,
-            allowPrivate: $allowPrivate && $scope === DeliveryScope::TrustedGlobal,
+            profile: $this->profile($endpoint->egress_profile),
         );
 
         $endpoint->forceFill([
@@ -118,7 +124,6 @@ final class EndpointAudience
             'delivery_scope' => $scope->value,
             'scope_allowlist' => $allowlist,
             'allow_cross_scope' => $scope === DeliveryScope::TrustedGlobal,
-            'allow_private_network' => $allowPrivate && $scope === DeliveryScope::TrustedGlobal,
             'storage_connection' => array_key_exists('storage_connection', $changes)
                 ? $changes['storage_connection']
                 : $endpoint->storage_connection,
@@ -130,6 +135,56 @@ final class EndpointAudience
         $this->auditEndpoint($updated, 'rescope');
 
         return $updated;
+    }
+
+    public function assignEgressProfile(WebhookEndpoint $endpoint, ?string $profile, ActorRef $by, bool $operator = false): WebhookEndpoint
+    {
+        $space = $this->storageSpace($endpoint);
+
+        return $this->transactions->run($space, function () use ($endpoint, $profile, $by, $operator): WebhookEndpoint {
+            /** @var WebhookEndpoint $current */
+            $current = $endpoint->newQuery()->lockForUpdate()->findOrFail($endpoint->getKey());
+
+            if (! $operator && ! Gate::allows('chatom.webhooks.manage-egress', [$current, $profile])) {
+                throw new AuthorizationException('egress_profile_assignment_denied');
+            }
+
+            $resolved = $this->profile($profile);
+
+            if ($resolved->name !== 'public' && ((string) $current->delivery_scope !== DeliveryScope::TrustedGlobal->value
+                || $this->gate->finiteAllowlist($current->scope_allowlist) === [])) {
+                throw new InvalidArgumentException('private_egress_requires_trusted_global');
+            }
+
+            $from = $current->egress_profile;
+            $current->forceFill(['egress_profile' => $profile, 'revision' => ((int) $current->revision) + 1])->save();
+            $this->audits->record(new AuditRecord(
+                action: AuditAction::Endpoint,
+                actor: $by,
+                target: ['endpoint_id' => (string) $current->getKey(), 'from' => $from, 'to' => $profile],
+                outcome: 'egress_profile_changed',
+                occurredAt: new DateTimeImmutable,
+            ));
+
+            return $endpoint->refresh();
+        });
+    }
+
+    private function profile(?string $name): EgressProfile
+    {
+        return $this->profiles->profile($name) ?? throw new InvalidArgumentException('egress_profile_unknown');
+    }
+
+    private function storageSpace(WebhookEndpoint $endpoint): SpaceId
+    {
+        foreach (app(SpaceDefinitions::class)->all() as $space) {
+            if ($space->connectionName() === $endpoint->getConnection()->getName()
+                && $space->table('webhook_endpoints') === $endpoint->getTable()) {
+                return $space->spaceId();
+            }
+        }
+
+        throw new InvalidArgumentException('egress_profile_storage_unknown');
     }
 
     public function disable(WebhookEndpoint $endpoint): WebhookEndpoint
@@ -211,13 +266,9 @@ final class EndpointAudience
      * @param  list<string>|null  $scopeAllowlist
      * @return list<string>|null
      */
-    private function assertScope(DeliveryScope $scope, ?array $scopeAllowlist, bool $allowPrivateNetwork): ?array
+    private function assertScope(DeliveryScope $scope, ?array $scopeAllowlist): ?array
     {
         if ($scope !== DeliveryScope::TrustedGlobal) {
-            if ($allowPrivateNetwork) {
-                throw new InvalidArgumentException('private_network_requires_trusted_global');
-            }
-
             return null;
         }
 
@@ -230,9 +281,9 @@ final class EndpointAudience
         return $finite;
     }
 
-    private function assertUrl(string $url, bool $allowPrivate): void
+    private function assertUrl(string $url, EgressProfile $profile): void
     {
-        $decision = $this->egress->inspect(url: $url, allowPrivate: $allowPrivate);
+        $decision = $this->egress->inspect(url: $url, profile: $profile);
 
         if (! $decision->allowed) {
             throw new InvalidArgumentException((string) $decision->reason);

@@ -47,7 +47,8 @@
                 ],
                 "commands": [
                     "chatom:relay",
-                    "chatom:redrive"
+                    "chatom:redrive",
+                    "chatom:webhooks:egress-profile"
                 ]
             }
         }

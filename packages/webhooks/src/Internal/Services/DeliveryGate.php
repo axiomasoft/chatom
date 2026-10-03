@@ -6,6 +6,7 @@ namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Webhooks\Enums\Internal\DeliveryScope;
 use Chatom\Webhooks\Enums\Internal\SuppressionReason;
+use Chatom\Webhooks\Internal\Settings\EgressProfiles;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 
@@ -17,6 +18,7 @@ final class DeliveryGate
 {
     public function __construct(
         private readonly WebhookEgress $egress,
+        private readonly EgressProfiles $policy,
     ) {}
 
     public function denial(WebhookDelivery $delivery, WebhookEndpoint $endpoint): ?string
@@ -80,12 +82,19 @@ final class DeliveryGate
         return array_values(array_unique($ids));
     }
 
-    public function egress(WebhookEndpoint $endpoint): EgressDecision
+    public function egress(WebhookEndpoint $endpoint, ?string $url = null): EgressDecision
     {
-        $trusted = (string) ($endpoint->delivery_scope ?? '') === DeliveryScope::TrustedGlobal->value
-            && (bool) $endpoint->allow_private_network
-            && $this->finiteAllowlist($endpoint->scope_allowlist) !== [];
+        $profile = $this->policy->profile($endpoint->egress_profile);
 
-        return $this->egress->inspect(url: (string) $endpoint->url, allowPrivate: $trusted);
+        if ($profile === null) {
+            return EgressDecision::deny(SuppressionReason::EgressProfileUnknown->value);
+        }
+
+        if ($profile->name !== 'public' && ((string) $endpoint->delivery_scope !== DeliveryScope::TrustedGlobal->value
+            || $this->finiteAllowlist($endpoint->scope_allowlist) === [])) {
+            return EgressDecision::deny(SuppressionReason::ScopeDenied->value);
+        }
+
+        return $this->egress->inspect(url: $url ?? (string) $endpoint->url, profile: $profile);
     }
 }

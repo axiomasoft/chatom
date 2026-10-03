@@ -9,11 +9,14 @@ use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Webhooks\Enums\Internal\SuppressionReason;
+use Chatom\Webhooks\Internal\Console\EgressProfileCommand;
 use Chatom\Webhooks\Internal\Console\RedriveCommand;
 use Chatom\Webhooks\Internal\Console\RelayCommand;
 use Chatom\Webhooks\Internal\Schema\WebhooksSchemaComponent;
+use Chatom\Webhooks\Internal\Sections\EgressProfilesSection;
 use Chatom\Webhooks\Internal\Sections\WebhooksSection;
 use Chatom\Webhooks\Internal\Sections\WebhookStorageSection;
+use Chatom\Webhooks\Internal\Services\EgressProfileDoctorSlice;
 use Chatom\Webhooks\Internal\Services\WebhookFanout;
 use Chatom\Webhooks\Legacy\Internal\WebhookBacklogDoctorSlice;
 use Chatom\Webhooks\Legacy\Internal\WebhookDeliveryPruner;
@@ -26,7 +29,7 @@ final class WebhooksPlugin implements Plugin
 {
     public const string ID = 'chatom.webhooks';
 
-    public const array CONFIG_SECTIONS = [WebhooksSection::class, WebhookStorageSection::class];
+    public const array CONFIG_SECTIONS = [WebhooksSection::class, WebhookStorageSection::class, EgressProfilesSection::class];
 
     public function manifest(): PluginManifest
     {
@@ -45,7 +48,8 @@ final class WebhooksPlugin implements Plugin
             ->pruner(WebhookDeliveryPruner::class)
             ->healthCheck(WebhookBacklogDoctorSlice::class)
             ->healthCheck(WebhookWorkerDoctorSlice::class)
+            ->healthCheck(EgressProfileDoctorSlice::class)
             ->telemetryLabels('failure_class', ...array_column(SuppressionReason::cases(), 'value'))
-            ->commands(RelayCommand::class, RedriveCommand::class);
+            ->commands(RelayCommand::class, RedriveCommand::class, EgressProfileCommand::class);
     }
 }

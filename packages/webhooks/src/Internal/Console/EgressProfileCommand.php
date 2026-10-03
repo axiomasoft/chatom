@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Webhooks\Internal\Console;
+
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
+use Chatom\Webhooks\Internal\Services\EndpointAudience;
+use Chatom\Webhooks\Internal\Services\WebhookStorage;
+use Chatom\Webhooks\Internal\Settings\EgressProfiles;
+use Illuminate\Console\Command;
+use InvalidArgumentException;
+
+/** Operator authority, with the same revision and audit operation as the Gate path. */
+final class EgressProfileCommand extends Command
+{
+    protected $signature = 'chatom:webhooks:egress-profile
+        {endpoint : Endpoint identifier in the selected space}
+        {profile? : Configured profile name, or public}
+        {--clear : Restore the implicit public profile}
+        {--space=default : Space owning the endpoint ledger}';
+
+    protected $description = 'Assign or clear an audited webhook egress profile';
+
+    public function handle(EndpointAudience $audience, EgressProfiles $policy, SpaceDefinitions $spaces): int
+    {
+        $name = $this->argument('profile');
+
+        if (($this->option('clear') && $name !== null) || (! $this->option('clear') && $name === null)) {
+            $this->error('Specify one profile or --clear.');
+
+            return self::FAILURE;
+        }
+
+        $profile = $this->option('clear') ? null : (string) $name;
+
+        if ($policy->profile($profile) === null) {
+            $this->error('egress_profile_unknown');
+
+            return self::FAILURE;
+        }
+
+        $space = $spaces->get(SpaceId::from((string) $this->option('space')));
+        $endpoint = WebhookStorage::endpoint($space)->newQuery()->find($this->argument('endpoint'));
+
+        if ($endpoint === null) {
+            $this->error('endpoint_not_found');
+
+            return self::FAILURE;
+        }
+
+        try {
+            $audience->assignEgressProfile($endpoint, $profile, ActorRef::of('system', 'cli'), operator: true);
+        } catch (InvalidArgumentException $e) {
+            $this->error($e->getMessage());
+
+            return self::FAILURE;
+        }
+
+        $this->info('egress_profile_changed');
+
+        return self::SUCCESS;
+    }
+}

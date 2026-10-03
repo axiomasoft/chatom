@@ -1,13 +1,34 @@
 # Upgrading
 
+## Webhook private egress profiles (1.0 RC)
+
+Webhook egress denies the complete NAT64 prefixes `64:ff9b::/96` and
+`64:ff9b:1::/48`, and the 6to4 prefix `2002::/16`, even when the embedded IPv4
+is public. These translation prefixes cannot be granted by a profile; use direct
+IPv4 or native IPv6 destinations.
+
+The V2 webhook schema step adds nullable `egress_profile` and drops
+`allow_private_network`. Existing private-network grants are discarded: every endpoint
+becomes public-only until a configured profile is assigned. V1 steps remain unchanged.
+Run `chatom:schema:sync` and forward migrations for every space after updating.
+Rollback restores a false boolean on every endpoint; it does not restore prior grants.
+
+Define `chatom-webhooks.egress.profiles` with explicit private CIDRs and optional exact
+hosts, retain `trusted_global` plus a finite scope allowlist on the endpoint, then run
+`php artisan chatom:webhooks:egress-profile ENDPOINT_ID PROFILE --space=default`.
+Use `--clear` to return to public-only. Each assignment is audited and increments the
+destination revision, suppressing deliveries queued under the old revision. The removed
+`allowPrivateNetwork` argument and `allow_private_network` update key no longer grant
+private egress. See [Private egress profiles](docs/realtime/webhooks.md#private-egress-profiles).
+
 ## 1.0 schema baseline V1 (from any 0.x install)
 
 The 1.0 line replaces every earlier migration with the schema baseline V1. There is
 no in-place upgrade from `0.1.0` or `0.5.0` databases.
 
 1. Install 1.0 into a new database. The previous migration files are gone: core ships
-   ten default-space files, attachments one, webhooks two and poll two, all named
-   `2026_10_01_*_chatom_default_*`. Forum and every non-default space get their thin
+   ten default-space files, attachments one, webhooks three and poll two, all named
+   `<timestamp>_chatom_default_*`. Forum and every non-default space get their thin
    migrations from `php artisan chatom:schema:sync`.
 2. Run `php artisan chatom:install` (or `chatom:schema:sync` followed by `migrate`).
    `chatom:schema:status` lists the steps per space; `chatom:schema:doctor` checks the

@@ -1,0 +1,122 @@
+{
+  "composer_check": {
+    "command": "PHP 8.4.1 composer check",
+    "exit_code": 0,
+    "log": "checks/translation-composer-check.log",
+    "tests": {
+      "passed": 1065,
+      "skipped": 37,
+      "assertions": 5191
+    },
+    "database": "isolated SQLite :memory:"
+  },
+  "api_manifest": {
+    "command": "PHP 8.4.1 composer test:api-manifest",
+    "exit_code": 0,
+    "log": "checks/translation-api-manifest.log",
+    "tests": {
+      "passed": 3,
+      "assertions": 23
+    }
+  },
+  "package_sqlite": {
+    "command": "cd packages/webhooks && composer test",
+    "exit_code": 0,
+    "log": "checks/translation-package.log",
+    "tests": {
+      "passed": 174,
+      "skipped": 2,
+      "assertions": 588
+    }
+  },
+  "package_postgres_before_delta": {
+    "exit_code": 0,
+    "log": "checks/webhooks-postgres.log",
+    "tests": {
+      "passed": 152,
+      "assertions": 535
+    },
+    "database": "owned disposable PostgreSQL 17"
+  },
+  "postgres_affected_delta": {
+    "exit_code": 0,
+    "log": "checks/translation-postgres.log",
+    "tests": {
+      "passed": 104,
+      "assertions": 257
+    },
+    "database": "new owned disposable PostgreSQL 17; removed after tests"
+  },
+  "current_schema_golden": {
+    "exit_code": 0,
+    "log": "checks/schema-golden.log",
+    "tests": {
+      "passed": 1
+    },
+    "database": "owned disposable PostgreSQL 17"
+  },
+  "integration_repair": {
+    "exit_code": 0,
+    "log": "checks/integration-repair.log",
+    "tests": {
+      "passed": 28,
+      "assertions": 163
+    }
+  },
+  "negative_control": {
+    "expected_exit_code": 1,
+    "observed_exit_code": 1,
+    "log": "checks/translation-negative-control.log",
+    "failing_tests": 37,
+    "method": "Process-local byte copy of WebhookEgress without hostname/address always-deny checks, loaded by a prepended autoloader; production source untouched."
+  },
+  "legacy_flag_scan": {
+    "exit_code": 0,
+    "log": "checks/translation-legacy-flag-scan.log",
+    "permitted_occurrences": [
+      "immutable V1 step",
+      "V2 up/down",
+      "migration fail-closed proof"
+    ],
+    "runtime_occurrences": 0
+  },
+  "affected_lint": {
+    "exit_code": 0,
+    "log": "checks/affected-lint-final.log"
+  },
+  "plan_lint_before_close": {
+    "exit_code": 0,
+    "log": "checks/plan-lint-before-close.log"
+  },
+  "exploratory_postgres_full_check": {
+    "exit_code": 2,
+    "log": "checks/composer-check.log",
+    "status": "failed; not acceptance evidence",
+    "reason": "After schema golden generation, migrate:fresh leaves the existing forum trigger function and repeat CREATE FUNCTION fails. Separate canonical SQLite full check is green."
+  },
+  "review": {
+    "model": "grok-4.7",
+    "effort": "high",
+    "status": "GREEN after the round-1 finding was repaired",
+    "packet_sha256": "0c3fda27d9e416be1eaf534ac042067cd0e370b3aa291c5354e9dbf3e59fd6ba",
+    "session_id": "01a102a5-7b3d-7ae2-9ea5-e9fe17233211",
+    "finding": "Known NAT64/6to4 embedded IPv4 bypass",
+    "repair_packet_sha256": "a2e41474b8baa79168593833dd738a3cf525099d006569e4b31a286e9c9ea4ea",
+    "final_session_id": "01a102bd-a717-7f13-a51b-15e9fe93dcc1",
+    "actual_model": "grok-4.7-build",
+    "round_1_log": "grok-review-round1.json",
+    "round_2_log": "grok-review-round2.json",
+    "final_verdict": "GREEN",
+    "coverage": "supplied critical implementation in round 1; focused NAT64/6to4 repair in round 2; tests executed by implementer",
+    "raw_response_sha256": {
+      "round1": "8aa2fbb1652170a69f3bc7607da84aefc838dc20809e29e2a659390abd5e5044",
+      "round2": "2b47ed0d45ffca76eabca19d19b111cf669df3e0db0dd2844889e77c1bd4622c"
+    }
+  },
+  "regression_before_repair": {
+    "exit_code": 1,
+    "failed": 23,
+    "passed": 64,
+    "log": "checks/translation-before-fix.log"
+  }
+}

@@ -378,12 +378,12 @@ Primary key: `id`.
 | `delivery_scope` | string(24) | no | `storage` |
 | `scope_allowlist` | json | yes | — |
 | `allow_cross_scope` | boolean | no | `false` |
-| `allow_private_network` | boolean | no | `false` |
 | `revoked_at` | dateTime | yes | — |
 | `last_triggered_at` | dateTime | yes | — |
 | `failure_count` | bigInteger unsigned | no | `0` |
 | `created_at` | dateTime | yes | — |
 | `updated_at` | dateTime | yes | — |
+| `egress_profile` | string(64) | yes | — |
 
 Primary key: `id`.
 

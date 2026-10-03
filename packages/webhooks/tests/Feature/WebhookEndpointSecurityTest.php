@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Enums\Internal\DeliveryScope;
@@ -177,18 +178,21 @@ it('suppresses a redirect past the configured hop limit', function (): void {
         ->and($delivery->failure_class)->toBe('redirect_limit');
 });
 
-it('allows a trusted-global endpoint onto a private address', function (): void {
+it('allows a trusted-global endpoint onto a private address only after profile assignment', function (): void {
+    ChatomConfig::set('chatom-webhooks.egress.profiles', ['corp' => ['allowed_private_cidrs' => ['10.0.0.0/24'], 'allowed_hosts' => ['hooks.internal']]]);
     securityDns(['hooks.internal' => ['10.0.0.8']]);
     Http::fake(['https://hooks.internal/*' => Http::response('', 200)]);
 
     $endpoint = app(EndpointAudience::class)->create(
-        url: 'https://hooks.internal/receive',
+        url: 'https://hooks.test/receive',
         events: ['message.created'],
         secret: 'topsecret',
         scope: DeliveryScope::TrustedGlobal,
         scopeAllowlist: ['default'],
-        allowPrivateNetwork: true,
     );
+    $audience = app(EndpointAudience::class);
+    $audience->assignEgressProfile($endpoint, 'corp', ActorRef::of('system', 'cli'), operator: true);
+    $audience->update($endpoint, ['url' => 'https://hooks.internal/receive']);
     $delivery = securityDelivery($endpoint);
 
     securityDeliver($delivery);

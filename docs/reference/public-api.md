@@ -4826,7 +4826,7 @@ Implements `Chatom\Plugins\Contracts\Plugin`.
 
 Constants:
 
-- `const CONFIG_SECTIONS = ['Chatom\Webhooks\Internal\Sections\WebhooksSection', 'Chatom\Webhooks\Internal\Sections\WebhookStorageSection']`
+- `const CONFIG_SECTIONS = ['Chatom\Webhooks\Internal\Sections\WebhooksSection', 'Chatom\Webhooks\Internal\Sections\WebhookStorageSection', 'Chatom\Webhooks\Internal\Sections\EgressProfilesSection']`
 - `const ID = 'chatom.webhooks'`
 
 Methods:
@@ -4842,7 +4842,7 @@ Extends `Illuminate\Support\ServiceProvider`.
 
 Constants:
 
-- `const CONFIG_SECTIONS = ['Chatom\Webhooks\Internal\Sections\WebhooksSection', 'Chatom\Webhooks\Internal\Sections\WebhookStorageSection']`
+- `const CONFIG_SECTIONS = ['Chatom\Webhooks\Internal\Sections\WebhooksSection', 'Chatom\Webhooks\Internal\Sections\WebhookStorageSection', 'Chatom\Webhooks\Internal\Sections\EgressProfilesSection']`
 
 Methods:
 

@@ -1,0 +1,464 @@
+{
+  "schema_version": "task-contract/v1",
+  "contract_id": "2026.09.27-№1-chatom-rc1-p09-1",
+  "version": {
+    "revision": 1,
+    "content_hash": "63e44efba30049a20b2da1b16588ac63808937d3547ed7d3fcf1fdc4b1c2d66e",
+    "supersedes": null
+  },
+  "goal": {
+    "outcome": "Булев `allow_private_network` исчезает: приватный egress возможен только через именованный config-профиль\n(`allowed_private_cidrs`/`allowed_hosts`), назначаемый endpoint привилегированным путём (Gate ability\n`chatom.webhooks.manage-egress` или операторская команда) с audit-записью; cloud metadata и link-local запрещены всегда,\nна каждой доставке и каждом redirect hop; doctor проверяет DNS-резолюцию хостов профилей.",
+    "non_goals": [
+      "публичный endpoint-management API",
+      "отдельный egress worker/network policy",
+      "UI warning (headless)",
+      "fuzz (P09.5)",
+      "секреты (P09.2)."
+    ]
+  },
+  "must": [
+    {
+      "id": "M1",
+      "requirement": "- Config `chatom-webhooks.egress.profiles` (секция в `WebhooksSection`/`WebhookDeliveryPolicy` или новый `EgressProfiles` settings):\n  `<name> => ['allowed_private_cidrs' => list<string>, 'allowed_hosts' => list<string>]`",
+      "source_ref": "phases/P09.md:12"
+    },
+    {
+      "id": "M2",
+      "requirement": "имя `^[a-z0-9][a-z0-9_-]{0,63}$`",
+      "source_ref": "phases/P09.md:12"
+    },
+    {
+      "id": "M3",
+      "requirement": "`public` зарезервировано.\n  Компиляция конфигурации отклоняет: невалидный CIDR, CIDR, пересекающий always-deny набор, wildcard host, переопределение `public`.\n- `WebhookEgress::inspect(string $url, EgressProfile $profile)` вместо `bool $allowPrivate`: порядок — parse → always-deny (адрес и host)\n  → публичный адрес разрешён → приватный адрес разрешён только если входит в CIDR профиля **и** host входит в `allowed_hosts`, если список непуст.\n  Always-deny набор — D15 §2 (константы с URL вендорской документации в комментарии). IPv4-mapped/compat IPv6 нормализуются до проверки.\n  По подтверждённому finding Grok (D18), known NAT64/6to4 диапазоны `64:ff9b::/96`, `64:ff9b:1::/48`, `2002::/16` запрещены целиком до любых разрешений, в том числе для публичного embedded IPv4.\n- Schema step (новый файл в `packages/webhooks/src/Internal/Schema/Steps/V2/`, регистрация в `WebhooksSchemaComponent::steps()`\n  и default-space migration в `packages/webhooks/database/migrations/`): add `egress_profile` nullable string(64), drop `allow_private_network`",
+      "source_ref": "phases/P09.md:12"
+    },
+    {
+      "id": "M4",
+      "requirement": "`down()` обратим (bool default false, без восстановления данных). Обновить golden schema и `docs/reference/data-model.md` генераторами.\n- `WebhookEndpoint`: `egress_profile` в fillable/casts/phpdoc",
+      "source_ref": "phases/P09.md:12"
+    },
+    {
+      "id": "M5",
+      "requirement": "убрать `allow_private_network`.\n- `DeliveryGate::egress()` и redirect-цикл `DeliverWebhook` используют профиль endpoint",
+      "source_ref": "phases/P09.md:12"
+    },
+    {
+      "id": "M6",
+      "requirement": "неизвестный в конфиге профиль → delivery\n  suppressed с новым `SuppressionReason::EgressProfileUnknown`",
+      "source_ref": "phases/P09.md:12"
+    },
+    {
+      "id": "M7",
+      "requirement": "не-`public` профиль без `trusted_global` + finite allowlist → suppressed.\n- `EndpointAudience`: удалить параметр `allowPrivateNetwork` и ключ `allow_private_network` из `create/update`",
+      "source_ref": "phases/P09.md:12"
+    },
+    {
+      "id": "M8",
+      "requirement": "добавить\n  `assignEgressProfile(WebhookEndpoint $endpoint, ?string $profile, ActorRef $by, bool $operator = false): WebhookEndpoint` —\n  без `$operator` проверяет `Gate::allows('chatom.webhooks.manage-egress', [$endpoint, $profile])`, иначе `AuthorizationException`",
+      "source_ref": "phases/P09.md:12"
+    },
+    {
+      "id": "M9",
+      "requirement": "bump `revision`",
+      "source_ref": "phases/P09.md:12"
+    },
+    {
+      "id": "M10",
+      "requirement": "audit `AuditAction::Endpoint`, outcome `egress_profile_changed`, target `{endpoint_id, from, to}`, actor `$by`.\n- Команда `chatom:webhooks:egress-profile {endpoint} {profile?} {--clear} {--space=default}` (регистрация через `WebhooksPlugin`),\n  actor `ActorRef::of('system', 'cli')`, `$operator = true`",
+      "source_ref": "phases/P09.md:12"
+    },
+    {
+      "id": "M11",
+      "requirement": "неизвестный профиль → exit 1 без записи.\n- Health check `EgressProfileDoctorSlice` (`->healthCheck()` в `WebhooksPlugin`): для каждого `allowed_hosts` — резолюция через `DnsResolver`",
+      "source_ref": "phases/P09.md:12"
+    },
+    {
+      "id": "M12",
+      "requirement": "адрес вне CIDR профиля или в always-deny → fail",
+      "source_ref": "phases/P09.md:12"
+    },
+    {
+      "id": "M13",
+      "requirement": "без профилей → ok.\n- Docs: `docs/realtime/webhooks.md` раздел «Private egress profiles»",
+      "source_ref": "phases/P09.md:12"
+    },
+    {
+      "id": "M14",
+      "requirement": "`UPGRADING.md` — удаление флага (fail-closed), назначение профиля командой.",
+      "source_ref": "phases/P09.md:12"
+    }
+  ],
+  "never": [
+    {
+      "id": "N1",
+      "prohibition": "публичный endpoint-management API",
+      "source_ref": "phases/P09.md:36"
+    },
+    {
+      "id": "N2",
+      "prohibition": "отдельный egress worker/network policy",
+      "source_ref": "phases/P09.md:36"
+    },
+    {
+      "id": "N3",
+      "prohibition": "UI warning (headless)",
+      "source_ref": "phases/P09.md:36"
+    },
+    {
+      "id": "N4",
+      "prohibition": "fuzz (P09.5)",
+      "source_ref": "phases/P09.md:36"
+    },
+    {
+      "id": "N5",
+      "prohibition": "секреты (P09.2).",
+      "source_ref": "phases/P09.md:36"
+    }
+  ],
+  "done": {
+    "public_acceptance": [
+      {
+        "id": "A1",
+        "predicate": "профильный egress, always-deny набор, schema step, `assignEgressProfile` + команда + audit, doctor slice, docs и UPGRADING.",
+        "scope": "public",
+        "check": "- `(cd packages/webhooks && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test)` → passed, включая новые тесты:\n  профиль `corp` с `10.20.0.0/16` разрешает `10.20.1.5` и отклоняет `10.21.0.1`; `169.254.169.254`, `fd00:ec2::254`, `100.100.100.200`,\n  `168.63.129.16`, `fd20:ce::254`, `::ffff:169.254.169.254`, `metadata.google.internal` и `metadata.tencentyun.com` отклоняются в профиле, чей CIDR их покрывает (конфиг с таким CIDR —\n  ошибка компиляции); redirect с публичного на metadata → suppressed; неизвестный профиль → `egress_profile_unknown`;\n  `assignEgressProfile` без ability → `AuthorizationException`, endpoint и audit не изменены; с ability → revision+1 и одна audit-запись\n  `egress_profile_changed`; команда `--clear` → `null` + audit actor `system:cli`; doctor slice fail при host вне CIDR.",
+        "evidence_ref": "E14"
+      },
+      {
+        "id": "A2",
+        "predicate": "профильный egress, always-deny набор, schema step, `assignEgressProfile` + команда + audit, doctor slice, docs и UPGRADING.",
+        "scope": "public",
+        "check": "- Негативный контроль: временно удалить always-deny проверку → metadata-тесты краснеют (записать в Completion Notes).",
+        "evidence_ref": "E15"
+      },
+      {
+        "id": "A3",
+        "predicate": "профильный egress, always-deny набор, schema step, `assignEgressProfile` + команда + audit, doctor slice, docs и UPGRADING.",
+        "scope": "public",
+        "check": "- `PHP84 composer check` → exit 0; `PHP84 composer test` → passed; `PHP84 composer test:api-manifest` → passed.",
+        "evidence_ref": "E16"
+      },
+      {
+        "id": "A4",
+        "predicate": "профильный egress, always-deny набор, schema step, `assignEgressProfile` + команда + audit, doctor slice, docs и UPGRADING.",
+        "scope": "public",
+        "check": "- `rg -n \"allow_private_network|allowPrivateNetwork\" packages/webhooks/src packages/webhooks/tests` → только неизменяемый V1 step, V2 up/down и migration-proof тест; ни один runtime-путь не читает и не принимает старый флаг (D18).",
+        "evidence_ref": "E17"
+      }
+    ]
+  },
+  "authority": {
+    "class": "routine",
+    "granted": true,
+    "granted_by": "phases/P09/P09.1.md:P09.1",
+    "auto_allowed": [
+      "write the item's declared Files",
+      "run the item's Validation",
+      "close the item with the two-commit topology"
+    ],
+    "stop_boundaries": [
+      "tag/push/release",
+      "fleet rollout",
+      "consumer repositories",
+      "FOREMAN outward parts"
+    ],
+    "loop_budget": {
+      "audit_rounds_max": 2,
+      "same_finding_max": 2
+    },
+    "observed_rounds": 0,
+    "audit_cap_remediation": false
+  },
+  "next": {
+    "form": "run-items",
+    "carrier": "task:plan-run 2026.09.27-№1-CHATOM-RC1 P09.1",
+    "context": "continue-root",
+    "origin": "approved-goal",
+    "changed_by": null
+  },
+  "route": {
+    "required": {
+      "model_class": "implementation",
+      "effort": "xhigh"
+    },
+    "actual": {
+      "model_class": "frontier",
+      "effort": "xhigh"
+    },
+    "capabilities": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "path": "decisions/D15-p09-security-design.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E2",
+      "path": "artifacts/P09-design-rag/pplx-01-metadata-and-gitleaks.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E3",
+      "path": "audits/2026-09-25-audit.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E4",
+      "path": "phases/P09/P09.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E5",
+      "path": "phases/P08/P08.closed.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E6",
+      "path": "decisions/D15-p09-security-design.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E7",
+      "path": "packages/webhooks/src/Internal/Services/WebhookEgress.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E8",
+      "path": "packages/webhooks/src/Internal/Services/EndpointAudience.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E9",
+      "path": "packages/webhooks/src/Internal/Services/DeliveryGate.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E10",
+      "path": "packages/webhooks/src/Internal/Jobs/DeliverWebhook.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E11",
+      "path": "packages/webhooks/tests/Feature/WebhookEndpointSecurityTest.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E12",
+      "path": "packages/webhooks/src/Internal/Schema/WebhooksSchemaComponent.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E13",
+      "path": "decisions/D12-p08-8-external-schema-sync.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E14",
+      "path": "- `(cd packages/webhooks && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test)` → passed, включая новые тесты:\n  профиль `corp` с `10.20.0.0/16` разрешает `10.20.1.5` и отклоняет `10.21.0.1`; `169.254.169.254`, `fd00:ec2::254`, `100.100.100.200`,\n  `168.63.129.16`, `fd20:ce::254`, `::ffff:169.254.169.254`, `metadata.google.internal` и `metadata.tencentyun.com` отклоняются в профиле, чей CIDR их покрывает (конфиг с таким CIDR —\n  ошибка компиляции); redirect с публичного на metadata → suppressed; неизвестный профиль → `egress_profile_unknown`;\n  `assignEgressProfile` без ability → `AuthorizationException`, endpoint и audit не изменены; с ability → revision+1 и одна audit-запись\n  `egress_profile_changed`; команда `--clear` → `null` + audit actor `system:cli`; doctor slice fail при host вне CIDR.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E15",
+      "path": "- Негативный контроль: временно удалить always-deny проверку → metadata-тесты краснеют (записать в Completion Notes).",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E16",
+      "path": "- `PHP84 composer check` → exit 0; `PHP84 composer test` → passed; `PHP84 composer test:api-manifest` → passed.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E17",
+      "path": "- `rg -n \"allow_private_network|allowPrivateNetwork\" packages/webhooks/src packages/webhooks/tests` → только неизменяемый V1 step, V2 up/down и migration-proof тест; ни один runtime-путь не читает и не принимает старый флаг (D18).",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    }
+  ],
+  "portability": {
+    "tier": "committed-bundle",
+    "execution_inputs": [
+      {
+        "path": "decisions/D15-p09-security-design.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "decisions/D15-p09-security-design.md",
+        "normalized": "decisions/D15-p09-security-design.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "artifacts/P09-design-rag/pplx-01-metadata-and-gitleaks.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "artifacts/P09-design-rag/pplx-01-metadata-and-gitleaks.md",
+        "normalized": "artifacts/P09-design-rag/pplx-01-metadata-and-gitleaks.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "audits/2026-09-25-audit.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "audits/2026-09-25-audit.md",
+        "normalized": "audits/2026-09-25-audit.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "phases/P09/P09.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "phases/P09/P09.md",
+        "normalized": "phases/P09/P09.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "phases/P08/P08.closed.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "phases/P08/P08.closed.md",
+        "normalized": "phases/P08/P08.closed.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "decisions/D15-p09-security-design.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "decisions/D15-p09-security-design.md",
+        "normalized": "decisions/D15-p09-security-design.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/webhooks/src/Internal/Services/WebhookEgress.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/webhooks/src/Internal/Services/WebhookEgress.php",
+        "normalized": "packages/webhooks/src/Internal/Services/WebhookEgress.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/webhooks/src/Internal/Services/EndpointAudience.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/webhooks/src/Internal/Services/EndpointAudience.php",
+        "normalized": "packages/webhooks/src/Internal/Services/EndpointAudience.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/webhooks/src/Internal/Services/DeliveryGate.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/webhooks/src/Internal/Services/DeliveryGate.php",
+        "normalized": "packages/webhooks/src/Internal/Services/DeliveryGate.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/webhooks/src/Internal/Jobs/DeliverWebhook.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/webhooks/src/Internal/Jobs/DeliverWebhook.php",
+        "normalized": "packages/webhooks/src/Internal/Jobs/DeliverWebhook.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/webhooks/tests/Feature/WebhookEndpointSecurityTest.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/webhooks/tests/Feature/WebhookEndpointSecurityTest.php",
+        "normalized": "packages/webhooks/tests/Feature/WebhookEndpointSecurityTest.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/webhooks/src/Internal/Schema/WebhooksSchemaComponent.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/webhooks/src/Internal/Schema/WebhooksSchemaComponent.php",
+        "normalized": "packages/webhooks/src/Internal/Schema/WebhooksSchemaComponent.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "decisions/D12-p08-8-external-schema-sync.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "decisions/D12-p08-8-external-schema-sync.md",
+        "normalized": "decisions/D12-p08-8-external-schema-sync.md",
+        "path_kind": "internal",
+        "rejection": null
+      }
+    ],
+    "provenance_only": [],
+    "privacy": {
+      "minimized": true,
+      "excluded_classes": [
+        "chain-of-thought",
+        "raw-transcript-bodies",
+        "secrets",
+        "tool-payloads"
+      ]
+    },
+    "semantic_carrier": "task:plan-run",
+    "provider_renderers": {
+      "claude": "/task:plan-run 2026.09.27-№1-CHATOM-RC1 P09.1",
+      "codex": "$ task:plan-run 2026.09.27-№1-CHATOM-RC1 P09.1"
+    }
+  },
+  "conflicts": [],
+  "slice": {
+    "subagent_keys": [
+      "goal",
+      "must",
+      "never",
+      "done",
+      "authority",
+      "next",
+      "route",
+      "version"
+    ],
+    "root_only_keys": [
+      "evidence",
+      "portability",
+      "conflicts"
+    ]
+  },
+  "cold_start": {
+    "plan_id": "2026.09.27-№1-CHATOM-RC1",
+    "item_id": "P09.1",
+    "reads": [
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12",
+      "E13"
+    ],
+    "carrier": "task:plan-run 2026.09.27-№1-CHATOM-RC1 P09.1"
+  }
+}

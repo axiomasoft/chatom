@@ -40,6 +40,8 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder
         'event_id',
         'destination_revision',
         'count',
+        'from',
+        'to',
     ];
 
     public function __construct(
@@ -82,7 +84,7 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder
 
     /**
      * @param  array<string, mixed>  $target
-     * @return array<string, string>
+     * @return array<string, string|null>
      */
     public static function target(array $target): array
     {
@@ -90,6 +92,12 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder
 
         foreach ($target as $key => $value) {
             if (! in_array($key, self::TARGET_KEYS, true)) {
+                continue;
+            }
+
+            if ($value === null && in_array($key, ['from', 'to'], true)) {
+                $clean[$key] = null;
+
                 continue;
             }
 
@@ -106,7 +114,7 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder
         $out = [];
 
         foreach ($redacted as $key => $value) {
-            if (is_string($value) && $value !== '[redacted]') {
+            if ((is_string($value) && $value !== '[redacted]') || ($value === null && in_array($key, ['from', 'to'], true))) {
                 $out[(string) $key] = $value;
             }
         }

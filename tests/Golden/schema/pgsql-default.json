@@ -2304,13 +2304,6 @@
             "table_name": "chatom_forum_webhook_endpoints"
         },
         {
-            "column_default": "false",
-            "column_name": "allow_private_network",
-            "data_type": "boolean",
-            "is_nullable": "NO",
-            "table_name": "chatom_forum_webhook_endpoints"
-        },
-        {
             "column_default": "",
             "column_name": "created_at",
             "data_type": "timestamp without time zone",
@@ -2329,6 +2322,13 @@
             "column_name": "delivery_scope",
             "data_type": "character varying",
             "is_nullable": "NO",
+            "table_name": "chatom_forum_webhook_endpoints"
+        },
+        {
+            "column_default": "",
+            "column_name": "egress_profile",
+            "data_type": "character varying",
+            "is_nullable": "YES",
             "table_name": "chatom_forum_webhook_endpoints"
         },
         {
@@ -3312,13 +3312,6 @@
             "table_name": "chatom_webhook_endpoints"
         },
         {
-            "column_default": "false",
-            "column_name": "allow_private_network",
-            "data_type": "boolean",
-            "is_nullable": "NO",
-            "table_name": "chatom_webhook_endpoints"
-        },
-        {
             "column_default": "",
             "column_name": "created_at",
             "data_type": "timestamp without time zone",
@@ -3337,6 +3330,13 @@
             "column_name": "delivery_scope",
             "data_type": "character varying",
             "is_nullable": "NO",
+            "table_name": "chatom_webhook_endpoints"
+        },
+        {
+            "column_default": "",
+            "column_name": "egress_profile",
+            "data_type": "character varying",
+            "is_nullable": "YES",
             "table_name": "chatom_webhook_endpoints"
         },
         {
@@ -5166,12 +5166,6 @@
         },
         {
             "columns": null,
-            "constraint_name": "<not-null>",
-            "constraint_type": "CHECK",
-            "table_name": "chatom_forum_webhook_endpoints"
-        },
-        {
-            "columns": null,
             "constraint_name": "chatom_forum_webhook_endpoints_delivery_scope_check",
             "constraint_type": "CHECK",
             "table_name": "chatom_forum_webhook_endpoints"
@@ -5835,12 +5829,6 @@
             "constraint_name": "chatom_webhook_deliveries_pkey",
             "constraint_type": "PRIMARY KEY",
             "table_name": "chatom_webhook_deliveries"
-        },
-        {
-            "columns": null,
-            "constraint_name": "<not-null>",
-            "constraint_type": "CHECK",
-            "table_name": "chatom_webhook_endpoints"
         },
         {
             "columns": null,

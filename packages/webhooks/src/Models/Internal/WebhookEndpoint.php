@@ -28,7 +28,7 @@ use Illuminate\Support\Carbon;
  * @property int $revision
  * @property string|null $delivery_scope
  * @property bool $allow_cross_scope
- * @property bool $allow_private_network
+ * @property string|null $egress_profile
  * @property Carbon|null $revoked_at
  * @property Carbon|null $previous_secret_expires_at
  * @property Carbon|null $last_triggered_at
@@ -76,7 +76,7 @@ class WebhookEndpoint extends Model
             'previous_signing_secret' => 'encrypted',
             'is_active' => 'boolean',
             'allow_cross_scope' => 'boolean',
-            'allow_private_network' => 'boolean',
+            'egress_profile' => 'string',
             'revision' => 'integer',
             'secret_version' => 'integer',
             'previous_secret_version' => 'integer',

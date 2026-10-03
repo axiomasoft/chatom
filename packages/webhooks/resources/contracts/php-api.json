@@ -14,7 +14,7 @@
                 "Chatom\\Plugins\\Contracts\\Plugin"
             ],
             "constants": {
-                "CONFIG_SECTIONS": "['Chatom\\Webhooks\\Internal\\Sections\\WebhooksSection', 'Chatom\\Webhooks\\Internal\\Sections\\WebhookStorageSection']",
+                "CONFIG_SECTIONS": "['Chatom\\Webhooks\\Internal\\Sections\\WebhooksSection', 'Chatom\\Webhooks\\Internal\\Sections\\WebhookStorageSection', 'Chatom\\Webhooks\\Internal\\Sections\\EgressProfilesSection']",
                 "ID": "'chatom.webhooks'"
             },
             "methods": {
@@ -32,7 +32,7 @@
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
             "constants": {
-                "CONFIG_SECTIONS": "['Chatom\\Webhooks\\Internal\\Sections\\WebhooksSection', 'Chatom\\Webhooks\\Internal\\Sections\\WebhookStorageSection']"
+                "CONFIG_SECTIONS": "['Chatom\\Webhooks\\Internal\\Sections\\WebhooksSection', 'Chatom\\Webhooks\\Internal\\Sections\\WebhookStorageSection', 'Chatom\\Webhooks\\Internal\\Sections\\EgressProfilesSection']"
             },
             "methods": {
                 "boot": "boot(): void",
@@ -53,6 +53,7 @@
                 300
             ],
             "chatom-webhooks.disable_after_failures": 10,
+            "chatom-webhooks.egress.profiles": [],
             "chatom-webhooks.enabled": true,
             "chatom-webhooks.lease_seconds": 40,
             "chatom-webhooks.max_attempts": 5,
@@ -72,6 +73,10 @@
             {
                 "name": "chatom:relay",
                 "signature": "chatom:relay [options]"
+            },
+            {
+                "name": "chatom:webhooks:egress-profile",
+                "signature": "chatom:webhooks:egress-profile [options] [--] <endpoint> [<profile>]"
             }
         ],
         "publishTags": [

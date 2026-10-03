@@ -13,7 +13,6 @@ use Chatom\Webhooks\Internal\Services\EgressDecision;
 use Chatom\Webhooks\Internal\Services\PayloadAudience;
 use Chatom\Webhooks\Internal\Services\WebhookDeliveryAttempt;
 use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
-use Chatom\Webhooks\Internal\Services\WebhookEgress;
 use Chatom\Webhooks\Internal\Services\WebhookSignature;
 use Chatom\Webhooks\Internal\Services\WebhookStorage;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
@@ -218,12 +217,7 @@ final class DeliverWebhook implements ShouldQueue
             }
 
             $next = $this->absoluteUrl(current: $url, location: $location);
-            $trusted = (bool) $endpoint->allow_private_network
-                && (string) $endpoint->delivery_scope === 'trusted_global';
-            $hop = app(WebhookEgress::class)->inspect(
-                url: $next,
-                allowPrivate: $trusted && $gate->scopeAllows($endpoint),
-            );
+            $hop = $gate->egress(endpoint: $endpoint, url: $next);
 
             if (! $hop->allowed || $hop->url === null) {
                 return EgressDecision::deny($hop->reason ?? 'redirect_denied');
@@ -263,7 +257,10 @@ final class DeliverWebhook implements ShouldQueue
             ->withOptions([
                 'allow_redirects' => false,
                 'curl' => [
-                    CURLOPT_RESOLVE => ["{$host}:{$port}:{$pin}"],
+                    CURLOPT_RESOLVE => [
+                        (str_contains($host, ':') ? '['.$host.']' : $host).':'.$port.':'
+                            .(str_contains($pin, ':') ? '['.$pin.']' : $pin),
+                    ],
                 ],
             ])
             ->withHeaders([

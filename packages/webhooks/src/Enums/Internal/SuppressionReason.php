@@ -20,6 +20,7 @@ enum SuppressionReason: string
     case UrlAmbiguous = 'url_ambiguous';
     case PortDenied = 'port_denied';
     case DnsFailed = 'dns_failed';
+    case EgressProfileUnknown = 'egress_profile_unknown';
     case AddressDenied = 'address_denied';
     case RebindingDenied = 'rebinding_denied';
     case RedirectDenied = 'redirect_denied';

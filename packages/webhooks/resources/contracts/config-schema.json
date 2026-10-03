@@ -26,6 +26,12 @@
             "max": 1000
         },
         {
+            "path": "chatom-webhooks.egress.profiles",
+            "type": "map",
+            "default": [],
+            "doc": "Named operator-managed private egress profiles; public is implicit and reserved."
+        },
+        {
             "path": "chatom-webhooks.enabled",
             "type": "bool",
             "default": true,

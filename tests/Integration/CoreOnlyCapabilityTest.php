@@ -48,7 +48,10 @@ function coreOnlyRegisterSpace(Space $space): void
 afterEach(function (): void {
     $prefix = coreOnlyPrefix();
     $space = spaceRegistryFixture(app(SpaceRegistry::class), (new Space)->id('coreonly')->tablePrefix($prefix))->get('coreonly');
-    (new SchemaFixtures)->rollback($space);
+
+    if (Schema::hasTable($prefix.'_space_state')) {
+        (new SchemaFixtures)->rollback($space);
+    }
 });
 
 it('serves nonempty history without querying the attachments table of a space with the feature off (N11)', function (): void {

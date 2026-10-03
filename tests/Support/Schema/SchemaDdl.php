@@ -39,7 +39,7 @@ final class SchemaDdl
         ], $spaces, $identities);
     }
 
-    public static function pretend(string $driver): string
+    public static function pretend(string $driver, bool $baselineOnly = true): string
     {
         $name = 'baseline_'.$driver;
         config()->set('database.connections.'.$name, [
@@ -89,8 +89,12 @@ final class SchemaDdl
 
             public function backfill(Closure $work): void {}
         };
-        $queries = $connection->pretend(static function () use ($compiled, $writer): void {
+        $queries = $connection->pretend(static function () use ($compiled, $writer, $baselineOnly): void {
             foreach ($compiled->plan() as $step) {
+                if ($baselineOnly && ! str_contains($step->class, '\\V1\\')) {
+                    continue;
+                }
+
                 (new $step->class)->up(SpaceSchemaFactory::make(
                     $compiled->space($step->space), $step->component,
                     $compiled->components[$step->component]['tables'], $compiled->referenceable($step->component), $writer,

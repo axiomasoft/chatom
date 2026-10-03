@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 return [
     'enabled' => true,
+    'egress' => [
+        'profiles' => [],
+    ],
     // Replace only the models you extend; unlisted entities keep the built-in models.
     'models' => [],
     'timeout' => env('CHATOM_WEBHOOK_TIMEOUT', 10),

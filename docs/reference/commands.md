@@ -15,6 +15,22 @@ After adding a space or a chatom package run both commands, in this order:
 php artisan chatom:schema:sync && php artisan migrate
 ```
 
+## `chatom:webhooks:egress-profile`
+
+Installed by `axiomasoft/chatom-webhooks`:
+
+```sh
+chatom:webhooks:egress-profile <endpoint> [profile] [--clear] [--space=default]
+```
+
+Specify a configured egress profile (or `public`), or use `--clear` to restore the
+implicit public profile. The endpoint is resolved in the selected space. A private
+profile requires `trusted_global` scope with a finite allowlist. Unknown profiles,
+missing endpoints and conflicting arguments exit `1` without an assignment. A
+successful assignment increments its destination revision and writes an audit record
+with actor `system:cli`; the command's shell access provides operator authority.
+See [Private egress profiles](/realtime/webhooks#private-egress-profiles).
+
 ## `chatom:schema:sync`
 
 ```

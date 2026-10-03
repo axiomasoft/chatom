@@ -20,6 +20,10 @@ it('matches the accepted baseline dump including overrides and connection prefix
     ]);
     $runner = new SchemaStepRunner($compiled, app('db'));
     foreach ($compiled->plan() as $step) {
+        if (! str_contains($step->class, '\\V1\\')) {
+            continue;
+        }
+
         $runner->up($step->space, $step->component, $step->step);
     }
     $dump = [];
