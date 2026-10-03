@@ -7,6 +7,8 @@ namespace Chatom\Webhooks;
 use Chatom\Attributes\Spi;
 use Chatom\Plugins\Plugins;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
+use Chatom\Webhooks\Contracts\WebhookSecretStore;
+use Chatom\Webhooks\Internal\Services\EncryptedColumnSecretStore;
 use Chatom\Webhooks\Internal\Services\SystemDnsResolver;
 use Illuminate\Support\ServiceProvider;
 
@@ -19,6 +21,7 @@ final class WebhooksServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-webhooks.php', 'chatom-webhooks');
         $this->app->bind(DnsResolver::class, SystemDnsResolver::class);
+        $this->app->bindIf(WebhookSecretStore::class, EncryptedColumnSecretStore::class);
         Plugins::add($this->app, WebhooksPlugin::class);
     }
 

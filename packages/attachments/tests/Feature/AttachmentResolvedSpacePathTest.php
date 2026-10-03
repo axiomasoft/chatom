@@ -9,7 +9,8 @@ use Chatom\Attachments\Internal\Services\AttachmentService;
 use Chatom\Attachments\Internal\Services\NullAttachmentProbe;
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Attachments\Models\Attachment;
-use Chatom\Authorization\Contracts\ChannelPolicies;
+use Chatom\Authorization\Contracts\Authorizer;
+use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Configuration\Data\DriverSettings;
@@ -124,11 +125,20 @@ function attachmentServiceWith(array $spacesByLookupKey): array
 
     $manager = new ChatManager(container: app(), drivers: app(DriverSettings::class));
     DriverTesting::register(app(), 'storage', 'capture', fn (): StorageDriver => $driver);
+    // These path-only fixtures deliberately use lookup aliases and invalid canonical
+    // ids that a production registry would not admit. Pin the authorization call;
+    // real authorization behavior is exercised by AttachmentUploadTest.
+    $authorization = Mockery::mock(Authorizer::class);
+    $authorization->shouldReceive('authorize')->once()->withArgs(
+        static fn ($actor, $action, $channel, $space): bool => $actor->id === pathActor()->getChatomId()
+            && $action === ChannelAction::SendMessage
+            && array_key_exists($space->value, $spacesByLookupKey),
+    );
     $service = new AttachmentService(
         manager: $manager,
         spaces: app(SpaceDefinitions::class),
         probe: new NullAttachmentProbe,
-        policies: app(ChannelPolicies::class),
+        authorization: $authorization,
         actors: app(ActorDirectory::class),
         settings: app(AttachmentSettings::class),
         drivers: app(DriverSettings::class),

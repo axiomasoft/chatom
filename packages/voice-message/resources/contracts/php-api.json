@@ -48,6 +48,7 @@
             ],
             "methods": {
                 "binaryMissing": "static binaryMissing(): \\self",
+                "inputRejected": "static inputRejected(string $code): \\self",
                 "probeFailed": "static probeFailed(string $reason): \\self"
             }
         },
@@ -113,6 +114,7 @@
             "Chatom\\VoiceMessage\\VoiceMessageServiceProvider"
         ],
         "config": {
+            "chatom-voice-message.probe.max_bytes": 26214400,
             "chatom-voice-message.probe.timeout_seconds": 15,
             "chatom-voice-message.waveform.max_seconds": 300,
             "chatom-voice-message.waveform.peaks": 64

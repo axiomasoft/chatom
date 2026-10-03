@@ -6,6 +6,7 @@ use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\VoiceMessage\Exceptions\MediaProbeUnavailableException;
 use Chatom\VoiceMessage\Internal\Probes\FfprobeAttachmentProbe;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 use Symfony\Component\Process\ExecutableFinder;
 
@@ -19,16 +20,22 @@ use Symfony\Component\Process\ExecutableFinder;
  *   - a Voice file when the ffprobe binary is unreachable on PATH → the same
  *     exception via the binary-missing branch.
  *
- * These paths are exercised against the genuine implementation (not the harness's
- * FakeAttachmentProbe). The happy-path JSON PARSING of a real ffprobe -print_format
- * json -show_format sample is NOT covered here: the parse() step is a private method
- * with no seam that accepts a captured JSON string without shelling out, and this
- * suite runs with no guaranteed real audio fixture. See the report's coverage gap.
+ * Guard cases use a marker binary; duration, corruption and bounded waveform
+ * cases use the committed media fixtures and real binaries when available.
  */
 
 // ===========================================================================
 // 1. non-Voice type → pure passthrough, no shell-out
 // ===========================================================================
+
+function voiceProbeFile(string $name = 'valid.ogg'): UploadedFile
+{
+    $path = tempnam(sys_get_temp_dir(), 'chatom-voice-');
+    copy(dirname(__DIR__).'/Fixtures/media/'.$name, $path);
+    test()->beforeApplicationDestroyed(static fn () => unlink($path));
+
+    return new UploadedFile($path, $name, 'audio/ogg', null, true);
+}
 
 it('passes non-Voice types through untouched without probing', function (AttachmentType $type): void {
     $probe = app(FfprobeAttachmentProbe::class);
@@ -54,6 +61,76 @@ it('returns the meta array by identity for a non-Voice type (empty meta)', funct
     expect($probe->enrich(file: $file, type: AttachmentType::Image, meta: []))->toBe([]);
 });
 
+it('rejects unsafe inputs before discovering or executing a binary', function (string $case, string $code): void {
+    $file = voiceProbeFile();
+    $path = $file->getPathname();
+    $extra = null;
+
+    if ($case === 'outside') {
+        $extra = storage_path('voice-outside-'.bin2hex(random_bytes(4)).'.ogg');
+        copy($path, $extra);
+        $file = new UploadedFile($extra, 'outside.ogg', 'audio/ogg', null, true);
+    } elseif ($case === 'symlink') {
+        $extra = $path.'-link';
+        symlink($path, $extra);
+        $file = new UploadedFile($extra, 'link.ogg', 'audio/ogg', null, true);
+    } elseif ($case === 'mime') {
+        $file = voiceProbeFile('wrong-container.ogg');
+    } elseif ($case === 'size') {
+        ChatomConfig::set('chatom-voice-message.probe.max_bytes', 1);
+    }
+    $directory = sys_get_temp_dir().'/chatom-probe-guard-'.bin2hex(random_bytes(4));
+    mkdir($directory);
+    $marker = $directory.'/called';
+    foreach (['ffprobe', 'ffmpeg'] as $name) {
+        file_put_contents($directory.'/'.$name, "#!/bin/sh\nprintf called > ".escapeshellarg($marker)."\n");
+        chmod($directory.'/'.$name, 0755);
+    }
+    $old = getenv('PATH');
+
+    try {
+        putenv('PATH='.$directory);
+        expect(fn () => app(FfprobeAttachmentProbe::class)->enrich($file, AttachmentType::Voice, []))
+            ->toThrow(MediaProbeUnavailableException::class, $code);
+        expect(file_exists($marker))->toBeFalse();
+    } finally {
+        putenv($old === false ? 'PATH' : 'PATH='.$old);
+
+        if ($extra !== null) {
+            unlink($extra);
+        }
+        (new Filesystem)->deleteDirectory($directory);
+    }
+})->with([
+    ['outside', 'probe_path_outside_temp'], ['symlink', 'probe_not_regular_file'],
+    ['mime', 'probe_mime_mismatch'], ['size', 'probe_input_too_large'],
+]);
+
+it('measures real audio and bounds a forged two-hour silence duration', function (string $fixture): void {
+    $file = voiceProbeFile($fixture);
+    $meta = app(FfprobeAttachmentProbe::class)->enrich($file, AttachmentType::Voice, []);
+    expect($meta['duration_ms'])->toBeGreaterThan(0)
+        ->and(count($meta['waveform_peaks'] ?? []))->toBeLessThanOrEqual(64);
+
+    if ($fixture === 'long-silence.ogg') {
+        expect($meta['duration_ms'])->toBeGreaterThanOrEqual(7200000);
+    }
+})->with(['valid.ogg', 'long-silence.ogg'])->skip(
+    (new ExecutableFinder)->find('ffprobe') === null,
+    'ffprobe is required to measure the committed media fixtures.',
+);
+
+it('removes the input path from a bounded process failure reason', function (): void {
+    $file = voiceProbeFile('truncated.ogg');
+
+    try {
+        app(FfprobeAttachmentProbe::class)->enrich($file, AttachmentType::Voice, []);
+        test()->fail('Corrupt audio unexpectedly passed the probe.');
+    } catch (MediaProbeUnavailableException $exception) {
+        expect($exception->getMessage())->not->toContain($file->getRealPath());
+    }
+})->skip((new ExecutableFinder)->find('ffprobe') === null, 'ffprobe is required for the corrupt-container branch.');
+
 // ===========================================================================
 // 2. Voice type the real ffprobe cannot parse → throws (never fabricates)
 // ===========================================================================
@@ -64,7 +141,7 @@ it('throws MediaProbeUnavailableException when ffprobe fails on an unparsable Vo
     // A fake "audio" file carries no real audio stream, so the real ffprobe exits
     // non-zero (or reports no duration) — either way an honest failure, never a
     // fabricated duration.
-    $file = UploadedFile::fake()->create('note.ogg', 4, 'audio/ogg');
+    $file = voiceProbeFile('truncated.ogg');
 
     expect(fn () => $probe->enrich(file: $file, type: AttachmentType::Voice, meta: []))
         ->toThrow(MediaProbeUnavailableException::class);
@@ -80,7 +157,7 @@ it('throws MediaProbeUnavailableException when ffprobe fails on an unparsable Vo
 it('throws MediaProbeUnavailableException when the ffprobe binary is not on PATH', function (): void {
     $probe = app(FfprobeAttachmentProbe::class);
 
-    $file = UploadedFile::fake()->create('note.ogg', 4, 'audio/ogg');
+    $file = voiceProbeFile();
 
     // Blank the PATH so Symfony's ExecutableFinder cannot locate ffprobe, driving the
     // binary-missing branch deterministically regardless of the host. Restored after.
@@ -106,7 +183,7 @@ it('rejects oversized ffprobe output before decoding it', function (): void {
 
     try {
         putenv('PATH='.$directory.':'.$originalPath);
-        $file = UploadedFile::fake()->create('note.ogg', 1, 'audio/ogg');
+        $file = voiceProbeFile();
 
         expect(fn () => (app(FfprobeAttachmentProbe::class))->enrich($file, AttachmentType::Voice, []))
             ->toThrow(MediaProbeUnavailableException::class, 'probe output exceeded its byte limit');
@@ -128,7 +205,7 @@ it('fails a stalled ffprobe at the configured bounded timeout', function (): voi
 
     try {
         putenv('PATH='.$directory.':'.$originalPath);
-        $file = UploadedFile::fake()->create('note.ogg', 1, 'audio/ogg');
+        $file = voiceProbeFile();
 
         expect(fn () => (app(FfprobeAttachmentProbe::class))->enrich($file, AttachmentType::Voice, []))
             ->toThrow(MediaProbeUnavailableException::class);
@@ -153,7 +230,7 @@ it('keeps the measured duration but omits an oversized waveform', function (): v
 
     try {
         putenv('PATH='.$directory.':'.$originalPath);
-        $file = UploadedFile::fake()->create('note.ogg', 1, 'audio/ogg');
+        $file = voiceProbeFile();
         $meta = (app(FfprobeAttachmentProbe::class))->enrich($file, AttachmentType::Voice, []);
 
         expect($meta['duration_ms'])->toBe(1000)

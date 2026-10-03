@@ -8,6 +8,7 @@ final readonly class VoiceProbeSettings
 {
     public function __construct(
         public float $timeoutSeconds,
+        public int $maxBytes = 26214400,
     ) {}
 
 }

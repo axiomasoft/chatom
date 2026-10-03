@@ -4,6 +4,14 @@
     "root": "chatom-voice-message",
     "keys": [
         {
+            "path": "chatom-voice-message.probe.max_bytes",
+            "type": "int",
+            "default": 26214400,
+            "doc": "Maximum bytes accepted by the local audio probe.",
+            "min": 1,
+            "max": 9223372036854775807
+        },
+        {
             "path": "chatom-voice-message.probe.timeout_seconds",
             "type": "float",
             "default": 15,

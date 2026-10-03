@@ -13,11 +13,12 @@ use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Attachments\Models\Attachment;
-use Chatom\Authorization\Contracts\ChannelPolicies;
+use Chatom\Authorization\Contracts\Authorizer;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Configuration\Data\DriverSettings;
-use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
@@ -45,7 +46,7 @@ final readonly class AttachmentService
         private ChatManager $manager,
         private SpaceDefinitions $spaces,
         private AttachmentProbe $probe,
-        private ChannelPolicies $policies,
+        private Authorizer $authorization,
         private ActorDirectory $actors,
         private readonly AttachmentSettings $settings,
         private readonly DriverSettings $drivers,
@@ -71,9 +72,8 @@ final readonly class AttachmentService
             throw AttachmentsDisabledException::forSpace($resolved->getId());
         }
 
-        if (! $this->policies->forChannel($channel)->view($actor, $channel)) {
-            throw NotAMemberException::forMessage('This action is unauthorized.');
-        }
+        $this->authorization->authorize($this->actors->refOf($actor), ChannelAction::SendMessage, ChannelId::from((string) $channel->getKey()), $spaceId);
+        $prefix = $this->pathFor(channel: $channel, space: $resolved);
         $serverMime = $this->serverMime(file: $file);
         $this->assertNotSpoofed(file: $file, serverMime: $serverMime);
 
@@ -119,7 +119,7 @@ final readonly class AttachmentService
         $row->save();
 
         $token = (string) $row->getKey();
-        $key = $this->pathFor(channel: $channel, space: $resolved).'/'.$token;
+        $key = $prefix.'/'.$token;
         $row->fill(['url' => $token, 'storage_key' => $driver->locator($key)]);
         $row->save();
 
@@ -249,14 +249,15 @@ final readonly class AttachmentService
      */
     private function pathFor(Channel $channel, Space $space): string
     {
-        return "chatom/{$this->spaceSegment($space)}/{$channel->getKey()}";
-    }
+        $segment = Str::slug($space->getId()) ?: 'default';
+        $channelId = (string) $channel->getKey();
+        foreach ([$segment, $channelId] as $key) {
+            if (preg_match('/^[A-Za-z0-9_-]{1,128}$/D', $key) !== 1) {
+                throw new MessageRejectedException(reason: 'attachment_storage_key_invalid');
+            }
+        }
 
-    private function spaceSegment(Space $space): string
-    {
-        $segment = Str::slug($space->getId());
-
-        return $segment === '' ? 'default' : $segment;
+        return "chatom/{$segment}/{$channelId}";
     }
 
     /**

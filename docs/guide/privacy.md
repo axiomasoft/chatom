@@ -19,3 +19,6 @@ Cookbook only. No new retention SLA.
 | Viewer | Authorization-time projection, not a stored identity ([Glossary](./glossary)) | A `viewers` table |
 
 Forum hide/restore/accept emit `AUD-MODERATE` without moderator notes (P10.3).
+
+Webhook signing keys have an opaque, non-serializable value object and a replaceable encrypted
+store. See [Secret storage](../realtime/webhooks.md#secret-storage) for rotation, audit and KMS/Vault integration.

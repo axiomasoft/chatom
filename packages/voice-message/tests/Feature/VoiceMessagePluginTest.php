@@ -6,6 +6,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Attachments\AttachmentsPlugin;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\Attachments\Internal\Services\AttachmentsSignedUrlCheck;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
@@ -24,6 +25,7 @@ use Chatom\VoiceMessage\Internal\FfprobeHealthCheck;
 use Chatom\VoiceMessage\Internal\Sections\VoiceProbeSection;
 use Chatom\VoiceMessage\Internal\Sections\VoiceWaveformSection;
 use Chatom\VoiceMessage\VoiceMessagePlugin;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -40,7 +42,7 @@ it('compiles the voice-message plugin: node, health check and the dependency on 
         ->and($graph->packages[VoiceMessagePlugin::ID])->toBe('axiomasoft/chatom-voice-message')
         ->and($graph->nodeOwners['chatom.voice-message'])->toBe(VoiceMessagePlugin::ID)
         ->and($graph->nodes['chatom.voice-message']->storage)->toBe(NodeStorage::External)
-        ->and($graph->healthChecks)->toBe([FfprobeHealthCheck::class])
+        ->and($graph->healthChecks)->toContain(FfprobeHealthCheck::class, AttachmentsSignedUrlCheck::class)
         ->and($graph->sections)->toContain(VoiceProbeSection::class, VoiceWaveformSection::class);
 });
 
@@ -57,7 +59,30 @@ it('reports a missing ffprobe through the voice-message.ffprobe health check', f
 
     expect((new FfprobeHealthCheck)->code())->toBe('voice-message.ffprobe')
         ->and($facts)->toHaveKey('ffprobe')
-        ->and(count($findings))->toBe($facts['ffprobe'] ? 0 : 1);
+        ->and(count($findings))->toBe((int) ! $facts['ffprobe'] + (int) ! $facts['ffmpeg']);
+});
+
+it('checks executable health and reports best-effort ffmpeg separately', function (): void {
+    $directory = sys_get_temp_dir().'/chatom-voice-health-'.bin2hex(random_bytes(8));
+    mkdir($directory);
+    file_put_contents($directory.'/ffprobe', "#!/bin/sh\nexit 1\n");
+    chmod($directory.'/ffprobe', 0755);
+    $original = getenv('PATH');
+    putenv('PATH='.$directory);
+
+    try {
+        [$findings, $facts] = (new FfprobeHealthCheck)->slice(app(SpaceDefinitions::class)->default());
+        expect($facts)->toBe(['ffprobe' => false, 'ffmpeg' => false])
+            ->and(array_column($findings, 'code'))->toBe(['VOICE-FFPROBE-001', 'VOICE-FFMPEG-001'])
+            ->and($findings[1]->message)->toContain('best-effort');
+        file_put_contents($directory.'/ffprobe', "#!/bin/sh\nexit 0\n");
+        [$findings, $facts] = (new FfprobeHealthCheck)->slice(app(SpaceDefinitions::class)->default());
+        expect($facts)->toBe(['ffprobe' => true, 'ffmpeg' => false])
+            ->and(array_column($findings, 'code'))->toBe(['VOICE-FFMPEG-001']);
+    } finally {
+        putenv('PATH='.$original);
+        (new Filesystem)->deleteDirectory($directory);
+    }
 });
 
 it('reads a stored voice-message node as unknown once voice-message is disabled, while attachments keeps working', function (): void {

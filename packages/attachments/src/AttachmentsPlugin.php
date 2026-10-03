@@ -12,6 +12,7 @@ use Chatom\Attachments\Internal\Pipeline\PersistAttachments;
 use Chatom\Attachments\Internal\Pipeline\ValidateAttachments;
 use Chatom\Attachments\Internal\Schema\AttachmentsSchemaComponent;
 use Chatom\Attachments\Internal\Sections\AttachmentsSection;
+use Chatom\Attachments\Internal\Services\AttachmentsSignedUrlCheck;
 use Chatom\Attachments\Legacy\Internal\AttachmentMessageContribution;
 use Chatom\Attachments\Legacy\Internal\AttachmentPurgeMember;
 use Chatom\Attachments\Legacy\Internal\AttachmentsCapabilityEvaluator;
@@ -61,6 +62,7 @@ final class AttachmentsPlugin implements Plugin
             ->node(ImageNode::definition())
             ->driver('storage', 'flysystem', FlysystemDriverFactory::class, default: true)
             ->routes(__DIR__.'/../routes/api.php')
+            ->healthCheck(AttachmentsSignedUrlCheck::class)
             ->commands(SweepAttachmentsCommand::class);
     }
 }

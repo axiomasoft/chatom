@@ -8,6 +8,7 @@ use Chatom\Events\EventEnvelope;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Webhooks\Contracts\WebhookSecretStore;
 use Chatom\Webhooks\Internal\Services\DeliveryGate;
 use Chatom\Webhooks\Internal\Services\EgressDecision;
 use Chatom\Webhooks\Internal\Services\PayloadAudience;
@@ -96,12 +97,12 @@ final class DeliverWebhook implements ShouldQueue
 
         try {
             $response = $this->send(delivery: $delivery, endpoint: $endpoint, body: $body, decision: $decision);
-        } catch (Throwable $exception) {
+        } catch (Throwable) {
             $recorded = $attempts->ackFailure(
                 delivery: $delivery,
                 token: $token,
                 failureClass: 'transport',
-                error: $exception->getMessage(),
+                error: 'webhook_transport_failed',
             );
 
             if ($recorded) {
@@ -240,11 +241,12 @@ final class DeliverWebhook implements ShouldQueue
         string $pin,
     ): Response {
         $timestamp = (string) now()->getTimestamp();
-        $keyVersion = (string) ($endpoint->secret_version ?? 1);
+        $secret = app(WebhookSecretStore::class)->current((string) $endpoint->getKey());
+        $keyVersion = (string) $secret->version();
         $eventId = (string) ($delivery->event_id ?? '');
         $destination = (string) ($delivery->destination_revision ?? ($endpoint->getKey().':'.$endpoint->revision));
         $signature = app(WebhookSignature::class)->sign(
-            secret: (string) $endpoint->signing_secret,
+            secret: $secret->reveal(),
             keyVersion: $keyVersion,
             timestamp: $timestamp,
             deliveryId: (string) $delivery->getKey(),

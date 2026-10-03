@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
+use SensitiveParameter;
 
 /**
  * Versioned HMAC over the exact bytes a receiver must verify.
@@ -36,7 +37,7 @@ final class WebhookSignature
     }
 
     public function sign(
-        string $secret,
+        #[SensitiveParameter] string $secret,
         string $keyVersion,
         string $timestamp,
         string $deliveryId,
@@ -71,9 +72,9 @@ final class WebhookSignature
         string $eventId,
         string $destinationRevision,
         string $body,
-        string $currentSecret,
+        #[SensitiveParameter] string $currentSecret,
         string $currentVersion,
-        ?string $previousSecret,
+        #[SensitiveParameter] ?string $previousSecret,
         ?string $previousVersion,
         ?int $previousExpiresAt,
         int $now,
@@ -126,9 +127,9 @@ final class WebhookSignature
 
     private function secretForVersion(
         string $keyVersion,
-        string $currentSecret,
+        #[SensitiveParameter] string $currentSecret,
         string $currentVersion,
-        ?string $previousSecret,
+        #[SensitiveParameter] ?string $previousSecret,
         ?string $previousVersion,
         ?int $previousExpiresAt,
         int $now,
@@ -143,7 +144,7 @@ final class WebhookSignature
             && $previousVersion !== null
             && $keyVersion === $previousVersion
             && $previousExpiresAt !== null
-            && $previousExpiresAt >= $now
+            && $previousExpiresAt > $now
         ) {
             return $previousSecret;
         }

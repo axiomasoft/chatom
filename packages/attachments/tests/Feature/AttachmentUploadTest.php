@@ -9,6 +9,7 @@ use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Internal\Services\AttachmentService;
 use Chatom\Attachments\Models\Attachment;
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
 use Chatom\Channels\Models\Channel;
@@ -16,8 +17,8 @@ use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -385,7 +386,7 @@ it('403s not_a_member when an outsider uploads to a channel', function (): void 
         ['file' => UploadedFile::fake()->image('p.jpg')],
         attachmentHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
     )->assertStatus(403)
-        ->assertJson(['error' => 'not_a_member']);
+        ->assertJson(['error' => 'action_not_allowed']);
 
     expect($this->disk->allFiles())->toBe([]);
 });
@@ -634,8 +635,67 @@ it('applies channel membership to direct PHP uploads as well as HTTP uploads', f
         $channel,
         UploadedFile::fake()->image('outsider.png'),
         actor: attachmentActor('819d33f2-58ad-419c-b05e-dd0c2f6ecc75'),
-    ))->toThrow(NotAMemberException::class);
+    ))->toThrow(ActionNotAllowedException::class);
 
     expect($this->disk->allFiles())->toBe([])
         ->and(Attachment::query()->count())->toBe(0);
+});
+
+it('refuses upload for muted members and guests lacking SendMessage before staging or bytes', function (string $role, string $entry): void {
+    $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actorId, role: $role === 'guest' ? MemberRole::Guest : MemberRole::Member);
+
+    if ($role === 'muted') {
+        ChannelMember::query()->where('channel_id', $channel->getKey())->update(['muted_until' => now()->addHour()]);
+    } else {
+        ChatomConfig::set('chatom.channel_types.messaging.grants.guest', []);
+    }
+    $file = UploadedFile::fake()->image('rejected.png');
+
+    if ($entry === 'http') {
+        $this->postJson(attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]), ['file' => $file], attachmentHeaders($actorId))
+            ->assertForbidden()->assertJsonPath('error', 'action_not_allowed');
+    } else {
+        expect(fn () => app(AttachmentService::class)->upload($channel, $file, actor: attachmentActor($actorId)))
+            ->toThrow(ActionNotAllowedException::class);
+    }
+    expect(Attachment::query()->count())->toBe(0)->and($this->disk->allFiles())->toBe([]);
+})->with(['muted', 'guest'])->with(['http', 'php']);
+
+it('refuses a channel storage key containing traversal before staging', function (): void {
+    $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actorId);
+    $old = $channel->getKey();
+    $bad = 'channel/../outside';
+    DB::connection('testing')->statement('PRAGMA foreign_keys = OFF');
+    DB::connection('testing')->table($channel->getTable())->where('id', $old)->update(['id' => $bad]);
+    ChannelMember::query()->where('channel_id', $old)->update(['channel_id' => $bad]);
+    $channel->setAttribute('id', $bad);
+
+    try {
+        expect(fn () => app(AttachmentService::class)->upload($channel, UploadedFile::fake()->image('bad.png'), actor: attachmentActor($actorId)))
+            ->toThrow(MessageRejectedException::class, 'attachment_storage_key_invalid');
+        expect(Attachment::query()->count())->toBe(0)->and($this->disk->allFiles())->toBe([]);
+    } finally {
+        DB::connection('testing')->table($channel->getTable())->where('id', $bad)->update(['id' => $old]);
+        ChannelMember::query()->where('channel_id', $bad)->update(['channel_id' => $old]);
+        DB::connection('testing')->statement('PRAGMA foreign_keys = ON');
+    }
+})->skip(getenv('DB_CONNECTION') === 'pgsql', 'This arbitrary-key fixture uses isolated SQLite PRAGMA.');
+
+it('never sweeps finalized rows and retains locators outside the attachment namespace', function (): void {
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $finalKey = 'chatom/default/'.$channel->getKey().'/final';
+    $this->disk->put($finalKey, 'final');
+    $this->disk->put('system/keep', 'private');
+    $base = ['channel_id' => $channel->getKey(), 'type' => AttachmentType::Image, 'url' => 'token', 'size_bytes' => 5, 'storage_driver' => 'flysystem', 'created_at' => now()->subHours(2)];
+    $final = Attachment::query()->create([...$base, 'state' => MediaState::Finalized, 'storage_key' => $this->disk->url($finalKey)]);
+    $invalid = Attachment::query()->create([...$base, 'state' => MediaState::Staging, 'storage_key' => $this->disk->url('system/keep')]);
+    $final->forceFill(['created_at' => now()->subHours(2)])->save();
+    $invalid->forceFill(['created_at' => now()->subHours(2)])->save();
+    expect(Artisan::call('chatom:attachments:sweep', ['--minutes' => 1, '--validated-minutes' => 1]))->toBe(1)
+        ->and($final->fresh()->state)->toBe(MediaState::Finalized)
+        ->and($invalid->fresh()->state)->toBe(MediaState::Staging);
+    $this->disk->assertExists($finalKey);
+    $this->disk->assertExists('system/keep');
 });

@@ -1,0 +1,31 @@
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Integration\Security\AuthorizationMatrixCoverageTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mit AuthorizationMatrix covers the live compiled catalog and mutatin[39m[90m…[39m [90m0.20s[39m  
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Integration\Security\AuthorizationMatrixCoverageTest[22m [90m>[39m it A…   
+[39;1m  Failed asserting that two arrays are identical.
+  [39;22m[31m-Array &0 [][39m[39;1m
+  [39;22m[32m+Array &0 [[39m[39;1m
+  [39;22m[32m+    0 => 'missing operation: message.edit',[39m[39;1m
+  [39;22m[32m+    1 => 'missing mutation route: chatom.messages.update',[39m[39;1m
+  [39;22m[32m+][39m[39;1m
+  [39;22m
+
+  at [32mtests/Integration/Security/AuthorizationMatrixCoverageTest.php[39m:[32m10[39m
+      6▕ 
+      7▕ uses()->group('security');
+      8▕ 
+      9▕ it('AuthorizationMatrix covers the live compiled catalog and mutating registered routes', function (): void {
+  ➜  10▕     expect(MatrixRows::coverageErrors(MatrixRows::all()))->toBe([]);
+     11▕ });
+     12▕ 
+     13▕ it('AuthorizationMatrix coverage detects a missing operation and an invented operation', function (): void {
+     14▕     $rows = MatrixRows::all();
+
+  [33m1   [39m[39;1mtests/Integration/Security/AuthorizationMatrixCoverageTest.php[39;22m:[39;1m10[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m (1 assertions)[39m
+  [90mDuration:[39m [39m0.24s[39m
+  [90mRandom Order Seed:[39m [39m1791058174[39m
+

@@ -4745,6 +4745,7 @@ Implements `Stringable`, `Throwable`.
 Methods:
 
 - `static binaryMissing(): \self`
+- `static inputRejected(string $code): \self`
 - `static probeFailed(string $reason): \self`
 
 ## axiomasoft/chatom-voice-message — Extension SPI (implement)
@@ -4815,6 +4816,51 @@ Methods:
 
 - `boot(): void`
 - `register(): void`
+
+## axiomasoft/chatom-webhooks — Application API
+
+### `Chatom\Webhooks\Data\Secret` <Badge text="since 1.0" />
+
+final readonly class
+
+Implements `JsonSerializable`, `Stringable`.
+
+Methods:
+
+- `__debugInfo(): array`
+- `__serialize(): array`
+- `static __set_state(array $properties): \self`
+- `__toString(): string`
+- `__unserialize(array $data): void`
+- `equals(\self $other): bool`
+- `static fromString(string $value, int $version): \self`
+- `jsonSerialize(): string`
+- `reveal(): string`
+- `version(): int`
+
+### `Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException` <Badge text="since 1.0" />
+
+final class
+
+Extends `RuntimeException`.
+
+Implements `Stringable`, `Throwable`.
+
+Methods:
+
+- `__construct()`
+
+## axiomasoft/chatom-webhooks — Extension SPI (implement)
+
+### `Chatom\Webhooks\Contracts\WebhookSecretStore` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `current(string $endpointId): \Chatom\Webhooks\Data\Secret`
+- `previous(string $endpointId, \DateTimeImmutable $at): ?\Chatom\Webhooks\Data\Secret`
+- `rotate(string $endpointId, \Chatom\Webhooks\Data\Secret $next, \DateTimeImmutable $graceUntil): int`
 
 ## axiomasoft/chatom-webhooks — Extension SPI (call)
 

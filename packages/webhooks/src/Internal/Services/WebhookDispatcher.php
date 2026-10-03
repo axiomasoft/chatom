@@ -10,6 +10,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Support\Str;
+use SensitiveParameter;
 
 /**
  * Stages domain events for webhook (and realtime) fan-out by writing a row to
@@ -56,9 +57,9 @@ final class WebhookDispatcher
 
     /**
      * Sign a serialized payload with HMAC-SHA256 for the X-Chatom-Signature
-     * header the relay sends. The endpoint verifies it with its signing_secret.
+     * header the relay sends. The endpoint verifies it with its signing key.
      */
-    public function sign(string $payload, string $secret): string
+    public function sign(string $payload, #[SensitiveParameter] string $secret): string
     {
         return hash_hmac(algo: 'sha256', data: $payload, key: $secret);
     }

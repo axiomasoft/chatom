@@ -78,3 +78,39 @@ profile arguments); an undefined or denied ability makes no endpoint or audit wr
 Ordinary endpoint create/update cannot assign a private profile. No public endpoint
 management API is provided. `chatom:doctor` reports `DOC-EGRESS-001` if a configured host
 does not resolve, resolves outside its profile CIDRs, or resolves to an always-denied address.
+
+## Secret storage
+
+Signing keys are accessed through `Chatom\Webhooks\Contracts\WebhookSecretStore`:
+`current(string $endpointId): Secret`, `previous(string $endpointId, DateTimeImmutable $at): ?Secret`,
+and `rotate(string $endpointId, Secret $next, DateTimeImmutable $graceUntil): int`.
+Unknown identities throw `UnknownWebhookEndpointException`. The default store uses the existing
+Laravel encrypted columns. Rotation increments the stored version, retains only the latest previous
+key until strictly before the grace deadline, bumps the destination revision, and audits
+`secret_rotated` with the endpoint id and version. The signing bytes and headers are unchanged.
+
+`Secret::fromString($value, $version)` rejects empty keys. Only `reveal()` returns plaintext;
+printing, debugging and JSON redact it, object exports contain no plaintext, and serialization or
+reconstruction throws `LogicException`. Keep keys out of jobs, events, caches, logs and exception
+messages. The delivery job carries only delivery and space identifiers. Transport failure text is
+recorded as `webhook_transport_failed`, so exceptions from a host store cannot expose its key.
+
+A host can provide its own KMS/Vault implementation (keys must be provisioned by the host) in a
+service provider. The package uses `bindIf`, preserving an existing binding:
+
+```php
+use Chatom\Webhooks\Contracts\WebhookSecretStore;
+use Chatom\Webhooks\Data\Secret;
+
+$this->app->bind(WebhookSecretStore::class, App\Security\VaultWebhookSecretStore::class);
+
+// Inside the host adapter's current() method:
+return Secret::fromString(
+    value: $vault->readWebhookKey($endpointId),
+    version: $vault->readWebhookKeyVersion($endpointId),
+);
+```
+
+The host adapter implements all three methods, including atomic version increments and the strict
+grace deadline for `previous()`. An external vault write and the database audit do not share a
+transaction; the host owns recovery if its vault succeeds but audit persistence fails.

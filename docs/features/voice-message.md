@@ -90,10 +90,18 @@ The contract's rule: an implementation that cannot probe honestly must **throw**
 
 Bound app-wide, the probe handles **only `AttachmentType::Voice`** — any other type passes through untouched (so it is inert for images/videos/documents). For a voice file it:
 
+Before either binary runs, the probe requires a regular file inside the system temporary
+or configured PHP upload temporary directory, rejects a symlink, verifies `audio/*` with
+`finfo`, and enforces `probe.max_bytes` (25 MiB by default). Direct PHP callers must
+provide a temporary upload, too. Guard failures use fixed `probe_*` reasons. Binary
+failure reasons replace the input path with `<input>` and retain at most 200 bytes.
+`chatom:doctor` runs each binary’s `-version` with a two-second timeout; unavailable
+ffmpeg produces a warning because waveform extraction is best-effort.
+
 **1. Measures the duration (`ffprobe`) — required.**
 
 ```
-ffprobe -v error -show_entries format=duration:stream=codec_name -of json <file>
+ffprobe -v error -protocol_whitelist file -show_entries format=duration:stream=codec_name -of json file:<realpath>
 ```
 
 `duration_ms = round(format.duration × 1000)`; the first stream's `codec_name` rides along as `codec`.
@@ -101,7 +109,7 @@ ffprobe -v error -show_entries format=duration:stream=codec_name -of json <file>
 **2. Distils a waveform (`ffmpeg`) — best-effort.**
 
 ```
-ffmpeg -i <file> -ac 1 -ar 8000 -t <max_seconds> -f s16le -
+ffmpeg -nostdin -protocol_whitelist file -i file:<realpath> -ac 1 -ar 8000 -t <max_seconds> -f s16le -
 ```
 
 The decoded mono signed-16-bit LE PCM is downsampled into `waveform.peaks` buckets, each the normalized (**0..100**) peak absolute amplitude within it, emitted as `{ waveform_peaks: int[], waveform_version: 1 }`.
@@ -138,6 +146,10 @@ Waveform extraction runs **synchronously at upload**. `ffmpeg` decodes faster th
 
 ```php
 // config/chatom-voice-message.php
+'probe' => [
+    'timeout_seconds' => 15,
+    'max_bytes' => 25 * 1024 * 1024,
+],
 'waveform' => [
     'peaks' => 64,        // buckets the clip is distilled into (one 0..100 amplitude each)
     'max_seconds' => 300, // hard cap (ffmpeg -t) on how much audio is decoded for the envelope

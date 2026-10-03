@@ -16,6 +16,7 @@ return [
 
     'probe' => [
         'timeout_seconds' => 15,
+        'max_bytes' => 26214400,
     ],
 
     /*

@@ -1,0 +1,1481 @@
+You are the requested independent Grok 4.7 reviewer. Read-only review; no tools or edits. Review final P09.4 generated authorization matrix against its supplied task contract and evaluate the P09.2 grace deadline repair. Review only demonstrable defects in the new diff, with file/line, impact, minimal fix. Do not demand policy changes outside P09.4 scope. Return concise verdict GREEN or NOT GREEN with actionable findings. Separately report baseline issues. Prior P09.2/P09.3 review found: (1) stale penalizeEndpoint allegedly reactivates disabled endpoint, experimentally FALSE because Eloquent unchanged attributes are not written (reproduction passes). (2) stale update allegedly overwrites URL, experimentally FALSE for same reason; real lost revision increment reproduced (expected3 actual2), present identically before current changes, track separately. (3) previous key at exact expiresAt verified while store rejected: fixed >= to > and exact boundary regression passes. P09.2/P09.3 otherwise already reviewed; do not repeat that broad review. Worker RunAgentHandler currently invokes host callback after membership loss but subsequent actual Messages reply is rejected; matrix proves persistent effects denied, not callback suppression. Read mark PHP API intentionally no-ops for nonmembers while HTTP denies, table explicitly documents and asserts unchanged data. Forum validation PHP uses ValidationException/HTTP native422, table records per-entry outcomes. Sensitivity skips actual authorize/reauthorize stages and relaxes public Authorizer, preserves typed action receipts and real persist guards, and verifies mutations succeed and change snapshot. Tests use in-memory SQLite and fake network/storage/queues. Verify coverage and mutation realism, avoid invented risks.
+
+TASK CONTRACT
+### P09.4 — Негативная матрица авторизации (генерируемая)
+
+**Intent:** Одна декларативная таблица задаёт ожидаемый исход каждой операции для каждой роли и каждого входа (PHP API, HTTP,
+realtime-контракт, повторное исполнение в worker); Pest генерирует из неё dataset; coverage-гейт падает, если в скомпилированном
+каталоге операций или в `api`-маршрутах появилось что-то без строки матрицы; мета-тест доказывает, что матрица ловит ослабленную авторизацию.
+
+**Why:** D15 §6; skeleton P09 §Scope 5; аудит §«Pipeline bypass» (negative tests). Каталог — 30 операций (`tests/Integration/Pipelines/all.txt`),
+у `channel.create`, `channel.open-direct`, `read.mark` нет `authorize`-стадии; ~49 маршрутов в `packages/{core,forum,attachments,presence,search}/routes/api.php`;
+realtime-авторизация принадлежит хосту, chatom даёт `Authorizer::memberOf/can`.
+
+**Scope Included:**
+- `tests/Integration/Security/authorization-matrix.php` — возвращает список строк
+  `['op' => 'message.edit', 'entries' => ['php','http','job'], 'route' => 'messages.update', 'expect' => ['outsider' => 'deny:<code>', 'member' => 'allow', ...], 'why' => '…']`.
+  Роли: `outsider`, `guest`, `member`, `muted`, `removed`, `moderator`, `owner`, `other_space` (участник того же id канала в другом space).
+  Исход: `allow` или `deny:<stable error code>` (существующие коды `ErrorCode`/HTTP status). Для операций без `authorize` — явная строка с `why`.
+- Дополнительные строки вне операций: `attachments.upload` (после P09.3 — `SendMessage`), `webhooks.assign-egress-profile` (P09.1: ability),
+  `node.act` для extension actions first-party плагинов (poll vote, forum actions) через testkit `HandlerContract`, `presence`/`typing`/`search` маршруты.
+- `tests/Integration/Security/AuthorizationMatrixTest.php`: builder фикстур (канал на тип, актеры на роль, `muted` через `member.mute`, `removed` через `member.remove`),
+  драйверы входов: `php` — `ChatManager`/`Operations::run`; `http` — маршрут по имени с аутентифицированным актером; `realtime` — `Authorizer::memberOf()`/`can()`
+  как контракт callback из `docs/realtime/broadcasting.md` (ожидание: доступ к `chatom.channel.{id}` ⇔ активный член); `job` — `ReauthorizeScopedWork` и
+  `RunAgentHandler`, исполненные после потери членства → отказ без побочных эффектов.
+- Проверка исхода `deny`: исключение/статус с ожидаемым кодом **и** отсутствие побочных эффектов (нет новых строк сообщения/outbox/receipt `committed`).
+- `AuthorizationMatrixCoverageTest`: множество операций из скомпилированного графа (`RuntimeDefinitions`/`PipelineCompiler`, как `AllPipelinesGraphTest`)
+  ⊆ матрице; каждый маршрут `Route::getRoutes()` с префиксом chatom и мутирующим методом ⊆ матрице; лишние строки матрицы (неизвестная операция) — тоже ошибка.
+- `AuthorizationMatrixSensitivityTest`: подмена `Authorizer` на разрешающий-всё → минимум одна `deny`-строка каждой операции с `authorize` краснеет (тест ожидает провал внутреннего прогона).
+- Docs: `docs/advanced/security.md` раздел «Authorization matrix» добавляет P09.5; здесь — комментарий-шапка в таблице о правилах добавления операции.
+
+**Scope Excluded:** изменение политик авторизации (найденный реальный обход — запись `Escalation Needed` + отдельное решение, не тихая правка);
+rate-limit инфраструктура (только строка `EnforceRateLimit` при наличии); fuzz (P09.5).
+
+**Inputs:** `decisions/D15-p09-security-design.md` (§6) · `phases/P09/P09.md` · `tests/Integration/Pipelines/all.txt` · `docs/realtime/broadcasting.md` · `phases/P09/P09.1.md` · `phases/P09/P09.3.md`
+
+**Files:** `tests/Integration/Security/{authorization-matrix.php,AuthorizationMatrixTest.php,AuthorizationMatrixCoverageTest.php,AuthorizationMatrixSensitivityTest.php}`;
+`tests/Support/Security/**`; `packages/testkit/src/**` (только если нужен публичный helper для `HandlerContract`-строк); `tests/Pest.php` (группа `security`).
+
+**Required Reads:** 1) `decisions/D15-p09-security-design.md` §6; 2) `tests/Integration/Pipelines/AllPipelinesGraphTest.php`; 3) `tests/Integration/HttpAccessLayerTest.php`;
+4) `packages/core/src/Authorization/Internal/Services/MemberAuthorizer.php`; 5) `packages/core/src/Authorization/Internal/Jobs/ReauthorizeScopedWork.php`;
+6) `packages/core/routes/api.php`; 7) `packages/core/src/Errors/Enums/ErrorCode.php`; 8) `tests/Integration/ExtensionActionRoundTripTest.php`
+
+**Implementation Rules:**
+- Матрица — единственный источник ожиданий; тест не содержит inline-исключений.
+- Исход фиксируется наблюдением текущего кода только после сверки с политикой типа канала; расхождение с политикой = находка, не новая ожидаемая строка.
+- Тест детерминирован: SQLite in-memory, без сети, фиксированные id.
+
+**Code Guidance:** dataset — `dataset('authorization-matrix', fn () => MatrixRows::expand(require __DIR__.'/authorization-matrix.php'))`
+с именем кейса `op × entry × role`; драйверы входов — небольшие классы в `tests/Support/Security/Entries/`.
+
+**Validation:**
+- `PHP84 php vendor/bin/pest tests/Integration/Security --filter=AuthorizationMatrix` → passed (матрица, coverage, sensitivity).
+- Негативный контроль: удалить строку `message.edit` из матрицы → coverage краснеет; подмена Authorizer → sensitivity подтверждает провал (Completion Notes).
+- `PHP84 composer check` → exit 0; `PHP84 composer test` → passed.
+
+**Deliverables:** таблица матрицы, генерируемые тесты по 4 входам и 8 ролям, coverage-гейт, мета-тест чувствительности.
+
+PREVIOUS REPRODUCTION
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\Security\ReviewReproductionTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit review reproduction: stale low-count penalty does not reactivate[39m[90m…[39m [90m0.18s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit review reproduction: stale updates should advance destination re[39m[90m…[39m [90m0.03s[39m  
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Security\ReviewReproductionTest[22m [90m>[39m it review reprodu…   
+[39;1m  Failed asserting that 2 is identical to 3.[39;22m
+
+  at [32mtests/Feature/Security/ReviewReproductionTest.php[39m:[32m34[39m
+     30▕     $second = $endpoint->fresh();
+     31▕     app(EndpointAudience::class)->update($first, ['url' => 'https://hooks.test/b']);
+     32▕     app(EndpointAudience::class)->update($second, ['data_allowlist' => ['message_id']]);
+     33▕     expect($endpoint->fresh()->url)->toBe('https://hooks.test/b')
+  ➜  34▕         ->and($endpoint->fresh()->revision)->toBe(3);
+     35▕ });
+     36▕
+
+  [33m1   [39m[39;1mtests/Feature/Security/ReviewReproductionTest.php[39;22m:[39;1m34[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m,[39m[39m [39m[32;1m1 passed[39;22m[90m (3 assertions)[39m
+  [90mDuration:[39m [39m0.30s[39m
+  [90mRandom Order Seed:[39m [39m1791058334[39m
+
+
+FILE tests/Support/Security/MatrixAgent.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Tests\Support\Security;
+6: 
+7: use Chatom\Agents\Contracts\Agent;
+8: 
+9: final readonly class MatrixAgent implements Agent
+10: {
+11:     public function __construct(private string $id) {}
+12: 
+13:     public function getChatomId(): string
+14:     {
+15:         return $this->id;
+16:     }
+17: 
+18:     public function getChatomName(): string
+19:     {
+20:         return 'Matrix agent';
+21:     }
+22: 
+23:     public function getChatomAvatar(): ?string
+24:     {
+25:         return null;
+26:     }
+27: 
+28:     public function handlerKey(): string
+29:     {
+30:         return 'matrix';
+31:     }
+32: }
+
+FILE tests/Support/Security/MatrixEntries.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Tests\Support\Security;
+6: 
+7: use Chatom\Authorization\Contracts\Authorizer;
+8: use Chatom\Channels\Data\ChannelId;
+9: use Chatom\Channels\Enums\ChannelAction;
+10: use Chatom\Errors\Exceptions\ChatomException;
+11: use Illuminate\Auth\Access\AuthorizationException;
+12: use Illuminate\Http\UploadedFile;
+13: use Illuminate\Support\Facades\Route;
+14: use Illuminate\Validation\ValidationException;
+15: use LogicException;
+16: use Symfony\Component\HttpKernel\Exception\HttpException;
+17: 
+18: final class MatrixEntries
+19: {
+20:     public static function run(MatrixFixture $fixture, string $entry, ?string $route = null): string
+21:     {
+22:         try {
+23:             if ($entry === 'php') {
+24:                 $fixture->php();
+25:             } elseif ($entry === 'http') {
+26:                 return self::http($fixture, $route);
+27:             } elseif ($entry === 'realtime') {
+28:                 $authorization = app(Authorizer::class);
+29:                 $channel = ChannelId::from($fixture->channel->getKey());
+30:                 $member = $authorization->memberOf($channel, $fixture->ref, $fixture->space);
+31:                 // Pin both host callback surfaces: mute preserves subscription but denies sending.
+32:                 $expectedSend = in_array($fixture->role, ['guest', 'member', 'moderator', 'owner'], true);
+33:                 expect($authorization->can($fixture->ref, ChannelAction::SendMessage, $channel, $fixture->space))->toBe($expectedSend);
+34: 
+35:                 return $member === null ? 'deny:not_a_member' : 'allow';
+36:             } elseif ($entry === 'job' && $fixture->row['op'] === 'worker.agent') {
+37:                 app()->call([$fixture->agentJob, 'handle']);
+38:             } elseif ($entry === 'job') {
+39:                 app()->call([$fixture->scopeJob, 'handle']);
+40:             } else {
+41:                 throw new LogicException('Unknown matrix entry '.$entry);
+42:             }
+43: 
+44:             return 'allow';
+45:         } catch (ChatomException $exception) {
+46:             return 'deny:'.$exception->errorCode();
+47:         } catch (ValidationException) {
+48:             return 'deny:validation_failed';
+49:         } catch (AuthorizationException) {
+50:             return 'deny:authorization_denied';
+51:         } catch (HttpException $exception) {
+52:             return 'deny:http_'.$exception->getStatusCode();
+53:         }
+54:     }
+55: 
+56:     private static function http(MatrixFixture $f, string $route): string
+57:     {
+58:         $parameters = ['channel' => $f->channel->getKey(), 'message' => $f->message->getKey(), 'member' => MatrixFixture::TARGET,
+59:             'instance' => 'matrix-poll', 'slug' => $f->topic?->slug, 'id' => $route === 'forum.flags.resolve' ? $f->flag?->getKey() : $f->message->getKey(), 'space' => $f->space->value];
+60:         $data = match ($f->row['op']) {
+61:             'channel.create' => ['type' => 'messaging', 'name' => 'New channel'],
+62:             'channel.update' => ['name' => 'Changed', 'revision' => $f->channel->revision],
+63:             'channel.archive', 'channel.unarchive', 'channel.delete' => ['revision' => $f->channel->revision],
+64:             'member.add' => ['user_id' => MatrixFixture::TARGET, 'role' => 'member'],
+65:             'message.send' => ['body' => 'New body', 'client_message_id' => 'matrix-send'],
+66:             'message.edit' => ['body' => 'Changed', 'revision' => $f->message->revision],
+67:             'message.delete' => ['scope' => 'everyone', 'revision' => $f->message->revision],
+68:             'reaction.add', 'reaction.remove' => ['emoji' => '👍'],
+69:             'node.act' => ['action_id' => 'vote', 'value' => 'a', 'idempotency_key' => 'matrix-vote'],
+70:             'read.mark' => ['up_to_message_id' => $f->message->getKey()],
+71:             'forum.create-topic' => ['title' => 'New matrix topic', 'body' => 'New body'],
+72:             'forum.accept-answer' => ['message_id' => $f->message->getKey()],
+73:             'forum.cast-vote' => ['value' => 1],
+74:             'forum.flag-post' => ['reason' => 'Report'],
+75:             'forum.hide-post', 'forum.restore-post' => ['revision' => $f->message->revision],
+76:             'forum.mark-read' => ['post_number' => 1],
+77:             'forum.set-subscription' => ['target_type' => 'topic', 'target_id' => $f->channel->getKey(), 'level' => 'watching'],
+78:             'forum.delete-subscription' => ['target_type' => 'topic', 'target_id' => $f->channel->getKey()],
+79:             'attachments.upload' => ['file' => UploadedFile::fake()->image('matrix.png')],
+80:             'channels.search' => ['q' => 'Existing'],
+81:             default => [],
+82:         };
+83:         $registered = Route::getRoutes()->getByName('chatom.'.$route);
+84:         $method = $registered->methods()[0];
+85:         $response = test()->json($method, route('chatom.'.$route, array_filter($parameters, static fn ($v) => $v !== null)), $data, ['X-Chatom-Actor' => MatrixFixture::ACTOR, 'X-Idempotency-Key' => 'matrix-http']);
+86: 
+87:         if ($response->status() >= 200 && $response->status() < 300) {
+88:             return 'allow';
+89:         }
+90:         // Both legacy core and typed error renderers remain stable wire surfaces.
+91:         $code = $response->json('error') ?? $response->json('code');
+92: 
+93:         if (! is_string($code)) {
+94:             $code = 'http_'.$response->status();
+95:         }
+96: 
+97:         return 'deny:'.$code;
+98:     }
+99: }
+
+FILE tests/Support/Security/MatrixActorProvider.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Tests\Support\Security;
+6: 
+7: use Chatom\Actors\Contracts\Actor;
+8: use Chatom\Actors\Contracts\ActorProvider;
+9: use Chatom\Actors\Enums\ActorKind;
+10: use Chatom\Testkit\Internal\Actors\TestActor;
+11: use Illuminate\Http\Request;
+12: 
+13: final class MatrixActorProvider implements ActorProvider
+14: {
+15:     public function type(): string
+16:     {
+17:         return 'user';
+18:     }
+19: 
+20:     public function kind(): ActorKind
+21:     {
+22:         return ActorKind::Human;
+23:     }
+24: 
+25:     public function recognizes(Actor $actor): bool
+26:     {
+27:         return true;
+28:     }
+29: 
+30:     public function resolveMany(array $ids): array
+31:     {
+32:         return array_combine($ids, array_map(static fn ($id) => new TestActor($id), $ids));
+33:     }
+34: 
+35:     public function fromRequest(Request $request): ?Actor
+36:     {
+37:         $id = $request->header('X-Chatom-Actor');
+38: 
+39:         return is_string($id) && $id !== '' ? new TestActor($id) : null;
+40:     }
+41: }
+
+FILE tests/Support/Security/MatrixFixture.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Tests\Support\Security;
+6: 
+7: use Chatom\Actors\Data\ActorRef;
+8: use Chatom\Agents\Contracts\AgentTrigger;
+9: use Chatom\Agents\Data\AgentDefinition;
+10: use Chatom\Agents\Internal\Jobs\RunAgentHandler;
+11: use Chatom\Agents\Triggers\MentionTrigger;
+12: use Chatom\Attachments\Internal\Services\AttachmentService;
+13: use Chatom\Authorization\Internal\Jobs\ReauthorizeScopedWork;
+14: use Chatom\Channels\Contracts\Channels;
+15: use Chatom\Channels\Data as ChannelCommands;
+16: use Chatom\Channels\Data\ChannelId;
+17: use Chatom\Channels\Models\Channel;
+18: use Chatom\Configuration\Testing\ChatomConfig;
+19: use Chatom\Documents\Contracts\Documents;
+20: use Chatom\Documents\Data\ActOnNode;
+21: use Chatom\Documents\Data\MessageDocument;
+22: use Chatom\Forum\Internal\Services\ForumOperations;
+23: use Chatom\Forum\Moderation\Internal\Data as ModerationCommands;
+24: use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
+25: use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
+26: use Chatom\Forum\ReadState\Internal\Data\MarkTopicReadCommand;
+27: use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
+28: use Chatom\Forum\Subscriptions\Internal\Data as SubscriptionCommands;
+29: use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
+30: use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
+31: use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
+32: use Chatom\Forum\Topics\Internal\Data as TopicCommands;
+33: use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+34: use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
+35: use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
+36: use Chatom\Members\Contracts\Members;
+37: use Chatom\Members\Data as MemberCommands;
+38: use Chatom\Members\Enums\MemberRole;
+39: use Chatom\Messages\Contracts\Messages;
+40: use Chatom\Messages\Data as MessageCommands;
+41: use Chatom\Messages\Enums\DeleteScope;
+42: use Chatom\Messages\Internal\Views\MessageViewMapper;
+43: use Chatom\Messages\Models\Message;
+44: use Chatom\Operations\Contracts\Operations;
+45: use Chatom\Pins\Contracts\Pins;
+46: use Chatom\Pins\Data\PinMessage;
+47: use Chatom\Pins\Data\UnpinMessage;
+48: use Chatom\Poll\Internal\Models\PollVote;
+49: use Chatom\Poll\Models\Internal\PollExtension;
+50: use Chatom\Reactions\Contracts\Reactions;
+51: use Chatom\Reactions\Data\AddReaction;
+52: use Chatom\Reactions\Data\RemoveReaction;
+53: use Chatom\ReadState\Contracts\ReadState;
+54: use Chatom\ReadState\Data\MarkRead;
+55: use Chatom\Realtime\Contracts\Realtime;
+56: use Chatom\Realtime\Data\PresenceOf;
+57: use Chatom\Realtime\Data\TypingIn;
+58: use Chatom\Spaces\Contracts\SpaceDefinitions;
+59: use Chatom\Spaces\Data\SpaceId;
+60: use Chatom\Spaces\Internal\ScopeResolver;
+61: use Chatom\Testkit\Internal\Actors\TestActor;
+62: use Chatom\Testkit\Internal\Plugins\FixturePlugins;
+63: use Chatom\Webhooks\Contracts\Internal\DnsResolver;
+64: use Chatom\Webhooks\Enums\Internal\DeliveryScope;
+65: use Chatom\Webhooks\Internal\Services\EndpointAudience;
+66: use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
+67: use Illuminate\Http\UploadedFile;
+68: use Illuminate\Support\Facades\DB;
+69: use Illuminate\Support\Facades\Gate;
+70: use Illuminate\Support\Facades\Queue;
+71: use Illuminate\Support\Facades\Storage;
+72: 
+73: final class MatrixFixture
+74: {
+75:     public const OWNER = '01970524-0000-7000-8000-000000000001';
+76: 
+77:     public const ACTOR = '01970524-0000-7000-8000-000000000002';
+78: 
+79:     public const TARGET = '01970524-0000-7000-8000-000000000003';
+80: 
+81:     public const CHANNEL = '01970524-0000-7000-8000-000000000004';
+82: 
+83:     public Channel $channel;
+84: 
+85:     public Message $message;
+86: 
+87:     public ?ForumTopic $topic = null;
+88: 
+89:     public ?ForumFlag $flag = null;
+90: 
+91:     public TestActor $actor;
+92: 
+93:     public TestActor $owner;
+94: 
+95:     public TestActor $target;
+96: 
+97:     public ActorRef $ref;
+98: 
+99:     public SpaceId $space;
+100: 
+101:     public mixed $disk;
+102: 
+103:     public ?WebhookEndpoint $endpoint = null;
+104: 
+105:     public ?RunAgentHandler $agentJob = null;
+106: 
+107:     public ?MatrixAgentHandler $agentHandler = null;
+108: 
+109:     public ?ReauthorizeScopedWork $scopeJob = null;
+110: 
+111:     public function __construct(public array $row, public string $role)
+112:     {
+113:         ChatomConfig::set('chatom.actors.providers', [MatrixActorProvider::class]);
+114:         ChatomConfig::set('chatom.drivers.broadcast', 'null');
+115:         $diskName = 'matrix-attachments-'.getmypid();
+116:         ChatomConfig::set('chatom-attachments.disk', $diskName);
+117:         app()->instance(DnsResolver::class, new class implements DnsResolver
+118:         {
+119:             public function resolve(string $host): array
+120:             {
+121:                 return ['93.184.216.34'];
+122:             }
+123:         });
+124:         Queue::fake();
+125:         $this->disk = Storage::fake($diskName);
+126:         $this->actor = new TestActor(self::ACTOR);
+127:         $this->owner = new TestActor(self::OWNER);
+128:         $this->target = new TestActor(self::TARGET);
+129:         $this->ref = ActorRef::of('user', self::ACTOR);
+130:         $this->space = SpaceId::from($row['space']);
+131:         $definition = app(SpaceDefinitions::class)->get($this->space);
+132:         $channelClass = $definition->model('channel');
+133:         $memberClass = $definition->model('member');
+134: 
+135:         if ($row['space'] === 'forum') {
+136:             $this->topic = app(ForumOperations::class)->runFor(ForumTopic::class, 'forum.create-topic', $this->owner, new TopicCommands\CreateTopicCommand('Matrix fixture', $this->owner, 'First post'));
+137:             $this->channel = $channelClass::query()->findOrFail($this->topic->channel_id);
+138:             $this->message = $definition->model('message')::query()->findOrFail($this->topic->first_message_id);
+139:             $memberClass::query()->where('channel_id', $this->channel->getKey())->update(['channel_role' => 'owner']);
+140:         } else {
+141:             $this->channel = $channelClass::query()->create(['id' => self::CHANNEL, 'type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => self::OWNER]);
+142:             $this->seat($memberClass, self::OWNER, MemberRole::Owner);
+143:             $content = $row['op'] === 'node.act' ? self::pollDocument() : MessageDocument::fromPlainText('Existing post');
+144:             $sent = app(Messages::class)->send(new MessageCommands\SendMessage(ChannelId::from($this->channel->getKey()), ActorRef::of('user', self::OWNER), $content, space: $this->space));
+145:             $this->message = $definition->model('message')::query()->findOrFail($sent->message->id->value);
+146:             // Own-message edit/delete rows need ownership even when the actor lacks a grant.
+147:             $this->message->forceFill(['sender_id' => self::ACTOR])->save();
+148:         }
+149:         $this->seat($memberClass, self::TARGET, MemberRole::Member);
+150: 
+151:         if (! in_array($role, ['outsider', 'other_space'], true)) {
+152:             $this->seat($memberClass, self::ACTOR, in_array($role, ['guest', 'moderator', 'owner'], true) ? MemberRole::from($role) : MemberRole::Member);
+153: 
+154:             if ($row['op'] === 'worker.scope') {
+155:                 $this->prepareScope();
+156:             }
+157: 
+158:             if ($role === 'muted') {
+159:                 app(Members::class)->mute(new MemberCommands\MuteMember(ChannelId::from($this->channel->getKey()), $this->ref, now()->addHour()->toDateTimeImmutable(), ActorRef::of('user', self::OWNER), $this->space));
+160:             }
+161: 
+162:             if ($role === 'removed') {
+163:                 app(Members::class)->remove(new MemberCommands\RemoveMember(ChannelId::from($this->channel->getKey()), $this->ref, ActorRef::of('user', self::OWNER), $this->space));
+164:             }
+165:         }
+166: 
+167:         if ($row['op'] === 'worker.scope' && $this->scopeJob === null) {
+168:             $this->prepareScope();
+169:         }
+170: 
+171:         if ($role === 'other_space') {
+172:             $other = app(SpaceDefinitions::class)->get(SpaceId::from($row['space'] === 'default' ? 'forum' : 'default'));
+173:             $other->model('channel')::query()->create(['id' => $this->channel->getKey(), 'type' => $row['space'] === 'default' ? 'forum_topic' : 'messaging', 'created_by_type' => 'user', 'created_by_id' => self::ACTOR]);
+174:             $this->seat($other->model('member'), self::ACTOR, MemberRole::Owner);
+175:         }
+176:         $this->channel->refresh();
+177: 
+178:         if ($row['op'] === 'channel.unarchive') {
+179:             app(Channels::class)->archive(new ChannelCommands\ArchiveChannel(ChannelId::from($this->channel->getKey()), ActorRef::of('user', self::OWNER), $this->channel->revision, $this->space));
+180:             $this->channel->refresh();
+181:         }
+182: 
+183:         if ($row['op'] === 'member.add') {
+184:             $memberClass::query()->where('channel_id', $this->channel->getKey())->where('user_id', self::TARGET)->delete();
+185:         }
+186: 
+187:         if ($row['op'] === 'member.unmute') {
+188:             $memberClass::query()->where('channel_id', $this->channel->getKey())->where('user_id', self::TARGET)->update(['muted_until' => now()->addHour()]);
+189:         }
+190: 
+191:         if ($row['op'] === 'pin.remove') {
+192:             app(Pins::class)->pin(new PinMessage(MessageCommands\MessageId::from($this->message->getKey()), ActorRef::of('user', self::OWNER), $this->space));
+193:         }
+194: 
+195:         if ($row['op'] === 'reaction.remove') {
+196:             // A pre-existing own reaction may survive role/mute/removal changes.
+197:             $definition->model('reaction')::query()->create(['message_id' => $this->message->getKey(), 'user_type' => 'user', 'user_id' => self::ACTOR, 'emoji' => '👍']);
+198:         }
+199: 
+200:         if ($row['op'] === 'forum.restore-post') {
+201:             app(Operations::class)->run('forum.hide-post', $this->space, ActorRef::of('user', self::OWNER), new ModerationCommands\HidePostCommand($this->message, $this->channel, $this->owner, $this->message->revision));
+202:             $this->message->refresh();
+203:         }
+204: 
+205:         if ($row['op'] === 'forum.resolve-flag') {
+206:             $this->flag = ForumFlag::query()->create(['message_id' => $this->message->getKey(), 'flagger_member_type' => 'user', 'flagger_member_id' => self::TARGET, 'reason' => 'Fixture flag']);
+207:         }
+208: 
+209:         if ($row['op'] === 'forum.delete-subscription') {
+210:             ForumSubscription::query()->create(['member_type' => 'user', 'member_id' => ($row['scenario'] ?? '') === 'foreign-subscriber' ? self::TARGET : self::ACTOR, 'target_type' => 'topic', 'target_id' => $this->channel->getKey(), 'level' => 'watching']);
+211:         }
+212: 
+213:         if ($row['op'] === 'webhooks.assign-egress-profile') {
+214:             $this->endpoint = app(EndpointAudience::class)->create(url: 'https://hooks.example.test', events: ['message.created'], secret: 'fixture-secret', scope: DeliveryScope::TrustedGlobal, scopeAllowlist: ['default']);
+215:         }
+216: 
+217:         if ($row['op'] === 'worker.agent') {
+218:             $this->prepareAgent();
+219:         }
+220: 
+221:         if (($row['scenario'] ?? '') === 'creator-denied') {
+222:             ChatomConfig::set('chatom-forum.creator_role', 'guest');
+223:         }
+224:     }
+225: 
+226:     private function seat(string $class, string $id, MemberRole $role, string $type = 'user'): void
+227:     {
+228:         $class::query()->create(['channel_id' => $this->channel->getKey(), 'user_type' => $type, 'user_id' => $id, 'channel_role' => $role, 'joined_at' => now(), 'notifications' => false]);
+229:     }
+230: 
+231:     public static function pollDocument(): MessageDocument
+232:     {
+233:         return MessageDocument::fromArray(['type' => 'doc', 'content' => [['type' => 'extension', 'attrs' => ['ext' => 'chatom.poll', 'version' => 1, 'instanceId' => 'matrix-poll', 'fallbackText' => 'Choose A or B', 'data' => ['question' => 'Choose', 'options' => [['id' => 'a', 'label' => 'A'], ['id' => 'b', 'label' => 'B']], 'allowMultiselect' => false]]]]]);
+234:     }
+235: 
+236:     public function snapshot(): array
+237:     {
+238:         $result = [];
+239:         foreach (['default', 'forum'] as $name) {
+240:             $space = app(SpaceDefinitions::class)->get(SpaceId::from($name));
+241:             $db = DB::connection($space->connectionName());
+242:             foreach (['channels', 'members', 'messages', 'outbox', 'receipts', 'reactions', 'pins', 'attachments', 'webhook_endpoints', 'webhook_deliveries'] as $table) {
+243:                 // Compare data as well as counts: an unauthorized update/delete must be visible.
+244:                 $result[$name.'.'.$table] = $db->table($space->table($table))->orderBy('id')->get()->toJson();
+245:             }
+246:         }
+247:         foreach ([ForumTopic::class, ForumFlag::class, ForumModerationAction::class, ForumSubscription::class, ForumTopicUserState::class, ForumMessageVote::class, PollVote::class, PollExtension::class] as $class) {
+248:             $result[$class] = $class::query()->orderBy('id')->get()->toJson();
+249:         }
+250:         $result['files'] = $this->disk->allFiles();
+251: 
+252:         if (in_array($this->row['op'], ['typing.start', 'typing.stop', 'presence.online', 'presence.heartbeat'], true)) {
+253:             $realtime = app(Realtime::class);
+254:             $result['typing'] = array_map(static fn ($actor) => (string) $actor, $realtime->typing(new TypingIn(ChannelId::from($this->channel->getKey()), $this->space)));
+255:             $result['online'] = $realtime->isOnline(new PresenceOf($this->ref));
+256:             $result['last_seen'] = $realtime->lastSeen(new PresenceOf($this->ref))?->format('c');
+257:         }
+258: 
+259:         return $result;
+260:     }
+261: 
+262:     public function php(): void
+263:     {
+264:         $op = $this->row['op'];
+265:         $channel = ChannelId::from($this->channel->getKey());
+266:         $message = MessageCommands\MessageId::from($this->message->getKey());
+267:         $target = ActorRef::of('user', self::TARGET);
+268: 
+269:         if (str_starts_with($op, 'forum.')) {
+270:             $subscriber = ($this->row['scenario'] ?? '') === 'foreign-subscriber' ? $this->target : $this->actor;
+271:             $command = match ($op) {
+272:                 'forum.create-topic' => new TopicCommands\CreateTopicCommand('New matrix topic', $this->actor, 'New body'),
+273:                 'forum.accept-answer' => new TopicCommands\AcceptAnswerCommand($this->topic, $this->channel, $this->message->getKey(), $this->actor),
+274:                 'forum.cast-vote' => new CastVoteCommand($this->message, $this->channel, $this->actor, 1),
+275:                 'forum.flag-post' => new ModerationCommands\FlagPostCommand($this->message, $this->channel, $this->actor, 'Report'),
+276:                 'forum.hide-post' => new ModerationCommands\HidePostCommand($this->message, $this->channel, $this->actor, $this->message->revision),
+277:                 'forum.restore-post' => new ModerationCommands\RestorePostCommand($this->message, $this->channel, $this->actor, $this->message->revision),
+278:                 'forum.resolve-flag' => new ModerationCommands\ResolveFlagCommand($this->flag, $this->channel, $this->actor),
+279:                 'forum.mark-read' => new MarkTopicReadCommand($this->channel, $this->actor, postNumber: 1),
+280:                 'forum.set-subscription' => new SubscriptionCommands\SetSubscriptionCommand($subscriber, ForumSubscriptionTarget::Topic, $channel->value, ForumSubscriptionLevel::Watching),
+281:                 'forum.delete-subscription' => new SubscriptionCommands\DeleteSubscriptionCommand($subscriber, ForumSubscriptionTarget::Topic, $channel->value),
+282:             };
+283:             app(Operations::class)->run($op, $this->space, $this->ref, $command);
+284: 
+285:             return;
+286:         }
+287:         match ($op) {
+288:             'channel.create' => app(Channels::class)->create(new ChannelCommands\CreateChannel('messaging', $this->ref, $this->space, name: 'New channel')),
+289:             'channel.open-direct' => app(Channels::class)->openDirect(new ChannelCommands\OpenDirectChannel($this->ref, $target, $this->space)),
+290:             'channel.update' => app(Channels::class)->update(new ChannelCommands\UpdateChannel($channel, $this->ref, $this->channel->revision, $this->space, name: 'Changed')),
+291:             'channel.archive' => app(Channels::class)->archive(new ChannelCommands\ArchiveChannel($channel, $this->ref, $this->channel->revision, $this->space)),
+292:             'channel.unarchive' => app(Channels::class)->unarchive(new ChannelCommands\UnarchiveChannel($channel, $this->ref, $this->channel->revision, $this->space)),
+293:             'channel.delete' => app(Channels::class)->delete(new ChannelCommands\DeleteChannel($channel, $this->ref, $this->channel->revision, $this->space)),
+294:             'member.add' => app(Members::class)->add(new MemberCommands\AddMember($channel, $target, actor: $this->ref, space: $this->space)),
+295:             'member.remove' => app(Members::class)->remove(new MemberCommands\RemoveMember($channel, $target, $this->ref, $this->space)),
+296:             'member.change-role' => app(Members::class)->changeRole(new MemberCommands\ChangeMemberRole($channel, $target, MemberRole::Guest, expectedRevision: 1, actor: $this->ref, space: $this->space)),
+297:             'member.mute' => app(Members::class)->mute(new MemberCommands\MuteMember($channel, $target, now()->addHour()->toDateTimeImmutable(), $this->ref, $this->space)),
+298:             'member.unmute' => app(Members::class)->unmute(new MemberCommands\UnmuteMember($channel, $target, $this->ref, $this->space)),
+299:             'message.send' => app(Messages::class)->send(new MessageCommands\SendMessage($channel, $this->ref, MessageDocument::fromPlainText('New body'), space: $this->space, clientMessageId: 'matrix-send')),
+300:             'message.edit' => app(Messages::class)->edit(new MessageCommands\EditMessage($message, $this->ref, MessageDocument::fromPlainText('Changed'), $this->space, $this->message->revision)),
+301:             'message.delete' => app(Messages::class)->delete(new MessageCommands\DeleteMessage($message, $this->ref, DeleteScope::Everyone, $this->message->revision, $this->space)),
+302:             'pin.add' => app(Pins::class)->pin(new PinMessage($message, $this->ref, $this->space)),
+303:             'pin.remove' => app(Pins::class)->unpin(new UnpinMessage($message, $this->ref, $this->space)),
+304:             'reaction.add' => app(Reactions::class)->add(new AddReaction($message, $this->ref, '👍', $this->space)),
+305:             'reaction.remove' => app(Reactions::class)->remove(new RemoveReaction($message, $this->ref, '👍', $this->space)),
+306:             'read.mark' => app(ReadState::class)->markRead(new MarkRead($channel, $this->ref, $message, $this->space)),
+307:             'node.act' => app(Documents::class)->act(new ActOnNode($message, 'matrix-poll', 'vote', 'a', $this->ref, 'matrix-vote', $this->space)),
+308:             'attachments.upload' => app(AttachmentService::class)->upload($this->channel, UploadedFile::fake()->image('matrix.png'), $this->space->value, $this->actor),
+309:             'webhooks.assign-egress-profile' => $this->egress(),
+310:         };
+311:     }
+312: 
+313:     private function egress(): void
+314:     {
+315:         Gate::define('chatom.webhooks.manage-egress', fn (?object $user, $endpoint, $profile) => $this->role === 'owner');
+316:         $audience = app(EndpointAudience::class);
+317:         $audience->assignEgressProfile($this->endpoint, null, $this->ref);
+318:     }
+319: 
+320:     private function prepareAgent(): void
+321:     {
+322:         ChatomConfig::set('chatom.actors.providers', [MatrixAgentProvider::class, MatrixActorProvider::class]);
+323:         FixturePlugins::add(app(), __NAMESPACE__, [['agent', [new AgentDefinition('matrixbot', MatrixAgentHandler::class, MentionTrigger::class, 1)]]]);
+324:         $definition = app(SpaceDefinitions::class)->get($this->space);
+325:         $ref = ActorRef::of('matrixbot', self::ACTOR);
+326:         $view = app(MessageViewMapper::class)->map($this->message, $definition);
+327:         $this->agentJob = unserialize(serialize(new RunAgentHandler(new AgentTrigger($this->space, ChannelId::from($this->channel->getKey()), $view, $ref))));
+328: 
+329:         if (! in_array($this->role, ['outsider', 'other_space'], true)) {
+330:             $this->seat($definition->model('member'), self::ACTOR, in_array($this->role, ['guest', 'moderator', 'owner'], true) ? MemberRole::from($this->role) : MemberRole::Member, 'matrixbot');
+331: 
+332:             if ($this->role === 'muted') {
+333:                 app(Members::class)->mute(new MemberCommands\MuteMember(ChannelId::from($this->channel->getKey()), $ref, now()->addHour()->toDateTimeImmutable(), ActorRef::of('user', self::OWNER), $this->space));
+334:             }
+335: 
+336:             if ($this->role === 'removed') {
+337:                 app(Members::class)->remove(new MemberCommands\RemoveMember(ChannelId::from($this->channel->getKey()), $ref, ActorRef::of('user', self::OWNER), $this->space));
+338:             }
+339:         }
+340: 
+341:         if ($this->role === 'other_space') {
+342:             $other = app(SpaceDefinitions::class)->get(SpaceId::from('forum'));
+343:             $this->seat($other->model('member'), self::ACTOR, MemberRole::Owner, 'matrixbot');
+344:         }
+345:         $this->agentHandler = new MatrixAgentHandler;
+346:         app()->instance(MatrixAgentHandler::class, $this->agentHandler);
+347:     }
+348: 
+349:     private function prepareScope(): void
+350:     {
+351:         $this->scopeJob = unserialize(serialize(new ReauthorizeScopedWork([
+352:             'space' => $this->space->value, 'actor_id' => (string) $this->ref,
+353:             'definition_digest' => app(ScopeResolver::class)->digest(),
+354:             'channel_id' => $this->channel->getKey(), 'object_id' => $this->message->getKey(),
+355:         ])));
+356:     }
+357: }
+
+FILE tests/Support/Security/MatrixRows.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Tests\Support\Security;
+6: 
+7: use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+8: use Illuminate\Support\Facades\Route;
+9: 
+10: final class MatrixRows
+11: {
+12:     public static function all(): array
+13:     {
+14:         return require dirname(__DIR__, 2).'/Integration/Security/authorization-matrix.php';
+15:     }
+16: 
+17:     public static function expected(array $row, string $entry, string $role): string
+18:     {
+19:         $value = $row['expect'][$role];
+20: 
+21:         return is_array($value) ? $value[$entry] : $value;
+22:     }
+23: 
+24:     public static function expand(): array
+25:     {
+26:         $cases = [];
+27:         foreach (self::all() as $row) {
+28:             foreach ($row['entries'] as $entry) {
+29:                 foreach ($row['expect'] as $role => $expected) {
+30:                     foreach ($entry === 'http' ? $row['routes'] : [null] as $route) {
+31:                         $name = implode(' × ', array_filter([$row['op'], $row['scenario'] ?? null, $entry, $route, $role]));
+32:                         $cases[$name] = [$row, $entry, $role, self::expected($row, $entry, $role), $route];
+33:                     }
+34:                 }
+35:             }
+36:         }
+37: 
+38:         return $cases;
+39:     }
+40: 
+41:     public static function coverageErrors(array $rows): array
+42:     {
+43:         $operations = array_keys(app(RuntimeDefinitions::class)->pipelines->pipelines);
+44:         $covered = array_column(array_filter($rows, static fn ($row) => ! isset($row['kind'])), 'op');
+45:         $errors = [];
+46:         foreach (array_diff($operations, $covered) as $op) {
+47:             $errors[] = 'missing operation: '.$op;
+48:         }
+49:         foreach (array_diff($covered, $operations) as $op) {
+50:             $errors[] = 'unknown operation: '.$op;
+51:         }
+52:         $knownExtras = ['attachments.upload', 'typing.start', 'typing.stop', 'presence.online', 'channels.search', 'presence.heartbeat', 'realtime.channel', 'worker.scope', 'worker.agent', 'webhooks.assign-egress-profile'];
+53:         $coveredRoutes = [];
+54:         foreach ($rows as $row) {
+55:             if (isset($row['kind']) && ! in_array($row['op'], $knownExtras, true)) {
+56:                 $errors[] = 'unknown extra: '.$row['op'];
+57:             }
+58: 
+59:             if (array_keys($row['expect']) !== ['outsider', 'guest', 'member', 'muted', 'removed', 'moderator', 'owner', 'other_space']) {
+60:                 $errors[] = 'incomplete roles: '.$row['op'];
+61:             }
+62: 
+63:             if ($row['why'] === '') {
+64:                 $errors[] = 'missing policy: '.$row['op'];
+65:             }
+66:             foreach ($row['routes'] as $route) {
+67:                 if (! in_array('http', $row['entries'], true)) {
+68:                     $errors[] = 'route lacks HTTP driver: '.$route;
+69:                 }
+70:                 $coveredRoutes[] = 'chatom.'.$route;
+71: 
+72:                 if (Route::getRoutes()->getByName('chatom.'.$route) === null) {
+73:                     $errors[] = 'unknown route: '.$route;
+74:                 }
+75:             }
+76:         }
+77:         foreach (Route::getRoutes() as $route) {
+78:             if (str_starts_with((string) $route->getName(), 'chatom.') && array_intersect($route->methods(), ['POST', 'PUT', 'PATCH', 'DELETE']) !== [] && ! in_array($route->getName(), $coveredRoutes, true)) {
+79:                 $errors[] = 'missing mutation route: '.$route->getName();
+80:             }
+81:         }
+82: 
+83:         return $errors;
+84:     }
+85: }
+
+FILE tests/Support/Security/MatrixAgentHandler.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Tests\Support\Security;
+6: 
+7: use Chatom\Agents\Contracts\AgentHandler;
+8: use Chatom\Agents\Contracts\AgentReply;
+9: use Chatom\Agents\Contracts\AgentTrigger;
+10: 
+11: final class MatrixAgentHandler implements AgentHandler
+12: {
+13:     public int $calls = 0;
+14: 
+15:     public function key(): string
+16:     {
+17:         return 'matrix';
+18:     }
+19: 
+20:     public function handle(AgentTrigger $trigger, AgentReply $reply): void
+21:     {
+22:         $this->calls++;
+23:         $reply->send('Matrix reply');
+24:     }
+25: }
+
+FILE tests/Support/Security/MatrixAgentProvider.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Tests\Support\Security;
+6: 
+7: use Chatom\Actors\Contracts\Actor;
+8: use Chatom\Actors\Contracts\ActorProvider;
+9: use Chatom\Actors\Enums\ActorKind;
+10: use Illuminate\Http\Request;
+11: 
+12: final class MatrixAgentProvider implements ActorProvider
+13: {
+14:     public function type(): string
+15:     {
+16:         return 'matrixbot';
+17:     }
+18: 
+19:     public function kind(): ActorKind
+20:     {
+21:         return ActorKind::Agent;
+22:     }
+23: 
+24:     public function recognizes(Actor $actor): bool
+25:     {
+26:         return $actor instanceof MatrixAgent;
+27:     }
+28: 
+29:     public function resolveMany(array $ids): array
+30:     {
+31:         return array_combine($ids, array_map(static fn ($id) => new MatrixAgent($id), $ids));
+32:     }
+33: 
+34:     public function fromRequest(Request $request): ?Actor
+35:     {
+36:         return null;
+37:     }
+38: }
+
+FILE tests/Integration/Security/AuthorizationMatrixSensitivityTest.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: use Chatom\Authorization\Contracts\Authorizer;
+6: use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+7: use Chatom\Configuration\Testing\ChatomConfig;
+8: use Chatom\Members\Internal\Views\MemberViewMapper;
+9: use Chatom\Operations\Internal\Contracts\OperationTransactions;
+10: use Chatom\Operations\Internal\Pipeline\Contracts\ReceiptGate;
+11: use Chatom\Operations\Internal\Pipeline\Contracts\StageResolver;
+12: use Chatom\Operations\Internal\Pipeline\OperationRunner;
+13: use Chatom\Operations\Internal\Pipeline\SignalsOperationObserver;
+14: use Chatom\Operations\Pipeline\OperationContext;
+15: use Chatom\Operations\Pipeline\Stage;
+16: use Chatom\Spaces\Contracts\SpaceDefinitions;
+17: use Chatom\Tests\Support\Security\MatrixEntries;
+18: use Chatom\Tests\Support\Security\MatrixFixture;
+19: use Chatom\Tests\Support\Security\MatrixRows;
+20: use Illuminate\Foundation\Testing\DatabaseMigrations;
+21: use PHPUnit\Framework\AssertionFailedError;
+22: 
+23: uses(DatabaseMigrations::class)->group('security');
+24: 
+25: $cases = [];
+26: foreach (MatrixRows::all() as $row) {
+27:     if (isset($row['kind']) || isset($cases[$row['op']]) || ($row['authorize'] ?? true) === false) {
+28:         continue;
+29:     }
+30:     foreach (['guest', 'member', 'muted', 'outsider'] as $role) {
+31:         if (str_starts_with(MatrixRows::expected($row, 'php', $role), 'deny:')) {
+32:             $cases[$row['op']] = [$row, $role];
+33: 
+34:             break;
+35:         }
+36:     }
+37: }
+38: dataset('authorization-mutants', $cases);
+39: 
+40: it('AuthorizationMatrix detects authorization removed from each gated operation', function (array $row, string $role): void {
+41:     $fixture = new MatrixFixture($row, $role);
+42:     expect(MatrixEntries::run($fixture, 'php'))->toBe(MatrixRows::expected($row, 'php', $role));
+43:     $pipeline = app(RuntimeDefinitions::class)->pipelines->get($row['op']);
+44:     $gates = array_filter($pipeline->stages, static fn ($stage) => in_array($stage->phase->value, ['authorize', 'reauthorize'], true));
+45:     expect($gates)->not->toBeEmpty();
+46: 
+47:     // Core policies partly use SenderAuthorization rather than the public port.
+48:     // Replace the actual authorize/reauthorize handlers, without editing graphs;
+49:     // permit the public port too for defense-in-depth checks inside forum persist.
+50:     $definition = app(SpaceDefinitions::class)->get($fixture->space);
+51:     $member = $definition->model('member')::query()->where('channel_id', $fixture->channel->getKey())->where('user_id', MatrixFixture::OWNER)->firstOrFail();
+52:     $view = app(MemberViewMapper::class)->map($member);
+53:     $permissive = Mockery::mock(Authorizer::class);
+54:     $permissive->shouldReceive('can')->andReturnTrue();
+55:     $permissive->shouldReceive('authorize')->andReturnNull();
+56:     $permissive->shouldReceive('memberOf')->andReturn($view);
+57:     app()->instance(Authorizer::class, $permissive);
+58: 
+59:     if (($row['scenario'] ?? '') === 'creator-denied') {
+60:         // CreateTopic does not call Authorizer: its deployment creator grant is
+61:         // the real gate. Keep taxonomy resolution and first-post authorization.
+62:         ChatomConfig::set('chatom-forum.creator_role', 'member');
+63:     } else {
+64:         $classes = array_unique(array_column($gates, 'handler'));
+65:         app()->bind(OperationRunner::class, static fn ($app) => new OperationRunner(
+66:             pipelines: $app->make(RuntimeDefinitions::class)->pipelines,
+67:             resolver: new class($classes) implements StageResolver
+68:             {
+69:                 public function __construct(private array $classes) {}
+70: 
+71:                 public function make(string $class): object
+72:                 {
+73:                     return in_array($class, $this->classes, true) ? new class implements Stage
+74:                     {
+75:                         public function handle(OperationContext $context): void {}
+76:                     } : app($class);
+77:                 }
+78:             },
+79:             transactions: $app->make(OperationTransactions::class),
+80:             receipts: $app->make(ReceiptGate::class),
+81:             observer: $app->make(SignalsOperationObserver::class),
+82:         ));
+83:     }
+84:     $beforeMutation = $fixture->snapshot();
+85:     $actual = MatrixEntries::run($fixture, 'php');
+86:     expect($actual)->toBe('allow', 'A mutation must reach an authorized result, not an unrelated fixture failure.');
+87:     expect($fixture->snapshot())->not->toBe($beforeMutation, 'Permissive mutant must perform a real unauthorized transition.');
+88:     expect(fn () => expect($actual)->toBe(MatrixRows::expected($row, 'php', $role)))
+89:         ->toThrow(AssertionFailedError::class);
+90: })->with('authorization-mutants');
+91: 
+92: it('AuthorizationMatrix sensitivity declares a deny case for every compiled authorize operation', function (): void {
+93:     foreach (app(RuntimeDefinitions::class)->pipelines->pipelines as $pipeline) {
+94:         if (array_filter($pipeline->stages, static fn ($stage) => $stage->phase->value === 'authorize') === []) {
+95:             continue;
+96:         }
+97:         $negative = array_filter(MatrixRows::all(), static fn ($row) => $row['op'] === $pipeline->operation && array_any(array_keys($row['expect']), static fn ($role) => str_starts_with(MatrixRows::expected($row, 'php', $role), 'deny:')));
+98:         expect($negative)->not->toBeEmpty($pipeline->operation);
+99:     }
+100: });
+101: 
+102: it('AuthorizationMatrix detects a permissive public Authorizer at its actual callers', function (string $operation, string $role): void {
+103:     $row = array_find(MatrixRows::all(), static fn ($row) => $row['op'] === $operation);
+104:     $fixture = new MatrixFixture($row, $role);
+105:     expect(MatrixEntries::run($fixture, 'php'))->toBe(MatrixRows::expected($row, 'php', $role));
+106:     $permissive = Mockery::mock(Authorizer::class);
+107:     $permissive->shouldReceive('can')->andReturnTrue();
+108:     $permissive->shouldReceive('authorize')->andReturnNull();
+109:     app()->instance(Authorizer::class, $permissive);
+110:     $before = $fixture->snapshot();
+111:     $actual = MatrixEntries::run($fixture, 'php');
+112:     expect($actual)->toBe('allow')->and($fixture->snapshot())->not->toBe($before);
+113:     expect(fn () => expect($actual)->toBe(MatrixRows::expected($row, 'php', $role)))
+114:         ->toThrow(AssertionFailedError::class);
+115: })->with([['channel.update', 'guest'], ['forum.cast-vote', 'guest'], ['attachments.upload', 'muted']]);
+
+FILE tests/Integration/Security/AuthorizationMatrixTest.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: use Chatom\Tests\Support\Security\MatrixEntries;
+6: use Chatom\Tests\Support\Security\MatrixFixture;
+7: use Chatom\Tests\Support\Security\MatrixRows;
+8: use Illuminate\Foundation\Testing\DatabaseMigrations;
+9: 
+10: uses(DatabaseMigrations::class)->group('security');
+11: dataset('authorization-matrix', MatrixRows::expand());
+12: 
+13: it('AuthorizationMatrix applies the declared policy without unauthorized side effects', function (array $row, string $entry, string $role, string $expected, ?string $route): void {
+14:     $fixture = new MatrixFixture($row, $role);
+15:     $before = $fixture->snapshot();
+16:     $actual = MatrixEntries::run($fixture, $entry, $route);
+17:     expect($actual)->toBe($expected, $row['why']);
+18: 
+19:     if (str_starts_with($expected, 'deny:') || ($entry === 'realtime' || ($row['readonly'] ?? false)) || in_array($role, $row['unchanged_roles'][$entry] ?? [], true)) {
+20:         expect($fixture->snapshot())->toBe($before, 'Denied or read-only work must not write messages, outbox, committed receipts, membership, plugin state or files.');
+21:     } elseif (! isset($row['kind']) || in_array($row['op'], ['attachments.upload', 'webhooks.assign-egress-profile', 'worker.agent'], true)) {
+22:         expect($fixture->snapshot())->not->toBe($before, 'Allowed fixture must exercise a real transition.');
+23:     }
+24: })->with('authorization-matrix');
+25: 
+26: it('AuthorizationMatrix first-party poll obeys the HandlerContract replay rule', function (): void {
+27:     $row = array_find(MatrixRows::all(), static fn ($row) => $row['op'] === 'node.act');
+28:     $fixture = new MatrixFixture($row, 'member');
+29:     $before = $fixture->snapshot();
+30:     expect(MatrixEntries::run($fixture, 'php'))->toBe('allow');
+31:     $after = $fixture->snapshot();
+32:     expect($after)->not->toBe($before)
+33:         ->and(MatrixEntries::run($fixture, 'php'))->toBe('allow')
+34:         ->and($fixture->snapshot())->toBe($after);
+35: });
+
+FILE tests/Integration/Security/AuthorizationMatrixCoverageTest.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: use Chatom\Tests\Support\Security\MatrixRows;
+6: 
+7: uses()->group('security');
+8: 
+9: it('AuthorizationMatrix covers the live compiled catalog and mutating registered routes', function (): void {
+10:     expect(MatrixRows::coverageErrors(MatrixRows::all()))->toBe([]);
+11: });
+12: 
+13: it('AuthorizationMatrix coverage detects a missing operation and an invented operation', function (): void {
+14:     $rows = MatrixRows::all();
+15:     $missing = array_values(array_filter($rows, static fn ($row) => $row['op'] !== 'message.edit'));
+16:     expect(MatrixRows::coverageErrors($missing))->toContain('missing operation: message.edit', 'missing mutation route: chatom.messages.update');
+17:     $rows[] = [...$rows[0], 'op' => 'invented.operation', 'routes' => [], 'entries' => ['php']];
+18:     expect(MatrixRows::coverageErrors($rows))->toContain('unknown operation: invented.operation');
+19: });
+
+FILE tests/Integration/Security/authorization-matrix.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: /**
+6:  * Add every compiled operation and every new mutating Chatom route here, with
+7:  * all eight roles, valid request data, and the channel type's declared policy.
+8:  * PHP/HTTP share rows; realtime and workers have their own applicable contracts.
+9:  * Expectations never come from the observed response. Scenario rows explicitly
+10:  * exercise creator grants and actor identity when existing-channel roles do not apply.
+11:  */
+12: $roles = ['outsider', 'guest', 'member', 'muted', 'removed', 'moderator', 'owner', 'other_space'];
+13: $policy = static fn (array $allowed, string $code = 'action_not_allowed'): array => array_combine(
+14:     $roles, array_map(static fn (string $role): string => in_array($role, $allowed, true) ? 'allow' : 'deny:'.$code, $roles),
+15: );
+16: $active = ['guest', 'member', 'muted', 'moderator', 'owner'];
+17: $writers = ['guest', 'member', 'moderator', 'owner'];
+18: $row = static fn (string $op, array $expect, string $why, array $routes = [], string $space = 'default', array $extra = []): array => [
+19:     'op' => $op, 'entries' => $routes === [] ? ['php'] : ['php', 'http'], 'routes' => $routes,
+20:     'expect' => $expect, 'why' => $why, 'space' => $space, ...$extra,
+21: ];
+22: $rows = [];
+23: $rows[] = $row('channel.create', $policy($roles), 'No existing channel: authenticated creator is seated as owner.', ['channels.store']);
+24: $rows[] = $row('channel.open-direct', $policy($roles), 'No existing channel: opening a direct channel seats both actors.');
+25: foreach (['update' => 'channels.update', 'archive' => 'channels.archive', 'unarchive' => 'channels.unarchive', 'delete' => 'channels.destroy'] as $verb => $route) {
+26:     $rows[] = $row('channel.'.$verb, $policy(['owner']), 'Messaging UpdateChannel grant, including archive/delete.', [$route]);
+27: }
+28: foreach (['add' => ['channels.members.store'], 'remove' => ['channels.members.destroy'], 'change-role' => [], 'mute' => [], 'unmute' => []] as $verb => $routes) {
+29:     $rows[] = $row('member.'.$verb, $policy(in_array($verb, ['add', 'change-role'], true) ? ['owner'] : ['moderator', 'owner']), 'Changes another actor: AddMembers, RemoveMembers or MuteMembers grants.', $routes);
+30: }
+31: $send = $policy($writers, 'not_a_member');
+32: $send['muted'] = 'deny:message_rejected';
+33: $rows[] = $row('message.send', $send, 'Messaging SendMessage grant; mute rejects even an active member.', ['messages.store']);
+34: $rows[] = $row('message.edit', $policy(['member', 'moderator', 'owner']), 'Actor owns the message and needs EditOwnMessage.', ['messages.update']);
+35: $rows[] = $row('message.delete', $policy(['member', 'moderator', 'owner']), 'Actor owns the message and needs DeleteOwnMessage.', ['messages.destroy']);
+36: $rows[] = $row('node.act', $policy($writers), 'Real first-party poll vote requires InteractWithExtension.', ['nodes.actions']);
+37: foreach (['add' => 'pins.store', 'remove' => 'pins.destroy'] as $verb => $route) {
+38:     $expect = $policy(['moderator', 'owner']);
+39:     foreach (['outsider', 'removed', 'other_space'] as $role) {
+40:         $expect[$role] = 'deny:not_a_member';
+41:     }
+42:     $rows[] = $row('pin.'.$verb, $expect, 'PinMessage grant and active membership.', [$route]);
+43: }
+44: foreach (['add' => 'reactions.store', 'remove' => 'reactions.destroy'] as $verb => $route) {
+45:     $rows[] = $row('reaction.'.$verb, $policy($writers, 'reaction_not_allowed'), 'Reactions enabled plus AddReaction grant, not muted.', [$route]);
+46: }
+47: $read = $policy($active, 'not_a_member');
+48: foreach (['outsider', 'removed', 'other_space'] as $role) {
+49:     $read[$role] = ['php' => 'allow', 'http' => 'deny:not_a_member'];
+50: }
+51: $rows[] = $row('read.mark', $read, 'No authorize stage: PHP returns unchanged for absent locked reader; HTTP rejects before entry. Active membership may advance watermark.', ['reads.store'], extra: ['authorize' => false, 'unchanged_roles' => ['php' => ['outsider', 'removed', 'other_space']]]);
+52: $rows[] = $row('forum.create-topic', $policy($roles), 'No existing channel: CreateTopic checks the configured creator role, default member.', ['forum.topics.store'], 'forum');
+53: $rows[] = $row('forum.create-topic', $policy([], 'action_not_allowed'), 'Explicit deployment scenario: creator role guest lacks CreateTopic.', ['forum.topics.store'], 'forum', ['scenario' => 'creator-denied']);
+54: $rows[] = $row('forum.accept-answer', $policy(['member', 'moderator', 'owner']), 'Forum AcceptAnswer grant and membership, not muted.', ['forum.topics.accept'], 'forum');
+55: $rows[] = $row('forum.cast-vote', $policy(['member', 'moderator', 'owner']), 'Forum InteractWithExtension grant; guest only has reactions.', ['forum.messages.vote'], 'forum');
+56: $rows[] = $row('forum.flag-post', $policy($active), 'Flagging needs active membership, including muted members.', ['forum.messages.flag'], 'forum');
+57: foreach (['hide-post' => 'forum.messages.hide', 'restore-post' => 'forum.messages.restore', 'resolve-flag' => 'forum.flags.resolve'] as $verb => $route) {
+58:     $rows[] = $row('forum.'.$verb, $policy(['moderator', 'owner']), 'Forum DeleteAnyMessage grant, not muted.', [$route], 'forum');
+59: }
+60: $rows[] = $row('forum.mark-read', $policy($active), 'Forum read watermark belongs to an active member.', ['forum.topics.read'], 'forum');
+61: $subscriptions = $policy($active, 'validation_failed');
+62: foreach (['outsider', 'removed', 'other_space'] as $role) {
+63:     $subscriptions[$role] = ['php' => 'deny:validation_failed', 'http' => 'deny:http_422'];
+64: }
+65: $rows[] = $row('forum.set-subscription', $subscriptions, 'Topic subscriptions need membership: PHP ValidationException, HTTP native 422 validation envelope.', ['forum.subscriptions.store', 'forum.subscriptions.update'], 'forum');
+66: $rows[] = $row('forum.delete-subscription', $policy($roles), 'May delete own subscription after leaving the topic.', ['forum.subscriptions.destroy'], 'forum');
+67: $rows[] = $row('forum.delete-subscription', $policy([]), 'Operation actor must equal subscriber even for owner/moderator.', [], 'forum', ['scenario' => 'foreign-subscriber']);
+68: $rows[] = $row('attachments.upload', $policy($writers), 'SendMessage before staging/bytes (default messaging grants guest SendMessage).', ['channels.attachments'], extra: ['kind' => 'extra']);
+69: foreach (['typing.start', 'typing.stop', 'presence.online', 'channels.search'] as $route) {
+70:     $rows[] = $row($route, $policy($active, 'not_a_member'), 'View-only channel route: active member, including muted.', [$route], extra: ['kind' => 'extra', 'entries' => ['http']]);
+71: }
+72: $rows[] = $row('presence.heartbeat', $policy($roles), 'Authenticated actor heartbeat has no channel target.', ['presence.heartbeat'], extra: ['kind' => 'extra', 'entries' => ['http']]);
+73: $rows[] = $row('realtime.channel', $policy($active, 'not_a_member'), 'Host callback contract: membership grants channel subscription; mute affects can(SendMessage), not membership.', extra: ['kind' => 'extra', 'entries' => ['realtime']]);
+74: $rows[] = $row('worker.scope', $policy($active, 'not_a_member'), 'Worker restores scalar scope and rechecks current membership.', extra: ['kind' => 'extra', 'entries' => ['job'], 'readonly' => true]);
+75: $rows[] = $row('worker.agent', $send, 'Queued agent reply checks current SendMessage membership/grant at execution; handler is a trusted host callback.', extra: ['kind' => 'extra', 'entries' => ['job']]);
+76: $rows[] = $row('webhooks.assign-egress-profile', $policy(['owner'], 'authorization_denied'), 'Channel role grants no operator ability; test Gate explicitly grants only designated owner identity.', extra: ['kind' => 'extra']);
+77: 
+78: return $rows;
+
+FILE tests/Integration/Security/SecretNoLeakTest.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: use Chatom\Audit\Contracts\AuditRecorder;
+6: use Chatom\Audit\Internal\Services\RecordingAuditRecorder;
+7: use Chatom\Configuration\Testing\ChatomConfig;
+8: use Chatom\Telemetry\Contracts\SignalRecorder;
+9: use Chatom\Telemetry\Internal\Services\RecordingSignalRecorder;
+10: use Chatom\Tests\Support\Security\CanaryScanner;
+11: use Chatom\Webhooks\Contracts\Internal\DnsResolver;
+12: use Chatom\Webhooks\Contracts\WebhookSecretStore;
+13: use Chatom\Webhooks\Data\Secret;
+14: use Chatom\Webhooks\Enums\Internal\DeliveryScope;
+15: use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
+16: use Chatom\Webhooks\Internal\Services\EndpointAudience;
+17: use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
+18: use Chatom\Webhooks\Models\Internal\WebhookDelivery;
+19: use Illuminate\Foundation\Testing\RefreshDatabase;
+20: use Illuminate\Http\Client\ConnectionException;
+21: use Illuminate\Support\Facades\Artisan;
+22: use Illuminate\Support\Facades\Http;
+23: use Illuminate\Support\Facades\Log;
+24: use Illuminate\Support\Facades\Queue;
+25: 
+26: uses(RefreshDatabase::class)->group('security');
+27: 
+28: it('scans logs, failures, queued jobs, audits, telemetry, exports and operator output', function (string $scenario): void {
+29:     $canary = 'chatom-canary-'.bin2hex(random_bytes(16));
+30:     $scanner = new CanaryScanner($canary);
+31:     $audits = new RecordingAuditRecorder;
+32:     $signals = new RecordingSignalRecorder;
+33:     app()->instance(AuditRecorder::class, $audits);
+34:     app()->instance(SignalRecorder::class, $signals);
+35:     $logs = [];
+36:     Log::listen(function ($event) use (&$logs): void {
+37:         $logs[] = $event->message.var_export($event->context, true);
+38:     });
+39:     Queue::fake();
+40:     ChatomConfig::set('chatom-webhooks.max_attempts', 1);
+41:     app()->instance(DnsResolver::class, new class implements DnsResolver
+42:     {
+43:         public function resolve(string $host): array
+44:         {
+45:             return $host === 'denied.test' ? ['127.0.0.1'] : ['93.184.216.34'];
+46:         }
+47:     });
+48:     $audience = app(EndpointAudience::class);
+49:     $endpoint = $audience->create('https://hooks.test/hook', ['message.created'], $canary, DeliveryScope::Storage);
+50:     $audience->rotateSecret($endpoint, $canary.'-rotated');
+51:     $secret = app(WebhookSecretStore::class)->current((string) $endpoint->getKey());
+52:     foreach ([$endpoint->toJson(), var_export($endpoint->toArray(), true), (string) $secret,
+53:         json_encode($secret), var_export($secret, true), print_r($secret, true)] as $surface) {
+54:         $scanner->assertNoCanary($surface);
+55:     }
+56: 
+57:     $captured = [];
+58:     $prior = ini_set('zend.exception_ignore_args', '0');
+59: 
+60:     try {
+61:         try {
+62:             serialize($secret);
+63:         } catch (LogicException $exception) {
+64:             $captured[] = $exception;
+65:         }
+66: 
+67:         if ($scenario === 'store-failure') {
+68:             app()->instance(WebhookSecretStore::class, new class implements WebhookSecretStore
+69:             {
+70:                 public function current(string $endpointId): Secret
+71:                 {
+72:                     throw new RuntimeException('store_unavailable');
+73:                 }
+74: 
+75:                 public function previous(string $endpointId, DateTimeImmutable $at): ?Secret
+76:                 {
+77:                     return null;
+78:                 }
+79: 
+80:                 public function rotate(string $endpointId, #[SensitiveParameter] Secret $next, DateTimeImmutable $graceUntil): int
+81:                 {
+82:                     throw new RuntimeException('store_unavailable');
+83:                 }
+84:             });
+85:         }
+86:         Http::fake(function () use ($scenario, &$captured) {
+87:             if ($scenario === 'timeout') {
+88:                 $exception = new ConnectionException('timeout');
+89:                 $captured[] = $exception;
+90: 
+91:                 throw $exception;
+92:             }
+93: 
+94:             return match ($scenario) {
+95:                 'redirect' => Http::response('', 302, ['Location' => 'https://denied.test/hop']),
+96:                 'failure' => Http::response('', 500),
+97:                 default => Http::response('', 200),
+98:             };
+99:         });
+100: 
+101:         if ($scenario === 'egress-deny') {
+102:             $endpoint->forceFill(['url' => 'https://denied.test/hook'])->save();
+103:         }
+104:         $delivery = WebhookDelivery::query()->create([
+105:             'endpoint_id' => $endpoint->getKey(), 'event' => 'message.created', 'event_id' => 'canary-event',
+106:             'destination_revision' => $endpoint->getKey().':'.$endpoint->revision,
+107:             'payload' => [], 'status' => 'pending', 'attempts' => 0, 'next_retry_at' => now(),
+108:         ]);
+109:         Artisan::call('chatom:relay');
+110:         expect(Queue::pushedJobs())->not->toBeEmpty();
+111:         foreach (Queue::pushedJobs() as $jobs) {
+112:             foreach ($jobs as $job) {
+113:                 $scanner->assertNoCanary(serialize($job['job']));
+114:             }
+115:         }
+116:         (new DeliverWebhook((string) $delivery->getKey()))->handle(app(WebhookDispatcher::class));
+117:         foreach ($captured as $exception) {
+118:             $scanner->assertNoCanary($exception->getMessage().$exception->getTraceAsString());
+119:             // Scan production arguments through the caller boundary. The test harness
+120:             // itself owns the canary and must not be mistaken for a product leak.
+121:             foreach ($exception->getTrace() as $frame) {
+122:                 $scanner->assertNoCanary(@var_export($frame['args'] ?? [], true));
+123: 
+124:                 if (($frame['file'] ?? '') === __FILE__) {
+125:                     break;
+126:                 }
+127:             }
+128:         }
+129:         expect($delivery->refresh()->status)->toBe(match ($scenario) {
+130:             'failure', 'timeout', 'store-failure' => 'dead',
+131:             'redirect', 'egress-deny' => 'suppressed',
+132:             default => 'delivered',
+133:         });
+134:         $scanner->assertNoCanary(implode('\n', $logs));
+135:         $scanner->assertNoCanary($delivery->toJson());
+136:         $scanner->assertNoCanary(var_export($audits->recorded(), true));
+137:         $scanner->assertNoCanary(json_encode($signals->events(), JSON_THROW_ON_ERROR));
+138:         Artisan::call('chatom:doctor');
+139:         $scanner->assertNoCanary(Artisan::output());
+140:         // Redrive is dry-run by default; it has no --dry-run option.
+141:         Artisan::call('chatom:redrive', ['--identity' => ['canary-event|'.$delivery->destination_revision]]);
+142:         $scanner->assertNoCanary(Artisan::output());
+143:     } finally {
+144:         ini_set('zend.exception_ignore_args', $prior);
+145:     }
+146: })->with(['deliver', 'redirect', 'failure', 'timeout', 'egress-deny', 'store-failure']);
+
+FILE packages/webhooks/src/Internal/Services/WebhookSignature.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Webhooks\Internal\Services;
+6: 
+7: use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
+8: use SensitiveParameter;
+9: 
+10: /**
+11:  * Versioned HMAC over the exact bytes a receiver must verify.
+12:  * P07 may rename headers; this byte sequence is the delivery contract.
+13:  */
+14: final class WebhookSignature
+15: {
+16:     public function __construct(private readonly WebhookDeliveryPolicy $policy) {}
+17: 
+18:     public const VERSION = 'v1';
+19: 
+20:     public function canonical(
+21:         string $keyVersion,
+22:         string $timestamp,
+23:         string $deliveryId,
+24:         string $eventId,
+25:         string $destinationRevision,
+26:         string $body,
+27:     ): string {
+28:         return implode("\n", [
+29:             'chatom-webhook-'.self::VERSION,
+30:             $keyVersion,
+31:             $timestamp,
+32:             $deliveryId,
+33:             $eventId,
+34:             $destinationRevision,
+35:             $body,
+36:         ]);
+37:     }
+38: 
+39:     public function sign(
+40:         #[SensitiveParameter] string $secret,
+41:         string $keyVersion,
+42:         string $timestamp,
+43:         string $deliveryId,
+44:         string $eventId,
+45:         string $destinationRevision,
+46:         string $body,
+47:     ): string {
+48:         $mac = hash_hmac(
+49:             algo: 'sha256',
+50:             data: $this->canonical(
+51:                 keyVersion: $keyVersion,
+52:                 timestamp: $timestamp,
+53:                 deliveryId: $deliveryId,
+54:                 eventId: $eventId,
+55:                 destinationRevision: $destinationRevision,
+56:                 body: $body,
+57:             ),
+58:             key: $secret,
+59:         );
+60: 
+61:         return self::VERSION.'='.$mac;
+62:     }
+63: 
+64:     /**
+65:      * @param  list<string>  $seenDeliveryIds
+66:      */
+67:     public function verify(
+68:         string $providedSignature,
+69:         string $keyVersion,
+70:         string $timestamp,
+71:         string $deliveryId,
+72:         string $eventId,
+73:         string $destinationRevision,
+74:         string $body,
+75:         #[SensitiveParameter] string $currentSecret,
+76:         string $currentVersion,
+77:         #[SensitiveParameter] ?string $previousSecret,
+78:         ?string $previousVersion,
+79:         ?int $previousExpiresAt,
+80:         int $now,
+81:         array $seenDeliveryIds,
+82:     ): SignatureVerdict {
+83:         if (in_array($deliveryId, $seenDeliveryIds, true)) {
+84:             return SignatureVerdict::reject('duplicate');
+85:         }
+86: 
+87:         if ($timestamp === '' || ! ctype_digit($timestamp)) {
+88:             return SignatureVerdict::reject('bad_timestamp');
+89:         }
+90: 
+91:         $skew = abs($now - (int) $timestamp);
+92: 
+93:         if ($skew > $this->policy->replayWindowSeconds) {
+94:             return SignatureVerdict::reject('expired');
+95:         }
+96: 
+97:         $secret = $this->secretForVersion(
+98:             keyVersion: $keyVersion,
+99:             currentSecret: $currentSecret,
+100:             currentVersion: $currentVersion,
+101:             previousSecret: $previousSecret,
+102:             previousVersion: $previousVersion,
+103:             previousExpiresAt: $previousExpiresAt,
+104:             now: $now,
+105:         );
+106: 
+107:         if ($secret === null) {
+108:             return SignatureVerdict::reject('unknown_key');
+109:         }
+110: 
+111:         $expected = $this->sign(
+112:             secret: $secret,
+113:             keyVersion: $keyVersion,
+114:             timestamp: $timestamp,
+115:             deliveryId: $deliveryId,
+116:             eventId: $eventId,
+117:             destinationRevision: $destinationRevision,
+118:             body: $body,
+119:         );
+120: 
+121:         if (! hash_equals($expected, $providedSignature)) {
+122:             return SignatureVerdict::reject('bad_signature');
+123:         }
+124: 
+125:         return SignatureVerdict::accept();
+126:     }
+127: 
+128:     private function secretForVersion(
+129:         string $keyVersion,
+130:         #[SensitiveParameter] string $currentSecret,
+131:         string $currentVersion,
+132:         #[SensitiveParameter] ?string $previousSecret,
+133:         ?string $previousVersion,
+134:         ?int $previousExpiresAt,
+135:         int $now,
+136:     ): ?string {
+137:         if ($keyVersion === $currentVersion) {
+138:             return $currentSecret;
+139:         }
+140: 
+141:         if (
+142:             $previousSecret !== null
+143:             && $previousSecret !== ''
+144:             && $previousVersion !== null
+145:             && $keyVersion === $previousVersion
+146:             && $previousExpiresAt !== null
+147:             && $previousExpiresAt > $now
+148:         ) {
+149:             return $previousSecret;
+150:         }
+151: 
+152:         return null;
+153:     }
+154: }
+
+FILE packages/webhooks/tests/Feature/Security/SecretStoreTest.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: use Chatom\Audit\Contracts\AuditRecorder;
+6: use Chatom\Audit\Data\AuditRecord;
+7: use Chatom\Audit\Internal\Services\RecordingAuditRecorder;
+8: use Chatom\Webhooks\Contracts\WebhookSecretStore;
+9: use Chatom\Webhooks\Data\Secret;
+10: use Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException;
+11: use Chatom\Webhooks\Internal\Services\EndpointAudience;
+12: use Chatom\Webhooks\Internal\Services\WebhookSignature;
+13: use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
+14: use Illuminate\Foundation\Testing\RefreshDatabase;
+15: 
+16: uses(RefreshDatabase::class);
+17: 
+18: it('agrees with the verifier at the exact previous-key grace deadline', function (): void {
+19:     $signature = app(WebhookSignature::class);
+20:     $deadline = 1893456000;
+21:     $mac = $signature->sign('first', '1', (string) $deadline, 'delivery', 'event', '1', '{}');
+22:     $verify = static fn (int $now) => $signature->verify(
+23:         $mac, '1', (string) $deadline, 'delivery', 'event', '1', '{}',
+24:         'second', '2', 'first', '1', $deadline, $now, [],
+25:     );
+26:     expect($verify($deadline - 1)->accepted)->toBeTrue()
+27:         ->and($verify($deadline)->accepted)->toBeFalse()
+28:         ->and($verify($deadline)->reason)->toBe('unknown_key')
+29:         ->and($verify($deadline + 1)->accepted)->toBeFalse();
+30: });
+31: 
+32: it('keeps only the latest previous key and excludes the exact grace deadline', function (): void {
+33:     $endpoint = WebhookEndpoint::query()->create([
+34:         'space' => 'default', 'url' => 'https://hooks.test/', 'events' => ['message.created'], 'signing_secret' => 'first',
+35:         'secret_version' => 1, 'revision' => 1,
+36:     ]);
+37:     $store = app(WebhookSecretStore::class);
+38:     $id = (string) $endpoint->getKey();
+39:     $until = new DateTimeImmutable('2030-01-01T00:00:00Z');
+40: 
+41:     expect($store->current($id)->equals(Secret::fromString('first', 1)))->toBeTrue()
+42:         ->and($store->previous($id, $until))->toBeNull()
+43:         ->and($store->rotate($id, Secret::fromString('second', 99), $until))->toBe(2)
+44:         ->and($store->current($id)->version())->toBe(2)
+45:         ->and($store->previous($id, $until->modify('-1 second'))->reveal())->toBe('first')
+46:         ->and($store->previous($id, $until))->toBeNull()
+47:         ->and($store->previous($id, $until->modify('+1 second')))->toBeNull()
+48:         ->and($store->rotate($id, Secret::fromString('third', 3), $until))->toBe(3)
+49:         ->and($store->previous($id, $until->modify('-1 second'))->reveal())->toBe('second')
+50:         ->and($store->previous($id, $until->modify('-1 second'))->version())->toBe(2);
+51: });
+52: 
+53: it('refuses unknown endpoints for every store operation', function (): void {
+54:     $store = app(WebhookSecretStore::class);
+55:     expect(fn () => $store->current('missing'))->toThrow(UnknownWebhookEndpointException::class)
+56:         ->and(fn () => $store->previous('missing', new DateTimeImmutable))->toThrow(UnknownWebhookEndpointException::class)
+57:         ->and(fn () => $store->rotate('missing', Secret::fromString('next', 1), new DateTimeImmutable))->toThrow(UnknownWebhookEndpointException::class);
+58: });
+59: 
+60: it('audits only the rotation identity and version and rolls back on audit failure', function (): void {
+61:     $endpoint = WebhookEndpoint::query()->create([
+62:         'space' => 'default', 'url' => 'https://hooks.test/', 'events' => ['message.created'], 'signing_secret' => 'first',
+63:         'secret_version' => 1, 'revision' => 1,
+64:     ]);
+65:     $audits = new RecordingAuditRecorder;
+66:     app()->instance(AuditRecorder::class, $audits);
+67:     app(EndpointAudience::class)->rotateSecret($endpoint, 'second');
+68:     expect($audits->recorded()[0]->outcome)->toBe('secret_rotated')
+69:         ->and($audits->recorded()[0]->target)->toBe(['endpoint_id' => (string) $endpoint->getKey(), 'version' => '2']);
+70: 
+71:     app()->instance(AuditRecorder::class, new class implements AuditRecorder
+72:     {
+73:         public function record(AuditRecord $record): void
+74:         {
+75:             throw new RuntimeException('audit_unavailable');
+76:         }
+77: 
+78:         public function recorded(): array
+79:         {
+80:             return [];
+81:         }
+82:     });
+83:     expect(fn () => app(EndpointAudience::class)->rotateSecret($endpoint, 'third'))->toThrow(RuntimeException::class, 'audit_unavailable');
+84:     expect(app(WebhookSecretStore::class)->current((string) $endpoint->getKey())->reveal())->toBe('second')
+85:         ->and($endpoint->refresh()->secret_version)->toBe(2);
+86: });
+
+FILE packages/core/src/Authorization/Internal/Jobs/ReauthorizeScopedWork.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Authorization\Internal\Jobs;
+6: 
+7: use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
+8: use Chatom\Channels\Exceptions\ChannelNotFoundException;
+9: use Chatom\Channels\Internal\Contracts\ChannelRepository;
+10: use Chatom\Channels\Models\Channel;
+11: use Chatom\Members\Exceptions\NotAMemberException;
+12: use Chatom\Spaces\Internal\Data\RestoredScope;
+13: use Chatom\Spaces\Internal\Services\ScopeRehydrator;
+14: use Illuminate\Bus\Queueable;
+15: use Illuminate\Contracts\Queue\ShouldQueue;
+16: 
+17: /**
+18:  * Reloads a serialized scope on a worker and re-authorizes the actor against the
+19:  * channel at execution (P03.4 / D07). The payload is scalar IDs plus the
+20:  * definition digest — never Request, Container, or live models.
+21:  */
+22: final class ReauthorizeScopedWork implements ShouldQueue
+23: {
+24:     use Queueable;
+25: 
+26:     /**
+27:      * @param  array{space: string, actor_id: string, definition_digest: string, channel_id: string|null, object_id: string|null}  $scope
+28:      */
+29:     public function __construct(public array $scope) {}
+30: 
+31:     public function handle(
+32:         ScopeRehydrator $rehydrator,
+33:         ChannelRepository $channels,
+34:         SpacePolicyResolver $policies,
+35:     ): RestoredScope {
+36:         $restored = $rehydrator->restoreFromArray($this->scope);
+37: 
+38:         if ($restored->identity->channelId === null) {
+39:             return $restored;
+40:         }
+41: 
+42:         $channel = $channels->find(
+43:             id: $restored->identity->channelId,
+44:             space: $restored->identity->spaceId,
+45:         );
+46: 
+47:         if (! $channel instanceof Channel) {
+48:             throw ChannelNotFoundException::forMessage(
+49:                 "Unknown chatom channel [{$restored->identity->channelId}].",
+50:             );
+51:         }
+52: 
+53:         if (! $policies->forChannel($channel)->view($restored->actor, $channel)) {
+54:             throw NotAMemberException::forMessage('This action is unauthorized.');
+55:         }
+56: 
+57:         return $restored;
+58:     }
+59: }

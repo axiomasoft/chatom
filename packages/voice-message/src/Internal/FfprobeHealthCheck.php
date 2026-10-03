@@ -8,6 +8,8 @@ use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Spaces\Space;
 use Symfony\Component\Process\ExecutableFinder;
+use Symfony\Component\Process\Process;
+use Throwable;
 
 /** `chatom:doctor` slice: voice-message uploads need `ffprobe` to measure the duration. */
 final class FfprobeHealthCheck implements HealthCheck
@@ -19,19 +21,37 @@ final class FfprobeHealthCheck implements HealthCheck
 
     public function slice(Space $space): array
     {
-        $binary = (new ExecutableFinder)->find('ffprobe');
         $findings = [];
+        $available = [];
+        foreach (['ffprobe', 'ffmpeg'] as $name) {
+            $binary = (new ExecutableFinder)->find($name);
+            $works = false;
 
-        if ($binary === null) {
-            $findings[] = new DoctorFinding(
-                code: 'VOICE-FFPROBE-001',
-                severity: 'warning',
-                slice: $this->code(),
-                message: 'ffprobe was not found; voice-message uploads cannot be probed for their duration and are rejected.',
-                remediation: 'Install ffmpeg (ffprobe) on the host that serves uploads and make it available on PATH.',
-            );
+            if ($binary !== null) {
+                try {
+                    $process = new Process([$binary, '-version']);
+                    $process->setTimeout(2);
+                    $process->run();
+                    $works = $process->isSuccessful();
+                } catch (Throwable) {
+                    $works = false;
+                }
+            }
+            $available[$name] = $works;
+
+            if (! $works) {
+                $findings[] = new DoctorFinding(
+                    code: $name === 'ffprobe' ? 'VOICE-FFPROBE-001' : 'VOICE-FFMPEG-001',
+                    severity: 'warning',
+                    slice: $this->code(),
+                    message: $name === 'ffprobe'
+                        ? 'ffprobe is unavailable; voice-message duration cannot be measured and uploads are rejected.'
+                        : 'ffmpeg is unavailable; voice-message waveform extraction is best-effort and will be omitted.',
+                    remediation: 'Install working ffmpeg and ffprobe executables on the upload host PATH.',
+                );
+            }
         }
 
-        return [$findings, ['ffprobe' => $binary !== null]];
+        return [$findings, $available];
     }
 }

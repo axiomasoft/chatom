@@ -11,6 +11,8 @@ use Chatom\Audit\Enums\AuditAction;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Webhooks\Contracts\WebhookSecretStore;
+use Chatom\Webhooks\Data\Secret;
 use Chatom\Webhooks\Enums\Internal\DeliveryScope;
 use Chatom\Webhooks\Internal\Settings\EgressProfile;
 use Chatom\Webhooks\Internal\Settings\EgressProfiles;
@@ -20,6 +22,7 @@ use DateTimeImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
+use SensitiveParameter;
 
 /**
  * Create, update, disable, revoke, and rotate an endpoint. Scope and URL
@@ -44,7 +47,7 @@ final class EndpointAudience
     public function create(
         string $url,
         array $events,
-        string $secret,
+        #[SensitiveParameter] string $secret,
         DeliveryScope $scope,
         ?string $space = null,
         ?string $storageConnection = null,
@@ -61,11 +64,10 @@ final class EndpointAudience
 
         $storageSpace = app(SpaceDefinitions::class)->get(SpaceId::from($space ?? 'default'));
 
-        $endpoint = WebhookStorage::endpoint($storageSpace)->newQuery()->create([
+        $endpoint = WebhookStorage::endpoint($storageSpace)->newQuery()->make([
             'url' => $url,
             'events' => $events,
             'data_allowlist' => $dataAllowlist,
-            'signing_secret' => $secret,
             'secret_version' => 1,
             'is_active' => true,
             'revision' => 1,
@@ -76,6 +78,8 @@ final class EndpointAudience
             'allow_cross_scope' => $scope === DeliveryScope::TrustedGlobal,
             'egress_profile' => null,
         ]);
+        app(EncryptedColumnSecretStore::class)->initialize($endpoint, $secret);
+        $endpoint->save();
         $this->auditEndpoint($endpoint, 'created');
 
         return $endpoint;
@@ -208,21 +212,26 @@ final class EndpointAudience
         return $revoked;
     }
 
-    public function rotateSecret(WebhookEndpoint $endpoint, string $secret): WebhookEndpoint
+    public function rotateSecret(WebhookEndpoint $endpoint, #[SensitiveParameter] string $secret): WebhookEndpoint
     {
         $this->assertSecret($secret);
-        $version = (int) ($endpoint->secret_version ?? 1);
 
-        $endpoint->forceFill([
-            'previous_signing_secret' => $endpoint->signing_secret,
-            'previous_secret_version' => $version,
-            'previous_secret_expires_at' => now()->addSeconds($this->policy->rotationWindowSeconds),
-            'signing_secret' => $secret,
-            'secret_version' => $version + 1,
-            'revision' => ((int) $endpoint->revision) + 1,
-        ])->save();
+        return $this->transactions->run($this->storageSpace($endpoint), function () use ($endpoint, $secret): WebhookEndpoint {
+            $version = app(WebhookSecretStore::class)->rotate(
+                endpointId: (string) $endpoint->getKey(),
+                next: Secret::fromString($secret, (int) $endpoint->secret_version + 1),
+                graceUntil: now()->addSeconds($this->policy->rotationWindowSeconds)->toDateTimeImmutable(),
+            );
+            $this->audits->record(new AuditRecord(
+                action: AuditAction::Endpoint,
+                actor: ActorRef::of('system', 'endpoint'),
+                target: ['endpoint_id' => (string) $endpoint->getKey(), 'version' => (string) $version],
+                outcome: 'secret_rotated',
+                occurredAt: new DateTimeImmutable,
+            ));
 
-        return $endpoint->refresh();
+            return $endpoint->refresh();
+        });
     }
 
     private function auditEndpoint(WebhookEndpoint $endpoint, string $outcome): void
@@ -255,7 +264,7 @@ final class EndpointAudience
         }
     }
 
-    private function assertSecret(string $secret): void
+    private function assertSecret(#[SensitiveParameter] string $secret): void
     {
         if ($secret === '') {
             throw new InvalidArgumentException('secret_required');

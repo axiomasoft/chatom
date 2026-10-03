@@ -1,5 +1,18 @@
 # Upgrading
 
+## Attachment uploads and voice-message probing (1.0 RC)
+
+Uploads now require `SendMessage` through the public Authorizer in both HTTP and
+direct PHP entry points. A view-only or muted member receives `action_not_allowed`
+(HTTP 403) before staging or storing bytes.
+
+Voice probing accepts regular audio files only inside PHP’s upload temporary
+directory or the system temporary directory, rejects symlinks, and defaults to a
+25 MiB input limit (`chatom-voice-message.probe.max_bytes`). Direct PHP integrations
+using permanent file paths must stage an upload in a permitted temporary directory.
+Storage deletion and URL generation reject locators outside the `chatom/` namespace.
+Run `chatom:doctor` to check both media binaries and signed attachment URLs.
+
 ## Webhook private egress profiles (1.0 RC)
 
 Webhook egress denies the complete NAT64 prefixes `64:ff9b::/96` and

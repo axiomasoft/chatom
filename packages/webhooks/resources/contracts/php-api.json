@@ -2,6 +2,58 @@
     "schema": "chatom.php-api/1",
     "package": "webhooks",
     "types": {
+        "Chatom\\Webhooks\\Contracts\\WebhookSecretStore": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "current": "current(string $endpointId): \\Chatom\\Webhooks\\Data\\Secret",
+                "previous": "previous(string $endpointId, \\DateTimeImmutable $at): ?\\Chatom\\Webhooks\\Data\\Secret",
+                "rotate": "rotate(string $endpointId, \\Chatom\\Webhooks\\Data\\Secret $next, \\DateTimeImmutable $graceUntil): int"
+            }
+        },
+        "Chatom\\Webhooks\\Data\\Secret": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "implements": [
+                "JsonSerializable",
+                "Stringable"
+            ],
+            "methods": {
+                "__debugInfo": "__debugInfo(): array",
+                "__serialize": "__serialize(): array",
+                "__set_state": "static __set_state(array $properties): \\self",
+                "__toString": "__toString(): string",
+                "__unserialize": "__unserialize(array $data): void",
+                "equals": "equals(\\self $other): bool",
+                "fromString": "static fromString(string $value, int $version): \\self",
+                "jsonSerialize": "jsonSerialize(): string",
+                "reveal": "reveal(): string",
+                "version": "version(): int"
+            }
+        },
+        "Chatom\\Webhooks\\Exceptions\\UnknownWebhookEndpointException": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "RuntimeException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "__construct": "__construct()"
+            }
+        },
         "Chatom\\Webhooks\\WebhooksPlugin": {
             "kind": "class",
             "layer": "spi",

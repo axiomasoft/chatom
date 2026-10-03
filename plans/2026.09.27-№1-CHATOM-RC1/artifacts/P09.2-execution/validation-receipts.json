@@ -1,0 +1,71 @@
+{
+  "context": {
+    "schema_version": "validation-context/v1",
+    "spec_sha256": "fcc61f033857f1e77b48a606894d7f38e65a259d3e9197f05d1269b93b42d28b",
+    "head": "978e262d659d98def7dabaaa91145d12fd7b4089",
+    "tree": "2f83662a8b9f57dde3e9df32f772aeaf356a39c9",
+    "environment_sha256": "86935cc21e919bbf856bf9489d921875620c5598cf7a9d949b7a2b3073b314e4"
+  },
+  "receipts": [
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E13",
+      "command": "- `PHP84 php vendor/bin/pest tests/Integration/Security/SecretNoLeakTest.php` → passed (все поверхности a–g).",
+      "contract_sha256": "0343dba33e454a1395ce6943a1cd45f4ee42e19dd93ed1a51ba3e1ec3395a150",
+      "spec_sha256": "fcc61f033857f1e77b48a606894d7f38e65a259d3e9197f05d1269b93b42d28b",
+      "head": "978e262d659d98def7dabaaa91145d12fd7b4089",
+      "tree": "2f83662a8b9f57dde3e9df32f772aeaf356a39c9",
+      "environment_sha256": "86935cc21e919bbf856bf9489d921875620c5598cf7a9d949b7a2b3073b314e4",
+      "exit_code": 0,
+      "executed_at": "2026-10-03T19:19:27Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E14",
+      "command": "- Негативный контроль: временно добавить `Log::info('sign', ['secret' => $secret->reveal()])` в путь подписи → сканер краснеет (записать в Completion Notes).",
+      "contract_sha256": "0343dba33e454a1395ce6943a1cd45f4ee42e19dd93ed1a51ba3e1ec3395a150",
+      "spec_sha256": "fcc61f033857f1e77b48a606894d7f38e65a259d3e9197f05d1269b93b42d28b",
+      "head": "978e262d659d98def7dabaaa91145d12fd7b4089",
+      "tree": "2f83662a8b9f57dde3e9df32f772aeaf356a39c9",
+      "environment_sha256": "86935cc21e919bbf856bf9489d921875620c5598cf7a9d949b7a2b3073b314e4",
+      "exit_code": 0,
+      "executed_at": "2026-10-03T19:19:27Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E15",
+      "command": "- `(cd packages/webhooks && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test)` → passed (store, grace window, audit `secret_rotated`, signing protocol без изменений).",
+      "contract_sha256": "0343dba33e454a1395ce6943a1cd45f4ee42e19dd93ed1a51ba3e1ec3395a150",
+      "spec_sha256": "fcc61f033857f1e77b48a606894d7f38e65a259d3e9197f05d1269b93b42d28b",
+      "head": "978e262d659d98def7dabaaa91145d12fd7b4089",
+      "tree": "2f83662a8b9f57dde3e9df32f772aeaf356a39c9",
+      "environment_sha256": "86935cc21e919bbf856bf9489d921875620c5598cf7a9d949b7a2b3073b314e4",
+      "exit_code": 0,
+      "executed_at": "2026-10-03T19:19:27Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E16",
+      "command": "- `PHP84 composer check` → exit 0; `PHP84 composer test:api-manifest` → passed.",
+      "contract_sha256": "0343dba33e454a1395ce6943a1cd45f4ee42e19dd93ed1a51ba3e1ec3395a150",
+      "spec_sha256": "fcc61f033857f1e77b48a606894d7f38e65a259d3e9197f05d1269b93b42d28b",
+      "head": "978e262d659d98def7dabaaa91145d12fd7b4089",
+      "tree": "2f83662a8b9f57dde3e9df32f772aeaf356a39c9",
+      "environment_sha256": "86935cc21e919bbf856bf9489d921875620c5598cf7a9d949b7a2b3073b314e4",
+      "exit_code": 0,
+      "executed_at": "2026-10-03T19:19:27Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E17",
+      "command": "- `grep -rn \"signing_secret\" packages/webhooks/src --include=*.php` → только модель, schema step и `EncryptedColumnSecretStore`.",
+      "contract_sha256": "0343dba33e454a1395ce6943a1cd45f4ee42e19dd93ed1a51ba3e1ec3395a150",
+      "spec_sha256": "fcc61f033857f1e77b48a606894d7f38e65a259d3e9197f05d1269b93b42d28b",
+      "head": "978e262d659d98def7dabaaa91145d12fd7b4089",
+      "tree": "2f83662a8b9f57dde3e9df32f772aeaf356a39c9",
+      "environment_sha256": "86935cc21e919bbf856bf9489d921875620c5598cf7a9d949b7a2b3073b314e4",
+      "exit_code": 0,
+      "executed_at": "2026-10-03T19:19:27Z"
+    }
+  ]
+}

@@ -1,0 +1,3270 @@
+Read-only independent security review of the supplied final P09.2 and P09.3 code. Owner explicitly selected Grok 4.7. Do not edit anything or run tools. Review changed behavior for demonstrable bugs only, with severity Blocker/Major/Minor, file+line and precise triggering evidence. Return a concise verdict with at most five concrete findings, or GREEN with scope limitations. Secret wrappers deliberately block serialization and redact exports; native SensitiveParameterValue replaces the older WeakMap in the earlier review. Encrypted rotation uses public SpaceTransactions, and audit must roll it back on failure. ffprobe guard must precede binaries, only regular temp audio<=25MiB, argv file: and whitelist file, sanitized errors; upload must authorize SendMessage before persistence; locators cannot escape chatom. Space slug normalization is preserved. External vault provision/DB atomicity is documented host responsibility. Tests root passed for P09.2; P09.3 suites running. Ignore unrelated baseline. Distinguish proof from hypothetical risk. Review final code below.
+
+### packages/webhooks/src/WebhooksServiceProvider.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Webhooks;
+6: 
+7: use Chatom\Attributes\Spi;
+8: use Chatom\Plugins\Plugins;
+9: use Chatom\Webhooks\Contracts\Internal\DnsResolver;
+10: use Chatom\Webhooks\Contracts\WebhookSecretStore;
+11: use Chatom\Webhooks\Internal\Services\EncryptedColumnSecretStore;
+12: use Chatom\Webhooks\Internal\Services\SystemDnsResolver;
+13: use Illuminate\Support\ServiceProvider;
+14: 
+15: #[Spi(kind: Spi::CALL, since: '1.0')]
+16: final class WebhooksServiceProvider extends ServiceProvider
+17: {
+18:     public const CONFIG_SECTIONS = WebhooksPlugin::CONFIG_SECTIONS;
+19: 
+20:     public function register(): void
+21:     {
+22:         $this->mergeConfigFrom(__DIR__.'/../config/chatom-webhooks.php', 'chatom-webhooks');
+23:         $this->app->bind(DnsResolver::class, SystemDnsResolver::class);
+24:         $this->app->bindIf(WebhookSecretStore::class, EncryptedColumnSecretStore::class);
+25:         Plugins::add($this->app, WebhooksPlugin::class);
+26:     }
+27: 
+28:     public function boot(): void
+29:     {
+30:         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+31: 
+32:         if ($this->app->runningInConsole()) {
+33:             $this->publishes([__DIR__.'/../config/chatom-webhooks.php' => config_path('chatom-webhooks.php')], 'chatom-webhooks-config');
+34:         }
+35:     }
+36: }
+
+### packages/webhooks/src/Data/Secret.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Webhooks\Data;
+6: 
+7: use Chatom\Attributes\Api;
+8: use InvalidArgumentException;
+9: use JsonSerializable;
+10: use LogicException;
+11: use SensitiveParameter;
+12: use SensitiveParameterValue;
+13: use Stringable;
+14: 
+15: /** An opaque signing key. Plaintext is deliberately absent from its properties. */
+16: #[Api(since: '1.0')]
+17: final readonly class Secret implements JsonSerializable, Stringable
+18: {
+19:     private function __construct(private SensitiveParameterValue $value, private int $keyVersion) {}
+20: 
+21:     public static function fromString(#[SensitiveParameter] string $value, int $version): self
+22:     {
+23:         if ($value === '') {
+24:             throw new InvalidArgumentException('secret_required');
+25:         }
+26: 
+27:         return new self(new SensitiveParameterValue($value), $version);
+28:     }
+29: 
+30:     public function reveal(): string
+31:     {
+32:         return $this->value->getValue();
+33:     }
+34: 
+35:     public function version(): int
+36:     {
+37:         return $this->keyVersion;
+38:     }
+39: 
+40:     public function equals(#[SensitiveParameter] self $other): bool
+41:     {
+42:         return hash_equals($this->reveal(), $other->reveal());
+43:     }
+44: 
+45:     public function __toString(): string
+46:     {
+47:         return '[redacted]';
+48:     }
+49: 
+50:     public function jsonSerialize(): string
+51:     {
+52:         return '[redacted]';
+53:     }
+54: 
+55:     /** @return array<string, string> */
+56:     public function __debugInfo(): array
+57:     {
+58:         return ['value' => '[redacted]'];
+59:     }
+60: 
+61:     /** @return array<never, never> */
+62:     public function __serialize(): array
+63:     {
+64:         throw new LogicException('secret_serialization_forbidden');
+65:     }
+66: 
+67:     /** @param array<string, mixed> $data */
+68:     public function __unserialize(#[SensitiveParameter] array $data): void
+69:     {
+70:         throw new LogicException('secret_serialization_forbidden');
+71:     }
+72: 
+73:     /** @param array<string, mixed> $properties */
+74:     public static function __set_state(#[SensitiveParameter] array $properties): self
+75:     {
+76:         throw new LogicException('secret_serialization_forbidden');
+77:     }
+78: }
+
+### packages/webhooks/src/Contracts/WebhookSecretStore.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Webhooks\Contracts;
+6: 
+7: use Chatom\Attributes\Spi;
+8: use Chatom\Webhooks\Data\Secret;
+9: use DateTimeImmutable;
+10: use SensitiveParameter;
+11: 
+12: /** Hosts may replace encrypted columns with a provisioned KMS or vault. */
+13: #[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
+14: interface WebhookSecretStore
+15: {
+16:     public function current(string $endpointId): Secret;
+17: 
+18:     public function previous(string $endpointId, DateTimeImmutable $at): ?Secret;
+19: 
+20:     public function rotate(string $endpointId, #[SensitiveParameter] Secret $next, DateTimeImmutable $graceUntil): int;
+21: }
+
+### packages/webhooks/src/Internal/Services/WebhookSignature.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Webhooks\Internal\Services;
+6: 
+7: use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
+8: use SensitiveParameter;
+9: 
+10: /**
+11:  * Versioned HMAC over the exact bytes a receiver must verify.
+12:  * P07 may rename headers; this byte sequence is the delivery contract.
+13:  */
+14: final class WebhookSignature
+15: {
+16:     public function __construct(private readonly WebhookDeliveryPolicy $policy) {}
+17: 
+18:     public const VERSION = 'v1';
+19: 
+20:     public function canonical(
+21:         string $keyVersion,
+22:         string $timestamp,
+23:         string $deliveryId,
+24:         string $eventId,
+25:         string $destinationRevision,
+26:         string $body,
+27:     ): string {
+28:         return implode("\n", [
+29:             'chatom-webhook-'.self::VERSION,
+30:             $keyVersion,
+31:             $timestamp,
+32:             $deliveryId,
+33:             $eventId,
+34:             $destinationRevision,
+35:             $body,
+36:         ]);
+37:     }
+38: 
+39:     public function sign(
+40:         #[SensitiveParameter] string $secret,
+41:         string $keyVersion,
+42:         string $timestamp,
+43:         string $deliveryId,
+44:         string $eventId,
+45:         string $destinationRevision,
+46:         string $body,
+47:     ): string {
+48:         $mac = hash_hmac(
+49:             algo: 'sha256',
+50:             data: $this->canonical(
+51:                 keyVersion: $keyVersion,
+52:                 timestamp: $timestamp,
+53:                 deliveryId: $deliveryId,
+54:                 eventId: $eventId,
+55:                 destinationRevision: $destinationRevision,
+56:                 body: $body,
+57:             ),
+58:             key: $secret,
+59:         );
+60: 
+61:         return self::VERSION.'='.$mac;
+62:     }
+63: 
+64:     /**
+65:      * @param  list<string>  $seenDeliveryIds
+66:      */
+67:     public function verify(
+68:         string $providedSignature,
+69:         string $keyVersion,
+70:         string $timestamp,
+71:         string $deliveryId,
+72:         string $eventId,
+73:         string $destinationRevision,
+74:         string $body,
+75:         #[SensitiveParameter] string $currentSecret,
+76:         string $currentVersion,
+77:         #[SensitiveParameter] ?string $previousSecret,
+78:         ?string $previousVersion,
+79:         ?int $previousExpiresAt,
+80:         int $now,
+81:         array $seenDeliveryIds,
+82:     ): SignatureVerdict {
+83:         if (in_array($deliveryId, $seenDeliveryIds, true)) {
+84:             return SignatureVerdict::reject('duplicate');
+85:         }
+86: 
+87:         if ($timestamp === '' || ! ctype_digit($timestamp)) {
+88:             return SignatureVerdict::reject('bad_timestamp');
+89:         }
+90: 
+91:         $skew = abs($now - (int) $timestamp);
+92: 
+93:         if ($skew > $this->policy->replayWindowSeconds) {
+94:             return SignatureVerdict::reject('expired');
+95:         }
+96: 
+97:         $secret = $this->secretForVersion(
+98:             keyVersion: $keyVersion,
+99:             currentSecret: $currentSecret,
+100:             currentVersion: $currentVersion,
+101:             previousSecret: $previousSecret,
+102:             previousVersion: $previousVersion,
+103:             previousExpiresAt: $previousExpiresAt,
+104:             now: $now,
+105:         );
+106: 
+107:         if ($secret === null) {
+108:             return SignatureVerdict::reject('unknown_key');
+109:         }
+110: 
+111:         $expected = $this->sign(
+112:             secret: $secret,
+113:             keyVersion: $keyVersion,
+114:             timestamp: $timestamp,
+115:             deliveryId: $deliveryId,
+116:             eventId: $eventId,
+117:             destinationRevision: $destinationRevision,
+118:             body: $body,
+119:         );
+120: 
+121:         if (! hash_equals($expected, $providedSignature)) {
+122:             return SignatureVerdict::reject('bad_signature');
+123:         }
+124: 
+125:         return SignatureVerdict::accept();
+126:     }
+127: 
+128:     private function secretForVersion(
+129:         string $keyVersion,
+130:         #[SensitiveParameter] string $currentSecret,
+131:         string $currentVersion,
+132:         #[SensitiveParameter] ?string $previousSecret,
+133:         ?string $previousVersion,
+134:         ?int $previousExpiresAt,
+135:         int $now,
+136:     ): ?string {
+137:         if ($keyVersion === $currentVersion) {
+138:             return $currentSecret;
+139:         }
+140: 
+141:         if (
+142:             $previousSecret !== null
+143:             && $previousSecret !== ''
+144:             && $previousVersion !== null
+145:             && $keyVersion === $previousVersion
+146:             && $previousExpiresAt !== null
+147:             && $previousExpiresAt >= $now
+148:         ) {
+149:             return $previousSecret;
+150:         }
+151: 
+152:         return null;
+153:     }
+154: }
+
+### packages/webhooks/src/Internal/Services/EndpointAudience.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Webhooks\Internal\Services;
+6: 
+7: use Chatom\Actors\Data\ActorRef;
+8: use Chatom\Audit\Contracts\AuditRecorder;
+9: use Chatom\Audit\Data\AuditRecord;
+10: use Chatom\Audit\Enums\AuditAction;
+11: use Chatom\Spaces\Contracts\SpaceDefinitions;
+12: use Chatom\Spaces\Contracts\SpaceTransactions;
+13: use Chatom\Spaces\Data\SpaceId;
+14: use Chatom\Webhooks\Contracts\WebhookSecretStore;
+15: use Chatom\Webhooks\Data\Secret;
+16: use Chatom\Webhooks\Enums\Internal\DeliveryScope;
+17: use Chatom\Webhooks\Internal\Settings\EgressProfile;
+18: use Chatom\Webhooks\Internal\Settings\EgressProfiles;
+19: use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
+20: use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
+21: use DateTimeImmutable;
+22: use Illuminate\Auth\Access\AuthorizationException;
+23: use Illuminate\Support\Facades\Gate;
+24: use InvalidArgumentException;
+25: use SensitiveParameter;
+26: 
+27: /**
+28:  * Create, update, disable, revoke, and rotate an endpoint. Scope and URL
+29:  * changes bump the destination revision so older deliveries are suppressed.
+30:  */
+31: final class EndpointAudience
+32: {
+33:     public function __construct(
+34:         private readonly DeliveryGate $gate,
+35:         private readonly WebhookEgress $egress,
+36:         private readonly AuditRecorder $audits,
+37:         private readonly WebhookDeliveryPolicy $policy,
+38:         private readonly EgressProfiles $profiles,
+39:         private readonly SpaceTransactions $transactions,
+40:     ) {}
+41: 
+42:     /**
+43:      * @param  list<string>  $events
+44:      * @param  list<string>|null  $dataAllowlist
+45:      * @param  list<string>|null  $scopeAllowlist
+46:      */
+47:     public function create(
+48:         string $url,
+49:         array $events,
+50:         #[SensitiveParameter] string $secret,
+51:         DeliveryScope $scope,
+52:         ?string $space = null,
+53:         ?string $storageConnection = null,
+54:         ?array $dataAllowlist = null,
+55:         ?array $scopeAllowlist = null,
+56:     ): WebhookEndpoint {
+57:         $this->assertEvents($events);
+58:         $this->assertSecret($secret);
+59:         $allowlist = $this->assertScope(
+60:             scope: $scope,
+61:             scopeAllowlist: $scopeAllowlist,
+62:         );
+63:         $this->assertUrl(url: $url, profile: EgressProfile::public());
+64: 
+65:         $storageSpace = app(SpaceDefinitions::class)->get(SpaceId::from($space ?? 'default'));
+66: 
+67:         $endpoint = WebhookStorage::endpoint($storageSpace)->newQuery()->make([
+68:             'url' => $url,
+69:             'events' => $events,
+70:             'data_allowlist' => $dataAllowlist,
+71:             'secret_version' => 1,
+72:             'is_active' => true,
+73:             'revision' => 1,
+74:             'space' => $space ?? 'default',
+75:             'storage_connection' => $storageConnection,
+76:             'delivery_scope' => $scope->value,
+77:             'scope_allowlist' => $allowlist,
+78:             'allow_cross_scope' => $scope === DeliveryScope::TrustedGlobal,
+79:             'egress_profile' => null,
+80:         ]);
+81:         app(EncryptedColumnSecretStore::class)->initialize($endpoint, $secret);
+82:         $endpoint->save();
+83:         $this->auditEndpoint($endpoint, 'created');
+84: 
+85:         return $endpoint;
+86:     }
+87: 
+88:     /**
+89:      * @param  array<string, mixed>  $changes
+90:      */
+91:     public function update(WebhookEndpoint $endpoint, array $changes): WebhookEndpoint
+92:     {
+93:         $scope = isset($changes['delivery_scope'])
+94:             ? DeliveryScope::from((string) $changes['delivery_scope'])
+95:             : DeliveryScope::from((string) ($endpoint->delivery_scope ?? DeliveryScope::Storage->value));
+96:         $events = $changes['events'] ?? $endpoint->events;
+97:         $url = isset($changes['url']) ? (string) $changes['url'] : (string) $endpoint->url;
+98:         $scopeAllowlist = array_key_exists('scope_allowlist', $changes)
+99:             ? $changes['scope_allowlist']
+100:             : $endpoint->scope_allowlist;
+101: 
+102:         if (! is_array($events)) {
+103:             throw new InvalidArgumentException('event_allowlist_required');
+104:         }
+105: 
+106:         /** @var list<string> $events */
+107:         $this->assertEvents($events);
+108:         $allowlist = $this->assertScope(
+109:             scope: $scope,
+110:             scopeAllowlist: is_array($scopeAllowlist) ? $scopeAllowlist : null,
+111:         );
+112: 
+113:         if ($this->profile($endpoint->egress_profile)->name !== 'public' && $scope !== DeliveryScope::TrustedGlobal) {
+114:             throw new InvalidArgumentException('private_egress_requires_trusted_global');
+115:         }
+116: 
+117:         $this->assertUrl(
+118:             url: $url,
+119:             profile: $this->profile($endpoint->egress_profile),
+120:         );
+121: 
+122:         $endpoint->forceFill([
+123:             'url' => $url,
+124:             'events' => $events,
+125:             'data_allowlist' => array_key_exists('data_allowlist', $changes)
+126:                 ? $changes['data_allowlist']
+127:                 : $endpoint->data_allowlist,
+128:             'delivery_scope' => $scope->value,
+129:             'scope_allowlist' => $allowlist,
+130:             'allow_cross_scope' => $scope === DeliveryScope::TrustedGlobal,
+131:             'storage_connection' => array_key_exists('storage_connection', $changes)
+132:                 ? $changes['storage_connection']
+133:                 : $endpoint->storage_connection,
+134:             'space' => array_key_exists('space', $changes) ? $changes['space'] : $endpoint->space,
+135:             'revision' => ((int) $endpoint->revision) + 1,
+136:         ])->save();
+137: 
+138:         $updated = $endpoint->refresh();
+139:         $this->auditEndpoint($updated, 'rescope');
+140: 
+141:         return $updated;
+142:     }
+143: 
+144:     public function assignEgressProfile(WebhookEndpoint $endpoint, ?string $profile, ActorRef $by, bool $operator = false): WebhookEndpoint
+145:     {
+146:         $space = $this->storageSpace($endpoint);
+147: 
+148:         return $this->transactions->run($space, function () use ($endpoint, $profile, $by, $operator): WebhookEndpoint {
+149:             /** @var WebhookEndpoint $current */
+150:             $current = $endpoint->newQuery()->lockForUpdate()->findOrFail($endpoint->getKey());
+151: 
+152:             if (! $operator && ! Gate::allows('chatom.webhooks.manage-egress', [$current, $profile])) {
+153:                 throw new AuthorizationException('egress_profile_assignment_denied');
+154:             }
+155: 
+156:             $resolved = $this->profile($profile);
+157: 
+158:             if ($resolved->name !== 'public' && ((string) $current->delivery_scope !== DeliveryScope::TrustedGlobal->value
+159:                 || $this->gate->finiteAllowlist($current->scope_allowlist) === [])) {
+160:                 throw new InvalidArgumentException('private_egress_requires_trusted_global');
+161:             }
+162: 
+163:             $from = $current->egress_profile;
+164:             $current->forceFill(['egress_profile' => $profile, 'revision' => ((int) $current->revision) + 1])->save();
+165:             $this->audits->record(new AuditRecord(
+166:                 action: AuditAction::Endpoint,
+167:                 actor: $by,
+168:                 target: ['endpoint_id' => (string) $current->getKey(), 'from' => $from, 'to' => $profile],
+169:                 outcome: 'egress_profile_changed',
+170:                 occurredAt: new DateTimeImmutable,
+171:             ));
+172: 
+173:             return $endpoint->refresh();
+174:         });
+175:     }
+176: 
+177:     private function profile(?string $name): EgressProfile
+178:     {
+179:         return $this->profiles->profile($name) ?? throw new InvalidArgumentException('egress_profile_unknown');
+180:     }
+181: 
+182:     private function storageSpace(WebhookEndpoint $endpoint): SpaceId
+183:     {
+184:         foreach (app(SpaceDefinitions::class)->all() as $space) {
+185:             if ($space->connectionName() === $endpoint->getConnection()->getName()
+186:                 && $space->table('webhook_endpoints') === $endpoint->getTable()) {
+187:                 return $space->spaceId();
+188:             }
+189:         }
+190: 
+191:         throw new InvalidArgumentException('egress_profile_storage_unknown');
+192:     }
+193: 
+194:     public function disable(WebhookEndpoint $endpoint): WebhookEndpoint
+195:     {
+196:         $endpoint->forceFill(['is_active' => false])->save();
+197:         $disabled = $endpoint->refresh();
+198:         $this->auditEndpoint($disabled, 'disabled');
+199: 
+200:         return $disabled;
+201:     }
+202: 
+203:     public function revoke(WebhookEndpoint $endpoint): WebhookEndpoint
+204:     {
+205:         $endpoint->forceFill([
+206:             'is_active' => false,
+207:             'revoked_at' => now(),
+208:         ])->save();
+209:         $revoked = $endpoint->refresh();
+210:         $this->auditEndpoint($revoked, 'revoked');
+211: 
+212:         return $revoked;
+213:     }
+214: 
+215:     public function rotateSecret(WebhookEndpoint $endpoint, #[SensitiveParameter] string $secret): WebhookEndpoint
+216:     {
+217:         $this->assertSecret($secret);
+218: 
+219:         return $this->transactions->run($this->storageSpace($endpoint), function () use ($endpoint, $secret): WebhookEndpoint {
+220:             $version = app(WebhookSecretStore::class)->rotate(
+221:                 endpointId: (string) $endpoint->getKey(),
+222:                 next: Secret::fromString($secret, (int) $endpoint->secret_version + 1),
+223:                 graceUntil: now()->addSeconds($this->policy->rotationWindowSeconds)->toDateTimeImmutable(),
+224:             );
+225:             $this->audits->record(new AuditRecord(
+226:                 action: AuditAction::Endpoint,
+227:                 actor: ActorRef::of('system', 'endpoint'),
+228:                 target: ['endpoint_id' => (string) $endpoint->getKey(), 'version' => (string) $version],
+229:                 outcome: 'secret_rotated',
+230:                 occurredAt: new DateTimeImmutable,
+231:             ));
+232: 
+233:             return $endpoint->refresh();
+234:         });
+235:     }
+236: 
+237:     private function auditEndpoint(WebhookEndpoint $endpoint, string $outcome): void
+238:     {
+239:         $this->audits->record(new AuditRecord(
+240:             action: AuditAction::Endpoint,
+241:             actor: ActorRef::of('system', 'endpoint'),
+242:             target: [
+243:                 'endpoint_id' => (string) $endpoint->getKey(),
+244:                 'action' => $outcome,
+245:             ],
+246:             outcome: $outcome,
+247:             occurredAt: new DateTimeImmutable,
+248:         ));
+249:     }
+250: 
+251:     /**
+252:      * @param  list<string>  $events
+253:      */
+254:     private function assertEvents(array $events): void
+255:     {
+256:         if ($events === []) {
+257:             throw new InvalidArgumentException('event_allowlist_required');
+258:         }
+259: 
+260:         foreach ($events as $event) {
+261:             if ($event === '') {
+262:                 throw new InvalidArgumentException('event_allowlist_required');
+263:             }
+264:         }
+265:     }
+266: 
+267:     private function assertSecret(#[SensitiveParameter] string $secret): void
+268:     {
+269:         if ($secret === '') {
+270:             throw new InvalidArgumentException('secret_required');
+271:         }
+272:     }
+273: 
+274:     /**
+275:      * @param  list<string>|null  $scopeAllowlist
+276:      * @return list<string>|null
+277:      */
+278:     private function assertScope(DeliveryScope $scope, ?array $scopeAllowlist): ?array
+279:     {
+280:         if ($scope !== DeliveryScope::TrustedGlobal) {
+281:             return null;
+282:         }
+283: 
+284:         $finite = $this->gate->finiteAllowlist($scopeAllowlist);
+285: 
+286:         if ($finite === []) {
+287:             throw new InvalidArgumentException('finite_scope_required');
+288:         }
+289: 
+290:         return $finite;
+291:     }
+292: 
+293:     private function assertUrl(string $url, EgressProfile $profile): void
+294:     {
+295:         $decision = $this->egress->inspect(url: $url, profile: $profile);
+296: 
+297:         if (! $decision->allowed) {
+298:             throw new InvalidArgumentException((string) $decision->reason);
+299:         }
+300:     }
+301: }
+
+### packages/webhooks/src/Internal/Services/EncryptedColumnSecretStore.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Webhooks\Internal\Services;
+6: 
+7: use Chatom\Spaces\Contracts\SpaceDefinitions;
+8: use Chatom\Spaces\Contracts\SpaceTransactions;
+9: use Chatom\Spaces\Data\SpaceId;
+10: use Chatom\Webhooks\Contracts\WebhookSecretStore;
+11: use Chatom\Webhooks\Data\Secret;
+12: use Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException;
+13: use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
+14: use DateTimeImmutable;
+15: use SensitiveParameter;
+16: 
+17: final class EncryptedColumnSecretStore implements WebhookSecretStore
+18: {
+19:     public function __construct(
+20:         private readonly SpaceDefinitions $spaces,
+21:         private readonly SpaceTransactions $transactions,
+22:     ) {}
+23: 
+24:     public function current(string $endpointId): Secret
+25:     {
+26:         [$endpoint] = $this->endpoint($endpointId);
+27: 
+28:         return Secret::fromString($endpoint->signing_secret, (int) ($endpoint->secret_version ?? 1));
+29:     }
+30: 
+31:     public function previous(string $endpointId, DateTimeImmutable $at): ?Secret
+32:     {
+33:         [$endpoint] = $this->endpoint($endpointId);
+34: 
+35:         if ($endpoint->previous_secret_expires_at === null || $endpoint->previous_secret_expires_at <= $at
+36:             || $endpoint->previous_signing_secret === null) {
+37:             return null;
+38:         }
+39: 
+40:         return Secret::fromString($endpoint->previous_signing_secret, (int) $endpoint->previous_secret_version);
+41:     }
+42: 
+43:     public function rotate(string $endpointId, #[SensitiveParameter] Secret $next, DateTimeImmutable $graceUntil): int
+44:     {
+45:         [$endpoint, $space] = $this->endpoint($endpointId);
+46: 
+47:         return $this->transactions->run($space, function () use ($endpoint, $next, $graceUntil): int {
+48:             /** @var WebhookEndpoint $current */
+49:             $current = $endpoint->newQuery()->lockForUpdate()->findOrFail($endpoint->getKey());
+50:             $version = (int) ($current->secret_version ?? 1);
+51:             $current->forceFill([
+52:                 'previous_signing_secret' => $current->signing_secret,
+53:                 'previous_secret_version' => $version,
+54:                 'previous_secret_expires_at' => $graceUntil,
+55:                 'signing_secret' => $next->reveal(),
+56:                 'secret_version' => $version + 1,
+57:                 'revision' => ((int) $current->revision) + 1,
+58:             ])->save();
+59: 
+60:             return $version + 1;
+61:         });
+62:     }
+63: 
+64:     /** Endpoint bootstrap uses encrypted columns; external stores are provisioned by the host. */
+65:     public function initialize(WebhookEndpoint $endpoint, #[SensitiveParameter] string $value): void
+66:     {
+67:         $endpoint->setAttribute('signing_secret', $value);
+68:     }
+69: 
+70:     /** @return array{WebhookEndpoint, SpaceId} */
+71:     private function endpoint(string $id): array
+72:     {
+73:         $found = null;
+74:         $visited = [];
+75: 
+76:         foreach ($this->spaces->all() as $space) {
+77:             $key = $space->connectionName().':'.$space->table('webhook_endpoints');
+78: 
+79:             if (isset($visited[$key])) {
+80:                 continue;
+81:             }
+82: 
+83:             $visited[$key] = true;
+84:             $endpoint = WebhookStorage::endpoint($space)->newQuery()->find($id);
+85: 
+86:             if ($endpoint instanceof WebhookEndpoint) {
+87:                 if ($found !== null) {
+88:                     throw new UnknownWebhookEndpointException;
+89:                 }
+90: 
+91:                 $found = [$endpoint, $space->spaceId()];
+92:             }
+93:         }
+94: 
+95:         return $found ?? throw new UnknownWebhookEndpointException;
+96:     }
+97: }
+
+### packages/webhooks/src/Internal/Jobs/DeliverWebhook.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Webhooks\Internal\Jobs;
+6: 
+7: use Chatom\Events\EventEnvelope;
+8: use Chatom\Events\EventFamilyRegistry;
+9: use Chatom\Spaces\Contracts\SpaceDefinitions;
+10: use Chatom\Spaces\Data\SpaceId;
+11: use Chatom\Webhooks\Contracts\WebhookSecretStore;
+12: use Chatom\Webhooks\Internal\Services\DeliveryGate;
+13: use Chatom\Webhooks\Internal\Services\EgressDecision;
+14: use Chatom\Webhooks\Internal\Services\PayloadAudience;
+15: use Chatom\Webhooks\Internal\Services\WebhookDeliveryAttempt;
+16: use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
+17: use Chatom\Webhooks\Internal\Services\WebhookSignature;
+18: use Chatom\Webhooks\Internal\Services\WebhookStorage;
+19: use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
+20: use Chatom\Webhooks\Models\Internal\WebhookDelivery;
+21: use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
+22: use Illuminate\Bus\Queueable;
+23: use Illuminate\Contracts\Queue\ShouldQueue;
+24: use Illuminate\Http\Client\Response;
+25: use Illuminate\Queue\InteractsWithQueue;
+26: use Illuminate\Queue\SerializesModels;
+27: use Illuminate\Support\Facades\Http;
+28: use Throwable;
+29: 
+30: /**
+31:  * Delivers one WebhookDelivery after a current-policy recheck. Policy refusal
+32:  * is suppressed. Transport failure stays retryable. The relay owns retries.
+33:  */
+34: final class DeliverWebhook implements ShouldQueue
+35: {
+36:     use InteractsWithQueue;
+37:     use Queueable;
+38:     use SerializesModels;
+39: 
+40:     public function __construct(
+41:         private readonly string $deliveryId,
+42:         private readonly string $spaceId = 'default',
+43:     ) {}
+44: 
+45:     public function handle(WebhookDispatcher $dispatcher): void
+46:     {
+47:         unset($dispatcher);
+48: 
+49:         $delivery = $this->resolveDelivery();
+50: 
+51:         if (! $delivery instanceof WebhookDelivery || $this->isTerminal(delivery: $delivery)) {
+52:             return;
+53:         }
+54: 
+55:         $endpoint = WebhookStorage::endpoint(app(SpaceDefinitions::class)->get(SpaceId::from($this->spaceId)))
+56:             ->newQuery()->find($delivery->endpoint_id);
+57: 
+58:         if (! $endpoint instanceof WebhookEndpoint) {
+59:             return;
+60:         }
+61: 
+62:         $attempts = app(WebhookDeliveryAttempt::class);
+63:         $token = $attempts->claim(delivery: $delivery);
+64: 
+65:         if ($token === null) {
+66:             return;
+67:         }
+68: 
+69:         $gate = app(DeliveryGate::class);
+70:         $denial = $gate->denial(delivery: $delivery, endpoint: $endpoint);
+71: 
+72:         if ($denial !== null) {
+73:             $attempts->suppress(delivery: $delivery, token: $token, reason: $denial);
+74: 
+75:             return;
+76:         }
+77: 
+78:         $body = $this->body(delivery: $delivery, endpoint: $endpoint);
+79: 
+80:         if (strlen($body) > app(WebhookDeliveryPolicy::class)->maxBodyBytes) {
+81:             $attempts->suppress(delivery: $delivery, token: $token, reason: 'payload_too_large');
+82: 
+83:             return;
+84:         }
+85: 
+86:         $decision = $gate->egress(endpoint: $endpoint);
+87: 
+88:         if (! $decision->allowed || $decision->url === null) {
+89:             $attempts->suppress(
+90:                 delivery: $delivery,
+91:                 token: $token,
+92:                 reason: $decision->reason ?? 'address_denied',
+93:             );
+94: 
+95:             return;
+96:         }
+97: 
+98:         try {
+99:             $response = $this->send(delivery: $delivery, endpoint: $endpoint, body: $body, decision: $decision);
+100:         } catch (Throwable) {
+101:             $recorded = $attempts->ackFailure(
+102:                 delivery: $delivery,
+103:                 token: $token,
+104:                 failureClass: 'transport',
+105:                 error: 'webhook_transport_failed',
+106:             );
+107: 
+108:             if ($recorded) {
+109:                 $this->penalizeIfDead(delivery: $delivery, endpoint: $endpoint);
+110:             }
+111: 
+112:             return;
+113:         }
+114: 
+115:         if ($response instanceof EgressDecision) {
+116:             $attempts->suppress(
+117:                 delivery: $delivery,
+118:                 token: $token,
+119:                 reason: $response->reason ?? 'redirect_denied',
+120:             );
+121: 
+122:             return;
+123:         }
+124: 
+125:         if ($response->successful()) {
+126:             $recorded = $attempts->ackSuccess(delivery: $delivery, token: $token);
+127: 
+128:             if ($recorded) {
+129:                 $endpoint->forceFill([
+130:                     'last_triggered_at' => now(),
+131:                     'failure_count' => 0,
+132:                 ])->save();
+133:             }
+134: 
+135:             return;
+136:         }
+137: 
+138:         $recorded = $attempts->ackFailure(
+139:             delivery: $delivery,
+140:             token: $token,
+141:             failureClass: 'http',
+142:             error: "HTTP {$response->status()}",
+143:         );
+144: 
+145:         if ($recorded) {
+146:             $this->penalizeIfDead(delivery: $delivery, endpoint: $endpoint);
+147:         }
+148:     }
+149: 
+150:     private function body(WebhookDelivery $delivery, WebhookEndpoint $endpoint): string
+151:     {
+152:         $payload = $delivery->payload;
+153:         $resourceRevision = isset($payload['__resource_revision']) ? (int) $payload['__resource_revision'] : null;
+154:         $channelPosition = isset($payload['__channel_position']) ? (int) $payload['__channel_position'] : null;
+155:         unset($payload['__resource_revision'], $payload['__channel_position']);
+156:         $projected = app(PayloadAudience::class)->project(
+157:             payload: $payload,
+158:             allowlist: is_array($endpoint->data_allowlist) ? $endpoint->data_allowlist : null,
+159:         );
+160:         $family = app(EventFamilyRegistry::class)->findWire($delivery->event);
+161: 
+162:         if ($family === null || ! $family->webhook) {
+163:             return (string) json_encode(EventEnvelope::sharedData($projected), JSON_THROW_ON_ERROR);
+164:         }
+165: 
+166:         $actor = $projected['actor_id'] ?? $projected['sender_id'] ?? null;
+167: 
+168:         return (string) json_encode(EventEnvelope::wrap(
+169:             wireKey: $delivery->event,
+170:             eventId: (string) ($delivery->event_id ?? ''),
+171:             data: $projected,
+172:             space: $this->spaceId,
+173:             actorId: is_string($actor) || is_int($actor) ? (string) $actor : null,
+174:             resourceRevision: $resourceRevision,
+175:             channelPosition: $channelPosition,
+176:         ), JSON_THROW_ON_ERROR);
+177:     }
+178: 
+179:     private function send(
+180:         WebhookDelivery $delivery,
+181:         WebhookEndpoint $endpoint,
+182:         string $body,
+183:         EgressDecision $decision,
+184:     ): Response|EgressDecision {
+185:         $url = (string) $decision->url;
+186:         $host = (string) $decision->host;
+187:         $port = (int) $decision->port;
+188:         $pin = (string) $decision->pin;
+189:         $redirects = 0;
+190:         $limit = app(WebhookDeliveryPolicy::class)->maxRedirects;
+191:         $gate = app(DeliveryGate::class);
+192: 
+193:         while (true) {
+194:             $response = $this->post(
+195:                 delivery: $delivery,
+196:                 endpoint: $endpoint,
+197:                 body: $body,
+198:                 url: $url,
+199:                 host: $host,
+200:                 port: $port,
+201:                 pin: $pin,
+202:             );
+203: 
+204:             if (! $this->isRedirect($response)) {
+205:                 return $response;
+206:             }
+207: 
+208:             $redirects++;
+209: 
+210:             if ($redirects > $limit) {
+211:                 return EgressDecision::deny('redirect_limit');
+212:             }
+213: 
+214:             $location = $response->header('Location');
+215: 
+216:             if ($location === '') {
+217:                 return EgressDecision::deny('redirect_denied');
+218:             }
+219: 
+220:             $next = $this->absoluteUrl(current: $url, location: $location);
+221:             $hop = $gate->egress(endpoint: $endpoint, url: $next);
+222: 
+223:             if (! $hop->allowed || $hop->url === null) {
+224:                 return EgressDecision::deny($hop->reason ?? 'redirect_denied');
+225:             }
+226: 
+227:             $url = $hop->url;
+228:             $host = (string) $hop->host;
+229:             $port = (int) $hop->port;
+230:             $pin = (string) $hop->pin;
+231:         }
+232:     }
+233: 
+234:     private function post(
+235:         WebhookDelivery $delivery,
+236:         WebhookEndpoint $endpoint,
+237:         string $body,
+238:         string $url,
+239:         string $host,
+240:         int $port,
+241:         string $pin,
+242:     ): Response {
+243:         $timestamp = (string) now()->getTimestamp();
+244:         $secret = app(WebhookSecretStore::class)->current((string) $endpoint->getKey());
+245:         $keyVersion = (string) $secret->version();
+246:         $eventId = (string) ($delivery->event_id ?? '');
+247:         $destination = (string) ($delivery->destination_revision ?? ($endpoint->getKey().':'.$endpoint->revision));
+248:         $signature = app(WebhookSignature::class)->sign(
+249:             secret: $secret->reveal(),
+250:             keyVersion: $keyVersion,
+251:             timestamp: $timestamp,
+252:             deliveryId: (string) $delivery->getKey(),
+253:             eventId: $eventId,
+254:             destinationRevision: $destination,
+255:             body: $body,
+256:         );
+257: 
+258:         return Http::timeout(app(WebhookDeliveryPolicy::class)->timeout)
+259:             ->withOptions([
+260:                 'allow_redirects' => false,
+261:                 'curl' => [
+262:                     CURLOPT_RESOLVE => [
+263:                         (str_contains($host, ':') ? '['.$host.']' : $host).':'.$port.':'
+264:                             .(str_contains($pin, ':') ? '['.$pin.']' : $pin),
+265:                     ],
+266:                 ],
+267:             ])
+268:             ->withHeaders([
+269:                 'Content-Type' => 'application/json',
+270:                 'X-Chatom-Event' => $delivery->event,
+271:                 'X-Chatom-Signature' => $signature,
+272:                 'X-Chatom-Timestamp' => $timestamp,
+273:                 'X-Chatom-Delivery-Id' => (string) $delivery->getKey(),
+274:                 'X-Chatom-Event-Id' => $eventId,
+275:                 'X-Chatom-Key-Version' => $keyVersion,
+276:                 'X-Chatom-Destination' => $destination,
+277:             ])
+278:             ->withBody($body, 'application/json')
+279:             ->post($url);
+280:     }
+281: 
+282:     private function isRedirect(Response $response): bool
+283:     {
+284:         return in_array($response->status(), [301, 302, 303, 307, 308], true);
+285:     }
+286: 
+287:     private function absoluteUrl(string $current, string $location): string
+288:     {
+289:         if (str_starts_with($location, 'https://') || str_starts_with($location, 'http://')) {
+290:             return $location;
+291:         }
+292: 
+293:         $parts = parse_url($current);
+294:         $origin = 'https://'.($parts['host'] ?? '');
+295: 
+296:         if (isset($parts['port'])) {
+297:             $origin .= ':'.$parts['port'];
+298:         }
+299: 
+300:         if (str_starts_with($location, '/')) {
+301:             return $origin.$location;
+302:         }
+303: 
+304:         return $origin.'/'.$location;
+305:     }
+306: 
+307:     private function penalizeIfDead(WebhookDelivery $delivery, WebhookEndpoint $endpoint): void
+308:     {
+309:         $delivery->refresh();
+310: 
+311:         if ($delivery->status === 'dead') {
+312:             $this->penalizeEndpoint(endpoint: $endpoint);
+313:         }
+314:     }
+315: 
+316:     private function penalizeEndpoint(WebhookEndpoint $endpoint): void
+317:     {
+318:         $failures = $endpoint->failure_count + 1;
+319: 
+320:         $endpoint->forceFill([
+321:             'failure_count' => $failures,
+322:             'is_active' => $failures < app(WebhookDeliveryPolicy::class)->disableAfterFailures,
+323:         ])->save();
+324:     }
+325: 
+326:     private function isTerminal(WebhookDelivery $delivery): bool
+327:     {
+328:         return in_array($delivery->status, ['delivered', 'dead', 'suppressed'], true);
+329:     }
+330: 
+331:     private function resolveDelivery(): ?WebhookDelivery
+332:     {
+333:         return WebhookStorage::delivery(app(SpaceDefinitions::class)->get(SpaceId::from($this->spaceId)))
+334:             ->newQuery()->find($this->deliveryId);
+335:     }
+336: }
+
+### packages/attachments/src/Internal/Services/AttachmentsSignedUrlCheck.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Attachments\Internal\Services;
+6: 
+7: use Chatom\Attachments\Internal\Settings\AttachmentSettings;
+8: use Chatom\Diagnostics\Contracts\HealthCheck;
+9: use Chatom\Diagnostics\Data\DoctorFinding;
+10: use Chatom\Spaces\Space;
+11: use Illuminate\Support\Facades\Storage;
+12: 
+13: final readonly class AttachmentsSignedUrlCheck implements HealthCheck
+14: {
+15:     public function __construct(private AttachmentSettings $settings) {}
+16: 
+17:     public function code(): string
+18:     {
+19:         return 'attachments.signed-url';
+20:     }
+21: 
+22:     public function slice(Space $space): array
+23:     {
+24:         $signed = Storage::disk($this->settings->disk)->providesTemporaryUrls();
+25: 
+26:         return [$signed ? [] : [new DoctorFinding(
+27:             code: 'ATTACHMENTS-SIGNED-URL-001',
+28:             severity: 'warning',
+29:             slice: $this->code(),
+30:             message: 'The attachment disk cannot provide signed temporary URLs.',
+31:             remediation: 'Configure a disk supporting temporary URLs when expiring access is required.',
+32:         )], ['signed_urls' => $signed]];
+33:     }
+34: }
+
+### packages/voice-message/src/Internal/Probes/FfprobeAttachmentProbe.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\VoiceMessage\Internal\Probes;
+6: 
+7: use Chatom\Attachments\Contracts\AttachmentProbe;
+8: use Chatom\Attachments\Enums\AttachmentType;
+9: use Chatom\VoiceMessage\Exceptions\MediaProbeUnavailableException;
+10: use Chatom\VoiceMessage\Internal\Settings\VoiceProbeSettings;
+11: use Chatom\VoiceMessage\Internal\Settings\VoiceWaveformSettings;
+12: use finfo;
+13: use Illuminate\Http\UploadedFile;
+14: use RuntimeException;
+15: use Symfony\Component\Process\ExecutableFinder;
+16: use Symfony\Component\Process\Process;
+17: use Throwable;
+18: 
+19: /**
+20:  * Server-authoritative media probe for voice attachments (axiomasoft/chatom-voice-message). It shells
+21:  * out to `ffprobe` on the raw uploaded file for a measured `duration_ms` (plus the
+22:  * detected codec), then to `ffmpeg` to distil a compact WAVEFORM PEAK envelope
+23:  * (`waveform_peaks`) the slice-2b renderer scrubs — so both the bubble length and
+24:  * the waveform are facts the client could never have faked.
+25:  *
+26:  * Only AttachmentType::Voice is handled; any other type passes through untouched
+27:  * (the probe is bound app-wide, so it must be inert for images/videos/documents).
+28:  *
+29:  * REQUIRED-vs-BEST-EFFORT failure split (config-honesty):
+30:  *   - DURATION is REQUIRED. If ffprobe is absent or fails on a Voice file the probe
+31:  *     THROWS a MediaProbeUnavailableException — it never fabricates a duration.
+32:  *   - WAVEFORM is BEST-EFFORT. If ffmpeg is absent or the decode/peak step fails we
+33:  *     simply OMIT `waveform_peaks`/`waveform_version` and continue with duration.
+34:  *     We NEVER emit fake/zero peaks to fake success, and a missing ffmpeg must not
+35:  *     fail an upload whose duration probed fine.
+36:  *
+37:  * TRADEOFF: waveform extraction runs SYNCHRONOUSLY at upload here — acceptable for
+38:  * short, size-capped voice notes. Research §4 prefers async/queued extraction; that
+39:  * is deferred to slice 3 alongside normalization (ffmpeg→Opus) and a StorageDriver
+40:  * read seam (so a queued job can re-read the stored file). Slice 2a stays sync to
+41:  * unblock the visible player fastest.
+42:  */
+43: final class FfprobeAttachmentProbe implements AttachmentProbe
+44: {
+45:     /**
+46:      * How long a single ffprobe/ffmpeg invocation may run before it is failed.
+47:      */
+48:     public function __construct(
+49:         private readonly VoiceProbeSettings $probe,
+50:         private readonly VoiceWaveformSettings $waveform,
+51:     ) {}
+52: 
+53:     private const MAX_PROBE_OUTPUT_BYTES = 65536;
+54: 
+55:     /**
+56:      * The bump this waveform format carries in meta, so a future re-encode of the
+57:      * envelope shape stays distinguishable on read-back.
+58:      */
+59:     private const WAVEFORM_VERSION = 1;
+60: 
+61:     /**
+62:      * The mono PCM sample rate we decode at — modest on purpose: peak envelopes are
+63:      * coarse, so 8 kHz is plenty and keeps the decode cheap.
+64:      */
+65:     private const WAVEFORM_SAMPLE_RATE = 8000;
+66: 
+67:     /**
+68:      * The full-scale amplitude of signed 16-bit PCM, used to normalize peaks 0..100.
+69:      */
+70:     private const PCM_S16_MAX = 32768;
+71: 
+72:     /**
+73:      * @param  array<string, mixed>  $meta
+74:      * @return array<string, mixed>
+75:      */
+76:     public function enrich(UploadedFile $file, AttachmentType $type, array $meta): array
+77:     {
+78:         if ($type !== AttachmentType::Voice) {
+79:             return $meta;
+80:         }
+81: 
+82:         $path = $this->guard($file);
+83: 
+84:         // REQUIRED: a failed duration probe throws and aborts the upload.
+85:         $probed = $this->probe(path: $path);
+86: 
+87:         // BEST-EFFORT: peaks are added only when ffmpeg decodes cleanly; on any
+88:         // failure this returns [] and the upload proceeds with duration alone.
+89:         $waveform = $this->waveform(path: $path);
+90: 
+91:         return [...$meta, ...$probed, ...$waveform];
+92:     }
+93: 
+94:     private function guard(UploadedFile $file): string
+95:     {
+96:         $path = $file->getPathname();
+97:         $real = realpath($path);
+98: 
+99:         if ($real === false || ! is_file($real) || is_link($path)) {
+100:             throw MediaProbeUnavailableException::inputRejected('probe_not_regular_file');
+101:         }
+102: 
+103:         $roots = [sys_get_temp_dir(), (string) ini_get('upload_tmp_dir')];
+104:         $within = false;
+105:         foreach ($roots as $root) {
+106:             $resolved = $root === '' ? false : realpath($root);
+107: 
+108:             if ($resolved !== false && str_starts_with($real, rtrim($resolved, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)) {
+109:                 $within = true;
+110: 
+111:                 break;
+112:             }
+113:         }
+114: 
+115:         if (! $within) {
+116:             throw MediaProbeUnavailableException::inputRejected('probe_path_outside_temp');
+117:         }
+118:         $mime = (new finfo(FILEINFO_MIME_TYPE))->file($real);
+119: 
+120:         if (! is_string($mime) || ! str_starts_with($mime, 'audio/')) {
+121:             throw MediaProbeUnavailableException::inputRejected('probe_mime_mismatch');
+122:         }
+123:         $size = filesize($real);
+124: 
+125:         if ($size === false || $size > $this->probe->maxBytes) {
+126:             throw MediaProbeUnavailableException::inputRejected('probe_input_too_large');
+127:         }
+128: 
+129:         return $real;
+130:     }
+131: 
+132:     private function failureReason(string $reason, string $path): string
+133:     {
+134:         return substr(str_replace($path, '<input>', trim($reason)), 0, 200);
+135:     }
+136: 
+137:     /**
+138:      * Run ffprobe against the file and return the measured facts, or throw when the
+139:      * binary is missing or the probe fails / yields no usable duration.
+140:      *
+141:      * @return array<string, mixed>
+142:      */
+143:     private function probe(string $path): array
+144:     {
+145:         $binary = (new ExecutableFinder)->find('ffprobe');
+146: 
+147:         if ($binary === null) {
+148:             throw MediaProbeUnavailableException::binaryMissing();
+149:         }
+150: 
+151:         $process = new Process([
+152:             $binary,
+153:             '-v', 'error',
+154:             '-protocol_whitelist', 'file',
+155:             '-show_entries', 'format=duration:stream=codec_name',
+156:             '-of', 'json',
+157:             'file:'.$path,
+158:         ]);
+159:         $process->setTimeout($this->timeoutSeconds());
+160: 
+161:         $outputBytes = 0;
+162: 
+163:         try {
+164:             $process->run(static function (string $type, string $buffer) use (&$outputBytes): void {
+165:                 $outputBytes += strlen($buffer);
+166: 
+167:                 if ($outputBytes > self::MAX_PROBE_OUTPUT_BYTES) {
+168:                     throw new RuntimeException('probe output exceeded its byte limit');
+169:                 }
+170:             });
+171:         } catch (Throwable $exception) {
+172:             throw MediaProbeUnavailableException::probeFailed(reason: $this->failureReason($exception->getMessage(), $path));
+173:         }
+174: 
+175:         if (! $process->isSuccessful()) {
+176:             throw MediaProbeUnavailableException::probeFailed(
+177:                 reason: $this->failureReason($process->getErrorOutput() ?: 'non-zero exit', $path),
+178:             );
+179:         }
+180: 
+181:         return $this->parse(output: $process->getOutput());
+182:     }
+183: 
+184:     /**
+185:      * Parse ffprobe's JSON into the metadata shape. A missing/non-numeric duration
+186:      * is a probe failure — we do not guess.
+187:      *
+188:      * @return array<string, mixed>
+189:      */
+190:     private function parse(string $output): array
+191:     {
+192:         /** @var array<string, mixed>|null $decoded */
+193:         $decoded = json_decode($output, associative: true);
+194: 
+195:         $format = is_array($decoded) && is_array($decoded['format'] ?? null) ? $decoded['format'] : [];
+196:         $duration = $format['duration'] ?? null;
+197: 
+198:         if (! is_numeric($duration)) {
+199:             throw MediaProbeUnavailableException::probeFailed(reason: 'no duration in ffprobe output');
+200:         }
+201: 
+202:         $meta = ['duration_ms' => (int) round((float) $duration * 1000)];
+203: 
+204:         $codec = $this->firstCodec(decoded: is_array($decoded) ? $decoded : []);
+205: 
+206:         if ($codec !== null) {
+207:             $meta['codec'] = $codec;
+208:         }
+209: 
+210:         return $meta;
+211:     }
+212: 
+213:     /**
+214:      * The codec name of the first stream, when ffprobe reported one.
+215:      *
+216:      * @param  array<string, mixed>  $decoded
+217:      */
+218:     private function firstCodec(array $decoded): ?string
+219:     {
+220:         $streams = is_array($decoded['streams'] ?? null) ? $decoded['streams'] : [];
+221:         $first = is_array($streams[0] ?? null) ? $streams[0] : [];
+222:         $codec = $first['codec_name'] ?? null;
+223: 
+224:         return is_string($codec) && $codec !== '' ? $codec : null;
+225:     }
+226: 
+227:     /**
+228:      * BEST-EFFORT peak envelope. Decodes the clip to mono s16le PCM via ffmpeg and
+229:      * downsamples it into the configured bucket count. Returns the meta fragment
+230:      * `['waveform_peaks' => int[], 'waveform_version' => 1]` on success, or an empty
+231:      * array on ANY failure (ffmpeg missing, non-zero exit, empty/odd output) — the
+232:      * caller then keeps duration and simply omits the waveform. Never throws, never
+233:      * fabricates.
+234:      *
+235:      * @return array<string, mixed>
+236:      */
+237:     private function waveform(string $path): array
+238:     {
+239:         $binary = (new ExecutableFinder)->find('ffmpeg');
+240: 
+241:         if ($binary === null) {
+242:             return [];
+243:         }
+244: 
+245:         // Bound the DECODED output with -t: ffmpeg decodes faster than realtime, so
+246:         // without a duration cap a small, highly-compressed but hours-long clip would
+247:         // emit an unbounded PCM stream that getOutput()+unpack() explode into a
+248:         // multi-GB PHP array — OOMing this SYNCHRONOUS upload worker. -t caps the
+249:         // decoded seconds deterministically regardless of container/compression;
+250:         // peaks then cover at most the first max_seconds of the note (acceptable
+251:         // degradation for an over-long clip; the wall-clock timeout is a backstop).
+252:         $maxSeconds = $this->waveform->maxSeconds;
+253: 
+254:         $process = new Process([
+255:             $binary,
+256:             '-nostdin',
+257:             '-protocol_whitelist', 'file',
+258:             '-i', 'file:'.$path,
+259:             '-ac', '1',
+260:             '-ar', (string) self::WAVEFORM_SAMPLE_RATE,
+261:             '-t', (string) $maxSeconds,
+262:             '-f', 's16le',
+263:             '-',
+264:         ]);
+265:         $process->setTimeout($this->timeoutSeconds());
+266: 
+267:         $outputBytes = 0;
+268:         $maxOutputBytes = $maxSeconds * self::WAVEFORM_SAMPLE_RATE * 2 + 8192;
+269: 
+270:         try {
+271:             $process->run(static function (string $type, string $buffer) use (&$outputBytes, $maxOutputBytes): void {
+272:                 $outputBytes += strlen($buffer);
+273: 
+274:                 if ($outputBytes > $maxOutputBytes) {
+275:                     throw new RuntimeException('waveform output exceeded its byte limit');
+276:                 }
+277:             });
+278:         } catch (Throwable) {
+279:             return [];
+280:         }
+281: 
+282:         if (! $process->isSuccessful()) {
+283:             return [];
+284:         }
+285: 
+286:         $peaks = $this->peaksFromPcm(pcm: $process->getOutput());
+287: 
+288:         if ($peaks === []) {
+289:             return [];
+290:         }
+291: 
+292:         return [
+293:             'waveform_peaks' => $peaks,
+294:             'waveform_version' => self::WAVEFORM_VERSION,
+295:         ];
+296:     }
+297: 
+298:     /**
+299:      * Distil a signed-16-bit little-endian mono PCM stream into a fixed number of
+300:      * peak buckets, each the normalized (0..100) peak absolute amplitude within it.
+301:      *
+302:      * EDGE: the bucket count is config('chatom-voice-message.waveform.peaks'). A clip with FEWER
+303:      * samples than buckets yields fewer peaks (one per available sample) rather than
+304:      * padded zeros — the renderer treats the array length as the bar count.
+305:      *
+306:      * @return list<int>
+307:      */
+308:     private function peaksFromPcm(string $pcm): array
+309:     {
+310:         $bucketCount = $this->waveform->peaks;
+311: 
+312:         // ffmpeg emits s16 LITTLE-endian (`-f s16le`); unpack('v*') reads unsigned
+313:         // 16-bit LE explicitly (host-independent — 's*' would be host byte order and
+314:         // silently byte-swap peaks on a big-endian host). 1-indexed, so array_values
+315:         // reseats to a 0-based list before chunking.
+316:         /** @var array<int, int>|false $samples */
+317:         $samples = unpack('v*', $pcm);
+318: 
+319:         if ($samples === false || $samples === []) {
+320:             return [];
+321:         }
+322: 
+323:         $samples = array_values($samples);
+324:         $sampleCount = count($samples);
+325:         $bucketCount = min($bucketCount, $sampleCount);
+326:         $bucketSize = (int) ceil($sampleCount / $bucketCount);
+327: 
+328:         $peaks = [];
+329: 
+330:         foreach (array_chunk($samples, $bucketSize) as $bucket) {
+331:             $peak = 0;
+332: 
+333:             foreach ($bucket as $sample) {
+334:                 // Map the unsigned 16-bit LE value back to its signed magnitude:
+335:                 // v in 0..32767 is 0..+32767; v in 32768..65535 is -32768..-1, whose
+336:                 // absolute amplitude is 65536 - v. peak = the larger deviation.
+337:                 $magnitude = $sample < self::PCM_S16_MAX ? $sample : 65536 - $sample;
+338:                 $peak = max($peak, $magnitude);
+339:             }
+340: 
+341:             $peaks[] = (int) round($peak / self::PCM_S16_MAX * 100);
+342:         }
+343: 
+344:         return $peaks;
+345:     }
+346: 
+347:     private function timeoutSeconds(): float
+348:     {
+349:         return $this->probe->timeoutSeconds;
+350:     }
+351: }
+
+### packages/voice-message/src/Internal/FfprobeHealthCheck.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\VoiceMessage\Internal;
+6: 
+7: use Chatom\Diagnostics\Contracts\HealthCheck;
+8: use Chatom\Diagnostics\Data\DoctorFinding;
+9: use Chatom\Spaces\Space;
+10: use Symfony\Component\Process\ExecutableFinder;
+11: use Symfony\Component\Process\Process;
+12: use Throwable;
+13: 
+14: /** `chatom:doctor` slice: voice-message uploads need `ffprobe` to measure the duration. */
+15: final class FfprobeHealthCheck implements HealthCheck
+16: {
+17:     public function code(): string
+18:     {
+19:         return 'voice-message.ffprobe';
+20:     }
+21: 
+22:     public function slice(Space $space): array
+23:     {
+24:         $findings = [];
+25:         $available = [];
+26:         foreach (['ffprobe', 'ffmpeg'] as $name) {
+27:             $binary = (new ExecutableFinder)->find($name);
+28:             $works = false;
+29: 
+30:             if ($binary !== null) {
+31:                 try {
+32:                     $process = new Process([$binary, '-version']);
+33:                     $process->setTimeout(2);
+34:                     $process->run();
+35:                     $works = $process->isSuccessful();
+36:                 } catch (Throwable) {
+37:                     $works = false;
+38:                 }
+39:             }
+40:             $available[$name] = $works;
+41: 
+42:             if (! $works) {
+43:                 $findings[] = new DoctorFinding(
+44:                     code: $name === 'ffprobe' ? 'VOICE-FFPROBE-001' : 'VOICE-FFMPEG-001',
+45:                     severity: 'warning',
+46:                     slice: $this->code(),
+47:                     message: $name === 'ffprobe'
+48:                         ? 'ffprobe is unavailable; voice duration cannot be measured and uploads are rejected.'
+49:                         : 'ffmpeg is unavailable; voice waveform extraction is best-effort and will be omitted.',
+50:                     remediation: 'Install working ffmpeg and ffprobe executables on the upload host PATH.',
+51:                 );
+52:             }
+53:         }
+54: 
+55:         return [$findings, $available];
+56:     }
+57: }
+
+### packages/attachments/src/Internal/Services/AttachmentService.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Attachments\Internal\Services;
+6: 
+7: use Chatom\Actors\Contracts\Actor;
+8: use Chatom\Actors\Contracts\ActorDirectory;
+9: use Chatom\Attachments\Contracts\AttachmentProbe;
+10: use Chatom\Attachments\Enums\AttachmentType;
+11: use Chatom\Attachments\Enums\MediaState;
+12: use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
+13: use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
+14: use Chatom\Attachments\Internal\Settings\AttachmentSettings;
+15: use Chatom\Attachments\Models\Attachment;
+16: use Chatom\Authorization\Contracts\Authorizer;
+17: use Chatom\Channels\Data\ChannelId;
+18: use Chatom\Channels\Enums\ChannelAction;
+19: use Chatom\Channels\Models\Channel;
+20: use Chatom\ChatManager;
+21: use Chatom\Configuration\Data\DriverSettings;
+22: use Chatom\Messages\Exceptions\MessageRejectedException;
+23: use Chatom\Spaces\Contracts\SpaceDefinitions;
+24: use Chatom\Spaces\Contracts\SpaceTransactions;
+25: use Chatom\Spaces\Data\SpaceId;
+26: use Chatom\Spaces\Space;
+27: use Chatom\Storage\Contracts\AddressableStorageDriver;
+28: use finfo;
+29: use Illuminate\Http\UploadedFile;
+30: use Illuminate\Support\Str;
+31: use Throwable;
+32: 
+33: /**
+34:  * Reserves a durable staging row before writing bytes. The upload response
+35:  * exposes its opaque row id as a send token; the storage locator stays private
+36:  * until a same-actor, same-channel send finalizes the row.
+37:  *
+38:  * Validation here mirrors the ValidateAttachments send-pipe — same per-space
+39:  * config keys (attachments.allowed_types / attachments.max_size) and the same
+40:  * exceptions/codes — so an upload that succeeds cannot be rejected at send time
+41:  * for type or size.
+42:  */
+43: final readonly class AttachmentService
+44: {
+45:     public function __construct(
+46:         private ChatManager $manager,
+47:         private SpaceDefinitions $spaces,
+48:         private AttachmentProbe $probe,
+49:         private Authorizer $authorization,
+50:         private ActorDirectory $actors,
+51:         private readonly AttachmentSettings $settings,
+52:         private readonly DriverSettings $drivers,
+53:     ) {}
+54: 
+55:     /**
+56:      * Validate the upload against the channel's space settings, store the binary
+57:      * via the (space-aware) StorageDriver and return its metadata. The type is
+58:      * inferred from the file's MIME; the stored path is namespaced per space and
+59:      * channel, with the staging row's opaque ID as its final segment.
+60:      */
+61:     public function upload(Channel $channel, UploadedFile $file, ?string $space = null, ?Actor $actor = null): Attachment
+62:     {
+63:         if (! $actor instanceof Actor) {
+64:             throw new MessageRejectedException(reason: 'attachment_owner_required');
+65:         }
+66: 
+67:         $spaceId = SpaceId::from($space ?? 'default');
+68:         $resolved = $this->spaces->get($spaceId);
+69:         app(SpaceTransactions::class)->assertSame(space: $spaceId, model: $channel);
+70: 
+71:         if (! $resolved->featureEnabled('attachments')) {
+72:             throw AttachmentsDisabledException::forSpace($resolved->getId());
+73:         }
+74: 
+75:         $this->authorization->authorize($this->actors->refOf($actor), ChannelAction::SendMessage, ChannelId::from((string) $channel->getKey()), $spaceId);
+76:         $prefix = $this->pathFor(channel: $channel, space: $resolved);
+77:         $serverMime = $this->serverMime(file: $file);
+78:         $this->assertNotSpoofed(file: $file, serverMime: $serverMime);
+79: 
+80:         $type = $this->typeFromMime(mime: $serverMime);
+81:         $sizeBytes = (int) $file->getSize();
+82: 
+83:         $this->assertTypeAllowed(type: $type, space: $resolved);
+84:         $this->assertWithinSizeLimit(type: $type, sizeBytes: $sizeBytes, space: $resolved);
+85: 
+86:         $driverName = $resolved->driverOverride('storage') ?? $this->drivers->storage;
+87:         $driver = $this->manager->storageDriver($driverName);
+88: 
+89:         if (! $driver instanceof AddressableStorageDriver) {
+90:             throw new MessageRejectedException(reason: 'attachment_storage_not_addressable');
+91:         }
+92: 
+93:         // The staging row must commit before bytes are written. An enclosing
+94:         // transaction could roll that row back after the driver persisted bytes.
+95:         if (app(SpaceTransactions::class)->connection($spaceId)->transactionLevel() > 0) {
+96:             throw new MessageRejectedException(reason: 'attachment_upload_in_transaction');
+97:         }
+98: 
+99:         $identity = $this->actors->refOf($actor);
+100: 
+101:         /** @var class-string<Attachment> $class */
+102:         $class = $resolved->model('attachment');
+103:         $row = new $class;
+104:         app(SpaceTransactions::class)->assertSame(space: $spaceId, model: $row);
+105: 
+106:         $row->fill([
+107:             'message_id' => null,
+108:             'type' => $type,
+109:             'url' => 'staging',
+110:             'size_bytes' => $sizeBytes,
+111:             'name' => $this->displayName(file: $file),
+112:             'meta' => null,
+113:             'state' => MediaState::Staging,
+114:             'channel_id' => (string) $channel->getKey(),
+115:             'storage_driver' => $driverName,
+116:             'actor_type' => $identity->type,
+117:             'actor_id' => $identity->id,
+118:         ]);
+119:         $row->save();
+120: 
+121:         $token = (string) $row->getKey();
+122:         $key = $prefix.'/'.$token;
+123:         $row->fill(['url' => $token, 'storage_key' => $driver->locator($key)]);
+124:         $row->save();
+125: 
+126:         try {
+127:             return app(SpaceTransactions::class)->run($spaceId, function () use ($row, $driver, $file, $key, $type): Attachment {
+128:                 $locked = $row->newQuery()->whereKey($row->getKey())->lockForUpdate()->firstOrFail();
+129: 
+130:                 if ($locked->state !== MediaState::Staging) {
+131:                     throw new MessageRejectedException(reason: 'attachment_upload_expired');
+132:                 }
+133: 
+134:                 $driver->storeAt($file, $key);
+135: 
+136:                 try {
+137:                     $meta = $this->probe->enrich(file: $file, type: $type, meta: []);
+138:                 } catch (Throwable) {
+139:                     throw new MessageRejectedException(reason: 'media_probe_failed');
+140:                 }
+141: 
+142:                 $locked->fill([
+143:                     'meta' => $meta === [] ? null : $meta,
+144:                     'state' => MediaState::Validated,
+145:                 ]);
+146:                 $locked->save();
+147: 
+148:                 return $locked;
+149:             });
+150:         } catch (Throwable $exception) {
+151:             try {
+152:                 app(SpaceTransactions::class)->run($spaceId, function () use ($row, $driver): void {
+153:                     $locked = $row->newQuery()->whereKey($row->getKey())->lockForUpdate()->first();
+154: 
+155:                     if (! $locked instanceof Attachment || $locked->state !== MediaState::Staging) {
+156:                         return;
+157:                     }
+158: 
+159:                     $locked->state = MediaState::Failed;
+160:                     $locked->save();
+161: 
+162:                     if ($driver->delete((string) $locked->storage_key)) {
+163:                         $locked->state = MediaState::Deleted;
+164:                         $locked->save();
+165:                     }
+166:                 });
+167:             } catch (Throwable) {
+168:                 // The durable staging row remains available for the sweeper.
+169:             }
+170: 
+171:             throw $exception;
+172:         }
+173:     }
+174: 
+175:     /**
+176:      * Map the file's MIME type to an AttachmentType: image/* -> Image, video/* ->
+177:      * Video, audio/* -> Voice, anything else -> Document.
+178:      */
+179:     private function serverMime(UploadedFile $file): string
+180:     {
+181:         $path = $file->getRealPath();
+182: 
+183:         if (! is_string($path) || $path === '') {
+184:             return 'application/octet-stream';
+185:         }
+186: 
+187:         $mime = (new finfo(FILEINFO_MIME_TYPE))->file($path);
+188: 
+189:         return is_string($mime) && $mime !== '' ? $mime : 'application/octet-stream';
+190:     }
+191: 
+192:     private function assertNotSpoofed(UploadedFile $file, string $serverMime): void
+193:     {
+194:         $client = strtolower((string) $file->getClientMimeType());
+195: 
+196:         if (str_starts_with($client, 'image/') && ! str_starts_with($serverMime, 'image/')) {
+197:             throw new MessageRejectedException(reason: 'attachment_mime_spoofed');
+198:         }
+199:     }
+200: 
+201:     private function typeFromMime(string $mime): AttachmentType
+202:     {
+203:         return match (true) {
+204:             str_starts_with($mime, 'image/') => AttachmentType::Image,
+205:             str_starts_with($mime, 'video/') => AttachmentType::Video,
+206:             str_starts_with($mime, 'audio/') => AttachmentType::Voice,
+207:             default => AttachmentType::Document,
+208:         };
+209:     }
+210: 
+211:     /**
+212:      * Reject a type outside the space's allow-list (empty list = allow all). Same
+213:      * code (attachment_type_not_allowed) the send pipe raises.
+214:      */
+215:     private function assertTypeAllowed(AttachmentType $type, Space $space): void
+216:     {
+217:         /** @var array<int, string> $allowed */
+218:         $allowed = $this->settings->allowedTypesFor($space->settingValue('attachments.allowed_types'), $space->getId());
+219: 
+220:         if ($allowed !== [] && ! in_array($type->value, $allowed, strict: true)) {
+221:             throw new MessageRejectedException(reason: 'attachment_type_not_allowed');
+222:         }
+223:     }
+224: 
+225:     /**
+226:      * Reject an oversized upload against the per-type ceiling (explicit unsafe flag lifts the bound).
+227:      * Same exception the send pipe raises, carrying both limits for the 413 body.
+228:      */
+229:     private function assertWithinSizeLimit(AttachmentType $type, int $sizeBytes, Space $space): void
+230:     {
+231:         $maxBytes = $this->maxBytes(type: $type->value, space: $space);
+232: 
+233:         if ($maxBytes !== null && $sizeBytes > $maxBytes) {
+234:             throw new AttachmentTooLargeException(maxBytes: $maxBytes, actualBytes: $sizeBytes);
+235:         }
+236:     }
+237: 
+238:     /**
+239:      * The per-type byte ceiling, falling back to the global default. Only the explicit unsafe flag removes the bound (mirrors ValidateAttachments).
+240:      */
+241:     private function maxBytes(string $type, Space $space): ?int
+242:     {
+243:         return $this->settings->maxSizeFor($space->settingValue('attachments.max_size'), $type, $space->getId());
+244:     }
+245: 
+246:     /**
+247:      * The storage directory prefix for an upload: namespaced per space and channel
+248:      * so binaries stay separable. The caller appends the opaque staging row ID.
+249:      */
+250:     private function pathFor(Channel $channel, Space $space): string
+251:     {
+252:         $segment = Str::slug($space->getId()) ?: 'default';
+253:         $channelId = (string) $channel->getKey();
+254:         foreach ([$segment, $channelId] as $key) {
+255:             if (preg_match('/^[A-Za-z0-9_-]{1,128}$/D', $key) !== 1) {
+256:                 throw new MessageRejectedException(reason: 'attachment_storage_key_invalid');
+257:             }
+258:         }
+259: 
+260:         return "chatom/{$segment}/{$channelId}";
+261:     }
+262: 
+263:     /**
+264:      * Display name is metadata only. Path separators never become a storage key.
+265:      */
+266:     private function displayName(UploadedFile $file): string
+267:     {
+268:         $name = str_replace(['\\', "\0"], '/', $file->getClientOriginalName());
+269:         $base = basename($name);
+270: 
+271:         return $base === '' || $base === '.' || $base === '..' ? 'upload' : $base;
+272:     }
+273: }
+
+### packages/attachments/src/Internal/Http/Controllers/AttachmentController.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Attachments\Internal\Http\Controllers;
+6: 
+7: use Chatom\Actors\Contracts\ActorDirectory;
+8: use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
+9: use Chatom\Attachments\Internal\Http\Requests\UploadAttachmentRequest;
+10: use Chatom\Attachments\Internal\Http\Resources\AttachmentResource;
+11: use Chatom\Attachments\Internal\Services\AttachmentService;
+12: use Chatom\Authorization\Contracts\Authorizer;
+13: use Chatom\Channels\Contracts\ChannelLookup;
+14: use Chatom\Channels\Data\ChannelId;
+15: use Chatom\Channels\Enums\ChannelAction;
+16: use Chatom\Channels\Exceptions\ChannelNotFoundException;
+17: use Chatom\Channels\Models\Channel;
+18: use Chatom\Http\Concerns\ResolvesChatomHttp;
+19: use Chatom\Spaces\Contracts\Spaces;
+20: use Chatom\Spaces\Data\FindSpace;
+21: use Chatom\Spaces\Data\SpaceId;
+22: use Illuminate\Http\JsonResponse;
+23: use Illuminate\Http\Request;
+24: use Illuminate\Routing\Controller as HttpController;
+25: use Symfony\Component\HttpFoundation\Response as HttpResponse;
+26: 
+27: /**
+28:  * Thin HTTP entry for attachment uploads (F3): resolve the channel through the
+29:  * service (space-aware), require the actor to be a member (send-authorized),
+30:  * require the space's 'attachments' feature to be on, then hand the file to
+31:  * AttachmentService (which validates type/size and stores the binary behind the
+32:  * StorageDriver) and return its metadata. No Eloquent calls and no storage logic
+33:  * live here.
+34:  */
+35: final class AttachmentController extends HttpController
+36: {
+37:     use ResolvesChatomHttp;
+38: 
+39:     public function __construct(
+40:         private readonly ChannelLookup $channels,
+41:         private readonly Spaces $spaces,
+42:         private readonly Authorizer $authorization,
+43:         private readonly ActorDirectory $actors,
+44:         private readonly AttachmentService $attachments,
+45:     ) {}
+46: 
+47:     /**
+48:      * Store an uploaded file against a channel (write). Membership is the access
+49:      * gate (send-authorized); the space feature flag gates the capability.
+50:      */
+51:     public function store(UploadAttachmentRequest $request, string $channel): JsonResponse
+52:     {
+53:         $model = $this->resolveChannel($request, $channel);
+54: 
+55:         $this->authorization->authorize(
+56:             $this->actors->refOf($this->actor($request)), ChannelAction::SendMessage,
+57:             ChannelId::from((string) $model->getKey()), SpaceId::from($this->space($request) ?? 'default'),
+58:         );
+59: 
+60:         $this->assertAttachmentsEnabled($request);
+61: 
+62:         $attachment = $this->attachments->upload(
+63:             channel: $model,
+64:             file: $request->file('file'),
+65:             space: $this->space($request),
+66:             actor: $this->actor($request),
+67:         );
+68: 
+69:         return AttachmentResource::make($attachment)
+70:             ->response()
+71:             ->setStatusCode(HttpResponse::HTTP_CREATED);
+72:     }
+73: 
+74:     /**
+75:      * Refuse the upload (422) when the channel's space has attachments turned off.
+76:      */
+77:     private function assertAttachmentsEnabled(Request $request): void
+78:     {
+79:         $space = $this->spaces->find(new FindSpace(SpaceId::from($this->space($request) ?? 'default')));
+80: 
+81:         if (! in_array('attachments', $space->features, true)) {
+82:             throw AttachmentsDisabledException::forSpace($space->id->value);
+83:         }
+84:     }
+85: 
+86:     /**
+87:      * Resolve a route-bound channel through the service (space-aware read), 404 on
+88:      * absence. The controller never queries Eloquent directly.
+89:      */
+90:     private function resolveChannel(Request $request, string $id): Channel
+91:     {
+92:         $channel = $this->channels->find(id: $id, space: $this->space($request));
+93: 
+94:         if (! $channel instanceof Channel) {
+95:             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
+96:         }
+97: 
+98:         return $channel;
+99:     }
+100: }
+
+### packages/attachments/src/Internal/Drivers/FlysystemStorageDriver.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: namespace Chatom\Attachments\Internal\Drivers;
+6: 
+7: use Carbon\CarbonImmutable;
+8: use Chatom\Attachments\Internal\Settings\AttachmentSettings;
+9: use Chatom\Messages\Exceptions\MessageRejectedException;
+10: use Chatom\Storage\Contracts\AddressableStorageDriver;
+11: use Illuminate\Contracts\Filesystem\Filesystem;
+12: use Illuminate\Filesystem\FilesystemAdapter;
+13: use Illuminate\Http\UploadedFile;
+14: use Illuminate\Support\Facades\Storage;
+15: use Illuminate\Support\Str;
+16: use RuntimeException;
+17: 
+18: /**
+19:  * Filesystem-backed StorageDriver over Laravel's Storage (Flysystem). Writes the
+20:  * uploaded binary to the configured attachments disk and returns its public url
+21:  * as the persisted locator; {@see delete()}/{@see temporaryUrl()} reverse the
+22:  * url back to a disk-relative path before operating on it.
+23:  *
+24:  * The disk is config-driven (chatom.attachments.disk), so the same code targets
+25:  * local, S3, or any Flysystem adapter — the application decides where bytes live.
+26:  * temporaryUrl() degrades to the plain url on disks that cannot sign one (e.g.
+27:  * the local driver), so callers always get an addressable string.
+28:  */
+29: final class FlysystemStorageDriver implements AddressableStorageDriver
+30: {
+31:     public function __construct(private readonly AttachmentSettings $settings) {}
+32: 
+33:     public function store(UploadedFile $file, string $path): string
+34:     {
+35:         $key = trim($path, '/').'/'.$this->fileName();
+36:         $this->storeAt($file, $key);
+37: 
+38:         return $this->locator($key);
+39:     }
+40: 
+41:     public function locator(string $key): string
+42:     {
+43:         return $this->disk()->url($key);
+44:     }
+45: 
+46:     public function storeAt(UploadedFile $file, string $key): void
+47:     {
+48:         if (! $this->disk()->putFileAs(dirname($key), $file, basename($key))) {
+49:             throw new RuntimeException('Unable to persist the attachment blob.');
+50:         }
+51:     }
+52: 
+53:     public function delete(string $url): bool
+54:     {
+55:         $path = $this->pathFromUrl($url);
+56: 
+57:         return $path !== null && $this->disk()->delete($path);
+58:     }
+59: 
+60:     public function temporaryUrl(string $url, int $ttlSeconds = 3600): string
+61:     {
+62:         $disk = $this->disk();
+63:         $path = $this->pathFromUrl($url);
+64: 
+65:         if ($path === null) {
+66:             throw new MessageRejectedException(reason: 'attachment_locator_invalid');
+67:         }
+68: 
+69:         if (! $disk->providesTemporaryUrls()) {
+70:             return $url;
+71:         }
+72: 
+73:         return $disk->temporaryUrl(
+74:             $path,
+75:             CarbonImmutable::now()->addSeconds($ttlSeconds),
+76:         );
+77:     }
+78: 
+79:     private function disk(): FilesystemAdapter
+80:     {
+81:         /** @var Filesystem $disk */
+82:         $disk = Storage::disk($this->settings->disk);
+83: 
+84:         // FilesystemAdapter carries url/temporaryUrl/providesTemporaryUrls; the
+85:         // base Filesystem contract does not. Every standard disk resolves to it.
+86:         /** @var FilesystemAdapter $disk */
+87:         return $disk;
+88:     }
+89: 
+90:     /**
+91:      * Use an opaque collision-resistant filename. The client-supplied name is
+92:      * persisted separately as Attachment.name and never enters the stored path.
+93:      */
+94:     private function fileName(): string
+95:     {
+96:         return (string) Str::uuid();
+97:     }
+98: 
+99:     /**
+100:      * Reverse the public url back to a disk-relative path. Strips this disk's url
+101:      * base when the locator is one of its urls; otherwise treats the locator as a
+102:      * raw path (so an already-relative locator still resolves).
+103:      */
+104:     private function pathFromUrl(string $url): ?string
+105:     {
+106:         $base = rtrim($this->disk()->url(''), '/');
+107:         $path = $base !== '' && str_starts_with($url, $base.'/') ? substr($url, strlen($base) + 1) : $url;
+108:         $path = rawurldecode($path);
+109: 
+110:         if (str_contains($path, '..') || str_contains($path, '\\') || preg_match('/[\x00-\x1f\x7f]/', $path) === 1
+111:             || str_starts_with($path, '/') || ! str_starts_with($path, 'chatom/')) {
+112:             return null;
+113:         }
+114:         $segments = array_values(array_filter(explode('/', $path), static fn (string $part): bool => $part !== '' && $part !== '.'));
+115: 
+116:         return implode('/', $segments);
+117:     }
+118: }
+
+### tests/Integration/Security/SecretNoLeakTest.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: use Chatom\Audit\Contracts\AuditRecorder;
+6: use Chatom\Audit\Internal\Services\RecordingAuditRecorder;
+7: use Chatom\Configuration\Testing\ChatomConfig;
+8: use Chatom\Telemetry\Contracts\SignalRecorder;
+9: use Chatom\Telemetry\Internal\Services\RecordingSignalRecorder;
+10: use Chatom\Tests\Support\Security\CanaryScanner;
+11: use Chatom\Webhooks\Contracts\Internal\DnsResolver;
+12: use Chatom\Webhooks\Contracts\WebhookSecretStore;
+13: use Chatom\Webhooks\Data\Secret;
+14: use Chatom\Webhooks\Enums\Internal\DeliveryScope;
+15: use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
+16: use Chatom\Webhooks\Internal\Services\EndpointAudience;
+17: use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
+18: use Chatom\Webhooks\Models\Internal\WebhookDelivery;
+19: use Illuminate\Foundation\Testing\RefreshDatabase;
+20: use Illuminate\Http\Client\ConnectionException;
+21: use Illuminate\Support\Facades\Artisan;
+22: use Illuminate\Support\Facades\Http;
+23: use Illuminate\Support\Facades\Log;
+24: use Illuminate\Support\Facades\Queue;
+25: 
+26: uses(RefreshDatabase::class)->group('security');
+27: 
+28: it('scans logs, failures, queued jobs, audits, telemetry, exports and operator output', function (string $scenario): void {
+29:     $canary = 'chatom-canary-'.bin2hex(random_bytes(16));
+30:     $scanner = new CanaryScanner($canary);
+31:     $audits = new RecordingAuditRecorder;
+32:     $signals = new RecordingSignalRecorder;
+33:     app()->instance(AuditRecorder::class, $audits);
+34:     app()->instance(SignalRecorder::class, $signals);
+35:     $logs = [];
+36:     Log::listen(function ($event) use (&$logs): void {
+37:         $logs[] = $event->message.var_export($event->context, true);
+38:     });
+39:     Queue::fake();
+40:     ChatomConfig::set('chatom-webhooks.max_attempts', 1);
+41:     app()->instance(DnsResolver::class, new class implements DnsResolver
+42:     {
+43:         public function resolve(string $host): array
+44:         {
+45:             return $host === 'denied.test' ? ['127.0.0.1'] : ['93.184.216.34'];
+46:         }
+47:     });
+48:     $audience = app(EndpointAudience::class);
+49:     $endpoint = $audience->create('https://hooks.test/hook', ['message.created'], $canary, DeliveryScope::Storage);
+50:     $audience->rotateSecret($endpoint, $canary.'-rotated');
+51:     $secret = app(WebhookSecretStore::class)->current((string) $endpoint->getKey());
+52:     foreach ([$endpoint->toJson(), var_export($endpoint->toArray(), true), (string) $secret,
+53:         json_encode($secret), var_export($secret, true), print_r($secret, true)] as $surface) {
+54:         $scanner->assertNoCanary($surface);
+55:     }
+56: 
+57:     $captured = [];
+58:     $prior = ini_set('zend.exception_ignore_args', '0');
+59: 
+60:     try {
+61:         try {
+62:             serialize($secret);
+63:         } catch (LogicException $exception) {
+64:             $captured[] = $exception;
+65:         }
+66: 
+67:         if ($scenario === 'store-failure') {
+68:             app()->instance(WebhookSecretStore::class, new class implements WebhookSecretStore
+69:             {
+70:                 public function current(string $endpointId): Secret
+71:                 {
+72:                     throw new RuntimeException('store_unavailable');
+73:                 }
+74: 
+75:                 public function previous(string $endpointId, DateTimeImmutable $at): ?Secret
+76:                 {
+77:                     return null;
+78:                 }
+79: 
+80:                 public function rotate(string $endpointId, #[SensitiveParameter] Secret $next, DateTimeImmutable $graceUntil): int
+81:                 {
+82:                     throw new RuntimeException('store_unavailable');
+83:                 }
+84:             });
+85:         }
+86:         Http::fake(function () use ($scenario, &$captured) {
+87:             if ($scenario === 'timeout') {
+88:                 $exception = new ConnectionException('timeout');
+89:                 $captured[] = $exception;
+90: 
+91:                 throw $exception;
+92:             }
+93: 
+94:             return match ($scenario) {
+95:                 'redirect' => Http::response('', 302, ['Location' => 'https://denied.test/hop']),
+96:                 'failure' => Http::response('', 500),
+97:                 default => Http::response('', 200),
+98:             };
+99:         });
+100: 
+101:         if ($scenario === 'egress-deny') {
+102:             $endpoint->forceFill(['url' => 'https://denied.test/hook'])->save();
+103:         }
+104:         $delivery = WebhookDelivery::query()->create([
+105:             'endpoint_id' => $endpoint->getKey(), 'event' => 'message.created', 'event_id' => 'canary-event',
+106:             'destination_revision' => $endpoint->getKey().':'.$endpoint->revision,
+107:             'payload' => [], 'status' => 'pending', 'attempts' => 0, 'next_retry_at' => now(),
+108:         ]);
+109:         Artisan::call('chatom:relay');
+110:         expect(Queue::pushedJobs())->not->toBeEmpty();
+111:         foreach (Queue::pushedJobs() as $jobs) {
+112:             foreach ($jobs as $job) {
+113:                 $scanner->assertNoCanary(serialize($job['job']));
+114:             }
+115:         }
+116:         (new DeliverWebhook((string) $delivery->getKey()))->handle(app(WebhookDispatcher::class));
+117:         foreach ($captured as $exception) {
+118:             $scanner->assertNoCanary($exception->getMessage().$exception->getTraceAsString());
+119:             // Scan production arguments through the caller boundary. The test harness
+120:             // itself owns the canary and must not be mistaken for a product leak.
+121:             foreach ($exception->getTrace() as $frame) {
+122:                 $scanner->assertNoCanary(@var_export($frame['args'] ?? [], true));
+123: 
+124:                 if (($frame['file'] ?? '') === __FILE__) {
+125:                     break;
+126:                 }
+127:             }
+128:         }
+129:         expect($delivery->refresh()->status)->toBe(match ($scenario) {
+130:             'failure', 'timeout', 'store-failure' => 'dead',
+131:             'redirect', 'egress-deny' => 'suppressed',
+132:             default => 'delivered',
+133:         });
+134:         $scanner->assertNoCanary(implode('\n', $logs));
+135:         $scanner->assertNoCanary($delivery->toJson());
+136:         $scanner->assertNoCanary(var_export($audits->recorded(), true));
+137:         $scanner->assertNoCanary(json_encode($signals->events(), JSON_THROW_ON_ERROR));
+138:         Artisan::call('chatom:doctor');
+139:         $scanner->assertNoCanary(Artisan::output());
+140:         // Redrive is dry-run by default; it has no --dry-run option.
+141:         Artisan::call('chatom:redrive', ['--identity' => ['canary-event|'.$delivery->destination_revision]]);
+142:         $scanner->assertNoCanary(Artisan::output());
+143:     } finally {
+144:         ini_set('zend.exception_ignore_args', $prior);
+145:     }
+146: })->with(['deliver', 'redirect', 'failure', 'timeout', 'egress-deny', 'store-failure']);
+
+### packages/webhooks/tests/Feature/Security/SecretStoreTest.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: use Chatom\Audit\Contracts\AuditRecorder;
+6: use Chatom\Audit\Data\AuditRecord;
+7: use Chatom\Audit\Internal\Services\RecordingAuditRecorder;
+8: use Chatom\Webhooks\Contracts\WebhookSecretStore;
+9: use Chatom\Webhooks\Data\Secret;
+10: use Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException;
+11: use Chatom\Webhooks\Internal\Services\EndpointAudience;
+12: use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
+13: use Illuminate\Foundation\Testing\RefreshDatabase;
+14: 
+15: uses(RefreshDatabase::class);
+16: 
+17: it('keeps only the latest previous key and excludes the exact grace deadline', function (): void {
+18:     $endpoint = WebhookEndpoint::query()->create([
+19:         'space' => 'default', 'url' => 'https://hooks.test/', 'events' => ['message.created'], 'signing_secret' => 'first',
+20:         'secret_version' => 1, 'revision' => 1,
+21:     ]);
+22:     $store = app(WebhookSecretStore::class);
+23:     $id = (string) $endpoint->getKey();
+24:     $until = new DateTimeImmutable('2030-01-01T00:00:00Z');
+25: 
+26:     expect($store->current($id)->equals(Secret::fromString('first', 1)))->toBeTrue()
+27:         ->and($store->previous($id, $until))->toBeNull()
+28:         ->and($store->rotate($id, Secret::fromString('second', 99), $until))->toBe(2)
+29:         ->and($store->current($id)->version())->toBe(2)
+30:         ->and($store->previous($id, $until->modify('-1 second'))->reveal())->toBe('first')
+31:         ->and($store->previous($id, $until))->toBeNull()
+32:         ->and($store->previous($id, $until->modify('+1 second')))->toBeNull()
+33:         ->and($store->rotate($id, Secret::fromString('third', 3), $until))->toBe(3)
+34:         ->and($store->previous($id, $until->modify('-1 second'))->reveal())->toBe('second')
+35:         ->and($store->previous($id, $until->modify('-1 second'))->version())->toBe(2);
+36: });
+37: 
+38: it('refuses unknown endpoints for every store operation', function (): void {
+39:     $store = app(WebhookSecretStore::class);
+40:     expect(fn () => $store->current('missing'))->toThrow(UnknownWebhookEndpointException::class)
+41:         ->and(fn () => $store->previous('missing', new DateTimeImmutable))->toThrow(UnknownWebhookEndpointException::class)
+42:         ->and(fn () => $store->rotate('missing', Secret::fromString('next', 1), new DateTimeImmutable))->toThrow(UnknownWebhookEndpointException::class);
+43: });
+44: 
+45: it('audits only the rotation identity and version and rolls back on audit failure', function (): void {
+46:     $endpoint = WebhookEndpoint::query()->create([
+47:         'space' => 'default', 'url' => 'https://hooks.test/', 'events' => ['message.created'], 'signing_secret' => 'first',
+48:         'secret_version' => 1, 'revision' => 1,
+49:     ]);
+50:     $audits = new RecordingAuditRecorder;
+51:     app()->instance(AuditRecorder::class, $audits);
+52:     app(EndpointAudience::class)->rotateSecret($endpoint, 'second');
+53:     expect($audits->recorded()[0]->outcome)->toBe('secret_rotated')
+54:         ->and($audits->recorded()[0]->target)->toBe(['endpoint_id' => (string) $endpoint->getKey(), 'version' => '2']);
+55: 
+56:     app()->instance(AuditRecorder::class, new class implements AuditRecorder
+57:     {
+58:         public function record(AuditRecord $record): void
+59:         {
+60:             throw new RuntimeException('audit_unavailable');
+61:         }
+62: 
+63:         public function recorded(): array
+64:         {
+65:             return [];
+66:         }
+67:     });
+68:     expect(fn () => app(EndpointAudience::class)->rotateSecret($endpoint, 'third'))->toThrow(RuntimeException::class, 'audit_unavailable');
+69:     expect(app(WebhookSecretStore::class)->current((string) $endpoint->getKey())->reveal())->toBe('second')
+70:         ->and($endpoint->refresh()->secret_version)->toBe(2);
+71: });
+
+### packages/voice-message/tests/Unit/FfprobeAttachmentProbeTest.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: use Chatom\Attachments\Enums\AttachmentType;
+6: use Chatom\Configuration\Testing\ChatomConfig;
+7: use Chatom\VoiceMessage\Exceptions\MediaProbeUnavailableException;
+8: use Chatom\VoiceMessage\Internal\Probes\FfprobeAttachmentProbe;
+9: use Illuminate\Filesystem\Filesystem;
+10: use Illuminate\Http\UploadedFile;
+11: use Symfony\Component\Process\ExecutableFinder;
+12: 
+13: /**
+14:  * Direct unit coverage of the REAL FfprobeAttachmentProbe (voice slice 1), WITHOUT
+15:  * depending on a canned duration:
+16:  *
+17:  *   - a non-Voice type is a pure passthrough (returns $meta unchanged, never shells out);
+18:  *   - a Voice file the real ffprobe cannot parse → MediaProbeUnavailableException
+19:  *     (config-honesty: the probe NEVER fabricates a duration);
+20:  *   - a Voice file when the ffprobe binary is unreachable on PATH → the same
+21:  *     exception via the binary-missing branch.
+22:  *
+23:  * Guard cases use a marker binary; duration, corruption and bounded waveform
+24:  * cases use the committed media fixtures and real binaries when available.
+25:  */
+26: 
+27: // ===========================================================================
+28: // 1. non-Voice type → pure passthrough, no shell-out
+29: // ===========================================================================
+30: 
+31: function voiceProbeFile(string $name = 'valid.ogg'): UploadedFile
+32: {
+33:     $path = tempnam(sys_get_temp_dir(), 'chatom-voice-');
+34:     copy(dirname(__DIR__).'/Fixtures/media/'.$name, $path);
+35:     test()->beforeApplicationDestroyed(static fn () => unlink($path));
+36: 
+37:     return new UploadedFile($path, $name, 'audio/ogg', null, true);
+38: }
+39: 
+40: it('passes non-Voice types through untouched without probing', function (AttachmentType $type): void {
+41:     $probe = app(FfprobeAttachmentProbe::class);
+42: 
+43:     $meta = ['width' => 640, 'height' => 480];
+44: 
+45:     // A .txt temp file (never a valid media stream): were the probe to shell out on a
+46:     // non-Voice type it would fail — a clean passthrough proves it does not.
+47:     $file = UploadedFile::fake()->create('doc.txt', 1, 'text/plain');
+48: 
+49:     expect($probe->enrich(file: $file, type: $type, meta: $meta))->toBe($meta);
+50: })->with([
+51:     'image' => [AttachmentType::Image],
+52:     'video' => [AttachmentType::Video],
+53:     'document' => [AttachmentType::Document],
+54: ]);
+55: 
+56: it('returns the meta array by identity for a non-Voice type (empty meta)', function (): void {
+57:     $probe = app(FfprobeAttachmentProbe::class);
+58: 
+59:     $file = UploadedFile::fake()->image('p.jpg');
+60: 
+61:     expect($probe->enrich(file: $file, type: AttachmentType::Image, meta: []))->toBe([]);
+62: });
+63: 
+64: it('rejects unsafe inputs before discovering or executing a binary', function (string $case, string $code): void {
+65:     $file = voiceProbeFile();
+66:     $path = $file->getPathname();
+67:     $extra = null;
+68: 
+69:     if ($case === 'outside') {
+70:         $extra = storage_path('voice-outside-'.bin2hex(random_bytes(4)).'.ogg');
+71:         copy($path, $extra);
+72:         $file = new UploadedFile($extra, 'outside.ogg', 'audio/ogg', null, true);
+73:     } elseif ($case === 'symlink') {
+74:         $extra = $path.'-link';
+75:         symlink($path, $extra);
+76:         $file = new UploadedFile($extra, 'link.ogg', 'audio/ogg', null, true);
+77:     } elseif ($case === 'mime') {
+78:         $file = voiceProbeFile('wrong-container.ogg');
+79:     } elseif ($case === 'size') {
+80:         ChatomConfig::set('chatom-voice-message.probe.max_bytes', 1);
+81:     }
+82:     $directory = sys_get_temp_dir().'/chatom-probe-guard-'.bin2hex(random_bytes(4));
+83:     mkdir($directory);
+84:     $marker = $directory.'/called';
+85:     foreach (['ffprobe', 'ffmpeg'] as $name) {
+86:         file_put_contents($directory.'/'.$name, "#!/bin/sh\nprintf called > ".escapeshellarg($marker)."\n");
+87:         chmod($directory.'/'.$name, 0755);
+88:     }
+89:     $old = getenv('PATH');
+90: 
+91:     try {
+92:         putenv('PATH='.$directory);
+93:         expect(fn () => app(FfprobeAttachmentProbe::class)->enrich($file, AttachmentType::Voice, []))
+94:             ->toThrow(MediaProbeUnavailableException::class, $code);
+95:         expect(file_exists($marker))->toBeFalse();
+96:     } finally {
+97:         putenv($old === false ? 'PATH' : 'PATH='.$old);
+98: 
+99:         if ($extra !== null) {
+100:             unlink($extra);
+101:         }
+102:         (new Filesystem)->deleteDirectory($directory);
+103:     }
+104: })->with([
+105:     ['outside', 'probe_path_outside_temp'], ['symlink', 'probe_not_regular_file'],
+106:     ['mime', 'probe_mime_mismatch'], ['size', 'probe_input_too_large'],
+107: ]);
+108: 
+109: it('measures real audio and bounds a forged two-hour silence duration', function (string $fixture): void {
+110:     $file = voiceProbeFile($fixture);
+111:     $meta = app(FfprobeAttachmentProbe::class)->enrich($file, AttachmentType::Voice, []);
+112:     expect($meta['duration_ms'])->toBeGreaterThan(0)
+113:         ->and(count($meta['waveform_peaks'] ?? []))->toBeLessThanOrEqual(64);
+114: 
+115:     if ($fixture === 'long-silence.ogg') {
+116:         expect($meta['duration_ms'])->toBeGreaterThanOrEqual(7200000);
+117:     }
+118: })->with(['valid.ogg', 'long-silence.ogg'])->skip(
+119:     (new ExecutableFinder)->find('ffprobe') === null,
+120:     'ffprobe is required to measure the committed media fixtures.',
+121: );
+122: 
+123: it('removes the input path from a bounded process failure reason', function (): void {
+124:     $file = voiceProbeFile('truncated.ogg');
+125: 
+126:     try {
+127:         app(FfprobeAttachmentProbe::class)->enrich($file, AttachmentType::Voice, []);
+128:         test()->fail('Corrupt audio unexpectedly passed the probe.');
+129:     } catch (MediaProbeUnavailableException $exception) {
+130:         expect($exception->getMessage())->not->toContain($file->getRealPath());
+131:     }
+132: })->skip((new ExecutableFinder)->find('ffprobe') === null, 'ffprobe is required for the corrupt-container branch.');
+133: 
+134: // ===========================================================================
+135: // 2. Voice type the real ffprobe cannot parse → throws (never fabricates)
+136: // ===========================================================================
+137: 
+138: it('throws MediaProbeUnavailableException when ffprobe fails on an unparsable Voice file', function (): void {
+139:     $probe = app(FfprobeAttachmentProbe::class);
+140: 
+141:     // A fake "audio" file carries no real audio stream, so the real ffprobe exits
+142:     // non-zero (or reports no duration) — either way an honest failure, never a
+143:     // fabricated duration.
+144:     $file = voiceProbeFile('truncated.ogg');
+145: 
+146:     expect(fn () => $probe->enrich(file: $file, type: AttachmentType::Voice, meta: []))
+147:         ->toThrow(MediaProbeUnavailableException::class);
+148: })->skip(
+149:     (new ExecutableFinder)->find('ffprobe') === null,
+150:     'ffprobe binary not available — the probe-fails branch needs the real binary present.',
+151: );
+152: 
+153: // ===========================================================================
+154: // 3. Voice type with the ffprobe binary unreachable on PATH → throws
+155: // ===========================================================================
+156: 
+157: it('throws MediaProbeUnavailableException when the ffprobe binary is not on PATH', function (): void {
+158:     $probe = app(FfprobeAttachmentProbe::class);
+159: 
+160:     $file = voiceProbeFile();
+161: 
+162:     // Blank the PATH so Symfony's ExecutableFinder cannot locate ffprobe, driving the
+163:     // binary-missing branch deterministically regardless of the host. Restored after.
+164:     $originalPath = getenv('PATH');
+165: 
+166:     try {
+167:         putenv('PATH=');
+168: 
+169:         expect(fn () => $probe->enrich(file: $file, type: AttachmentType::Voice, meta: []))
+170:             ->toThrow(MediaProbeUnavailableException::class);
+171:     } finally {
+172:         putenv($originalPath === false ? 'PATH' : 'PATH='.$originalPath);
+173:     }
+174: });
+175: 
+176: it('rejects oversized ffprobe output before decoding it', function (): void {
+177:     $directory = sys_get_temp_dir().'/chatom-probe-'.bin2hex(random_bytes(4));
+178:     mkdir($directory);
+179:     $binary = $directory.'/ffprobe';
+180:     file_put_contents($binary, "#!/bin/sh\n/usr/bin/head -c 70000 /dev/zero\n");
+181:     chmod($binary, 0755);
+182:     $originalPath = getenv('PATH');
+183: 
+184:     try {
+185:         putenv('PATH='.$directory.':'.$originalPath);
+186:         $file = voiceProbeFile();
+187: 
+188:         expect(fn () => (app(FfprobeAttachmentProbe::class))->enrich($file, AttachmentType::Voice, []))
+189:             ->toThrow(MediaProbeUnavailableException::class, 'probe output exceeded its byte limit');
+190:     } finally {
+191:         putenv($originalPath === false ? 'PATH' : 'PATH='.$originalPath);
+192:         @unlink($binary);
+193:         @rmdir($directory);
+194:     }
+195: });
+196: 
+197: it('fails a stalled ffprobe at the configured bounded timeout', function (): void {
+198:     $directory = sys_get_temp_dir().'/chatom-probe-'.bin2hex(random_bytes(4));
+199:     mkdir($directory);
+200:     $binary = $directory.'/ffprobe';
+201:     file_put_contents($binary, "#!/bin/sh\nsleep 2\n");
+202:     chmod($binary, 0755);
+203:     $originalPath = getenv('PATH');
+204:     ChatomConfig::set('chatom-voice-message.probe.timeout_seconds', 0.1);
+205: 
+206:     try {
+207:         putenv('PATH='.$directory.':'.$originalPath);
+208:         $file = voiceProbeFile();
+209: 
+210:         expect(fn () => (app(FfprobeAttachmentProbe::class))->enrich($file, AttachmentType::Voice, []))
+211:             ->toThrow(MediaProbeUnavailableException::class);
+212:     } finally {
+213:         putenv($originalPath === false ? 'PATH' : 'PATH='.$originalPath);
+214:         @unlink($binary);
+215:         @rmdir($directory);
+216:     }
+217: });
+218: 
+219: it('keeps the measured duration but omits an oversized waveform', function (): void {
+220:     $directory = sys_get_temp_dir().'/chatom-probe-'.bin2hex(random_bytes(4));
+221:     mkdir($directory);
+222:     $ffprobe = $directory.'/ffprobe';
+223:     $ffmpeg = $directory.'/ffmpeg';
+224:     file_put_contents($ffprobe, "#!/bin/sh\nprintf '{\"format\":{\"duration\":\"1.0\"}}'\n");
+225:     file_put_contents($ffmpeg, "#!/bin/sh\n/usr/bin/head -c 50000 /dev/zero\n");
+226:     chmod($ffprobe, 0755);
+227:     chmod($ffmpeg, 0755);
+228:     $originalPath = getenv('PATH');
+229:     ChatomConfig::set('chatom-voice-message.waveform.max_seconds', 1);
+230: 
+231:     try {
+232:         putenv('PATH='.$directory.':'.$originalPath);
+233:         $file = voiceProbeFile();
+234:         $meta = (app(FfprobeAttachmentProbe::class))->enrich($file, AttachmentType::Voice, []);
+235: 
+236:         expect($meta['duration_ms'])->toBe(1000)
+237:             ->and($meta)->not->toHaveKey('waveform_peaks');
+238:     } finally {
+239:         putenv($originalPath === false ? 'PATH' : 'PATH='.$originalPath);
+240:         @unlink($ffprobe);
+241:         @unlink($ffmpeg);
+242:         @rmdir($directory);
+243:     }
+244: });
+
+### packages/attachments/tests/Feature/AttachmentUploadTest.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: use Chatom\Actors\Contracts\Actor;
+6: use Chatom\Actors\Contracts\ActorProvider;
+7: use Chatom\Attachments\Contracts\AttachmentProbe;
+8: use Chatom\Attachments\Enums\AttachmentType;
+9: use Chatom\Attachments\Enums\MediaState;
+10: use Chatom\Attachments\Internal\Services\AttachmentService;
+11: use Chatom\Attachments\Models\Attachment;
+12: use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+13: use Chatom\Capabilities\Internal\CapabilityRegistry;
+14: use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
+15: use Chatom\Channels\Models\Channel;
+16: use Chatom\Configuration\Data\StorageSettings;
+17: use Chatom\Configuration\Testing\ChatomConfig;
+18: use Chatom\Documents\Internal\NodeRegistry;
+19: use Chatom\Members\Enums\MemberRole;
+20: use Chatom\Members\Models\ChannelMember;
+21: use Chatom\Messages\Exceptions\MessageRejectedException;
+22: use Chatom\Messages\Models\Message;
+23: use Chatom\Spaces\Internal\DefaultSpaceProvider;
+24: use Chatom\Spaces\Internal\SpaceRegistry;
+25: use Chatom\Spaces\Space;
+26: use Chatom\Storage\Contracts\StorageDriver;
+27: use Chatom\Testkit\DriverTesting;
+28: use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
+29: use Illuminate\Foundation\Testing\DatabaseMigrations;
+30: use Illuminate\Http\Request;
+31: use Illuminate\Http\UploadedFile;
+32: use Illuminate\Support\Facades\Artisan;
+33: use Illuminate\Support\Facades\DB;
+34: use Illuminate\Support\Facades\Storage;
+35: use Illuminate\Support\Str;
+36: 
+37: /**
+38:  * Drives the chatom Attachments upload slice (Unit F3) end-to-end against the real
+39:  * registered route on SQLite + a faked storage disk, mirroring HttpAccessLayerTest
+40:  * / PinHttpTest: a header-driven ActorProvider bound via config reads the acting
+41:  * actor identifier from X-Chatom-Actor, so each request acts as a distinct subject.
+42:  *
+43:  *   POST channels/{channel}/attachments   (chatom.channels.attachments -> 201 AttachmentResource)
+44:  *
+45:  * The pipeline under test: UploadAttachmentRequest (required|file|max) -> membership
+46:  * (forChannel->view; not_a_member 403, channel_not_found 404) -> the space's
+47:  * 'attachments' feature flag (attachments.disabled 422) -> AttachmentService::upload
+48:  * (MIME->type, space-aware type/size validation, store via the StorageDriver) ->
+49:  * 201 AttachmentResource (type/url/size_bytes/name/meta).
+50:  *
+51:  * The default storage driver is 'flysystem', so each test fakes the configured
+52:  * attachments disk (chatom-attachments.disk) — no real bytes leave the test.
+53:  */
+54: uses(DatabaseMigrations::class);
+55: 
+56: // ---------------------------------------------------------------------------
+57: // Test actor wiring — a header-driven ActorProvider bound via config
+58: // ---------------------------------------------------------------------------
+59: 
+60: function attachmentActor(string|int $id): Actor
+61: {
+62:     return new class($id) implements Actor
+63:     {
+64:         public function __construct(
+65:             private readonly string|int $id,
+66:         ) {}
+67: 
+68:         public function getChatomId(): string|int
+69:         {
+70:             return $this->id;
+71:         }
+72: 
+73:         public function getChatomName(): string
+74:         {
+75:             return 'Actor '.$this->id;
+76:         }
+77: 
+78:         public function getChatomAvatar(): ?string
+79:         {
+80:             return null;
+81:         }
+82:     };
+83: }
+84: 
+85: beforeEach(function (): void {
+86:     $resolver = new class implements ActorProvider
+87:     {
+88:         use ProvidesTestActorType;
+89: 
+90:         public function fromRequest(Request $request): ?Actor
+91:         {
+92:             $id = $request->header('X-Chatom-Actor');
+93: 
+94:             return $id === null || $id === '' ? null : attachmentActor($id);
+95:         }
+96: 
+97:         public function resolveById(string|int $id): ?Actor
+98:         {
+99:             return attachmentActor($id);
+100:         }
+101:     };
+102: 
+103:     ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
+104:     app()->instance($resolver::class, $resolver);
+105: 
+106:     ChatomConfig::set('chatom.drivers.broadcast', 'null');
+107: 
+108:     // The default storage driver is 'flysystem'; fake the configured attachments
+109:     // disk so the upload writes to an in-memory disk, never a real filesystem.
+110:     ChatomConfig::set('chatom-attachments.disk', 'attachments-test');
+111:     $this->disk = Storage::fake('attachments-test');
+112: });
+113: 
+114: afterEach(function (): void {
+115:     // DatabaseMigrations runs the package rollback after this hook. Restore the
+116:     // configured forum space if a test narrowed the registry to default only.
+117:     app()->forgetInstance(SpaceRegistry::class);
+118: });
+119: 
+120: // ---------------------------------------------------------------------------
+121: // Helpers — request headers, routes, channel/member fixtures, space registry
+122: // ---------------------------------------------------------------------------
+123: 
+124: /**
+125:  * @return array<string, string>
+126:  */
+127: function attachmentHeaders(string|int $actorId): array
+128: {
+129:     return ['X-Chatom-Actor' => (string) $actorId];
+130: }
+131: 
+132: function attachmentUrl(string $name, array $parameters = []): string
+133: {
+134:     return route('chatom.'.$name, $parameters);
+135: }
+136: 
+137: /**
+138:  * A persisted channel on the default-space schema with the actor seated at the
+139:  * given role.
+140:  */
+141: function attachmentChannelWithMember(
+142:     string|int $actorId,
+143:     string $type = 'messaging',
+144:     MemberRole $role = MemberRole::Member,
+145: ): Channel {
+146:     $channel = Channel::query()->create([
+147:         'type' => $type,
+148:         'name' => null,
+149:         'created_by_type' => 'user', 'created_by_id' => 'c1acd519-2d4c-7b0f-b3fd-bf11e1a0542b',
+150:     ]);
+151: 
+152:     ChannelMember::query()->create([
+153:         'channel_id' => $channel->getKey(),
+154:         'user_type' => 'user', 'user_id' => $actorId,
+155:         'channel_role' => $role,
+156:         'joined_at' => now(),
+157:         'notifications' => true,
+158:     ]);
+159: 
+160:     return $channel;
+161: }
+162: 
+163: /**
+164:  * Swap in a fresh SpaceRegistry whose default space applies the given mutation
+165:  * (e.g. turning the 'attachments' feature off), so the controller's space-aware
+166:  * feature check reads it. The channel still lives on the default schema.
+167:  *
+168:  * @param  callable(Space):Space  $mutate
+169:  */
+170: function attachmentRegisterDefaultSpace(callable $mutate): void
+171: {
+172:     $registry = new SpaceRegistry;
+173:     $registry = spaceRegistryFixture($registry, $mutate((new DefaultSpaceProvider)->space(new Space)));
+174: 
+175:     app()->instance(SpaceRegistry::class, $registry);
+176:     app()->instance(
+177:         CapabilityRegistry::class,
+178:         CapabilityCompiler::compile(
+179:             spaces: $registry,
+180:             nodes: app(NodeRegistry::class),
+181:             config: ['models' => app(StorageSettings::class)->models, 'table_names' => app(StorageSettings::class)->tables],
+182:         ),
+183:     );
+184: }
+185: 
+186: // ===========================================================================
+187: // 1. upload happy — a member uploads an image -> 201 AttachmentResource
+188: // ===========================================================================
+189: 
+190: it('lets a member upload an image: 201 with the AttachmentResource shape', function (): void {
+191:     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+192: 
+193:     $response = $this->postJson(
+194:         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+195:         ['file' => UploadedFile::fake()->image('p.jpg')],
+196:         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+197:     );
+198: 
+199:     $response->assertCreated()
+200:         ->assertJsonStructure(['data' => ['type', 'url', 'size_bytes', 'name', 'meta']])
+201:         ->assertJsonPath('data.type', AttachmentType::Image->value)
+202:         ->assertJsonPath('data.name', 'p.jpg')
+203:         ->assertJsonPath('data.meta', []);
+204: 
+205:     $payload = $response->json('data');
+206: 
+207:     expect($payload['type'])->toBe('image')
+208:         ->and($payload['state'])->toBe('validated')
+209:         ->and($payload['url'])->toBe($payload['id'])
+210:         ->and($payload['size_bytes'])->toBeInt()->toBeGreaterThan(0);
+211: 
+212:     $stored = Attachment::query()->findOrFail($payload['id']);
+213:     $path = Str::after($stored->storage_key, rtrim($this->disk->url(''), '/').'/');
+214:     $this->disk->assertExists($path);
+215:     expect(Message::query()->count())->toBe(0);
+216: });
+217: 
+218: it('stores the binary under a space- and channel-namespaced prefix', function (): void {
+219:     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+220: 
+221:     $id = $this->postJson(
+222:         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+223:         ['file' => UploadedFile::fake()->image('p.jpg')],
+224:         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+225:     )->json('data.id');
+226: 
+227:     $stored = Attachment::query()->findOrFail($id);
+228:     $path = Str::after((string) $stored->storage_key, rtrim($this->disk->url(''), '/').'/');
+229: 
+230:     // pathFor(): chatom/{space}/{channel}/{uuid.ext} — default space, this channel.
+231:     expect($path)->toStartWith("chatom/default/{$channel->getKey()}/");
+232: });
+233: 
+234: it('keeps hostile filenames out of storage paths and never overwrites another upload', function (): void {
+235:     $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+236:     $channel = attachmentChannelWithMember($actorId);
+237:     $service = app(AttachmentService::class);
+238:     $files = [];
+239: 
+240:     try {
+241:         foreach (['first', 'second'] as $bytes) {
+242:             $path = tempnam(sys_get_temp_dir(), 'chatom-upload-');
+243:             file_put_contents($path, $bytes);
+244:             $files[] = $path;
+245:         }
+246: 
+247:         $first = $service->upload(
+248:             $channel,
+249:             new UploadedFile($files[0], '../../same.txt', 'text/plain', null, true),
+250:             actor: attachmentActor($actorId),
+251:         );
+252:         $second = $service->upload(
+253:             $channel,
+254:             new UploadedFile($files[1], '../../same.txt', 'text/plain', null, true),
+255:             actor: attachmentActor($actorId),
+256:         );
+257: 
+258:         $prefix = rtrim($this->disk->url(''), '/').'/';
+259:         $firstPath = Str::after((string) $first->storage_key, $prefix);
+260:         $secondPath = Str::after((string) $second->storage_key, $prefix);
+261: 
+262:         expect($first->name)->toBe('same.txt')
+263:             ->and($second->name)->toBe('same.txt')
+264:             ->and($firstPath)->toStartWith("chatom/default/{$channel->getKey()}/")
+265:             ->and($secondPath)->toStartWith("chatom/default/{$channel->getKey()}/")
+266:             ->and($firstPath)->not->toBe($secondPath)
+267:             ->and($firstPath)->not->toContain('..')
+268:             ->and($this->disk->get($firstPath))->toBe('first')
+269:             ->and($this->disk->get($secondPath))->toBe('second');
+270:     } finally {
+271:         foreach ($files as $path) {
+272:             @unlink($path);
+273:         }
+274:     }
+275: });
+276: 
+277: // ===========================================================================
+278: // 2. MIME -> type — the inferred AttachmentType follows the file's MIME
+279: // ===========================================================================
+280: 
+281: dataset('attachment_mime_to_type', [
+282:     'image bytes -> image' => [fn () => UploadedFile::fake()->image('p.jpg'), 'image'],
+283:     'non-image bytes labeled video -> document' => [fn () => UploadedFile::fake()->create('clip.mp4', 8, 'video/mp4'), 'document'],
+284:     'non-audio bytes labeled audio -> document' => [fn () => UploadedFile::fake()->create('note.ogg', 8, 'audio/ogg'), 'document'],
+285:     'pdf-labeled bytes -> document' => [fn () => UploadedFile::fake()->create('d.pdf', 8, 'application/pdf'), 'document'],
+286: ]);
+287: 
+288: it('infers the AttachmentType from server-identified bytes', function (callable $file, string $expectedType): void {
+289:     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+290: 
+291:     $this->postJson(
+292:         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+293:         ['file' => $file()],
+294:         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+295:     )->assertCreated()
+296:         ->assertJsonPath('data.type', $expectedType);
+297: })->with('attachment_mime_to_type');
+298: 
+299: // ===========================================================================
+300: // 3. type-not-allowed — a type outside the space allow-list is rejected (422)
+301: // ===========================================================================
+302: 
+303: it('422s a type outside the configured allow-list and stores nothing', function (): void {
+304:     // Only images are allowed; a pdf is a document -> rejected by AttachmentService.
+305:     ChatomConfig::set('chatom-attachments.allowed_types', ['image']);
+306: 
+307:     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+308: 
+309:     $response = $this->postJson(
+310:         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+311:         ['file' => UploadedFile::fake()->create('d.pdf', 4, 'application/pdf')],
+312:         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+313:     );
+314: 
+315:     $response->assertStatus(422);
+316: 
+317:     // AttachmentService raises MessageRejectedException(reason: attachment_type_not_allowed);
+318:     // the renderer maps the class basename to the error code and carries the reason
+319:     // as the message. The type-not-allowed cause therefore surfaces in `message`.
+320:     expect($response->json('message'))->toBe('attachment_type_not_allowed');
+321: 
+322:     // Nothing was stored — the rejection happens before the driver is touched.
+323:     expect($this->disk->allFiles())->toBe([]);
+324: });
+325: 
+326: it('accepts an allowed type under the same allow-list (control)', function (): void {
+327:     ChatomConfig::set('chatom-attachments.allowed_types', ['image']);
+328: 
+329:     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+330: 
+331:     $this->postJson(
+332:         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+333:         ['file' => UploadedFile::fake()->image('ok.jpg')],
+334:         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+335:     )->assertCreated()
+336:         ->assertJsonPath('data.type', 'image');
+337: });
+338: 
+339: // ===========================================================================
+340: // 4. size too large — over the per-type ceiling -> 413
+341: // ===========================================================================
+342: 
+343: it('413s a file over the per-type size ceiling', function (): void {
+344:     // A per-type ceiling (no 'default' key) keeps the FormRequest max: rule off
+345:     // (it reads only max_size.default), so the over-limit file reaches the service
+346:     // and is rejected there with AttachmentTooLargeException -> 413.
+347:     ChatomConfig::set('chatom-attachments.max_size', ['default' => 26_214_400, 'image' => 1]);
+348: 
+349:     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+350: 
+351:     $response = $this->postJson(
+352:         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+353:         // 2 KiB image: well over the 1024-byte image ceiling.
+354:         ['file' => UploadedFile::fake()->image('big.jpg')],
+355:         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+356:     );
+357: 
+358:     $response->assertStatus(413)
+359:         ->assertJson(['error' => 'attachments.too_large']);
+360: 
+361:     expect($this->disk->allFiles())->toBe([]);
+362: });
+363: 
+364: it('accepts a file under the per-type ceiling (boundary control)', function (): void {
+365:     ChatomConfig::set('chatom-attachments.max_size', ['default' => 26_214_400, 'image' => 5 * 1024]);
+366: 
+367:     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+368: 
+369:     $this->postJson(
+370:         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+371:         ['file' => UploadedFile::fake()->image('small.jpg')],
+372:         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+373:     )->assertCreated()
+374:         ->assertJsonPath('data.type', 'image');
+375: });
+376: 
+377: // ===========================================================================
+378: // 5. membership — outsider 403 not_a_member, unknown channel 404 channel_not_found
+379: // ===========================================================================
+380: 
+381: it('403s not_a_member when an outsider uploads to a channel', function (): void {
+382:     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+383: 
+384:     $this->postJson(
+385:         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+386:         ['file' => UploadedFile::fake()->image('p.jpg')],
+387:         attachmentHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
+388:     )->assertStatus(403)
+389:         ->assertJson(['error' => 'action_not_allowed']);
+390: 
+391:     expect($this->disk->allFiles())->toBe([]);
+392: });
+393: 
+394: it('404s channel_not_found when uploading to an unknown channel', function (): void {
+395:     $this->postJson(
+396:         attachmentUrl('channels.attachments', ['channel' => 'b6957d04-6266-83da-3854-974e02e35fdd']),
+397:         ['file' => UploadedFile::fake()->image('p.jpg')],
+398:         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+399:     )->assertStatus(404)
+400:         ->assertJson(['error' => 'channel_not_found']);
+401: 
+402:     expect($this->disk->allFiles())->toBe([]);
+403: });
+404: 
+405: // ===========================================================================
+406: // 6. space feature flag — attachments off -> 422 attachments.disabled
+407: // ===========================================================================
+408: 
+409: it('422s attachments.disabled when the space has attachments turned off', function (): void {
+410:     // Default space with the 'attachments' feature explicitly disabled.
+411:     attachmentRegisterDefaultSpace(fn (Space $space): Space => $space->feature('attachments', false));
+412: 
+413:     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+414: 
+415:     $this->postJson(
+416:         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+417:         ['file' => UploadedFile::fake()->image('p.jpg')],
+418:         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+419:     )->assertStatus(422)
+420:         ->assertJson(['error' => 'attachments.disabled']);
+421: 
+422:     expect($this->disk->allFiles())->toBe([]);
+423: });
+424: 
+425: it('uploads on the default space where attachments are enabled (control)', function (): void {
+426:     // No space override: the built-in default space enables attachments out of the box.
+427:     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+428: 
+429:     $this->postJson(
+430:         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+431:         ['file' => UploadedFile::fake()->image('p.jpg')],
+432:         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+433:     )->assertCreated();
+434: });
+435: 
+436: // ===========================================================================
+437: // 7. validation / auth — missing file 422, no actor 401
+438: // ===========================================================================
+439: 
+440: it('422s an upload with no file (FormRequest validation)', function (): void {
+441:     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+442: 
+443:     $this->postJson(
+444:         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+445:         [],
+446:         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+447:     )->assertStatus(422)
+448:         ->assertJsonValidationErrors(['file']);
+449: });
+450: 
+451: it('401s the upload route when no actor can be resolved', function (): void {
+452:     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+453: 
+454:     $this->postJson(
+455:         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+456:         ['file' => UploadedFile::fake()->image('p.jpg')],
+457:     )->assertStatus(401)
+458:         ->assertJson(['error' => 'unauthenticated']);
+459: 
+460:     expect($this->disk->allFiles())->toBe([]);
+461: });
+462: 
+463: it('rejects a client image MIME when the bytes are not an image', function (): void {
+464:     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+465: 
+466:     $this->postJson(
+467:         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+468:         ['file' => UploadedFile::fake()->create('p.jpg', 4, 'image/jpeg')],
+469:         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+470:     )->assertStatus(422);
+471: 
+472:     expect($this->disk->allFiles())->toBe([])
+473:         ->and(Attachment::query()->count())->toBe(0);
+474: });
+475: 
+476: it('keeps a failed voice probe off the public response', function (): void {
+477:     app()->forgetInstance(AttachmentService::class);
+478:     app()->instance(AttachmentProbe::class, new class implements AttachmentProbe
+479:     {
+480:         public function enrich(UploadedFile $file, AttachmentType $type, array $meta): array
+481:         {
+482:             throw new RuntimeException('probe failed');
+483:         }
+484:     });
+485: 
+486:     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+487: 
+488:     $this->postJson(
+489:         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+490:         ['file' => UploadedFile::fake()->image('p.jpg')],
+491:         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+492:     )->assertStatus(422);
+493: 
+494:     $row = Attachment::query()->first();
+495: 
+496:     expect($row)->not->toBeNull()
+497:         ->and($row->state->value)->toBe('deleted')
+498:         ->and($row->message_id)->toBeNull()
+499:         ->and($this->disk->allFiles())->toBe([]);
+500: });
+501: 
+502: it('rejects an unstaged attachment URL on the HTTP send path', function (): void {
+503:     $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+504:     $channel = attachmentChannelWithMember($actorId);
+505: 
+506:     $this->postJson(
+507:         route('chatom.messages.store', ['channel' => $channel->getKey()]),
+508:         [
+509:             'body' => 'untrusted URL',
+510:             'attachments' => [[
+511:                 'type' => 'image',
+512:                 'url' => 'https://untrusted.test/p.png',
+513:                 'size_bytes' => 1,
+514:             ]],
+515:         ],
+516:         attachmentHeaders($actorId),
+517:     )->assertStatus(422)
+518:         ->assertJson(['reason' => 'attachment_not_validated']);
+519: 
+520:     expect(Message::query()->count())->toBe(0);
+521: });
+522: 
+523: it('sweeps a blob left after a process stops between storage and validation', function (): void {
+524:     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+525:     $row = Attachment::query()->create([
+526:         'message_id' => null,
+527:         'channel_id' => (string) $channel->getKey(),
+528:         'type' => AttachmentType::Image,
+529:         'url' => 'staging',
+530:         'size_bytes' => 4,
+531:         'state' => MediaState::Staging,
+532:         'storage_driver' => 'flysystem',
+533:     ]);
+534:     $key = "chatom/default/{$channel->getKey()}/{$row->getKey()}";
+535:     $row->fill(['url' => (string) $row->getKey(), 'storage_key' => $this->disk->url($key)]);
+536:     $row->save();
+537:     $this->disk->put($key, 'blob');
+538:     $this->disk->assertExists($key);
+539: 
+540:     expect(Artisan::call('chatom:attachments:sweep', ['--minutes' => 0]))->toBe(0);
+541: 
+542:     $this->disk->assertMissing($key);
+543:     expect($row->fresh()->state)->toBe(MediaState::Deleted);
+544: });
+545: 
+546: it('reclaims unused validated uploads only when an expiry policy is supplied', function (): void {
+547:     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+548:     $key = "chatom/default/{$channel->getKey()}/unused";
+549:     $this->disk->put($key, 'blob');
+550:     $row = Attachment::query()->create([
+551:         'channel_id' => (string) $channel->getKey(),
+552:         'type' => AttachmentType::Image,
+553:         'url' => 'unused-token',
+554:         'size_bytes' => 4,
+555:         'state' => MediaState::Validated,
+556:         'storage_key' => $this->disk->url($key),
+557:         'storage_driver' => 'flysystem',
+558:     ]);
+559: 
+560:     expect(Artisan::call('chatom:attachments:sweep', ['--minutes' => 0]))->toBe(0)
+561:         ->and($row->fresh()->state)->toBe(MediaState::Validated);
+562:     $this->disk->assertExists($key);
+563: 
+564:     expect(Artisan::call('chatom:attachments:sweep', ['--minutes' => 0, '--validated-minutes' => 0]))->toBe(0)
+565:         ->and($row->fresh()->state)->toBe(MediaState::Deleted);
+566:     $this->disk->assertMissing($key);
+567: });
+568: 
+569: it('retains an unfinished row when blob deletion fails and retries it later', function (): void {
+570:     $driver = new class implements StorageDriver
+571:     {
+572:         public int $deletes = 0;
+573: 
+574:         public function store(UploadedFile $file, string $path): string
+575:         {
+576:             return 'memory://unused';
+577:         }
+578: 
+579:         public function delete(string $url): bool
+580:         {
+581:             return ++$this->deletes > 1;
+582:         }
+583: 
+584:         public function temporaryUrl(string $url, int $ttlSeconds = 3600): string
+585:         {
+586:             return $url;
+587:         }
+588:     };
+589:     DriverTesting::register(app(), 'storage', 'retry-cleanup', fn () => $driver);
+590: 
+591:     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+592:     $row = Attachment::query()->create([
+593:         'message_id' => null,
+594:         'channel_id' => (string) $channel->getKey(),
+595:         'type' => AttachmentType::Image,
+596:         'url' => 'staging',
+597:         'size_bytes' => 4,
+598:         'state' => MediaState::Failed,
+599:         'storage_key' => 'memory://orphan',
+600:         'storage_driver' => 'retry-cleanup',
+601:     ]);
+602: 
+603:     expect(Artisan::call('chatom:attachments:sweep', ['--minutes' => 0]))->toBe(1)
+604:         ->and($row->fresh()->state)->toBe(MediaState::Failed);
+605:     expect(Artisan::call('chatom:attachments:sweep', ['--minutes' => 0]))->toBe(0)
+606:         ->and($row->fresh()->state)->toBe(MediaState::Deleted)
+607:         ->and($driver->deletes)->toBe(2);
+608: });
+609: 
+610: it('refuses an upload inside a database transaction before any bytes are written', function (): void {
+611:     $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+612:     $channel = attachmentChannelWithMember($actorId);
+613:     $connection = DB::connection('testing');
+614:     $connection->beginTransaction();
+615: 
+616:     try {
+617:         $this->postJson(
+618:             attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+619:             ['file' => UploadedFile::fake()->image('inside.png')],
+620:             attachmentHeaders($actorId),
+621:         )->assertStatus(422)
+622:             ->assertJson(['reason' => 'attachment_upload_in_transaction']);
+623:     } finally {
+624:         $connection->rollBack();
+625:     }
+626: 
+627:     expect($this->disk->allFiles())->toBe([])
+628:         ->and(Attachment::query()->count())->toBe(0);
+629: });
+630: 
+631: it('applies channel membership to direct PHP uploads as well as HTTP uploads', function (): void {
+632:     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+633: 
+634:     expect(fn () => app(AttachmentService::class)->upload(
+635:         $channel,
+636:         UploadedFile::fake()->image('outsider.png'),
+637:         actor: attachmentActor('819d33f2-58ad-419c-b05e-dd0c2f6ecc75'),
+638:     ))->toThrow(ActionNotAllowedException::class);
+639: 
+640:     expect($this->disk->allFiles())->toBe([])
+641:         ->and(Attachment::query()->count())->toBe(0);
+642: });
+643: 
+644: it('refuses upload for muted members and guests lacking SendMessage before staging or bytes', function (string $role, string $entry): void {
+645:     $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+646:     $channel = attachmentChannelWithMember($actorId, role: $role === 'guest' ? MemberRole::Guest : MemberRole::Member);
+647: 
+648:     if ($role === 'muted') {
+649:         ChannelMember::query()->where('channel_id', $channel->getKey())->update(['muted_until' => now()->addHour()]);
+650:     } else {
+651:         ChatomConfig::set('chatom.channel_types.messaging.grants.guest', []);
+652:     }
+653:     $file = UploadedFile::fake()->image('rejected.png');
+654: 
+655:     if ($entry === 'http') {
+656:         $this->postJson(attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]), ['file' => $file], attachmentHeaders($actorId))
+657:             ->assertForbidden()->assertJsonPath('error', 'action_not_allowed');
+658:     } else {
+659:         expect(fn () => app(AttachmentService::class)->upload($channel, $file, actor: attachmentActor($actorId)))
+660:             ->toThrow(ActionNotAllowedException::class);
+661:     }
+662:     expect(Attachment::query()->count())->toBe(0)->and($this->disk->allFiles())->toBe([]);
+663: })->with(['muted', 'guest'])->with(['http', 'php']);
+664: 
+665: it('refuses a channel storage key containing traversal before staging', function (): void {
+666:     $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+667:     $channel = attachmentChannelWithMember($actorId);
+668:     $old = $channel->getKey();
+669:     $bad = 'channel/../outside';
+670:     DB::connection('testing')->statement('PRAGMA foreign_keys = OFF');
+671:     DB::connection('testing')->table($channel->getTable())->where('id', $old)->update(['id' => $bad]);
+672:     ChannelMember::query()->where('channel_id', $old)->update(['channel_id' => $bad]);
+673:     $channel->setAttribute('id', $bad);
+674: 
+675:     try {
+676:         expect(fn () => app(AttachmentService::class)->upload($channel, UploadedFile::fake()->image('bad.png'), actor: attachmentActor($actorId)))
+677:             ->toThrow(MessageRejectedException::class, 'attachment_storage_key_invalid');
+678:         expect(Attachment::query()->count())->toBe(0)->and($this->disk->allFiles())->toBe([]);
+679:     } finally {
+680:         DB::connection('testing')->table($channel->getTable())->where('id', $bad)->update(['id' => $old]);
+681:         ChannelMember::query()->where('channel_id', $bad)->update(['channel_id' => $old]);
+682:         DB::connection('testing')->statement('PRAGMA foreign_keys = ON');
+683:     }
+684: })->skip(getenv('DB_CONNECTION') === 'pgsql', 'This arbitrary-key fixture uses isolated SQLite PRAGMA.');
+685: 
+686: it('never sweeps finalized rows and retains locators outside the attachment namespace', function (): void {
+687:     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+688:     $finalKey = 'chatom/default/'.$channel->getKey().'/final';
+689:     $this->disk->put($finalKey, 'final');
+690:     $this->disk->put('system/keep', 'private');
+691:     $base = ['channel_id' => $channel->getKey(), 'type' => AttachmentType::Image, 'url' => 'token', 'size_bytes' => 5, 'storage_driver' => 'flysystem', 'created_at' => now()->subHours(2)];
+692:     $final = Attachment::query()->create([...$base, 'state' => MediaState::Finalized, 'storage_key' => $this->disk->url($finalKey)]);
+693:     $invalid = Attachment::query()->create([...$base, 'state' => MediaState::Staging, 'storage_key' => $this->disk->url('system/keep')]);
+694:     $final->forceFill(['created_at' => now()->subHours(2)])->save();
+695:     $invalid->forceFill(['created_at' => now()->subHours(2)])->save();
+696:     expect(Artisan::call('chatom:attachments:sweep', ['--minutes' => 1, '--validated-minutes' => 1]))->toBe(1)
+697:         ->and($final->fresh()->state)->toBe(MediaState::Finalized)
+698:         ->and($invalid->fresh()->state)->toBe(MediaState::Staging);
+699:     $this->disk->assertExists($finalKey);
+700:     $this->disk->assertExists('system/keep');
+701: });
+
+### packages/attachments/tests/Feature/FlysystemStorageDriverTest.php
+1: <?php
+2: 
+3: declare(strict_types=1);
+4: 
+5: use Chatom\Attachments\Internal\Drivers\FlysystemStorageDriver;
+6: use Chatom\Attachments\Internal\Services\AttachmentsSignedUrlCheck;
+7: use Chatom\Attachments\Internal\Settings\AttachmentSettings;
+8: use Chatom\Configuration\Testing\ChatomConfig;
+9: use Chatom\Messages\Exceptions\MessageRejectedException;
+10: use Chatom\Spaces\Contracts\SpaceDefinitions;
+11: use Chatom\Spaces\Data\SpaceId;
+12: use Illuminate\Http\UploadedFile;
+13: use Illuminate\Support\Facades\Storage;
+14: use Illuminate\Support\Str;
+15: 
+16: /**
+17:  * Drives the real Flysystem-backed StorageDriver against a faked disk (no live
+18:  * S3/cloud): store writes the binary and returns its url locator, delete reverses
+19:  * the locator back to a path and removes the bytes, temporaryUrl degrades to the
+20:  * plain url on the local driver. The configured attachments disk is the seam, so
+21:  * each test pins chatom-attachments.disk to a faked disk.
+22:  */
+23: beforeEach(function (): void {
+24:     ChatomConfig::set('chatom-attachments.disk', 'attachments-test');
+25: 
+26:     $this->disk = Storage::fake('attachments-test');
+27: });
+28: 
+29: it('reads the disk to write to from the chatom attachments config', function (): void {
+30:     expect(app(AttachmentSettings::class)->disk)->toBe('attachments-test');
+31: });
+32: 
+33: it('stores an uploaded file on the configured disk and returns its url locator', function (): void {
+34:     $url = (app(FlysystemStorageDriver::class))->store(
+35:         UploadedFile::fake()->create('invoice.pdf', 12),
+36:         'chatom/attachments/2026',
+37:     );
+38: 
+39:     expect($url)->toBeString()
+40:         ->and($url)->not->toBe('');
+41: 
+42:     // The returned locator is the disk url; reversing it to a path must point at
+43:     // an existing object on the faked disk.
+44:     $path = Str::after($url, rtrim($this->disk->url(''), '/').'/');
+45: 
+46:     $this->disk->assertExists($path);
+47: });
+48: 
+49: it('uses an opaque stored name independent of the uploaded filename', function (): void {
+50:     $url = (app(FlysystemStorageDriver::class))->store(
+51:         UploadedFile::fake()->create('photo.png', 4),
+52:         'chatom/attachments',
+53:     );
+54: 
+55:     expect(Str::isUuid(basename($url)))->toBeTrue()
+56:         ->and($url)->not->toContain('photo.png');
+57: });
+58: 
+59: it('deletes a stored file by its url locator', function (): void {
+60:     $driver = app(FlysystemStorageDriver::class);
+61: 
+62:     $url = $driver->store(UploadedFile::fake()->create('gone.txt', 1), 'chatom/attachments');
+63: 
+64:     $path = Str::after($url, rtrim($this->disk->url(''), '/').'/');
+65:     $this->disk->assertExists($path);
+66: 
+67:     expect($driver->delete($url))->toBeTrue();
+68: 
+69:     $this->disk->assertMissing($path);
+70: });
+71: 
+72: it('does not throw when deleting an unknown locator', function (): void {
+73:     // Deleting a path that was never stored does not throw; the local Flysystem
+74:     // adapter treats a missing object as already gone and reports success.
+75:     expect((app(FlysystemStorageDriver::class))->delete('chatom/attachments/never-stored.bin'))->toBeTrue();
+76: 
+77:     $this->disk->assertMissing('chatom/attachments/never-stored.bin');
+78: });
+79: 
+80: it('returns an addressable temporary url without throwing on a local disk', function (): void {
+81:     $driver = app(FlysystemStorageDriver::class);
+82: 
+83:     $url = $driver->store(UploadedFile::fake()->create('doc.pdf', 3), 'chatom/attachments');
+84: 
+85:     $temporary = $driver->temporaryUrl($url, 120);
+86: 
+87:     // The local driver cannot sign a temporary url, so the driver degrades to the
+88:     // plain url — callers still get a non-empty addressable string.
+89:     expect($temporary)->toBeString()
+90:         ->and($temporary)->not->toBe('');
+91: });
+92: 
+93: it('refuses hostile locators for deletion and URL generation', function (string $locator): void {
+94:     $this->disk->put('system/keep', 'private');
+95:     $driver = app(FlysystemStorageDriver::class);
+96:     expect($driver->delete($locator))->toBeFalse()
+97:         ->and(fn () => $driver->temporaryUrl($locator))->toThrow(MessageRejectedException::class, 'attachment_locator_invalid');
+98:     $this->disk->assertExists('system/keep');
+99: })->with([
+100:     'chatom/../system/keep', 'chatom/x/../../system/keep', "chatom/x\0/y",
+101:     '/chatom/x', 'system/keep', 'chatom\\..\\system\\keep', 'chatom/%2e%2e/system/keep',
+102:     '/storageevil/chatom/x', 'https://foreign.test/chatom/x',
+103: ]);
+104: 
+105: it('reports unsigned attachment disks as a doctor warning', function (): void {
+106:     $disk = Storage::build(['driver' => 'local', 'root' => storage_path('framework/testing/disks/attachments-test'), 'serve' => false]);
+107:     Storage::set('attachments-test', $disk);
+108:     [$findings, $facts] = app(AttachmentsSignedUrlCheck::class)
+109:         ->slice(app(SpaceDefinitions::class)->get(SpaceId::from('default')));
+110:     expect($facts)->toBe(['signed_urls' => false])->and($findings[0]->severity)->toBe('warning');
+111:     $disk->buildTemporaryUrlsUsing(static fn () => 'https://signed.test/path');
+112:     [$findings, $facts] = app(AttachmentsSignedUrlCheck::class)
+113:         ->slice(app(SpaceDefinitions::class)->get(SpaceId::from('default')));
+114:     expect($facts)->toBe(['signed_urls' => true])->and($findings)->toBe([]);
+115: });

@@ -6,6 +6,7 @@ namespace Chatom\Attachments\Internal\Drivers;
 
 use Carbon\CarbonImmutable;
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
+use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Storage\Contracts\AddressableStorageDriver;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Filesystem\FilesystemAdapter;
@@ -51,19 +52,26 @@ final class FlysystemStorageDriver implements AddressableStorageDriver
 
     public function delete(string $url): bool
     {
-        return $this->disk()->delete($this->pathFromUrl(url: $url));
+        $path = $this->pathFromUrl($url);
+
+        return $path !== null && $this->disk()->delete($path);
     }
 
     public function temporaryUrl(string $url, int $ttlSeconds = 3600): string
     {
         $disk = $this->disk();
+        $path = $this->pathFromUrl($url);
+
+        if ($path === null) {
+            throw new MessageRejectedException(reason: 'attachment_locator_invalid');
+        }
 
         if (! $disk->providesTemporaryUrls()) {
             return $url;
         }
 
         return $disk->temporaryUrl(
-            $this->pathFromUrl(url: $url),
+            $path,
             CarbonImmutable::now()->addSeconds($ttlSeconds),
         );
     }
@@ -93,14 +101,18 @@ final class FlysystemStorageDriver implements AddressableStorageDriver
      * base when the locator is one of its urls; otherwise treats the locator as a
      * raw path (so an already-relative locator still resolves).
      */
-    private function pathFromUrl(string $url): string
+    private function pathFromUrl(string $url): ?string
     {
         $base = rtrim($this->disk()->url(''), '/');
+        $path = $base !== '' && str_starts_with($url, $base.'/') ? substr($url, strlen($base) + 1) : $url;
+        $path = rawurldecode($path);
 
-        if ($base !== '' && str_starts_with($url, $base)) {
-            return ltrim(Str::after($url, $base), '/');
+        if (str_contains($path, '..') || str_contains($path, '\\') || preg_match('/[\x00-\x1f\x7f]/', $path) === 1
+            || str_starts_with($path, '/') || ! str_starts_with($path, 'chatom/')) {
+            return null;
         }
+        $segments = array_values(array_filter(explode('/', $path), static fn (string $part): bool => $part !== '' && $part !== '.'));
 
-        return ltrim($url, '/');
+        return implode('/', $segments);
     }
 }

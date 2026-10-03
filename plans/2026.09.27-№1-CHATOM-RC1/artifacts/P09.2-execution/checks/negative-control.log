@@ -1,0 +1,97 @@
+
+   FAIL  Tests\Integration\Security\SecretNoLeakTest
+  ⨯ it scans logs, failures, queued jobs, audits, telemetry, exports an… 0.26s  
+  ⨯ it scans logs, failures, queued jobs, audits, telemetry, exports an… 0.14s  
+  ⨯ it scans logs, failures, queued jobs, audits, telemetry, exports an… 0.13s  
+  ⨯ it scans logs, failures, queued jobs, audits, telemetry, exports an… 0.13s  
+  ✓ it scans logs, failures, queued jobs, audits, telemetry, exports an… 0.16s  
+  ✓ it scans logs, failures, queued jobs, audits, telemetry, exports an… 0.15s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Integration\Security\SecretNoLeakTest > it scans logs, fail…   
+  Expected: signarray (\n
+    'secret' => 'chatom-canary-13d717351ec196d539aad8ffd107c583-rotated',\n
+  )
+
+  Not to contain: chatom-canary-13d717351ec196d539aad8ffd107c583
+
+  at tests/Support/Security/CanaryScanner.php:16
+     12▕     public function __construct(#[SensitiveParameter] private string $canary) {}
+     13▕ 
+     14▕     public function assertNoCanary(string $haystack): void
+     15▕     {
+  ➜  16▕         Assert::assertStringNotContainsString($this->canary, $haystack, 'Signing secret escaped its boundary.');
+     17▕     }
+     18▕ }
+     19▕
+
+  1   tests/Support/Security/CanaryScanner.php:16
+  2   tests/Integration/Security/SecretNoLeakTest.php:134
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Integration\Security\SecretNoLeakTest > it scans logs, fail…   
+  Expected: signarray (\n
+    'secret' => 'chatom-canary-1755c4f32e1d9d797f71fa8b96d54e72-rotated',\n
+  )
+
+  Not to contain: chatom-canary-1755c4f32e1d9d797f71fa8b96d54e72
+
+  at tests/Support/Security/CanaryScanner.php:16
+     12▕     public function __construct(#[SensitiveParameter] private string $canary) {}
+     13▕ 
+     14▕     public function assertNoCanary(string $haystack): void
+     15▕     {
+  ➜  16▕         Assert::assertStringNotContainsString($this->canary, $haystack, 'Signing secret escaped its boundary.');
+     17▕     }
+     18▕ }
+     19▕
+
+  1   tests/Support/Security/CanaryScanner.php:16
+  2   tests/Integration/Security/SecretNoLeakTest.php:134
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Integration\Security\SecretNoLeakTest > it scans logs, fail…   
+  Expected: signarray (\n
+    'secret' => 'chatom-canary-faefc3a40ebf851243a09ecc2e0c9949-rotated',\n
+  )
+
+  Not to contain: chatom-canary-faefc3a40ebf851243a09ecc2e0c9949
+
+  at tests/Support/Security/CanaryScanner.php:16
+     12▕     public function __construct(#[SensitiveParameter] private string $canary) {}
+     13▕ 
+     14▕     public function assertNoCanary(string $haystack): void
+     15▕     {
+  ➜  16▕         Assert::assertStringNotContainsString($this->canary, $haystack, 'Signing secret escaped its boundary.');
+     17▕     }
+     18▕ }
+     19▕
+
+  1   tests/Support/Security/CanaryScanner.php:16
+  2   tests/Integration/Security/SecretNoLeakTest.php:134
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Integration\Security\SecretNoLeakTest > it scans logs, fail…   
+  Expected: signarray (\n
+    'secret' => 'chatom-canary-a9cf402990449651a4b9d048b0afa241-rotated',\n
+  )
+
+  Not to contain: chatom-canary-a9cf402990449651a4b9d048b0afa241
+
+  at tests/Support/Security/CanaryScanner.php:16
+     12▕     public function __construct(#[SensitiveParameter] private string $canary) {}
+     13▕ 
+     14▕     public function assertNoCanary(string $haystack): void
+     15▕     {
+  ➜  16▕         Assert::assertStringNotContainsString($this->canary, $haystack, 'Signing secret escaped its boundary.');
+     17▕     }
+     18▕ }
+     19▕
+
+  1   tests/Support/Security/CanaryScanner.php:16
+  2   tests/Integration/Security/SecretNoLeakTest.php:134
+
+
+  Tests:    4 failed, 2 passed (117 assertions)
+  Duration: 1.01s
+  Random Order Seed: 1791054878
+

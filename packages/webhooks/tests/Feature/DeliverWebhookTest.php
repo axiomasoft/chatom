@@ -211,7 +211,7 @@ it('records the transport error message when the POST throws', function (): void
 
     expect($delivery->status)->toBe('retryable')
         ->and($delivery->attempts)->toBe(1)
-        ->and($delivery->last_error)->toBe('connection refused')
+        ->and($delivery->last_error)->toBe('webhook_transport_failed')
         ->and($delivery->next_retry_at->isFuture())->toBeTrue();
 });
 

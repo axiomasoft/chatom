@@ -3,8 +3,12 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\Internal\Drivers\FlysystemStorageDriver;
+use Chatom\Attachments\Internal\Services\AttachmentsSignedUrlCheck;
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -29,7 +33,7 @@ it('reads the disk to write to from the chatom attachments config', function ():
 it('stores an uploaded file on the configured disk and returns its url locator', function (): void {
     $url = (app(FlysystemStorageDriver::class))->store(
         UploadedFile::fake()->create('invoice.pdf', 12),
-        'attachments/2026',
+        'chatom/attachments/2026',
     );
 
     expect($url)->toBeString()
@@ -45,7 +49,7 @@ it('stores an uploaded file on the configured disk and returns its url locator',
 it('uses an opaque stored name independent of the uploaded filename', function (): void {
     $url = (app(FlysystemStorageDriver::class))->store(
         UploadedFile::fake()->create('photo.png', 4),
-        'attachments',
+        'chatom/attachments',
     );
 
     expect(Str::isUuid(basename($url)))->toBeTrue()
@@ -55,7 +59,7 @@ it('uses an opaque stored name independent of the uploaded filename', function (
 it('deletes a stored file by its url locator', function (): void {
     $driver = app(FlysystemStorageDriver::class);
 
-    $url = $driver->store(UploadedFile::fake()->create('gone.txt', 1), 'attachments');
+    $url = $driver->store(UploadedFile::fake()->create('gone.txt', 1), 'chatom/attachments');
 
     $path = Str::after($url, rtrim($this->disk->url(''), '/').'/');
     $this->disk->assertExists($path);
@@ -68,15 +72,15 @@ it('deletes a stored file by its url locator', function (): void {
 it('does not throw when deleting an unknown locator', function (): void {
     // Deleting a path that was never stored does not throw; the local Flysystem
     // adapter treats a missing object as already gone and reports success.
-    expect((app(FlysystemStorageDriver::class))->delete('attachments/never-stored.bin'))->toBeTrue();
+    expect((app(FlysystemStorageDriver::class))->delete('chatom/attachments/never-stored.bin'))->toBeTrue();
 
-    $this->disk->assertMissing('attachments/never-stored.bin');
+    $this->disk->assertMissing('chatom/attachments/never-stored.bin');
 });
 
 it('returns an addressable temporary url without throwing on a local disk', function (): void {
     $driver = app(FlysystemStorageDriver::class);
 
-    $url = $driver->store(UploadedFile::fake()->create('doc.pdf', 3), 'attachments');
+    $url = $driver->store(UploadedFile::fake()->create('doc.pdf', 3), 'chatom/attachments');
 
     $temporary = $driver->temporaryUrl($url, 120);
 
@@ -84,4 +88,28 @@ it('returns an addressable temporary url without throwing on a local disk', func
     // plain url — callers still get a non-empty addressable string.
     expect($temporary)->toBeString()
         ->and($temporary)->not->toBe('');
+});
+
+it('refuses hostile locators for deletion and URL generation', function (string $locator): void {
+    $this->disk->put('system/keep', 'private');
+    $driver = app(FlysystemStorageDriver::class);
+    expect($driver->delete($locator))->toBeFalse()
+        ->and(fn () => $driver->temporaryUrl($locator))->toThrow(MessageRejectedException::class, 'attachment_locator_invalid');
+    $this->disk->assertExists('system/keep');
+})->with([
+    'chatom/../system/keep', 'chatom/x/../../system/keep', "chatom/x\0/y",
+    '/chatom/x', 'system/keep', 'chatom\\..\\system\\keep', 'chatom/%2e%2e/system/keep',
+    '/storageevil/chatom/x', 'https://foreign.test/chatom/x',
+]);
+
+it('reports unsigned attachment disks as a doctor warning', function (): void {
+    $disk = Storage::build(['driver' => 'local', 'root' => storage_path('framework/testing/disks/attachments-test'), 'serve' => false]);
+    Storage::set('attachments-test', $disk);
+    [$findings, $facts] = app(AttachmentsSignedUrlCheck::class)
+        ->slice(app(SpaceDefinitions::class)->get(SpaceId::from('default')));
+    expect($facts)->toBe(['signed_urls' => false])->and($findings[0]->severity)->toBe('warning');
+    $disk->buildTemporaryUrlsUsing(static fn () => 'https://signed.test/path');
+    [$findings, $facts] = app(AttachmentsSignedUrlCheck::class)
+        ->slice(app(SpaceDefinitions::class)->get(SpaceId::from('default')));
+    expect($facts)->toBe(['signed_urls' => true])->and($findings)->toBe([]);
 });

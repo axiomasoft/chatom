@@ -9,6 +9,7 @@ use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\VoiceMessage\Exceptions\MediaProbeUnavailableException;
 use Chatom\VoiceMessage\Internal\Settings\VoiceProbeSettings;
 use Chatom\VoiceMessage\Internal\Settings\VoiceWaveformSettings;
+use finfo;
 use Illuminate\Http\UploadedFile;
 use RuntimeException;
 use Symfony\Component\Process\ExecutableFinder;
@@ -78,7 +79,7 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
             return $meta;
         }
 
-        $path = (string) $file->getRealPath();
+        $path = $this->guard($file);
 
         // REQUIRED: a failed duration probe throws and aborts the upload.
         $probed = $this->probe(path: $path);
@@ -88,6 +89,49 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
         $waveform = $this->waveform(path: $path);
 
         return [...$meta, ...$probed, ...$waveform];
+    }
+
+    private function guard(UploadedFile $file): string
+    {
+        $path = $file->getPathname();
+        $real = realpath($path);
+
+        if ($real === false || ! is_file($real) || is_link($path)) {
+            throw MediaProbeUnavailableException::inputRejected('probe_not_regular_file');
+        }
+
+        $roots = [sys_get_temp_dir(), (string) ini_get('upload_tmp_dir')];
+        $within = false;
+        foreach ($roots as $root) {
+            $resolved = $root === '' ? false : realpath($root);
+
+            if ($resolved !== false && str_starts_with($real, rtrim($resolved, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR)) {
+                $within = true;
+
+                break;
+            }
+        }
+
+        if (! $within) {
+            throw MediaProbeUnavailableException::inputRejected('probe_path_outside_temp');
+        }
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($real);
+
+        if (! is_string($mime) || ! str_starts_with($mime, 'audio/')) {
+            throw MediaProbeUnavailableException::inputRejected('probe_mime_mismatch');
+        }
+        $size = filesize($real);
+
+        if ($size === false || $size > $this->probe->maxBytes) {
+            throw MediaProbeUnavailableException::inputRejected('probe_input_too_large');
+        }
+
+        return $real;
+    }
+
+    private function failureReason(string $reason, string $path): string
+    {
+        return substr(str_replace($path, '<input>', trim($reason)), 0, 200);
     }
 
     /**
@@ -107,9 +151,10 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
         $process = new Process([
             $binary,
             '-v', 'error',
+            '-protocol_whitelist', 'file',
             '-show_entries', 'format=duration:stream=codec_name',
             '-of', 'json',
-            $path,
+            'file:'.$path,
         ]);
         $process->setTimeout($this->timeoutSeconds());
 
@@ -124,12 +169,12 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
                 }
             });
         } catch (Throwable $exception) {
-            throw MediaProbeUnavailableException::probeFailed(reason: $exception->getMessage());
+            throw MediaProbeUnavailableException::probeFailed(reason: $this->failureReason($exception->getMessage(), $path));
         }
 
         if (! $process->isSuccessful()) {
             throw MediaProbeUnavailableException::probeFailed(
-                reason: trim($process->getErrorOutput()) ?: 'non-zero exit',
+                reason: $this->failureReason($process->getErrorOutput() ?: 'non-zero exit', $path),
             );
         }
 
@@ -208,7 +253,9 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
 
         $process = new Process([
             $binary,
-            '-i', $path,
+            '-nostdin',
+            '-protocol_whitelist', 'file',
+            '-i', 'file:'.$path,
             '-ac', '1',
             '-ar', (string) self::WAVEFORM_SAMPLE_RATE,
             '-t', (string) $maxSeconds,

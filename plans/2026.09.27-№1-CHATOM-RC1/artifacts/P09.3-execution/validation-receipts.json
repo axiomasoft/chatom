@@ -1,0 +1,59 @@
+{
+  "context": {
+    "schema_version": "validation-context/v1",
+    "spec_sha256": "25a05a652512ec21a3f8dd54b6971572df24c4af7afb7d1c94fc5a232070bddf",
+    "head": "978e262d659d98def7dabaaa91145d12fd7b4089",
+    "tree": "1f93f146cc68420f172ec84db9bd81aaecbb7db2",
+    "environment_sha256": "86935cc21e919bbf856bf9489d921875620c5598cf7a9d949b7a2b3073b314e4"
+  },
+  "receipts": [
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E13",
+      "command": "- `(cd packages/voice-message && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test)` → passed: файл вне temp, symlink, не-audio,\n  > max_bytes → соответствующий `probe_*` код без запуска Process (fake binary на PATH не вызывается — проверка маркер-файлом); `truncated`/`wrong-container`\n  → `media_probe_failed` без realpath в сообщении; `long-silence` → upload успешен, waveform ≤ bucket count, без OOM; `valid` → duration.",
+      "contract_sha256": "c1d3119c4dd3367bfa13042aaf0760c27fe64901747f3bbc4101a9572ffb3199",
+      "spec_sha256": "25a05a652512ec21a3f8dd54b6971572df24c4af7afb7d1c94fc5a232070bddf",
+      "head": "978e262d659d98def7dabaaa91145d12fd7b4089",
+      "tree": "1f93f146cc68420f172ec84db9bd81aaecbb7db2",
+      "environment_sha256": "86935cc21e919bbf856bf9489d921875620c5598cf7a9d949b7a2b3073b314e4",
+      "exit_code": 0,
+      "executed_at": "2026-10-03T19:40:23Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E14",
+      "command": "- `(cd packages/attachments && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test)` → passed: muted member и guest без `SendMessage`\n  → 403/`ActionNotAllowedException`, 0 staging строк; channel key с сегментом `..` → `attachment_storage_key_invalid`; locator с traversal-сегментами `..` к системному файлу → delete false, temporaryUrl отказ;\n  sweep-ветки зелёные.",
+      "contract_sha256": "c1d3119c4dd3367bfa13042aaf0760c27fe64901747f3bbc4101a9572ffb3199",
+      "spec_sha256": "25a05a652512ec21a3f8dd54b6971572df24c4af7afb7d1c94fc5a232070bddf",
+      "head": "978e262d659d98def7dabaaa91145d12fd7b4089",
+      "tree": "1f93f146cc68420f172ec84db9bd81aaecbb7db2",
+      "environment_sha256": "86935cc21e919bbf856bf9489d921875620c5598cf7a9d949b7a2b3073b314e4",
+      "exit_code": 0,
+      "executed_at": "2026-10-03T19:40:23Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E15",
+      "command": "- Негативный контроль: вернуть `view()` в upload → тест muted member краснеет; убрать guard пути → тест «вне temp» краснеет (Completion Notes).",
+      "contract_sha256": "c1d3119c4dd3367bfa13042aaf0760c27fe64901747f3bbc4101a9572ffb3199",
+      "spec_sha256": "25a05a652512ec21a3f8dd54b6971572df24c4af7afb7d1c94fc5a232070bddf",
+      "head": "978e262d659d98def7dabaaa91145d12fd7b4089",
+      "tree": "1f93f146cc68420f172ec84db9bd81aaecbb7db2",
+      "environment_sha256": "86935cc21e919bbf856bf9489d921875620c5598cf7a9d949b7a2b3073b314e4",
+      "exit_code": 0,
+      "executed_at": "2026-10-03T19:40:23Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E16",
+      "command": "- `PHP84 composer check` → exit 0; `PHP84 composer test` → passed.",
+      "contract_sha256": "c1d3119c4dd3367bfa13042aaf0760c27fe64901747f3bbc4101a9572ffb3199",
+      "spec_sha256": "25a05a652512ec21a3f8dd54b6971572df24c4af7afb7d1c94fc5a232070bddf",
+      "head": "978e262d659d98def7dabaaa91145d12fd7b4089",
+      "tree": "1f93f146cc68420f172ec84db9bd81aaecbb7db2",
+      "environment_sha256": "86935cc21e919bbf856bf9489d921875620c5598cf7a9d949b7a2b3073b314e4",
+      "exit_code": 0,
+      "executed_at": "2026-10-03T19:40:23Z"
+    }
+  ]
+}

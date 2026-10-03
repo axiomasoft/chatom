@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Chatom\Attachments\Internal\Http\Controllers;
 
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Internal\Http\Requests\UploadAttachmentRequest;
 use Chatom\Attachments\Internal\Http\Resources\AttachmentResource;
 use Chatom\Attachments\Internal\Services\AttachmentService;
-use Chatom\Authorization\Contracts\ChannelPolicies;
+use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Contracts\ChannelLookup;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
@@ -23,7 +26,7 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
  * Thin HTTP entry for attachment uploads (F3): resolve the channel through the
- * service (space-aware), require the actor to be a member (view-authorized),
+ * service (space-aware), require the actor to be a member (send-authorized),
  * require the space's 'attachments' feature to be on, then hand the file to
  * AttachmentService (which validates type/size and stores the binary behind the
  * StorageDriver) and return its metadata. No Eloquent calls and no storage logic
@@ -36,19 +39,23 @@ final class AttachmentController extends HttpController
     public function __construct(
         private readonly ChannelLookup $channels,
         private readonly Spaces $spaces,
-        private readonly ChannelPolicies $policies,
+        private readonly Authorizer $authorization,
+        private readonly ActorDirectory $actors,
         private readonly AttachmentService $attachments,
     ) {}
 
     /**
      * Store an uploaded file against a channel (write). Membership is the access
-     * gate (view-authorized); the space feature flag gates the capability.
+     * gate (send-authorized); the space feature flag gates the capability.
      */
     public function store(UploadAttachmentRequest $request, string $channel): JsonResponse
     {
         $model = $this->resolveChannel($request, $channel);
 
-        $this->authorizeOrFail($this->policies->forChannel($model)->view($this->actor($request), $model));
+        $this->authorization->authorize(
+            $this->actors->refOf($this->actor($request)), ChannelAction::SendMessage,
+            ChannelId::from((string) $model->getKey()), SpaceId::from($this->space($request) ?? 'default'),
+        );
 
         $this->assertAttachmentsEnabled($request);
 

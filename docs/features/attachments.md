@@ -30,3 +30,21 @@ Default-space migrations ship with the package. Other storage owners receive thi
 Core knows no attachments: a space or channel type switches the capability with the open `features` map (`Space::feature('attachments', false)`, `chatom.channel_types.<type>.features.attachments`). Disabling `chatom.attachments` through `chatom.plugins.disabled` also requires disabling `chatom.voice-message`.
 
 See [Attachments](/features/attachments-and-search) for usage.
+
+## Upload authority and storage keys
+
+HTTP and direct PHP uploads require the channel’s `SendMessage` grant before a
+staging row or file is written. Muted members and roles without that grant
+receive `action_not_allowed` (HTTP 403). Membership that permits viewing alone
+does not grant upload authority.
+
+Storage keys use `chatom/<space-segment>/<channel-id>/<opaque-token>`. The resolved
+space name is normalized to a slug (an empty slug becomes `default`); both the
+space segment and channel id must match `[A-Za-z0-9_-]{1,128}`. The upload filename
+is metadata only. Deletion and temporary URL generation reject traversal, absolute
+paths, control characters and locators outside `chatom/`. An invalid locator leaves
+its sweep row available for repair and retry. Finalized attachments are never swept.
+
+`chatom:doctor` includes the `attachments.signed-url` check. A disk without
+`providesTemporaryUrls()` raises a warning: the storage driver returns its ordinary
+URL, so the host must supply access control or configure a disk with signed URLs.

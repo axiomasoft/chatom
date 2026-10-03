@@ -29,6 +29,15 @@ final class MediaProbeUnavailableException extends ChatomException
         );
     }
 
+    public static function inputRejected(string $code): self
+    {
+        return new self(
+            VoiceMessageErrorCode::ProbeUnavailable->value,
+            VoiceMessageErrorCode::ProbeUnavailable->category(),
+            $code,
+        );
+    }
+
     public static function probeFailed(string $reason): self
     {
         return new self(
