@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Internal\Http\Resolvers\IdActor;
-use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Exceptions\CapabilityAbsentException;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
@@ -57,19 +56,19 @@ it('returns an explicit absence outcome instead of a missing class', function ()
     $registry = new CapabilityRegistry([
         'bare' => new SpaceCapabilities(
             spaceId: 'bare',
-            states: [Capability::Attachments->value => CapabilityState::Absent],
+            states: ['attachments' => CapabilityState::Absent],
         ),
     ]);
 
     expect(function () use ($registry): void {
-        $registry->requireEnabled('bare', Capability::Attachments);
+        $registry->requireEnabled('bare', 'attachments');
     })->toThrow(CapabilityAbsentException::class);
 
     try {
-        $registry->requireEnabled('bare', Capability::Attachments);
+        $registry->requireEnabled('bare', 'attachments');
     } catch (CapabilityAbsentException $exception) {
         expect($exception->errorCode())->toBe(ErrorCode::CapabilityAbsent->value)
-            ->and($exception->capability)->toBe(Capability::Attachments)
+            ->and($exception->capability)->toBe('attachments')
             ->and($exception->state)->toBe(CapabilityState::Absent);
     }
 });

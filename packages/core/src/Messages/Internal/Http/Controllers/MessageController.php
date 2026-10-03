@@ -14,7 +14,6 @@ use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Messages\Enums\DeleteScope;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
-use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\Messages\Internal\Data\SendMessageInput;
@@ -101,10 +100,6 @@ final class MessageController extends Controller
         $model = $this->resolveChannel($request, $channel);
 
         $this->authorizeOrFail($this->policies->forChannel($model)->view($this->actor($request), $model));
-
-        if ($request->filled('attachments') && ! array_key_exists('attachments', $request->contributionPayloads())) {
-            throw new MessageRejectedException(reason: 'attachments_disabled');
-        }
 
         $message = $this->messageService->send(new SendMessageInput(
             channelId: (string) $model->getKey(),

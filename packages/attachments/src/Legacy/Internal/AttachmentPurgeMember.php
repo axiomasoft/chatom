@@ -10,7 +10,6 @@ use Chatom\ChatManager;
 use Chatom\Messages\Contracts\MessagePurgeMember;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Models\Message;
-use Chatom\Plugins\LegacyRegistration;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
@@ -26,11 +25,6 @@ final class AttachmentPurgeMember implements MessagePurgeMember
 
     public function purge(Space $space, Message $message): void
     {
-        foreach (LegacyRegistration::purgeMembers(app()) as $member) {
-            if ($member->blocksPurge($space, (string) $message->getKey())) {
-                throw new MessageRejectedException(reason: 'attachment_purge_blocked');
-            }
-        }
         $connection = app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
         $table = $space->table('attachments');
 

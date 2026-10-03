@@ -103,7 +103,7 @@ The published file ships an empty map. List only the entities you replace; every
 | `models.member` | `Chatom\Members\Models\ChannelMember` |
 | `models.message` | `Chatom\Messages\Models\Message` |
 | `models.reaction` | `Chatom\Reactions\Models\Reaction` |
-| `models.attachment` | `Chatom\Attachments\Models\Attachment` (in `chatom-attachments.models`) |
+| `models.attachment` | `Chatom\Attachments\Models\Attachment` (the attachments plugin supplies the default) |
 | `models.pin` | `Chatom\Pins\Models\Pin` |
 | `models.mention` | `Chatom\Mentions\Models\Mention` |
 | `models.receipt`, `models.outbox` | internal storage records; replacing them is not supported |

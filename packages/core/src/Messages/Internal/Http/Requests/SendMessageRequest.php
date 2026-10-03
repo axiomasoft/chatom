@@ -8,7 +8,6 @@ use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Http\Requests\ChatomFormRequest;
 use Chatom\Messages\Enums\MessageType;
-use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Plugins\Internal\PluginContributions;
 use Closure;
 use Illuminate\Validation\Rules\Enum;
@@ -40,10 +39,6 @@ final class SendMessageRequest extends ChatomFormRequest
         foreach (app(PluginContributions::class)->messageContributors() as $contribution) {
             $keys[] = $contribution->contentKey();
             $contributed = array_merge($contributed, $contribution->sendRules());
-        }
-
-        if ($this->filled('attachments') && ! in_array('attachments', $keys, true)) {
-            throw new MessageRejectedException(reason: 'attachments_disabled');
         }
 
         return array_merge([

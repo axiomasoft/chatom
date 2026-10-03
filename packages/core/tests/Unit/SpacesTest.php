@@ -116,7 +116,7 @@ it('returns the documented per-feature defaults', function (string $feature, boo
 })->with([
     'members' => ['members', true],
     'reactions' => ['reactions', true],
-    'attachments' => ['attachments', true],
+    'plugin capability' => ['badges', false],
     'pins' => ['pins', true],
     'reads' => ['reads', true],
     'extra_data' => ['extra_data', true],

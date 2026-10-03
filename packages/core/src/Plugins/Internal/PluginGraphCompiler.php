@@ -489,6 +489,15 @@ final class PluginGraphCompiler
             $this->checkClass($id, $node, 'spaceEntity', $model, Model::class);
         }
 
+        foreach ($declarations['models'] ?? [] as [$key, $model]) {
+            if (preg_match('/^[a-z][a-z0-9_]*$/', (string) $key) !== 1) {
+                $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} model {$key}";
+
+                continue;
+            }
+            $this->checkClass($id, $node, 'model', $model, Model::class);
+        }
+
         foreach ($declarations['routes'] ?? [] as $file) {
             if (! is_string($file) || preg_match('#^(?:/|[A-Za-z]:[\\\\/]|\\\\\\\\)#', $file) !== 1 || ! is_file($file)) {
                 $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} routes ".(is_string($file) ? $file : get_debug_type($file)).' is not an absolute path to a file';
@@ -795,6 +804,12 @@ final class PluginGraphCompiler
                     if (! $node['legacy']) {
                         $models[(string) $entity] = $model;
                     }
+                }
+            }
+
+            foreach ($declarations['models'] ?? [] as [$entity, $model]) {
+                if ($claim('model', (string) $entity, $id)) {
+                    $models[(string) $entity] = $model;
                 }
             }
 

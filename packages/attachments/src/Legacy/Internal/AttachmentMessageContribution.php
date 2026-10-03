@@ -8,7 +8,6 @@ use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Internal\Http\Resources\AttachmentResource;
 use Chatom\Attachments\Internal\Views\AttachmentViewMapper;
 use Chatom\Capabilities\Contracts\Capabilities;
-use Chatom\Capabilities\Enums\Capability;
 use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Data\SpaceId;
@@ -53,7 +52,7 @@ final readonly class AttachmentMessageContribution implements MessageContributor
 
     public function eagerLoads(Space $space): array
     {
-        return $this->capabilities->enabled(SpaceId::from($space->getId()), Capability::Attachments) ? ['attachments'] : [];
+        return $this->capabilities->enabled(SpaceId::from($space->getId()), 'attachments') ? ['attachments'] : [];
     }
 
     public function resourceFields(Message $message, Request $request): array

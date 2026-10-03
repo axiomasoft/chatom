@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
@@ -104,7 +103,7 @@ it('serves nonempty history without querying the attachments table of a space wi
 it('reports disabled attachments in compiled capability state and diagnostics', function (): void {
     $definitions = app(RuntimeDefinitions::class);
 
-    expect($definitions->capabilities->forSpace('forum')->state(Capability::Attachments))
+    expect($definitions->capabilities->forSpace('forum')->state('attachments'))
         ->toBe(CapabilityState::Enabled);
 
     $disabledSpace = (new Space)->id('bare')->feature('attachments', false);
@@ -115,18 +114,19 @@ it('reports disabled attachments in compiled capability state and diagnostics', 
         spaces: $registry,
         nodes: NodeRegistry::fromGraph($definitions->plugins),
         config: ['models' => app(StorageSettings::class)->models, 'table_names' => app(StorageSettings::class)->tables],
+        definitions: $definitions->plugins->capabilities,
     );
 
-    expect($capabilities->forSpace('bare')->state(Capability::Attachments))
+    expect($capabilities->forSpace('bare')->state('attachments'))
         ->toBe(CapabilityState::Disabled)
-        ->and($capabilities->forSpace('bare')->allowsRead(Capability::Attachments))->toBeFalse();
+        ->and($capabilities->forSpace('bare')->allowsRead('attachments'))->toBeFalse();
 });
 
 it('does not treat disabled attachments as readable in the capability registry', function (): void {
     $space = (new DefaultSpaceProvider)->space(new Space)->feature('attachments', false);
     coreOnlyRegisterSpace($space);
 
-    expect(app(CapabilityRegistry::class)->forSpace('default')->allowsRead(Capability::Attachments))
+    expect(app(CapabilityRegistry::class)->forSpace('default')->allowsRead('attachments'))
         ->toBeFalse();
 });
 

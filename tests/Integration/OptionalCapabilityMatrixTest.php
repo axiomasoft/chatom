@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
+use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Diagnostics\Internal\Services\ConfigurationDiagnostics;
@@ -14,7 +14,7 @@ use Chatom\Spaces\Space;
 
 function capabilityMatrixConfig(array $overlay = []): array
 {
-    return [...config('chatom'), ...$overlay];
+    return [...config('chatom'), 'models' => app(StorageSettings::class)->models, ...$overlay];
 }
 
 it('maps attachments to disabled, enabled, or misconfigured from compiled inputs only', function (): void {
@@ -28,7 +28,7 @@ it('maps attachments to disabled, enabled, or misconfigured from compiled inputs
         definitions: app(RuntimeDefinitions::class)->plugins->capabilities,
     );
 
-    expect($disabled->state(Capability::Attachments))->toBe(CapabilityState::Disabled);
+    expect($disabled->state('attachments'))->toBe(CapabilityState::Disabled);
 
     $enabled = CapabilityCompiler::forSpace(
         spaceId: 'e',
@@ -38,7 +38,7 @@ it('maps attachments to disabled, enabled, or misconfigured from compiled inputs
         definitions: app(RuntimeDefinitions::class)->plugins->capabilities,
     );
 
-    expect($enabled->state(Capability::Attachments))->toBe(CapabilityState::Enabled);
+    expect($enabled->state('attachments'))->toBe(CapabilityState::Enabled);
 
     $defaultOff = CapabilityCompiler::forSpace(
         spaceId: 'core',
@@ -48,7 +48,7 @@ it('maps attachments to disabled, enabled, or misconfigured from compiled inputs
         definitions: app(RuntimeDefinitions::class)->plugins->capabilities,
     );
 
-    expect($defaultOff->state(Capability::Attachments))->toBe(CapabilityState::Disabled);
+    expect($defaultOff->state('attachments'))->toBe(CapabilityState::Disabled);
 
     $registry = new SpaceRegistry;
     $registry = spaceRegistryFixture($registry, (new Space)->id('bad')->feature('attachments', true));
@@ -64,7 +64,7 @@ it('maps attachments to disabled, enabled, or misconfigured from compiled inputs
 it('includes capability posture in the compiled digest generation', function (): void {
     $first = app(RuntimeDefinitions::class);
 
-    expect($first->capabilities->forSpace('default')->state(Capability::Attachments))
+    expect($first->capabilities->forSpace('default')->state('attachments'))
         ->toBe(CapabilityState::Enabled)
         ->and($first->digest)->toMatch('/^[a-f0-9]{64}$/');
 });
@@ -78,6 +78,7 @@ it('emits stable CAP-* diagnostics for disabled capabilities without I/O', funct
         spaces: $registry,
         nodes: $nodes,
         config: capabilityMatrixConfig(),
+        definitions: app(RuntimeDefinitions::class)->plugins->capabilities,
     );
 
     $definitions = new RuntimeDefinitions(
@@ -87,6 +88,7 @@ it('emits stable CAP-* diagnostics for disabled capabilities without I/O', funct
         spaces: $registry,
         capabilities: $capabilities,
         digest: 'diagnostics-fixture',
+        plugins: app(RuntimeDefinitions::class)->plugins,
     );
 
     $codes = array_column(ConfigurationDiagnostics::collectArrays($definitions), 'code');

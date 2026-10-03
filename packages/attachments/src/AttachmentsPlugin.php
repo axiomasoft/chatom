@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Attachments;
+
+use Chatom\Attachments\Internal\Console\SweepAttachmentsCommand;
+use Chatom\Attachments\Internal\Drivers\FlysystemDriverFactory;
+use Chatom\Attachments\Internal\ImageNode;
+use Chatom\Attachments\Internal\Models\DefaultAttachment;
+use Chatom\Attachments\Internal\Pipeline\PersistAttachments;
+use Chatom\Attachments\Internal\Pipeline\ValidateAttachments;
+use Chatom\Attachments\Internal\Schema\AttachmentsSchemaComponent;
+use Chatom\Attachments\Internal\Sections\AttachmentsSection;
+use Chatom\Attachments\Legacy\Internal\AttachmentMessageContribution;
+use Chatom\Attachments\Legacy\Internal\AttachmentPurgeMember;
+use Chatom\Attachments\Legacy\Internal\AttachmentsCapabilityEvaluator;
+use Chatom\Attachments\Models\Attachment;
+use Chatom\Attributes\Spi;
+use Chatom\Capabilities\Data\CapabilityDefinition;
+use Chatom\Operations\Pipeline\Effects;
+use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Plugins\Contracts\Plugin;
+use Chatom\Plugins\PluginManifest;
+use Chatom\Plugins\PluginRegistrar;
+
+/** Uploads, message attachments, the `attachments` capability and the `chatom.image` node. */
+#[Spi(kind: Spi::CALL, since: '1.0')]
+final class AttachmentsPlugin implements Plugin
+{
+    public const string ID = 'chatom.attachments';
+
+    public const array CONFIG_SECTIONS = [AttachmentsSection::class];
+
+    public function manifest(): PluginManifest
+    {
+        return new PluginManifest(id: self::ID, package: 'axiomasoft/chatom-attachments');
+    }
+
+    public function register(PluginRegistrar $registrar): void
+    {
+        $registrar
+            ->config(...self::CONFIG_SECTIONS)
+            ->schema(AttachmentsSchemaComponent::class)
+            ->capability(new CapabilityDefinition(
+                'attachments',
+                AttachmentsCapabilityEvaluator::class,
+                defaultEnabled: true,
+                diagnosticCode: 'CAP-ATT-001',
+                remediation: 'Set chatom.models.attachment to an existing model class or disable attachments on the space.',
+            ))
+            ->model('attachment', DefaultAttachment::class)
+            ->spaceEntity('attachments', 'Attachment', Attachment::class)
+            ->messageContributor(AttachmentMessageContribution::class)
+            ->purgeMember(AttachmentPurgeMember::class)
+            ->stage(StageDefinition::make('attachments.validate')->for('message.send')->in(Phase::Validate)
+                ->after('core.parse-mentions')->before('core.content-filters')->handledBy(ValidateAttachments::class))
+            ->stage(StageDefinition::make('attachments.persist')->for('message.send')->in(Phase::Project)->effects(Effects::Db)
+                ->after('core.persist-mentions')->before('core.attach-nodes')->requires('attachments')->handledBy(PersistAttachments::class))
+            ->node(ImageNode::definition())
+            ->driver('storage', 'flysystem', FlysystemDriverFactory::class, default: true)
+            ->routes(__DIR__.'/../routes/api.php')
+            ->commands(SweepAttachmentsCommand::class);
+    }
+}

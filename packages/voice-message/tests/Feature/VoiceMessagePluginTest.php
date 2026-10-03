@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Attachments\AttachmentsPlugin;
+use Chatom\Attachments\Data\AttachmentData;
+use Chatom\Attachments\Enums\AttachmentType;
+use Chatom\Channels\Models\Channel;
+use Chatom\Configuration\Internal\Services\DefinitionsLoader;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Documents\Data\MessageDocument;
+use Chatom\Documents\Enums\NodeStorage;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Internal\Data\SendMessageInput;
+use Chatom\Messages\Internal\Services\MessageService;
+use Chatom\Messages\Internal\Views\MessageViewMapper;
+use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Testkit\StagedAttachment;
+use Chatom\VoiceMessage\Internal\FfprobeHealthCheck;
+use Chatom\VoiceMessage\Internal\Sections\VoiceProbeSection;
+use Chatom\VoiceMessage\Internal\Sections\VoiceWaveformSection;
+use Chatom\VoiceMessage\VoiceMessagePlugin;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
+});
+
+it('compiles the voice-message plugin: node, health check and the dependency on attachments', function (): void {
+    $graph = app(RuntimeDefinitions::class)->plugins;
+
+    expect($graph->order)->toContain(AttachmentsPlugin::ID, VoiceMessagePlugin::ID)
+        ->and(array_search(AttachmentsPlugin::ID, $graph->order, true))->toBeLessThan(array_search(VoiceMessagePlugin::ID, $graph->order, true))
+        ->and($graph->packages[VoiceMessagePlugin::ID])->toBe('axiomasoft/chatom-voice-message')
+        ->and($graph->nodeOwners['chatom.voice-message'])->toBe(VoiceMessagePlugin::ID)
+        ->and($graph->nodes['chatom.voice-message']->storage)->toBe(NodeStorage::External)
+        ->and($graph->healthChecks)->toBe([FfprobeHealthCheck::class])
+        ->and($graph->sections)->toContain(VoiceProbeSection::class, VoiceWaveformSection::class);
+});
+
+it('refuses to compile when attachments is disabled while voice-message is enabled', function (): void {
+    config(['chatom.plugins.disabled' => [AttachmentsPlugin::ID]]);
+
+    expect(fn () => app(DefinitionsLoader::class)->load())
+        ->toThrow(InvalidPluginGraphException::class, 'PLUGIN_REQUIRES_DISABLED chatom.voice-message → chatom.attachments');
+});
+
+it('reports a missing ffprobe through the voice-message.ffprobe health check', function (): void {
+    $space = app(SpaceDefinitions::class)->default();
+    [$findings, $facts] = (new FfprobeHealthCheck)->slice($space);
+
+    expect((new FfprobeHealthCheck)->code())->toBe('voice-message.ffprobe')
+        ->and($facts)->toHaveKey('ffprobe')
+        ->and(count($findings))->toBe($facts['ffprobe'] ? 0 : 1);
+});
+
+it('reads a stored voice-message node as unknown once voice-message is disabled, while attachments keeps working', function (): void {
+    $sender = new class implements Actor
+    {
+        public function getChatomId(): string|int
+        {
+            return '136304e6-b54e-b7f0-ba31-897fcb5d783a';
+        }
+
+        public function getChatomName(): string
+        {
+            return 'Voice sender';
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+    $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId()]);
+    ChannelMember::query()->create([
+        'channel_id' => $channel->getKey(), 'user_type' => 'user', 'user_id' => $sender->getChatomId(),
+        'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true,
+    ]);
+
+    $message = app(MessageService::class)->send(new SendMessageInput(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: '',
+        content: MessageDocument::fromArray(['type' => 'doc', 'content' => [['type' => 'extension', 'attrs' => [
+            'ext' => 'chatom.voice-message', 'instanceId' => 'voice-1', 'version' => 1, 'fallbackText' => '[voice-message]', 'data' => ['attachmentIndex' => 0],
+        ]]]]),
+        contributions: ['attachments' => [StagedAttachment::forSend(new AttachmentData(
+            type: AttachmentType::Voice, url: 'https://example.test/note.ogg', sizeBytes: 4096, name: 'note.ogg', meta: ['duration_ms' => 18342],
+        ), $sender, $channel)]],
+    ));
+
+    ChatomConfig::set('chatom.plugins.disabled', [VoiceMessagePlugin::ID]);
+    $graph = app(RuntimeDefinitions::class)->plugins;
+    $view = app(MessageViewMapper::class)->map($message->fresh(), app(SpaceDefinitions::class)->default());
+    $node = $view->nodes[0]->toArray();
+
+    expect($graph->order)->toContain(AttachmentsPlugin::ID)->not->toContain(VoiceMessagePlugin::ID)
+        ->and($graph->nodes)->not->toHaveKey('chatom.voice-message')
+        ->and($graph->capability('attachments'))->not->toBeNull()
+        ->and($node['type'])->toBe('chatom.voice-message')
+        ->and($node['status'])->toBe('unknown')
+        ->and($node['reason'])->toBe('unregistered')
+        ->and($node['fallbackText'])->toBe('[voice-message]');
+});

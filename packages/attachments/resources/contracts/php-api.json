@@ -2,6 +2,26 @@
     "schema": "chatom.php-api/1",
     "package": "attachments",
     "types": {
+        "Chatom\\Attachments\\AttachmentsPlugin": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "implements": [
+                "Chatom\\Plugins\\Contracts\\Plugin"
+            ],
+            "constants": {
+                "CONFIG_SECTIONS": "['Chatom\\Attachments\\Internal\\Sections\\AttachmentsSection']",
+                "ID": "'chatom.attachments'"
+            },
+            "methods": {
+                "manifest": "manifest(): \\Chatom\\Plugins\\PluginManifest",
+                "register": "register(\\Chatom\\Plugins\\PluginRegistrar $registrar): void"
+            }
+        },
         "Chatom\\Attachments\\AttachmentsServiceProvider": {
             "kind": "class",
             "layer": "spi",
@@ -12,7 +32,7 @@
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
             "constants": {
-                "CONFIG_SECTIONS": "['Chatom\\Attachments\\Internal\\Sections\\AttachmentsSection', 'Chatom\\Attachments\\Internal\\Sections\\AttachmentStorageSection']"
+                "CONFIG_SECTIONS": "['Chatom\\Attachments\\Internal\\Sections\\AttachmentsSection']"
             },
             "methods": {
                 "boot": "boot(): void",
@@ -198,7 +218,6 @@
             "chatom-attachments.allowed_types": [],
             "chatom-attachments.disk": null,
             "chatom-attachments.max_size.default": 26214400,
-            "chatom-attachments.models": [],
             "chatom-attachments.unsafe_unbounded": false
         },
         "routes": [

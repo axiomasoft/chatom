@@ -88,7 +88,8 @@ Every argument is a class name, a scalar or a readonly value object, so the grap
 | `purgeMember(string $member)` | a `MessagePurgeMember` taking part in message purge |
 | `outboxConsumer(string $consumer)` | an `OutboxConsumer` |
 | `messageContributor(string $contributor)` | a `MessageContributor` (send rules, payloads, eager loads, wire fields) |
-| `spaceEntity(string $key, string $tableSuffix, string $model)` | a default space entity model (`chatom.models.<key>` wins) scaffolded by `chatom:make-space` |
+| `spaceEntity(string $key, string $tableSuffix, string $model)` | the base model `chatom:make-space` scaffolds for a space entity |
+| `model(string $key, string $model)` | the default model of `chatom.models.<key>`; the host's own `chatom.models.<key>` wins |
 | `node(NodeDefinition $node)` | a versioned document node (below) |
 | `eventFamily(EventFamily $family)` | an event family |
 | `telemetryLabels(string $label, string ...$values)` | allowed values of a telemetry label |
@@ -131,9 +132,12 @@ keeps the core fallback of `chatom.drivers.<type>`.
 
 ### Capabilities
 
-`CapabilityDefinition(id, evaluator, defaultEnabled, diagnosticCode)` adds a capability id. Spaces that do not set the
+`CapabilityDefinition(id, evaluator, defaultEnabled, diagnosticCode, remediation)` adds a capability id. Spaces that do not set the
 feature get `defaultEnabled`; a `CapabilityEvaluator` decides the state, otherwise the capability is enabled while
 the space feature is on. `Capabilities::enabled()` and stage `requires()` accept core `Capability` cases and plugin ids.
+A `diagnosticCode` such as `CAP-ATT-001` is reported by `chatom:doctor` when the capability is incomplete for a space,
+its `-010` sibling (`CAP-ATT-010`) when a space disables it; `remediation` is the operator hint of the first. Spaces and
+channel types switch a plugin capability through the open `features` map; core has no flag for any plugin.
 
 ### Nodes
 
@@ -186,6 +190,42 @@ plugin is disabled or older than the data.
 
 `chatom:nodes:upgrade` makes the stored data current eagerly — see [Commands](../reference/commands#chatom-nodes-upgrade).
 
+## First-party example
+
+`axiomasoft/chatom-attachments` is a plugin like any other. Its provider only merges its config, calls `Plugins::add()` and
+publishes the config; every other contribution is declared by the plugin:
+
+```php
+final class AttachmentsPlugin implements Plugin
+{
+    public const string ID = 'chatom.attachments';
+
+    public function manifest(): PluginManifest
+    {
+        return new PluginManifest(id: self::ID, package: 'axiomasoft/chatom-attachments');
+    }
+
+    public function register(PluginRegistrar $registrar): void
+    {
+        $registrar
+            ->config(AttachmentsSection::class)
+            ->schema(AttachmentsSchemaComponent::class)
+            ->capability(new CapabilityDefinition('attachments', AttachmentsCapabilityEvaluator::class, defaultEnabled: true, diagnosticCode: 'CAP-ATT-001'))
+            ->model('attachment', DefaultAttachment::class)
+            ->messageContributor(AttachmentMessageContribution::class)
+            ->stage(StageDefinition::make('attachments.validate')->for('message.send')->in(Phase::Validate)->handledBy(ValidateAttachments::class))
+            ->node(ImageNode::definition())
+            ->driver('storage', 'flysystem', FlysystemDriverFactory::class, default: true)
+            ->routes(__DIR__.'/../routes/api.php')
+            ->commands(SweepAttachmentsCommand::class);
+    }
+}
+```
+
+`chatom.voice-message` lists `chatom.attachments` in `requires`: disabling attachments while voice-message is enabled fails
+with `PLUGIN_REQUIRES_DISABLED chatom.voice-message → chatom.attachments`; disabling voice-message alone leaves
+attachments working and shows stored voice-message nodes as `unknown`.
+
 ## Disabling plugins
 
 ```php
@@ -235,6 +275,6 @@ each line starts with its code and names the plugin ids involved. A malformed cl
 
 ## Companions not yet moved to a plugin
 
-`Chatom\Plugins\LegacyRegistration` remains as a temporary bridge until the first-party companions move to plugins.
+`Chatom\Plugins\LegacyRegistration` remains as a temporary bridge until the remaining first-party companions (poll, forum, webhooks, broadcasting, presence, search) move to plugins; attachments and voice-message already have.
 Its declarations become pseudo-plugins `legacy.<sha8(class)>` of the same graph, so duplicates between a legacy
 companion and a plugin fail the same way. See [Core boundary](../architecture/core-boundary#временные-швы).

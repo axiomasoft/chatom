@@ -22,6 +22,7 @@ use Chatom\Members\Enums\MemberRole;
 final readonly class ChannelTypeDefinition
 {
     /**
+     * @param  array<string, bool>  $features  capability id => on/off for this channel type; an absent id keeps the capability default
      * @param  array<string, array<int, string>>  $grants  MemberRole value => list of ChannelAction values
      */
     public function __construct(
@@ -29,7 +30,7 @@ final readonly class ChannelTypeDefinition
         public bool $readEvents = true,
         public bool $reactions = true,
         public bool $threads = false,
-        public bool $attachments = true,
+        public array $features = [],
         public int $slowModeSeconds = 0,
         public array $grants = [],
     ) {}
@@ -54,15 +55,33 @@ final readonly class ChannelTypeDefinition
             readEvents: $config->bool('read_events', true),
             reactions: $config->bool('reactions', true),
             threads: $config->bool('threads', false),
-            attachments: $config->bool('attachments', true),
+            features: self::features($config),
             slowModeSeconds: $config->int('slow_mode_seconds', 0, 0, 86_400),
             grants: $config->stringListMap('grants', [], array_column(MemberRole::cases(), 'value'), array_column(ChannelAction::cases(), 'value')),
         );
     }
 
+    /** @return array<string, bool> */
+    private static function features(ConfigReader $config): array
+    {
+        $features = [];
+
+        foreach ($config->subtree('features') as $id => $on) {
+            if (! is_string($id) || $id === '' || ! is_bool($on)) {
+                $config->fail('features', 'must map capability ids to booleans');
+
+                continue;
+            }
+            $features[$id] = $on;
+        }
+
+        return $features;
+    }
+
     /**
      * Immutable copy with the provided fields overridden.
      *
+     * @param  array<string, bool>|null  $features
      * @param  array<string, array<int, string>>|null  $grants
      */
     public function with(
@@ -70,7 +89,7 @@ final readonly class ChannelTypeDefinition
         ?bool $readEvents = null,
         ?bool $reactions = null,
         ?bool $threads = null,
-        ?bool $attachments = null,
+        ?array $features = null,
         ?int $slowModeSeconds = null,
         ?array $grants = null,
     ): self {
@@ -79,7 +98,7 @@ final readonly class ChannelTypeDefinition
             readEvents: $readEvents ?? $this->readEvents,
             reactions: $reactions ?? $this->reactions,
             threads: $threads ?? $this->threads,
-            attachments: $attachments ?? $this->attachments,
+            features: $features ?? $this->features,
             slowModeSeconds: $slowModeSeconds ?? $this->slowModeSeconds,
             grants: $grants ?? $this->grants,
         );

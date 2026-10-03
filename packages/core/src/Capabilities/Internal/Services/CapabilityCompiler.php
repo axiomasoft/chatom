@@ -55,7 +55,6 @@ final class CapabilityCompiler
         array $definitions = [],
     ): SpaceCapabilities {
         $states = [
-            Capability::Attachments->value => self::evaluated(Capability::Attachments, $space, $config),
             Capability::Reactions->value => self::featureBacked(
                 space: $space,
                 feature: 'reactions',

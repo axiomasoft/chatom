@@ -219,13 +219,8 @@ final class ConfigurationCompiler
         self::assertSpaceSettings($builders);
 
         $frozen = [];
-        $providedFeatures = $context->providedFeatures;
 
         foreach ($builders as $id => $builder) {
-            if (! in_array('attachments', $providedFeatures, true) && ! $builder->featureIsSet('attachments')) {
-                $builder->feature('attachments', false);
-            }
-
             foreach ($plugins->capabilities as $capability) {
                 // An unset feature takes the capability default (built-in feature defaults stay untouched).
                 if (! $builder->featureIsSet($capability->id) && $builder->featureEnabled($capability->id) !== $capability->defaultEnabled) {

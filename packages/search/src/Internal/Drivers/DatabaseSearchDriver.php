@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Chatom\Search\Internal\Drivers;
 
 use Chatom\Capabilities\Contracts\Capabilities;
-use Chatom\Capabilities\Enums\Capability;
 use Chatom\Messages\Contracts\SearchDriver;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -80,7 +79,7 @@ final readonly class DatabaseSearchDriver implements SearchDriver
             ->orderByDesc($model->getKeyName())
             ->limit($limit);
 
-        if ($this->capabilities->enabled(SpaceId::from('default'), Capability::Attachments)) {
+        if ($this->capabilities->enabled(SpaceId::from('default'), 'attachments')) {
             $query->with('attachments');
         }
 

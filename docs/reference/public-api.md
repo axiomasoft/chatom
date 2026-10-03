@@ -94,7 +94,6 @@ enum
 
 Enum cases:
 
-- `Attachments = 'attachments'`
 - `Reactions = 'reactions'`
 - `Pins = 'pins'`
 - `ExtensionChildStorage = 'extension_child_storage'`
@@ -2950,10 +2949,11 @@ Properties:
 - `readonly ?string $diagnosticCode`
 - `readonly ?string $evaluator`
 - `readonly string $id`
+- `readonly ?string $remediation`
 
 Methods:
 
-- `__construct(string $id, ?string $evaluator = null, bool $defaultEnabled = false, ?string $diagnosticCode = null)`
+- `__construct(string $id, ?string $evaluator = null, bool $defaultEnabled = false, ?string $diagnosticCode = null, ?string $remediation = null)`
 
 ### `Chatom\Channels\ChannelTypeRegistry` <Badge text="since 1.0" />
 
@@ -2981,7 +2981,7 @@ final readonly class
 
 Properties:
 
-- `readonly bool $attachments`
+- `readonly array $features`
 - `readonly array $grants`
 - `readonly bool $reactions`
 - `readonly bool $readEvents`
@@ -2991,10 +2991,10 @@ Properties:
 
 Methods:
 
-- `__construct(bool $typingEvents = true, bool $readEvents = true, bool $reactions = true, bool $threads = false, bool $attachments = true, int $slowModeSeconds = 0, array $grants = [])`
+- `__construct(bool $typingEvents = true, bool $readEvents = true, bool $reactions = true, bool $threads = false, array $features = [], int $slowModeSeconds = 0, array $grants = [])`
 - `allows(\Chatom\Members\Enums\MemberRole $role, \Chatom\Channels\Enums\ChannelAction|string $action): bool`
 - `static fromReader(\Chatom\Configuration\Contracts\ConfigReader $config): \self`
-- `with(?bool $typingEvents = null, ?bool $readEvents = null, ?bool $reactions = null, ?bool $threads = null, ?bool $attachments = null, ?int $slowModeSeconds = null, ?array $grants = null): \self`
+- `with(?bool $typingEvents = null, ?bool $readEvents = null, ?bool $reactions = null, ?bool $threads = null, ?array $features = null, ?int $slowModeSeconds = null, ?array $grants = null): \self`
 
 ### `Chatom\Channels\Enums\ChannelAction` <Badge text="since 1.0" />
 
@@ -3911,6 +3911,7 @@ Methods:
 - `eventFamily(\Chatom\Events\EventFamily $family): \self`
 - `healthCheck(string $check): \self`
 - `messageContributor(string $contributor): \self`
+- `model(string $key, string $model): \self`
 - `node(\Chatom\Documents\NodeDefinition $node): \self`
 - `operation(\Chatom\Operations\Pipeline\OperationDefinition $operation): \self`
 - `outboxConsumer(string $consumer): \self`
@@ -4348,6 +4349,22 @@ Methods:
 
 ## axiomasoft/chatom-attachments — Extension SPI (call)
 
+### `Chatom\Attachments\AttachmentsPlugin` <Badge text="since 1.0" />
+
+final class
+
+Implements `Chatom\Plugins\Contracts\Plugin`.
+
+Constants:
+
+- `const CONFIG_SECTIONS = ['Chatom\Attachments\Internal\Sections\AttachmentsSection']`
+- `const ID = 'chatom.attachments'`
+
+Methods:
+
+- `manifest(): \Chatom\Plugins\PluginManifest`
+- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
+
 ### `Chatom\Attachments\AttachmentsServiceProvider` <Badge text="since 1.0" />
 
 final class
@@ -4356,7 +4373,7 @@ Extends `Illuminate\Support\ServiceProvider`.
 
 Constants:
 
-- `const CONFIG_SECTIONS = ['Chatom\Attachments\Internal\Sections\AttachmentsSection', 'Chatom\Attachments\Internal\Sections\AttachmentStorageSection']`
+- `const CONFIG_SECTIONS = ['Chatom\Attachments\Internal\Sections\AttachmentsSection']`
 
 Methods:
 
@@ -4646,6 +4663,22 @@ Methods:
 
 ## axiomasoft/chatom-voice-message — Extension SPI (call)
 
+### `Chatom\VoiceMessage\VoiceMessagePlugin` <Badge text="since 1.0" />
+
+final class
+
+Implements `Chatom\Plugins\Contracts\Plugin`.
+
+Constants:
+
+- `const CONFIG_SECTIONS = ['Chatom\VoiceMessage\Internal\Sections\VoiceProbeSection', 'Chatom\VoiceMessage\Internal\Sections\VoiceWaveformSection']`
+- `const ID = 'chatom.voice-message'`
+
+Methods:
+
+- `manifest(): \Chatom\Plugins\PluginManifest`
+- `register(\Chatom\Plugins\PluginRegistrar $registrar): void`
+
 ### `Chatom\VoiceMessage\VoiceMessageServiceProvider` <Badge text="since 1.0" />
 
 final class
@@ -4660,7 +4693,6 @@ Constants:
 Methods:
 
 - `boot(): void`
-- `static definition(): array`
 - `register(): void`
 
 ## axiomasoft/chatom-webhooks — Extension SPI (call)

@@ -568,7 +568,7 @@ final class Space
 
         return match ($name) {
             'members' => $this->hasMembers,
-            'reactions', 'attachments', 'pins', 'reads', 'extra_data' => true,
+            'reactions', 'pins', 'reads', 'extra_data' => true,
             'threads', 'mixed_members' => false,
             default => false,
         };

@@ -134,7 +134,7 @@ final class ForumServiceProvider extends ServiceProvider
             'read_events' => true,
             'reactions' => true,
             'threads' => true,
-            'attachments' => true,
+            'features' => ['attachments' => true],
             'slow_mode_seconds' => 5,
             'grants' => self::grants(),
         ];

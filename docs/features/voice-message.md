@@ -20,7 +20,7 @@ composer require axiomasoft/chatom-voice-message
 
 The `Chatom\VoiceMessage\VoiceMessageServiceProvider` is auto-discovered. On `register()` it:
 
-1. **Registers the `chatom.voice-message` extension-node** by declaring its definition — config-cache safe; the plugin graph turns it into a `NodeDefinition` exactly like a node a plugin contributes with `PluginRegistrar::node()`. This is what makes the document allowlist accept a `chatom.voice-message` node.
+1. **Registers the `chatom.voice-message` plugin** (`VoiceMessagePlugin`, requires `chatom.attachments`). Its `NodeDefinition` is what makes the document allowlist accept a `chatom.voice-message` node; it also contributes the probe and waveform config sections and the `voice-message.ffprobe` doctor slice.
 2. **Binds the real probe** — `FfprobeAttachmentProbe` over core's `NullAttachmentProbe` default, so a voice upload gains a measured `duration_ms`.
 
 ::: tip ffmpeg / ffprobe on the host
@@ -29,16 +29,18 @@ The probe shells out to `ffprobe` and `ffmpeg`. They must be on the server's `PA
 
 ## The `chatom.voice-message` extension-node
 
-The kind is declared in `VoiceMessageServiceProvider::definition()` — scalars and FQCN strings only:
+The kind is declared by `VoiceMessageNode::definition()`, a `NodeDefinition` registered with `PluginRegistrar::node()`:
 
 | Field | Value | Meaning |
 | --- | --- | --- |
 | `version` | `1` | |
-| `payload` | `VoiceMessageData::class` | validates the node's `attachmentIndex` |
-| `interactive` | `false` | render-only — no handler, no action round-trip |
-| `storage` | `external` (`NodeStorage::External`) | the node points at an existing attachment; carries no state of its own |
-| `reference_policy` | `snapshot` | a self-contained node in the document |
-| `node_kind` | `block` | its own line |
+| `codec` | `VoiceMessageCodec` | decodes the data into `VoiceMessageData`, which validates the node's `attachmentIndex` |
+| `handler` | none | render-only — no action round-trip |
+| `storage` | `NodeStorage::External` | the node points at an existing attachment; carries no state of its own |
+| `reference` | `ReferencePolicy::Snapshot` | a self-contained node in the document |
+| `kind` | `NodeKind::Block` | its own line |
+
+With `chatom.voice-message` disabled in `chatom.plugins.disabled`, a stored voice-message node reads as `status: unknown` (`reason: unregistered`) and attachments keep working.
 
 This is the same block as `chatom.image`, but for audio. See [the extension framework](/features/per-viewer-projection#the-extension-framework) for what each field means.
 

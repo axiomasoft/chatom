@@ -154,7 +154,16 @@ final readonly class MessageService
         $messageId = (string) $message->getKey();
 
         $this->transactions->run($space->spaceId(), function () use ($message, $space, $messageId): void {
-            foreach (app(PluginContributions::class)->purgeMembers() as $member) {
+            $members = app(PluginContributions::class)->purgeMembers();
+
+            // Every member vetoes before any member removes irreversible data (stored blobs).
+            foreach ($members as $member) {
+                if ($member->blocksPurge($space, $messageId)) {
+                    throw new MessageRejectedException(reason: 'purge_blocked');
+                }
+            }
+
+            foreach ($members as $member) {
                 $member->purge($space, $message);
             }
             $this->retention->mark(

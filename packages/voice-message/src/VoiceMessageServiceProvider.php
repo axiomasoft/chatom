@@ -6,32 +6,28 @@ namespace Chatom\VoiceMessage;
 
 use Chatom\Attachments\Contracts\AttachmentProbe;
 use Chatom\Attributes\Spi;
-use Chatom\Plugins\LegacyRegistration;
-use Chatom\VoiceMessage\Data\VoiceMessageData;
+use Chatom\Plugins\Plugins;
 use Chatom\VoiceMessage\Internal\Probes\FfprobeAttachmentProbe;
-use Chatom\VoiceMessage\Internal\Sections\VoiceProbeSection;
-use Chatom\VoiceMessage\Internal\Sections\VoiceWaveformSection;
 use Illuminate\Support\ServiceProvider;
 
-/**
- * Register cache-safe definitions while preserving explicit host overrides.
- */
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final class VoiceMessageServiceProvider extends ServiceProvider
 {
     /**
      * The registry slug this package owns.
      */
-    public const SLUG = 'chatom.voice-message';
+    public const SLUG = VoiceMessagePlugin::ID;
 
-    public const CONFIG_SECTIONS = [VoiceProbeSection::class, VoiceWaveformSection::class];
+    public const CONFIG_SECTIONS = VoiceMessagePlugin::CONFIG_SECTIONS;
 
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-voice-message.php', 'chatom-voice-message');
-        LegacyRegistration::configSections($this->app, ...self::CONFIG_SECTIONS);
-        $this->registerDefinition();
-        $this->registerProbe();
+        Plugins::add($this->app, VoiceMessagePlugin::class);
+
+        // Bind the real duration probe over the NullAttachmentProbe default so a voice-message upload gains a
+        // server-authoritative duration_ms. A host app that binds its own AttachmentProbe after this provider still wins.
+        $this->app->bind(AttachmentProbe::class, FfprobeAttachmentProbe::class);
     }
 
     public function boot(): void
@@ -39,42 +35,5 @@ final class VoiceMessageServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->publishes([__DIR__.'/../config/chatom-voice-message.php' => config_path('chatom-voice-message.php')], 'chatom-voice-message-config');
         }
-    }
-
-    /** Preserve an explicit host declaration. */
-    private function registerDefinition(): void
-    {
-        LegacyRegistration::extension($this->app, self::SLUG, self::definition());
-    }
-
-    /**
-     * Bind the real duration probe over core's NullAttachmentProbe default so a
-     * voice upload gains a server-authoritative duration_ms. A host app that binds
-     * its own AttachmentProbe after this provider still wins.
-     */
-    private function registerProbe(): void
-    {
-        $this->app->bind(AttachmentProbe::class, FfprobeAttachmentProbe::class);
-    }
-
-    /**
-     * The config-cache-safe definition block for chatom.voice-message — scalars and FQCN
-     * strings only, translated to a NodeDefinition by the legacy bridge. A render-only,
-     * storage:external, snapshot-policy block, identical in shape to chatom.image
-     * but for audio: VoiceMessageData validates the node's attachmentIndex, the referenced
-     * attachment carries the binary and its probed duration. No handler, no model.
-     *
-     * @return array<string, mixed>
-     */
-    public static function definition(): array
-    {
-        return [
-            'version' => 1,
-            'payload' => VoiceMessageData::class,
-            'interactive' => false,
-            'storage' => 'external',
-            'reference_policy' => 'snapshot',
-            'node_kind' => 'block',
-        ];
     }
 }

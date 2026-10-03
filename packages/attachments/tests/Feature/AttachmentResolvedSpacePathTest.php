@@ -159,7 +159,7 @@ function attachmentChannel(): Channel
 // ===========================================================================
 
 it('produces the byte-identical default-space prefix', function (): void {
-    $default = (new DefaultSpaceProvider)->space(new Space);
+    $default = (new DefaultSpaceProvider)->space(new Space)->feature('attachments');
 
     [$service, $driver] = attachmentServiceWith(['default' => $default]);
 
@@ -173,7 +173,7 @@ it('produces the byte-identical default-space prefix', function (): void {
 });
 
 it('produces the default prefix when no space is passed (null -> default)', function (): void {
-    $default = (new DefaultSpaceProvider)->space(new Space);
+    $default = (new DefaultSpaceProvider)->space(new Space)->feature('attachments');
 
     [$service, $driver] = attachmentServiceWith(['default' => $default]);
 
@@ -192,7 +192,7 @@ it('segments by the RESOLVED canonical id, not the raw request string', function
     // Lookup key (raw request string) differs from the canonical getId():
     //   raw  "Marketing Space"  -> Str::slug -> "marketing-space"   (the OLD bug path)
     //   id   "sales"            -> Str::slug -> "sales"             (the canonical path)
-    $space = (new Space)->id('sales');
+    $space = (new Space)->id('sales')->feature('attachments');
 
     [$service, $driver] = attachmentServiceWith(['Marketing Space' => $space]);
 
@@ -207,7 +207,7 @@ it('segments by the RESOLVED canonical id, not the raw request string', function
 
 it('slugs a mixed-case/whitespace canonical id via spaceSegment', function (): void {
     // Canonical id itself is not slug-clean; the segment is Str::slug(getId()).
-    $space = (new Space)->id('Sales Team EU');
+    $space = (new Space)->id('Sales Team EU')->feature('attachments');
 
     [$service, $driver] = attachmentServiceWith(['whatever-raw' => $space]);
 
@@ -224,7 +224,7 @@ it('slugs a mixed-case/whitespace canonical id via spaceSegment', function (): v
 
 it('maps an empty canonical id to the default segment (guard preserved)', function (): void {
     // A space with an empty id() -> Str::slug('') === '' -> guarded to 'default'.
-    $space = (new Space)->id('');
+    $space = (new Space)->id('')->feature('attachments');
 
     [$service, $driver] = attachmentServiceWith(['blank' => $space]);
 

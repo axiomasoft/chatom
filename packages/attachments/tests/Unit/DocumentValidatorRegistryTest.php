@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Chatom\Attachments\Internal\ImagePreset;
 use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Data\MessageDocument;
@@ -22,7 +21,7 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 | design. Also pins the new nesting-depth bound folded into the single walk.
 |
 | Stateless, dependency-free — the registry is built directly from the typed
-| presets (extensionsFixture(['chatom.image' => \Chatom\Attachments\Internal\ImagePreset::definition()])); no DB. A Unit test.
+| presets (imageNodeRegistry()); no DB. A Unit test.
 */
 
 /**
@@ -31,7 +30,7 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
  */
 function registryValidator(): DocumentValidator
 {
-    return new DocumentValidator(nodes: extensionsFixture(['chatom.image' => ImagePreset::definition()]), limits: app(MessageLimits::class));
+    return new DocumentValidator(nodes: imageNodeRegistry(), limits: app(MessageLimits::class));
 }
 
 /**

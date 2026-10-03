@@ -144,6 +144,17 @@ final class PluginRegistrar
         return $this->add('spaceEntities', [$key, $tableSuffix, $model]);
     }
 
+    /**
+     * Default model of `chatom.models.<key>` for an entity the plugin owns ('badge', …); an explicit
+     * `chatom.models.<key>` of the host wins. The scaffold base model of `chatom:make-space` is spaceEntity().
+     *
+     * @param  class-string<Model>  $model
+     */
+    public function model(string $key, string $model): self
+    {
+        return $this->add('models', [$key, $model]);
+    }
+
     /** A versioned document node: its codec, upgrade chain and interaction policy (PLUGIN_DUPLICATE_CONTRIBUTION on a taken slug). */
     public function node(NodeDefinition $node): self
     {

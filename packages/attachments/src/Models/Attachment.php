@@ -6,7 +6,6 @@ namespace Chatom\Attachments\Models;
 
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
-use Chatom\Attachments\Internal\Settings\AttachmentStorage;
 use Chatom\Attributes\Spi;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Messages\Models\Message;
@@ -63,7 +62,7 @@ abstract class Attachment extends Model
 
     protected static function configuredModelClass(): string
     {
-        $class = static::chatomSettings(AttachmentStorage::class)->model('attachment');
+        $class = static::chatomSettings(StorageSettings::class)->model('attachment');
         assert(is_a($class, self::class, true));
 
         return $class;

@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Chatom\Attachments\Data\ImageData;
-use Chatom\Attachments\Internal\ImagePreset;
 use Chatom\Documents\Data\LinkCardData;
 use Chatom\Documents\Enums\NodeKind;
 use Chatom\Documents\Enums\NodeStorage;
@@ -87,7 +86,7 @@ it('shapes chatom.link-card as a render-only inline-payload block node with its 
 });
 
 it('shapes chatom.image as a render-only attachment-backed block node', function (): void {
-    $registry = extensionsFixture(['chatom.image' => ImagePreset::definition()]);
+    $registry = imageNodeRegistry();
     $image = $registry->get('chatom.image');
 
     expect($image->version)->toBe(1)
@@ -101,7 +100,7 @@ it('shapes chatom.image as a render-only attachment-backed block node', function
 });
 
 it('ships only render-only built-ins (none interactive, none child state)', function (string $slug): void {
-    $definition = extensionsFixture(['chatom.image' => ImagePreset::definition()])->get($slug);
+    $definition = imageNodeRegistry()->get($slug);
 
     expect($definition->isInteractive())->toBeFalse()
         ->and($definition->usesChildState())->toBeFalse();

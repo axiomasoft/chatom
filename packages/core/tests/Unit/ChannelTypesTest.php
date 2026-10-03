@@ -6,6 +6,7 @@ use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Exceptions\InvalidChannelTypeException;
+use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Members\Enums\MemberRole;
 
 /*
@@ -47,7 +48,7 @@ it('applies the documented constructor defaults', function (): void {
     expect($definition->typingEvents)->toBeTrue()
         ->and($definition->readEvents)->toBeTrue()
         ->and($definition->reactions)->toBeTrue()
-        ->and($definition->attachments)->toBeTrue()
+        ->and($definition->features)->toBe([])
         ->and($definition->threads)->toBeFalse()
         ->and($definition->slowModeSeconds)->toBe(0)
         ->and($definition->grants)->toBe([]);
@@ -130,7 +131,7 @@ it('hydrates every field from a snake_case config array', function (): void {
         'read_events' => false,
         'reactions' => false,
         'threads' => true,
-        'attachments' => false,
+        'features' => ['badges' => false, 'stickers' => true],
         'slow_mode_seconds' => 7,
         'grants' => ['owner' => ['send_message']],
     ]);
@@ -139,9 +140,13 @@ it('hydrates every field from a snake_case config array', function (): void {
         ->and($definition->readEvents)->toBeFalse()
         ->and($definition->reactions)->toBeFalse()
         ->and($definition->threads)->toBeTrue()
-        ->and($definition->attachments)->toBeFalse()
+        ->and($definition->features)->toBe(['badges' => false, 'stickers' => true])
         ->and($definition->slowModeSeconds)->toBe(7)
         ->and($definition->grants)->toBe(['owner' => ['send_message']]);
+});
+
+it('rejects a features map whose values are not booleans', function (): void {
+    expect(fn () => channelTypeFixture(['features' => ['badges' => 'yes']]))->toThrow(InvalidConfigurationException::class, 'features');
 });
 
 it('falls back to constructor defaults for omitted config keys', function (): void {
@@ -151,7 +156,7 @@ it('falls back to constructor defaults for omitted config keys', function (): vo
         ->and($definition->readEvents)->toBeTrue()
         ->and($definition->reactions)->toBeTrue()
         ->and($definition->threads)->toBeFalse()
-        ->and($definition->attachments)->toBeTrue()
+        ->and($definition->features)->toBe([])
         ->and($definition->slowModeSeconds)->toBe(0)
         ->and($definition->grants)->toBe([]);
 });
@@ -177,6 +182,7 @@ it('returns an immutable copy with overridden fields', function (): void {
     $copy = $original->with(
         reactions: false,
         threads: true,
+        features: ['badges' => true],
         slowModeSeconds: 10,
         grants: ['owner' => ['pin_message']],
     );
@@ -188,7 +194,7 @@ it('returns an immutable copy with overridden fields', function (): void {
         // untouched fields carry over from the original
         ->and($copy->typingEvents)->toBeTrue()
         ->and($copy->readEvents)->toBeTrue()
-        ->and($copy->attachments)->toBeTrue();
+        ->and($copy->features)->toBe(['badges' => true]);
 });
 
 it('does not mutate the source definition on with()', function (): void {

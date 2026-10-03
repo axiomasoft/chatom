@@ -37,10 +37,10 @@ function schemaFixtureLoader(array $classes = [FixtureComponent::class]): Defini
     return new DefinitionsLoader(app());
 }
 
-/** @return list<string> component ids besides the built-in core and audit components */
+/** @return list<string> component ids besides the built-in core and audit components and the attachments plugin component */
 function fixtureComponentIds(RuntimeDefinitions $definitions): array
 {
-    return array_values(array_diff(array_keys($definitions->compiledSchema->components), ['core', 'audit']));
+    return array_values(array_diff(array_keys($definitions->compiledSchema->components), ['core', 'audit', 'attachments']));
 }
 
 function cachedFingerprint(DefinitionsLoader $loader): string

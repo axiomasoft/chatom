@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Diagnostics\Internal\Services;
 
+use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
@@ -33,19 +34,21 @@ final class ConfigurationDiagnostics
 
         foreach ($definitions->capabilities->all() as $spaceId => $capabilities) {
             foreach ($capabilities->all() as $name => $state) {
+                $plugin = $definitions->plugins->capability($name);
+
                 if ($state === CapabilityState::Misconfigured) {
                     $out[] = new CapabilityDiagnostic(
-                        code: self::code($name),
+                        code: self::code($name, $plugin),
                         severity: 'error',
                         scope: "space:{$spaceId}",
                         message: "Capability [{$name}] is declared but incomplete for space [{$spaceId}].",
-                        remediation: self::remediation($name),
+                        remediation: self::remediation($name, $plugin),
                     );
                 }
 
-                if ($state === CapabilityState::Disabled && self::warnWhenDisabled($name)) {
+                if ($state === CapabilityState::Disabled && self::warnWhenDisabled($name, $plugin)) {
                     $out[] = new CapabilityDiagnostic(
-                        code: self::disabledCode($name),
+                        code: self::disabledCode($name, $plugin),
                         severity: 'info',
                         scope: "space:{$spaceId}",
                         message: "Capability [{$name}] is disabled for space [{$spaceId}]; read paths must not touch its storage.",
@@ -69,44 +72,40 @@ final class ConfigurationDiagnostics
         );
     }
 
-    private static function code(string $capabilityName): string
+    /** A plugin capability reports under its own code; `…-001` (incomplete) pairs with `…-010` (disabled). */
+    private static function code(string $capabilityName, ?CapabilityDefinition $plugin): string
     {
         return match ($capabilityName) {
-            Capability::Attachments->value => 'CAP-ATT-001',
             Capability::Reactions->value => 'CAP-REA-001',
             Capability::Pins->value => 'CAP-PIN-001',
             Capability::ExtensionChildStorage->value => 'CAP-EXT-001',
-            default => 'CAP-UNK-001',
+            default => $plugin->diagnosticCode ?? 'CAP-UNK-001',
         };
     }
 
-    private static function disabledCode(string $capabilityName): string
+    private static function disabledCode(string $capabilityName, ?CapabilityDefinition $plugin): string
     {
         return match ($capabilityName) {
-            Capability::Attachments->value => 'CAP-ATT-010',
             Capability::Reactions->value => 'CAP-REA-010',
             Capability::Pins->value => 'CAP-PIN-010',
             Capability::ExtensionChildStorage->value => 'CAP-EXT-010',
-            default => 'CAP-UNK-010',
+            default => $plugin?->diagnosticCode !== null ? preg_replace('/-001$/', '-010', $plugin->diagnosticCode) : 'CAP-UNK-010',
         };
     }
 
-    private static function remediation(string $capabilityName): string
+    private static function remediation(string $capabilityName, ?CapabilityDefinition $plugin): string
     {
         return match ($capabilityName) {
-            Capability::Attachments->value => 'Set chatom.models.attachment to an existing model class or disable attachments on the space.',
             Capability::Reactions->value => 'Set chatom.models.reaction or disable reactions on the space.',
             Capability::Pins->value => 'Set chatom.models.pin or disable pins on the space.',
             Capability::ExtensionChildStorage->value => 'Register stateful nodes with a valid Eloquent model or remove child_table kinds.',
-            default => 'Fix the compiled capability inputs for this generation.',
+            default => $plugin->remediation ?? 'Fix the compiled capability inputs for this generation.',
         };
     }
 
-    private static function warnWhenDisabled(string $capabilityName): bool
+    /** A plugin capability that declares a diagnostic code reports when a space disables it. */
+    private static function warnWhenDisabled(string $capabilityName, ?CapabilityDefinition $plugin): bool
     {
-        return in_array($capabilityName, [
-            Capability::Attachments->value,
-            Capability::ExtensionChildStorage->value,
-        ], true);
+        return $capabilityName === Capability::ExtensionChildStorage->value || $plugin?->diagnosticCode !== null;
     }
 }

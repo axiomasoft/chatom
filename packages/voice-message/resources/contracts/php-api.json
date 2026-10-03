@@ -68,6 +68,26 @@
                 "enrich": "enrich(\\Illuminate\\Http\\UploadedFile $file, \\Chatom\\Attachments\\Enums\\AttachmentType $type, array $meta): array"
             }
         },
+        "Chatom\\VoiceMessage\\VoiceMessagePlugin": {
+            "kind": "class",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "implements": [
+                "Chatom\\Plugins\\Contracts\\Plugin"
+            ],
+            "constants": {
+                "CONFIG_SECTIONS": "['Chatom\\VoiceMessage\\Internal\\Sections\\VoiceProbeSection', 'Chatom\\VoiceMessage\\Internal\\Sections\\VoiceWaveformSection']",
+                "ID": "'chatom.voice-message'"
+            },
+            "methods": {
+                "manifest": "manifest(): \\Chatom\\Plugins\\PluginManifest",
+                "register": "register(\\Chatom\\Plugins\\PluginRegistrar $registrar): void"
+            }
+        },
         "Chatom\\VoiceMessage\\VoiceMessageServiceProvider": {
             "kind": "class",
             "layer": "spi",
@@ -83,7 +103,6 @@
             },
             "methods": {
                 "boot": "boot(): void",
-                "definition": "static definition(): array",
                 "register": "register(): void"
             }
         }

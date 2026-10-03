@@ -9,7 +9,6 @@ use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Capabilities\Contracts\Capabilities;
-use Chatom\Capabilities\Enums\Capability;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -39,7 +38,7 @@ final readonly class ValidateAttachments implements Stage
 
         $space = $this->spaces->get(SpaceId::from($data->space() ?? 'default'));
 
-        if (! $this->capabilities->enabled(SpaceId::from($space->getId()), Capability::Attachments)) {
+        if (! $this->capabilities->enabled(SpaceId::from($space->getId()), 'attachments')) {
             throw AttachmentsDisabledException::forSpace($space->getId());
         }
 

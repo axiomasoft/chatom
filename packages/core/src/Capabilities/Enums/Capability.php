@@ -12,7 +12,6 @@ use Chatom\Attributes\Api;
 #[Api(since: '1.0')]
 enum Capability: string
 {
-    case Attachments = 'attachments';
     case Reactions = 'reactions';
     case Pins = 'pins';
     case ExtensionChildStorage = 'extension_child_storage';

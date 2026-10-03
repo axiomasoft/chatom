@@ -39,14 +39,6 @@
             ]
         },
         {
-            "path": "chatom-attachments.models",
-            "type": "map<string,string>",
-            "default": {
-                "attachment": "Chatom\\Attachments\\Internal\\Models\\DefaultAttachment"
-            },
-            "doc": "Attachment model overrides; unlisted entities keep the built-in model."
-        },
-        {
             "path": "chatom-attachments.unsafe_unbounded",
             "type": "bool",
             "default": false,

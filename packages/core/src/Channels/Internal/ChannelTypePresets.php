@@ -52,7 +52,6 @@ final class ChannelTypePresets
             readEvents: true,
             reactions: true,
             threads: false,
-            attachments: true,
             slowModeSeconds: 0,
             grants: self::messagingGrants(),
         );
@@ -69,7 +68,6 @@ final class ChannelTypePresets
             readEvents: true,
             reactions: true,
             threads: true,
-            attachments: true,
             slowModeSeconds: 0,
             grants: self::teamGrants(),
         );
@@ -86,7 +84,6 @@ final class ChannelTypePresets
             readEvents: true,
             reactions: false,
             threads: false,
-            attachments: true,
             slowModeSeconds: 5,
             grants: self::supportGrants(),
         );
