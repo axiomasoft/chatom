@@ -49,6 +49,9 @@
                 ],
                 "config": [
                     "chatom-attachments"
+                ],
+                "npm": [
+                    "@axiomasoft/chatom-attachments"
                 ]
             }
         }

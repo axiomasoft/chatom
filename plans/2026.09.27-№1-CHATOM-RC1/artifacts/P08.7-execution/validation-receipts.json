@@ -1,0 +1,59 @@
+{
+  "context": {
+    "schema_version": "validation-context/v1",
+    "spec_sha256": "f84aba4bb93473739c9dbaba154a37313fb7ce0c9b39a26f27794bccf2ce22c9",
+    "head": "356accea66832529e9a76a74f541b174994fab4f",
+    "tree": "fd3cc43fb90f27b14b21a89efd697fa3b10f65f0",
+    "environment_sha256": "c63d071161e711e3168a92277c6f51d0a596160249a95cdec74379b18c9d44cc"
+  },
+  "receipts": [
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E14",
+      "command": "- `PHP84 composer test:packages` → passed, у каждого из 8 плагинов есть и проходит `tests/Contract/*PluginContractTest.php`.",
+      "contract_sha256": "fe572ec31d330156fce0388d3ac0d67eccd831ffd31c46f51326142351e3ded2",
+      "spec_sha256": "f84aba4bb93473739c9dbaba154a37313fb7ce0c9b39a26f27794bccf2ce22c9",
+      "head": "356accea66832529e9a76a74f541b174994fab4f",
+      "tree": "fd3cc43fb90f27b14b21a89efd697fa3b10f65f0",
+      "environment_sha256": "c63d071161e711e3168a92277c6f51d0a596160249a95cdec74379b18c9d44cc",
+      "exit_code": 0,
+      "executed_at": "2026-10-03T11:21:22Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E15",
+      "command": "- `PHP84 php vendor/bin/pest tests/Feature/Testkit/ContractSensitivityTest.php` → passed (LeakyPlugin → `test_namespace_boundary` fail; BrokenCodecNode → `test_round_trip` fail — проверяется через `Process` запуск суб-сьюта, ожидаемый exit 1).",
+      "contract_sha256": "fe572ec31d330156fce0388d3ac0d67eccd831ffd31c46f51326142351e3ded2",
+      "spec_sha256": "f84aba4bb93473739c9dbaba154a37313fb7ce0c9b39a26f27794bccf2ce22c9",
+      "head": "356accea66832529e9a76a74f541b174994fab4f",
+      "tree": "fd3cc43fb90f27b14b21a89efd697fa3b10f65f0",
+      "environment_sha256": "c63d071161e711e3168a92277c6f51d0a596160249a95cdec74379b18c9d44cc",
+      "exit_code": 0,
+      "executed_at": "2026-10-03T11:21:22Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E16",
+      "command": "- `PHP84 php scripts/generate-node-manifest.php --check` → exit 0; `PHP84 composer check` → exit 0.",
+      "contract_sha256": "fe572ec31d330156fce0388d3ac0d67eccd831ffd31c46f51326142351e3ded2",
+      "spec_sha256": "f84aba4bb93473739c9dbaba154a37313fb7ce0c9b39a26f27794bccf2ce22c9",
+      "head": "356accea66832529e9a76a74f541b174994fab4f",
+      "tree": "fd3cc43fb90f27b14b21a89efd697fa3b10f65f0",
+      "environment_sha256": "c63d071161e711e3168a92277c6f51d0a596160249a95cdec74379b18c9d44cc",
+      "exit_code": 0,
+      "executed_at": "2026-10-03T11:21:22Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E17",
+      "command": "- `pnpm --filter @axiomasoft/chatom-testkit test` → passed; `bash scripts/check-clients.sh` → exit 0.",
+      "contract_sha256": "fe572ec31d330156fce0388d3ac0d67eccd831ffd31c46f51326142351e3ded2",
+      "spec_sha256": "f84aba4bb93473739c9dbaba154a37313fb7ce0c9b39a26f27794bccf2ce22c9",
+      "head": "356accea66832529e9a76a74f541b174994fab4f",
+      "tree": "fd3cc43fb90f27b14b21a89efd697fa3b10f65f0",
+      "environment_sha256": "c63d071161e711e3168a92277c6f51d0a596160249a95cdec74379b18c9d44cc",
+      "exit_code": 0,
+      "executed_at": "2026-10-03T11:21:22Z"
+    }
+  ]
+}

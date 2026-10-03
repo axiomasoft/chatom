@@ -1,14 +1,13 @@
 /**
  * Slice 5 tests — Vue extension nodes: the per-slug extension-renderer registry
- * (`provideExtensions`/`useExtensions`/`useExtensionState`), the two render-only
- * built-ins (`LinkCardRenderer`, `ImageRenderer`), and how the resolved
+ * (`provideExtensions`/`useExtensions`/`useExtensionState`), the render-only
+ * built-in `LinkCardRenderer`, and how the resolved
  * `nodes[]` companion overrides the node snapshot by `instanceId`.
  *
  * Asserts the contract end-to-end (reusing the Slice-2 harness: `ChatomContent`
  * + a `provide`-wrapping host + `mount`):
  *  - link-card renders title/description and a SAFE url;
  *  - an unsafe/absent `url`/`imageUrl` renders inert and does NOT throw;
- *  - image renders from the referenced attachment and degrades on a missing index;
  *  - `useExtensionState` returns resolved `nodes[]` data by instanceId and
  *    falls back to the node snapshot when absent;
  *  - an UNREGISTERED extension slug still renders `fallbackText`;
@@ -18,13 +17,11 @@ import { describe, expect, it } from "vitest";
 import { defineComponent, h, type Component } from "vue";
 import { mount } from "@vue/test-utils";
 import type {
-  Attachment,
   MessageDocument,
   MessageExtension,
 } from "@axiomasoft/chatom";
 import ChatomContent from "../content/ChatomContent.vue";
 import LinkCardRenderer from "../content/LinkCardRenderer.vue";
-import ImageRenderer from "../content/ImageRenderer.vue";
 import {
   provideExtensions,
   useExtensionState,
@@ -53,28 +50,6 @@ function linkCardAttrs(
     fallbackText,
   };
 }
-
-/** An image extension node carrying the given snapshot payload. */
-function imageAttrs(
-  data: Record<string, unknown>,
-  fallbackText = "🖼 fallback",
-): Record<string, unknown> {
-  return {
-    ext: "chatom.image",
-    instanceId: "img-1",
-    version: 1,
-    data,
-    fallbackText,
-  };
-}
-
-const IMAGE_ATTACHMENT: Attachment = {
-  type: "image",
-  url: "https://cdn.test/pic.png",
-  size_bytes: 1024,
-  name: "pic.png",
-  meta: null,
-};
 
 describe("LinkCardRenderer (chatom.link-card)", () => {
   it("renders title, description and a SAFE url as an anchor card", () => {
@@ -164,65 +139,6 @@ describe("LinkCardRenderer (chatom.link-card)", () => {
     expect(wrapper.find(".chatom-link-card__title").text()).toBe(
       "<script>x</script>",
     );
-  });
-});
-
-describe("ImageRenderer (chatom.image)", () => {
-  it("renders from the referenced attachment via attachmentIndex", () => {
-    const doc = extensionDoc(imageAttrs({ attachmentIndex: 0, alt: "A picture" }));
-    const wrapper = mount(ChatomContent, {
-      props: { doc, attachments: [IMAGE_ATTACHMENT] },
-    });
-
-    const link = wrapper.find("a.chatom-image");
-    expect(link.exists()).toBe(true);
-    expect(link.attributes("href")).toBe("https://cdn.test/pic.png");
-    expect(link.attributes("rel")).toBe("noopener noreferrer");
-    const img = wrapper.find("img.chatom-image__img");
-    expect(img.attributes("src")).toBe("https://cdn.test/pic.png");
-    expect(img.attributes("alt")).toBe("A picture");
-    expect(img.attributes("loading")).toBe("lazy");
-  });
-
-  it("degrades to fallbackText for an OUT-OF-RANGE attachmentIndex (no throw)", () => {
-    const doc = extensionDoc(
-      imageAttrs({ attachmentIndex: 5 }, "🖼 missing image"),
-    );
-    let wrapper!: ReturnType<typeof mount>;
-    expect(() => {
-      wrapper = mount(ChatomContent, {
-        props: { doc, attachments: [IMAGE_ATTACHMENT] },
-      });
-    }).not.toThrow();
-    expect(wrapper.find("img").exists()).toBe(false);
-    expect(wrapper.find(".chatom-image--missing").text()).toBe("🖼 missing image");
-  });
-
-  it("degrades gracefully when there are NO attachments at all", () => {
-    const doc = extensionDoc(imageAttrs({ attachmentIndex: 0 }, "🖼 none"));
-    const wrapper = mount(ChatomContent, { props: { doc } });
-    expect(wrapper.find("img").exists()).toBe(false);
-    expect(wrapper.find(".chatom-image--missing").text()).toBe("🖼 none");
-  });
-
-  it("renders from a direct image url in data when present", () => {
-    const doc = extensionDoc(
-      imageAttrs({ url: "https://cdn.test/direct.png", alt: "Direct" }),
-    );
-    const wrapper = mount(ChatomContent, { props: { doc } });
-    expect(wrapper.find("img.chatom-image__img").attributes("src")).toBe(
-      "https://cdn.test/direct.png",
-    );
-  });
-
-  it("does not link/load an unsafe attachment url", () => {
-    const doc = extensionDoc(imageAttrs({ attachmentIndex: 0 }, "🖼 unsafe"));
-    const unsafe: Attachment = { ...IMAGE_ATTACHMENT, url: "javascript:alert(1)" };
-    const wrapper = mount(ChatomContent, {
-      props: { doc, attachments: [unsafe] },
-    });
-    expect(wrapper.find("img").exists()).toBe(false);
-    expect(wrapper.find(".chatom-image--missing").exists()).toBe(true);
   });
 });
 
@@ -367,15 +283,6 @@ describe("default registration + fallback + overrides", () => {
     const wrapper = mount(ChatomContent, { props: { doc } });
     // The default LinkCardRenderer drew it; the base fallback did NOT.
     expect(wrapper.find(".chatom-link-card").exists()).toBe(true);
-    expect(wrapper.find(".chatom-extension--fallback").exists()).toBe(false);
-  });
-
-  it("renders chatom.image via the DEFAULT renderer with no registration", () => {
-    const doc = extensionDoc(imageAttrs({ attachmentIndex: 0 }));
-    const wrapper = mount(ChatomContent, {
-      props: { doc, attachments: [IMAGE_ATTACHMENT] },
-    });
-    expect(wrapper.find(".chatom-image").exists()).toBe(true);
     expect(wrapper.find(".chatom-extension--fallback").exists()).toBe(false);
   });
 

@@ -70,6 +70,9 @@ value ChatomApiError from ./http.js
 value ChatomChat from ./chat.js
 value ChatomChatOptions from ./chat.js
 value ChatomClient from ./client.js
+value ChatomNodeDefinition from ./plugins.js
+value ChatomPlugin from ./plugins.js
+value ChatomRegistryError from ./plugins.js
 value ChatomStore from ./store.js
 value ChatomTransport from ./transport.js
 value ClientMessageIdFactory from ./optimistic.js
@@ -95,6 +98,7 @@ value OutgoingStatus from ./store.js
 value QueryParams from ./http.js
 value QueryValue from ./http.js
 value ReadableSignal from ./signal.js
+value RendererRegistry from ./plugins.js
 value RequestOptions from ./http.js
 value SendOptimisticOptions from ./optimistic.js
 value Signal from ./signal.js

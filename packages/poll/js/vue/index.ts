@@ -27,3 +27,11 @@ export const POLL_EXTENSION_SLUG = "chatom.poll";
 export const pollExtensions: ExtensionRegistry = {
   [POLL_EXTENSION_SLUG]: PollRenderer,
 };
+
+import type { Component } from "vue";
+import type { ChatomPlugin } from "@axiomasoft/chatom";
+
+/** Declare this package's nodes and renderers for createChatom(). */
+export function poll(): ChatomPlugin<Component> {
+  return { id: "chatom.poll", nodes: [{ slug: "chatom.poll", version: 1 }], renderers: { "chatom.poll": PollRenderer } };
+}

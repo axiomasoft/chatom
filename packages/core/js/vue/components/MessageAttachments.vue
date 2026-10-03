@@ -10,7 +10,7 @@
  * via the `MessageAttachments` registry key.
  *
  * The attachment `url` is GUARDED with the same `SAFE_PROTOCOL` allowlist as
- * `LinkNode.vue` / `ImageRenderer.vue` (http/https — `data:`/`javascript:` are
+ * `LinkNode.vue` (http/https — `data:`/`javascript:` are
  * never bound to a live `href`/`src`): an unsafe url degrades to an INERT chip
  * (no anchor, no img load), so a hostile attachment url can't yield a live
  * `javascript:`/`data:` href. Never `v-html`.

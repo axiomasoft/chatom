@@ -168,3 +168,5 @@ export {
   type ChatomChatOptions,
   type ChannelsFacade,
 } from "./chat.js";
+
+export { RendererRegistry, ChatomRegistryError, type ChatomPlugin, type ChatomNodeDefinition } from "./plugins.js";

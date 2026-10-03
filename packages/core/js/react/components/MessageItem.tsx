@@ -20,6 +20,7 @@ import type { StoredMessage } from "@axiomasoft/chatom";
 import type { MentionResolver } from "./mentions.js";
 import { resolveComponent, useComponents } from "./registry.js";
 import { Avatar as DefaultAvatar } from "./Avatar.js";
+import { ChatomContent } from "../content/ChatomContent.js";
 import { MessageBody as DefaultMessageBody } from "./MessageBody.js";
 
 /** Props for {@link MessageItem}. */
@@ -107,11 +108,11 @@ export function MessageItem({
         )}
 
         <div className="chatom-message__bubble">
-          <BodyComponent
-            message={message}
-            resolveMention={resolveMention}
-            onMentionClick={onMentionClick}
-          />
+          {!isDeleted && message.content ? (
+            <ChatomContent document={message.content} nodes={message.nodes} attachments={message.attachments} channelId={message.channel_id} messageId={message.id} onMentionClick={onMentionClick} />
+          ) : (
+            <BodyComponent message={message} resolveMention={resolveMention} onMentionClick={onMentionClick} />
+          )}
         </div>
 
         <div className="chatom-message__meta">

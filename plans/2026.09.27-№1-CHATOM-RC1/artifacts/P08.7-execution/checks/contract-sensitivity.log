@@ -1,0 +1,27 @@
+
+   PASS  Chatom\Tests\Feature\Testkit\StageContractSmokeTest
+  ✓ stage handles context                                                0.05s
+
+   PASS  Chatom\Tests\Feature\Testkit\NodeContractSmokeTest
+  ✓ unknown safe                                                         0.01s
+  ✓ round trip
+  ✓ invalid rejected                                                     0.01s
+  ✓ upgrade chain
+
+   PASS  Tests\Feature\Testkit\ContractSensitivityTest
+  ✓ it rejects a deliberately broken contract with dataset "invalid rej… 0.27s
+  ✓ it rejects a deliberately broken contract with dataset "round-trip"  0.22s
+  ✓ it rejects a deliberately broken contract with dataset "unauthorize… 0.23s
+  ✓ it rejects a deliberately broken contract with dataset "upgrade cha… 0.22s
+  ✓ it rejects a deliberately broken contract with dataset "child table… 0.25s
+  ✓ it rejects a deliberately broken contract with dataset "viewer proj… 0.22s
+  ✓ it rejects a deliberately broken contract with dataset "compile"     0.22s
+  ✓ it rejects a deliberately broken contract with dataset "namespace b… 0.22s
+  ✓ it rejects a deliberately broken contract with dataset "unauthorize… 0.22s
+  ✓ it rejects a deliberately broken contract with dataset "config cach… 0.25s
+  ✓ it rejects a deliberately broken contract with dataset "idempotent…  0.22s
+  ✓ it rejects a deliberately broken contract with dataset "stage fact"  0.22s
+
+  Tests:    17 passed (46 assertions)
+  Duration: 2.90s
+  Random Order Seed: 1791025236

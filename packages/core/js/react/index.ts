@@ -76,3 +76,7 @@ export {
   type BodySegment,
   type MentionResolver,
 } from "./components/index.js";
+
+export { RendererRegistry, ChatomRegistryError, useNodeRenderers, type ReactChatomPlugin, type NodeRenderer } from "./plugins.js";
+export { ChatomContent, type ChatomContentProps } from "./content/ChatomContent.js";
+export { ExtensionFallbackNode, UnknownNode, LinkCardRenderer, type NodeProps } from "./content/nodes.js";

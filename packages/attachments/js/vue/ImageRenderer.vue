@@ -1,14 +1,14 @@
 <script setup lang="ts">
 /**
- * `ImageRenderer` (Slice 5) — the `chatom.image` built-in extension.
+ * `ImageRenderer` (Slice 5) — the `chatom.image` attachment extension.
  *
- * A render-only image node mirroring the core `ImageData` payload: it references
+ * A render-only image node mirroring the attachments `ImageData` payload: it references
  * an image ALREADY carried by the message's `attachments[]` via `attachmentIndex`
  * (zero new storage — Part A8), with optional `alt` text. As a convenience it
  * also accepts a direct image `url` in `data` (e.g. a snapshot card not backed by
  * an attachment).
  *
- * It is registered as a DEFAULT extension renderer; an UNREGISTERED slug still
+ * The attachments() factory registers the renderer; an UNREGISTERED slug still
  * falls through to `ExtensionFallbackNode`. The image draws from the RESOLVED
  * state when the walker passes it (`state` overriding the node's `attrs.data`
  * snapshot), else from the snapshot directly.
@@ -111,3 +111,5 @@ const fallbackText = computed<string | null>(() => {
     :data-ext="node.attrs?.ext"
   >{{ fallbackText ?? "[image]" }}</span>
 </template>
+
+<style src="../style.css"></style>

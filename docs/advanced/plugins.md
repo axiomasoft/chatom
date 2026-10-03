@@ -277,3 +277,139 @@ each line starts with its code and names the plugin ids involved. A malformed cl
 All eight first-party companions register through `Plugins::add()`: attachments, voice-message, poll, forum, webhooks, broadcasting, presence and search. Drivers use `DriverFactory` class names; each companion declares its routes and commands through the registrar. Tests can add stages with `Chatom\Testkit\PipelineTesting::stage($app, $stage)`.
 Its declarations become pseudo-plugins `legacy.<sha8(class)>` of the same graph, so duplicates between a legacy
 companion and a plugin fail the same way. See [Core boundary](../architecture/core-boundary#временные-швы).
+
+## Frontend
+
+Install renderer factories in each application. The headless `ChatomPlugin<C>` declaration contains a plugin id,
+node slugs/versions and framework components; it has no framework dependency or shared mutable registry.
+
+```ts
+import { createChatom } from "@axiomasoft/chatom/vue";
+import { attachments } from "@axiomasoft/chatom-attachments/vue";
+import { poll } from "@axiomasoft/chatom-poll/vue";
+import { voiceMessage } from "@axiomasoft/chatom-voice-message/vue";
+import { forum } from "@axiomasoft/chatom-forum/vue";
+import "@axiomasoft/chatom/vue/style.css";
+import "@axiomasoft/chatom-attachments/vue/style.css";
+import "@axiomasoft/chatom-poll/vue/style.css";
+import "@axiomasoft/chatom-voice-message/vue/style.css";
+
+app.use(createChatom({ chat, plugins: [attachments(), poll(), voiceMessage(), forum()] }));
+```
+
+Register a custom renderer inside Vue `setup()` with `registerNodeRenderer("acme.badge", BadgeRenderer)`.
+Registration applies to that subtree. A duplicate slug throws `ChatomRegistryError` with
+`Renderer already registered for "acme.badge"`; an intentional local override requires `{ replace: true }`.
+The existing `provideExtensions` merge remains available for compatibility; new plugins use factories and
+`registerNodeRenderer` so collisions are checked.
+
+React uses the existing provider with an additional `plugins` prop:
+
+```tsx
+import { ChatomProvider, ChatomContent } from "@axiomasoft/chatom/react";
+import { attachments } from "@axiomasoft/chatom-attachments/react";
+import { poll } from "@axiomasoft/chatom-poll/react";
+import { voiceMessage } from "@axiomasoft/chatom-voice-message/react";
+import "@axiomasoft/chatom-attachments/react/style.css";
+import "@axiomasoft/chatom-poll/react/style.css";
+import "@axiomasoft/chatom-voice-message/react/style.css";
+
+<ChatomProvider chat={chat} plugins={[attachments(), poll(), voiceMessage()]}>
+  <ChatomContent document={message.content} nodes={message.nodes}
+    attachments={message.attachments} channelId={message.channel_id} messageId={message.id} />
+</ChatomProvider>;
+```
+
+`chat` is optional for standalone noninteractive documents. Poll renderers require a chat provider and use the
+existing channel action API; preview polls without message ids have disabled controls. Forum has a Vue factory
+and no React adapter; it currently declares no document nodes.
+
+Core supplies only the `chatom.link-card` renderer. Install the attachments factory to render `chatom.image`;
+its renderer and CSS now belong to `@axiomasoft/chatom-attachments`. Unknown slugs render `fallbackText` with
+`data-node-type="extension"`. A server entry with `status: "unknown"` always takes that fallback, even when a
+renderer for its slug is installed. Both walkers escape text, reject unsafe link protocols and stop at depth 64.
+
+## Testing your plugin
+
+Install `axiomasoft/chatom-testkit` as a dev dependency. Its six abstract PHP contract suites extend
+`Chatom\Testkit\PackageTestCase` and run directly under PHPUnit or Pest. Supply providers through
+`chatomProviders()`; the testkit does not install feature packages for you.
+
+```php
+use Acme\Badge\BadgePlugin;
+use Acme\Badge\BadgeServiceProvider;
+use Chatom\ChatomServiceProvider;
+use Chatom\Testkit\Contracts\PluginContractTestCase;
+
+final class BadgePluginContractTest extends PluginContractTestCase
+{
+    protected function chatomProviders(): array
+    {
+        return [ChatomServiceProvider::class, BadgeServiceProvider::class];
+    }
+
+    protected function plugin(): string
+    {
+        return BadgePlugin::class;
+    }
+}
+```
+
+The plugin suite runs the production graph compiler, enforces its namespace rules and core SPI exemptions,
+executes `config:cache` plus `chatom:optimize`, and reloads the definitions cache. It also migrates and rolls
+back two independent prefixed spaces with bigint and UUIDv7 IDs. Override `schemaSpaceId()` if the plugin
+belongs to a space other than `default`; forum uses `forum`. PostgreSQL/MySQL require zero schema doctor
+findings. SQLite checks structure and rollback, while full column/index/FK definitions and the distinction
+between an integer primary key and an identity need a catalog-backed database run. The suite cleans up its
+own temporary cache and schema spaces, including on assertion failure.
+
+`NodeContractTestCase` needs `definition()`, nonempty `validPayloads()` (`[data]`) and
+`invalidPayloads()` (`[data, exact rejection reason]`). A version above 1 also needs `upgradeCases()`
+(`[$fromVersion, $oldData, $expectedCurrentData]`) covering every past version. It checks lossless codec
+round trips with `new` rather than container resolution, validation, upgrades, and preservation of opaque
+nodes when the plugin is disabled, including refusal to edit their contents.
+
+| Suite | Consumer hooks | Contract |
+| --- | --- | --- |
+| `StageContractTestCase` | `stage()`, `context()`, `expectedFact()` | Serializable definition; resolved stage produces the expected context fact |
+| `HandlerContractTestCase` | `prepareAction()`, `performAction($key, $authorized)`, `effects()` | Repeated action key returns the same result without more effects; denied action returns 403 without effects |
+| `OperationContractTestCase` | `prepareOperation()`, `performUnauthorizedOperation()`, `effects()` | Denied operation returns 403 without effects |
+| `ProjectionContractTestCase` | `prepareProjection()`, `viewers()`, `projection($viewer)`, `expectedProjection($viewer)` | Two viewers with different private states see only their own expected state |
+
+Use a real action/operation boundary and include receipts, outbox rows and external spy calls in `effects()`.
+For database fixtures, use an isolated test database and `RefreshDatabase`. The first-party contract tests
+in `packages/*/tests/Contract` show concrete providers, payloads, poll actions and viewer projections.
+`tests/Feature/Testkit/ContractSensitivityTest.php` runs intentionally broken fixtures in separate Pest
+processes and checks exit 1 for all ten audit categories; setup errors cannot count as detection.
+
+For JavaScript, install `@axiomasoft/chatom-testkit` and the chosen framework's test peer:
+`@vue/test-utils` for Vue or `@testing-library/react` with `@testing-library/dom` for React.
+The harness loads only the selected adapter.
+
+```ts
+import { nodeFixtures, nodeVersionMatches, renderNode, type NodesManifest } from "@axiomasoft/chatom-testkit";
+import { badge } from "acme-badge/vue";
+import manifest from "../resources/contracts/nodes.json";
+
+const plugin = badge();
+expect(nodeVersionMatches(plugin, manifest as NodesManifest)).toEqual([]);
+const fixtures = nodeFixtures("acme.badge");
+fixtures.current.attrs.data = { label: "Gold" }; // supply this node's valid payload
+const view = await renderNode(plugin, fixtures.current, { framework: "vue" });
+try {
+  expect(view.element.textContent).toContain("Gold");
+} finally {
+  view.unmount();
+}
+```
+
+`nodeFixtures(slug)` returns fresh `current` (v1), `future` and `unknown` wire envelopes; set the current
+version and payload for your plugin. `renderNode` returns `{ element, unmount }`, uses the normal content
+walker and supplies opaque standing for future/missing node definitions. Pass `nodes` for actual
+server upgrade/projection fixtures, and `attachments`, message/channel IDs or a fake `chat` for interaction
+checks. Its default chat refuses network calls. `unmount()` is idempotent and releases the harness DOM.
+
+`composer generate:node-manifest` boots all first-party providers and regenerates each owner's
+`resources/contracts/nodes.json`. `composer check` runs the generator with `--check`; edit PHP definitions
+and regenerate instead of changing manifests by hand. `nodeVersionMatches` reports version differences,
+missing declarations in either direction, duplicate JS slugs and mismatched plugin IDs.

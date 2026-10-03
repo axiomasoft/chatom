@@ -1,0 +1,231 @@
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Tests\Feature\VoiceAttachmentProbeSeamTest
+  ✓ it enriches an audio upload with the waveform peak envelope under t… 0.16s
+  ✓ it leaves a non-audio upload meta untouched even under the FakeAtta… 0.03s
+  ✓ it leaves a non-audio upload meta untouched even under the FakeAtta… 0.03s
+  ✓ it leaves a non-audio upload meta untouched even under the FakeAtta… 0.04s
+  ✓ it surfaces the probed duration_ms through the AttachmentResource m… 0.03s
+  ✓ it enriches an audio upload with meta.duration_ms under the FakeAtt… 0.03s
+  ✓ it leaves meta empty on an audio upload under the default NullAttac… 0.03s
+
+   PASS  Tests\Feature\VoiceWaveformReadBackTest
+  ✓ it exposes the waveform peaks on a history read-back over HTTP       0.05s
+  ✓ it resolves a chatom.voice-message node on read-back to the persist… 0.03s
+
+   PASS  Tests\Feature\VoiceMessagePluginTest
+  ✓ it refuses to compile when attachments is disabled while voice-mess… 0.02s
+  ✓ it reads a stored voice-message node as unknown once voice-message…  0.03s
+  ✓ it compiles the voice-message plugin: node, health check and the de… 0.02s
+  ✓ it reports a missing ffprobe through the voice-message.ffprobe heal… 0.02s
+
+   PASS  Tests\Feature\VoiceDefinitionRegistrationTest
+  ✓ it accepts a chatom.voice-message block node through the registry-a… 0.02s
+  ✓ it accepts a valid chatom.voice-message node over HTTP (201)         0.03s
+  ✓ it resolves the chatom.voice-message definition from the node regis… 0.02s
+  ✓ it persists a message whose content carries a valid chatom.voice-me… 0.03s
+  ✓ it keeps the in-core built-ins next to the voice-message node        0.02s
+  ✓ it shapes chatom.voice-message as a render-only attachment-backed k… 0.03s
+  ✓ it rejects a chatom.voice-message node whose attachmentIndex is neg… 0.03s
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package provider                                    0.01s
+  ✓ it merges the package configuration
+
+   PASS  Chatom\VoiceMessage\Tests\Contract\VoiceMessageNodeContractTest
+  ✓ invalid rejected                                                     0.01s
+  ✓ round trip
+  ✓ unknown safe
+  ✓ upgrade chain
+
+   PASS  Chatom\VoiceMessage\Tests\Contract\VoiceMessagePluginContractTest
+  ✓ config cache round trip                                              0.02s
+  ✓ schema two spaces up down doctor clean                               0.04s
+  ✓ plugin graph compiles                                                0.01s
+  ✓ namespace boundary
+
+   PASS  Tests\Unit\VoiceDataTest
+  ✓ it defaults VoiceMessageData attachmentIndex to 0 when absent        0.01s
+  ✓ it fails validation when attachmentIndex is missing (required)       0.01s
+  ✓ it round-trips VoiceMessageData through fromArray()->toArray()
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with dataset "array"
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with dataset "null"
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with dataset "bool"
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with dataset "string"
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with dataset "float"
+  ✓ it requires a non-negative integer attachmentIndex on VoiceMessageData with dataset "zero"
+  ✓ it requires a non-negative integer attachmentIndex on VoiceMessageData with dataset "string"
+  ✓ it requires a non-negative integer attachmentIndex on VoiceMessageData with dataset "positive"
+  ✓ it requires a non-negative integer attachmentIndex on VoiceMessageData with dataset "negative"
+  ✓ it exposes exactly the attachmentIndex rule shape
+
+   PASS  Tests\Unit\FfprobeAttachmentProbeTest
+  ✓ it fails a stalled ffprobe at the configured bounded timeout         0.22s
+  ✓ it throws MediaProbeUnavailableException when ffprobe fails on an u… 0.11s
+  ✓ it rejects oversized ffprobe output before decoding it               0.01s
+  ✓ it passes non-Voice types through untouched without probing with da… 0.01s
+  ✓ it passes non-Voice types through untouched without probing with dataset "document"
+  ✓ it passes non-Voice types through untouched without probing with dataset "video"
+  ✓ it returns the meta array by identity for a non-Voice type (empty meta)
+  ✓ it throws MediaProbeUnavailableException when the ffprobe binary is… 0.01s
+  ✓ it keeps the measured duration but omits an oversized waveform       0.01s
+
+   PASS  Tests\Unit\FfprobeWaveformTest
+  ✓ it produces a waveform envelope of exactly config bucket count for…  0.10s
+  ✓ it honors a non-default config bucket count for the real waveform    0.09s
+  ✓ it passes a non-Voice type through with no waveform keys (no shell-… 0.01s
+  ✓ it passes a non-Voice type through with no waveform keys (no shell-… 0.01s
+  ✓ it passes a non-Voice type through with no waveform keys (no shell-out) with dataset "video"
+  ✓ it merges voice.waveform.peaks config defaulting to 64
+  ✓ it yields fewer peaks than buckets for a clip with fewer samples th… 0.09s
+
+  Tests:    59 passed (1248 assertions)
+  Duration: 1.66s
+  Random Order Seed: 1791025931
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/voice-message/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 26 files in 0.002 s)
+
+Warning: The lock file is not up to date with the latest changes in composer.json. You may be getting outdated dependencies. It is recommended that you run `composer update` or `composer update <package name>`.
+> @php -d memory_limit=1G vendor/bin/pest
+
+   PASS  Chatom\Webhooks\Tests\Contract\WebhooksPluginContractTest
+  ✓ namespace boundary                                                   0.05s
+  ✓ plugin graph compiles                                                0.01s
+  ✓ config cache round trip                                              0.04s
+  ✓ schema two spaces up down doctor clean                               0.05s
+
+   PASS  Tests\Unit\WebhookSigningProtocolTest
+  ✓ it accepts the previous key only until the rotation window ends      0.03s
+  ✓ it signs the versioned canonical bytes and rejects a mutated body,…  0.02s
+  ✓ it rotates the secret and bumps the destination revision             0.04s
+  ✓ it rejects an expired timestamp and a delivery id that was already…  0.02s
+  ✓ it keeps signing secrets out of the serialized endpoint              0.03s
+
+   PASS  Tests\Unit\DeliveryLabelGuardTest
+  ✓ it omits unknown delivery failure classes and never labels SIG-CORR  0.01s
+
+   WARN  Tests\Feature\Evidence\PostgresOutboxFanoutCrashTest
+  - it keeps one destination row when two PostgreSQL sessions insert th… 0.01s
+
+   PASS  Tests\Feature\DeliverWebhookTest
+  ✓ it marks the delivery failed and arms a future retry on a non-2xx    0.04s
+  ✓ it uses the configured backoff schedule for next_retry_at            0.03s
+  ✓ it is a no-op when re-run on an already-dead delivery                0.03s
+  ✓ it records the transport error message when the POST throws          0.03s
+  ✓ it auto-disables the endpoint once failure_count reaches disable_af… 0.03s
+  ✓ it parks the delivery dead after max_attempts and bumps the endpoin… 0.03s
+  ✓ it is a no-op when the delivery row no longer exists                 0.02s
+  ✓ it signs the exact JSON body the endpoint receives with the endpoin… 0.03s
+  ✓ it keeps the endpoint active while failure_count stays below the th… 0.03s
+  ✓ it marks the delivery delivered and sends the signed, evented POST…  0.03s
+  ✓ it is a no-op when re-run on an already-delivered delivery           0.02s
+  ✓ it puts resource revision and channel position in the envelope, out… 0.03s
+
+   PASS  Tests\Feature\WebhookEnvelopeIdentityTest
+  ✓ it stages committed message revisions and positions for create, edi… 0.05s
+
+   PASS  Tests\Feature\WebhookFanoutTest
+  ✓ it refuses an endpoint stored for another connection unless that re… 0.27s
+
+   PASS  Tests\Feature\OutboxRelayTest
+  ✓ it chatom:relay drains a pending outbox row into a delivery and a j… 0.03s
+  ✓ it does not broadcast during relay: the broadcast driver is never t… 0.03s
+  ✓ it fans a pending outbox row out to a subscribed active endpoint an… 0.03s
+  ✓ it chatom:relay does not re-dispatch terminal deliveries             0.03s
+  ✓ it fans out to every subscribed active endpoint and skips the unsub… 0.03s
+  ✓ it chatom:relay re-dispatches a due failed retry but skips a not-ye… 0.03s
+  ✓ it chatom:prune respects retention measured via Carbon::setTestNow   0.03s
+  ✓ it is idempotent: a second process() does not re-fan an already-dis… 0.03s
+  ✓ it counts a processed row even when no endpoint is subscribed        0.02s
+  ✓ it chatom:relay wakes an expired lease left by a crashed worker      0.02s
+  ✓ it does not create a delivery for an inactive endpoint               0.03s
+  ✓ it chatom:prune deletes settled outbox rows and terminal deliveries… 0.03s
+  ✓ it chatom:relay honours the --limit option                           0.03s
+  ✓ it chatom:prune honours the --days override                          0.03s
+  ✓ it does not create a delivery for an endpoint not subscribed to the… 0.02s
+  ✓ it chatom:relay does not broadcast: no double broadcast on the reli… 0.03s
+  ✓ it leaves a not-yet-available outbox row pending                     0.03s
+  ✓ it prunes settled and fanned outbox rows past retention              0.03s
+
+   PASS  Tests\Feature\WebhooksPluginTest
+  ✓ it removes webhook schema and lifecycle contributions when the plug… 0.01s
+  ✓ it compiles webhook storage and lifecycle contributions into a cach… 0.01s
+
+   PASS  Tests\Feature\Diagnostics\DoctorCommandTest
+  ✓ it prints human output and redacts seeded secrets                    0.06s
+  ✓ it detects member_count drift without printing row ids               0.03s
+  ✓ it emits stable JSON slices with zero writes                         0.03s
+  ✓ it rejects an invalid lease during compilation before worker diagno… 0.02s
+  ✓ it reports a missing space connection in JSON without crashing the…  0.02s
+
+   PASS  Tests\Feature\MigrationTest
+  ✓ it runs the package migrations on a fresh database                   0.04s
+
+   PASS  Tests\Feature\OutboxWriterTest
+  ✓ it calls a durable consumer once and reports replay without calling… 0.03s
+  ✓ it stages a settled intent when the feature consumer is disabled     0.03s
+  ✓ it settles an intent with no eligible endpoint instead of leaving i… 0.02s
+  ✓ it does not insert a second intent when the same event id is staged… 0.02s
+  ✓ it rolls back the intent and every destination when the domain tran… 0.03s
+  ✓ it writes the intent on the space connection                         0.02s
+
+   PASS  Tests\Feature\SpaceWebhookDeliveryTest
+  ✓ it keeps endpoint, intent, retry, and HTTP acknowledgement on the o… 0.18s
+  ✓ it uses the webhooks retention window when prune has no days overri… 0.03s
+
+   PASS  Tests\Feature\WebhookEndpointSecurityTest
+  ✓ it suppresses a destination that rebinds between resolutions         0.03s
+  ✓ it allows a trusted-global endpoint onto a private address           0.03s
+  ✓ it suppresses non-https, userinfo, and ambiguous urls before any re… 0.03s
+  ✓ it suppresses non-https, userinfo, and ambiguous urls before any re… 0.03s
+  ✓ it suppresses non-https, userinfo, and ambiguous urls before any re… 0.03s
+  ✓ it suppresses a redirect past the configured hop limit               0.03s
+  ✓ it suppresses a redirect onto a private address and a hop past the…  0.03s
+  ✓ it strips viewer-private fields and refuses an unbounded cross-scop… 0.03s
+  ✓ it suppresses disabled, revoked, revised, and re-scoped endpoints b… 0.03s
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.03s
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.03s
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.03s
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.03s
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.03s
+
+   PASS  Tests\Feature\Telemetry\BoundedSignalsTest
+  ✓ it records no metrics under the default no-op recorder               0.03s
+  ✓ it records recovery failure without a checkpoint token label         0.03s
+  ✓ it records rejected when a stage refuses send and keeps cardinality… 0.03s
+  ✓ it records send created with closed labels and a correlation trace   0.03s
+  ✓ it records a delivery attempt without payload or URL labels          0.02s
+
+   PASS  Tests\Feature\BootTest
+  ✓ it registers the package provider                                    0.02s
+
+   WARN  Tests\Feature\Evidence\PostgresDeliveryLeaseRaceTest
+  - it does not let a stale PostgreSQL token overwrite the newer lease…  0.02s
+
+   PASS  Tests\Feature\Repair\DlqRedriveTest
+  ✓ it refuses suppressed, leased and not-dead identities and suppresse… 0.03s
+  ✓ it dry-runs dead identities without mutating attempts and audits A2… 0.03s
+  ✓ it redrives a dead attempt to pending with the same identity         0.03s
+
+   PASS  Tests\Feature\MigrationReversibilityTest
+  ✓ it rolls every default-space table back via down() then rebuilds vi… 0.05s
+  ✓ it rolls the receipt step back without dropping messages             0.04s
+
+   PASS  Tests\Feature\DeliveryAttemptTest
+  ✓ it reclaims an expired lease and refuses a retry before its due tim… 0.03s
+  ✓ it fails early when the lease does not outlive the HTTP timeout      0.02s
+  ✓ it rejects a stale token and keeps the newer lease                   0.02s
+
+  Tests:    2 skipped, 86 passed (385 assertions)
+  Duration: 2.92s
+  Random Order Seed: 1791025933
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/webhooks/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 58 files in 0.01 s)

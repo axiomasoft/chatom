@@ -93,6 +93,7 @@
             "@refactor:check",
             "@php scripts/generate-api-reference.php --check",
             "@php scripts/generate-schema-migrations.php --check",
+            "@php scripts/generate-node-manifest.php --check",
             "@test:config-schema",
             "@test:pipelines-doc",
             "@test:data-model-doc",
@@ -114,7 +115,8 @@
         "test:api-classification": "vendor/bin/pest tests/Arch/ApiClassificationTest.php",
         "test:config-schema": "@php scripts/generate-config-schema.php --check",
         "test:pipelines-doc": "@php scripts/generate-pipelines-doc.php --check",
-        "test:data-model-doc": "@php scripts/generate-data-model-doc.php --check"
+        "test:data-model-doc": "@php scripts/generate-data-model-doc.php --check",
+        "generate:node-manifest": "php scripts/generate-node-manifest.php"
     },
     "scripts-descriptions": {
         "check": "Run every CI gate locally: code style, static analysis, refactor dry-run and tests.",

@@ -28,3 +28,11 @@ export const VOICE_EXTENSION_SLUG = "chatom.voice-message";
 export const voiceExtensions: ExtensionRegistry = {
   [VOICE_EXTENSION_SLUG]: VoiceMessageRenderer,
 };
+
+import type { Component } from "vue";
+import type { ChatomPlugin } from "@axiomasoft/chatom";
+
+/** Declare this package's nodes and renderers for createChatom(). */
+export function voiceMessage(): ChatomPlugin<Component> {
+  return { id: "chatom.voice-message", nodes: [{ slug: "chatom.voice-message", version: 1 }], renderers: { "chatom.voice-message": VoiceMessageRenderer } };
+}

@@ -1,0 +1,120 @@
+{
+  "schema_version": "plan-terminal-reconciliation/v1",
+  "plan_id": "2026.09.27-№1-CHATOM-RC1",
+  "item_id": "P08.7",
+  "terminal": {
+    "line": 18,
+    "sha256": "sha256:55784a298e3e58623d62a821f0f4ad7fba2559933a003b48001cf77778b7dac6",
+    "run_id": "d5377c6da2f6441d2e2dcfd7d5edbcbeffb69c5b4f128a5227834d64fd46ba2a",
+    "result": "closed-green",
+    "command": "plan-run",
+    "batch_receipt": {
+      "batch_id": "B08-F",
+      "completed_prefix": [
+        "P08.6",
+        "P08.7"
+      ],
+      "handoff_digest": "cee829b08fa67bc6eccdaeb18c8247ee2f081d42ff98d5a477ffa57ab9ccc2c8",
+      "invocation_digest": "8e52484ba2d7c2a41b123e27eae31d2fb2923969e4398f96867da4f6c8f52d13",
+      "membership": [
+        "P08.6",
+        "P08.7"
+      ],
+      "routing_digest": "12a3b50dc00b24fa25314d94aad2d5c57830a1e42003a884887ed94ed14b78a9",
+      "schema_version": "batch-receipt/v1",
+      "spec_digest": "86a27582094485c58952fc6c0aabd2b3495dcdd3fa91ca5bb07293aa4ea775ae",
+      "stop_disposition": "continue"
+    }
+  },
+  "reconciled_items": [
+    "P08.7"
+  ],
+  "next_bundle": "bundles/P08.8.json",
+  "receipt": {
+    "schema_version": "terminal-delivery-receipt/v1",
+    "plan_id": "2026.09.27-№1-CHATOM-RC1",
+    "subject": "P08.7",
+    "status": "🟢 Done",
+    "next_exact": "run-items: task:plan-run 2026.09.27-№1-CHATOM-RC1 P08.8",
+    "recommendation": "**Next:** run-items: task:plan-run 2026.09.27-№1-CHATOM-RC1 P08.8\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo |\n| Model class | frontier |\n| Effort | high |\n| Review | full (по Routing P08.8); отдельное независимое ревью |\n| Capabilities | repository-read, repository-write, shell |\n| Context | continue-root |\n| Суть | Внешний acme-badge consumer подтверждает публичный SPI и testkit |\n\n**Provider-native command:**\n\n```text\n$ task:plan-run 2026.09.27-№1-CHATOM-RC1 P08.8\n```\n\n```session-continuity-decision/v1\n{\n  \"outcome\": \"continue-root\",\n  \"reason\": \"authorized-scope-complete\",\n  \"evidence\": [\n    \"batch:8e52484ba2d7c2a41b123e27eae31d2fb2923969e4398f96867da4f6c8f52d13\",\n    \"loaded-inputs:reusable\",\n    \"cold-start-cost:0\",\n    \"lifecycle:scope-complete\",\n    \"checkpoint:artifacts/P08.7-execution/completion.md\"\n  ],\n  \"runnable\": true,\n  \"schema_version\": \"session-continuity-decision/v1\"\n}\n```",
+    "route": {
+      "batch": "solo",
+      "model": null,
+      "thinking": null,
+      "context": "continue-root",
+      "command": null,
+      "continuity": {
+        "outcome": "continue-root",
+        "reason": "authorized-scope-complete",
+        "evidence": [
+          "batch:8e52484ba2d7c2a41b123e27eae31d2fb2923969e4398f96867da4f6c8f52d13",
+          "loaded-inputs:reusable",
+          "cold-start-cost:0",
+          "lifecycle:scope-complete",
+          "checkpoint:artifacts/P08.7-execution/completion.md"
+        ],
+        "runnable": true,
+        "schema_version": "session-continuity-decision/v1"
+      }
+    },
+    "continuity": {
+      "outcome": "continue-root",
+      "reason": "authorized-scope-complete",
+      "evidence": [
+        "batch:8e52484ba2d7c2a41b123e27eae31d2fb2923969e4398f96867da4f6c8f52d13",
+        "loaded-inputs:reusable",
+        "cold-start-cost:0",
+        "lifecycle:scope-complete",
+        "checkpoint:artifacts/P08.7-execution/completion.md"
+      ],
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "rationale": {
+      "remaining": "P08.8 → P08.9 → close: task:plan-close 2026.09.27-№1-CHATOM-RC1 P08. P08.8 не авторизован текущим запросом; Next — рекомендация.",
+      "open_risks": "Тяжёлое независимое ревью отложено владельцем. SQLite проверяет структуру и rollback; полная доказательная проверка doctor выполнена на отдельном PostgreSQL. Остальные PostgreSQL/MySQL-gated проверки общей матрицы в этом запуске пропущены явно. Для P08.8 есть публичные Contracts-фабрики и готовый JS renderNode; любые новые барьеры SPI относятся к D-P08-X следующего item."
+    },
+    "commit_sha": "356accea66832529e9a76a74f541b174994fab4f",
+    "journal": {
+      "line": 18,
+      "sha256": "sha256:55784a298e3e58623d62a821f0f4ad7fba2559933a003b48001cf77778b7dac6",
+      "run_id": "d5377c6da2f6441d2e2dcfd7d5edbcbeffb69c5b4f128a5227834d64fd46ba2a",
+      "result": "closed-green",
+      "command": "plan-run",
+      "batch_receipt": {
+        "batch_id": "B08-F",
+        "completed_prefix": [
+          "P08.6",
+          "P08.7"
+        ],
+        "handoff_digest": "cee829b08fa67bc6eccdaeb18c8247ee2f081d42ff98d5a477ffa57ab9ccc2c8",
+        "invocation_digest": "8e52484ba2d7c2a41b123e27eae31d2fb2923969e4398f96867da4f6c8f52d13",
+        "membership": [
+          "P08.6",
+          "P08.7"
+        ],
+        "routing_digest": "12a3b50dc00b24fa25314d94aad2d5c57830a1e42003a884887ed94ed14b78a9",
+        "schema_version": "batch-receipt/v1",
+        "spec_digest": "86a27582094485c58952fc6c0aabd2b3495dcdd3fa91ca5bb07293aa4ea775ae",
+        "stop_disposition": "continue"
+      }
+    },
+    "adapter_attestation": {
+      "package": "task",
+      "version": "0.27.0",
+      "command_id": "task:plan-run",
+      "canonical_command_sha256": "sha256:29f62c38acf16cc8167730ba7fec4c70acbd1e7c8434c918084eeaf28c23a20f"
+    },
+    "digests": {
+      "plan": "sha256:12a3b50dc00b24fa25314d94aad2d5c57830a1e42003a884887ed94ed14b78a9",
+      "handoff": "sha256:c91f70f5cadb2aefa52b8ea4c7211c8a2e54b2a136ebd6e2d1c42a03b5710f6d",
+      "state": "sha256:f52c92b16040c7f8df1b1ce44e9025a6d77caf89d334280118114b5b5249b2b3",
+      "closure": null
+    }
+  },
+  "metrics": {
+    "operation": "finalize",
+    "wall_ms": 1179,
+    "payload_bytes": 5233
+  }
+}

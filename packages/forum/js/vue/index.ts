@@ -74,3 +74,10 @@ export { default as ForumTopicView } from "./ForumTopicView.vue";
 export { default as ForumPostCard } from "./ForumPostCard.vue";
 export { default as ForumTopicComposer } from "./ForumTopicComposer.vue";
 export { default as ForumSearch } from "./ForumSearch.vue";
+
+import type { Component } from "vue";
+import type { ChatomPlugin } from "@axiomasoft/chatom";
+
+export function forum(): ChatomPlugin<Component> {
+  return { id: "chatom.forum", nodes: [], renderers: {} };
+}

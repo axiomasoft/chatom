@@ -6,6 +6,7 @@
          beStrictAboutOutputDuringTests="true" cacheDirectory=".phpunit.cache">
     <testsuites>
         <testsuite name="Feature"><directory>tests/Feature</directory></testsuite>
+        <testsuite name="Contract"><directory>tests/Contract</directory></testsuite>
     </testsuites>
     <source><include><directory>src</directory></include></source>
     <php>

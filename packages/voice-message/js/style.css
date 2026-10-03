@@ -1,0 +1,105 @@
+
+.chatom-voice-message {
+  display: flex;
+  align-items: center;
+  gap: var(--chatom-spacing-2, 0.5rem);
+  padding: var(--chatom-spacing-2, 0.5rem) var(--chatom-spacing-3, 0.75rem);
+  border: 1px solid var(--chatom-color-border, #ccc);
+  border-radius: var(--chatom-radius-pill, 999px);
+  background: var(--chatom-color-surface, #fff);
+  color: var(--chatom-color-text, #111);
+  max-inline-size: 22rem;
+}
+
+.chatom-voice-message--inert {
+  border-radius: var(--chatom-radius-md, 8px);
+  color: var(--chatom-color-text-muted, #666);
+  font-size: var(--chatom-font-size-sm, 0.875rem);
+  margin: 0;
+}
+
+.chatom-voice-message__play {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border: none;
+  border-radius: 50%;
+  background: var(--chatom-color-primary, #2563eb);
+  color: var(--chatom-color-on-primary, #fff);
+  font-size: var(--chatom-font-size-sm, 0.875rem);
+  cursor: pointer;
+}
+
+.chatom-voice-message__play:focus-visible,
+.chatom-voice-message__speed:focus-visible,
+.chatom-voice-message__waveform:focus-visible {
+  outline: 2px solid var(--chatom-color-primary, #2563eb);
+  outline-offset: 2px;
+}
+
+.chatom-voice-message__body {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.chatom-voice-message__waveform {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  block-size: 2rem;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.chatom-voice-message__bar {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-inline-size: 2px;
+  border-radius: var(--chatom-radius-pill, 999px);
+  background: var(--chatom-color-border, #ccc);
+}
+
+.chatom-voice-message__waveform--placeholder .chatom-voice-message__bar {
+  opacity: 0.6;
+}
+
+.chatom-voice-message__progress {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 0;
+  background: var(--chatom-color-primary, #2563eb);
+  opacity: 0.18;
+  pointer-events: none;
+  transition: width 0.1s linear;
+}
+
+.chatom-voice-message__duration {
+  flex: none;
+  color: var(--chatom-color-text-muted, #666);
+  font-size: var(--chatom-font-size-xs, 0.75rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chatom-voice-message__speed {
+  flex: none;
+  padding: var(--chatom-spacing-1, 0.25rem) var(--chatom-spacing-2, 0.5rem);
+  border: 1px solid var(--chatom-color-border, #ccc);
+  border-radius: var(--chatom-radius-sm, 4px);
+  background: var(--chatom-color-surface, #fff);
+  color: var(--chatom-color-text-muted, #666);
+  font: inherit;
+  font-size: var(--chatom-font-size-xs, 0.75rem);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.chatom-voice-message__speed:hover {
+  background: var(--chatom-color-surface-hover, #f3f4f6);
+}

@@ -1,0 +1,61 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render } from "@testing-library/react";
+import type { ChatomNode, MessageDocument } from "@axiomasoft/chatom";
+import { type NodeProps, ChatomContent, ChatomProvider, MessageItem } from "../index.js";
+import { serverMessage } from "./helpers.js";
+
+afterEach(cleanup);
+const doc = (content: ChatomNode[]): MessageDocument => ({ schemaVersion: 1, type: "doc", content });
+describe("ChatomContent", () => {
+  it("walks basic nodes with escaped text, marks, mentions and safe links", () => {
+    const onMentionClick = vi.fn();
+    const document = doc([{ type: "paragraph", content: [
+      { type: "text", text: "<script>x</script>", marks: [{ type: "bold" }, { type: "italic" }, { type: "code" }] },
+      { type: "mention", attrs: { userId: "42", label: "@Ada" } },
+      { type: "emoji", attrs: { emoji: "😀" } },
+      { type: "link", attrs: { href: " https://example.test " }, content: [{ type: "text", text: "safe" }] },
+      { type: "link", attrs: { href: "javascript:alert(1)" }, content: [{ type: "text", text: "unsafe" }] },
+    ] }]);
+    const view = render(<ChatomContent document={document} onMentionClick={onMentionClick} />);
+    expect(view.container.querySelector("script")).toBeNull();
+    expect(view.container.querySelector(".chatom-text--bold.chatom-text--italic.chatom-text--code")?.textContent).toBe("<script>x</script>");
+    expect(view.container.querySelectorAll("a")).toHaveLength(1);
+    expect(view.container.querySelector("a")?.getAttribute("href")).toBe("https://example.test");
+    expect(view.container.querySelector(".chatom-link--unsafe")?.textContent).toBe("unsafe");
+    fireEvent.click(view.getByText("@Ada"));
+    expect(onMentionClick).toHaveBeenCalledWith("42");
+  });
+  it("renders link cards, unknown nodes and readable unknown containers", () => {
+    const view = render(<ChatomContent document={doc([
+      { type: "extension", attrs: { ext: "chatom.link-card", instanceId: "card", version: 1, data: { url: "https://example.test", title: "card" }, fallbackText: "preview" } },
+      { type: "extension", attrs: { ext: "acme.future", instanceId: "future", version: 1, data: {}, fallbackText: "future" } },
+      { type: "future-container", content: [{ type: "text", text: "readable" }] },
+    ])} />);
+    expect(view.container.querySelector(".chatom-link-card__title")?.textContent).toBe("card");
+    expect(view.container.querySelector(".chatom-extension--fallback")?.textContent).toBe("future");
+    expect(view.container.querySelector('[data-node-type="future-container"]')?.textContent).toBe("readable");
+  });
+  it("merges resolved state and forwards message context to a plugin", () => {
+    const renderer = vi.fn((_props: NodeProps) => <span>plugin</span>);
+    const node: ChatomNode = { type: "extension", attrs: { ext: "acme.badge", instanceId: "badge", version: 1, data: { kept: 1, changed: 1 }, fallbackText: "badge" } };
+    render(<ChatomProvider plugins={[{ id: "acme.badge", renderers: { "acme.badge": renderer } }]}><ChatomContent document={doc([node])} channelId="c" messageId="m" nodes={[{ type: "acme.badge", version: 1, instanceId: "badge", data: { changed: 2 }, fallbackText: null }]} /></ChatomProvider>);
+    expect(renderer.mock.calls[0]?.[0]).toMatchObject({ state: { kept: 1, changed: 2 }, channelId: "c", messageId: "m", instanceId: "badge" });
+  });
+  it("caps recursive documents", () => {
+    let node: ChatomNode = { type: "text", text: "too deep" };
+    for (let i = 0; i < 500; i++) node = { type: "future-container", content: [node] };
+    const view = render(<ChatomContent document={doc([node])} />);
+    expect(view.container.textContent).not.toContain("too deep");
+    expect(view.container.textContent).toContain("[future-container]");
+  });
+  it("MessageItem renders documents and preserves deleted/legacy bodies", () => {
+    const message = serverMessage({ id: "m", body: "legacy", content: doc([{ type: "text", text: "document" }]) });
+    const view = render(<MessageItem message={message} />);
+    expect(view.container.textContent).toContain("document");
+    view.rerender(<MessageItem message={{ ...message, content: null }} />);
+    expect(view.container.textContent).toContain("legacy");
+    view.rerender(<MessageItem message={{ ...message, type: "deleted" }} />);
+    expect(view.container.textContent).toContain("Message deleted");
+    expect(view.container.textContent).not.toContain("document");
+  });
+});

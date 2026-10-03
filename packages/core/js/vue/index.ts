@@ -111,7 +111,6 @@ export {
   // default extension renderers + the default map (override via provideExtensions)
   DEFAULT_EXTENSIONS,
   LinkCardRenderer,
-  ImageRenderer,
 } from "./content/index.js";
 
 // -- widget (U4c) — embeddable launcher + popup/drawer/page shells (plan §5) --
@@ -137,3 +136,5 @@ export {
   type UseThemeOptions,
   ChatomThemeProvider,
 } from "./theme/index.js";
+
+export { createChatom, registerNodeRenderer, RendererRegistry, ChatomRegistryError, type CreateChatomOptions } from "./plugins.js";

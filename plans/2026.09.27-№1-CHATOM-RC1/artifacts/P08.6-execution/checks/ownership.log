@@ -1,0 +1,16 @@
+
+   PASS  Tests\Arch\OwnershipGateTest
+  ✓ negative control: undeclared-command                                 0.41s
+  ✓ AST scan detects named command attributes, config keys and publish…  0.10s
+  ✓ missing ownership declarations fail closed                           0.10s
+  ✓ surface globs cannot overlap a foreign exact declaration             0.10s
+  ✓ negative control: npm names are owned by their actual package direc… 0.10s
+  ✓ negative control: dynamic declarations remain unresolved             0.10s
+  ✓ ownership gate: live surfaces have strict ownership                  0.84s
+  ✓ negative control: foreign-namespace                                  0.09s
+  ✓ namespace ownership uses the longest prefix and exact class declara… 0.10s
+  ✓ negative control: double-table                                       0.09s
+
+  Tests:    10 passed (75 assertions)
+  Duration: 2.21s
+  Random Order Seed: 1791023531

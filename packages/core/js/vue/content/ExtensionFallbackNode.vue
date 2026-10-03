@@ -32,7 +32,7 @@ const ext = computed(() => {
 </script>
 
 <template>
-  <span class="chatom-extension chatom-extension--fallback" :data-ext="ext">{{
+  <span class="chatom-extension chatom-extension--fallback" :data-ext="ext" data-node-type="extension">{{
     fallbackText
   }}</span>
 </template>

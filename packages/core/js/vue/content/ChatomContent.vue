@@ -9,7 +9,7 @@
  *
  * Resolution is deterministic and never blanks/throws:
  *   1. an `extension` node prefers a per-slug renderer registered under
- *      `attrs.ext` (e.g. `chatom.link-card`/`chatom.image`, Slice 5) — the
+ *      `attrs.ext` (e.g. `chatom.link-card`, Slice 5) — the
  *      built-in `DEFAULT_EXTENSIONS` under any consumer `provideExtensions`;
  *   2. the renderer registered for the node's `type` (`text`/`paragraph`/…);
  *   3. the base `extension` renderer (`ExtensionFallbackNode`, renders
@@ -71,7 +71,7 @@ const props = defineProps<{
   nodes?: readonly MessageExtension[] | null | undefined;
   /**
    * The message's `attachments[]`, threaded to extension renderers that reference
-   * an attachment (e.g. `chatom.image` via `attachmentIndex`).
+   * an attachment via `attachmentIndex`.
    */
   attachments?: readonly Attachment[] | null | undefined;
   /**
@@ -156,13 +156,17 @@ function renderChildren(node: ChatomNode, depth: number): VNode[] {
 /** Resolve a node's renderer; an extension prefers its per-slug renderer. */
 function resolve(node: ChatomNode, reg: Readonly<NodeRegistry>): Component {
   if (node.type === "extension") {
+    const attrs = (node as ChatomExtensionNode).attrs;
+    if (props.nodes?.some((entry) => entry.instanceId === attrs?.instanceId && entry.status === "unknown")) {
+      return BASE_NODES.extension!;
+    }
     const ext = (node as ChatomExtensionNode).attrs?.ext;
-    const slugRenderer = ext ? reg[ext] : undefined;
+    const slugRenderer = ext && Object.hasOwn(reg, ext) ? reg[ext] : undefined;
     if (slugRenderer) {
       return slugRenderer;
     }
   }
-  return reg[node.type] ?? reg.unknownNode ?? UnknownNode;
+  return (Object.hasOwn(reg, node.type) ? reg[node.type] : undefined) ?? reg.unknownNode ?? UnknownNode;
 }
 
 /**
@@ -239,6 +243,10 @@ function renderNode(node: ChatomNode, key: number | string, depth: number): VNod
       // props ONLY to extension renderers (not base nodes) to keep their props
       // clean. The base ExtensionFallbackNode simply ignores the extra props.
       const attrs = (node as ChatomExtensionNode).attrs;
+      const resolved = props.nodes?.find((entry) => entry.instanceId === attrs?.instanceId);
+      const renderedNode = resolved?.status === "unknown"
+        ? { ...node, attrs: { ...attrs, fallbackText: resolved.fallbackText ?? attrs?.fallbackText } }
+        : node;
       const state = resolveExtensionData(
         attrs?.instanceId,
         attrs?.data,
@@ -246,7 +254,7 @@ function renderNode(node: ChatomNode, key: number | string, depth: number): VNod
       );
       return h(component, {
         key,
-        node,
+        node: renderedNode,
         state,
         attachments: attachments.value,
         channelId: messageContext.value.channelId,

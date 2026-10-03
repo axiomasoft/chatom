@@ -84,6 +84,8 @@
             "name": "@axiomasoft/chatom-poll",
             "exports": [
                 "./package.json",
+                "./react",
+                "./react/style.css",
                 "./vue",
                 "./vue/style.css"
             ],
@@ -93,6 +95,8 @@
             "name": "@axiomasoft/chatom-voice-message",
             "exports": [
                 "./package.json",
+                "./react",
+                "./react/style.css",
                 "./vue",
                 "./vue/style.css"
             ],

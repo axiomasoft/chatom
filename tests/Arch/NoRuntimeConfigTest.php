@@ -89,6 +89,8 @@ function noRuntimeConfigViolations(string $root, array $allowed): array
 }
 
 const NO_RUNTIME_CONFIG_ALLOWED = [
+    'packages/testkit/src/Contracts/PluginContractTestCase.php', // snapshots and reloads the test repository for config:cache
+
     'packages/core/src/Configuration/Internal/Services/DefinitionsLoader.php', // the single raw-config reader
     'packages/core/src/Configuration/Testing/ChatomConfig.php',                  // test-time writes
 ];

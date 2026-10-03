@@ -40,7 +40,7 @@ final readonly class NodeActionReceipts implements ReceiptStrategy
         $input = $context->command();
         assert($input instanceof NodeActionInput);
 
-        return new ReceiptCompletion(outcome: $context->changed() ? ReceiptCode::Created : ReceiptCode::Unchanged, resourceType: 'extension_instance', resourceId: $input->instanceId, deliveryIntentId: $context->changed() ? 'extension.updated:'.$input->messageId.':'.$input->instanceId.':'.$input->idempotencyKey : null);
+        return new ReceiptCompletion(outcome: $context->changed() ? ReceiptCode::Created : ReceiptCode::Unchanged, resourceType: 'extension_instance', resourceId: $input->instanceId, deliveryIntentId: $context->changed() ? 'extension.updated:'.$context->operationId() : null);
     }
 
     public function replay(OperationContext $context, ReceiptResult $result): void

@@ -1,0 +1,331 @@
+v24.12.0
+12.6.0
+Scope: all 8 workspace projects
+✓ Lockfile passes supply-chain policies (verified 15m ago)
+Lockfile is up to date, resolution step is skipped
+Done in 15ms using pnpm v12.6.0
+packages/core build$ pnpm run build:core && pnpm run build:vue && pnpm run build:react && pnpm run build:widget && pnpm run build:types && node ../../scripts/finalize-js-types.mjs
+packages/core build: $ vite build -c js/core/vite.config.ts
+packages/core build: vite v5.4.21 building for production...
+packages/core build: transforming...
+packages/core build: ✓ 11 modules transformed.
+packages/core build: rendering chunks...
+packages/core build: computing gzip size...
+packages/core build: dist/core/index.js  63.36 kB │ gzip: 15.44 kB │ map: 195.70 kB
+packages/core build: ✓ built in 205ms
+packages/core build: $ vite build -c js/vue/vite.config.ts
+packages/core build: vite v5.4.21 building for production...
+packages/core build: transforming...
+packages/core build: ✓ 91 modules transformed.
+packages/core build: rendering chunks...
+packages/core build: computing gzip size...
+packages/core build: dist/vue/index.js  69.28 kB │ gzip: 17.12 kB │ map: 236.40 kB
+packages/core build: ✓ built in 794ms
+packages/core build: $ vite build -c js/react/vite.config.ts
+packages/core build: vite v5.4.21 building for production...
+packages/core build: transforming...
+packages/core build: ✓ 26 modules transformed.
+packages/core build: rendering chunks...
+packages/core build: computing gzip size...
+packages/core build: dist/react/index.js  24.76 kB │ gzip: 6.76 kB │ map: 99.90 kB
+packages/core build: ✓ built in 133ms
+packages/core build: $ vite build -c js/widget/vite.config.ts
+packages/core build: vite v5.4.21 building for production...
+packages/core build: transforming...
+packages/core build: ✓ 116 modules transformed.
+packages/core build: rendering chunks...
+packages/core build: computing gzip size...
+packages/core build: dist/widget/chatom-widget.js  202.42 kB │ gzip: 60.54 kB │ map: 1,016.59 kB
+packages/core build: dist/widget/chatom-widget.mjs  301.80 kB │ gzip: 77.45 kB │ map: 1,042.51 kB
+packages/core build: ✓ built in 1.49s
+packages/core build: $ vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json
+packages/core build: Done
+packages/poll build$ vite build -c js/vue/vite.config.ts && vite build -c js/react/vite.config.ts && vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json && node ../../scripts/finalize-js-types.mjs
+packages/attachments build$ vite build -c js/vue/vite.config.ts && vite build -c js/react/vite.config.ts && vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json && node ../../scripts/finalize-js-types.mjs
+packages/voice-message build$ vite build -c js/vue/vite.config.ts && vite build -c js/react/vite.config.ts && vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json && node ../../scripts/finalize-js-types.mjs
+packages/voice-message build: vite v5.4.21 building for production...
+packages/poll build: vite v5.4.21 building for production...
+packages/attachments build: vite v5.4.21 building for production...
+packages/voice-message build: transforming...
+packages/poll build: transforming...
+packages/attachments build: transforming...
+packages/attachments build: "createCommentVNode" is imported from external module "vue" but never used in "js/vue/ImageRenderer.vue?vue&type=script&setup=true&lang.ts".
+packages/attachments build: ✓ 4 modules transformed.
+packages/attachments build: rendering chunks...
+packages/attachments build: computing gzip size...
+packages/attachments build: dist/vue/style.css  0.37 kB │ gzip: 0.23 kB
+packages/attachments build: dist/vue/index.js   2.23 kB │ gzip: 0.93 kB │ map: 6.80 kB
+packages/attachments build: ✓ built in 191ms
+packages/poll build: ✓ 4 modules transformed.
+packages/poll build: rendering chunks...
+packages/poll build: computing gzip size...
+packages/poll build: dist/vue/style.css  2.67 kB │ gzip: 0.80 kB
+packages/poll build: dist/vue/index.js   6.19 kB │ gzip: 2.16 kB │ map: 19.59 kB
+packages/poll build: ✓ built in 214ms
+packages/voice-message build: "createCommentVNode" is imported from external module "vue" but never used in "js/vue/VoiceMessageRenderer.vue?vue&type=script&setup=true&lang.ts".
+packages/voice-message build: ✓ 4 modules transformed.
+packages/voice-message build: rendering chunks...
+packages/voice-message build: computing gzip size...
+packages/voice-message build: dist/vue/style.css  2.39 kB │ gzip: 0.68 kB
+packages/voice-message build: dist/vue/index.js   7.65 kB │ gzip: 2.44 kB │ map: 22.38 kB
+packages/voice-message build: ✓ built in 238ms
+packages/attachments build: vite v5.4.21 building for production...
+packages/poll build: vite v5.4.21 building for production...
+packages/attachments build: transforming...
+packages/voice-message build: vite v5.4.21 building for production...
+packages/poll build: transforming...
+packages/attachments build: ✓ 3 modules transformed.
+packages/attachments build: rendering chunks...
+packages/voice-message build: transforming...
+packages/attachments build: computing gzip size...
+packages/attachments build: dist/react/style.css  0.37 kB │ gzip: 0.23 kB
+packages/attachments build: dist/react/index.js   1.26 kB │ gzip: 0.63 kB │ map: 2.67 kB
+packages/attachments build: ✓ built in 45ms
+packages/poll build: ✓ 3 modules transformed.
+packages/poll build: rendering chunks...
+packages/poll build: computing gzip size...
+packages/poll build: dist/react/style.css  2.67 kB │ gzip: 0.80 kB
+packages/poll build: dist/react/index.js   3.03 kB │ gzip: 1.25 kB │ map: 7.04 kB
+packages/poll build: ✓ built in 62ms
+packages/voice-message build: ✓ 3 modules transformed.
+packages/voice-message build: rendering chunks...
+packages/voice-message build: computing gzip size...
+packages/voice-message build: dist/react/style.css  2.39 kB │ gzip: 0.68 kB
+packages/voice-message build: dist/react/index.js   4.03 kB │ gzip: 1.59 kB │ map: 8.66 kB
+packages/voice-message build: ✓ built in 71ms
+packages/attachments build: Done
+packages/poll build: Done
+packages/forum build$ vite build -c js/core/vite.config.ts && vite build -c js/vue/vite.config.ts && vue-tsc -p js/tsconfig.build.json && node ../../scripts/finalize-js-types.mjs
+packages/voice-message build: Done
+packages/forum build: vite v5.4.21 building for production...
+packages/forum build: transforming...
+packages/forum build: ✓ 2 modules transformed.
+packages/forum build: rendering chunks...
+packages/forum build: computing gzip size...
+packages/forum build: dist/core/index.js  9.36 kB │ gzip: 2.52 kB │ map: 24.10 kB
+packages/forum build: ✓ built in 38ms
+packages/forum build: vite v5.4.21 building for production...
+packages/forum build: transforming...
+packages/forum build: ✓ 28 modules transformed.
+packages/forum build: rendering chunks...
+packages/forum build: computing gzip size...
+packages/forum build: dist/vue/style.css  11.15 kB │ gzip: 1.44 kB
+packages/forum build: dist/vue/index.js   28.44 kB │ gzip: 6.84 kB │ map: 93.16 kB
+packages/forum build: ✓ built in 257ms
+packages/forum build: Done
+apps/playground build$ vue-tsc --noEmit && vite build
+packages/testkit build$ vite build && tsc -p tsconfig.build.json
+packages/testkit build: vite v5.4.21 building for production...
+packages/testkit build: transforming...
+packages/testkit build: ✓ 1 modules transformed.
+packages/testkit build: rendering chunks...
+packages/testkit build: computing gzip size...
+packages/testkit build: dist/index.js  2.84 kB │ gzip: 1.27 kB │ map: 8.37 kB
+packages/testkit build: ✓ built in 36ms
+packages/testkit build: Done
+apps/playground build: vite v5.4.21 building for production...
+apps/playground build: transforming...
+apps/playground build: ✓ 43 modules transformed.
+apps/playground build: rendering chunks...
+apps/playground build: computing gzip size...
+apps/playground build: dist/index.html                   0.42 kB │ gzip:  0.29 kB
+apps/playground build: dist/assets/index-f2ftBsd0.css   55.39 kB │ gzip:  7.46 kB
+apps/playground build: dist/assets/index-Cgx23q6u.js   230.63 kB │ gzip: 74.82 kB
+apps/playground build: ✓ built in 701ms
+apps/playground build: Done
+$ pnpm -r typecheck
+packages/core typecheck$ vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit
+packages/core typecheck: Done
+packages/attachments typecheck$ vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit
+packages/poll typecheck$ vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit
+packages/voice-message typecheck$ vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit
+packages/attachments typecheck: Done
+packages/voice-message typecheck: Done
+packages/poll typecheck: Done
+packages/forum typecheck$ vue-tsc -p js/tsconfig.json --noEmit
+packages/forum typecheck: Done
+packages/testkit typecheck$ tsc -p tsconfig.json --noEmit
+apps/playground typecheck$ vue-tsc --noEmit
+packages/testkit typecheck: Done
+apps/playground typecheck: Done
+$ pnpm -r test
+Scope: 7 of 8 workspace projects
+packages/core test$ vitest run -c js/core/vitest.config.ts && vitest run -c js/vue/vitest.config.ts && vitest run -c js/react/vitest.config.ts && vitest run -c js/widget/vitest.config.ts
+packages/core test:
+packages/core test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+packages/core test:
+packages/core test:  ✓ js/core/__tests__/clientSurface.test.ts (1 test) 1ms
+packages/core test:  ✓ js/core/__tests__/contractFixtures.test.ts (6 tests) 3ms
+packages/core test:  ✓ js/core/__tests__/store.test.ts (19 tests) 5ms
+packages/core test:  ✓ js/core/__tests__/realtime.test.ts (16 tests) 9ms
+packages/core test:  ✓ js/core/__tests__/optimistic.test.ts (7 tests) 7ms
+packages/core test:  ✓ js/core/__tests__/extensionActions.test.ts (9 tests) 8ms
+packages/core test:  ✓ js/core/__tests__/chat.test.ts (9 tests) 14ms
+packages/core test:  ✓ js/core/__tests__/client.test.ts (23 tests) 11ms
+packages/core test:
+packages/core test:  Test Files  8 passed (8)
+packages/core test:       Tests  90 passed (90)
+packages/core test:    Start at  14:14:07
+packages/core test:    Duration  299ms (transform 288ms, setup 0ms, collect 644ms, tests 57ms, environment 1ms, prepare 529ms)
+packages/core test:
+packages/core test:
+packages/core test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+packages/core test:
+packages/core test:  ✓ js/vue/__tests__/reactivity.test.ts (3 tests) 2ms
+packages/core test:  ✓ js/vue/__tests__/nodes.test.ts (15 tests) 27ms
+packages/core test: stderr | js/vue/__tests__/composables.test.ts > useChatom > throws a clear error when no chat is provided
+packages/core test: [Vue warn]: Component is missing template or render function:  { setup: [Function: setup], components: {} }
+packages/core test:   at <Anonymous ref="VTU_COMPONENT" >
+packages/core test:   at <VTUROOT>
+packages/core test:
+packages/core test:  ✓ js/vue/__tests__/extensionAction.test.ts (3 tests) 17ms
+packages/core test:  ✓ js/vue/__tests__/composables.test.ts (4 tests) 16ms
+packages/core test:  ✓ js/vue/__tests__/messageContext.test.ts (7 tests) 23ms
+packages/core test:  ✓ js/vue/__tests__/content.test.ts (26 tests) 79ms
+packages/core test:  ✓ js/vue/__tests__/components.test.ts (5 tests) 52ms
+packages/core test:  ✓ js/vue/__tests__/u4b.test.ts (17 tests) 79ms
+packages/core test:  ✓ js/vue/__tests__/plugins.test.ts (5 tests) 28ms
+packages/core test:  ✓ js/vue/__tests__/widget.test.ts (8 tests) 78ms
+packages/core test:
+packages/core test:  Test Files  10 passed (10)
+packages/core test:       Tests  93 passed (93)
+packages/core test:    Start at  14:14:08
+packages/core test:    Duration  877ms (transform 854ms, setup 0ms, collect 3.63s, tests 401ms, environment 1.32s, prepare 648ms)
+packages/core test:
+packages/core test:
+packages/core test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+packages/core test:
+packages/core test:  ✓ js/react/__tests__/plugins.test.tsx (4 tests) 17ms
+packages/core test:  ✓ js/react/__tests__/ChatomContent.test.tsx (5 tests) 33ms
+packages/core test:  ✓ js/react/__tests__/react.test.tsx (10 tests) 114ms
+packages/core test:
+packages/core test:  Test Files  3 passed (3)
+packages/core test:       Tests  19 passed (19)
+packages/core test:    Start at  14:14:09
+packages/core test:    Duration  566ms (transform 172ms, setup 0ms, collect 506ms, tests 163ms, environment 277ms, prepare 203ms)
+packages/core test:
+packages/core test:
+packages/core test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+packages/core test:
+packages/core test:  ✓ js/widget/__tests__/element.test.ts (10 tests) 28ms
+packages/core test:
+packages/core test:  Test Files  1 passed (1)
+packages/core test:       Tests  10 passed (10)
+packages/core test:    Start at  14:14:10
+packages/core test:    Duration  806ms (transform 435ms, setup 0ms, collect 520ms, tests 28ms, environment 81ms, prepare 54ms)
+packages/core test:
+packages/core test: Done
+packages/poll test$ vitest run -c js/vue/vitest.config.ts && vitest run -c js/react/vitest.config.ts
+packages/attachments test$ vitest run -c js/vue/vitest.config.ts && vitest run -c js/react/vitest.config.ts
+packages/voice-message test$ vitest run -c js/vue/vitest.config.ts && vitest run -c js/react/vitest.config.ts
+packages/attachments test:
+packages/attachments test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/attachments
+packages/attachments test:
+packages/voice-message test:
+packages/voice-message test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/voice-message
+packages/voice-message test:
+packages/poll test:
+packages/poll test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/poll
+packages/poll test:
+packages/voice-message test:  ✓ js/vue/__tests__/plugins.test.ts (1 test) 1ms
+packages/voice-message test:  ✓ js/vue/__tests__/VoiceMessageRenderer.test.ts (11 tests) 30ms
+packages/voice-message test:
+packages/voice-message test:  Test Files  2 passed (2)
+packages/voice-message test:       Tests  12 passed (12)
+packages/voice-message test:    Start at  14:14:11
+packages/voice-message test:    Duration  806ms (transform 199ms, setup 0ms, collect 407ms, tests 31ms, environment 288ms, prepare 240ms)
+packages/voice-message test:
+packages/attachments test:  ✓ js/vue/__tests__/plugins.test.ts (1 test) 1ms
+packages/poll test:  ✓ js/vue/__tests__/plugins.test.ts (1 test) 2ms
+packages/attachments test:  ✓ js/vue/__tests__/ImageRenderer.test.ts (5 tests) 14ms
+packages/attachments test:
+packages/attachments test:  Test Files  2 passed (2)
+packages/attachments test:       Tests  6 passed (6)
+packages/attachments test:    Start at  14:14:11
+packages/attachments test:    Duration  878ms (transform 456ms, setup 0ms, collect 561ms, tests 16ms, environment 264ms, prepare 309ms)
+packages/attachments test:
+packages/poll test:  ✓ js/vue/__tests__/PollRenderer.test.ts (10 tests) 51ms
+packages/poll test:
+packages/poll test:  Test Files  2 passed (2)
+packages/poll test:       Tests  11 passed (11)
+packages/poll test:    Start at  14:14:11
+packages/poll test:    Duration  905ms (transform 309ms, setup 0ms, collect 601ms, tests 53ms, environment 194ms, prepare 245ms)
+packages/poll test:
+packages/voice-message test:
+packages/voice-message test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/voice-message
+packages/voice-message test:
+packages/attachments test:
+packages/attachments test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/attachments
+packages/attachments test:
+packages/poll test:
+packages/poll test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/poll
+packages/poll test:
+packages/attachments test:  ✓ js/react/__tests__/ImageRenderer.test.tsx (1 test) 10ms
+packages/voice-message test:  ✓ js/react/__tests__/plugins.test.tsx (1 test) 10ms
+packages/poll test:  ✓ js/react/__tests__/plugins.test.tsx (1 test) 19ms
+packages/voice-message test:  ✓ js/react/__tests__/VoiceMessageRenderer.test.tsx (2 tests) 39ms
+packages/voice-message test:
+packages/voice-message test:  Test Files  2 passed (2)
+packages/voice-message test:       Tests  3 passed (3)
+packages/voice-message test:    Start at  14:14:12
+packages/voice-message test:    Duration  702ms (transform 144ms, setup 0ms, collect 275ms, tests 49ms, environment 610ms, prepare 196ms)
+packages/voice-message test:
+packages/poll test:  ✓ js/react/__tests__/PollRenderer.test.tsx (2 tests) 39ms
+packages/attachments test:  ✓ js/react/__tests__/plugins.test.tsx (1 test) 11ms
+packages/attachments test:
+packages/attachments test:  Test Files  2 passed (2)
+packages/attachments test:       Tests  2 passed (2)
+packages/attachments test:    Start at  14:14:12
+packages/attachments test:    Duration  658ms (transform 88ms, setup 0ms, collect 202ms, tests 21ms, environment 291ms, prepare 207ms)
+packages/attachments test:
+packages/poll test:
+packages/poll test:  Test Files  2 passed (2)
+packages/poll test:       Tests  3 passed (3)
+packages/poll test:    Start at  14:14:12
+packages/poll test:    Duration  592ms (transform 84ms, setup 0ms, collect 220ms, tests 58ms, environment 228ms, prepare 163ms)
+packages/poll test:
+packages/voice-message test: Done
+packages/attachments test: Done
+packages/poll test: Done
+packages/forum test$ vitest run -c js/vitest.config.ts
+packages/forum test:
+packages/forum test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/forum
+packages/forum test:
+packages/forum test:  ✓ js/core/__tests__/client.test.ts (32 tests) 8ms
+packages/forum test:  ✓ js/vue/__tests__/plugins.test.ts (1 test) 1ms
+packages/forum test: stderr | js/vue/__tests__/composables.test.ts > useCreateTopic + useForumTaxonomy > loads categories and tags
+packages/forum test: [Vue warn]: onMounted is called when there is no active component instance to be associated with. Lifecycle injection APIs can only be used during execution of setup(). If you are using async setup(), make sure to register lifecycle hooks before the first await statement.
+packages/forum test:
+packages/forum test:  ✓ js/vue/__tests__/composables.test.ts (10 tests) 21ms
+packages/forum test:  ✓ js/vue/__tests__/components.test.ts (7 tests) 55ms
+packages/forum test:
+packages/forum test:  Test Files  4 passed (4)
+packages/forum test:       Tests  50 passed (50)
+packages/forum test:    Start at  14:14:13
+packages/forum test:    Duration  646ms (transform 357ms, setup 0ms, collect 1.09s, tests 85ms, environment 393ms, prepare 239ms)
+packages/forum test:
+packages/forum test: Done
+packages/testkit test$ vitest run
+apps/playground test$ vitest run
+packages/testkit test:
+packages/testkit test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/testkit
+packages/testkit test:
+apps/playground test:
+apps/playground test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/apps/playground
+apps/playground test:
+packages/testkit test:  ✓ js/__tests__/contracts.test.ts (6 tests) 70ms
+packages/testkit test:
+packages/testkit test:  Test Files  1 passed (1)
+packages/testkit test:       Tests  6 passed (6)
+packages/testkit test:    Start at  14:14:13
+packages/testkit test:    Duration  696ms (transform 129ms, setup 0ms, collect 166ms, tests 70ms, environment 129ms, prepare 120ms)
+packages/testkit test:
+apps/playground test:  ✓ src/MapRenderer.test.ts (4 tests) 13ms
+apps/playground test:
+apps/playground test:  Test Files  1 passed (1)
+apps/playground test:       Tests  4 passed (4)
+apps/playground test:    Start at  14:14:13
+apps/playground test:    Duration  680ms (transform 172ms, setup 0ms, collect 210ms, tests 13ms, environment 89ms, prepare 96ms)
+apps/playground test:
+packages/testkit test: Done
+apps/playground test: Done

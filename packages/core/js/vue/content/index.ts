@@ -47,5 +47,4 @@ export {
 export {
   DEFAULT_EXTENSIONS,
   LinkCardRenderer,
-  ImageRenderer,
 } from "./extensionDefaults.js";

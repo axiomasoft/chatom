@@ -1,0 +1,136 @@
+preflight: own ephemeral container; host endpoint 127.0.0.1:32769; database chatom_p087_2651095_test; APP_ENV=testing; destructive opt-in=1; migrations supplied by contracts.
+
+attachments full PostgreSQL contract suite
+
+   PASS  Chatom\Attachments\Tests\Contract\AttachmentsPluginContractTest
+  ✓ schema two spaces up down doctor clean                               0.28s
+  ✓ config cache round trip                                              0.06s
+  ✓ plugin graph compiles                                                0.01s
+  ✓ namespace boundary                                                   0.01s
+
+   PASS  Chatom\Attachments\Tests\Contract\ImageNodeContractTest
+  ✓ invalid rejected                                                     0.02s
+  ✓ upgrade chain                                                        0.01s
+  ✓ round trip                                                           0.02s
+  ✓ unknown safe                                                         0.02s
+
+  Tests:    8 passed (47 assertions)
+  Duration: 0.48s
+  Random Order Seed: 1791025467
+
+
+voice-message full PostgreSQL contract suite
+
+   PASS  Chatom\VoiceMessage\Tests\Contract\VoiceMessageNodeContractTest
+  ✓ unknown safe                                                         0.06s
+  ✓ upgrade chain                                                        0.01s
+  ✓ round trip                                                           0.01s
+  ✓ invalid rejected                                                     0.01s
+
+   PASS  Chatom\VoiceMessage\Tests\Contract\VoiceMessagePluginContractTest
+  ✓ namespace boundary                                                   0.02s
+  ✓ config cache round trip                                              0.05s
+  ✓ plugin graph compiles                                                0.01s
+  ✓ schema two spaces up down doctor clean                               0.30s
+
+  Tests:    8 passed (49 assertions)
+  Duration: 0.53s
+  Random Order Seed: 1791025467
+
+
+poll full PostgreSQL contract suite
+
+   PASS  Chatom\Poll\Tests\Contract\PollProjectionContractTest
+  ✓ viewer projection hides foreign state                                0.14s
+
+   PASS  Chatom\Poll\Tests\Contract\PollHandlerContractTest
+  ✓ unauthorized writes nothing                                          0.05s
+  ✓ receipt points to a bounded unique outbox id                         0.07s
+  ✓ same action key replays                                              0.11s
+
+   PASS  Chatom\Poll\Tests\Contract\PollNodeContractTest
+  ✓ upgrade chain                                                        0.02s
+  ✓ unknown safe                                                         0.03s
+  ✓ invalid rejected                                                     0.04s
+  ✓ round trip                                                           0.02s
+
+   PASS  Chatom\Poll\Tests\Contract\PollPluginContractTest
+  ✓ schema two spaces up down doctor clean                               0.31s
+  ✓ plugin graph compiles                                                0.02s
+  ✓ namespace boundary                                                   0.02s
+  ✓ config cache round trip                                              0.05s
+
+  Tests:    12 passed (70 assertions)
+  Duration: 0.93s
+  Random Order Seed: 1791025468
+
+
+forum full PostgreSQL contract suite
+
+   PASS  Chatom\Forum\Tests\Contract\ForumPluginContractTest
+  ✓ namespace boundary                                                   0.23s
+  ✓ plugin graph compiles                                                0.15s
+  ✓ config cache round trip                                              0.18s
+  ✓ schema two spaces up down doctor clean                               0.66s
+
+   PASS  Chatom\Forum\Tests\Contract\CreateTopicOperationContractTest
+  ✓ unauthorized writes nothing                                          0.34s
+
+  Tests:    5 passed (67 assertions)
+  Duration: 1.61s
+  Random Order Seed: 1791025469
+
+
+webhooks full PostgreSQL contract suite
+
+   PASS  Chatom\Webhooks\Tests\Contract\WebhooksPluginContractTest
+  ✓ namespace boundary                                                   0.14s
+  ✓ config cache round trip                                              0.09s
+  ✓ schema two spaces up down doctor clean                               0.26s
+  ✓ plugin graph compiles                                                0.01s
+
+  Tests:    4 passed (37 assertions)
+  Duration: 0.57s
+  Random Order Seed: 1791025470
+
+
+broadcasting full PostgreSQL contract suite
+
+   PASS  Chatom\Broadcasting\Tests\Contract\BroadcastingPluginContractTest
+  ✓ namespace boundary                                                   0.11s
+  ✓ schema two spaces up down doctor clean                               0.25s
+  ✓ config cache round trip                                              0.09s
+  ✓ plugin graph compiles                                                0.01s
+
+  Tests:    4 passed (31 assertions)
+  Duration: 0.54s
+  Random Order Seed: 1791025471
+
+
+presence full PostgreSQL contract suite
+
+   PASS  Chatom\Presence\Tests\Contract\PresencePluginContractTest
+  ✓ config cache round trip                                              0.18s
+  ✓ namespace boundary                                                   0.01s
+  ✓ schema two spaces up down doctor clean                               0.26s
+  ✓ plugin graph compiles                                                0.01s
+
+  Tests:    4 passed (31 assertions)
+  Duration: 0.54s
+  Random Order Seed: 1791025472
+
+
+search full PostgreSQL contract suite
+
+   PASS  Chatom\Search\Tests\Contract\SearchPluginContractTest
+  ✓ config cache round trip                                              0.18s
+  ✓ namespace boundary                                                   0.01s
+  ✓ schema two spaces up down doctor clean                               0.22s
+  ✓ plugin graph compiles                                                0.01s
+
+  Tests:    4 passed (31 assertions)
+  Duration: 0.50s
+  Random Order Seed: 1791025472
+
+
+Own ephemeral container stopped and removed using its unique run label.

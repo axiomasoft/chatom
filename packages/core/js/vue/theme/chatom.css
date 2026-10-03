@@ -591,28 +591,6 @@
     color: var(--chatom-color-text-subtle);
   }
 
-  /* Image (chatom.image). */
-  .chatom-image {
-    display: inline-flex;
-    margin-block-start: var(--chatom-spacing-1);
-    border-radius: var(--chatom-radius-md);
-    overflow: hidden;
-    text-decoration: none;
-  }
-
-  .chatom-image__img {
-    display: block;
-    max-inline-size: 12rem;
-    max-block-size: 12rem;
-    object-fit: cover;
-    background: var(--chatom-color-surface-active);
-  }
-
-  .chatom-image--missing {
-    color: var(--chatom-color-text-muted);
-    font-style: italic;
-  }
-
   /* ====================================================================== *
    * Attachments (in a message)                                              *
    * ====================================================================== */

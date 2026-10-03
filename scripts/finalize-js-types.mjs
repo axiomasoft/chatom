@@ -13,6 +13,9 @@ function finalize(directory) {
       writeFileSync(path, source.replace(/(["'])([^"']+\.vue)\1/g, "$1$2.js$1"));
     } else if (entry.name.endsWith(".css")) {
       writeFileSync(`${path}.d.ts`, "export {};\n");
+      // Relative CSS imports in React declarations use TypeScript's arbitrary
+      // extension lookup; package export conditions still point at .css.d.ts.
+      writeFileSync(path.replace(/\.css$/, ".d.css.ts"), "export {};\n");
     } else if (entry.name === "chatom-widget.js") {
       // The script asset registers the element; it has no ESM exports.
       writeFileSync(join(directory, "chatom-widget.d.ts"), "export {};\n");

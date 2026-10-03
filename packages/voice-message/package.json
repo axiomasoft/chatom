@@ -1,7 +1,7 @@
 {
   "name": "@axiomasoft/chatom-voice-message",
   "version": "1.0.0-rc.1",
-  "description": "Voice-extension-node renderer for chatom \u2014 a render-only Vue player over @axiomasoft/chatom/vue for the chatom.voice-extension-node node (Slice 2b).",
+  "description": "Voice message node renderers and plugin factories for chatom Vue and React.",
   "license": "MIT",
   "type": "module",
   "sideEffects": [
@@ -19,12 +19,20 @@
       "types": "./dist/vue/style.css.d.ts",
       "default": "./dist/vue/style.css"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    },
+    "./react/style.css": {
+      "types": "./dist/react/style.css.d.ts",
+      "default": "./dist/react/style.css"
+    }
   },
   "scripts": {
-    "build": "vite build -c js/vue/vite.config.ts && vue-tsc -p js/tsconfig.build.json && node ../../scripts/finalize-js-types.mjs",
-    "typecheck": "vue-tsc -p js/tsconfig.json --noEmit",
-    "test": "vitest run -c js/vue/vitest.config.ts",
+    "build": "vite build -c js/vue/vite.config.ts && vite build -c js/react/vite.config.ts && vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json && node ../../scripts/finalize-js-types.mjs",
+    "typecheck": "vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit",
+    "test": "vitest run -c js/vue/vitest.config.ts && vitest run -c js/react/vitest.config.ts",
     "lint:package": "publint && attw --pack . --profile esm-only"
   },
   "engines": {
@@ -32,10 +40,18 @@
   },
   "peerDependencies": {
     "@axiomasoft/chatom": "workspace:^",
-    "vue": "^3.3.0"
+    "vue": "^3.3.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
     "vue": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
       "optional": true
     }
   },
@@ -50,6 +66,12 @@
     "vite": "^5.4.0",
     "vitest": "^2.1.8",
     "vue": "^3.5.0",
-    "vue-tsc": "^2.2.0"
+    "vue-tsc": "^2.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/dom": "^10.4.0"
   }
 }

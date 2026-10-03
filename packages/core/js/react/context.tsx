@@ -10,6 +10,7 @@
  */
 
 import { createContext, useContext, type ReactNode } from "react";
+import { NodeRenderersProvider, type ReactChatomPlugin } from "./plugins.js";
 import type { ChatomChat } from "@axiomasoft/chatom";
 
 /** Context carrying the headless {@link ChatomChat} facade down the tree. */
@@ -19,7 +20,8 @@ ChatomContext.displayName = "ChatomContext";
 /** Props for {@link ChatomProvider}. */
 export interface ChatomProviderProps {
   /** The headless reactive chat facade to provide to the subtree. */
-  chat: ChatomChat;
+  chat?: ChatomChat;
+  plugins?: readonly ReactChatomPlugin[];
   /** The subtree that may consume the chat via hooks/components. */
   children?: ReactNode;
 }
@@ -35,9 +37,11 @@ export interface ChatomProviderProps {
  */
 export function ChatomProvider({
   chat,
+  plugins,
   children,
 }: ChatomProviderProps): ReactNode {
-  return <ChatomContext.Provider value={chat}>{children}</ChatomContext.Provider>;
+  const content = <NodeRenderersProvider plugins={plugins}>{children}</NodeRenderersProvider>;
+  return chat ? <ChatomContext.Provider value={chat}>{content}</ChatomContext.Provider> : content;
 }
 
 /**
