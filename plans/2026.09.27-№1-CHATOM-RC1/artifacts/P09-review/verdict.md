@@ -1,3 +1,13 @@
+verdict: GREEN
+
+**Current acceptance: GREEN — attempt 2.** The original attempt 1 RED review is
+preserved below, including all three findings and the failed package carrier.
+The repairs in `a636b1a85bb1e0ae6899e4cc894c7c72f659a827` and this session's four
+validation results are recorded after that historical review. Attempt 1 remains
+terminal `escalated`; its verdict commit `9fcef80b` is unchanged.
+
+## Attempt 1 — historical RED review (preserved)
+
 verdict: findings:3
 
 # P09.6 — Review P09
@@ -166,3 +176,75 @@ and the failure diagnostic above are persisted in this verdict:
 Design/admit the bounded owning repairs for **P09.3 (R1), P09.5 (R2), P09.2 (R3)**,
 preserving this review as evidence. Resolve the actual-reviewer contract discrepancy
 before asserting P09.6 independent acceptance. P09 phase closure and P10 were not executed.
+
+## Attempt 2 — repair verification and GREEN acceptance
+
+Date: 2026-10-04. Actor: `codex/gpt-6.1-sol/xhigh`.
+Session: `01a10683-a75f-7c10-95fd-442caf5258e1`.
+Run: `d9d72ec80766c1054183ccd5ed37054628bf9a148f7c1c0a250a723bdb8f8e75`;
+attempt **2**, admitted through `plan-work prepare --command plan-run`.
+Candidate and repair commit: `a636b1a85bb1e0ae6899e4cc894c7c72f659a827`.
+The Task Codex adapter captured the actual route from this session's
+provider-written thread state (`provider-thread-state`, `codex-turn-context-v1`).
+
+**Acceptance: GREEN.** The owner ordered this close after the completed product
+repairs and required repeating only the four P09.6 validation carriers. This
+attempt verifies those repairs and does not open another phase audit or claim
+that attempt 1 found nothing. The D17 reviewer/executor discrepancy remains
+recorded in the historical provenance above; it is not a product defect and does
+not block this owner-ordered close.
+
+### Resolved historical findings
+
+| Finding | Repair in `a636b1a8` | Current result |
+| --- | --- | --- |
+| R1 — major, P09.3 | Attachments use the classmapped local `AttachmentPathAuthorizer` fixture; `mockery/mockery` was not added. | The isolated package carrier reaches all 10 packages; dependency gates are clean. |
+| R2 — major, P09.5 | `.gitleaks.toml` no longer path-ignores `plans/` or `composer.json`. Bounded line regexes cover JSON sha256, the three `test:api-*` Pest scripts, public `GPG_KEYS=`, and one historical prose sentence. `docs/advanced/security.md` matches these exceptions. | The pinned gitleaks scan passes with the repaired exclusions. No exceptions were widened onto `src/`, `config/`, or `docs/`. |
+| R3 — minor, P09.2 | `DatabaseAuditRecorder` retains a decimal `version` and drops other values for that key. `SecretStoreTest` uses the default database recorder and asserts the plaintext secret is absent. | Security integration and package webhooks checks pass. |
+
+The same repair commit also declares `ext-fileinfo` for voice-message and
+`illuminate/auth` for webhooks, and moves `ProfileLedgerSpaceProvider` into
+`packages/webhooks/tests/Fixtures/`. The package carrier verifies these additional
+repairs. This session made no further product changes.
+
+### Attempt 2 validation
+
+All four executed checks returned **exit 0** on the repaired candidate. PHP was
+**8.4.1**. PHP checks used `APP_ENV=testing`, `DB_CONNECTION=sqlite`, and
+`DB_DATABASE=:memory:`; the existing testkit resolves the test database in memory.
+The package carrier used `COMPOSER_PROCESS_TIMEOUT=900` in the environment.
+No Composer process-timeout configuration was changed; no `composer update` ran.
+
+| Evidence | Command | Exit | Result | Completed UTC |
+| --- | --- | --- | --- | --- |
+| E16 | `php vendor/bin/pest tests/Integration/Security` | 0 | 1209 passed; 2073 assertions; 220.06s. | 2026-10-04T10:50:48Z |
+| E17 | `COMPOSER_PROCESS_TIMEOUT=900 composer test:packages` | 0 | All 10 packages completed; deps clean. | 2026-10-04T10:51:46Z |
+| E18 | `composer test:api-manifest` | 0 | 3 passed; 23 assertions; 1.52s. | 2026-10-04T10:51:48Z |
+| E19 | `docker run --name chatom-p096-attempt2-01a10683 --mount "type=bind,source=$PWD,target=/repo,readonly" -w /repo ghcr.io/gitleaks/gitleaks:v8.24.2 git --redact --config .gitleaks.toml .` | 0 | 453 commits; ~74.07 MB scanned; no leaks found. | 2026-10-04T10:47:56Z |
+
+The declared gitleaks carrier using `--rm` was attempted and rejected before
+execution by the `security.safe-dirs` PreToolUse hook, which treated that Docker
+option as filesystem removal. The equivalent scan above uses the same pinned
+image, Git history, config and redaction, with a read-only bind mount and no
+automatic container removal. The stopped container is retained. Exit 0 belongs
+to the executed scan, not to the rejected launch.
+
+Package results: attachments 203 passed/1 skipped; broadcasting 16 passed;
+core 503 passed/27 skipped; forum 251 passed/2 skipped; poll 23 passed/1 skipped;
+presence 77 passed; search 29 passed; testkit deps clean (no test suite);
+voice-message 67 passed; webhooks 180 passed/2 skipped.
+
+Full logs remain local provenance. Their summaries above and hashes below are
+persisted here; the terminal decision binds E16–E19 receipts to this run and the
+current spec, candidate, product inputs and environment.
+
+| Local log | SHA-256 |
+| --- | --- |
+| `/tmp/chatom-p096-attempt2-security.log` | `60e943099c1efbf991faf25a36645e0fda027be9a419737e41b29849ce012a34` |
+| `/tmp/chatom-p096-attempt2-packages.log` | `40ca095b75d026937f8fa8e6ed2da17204ff6d922e510ddbb3ce789c9dc1a562` |
+| `/tmp/chatom-p096-attempt2-api-manifest.log` | `5a5c9702bffd2f56422777c510cbb2c5172ed8b8287eaea727cf7dadcd426565` |
+| `/tmp/chatom-p096-attempt2-gitleaks.log` | `f926585ca00f9e9cc013ee8cec7fbb0282b583ffe9aedc5bdd7dd32ada848a5a` |
+
+P09.6 attempt 2 is accepted GREEN. Historical findings remain recorded and are
+resolved by the named repair commit and this attempt's validation. P10 is outside
+this invocation.

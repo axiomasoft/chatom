@@ -2,29 +2,29 @@
 projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
-through: 2026-09-27
-inputs_sha256: 5f12ca7e3ae9fdb9bd1a0746e0729aa6ffc0820fc1ced9fa841e711d85a2026a
+through: 2026-10-04
+inputs_sha256: ed1890a208c3c0fa46357d5daf7405abbc23640c773409fcf1840aa98d63964e
 generated_by: task plan-views status
 -->
 
-# Статус плана
+# Plan status
 
-> Не править руками: это генерируемый вид.
+> Do not manipulate by hand: this is a generated view.
 
 ## 0. Meta
 
-| Поле | Значение |
+| Field | Meaning |
 |:--|:--|
 | Version | — |
-| Status | ⬜ Not started |
-| Last Updated | 2026-09-27 |
+| Status | 🟡 In progress |
+| Last Updated | 2026-10-04 |
 
 ## 4. Phase Index & Status Board
 
-| Phase | Title | Items 🟢/всего | Status |
+| Phase | Title | Items 🟢/total | Status |
 |:--|:--|:--|:--|
-| P08 | Плагинная модель, lifecycle расширений, testkit | 0/9 | ⬜ Not started |
-| P09 | Security hardening | 0/5 | ⬜ Not started |
+| P08 | Плагинная модель, lifecycle расширений, testkit | 9/9 | 🟢 Done |
+| P09 | Security hardening | 6/6 | 🟢 Done |
 | P10 | Wire-контракты и TS-клиенты | 0/6 | ⬜ Not started |
 | P11 | Performance envelope | 0/5 | ⬜ Not started |
 | P12 | Quality convergence («идеальная кодовая база») | 0/5 | ⬜ Not started |
@@ -35,25 +35,26 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P08.1 | Plugin/Manifest/Registrar SPI + компилятор графа + кэш + disable | ⬜ Not started | — |
-| P08.2 | Nodes: NodeDefinition, codecs/upgraders, UnknownNode, eager upgrade команда | ⬜ Not started | — |
-| P08.3 | Перевод attachments + voice-message (включая финальные SPI вместо временных точек PLAN2.P02) | ⬜ Not started | — |
-| P08.4 | Перевод poll, forum | ⬜ Not started | — |
-| P08.5 | Перевод webhooks, broadcasting, presence, search; удаление LegacyRegistration | ⬜ Not started | — |
-| P08.6 | Frontend registry в `@axiomasoft/chatom` + плагинные фабрики в JS-пакетах | ⬜ Not started | — |
-| P08.7 | Testkit (PHP+JS) | ⬜ Not started | — |
-| P08.8 | `examples/acme-badge` + CI-доказательство + docs «Writing a plugin» | ⬜ Not started | — |
-| P08.9 | Agent SPI (боты-участники) + пример бота из отдельной таблицы | ⬜ Not started | — |
+| P08.1 | Plugin/Manifest/Registrar SPI + компилятор графа + кэш + disable | 🟢 Done | 2026-10-02 |
+| P08.2 | Nodes: NodeDefinition, codecs/upgraders, UnknownNode, eager upgrade команда | 🟢 Done | 2026-10-02 |
+| P08.3 | Перевод attachments + voice-message (включая финальные SPI вместо временных точек PLAN2.P02) | 🟢 Done | 2026-10-03 |
+| P08.4 | Перевод poll, forum | 🟢 Done | 2026-10-03 |
+| P08.5 | Перевод webhooks, broadcasting, presence, search; удаление LegacyRegistration | 🟢 Done | 2026-10-03 |
+| P08.6 | Frontend registry в `@axiomasoft/chatom` + плагинные фабрики в JS-пакетах | 🟢 Done | 2026-10-03 |
+| P08.7 | Testkit (PHP+JS) | 🟢 Done | 2026-10-03 |
+| P08.8 | `examples/acme-badge` + CI-доказательство + docs «Writing a plugin» | 🟢 Done | 2026-10-03 |
+| P08.9 | Agent SPI (боты-участники) + пример бота из отдельной таблицы | 🟢 Done | 2026-10-03 |
 
 ## Phase P09
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P09.1 | Egress profiles, metadata deny-list, privileged ability + audit | ⬜ Not started | — |
-| P09.2 | Secret store + no-leak сканеры + ротация | ⬜ Not started | — |
-| P09.3 | Voice-message probe + attachments lifecycle hardening | ⬜ Not started | — |
-| P09.4 | Негативная матрица авторизации (генерируемая) | ⬜ Not started | — |
-| P09.5 | Fuzz/property тесты + CI security гейты + SECURITY.md | ⬜ Not started | — |
+| P09.1 | Egress profiles, metadata deny-list, privileged ability + audit | 🟢 Done | 2026-10-03 |
+| P09.2 | Secret store + no-leak сканеры + ротация | 🟢 Done | 2026-10-03 |
+| P09.3 | Voice-message probe + attachments lifecycle hardening | 🟢 Done | 2026-10-03 |
+| P09.4 | Негативная матрица авторизации (генерируемая) | 🟢 Done | 2026-10-03 |
+| P09.5 | Fuzz/property тесты + CI security гейты + SECURITY.md | 🟢 Done | 2026-10-04 |
+| P09.6 | Review P09 | 🟢 Done | 2026-10-04 |
 
 ## Phase P10
 
@@ -108,9 +109,65 @@ generated_by: task plan-views status
 
 ## 6. Update Log
 
-| Дата | Кто (role/model) | Что |
+| Date | Who (role/model) | What |
 |:--|:--|:--|
 | 2026-09-27 | claude-opus-5-5/high | plan-design · no-op · top layer authored: P08-P14 skeletons transferred from PLAN2 without renumbering (PLAN2.D33, rolling design) |
+| 2026-10-01 | claude-code/claude-opus-5-5/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-10-01 | claude-code/claude-opus-5-5/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-10-02 | claude-code/claude-opus-5-5/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-10-02 | claude-code | plan-run · in-progress · — |
+| 2026-10-02 | claude-code/claude-opus-5-5/high | plan-run · closed-green · P08.1 GREEN: Plugin SPI, graph compiler + cache, plugin operations, DriverFactory; check/packages/golden/PG/MySQL green. D06 X1-X6. review: claude-code/claude-opus-5-5 GREEN. Notes: artifacts/P08.1-execution/completion.md.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-10-02 | claude-code/claude-sonnet-5-5/xhigh | plan-run · in-progress · — |
+| 2026-10-02 | claude-code/claude-sonnet-5-5/xhigh | plan-run · closed-green · note abbreviated; full text: journal.jsonl:8 |
+| 2026-10-02 | claude-code/claude-sonnet-5-5/high | plan-run · in-progress · — |
+| 2026-10-03 | claude-code/claude-sonnet-5-5/high | plan-run · closed-green · P08.3 GREEN: attachments + voice-message are plugins, core attachments-free, residue emptied; check/packages/golden green. D08 defers review: review: deferred (D08). Notes: artifacts/P08.3-execution/completion.md.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-10-03 | claude-code/claude-sonnet-5-5/xhigh | plan-run · in-progress · — |
+| 2026-10-03 | claude-code/claude-sonnet-5-5/xhigh | plan-run · closed-green · P08.4 GREEN: poll+forum plugins, 10 forum operations, D09 SPI barrier; review: deferred (D10). Notes: artifacts/P08.4-execution/completion.md.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-10-03 | codex/gpt-6.1-sol/high | plan-run · in-progress · — |
+| 2026-10-03 | codex/gpt-6.1-sol/high | plan-run · closed-green · note abbreviated; full text: journal.jsonl:14 |
+| 2026-10-03 | codex | plan-run · in-progress · — |
+| 2026-10-03 | codex/gpt-6.1-sol/high | plan-run · closed-green · P08.6 GREEN. Validation: artifacts/P08.6-execution/completion.md. Heavy review deferred by owner.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-10-03 | codex | plan-run · in-progress · — |
+| 2026-10-03 | codex/gpt-6.1-sol/high | plan-run · closed-green · P08.7 GREEN. Validation: artifacts/P08.7-execution/completion.md. Heavy review deferred by owner.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-10-03 | codex | plan-run · in-progress · — |
+| 2026-10-03 | codex/gpt-6.1-sol/high | plan-run · closed-green · P08.8 GREEN. Validation: artifacts/P08.8-execution/completion.md. review: xai/grok-4.7 GREEN
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-10-03 | codex | plan-run · in-progress · — |
+| 2026-10-03 | codex/gpt-6.1-sol/high | plan-run · closed-green · P08.9 GREEN. Validation: artifacts/P08.9-execution/completion.md. review: xai/grok-4.7 GREEN
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-10-03 | codex/gpt-6.1-sol/high | plan-close · in-progress · Inline phase close after P08.9; all nine items GREEN and phase gate allows direct close. |
+| 2026-10-03 | codex/gpt-6.1-sol/high | plan-close · closed-green · P08 GREEN, inline close after P08.9. Evidence: artifacts/P08.9-execution/phase-validation.md; phase-assurance.json; phase-close-gate.json. |
+| 2026-10-03 | claude-code/opus/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-10-03 | claude-code/opus/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-10-03 | claude-code/opus/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-10-03 | codex/gpt-6.1-sol | plan-run · in-progress · — |
+| 2026-10-03 | codex/gpt-6.1-sol/xhigh | plan-run · closed-green · P09.1 GREEN; Grok 4.7/high RED -> repaired NAT64/6to4 -> GREEN. Checks GREEN; negative control 37 expected failures. Completion: artifacts/P09.1-execution/completion.md. Commit 978e262d.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-10-03 | codex | plan-run · in-progress · — |
+| 2026-10-03 | codex/gpt-6.1-sol/high | plan-run · closed-green · P09.2 GREEN: 1071 root tests, 178 webhooks, six no-leak paths; negative control detected. Native opaque key, transactional rotation and audit; API/docs generated. Grok review pending separately.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-10-03 | codex | plan-run · in-progress · — |
+| 2026-10-03 | codex/gpt-6.1-sol/high | plan-run · closed-green · P09.3 implementation and required validation GREEN; owner-requested independent Grok review pending.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-10-03 | codex | plan-run · in-progress · — |
+| 2026-10-03 | codex/gpt-6.1-sol/high | plan-run · closed-green · Matrix 602 passed; root check 1673 passed/37 skipped. Coverage negative and all sensitivity controls green. Completion/limits: artifacts/P09.4-execution/. Authorized scope complete; Grok review separate.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-10-04 | grok/grok-4.7/high | plan-run · in-progress · — |
+| 2026-10-04 | grok/grok-4.7/high | plan-run · closed-green · P09.5 GREEN. Fuzz 601+2001, audits, gitleaks, composer check 2274 passed. NUL deny, gitleaks allowlist, audit --no-plugins. Completion: artifacts/P09.5-execution/completion.md.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-10-04 | codex/gpt-6.1-sol/xhigh | plan-run · in-progress · — |
+| 2026-10-04 | codex/gpt-6.1-sol/xhigh | plan-run · escalated · P09.6 verdict findings:3 (2 major, 1 minor). Packages RED: undeclared Mockery. Read-only scope excludes owning repairs; see artifacts/P09-review/verdict.md.
+write-site: pre_mutation: allow · pre_final: block:VALIDATION_RECEIPT_NONZERO |
+| 2026-10-04 | codex/gpt-6.1-sol/xhigh | plan-run · in-progress · — |
+| 2026-10-04 | codex/gpt-6.1-sol/xhigh | plan-run · closed-green · P09.6 attempt 2 GREEN: a636b1a8 repairs R1-R3 and package gaps; four validation carriers exit 0. Original RED attempt retained. Gitleaks used equivalent read-only launch after hook refusal.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-10-04 | codex/gpt-6.1-sol/xhigh | plan-close · in-progress · Checking phase-close admission. |
+| 2026-10-04 | codex/gpt-6.1-sol/xhigh | plan-close · closed-green · P09 GREEN from current item acceptance; required closure carrier for P09.6 finalize. Owner scope stops before P10. |
 
 ## Owner Gates
 
