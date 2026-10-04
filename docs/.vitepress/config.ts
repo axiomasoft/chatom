@@ -107,6 +107,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Writing a plugin', link: '/advanced/plugins' },
       { text: 'Building a bot', link: '/advanced/agents' },
       { text: 'Schema lifecycle', link: '/advanced/schema' },
+      { text: 'Security', link: '/advanced/security' },
     ],
   },
 ]

@@ -572,6 +572,41 @@ jobs:
       - run: mkdir -p var && (php -d memory_limit=1G vendor/bin/pest --log-junit=var/mysql-junit.xml || true)
       - run: php scripts/db-known-red.php --junit=var/mysql-junit.xml --catalog=tests/Support/db-known-red/mysql.json --version=${{ matrix.mysql }}
 
+  security:
+    name: Security
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      - name: Composer audit (root)
+        run: composer audit --locked
+
+      - name: Composer audit (packages)
+        run: bash scripts/audit-packages.sh
+
+      - uses: pnpm/action-setup@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+
+      - name: pnpm audit
+        run: pnpm install --frozen-lockfile && pnpm audit --prod --audit-level high
+
+      - name: gitleaks
+        run: docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.24.2 git --redact --config .gitleaks.toml .
+
   js:
     name: JS clients · Node ${{ matrix.node }}
     runs-on: ubuntu-latest

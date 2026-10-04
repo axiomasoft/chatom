@@ -13,7 +13,8 @@
     ".gitattributes",
     ".github/ISSUE_TEMPLATE/config.yml",
     ".github/ISSUE_TEMPLATE/bug.yml",
-    ".github/PULL_REQUEST_TEMPLATE.md"
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    ".github/dependabot.yml"
   ],
   "omitted": [
     {
@@ -31,10 +32,6 @@
     {
       "path": ".github/CODEOWNERS",
       "reason": "Single public maintainer; GitHub default ownership is enough."
-    },
-    {
-      "path": ".github/dependabot.yml",
-      "reason": "Dependency publication cadence is P12."
     }
   ]
 }

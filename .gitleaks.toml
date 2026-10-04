@@ -1,0 +1,19 @@
+# gitleaks v8.24.2 reads a single [allowlist]. [[allowlists]] is ignored by this image.
+# Do not extend these paths to src/, config/, or docs/.
+# Test globs from P09.5, written as path regexes:
+#   tests/**/SecretNoLeakTest.php
+#   packages/*/tests/**
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake test keys, plan-evidence digests, and root composer script names. Not credentials."
+paths = [
+  # Planted webhook canaries and package test fixtures.
+  '''(^|/)tests/.*/SecretNoLeakTest\.php$''',
+  '''(^|/)packages/[^/]+/tests/''',
+  # generic-api-key matches sha256 digests of paths containing "api", and public image-inspect GPG key blocks, inside plan evidence.
+  '''(^|/)plans/''',
+  # generic-api-key matches composer scripts api-manifest, api-classification, and api-snapshot plus their command strings.
+  '''^composer\.json$''',
+]

@@ -64,7 +64,7 @@ final class WebhookEgress
             return EgressDecision::deny(SuppressionReason::UserinfoDenied->value);
         }
 
-        if (preg_match('/[\s\\\\]/', $url) === 1 || str_contains($url, '%00')) {
+        if (preg_match('/[\s\\\\]/', $url) === 1 || str_contains($url, '%00') || str_contains($url, "\0")) {
             return EgressDecision::deny(SuppressionReason::UrlAmbiguous->value);
         }
 
