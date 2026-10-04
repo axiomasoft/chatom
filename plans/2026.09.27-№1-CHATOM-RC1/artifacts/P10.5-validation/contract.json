@@ -1,0 +1,448 @@
+{
+  "schema_version": "task-contract/v1",
+  "contract_id": "2026.09.27-\u21161-chatom-rc1-p10-5",
+  "version": {
+    "revision": 1,
+    "content_hash": "eb68c4422da063cd36b1d83bb61236df00b1e4e9c484e420bb10d70a99df6ff5",
+    "supersedes": null
+  },
+  "goal": {
+    "outcome": "TS-\u043a\u043b\u0438\u0435\u043d\u0442\u044b \u043f\u0440\u0438\u043d\u0438\u043c\u0430\u044e\u0442 CE envelope v1, \u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u044b\u0439 \u0442\u0438\u043f \u0441\u043e\u0431\u044b\u0442\u0438\u044f \u0434\u043e\u0445\u043e\u0434\u0438\u0442 \u0434\u043e store \u043a\u0430\u043a \u0442\u0438\u043f\u0438\u0437\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u043e\u0435 `unknown`-\u0441\u043e\u0431\u044b\u0442\u0438\u0435\n(\u043d\u0435 \u043f\u0430\u0434\u0435\u043d\u0438\u0435 \u0438 \u043d\u0435 \u0442\u0438\u0445\u0438\u0439 drop), recovery-\u043a\u043e\u043d\u0442\u0440\u0430\u043a\u0442 (gap \u043f\u043e `chatomposition` \u2192 snapshot) \u043f\u043e\u043a\u0440\u044b\u0442 \u043a\u043e\u043d\u0442\u0440\u0430\u043a\u0442-\u0442\u0435\u0441\u0442\u0430\u043c\u0438, \u0430 \u0432\u0441\u0435 \u043f\u0443\u0431\u043b\u0438\u043a\u0443\u0435\u043c\u044b\u0435 JS-\u043f\u0430\u043a\u0435\u0442\u044b\n\u043f\u0440\u043e\u0445\u043e\u0434\u044f\u0442 ESLint strict, publint, attw, `npm pack --dry-run` \u0438 size-\u0431\u044e\u0434\u0436\u0435\u0442\u044b \u0441 \u043f\u0443\u0431\u043b\u0438\u0447\u043d\u043e\u0439 \u043f\u043e\u0432\u0435\u0440\u0445\u043d\u043e\u0441\u0442\u044c\u044e, \u0437\u0430\u0444\u0438\u043a\u0441\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u043e\u0439 \u043f\u043e \u043f\u043e\u0434\u043f\u0443\u0442\u044f\u043c (D19 \u00a78).",
+    "non_goals": [
+      "\u0433\u0435\u043d\u0435\u0440\u0430\u0442\u043e\u0440 \u0442\u0438\u043f\u043e\u0432 (P10.4)",
+      "\u0441\u043c\u0435\u043d\u0430 \u0442\u0440\u0430\u043d\u0441\u043f\u043e\u0440\u0442\u0430 \u0438\u043b\u0438 Echo-\u0432\u0435\u0440\u0441\u0438\u0439",
+      "\u043d\u043e\u0432\u044b\u0435 UI-\u0444\u0438\u0447\u0438 \u043a\u0440\u043e\u043c\u0435 \u0440\u0430\u0437\u043b\u0438\u0447\u0435\u043d\u0438\u044f \u0430\u0433\u0435\u043d\u0442\u0430",
+      "docs (P10.6)."
+    ]
+  },
+  "must": [
+    {
+      "id": "M1",
+      "requirement": "- `realtime.ts`: \u0440\u0430\u0437\u0431\u043e\u0440 CE (`type`, `id`, `chatomrevision`, `chatomposition`, `chatomorigin`, `chatomactor`) \u0432\u043c\u0435\u0441\u0442\u043e D22-\u043a\u043b\u044e\u0447\u0435\u0439",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M2",
+      "requirement": "switch \u043f\u043e generated union\n  \u0442\u0438\u043f\u043e\u0432",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M3",
+      "requirement": "\u0432\u0435\u0442\u043a\u0430 `default` \u2192 `store.recordUnknownEvent(envelope)` (\u0441\u0447\u0451\u0442\u0447\u0438\u043a + \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u0438\u0439 envelope + hook `onUnknownEvent`), \u043c\u0430\u043b\u0444\u043e\u0440\u043c\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0439\n  payload (\u043d\u0435 CE) \u2192 `onNotice('malformed', \u2026)`",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M4",
+      "requirement": "\u043e\u0431\u0430 \u043f\u0443\u0442\u0438 \u0431\u0435\u0437 throw.\n- `transport.ts`: `LaravelEchoTransport` \u0438\u0441\u043f\u043e\u043b\u044c\u0437\u0443\u0435\u0442 `channel.listenToAll((event, data) => \u2026)` \u043f\u0440\u0438 \u043d\u0430\u043b\u0438\u0447\u0438\u0438 (\u043d\u043e\u0440\u043c\u0430\u043b\u0438\u0437\u0443\u0435\u0442 \u0438\u043c\u044f \u0441\u043e\u0431\u044b\u0442\u0438\u044f \u043a CE `type`),\n  \u0438\u043d\u0430\u0447\u0435 \u2014 \u0441\u0433\u0435\u043d\u0435\u0440\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0439 \u0441\u043f\u0438\u0441\u043e\u043a \u0438\u0437\u0432\u0435\u0441\u0442\u043d\u044b\u0445 \u0442\u0438\u043f\u043e\u0432 (\u0437\u0430\u043c\u0435\u043d\u0430 `CHANNEL_EVENTS`)",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M5",
+      "requirement": "`options.events` \u0441\u043e\u0445\u0440\u0430\u043d\u044f\u0435\u0442\u0441\u044f \u043a\u0430\u043a override. \u0422\u0435\u0441\u0442\u044b \u043e\u0431\u043e\u0438\u0445 \u043f\u0443\u0442\u0435\u0439 \u043d\u0430 \u0444\u0435\u0439\u043a\u043e\u0432\u043e\u043c Echo.\n- Recovery-\u043a\u043e\u043d\u0442\u0440\u0430\u043a\u0442 `packages/core/js/core/__tests__/recovery.contract.test.ts`: (1) \u043f\u043e\u0441\u043b\u0435\u0434\u043e\u0432\u0430\u0442\u0435\u043b\u044c\u043d\u044b\u0435 \u043f\u043e\u0437\u0438\u0446\u0438\u0438 \u2192 `current`",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M6",
+      "requirement": "(2) \u0441\u043a\u0430\u0447\u043e\u043a `chatomposition` \u2192 `gap`\n  + \u0437\u0430\u043f\u0440\u043e\u0441 snapshot",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M7",
+      "requirement": "(3) snapshot \u0437\u0430\u043c\u0435\u043d\u044f\u0435\u0442 \u0441\u043e\u0441\u0442\u043e\u044f\u043d\u0438\u0435 \u0438 \u0441\u043d\u0438\u043c\u0430\u0435\u0442 gap",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M8",
+      "requirement": "(4) \u0434\u0443\u0431\u043b\u0438\u043a\u0430\u0442 `id` \u0438\u0434\u0435\u043c\u043f\u043e\u0442\u0435\u043d\u0442\u0435\u043d",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M9",
+      "requirement": "(5) \u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u044b\u0439 \u0442\u0438\u043f \u043d\u0435 \u0441\u0434\u0432\u0438\u0433\u0430\u0435\u0442 \u043f\u043e\u0437\u0438\u0446\u0438\u044e",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M10",
+      "requirement": "(6) reconnect (`open` \u043f\u043e\u0441\u043b\u0435 `closed`) \u0438\u043d\u0438\u0446\u0438\u0438\u0440\u0443\u0435\u0442 reconcile. \u0424\u0438\u043a\u0441\u0442\u0443\u0440\u044b \u2014 \u0438\u0437 `tests/Fixtures/Contracts/events.json`.\n- UI: Vue/React \u043a\u043e\u043c\u043f\u043e\u043d\u0435\u043d\u0442\u044b \u0440\u0430\u0437\u043b\u0438\u0447\u0430\u044e\u0442 \u0443\u0447\u0430\u0441\u0442\u043d\u0438\u043a\u0430-\u0430\u0433\u0435\u043d\u0442\u0430 \u043f\u043e `ActorRef`/`chatomorigin` (`data-actor-kind=\"agent\"` + \u0431\u0435\u0439\u0434\u0436 \u0432 default-\u0440\u0435\u043d\u0434\u0435\u0440\u0435), `PLAN2.D31`.\n- ESLint: root `eslint.config.js` (ESLint 10 flat, `typescript-eslint` `strictTypeChecked` + `stylisticTypeChecked`, `eslint-plugin-vue` `flat/recommended`,\n  `eslint-plugin-react-hooks` `recommended`), generated-\u0444\u0430\u0439\u043b\u044b \u0438 `dist` \u0438\u0433\u043d\u043e\u0440\u0438\u0440\u0443\u044e\u0442\u0441\u044f",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M11",
+      "requirement": "\u0441\u043a\u0440\u0438\u043f\u0442 `lint` \u0432\u043e \u0432\u0441\u0435\u0445 `packages/*/package.json` \u0438 root `pnpm -r lint`",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M12",
+      "requirement": "0 errors, 0 warnings",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M13",
+      "requirement": "\u0442\u043e\u0447\u0435\u0447\u043d\u044b\u0435 `eslint-disable` \u0442\u043e\u043b\u044c\u043a\u043e \u0441 \u043f\u0440\u0438\u0447\u0438\u043d\u043e\u0439.\n- \u041f\u0443\u0431\u043b\u0438\u043a\u0430\u0446\u0438\u044f: \u043a\u0430\u0436\u0434\u044b\u0439 \u043f\u0443\u0431\u043b\u0438\u043a\u0443\u0435\u043c\u044b\u0439 JS-\u043f\u0430\u043a\u0435\u0442 (`@axiomasoft/chatom`, `-attachments`, `-forum`, `-poll`, `-voice-message`",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M14",
+      "requirement": "testkit \u2014 \u043f\u043e \u0435\u0433\u043e `private`/`files`) \u0438\u043c\u0435\u0435\u0442\n  `lint:package` = `publint && attw --pack . --profile esm-only`, \u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0443 `npm pack --dry-run` (\u0441\u043f\u0438\u0441\u043e\u043a \u0444\u0430\u0439\u043b\u043e\u0432 \u0431\u0435\u0437 \u0442\u0435\u0441\u0442\u043e\u0432/\u0438\u0441\u0445\u043e\u0434\u043d\u0438\u043a\u043e\u0432 \u0432\u043d\u0435 `dist`) \u0432 `scripts/check-clients.sh`,\n  \u0438 `size-limit` (`@size-limit/preset-small-lib`) \u0441 \u0431\u044e\u0434\u0436\u0435\u0442\u043e\u043c \u043d\u0430 \u043a\u0430\u0436\u0434\u044b\u0439 entry-\u043f\u043e\u0434\u043f\u0443\u0442\u044c = \u0438\u0437\u043c\u0435\u0440\u0435\u043d\u043d\u044b\u0439 gzip \u00d71.10, \u043e\u043a\u0440\u0443\u0433\u043b\u0451\u043d\u043d\u044b\u0439 \u0432\u0432\u0435\u0440\u0445 \u0434\u043e 0.5 kB",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M15",
+      "requirement": "root `pnpm size`.\n- Peer ranges \u0441\u0432\u0435\u0440\u0435\u043d\u044b \u0441 D27/D30 (vue, react/react-dom, laravel-echo) \u0438 \u0441 \u043c\u0438\u043d\u0438\u043c\u0430\u043b\u044c\u043d\u044b\u043c\u0438 \u0432\u0435\u0440\u0441\u0438\u044f\u043c\u0438, \u043d\u0430 \u043a\u043e\u0442\u043e\u0440\u044b\u0445 \u043f\u0440\u043e\u0445\u043e\u0434\u044f\u0442 \u0442\u0435\u0441\u0442\u044b.\n- Client-surface snapshot: \u0441\u0443\u0449\u0435\u0441\u0442\u0432\u0443\u044e\u0449\u0438\u0439 `clientSurface.test.ts` \u0440\u0430\u0441\u0448\u0438\u0440\u0435\u043d \u043d\u0430 \u043a\u0430\u0436\u0434\u044b\u0439 \u043f\u043e\u0434\u043f\u0443\u0442\u044c \u043a\u0430\u0436\u0434\u043e\u0433\u043e \u043f\u0430\u043a\u0435\u0442\u0430 (\u044d\u043a\u0441\u043f\u043e\u0440\u0442\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0435 \u0438\u043c\u0435\u043d\u0430 + kind), \u043e\u0431\u043d\u043e\u0432\u043b\u0451\u043d \u043e\u0441\u043e\u0437\u043d\u0430\u043d\u043d\u044b\u043c diff.",
+      "source_ref": "phases/P10.md:10"
+    }
+  ],
+  "never": [
+    {
+      "id": "N1",
+      "prohibition": "\u0433\u0435\u043d\u0435\u0440\u0430\u0442\u043e\u0440 \u0442\u0438\u043f\u043e\u0432 (P10.4)",
+      "source_ref": "phases/P10.md:29"
+    },
+    {
+      "id": "N2",
+      "prohibition": "\u0441\u043c\u0435\u043d\u0430 \u0442\u0440\u0430\u043d\u0441\u043f\u043e\u0440\u0442\u0430 \u0438\u043b\u0438 Echo-\u0432\u0435\u0440\u0441\u0438\u0439",
+      "source_ref": "phases/P10.md:29"
+    },
+    {
+      "id": "N3",
+      "prohibition": "\u043d\u043e\u0432\u044b\u0435 UI-\u0444\u0438\u0447\u0438 \u043a\u0440\u043e\u043c\u0435 \u0440\u0430\u0437\u043b\u0438\u0447\u0435\u043d\u0438\u044f \u0430\u0433\u0435\u043d\u0442\u0430",
+      "source_ref": "phases/P10.md:29"
+    },
+    {
+      "id": "N4",
+      "prohibition": "docs (P10.6).",
+      "source_ref": "phases/P10.md:29"
+    }
+  ],
+  "done": {
+    "public_acceptance": [
+      {
+        "id": "A1",
+        "predicate": "CE-\u043a\u043b\u0438\u0435\u043d\u0442\u044b, unknown-event \u043f\u0443\u0442\u044c, recovery-\u043a\u043e\u043d\u0442\u0440\u0430\u043a\u0442-\u0442\u0435\u0441\u0442\u044b, \u0440\u0435\u043d\u0434\u0435\u0440 \u0430\u0433\u0435\u043d\u0442\u0430, ESLint strict, publint/attw/pack/size \u0433\u0435\u0439\u0442\u044b, client-surface snapshots \u043f\u043e \u043f\u043e\u0434\u043f\u0443\u0442\u044f\u043c.",
+        "scope": "public",
+        "check": "- `pnpm -r lint` \u2192 0 errors, 0 warnings; `pnpm -r typecheck` \u2192 exit 0; `pnpm -r test` \u2192 passed (recovery-\u043a\u043e\u043d\u0442\u0440\u0430\u043a\u0442, unknown-event, \u043e\u0431\u0430 \u043f\u0443\u0442\u0438 \u0442\u0440\u0430\u043d\u0441\u043f\u043e\u0440\u0442\u0430).",
+        "evidence_ref": "E13"
+      },
+      {
+        "id": "A2",
+        "predicate": "CE-\u043a\u043b\u0438\u0435\u043d\u0442\u044b, unknown-event \u043f\u0443\u0442\u044c, recovery-\u043a\u043e\u043d\u0442\u0440\u0430\u043a\u0442-\u0442\u0435\u0441\u0442\u044b, \u0440\u0435\u043d\u0434\u0435\u0440 \u0430\u0433\u0435\u043d\u0442\u0430, ESLint strict, publint/attw/pack/size \u0433\u0435\u0439\u0442\u044b, client-surface snapshots \u043f\u043e \u043f\u043e\u0434\u043f\u0443\u0442\u044f\u043c.",
+        "scope": "public",
+        "check": "- `pnpm lint:packages` \u2192 exit 0; `pnpm size` \u2192 \u0432\u0441\u0435 entry \u0432 \u0431\u044e\u0434\u0436\u0435\u0442\u0435; `bash scripts/check-clients.sh` \u2192 exit 0 (\u0432\u043a\u043b\u044e\u0447\u0430\u044f `npm pack --dry-run`).",
+        "evidence_ref": "E14"
+      },
+      {
+        "id": "A3",
+        "predicate": "CE-\u043a\u043b\u0438\u0435\u043d\u0442\u044b, unknown-event \u043f\u0443\u0442\u044c, recovery-\u043a\u043e\u043d\u0442\u0440\u0430\u043a\u0442-\u0442\u0435\u0441\u0442\u044b, \u0440\u0435\u043d\u0434\u0435\u0440 \u0430\u0433\u0435\u043d\u0442\u0430, ESLint strict, publint/attw/pack/size \u0433\u0435\u0439\u0442\u044b, client-surface snapshots \u043f\u043e \u043f\u043e\u0434\u043f\u0443\u0442\u044f\u043c.",
+        "scope": "public",
+        "check": "- \u041d\u0435\u0433\u0430\u0442\u0438\u0432\u043d\u044b\u0439 \u043a\u043e\u043d\u0442\u0440\u043e\u043b\u044c: \u0443\u0431\u0440\u0430\u0442\u044c \u0432\u0435\u0442\u043a\u0443 `default` \u0432 realtime-\u0434\u0438\u0441\u043f\u0435\u0442\u0447\u0435\u0440\u0435 \u2192 unknown-event \u0442\u0435\u0441\u0442 \u043a\u0440\u0430\u0441\u043d\u0435\u0435\u0442 (\u0437\u0430\u043f\u0438\u0441\u0430\u0442\u044c \u0432 Completion Notes).",
+        "evidence_ref": "E15"
+      },
+      {
+        "id": "A4",
+        "predicate": "CE-\u043a\u043b\u0438\u0435\u043d\u0442\u044b, unknown-event \u043f\u0443\u0442\u044c, recovery-\u043a\u043e\u043d\u0442\u0440\u0430\u043a\u0442-\u0442\u0435\u0441\u0442\u044b, \u0440\u0435\u043d\u0434\u0435\u0440 \u0430\u0433\u0435\u043d\u0442\u0430, ESLint strict, publint/attw/pack/size \u0433\u0435\u0439\u0442\u044b, client-surface snapshots \u043f\u043e \u043f\u043e\u0434\u043f\u0443\u0442\u044f\u043c.",
+        "scope": "public",
+        "check": "- `PHP84 composer test:typescript-consumer` \u2192 passed.",
+        "evidence_ref": "E16"
+      }
+    ]
+  },
+  "authority": {
+    "class": "routine",
+    "granted": true,
+    "granted_by": "phases/P10/P10.5.md:P10.5",
+    "auto_allowed": [
+      "write the item's declared Files",
+      "run the item's Validation",
+      "close the item with the two-commit topology"
+    ],
+    "stop_boundaries": [
+      "tag/push/release",
+      "fleet rollout",
+      "consumer repositories",
+      "FOREMAN outward parts"
+    ],
+    "loop_budget": {
+      "audit_rounds_max": 2,
+      "same_finding_max": 2
+    },
+    "observed_rounds": 0,
+    "audit_cap_remediation": false
+  },
+  "next": {
+    "form": "run-items",
+    "carrier": "task:plan-run 2026.09.27-\u21161-CHATOM-RC1 P10.5 --reviewer=grok/grok-4.7/500k",
+    "context": "continue-root",
+    "origin": "approved-goal",
+    "changed_by": null
+  },
+  "route": {
+    "required": {
+      "model_class": "implementation",
+      "effort": "high"
+    },
+    "actual": {
+      "model_class": "frontier",
+      "effort": "high"
+    },
+    "capabilities": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "path": "decisions/D19-p10-wire-design.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E2",
+      "path": "phases/P10/P10.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E3",
+      "path": "phases/P10/P10.4.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E4",
+      "path": "artifacts/P10-design-rag/pplx-01-wire-standards.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E5",
+      "path": "decisions/D19-p10-wire-design.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E6",
+      "path": "packages/core/js/core/realtime.ts",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E7",
+      "path": "packages/core/js/core/transport.ts",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E8",
+      "path": "packages/core/js/core/store.ts",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E9",
+      "path": "packages/core/js/core/__tests__/realtime.test.ts",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E10",
+      "path": "packages/core/js/core/__tests__/clientSurface.test.ts",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E11",
+      "path": "packages/core/package.json",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E12",
+      "path": "scripts/check-clients.sh",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E13",
+      "path": "- `pnpm -r lint` \u2192 0 errors, 0 warnings; `pnpm -r typecheck` \u2192 exit 0; `pnpm -r test` \u2192 passed (recovery-\u043a\u043e\u043d\u0442\u0440\u0430\u043a\u0442, unknown-event, \u043e\u0431\u0430 \u043f\u0443\u0442\u0438 \u0442\u0440\u0430\u043d\u0441\u043f\u043e\u0440\u0442\u0430).",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E14",
+      "path": "- `pnpm lint:packages` \u2192 exit 0; `pnpm size` \u2192 \u0432\u0441\u0435 entry \u0432 \u0431\u044e\u0434\u0436\u0435\u0442\u0435; `bash scripts/check-clients.sh` \u2192 exit 0 (\u0432\u043a\u043b\u044e\u0447\u0430\u044f `npm pack --dry-run`).",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E15",
+      "path": "- \u041d\u0435\u0433\u0430\u0442\u0438\u0432\u043d\u044b\u0439 \u043a\u043e\u043d\u0442\u0440\u043e\u043b\u044c: \u0443\u0431\u0440\u0430\u0442\u044c \u0432\u0435\u0442\u043a\u0443 `default` \u0432 realtime-\u0434\u0438\u0441\u043f\u0435\u0442\u0447\u0435\u0440\u0435 \u2192 unknown-event \u0442\u0435\u0441\u0442 \u043a\u0440\u0430\u0441\u043d\u0435\u0435\u0442 (\u0437\u0430\u043f\u0438\u0441\u0430\u0442\u044c \u0432 Completion Notes).",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E16",
+      "path": "- `PHP84 composer test:typescript-consumer` \u2192 passed.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    }
+  ],
+  "portability": {
+    "tier": "committed-bundle",
+    "execution_inputs": [
+      {
+        "path": "decisions/D19-p10-wire-design.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "decisions/D19-p10-wire-design.md",
+        "normalized": "decisions/D19-p10-wire-design.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "phases/P10/P10.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "phases/P10/P10.md",
+        "normalized": "phases/P10/P10.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "phases/P10/P10.4.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "phases/P10/P10.4.md",
+        "normalized": "phases/P10/P10.4.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "artifacts/P10-design-rag/pplx-01-wire-standards.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "artifacts/P10-design-rag/pplx-01-wire-standards.md",
+        "normalized": "artifacts/P10-design-rag/pplx-01-wire-standards.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "decisions/D19-p10-wire-design.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "decisions/D19-p10-wire-design.md",
+        "normalized": "decisions/D19-p10-wire-design.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/js/core/realtime.ts",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/js/core/realtime.ts",
+        "normalized": "packages/core/js/core/realtime.ts",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/js/core/transport.ts",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/js/core/transport.ts",
+        "normalized": "packages/core/js/core/transport.ts",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/js/core/store.ts",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/js/core/store.ts",
+        "normalized": "packages/core/js/core/store.ts",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/js/core/__tests__/realtime.test.ts",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/js/core/__tests__/realtime.test.ts",
+        "normalized": "packages/core/js/core/__tests__/realtime.test.ts",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/js/core/__tests__/clientSurface.test.ts",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/js/core/__tests__/clientSurface.test.ts",
+        "normalized": "packages/core/js/core/__tests__/clientSurface.test.ts",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/package.json",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/package.json",
+        "normalized": "packages/core/package.json",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "scripts/check-clients.sh",
+        "kind": "committed",
+        "producer": null,
+        "original": "scripts/check-clients.sh",
+        "normalized": "scripts/check-clients.sh",
+        "path_kind": "internal",
+        "rejection": null
+      }
+    ],
+    "provenance_only": [],
+    "privacy": {
+      "minimized": true,
+      "excluded_classes": [
+        "chain-of-thought",
+        "raw-transcript-bodies",
+        "secrets",
+        "tool-payloads"
+      ]
+    },
+    "semantic_carrier": "task:plan-run",
+    "provider_renderers": {
+      "claude": "/task:plan-run 2026.09.27-\u21161-CHATOM-RC1 P10.5",
+      "codex": "$ task:plan-run 2026.09.27-\u21161-CHATOM-RC1 P10.5"
+    }
+  },
+  "conflicts": [],
+  "slice": {
+    "subagent_keys": [
+      "goal",
+      "must",
+      "never",
+      "done",
+      "authority",
+      "next",
+      "route",
+      "version"
+    ],
+    "root_only_keys": [
+      "evidence",
+      "portability",
+      "conflicts"
+    ]
+  },
+  "cold_start": {
+    "plan_id": "2026.09.27-\u21161-CHATOM-RC1",
+    "item_id": "P10.5",
+    "reads": [
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12"
+    ],
+    "carrier": "task:plan-run 2026.09.27-\u21161-CHATOM-RC1 P10.5 --reviewer=grok/grok-4.7/500k"
+  }
+}

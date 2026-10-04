@@ -203,7 +203,7 @@ export class BackoffScheduler {
     this.setTimeoutFn =
       options.setTimeoutFn ?? ((cb, ms) => setTimeout(cb, ms));
     this.clearTimeoutFn =
-      options.clearTimeoutFn ?? ((handle) => clearTimeout(handle as never));
+      options.clearTimeoutFn ?? ((handle) => { clearTimeout(handle as never); });
   }
 
   /** The delay (ms) the next scheduled attempt will wait. */
@@ -319,7 +319,7 @@ function markSettled(
   server: Message | undefined,
   clientMessageId: string,
 ): Message | undefined {
-  if (server === undefined || server === null) {
+  if (server === undefined) {
     return undefined;
   }
   if (server.client_message_id) {

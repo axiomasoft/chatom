@@ -55,13 +55,13 @@ const props = defineProps<{
 }>();
 
 const instanceId = computed(
-  () => props.instanceId ?? props.node.attrs?.instanceId ?? "",
+  () => props.instanceId ?? props.node.attrs.instanceId,
 );
 
 // The poll CONFIG snapshot — static across the instance's life. Prefer the node
 // snapshot (config never changes); fall back to walker-passed `state` for robustness.
 const config = computed<Record<string, unknown>>(
-  () => props.node.attrs?.data ?? props.state ?? {},
+  () => props.node.attrs.data,
 );
 
 /** The poll question, or `""` when absent (renders an empty heading, never blank-crashes). */
@@ -105,7 +105,7 @@ const options = computed<PollOption[]>(() => {
 // node snapshot, so a poll with a seeded aggregate renders before any vote.
 const resolved = useExtensionState(instanceId.value);
 const aggregate = computed<Record<string, unknown>>(
-  () => resolved.value ?? props.state ?? props.node.attrs?.data ?? {},
+  () => resolved.value ?? props.state ?? props.node.attrs.data,
 );
 
 /** The per-option vote counts, keyed by option id (`{}` when absent). */
@@ -244,12 +244,12 @@ async function vote(optionId: string): Promise<void> {
 function ariaLabelFor(option: PollOption): string {
   const count = tallyOf(option.id);
   const noun = count === 1 ? "vote" : "votes";
-  return `${option.label}: ${count} ${noun} (${percentOf(option.id)}%)`;
+  return `${option.label}: ${String(count)} ${noun} (${String(percentOf(option.id))}%)`;
 }
 
 const totalLabel = computed<string>(() => {
   const total = totalVotes.value;
-  return `${total} ${total === 1 ? "vote" : "votes"}`;
+  return `${String(total)} ${total === 1 ? "vote" : "votes"}`;
 });
 </script>
 
@@ -260,9 +260,17 @@ const totalLabel = computed<string>(() => {
     role="group"
     :aria-label="question || 'Poll'"
   >
-    <p v-if="question" class="chatom-poll__question">{{ question }}</p>
+    <p
+      v-if="question"
+      class="chatom-poll__question"
+    >
+      {{ question }}
+    </p>
 
-    <ul class="chatom-poll__options" role="list">
+    <ul
+      class="chatom-poll__options"
+      role="list"
+    >
       <li
         v-for="option in options"
         :key="option.id"
@@ -281,25 +289,44 @@ const totalLabel = computed<string>(() => {
           :disabled="pending"
           @click="vote(option.id)"
         >
-          <span class="chatom-poll__mark" aria-hidden="true"></span>
-          <span class="chatom-poll__bar" aria-hidden="true">
+          <span
+            class="chatom-poll__mark"
+            aria-hidden="true"
+          />
+          <span
+            class="chatom-poll__bar"
+            aria-hidden="true"
+          >
             <span
               class="chatom-poll__bar-fill"
               :style="{ width: `${percentOf(option.id)}%` }"
-            ></span>
+            />
           </span>
           <span class="chatom-poll__label">{{ option.label }}</span>
-          <span class="chatom-poll__count" data-testid="poll-count">
+          <span
+            class="chatom-poll__count"
+            data-testid="poll-count"
+          >
             {{ tallyOf(option.id) }} ({{ percentOf(option.id) }}%)
           </span>
         </button>
       </li>
     </ul>
 
-    <p class="chatom-poll__total" data-testid="poll-total" aria-live="polite">
+    <p
+      class="chatom-poll__total"
+      data-testid="poll-total"
+      aria-live="polite"
+    >
       {{ totalLabel }}
     </p>
-    <p v-if="error" class="chatom-poll__error" role="alert">vote failed</p>
+    <p
+      v-if="error"
+      class="chatom-poll__error"
+      role="alert"
+    >
+      vote failed
+    </p>
   </div>
 </template>
 

@@ -19,15 +19,16 @@ withDefaults(
   { open: false, side: "right" },
 );
 
-const emit = defineEmits<{
-  /** Backdrop click — the owner should close the drawer. */
-  (event: "close"): void;
-}>();
+const emit = defineEmits</** Backdrop click — the owner should close the drawer. */
+(event: "close") => void>();
 </script>
 
 <template>
   <Transition name="chatom-drawer">
-    <div v-if="open" class="chatom-shell chatom-shell--drawer-root">
+    <div
+      v-if="open"
+      class="chatom-shell chatom-shell--drawer-root"
+    >
       <div
         class="chatom-shell__backdrop"
         aria-hidden="true"

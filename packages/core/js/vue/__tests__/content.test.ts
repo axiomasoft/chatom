@@ -103,7 +103,7 @@ describe("ChatomContent — base nodes", () => {
 
   it("stringifies an int userId for display and the click emit", async () => {
     const doc = paragraphDoc([
-      { type: "mention", attrs: { userId: 42 } } as never,
+      { type: "mention", attrs: { userId: 42 } },
     ]);
     const wrapper = mount(ChatomContent, { props: { doc } });
     const chip = wrapper.find(".chatom-mention--link");
@@ -139,7 +139,7 @@ describe("ChatomContent — base nodes", () => {
     const wrapper = mount(ChatomContent, {
       props: {
         doc: paragraphDoc([
-          { type: "emoji", attrs: { shortcode: {} } } as never,
+          { type: "emoji", attrs: { shortcode: {} } },
         ]),
       },
     });
@@ -239,7 +239,7 @@ describe("ChatomContent — fallback path", () => {
         {
           type: "future-callout",
           attrs: { fallbackText: "A callout" },
-        } as never,
+        },
       ],
     };
     const wrapper = mount(ChatomContent, { props: { doc } });
@@ -256,7 +256,7 @@ describe("ChatomContent — fallback path", () => {
     const doc: MessageDocument = {
       schemaVersion: 99,
       type: "doc",
-      content: [{ type: "mystery" } as never],
+      content: [{ type: "mystery" }],
     };
     const wrapper = mount(ChatomContent, { props: { doc } });
     const ph = wrapper.find(".chatom-unknown--placeholder");
@@ -300,7 +300,7 @@ describe("ChatomContent — fallback path", () => {
           data: {},
           fallbackText: {},
         },
-      } as never,
+      },
     ]);
     const wrapper = mount(ChatomContent, { props: { doc } });
     expect(wrapper.text()).not.toContain("[object Object]");
@@ -355,7 +355,7 @@ describe("provideNodes — consumer overrides", () => {
     const MyText: Component = defineComponent({
       props: { text: String, marks: Array },
       setup(props) {
-        return () => h("span", { class: "my-text" }, `«${props.text}»`);
+        return () => h("span", { class: "my-text" }, `«${String(props.text)}»`);
       },
     });
 

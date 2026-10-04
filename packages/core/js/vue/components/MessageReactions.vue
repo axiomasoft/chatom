@@ -35,7 +35,10 @@ function onToggle(emoji: string): void {
 </script>
 
 <template>
-  <ul v-if="entries.length > 0" class="chatom-message__reactions">
+  <ul
+    v-if="entries.length > 0"
+    class="chatom-message__reactions"
+  >
     <li
       v-for="[emoji, count] in entries"
       :key="emoji"

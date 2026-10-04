@@ -14,7 +14,6 @@
 import {
   FakeTransport,
   channelName,
-  type Attachment,
   type Channel,
   type FetchLike,
   type Message,
@@ -212,7 +211,7 @@ class MockDb {
     return this.channels.find((c) => c.channel.id === channelId);
   }
 
-  members(channelId: string): Array<Record<string, unknown>> {
+  members(channelId: string): Record<string, unknown>[] {
     const ids = this.memberIds.get(channelId) ?? [];
     const unread = this.unread.get(channelId) ?? 0;
     return ids.map((userId) => ({
@@ -285,7 +284,7 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
-function cursorPage<T>(data: T[]): unknown {
+function cursorPage(data: unknown[]): unknown {
   return {
     data,
     links: { first: null, last: null, prev: null, next: null },
@@ -305,23 +304,24 @@ function parseBody(init: RequestInit | undefined): Record<string, unknown> {
 type Emit = (channelId: string, event: string, payload: unknown) => void;
 
 function makeFetch(db: MockDb, emit: Emit): FetchLike {
-  return async (rawUrl, init) => {
+  return  (rawUrl, init) => {
+
     const method = (init?.method ?? "GET").toUpperCase();
     const url = new URL(rawUrl);
     const path = url.pathname.replace(/^.*\/api\/v1\/chatom/, "");
 
     if (method === "GET" && path === "/channels") {
-      return jsonResponse(cursorPage(db.channels.map((c) => c.channel)));
+      return Promise.resolve(jsonResponse(cursorPage(db.channels.map((c) => c.channel))));
     }
 
-    const msgList = path.match(/^\/channels\/([^/]+)\/messages$/);
+    const msgList = /^\/channels\/([^/]+)\/messages$/.exec(path);
     if (method === "GET" && msgList) {
-      const row = db.row(decodeURIComponent(msgList[1]!));
+      const row = db.row(decodeURIComponent(required(msgList[1])));
       const data = row ? [...row.messages].reverse() : [];
-      return jsonResponse(cursorPage(data));
+      return Promise.resolve(jsonResponse(cursorPage(data)));
     }
     if (method === "POST" && msgList) {
-      const channelId = decodeURIComponent(msgList[1]!);
+      const channelId = decodeURIComponent(required(msgList[1]));
       const payload = parseBody(init);
       const body = typeof payload.body === "string" ? payload.body : "";
       const cmid =
@@ -329,17 +329,17 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
           ? payload.client_message_id
           : null;
       const message = db.appendOwn(channelId, body, cmid);
-      return jsonResponse(message, 201);
+      return Promise.resolve(jsonResponse(message, 201));
     }
 
-    const editMatch = path.match(/^\/messages\/([^/]+)$/);
+    const editMatch = /^\/messages\/([^/]+)$/.exec(path);
     if (method === "DELETE" && editMatch) {
-      return new Response(null, { status: 204 });
+      return Promise.resolve(new Response(null, { status: 204 }));
     }
 
-    const react = path.match(/^\/messages\/([^/]+)\/reactions$/);
+    const react = /^\/messages\/([^/]+)\/reactions$/.exec(path);
     if (react) {
-      const messageId = decodeURIComponent(react[1]!);
+      const messageId = decodeURIComponent(required(react[1]));
       const payload = parseBody(init);
       const emoji = typeof payload.emoji === "string" ? payload.emoji : "👍";
       const message = db.findMessage(messageId);
@@ -355,7 +355,7 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
           },
         );
       }
-      return method === "POST"
+      return Promise.resolve(method === "POST"
         ? jsonResponse(
             {
               id: id("r"),
@@ -366,18 +366,18 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
             },
             201,
           )
-        : new Response(null, { status: 204 });
+        : new Response(null, { status: 204 }));
     }
 
-    const read = path.match(/^\/channels\/([^/]+)\/read$/);
+    const read = /^\/channels\/([^/]+)\/read$/.exec(path);
     if (method === "POST" && read) {
-      const channelId = decodeURIComponent(read[1]!);
+      const channelId = decodeURIComponent(required(read[1]));
       db.setUnread(channelId, 0);
-      return jsonResponse({ channel_id: channelId, unread_count: 0 });
+      return Promise.resolve(jsonResponse({ channel_id: channelId, unread_count: 0 }));
     }
 
     // typing / presence / unhandled → no-op.
-    return new Response(null, { status: 204 });
+    return Promise.resolve(new Response(null, { status: 204 }));
   };
 }
 
@@ -394,10 +394,10 @@ export interface WidgetMock {
   transport: FakeTransport;
   db: MockDb;
   /** The attachment-free seed roster, for preloading unread badges. */
-  rosters(): Array<{
+  rosters(): {
     channelId: string;
-    members: Array<Record<string, unknown>>;
-  }>;
+    members: Record<string, unknown>[];
+  }[];
   /** Push a peer message into a channel over the transport (and the db). */
   simulateIncoming(channelId?: string): void;
 }
@@ -405,28 +405,33 @@ export interface WidgetMock {
 export function createWidgetMock(): WidgetMock {
   const db = new MockDb();
   const transport = new FakeTransport();
-  const emit: Emit = (channelId, event, payload) =>
-    transport.emit(channelName(channelId), event, payload);
+  const emit: Emit = (channelId, event, payload) => { transport.emit(channelName(channelId), event, payload); };
   const fetch = makeFetch(db, emit);
 
   function simulateIncoming(channelId?: string): void {
     const target = channelId ?? db.channelIds()[0];
     if (!target) return;
-    const peer = PEERS[Math.floor(Math.random() * PEERS.length)]!;
+    const peer = required(PEERS[Math.floor(Math.random() * PEERS.length)]);
     const body =
-      SAMPLE_INCOMING[Math.floor(Math.random() * SAMPLE_INCOMING.length)]!;
+      required(SAMPLE_INCOMING[Math.floor(Math.random() * SAMPLE_INCOMING.length)]);
     const message = db.appendIncoming(target, peer.id, body);
     transport.emit(channelName(target), "message.created", message);
   }
 
-  function rosters(): Array<{
+  function rosters(): {
     channelId: string;
-    members: Array<Record<string, unknown>>;
-  }> {
+    members: Record<string, unknown>[];
+  }[] {
     return db
       .channelIds()
       .map((channelId) => ({ channelId, members: db.members(channelId) }));
   }
 
   return { fetch, transport, db, rosters, simulateIncoming };
+}
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
 }

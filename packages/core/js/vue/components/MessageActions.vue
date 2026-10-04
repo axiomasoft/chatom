@@ -34,9 +34,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   /** The user asked to edit this (own) message → enter edit-in-place. */
-  (event: "edit"): void;
-  /** The user asked to reply to / quote this message. */
-  (event: "reply"): void;
+  (event: "edit" | "reply"): void;
   /** An action failed (e.g. a forbidden delete) — surfaced to the row. */
   (event: "error", error: unknown): void;
 }>();
@@ -60,7 +58,7 @@ const pickerOpen = ref(false);
 
 function onReact(emoji: string): void {
   pickerOpen.value = false;
-  void toggle(emoji).catch((error: unknown) => emit("error", error));
+  void toggle(emoji).catch((error: unknown) => { emit("error", error); });
 }
 
 async function onDelete(): Promise<void> {

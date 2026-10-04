@@ -88,10 +88,8 @@ const props = defineProps<{
   messageId?: string | null | undefined;
 }>();
 
-const emit = defineEmits<{
-  /** Bubbled up from a `mention` node when its chip is clicked. */
-  (event: "mention-click", userId: string): void;
-}>();
+const emit = defineEmits</** Bubbled up from a `mention` node when its chip is clicked. */
+(event: "mention-click", userId: string) => void>();
 
 /**
  * Maximum nesting depth the walker descends. A node deeper than this renders via
@@ -157,10 +155,10 @@ function renderChildren(node: ChatomNode, depth: number): VNode[] {
 function resolve(node: ChatomNode, reg: Readonly<NodeRegistry>): Component {
   if (node.type === "extension") {
     const attrs = (node as ChatomExtensionNode).attrs;
-    if (props.nodes?.some((entry) => entry.instanceId === attrs?.instanceId && entry.status === "unknown")) {
-      return BASE_NODES.extension!;
+    if (props.nodes?.some((entry) => entry.instanceId === attrs.instanceId && entry.status === "unknown")) {
+      return required(BASE_NODES.extension);
     }
-    const ext = (node as ChatomExtensionNode).attrs?.ext;
+    const ext = (node as ChatomExtensionNode).attrs.ext;
     const slugRenderer = ext && Object.hasOwn(reg, ext) ? reg[ext] : undefined;
     if (slugRenderer) {
       return slugRenderer;
@@ -188,7 +186,7 @@ function renderNode(node: ChatomNode, key: number | string, depth: number): VNod
   const childDepth = depth + 1;
   const component = resolve(node, reg);
   const onMention = {
-    onMentionClick: (id: string) => emit("mention-click", id),
+    onMentionClick: (id: string) => { emit("mention-click", id); },
   };
 
   switch (node.type) {
@@ -243,13 +241,13 @@ function renderNode(node: ChatomNode, key: number | string, depth: number): VNod
       // props ONLY to extension renderers (not base nodes) to keep their props
       // clean. The base ExtensionFallbackNode simply ignores the extra props.
       const attrs = (node as ChatomExtensionNode).attrs;
-      const resolved = props.nodes?.find((entry) => entry.instanceId === attrs?.instanceId);
+      const resolved = props.nodes?.find((entry) => entry.instanceId === attrs.instanceId);
       const renderedNode = resolved?.status === "unknown"
-        ? { ...node, attrs: { ...attrs, fallbackText: resolved.fallbackText ?? attrs?.fallbackText } }
+        ? { ...node, attrs: { ...attrs, fallbackText: resolved.fallbackText ?? attrs.fallbackText } }
         : node;
       const state = resolveExtensionData(
-        attrs?.instanceId,
-        attrs?.data,
+        attrs.instanceId,
+        attrs.data,
         props.nodes,
       );
       return h(component, {
@@ -259,7 +257,7 @@ function renderNode(node: ChatomNode, key: number | string, depth: number): VNod
         attachments: attachments.value,
         channelId: messageContext.value.channelId,
         messageId: messageContext.value.messageId,
-        instanceId: attrs?.instanceId,
+        instanceId: attrs.instanceId,
         ...onMention,
       });
     }
@@ -283,7 +281,7 @@ function renderNode(node: ChatomNode, key: number | string, depth: number): VNod
  */
 function keyFor(node: ChatomNode, index: number): number | string {
   if (node.type === "extension") {
-    const instanceId = (node as ChatomExtensionNode).attrs?.instanceId;
+    const instanceId = (node as ChatomExtensionNode).attrs.instanceId;
     if (typeof instanceId === "string" && instanceId.length > 0) {
       return instanceId;
     }
@@ -299,6 +297,12 @@ const Tree: FunctionalComponent = () => {
   }
   return doc.content.map((node, i) => renderNode(node, keyFor(node, i), 0));
 };
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
+}
 </script>
 
 <template>

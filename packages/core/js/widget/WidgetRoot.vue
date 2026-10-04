@@ -51,7 +51,7 @@ const emit = defineEmits<{
 const host = useHost();
 const props = {
   config:
-    (host as unknown as { __chatomConfig?: WidgetConfig })?.__chatomConfig ??
+    (host as unknown as { __chatomConfig?: WidgetConfig }).__chatomConfig ??
     reactive<WidgetConfig>({}),
 };
 

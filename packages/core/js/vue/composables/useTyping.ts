@@ -15,9 +15,9 @@ export interface UseTyping {
   /** Ids of users currently typing in the channel (reactive). */
   typingUserIds: Readonly<Ref<readonly UserId[]>>;
   /** Signal that the acting user started typing. */
-  start(): Promise<void>;
+  start: () => Promise<void>;
   /** Signal that the acting user stopped typing. */
-  stop(): Promise<void>;
+  stop: () => Promise<void>;
 }
 
 export function useTyping(channelId: MaybeRefOrGetter<ChannelId>): UseTyping {

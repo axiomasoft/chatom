@@ -83,7 +83,7 @@ describe("config from attributes", () => {
     document.body.appendChild(el);
     await flush();
 
-    const fetchStub = async () => new Response(null, { status: 204 });
+    const fetchStub =  () => Promise.resolve(new Response(null, { status: 204 }));
     const returned = el.configure({
       baseUrl: "https://api.test/api/v1/chatom",
       fetch: fetchStub,
@@ -124,7 +124,7 @@ describe("shadow DOM + style injection", () => {
     expect(styleNodes.length).toBeGreaterThanOrEqual(2);
     // The host document must NOT receive our component styles (leak check).
     const docStyles = [...document.querySelectorAll("style")]
-      .map((s) => s.textContent ?? "")
+      .map((s) => s.textContent)
       .join("\n");
     expect(docStyles).not.toContain("--chatom-slate-500");
   });
@@ -136,9 +136,10 @@ describe("programmatic mount + build", () => {
     host.id = "host";
     document.body.appendChild(host);
 
-    const mockFetch = async (url: string) => {
+    const mockFetch =  (url: string) => {
+
       if (url.endsWith("/channels")) {
-        return new Response(
+        return Promise.resolve(new Response(
           JSON.stringify({
             data: [
               {
@@ -167,14 +168,14 @@ describe("programmatic mount + build", () => {
             },
           }),
           { status: 200, headers: { "Content-Type": "application/json" } },
-        );
+        ));
       }
-      return new Response(null, { status: 204 });
+      return Promise.resolve(new Response(null, { status: 204 }));
     };
 
     let readyChat: unknown = null;
     host.addEventListener("chatom:chat-ready", (e) => {
-      readyChat = (e as CustomEvent).detail.chat;
+      readyChat = (e as CustomEvent<{ chat: unknown }>).detail.chat;
     });
 
     const el = mount("#host", {

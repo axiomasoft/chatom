@@ -40,7 +40,8 @@ import {
   type ChatomTransport,
   type Unsubscribe,
 } from "./transport.js";
-import { applyEvent, bindChannelRealtime } from "./realtime.js";
+import { KNOWN_EVENT_TYPES, type ChatomEvent } from "../generated/events.js";
+import { applyEvent, isChatomEnvelope } from "./realtime.js";
 import {
   BackoffScheduler,
   retryOptimistic,
@@ -60,6 +61,8 @@ import type { ReadableSignal } from "./signal.js";
 export interface ChatomChatOptions {
   /** The REST client (U1). */
   client: ChatomClient;
+  onNotice?: (event: string, payload: unknown) => void;
+  onUnknownEvent?: (event: import("../generated/events.js").UnknownChatomEvent) => void;
   /** The realtime transport. Defaults to {@link NullTransport} ("no realtime"). */
   transport?: ChatomTransport;
   /**
@@ -104,6 +107,7 @@ export class ChatomChat {
 
   readonly channels: ChannelsFacade;
 
+  private readonly onNotice: ChatomChatOptions["onNotice"];
   private readonly space: string | undefined;
   private readonly pageSize: number;
   private readonly generateId: ClientMessageIdFactory | undefined;
@@ -116,12 +120,13 @@ export class ChatomChat {
   private readonly recoveryRequests = new Map<ChannelId, Promise<void>>();
   private readonly recoveryBuffers = new Map<
     ChannelId,
-    Array<{ event: string; payload: unknown }>
+    { event: string; payload: unknown }[]
   >();
   private readonly checkpoints = new Map<ChannelId, string>();
 
   constructor(options: ChatomChatOptions) {
     this.client = options.client;
+    this.onNotice = options.onNotice;
     this.store = options.store ?? new ChatomStore();
     this.transport = options.transport ?? new NullTransport();
     this.space = options.space;
@@ -129,6 +134,8 @@ export class ChatomChat {
     this.generateId = options.generateId;
     this.userId = options.userId;
     this.backoff = new BackoffScheduler(options.backoff);
+
+    if (options.onUnknownEvent) this.store.onUnknownEvent(options.onUnknownEvent);
 
     this.channels = {
       watch: () => this.watchChannels(),
@@ -213,17 +220,15 @@ export class ChatomChat {
     }
     this.channelSubs.set(
       channelId,
-      bindChannelRealtime(
-        this.store,
-        this.transport,
-        channelId,
+      this.transport.subscribe(
+        channelName(channelId),
         (event, payload) => {
           const buffer = this.recoveryBuffers.get(channelId);
           if (buffer) {
             buffer.push({ event, payload });
             return;
           }
-          applyEvent(this.store, channelId, event, payload);
+          applyEvent(this.store, channelId, event, payload, this.onNotice);
           if (this.store.recovery(channelId) === "gap") {
             void this.recoverChannel(channelId).catch(() => {
               // The gap flag remains set so the next reconnect or notice retries.
@@ -253,7 +258,7 @@ export class ChatomChat {
     this.store.upsertChannels(page.data);
     return {
       channels: this.store.selectChannels(),
-      unsubscribe: () => {},
+      unsubscribe: () => { /* No operation is required for this lifecycle callback. */ },
     };
   }
 
@@ -273,7 +278,7 @@ export class ChatomChat {
   recoverChannel(channelId: ChannelId): Promise<void> {
     const current = this.recoveryRequests.get(channelId);
     if (current) return current;
-    const buffer: Array<{ event: string; payload: unknown }> = [];
+    const buffer: { event: string; payload: unknown }[] = [];
     this.recoveryBuffers.set(channelId, buffer);
     let completed = false;
     const request = (async () => {
@@ -281,7 +286,7 @@ export class ChatomChat {
         limit: this.pageSize,
         ...(this.space !== undefined ? { space: this.space } : {}),
         ...(this.checkpoints.has(channelId)
-          ? { checkpoint: this.checkpoints.get(channelId)! }
+          ? { checkpoint: required(this.checkpoints.get(channelId)) }
           : {}),
       });
       this.checkpoints.set(channelId, snapshot.checkpoint);
@@ -297,7 +302,7 @@ export class ChatomChat {
           needsRefresh = true;
           continue;
         }
-        applyEvent(this.store, channelId, notice.event, notice.payload);
+        applyEvent(this.store, channelId, notice.event, notice.payload, this.onNotice);
       }
       if (needsRefresh) this.store.requireRecovery(channelId);
       completed = true;
@@ -312,19 +317,19 @@ export class ChatomChat {
           this.store.recovery(channelId) === "gap" &&
           this.channelSubs.has(channelId)
         ) {
-          void this.recoverChannel(channelId).catch(() => {});
+          void this.recoverChannel(channelId).catch(() => { /* No operation is required for this lifecycle callback. */ });
         }
       })
-      .catch(() => {});
+      .catch(() => { /* No operation is required for this lifecycle callback. */ });
     return request;
   }
 }
 
 function unorderedDurableNotice(event: string, payload: unknown): boolean {
-  if (!/^(reaction\.|member\.|message\.|extension\.|channel\.)/.test(event)) {
+  if (!isChatomEnvelope(payload) || !KNOWN_EVENT_TYPES.includes(payload.type as ChatomEvent["type"]) || !/^(chatom\.)?(reaction\.|member\.|message\.|extension\.|channel\.)/.test(payload.type)) {
     return false;
   }
-  if (typeof payload !== "object" || payload === null) return true;
+  if (typeof payload !== "object") return true;
   const envelope = payload as Record<string, unknown>;
   return (
     typeof envelope.chatomrevision !== "number" &&
@@ -383,7 +388,7 @@ export class ChannelHandle {
     }
     return {
       messages: this.messages,
-      unsubscribe: () => this.chat.releaseChannelSubscription(this.id),
+      unsubscribe: () => { this.chat.releaseChannelSubscription(this.id); },
     };
   }
 
@@ -607,4 +612,10 @@ export class ChannelHandle {
 /** Convenience factory mirroring {@link createChatomClient}. */
 export function createChatomChat(options: ChatomChatOptions): ChatomChat {
   return new ChatomChat(options);
+}
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
 }

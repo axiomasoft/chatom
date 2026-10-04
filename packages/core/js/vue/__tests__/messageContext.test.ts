@@ -33,7 +33,7 @@ function extensionDoc(attrs: Record<string, unknown>): MessageDocument {
   return {
     schemaVersion: 1,
     type: "doc",
-    content: [{ type: "extension", attrs } as never],
+    content: [{ type: "extension", attrs }],
   };
 }
 
@@ -161,7 +161,7 @@ describe("ChatomContent — message context threading (Slice 7b)", () => {
         {
           type: "paragraph",
           content: [{ type: "text", text: "Hello world" }],
-        } as never,
+        },
       ],
     };
     const wrapper = mount(ChatomContent, {
@@ -196,7 +196,7 @@ describe("useExtensionAction — threaded one-arg form (Slice 7b)", () => {
     return chat.store
       .messages("c")
       .find((m) => m.id === "m-1")
-      ?.nodes?.find((e) => e.instanceId === "ext-1")?.data;
+      ?.nodes.find((e) => e.instanceId === "ext-1")?.data;
   }
 
   it("dispatches the action using the channel/message ids from ChatomContent (no host shim)", async () => {
@@ -237,7 +237,7 @@ describe("useExtensionAction — threaded one-arg form (Slice 7b)", () => {
     mount(Host);
 
     const promise = api.act("increment", 1, (cur) => ({
-      count: ((cur.count as number) ?? 0) + 1,
+      count: ((cur.count as number)) + 1,
     }));
     // Optimistic flip lands on the right (channel, message) — proving the ids the
     // walker threaded reached the action.
@@ -274,7 +274,7 @@ describe("useExtensionAction — threaded one-arg form (Slice 7b)", () => {
     );
 
     const data = await api.act("increment", 1, (cur) => ({
-      count: ((cur.count as number) ?? 0) + 1,
+      count: ((cur.count as number)) + 1,
     }));
     expect(data).toEqual({ count: 7 });
     expect(extData(chat)).toEqual({ count: 7 });

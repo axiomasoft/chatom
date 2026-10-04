@@ -108,7 +108,7 @@ export const OBSERVED_ATTRIBUTES = [
 export function configFromAttributes(el: Element): WidgetConfig {
   const read = (name: string): string | undefined => {
     const value = el.getAttribute(name);
-    return value === null ? undefined : value;
+    return value ?? undefined;
   };
 
   const config: WidgetConfig = {};

@@ -1,3 +1,4 @@
+import { eventEnvelope } from "../__tests__/eventEnvelope.js";
 import { describe, expect, it } from "vitest";
 
 import { ChatomClient } from "../client.js";
@@ -102,7 +103,7 @@ function recovery(
       type: m.type,
       status: m.status,
       position: messages.length - index,
-      revision: m.revision ?? 1,
+      revision: m.revision,
       visible: true,
       deleted: false,
       body: m.body,
@@ -161,13 +162,13 @@ describe("ChatomChat — watch + live receive", () => {
     expect(ch.members()[0]?.notifications).toBe(false);
 
     // A peer's message arrives over the socket.
-    transport.emit(channelName("c"), "message.created", {
+    transport.emit(channelName("c"), "message.created", eventEnvelope("message.created", {
       id: "m2",
       channel_id: "c",
       sender: { type: "user", id: "99" },
       type: "regular",
       body: "yo",
-    });
+    }));
     expect(messages.get().map((m) => m.id)).toEqual(["m2", "m1"]);
   });
 });
@@ -199,14 +200,14 @@ describe("ChatomChat — optimistic send + broadcast dedup", () => {
     expect(messages.get()[0]?._local?.status).toBe("pending");
 
     // The server's own broadcast arrives carrying client_message_id (dedup).
-    transport.emit(channelName("c"), "message.created", {
+    transport.emit(channelName("c"), "message.created", eventEnvelope("message.created", {
       id: "server-1",
       channel_id: "c",
       sender: { type: "user", id: "42" },
       type: "regular",
       body: "hello",
       client_message_id: "cmid-1",
-    });
+    }));
 
     await handle.result;
 
@@ -268,7 +269,7 @@ describe("ChatomChat — loadMore cursor paging", () => {
     expect(fake.calls).toHaveLength(2);
 
     // The loadMore request carried the stored cursor.
-    const secondUrl = new URL(fake.calls[1]!.url);
+    const secondUrl = new URL(required(fake.calls[1]).url);
     expect(secondUrl.searchParams.get("cursor")).toBe("CURSOR2");
   });
 });
@@ -355,7 +356,7 @@ describe("ChatomChat — reconnect reconcile", () => {
     chat.connect();
     const handle = chat.channel("c");
     await handle.watch();
-    transport.emit(channelName("c"), "message.created", {
+    transport.emit(channelName("c"), "message.created", eventEnvelope("message.created", {
       type: "chatom.message.created",
       id: "one",
       chatomposition: 1,
@@ -367,8 +368,8 @@ describe("ChatomChat — reconnect reconcile", () => {
         type: "regular",
         body: "one",
       },
-    });
-    transport.emit(channelName("c"), "message.created", {
+    }));
+    transport.emit(channelName("c"), "message.created", eventEnvelope("message.created", {
       type: "chatom.message.created",
       id: "three",
       chatomposition: 3,
@@ -380,11 +381,11 @@ describe("ChatomChat — reconnect reconcile", () => {
         type: "regular",
         body: "three",
       },
-    });
+    }));
     expect(chat.store.recovery("c")).toBe("gap");
     await new Promise((r) => setTimeout(r, 0));
     expect(finishRecovery).toBeTypeOf("function");
-    transport.emit(channelName("c"), "message.created", {
+    transport.emit(channelName("c"), "message.created", eventEnvelope("message.created", {
       type: "chatom.message.created",
       id: "four",
       chatomposition: 4,
@@ -396,7 +397,7 @@ describe("ChatomChat — reconnect reconcile", () => {
         type: "regular",
         body: "four",
       },
-    });
+    }));
     finishRecovery?.(
       new Response(
         JSON.stringify({
@@ -454,7 +455,7 @@ describe("ChatomChat — reconnect reconcile", () => {
     transport.restore();
     await new Promise((r) => setTimeout(r, 0));
     expect(finishSecond).toBeTypeOf("function");
-    transport.emit(channelName("c"), "reaction.added", {
+    transport.emit(channelName("c"), "reaction.added", eventEnvelope("reaction.added", {
       type: "chatom.reaction.added",
       id: "r1",
       data: {
@@ -463,7 +464,7 @@ describe("ChatomChat — reconnect reconcile", () => {
         reactor: { type: "user", id: "99" },
         emoji: "👍",
       },
-    });
+    }));
     finishSecond?.(
       new Response(JSON.stringify(recovery([m])), {
         headers: { "Content-Type": "application/json" },
@@ -514,3 +515,9 @@ describe("ChatomChat — channels.watch", () => {
     expect(channels.get().map((c) => c.id)).toEqual(["a"]);
   });
 });
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
+}

@@ -7,7 +7,7 @@ describe("useSignal", () => {
   it("seeds from the current value and updates on change", async () => {
     const signal = createSignal(1);
     const scope = effectScope();
-    const r = scope.run(() => useSignal(signal))!;
+    const r = required(scope.run(() => useSignal(signal)));
 
     expect(r.value).toBe(1);
     signal.set(2);
@@ -20,7 +20,7 @@ describe("useSignal", () => {
   it("stops updating after its effect scope disposes (onScopeDispose)", () => {
     const signal = createSignal(1);
     const scope = effectScope();
-    const r = scope.run(() => useSignal(signal))!;
+    const r = required(scope.run(() => useSignal(signal)));
 
     scope.stop();
     signal.set(99);
@@ -33,7 +33,7 @@ describe("useSelector", () => {
   it("projects a slice and tracks changes to it", () => {
     const signal = createSignal({ a: 1, b: 2 });
     const scope = effectScope();
-    const r = scope.run(() => useSelector(signal, (s) => s.a))!;
+    const r = required(scope.run(() => useSelector(signal, (s) => s.a)));
 
     expect(r.value).toBe(1);
     signal.set({ a: 5, b: 2 });
@@ -42,3 +42,9 @@ describe("useSelector", () => {
     scope.stop();
   });
 });
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
+}

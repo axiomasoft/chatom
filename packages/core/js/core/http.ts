@@ -95,10 +95,6 @@ export class ChatomApiError extends Error {
   }
 }
 
-function isFormDataBody(value: unknown): value is FormData {
-  return typeof FormData !== "undefined" && value instanceof FormData;
-}
-
 function isProblem(body: unknown): body is Problem {
   return (
     typeof body === "object" &&
@@ -243,7 +239,7 @@ export class HttpClient {
     throw new ChatomApiError({
       status: response.status,
       error: "http_error",
-      message: `Request failed with status ${response.status}.`,
+      message: `Request failed with status ${String(response.status)}.`,
       body: parsed ?? text,
       ...(retryAfter !== undefined && !Number.isNaN(retryAfter)
         ? { retryAfter }

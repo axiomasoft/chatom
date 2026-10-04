@@ -8,7 +8,7 @@ export function ImageRenderer({
   state,
   attachments,
 }: NodeProps): ReactNode {
-  const data = state ?? node.attrs?.data ?? {};
+  const data = state ?? node.attrs.data;
   const index: ImageData["attachmentIndex"] | undefined =
     typeof data.attachmentIndex === "number" ? data.attachmentIndex : undefined;
   const attachment =
@@ -25,7 +25,7 @@ export function ImageRenderer({
   return src ? (
     <a
       className="chatom-extension chatom-image"
-      data-ext={node.attrs?.ext}
+      data-ext={node.attrs.ext}
       href={src}
       target="_blank"
       rel="noopener noreferrer"
@@ -35,9 +35,9 @@ export function ImageRenderer({
   ) : (
     <span
       className="chatom-extension chatom-image chatom-image--missing"
-      data-ext={node.attrs?.ext}
+      data-ext={node.attrs.ext}
     >
-      {node.attrs?.fallbackText || "[image]"}
+      {node.attrs.fallbackText || "[image]"}
     </span>
   );
 }

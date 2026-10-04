@@ -22,12 +22,12 @@ export type Unsubscribe = () => void;
 /** A readable, subscribable value. */
 export interface ReadableSignal<T> {
   /** Current value. */
-  get(): T;
+  get: () => T;
   /**
    * Subscribe to changes. The listener is *not* called immediately; it fires on
    * the next change. Returns an {@link Unsubscribe}.
    */
-  subscribe(listener: SignalListener<T>): Unsubscribe;
+  subscribe: (listener: SignalListener<T>) => Unsubscribe;
 }
 
 /** A readable + writable signal. */

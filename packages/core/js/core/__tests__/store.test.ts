@@ -249,7 +249,7 @@ describe("ChatomStore — reactions", () => {
 
   it("ignores reactions for unknown messages", () => {
     const store = new ChatomStore();
-    expect(() => store.applyReactionAdded("c", "ghost", "👍")).not.toThrow();
+    expect(() => { store.applyReactionAdded("c", "ghost", "👍"); }).not.toThrow();
     expect(store.messages("c")).toHaveLength(0);
   });
 });

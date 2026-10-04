@@ -56,7 +56,7 @@ const props = defineProps<{
 
 /** The node `data` snapshot (`{ attachmentIndex }`), tolerating an absent object. */
 const data = computed<Record<string, unknown>>(
-  () => props.node.attrs?.data ?? props.state ?? {},
+  () => props.node.attrs.data,
 );
 
 /** Which attachment this voice node points at (default 0, non-negative integer). */
@@ -70,7 +70,7 @@ const attachmentIndex = computed<VoiceMessageData["attachmentIndex"]>(() => {
 
 /** The plaintext shown when the renderer degrades (never blank/crash). */
 const fallbackText = computed<string>(() => {
-  const value = props.node.attrs?.fallbackText;
+  const value = props.node.attrs.fallbackText;
   return typeof value === "string" ? value : "";
 });
 
@@ -80,11 +80,8 @@ const fallbackText = computed<string>(() => {
  */
 const attachment = computed<Attachment | null>(() => {
   const list = props.attachments;
-  if (!Array.isArray(list)) {
-    return null;
-  }
-  const found = list[attachmentIndex.value];
-  if (found === undefined || found === null) {
+  const found = list?.[attachmentIndex.value];
+  if (found === undefined) {
     return null;
   }
   if (found.type !== "voice") {
@@ -147,7 +144,7 @@ function formatDuration(ms: number): string {
   const totalSeconds = Math.floor(ms / 1000);
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
-  return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+  return `${String(minutes)}:${seconds.toString().padStart(2, "0")}`;
 }
 
 const durationLabel = computed<string>(() => formatDuration(durationMs.value));
@@ -175,7 +172,7 @@ const progressFraction = computed<VoiceMessageData["attachmentIndex"]>(() => {
 
 /** The played-progress overlay width as a percentage string. */
 const progressPercent = computed<string>(
-  () => `${Math.round(progressFraction.value * 100)}%`,
+  () => `${String(Math.round(progressFraction.value * 100))}%`,
 );
 
 function onTimeUpdate(): void {
@@ -327,7 +324,7 @@ const ariaValueNow = computed<number>(() =>
 );
 
 const playLabel = computed<string>(() => (playing.value ? "Pause" : "Play"));
-const speedLabel = computed<string>(() => `${speed.value}x`);
+const speedLabel = computed<string>(() => `${String(speed.value)}x`);
 
 // If the attachment (and thus the url) changes, drop the stale element so the
 // next play rebuilds it against the new source.
@@ -390,7 +387,7 @@ onBeforeUnmount(() => {
           data-testid="voice-progress"
           aria-hidden="true"
           :style="{ width: progressPercent }"
-        ></span>
+        />
         <span
           v-for="(peak, i) in bars"
           :key="i"
@@ -398,7 +395,7 @@ onBeforeUnmount(() => {
           data-testid="voice-bar"
           aria-hidden="true"
           :style="{ height: `${Math.max(8, peak)}%` }"
-        ></span>
+        />
       </div>
     </div>
 
@@ -406,8 +403,7 @@ onBeforeUnmount(() => {
       class="chatom-voice-message__duration"
       data-testid="voice-duration"
       aria-hidden="true"
-      >{{ durationLabel }}</span
-    >
+    >{{ durationLabel }}</span>
 
     <button
       type="button"

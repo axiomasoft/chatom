@@ -19,10 +19,8 @@ import type { ForumFeedSort, ForumTopic } from "../core/types.js";
 import { useForumTopics } from "./useForumTopics.js";
 import { useForumTaxonomy } from "./useForumTaxonomy.js";
 
-const emit = defineEmits<{
-  /** Fired when a topic row is activated, with its slug. */
-  (event: "open-topic", slug: string): void;
-}>();
+const emit = defineEmits</** Fired when a topic row is activated, with its slug. */
+(event: "open-topic", slug: string) => void>();
 
 const SORTS: readonly { value: ForumFeedSort; label: string }[] = [
   { value: "hot", label: "Hot" },
@@ -52,7 +50,7 @@ function isUnread(topic: ForumTopic): boolean {
 }
 
 function unreadCount(topic: ForumTopic): number {
-  return topic.viewer_state?.read?.unread_count ?? 0;
+  return topic.viewer_state?.read.unread_count ?? 0;
 }
 
 /**
@@ -78,7 +76,10 @@ const hasTopics = computed(() => topics.value.length > 0);
 </script>
 
 <template>
-  <section class="chatom-forum-list" data-testid="forum-topic-list">
+  <section
+    class="chatom-forum-list"
+    data-testid="forum-topic-list"
+  >
     <div
       class="chatom-forum-list__tabs"
       role="tablist"
@@ -108,7 +109,11 @@ const hasTopics = computed(() => topics.value.length > 0);
           data-testid="forum-filter-category"
         >
           <option :value="undefined">All</option>
-          <option v-for="c in categories" :key="c.id" :value="c.slug">
+          <option
+            v-for="c in categories"
+            :key="c.id"
+            :value="c.slug"
+          >
             {{ c.title }}
           </option>
         </select>
@@ -122,7 +127,11 @@ const hasTopics = computed(() => topics.value.length > 0);
           data-testid="forum-filter-tag"
         >
           <option :value="undefined">All</option>
-          <option v-for="t in tags" :key="t.id" :value="t.slug">
+          <option
+            v-for="t in tags"
+            :key="t.id"
+            :value="t.slug"
+          >
             {{ t.title }}
           </option>
         </select>
@@ -138,7 +147,10 @@ const hasTopics = computed(() => topics.value.length > 0);
       Failed to load topics.
     </p>
 
-    <ul class="chatom-forum-list__rows" role="list">
+    <ul
+      class="chatom-forum-list__rows"
+      role="list"
+    >
       <li
         v-for="topic in topics"
         :key="topic.channel_id"
@@ -189,8 +201,7 @@ const hasTopics = computed(() => topics.value.length > 0);
                 v-for="t in topic.tags"
                 :key="t.id"
                 class="chatom-forum-list__tag"
-                >{{ t.title }}</span
-              >
+              >{{ t.title }}</span>
             </span>
           </span>
         </button>

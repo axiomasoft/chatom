@@ -52,7 +52,7 @@ function icon(type: Attachment["type"]): string {
 /** Human-readable byte size (`1.2 MB`). */
 function size(bytes: number): string {
   if (bytes < 1024) {
-    return `${bytes} B`;
+    return `${String(bytes)} B`;
   }
   const units = ["KB", "MB", "GB"];
   let value = bytes / 1024;
@@ -61,7 +61,7 @@ function size(bytes: number): string {
     value /= 1024;
     unit += 1;
   }
-  return `${value.toFixed(value >= 10 ? 0 : 1)} ${units[unit]}`;
+  return `${value.toFixed(value >= 10 ? 0 : 1)} ${String(units[unit])}`;
 }
 
 function label(attachment: Attachment): string {
@@ -70,8 +70,14 @@ function label(attachment: Attachment): string {
 </script>
 
 <template>
-  <div v-if="attachments.length > 0" class="chatom-attachments">
-    <template v-for="(attachment, i) in attachments" :key="i">
+  <div
+    v-if="attachments.length > 0"
+    class="chatom-attachments"
+  >
+    <template
+      v-for="(attachment, i) in attachments"
+      :key="i"
+    >
       <!-- image with a SAFE url → a lazy thumbnail linking to the full url. -->
       <a
         v-if="attachment.type === 'image' && safeUrl(attachment.url)"
@@ -85,7 +91,7 @@ function label(attachment: Attachment): string {
           :src="safeUrl(attachment.url)!"
           :alt="label(attachment)"
           loading="lazy"
-        />
+        >
       </a>
       <!-- non-image with a SAFE url → a file chip linking to the url. -->
       <a
@@ -95,7 +101,10 @@ function label(attachment: Attachment): string {
         target="_blank"
         rel="noopener noreferrer"
       >
-        <span class="chatom-attachment__icon" aria-hidden="true">
+        <span
+          class="chatom-attachment__icon"
+          aria-hidden="true"
+        >
           {{ icon(attachment.type) }}
         </span>
         <span class="chatom-attachment__meta">
@@ -113,7 +122,10 @@ function label(attachment: Attachment): string {
             : 'chatom-attachment--file'
         "
       >
-        <span class="chatom-attachment__icon" aria-hidden="true">
+        <span
+          class="chatom-attachment__icon"
+          aria-hidden="true"
+        >
           {{ icon(attachment.type) }}
         </span>
         <span class="chatom-attachment__meta">

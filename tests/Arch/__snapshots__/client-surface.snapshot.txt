@@ -1,128 +1,444 @@
+[@axiomasoft/chatom]
+type ActorRef
+type AddMemberInput
+function applyEvent
+type Attachment
+type AttachmentType
+type AuthHeaders
+type BackoffOptions
+class BackoffScheduler
+function bindChannelRealtime
+type Channel
+type ChannelCursor
+class ChannelHandle
+type ChannelId
+type ChannelMember
+function channelName
+type ChannelsFacade
+class ChatomApiError
+class ChatomChat
+type ChatomChatOptions
+class ChatomClient
+type ChatomClientOptions
+type ChatomEmojiNode
+type ChatomErrorCode
+type ChatomEvent
+type ChatomExtensionNode
+type ChatomInlineNode
+type ChatomLinkNode
+type ChatomMentionNode
+type ChatomNode
+type ChatomNodeDefinition
+type ChatomParagraphNode
+type ChatomPlugin
+class ChatomRegistryError
+class ChatomStore
+type ChatomTextMark
+type ChatomTextNode
+type ChatomTransport
+type ChatomUnknownNode
+type ClientMessageIdFactory
+type ConnectionState
+type CreateChannelInput
+function createChatomChat
 function createChatomClient
-type // enums
-  MemberRole from ./types.js
-type // error contract
-  ChatomErrorCode from ./types.js
-type // identifiers
-  ChannelId from ./types.js
-type // message message-document (plan §0.1)
-  MessageDocument from ./types.js
-type // pagination
-  CursorPage from ./types.js
-type // request payloads
-  CreateChannelInput from ./types.js
-type // resources
-  Channel from ./types.js
-type ActorRef from ./types.js
-type AddMemberInput from ./types.js
-type Attachment from ./types.js
-type AttachmentType from ./types.js
-type ChannelMember from ./types.js
-type ChatomClientOptions from ./client.js
-type ChatomEmojiNode from ./types.js
-type ChatomEvent from ./types.js
-type ChatomExtensionNode from ./types.js
-type ChatomInlineNode from ./types.js
-type ChatomLinkNode from ./types.js
-type ChatomMentionNode from ./types.js
-type ChatomNode from ./types.js
-type ChatomParagraphNode from ./types.js
-type ChatomTextMark from ./types.js
-type ChatomTextNode from ./types.js
-type ChatomUnknownNode from ./types.js
-type CursorPageLinks from ./types.js
-type CursorPageMeta from ./types.js
-type DeleteMessageOptions from ./client.js
-type DeleteScope from ./types.js
-type EditMessageInput from ./types.js
-type Envelope from ./types.js
-type ErrorCode from ./types.js
-type ExtensionActionInput from ./types.js
-type ExtensionActionResult from ./types.js
-type ListChannelsOptions from ./client.js
-type MarkReadInput from ./types.js
-type Member from ./types.js
-type Mention from ./types.js
-type Message from ./types.js
-type MessageAttachmentInput from ./types.js
-type MessageExtension from ./types.js
-type MessageId from ./types.js
-type MessageStatus from ./types.js
-type MessageType from ./types.js
-type OnlineState from ./types.js
-type PageOptions from ./client.js
-type Pin from ./types.js
-type Problem from ./types.js
-type Reaction from ./types.js
-type ReactionInput from ./types.js
-type RecoverySnapshot from ./types.js
-type SearchOptions from ./client.js
-type SendMessageInput from ./types.js
-type SpaceOptions from ./client.js
-type UnknownChatomEvent from ./types.js
-type UnreadState from ./types.js
-type UpdateChannelInput from ./types.js
-type UploadAttachmentOptions from ./client.js
-type UserId from ./types.js
-type WireFields from ./types.js
-value AuthHeaders from ./http.js
-value BackoffOptions from ./optimistic.js
-value BackoffScheduler from ./optimistic.js
-value ChannelCursor from ./store.js
-value ChannelHandle from ./chat.js
-value ChannelsFacade from ./chat.js
-value ChatomApiError from ./http.js
-value ChatomChat from ./chat.js
-value ChatomChatOptions from ./chat.js
-value ChatomClient from ./client.js
-value ChatomNodeDefinition from ./plugins.js
-value ChatomPlugin from ./plugins.js
-value ChatomRegistryError from ./plugins.js
-value ChatomStore from ./store.js
-value ChatomTransport from ./transport.js
-value ClientMessageIdFactory from ./optimistic.js
-value ConnectionState from ./transport.js
-value EchoChannelLike from ./transport.js
-value EchoConnectorLike from ./transport.js
-value EchoLike from ./transport.js
-value ExtensionActionDispatch from ./extensionActions.js
-value ExtensionActionOptions from ./extensionActions.js
-value FakeTransport from ./transport.js
-value FetchLike from ./http.js
-value HeaderRecord from ./http.js
-value HttpClient from ./http.js
-value HttpClientOptions from ./http.js
-value HttpMethod from ./http.js
-value IdempotencyKeyFactory from ./extensionActions.js
-value KNOWN_EVENT_TYPES from ../generated/events.js
-value LaravelEchoTransport from ./transport.js
-value LaravelEchoTransportOptions from ./transport.js
-value NormalizedState from ./store.js
-value NullTransport from ./transport.js
-value OptimisticSend from ./optimistic.js
-value OutgoingStatus from ./store.js
-value QueryParams from ./http.js
-value QueryValue from ./http.js
-value ReadableSignal from ./signal.js
-value RendererRegistry from ./plugins.js
-value RequestOptions from ./http.js
-value SendOptimisticOptions from ./optimistic.js
-value Signal from ./signal.js
-value SignalListener from ./signal.js
-value SignalReader from ./signal.js
-value StoredMessage from ./store.js
-value TransportEventHandler from ./transport.js
-value Unsubscribe from ./signal.js
-value applyEvent from ./realtime.js
-value bindChannelRealtime from ./realtime.js
-value channelName from ./transport.js
-value createChatomChat from ./chat.js
-value createSignal from ./signal.js
-value defaultClientMessageId from ./optimistic.js
-value defaultIdempotencyKey from ./extensionActions.js
-value derive from ./signal.js
-value dispatchExtensionAction from ./extensionActions.js
-value reconcileChannelAfterReconnect from ./optimistic.js
-value retryOptimistic from ./optimistic.js
-value sendOptimistic from ./optimistic.js
-value userChannelName from ./transport.js
+function createSignal
+type CursorPage
+type CursorPageLinks
+type CursorPageMeta
+value defaultClientMessageId
+value defaultIdempotencyKey
+type DeleteMessageOptions
+type DeleteScope
+function derive
+function dispatchExtensionAction
+type EchoChannelLike
+type EchoConnectorLike
+type EchoLike
+type EditMessageInput
+type Envelope
+type ErrorCode
+type ExtensionActionDispatch
+type ExtensionActionInput
+type ExtensionActionOptions
+type ExtensionActionResult
+class FakeTransport
+type FetchLike
+type HeaderRecord
+class HttpClient
+type HttpClientOptions
+type HttpMethod
+type IdempotencyKeyFactory
+value KNOWN_EVENT_TYPES
+class LaravelEchoTransport
+type LaravelEchoTransportOptions
+type ListChannelsOptions
+type MarkReadInput
+type Member
+type MemberRole
+type Mention
+type Message
+type MessageAttachmentInput
+type MessageDocument
+type MessageExtension
+type MessageId
+type MessageStatus
+type MessageType
+type NormalizedState
+class NullTransport
+type OnlineState
+type OptimisticSend
+type OutgoingStatus
+type PageOptions
+type Pin
+type Problem
+type QueryParams
+type QueryValue
+type Reaction
+type ReactionInput
+type ReadableSignal
+function reconcileChannelAfterReconnect
+type RecoverySnapshot
+class RendererRegistry
+type RequestOptions
+function retryOptimistic
+type SearchOptions
+type SendMessageInput
+function sendOptimistic
+type SendOptimisticOptions
+type Signal
+type SignalListener
+type SignalReader
+type SpaceOptions
+type StoredMessage
+type TransportEventHandler
+type UnknownChatomEvent
+type UnreadState
+type Unsubscribe
+type UpdateChannelInput
+type UploadAttachmentOptions
+function userChannelName
+type UserId
+type WireFields
+[@axiomasoft/chatom-attachments/package.json]
+asset
+[@axiomasoft/chatom-attachments/react]
+function attachments
+function ImageRenderer
+[@axiomasoft/chatom-attachments/react/style.css]
+asset
+[@axiomasoft/chatom-attachments/vue]
+function attachments
+value ImageRenderer
+[@axiomasoft/chatom-attachments/vue/style.css]
+asset
+[@axiomasoft/chatom-forum]
+type AbortOptions
+type AcceptAnswerInput
+type CastVoteInput
+class ChatomApiError
+function createForumClient
+type CreateTopicInput
+type DataCollection
+value DEFAULT_FORUM_SPACE
+type DeleteSubscriptionInput
+type FlagPostInput
+type ForumCategory
+type ForumCategoryId
+class ForumClient
+type ForumClientOptions
+type ForumFeedSort
+type ForumFlag
+type ForumFlagId
+type ForumPageOptions
+type ForumPost
+type ForumPostExtra
+type ForumPostViewerState
+type ForumPostViewerVote
+type ForumPostVoteAggregate
+type ForumReadStatus
+type ForumReplyInput
+type ForumSearchResult
+type ForumSearchSort
+type ForumSubscription
+type ForumSubscriptionId
+type ForumSubscriptionLevel
+type ForumSubscriptionTarget
+type ForumTag
+type ForumTagId
+type ForumTopic
+type ForumTopicReadIndicator
+type ForumTopicReadState
+type ForumTopicView
+type ForumTopicViewerState
+type ForumVoteProjection
+type ForumVoteValue
+type GetTopicOptions
+type HidePostInput
+type ListTopicsOptions
+type MarkTopicReadInput
+type RestorePostInput
+type SearchOptions
+type SetSubscriptionInput
+type TopicSlug
+[@axiomasoft/chatom-forum/package.json]
+asset
+[@axiomasoft/chatom-forum/vue]
+type ApplyVoteProjection
+function createAcceptAnswer
+function createCreateTopic
+function createForumSearch
+function createForumTaxonomy
+function createForumTopic
+function createForumTopics
+function createForumVote
+function forum
+value forumKey
+value ForumPlugin
+type ForumPluginOptions
+value ForumPostCard
+value ForumProvider
+value ForumSearch
+value ForumTopicComposer
+value ForumTopicList
+value ForumTopicView
+type MarkAccepted
+function provideForum
+function useAcceptAnswer
+type UseAcceptAnswer
+function useCreateTopic
+type UseCreateTopic
+function useForumClient
+function useForumSearch
+type UseForumSearch
+function useForumTaxonomy
+type UseForumTaxonomy
+function useForumTopic
+type UseForumTopic
+function useForumTopics
+type UseForumTopics
+type UseForumTopicsOptions
+function useForumVote
+type UseForumVote
+[@axiomasoft/chatom-forum/vue/style.css]
+asset
+[@axiomasoft/chatom-poll/package.json]
+asset
+[@axiomasoft/chatom-poll/react]
+function poll
+function PollRenderer
+[@axiomasoft/chatom-poll/react/style.css]
+asset
+[@axiomasoft/chatom-poll/vue]
+function poll
+value POLL_EXTENSION_SLUG
+value pollExtensions
+value PollRenderer
+[@axiomasoft/chatom-poll/vue/style.css]
+asset
+[@axiomasoft/chatom-testkit]
+function nodeFixtures
+type NodesManifest
+function nodeVersionMatches
+type RenderedNode
+function renderNode
+type RenderNodeOptions
+[@axiomasoft/chatom-testkit/package.json]
+asset
+[@axiomasoft/chatom-voice-message/package.json]
+asset
+[@axiomasoft/chatom-voice-message/react]
+function voiceMessage
+function VoiceMessageRenderer
+[@axiomasoft/chatom-voice-message/react/style.css]
+asset
+[@axiomasoft/chatom-voice-message/vue]
+value VOICE_EXTENSION_SLUG
+value voiceExtensions
+function voiceMessage
+value VoiceMessageRenderer
+[@axiomasoft/chatom-voice-message/vue/style.css]
+asset
+[@axiomasoft/chatom/package.json]
+asset
+[@axiomasoft/chatom/react]
+function Avatar
+type AvatarProps
+type BodySegment
+function ChannelList
+type ChannelListProps
+function ChannelView
+type ChannelViewProps
+function ChatomComponents
+type ChatomComponentsProps
+function ChatomContent
+type ChatomContentProps
+function ChatomProvider
+type ChatomProviderProps
+class ChatomRegistryError
+type ComponentKey
+type ComponentOverrides
+function ExtensionFallbackNode
+function LinkCardRenderer
+type MentionResolver
+function MessageBody
+type MessageBodyProps
+function MessageInput
+type MessageInputProps
+function MessageItem
+type MessageItemProps
+function MessageList
+type MessageListProps
+type MessageRowRenderProps
+type NodeProps
+type NodeRenderer
+function parseMentions
+type ReactChatomPlugin
+class RendererRegistry
+function resolveComponent
+function TypingIndicator
+type TypingIndicatorProps
+function UnknownNode
+function useChannel
+type UseChannel
+function useChannels
+type UseChannels
+function useChatom
+function useComponents
+function useMessages
+type UseMessages
+function useNodeRenderers
+function usePresence
+type UsePresence
+function useReactions
+type UseReactions
+function useReadReceipts
+type UseReadReceipts
+function useSelector
+function useSendMessage
+type UseSendMessage
+function useSignal
+function useTyping
+type UseTyping
+[@axiomasoft/chatom/vue]
+value Avatar
+value BASE_NODES
+type BodySegment
+value ChannelList
+value ChannelView
+value ChatLauncher
+value ChatomComponents
+value ChatomContent
+value chatomKey
+value ChatomPlugin
+type ChatomPluginOptions
+class ChatomRegistryError
+type ChatomTheme
+value ChatomThemeProvider
+value ChatomWidget
+value ChatProvider
+value ChatWindow
+type ComponentKey
+type ComponentOverrides
+function createChatom
+type CreateChatomOptions
+value DEFAULT_EXTENSIONS
+value DrawerShell
+value EmojiNode
+value ExtensionFallbackNode
+type ExtensionOptimistic
+type ExtensionRegistry
+value extensionsKey
+value extensionStateKey
+function injectMessageContext
+value LinkCardRenderer
+value LinkNode
+value MentionNode
+type MentionResolver
+value MessageActions
+value MessageAttachments
+value MessageBody
+type MessageContext
+value messageContextKey
+value MessageInput
+value MessageItem
+value MessageList
+value MessageReactions
+type NodeRegistry
+value nodesKey
+value PageShell
+value ParagraphNode
+function parseMentions
+value PopupShell
+function provideChatom
+function provideComponents
+function provideExtensions
+function provideMessageContext
+function provideNodes
+function provideReactiveComponents
+value ReactionPicker
+function registerNodeRenderer
+class RendererRegistry
+function resolveComponent
+function resolveExtensionData
+function resolveNode
+type StagedAttachment
+value TextNode
+value TypingIndicator
+value UnknownNode
+function useAttachments
+type UseAttachments
+function useChannel
+type UseChannel
+function useChannels
+type UseChannels
+function useChatom
+function useComponents
+function useExtensionAction
+type UseExtensionAction
+function useExtensions
+function useExtensionState
+function useFocusTrap
+function useMessageActions
+type UseMessageActions
+function useMessages
+type UseMessages
+function useNodes
+function usePresence
+type UsePresence
+function useReactions
+type UseReactions
+function useReadReceipts
+type UseReadReceipts
+function useSelector
+function useSendMessage
+type UseSendMessage
+function useSignal
+function useTheme
+type UseTheme
+type UseThemeOptions
+function useTotalUnread
+function useTyping
+type UseTyping
+[@axiomasoft/chatom/vue/style.css]
+asset
+[@axiomasoft/chatom/vue/theme.css]
+asset
+[@axiomasoft/chatom/vue/theme/chatom.css]
+asset
+[@axiomasoft/chatom/vue/theme/tokens.css]
+asset
+[@axiomasoft/chatom/widget]
+value ChatomWidget
+class ChatomWidgetElement
+value default
+function defineChatomWidget
+type EchoLikeOption
+function mount
+value TAG_NAME
+type WidgetConfig
+type WidgetCorner
+type WidgetTheme
+type WidgetVariant
+[@axiomasoft/chatom/widget/chatom-widget.js]
+side-effect

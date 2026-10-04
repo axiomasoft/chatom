@@ -68,7 +68,7 @@ describe("VoiceMessageRenderer (chatom.voice-message) — waveform", () => {
     const bars = wrapper.findAll('[data-testid="voice-bar"]');
     expect(bars).toHaveLength(peaks.length);
     // The tallest peak (90) yields a taller bar than the shortest (10).
-    const height = (i: number) => bars[i]!.attributes("style") ?? "";
+    const height = (i: number) => required(bars[i]).attributes("style") ?? "";
     expect(height(2)).toContain("height: 90%");
     expect(height(0)).toContain("height: 10%");
   });
@@ -100,7 +100,7 @@ describe("VoiceMessageRenderer (chatom.voice-message) — playback", () => {
 
     await play.trigger("click");
     await nextTick();
-    const audio = StubAudio.last!;
+    const audio = required(StubAudio.last);
     expect(audio.playCalls.length).toBe(1);
     expect(play.attributes("aria-pressed")).toBe("true");
     expect(play.attributes("aria-label")).toBe("Pause");
@@ -118,7 +118,7 @@ describe("VoiceMessageRenderer (chatom.voice-message) — speed", () => {
     const speed = wrapper.find('[data-testid="voice-speed"]');
     // Start playing so an audio element exists to receive the rate.
     await wrapper.find('[data-testid="voice-play"]').trigger("click");
-    const audio = StubAudio.last!;
+    const audio = required(StubAudio.last);
 
     expect(speed.text()).toBe("1x");
     expect(audio.playbackRate).toBe(1);
@@ -146,12 +146,12 @@ describe("VoiceMessageRenderer (chatom.voice-message) — seek", () => {
     const waveform = wrapper.find('[data-testid="voice-waveform"]');
     // Stub the box so clientX maps to a known fraction: [0..200], click at 150 → 0.75.
     (waveform.element as HTMLElement).getBoundingClientRect = () =>
-      ({ left: 0, width: 200, top: 0, height: 32, right: 200, bottom: 32, x: 0, y: 0, toJSON() {} }) as DOMRect;
+      ({ left: 0, width: 200, top: 0, height: 32, right: 200, bottom: 32, x: 0, y: 0, toJSON() { /* No operation is required for this lifecycle callback. */ } });
 
     await waveform.trigger("pointerdown", { clientX: 150 });
     await nextTick();
 
-    const audio = StubAudio.last!;
+    const audio = required(StubAudio.last);
     // 0.75 × 20000ms = 15000ms = 15s.
     expect(audio.currentTime).toBeCloseTo(15, 3);
     // The progress overlay reflects the seek (75%).
@@ -167,7 +167,7 @@ describe("VoiceMessageRenderer (chatom.voice-message) — progress", () => {
       voiceAttachment({ meta: { duration_ms: 10000, waveform_peaks: [10, 20] } }),
     ]);
     await wrapper.find('[data-testid="voice-play"]').trigger("click");
-    const audio = StubAudio.last!;
+    const audio = required(StubAudio.last);
 
     // Simulate playback reaching 4s of a 10s clip → 40%.
     audio.currentTime = 4;
@@ -214,7 +214,7 @@ describe("VoiceMessageRenderer (chatom.voice-message) — graceful degradation",
 
     await wrapper.find('[data-testid="voice-play"]').trigger("click");
     await nextTick();
-    expect(StubAudio.last!.playCalls.length).toBe(1);
+    expect(required(StubAudio.last).playCalls.length).toBe(1);
   });
 
   it("does not throw when meta is entirely absent", () => {
@@ -223,3 +223,9 @@ describe("VoiceMessageRenderer (chatom.voice-message) — graceful degradation",
     }).not.toThrow();
   });
 });
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
+}

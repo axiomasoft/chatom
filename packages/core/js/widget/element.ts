@@ -48,9 +48,7 @@ interface ChatomConfigHost extends HTMLElement {
 /** Read (or lazily create) the reactive config bag for an element instance. */
 export function hostConfig(el: HTMLElement): Reactive<WidgetConfig> {
   const host = el as ChatomConfigHost;
-  if (host[CONFIG_KEY] === undefined) {
-    host[CONFIG_KEY] = reactive<WidgetConfig>({});
-  }
+  host[CONFIG_KEY] ??= reactive<WidgetConfig>({});
   return host[CONFIG_KEY];
 }
 
@@ -144,10 +142,10 @@ export function mount(
   defineChatomWidget();
   const parent =
     typeof target === "string"
-      ? (document.querySelector(target) as HTMLElement | null)
+      ? document.querySelector<HTMLElement>(target)
       : target;
   if (parent === null) {
-    throw new Error(`[@axiomasoft/chatom/widget] mount target not found: ${String(target)}`);
+    throw new Error(`[@axiomasoft/chatom/widget] mount target not found: ${(typeof target === "string" ? target : "")}`);
   }
   const el = document.createElement(TAG_NAME) as ChatomWidgetElement;
   // Seed config BEFORE connect so the first render already has it.

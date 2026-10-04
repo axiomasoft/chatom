@@ -8,7 +8,7 @@
  * in sync afterwards — including realtime-driven mutations to existing channels.
  */
 
-import { onMounted, readonly, ref, type DeepReadonly, type Ref } from "vue";
+import { onMounted, readonly, ref, type Ref } from "vue";
 import type { Channel } from "@axiomasoft/chatom";
 import { useChatom } from "./useChatom.js";
 import { useSignal } from "../reactivity.js";
@@ -22,7 +22,7 @@ export interface UseChannels {
   /** The error thrown by the initial load, if any. */
   error: Readonly<Ref<unknown>>;
   /** Re-run the channel-list load (e.g. after an auth/space change). */
-  reload(): Promise<void>;
+  reload: () => Promise<void>;
 }
 
 export function useChannels(): UseChannels {
@@ -49,9 +49,9 @@ export function useChannels(): UseChannels {
   });
 
   return {
-    channels: readonly(channels) as Readonly<Ref<readonly Channel[]>>,
+    channels: readonly(channels),
     loading: readonly(loading),
-    error: readonly(error) as DeepReadonly<Ref<unknown>>,
+    error: readonly(error),
     reload,
   };
 }

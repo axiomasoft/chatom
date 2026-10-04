@@ -45,9 +45,9 @@ describe("auth headers (reused @axiomasoft/chatom transport)", () => {
     await forum.listTopics();
 
     const req = fake.last();
-    expect(req.headers["Authorization"]).toBe("Bearer t0ken");
+    expect(req.headers.Authorization).toBe("Bearer t0ken");
     expect(req.headers["X-Chatom-Actor"]).toBe("42");
-    expect(req.headers["Accept"]).toBe("application/json");
+    expect(req.headers.Accept).toBe("application/json");
   });
 });
 

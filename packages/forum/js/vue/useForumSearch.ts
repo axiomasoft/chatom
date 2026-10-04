@@ -21,9 +21,9 @@ export interface UseForumSearch {
   /** The error from the most recent query, if any. */
   error: Readonly<Ref<unknown>>;
   /** Run a fresh search, replacing the results + cursor. */
-  search(options?: SearchOptions): Promise<void>;
+  search: (options?: SearchOptions) => Promise<void>;
   /** Append the next page via the cursor. Resolves `false` at the end. */
-  loadMore(): Promise<boolean>;
+  loadMore: () => Promise<boolean>;
 }
 
 export function useForumSearch(): UseForumSearch {
@@ -80,10 +80,10 @@ export function createForumSearch(client: ForumClient): UseForumSearch {
   }
 
   return {
-    results: readonly(results) as Readonly<Ref<readonly ForumSearchResult[]>>,
+    results: readonly(results),
     loading: readonly(loading),
     hasMore: readonly(hasMore),
-    error: readonly(error) as Readonly<Ref<unknown>>,
+    error: readonly(error),
     search,
     loadMore,
   };

@@ -26,10 +26,8 @@ defineProps<{
   activeChannelId?: string | undefined;
 }>();
 
-const emit = defineEmits<{
-  /** Fired with the channel the user activated. */
-  (event: "select", channel: Channel): void;
-}>();
+const emit = defineEmits</** Fired with the channel the user activated. */
+(event: "select", channel: Channel) => void>();
 
 const { channels, loading, error } = useChannels();
 
@@ -84,19 +82,38 @@ const isEmpty = computed(() => channels.value.length === 0);
 
 <template>
   <div class="chatom-channel-list">
-    <slot v-if="loading && isEmpty" name="loading">
-      <div class="chatom-channel-list__loading">Loading channels…</div>
+    <slot
+      v-if="loading && isEmpty"
+      name="loading"
+    >
+      <div class="chatom-channel-list__loading">
+        Loading channels…
+      </div>
     </slot>
 
-    <slot v-else-if="error && isEmpty" name="error" :error="error">
-      <div class="chatom-channel-list__error">Failed to load channels.</div>
+    <slot
+      v-else-if="error && isEmpty"
+      name="error"
+      :error="error"
+    >
+      <div class="chatom-channel-list__error">
+        Failed to load channels.
+      </div>
     </slot>
 
-    <slot v-else-if="isEmpty" name="empty">
-      <div class="chatom-channel-list__empty">No channels yet.</div>
+    <slot
+      v-else-if="isEmpty"
+      name="empty"
+    >
+      <div class="chatom-channel-list__empty">
+        No channels yet.
+      </div>
     </slot>
 
-    <ul v-else class="chatom-channel-list__items">
+    <ul
+      v-else
+      class="chatom-channel-list__items"
+    >
       <li
         v-for="channel in channels"
         :key="channel.id"
@@ -136,7 +153,10 @@ const isEmpty = computed(() => channels.value.length === 0);
                 <span class="chatom-channel-list__name">{{
                   nameOf(channel)
                 }}</span>
-                <time v-if="timeOf(channel)" class="chatom-channel-list__time">
+                <time
+                  v-if="timeOf(channel)"
+                  class="chatom-channel-list__time"
+                >
                   {{ timeOf(channel) }}
                 </time>
               </span>

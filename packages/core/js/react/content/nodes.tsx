@@ -26,8 +26,8 @@ export function TextNode({ text, marks }: { text: string; marks?: ChatomTextMark
 }
 
 export function ExtensionFallbackNode({ node }: NodeProps): ReactNode {
-  const text = node.attrs?.fallbackText;
-  return <span className="chatom-extension chatom-extension--fallback" data-ext={node.attrs?.ext} data-node-type="extension">{typeof text === "string" ? text : ""}</span>;
+  const text = node.attrs.fallbackText;
+  return <span className="chatom-extension chatom-extension--fallback" data-ext={node.attrs.ext} data-node-type="extension">{typeof text === "string" ? text : ""}</span>;
 }
 
 export function UnknownNode({ node, children }: { node: ChatomNode; children?: ReactNode }): ReactNode {
@@ -36,13 +36,13 @@ export function UnknownNode({ node, children }: { node: ChatomNode; children?: R
 }
 
 export function LinkCardRenderer({ node, state }: NodeProps): ReactNode {
-  const data = state ?? node.attrs?.data ?? {};
+  const data = state ?? node.attrs.data;
   const url = safeHref(data.url);
   const image = safeHref(data.imageUrl);
-  const title = typeof data.title === "string" ? data.title : node.attrs?.fallbackText;
+  const title = typeof data.title === "string" ? data.title : node.attrs.fallbackText;
   const description = typeof data.description === "string" ? data.description : undefined;
   const body = <>
-    {image && url && <img className="chatom-link-card__image" src={image} alt={title ?? ""} loading="lazy" />}
+    {image && url && <img className="chatom-link-card__image" src={image} alt={title} loading="lazy" />}
     <span className="chatom-link-card__body">
       {title && <span className="chatom-link-card__title">{title}</span>}
       {description && <span className="chatom-link-card__description">{description}</span>}
@@ -50,6 +50,6 @@ export function LinkCardRenderer({ node, state }: NodeProps): ReactNode {
     </span>
   </>;
   return url
-    ? <a className="chatom-extension chatom-link-card" data-ext={node.attrs?.ext} href={url} target="_blank" rel="noopener noreferrer">{body}</a>
-    : <span className="chatom-extension chatom-link-card chatom-link-card--unsafe" data-ext={node.attrs?.ext}>{body}</span>;
+    ? <a className="chatom-extension chatom-link-card" data-ext={node.attrs.ext} href={url} target="_blank" rel="noopener noreferrer">{body}</a>
+    : <span className="chatom-extension chatom-link-card chatom-link-card--unsafe" data-ext={node.attrs.ext}>{body}</span>;
 }

@@ -1,3 +1,4 @@
+import { eventEnvelope } from "../../core/__tests__/eventEnvelope.js";
 import { describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick } from "vue";
 import { mount } from "@vue/test-utils";
@@ -8,13 +9,13 @@ import {
   flush,
   makeChat,
   makeFetch,
-  page,
   recovery,
   serverMessage,
 } from "./helpers.js";
 import { useChatom } from "../composables/useChatom.js";
 import ChatProvider from "../components/ChatProvider.vue";
 import ChannelList from "../components/ChannelList.vue";
+import MessageItem from "../components/MessageItem.vue";
 import MessageList from "../components/MessageList.vue";
 import MessageInput from "../components/MessageInput.vue";
 
@@ -43,7 +44,7 @@ describe("MessageList", () => {
     expect(wrapper.findAll(".chatom-message")).toHaveLength(1);
     expect(wrapper.text()).toContain("first");
 
-    transport.emit(channelName("c"), "message.created", {
+    transport.emit(channelName("c"), "message.created", eventEnvelope("message.created", {
       id: "m2",
       channel_id: "c",
       sender: { type: "user", id: "99" },
@@ -51,7 +52,7 @@ describe("MessageList", () => {
       body: "live-arrival",
       chatomrevision: 1,
       chatomposition: 2,
-    });
+    }));
     await nextTick();
 
     expect(wrapper.findAll(".chatom-message")).toHaveLength(2);
@@ -101,19 +102,19 @@ describe("MessageList (U4a styling)", () => {
     expect(rows).toHaveLength(3);
 
     // Display order is oldest-first: m1, m2 (mine), then m3 (theirs).
-    expect(rows[0]!.attributes("data-message-id")).toBe("m1");
-    expect(rows[0]!.classes()).toContain("chatom-message--own");
-    expect(rows[0]!.classes()).not.toContain("chatom-message--grouped");
+    expect(required(rows[0]).attributes("data-message-id")).toBe("m1");
+    expect(required(rows[0]).classes()).toContain("chatom-message--own");
+    expect(required(rows[0]).classes()).not.toContain("chatom-message--grouped");
 
     // Second of my consecutive messages is grouped.
-    expect(rows[1]!.attributes("data-message-id")).toBe("m2");
-    expect(rows[1]!.classes()).toContain("chatom-message--own");
-    expect(rows[1]!.classes()).toContain("chatom-message--grouped");
+    expect(required(rows[1]).attributes("data-message-id")).toBe("m2");
+    expect(required(rows[1]).classes()).toContain("chatom-message--own");
+    expect(required(rows[1]).classes()).toContain("chatom-message--grouped");
 
     // The other person's message is not own and (new day) not grouped.
-    expect(rows[2]!.attributes("data-message-id")).toBe("m3");
-    expect(rows[2]!.classes()).not.toContain("chatom-message--own");
-    expect(rows[2]!.classes()).not.toContain("chatom-message--grouped");
+    expect(required(rows[2]).attributes("data-message-id")).toBe("m3");
+    expect(required(rows[2]).classes()).not.toContain("chatom-message--own");
+    expect(required(rows[2]).classes()).not.toContain("chatom-message--grouped");
 
     // A date divider separates the two days.
     expect(wrapper.findAll(".chatom-date-divider")).toHaveLength(2);
@@ -156,7 +157,7 @@ describe("MessageInput", () => {
     // The optimistic placeholder is in the list synchronously, marked pending.
     const rows = wrapper.findAll(".chatom-message");
     expect(rows).toHaveLength(1);
-    expect(rows[0]!.classes()).toContain("chatom-message--pending");
+    expect(required(rows[0]).classes()).toContain("chatom-message--pending");
     expect(wrapper.text()).toContain("hello");
 
     // After the 201 settles, the row reconciles to the server id (no longer pending).
@@ -164,7 +165,7 @@ describe("MessageInput", () => {
     await nextTick();
     const settled = wrapper.findAll(".chatom-message");
     expect(settled).toHaveLength(1);
-    expect(settled[0]!.classes()).not.toContain("chatom-message--pending");
+    expect(required(settled[0]).classes()).not.toContain("chatom-message--pending");
   });
 });
 
@@ -195,7 +196,7 @@ describe("ChannelList", () => {
     expect(buttons).toHaveLength(2);
     expect(wrapper.text()).toContain("Alpha");
 
-    await buttons[1]!.trigger("click");
+    await required(buttons[1]).trigger("click");
     expect(selected).toEqual(["b"]);
   });
 });
@@ -223,5 +224,23 @@ describe("ChatProvider", () => {
     );
     await nextTick();
     expect(wrapper.text()).toBe("ok");
+  });
+});
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
+}
+
+
+describe("agent message identity", () => {
+  it.each(["actor", "origin"])("marks and badges agent by %s", (source) => {
+    const { chat } = makeChat(makeFetch([]).fetch);
+    const message = { ...serverMessage({ id: "agent", sender: { type: source === "actor" ? "agent" : "user", id: "bot" } }), ...(source === "origin" ? { chatomorigin: "agent" as const } : {}) };
+    const wrapper = mount(withChat(chat, () => h(MessageItem, { message })));
+    expect(wrapper.find('[data-actor-kind="agent"]').exists()).toBe(true);
+    expect(wrapper.find('[aria-label="Agent"]').text()).toBe("Agent");
+    wrapper.unmount();
   });
 });

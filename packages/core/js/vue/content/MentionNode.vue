@@ -23,10 +23,8 @@ const props = defineProps<{
   label?: string | undefined;
 }>();
 
-const emit = defineEmits<{
-  /** Fired when the mention chip is clicked, with the actor identifier (stringified). */
-  (event: "mention-click", userId: UserId): void;
-}>();
+const emit = defineEmits</** Fired when the mention chip is clicked, with the actor identifier (stringified). */
+(event: "mention-click", userId: UserId) => void>();
 
 const userIdStr = computed(() => String(props.userId));
 
@@ -40,5 +38,7 @@ const display = computed(() =>
     type="button"
     class="chatom-mention chatom-mention--link"
     @click="emit('mention-click', userIdStr)"
-  >{{ display }}</button>
+  >
+    {{ display }}
+  </button>
 </template>

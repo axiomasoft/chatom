@@ -16,7 +16,7 @@ export interface UseCreateTopic {
   /** The error from the most recent create, if it failed. */
   error: Readonly<Ref<unknown>>;
   /** Open a topic; resolves the created {@link ForumTopic} (rejects on failure). */
-  create(input: CreateTopicInput): Promise<ForumTopic>;
+  create: (input: CreateTopicInput) => Promise<ForumTopic>;
 }
 
 export function useCreateTopic(): UseCreateTopic {
@@ -44,7 +44,7 @@ export function createCreateTopic(client: ForumClient): UseCreateTopic {
 
   return {
     creating: readonly(creating),
-    error: readonly(error) as Readonly<Ref<unknown>>,
+    error: readonly(error),
     create,
   };
 }

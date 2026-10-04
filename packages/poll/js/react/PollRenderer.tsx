@@ -12,15 +12,15 @@ export function PollRenderer({
   instanceId,
 }: NodeProps): ReactNode {
   const chat = useChatom();
-  const data = { ...node.attrs?.data, ...state };
+  const data = { ...node.attrs.data, ...state };
   const question = typeof data.question === "string" ? data.question : "";
   const options = Array.isArray(data.options)
     ? data.options
         .filter(
-          (entry): entry is PollOption =>
+          (entry: unknown): entry is PollOption =>
             entry != null &&
             typeof entry === "object" &&
-            typeof entry.id === "string" &&
+            "id" in entry && typeof entry.id === "string" &&
             entry.id.length > 0,
         )
         .map((entry) => ({
@@ -34,7 +34,7 @@ export function PollRenderer({
       : {};
   const count = (id: string) =>
     typeof tallies[id] === "number" && Number.isFinite(tallies[id])
-      ? (tallies[id] as number)
+      ? (tallies[id])
       : 0;
   const total =
     typeof data.totalVotes === "number" && Number.isFinite(data.totalVotes)
@@ -44,7 +44,7 @@ export function PollRenderer({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
   const inFlight = useRef(false);
-  const id = instanceId ?? node.attrs?.instanceId;
+  const id = instanceId ?? node.attrs.instanceId;
   async function vote(optionId: string): Promise<void> {
     if (inFlight.current || !channelId || !messageId || !id) return;
     inFlight.current = true;
@@ -82,7 +82,7 @@ export function PollRenderer({
   return (
     <div
       className="chatom-poll"
-      data-ext={node.attrs?.ext}
+      data-ext={node.attrs.ext}
       role="group"
       aria-label={question || "Poll"}
     >

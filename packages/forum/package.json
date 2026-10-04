@@ -29,7 +29,8 @@
     "build": "vite build -c js/core/vite.config.ts && vite build -c js/vue/vite.config.ts && vue-tsc -p js/tsconfig.build.json && node ../../scripts/finalize-js-types.mjs",
     "typecheck": "vue-tsc -p js/tsconfig.json --noEmit",
     "test": "vitest run -c js/vitest.config.ts",
-    "lint:package": "publint && attw --pack . --profile esm-only"
+    "lint:package": "publint && attw --pack . --profile esm-only",
+    "lint": "cd ../.. && eslint --config eslint.config.js packages/forum --max-warnings 0"
   },
   "engines": {
     "node": ">=22"

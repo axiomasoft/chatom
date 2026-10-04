@@ -1,3 +1,4 @@
+import { eventEnvelope } from "../../core/__tests__/eventEnvelope.js";
 /**
  * U4c tests — the embeddable widget: launcher open/close, the summary unread
  * badge tracking the store, Esc-to-close + focus return, list→channel→back
@@ -260,8 +261,8 @@ describe("ChatWindow — focus trap keeps Tab inside the dialog", () => {
     expect(focusables.length).toBeGreaterThan(0);
 
     // Focus the last one, then Tab forward → the trap wraps to the first.
-    const last = focusables[focusables.length - 1]!;
-    const first = focusables[0]!;
+    const last = required(focusables[focusables.length - 1]);
+    const first = required(focusables[0]);
     last.focus();
     expect(document.activeElement).toBe(last);
 
@@ -327,7 +328,7 @@ describe("ChatWindow — polite live region announces incoming messages", () => 
     expect(live.text()).toBe("");
 
     // A peer's message arrives → the live region announces it by name.
-    transport.emit(channelName("a"), "message.created", {
+    transport.emit(channelName("a"), "message.created", eventEnvelope("message.created", {
       id: "m2",
       channel_id: "a",
       sender: { type: "user", id: "u-anna" },
@@ -335,7 +336,7 @@ describe("ChatWindow — polite live region announces incoming messages", () => 
       body: "ping",
       chatomrevision: 1,
       chatomposition: 2,
-    });
+    }));
     await nextTick();
     expect(live.text()).toContain("Anna");
 
@@ -346,3 +347,9 @@ describe("ChatWindow — polite live region announces incoming messages", () => 
     expect(live.text()).toContain("Anna");
   });
 });
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
+}

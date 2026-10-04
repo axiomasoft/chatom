@@ -22,7 +22,7 @@ export interface UseChannels {
   /** The error thrown by the initial load, if any. */
   error: unknown;
   /** Re-run the channel-list load (e.g. after an auth/space change). */
-  reload(): Promise<void>;
+  reload: () => Promise<void>;
 }
 
 export function useChannels(): UseChannels {
@@ -48,7 +48,9 @@ export function useChannels(): UseChannels {
   }, [chat]);
 
   useEffect(() => {
-    void reload();
+    const controller = { cancelled: false };
+    void Promise.resolve().then(() => { if (!controller.cancelled) return reload(); });
+    return () => { controller.cancelled = true; };
   }, [reload]);
 
   return { channels, loading, error, reload };

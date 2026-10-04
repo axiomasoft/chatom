@@ -9,5 +9,7 @@
 </script>
 
 <template>
-  <p class="chatom-paragraph"><slot /></p>
+  <p class="chatom-paragraph">
+    <slot />
+  </p>
 </template>

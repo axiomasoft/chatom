@@ -33,7 +33,7 @@ import {
 function inScope<T>(fn: () => T): { value: T; stop: () => void } {
   const scope = effectScope();
   const value = scope.run(fn) as T;
-  return { value, stop: () => scope.stop() };
+  return { value, stop: () => { scope.stop(); } };
 }
 
 describe("useForumTopics", () => {
@@ -57,7 +57,7 @@ describe("useForumTopics", () => {
     expect(feed.hasMore.value).toBe(false);
 
     // The sort filter went out on the wire.
-    expect(new URL(calls[0]!.url).searchParams.get("sort")).toBe("hot");
+    expect(new URL(required(calls[0]).url).searchParams.get("sort")).toBe("hot");
     stop();
   });
 
@@ -77,7 +77,7 @@ describe("useForumTopics", () => {
     await nextTick();
     await flush();
 
-    expect(new URL(calls[1]!.url).searchParams.get("category")).toBe("help");
+    expect(new URL(required(calls[1]).url).searchParams.get("category")).toBe("help");
     expect(feed.topics.value.map((t) => t.slug)).toEqual(["help-only"]);
     stop();
   });
@@ -118,9 +118,9 @@ describe("useForumTopic", () => {
     expect(view.posts.value.map((p) => p.id)).toEqual(["m-1", "m-2"]);
 
     const send = calls.find((c) => c.method === "POST");
-    expect(send!.url).toContain("/channels/01C/messages");
-    expect(send!.url).toContain("space=forum");
-    expect(send!.body.body).toBe("my reply");
+    expect(required(send).url).toContain("/channels/01C/messages");
+    expect(required(send).url).toContain("space=forum");
+    expect(required(send).body.body).toBe("my reply");
     stop();
   });
 });
@@ -146,7 +146,7 @@ describe("useForumVote (optimistic)", () => {
     await flush();
 
     const voter = createForumVote(forum, view.applyVoteProjection);
-    const current = () => view.posts.value.find((p) => p.id === "m-1")!;
+    const current = () => required(view.posts.value.find((p) => p.id === "m-1"));
 
     const promise = voter.vote(current(), 1);
     // Optimistic: my ballot up, score 5 → 6, BEFORE the POST settles.
@@ -180,14 +180,14 @@ describe("useForumVote (optimistic)", () => {
     await flush();
 
     const voter = createForumVote(forum, view.applyVoteProjection);
-    const current = () => view.posts.value.find((p) => p.id === "m-1")!;
+    const current = () => required(view.posts.value.find((p) => p.id === "m-1"));
 
     await voter.vote(current(), 1);
     await flush();
 
     // The wire value is the desired ballot, even on a retry.
     const votePost = calls.find((c) => c.url.includes("/vote"));
-    expect(votePost!.body.value).toBe(1);
+    expect(required(votePost).body.value).toBe(1);
     expect(current().viewer_state?.vote?.myVote).toBe(1);
     expect(current().extra?.vote.score).toBe(1);
     stop();
@@ -222,7 +222,7 @@ describe("useForumVote (optimistic)", () => {
     await flush();
 
     const voter = createForumVote(forum, view.applyVoteProjection);
-    const current = () => view.posts.value.find((p) => p.id === "m-1")!;
+    const current = () => required(view.posts.value.find((p) => p.id === "m-1"));
 
     await voter.vote(current(), 1);
     await flush();
@@ -249,12 +249,12 @@ describe("useAcceptAnswer", () => {
     const acceptor = createAcceptAnswer(forum, view.markAccepted);
     await acceptor.accept("q", "m-2");
 
-    const m2 = view.posts.value.find((p) => p.id === "m-2")!;
-    const m1 = view.posts.value.find((p) => p.id === "m-1")!;
+    const m2 = required(view.posts.value.find((p) => p.id === "m-2"));
+    const m1 = required(view.posts.value.find((p) => p.id === "m-1"));
     expect(m2.extra?.is_accepted).toBe(true);
     expect(m1.extra?.is_accepted).toBe(false);
     expect(view.topic.value?.accepted_message_id).toBe("m-2");
-    expect(calls.find((c) => c.url.includes("/accept"))!.body.message_id).toBe(
+    expect(required(calls.find((c) => c.url.includes("/accept"))).body.message_id).toBe(
       "m-2",
     );
     stop();
@@ -271,7 +271,7 @@ describe("useCreateTopic + useForumTaxonomy", () => {
 
     const created = await creator.create({ title: "New topic", body: "hi" });
     expect(created.slug).toBe("new-topic");
-    expect(calls[0]!.body.title).toBe("New topic");
+    expect(required(calls[0]).body.title).toBe("New topic");
     stop();
   });
 
@@ -289,3 +289,9 @@ describe("useCreateTopic + useForumTaxonomy", () => {
     stop();
   });
 });
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
+}

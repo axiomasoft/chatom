@@ -32,5 +32,5 @@ export type ForumPost = Omit<WireFields<Message>, "extra" | "viewer_state"> & {
   [key: string]: unknown;
 };
 export type ForumTopicView = ForumTopic & { posts: CursorPage<ForumPost> };
-export type DataCollection<T> = { data: T[] };
+export interface DataCollection<T> { data: T[] }
 export type ForumReplyInput = SendMessageInput;

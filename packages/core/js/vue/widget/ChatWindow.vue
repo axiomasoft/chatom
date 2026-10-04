@@ -61,9 +61,7 @@ const emit = defineEmits<{
   /** User picked a channel from the list. */
   (event: "select", channel: Channel): void;
   /** User asked to go back to the channel list. */
-  (event: "back"): void;
-  /** Dialog should close (Esc or the close button). */
-  (event: "close"): void;
+  (event: "back" | "close"): void;
 }>();
 
 const chat = useChatom();
@@ -169,7 +167,9 @@ function onKeydown(event: KeyboardEvent): void {
         </svg>
       </button>
 
-      <h2 class="chatom-window__title">{{ heading }}</h2>
+      <h2 class="chatom-window__title">
+        {{ heading }}
+      </h2>
 
       <button
         type="button"
@@ -213,7 +213,11 @@ function onKeydown(event: KeyboardEvent): void {
     </div>
 
     <!-- Polite live region: announces new arrivals without moving focus. -->
-    <p class="chatom-visually-hidden" aria-live="polite" aria-atomic="true">
+    <p
+      class="chatom-visually-hidden"
+      aria-live="polite"
+      aria-atomic="true"
+    >
       {{ liveMessage }}
     </p>
   </section>

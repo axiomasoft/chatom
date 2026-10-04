@@ -41,7 +41,7 @@ export interface UseMessages {
   /** The error from the most recent load, if any. */
   error: Readonly<Ref<unknown>>;
   /** Load the next older page via the cursor. Resolves `false` at the end. */
-  loadMore(): Promise<boolean>;
+  loadMore: () => Promise<boolean>;
 }
 
 export function useMessages(channelId: MaybeRefOrGetter<ChannelId>): UseMessages {
@@ -114,14 +114,14 @@ export function useMessages(channelId: MaybeRefOrGetter<ChannelId>): UseMessages
     }
   }
 
-  watch(id, (next) => bind(next), { immediate: true });
+  watch(id, (next) => { bind(next); }, { immediate: true });
   onScopeDispose(teardown);
 
   return {
     messages: readonly(messages) as Readonly<Ref<readonly StoredMessage[]>>,
     loading: readonly(loading),
     hasMore: readonly(hasMore),
-    error: readonly(error) as Readonly<Ref<unknown>>,
+    error: readonly(error),
     loadMore,
   };
 }

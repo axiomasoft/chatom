@@ -50,7 +50,7 @@ function makeFetch(responses) {
 function serverMessage(over) {
   return {
     channel_id: "c",
-    sender_id: "42",
+    sender: { type: "user", id: "42" },
     type: "regular",
     status: "sent",
     body: "hi",
@@ -199,15 +199,23 @@ const gapChat = new ChatomChat({
 gapChat.connect();
 const gapHandle = gapChat.channel("c");
 await gapHandle.watch();
+function ce(id, position) {
+  return {
+    specversion: "1.0", id, source: "chatom://laravel/spaces/default",
+    type: "chatom.message.created", time: "2026-10-04T00:00:00Z",
+    datacontenttype: "application/json", dataschema: "urn:chatom:event:chatom.message.created:1",
+    chatomspace: "default", chatomorigin: "human", chatomactor: "user:42", chatomposition: position,
+  };
+}
 gapTransport.emit(channelName("c"), "message.created", {
-  event: "message.created", event_id: "one", channel_position: 1,
-  resource_revision: 1,
-  data: { id: "one", channel_id: "c", sender_id: "42", type: "regular", body: "one" },
+  ...ce("one", 1),
+  chatomrevision: 1,
+  data: { id: "one", channel_id: "c", sender: { type: "user", id: "42" }, type: "regular", body: "one" },
 });
 gapTransport.emit(channelName("c"), "message.created", {
-  event: "message.created", event_id: "three", channel_position: 3,
-  resource_revision: 1,
-  data: { id: "three", channel_id: "c", sender_id: "42", type: "regular", body: "three" },
+  ...ce("three", 3),
+  chatomrevision: 1,
+  data: { id: "three", channel_id: "c", sender: { type: "user", id: "42" }, type: "regular", body: "three" },
 });
 assert(gapChat.store.recovery("c") === "gap", "UX02 gap not observed");
 

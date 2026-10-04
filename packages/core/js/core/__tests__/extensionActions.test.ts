@@ -1,3 +1,4 @@
+import { eventEnvelope } from "../__tests__/eventEnvelope.js";
 /**
  * Slice 6b (client) tests — extension interactivity round-trip:
  *   - `applyExtensionUpdated` updates `nodes[]` by instanceId, creates a
@@ -76,7 +77,7 @@ function extOf(
   return store
     .messages("c")
     .find((m) => m.id === "m-1")
-    ?.nodes?.find((e) => e.instanceId === instanceId);
+    ?.nodes.find((e) => e.instanceId === instanceId);
 }
 
 describe("ChatomStore.applyExtensionUpdated", () => {
@@ -190,7 +191,7 @@ describe("dispatchExtensionAction — optimistic + reconcile", () => {
       {
         actionId: "increment",
         value: 1,
-        optimistic: (cur) => ({ count: ((cur.count as number) ?? 0) + 1 }),
+        optimistic: (cur) => ({ count: ((cur.count as number)) + 1 }),
         idempotencyKey: "idmp-1",
         generateId: () => "idmp-1",
       },
@@ -219,7 +220,7 @@ describe("dispatchExtensionAction — optimistic + reconcile", () => {
       {
         actionId: "increment",
         value: 1,
-        optimistic: (cur) => ({ count: ((cur.count as number) ?? 0) + 1 }),
+        optimistic: (cur) => ({ count: ((cur.count as number)) + 1 }),
         idempotencyKey: "idmp-1",
         generateId: () => "idmp-1",
       },
@@ -230,7 +231,7 @@ describe("dispatchExtensionAction — optimistic + reconcile", () => {
     // The actor's OWN actor-tagged echo arrives. It must be SKIPPED (the local
     // state already reflects the REST projected state), not re-applied — even
     // though its aggregate `data` (count 4) would otherwise overwrite cleanly.
-    applyEvent(store, "c", "extension.updated", {
+    applyEvent(store, "c", "extension.updated", eventEnvelope("extension.updated", {
       message_id: "m-1",
       channel_id: "c",
       instance_id: "ext-1",
@@ -239,7 +240,7 @@ describe("dispatchExtensionAction — optimistic + reconcile", () => {
       data: { count: 999 }, // a value the own-echo must NOT apply
       actor: { type: "user", id: "42" },
       idempotency_key: "idmp-1",
-    });
+    }));
     // Still the reconciled value — the own echo was deduped.
     expect(extOf(store, "ext-1")?.data).toEqual({ count: 4 });
   });
@@ -258,7 +259,7 @@ describe("dispatchExtensionAction — optimistic + reconcile", () => {
       {
         actionId: "increment",
         value: 1,
-        optimistic: (cur) => ({ count: ((cur.count as number) ?? 0) + 1 }),
+        optimistic: (cur) => ({ count: ((cur.count as number)) + 1 }),
         idempotencyKey: "idmp-mine",
         generateId: () => "idmp-mine",
       },
@@ -267,7 +268,7 @@ describe("dispatchExtensionAction — optimistic + reconcile", () => {
     expect(extOf(store, "ext-1")?.data).toEqual({ count: 4 });
 
     // ANOTHER actor's update — different key → applied, aggregate moves to 5.
-    applyEvent(store, "c", "extension.updated", {
+    applyEvent(store, "c", "extension.updated", eventEnvelope("extension.updated", {
       message_id: "m-1",
       channel_id: "c",
       instance_id: "ext-1",
@@ -276,7 +277,7 @@ describe("dispatchExtensionAction — optimistic + reconcile", () => {
       data: { count: 5 },
       actor: { type: "user", id: "u-anna" },
       idempotency_key: "idmp-anna",
-    });
+    }));
     expect(extOf(store, "ext-1")?.data).toEqual({ count: 5 });
   });
 
@@ -306,7 +307,7 @@ describe("dispatchExtensionAction — optimistic + reconcile", () => {
       {
         actionId: "increment",
         value: 1,
-        optimistic: (cur) => ({ count: ((cur.count as number) ?? 0) + 1 }),
+        optimistic: (cur) => ({ count: ((cur.count as number)) + 1 }),
         idempotencyKey: "idmp-bad",
         generateId: () => "idmp-bad",
       },

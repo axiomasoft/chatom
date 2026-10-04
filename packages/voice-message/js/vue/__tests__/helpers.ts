@@ -52,7 +52,7 @@ export class StubAudio {
     if (!this.listeners.has(type)) {
       this.listeners.set(type, new Set());
     }
-    this.listeners.get(type)!.add(cb);
+    required(this.listeners.get(type)).add(cb);
   }
 
   removeEventListener(type: string, cb: () => void): void {
@@ -73,8 +73,8 @@ export function installAudioStub(): () => void {
   const g = globalThis as Record<string, unknown>;
   const prevAudio = g.Audio;
   const prevHtml = g.HTMLAudioElement;
-  g.Audio = StubAudio as unknown;
-  g.HTMLAudioElement = StubAudio as unknown;
+  g.Audio = StubAudio;
+  g.HTMLAudioElement = StubAudio;
   return () => {
     g.Audio = prevAudio;
     g.HTMLAudioElement = prevHtml;
@@ -114,7 +114,13 @@ export function voiceDoc(
           data: { attachmentIndex },
           fallbackText,
         },
-      } as never,
+      },
     ],
   };
+}
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
 }

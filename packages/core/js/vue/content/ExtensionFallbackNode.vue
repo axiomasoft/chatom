@@ -22,17 +22,21 @@ const props = defineProps<{
 // `fallbackText` (hostile/legacy data) must not leak `[object Object]` — coerce
 // to "" unless it is actually a string. Same for `ext`.
 const fallbackText = computed(() => {
-  const text = props.node.attrs?.fallbackText;
+  const text = props.node.attrs.fallbackText;
   return typeof text === "string" ? text : "";
 });
 const ext = computed(() => {
-  const value = props.node.attrs?.ext;
+  const value = props.node.attrs.ext;
   return typeof value === "string" ? value : undefined;
 });
 </script>
 
 <template>
-  <span class="chatom-extension chatom-extension--fallback" :data-ext="ext" data-node-type="extension">{{
+  <span
+    class="chatom-extension chatom-extension--fallback"
+    :data-ext="ext"
+    data-node-type="extension"
+  >{{
     fallbackText
   }}</span>
 </template>

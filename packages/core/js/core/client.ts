@@ -152,7 +152,7 @@ export class ChatomClient {
 interface ApiContext {
   http: HttpClient;
   /** Resolve the effective space (per-call override or client default). */
-  space(override?: string): string | undefined;
+  space: (override?: string) => string | undefined;
 }
 
 abstract class BaseApi {
@@ -231,7 +231,7 @@ class ChannelsApi extends BaseApi {
 
   /** `DELETE channels/{id}` — soft delete (`204`). */
   async delete(channelId: ChannelId, revision: number, options: SpaceOptions = {}): Promise<void> {
-    await this.http.request<void>("DELETE", `/channels/${enc(channelId)}`, {
+    await this.http.request<undefined>("DELETE", `/channels/${enc(channelId)}`, {
       body: { revision },
       query: { space: this.resolveSpace(options.space) },
       ...sig(options.signal),
@@ -287,7 +287,7 @@ class ChannelsApi extends BaseApi {
     memberId: string,
     options: SpaceOptions = {},
   ): Promise<void> {
-    await this.http.request<void>(
+    await this.http.request<undefined>(
       "DELETE",
       `/channels/${enc(channelId)}/members/${enc(memberId)}`,
       {
@@ -373,7 +373,7 @@ class MessagesApi extends BaseApi {
     messageId: MessageId,
     options: DeleteMessageOptions,
   ): Promise<void> {
-    await this.http.request<void>("DELETE", `/messages/${enc(messageId)}`, {
+    await this.http.request<undefined>("DELETE", `/messages/${enc(messageId)}`, {
       body: { revision: options.revision, scope: options.scope },
       query: { space: this.resolveSpace(options.space) },
       ...sig(options.signal),
@@ -409,7 +409,7 @@ class ReactionsApi extends BaseApi {
     input: ReactionInput,
     options: SpaceOptions = {},
   ): Promise<void> {
-    await this.http.request<void>(
+    await this.http.request<undefined>(
       "DELETE",
       `/messages/${enc(messageId)}/reactions`,
       {
@@ -471,7 +471,7 @@ class PinsApi extends BaseApi {
 
   /** `DELETE messages/{id}/pin` — idempotent (`204`). */
   async unpin(messageId: MessageId, options: SpaceOptions = {}): Promise<void> {
-    await this.http.request<void>("DELETE", `/messages/${enc(messageId)}/pin`, {
+    await this.http.request<undefined>("DELETE", `/messages/${enc(messageId)}/pin`, {
       query: { space: this.resolveSpace(options.space) },
       ...sig(options.signal),
     });
@@ -602,7 +602,7 @@ class ReadsApi extends BaseApi {
 class TypingApi extends BaseApi {
   /** `POST channels/{id}/typing/start` (`204`). */
   async start(channelId: ChannelId, options: SpaceOptions = {}): Promise<void> {
-    await this.http.request<void>(
+    await this.http.request<undefined>(
       "POST",
       `/channels/${enc(channelId)}/typing/start`,
       {
@@ -614,7 +614,7 @@ class TypingApi extends BaseApi {
 
   /** `POST channels/{id}/typing/stop` (`204`). */
   async stop(channelId: ChannelId, options: SpaceOptions = {}): Promise<void> {
-    await this.http.request<void>(
+    await this.http.request<undefined>(
       "POST",
       `/channels/${enc(channelId)}/typing/stop`,
       {
@@ -632,7 +632,7 @@ class TypingApi extends BaseApi {
 class PresenceApi extends BaseApi {
   /** `POST presence/heartbeat` — refresh the actor's online TTL (`204`). */
   async heartbeat(options: SpaceOptions = {}): Promise<void> {
-    await this.http.request<void>("POST", "/presence/heartbeat", {
+    await this.http.request<undefined>("POST", "/presence/heartbeat", {
       query: { space: this.resolveSpace(options.space) },
       ...sig(options.signal),
     });

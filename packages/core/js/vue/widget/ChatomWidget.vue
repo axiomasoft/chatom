@@ -117,7 +117,7 @@ const totalUnread = computed(() => {
 });
 
 widgetSeq += 1;
-const dialogId = `chatom-widget-dialog-${widgetSeq}`;
+const dialogId = `chatom-widget-dialog-${String(widgetSeq)}`;
 
 // The launcher element, so we can return focus to it when the dialog closes.
 // Focus-return lives HERE (not in the window's trap) because the window unmounts
@@ -167,7 +167,11 @@ const isPage = computed(() => props.variant === "page");
   <div class="chatom chatom-widget">
     <!-- The shared window, framed by the selected Shell. The window is identical
          across shells; only the wrapper differs (the Shell pattern). -->
-    <PopupShell v-if="variant === 'popup'" :open="open" :corner="corner">
+    <PopupShell
+      v-if="variant === 'popup'"
+      :open="open"
+      :corner="corner"
+    >
       <ChatWindow
         :dialog-id="dialogId"
         :open="open"
@@ -228,7 +232,10 @@ const isPage = computed(() => props.variant === "page");
       :controls="dialogId"
       @toggle="toggle"
     >
-      <template v-if="$slots['launcher-icon']" #icon>
+      <template
+        v-if="$slots['launcher-icon']"
+        #icon
+      >
         <slot name="launcher-icon" />
       </template>
     </ChatLauncher>

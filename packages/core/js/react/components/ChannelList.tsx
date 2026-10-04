@@ -141,7 +141,7 @@ export function ChannelList({
                   {unread > 0 && (
                     <span
                       className="chatom-badge"
-                      aria-label={`${unread} unread`}
+                      aria-label={`${String(unread)} unread`}
                     >
                       {unread}
                     </span>

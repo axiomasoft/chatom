@@ -48,11 +48,11 @@ export interface UseExtensionAction {
    * from the actor's projected state and reverts on failure. Resolves with the
    * projected `data`.
    */
-  act(
+  act: (
     actionId: string,
     value?: unknown,
     optimistic?: ExtensionOptimistic,
-  ): Promise<Record<string, unknown>>;
+  ) => Promise<Record<string, unknown>>;
 }
 
 /**
@@ -86,10 +86,10 @@ export function useExtensionAction(
   const threaded = messageId === undefined || instanceId === undefined;
   const context = threaded ? injectMessageContext() : undefined;
   const resolvedChannelId: MaybeRefOrGetter<ChannelId> = threaded
-    ? () => context!.value.channelId
+    ? () => required(context).value.channelId
     : channelIdOrInstanceId;
   const resolvedMessageId: MaybeRefOrGetter<MessageId> = threaded
-    ? () => context!.value.messageId
+    ? () => required(context).value.messageId
     : messageId;
   const resolvedInstanceId: MaybeRefOrGetter<string> = threaded
     ? channelIdOrInstanceId
@@ -121,7 +121,13 @@ export function useExtensionAction(
 
   return {
     pending: readonly(pending),
-    error: readonly(error) as Readonly<Ref<unknown>>,
+    error: readonly(error),
     act,
   };
+}
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
 }

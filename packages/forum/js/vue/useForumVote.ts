@@ -39,7 +39,7 @@ export interface UseForumVote {
    * from the server projection; rolls back on error. Resolves the reconciled
    * projection (or the rolled-back one on failure).
    */
-  vote(post: ForumPost, value: ForumVoteValue): Promise<ForumVoteProjection>;
+  vote: (post: ForumPost, value: ForumVoteValue) => Promise<ForumVoteProjection>;
 }
 
 export function useForumVote(apply: ApplyVoteProjection): UseForumVote {
@@ -81,7 +81,7 @@ export function createForumVote(
 
   return {
     pending: readonly(pending),
-    error: readonly(error) as Readonly<Ref<unknown>>,
+    error: readonly(error),
     vote,
   };
 }

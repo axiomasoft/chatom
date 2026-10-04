@@ -1,3 +1,4 @@
+import { eventEnvelope } from "../../core/__tests__/eventEnvelope.js";
 /**
  * Slice 6b (vue) tests — `useExtensionAction`: the reactive action dispatcher.
  *
@@ -45,7 +46,7 @@ function extData(chat: ChatomChat): Record<string, unknown> | undefined {
   return chat.store
     .messages("c")
     .find((m) => m.id === "m-1")
-    ?.nodes?.find((e) => e.instanceId === "ext-1")?.data;
+    ?.nodes.find((e) => e.instanceId === "ext-1")?.data;
 }
 
 function mountUnderChat(chat: ChatomChat, child: Component) {
@@ -75,7 +76,7 @@ describe("useExtensionAction", () => {
     mountUnderChat(chat, Child);
 
     const promise = api.act("increment", 1, (cur) => ({
-      count: ((cur.count as number) ?? 0) + 1,
+      count: ((cur.count as number)) + 1,
     }));
     // Optimistic value visible synchronously (3 → 4).
     expect(extData(chat)).toEqual({ count: 4 });
@@ -108,7 +109,7 @@ describe("useExtensionAction", () => {
     const dispatch = chat.channel("c").extensionAction("m-1", "ext-1", {
       actionId: "increment",
       value: 1,
-      optimistic: (cur) => ({ count: ((cur.count as number) ?? 0) + 1 }),
+      optimistic: (cur) => ({ count: ((cur.count as number)) + 1 }),
       idempotencyKey: "idmp-mine",
       generateId: () => "idmp-mine",
     });
@@ -116,7 +117,7 @@ describe("useExtensionAction", () => {
     expect(extData(chat)).toEqual({ count: 4 });
 
     // The actor's OWN echo (same key) — must be deduped, not re-applied.
-    transport.emit(channelName("c"), "extension.updated", {
+    transport.emit(channelName("c"), "extension.updated", eventEnvelope("extension.updated", {
       message_id: "m-1",
       channel_id: "c",
       instance_id: "ext-1",
@@ -125,11 +126,11 @@ describe("useExtensionAction", () => {
       data: { count: 999 },
       actor: { type: "user", id: "u-me" },
       idempotency_key: "idmp-mine",
-    });
+    }));
     expect(extData(chat)).toEqual({ count: 4 });
 
     // ANOTHER actor's echo (different key) — applied, aggregate moves to 5.
-    transport.emit(channelName("c"), "extension.updated", {
+    transport.emit(channelName("c"), "extension.updated", eventEnvelope("extension.updated", {
       message_id: "m-1",
       channel_id: "c",
       instance_id: "ext-1",
@@ -138,7 +139,7 @@ describe("useExtensionAction", () => {
       data: { count: 5 },
       actor: { type: "user", id: "u-anna" },
       idempotency_key: "idmp-anna",
-    });
+    }));
     expect(extData(chat)).toEqual({ count: 5 });
 
     // Keep `api` referenced so the composable wiring is part of the test surface.
@@ -172,7 +173,7 @@ describe("useExtensionAction", () => {
     mountUnderChat(chat, Child);
 
     const promise = api.act("increment", 1, (cur) => ({
-      count: ((cur.count as number) ?? 0) + 1,
+      count: ((cur.count as number)) + 1,
     }));
     expect(extData(chat)).toEqual({ count: 4 });
 

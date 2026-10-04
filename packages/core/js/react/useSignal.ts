@@ -23,7 +23,7 @@
  *    This is the React equivalent of the Vue bridge's "seed once, push on notify".
  */
 
-import { useCallback, useRef, useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import type { ReadableSignal } from "@axiomasoft/chatom";
 
 /**
@@ -34,32 +34,8 @@ import type { ReadableSignal } from "@axiomasoft/chatom";
  * @typeParam T - the signal's value type (kept opaque; never deeply cloned).
  */
 export function useSignal<T>(signal: ReadableSignal<T>): T {
-  // Cache the latest value so `getSnapshot` is stable between real changes; the
-  // ref is (re)seeded when the signal identity changes (e.g. switching channel).
-  const cache = useRef<{ signal: ReadableSignal<T>; value: T } | null>(null);
-  if (cache.current === null || cache.current.signal !== signal) {
-    cache.current = { signal, value: signal.get() };
-  }
-
-  const subscribe = useCallback(
-    (onStoreChange: () => void) =>
-      signal.subscribe((value) => {
-        cache.current = { signal, value };
-        onStoreChange();
-      }),
-    [signal],
-  );
-
-  const getSnapshot = useCallback((): T => {
-    // Re-seed lazily if the signal identity changed since the last cache write
-    // (covers a render between identity change and the next subscribe).
-    if (cache.current === null || cache.current.signal !== signal) {
-      cache.current = { signal, value: signal.get() };
-    }
-    return cache.current.value;
-  }, [signal]);
-
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const adapter = useMemo(() => readAdapter(signal, (value) => value), [signal]);
+  return useSyncExternalStore(adapter.subscribe, adapter.getSnapshot, adapter.getSnapshot);
 }
 
 /**
@@ -80,29 +56,18 @@ export function useSelector<T, U>(
   signal: ReadableSignal<T>,
   selector: (value: T) => U,
 ): U {
-  const selectorRef = useRef(selector);
-  selectorRef.current = selector;
+  const adapter = useMemo(() => readAdapter(signal, selector), [signal, selector]);
+  return useSyncExternalStore(adapter.subscribe, adapter.getSnapshot, adapter.getSnapshot);
+}
 
-  const cache = useRef<{ signal: ReadableSignal<T>; value: U } | null>(null);
-  if (cache.current === null || cache.current.signal !== signal) {
-    cache.current = { signal, value: selectorRef.current(signal.get()) };
-  }
-
-  const subscribe = useCallback(
-    (onStoreChange: () => void) =>
-      signal.subscribe((value) => {
-        cache.current = { signal, value: selectorRef.current(value) };
-        onStoreChange();
-      }),
-    [signal],
-  );
-
-  const getSnapshot = useCallback((): U => {
-    if (cache.current === null || cache.current.signal !== signal) {
-      cache.current = { signal, value: selectorRef.current(signal.get()) };
-    }
-    return cache.current.value;
-  }, [signal]);
-
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+/** Cache external snapshots outside the render function. */
+function readAdapter<T, U>(signal: ReadableSignal<T>, selector: (value: T) => U) {
+  let value = selector(signal.get());
+  return {
+    subscribe: (onStoreChange: () => void) => signal.subscribe((next) => {
+      value = selector(next);
+      onStoreChange();
+    }),
+    getSnapshot: () => value,
+  };
 }

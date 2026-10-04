@@ -58,6 +58,7 @@ function timeOf(iso: string | null): string {
   });
 }
 
+/* eslint-disable react-hooks/static-components -- Registry lookup returns pre-existing component identities. */
 export function MessageItem({
   message,
   own = false,
@@ -69,14 +70,11 @@ export function MessageItem({
   onMentionClick,
 }: MessageItemProps): ReactNode {
   const registry = useComponents();
-  const AvatarComponent = resolveComponent(registry, "Avatar", DefaultAvatar);
-  const BodyComponent = resolveComponent(
-    registry,
-    "MessageBody",
-    DefaultMessageBody,
-  );
+  const AvatarComponent = useMemo(() => resolveComponent(registry, "Avatar", DefaultAvatar), [registry]);
+  const BodyComponent = useMemo(() => resolveComponent(registry, "MessageBody", DefaultMessageBody), [registry]);
 
   const status = message._local?.status;
+  const isAgent = message.sender.type === "agent" || message.chatomorigin === "agent";
   const isDeleted = message.type === "deleted";
   const displayName = authorName ?? message.sender.id;
   const time = useMemo(() => timeOf(message.created_at), [message.created_at]);
@@ -94,9 +92,11 @@ export function MessageItem({
       className={className}
       data-testid="message"
       data-message-id={message.id}
+      data-actor-kind={isAgent ? "agent" : message.sender.type}
     >
       <div className="chatom-message__avatar-slot">
         {!grouped && (
+
           <AvatarComponent
             id={message.sender.id}
             name={displayName}
@@ -122,6 +122,7 @@ export function MessageItem({
               onMentionClick={onMentionClick}
             />
           ) : (
+
             <BodyComponent
               message={message}
               resolveMention={resolveMention}
@@ -131,6 +132,7 @@ export function MessageItem({
         </div>
 
         <div className="chatom-message__meta">
+          {isAgent && <span className="chatom-message__agent" aria-label="Agent">Agent</span>}
           {time && (
             <time
               className="chatom-message__time"
@@ -161,3 +163,5 @@ export function MessageItem({
     </div>
   );
 }
+
+/* eslint-enable react-hooks/static-components */

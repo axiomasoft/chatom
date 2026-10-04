@@ -21,7 +21,7 @@ export interface UseAcceptAnswer {
   /** The error from the most recent accept, if it failed. */
   error: Readonly<Ref<unknown>>;
   /** Accept `messageId` as the topic's answer; patches the list on success. */
-  accept(slug: TopicSlug, messageId: string): Promise<ForumTopic>;
+  accept: (slug: TopicSlug, messageId: string) => Promise<ForumTopic>;
 }
 
 export function useAcceptAnswer(mark: MarkAccepted): UseAcceptAnswer {
@@ -57,7 +57,7 @@ export function createAcceptAnswer(
 
   return {
     pending: readonly(pending),
-    error: readonly(error) as Readonly<Ref<unknown>>,
+    error: readonly(error),
     accept,
   };
 }

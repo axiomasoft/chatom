@@ -44,7 +44,12 @@ const label = computed(() => shortcode.value ?? emoji.value ?? "emoji");
 </script>
 
 <template>
-  <span v-if="display" class="chatom-emoji" role="img" :aria-label="label">{{
+  <span
+    v-if="display"
+    class="chatom-emoji"
+    role="img"
+    :aria-label="label"
+  >{{
     display
   }}</span>
 </template>

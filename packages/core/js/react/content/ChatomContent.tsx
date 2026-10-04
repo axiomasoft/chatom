@@ -39,7 +39,7 @@ export function ChatomContent({ document, nodes, attachments, channelId, message
       case "emoji": {
         const emoji = typeof attrs.emoji === "string" && attrs.emoji ? attrs.emoji : undefined;
         const shortcode = typeof attrs.shortcode === "string" && attrs.shortcode ? attrs.shortcode : undefined;
-        return emoji || shortcode ? <span className="chatom-emoji" role="img" aria-label={shortcode ?? emoji}>{emoji ?? `:${shortcode}:`}</span> : null;
+        return emoji || shortcode ? <span className="chatom-emoji" role="img" aria-label={shortcode ?? emoji}>{emoji ?? `:${String(shortcode)}:`}</span> : null;
       }
       case "link": {
         const href = safeHref(attrs.href);
@@ -47,20 +47,20 @@ export function ChatomContent({ document, nodes, attachments, channelId, message
       }
       case "extension": {
         const extension = node as ChatomExtensionNode;
-        const entry = resolved.get(extension.attrs?.instanceId);
+        const entry = resolved.get(extension.attrs.instanceId);
         if (entry?.status === "unknown") {
-          return <ExtensionFallbackNode node={{ ...extension, attrs: { ...extension.attrs, fallbackText: entry.fallbackText ?? extension.attrs?.fallbackText } }} />;
+          return <ExtensionFallbackNode node={{ ...extension, attrs: { ...extension.attrs, fallbackText: entry.fallbackText ?? extension.attrs.fallbackText } }} />;
         }
-        const Renderer = Object.hasOwn(registry, extension.attrs?.ext) ? registry[extension.attrs.ext as keyof typeof registry] : ExtensionFallbackNode;
-        return <Renderer node={extension} state={{ ...extension.attrs?.data, ...entry?.data }} attachments={attachments ?? []} channelId={channelId ?? ""} messageId={messageId ?? ""} instanceId={extension.attrs?.instanceId} onMentionClick={onMentionClick} />;
+        const Renderer = Object.hasOwn(registry, extension.attrs.ext) ? registry[extension.attrs.ext as keyof typeof registry] : ExtensionFallbackNode;
+        return <Renderer node={extension} state={{ ...extension.attrs.data, ...entry?.data }} attachments={attachments ?? []} channelId={channelId ?? ""} messageId={messageId ?? ""} instanceId={extension.attrs.instanceId} onMentionClick={onMentionClick} />;
       }
       default: return <UnknownNode node={node}>{children}</UnknownNode>;
     }
   }
 
-  return <span className="chatom-content">{document?.content?.map((node, i) => <Fragment key={keyFor(node, i)}>{walk(node, 0)}</Fragment>)}</span>;
+  return <span className="chatom-content">{document?.content.map((node, i) => <Fragment key={keyFor(node, i)}>{walk(node, 0)}</Fragment>)}</span>;
 }
 
 function keyFor(node: ChatomNode, index: number): string | number {
-  return node.type === "extension" ? (node as ChatomExtensionNode).attrs?.instanceId || index : index;
+  return node.type === "extension" ? (node as ChatomExtensionNode).attrs.instanceId || index : index;
 }

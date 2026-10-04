@@ -14,13 +14,18 @@
  */
 import { computed, ref, watch } from "vue";
 
+defineOptions({ name: "ChatomAvatar" });
+
 const props = withDefaults(
   defineProps<{
     /** Stable id the fallback colour is derived from (user/channel id). */
+    // eslint-disable-next-line vue/require-default-prop -- Absence selects the wire or renderer fallback.
     id?: string;
     /** Display name; its first letter is the initials fallback. */
+    // eslint-disable-next-line vue/require-default-prop -- Absence selects the wire or renderer fallback.
     name?: string | null;
     /** Image URL. When absent or it fails to load, initials render instead. */
+    // eslint-disable-next-line vue/require-default-prop -- Absence selects the wire or renderer fallback.
     src?: string | null;
     /** `sm` shrinks the chip (grouped rows); `md` is the default. */
     size?: "sm" | "md";
@@ -78,7 +83,7 @@ const style = computed(() =>
     :alt="label"
     loading="lazy"
     @error="broken = true"
-  />
+  >
   <span
     v-else
     class="chatom-avatar"

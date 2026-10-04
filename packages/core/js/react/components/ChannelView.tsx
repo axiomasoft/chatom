@@ -12,7 +12,7 @@
  * Reuses the SAME `chatom-channel-view*` class hooks as the Vue adapter.
  */
 
-import { type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import type { MentionResolver } from "./mentions.js";
 import { useChannel } from "../hooks/useChannel.js";
 import { useSendMessage } from "../hooks/useSendMessage.js";
@@ -37,6 +37,7 @@ export interface ChannelViewProps {
   renderMessage?: ((props: MessageRowRenderProps) => ReactNode) | undefined;
 }
 
+/* eslint-disable react-hooks/static-components -- Registry lookup returns pre-existing component identities. */
 export function ChannelView({
   channelId,
   nameFor,
@@ -49,17 +50,9 @@ export function ChannelView({
   const { start: startTyping } = useTyping(channelId);
 
   const registry = useComponents();
-  const InputComponent = resolveComponent(
-    registry,
-    "MessageInput",
-    DefaultMessageInput,
-  );
-  const TypingComponent = resolveComponent(
-    registry,
-    "TypingIndicator",
-    DefaultTypingIndicator,
-  );
-  const AvatarComponent = resolveComponent(registry, "Avatar", DefaultAvatar);
+  const InputComponent = useMemo(() => resolveComponent(registry, "MessageInput", DefaultMessageInput), [registry]);
+  const TypingComponent = useMemo(() => resolveComponent(registry, "TypingIndicator", DefaultTypingIndicator), [registry]);
+  const AvatarComponent = useMemo(() => resolveComponent(registry, "Avatar", DefaultAvatar), [registry]);
 
   const title = channel?.name ?? channelId;
   const memberCount = channel?.member_count ?? members.length;
@@ -74,6 +67,7 @@ export function ChannelView({
   return (
     <div className="chatom-channel-view">
       <header className="chatom-channel-view__header">
+
         <AvatarComponent id={channelId} name={title} />
         <span className="chatom-channel-view__header-text">
           <span className="chatom-channel-view__title">{title}</span>
@@ -94,9 +88,15 @@ export function ChannelView({
         onRetry={onRetry}
       />
 
+      { }
+
       <TypingComponent channelId={channelId} />
+
+      { }
 
       <InputComponent channelId={channelId} onTyping={onTyping} />
     </div>
   );
 }
+
+/* eslint-enable react-hooks/static-components */

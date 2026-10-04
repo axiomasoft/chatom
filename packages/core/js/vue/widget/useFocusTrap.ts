@@ -80,8 +80,8 @@ export function useFocusTrap(
       root.focus();
       return;
     }
-    const first = items[0]!;
-    const last = items[items.length - 1]!;
+    const first = required(items[0]);
+    const last = required(items[items.length - 1]);
     const activeEl = document.activeElement as HTMLElement | null;
 
     if (event.shiftKey) {
@@ -129,4 +129,10 @@ export function useFocusTrap(
   onScopeDispose(() => {
     document.removeEventListener("keydown", onKeydown, true);
   });
+}
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
 }

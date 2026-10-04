@@ -18,7 +18,7 @@ export interface UseReadReceipts {
   /** The acting user's unread count for this channel (reactive). */
   unreadCount: number;
   /** Advance the watermark up to `upTo` (or the newest message). */
-  markRead(upTo?: MessageId): Promise<void>;
+  markRead: (upTo?: MessageId) => Promise<void>;
 }
 
 export function useReadReceipts(

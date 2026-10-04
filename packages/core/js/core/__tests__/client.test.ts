@@ -26,18 +26,19 @@ describe("auth headers", () => {
     await chat.channels.get("01J");
 
     const req = fake.last();
-    expect(req.headers["Authorization"]).toBe("Bearer t0ken");
+    expect(req.headers.Authorization).toBe("Bearer t0ken");
     expect(req.headers["X-Chatom-Actor"]).toBe("42");
-    expect(req.headers["Accept"]).toBe("application/json");
+    expect(req.headers.Accept).toBe("application/json");
   });
 
   it("resolves an async auth factory per request", async () => {
+
     let n = 0;
     const fake = makeFetch([{ json: {} }, { json: {} }]);
     const chat = new ChatomClient({
       baseUrl: BASE,
       fetch: fake.fetch,
-      auth: async () => ({ "X-Chatom-Actor": String(++n) }),
+      auth:  () => Promise.resolve(({ "X-Chatom-Actor": String(++n) })),
     });
 
     await chat.presence.heartbeat();

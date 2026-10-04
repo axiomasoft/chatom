@@ -70,12 +70,23 @@ function onTyping(): void {
 
 <template>
   <div class="chatom-channel-view">
-    <slot name="header" :channel="channel" :title="title">
+    <slot
+      name="header"
+      :channel="channel"
+      :title="title"
+    >
       <header class="chatom-channel-view__header">
-        <component :is="AvatarComponent" :id="channelId" :name="title" />
+        <component
+          :is="AvatarComponent"
+          :id="channelId"
+          :name="title"
+        />
         <span class="chatom-channel-view__header-text">
           <span class="chatom-channel-view__title">{{ title }}</span>
-          <span v-if="memberCount" class="chatom-channel-view__subtitle">
+          <span
+            v-if="memberCount"
+            class="chatom-channel-view__subtitle"
+          >
             {{ memberCount }} {{ memberCount === 1 ? "member" : "members" }}
           </span>
         </span>
@@ -98,16 +109,33 @@ function onTyping(): void {
           retry: (id: string) => void;
         }"
       >
-        <slot name="message" v-bind="slotProps" />
+        <slot
+          name="message"
+          v-bind="slotProps"
+        />
       </template>
     </MessageList>
 
-    <slot name="typing" :channel-id="channelId">
-      <component :is="TypingComponent" :channel-id="channelId" />
+    <slot
+      name="typing"
+      :channel-id="channelId"
+    >
+      <component
+        :is="TypingComponent"
+        :channel-id="channelId"
+      />
     </slot>
 
-    <slot name="input" :channel-id="channelId" :on-typing="onTyping">
-      <component :is="InputComponent" :channel-id="channelId" @typing="onTyping" />
+    <slot
+      name="input"
+      :channel-id="channelId"
+      :on-typing="onTyping"
+    >
+      <component
+        :is="InputComponent"
+        :channel-id="channelId"
+        @typing="onTyping"
+      />
     </slot>
   </div>
 </template>

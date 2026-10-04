@@ -12,6 +12,7 @@
  * (pending) messages are appended to the front so they show immediately.
  */
 
+import type { UnknownChatomEvent } from "../generated/events.js";
 import type {
   ActorRef,
   WireFields,
@@ -43,6 +44,9 @@ export interface StoredMessage extends Omit<
   WireFields<Message>,
   "created_at" | "updated_at"
 > {
+  /** Context received from the creation event; never inferred or sent. */
+  chatomorigin?: UnknownChatomEvent["chatomorigin"];
+  chatomactor?: string;
   created_at: string | null;
   updated_at: string | null;
   /** Optimistic/local bookkeeping. Absent once the row is purely server-truth. */
@@ -67,6 +71,7 @@ export interface ChannelCursor {
 /** The whole normalized client state. Immutable — replaced on every mutation. */
 export interface NormalizedState {
   /** Channels by id. */
+  unknownEvents?: { kind: "unknown"; count: number; lastEnvelope: UnknownChatomEvent };
   channels: Record<ChannelId, Channel>;
   /** Order of the channel list (most-recent-activity first, consumer-driven). */
   channelIds: ChannelId[];
@@ -131,6 +136,7 @@ export class ChatomStore {
    */
   private readonly ownActionEchoes = new Set<string>();
   private readonly ownActionEchoOrder: string[] = [];
+  private readonly unknownEventHandlers = new Set<(event: UnknownChatomEvent) => void>();
   private readonly seenEventIds = new Set<string>();
   private readonly seenEventOrder: string[] = [];
   private readonly deletedMessages = new Set<string>();
@@ -295,7 +301,7 @@ export class ChatomStore {
   /** Remove a channel and all of its scoped state. */
   removeChannel(channelId: ChannelId): void {
     this.signal.update((s) => {
-      const { [channelId]: _drop, ...channels } = s.channels;
+      const channels = omit(s.channels, channelId);
       return {
         ...s,
         channels,
@@ -358,7 +364,7 @@ export class ChatomStore {
       const clientId = server.client_message_id;
       let next = s;
 
-      if (clientId !== null && clientId !== undefined) {
+      if (clientId !== null) {
         const pendingId = findByClientMessageId(s, channelId, clientId);
         if (pendingId !== undefined && pendingId !== server.id) {
           next = removeMessageFrom(next, channelId, pendingId);
@@ -375,7 +381,7 @@ export class ChatomStore {
    */
   mergeMessageNotice(
     channelId: ChannelId,
-    notice: Partial<Message> &
+    notice: Partial<Message> & Pick<StoredMessage, "chatomorigin" | "chatomactor"> &
       Pick<Message, "id" | "channel_id" | "sender" | "type">,
   ): void {
     if (this.deletedMessages.has(this.messageKey(channelId, notice.id))) {
@@ -411,6 +417,8 @@ export class ChatomStore {
             id: notice.id,
             channel_id: notice.channel_id,
             sender: notice.sender,
+            ...(notice.chatomorigin !== undefined ? { chatomorigin: notice.chatomorigin } : {}),
+            ...(notice.chatomactor !== undefined ? { chatomactor: notice.chatomactor } : {}),
             type: notice.type,
             status: "sent",
             body: notice.body ?? null,
@@ -430,27 +438,45 @@ export class ChatomStore {
         );
       }
       const merged: StoredMessage = { ...existing };
+      if (notice.chatomorigin !== undefined) merged.chatomorigin = notice.chatomorigin;
+      if (notice.chatomactor !== undefined) merged.chatomactor = notice.chatomactor;
       if (notice.body !== undefined) {
         merged.body = notice.body;
       }
-      if (notice.type !== undefined) {
-        merged.type = notice.type;
-      }
-      if (notice.sender !== undefined) {
-        merged.sender = notice.sender;
-      }
+      merged.type = notice.type;
+      merged.sender = notice.sender;
       if (notice.client_message_id !== undefined) {
         merged.client_message_id = notice.client_message_id;
       }
       if (
         notice.revision !== undefined &&
-        (existing.revision === undefined ||
-          notice.revision >= existing.revision)
+        (notice.revision >= existing.revision)
       ) {
         merged.revision = notice.revision;
       }
       return insertMessage(next, merged, channelId);
     });
+  }
+
+  /** Observe forward-compatible events. Only the latest envelope is retained. */
+  onUnknownEvent(handler: (event: UnknownChatomEvent) => void): () => void {
+    this.unknownEventHandlers.add(handler);
+    return () => { this.unknownEventHandlers.delete(handler); };
+  }
+
+  recordUnknownEvent(envelope: UnknownChatomEvent): void {
+    if (!this.acceptEvent(JSON.stringify([envelope.source, envelope.id]))) return;
+    this.signal.update((state) => ({
+      ...state,
+      unknownEvents: {
+        kind: "unknown",
+        count: (state.unknownEvents?.count ?? 0) + 1,
+        lastEnvelope: envelope,
+      },
+    }));
+    for (const handler of this.unknownEventHandlers) {
+      try { handler(envelope); } catch { /* Consumer hooks cannot break realtime. */ }
+    }
   }
 
   /** True when this event id was not seen before. */
@@ -619,7 +645,7 @@ export class ChatomStore {
     this.signal.update((s) => {
       const byId = s.messages[channelId];
       const existing = byId?.[messageId];
-      if (!existing || existing._local === undefined) {
+      if (existing?._local === undefined) {
         return s;
       }
       const updated: StoredMessage = {
@@ -668,7 +694,6 @@ export class ChatomStore {
       }
       if (
         patch.revision !== undefined &&
-        existing.revision !== undefined &&
         patch.revision <= existing.revision
       ) {
         return s;
@@ -732,7 +757,7 @@ export class ChatomStore {
     messageId: MessageId,
     emoji: string,
   ): void {
-    this.adjustReaction(channelId, messageId, emoji, +1);
+    this.adjustReaction(channelId, messageId, emoji, 1);
   }
 
   /**
@@ -764,7 +789,7 @@ export class ChatomStore {
       if (nextCount > 0) {
         summary[emoji] = nextCount;
       } else {
-        delete summary[emoji];
+        Reflect.deleteProperty(summary, emoji);
       }
       const updated: StoredMessage = {
         ...existing,
@@ -813,7 +838,7 @@ export class ChatomStore {
         return s;
       }
 
-      const current = existing.nodes ?? [];
+      const current = existing.nodes;
       const index = current.findIndex(
         (entry) => entry.instanceId === patch.instanceId,
       );
@@ -833,7 +858,7 @@ export class ChatomStore {
         };
         nextExtensions = [...current, created];
       } else {
-        const prev = current[index] as MessageExtension;
+        const prev = required(current[index]);
         const updated: MessageExtension = {
           ...prev,
           version: patch.version,
@@ -928,10 +953,10 @@ export class ChatomStore {
     this.signal.update((s) => {
       const key = actorKey(userId);
       const byUser = s.members[channelId];
-      if (!byUser || byUser[key] === undefined) {
+      if (byUser?.[key] === undefined) {
         return s;
       }
-      const { [key]: _drop, ...rest } = byUser;
+      const rest = Object.fromEntries(Object.entries(byUser).filter(([entryKey]) => entryKey !== key));
       return { ...s, members: { ...s.members, [channelId]: rest } };
     });
   }
@@ -988,7 +1013,7 @@ export class ChatomStore {
   clearTyping(channelId: ChannelId, userId: UserId): void {
     this.signal.update((s) => {
       const current = s.typing[channelId];
-      if (!current || !current.includes(userId)) {
+      if (!current?.includes(userId)) {
         return s;
       }
       return {
@@ -1063,7 +1088,8 @@ function insertMessage(
   // assign `_local: undefined` (exactOptionalPropertyTypes).
   let merged: StoredMessage;
   if (existing) {
-    const { _local: _drop, ...base } = { ...existing, ...message };
+    const base = { ...existing, ...message };
+    Reflect.deleteProperty(base, "_local");
     merged =
       message._local !== undefined ? { ...base, _local: message._local } : base;
   } else {
@@ -1102,7 +1128,7 @@ function insertOrdered(
 
   let index = result.length;
   for (let i = 0; i < result.length; i += 1) {
-    const other = byId[result[i] as MessageId];
+    const other = byId[required(result[i])];
     if (other && compareDesc(key, sortKey(other)) < 0) {
       index = i;
       break;
@@ -1139,10 +1165,10 @@ function removeMessageFrom(
   messageId: MessageId,
 ): NormalizedState {
   const byId = state.messages[channelId];
-  if (!byId || byId[messageId] === undefined) {
+  if (byId?.[messageId] === undefined) {
     return state;
   }
-  const { [messageId]: _drop, ...rest } = byId;
+  const rest = Object.fromEntries(Object.entries(byId).filter(([key]) => key !== messageId));
   const ids = (state.messageIds[channelId] ?? []).filter(
     (id) => id !== messageId,
   );
@@ -1177,7 +1203,7 @@ function omit<T>(record: Record<string, T>, key: string): Record<string, T> {
   if (record[key] === undefined) {
     return record;
   }
-  const { [key]: _drop, ...rest } = record;
+  const rest = Object.fromEntries(Object.entries(record).filter(([entryKey]) => entryKey !== key));
   return rest;
 }
 
@@ -1200,4 +1226,10 @@ export function actorKey(actor: ActorRef | string): string {
   return typeof actor === "string"
     ? `user:${actor}`
     : `${actor.type}:${actor.id}`;
+}
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
 }

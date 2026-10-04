@@ -1,3 +1,4 @@
+import { eventEnvelope } from "../../core/__tests__/eventEnvelope.js";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   act,
@@ -20,13 +21,13 @@ import {
   flush,
   makeChat,
   makeFetch,
-  page,
   recovery,
   serverMessage,
 } from "./helpers.js";
 import { ChatomProvider, useChatom } from "../context.js";
 import { useChannels } from "../hooks/useChannels.js";
 import { useSignal } from "../useSignal.js";
+import { MessageItem } from "../components/MessageItem.js";
 import { MessageList } from "../components/MessageList.js";
 import { MessageInput } from "../components/MessageInput.js";
 import { ChannelList } from "../components/ChannelList.js";
@@ -67,13 +68,12 @@ describe("MessageList", () => {
     render(<MessageList channelId="c" />, { wrapper: wrap(chat) });
     await flush();
 
-    await waitFor(() =>
-      expect(screen.getAllByTestId("message")).toHaveLength(1),
+    await waitFor(() => { expect(screen.getAllByTestId("message")).toHaveLength(1); },
     );
     expect(screen.getByTestId("message-list").textContent).toContain("first");
 
     act(() => {
-      transport.emit(channelName("c"), "message.created", {
+      transport.emit(channelName("c"), "message.created", eventEnvelope("message.created", {
         id: "m2",
         channel_id: "c",
         sender: { type: "user", id: "99" },
@@ -81,11 +81,10 @@ describe("MessageList", () => {
         body: "live-arrival",
         resource_revision: 1,
         channel_position: 2,
-      });
+      }));
     });
 
-    await waitFor(() =>
-      expect(screen.getAllByTestId("message")).toHaveLength(2),
+    await waitFor(() => { expect(screen.getAllByTestId("message")).toHaveLength(2); },
     );
     expect(screen.getByTestId("message-list").textContent).toContain(
       "live-arrival",
@@ -124,22 +123,21 @@ describe("MessageList", () => {
     });
     await flush();
 
-    await waitFor(() =>
-      expect(container.querySelectorAll(".chatom-message")).toHaveLength(3),
+    await waitFor(() => { expect(container.querySelectorAll(".chatom-message")).toHaveLength(3); },
     );
     const rows = container.querySelectorAll(".chatom-message");
 
     // Display order is oldest-first: m1, m2 (mine), then m3 (theirs).
-    expect(rows[0]!.getAttribute("data-message-id")).toBe("m1");
-    expect(rows[0]!.classList).toContain("chatom-message--own");
-    expect(rows[0]!.classList).not.toContain("chatom-message--grouped");
+    expect(required(rows[0]).getAttribute("data-message-id")).toBe("m1");
+    expect(required(rows[0]).classList).toContain("chatom-message--own");
+    expect(required(rows[0]).classList).not.toContain("chatom-message--grouped");
 
-    expect(rows[1]!.getAttribute("data-message-id")).toBe("m2");
-    expect(rows[1]!.classList).toContain("chatom-message--own");
-    expect(rows[1]!.classList).toContain("chatom-message--grouped");
+    expect(required(rows[1]).getAttribute("data-message-id")).toBe("m2");
+    expect(required(rows[1]).classList).toContain("chatom-message--own");
+    expect(required(rows[1]).classList).toContain("chatom-message--grouped");
 
-    expect(rows[2]!.getAttribute("data-message-id")).toBe("m3");
-    expect(rows[2]!.classList).not.toContain("chatom-message--own");
+    expect(required(rows[2]).getAttribute("data-message-id")).toBe("m3");
+    expect(required(rows[2]).classList).not.toContain("chatom-message--own");
 
     expect(container.querySelectorAll(".chatom-date-divider")).toHaveLength(2);
   });
@@ -195,13 +193,12 @@ describe("MessageInput", () => {
 
     const textarea = screen.getByTestId("composer-input");
     fireEvent.change(textarea, { target: { value: "hello" } });
-    fireEvent.submit(textarea.closest("form")!);
+    fireEvent.submit(required(textarea.closest("form")));
 
     // The optimistic placeholder is in the list synchronously, marked pending.
-    await waitFor(() =>
-      expect(container.querySelectorAll(".chatom-message")).toHaveLength(1),
+    await waitFor(() => { expect(container.querySelectorAll(".chatom-message")).toHaveLength(1); },
     );
-    const pending = container.querySelector(".chatom-message")!;
+    const pending = required(container.querySelector(".chatom-message"));
     expect(pending.classList).toContain("chatom-message--pending");
     expect(container.textContent).toContain("hello");
 
@@ -211,7 +208,7 @@ describe("MessageInput", () => {
       await flush();
     });
     await waitFor(() => {
-      const row = container.querySelector(".chatom-message")!;
+      const row = required(container.querySelector(".chatom-message"));
       expect(row.classList).not.toContain("chatom-message--pending");
     });
     expect(container.querySelectorAll(".chatom-message")).toHaveLength(1);
@@ -236,12 +233,11 @@ describe("ChannelList", () => {
     });
     await flush();
 
-    await waitFor(() =>
-      expect(screen.getAllByTestId("channel-list-item")).toHaveLength(2),
+    await waitFor(() => { expect(screen.getAllByTestId("channel-list-item")).toHaveLength(2); },
     );
     expect(screen.getByText("Alpha")).toBeTruthy();
 
-    fireEvent.click(screen.getAllByTestId("channel-list-item")[1]!);
+    fireEvent.click(required(screen.getAllByTestId("channel-list-item")[1]));
     expect(selected).toEqual(["b"]);
   });
 });
@@ -256,8 +252,8 @@ describe("useChannels", () => {
     const { result } = renderHook(() => useChannels(), { wrapper: wrap(chat) });
     expect(result.current.channels).toHaveLength(0);
 
-    await waitFor(() => expect(result.current.channels).toHaveLength(1));
-    expect(result.current.channels[0]!.name).toBe("Alpha");
+    await waitFor(() => { expect(result.current.channels).toHaveLength(1); });
+    expect(required(result.current.channels[0]).name).toBe("Alpha");
     expect(result.current.loading).toBe(false);
   });
 });
@@ -278,10 +274,8 @@ describe("useSignal (useSyncExternalStore)", () => {
     // reflect it — proving the external-store subscription is live.
     await act(async () => {
       chat.store.upsertChannels([
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        channelRecord("a", "Alpha") as any,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        channelRecord("b", "Beta") as any,
+        channelRecord("a", "Alpha"),
+        channelRecord("b", "Beta"),
       ]);
       await flush();
     });
@@ -310,8 +304,7 @@ describe("ChatomComponents (override registry)", () => {
     );
     await flush();
 
-    await waitFor(() =>
-      expect(screen.getByTestId("channel-list-item")).toBeTruthy(),
+    await waitFor(() => { expect(screen.getByTestId("channel-list-item")).toBeTruthy(); },
     );
     // The default Avatar is gone; the override rendered instead.
     expect(screen.getByTestId("custom-avatar")).toBeTruthy();
@@ -321,5 +314,22 @@ describe("ChatomComponents (override registry)", () => {
     const { container } = render(<Avatar id="u1" name="Anna" />);
     expect(container.querySelector(".chatom-avatar")).toBeTruthy();
     expect(container.textContent).toBe("A");
+  });
+});
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
+}
+
+
+describe("agent message identity", () => {
+  it.each(["actor", "origin"])("marks and badges agent by %s", (source) => {
+    const { chat } = makeChat(makeFetch([]).fetch);
+    const message = { ...serverMessage({ id: "agent", sender: { type: source === "actor" ? "agent" : "user", id: "bot" } }), ...(source === "origin" ? { chatomorigin: "agent" as const } : {}) };
+    const view = render(<MessageItem message={message} />, { wrapper: wrap(chat) });
+    expect(view.container.querySelector('[data-actor-kind="agent"]')).not.toBeNull();
+    expect(screen.getByLabelText("Agent").textContent).toBe("Agent");
   });
 });

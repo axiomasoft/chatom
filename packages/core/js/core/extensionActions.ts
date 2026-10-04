@@ -168,5 +168,5 @@ function findExtension(
   instanceId: string,
 ): MessageExtension | undefined {
   const message = store.snapshot().messages[channelId]?.[messageId];
-  return message?.nodes?.find((e) => e.instanceId === instanceId);
+  return message?.nodes.find((e) => e.instanceId === instanceId);
 }

@@ -26,12 +26,8 @@ const props = defineProps<{
   disableAttachments?: boolean;
 }>();
 
-const emit = defineEmits<{
-  /** Fired when the user begins typing a non-empty draft. */
-  (event: "typing"): void;
-  /** Fired after a message is successfully sent. */
-  (event: "sent"): void;
-}>();
+const emit = defineEmits</** Fired when the user begins typing a non-empty draft. */
+(event: "typing" | "sent") => void>();
 
 const { send, sending, error } = useSendMessage(() => props.channelId);
 const {
@@ -114,8 +110,14 @@ function onKeydown(event: KeyboardEvent): void {
 </script>
 
 <template>
-  <form class="chatom-message-input" @submit.prevent="submit">
-    <div v-if="hasStaged" class="chatom-message-input__attachments">
+  <form
+    class="chatom-message-input"
+    @submit.prevent="submit"
+  >
+    <div
+      v-if="hasStaged"
+      class="chatom-message-input__attachments"
+    >
       <div
         v-for="(item, i) in staged"
         :key="i"
@@ -126,8 +128,12 @@ function onKeydown(event: KeyboardEvent): void {
           class="chatom-attachment-preview__thumb"
           :src="item.previewUrl"
           :alt="item.name"
-        />
-        <span v-else class="chatom-attachment-preview__icon" aria-hidden="true">
+        >
+        <span
+          v-else
+          class="chatom-attachment-preview__icon"
+          aria-hidden="true"
+        >
           📄
         </span>
         <span class="chatom-attachment-preview__name">{{ item.name }}</span>
@@ -160,7 +166,7 @@ function onKeydown(event: KeyboardEvent): void {
         multiple
         hidden
         @change="onFilesChosen"
-      />
+      >
 
       <textarea
         v-model="draft"
@@ -182,7 +188,13 @@ function onKeydown(event: KeyboardEvent): void {
       </button>
     </div>
 
-    <span v-if="uploading" class="chatom-message-input__status">Uploading…</span>
-    <span v-if="error" class="chatom-message-input__error">Failed to send.</span>
+    <span
+      v-if="uploading"
+      class="chatom-message-input__status"
+    >Uploading…</span>
+    <span
+      v-if="error"
+      class="chatom-message-input__error"
+    >Failed to send.</span>
   </form>
 </template>

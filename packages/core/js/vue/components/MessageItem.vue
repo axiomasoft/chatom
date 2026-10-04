@@ -40,10 +40,13 @@ const props = withDefaults(
     /** True when the previous row shares this author (tightens the cluster). */
     grouped?: boolean;
     /** Display name for the author; falls back to the sender id. */
+    // eslint-disable-next-line vue/require-default-prop -- Absence selects the wire or renderer fallback.
     authorName?: string;
     /** Avatar image url for the author, if known. */
+    // eslint-disable-next-line vue/require-default-prop -- Absence selects the wire or renderer fallback.
     authorAvatar?: string | null;
     /** Optional handle → actor resolver for `@mention` chips in the body. */
+    // eslint-disable-next-line vue/require-default-prop -- Absence selects the wire or renderer fallback.
     resolveMention?: MentionResolver | undefined;
     /** Show the reply/quote action in the hover menu. */
     allowReply?: boolean;
@@ -53,9 +56,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   /** Fired with the local id when a failed message's retry is invoked. */
-  (event: "retry", localId: string): void;
-  /** Fired when a resolved mention chip is clicked, with the actor identifier. */
-  (event: "mention-click", userId: string): void;
+  (event: "retry" | "mention-click", localId: string): void;
   /** Fired when the user asks to reply to / quote this message. */
   (event: "reply", message: StoredMessage): void;
   /** Fired when an action (delete/pin/react) is rejected by the server. */
@@ -82,6 +83,7 @@ const ActionsComponent = computed<Component>(() =>
 
 // -- derived display state ----------------------------------------------------
 const status = computed(() => props.message._local?.status);
+const isAgent = computed(() => props.message.sender.type === "agent" || props.message.chatomorigin === "agent");
 const isDeleted = computed(() => props.message.type === "deleted");
 
 const displayName = computed(() => props.authorName ?? props.message.sender.id);
@@ -176,13 +178,14 @@ watch(
     }"
     data-testid="message"
     :data-message-id="message.id"
+    :data-actor-kind="isAgent ? 'agent' : message.sender.type"
   >
     <div class="chatom-message__avatar-slot">
       <slot
         v-if="!grouped"
         name="avatar"
         :message="message"
-        :name="displayName"
+        v-bind="{ name: displayName }"
       >
         <component
           :is="AvatarComponent"
@@ -199,7 +202,7 @@ watch(
         v-if="!grouped && !own"
         name="author"
         :message="message"
-        :name="displayName"
+        v-bind="{ name: displayName }"
       >
         <span class="chatom-message__author">{{ displayName }}</span>
       </slot>
@@ -234,13 +237,19 @@ watch(
               Cancel
             </button>
           </div>
-          <span v-if="editError" class="chatom-message__edit-error">
+          <span
+            v-if="editError"
+            class="chatom-message__edit-error"
+          >
             Edit failed.
           </span>
         </form>
 
         <template v-else>
-          <slot name="body" :message="message">
+          <slot
+            name="body"
+            :message="message"
+          >
             <component
               :is="BodyComponent"
               :message="message"
@@ -249,11 +258,17 @@ watch(
             />
           </slot>
 
-          <component :is="AttachmentsComponent" :message="message" />
+          <component
+            :is="AttachmentsComponent"
+            :message="message"
+          />
         </template>
 
         <!-- Hover action menu — not shown on deleted rows or while editing. -->
-        <div v-if="!isDeleted && !editing" class="chatom-message__actions">
+        <div
+          v-if="!isDeleted && !editing"
+          class="chatom-message__actions"
+        >
           <component
             :is="ActionsComponent"
             :message="message"
@@ -265,8 +280,17 @@ watch(
         </div>
       </div>
 
-      <slot name="meta" :message="message" :time="time">
+      <slot
+        name="meta"
+        :message="message"
+        :time="time"
+      >
         <div class="chatom-message__meta">
+          <span
+            v-if="isAgent"
+            class="chatom-message__agent"
+            aria-label="Agent"
+          >Agent</span>
           <time
             v-if="time"
             class="chatom-message__time"
@@ -284,8 +308,7 @@ watch(
             v-if="status === 'pending'"
             class="chatom-message__indicator"
             aria-label="Sending"
-            >…</span
-          >
+          >…</span>
           <button
             v-else-if="status === 'failed'"
             type="button"
@@ -298,8 +321,8 @@ watch(
       </slot>
 
       <component
-        v-if="!isDeleted"
         :is="ReactionsComponent"
+        v-if="!isDeleted"
         :message="message"
       />
     </div>

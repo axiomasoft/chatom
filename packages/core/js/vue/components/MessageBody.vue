@@ -29,10 +29,8 @@ const props = defineProps<{
   resolveMention?: MentionResolver | undefined;
 }>();
 
-const emit = defineEmits<{
-  /** Fired when a mention chip is clicked, with the actor identifier. */
-  (event: "mention-click", userId: string): void;
-}>();
+const emit = defineEmits</** Fired when a mention chip is clicked, with the actor identifier. */
+(event: "mention-click", userId: string) => void>();
 
 const isDeleted = computed(() => props.message.type === "deleted");
 
@@ -49,7 +47,10 @@ const segments = computed(() =>
 </script>
 
 <template>
-  <span v-if="isDeleted" class="chatom-message__deleted">
+  <span
+    v-if="isDeleted"
+    class="chatom-message__deleted"
+  >
     Message deleted
   </span>
 
@@ -68,8 +69,14 @@ const segments = computed(() =>
   />
 
   <!-- Back-compat plaintext path — body parsed into text/mention segments. -->
-  <span v-else class="chatom-message__body">
-    <template v-for="(segment, i) in segments" :key="i">
+  <span
+    v-else
+    class="chatom-message__body"
+  >
+    <template
+      v-for="(segment, i) in segments"
+      :key="i"
+    >
       <button
         v-if="segment.kind === 'mention' && segment.userId !== undefined"
         type="button"

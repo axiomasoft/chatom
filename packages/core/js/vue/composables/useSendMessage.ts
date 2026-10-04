@@ -27,9 +27,9 @@ export interface UseSendMessage {
    * full {@link SendMessageInput}. The optimistic row appears synchronously; the
    * returned promise settles with the server message.
    */
-  send(input: string | SendMessageInput): Promise<Message>;
+  send: (input: string | SendMessageInput) => Promise<Message>;
   /** Retry a previously-failed optimistic message by its local id. */
-  retry(localId: string): Promise<Message | undefined>;
+  retry: (localId: string) => Promise<Message | undefined>;
 }
 
 export function useSendMessage(
@@ -72,7 +72,7 @@ export function useSendMessage(
 
   return {
     sending: readonly(sending),
-    error: readonly(error) as Readonly<Ref<unknown>>,
+    error: readonly(error),
     send,
     retry,
   };

@@ -11,10 +11,20 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "lint:packages": "pnpm -r --filter './packages/*' lint:package",
-    "generate:wire": "node scripts/generate-wire-types.mjs"
+    "generate:wire": "node scripts/generate-wire-types.mjs",
+    "lint": "pnpm -r lint",
+    "size": "size-limit"
   },
   "devDependencies": {
     "@asyncapi/parser": "^3.6.3",
-    "json-schema-to-typescript": "^16.0.0"
+    "@size-limit/preset-small-lib": "^14.1.0",
+    "eslint": "^10.12.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-vue": "^10.11.1",
+    "json-schema-to-typescript": "^16.0.0",
+    "size-limit": "^14.1.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.71.0",
+    "vue-eslint-parser": "^10.4.1"
   }
 }

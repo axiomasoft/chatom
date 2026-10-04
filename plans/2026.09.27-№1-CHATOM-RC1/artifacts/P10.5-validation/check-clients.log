@@ -1,0 +1,865 @@
+v24.12.0
+12.6.0
+Scope: all 9 workspace projects
+✓ Lockfile passes supply-chain policies (verified 27m ago)
+Lockfile is up to date, resolution step is skipped
+Done in 18ms using pnpm v12.6.0
+$ node scripts/generate-wire-types.mjs --check
+wire types: 25 files current
+AsyncAPI: 0 errors
+packages/core build$ pnpm run build:core && pnpm run build:vue && pnpm run build:react && pnpm run build:widget && pnpm run build:types && node ../../scripts/finalize-js-types.mjs
+packages/core build: $ vite build -c js/core/vite.config.ts
+packages/core build: vite v5.4.21 building for production...
+packages/core build: transforming...
+packages/core build: ✓ 12 modules transformed.
+packages/core build: rendering chunks...
+packages/core build: computing gzip size...
+packages/core build: dist/core/index.js  70.52 kB │ gzip: 17.11 kB │ map: 216.53 kB
+packages/core build: ✓ built in 120ms
+packages/core build: $ vite build -c js/vue/vite.config.ts
+packages/core build: vite v5.4.21 building for production...
+packages/core build: transforming...
+packages/core build: ✓ 91 modules transformed.
+packages/core build: rendering chunks...
+packages/core build: computing gzip size...
+packages/core build: dist/vue/index.js  69.72 kB │ gzip: 17.26 kB │ map: 239.85 kB
+packages/core build: ✓ built in 389ms
+packages/core build: $ vite build -c js/react/vite.config.ts
+packages/core build: vite v5.4.21 building for production...
+packages/core build: transforming...
+packages/core build: ✓ 26 modules transformed.
+packages/core build: rendering chunks...
+packages/core build: computing gzip size...
+packages/core build: dist/react/index.js  25.68 kB │ gzip: 6.95 kB │ map: 100.78 kB
+packages/core build: ✓ built in 84ms
+packages/core build: $ vite build -c js/widget/vite.config.ts
+packages/core build: vite v5.4.21 building for production...
+packages/core build: transforming...
+packages/core build: ✓ 117 modules transformed.
+packages/core build: rendering chunks...
+packages/core build: computing gzip size...
+packages/core build: dist/widget/chatom-widget.js  207.89 kB │ gzip: 61.88 kB │ map: 1,039.37 kB
+packages/core build: dist/widget/chatom-widget.mjs  309.29 kB │ gzip: 79.10 kB │ map: 1,066.15 kB
+packages/core build: ✓ built in 853ms
+packages/core build: $ vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json
+packages/core build: Done
+packages/attachments build$ vite build -c js/vue/vite.config.ts && vite build -c js/react/vite.config.ts && vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json && node ../../scripts/finalize-js-types.mjs
+packages/voice-message build$ vite build -c js/vue/vite.config.ts && vite build -c js/react/vite.config.ts && vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json && node ../../scripts/finalize-js-types.mjs
+packages/poll build$ vite build -c js/vue/vite.config.ts && vite build -c js/react/vite.config.ts && vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json && node ../../scripts/finalize-js-types.mjs
+packages/poll build: vite v5.4.21 building for production...
+packages/attachments build: vite v5.4.21 building for production...
+packages/voice-message build: vite v5.4.21 building for production...
+packages/poll build: transforming...
+packages/attachments build: transforming...
+packages/voice-message build: transforming...
+packages/attachments build: "createCommentVNode" is imported from external module "vue" but never used in "js/vue/ImageRenderer.vue?vue&type=script&setup=true&lang.ts".
+packages/attachments build: ✓ 4 modules transformed.
+packages/attachments build: rendering chunks...
+packages/poll build: ✓ 4 modules transformed.
+packages/attachments build: computing gzip size...
+packages/attachments build: dist/vue/style.css  0.37 kB │ gzip: 0.23 kB
+packages/attachments build: dist/vue/index.js   2.17 kB │ gzip: 0.91 kB │ map: 6.99 kB
+packages/attachments build: ✓ built in 198ms
+packages/voice-message build: "createCommentVNode" is imported from external module "vue" but never used in "js/vue/VoiceMessageRenderer.vue?vue&type=script&setup=true&lang.ts".
+packages/voice-message build: ✓ 4 modules transformed.
+packages/poll build: rendering chunks...
+packages/poll build: computing gzip size...
+packages/poll build: dist/vue/style.css  2.67 kB │ gzip: 0.80 kB
+packages/poll build: dist/vue/index.js   5.97 kB │ gzip: 2.14 kB │ map: 19.68 kB
+packages/poll build: ✓ built in 227ms
+packages/voice-message build: rendering chunks...
+packages/voice-message build: computing gzip size...
+packages/voice-message build: dist/vue/style.css  2.39 kB │ gzip: 0.68 kB
+packages/voice-message build: dist/vue/index.js   7.51 kB │ gzip: 2.43 kB │ map: 22.41 kB
+packages/voice-message build: ✓ built in 230ms
+packages/attachments build: vite v5.4.21 building for production...
+packages/attachments build: transforming...
+packages/poll build: vite v5.4.21 building for production...
+packages/voice-message build: vite v5.4.21 building for production...
+packages/poll build: transforming...
+packages/attachments build: ✓ 3 modules transformed.
+packages/voice-message build: transforming...
+packages/attachments build: rendering chunks...
+packages/attachments build: computing gzip size...
+packages/attachments build: dist/react/style.css  0.37 kB │ gzip: 0.23 kB
+packages/attachments build: dist/react/index.js   1.27 kB │ gzip: 0.62 kB │ map: 3.02 kB
+packages/attachments build: ✓ built in 53ms
+packages/poll build: ✓ 3 modules transformed.
+packages/voice-message build: ✓ 3 modules transformed.
+packages/poll build: rendering chunks...
+packages/poll build: computing gzip size...
+packages/poll build: dist/react/style.css  2.67 kB │ gzip: 0.80 kB
+packages/poll build: dist/react/index.js   3.45 kB │ gzip: 1.31 kB │ map: 8.14 kB
+packages/poll build: ✓ built in 51ms
+packages/voice-message build: rendering chunks...
+packages/voice-message build: computing gzip size...
+packages/voice-message build: dist/react/style.css  2.39 kB │ gzip: 0.68 kB
+packages/voice-message build: dist/react/index.js   5.19 kB │ gzip: 1.75 kB │ map: 10.81 kB
+packages/voice-message build: ✓ built in 56ms
+packages/attachments build: Done
+packages/poll build: Done
+packages/forum build$ vite build -c js/core/vite.config.ts && vite build -c js/vue/vite.config.ts && vue-tsc -p js/tsconfig.build.json && node ../../scripts/finalize-js-types.mjs
+packages/voice-message build: Done
+packages/forum build: vite v5.4.21 building for production...
+packages/forum build: transforming...
+packages/forum build: ✓ 2 modules transformed.
+packages/forum build: rendering chunks...
+packages/forum build: computing gzip size...
+packages/forum build: dist/core/index.js  9.36 kB │ gzip: 2.52 kB │ map: 24.10 kB
+packages/forum build: ✓ built in 52ms
+packages/forum build: vite v5.4.21 building for production...
+packages/forum build: transforming...
+packages/forum build: ✓ 28 modules transformed.
+packages/forum build: rendering chunks...
+packages/forum build: computing gzip size...
+packages/forum build: dist/vue/style.css  11.15 kB │ gzip: 1.44 kB
+packages/forum build: dist/vue/index.js   28.59 kB │ gzip: 6.87 kB │ map: 93.94 kB
+packages/forum build: ✓ built in 258ms
+packages/forum build: Done
+packages/testkit build$ vite build && tsc -p tsconfig.build.json
+apps/playground build$ vue-tsc --noEmit && vite build
+packages/testkit build: vite v5.4.21 building for production...
+packages/testkit build: transforming...
+packages/testkit build: ✓ 1 modules transformed.
+packages/testkit build: rendering chunks...
+packages/testkit build: computing gzip size...
+packages/testkit build: dist/index.js  3.43 kB │ gzip: 1.40 kB │ map: 10.02 kB
+packages/testkit build: ✓ built in 35ms
+packages/testkit build: Done
+apps/playground build: vite v5.4.21 building for production...
+apps/playground build: transforming...
+apps/playground build: ✓ 43 modules transformed.
+apps/playground build: rendering chunks...
+apps/playground build: computing gzip size...
+apps/playground build: dist/index.html                   0.42 kB │ gzip:  0.29 kB
+apps/playground build: dist/assets/index-f2ftBsd0.css   55.39 kB │ gzip:  7.46 kB
+apps/playground build: dist/assets/index-DoxonabW.js   237.06 kB │ gzip: 76.31 kB
+apps/playground build: ✓ built in 700ms
+apps/playground build: Done
+packages/core lint$ cd ../.. && eslint --config eslint.config.js packages/core --max-warnings 0
+packages/core lint: Done
+packages/poll lint$ cd ../.. && eslint --config eslint.config.js packages/poll --max-warnings 0
+packages/attachments lint$ cd ../.. && eslint --config eslint.config.js packages/attachments --max-warnings 0
+packages/voice-message lint$ cd ../.. && eslint --config eslint.config.js packages/voice-message --max-warnings 0
+packages/attachments lint: Done
+packages/voice-message lint: Done
+packages/poll lint: Done
+packages/forum lint$ cd ../.. && eslint --config eslint.config.js packages/forum --max-warnings 0
+packages/forum lint: Done
+packages/testkit lint$ cd ../.. && eslint --config eslint.config.js packages/testkit --max-warnings 0
+packages/testkit lint: Done
+$ pnpm -r typecheck
+packages/core typecheck$ vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit
+packages/core typecheck: Done
+packages/poll typecheck$ vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit
+packages/attachments typecheck$ vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit
+packages/voice-message typecheck$ vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit
+packages/attachments typecheck: Done
+packages/voice-message typecheck: Done
+packages/poll typecheck: Done
+packages/forum typecheck$ vue-tsc -p js/tsconfig.json --noEmit
+packages/forum typecheck: Done
+apps/playground typecheck$ vue-tsc --noEmit
+packages/testkit typecheck$ tsc -p tsconfig.json --noEmit
+packages/testkit typecheck: Done
+examples/acme-badge typecheck$ vue-tsc --noEmit
+apps/playground typecheck: Done
+examples/acme-badge typecheck: Done
+$ pnpm -r test
+Scope: 8 of 9 workspace projects
+packages/core test$ vitest run -c js/core/vitest.config.ts && vitest run -c js/vue/vitest.config.ts && vitest run -c js/react/vitest.config.ts && vitest run -c js/widget/vitest.config.ts
+packages/core test: 
+packages/core test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+packages/core test: 
+packages/core test:  ✓ js/core/__tests__/store.test.ts (19 tests) 6ms
+packages/core test:  ✓ js/core/__tests__/transport.test.ts (6 tests) 3ms
+packages/core test:  ✓ js/core/__tests__/contractFixtures.test.ts (7 tests) 3ms
+packages/core test:  ✓ js/core/__tests__/realtime.test.ts (16 tests) 6ms
+packages/core test:  ✓ js/core/__tests__/optimistic.test.ts (7 tests) 15ms
+packages/core test:  ✓ js/core/__tests__/extensionActions.test.ts (9 tests) 16ms
+packages/core test:  ✓ js/core/__tests__/chat.test.ts (9 tests) 29ms
+packages/core test:  ✓ js/core/__tests__/client.test.ts (23 tests) 21ms
+packages/core test:  ✓ js/core/__tests__/recovery.contract.test.ts (5 tests) 58ms
+packages/core test:  ✓ js/core/__tests__/clientSurface.test.ts (1 test) 402ms
+packages/core test:    ✓ every published client subpath export surface > matches exported names and kinds, including aliases and export-star declarations 401ms
+packages/core test: 
+packages/core test:  Test Files  10 passed (10)
+packages/core test:       Tests  102 passed (102)
+packages/core test:    Start at  19:56:49
+packages/core test:    Duration  941ms (transform 496ms, setup 0ms, collect 1.50s, tests 558ms, environment 1ms, prepare 534ms)
+packages/core test: 
+packages/core test: 
+packages/core test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+packages/core test: 
+packages/core test:  ✓ js/vue/__tests__/reactivity.test.ts (3 tests) 2ms
+packages/core test:  ✓ js/vue/__tests__/nodes.test.ts (15 tests) 23ms
+packages/core test:  ✓ js/vue/__tests__/extensionAction.test.ts (3 tests) 13ms
+packages/core test: stderr | js/vue/__tests__/composables.test.ts > useChatom > throws a clear error when no chat is provided
+packages/core test: [Vue warn]: Component is missing template or render function:  { setup: [Function: setup], components: {} } 
+packages/core test:   at <Anonymous ref="VTU_COMPONENT" > 
+packages/core test:   at <VTUROOT>
+packages/core test: 
+packages/core test:  ✓ js/vue/__tests__/composables.test.ts (4 tests) 18ms
+packages/core test:  ✓ js/vue/__tests__/messageContext.test.ts (7 tests) 21ms
+packages/core test:  ✓ js/vue/__tests__/content.test.ts (26 tests) 48ms
+packages/core test:  ✓ js/vue/__tests__/components.test.ts (7 tests) 52ms
+packages/core test:  ✓ js/vue/__tests__/u4b.test.ts (17 tests) 62ms
+packages/core test:  ✓ js/vue/__tests__/plugins.test.ts (5 tests) 16ms
+packages/core test:  ✓ js/vue/__tests__/widget.test.ts (8 tests) 71ms
+packages/core test: 
+packages/core test:  Test Files  10 passed (10)
+packages/core test:       Tests  95 passed (95)
+packages/core test:    Start at  19:56:50
+packages/core test:    Duration  828ms (transform 900ms, setup 0ms, collect 3.52s, tests 324ms, environment 1.35s, prepare 585ms)
+packages/core test: 
+packages/core test: 
+packages/core test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+packages/core test: 
+packages/core test:  ✓ js/react/__tests__/plugins.test.tsx (4 tests) 15ms
+packages/core test:  ✓ js/react/__tests__/ChatomContent.test.tsx (5 tests) 31ms
+packages/core test:  ✓ js/react/__tests__/react.test.tsx (12 tests) 114ms
+packages/core test: 
+packages/core test:  Test Files  3 passed (3)
+packages/core test:       Tests  21 passed (21)
+packages/core test:    Start at  19:56:51
+packages/core test:    Duration  575ms (transform 199ms, setup 0ms, collect 591ms, tests 160ms, environment 266ms, prepare 173ms)
+packages/core test: 
+packages/core test: 
+packages/core test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+packages/core test: 
+packages/core test:  ✓ js/widget/__tests__/element.test.ts (10 tests) 33ms
+packages/core test: 
+packages/core test:  Test Files  1 passed (1)
+packages/core test:       Tests  10 passed (10)
+packages/core test:    Start at  19:56:51
+packages/core test:    Duration  1.00s (transform 603ms, setup 0ms, collect 726ms, tests 33ms, environment 81ms, prepare 49ms)
+packages/core test: 
+packages/core test: Done
+packages/voice-message test$ vitest run -c js/vue/vitest.config.ts && vitest run -c js/react/vitest.config.ts
+packages/attachments test$ vitest run -c js/vue/vitest.config.ts && vitest run -c js/react/vitest.config.ts
+packages/poll test$ vitest run -c js/vue/vitest.config.ts && vitest run -c js/react/vitest.config.ts
+packages/voice-message test: 
+packages/voice-message test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/voice-message
+packages/voice-message test: 
+packages/attachments test: 
+packages/attachments test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/attachments
+packages/attachments test: 
+packages/poll test: 
+packages/poll test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/poll
+packages/poll test: 
+packages/voice-message test:  ✓ js/vue/__tests__/plugins.test.ts (1 test) 1ms
+packages/voice-message test:  ✓ js/vue/__tests__/VoiceMessageRenderer.test.ts (11 tests) 43ms
+packages/attachments test:  ✓ js/vue/__tests__/plugins.test.ts (1 test) 2ms
+packages/voice-message test: 
+packages/voice-message test:  Test Files  2 passed (2)
+packages/voice-message test:       Tests  12 passed (12)
+packages/voice-message test:    Start at  19:56:53
+packages/voice-message test:    Duration  744ms (transform 199ms, setup 0ms, collect 365ms, tests 45ms, environment 291ms, prepare 255ms)
+packages/voice-message test: 
+packages/attachments test:  ✓ js/vue/__tests__/ImageRenderer.test.ts (5 tests) 14ms
+packages/attachments test: 
+packages/attachments test:  Test Files  2 passed (2)
+packages/attachments test:       Tests  6 passed (6)
+packages/attachments test:    Start at  19:56:53
+packages/attachments test:    Duration  787ms (transform 257ms, setup 0ms, collect 456ms, tests 16ms, environment 194ms, prepare 166ms)
+packages/attachments test: 
+packages/poll test:  ✓ js/vue/__tests__/plugins.test.ts (1 test) 2ms
+packages/poll test:  ✓ js/vue/__tests__/PollRenderer.test.ts (10 tests) 42ms
+packages/poll test: 
+packages/poll test:  Test Files  2 passed (2)
+packages/poll test:       Tests  11 passed (11)
+packages/poll test:    Start at  19:56:53
+packages/poll test:    Duration  842ms (transform 311ms, setup 0ms, collect 568ms, tests 45ms, environment 223ms, prepare 229ms)
+packages/poll test: 
+packages/voice-message test: 
+packages/voice-message test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/voice-message
+packages/voice-message test: 
+packages/attachments test: 
+packages/attachments test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/attachments
+packages/attachments test: 
+packages/poll test: 
+packages/poll test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/poll
+packages/poll test: 
+packages/voice-message test:  ✓ js/react/__tests__/plugins.test.tsx (1 test) 10ms
+packages/voice-message test:  ✓ js/react/__tests__/VoiceMessageRenderer.test.tsx (2 tests) 25ms
+packages/voice-message test: 
+packages/voice-message test:  Test Files  2 passed (2)
+packages/voice-message test:       Tests  3 passed (3)
+packages/voice-message test:    Start at  19:56:54
+packages/voice-message test:    Duration  632ms (transform 137ms, setup 0ms, collect 242ms, tests 35ms, environment 527ms, prepare 162ms)
+packages/voice-message test: 
+packages/voice-message test: Done
+packages/attachments test:  ✓ js/react/__tests__/ImageRenderer.test.tsx (1 test) 10ms
+packages/attachments test:  ✓ js/react/__tests__/plugins.test.tsx (1 test) 12ms
+packages/attachments test: 
+packages/attachments test:  Test Files  2 passed (2)
+packages/attachments test:       Tests  2 passed (2)
+packages/attachments test:    Start at  19:56:54
+packages/attachments test:    Duration  606ms (transform 109ms, setup 0ms, collect 231ms, tests 21ms, environment 361ms, prepare 192ms)
+packages/attachments test: 
+packages/poll test:  ✓ js/react/__tests__/plugins.test.tsx (1 test) 12ms
+packages/attachments test: Done
+packages/poll test:  ✓ js/react/__tests__/PollRenderer.test.tsx (2 tests) 27ms
+packages/poll test: 
+packages/poll test:  Test Files  2 passed (2)
+packages/poll test:       Tests  3 passed (3)
+packages/poll test:    Start at  19:56:54
+packages/poll test:    Duration  486ms (transform 80ms, setup 0ms, collect 239ms, tests 39ms, environment 176ms, prepare 102ms)
+packages/poll test: 
+packages/poll test: Done
+packages/forum test$ vitest run -c js/vitest.config.ts
+packages/forum test: 
+packages/forum test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/forum
+packages/forum test: 
+packages/forum test:  ✓ js/core/__tests__/client.test.ts (32 tests) 9ms
+packages/forum test:  ✓ js/vue/__tests__/plugins.test.ts (1 test) 1ms
+packages/forum test: stderr | js/vue/__tests__/composables.test.ts > useCreateTopic + useForumTaxonomy > loads categories and tags
+packages/forum test: [Vue warn]: onMounted is called when there is no active component instance to be associated with. Lifecycle injection APIs can only be used during execution of setup(). If you are using async setup(), make sure to register lifecycle hooks before the first await statement.
+packages/forum test: 
+packages/forum test:  ✓ js/vue/__tests__/composables.test.ts (10 tests) 16ms
+packages/forum test:  ✓ js/vue/__tests__/components.test.ts (7 tests) 42ms
+packages/forum test: 
+packages/forum test:  Test Files  4 passed (4)
+packages/forum test:       Tests  50 passed (50)
+packages/forum test:    Start at  19:56:55
+packages/forum test:    Duration  607ms (transform 356ms, setup 0ms, collect 966ms, tests 68ms, environment 362ms, prepare 263ms)
+packages/forum test: 
+packages/forum test: Done
+packages/testkit test$ vitest run
+apps/playground test$ vitest run
+packages/testkit test: 
+packages/testkit test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/testkit
+packages/testkit test: 
+apps/playground test: 
+apps/playground test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/apps/playground
+apps/playground test: 
+packages/testkit test:  ✓ js/__tests__/webhooks.test.ts (1 test) 7ms
+packages/testkit test:  ✓ js/__tests__/contracts.test.ts (6 tests) 74ms
+packages/testkit test: 
+packages/testkit test:  Test Files  2 passed (2)
+packages/testkit test:       Tests  7 passed (7)
+packages/testkit test:    Start at  19:56:55
+packages/testkit test:    Duration  572ms (transform 121ms, setup 0ms, collect 166ms, tests 80ms, environment 272ms, prepare 184ms)
+packages/testkit test: 
+packages/testkit test: Done
+examples/acme-badge test$ vitest run
+apps/playground test:  ✓ src/MapRenderer.test.ts (4 tests) 18ms
+apps/playground test: 
+apps/playground test:  Test Files  1 passed (1)
+apps/playground test:       Tests  4 passed (4)
+apps/playground test:    Start at  19:56:55
+apps/playground test:    Duration  549ms (transform 156ms, setup 0ms, collect 194ms, tests 18ms, environment 86ms, prepare 51ms)
+apps/playground test: 
+apps/playground test: Done
+examples/acme-badge test: 
+examples/acme-badge test:  RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/examples/acme-badge
+examples/acme-badge test: 
+examples/acme-badge test:  ✓ js/badge.test.ts (4 tests) 41ms
+examples/acme-badge test: 
+examples/acme-badge test:  Test Files  1 passed (1)
+examples/acme-badge test:       Tests  4 passed (4)
+examples/acme-badge test:    Start at  19:56:56
+examples/acme-badge test:    Duration  521ms (transform 207ms, setup 0ms, collect 216ms, tests 41ms, environment 88ms, prepare 47ms)
+examples/acme-badge test: 
+examples/acme-badge test: Done
+$ pnpm -r --filter './packages/*' lint:package
+packages/core lint:package$ publint && attw --pack . --profile esm-only
+packages/core lint:package: Running publint v0.3.24 for @axiomasoft/chatom...
+packages/core lint:package: Packing files with `pnpm pack`...
+packages/core lint:package: Linting...
+packages/core lint:package: All good!
+packages/core lint:package: 
+packages/core lint:package: @axiomasoft/chatom v1.0.0-rc.1
+packages/core lint:package: 
+packages/core lint:package: Build tools:
+packages/core lint:package: - @arethetypeswrong/cli@^0.18.5
+packages/core lint:package: - typescript@^5.7.2
+packages/core lint:package: - vite@^5.4.0
+packages/core lint:package: 
+packages/core lint:package:  (ignoring resolutions: 'node10', 'node16-cjs')
+packages/core lint:package: 
+packages/core lint:package: (ignored per resolution) 💀 Import failed to resolve to type declarations or JavaScript files. https://github.com/arethetypeswrong/arethetypeswrong.github.io/blob/main/docs/problems/NoResolution.md
+packages/core lint:package: 
+packages/core lint:package: (ignored per resolution) ⚠️ A require call resolved to an ESM JavaScript file, which is an error in Node and some bundlers. CommonJS consumers will need to use a dynamic import. https://github.com/arethetypeswrong/arethetypeswrong.github.io/blob/main/docs/problems/CJSResolvesToESM.md
+packages/core lint:package: 
+packages/core lint:package: 
+packages/core lint:package: "@axiomasoft/chatom"
+packages/core lint:package: 
+packages/core lint:package: node16 (from ESM): 🟢 (ESM)
+packages/core lint:package: bundler: 🟢 
+packages/core lint:package: node10: (ignored) 💀 Resolution failed
+packages/core lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/core lint:package: 
+packages/core lint:package: ***********************************
+packages/core lint:package: 
+packages/core lint:package: "@axiomasoft/chatom/vue"
+packages/core lint:package: 
+packages/core lint:package: node16 (from ESM): 🟢 (ESM)
+packages/core lint:package: bundler: 🟢 
+packages/core lint:package: node10: (ignored) 💀 Resolution failed
+packages/core lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/core lint:package: 
+packages/core lint:package: ***********************************
+packages/core lint:package: 
+packages/core lint:package: "@axiomasoft/chatom/vue/style.css"
+packages/core lint:package: 
+packages/core lint:package: node16 (from ESM): 🟢 (ESM)
+packages/core lint:package: bundler: 🟢 
+packages/core lint:package: node10: (ignored) 💀 Resolution failed
+packages/core lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/core lint:package: 
+packages/core lint:package: ***********************************
+packages/core lint:package: 
+packages/core lint:package: "@axiomasoft/chatom/vue/theme.css"
+packages/core lint:package: 
+packages/core lint:package: node16 (from ESM): 🟢 (ESM)
+packages/core lint:package: bundler: 🟢 
+packages/core lint:package: node10: (ignored) 💀 Resolution failed
+packages/core lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/core lint:package: 
+packages/core lint:package: ***********************************
+packages/core lint:package: 
+packages/core lint:package: "@axiomasoft/chatom/vue/theme/*.css"
+packages/core lint:package: 
+packages/core lint:package: node16 (from ESM): (wildcard)
+packages/core lint:package: bundler: (wildcard)
+packages/core lint:package: node10: (ignored) (wildcard)
+packages/core lint:package: node16 (from CJS): (ignored) (wildcard)
+packages/core lint:package: 
+packages/core lint:package: ***********************************
+packages/core lint:package: 
+packages/core lint:package: "@axiomasoft/chatom/react"
+packages/core lint:package: 
+packages/core lint:package: node16 (from ESM): 🟢 (ESM)
+packages/core lint:package: bundler: 🟢 
+packages/core lint:package: node10: (ignored) 💀 Resolution failed
+packages/core lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/core lint:package: 
+packages/core lint:package: ***********************************
+packages/core lint:package: 
+packages/core lint:package: "@axiomasoft/chatom/widget"
+packages/core lint:package: 
+packages/core lint:package: node16 (from ESM): 🟢 (ESM)
+packages/core lint:package: bundler: 🟢 
+packages/core lint:package: node10: (ignored) 💀 Resolution failed
+packages/core lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/core lint:package: 
+packages/core lint:package: ***********************************
+packages/core lint:package: 
+packages/core lint:package: "@axiomasoft/chatom/widget/chatom-widget.js"
+packages/core lint:package: 
+packages/core lint:package: node16 (from ESM): 🟢 (ESM)
+packages/core lint:package: bundler: 🟢 
+packages/core lint:package: node10: (ignored) 💀 Resolution failed
+packages/core lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/core lint:package: 
+packages/core lint:package: ***********************************
+packages/core lint:package: 
+packages/core lint:package: "@axiomasoft/chatom/package.json"
+packages/core lint:package: 
+packages/core lint:package: node16 (from ESM): 🟢 (JSON)
+packages/core lint:package: bundler: 🟢 (JSON)
+packages/core lint:package: node10: (ignored) 🟢 (JSON)
+packages/core lint:package: node16 (from CJS): (ignored) 🟢 (JSON)
+packages/core lint:package: 
+packages/core lint:package: ***********************************
+packages/core lint:package: Done
+packages/poll lint:package$ publint && attw --pack . --profile esm-only
+packages/attachments lint:package$ publint && attw --pack . --profile esm-only
+packages/voice-message lint:package$ publint && attw --pack . --profile esm-only
+packages/voice-message lint:package: Running publint v0.3.24 for @axiomasoft/chatom-voice-message...
+packages/voice-message lint:package: Packing files with `pnpm pack`...
+packages/poll lint:package: Running publint v0.3.24 for @axiomasoft/chatom-poll...
+packages/poll lint:package: Packing files with `pnpm pack`...
+packages/attachments lint:package: Running publint v0.3.24 for @axiomasoft/chatom-attachments...
+packages/attachments lint:package: Packing files with `pnpm pack`...
+packages/attachments lint:package: Linting...
+packages/voice-message lint:package: Linting...
+packages/poll lint:package: Linting...
+packages/attachments lint:package: All good!
+packages/poll lint:package: All good!
+packages/voice-message lint:package: All good!
+packages/voice-message lint:package: 
+packages/attachments lint:package: 
+packages/poll lint:package: 
+packages/voice-message lint:package: @axiomasoft/chatom-voice-message v1.0.0-rc.1
+packages/voice-message lint:package: 
+packages/voice-message lint:package: Build tools:
+packages/voice-message lint:package: - @arethetypeswrong/cli@^0.18.5
+packages/voice-message lint:package: - typescript@^5.7.2
+packages/voice-message lint:package: - vite@^5.4.0
+packages/voice-message lint:package: 
+packages/voice-message lint:package:  (ignoring resolutions: 'node10', 'node16-cjs')
+packages/voice-message lint:package: 
+packages/voice-message lint:package: (ignored per resolution) 💀 Import failed to resolve to type declarations or JavaScript files. https://github.com/arethetypeswrong/arethetypeswrong.github.io/blob/main/docs/problems/NoResolution.md
+packages/voice-message lint:package: 
+packages/voice-message lint:package: (ignored per resolution) ⚠️ A require call resolved to an ESM JavaScript file, which is an error in Node and some bundlers. CommonJS consumers will need to use a dynamic import. https://github.com/arethetypeswrong/arethetypeswrong.github.io/blob/main/docs/problems/CJSResolvesToESM.md
+packages/voice-message lint:package: 
+packages/voice-message lint:package: 
+packages/voice-message lint:package: "@axiomasoft/chatom-voice-message/vue"
+packages/voice-message lint:package: 
+packages/voice-message lint:package: node16 (from ESM): 🟢 (ESM)
+packages/voice-message lint:package: bundler: 🟢 
+packages/voice-message lint:package: node10: (ignored) 💀 Resolution failed
+packages/voice-message lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/voice-message lint:package: 
+packages/voice-message lint:package: ***********************************
+packages/voice-message lint:package: 
+packages/voice-message lint:package: "@axiomasoft/chatom-voice-message/vue/style.css"
+packages/voice-message lint:package: 
+packages/voice-message lint:package: node16 (from ESM): 🟢 (ESM)
+packages/voice-message lint:package: bundler: 🟢 
+packages/voice-message lint:package: node10: (ignored) 💀 Resolution failed
+packages/voice-message lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/voice-message lint:package: 
+packages/voice-message lint:package: ***********************************
+packages/voice-message lint:package: 
+packages/voice-message lint:package: "@axiomasoft/chatom-voice-message/package.json"
+packages/voice-message lint:package: 
+packages/voice-message lint:package: node16 (from ESM): 🟢 (JSON)
+packages/voice-message lint:package: bundler: 🟢 (JSON)
+packages/voice-message lint:package: node10: (ignored) 🟢 (JSON)
+packages/voice-message lint:package: node16 (from CJS): (ignored) 🟢 (JSON)
+packages/voice-message lint:package: 
+packages/voice-message lint:package: ***********************************
+packages/voice-message lint:package: 
+packages/voice-message lint:package: "@axiomasoft/chatom-voice-message/react"
+packages/voice-message lint:package: 
+packages/voice-message lint:package: node16 (from ESM): 🟢 (ESM)
+packages/voice-message lint:package: bundler: 🟢 
+packages/voice-message lint:package: node10: (ignored) 💀 Resolution failed
+packages/voice-message lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/voice-message lint:package: 
+packages/voice-message lint:package: ***********************************
+packages/voice-message lint:package: 
+packages/voice-message lint:package: "@axiomasoft/chatom-voice-message/react/style.css"
+packages/voice-message lint:package: 
+packages/voice-message lint:package: node16 (from ESM): 🟢 (ESM)
+packages/voice-message lint:package: bundler: 🟢 
+packages/voice-message lint:package: node10: (ignored) 💀 Resolution failed
+packages/voice-message lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/voice-message lint:package: 
+packages/voice-message lint:package: ***********************************
+packages/attachments lint:package: @axiomasoft/chatom-attachments v1.0.0-rc.1
+packages/attachments lint:package: 
+packages/attachments lint:package: Build tools:
+packages/attachments lint:package: - @arethetypeswrong/cli@^0.18.5
+packages/attachments lint:package: - typescript@^5.7.2
+packages/attachments lint:package: - vite@^5.4.0
+packages/attachments lint:package: 
+packages/attachments lint:package:  (ignoring resolutions: 'node10', 'node16-cjs')
+packages/attachments lint:package: 
+packages/attachments lint:package: (ignored per resolution) 💀 Import failed to resolve to type declarations or JavaScript files. https://github.com/arethetypeswrong/arethetypeswrong.github.io/blob/main/docs/problems/NoResolution.md
+packages/attachments lint:package: 
+packages/attachments lint:package: (ignored per resolution) ⚠️ A require call resolved to an ESM JavaScript file, which is an error in Node and some bundlers. CommonJS consumers will need to use a dynamic import. https://github.com/arethetypeswrong/arethetypeswrong.github.io/blob/main/docs/problems/CJSResolvesToESM.md
+packages/attachments lint:package: 
+packages/attachments lint:package: 
+packages/attachments lint:package: "@axiomasoft/chatom-attachments/vue"
+packages/attachments lint:package: 
+packages/attachments lint:package: node16 (from ESM): 🟢 (ESM)
+packages/attachments lint:package: bundler: 🟢 
+packages/attachments lint:package: node10: (ignored) 💀 Resolution failed
+packages/attachments lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/attachments lint:package: 
+packages/attachments lint:package: ***********************************
+packages/attachments lint:package: 
+packages/attachments lint:package: "@axiomasoft/chatom-attachments/package.json"
+packages/attachments lint:package: 
+packages/attachments lint:package: node16 (from ESM): 🟢 (JSON)
+packages/attachments lint:package: bundler: 🟢 (JSON)
+packages/attachments lint:package: node10: (ignored) 🟢 (JSON)
+packages/attachments lint:package: node16 (from CJS): (ignored) 🟢 (JSON)
+packages/attachments lint:package: 
+packages/attachments lint:package: ***********************************
+packages/attachments lint:package: 
+packages/attachments lint:package: "@axiomasoft/chatom-attachments/react"
+packages/attachments lint:package: 
+packages/attachments lint:package: node16 (from ESM): 🟢 (ESM)
+packages/attachments lint:package: bundler: 🟢 
+packages/attachments lint:package: node10: (ignored) 💀 Resolution failed
+packages/attachments lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/attachments lint:package: 
+packages/attachments lint:package: ***********************************
+packages/attachments lint:package: 
+packages/attachments lint:package: "@axiomasoft/chatom-attachments/vue/style.css"
+packages/attachments lint:package: 
+packages/attachments lint:package: node16 (from ESM): 🟢 (ESM)
+packages/attachments lint:package: bundler: 🟢 
+packages/attachments lint:package: node10: (ignored) 💀 Resolution failed
+packages/attachments lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/attachments lint:package: 
+packages/attachments lint:package: ***********************************
+packages/attachments lint:package: 
+packages/attachments lint:package: "@axiomasoft/chatom-attachments/react/style.css"
+packages/attachments lint:package: 
+packages/attachments lint:package: node16 (from ESM): 🟢 (ESM)
+packages/attachments lint:package: bundler: 🟢 
+packages/attachments lint:package: node10: (ignored) 💀 Resolution failed
+packages/attachments lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/attachments lint:package: 
+packages/attachments lint:package: ***********************************
+packages/poll lint:package: @axiomasoft/chatom-poll v1.0.0-rc.1
+packages/poll lint:package: 
+packages/poll lint:package: Build tools:
+packages/poll lint:package: - @arethetypeswrong/cli@^0.18.5
+packages/poll lint:package: - typescript@^5.7.2
+packages/poll lint:package: - vite@^5.4.0
+packages/poll lint:package: 
+packages/poll lint:package:  (ignoring resolutions: 'node10', 'node16-cjs')
+packages/poll lint:package: 
+packages/poll lint:package: (ignored per resolution) 💀 Import failed to resolve to type declarations or JavaScript files. https://github.com/arethetypeswrong/arethetypeswrong.github.io/blob/main/docs/problems/NoResolution.md
+packages/poll lint:package: 
+packages/poll lint:package: (ignored per resolution) ⚠️ A require call resolved to an ESM JavaScript file, which is an error in Node and some bundlers. CommonJS consumers will need to use a dynamic import. https://github.com/arethetypeswrong/arethetypeswrong.github.io/blob/main/docs/problems/CJSResolvesToESM.md
+packages/poll lint:package: 
+packages/poll lint:package: 
+packages/poll lint:package: "@axiomasoft/chatom-poll/vue"
+packages/poll lint:package: 
+packages/poll lint:package: node16 (from ESM): 🟢 (ESM)
+packages/poll lint:package: bundler: 🟢 
+packages/poll lint:package: node10: (ignored) 💀 Resolution failed
+packages/poll lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/poll lint:package: 
+packages/poll lint:package: ***********************************
+packages/poll lint:package: 
+packages/poll lint:package: "@axiomasoft/chatom-poll/vue/style.css"
+packages/poll lint:package: 
+packages/poll lint:package: node16 (from ESM): 🟢 (ESM)
+packages/poll lint:package: bundler: 🟢 
+packages/poll lint:package: node10: (ignored) 💀 Resolution failed
+packages/poll lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/poll lint:package: 
+packages/poll lint:package: ***********************************
+packages/poll lint:package: 
+packages/poll lint:package: "@axiomasoft/chatom-poll/package.json"
+packages/poll lint:package: 
+packages/poll lint:package: node16 (from ESM): 🟢 (JSON)
+packages/poll lint:package: bundler: 🟢 (JSON)
+packages/poll lint:package: node10: (ignored) 🟢 (JSON)
+packages/poll lint:package: node16 (from CJS): (ignored) 🟢 (JSON)
+packages/poll lint:package: 
+packages/poll lint:package: ***********************************
+packages/poll lint:package: 
+packages/poll lint:package: "@axiomasoft/chatom-poll/react"
+packages/poll lint:package: 
+packages/poll lint:package: node16 (from ESM): 🟢 (ESM)
+packages/poll lint:package: bundler: 🟢 
+packages/poll lint:package: node10: (ignored) 💀 Resolution failed
+packages/poll lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/poll lint:package: 
+packages/poll lint:package: ***********************************
+packages/poll lint:package: 
+packages/poll lint:package: "@axiomasoft/chatom-poll/react/style.css"
+packages/poll lint:package: 
+packages/poll lint:package: node16 (from ESM): 🟢 (ESM)
+packages/poll lint:package: bundler: 🟢 
+packages/poll lint:package: node10: (ignored) 💀 Resolution failed
+packages/poll lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/poll lint:package: 
+packages/poll lint:package: ***********************************
+packages/voice-message lint:package: Done
+packages/attachments lint:package: Done
+packages/poll lint:package: Done
+packages/forum lint:package$ publint && attw --pack . --profile esm-only
+packages/forum lint:package: Running publint v0.3.24 for @axiomasoft/chatom-forum...
+packages/forum lint:package: Packing files with `pnpm pack`...
+packages/forum lint:package: Linting...
+packages/forum lint:package: All good!
+packages/forum lint:package: 
+packages/forum lint:package: @axiomasoft/chatom-forum v1.0.0-rc.1
+packages/forum lint:package: 
+packages/forum lint:package: Build tools:
+packages/forum lint:package: - @arethetypeswrong/cli@^0.18.5
+packages/forum lint:package: - typescript@^5.7.2
+packages/forum lint:package: - vite@^5.4.0
+packages/forum lint:package: 
+packages/forum lint:package:  (ignoring resolutions: 'node10', 'node16-cjs')
+packages/forum lint:package: 
+packages/forum lint:package: (ignored per resolution) 💀 Import failed to resolve to type declarations or JavaScript files. https://github.com/arethetypeswrong/arethetypeswrong.github.io/blob/main/docs/problems/NoResolution.md
+packages/forum lint:package: 
+packages/forum lint:package: (ignored per resolution) ⚠️ A require call resolved to an ESM JavaScript file, which is an error in Node and some bundlers. CommonJS consumers will need to use a dynamic import. https://github.com/arethetypeswrong/arethetypeswrong.github.io/blob/main/docs/problems/CJSResolvesToESM.md
+packages/forum lint:package: 
+packages/forum lint:package: 
+packages/forum lint:package: "@axiomasoft/chatom-forum"
+packages/forum lint:package: 
+packages/forum lint:package: node16 (from ESM): 🟢 (ESM)
+packages/forum lint:package: bundler: 🟢 
+packages/forum lint:package: node10: (ignored) 💀 Resolution failed
+packages/forum lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/forum lint:package: 
+packages/forum lint:package: ***********************************
+packages/forum lint:package: 
+packages/forum lint:package: "@axiomasoft/chatom-forum/vue"
+packages/forum lint:package: 
+packages/forum lint:package: node16 (from ESM): 🟢 (ESM)
+packages/forum lint:package: bundler: 🟢 
+packages/forum lint:package: node10: (ignored) 💀 Resolution failed
+packages/forum lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/forum lint:package: 
+packages/forum lint:package: ***********************************
+packages/forum lint:package: 
+packages/forum lint:package: "@axiomasoft/chatom-forum/vue/style.css"
+packages/forum lint:package: 
+packages/forum lint:package: node16 (from ESM): 🟢 (ESM)
+packages/forum lint:package: bundler: 🟢 
+packages/forum lint:package: node10: (ignored) 💀 Resolution failed
+packages/forum lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/forum lint:package: 
+packages/forum lint:package: ***********************************
+packages/forum lint:package: 
+packages/forum lint:package: "@axiomasoft/chatom-forum/package.json"
+packages/forum lint:package: 
+packages/forum lint:package: node16 (from ESM): 🟢 (JSON)
+packages/forum lint:package: bundler: 🟢 (JSON)
+packages/forum lint:package: node10: (ignored) 🟢 (JSON)
+packages/forum lint:package: node16 (from CJS): (ignored) 🟢 (JSON)
+packages/forum lint:package: 
+packages/forum lint:package: ***********************************
+packages/forum lint:package: Done
+packages/testkit lint:package$ publint && attw --pack . --profile esm-only
+packages/testkit lint:package: Running publint v0.3.24 for @axiomasoft/chatom-testkit...
+packages/testkit lint:package: Packing files with `pnpm pack`...
+packages/testkit lint:package: Linting...
+packages/testkit lint:package: All good!
+packages/testkit lint:package: 
+packages/testkit lint:package: @axiomasoft/chatom-testkit v1.0.0-rc.1
+packages/testkit lint:package: 
+packages/testkit lint:package: Build tools:
+packages/testkit lint:package: - @arethetypeswrong/cli@^0.18.5
+packages/testkit lint:package: - typescript@^5.7.2
+packages/testkit lint:package: - vite@^5.4.0
+packages/testkit lint:package: 
+packages/testkit lint:package:  (ignoring resolutions: 'node10', 'node16-cjs')
+packages/testkit lint:package: 
+packages/testkit lint:package: (ignored per resolution) 💀 Import failed to resolve to type declarations or JavaScript files. https://github.com/arethetypeswrong/arethetypeswrong.github.io/blob/main/docs/problems/NoResolution.md
+packages/testkit lint:package: 
+packages/testkit lint:package: (ignored per resolution) ⚠️ A require call resolved to an ESM JavaScript file, which is an error in Node and some bundlers. CommonJS consumers will need to use a dynamic import. https://github.com/arethetypeswrong/arethetypeswrong.github.io/blob/main/docs/problems/CJSResolvesToESM.md
+packages/testkit lint:package: 
+packages/testkit lint:package: 
+packages/testkit lint:package: "@axiomasoft/chatom-testkit"
+packages/testkit lint:package: 
+packages/testkit lint:package: node16 (from ESM): 🟢 (ESM)
+packages/testkit lint:package: bundler: 🟢 
+packages/testkit lint:package: node10: (ignored) 💀 Resolution failed
+packages/testkit lint:package: node16 (from CJS): (ignored) ⚠️ ESM (dynamic import only)
+packages/testkit lint:package: 
+packages/testkit lint:package: ***********************************
+packages/testkit lint:package: 
+packages/testkit lint:package: "@axiomasoft/chatom-testkit/package.json"
+packages/testkit lint:package: 
+packages/testkit lint:package: node16 (from ESM): 🟢 (JSON)
+packages/testkit lint:package: bundler: 🟢 (JSON)
+packages/testkit lint:package: node10: (ignored) 🟢 (JSON)
+packages/testkit lint:package: node16 (from CJS): (ignored) 🟢 (JSON)
+packages/testkit lint:package: 
+packages/testkit lint:package: ***********************************
+packages/testkit lint:package: Done
+@axiomasoft/chatom-attachments: npm pack --dry-run (28 files) OK
+@axiomasoft/chatom: npm pack --dry-run (241 files) OK
+@axiomasoft/chatom-forum: npm pack --dry-run (57 files) OK
+@axiomasoft/chatom-poll: npm pack --dry-run (28 files) OK
+@axiomasoft/chatom-testkit: npm pack --dry-run (6 files) OK
+@axiomasoft/chatom-voice-message: npm pack --dry-run (28 files) OK
+$ size-limit
+- Adding to empty rolldown project
+✔ Adding to empty rolldown project
+  
+  @axiomasoft/chatom-attachments/vue
+  Size limit: 1 kB
+  Size:       911 B with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom-attachments/react
+  Size limit: 1 kB
+  Size:       616 B with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom-attachments/vue/style.css
+  Size limit: 500 B
+  Size:       226 B with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom-attachments/react/style.css
+  Size limit: 500 B
+  Size:       226 B with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom
+  Size limit: 19 kB
+  Size:       17.06 kB with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom/vue
+  Size limit: 19 kB
+  Size:       17.14 kB with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom/vue/style.css
+  Size limit: 500 B
+  Size:       50 B  with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom/vue/theme.css
+  Size limit: 500 B
+  Size:       50 B  with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom/vue/theme/chatom.css
+  Size limit: 6.5 kB
+  Size:       5.52 kB with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom/vue/theme/tokens.css
+  Size limit: 3 kB
+  Size:       2.47 kB with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom/react
+  Size limit: 8 kB
+  Size:       6.93 kB with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom/widget
+  Size limit: 86.5 kB
+  Size:       78.61 kB with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom/widget/chatom-widget.js
+  Size limit: 68 kB
+  Size:       61.76 kB with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom-forum
+  Size limit: 3 kB
+  Size:       2.52 kB with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom-forum/vue
+  Size limit: 8 kB
+  Size:       6.86 kB with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom-forum/vue/style.css
+  Size limit: 2 kB
+  Size:       1.43 kB with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom-poll/vue
+  Size limit: 2.5 kB
+  Size:       2.14 kB with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom-poll/vue/style.css
+  Size limit: 1 kB
+  Size:       793 B with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom-poll/react
+  Size limit: 1.5 kB
+  Size:       1.31 kB with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom-poll/react/style.css
+  Size limit: 1 kB
+  Size:       793 B with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom-testkit
+  Size limit: 2 kB
+  Size:       1.4 kB with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom-voice-message/vue
+  Size limit: 3 kB
+  Size:       2.42 kB with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom-voice-message/vue/style.css
+  Size limit: 1 kB
+  Size:       682 B with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom-voice-message/react
+  Size limit: 2 kB
+  Size:       1.74 kB with all dependencies, minified and gzipped
+  
+  @axiomasoft/chatom-voice-message/react/style.css
+  Size limit: 1 kB
+  Size:       682 B with all dependencies, minified and gzipped
+  

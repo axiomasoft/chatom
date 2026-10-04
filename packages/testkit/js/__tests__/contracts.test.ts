@@ -30,7 +30,7 @@ describe("PHP / JS node versions", () => {
     expect(nodeVersionMatches({ ...declarations, nodes: [{ slug, version: 2 }] }, manifest)).toEqual([`${slug}: js 2 ≠ php 1`]);
     expect(nodeVersionMatches({ ...declarations, nodes: [] }, manifest)).toEqual([`${slug}: js missing ≠ php 1`]);
     expect(nodeVersionMatches(declarations, { ...manifest, nodes: [] })).toEqual([`${slug}: js 1 ≠ php missing`]);
-    expect(nodeVersionMatches({ ...declarations, nodes: [declarations.nodes[0]!, declarations.nodes[0]!] }, manifest)).toContain(`${slug}: duplicate js declaration`);
+    expect(nodeVersionMatches({ ...declarations, nodes: [required(declarations.nodes[0]), required(declarations.nodes[0])] }, manifest)).toContain(`${slug}: duplicate js declaration`);
     expect(nodeVersionMatches({ ...declarations, id: "wrong.owner" }, manifest)).toContain("plugin: js wrong.owner ≠ php contract.badge");
   });
 });
@@ -49,7 +49,7 @@ for (const framework of ["vue", "react"] as const) {
     });
     it("keeps fixtures independent and renders future / absent nodes as fallback", async () => {
       const fixtures = nodeFixtures(slug);
-      fixtures.current.attrs.data['label'] = "changed";
+      fixtures.current.attrs.data.label = "changed";
       expect(nodeFixtures(slug).current.attrs.data).toEqual({});
       for (const fixture of [fixtures.future, fixtures.unknown]) {
         const view = await renderNode(plugin, fixture, { framework });
@@ -61,4 +61,10 @@ for (const framework of ["vue", "react"] as const) {
       again.unmount();
     });
   });
+}
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
 }

@@ -45,9 +45,7 @@ import type { ChannelId, MessageExtension, MessageId } from "@axiomasoft/chatom"
  * is intentionally OPEN — any registered slug may carry a renderer — unlike the
  * closed `ComponentOverrides`.
  */
-export interface ExtensionRegistry {
-  [slug: string]: Component | undefined;
-}
+export type ExtensionRegistry = Record<string, Component | undefined>;
 
 /** Injection key carrying the merged extension-renderer map down the tree. */
 const extensionsKey: InjectionKey<Readonly<ExtensionRegistry>> = Symbol(

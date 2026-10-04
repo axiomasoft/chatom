@@ -161,11 +161,11 @@ describe("BackoffScheduler", () => {
         calls.push(ms);
         return 0;
       },
-      clearTimeoutFn: () => {},
+      clearTimeoutFn: () => { /* No operation is required for this lifecycle callback. */ },
     });
 
     for (let i = 0; i < 6; i += 1) {
-      scheduler.schedule(() => {});
+      scheduler.schedule(() => { /* No operation is required for this lifecycle callback. */ });
     }
     expect(calls).toEqual([1000, 2000, 4000, 8000, 8000, 8000]);
   });
@@ -179,12 +179,12 @@ describe("BackoffScheduler", () => {
         calls.push(ms);
         return 0;
       },
-      clearTimeoutFn: () => {},
+      clearTimeoutFn: () => { /* No operation is required for this lifecycle callback. */ },
     });
-    scheduler.schedule(() => {});
-    scheduler.schedule(() => {});
+    scheduler.schedule(() => { /* No operation is required for this lifecycle callback. */ });
+    scheduler.schedule(() => { /* No operation is required for this lifecycle callback. */ });
     scheduler.reset();
-    scheduler.schedule(() => {});
+    scheduler.schedule(() => { /* No operation is required for this lifecycle callback. */ });
     expect(calls).toEqual([1000, 2000, 1000]);
   });
 
@@ -196,7 +196,7 @@ describe("BackoffScheduler", () => {
         queued = cb;
         return 1;
       },
-      clearTimeoutFn: () => {},
+      clearTimeoutFn: () => { /* No operation is required for this lifecycle callback. */ },
     });
     scheduler.schedule(() => {
       ran = true;

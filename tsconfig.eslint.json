@@ -1,0 +1,30 @@
+{
+  "extends": "./packages/core/js/tsconfig.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ],
+    "jsx": "react-jsx",
+    "paths": {
+      "@axiomasoft/chatom": [
+        "./packages/core/js/core/index.ts"
+      ],
+      "@axiomasoft/chatom/vue": [
+        "./packages/core/js/vue/index.ts"
+      ],
+      "@axiomasoft/chatom/react": [
+        "./packages/core/js/react/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "packages/**/*.ts",
+    "packages/**/*.tsx",
+    "packages/**/*.vue"
+  ],
+  "exclude": [
+    "**/dist",
+    "**/node_modules",
+    "**/vendor"
+  ]
+}

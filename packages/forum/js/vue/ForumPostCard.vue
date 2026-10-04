@@ -33,7 +33,7 @@ const emit = defineEmits<{
   (event: "accept", post: ForumPost): void;
 }>();
 
-const score = computed(() => props.post.extra?.vote?.score ?? 0);
+const score = computed(() => props.post.extra?.vote.score ?? 0);
 const myVote = computed<ForumVoteValue>(
   () => props.post.viewer_state?.vote?.myVote ?? 0,
 );
@@ -86,7 +86,10 @@ const hasDocument = computed(
 
     <div class="chatom-forum-post__main">
       <header class="chatom-forum-post__header">
-        <Avatar :id="post.sender.id" size="sm" />
+        <Avatar
+          :id="post.sender.id"
+          size="sm"
+        />
         <span class="chatom-forum-post__author">{{ post.sender.id }}</span>
         <span
           v-if="isAccepted"
@@ -106,9 +109,17 @@ const hasDocument = computed(
         :channel-id="post.channel_id"
         :message-id="post.id"
       />
-      <p v-else class="chatom-forum-post__body">{{ post.body }}</p>
+      <p
+        v-else
+        class="chatom-forum-post__body"
+      >
+        {{ post.body }}
+      </p>
 
-      <footer v-if="canAccept" class="chatom-forum-post__actions">
+      <footer
+        v-if="canAccept"
+        class="chatom-forum-post__actions"
+      >
         <button
           type="button"
           class="chatom-forum-post__accept"

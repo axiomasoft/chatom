@@ -56,7 +56,7 @@ export const ChatomWidget = {
   ): ChatomWidgetElement | null {
     const el =
       typeof target === "string"
-        ? (document.querySelector(target) as ChatomWidgetElement | null)
+        ? document.querySelector<ChatomWidgetElement>(target)
         : (target as ChatomWidgetElement);
     if (el === null) {
       return null;

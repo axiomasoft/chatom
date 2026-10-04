@@ -1,0 +1,59 @@
+{
+  "context": {
+    "schema_version": "validation-context/v1",
+    "spec_sha256": "f54b1003d1682fdc936e289ac209e180e69c70d541726abfe1e6d85c3c9bffc5",
+    "head": "1d4dca2e3d1213475898d160d835acea52691ee4",
+    "tree": "1648ce1799efc9f46fd7cbdaef8e1955b3a55263be6e479338d84317b4b8ea80",
+    "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16"
+  },
+  "receipts": [
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E13",
+      "command": "- `pnpm -r lint` \u2192 0 errors, 0 warnings; `pnpm -r typecheck` \u2192 exit 0; `pnpm -r test` \u2192 passed (recovery-\u043a\u043e\u043d\u0442\u0440\u0430\u043a\u0442, unknown-event, \u043e\u0431\u0430 \u043f\u0443\u0442\u0438 \u0442\u0440\u0430\u043d\u0441\u043f\u043e\u0440\u0442\u0430).",
+      "contract_sha256": "eb68c4422da063cd36b1d83bb61236df00b1e4e9c484e420bb10d70a99df6ff5",
+      "spec_sha256": "f54b1003d1682fdc936e289ac209e180e69c70d541726abfe1e6d85c3c9bffc5",
+      "head": "1d4dca2e3d1213475898d160d835acea52691ee4",
+      "tree": "1648ce1799efc9f46fd7cbdaef8e1955b3a55263be6e479338d84317b4b8ea80",
+      "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+      "exit_code": 0,
+      "executed_at": "2026-10-04T17:03:08Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E14",
+      "command": "- `pnpm lint:packages` \u2192 exit 0; `pnpm size` \u2192 \u0432\u0441\u0435 entry \u0432 \u0431\u044e\u0434\u0436\u0435\u0442\u0435; `bash scripts/check-clients.sh` \u2192 exit 0 (\u0432\u043a\u043b\u044e\u0447\u0430\u044f `npm pack --dry-run`).",
+      "contract_sha256": "eb68c4422da063cd36b1d83bb61236df00b1e4e9c484e420bb10d70a99df6ff5",
+      "spec_sha256": "f54b1003d1682fdc936e289ac209e180e69c70d541726abfe1e6d85c3c9bffc5",
+      "head": "1d4dca2e3d1213475898d160d835acea52691ee4",
+      "tree": "1648ce1799efc9f46fd7cbdaef8e1955b3a55263be6e479338d84317b4b8ea80",
+      "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+      "exit_code": 0,
+      "executed_at": "2026-10-04T17:03:08Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E15",
+      "command": "- \u041d\u0435\u0433\u0430\u0442\u0438\u0432\u043d\u044b\u0439 \u043a\u043e\u043d\u0442\u0440\u043e\u043b\u044c: \u0443\u0431\u0440\u0430\u0442\u044c \u0432\u0435\u0442\u043a\u0443 `default` \u0432 realtime-\u0434\u0438\u0441\u043f\u0435\u0442\u0447\u0435\u0440\u0435 \u2192 unknown-event \u0442\u0435\u0441\u0442 \u043a\u0440\u0430\u0441\u043d\u0435\u0435\u0442 (\u0437\u0430\u043f\u0438\u0441\u0430\u0442\u044c \u0432 Completion Notes).",
+      "contract_sha256": "eb68c4422da063cd36b1d83bb61236df00b1e4e9c484e420bb10d70a99df6ff5",
+      "spec_sha256": "f54b1003d1682fdc936e289ac209e180e69c70d541726abfe1e6d85c3c9bffc5",
+      "head": "1d4dca2e3d1213475898d160d835acea52691ee4",
+      "tree": "1648ce1799efc9f46fd7cbdaef8e1955b3a55263be6e479338d84317b4b8ea80",
+      "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+      "exit_code": 0,
+      "executed_at": "2026-10-04T17:03:08Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E16",
+      "command": "- `PHP84 composer test:typescript-consumer` \u2192 passed.",
+      "contract_sha256": "eb68c4422da063cd36b1d83bb61236df00b1e4e9c484e420bb10d70a99df6ff5",
+      "spec_sha256": "f54b1003d1682fdc936e289ac209e180e69c70d541726abfe1e6d85c3c9bffc5",
+      "head": "1d4dca2e3d1213475898d160d835acea52691ee4",
+      "tree": "1648ce1799efc9f46fd7cbdaef8e1955b3a55263be6e479338d84317b4b8ea80",
+      "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+      "exit_code": 0,
+      "executed_at": "2026-10-04T17:03:08Z"
+    }
+  ]
+}

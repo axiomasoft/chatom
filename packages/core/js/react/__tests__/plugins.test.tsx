@@ -39,7 +39,7 @@ describe("React plugins", () => {
   it("rejects duplicates and replaces only explicitly", () => {
     const registry = new RendererRegistry<typeof First>();
     registry.register("acme.badge", First);
-    expect(() => registry.register("acme.badge", Second)).toThrow(
+    expect(() => { registry.register("acme.badge", Second); }).toThrow(
       ChatomRegistryError,
     );
     registry.register("acme.badge", Second, { replace: true });

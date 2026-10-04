@@ -86,7 +86,7 @@ export function MessageInput({
           placeholder={placeholder ?? "Write a message…"}
           rows={1}
           value={draft}
-          onChange={(e) => onInput(e.target.value)}
+          onChange={(e) => { onInput(e.target.value); }}
           onKeyDown={onKeydown}
         />
         <button

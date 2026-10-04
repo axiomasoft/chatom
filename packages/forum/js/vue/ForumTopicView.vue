@@ -87,9 +87,18 @@ const hasPosts = computed(() => posts.value.length > 0);
 </script>
 
 <template>
-  <section class="chatom-forum-topic" data-testid="forum-topic-view">
-    <header v-if="topic" class="chatom-forum-topic__header">
-      <h1 class="chatom-forum-topic__title" data-testid="forum-topic-title">
+  <section
+    class="chatom-forum-topic"
+    data-testid="forum-topic-view"
+  >
+    <header
+      v-if="topic"
+      class="chatom-forum-topic__header"
+    >
+      <h1
+        class="chatom-forum-topic__title"
+        data-testid="forum-topic-title"
+      >
         {{
           (typeof (!Array.isArray(topic.seo_meta)
             ? topic.seo_meta?.title
@@ -97,7 +106,7 @@ const hasPosts = computed(() => posts.value.length > 0);
             (!Array.isArray(topic.seo_meta)
               ? topic.seo_meta?.title
               : undefined)) ||
-          topic.slug
+            topic.slug
         }}
       </h1>
       <span
@@ -149,14 +158,17 @@ const hasPosts = computed(() => posts.value.length > 0);
       {{ loading ? "Loading…" : "Load more" }}
     </button>
 
-    <form class="chatom-forum-topic__composer" @submit.prevent="submitReply">
+    <form
+      class="chatom-forum-topic__composer"
+      @submit.prevent="submitReply"
+    >
       <textarea
         v-model="draft"
         class="chatom-forum-topic__reply-input"
         rows="3"
         placeholder="Write a reply…"
         data-testid="forum-reply-input"
-      ></textarea>
+      />
       <button
         type="submit"
         class="chatom-forum-topic__reply-submit"

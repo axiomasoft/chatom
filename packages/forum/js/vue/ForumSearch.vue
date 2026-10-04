@@ -12,10 +12,8 @@ import { ref } from "vue";
 import type { ForumSearchResult } from "../core/types.js";
 import { useForumSearch } from "./useForumSearch.js";
 
-const emit = defineEmits<{
-  /** Fired when a result is activated, with the hit. */
-  (event: "open-result", result: ForumSearchResult): void;
-}>();
+const emit = defineEmits</** Fired when a result is activated, with the hit. */
+(event: "open-result", result: ForumSearchResult) => void>();
 
 const term = ref("");
 const { results, loading, hasMore, error, search, loadMore } = useForumSearch();
@@ -27,15 +25,21 @@ function submit(): void {
 </script>
 
 <template>
-  <section class="chatom-forum-search" data-testid="forum-search">
-    <form class="chatom-forum-search__form" @submit.prevent="submit">
+  <section
+    class="chatom-forum-search"
+    data-testid="forum-search"
+  >
+    <form
+      class="chatom-forum-search__form"
+      @submit.prevent="submit"
+    >
       <input
         v-model="term"
         type="search"
         class="chatom-forum-search__input"
         placeholder="Search the forum…"
         data-testid="forum-search-input"
-      />
+      >
       <button
         type="submit"
         class="chatom-forum-search__submit"
@@ -55,7 +59,10 @@ function submit(): void {
       Search failed.
     </p>
 
-    <ul class="chatom-forum-search__results" role="list">
+    <ul
+      class="chatom-forum-search__results"
+      role="list"
+    >
       <li
         v-for="result in results"
         :key="result.message_id"

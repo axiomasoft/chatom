@@ -54,7 +54,8 @@ export function makeFetch(responses: QueuedResponse[]): FakeFetch {
   const calls: CapturedRequest[] = [];
   let index = 0;
 
-  const fetch: FetchLike = async (url, init) => {
+  const fetch: FetchLike =  (url, init) => {
+
     let body: Record<string, unknown> = {};
     if (typeof init?.body === "string") {
       try {
@@ -72,17 +73,17 @@ export function makeFetch(responses: QueuedResponse[]): FakeFetch {
       index += 1;
       const status = queued.status ?? 200;
       const text = queued.json !== undefined ? JSON.stringify(queued.json) : "";
-      return new Response(text === "" ? null : text, {
+      return Promise.resolve(new Response(text === "" ? null : text, {
         status,
         headers: { "Content-Type": "application/json" },
-      });
+      }));
     }
 
     // Incidental GETs (channel list, message history) → benign empty page.
-    return new Response(JSON.stringify(emptyPage()), {
+    return Promise.resolve(new Response(JSON.stringify(emptyPage()), {
       status: 200,
       headers: { "Content-Type": "application/json" },
-    });
+    }));
   };
 
   return { fetch, calls };

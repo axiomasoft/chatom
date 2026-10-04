@@ -22,17 +22,17 @@ import { useChatom } from "./useChatom.js";
 /** What {@link useReactions} returns. */
 export interface UseReactions {
   /** Add an reaction to the message (idempotent on the core). */
-  add(emoji: string): Promise<void>;
+  add: (emoji: string) => Promise<void>;
   /** Remove an reaction from the message (idempotent on the core). */
-  remove(emoji: string): Promise<void>;
+  remove: (emoji: string) => Promise<void>;
   /**
    * Toggle the acting user's own reaction: add it when not yet mine, remove it
    * when it already is. Updates the local `mine` set optimistically and reverts
    * on a failed REST call.
    */
-  toggle(emoji: string): Promise<void>;
+  toggle: (emoji: string) => Promise<void>;
   /** True when the acting user has reacted with `emoji` (reactive). */
-  hasMine(emoji: string): boolean;
+  hasMine: (emoji: string) => boolean;
   /** The acting user's own reactions, by emoji (reactive). */
   readonly mine: ReadonlySet<string>;
 }
@@ -84,6 +84,6 @@ export function useReactions(
     remove,
     toggle,
     hasMine: (emoji: string) => mine.has(emoji),
-    mine: mine as ReadonlySet<string>,
+    mine: mine,
   };
 }

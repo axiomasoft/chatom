@@ -57,7 +57,7 @@ export function parseMentions(
   let lastIndex = 0;
 
   for (const match of body.matchAll(MENTION_RE)) {
-    const index = match.index ?? 0;
+    const index = match.index;
     const whole = match[0];
     const handle = match[1] ?? "";
 

@@ -16,6 +16,7 @@
  */
 
 import type { ChannelId } from "./types.js";
+import { KNOWN_EVENT_TYPES } from "../generated/events.js";
 
 /** Connection lifecycle as the reactive layer sees it. */
 export type ConnectionState = "connecting" | "open" | "closed";
@@ -131,7 +132,7 @@ export class NullTransport implements ChatomTransport {
   private readonly machine = new ConnectionStateMachine();
 
   subscribe(): Unsubscribe {
-    return () => {};
+    return () => { /* No operation is required for this lifecycle callback. */ };
   }
 
   connect(): void {
@@ -178,7 +179,7 @@ export class FakeTransport implements ChatomTransport {
     return () => {
       const current = this.handlers.get(channel);
       current?.delete(onEvent);
-      if (current && current.size === 0) {
+      if (current?.size === 0) {
         this.handlers.delete(channel);
       }
     };
@@ -248,6 +249,7 @@ export class FakeTransport implements ChatomTransport {
 export interface EchoChannelLike {
   listen(event: string, callback: (payload: unknown) => void): EchoChannelLike;
   stopListening?(event: string): EchoChannelLike;
+  listenToAll?(callback: TransportEventHandler): EchoChannelLike;
 }
 
 /** The minimal slice of a `laravel-echo` connector we touch for state. */
@@ -276,18 +278,12 @@ export interface EchoLike {
   };
 }
 
-/** The broadcast events the channel transport forwards (bare names). */
-const CHANNEL_EVENTS = [
-  "message.created",
-  "message.updated",
-  "message.deleted",
-  "reaction.added",
-  "reaction.removed",
-  "extension.updated",
-  "member.added",
-  "member.removed",
-  "message.read",
-] as const;
+/** Normalize Echo's leading dot and optional application namespace. */
+export function normalizeEventName(event: string): string {
+  const bare = event.replace(/^\./, "").replace(/\\/g, ".");
+  const start = bare.indexOf("chatom.");
+  return start >= 0 ? bare.slice(start) : bare;
+}
 
 /** Options for {@link LaravelEchoTransport}. */
 export interface LaravelEchoTransportOptions {
@@ -311,7 +307,7 @@ export interface LaravelEchoTransportOptions {
  */
 export class LaravelEchoTransport implements ChatomTransport {
   private readonly machine = new ConnectionStateMachine();
-  private readonly events: readonly string[];
+  private readonly events: readonly string[] | undefined;
   /** Active subscriptions keyed by channel name → set of fan-out handlers. */
   private readonly channels = new Map<string, Set<TransportEventHandler>>();
 
@@ -319,7 +315,7 @@ export class LaravelEchoTransport implements ChatomTransport {
     private readonly echo: EchoLike,
     options: LaravelEchoTransportOptions = {},
   ) {
-    this.events = options.events ?? CHANNEL_EVENTS;
+    this.events = options.events;
     this.bindSocketState();
   }
 
@@ -327,23 +323,27 @@ export class LaravelEchoTransport implements ChatomTransport {
     const existing = this.channels.get(channel);
     if (existing) {
       existing.add(onEvent);
-      return () => this.removeHandler(channel, onEvent);
+      return () => { this.removeHandler(channel, onEvent); };
     }
 
     const handlers = new Set<TransportEventHandler>([onEvent]);
     this.channels.set(channel, handlers);
 
     const echoChannel = this.echo.private(channel);
-    for (const event of this.events) {
-      // Leading dot → Echo uses the raw broadcast name, not the app namespace.
-      echoChannel.listen(`.${event}`, (payload: unknown) => {
-        for (const handler of [...handlers]) {
-          handler(event, payload);
-        }
-      });
+    const forward: TransportEventHandler = (event, payload) => {
+      for (const handler of [...handlers]) {
+        handler(normalizeEventName(event), payload);
+      }
+    };
+    if (this.events === undefined && typeof echoChannel.listenToAll === "function") {
+      echoChannel.listenToAll(forward);
+    } else {
+      for (const event of this.events ?? KNOWN_EVENT_TYPES) {
+        echoChannel.listen(`.${event}`, (payload: unknown) => { forward(event, payload); });
+      }
     }
 
-    return () => this.removeHandler(channel, onEvent);
+    return () => { this.removeHandler(channel, onEvent); };
   }
 
   connect(): void {
@@ -397,10 +397,10 @@ export class LaravelEchoTransport implements ChatomTransport {
       return;
     }
 
-    connection.bind("connecting", () => this.machine.set("connecting"));
-    connection.bind("connected", () => this.machine.set("open"));
-    connection.bind("unavailable", () => this.machine.set("closed"));
-    connection.bind("disconnected", () => this.machine.set("closed"));
-    connection.bind("failed", () => this.machine.set("closed"));
+    connection.bind("connecting", () => { this.machine.set("connecting"); });
+    connection.bind("connected", () => { this.machine.set("open"); });
+    connection.bind("unavailable", () => { this.machine.set("closed"); });
+    connection.bind("disconnected", () => { this.machine.set("closed"); });
+    connection.bind("failed", () => { this.machine.set("closed"); });
   }
 }

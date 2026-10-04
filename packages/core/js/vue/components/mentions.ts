@@ -57,7 +57,7 @@ export function parseMentions(
   // `matchAll` is safe here — MENTION_RE has the global flag and we read each
   // match's index/length to slice the original string (never re-injecting it).
   for (const match of body.matchAll(MENTION_RE)) {
-    const index = match.index ?? 0;
+    const index = match.index;
     const whole = match[0];
     const handle = match[1] ?? "";
 

@@ -18,7 +18,6 @@ import { defineComponent, h, type Component } from "vue";
 import { mount } from "@vue/test-utils";
 import type { MessageDocument, MessageExtension } from "@axiomasoft/chatom";
 import ChatomContent from "../content/ChatomContent.vue";
-import LinkCardRenderer from "../content/LinkCardRenderer.vue";
 import {
   provideExtensions,
   useExtensionState,
@@ -30,7 +29,7 @@ function extensionDoc(attrs: Record<string, unknown>): MessageDocument {
   return {
     schemaVersion: 1,
     type: "doc",
-    content: [{ type: "extension", attrs } as never],
+    content: [{ type: "extension", attrs }],
   };
 }
 
@@ -103,7 +102,7 @@ describe("LinkCardRenderer (chatom.link-card)", () => {
 
   it("renders INERT for an ABSENT/non-string url and falls back to fallbackText", () => {
     const doc = extensionDoc(
-      linkCardAttrs({ url: {} as never }, "🔗 cannot link"),
+      linkCardAttrs({ url: {} }, "🔗 cannot link"),
     );
     let wrapper!: ReturnType<typeof mount>;
     expect(() => {
@@ -273,7 +272,7 @@ describe("useExtensionState — resolved lookup by instanceId", () => {
     // Mount the probe as an extension renderer so it lives under ChatomContent's
     // provided extension state.
     const Host = defineComponent({
-      props: { nodes: { type: Array, required: true } },
+      props: { nodes: { type: Array as import("vue").PropType<MessageExtension[]>, required: true } },
       setup(props) {
         provideExtensions({ "chatom.link-card": Probe });
         return () =>
@@ -281,12 +280,12 @@ describe("useExtensionState — resolved lookup by instanceId", () => {
             doc: extensionDoc(
               linkCardAttrs({ url: "https://snapshot.example" }),
             ),
-            nodes: props.nodes as never,
+            nodes: props.nodes,
           });
       },
     });
     const wrapper = mount(Host, { props: { nodes } });
-    const parsed = JSON.parse(wrapper.find(".probe").text());
+    const parsed: unknown = JSON.parse(wrapper.find(".probe").text());
     expect(parsed).toEqual({
       url: "https://resolved.example",
       title: "Resolved",

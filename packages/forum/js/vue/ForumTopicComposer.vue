@@ -12,10 +12,8 @@ import { computed, ref } from "vue";
 import { useCreateTopic } from "./useCreateTopic.js";
 import { useForumTaxonomy } from "./useForumTaxonomy.js";
 
-const emit = defineEmits<{
-  /** Fired with the created topic's slug after a successful create. */
-  (event: "created", slug: string): void;
-}>();
+const emit = defineEmits</** Fired with the created topic's slug after a successful create. */
+(event: "created", slug: string) => void>();
 
 const title = ref("");
 const body = ref("");
@@ -61,7 +59,7 @@ async function submit(): Promise<void> {
         class="chatom-forum-composer__input"
         placeholder="What's your question?"
         data-testid="forum-composer-title"
-      />
+      >
     </label>
 
     <label class="chatom-forum-composer__field">
@@ -72,7 +70,7 @@ async function submit(): Promise<void> {
         class="chatom-forum-composer__input"
         placeholder="Describe it…"
         data-testid="forum-composer-body"
-      ></textarea>
+      />
     </label>
 
     <label class="chatom-forum-composer__field">
@@ -83,7 +81,11 @@ async function submit(): Promise<void> {
         data-testid="forum-composer-category"
       >
         <option :value="undefined">None</option>
-        <option v-for="c in categories" :key="c.id" :value="c.slug">
+        <option
+          v-for="c in categories"
+          :key="c.id"
+          :value="c.slug"
+        >
           {{ c.title }}
         </option>
       </select>
@@ -97,7 +99,11 @@ async function submit(): Promise<void> {
         class="chatom-forum-composer__input chatom-forum-composer__multiselect"
         data-testid="forum-composer-tags"
       >
-        <option v-for="t in tags" :key="t.id" :value="t.slug">
+        <option
+          v-for="t in tags"
+          :key="t.id"
+          :value="t.slug"
+        >
           {{ t.title }}
         </option>
       </select>

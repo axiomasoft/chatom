@@ -56,7 +56,7 @@ describe("parseMentions", () => {
     // The raw HTML stays in a TEXT segment — it is never promoted to markup.
     const text = segments
       .filter((s) => s.kind === "text")
-      .map((s) => (s.kind === "text" ? s.text : ""))
+      .map((s) => s.text)
       .join("");
     expect(text).toContain("<b>this</b>");
   });
@@ -325,7 +325,8 @@ describe("MessageItem actions", () => {
       (c) => c.method === "DELETE" && c.url.includes("/messages/m1"),
     );
     expect(del).toBeDefined();
-    expect(JSON.parse(String(del!.body))).toEqual({
+    const body = required(del).body;
+    expect(JSON.parse(typeof body === "string" ? body : "")).toEqual({
       revision: 1,
       scope: "self",
     });
@@ -545,10 +546,16 @@ describe("MessageInput attachments", () => {
     const send = calls.find(
       (c) =>
         c.method === "POST" &&
-        /\/channels\/c\/messages$/.test(new URL(c.url).pathname),
+        new URL(c.url).pathname.endsWith("/channels/c/messages"),
     );
     expect(send).toBeDefined();
     // The preview strip clears after send.
     expect(wrapper.find(".chatom-attachment-preview").exists()).toBe(false);
   });
 });
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
+}

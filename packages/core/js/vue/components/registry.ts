@@ -112,13 +112,13 @@ export function provideReactiveComponents(
     // Sync in place to keep the provided object's identity stable.
     for (const key of Object.keys(registry) as ComponentKey[]) {
       if (!(key in merged)) {
-        delete registry[key];
+        Reflect.deleteProperty(registry, key);
       }
     }
     for (const key of Object.keys(merged) as ComponentKey[]) {
       const component = merged[key];
       if (component === undefined) {
-        delete registry[key];
+        Reflect.deleteProperty(registry, key);
         continue;
       }
       // Store the RAW, `markRaw`-tagged component: the source map may itself be a

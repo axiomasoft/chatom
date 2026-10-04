@@ -5,7 +5,7 @@ import { ChatomContent, createChatom } from "@axiomasoft/chatom/vue";
 import { attachments } from "../index.js";
 
 function extensionDoc(attrs: Record<string, unknown>): MessageDocument {
-  return { schemaVersion: 1, type: "doc", content: [{ type: "extension", attrs } as never] };
+  return { schemaVersion: 1, type: "doc", content: [{ type: "extension", attrs }] };
 }
 /** An image extension node carrying the given snapshot payload. */
 function imageAttrs(

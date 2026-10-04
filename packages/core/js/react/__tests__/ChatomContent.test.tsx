@@ -108,7 +108,7 @@ describe("ChatomContent", () => {
     ).toBe("readable");
   });
   it("merges resolved state and forwards message context to a plugin", () => {
-    const renderer = vi.fn((_props: NodeProps) => <span>plugin</span>);
+    const renderer = vi.fn((props: NodeProps) => <span data-message-id={props.messageId}>plugin</span>);
     const node: ChatomNode = {
       type: "extension",
       attrs: {

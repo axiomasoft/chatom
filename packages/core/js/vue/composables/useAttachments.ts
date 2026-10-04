@@ -23,7 +23,6 @@ import {
   type Ref,
 } from "vue";
 import type {
-  AttachmentType,
   ChannelId,
   MessageAttachmentInput,
 } from "@axiomasoft/chatom";
@@ -50,27 +49,15 @@ export interface UseAttachments {
   /** True when there is at least one staged attachment. */
   hasStaged: Readonly<Ref<boolean>>;
   /** Upload a file and stage it. Resolves once it is staged (or rejects). */
-  upload(file: File): Promise<void>;
+  upload: (file: File) => Promise<void>;
   /** Remove one staged attachment (revoking its preview url). */
-  remove(index: number): void;
+  remove: (index: number) => void;
   /** Drop all staged attachments (after a successful send), revoking previews. */
-  clear(): void;
+  clear: () => void;
 }
 
 /** Best-effort attachment type from a file's MIME type. */
-function typeOf(file: File): AttachmentType {
-  const mime = file.type;
-  if (mime.startsWith("image/")) {
-    return "image";
-  }
-  if (mime.startsWith("video/")) {
-    return "video";
-  }
-  if (mime.startsWith("audio/")) {
-    return "voice";
-  }
-  return "document";
-}
+
 
 export function useAttachments(
   channelId: MaybeRefOrGetter<ChannelId>,
@@ -92,11 +79,11 @@ export function useAttachments(
         { filename: file.name },
       );
       const input: MessageAttachmentInput = {
-        type: attachment.type ?? typeOf(file),
+        type: attachment.type,
         url: attachment.url,
         size_bytes: attachment.size_bytes,
         name: attachment.name ?? file.name,
-        ...(attachment.meta !== null && attachment.meta !== undefined
+        ...(attachment.meta !== null
           ? { meta: attachment.meta }
           : {}),
       };
@@ -132,7 +119,7 @@ export function useAttachments(
   return {
     staged: readonly(staged) as Readonly<Ref<readonly StagedAttachment[]>>,
     uploading: readonly(uploading),
-    error: readonly(error) as Readonly<Ref<unknown>>,
+    error: readonly(error),
     hasStaged: computed(() => staged.value.length > 0),
     upload,
     remove,

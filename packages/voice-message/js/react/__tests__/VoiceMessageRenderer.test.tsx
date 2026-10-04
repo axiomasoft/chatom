@@ -7,7 +7,7 @@ it("plays local audio, changes speed and cleans up on unmount", async () => {
   const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
   const pause = vi
     .spyOn(HTMLMediaElement.prototype, "pause")
-    .mockImplementation(() => {});
+    .mockImplementation(() => { /* No operation is required for this lifecycle callback. */ });
   const node: NodeProps["node"] = {
     type: "extension",
     attrs: {
@@ -36,8 +36,7 @@ it("plays local audio, changes speed and cleans up on unmount", async () => {
   );
   expect(view.container.textContent).toContain("0:18");
   fireEvent.click(view.getByRole("button", { name: "Play" }));
-  await waitFor(() =>
-    expect(view.getByRole("button", { name: "Pause" })).toBeTruthy(),
+  await waitFor(() => { expect(view.getByRole("button", { name: "Pause" })).toBeTruthy(); },
   );
   fireEvent.click(view.getByRole("button", { name: "Playback speed 1x" }));
   expect(view.container.querySelector("audio")?.playbackRate).toBe(1.5);

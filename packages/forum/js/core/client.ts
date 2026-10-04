@@ -102,7 +102,7 @@ export interface ListTopicsOptions extends ForumPageOptions {
 }
 
 /** Options for {@link ForumClient.getTopic} (cursor into the post list). */
-export interface GetTopicOptions extends ForumPageOptions {}
+export type GetTopicOptions = ForumPageOptions;
 
 /** Options for {@link ForumClient.search}. */
 export interface SearchOptions extends ForumPageOptions {
@@ -337,7 +337,7 @@ export class ForumClient {
     flagId: ForumFlagId,
     options: AbortOptions = {},
   ): Promise<void> {
-    await this.http.request<void>(
+    await this.http.request<undefined>(
       "POST",
       `/forum/flags/${enc(flagId)}/resolve`,
       { ...sig(options.signal) },
@@ -426,7 +426,7 @@ export class ForumClient {
     input: DeleteSubscriptionInput,
     options: AbortOptions = {},
   ): Promise<void> {
-    await this.http.request<void>("DELETE", "/forum/subscriptions", {
+    await this.http.request<undefined>("DELETE", "/forum/subscriptions", {
       body: input,
       ...sig(options.signal),
     });

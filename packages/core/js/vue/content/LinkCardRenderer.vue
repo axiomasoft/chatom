@@ -42,7 +42,7 @@ const SAFE_PROTOCOL = /^(https?:|mailto:)/i;
 
 /** The effective payload: resolved state when present, else the node snapshot. */
 const payload = computed<Record<string, unknown>>(
-  () => props.state ?? props.node.attrs?.data ?? {},
+  () => props.state ?? props.node.attrs.data,
 );
 
 /** A protocol-allowlisted, trimmed url, or `null` when unsafe/absent. */
@@ -69,7 +69,7 @@ const description = computed<string | null>(() => {
  * url is unsafe.
  */
 const fallbackText = computed<string | null>(() => {
-  const text = props.node.attrs?.fallbackText;
+  const text = props.node.attrs.fallbackText;
   return typeof text === "string" && text.length > 0 ? text : null;
 });
 </script>
@@ -90,10 +90,16 @@ const fallbackText = computed<string | null>(() => {
       :src="imageUrl"
       :alt="title ?? ''"
       loading="lazy"
-    />
+    >
     <span class="chatom-link-card__body">
-      <span v-if="title" class="chatom-link-card__title">{{ title }}</span>
-      <span v-if="description" class="chatom-link-card__description">{{
+      <span
+        v-if="title"
+        class="chatom-link-card__title"
+      >{{ title }}</span>
+      <span
+        v-if="description"
+        class="chatom-link-card__description"
+      >{{
         description
       }}</span>
       <span class="chatom-link-card__url">{{ url }}</span>
@@ -107,11 +113,20 @@ const fallbackText = computed<string | null>(() => {
     :data-ext="node.attrs?.ext"
   >
     <span class="chatom-link-card__body">
-      <span v-if="title" class="chatom-link-card__title">{{ title }}</span>
-      <span v-else-if="fallbackText" class="chatom-link-card__title">{{
+      <span
+        v-if="title"
+        class="chatom-link-card__title"
+      >{{ title }}</span>
+      <span
+        v-else-if="fallbackText"
+        class="chatom-link-card__title"
+      >{{
         fallbackText
       }}</span>
-      <span v-if="description" class="chatom-link-card__description">{{
+      <span
+        v-if="description"
+        class="chatom-link-card__description"
+      >{{
         description
       }}</span>
     </span>

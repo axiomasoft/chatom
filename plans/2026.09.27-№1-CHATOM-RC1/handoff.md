@@ -1,3 +1,29 @@
+# HANDOFF — 2026-10-04 — after P10.5
+
+**Next:** waiting: owner decision on exhausted Grok review transport for P10.5
+
+| Параметр | Значение |
+|:--|:--|
+| Batch | B10-B, P10.5 acceptance pending |
+| Model | implementation |
+| Thinking | high |
+| Context | waiting-owner |
+| Суть | Implementation is validated; independent review transport exhausted its two attempts. |
+
+```session-continuity-decision/v1
+{"outcome":"waiting-owner","reason":"owner-wait","evidence":["batch:3075f9e2410ea556e3a90f219c82a030e206554024673507da31051ff4a8eefd","loaded-inputs:reusable","cold-start-cost:0"],"runnable":false,"schema_version":"session-continuity-decision/v1"}
+```
+
+**Done:** P10.5 implementation and all four Validation groups GREEN: 330 workspace tests, lint/typecheck, publishing/size/surface gates, minimum-peer smoke tests, negative control and PHP84 consumer. No independent GREEN is claimed. Grok attempts were incomplete: timeout (600 seconds) and max-turns (20 responses, 374 seconds).
+
+**Remaining:** Owner decision on the exhausted review transport/acceptance cadence. P10.6 and P10.7 remain later and were not started.
+
+**Open risks:** P10.5 acceptance is pending the independent review gate. No third automatic attempt or budget reset. Documentation/reconciliation and the broader PHP check belong to P10.6. Preserve unrelated owner worktree changes.
+
+**Sources of truth:** phases/P10/P10.5.md · journal.jsonl · artifacts/P10.5/checkpoint.md · artifacts/P10.5-validation/completion.md · artifacts/P10.5/owner-review/attempt-0001/receipt.json · artifacts/P10.5/owner-review/attempt-0002/receipt.json.
+
+## Prior handoff (preserved)
+
 # HANDOFF — 2026-10-04 — after P10.4
 
 **Next:** run-items: task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.5

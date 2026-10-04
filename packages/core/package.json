@@ -56,7 +56,8 @@
     "typecheck": "vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit",
     "test": "vitest run -c js/core/vitest.config.ts && vitest run -c js/vue/vitest.config.ts && vitest run -c js/react/vitest.config.ts && vitest run -c js/widget/vitest.config.ts",
     "demo": "vite -c js/widget-demo/vite.config.ts",
-    "lint:package": "publint && attw --pack . --profile esm-only"
+    "lint:package": "publint && attw --pack . --profile esm-only",
+    "lint": "cd ../.. && eslint --config eslint.config.js packages/core --max-warnings 0"
   },
   "engines": {
     "node": ">=22"

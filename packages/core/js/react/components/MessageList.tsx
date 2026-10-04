@@ -19,7 +19,6 @@ import {
   useEffect,
   useMemo,
   useRef,
-  type ComponentType,
   type ReactNode,
 } from "react";
 import type { StoredMessage } from "@axiomasoft/chatom";
@@ -29,7 +28,6 @@ import type { MentionResolver } from "./mentions.js";
 import {
   resolveComponent,
   useComponents,
-  type ComponentOverrides,
 } from "./registry.js";
 import {
   MessageItem as DefaultMessageItem,
@@ -77,7 +75,7 @@ function dayKey(iso: string | null): string {
     return "";
   }
   const d = new Date(ms);
-  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  return `${String(d.getFullYear())}-${String(d.getMonth())}-${String(d.getDate())}`;
 }
 
 /** A friendly day label (Today / Yesterday / locale date). */
@@ -114,7 +112,7 @@ export function MessageList({
 
   const registry = useComponents();
   const MessageComponent = resolveComponent<MessageItemProps>(
-    registry as ComponentOverrides,
+    registry,
     "Message",
     DefaultMessageItem,
   );
@@ -134,7 +132,7 @@ export function MessageList({
         out.push({
           kind: "divider",
           key: `divider-${day}`,
-          label: dayLabel(message.created_at as string),
+          label: dayLabel(required(message.created_at)),
         });
         prevSender = null;
       }
@@ -214,4 +212,10 @@ export function MessageList({
       )}
     </div>
   );
+}
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
 }

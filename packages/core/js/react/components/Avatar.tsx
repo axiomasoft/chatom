@@ -13,7 +13,7 @@
  * `{ id, name, src, size }` the default does.
  */
 
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 
 /** Props for {@link Avatar} — also the override contract. */
 export interface AvatarProps {
@@ -45,11 +45,8 @@ export function Avatar({
   src,
   size = "md",
 }: AvatarProps): ReactNode {
-  const [broken, setBroken] = useState(false);
-  // Reset the error flag when the image source changes.
-  useEffect(() => {
-    setBroken(false);
-  }, [src]);
+  const [brokenSource, setBrokenSource] = useState<string | null>(null);
+  const broken = brokenSource === src;
 
   const label = name ?? id ?? "";
   const initial = label.trim().charAt(0).toUpperCase() || "?";
@@ -62,10 +59,10 @@ export function Avatar({
     return (
       <img
         className={`chatom-avatar chatom-avatar--image${size === "sm" ? " chatom-avatar--sm" : ""}`}
-        src={src ?? undefined}
+        src={src}
         alt={label}
         loading="lazy"
-        onError={() => setBroken(true)}
+        onError={() => { setBrokenSource(src); }}
       />
     );
   }

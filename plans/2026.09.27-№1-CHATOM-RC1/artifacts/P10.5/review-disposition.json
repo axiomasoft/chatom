@@ -1,0 +1,22 @@
+{
+  "status": "waiting-owner",
+  "product_validation": "GREEN",
+  "independent_review": "incomplete",
+  "action": "review-transport-exhausted",
+  "candidate_sha256": "f052c5898a695183ad5460115532e1d25b5621aba8bffeb50f207b2ef78f4ec9",
+  "evidence_ids": [
+    "artifacts/P10.5/owner-review/attempt-0001/receipt.json",
+    "artifacts/P10.5/owner-review/attempt-0002/receipt.json"
+  ],
+  "continuity": {
+    "outcome": "waiting-owner",
+    "reason": "owner-wait",
+    "evidence": [
+      "batch:3075f9e2410ea556e3a90f219c82a030e206554024673507da31051ff4a8eefd",
+      "loaded-inputs:reusable",
+      "cold-start-cost:0"
+    ],
+    "runnable": false,
+    "schema_version": "session-continuity-decision/v1"
+  }
+}

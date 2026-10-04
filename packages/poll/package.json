@@ -33,7 +33,8 @@
     "build": "vite build -c js/vue/vite.config.ts && vite build -c js/react/vite.config.ts && vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json && node ../../scripts/finalize-js-types.mjs",
     "typecheck": "vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit",
     "test": "vitest run -c js/vue/vitest.config.ts && vitest run -c js/react/vitest.config.ts",
-    "lint:package": "publint && attw --pack . --profile esm-only"
+    "lint:package": "publint && attw --pack . --profile esm-only",
+    "lint": "cd ../.. && eslint --config eslint.config.js packages/poll --max-warnings 0"
   },
   "engines": {
     "node": ">=22"

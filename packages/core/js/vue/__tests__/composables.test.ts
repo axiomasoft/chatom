@@ -1,3 +1,4 @@
+import { eventEnvelope } from "../../core/__tests__/eventEnvelope.js";
 import { describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick, type Component } from "vue";
 import { mount } from "@vue/test-utils";
@@ -96,7 +97,7 @@ describe("useMessages", () => {
     await nextTick();
     expect(wrapper.text()).toBe("m1");
 
-    transport.emit(channelName("c"), "message.created", {
+    transport.emit(channelName("c"), "message.created", eventEnvelope("message.created", {
       id: "m2",
       channel_id: "c",
       sender: { type: "user", id: "99" },
@@ -104,7 +105,7 @@ describe("useMessages", () => {
       body: "yo",
       chatomrevision: 1,
       chatomposition: 2,
-    });
+    }));
     await nextTick();
     expect(wrapper.text()).toBe("m2,m1");
   });
@@ -133,7 +134,7 @@ describe("useMessages", () => {
     const Child = defineComponent({
       setup() {
         api = useMessages("c");
-        return () => h("div", api!.messages.value.map((m) => m.id).join(","));
+        return () => h("div", required(required<ReturnType<typeof useMessages>>(api).messages).value.map((m) => m.id).join(","));
       },
     });
 
@@ -141,16 +142,22 @@ describe("useMessages", () => {
     await flush();
     await nextTick();
     expect(wrapper.text()).toBe("m3");
-    expect(api!.hasMore.value).toBe(true);
+    expect(required(required<ReturnType<typeof useMessages>>(api).hasMore).value).toBe(true);
 
-    const more = await api!.loadMore();
+    const more = await required<ReturnType<typeof useMessages>>(api).loadMore();
     await nextTick();
     expect(more).toBe(true);
     expect(wrapper.text()).toBe("m3,m2,m1");
-    expect(api!.hasMore.value).toBe(false);
+    expect(required(required<ReturnType<typeof useMessages>>(api).hasMore).value).toBe(false);
 
-    const secondUrl = new URL(calls[1]!.url);
+    const secondUrl = new URL(required(calls[1]).url);
     expect(secondUrl.searchParams.get("cursor")).toBe("CURSOR2");
-    expect(calls[0]!.url.startsWith(BASE)).toBe(true);
+    expect(required(calls[0]).url.startsWith(BASE)).toBe(true);
   });
 });
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
+}

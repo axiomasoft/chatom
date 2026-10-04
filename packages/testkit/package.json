@@ -20,7 +20,8 @@
     "build": "vite build && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "lint:package": "publint && attw --pack . --profile esm-only"
+    "lint:package": "publint && attw --pack . --profile esm-only",
+    "lint": "cd ../.. && eslint --config eslint.config.js packages/testkit --max-warnings 0"
   },
   "engines": {
     "node": ">=22"

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import {
   ChatomChat,
@@ -28,8 +28,8 @@ const node: NodeProps["node"] = {
 };
 it("dispatches votes through the channel action API and disables pending controls", async () => {
   const fetch = vi.fn<FetchLike>(
-    async () =>
-      new Response(
+     () =>
+      Promise.resolve(new Response(
         JSON.stringify({
           data: {
             instanceId: "poll-1",
@@ -39,7 +39,7 @@ it("dispatches votes through the channel action API and disables pending control
           },
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },
-      ),
+      )),
   );
   const chat = new ChatomChat({
     client: new ChatomClient({ baseUrl: "https://test.invalid", fetch }),
@@ -53,22 +53,23 @@ it("dispatches votes through the channel action API and disables pending control
   const control = view.getByRole("radio");
   fireEvent.click(control);
   expect(control.hasAttribute("disabled")).toBe(true);
-  await waitFor(() =>
-    expect(control.getAttribute("aria-checked")).toBe("true"),
+  await waitFor(() => { expect(control.getAttribute("aria-checked")).toBe("true"); },
   );
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(fetch.mock.calls[0]?.[0]).toContain("messages/m/nodes/poll-1/actions");
-  expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toMatchObject({
+  const body = fetch.mock.calls[0]?.[1]?.body;
+  expect(JSON.parse(typeof body === "string" ? body : "")).toMatchObject({
     action_id: "vote",
     value: "a",
   });
   chat.disconnect();
 });
 it("surfaces failed votes without changing the selection", async () => {
+
   const chat = new ChatomChat({
     client: new ChatomClient({
       baseUrl: "https://test.invalid",
-      fetch: async () => new Response("{}", { status: 403 }),
+      fetch:  () => Promise.resolve(new Response("{}", { status: 403 })),
     }),
     transport: new FakeTransport(),
   });
@@ -78,8 +79,7 @@ it("surfaces failed votes without changing the selection", async () => {
     </ChatomProvider>,
   );
   fireEvent.click(view.getByRole("radio"));
-  await waitFor(() =>
-    expect(view.getByRole("alert").textContent).toBe("vote failed"),
+  await waitFor(() => { expect(view.getByRole("alert").textContent).toBe("vote failed"); },
   );
   expect(view.getByRole("radio").getAttribute("aria-checked")).toBe("false");
   chat.disconnect();

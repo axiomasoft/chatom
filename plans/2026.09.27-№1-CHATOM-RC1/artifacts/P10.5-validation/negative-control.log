@@ -1,0 +1,59 @@
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+
+ ❯ js/core/__tests__/recovery.contract.test.ts (5 tests | 1 failed | 4 skipped) 8ms
+   × CE recovery contract using the PHP event fixture > records an unknown envelope without advancing position or requesting recovery 7ms
+     → expected undefined to deeply equal { kind: 'unknown', count: 1, …(1) }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  js/core/__tests__/recovery.contract.test.ts > CE recovery contract using the PHP event fixture > records an unknown envelope without advancing position or requesting recovery
+AssertionError: expected undefined to deeply equal { kind: 'unknown', count: 1, …(1) }
+
+- Expected: 
+Object {
+  "count": 1,
+  "kind": "unknown",
+  "lastEnvelope": Object {
+    "chatomactor": "user:7",
+    "chatomorigin": "human",
+    "chatomposition": 99,
+    "chatomrevision": 99,
+    "chatomspace": "default",
+    "data": Object {
+      "extra": true,
+    },
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.message.created:1",
+    "id": "event-99",
+    "source": "chatom://laravel/spaces/default",
+    "specversion": "1.0",
+    "subject": "channels/01J",
+    "time": "2026-06-01T12:00:00Z",
+    "type": "chatom.future.created",
+  },
+}
+
++ Received: 
+undefined
+
+ ❯ js/core/__tests__/recovery.contract.test.ts:75:49
+     73|     const unknown = { ...notice(99), type: "chatom.future.created", da…
+     74|     emit(unknown); emit(unknown);
+     75|     expect(chat.store.snapshot().unknownEvents).toEqual({ kind: "unkno…
+       |                                                 ^
+     76|     expect(hook).toHaveBeenCalledOnce();
+     77|     expect(hook).toHaveBeenCalledWith(unknown);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 skipped (5)
+   Start at  19:58:01
+   Duration  264ms (transform 78ms, setup 0ms, collect 89ms, tests 8ms, environment 0ms, prepare 48ms)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in /home/vostrikov/projects/packages/chatom/
+  │ packages/core
+

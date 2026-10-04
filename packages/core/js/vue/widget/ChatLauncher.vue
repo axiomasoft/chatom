@@ -40,10 +40,8 @@ const props = withDefaults(
   },
 );
 
-const emit = defineEmits<{
-  /** Fired when the user activates the launcher (toggle intent). */
-  (event: "toggle"): void;
-}>();
+const emit = defineEmits</** Fired when the user activates the launcher (toggle intent). */
+(event: "toggle") => void>();
 
 const buttonRef = ref<HTMLButtonElement | null>(null);
 
@@ -53,7 +51,7 @@ const badgeText = computed(() =>
   props.unread > 99 ? "99+" : String(props.unread),
 );
 const ariaLabel = computed(() =>
-  hasUnread.value ? `${props.label} (${props.unread} unread)` : props.label,
+  hasUnread.value ? `${props.label} (${String(props.unread)} unread)` : props.label,
 );
 
 /** Expose the button element so the widget can return focus to it on close. */
@@ -73,7 +71,10 @@ defineExpose({ el: buttonRef });
     :aria-controls="controls"
     @click="emit('toggle')"
   >
-    <span class="chatom-launcher__icon" aria-hidden="true">
+    <span
+      class="chatom-launcher__icon"
+      aria-hidden="true"
+    >
       <slot name="icon">
         <!-- Default chat glyph; consumers can replace via the `icon` slot. -->
         <svg

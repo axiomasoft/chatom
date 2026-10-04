@@ -9,7 +9,7 @@ export function VoiceMessageRenderer({
   state,
   attachments,
 }: NodeProps): ReactNode {
-  const data = state ?? node.attrs?.data ?? {};
+  const data = state ?? node.attrs.data;
   const index: VoiceMessageData["attachmentIndex"] | undefined =
     typeof data.attachmentIndex === "number" &&
     Number.isInteger(data.attachmentIndex) &&
@@ -37,13 +37,15 @@ export function VoiceMessageRenderer({
         )
         .map((value) => Math.min(100, Math.max(0, value)))
     : [];
+  return <VoicePlayer key={url ?? "inert"} url={url} duration={duration} peaks={peaks} node={node} />;
+}
+
+function VoicePlayer({ url, duration, peaks, node }: { url: string | undefined; duration: number; peaks: number[]; node: NodeProps["node"] }): ReactNode {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [speed, setSpeed] = useState(1);
   useEffect(() => {
-    setPlaying(false);
-    setTime(0);
     const element = audio.current;
     return () => {
       element?.pause();
@@ -58,7 +60,7 @@ export function VoiceMessageRenderer({
         className="chatom-voice-message chatom-voice-message--inert"
         role="note"
       >
-        {node.attrs?.fallbackText}
+        {node.attrs.fallbackText}
       </p>
     );
   const progress =
@@ -86,7 +88,7 @@ export function VoiceMessageRenderer({
   return (
     <div
       className="chatom-voice-message"
-      data-ext={node.attrs?.ext}
+      data-ext={node.attrs.ext}
       role="group"
       aria-label="Voice message"
     >
@@ -94,7 +96,7 @@ export function VoiceMessageRenderer({
         ref={audio}
         src={url}
         preload="none"
-        onTimeUpdate={() => setTime(audio.current?.currentTime ?? 0)}
+        onTimeUpdate={() => { setTime(audio.current?.currentTime ?? 0); }}
         onEnded={() => {
           setPlaying(false);
           seek(0);
@@ -141,7 +143,7 @@ export function VoiceMessageRenderer({
           <span
             className="chatom-voice-message__progress"
             aria-hidden="true"
-            style={{ width: `${progress}%` }}
+            style={{ width: `${String(progress)}%` }}
           />
           {(peaks.length ? peaks : Array<number>(32).fill(40)).map(
             (peak, i) => (
@@ -149,7 +151,7 @@ export function VoiceMessageRenderer({
                 key={i}
                 className="chatom-voice-message__bar"
                 aria-hidden="true"
-                style={{ height: `${Math.max(8, peak)}%` }}
+                style={{ height: `${String(Math.max(8, peak))}%` }}
               />
             ),
           )}
@@ -162,7 +164,7 @@ export function VoiceMessageRenderer({
       <button
         type="button"
         className="chatom-voice-message__speed"
-        aria-label={`Playback speed ${speed}x`}
+        aria-label={`Playback speed ${String(speed)}x`}
         onClick={() => {
           const next = speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1;
           setSpeed(next);

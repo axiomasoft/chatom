@@ -22,13 +22,13 @@ export interface UseMessageActions {
   /** True when the acting user authored this message (gates own-only actions). */
   isOwn: Readonly<Ref<boolean>>;
   /** Persist an edited body (`PATCH messages/{id}`). */
-  edit(body: string): Promise<Message>;
+  edit: (body: string) => Promise<Message>;
   /** Delete the message; `scope` defaults to `self`. */
-  remove(scope?: DeleteScope): Promise<void>;
+  remove: (scope?: DeleteScope) => Promise<void>;
   /** Pin the message (`POST messages/{id}/pin`). */
-  pin(): Promise<void>;
+  pin: () => Promise<void>;
   /** Unpin the message (`DELETE messages/{id}/pin`). */
-  unpin(): Promise<void>;
+  unpin: () => Promise<void>;
 }
 
 export function useMessageActions(

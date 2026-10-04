@@ -19,7 +19,7 @@
  *   typing.stopped   → clearTyping    (presence channel)
  *
  * Payloads are validated structurally (all wire values are stringified by the
- * core) and unknown/malformed events are dropped rather than thrown — realtime
+ * core) and unknown events are recorded and malformed events are reported rather than thrown — realtime
  * is best-effort and a bad frame must never break the stream.
  */
 
@@ -30,6 +30,8 @@ import {
   type ChatomTransport,
   type Unsubscribe,
 } from "./transport.js";
+
+import { KNOWN_EVENT_TYPES, type ChatomEvent, type UnknownChatomEvent } from "../generated/events.js";
 
 import type {
   MessageCreatedData as MessageCreatedPayload,
@@ -43,12 +45,7 @@ import type {
   TypingStartedData as TypingPayload,
 } from "../generated/events.js";
 
-/**
- * Bind a single channel's broadcast events to the store. Returns an
- * {@link Unsubscribe} that drops the transport subscription. The same logical
- * channel carries both the private mutation events and (when the transport
- * exposes a presence channel under the same name) the typing events.
- */
+/** Bind a channel and report malformed frames without interrupting the stream. */
 export function bindChannelRealtime(
   store: ChatomStore,
   transport: ChatomTransport,
@@ -56,81 +53,117 @@ export function bindChannelRealtime(
   onNotice?: (event: string, payload: unknown) => void,
 ): Unsubscribe {
   return transport.subscribe(channelName(channelId), (event, payload) => {
-    if (onNotice) {
-      onNotice(event, payload);
-    } else {
-      applyEvent(store, channelId, event, payload);
-    }
+    applyEvent(store, channelId, event, payload, onNotice);
   });
 }
 
-/**
- * Apply a single broadcast event to the store. Exported for the chat facade and
- * tests; safe to call with any `event`/`payload` — unknown shapes are ignored.
- */
+/** Structural guard for the generated CE v1 contract (additive fields are allowed). */
+export function isChatomEnvelope(value: unknown): value is UnknownChatomEvent {
+  return isRecord(value) && value.specversion === "1.0" &&
+    isNonEmptyString(value.id) && isNonEmptyString(value.type) &&
+    isNonEmptyString(value.source) && isNonEmptyString(value.time) &&
+    isNonEmptyString(value.dataschema) && value.datacontenttype === "application/json" &&
+    isNonEmptyString(value.chatomspace) &&
+    (value.chatomorigin === "human" || value.chatomorigin === "agent" || value.chatomorigin === "system") &&
+    (value.chatomactor === undefined || isNonEmptyString(value.chatomactor)) &&
+    (value.subject === undefined || isNonEmptyString(value.subject)) &&
+    (value.chatomposition === undefined || isPosition(value.chatomposition)) &&
+    (value.chatomrevision === undefined || isPosition(value.chatomrevision)) &&
+    Object.hasOwn(value, "data");
+}
+
+/** Apply CE facts using their own type, irrespective of the transport label. */
 export function applyEvent(
   store: ChatomStore,
   channelId: ChannelId,
-  event: string,
-  payload: unknown,
+  _event: string,
+  envelope: unknown,
+  onNotice?: (event: string, payload: unknown) => void,
 ): void {
-  if (!isRecord(payload)) {
-    return;
+  const malformed = () => {
+    try { onNotice?.("malformed", envelope); } catch { /* Consumer diagnostics cannot break the stream. */ }
+  };
+  if (!isChatomEnvelope(envelope)) { malformed(); return; }
+  const known = KNOWN_EVENT_TYPES.includes(envelope.type as ChatomEvent["type"]);
+  if (known) {
+    if (!isRecord(envelope.data) || !validKnownData(envelope.type as ChatomEvent["type"], envelope.data)) {
+      malformed(); return;
+    }
+    if (isString(envelope.data.channel_id) && envelope.data.channel_id !== channelId) {
+      malformed(); return;
+    }
+    if (!store.acceptEvent(JSON.stringify([envelope.source, envelope.id]))) return;
+    if (envelope.chatomposition !== undefined) store.noteChannelPosition(channelId, envelope.chatomposition);
   }
+  const event = envelope as ChatomEvent;
+  const payload: Record<string, unknown> = {
+    ...(isRecord(envelope.data) ? envelope.data : {}),
+    ...(envelope.chatomrevision !== undefined ? { revision: envelope.chatomrevision } : {}),
+    chatomorigin: envelope.chatomorigin,
+    ...(envelope.chatomactor !== undefined ? { chatomactor: envelope.chatomactor } : {}),
+  };
+  switch (event.type) {
+    case "chatom.message.created": onMessageCreated(store, payload); return;
+    case "chatom.message.updated": onMessageUpdated(store, payload); return;
+    case "chatom.message.deleted": onMessageDeleted(store, payload); return;
+    case "chatom.reaction.added": onReaction(store, payload, "add"); return;
+    case "chatom.reaction.removed": onReaction(store, payload, "remove"); return;
+    case "chatom.extension.updated": onExtensionUpdated(store, payload); return;
+    case "chatom.member.added":
+    case "chatom.member.role_changed": onMemberAdded(store, payload); return;
+    case "chatom.member.removed": onMemberRemoved(store, payload); return;
+    case "chatom.message.read":
+    case "chatom.viewer.read": onMessageRead(store, payload); return;
+    case "chatom.typing.started": onTyping(store, payload, "start"); return;
+    case "chatom.typing.stopped": onTyping(store, payload, "stop"); return;
+    case "chatom.presence.changed": {
+      const actor = event.data.actor;
+      const current = store.presence(channelId).filter((key) => key !== actorKey(actor));
+      store.setPresence(channelId, event.data.online ? [...current, actorKey(actor)] : current);
+      return;
+    }
+    case "chatom.channel.created":
+    case "chatom.channel.updated":
+    case "chatom.channel.archived":
+    case "chatom.message.pinned":
+    case "chatom.message.unpinned":
+    case "chatom.viewer.extension_state":
+      // These thin facts lack the complete channel/viewer projection.
+      store.requireRecovery(channelId); return;
+    default: store.recordUnknownEvent(envelope); return;
+  }
+}
 
-  const wire = unwrapEnvelope(payload);
-  if (wire.eventId !== undefined && !store.acceptEvent(wire.eventId)) {
-    return;
-  }
-  if (wire.channelPosition !== undefined) {
-    store.noteChannelPosition(channelId, wire.channelPosition);
-  }
-  if (wire.resourceRevision !== undefined) {
-    payload = { ...wire.data, revision: wire.resourceRevision };
-  } else {
-    payload = wire.data;
-  }
-  if (!isRecord(payload)) {
-    return;
-  }
-
-  switch (event) {
-    case "message.created":
-      onMessageCreated(store, payload);
-      return;
-    case "message.updated":
-      onMessageUpdated(store, payload);
-      return;
-    case "message.deleted":
-      onMessageDeleted(store, payload);
-      return;
-    case "reaction.added":
-      onReaction(store, payload, "add");
-      return;
-    case "reaction.removed":
-      onReaction(store, payload, "remove");
-      return;
-    case "extension.updated":
-      onExtensionUpdated(store, payload);
-      return;
-    case "member.added":
-      onMemberAdded(store, payload);
-      return;
-    case "member.removed":
-      onMemberRemoved(store, payload);
-      return;
-    case "message.read":
-      onMessageRead(store, payload);
-      return;
-    case "typing.started":
-      onTyping(store, payload, "start");
-      return;
-    case "typing.stopped":
-      onTyping(store, payload, "stop");
-      return;
-    default:
-      // Unknown event — ignore (forward-compatible with new core events).
-      return;
+function isPosition(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+function isNonEmptyString(value: unknown): value is string { return isString(value) && value.length > 0; }
+function optionalString(data: Record<string, unknown>, key: string): boolean {
+  return data[key] === undefined || data[key] === null || isString(data[key]);
+}
+function validKnownData(type: ChatomEvent["type"], d: Record<string, unknown>): boolean {
+  switch (type) {
+    case "chatom.message.created": return isString(d.id) && isString(d.channel_id) && isActorRef(d.sender) && isString(d.type) && optionalString(d, "body") && optionalString(d, "client_message_id");
+    case "chatom.message.updated": return isString(d.id) && isString(d.channel_id) && isString(d.type) && optionalString(d, "body") && optionalString(d, "edited_at");
+    case "chatom.message.deleted": return isString(d.id) && isString(d.channel_id) && isString(d.scope);
+    case "chatom.reaction.added":
+    case "chatom.reaction.removed": return isString(d.message_id) && isString(d.channel_id) && isString(d.emoji) && isActorRef(d.reactor);
+    case "chatom.extension.updated": return isString(d.message_id) && isString(d.channel_id) && isString(d.instance_id) && isString(d.type) &&
+      (d.data === undefined || isRecord(d.data)) && (d.version === undefined || isPosition(d.version)) && optionalString(d, "idempotency_key") && (d.actor === undefined || isActorRef(d.actor));
+    case "chatom.member.added":
+    case "chatom.member.role_changed": return isString(d.channel_id) && isActorRef(d.member) && isString(d.role);
+    case "chatom.member.removed": return isString(d.channel_id) && isActorRef(d.member);
+    case "chatom.message.read": return isString(d.channel_id) && isActorRef(d.reader) && optionalString(d, "last_read_message_id");
+    case "chatom.viewer.read": return isString(d.channel_id) && isActorRef(d.reader) && optionalString(d, "last_read_message_id") && isPosition(d.unread_count);
+    case "chatom.typing.started": return isString(d.channel_id) && isActorRef(d.actor) && isPosition(d.ttl_seconds);
+    case "chatom.typing.stopped": return isString(d.channel_id) && isActorRef(d.actor);
+    case "chatom.presence.changed": return isActorRef(d.actor) && typeof d.online === "boolean";
+    case "chatom.channel.created":
+    case "chatom.channel.updated":
+    case "chatom.channel.archived": return isString(d.channel_id);
+    case "chatom.message.pinned":
+    case "chatom.message.unpinned": return isString(d.channel_id) && isString(d.message_id);
+    case "chatom.viewer.extension_state": return isString(d.message_id) && isString(d.instance_id) && isRecord(d.viewer_state);
   }
 }
 
@@ -152,6 +185,8 @@ function onMessageCreated(
     channel_id: p.channel_id,
     sender: p.sender,
     type: coerceMessageType(p.type),
+    ...(payload.chatomorigin === "human" || payload.chatomorigin === "agent" || payload.chatomorigin === "system" ? { chatomorigin: payload.chatomorigin } : {}),
+    ...(isString(payload.chatomactor) ? { chatomactor: payload.chatomactor } : {}),
     ...(p.body !== undefined ? { body: p.body } : {}),
     ...(p.client_message_id !== undefined
       ? { client_message_id: p.client_message_id }
@@ -160,31 +195,6 @@ function onMessageCreated(
       ? { revision: payload.revision }
       : {}),
   });
-}
-
-function unwrapEnvelope(payload: Record<string, unknown>): {
-  data: Record<string, unknown>;
-  eventId?: string;
-  resourceRevision?: number;
-  channelPosition?: number;
-} {
-  if (
-    isString(payload.type) &&
-    isRecord(payload.data) &&
-    isString(payload.id)
-  ) {
-    return {
-      data: payload.data,
-      eventId: payload.id,
-      ...(typeof payload.chatomrevision === "number"
-        ? { resourceRevision: payload.chatomrevision }
-        : {}),
-      ...(typeof payload.chatomposition === "number"
-        ? { channelPosition: payload.chatomposition }
-        : {}),
-    };
-  }
-  return { data: payload };
 }
 
 function onMessageUpdated(
@@ -256,7 +266,7 @@ function onExtensionUpdated(
     !isString(payload.message_id) ||
     !isString(payload.channel_id) ||
     !isString(payload.instance_id) ||
-    !isRecord(payload.data)
+    (payload.data !== undefined && !isRecord(payload.data))
   ) {
     return;
   }
@@ -364,7 +374,7 @@ function coerceRole(value: string): (typeof ROLES)[number] {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function isString(value: unknown): value is string {
@@ -372,5 +382,5 @@ function isString(value: unknown): value is string {
 }
 
 function isActorRef(value: unknown): value is import("./types.js").ActorRef {
-  return isRecord(value) && isString(value.type) && isString(value.id);
+  return isRecord(value) && isNonEmptyString(value.type) && isNonEmptyString(value.id);
 }

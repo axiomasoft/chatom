@@ -43,7 +43,7 @@ describe("plugin renderers", () => {
   it("rejects duplicate slugs and permits an explicit replacement", () => {
     const registry = new RendererRegistry<typeof First>();
     registry.register("acme.badge", First);
-    expect(() => registry.register("acme.badge", Second)).toThrow(
+    expect(() => { registry.register("acme.badge", Second); }).toThrow(
       new ChatomRegistryError('Renderer already registered for "acme.badge"'),
     );
     registry.register("acme.badge", Second, { replace: true });
@@ -75,7 +75,7 @@ describe("plugin renderers", () => {
     const Host = defineComponent({
       setup() {
         registerNodeRenderer("acme.badge", First);
-        expect(() => registerNodeRenderer("acme.badge", Second)).toThrow(
+        expect(() => { registerNodeRenderer("acme.badge", Second); }).toThrow(
           ChatomRegistryError,
         );
         registerNodeRenderer("acme.badge", Second, { replace: true });

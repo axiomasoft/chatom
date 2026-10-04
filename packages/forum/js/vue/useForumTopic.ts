@@ -49,19 +49,19 @@ export interface UseForumTopic {
   /** The error from the most recent operation, if any. */
   error: Readonly<Ref<unknown>>;
   /** Reload the topic + first post page, discarding accumulated posts + cursor. */
-  reload(): Promise<void>;
+  reload: () => Promise<void>;
   /** Append the next post page via the cursor. Resolves `false` at the end. */
-  loadMore(): Promise<boolean>;
+  loadMore: () => Promise<boolean>;
   /**
    * Post a reply to the topic's channel (a core message send with the forum
    * space). Accepts a plain string (→ `{ body }`) or a full {@link ForumReplyInput}.
    * Appends the created post and returns it.
    */
-  reply(input: string | ForumReplyInput): Promise<ForumPost>;
+  reply: (input: string | ForumReplyInput) => Promise<ForumPost>;
   /** Patch a post's `extra.vote` + `viewer_state.vote` in place (vote reconcile). */
-  applyVoteProjection(messageId: string, projection: ForumVoteProjection): void;
+  applyVoteProjection: (messageId: string, projection: ForumVoteProjection) => void;
   /** Mark a single post accepted (and clear it from every other post). */
-  markAccepted(messageId: string): void;
+  markAccepted: (messageId: string) => void;
 }
 
 export function useForumTopic(
@@ -185,7 +185,7 @@ export function createForumTopic(
     posts: readonly(posts) as Readonly<Ref<readonly ForumPost[]>>,
     loading: readonly(loading),
     hasMore: readonly(hasMore),
-    error: readonly(error) as Readonly<Ref<unknown>>,
+    error: readonly(error),
     reload,
     loadMore,
     reply,
@@ -214,7 +214,8 @@ function mergeVote(
     // A cleared vote drops the sparse viewer `vote` block entirely. `next` already
     // spread `post`, so an absent viewer_state stays absent — only strip `vote`.
     if (post.viewer_state != null) {
-      const { vote, ...restVs } = post.viewer_state;
+      const restVs = { ...post.viewer_state };
+      Reflect.deleteProperty(restVs, "vote");
       next.viewer_state = restVs;
     }
     return next;

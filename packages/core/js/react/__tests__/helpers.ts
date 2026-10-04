@@ -6,6 +6,7 @@
 
 import {
   ChatomChat,
+  type Channel,
   ChatomClient,
   FakeTransport,
   type FetchLike,
@@ -36,16 +37,17 @@ export function makeFetch(responses: QueuedResponse[]): FakeFetch {
   const calls: CapturedRequest[] = [];
   let index = 0;
 
-  const fetch: FetchLike = async (url, init) => {
+  const fetch: FetchLike =  (url, init) => {
+
     calls.push({ url, method: init?.method ?? "GET" });
     const queued = responses[index] ?? {};
     index += 1;
     const status = queued.status ?? 200;
     const text = queued.json !== undefined ? JSON.stringify(queued.json) : "";
-    return new Response(text === "" ? null : text, {
+    return Promise.resolve(new Response(text === "" ? null : text, {
       status,
       headers: { "Content-Type": "application/json" },
-    });
+    }));
   };
 
   return { fetch, calls };
@@ -123,7 +125,7 @@ export function recovery(
     channel: {
       ...channelRecord(channelId),
       revision: 1,
-    } as RecoverySnapshot["channel"],
+    },
     members: [],
     removed_members: [],
     messages: messages.map((message, index) => ({
@@ -136,7 +138,7 @@ export function recovery(
       type: message.type,
       status: message.status,
       position: messages.length - index,
-      revision: message.revision ?? 1,
+      revision: message.revision,
       visible: true,
       deleted: false,
       body: message.body,
@@ -160,7 +162,7 @@ export function recovery(
 }
 
 /** A channel page wrapper (for `channels.watch`). */
-export function channelPage(channels: Array<Record<string, unknown>>) {
+export function channelPage(channels: Channel[]) {
   return {
     data: channels,
     links: { first: null, last: null, prev: null, next: null },
@@ -172,8 +174,9 @@ export function channelPage(channels: Array<Record<string, unknown>>) {
 export function channelRecord(
   id: string,
   name: string | null = null,
-): Record<string, unknown> {
+): Channel {
   return {
+    revision: 1,
     locked_at: null,
     title: null,
 

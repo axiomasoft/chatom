@@ -20,7 +20,7 @@ export interface UseForumTaxonomy {
   /** The error from the most recent fetch, if any. */
   error: Readonly<Ref<unknown>>;
   /** Re-fetch both categories and tags. */
-  reload(): Promise<void>;
+  reload: () => Promise<void>;
 }
 
 export function useForumTaxonomy(): UseForumTaxonomy {
@@ -58,9 +58,9 @@ export function createForumTaxonomy(client: ForumClient): UseForumTaxonomy {
 
   return {
     categories: readonly(categories) as Readonly<Ref<readonly ForumCategory[]>>,
-    tags: readonly(tags) as Readonly<Ref<readonly ForumTag[]>>,
+    tags: readonly(tags),
     loading: readonly(loading),
-    error: readonly(error) as Readonly<Ref<unknown>>,
+    error: readonly(error),
     reload,
   };
 }

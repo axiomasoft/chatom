@@ -1,3 +1,4 @@
+import { eventEnvelope } from "../../../../core/js/core/__tests__/eventEnvelope.js";
 /**
  * Slice 7c tests — `@axiomasoft/chatom-poll/vue` `PollRenderer`.
  *
@@ -43,7 +44,7 @@ const INSTANCE = "poll-1";
 
 /** A poll config snapshot (node `data`). */
 function pollConfig(
-  options: Array<{ id: string; label: string }>,
+  options: { id: string; label: string }[],
   allowMultiselect = false,
   question = "Lunch on Friday?",
 ): Record<string, unknown> {
@@ -68,7 +69,7 @@ function pollDoc(config: Record<string, unknown>): MessageDocument {
           data: config,
           fallbackText: "📊 Poll",
         },
-      } as never,
+      },
     ],
   };
 }
@@ -222,9 +223,9 @@ describe("PollRenderer (chatom.poll) — voting", () => {
     await flushAll();
     const post = calls.find((c) => c.method === "POST");
     expect(post).toBeDefined();
-    expect(post!.url).toContain(`/nodes/${INSTANCE}/actions`);
-    expect(post!.body.action_id).toBe("vote");
-    expect(post!.body.value).toBe("pizza");
+    expect(required(post).url).toContain(`/nodes/${INSTANCE}/actions`);
+    expect(required(post).body.action_id).toBe("vote");
+    expect(required(post).body.value).toBe("pizza");
   });
 
   it("highlights the actor's own `voted` after the REST response", async () => {
@@ -283,7 +284,7 @@ describe("PollRenderer (chatom.poll) — voting", () => {
     chat.ensureChannelSubscription(CHANNEL);
 
     // A foreign actor votes sushi → the aggregate moves to sushi 2, total 3.
-    transport.emit(channelName(CHANNEL), "extension.updated", {
+    transport.emit(channelName(CHANNEL), "extension.updated", eventEnvelope("extension.updated", {
       channel_position: 1,
       message_id: MESSAGE,
       channel_id: CHANNEL,
@@ -293,7 +294,7 @@ describe("PollRenderer (chatom.poll) — voting", () => {
       data: { tallies: { pizza: 1, sushi: 2 }, totalVotes: 3 },
       actor: { type: "user", id: "u-anna" },
       idempotency_key: "foreign-1",
-    });
+    }));
     await nextTick();
 
     expect(wrapper.find('[data-testid="poll-total"]').text()).toBe("3 votes");
@@ -365,7 +366,7 @@ describe("PollRenderer (chatom.poll) — voting", () => {
     expect(a().attributes("aria-checked")).toBe("true");
     expect(b().attributes("aria-checked")).toBe("true");
     // The second vote sent the full id array.
-    expect(calls.filter((c) => c.method === "POST")[1]!.body.value).toEqual([
+    expect(required(calls.filter((c) => c.method === "POST")[1]).body.value).toEqual([
       "a",
       "b",
     ]);
@@ -376,7 +377,7 @@ describe("PollRenderer (chatom.poll) — voting", () => {
     await nextTick();
     expect(a().attributes("aria-checked")).toBe("false");
     expect(b().attributes("aria-checked")).toBe("true");
-    expect(calls.filter((c) => c.method === "POST")[2]!.body.value).toEqual([
+    expect(required(calls.filter((c) => c.method === "POST")[2]).body.value).toEqual([
       "b",
     ]);
   });
@@ -419,7 +420,7 @@ describe("PollRenderer (chatom.poll) — graceful degradation", () => {
   it("tolerates a non-object tallies aggregate (treats it as empty)", () => {
     const config = pollConfig([{ id: "x", label: "X" }]);
     const { chat } = makeChat(makeFetch([]).fetch, { userId: "u-me" });
-    seed(chat, { tallies: "broken" as unknown as Record<string, number> });
+    seed(chat, { tallies: "broken" });
     let wrapper!: ReturnType<typeof mount>;
     expect(() => {
       wrapper = mountPoll(chat, pollDoc(config));
@@ -436,4 +437,10 @@ describe("PollRenderer (chatom.poll) — graceful degradation", () => {
 /** Flush microtasks + the macrotask the fake fetch resolves on. */
 function flushAll(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
 }

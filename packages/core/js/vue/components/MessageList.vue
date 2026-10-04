@@ -34,12 +34,8 @@ const props = defineProps<{
   resolveMention?: MentionResolver | undefined;
 }>();
 
-const emit = defineEmits<{
-  /** Re-emitted from a message row when its failed-retry is invoked. */
-  (event: "retry", localId: string): void;
-  /** Re-emitted from a row when a mention chip is clicked. */
-  (event: "mention-click", userId: string): void;
-}>();
+const emit = defineEmits</** Re-emitted from a message row when its failed-retry is invoked. */
+(event: "retry" | "mention-click", localId: string) => void>();
 
 // The message row is a registry override point (`Message`).
 const registry = useComponents();
@@ -76,7 +72,7 @@ function dayKey(iso: string | null): string {
     return "";
   }
   const d = new Date(ms);
-  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  return `${String(d.getFullYear())}-${String(d.getMonth())}-${String(d.getDate())}`;
 }
 
 /** A friendly day label (Today / Yesterday / locale date). */
@@ -114,7 +110,7 @@ const rows = computed<Row[]>(() => {
       out.push({
         kind: "divider",
         key: `divider-${day}`,
-        label: dayLabel(message.created_at as string),
+        label: dayLabel(required(message.created_at)),
       });
       prevSender = null;
     }
@@ -143,27 +139,56 @@ watch(
     }
   },
 );
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
+}
 </script>
 
 <template>
-  <div ref="scroller" class="chatom-message-list" data-testid="message-list">
-    <div v-if="hasMore" class="chatom-message-list__load-more">
-      <slot name="load-more" :load-more="loadMore" :loading="loading">
-        <button type="button" :disabled="loading" @click="loadMore">
+  <div
+    ref="scroller"
+    class="chatom-message-list"
+    data-testid="message-list"
+  >
+    <div
+      v-if="hasMore"
+      class="chatom-message-list__load-more"
+    >
+      <slot
+        name="load-more"
+        :load-more="loadMore"
+        :loading="loading"
+      >
+        <button
+          type="button"
+          :disabled="loading"
+          @click="loadMore"
+        >
           Load older messages
         </button>
       </slot>
     </div>
 
-    <slot v-if="isEmpty" name="empty">
-      <div class="chatom-message-list__empty">No messages yet.</div>
+    <slot
+      v-if="isEmpty"
+      name="empty"
+    >
+      <div class="chatom-message-list__empty">
+        No messages yet.
+      </div>
     </slot>
 
     <template
       v-for="row in rows"
       :key="row.kind === 'divider' ? row.key : row.message.id"
     >
-      <div v-if="row.kind === 'divider'" class="chatom-date-divider">
+      <div
+        v-if="row.kind === 'divider'"
+        class="chatom-date-divider"
+      >
         {{ row.label }}
       </div>
       <slot

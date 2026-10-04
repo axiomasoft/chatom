@@ -54,6 +54,12 @@ const hasMarks = computed(
 </script>
 
 <template>
-  <span v-if="hasMarks" class="chatom-text" :class="classes">{{ text }}</span>
-  <template v-else>{{ text }}</template>
+  <span
+    v-if="hasMarks"
+    class="chatom-text"
+    :class="classes"
+  >{{ text }}</span>
+  <template v-else>
+    {{ text }}
+  </template>
 </template>

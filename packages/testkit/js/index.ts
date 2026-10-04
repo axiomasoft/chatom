@@ -37,12 +37,12 @@ export function nodeVersionMatches(
     const version = php.get(node.slug);
     if (node.version !== version)
       mismatches.push(
-        `${node.slug}: js ${node.version} ≠ php ${version ?? "missing"}`,
+        `${node.slug}: js ${String(node.version)} ≠ php ${String(version ?? "missing")}`,
       );
   }
   for (const [slug, version] of php) {
     if (!seen.has(slug))
-      mismatches.push(`${slug}: js missing ≠ php ${version}`);
+      mismatches.push(`${slug}: js missing ≠ php ${String(version)}`);
   }
   return mismatches;
 }
@@ -96,12 +96,12 @@ export async function renderNode(
     : new ChatomChat({
         client: new ChatomClient({
           baseUrl: "https://contract.test/api/v1/chatom",
-          fetch: async () => {
+          fetch:  () => {
             throw new Error("renderNode: inject options.chat to test actions");
           },
         }),
       });
-  const chat = options.chat ?? ownedChat!;
+  const chat = options.chat ?? required(ownedChat);
   const document: MessageDocument = {
     schemaVersion: 1,
     type: "doc",
@@ -201,4 +201,10 @@ export async function renderNode(
       ownedChat?.disconnect();
     },
   };
+}
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
 }

@@ -49,9 +49,9 @@ export interface UseForumTopics {
   /** The error from the most recent load, if any. */
   error: Readonly<Ref<unknown>>;
   /** Reload from the first page, discarding the accumulated list + cursor. */
-  reload(): Promise<void>;
+  reload: () => Promise<void>;
   /** Append the next page via the cursor. Resolves `false` at the end. */
-  loadMore(): Promise<boolean>;
+  loadMore: () => Promise<boolean>;
 }
 
 export function useForumTopics(
@@ -139,7 +139,7 @@ export function createForumTopics(
     topics: readonly(topics) as Readonly<Ref<readonly ForumTopic[]>>,
     loading: readonly(loading),
     hasMore: readonly(hasMore),
-    error: readonly(error) as Readonly<Ref<unknown>>,
+    error: readonly(error),
     reload,
     loadMore,
   };

@@ -44,5 +44,8 @@ const safeHref = computed<string | null>(() => {
     target="_blank"
     rel="noopener noreferrer"
   ><slot /></a>
-  <span v-else class="chatom-link chatom-link--unsafe"><slot /></span>
+  <span
+    v-else
+    class="chatom-link chatom-link--unsafe"
+  ><slot /></span>
 </template>

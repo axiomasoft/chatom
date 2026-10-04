@@ -94,7 +94,7 @@ describe("ForumTopicList", () => {
     await nextTick();
 
     const topicCalls = calls.filter((c) => c.url.includes("/forum/topics"));
-    expect(new URL(topicCalls.at(-1)!.url).searchParams.get("sort")).toBe(
+    expect(new URL(required(topicCalls.at(-1)).url).searchParams.get("sort")).toBe(
       "top",
     );
     expect(
@@ -163,7 +163,7 @@ function pollDoc(): MessageDocument {
           },
           fallbackText: "Poll",
         },
-      } as never,
+      },
     ],
   };
 }
@@ -190,8 +190,8 @@ describe("ForumTopicView", () => {
     // The poll renderer needs @axiomasoft/chatom/vue's ChatProvider + provideExtensions.
     const chatStub = {
       channel: () => ({
-        messages: { get: () => [], subscribe: () => () => {} },
-        cursor: { get: () => ({ hasMore: false }), subscribe: () => () => {} },
+        messages: { get: () => [], subscribe: () => () => { /* No operation is required for this lifecycle callback. */ } },
+        cursor: { get: () => ({ hasMore: false }), subscribe: () => () => { /* No operation is required for this lifecycle callback. */ } },
       }),
     } as never;
 
@@ -319,11 +319,17 @@ describe("ForumTopicComposer", () => {
     await nextTick();
 
     const create = calls.find((c) => c.method === "POST");
-    expect(create!.body.title).toBe("A title");
-    expect(create!.body.body).toBe("A body");
+    expect(required(create).body.title).toBe("A title");
+    expect(required(create).body.body).toBe("A body");
 
     // The composer emitted the created slug (bubbled to the ForumProvider host).
     // We assert via the captured request; the emit is exercised without a listener.
-    expect(create!.url).toContain("/forum/topics");
+    expect(required(create).url).toContain("/forum/topics");
   });
 });
+
+/** Narrow an expected value and fail at the owning boundary if absent. */
+function required<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined) throw new Error("Expected a present value.");
+  return value;
+}

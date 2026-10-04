@@ -23,7 +23,10 @@ const dataTheme = computed(() => props.theme);
 </script>
 
 <template>
-  <div class="chatom" :data-chatom-theme="dataTheme">
+  <div
+    class="chatom"
+    :data-chatom-theme="dataTheme"
+  >
     <slot />
   </div>
 </template>

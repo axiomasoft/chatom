@@ -44,7 +44,7 @@ const SAFE_PROTOCOL = /^(https?:|mailto:)/i;
 
 /** The effective payload: resolved state when present, else the node snapshot. */
 const payload = computed<Record<string, unknown>>(
-  () => props.state ?? props.node.attrs?.data ?? {},
+  () => props.state ?? props.node.attrs.data,
 );
 
 /** A protocol-allowlisted, trimmed url, or `null` when unsafe/absent. */
@@ -92,7 +92,7 @@ const alt = computed<string>(() => {
 
 /** The node's fallbackText, shown when the image cannot be resolved. */
 const fallbackText = computed<string | null>(() => {
-  const text = props.node.attrs?.fallbackText;
+  const text = props.node.attrs.fallbackText;
   return typeof text === "string" && text.length > 0 ? text : null;
 });
 </script>
@@ -107,7 +107,12 @@ const fallbackText = computed<string | null>(() => {
     target="_blank"
     rel="noopener noreferrer"
   >
-    <img class="chatom-image__img" :src="src" :alt="alt" loading="lazy" />
+    <img
+      class="chatom-image__img"
+      :src="src"
+      :alt="alt"
+      loading="lazy"
+    >
   </a>
 
   <!-- No resolvable image → degrade to fallbackText / neutral marker, never blank. -->
@@ -115,8 +120,7 @@ const fallbackText = computed<string | null>(() => {
     v-else
     class="chatom-extension chatom-image chatom-image--missing"
     :data-ext="node.attrs?.ext"
-    >{{ fallbackText ?? "[image]" }}</span
-  >
+  >{{ fallbackText ?? "[image]" }}</span>
 </template>
 
 <style src="../style.css"></style>

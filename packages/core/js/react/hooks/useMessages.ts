@@ -28,7 +28,7 @@ export interface UseMessages {
   /** The error from the most recent load, if any. */
   error: unknown;
   /** Load the next older page via the cursor. Resolves `false` at the end. */
-  loadMore(): Promise<boolean>;
+  loadMore: () => Promise<boolean>;
 }
 
 export function useMessages(channelId: ChannelId): UseMessages {
@@ -52,11 +52,15 @@ export function useMessages(channelId: ChannelId): UseMessages {
     let release: Unsubscribe | null = null;
     let cancelled = false;
 
-    setLoading(true);
-    setError(null);
-    handle
-      .watch()
-      .then(({ unsubscribe }) => {
+    void Promise.resolve().then(() => {
+      if (cancelled) return;
+      setLoading(true);
+      setError(null);
+      return handle.watch();
+    })
+      .then((result) => {
+        if (!result) return;
+        const { unsubscribe } = result;
         if (cancelled) {
           unsubscribe();
           return;

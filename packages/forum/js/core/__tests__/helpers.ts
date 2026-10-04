@@ -33,7 +33,8 @@ export function makeFetch(responses: QueuedResponse[]): FakeFetch {
   const calls: CapturedRequest[] = [];
   let index = 0;
 
-  const fetch: FetchLike = async (url, init) => {
+  const fetch: FetchLike =  (url, init) => {
+
     const headers = normalizeHeaders(init?.headers);
     calls.push({
       url,
@@ -50,10 +51,10 @@ export function makeFetch(responses: QueuedResponse[]): FakeFetch {
       queued.text ??
       (queued.json !== undefined ? JSON.stringify(queued.json) : "");
 
-    return new Response(text === "" ? null : text, {
+    return Promise.resolve(new Response(text === "" ? null : text, {
       status,
       headers: queued.headers ?? { "Content-Type": "application/json" },
-    });
+    }));
   };
 
   return {
@@ -81,7 +82,7 @@ function normalizeHeaders(
   if (Array.isArray(headers)) {
     return Object.fromEntries(headers);
   }
-  return { ...(headers as Record<string, string>) };
+  return { ...(headers) };
 }
 
 function decodeBody(body: BodyInit | null | undefined): unknown {
