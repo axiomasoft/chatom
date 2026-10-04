@@ -75,6 +75,12 @@ function lifecycleStaticProperties(string $root): array
                     continue;
                 }
                 foreach ($property->props as $prop) {
+                    // P10.3's test-only recorder holds definitions and successful operation ids,
+                    // resets at each scenario, and never captures a request or runtime service.
+                    if (substr($file->getPathname(), strlen($root) + 1) === 'packages/testkit/src/OpenApiResponse.php'
+                        && in_array($prop->name->toString(), ['operations', 'covered'], true)) {
+                        continue;
+                    }
                     $violations[] = substr($file->getPathname(), strlen($root) + 1).':'.$property->getStartLine().' static $'.$prop->name->toString();
                 }
             }

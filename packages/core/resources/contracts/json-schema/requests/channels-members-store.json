@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chatom:schema:core:json-schema/requests/channels-members-store",
+  "type": "object",
+  "required": [
+    "user_id"
+  ],
+  "properties": {
+    "user_id": {
+      "type": "string"
+    },
+    "role": {
+      "enum": [
+        "owner",
+        "moderator",
+        "member",
+        "guest"
+      ],
+      "type": "string"
+    }
+  }
+}

@@ -5,7 +5,10 @@
             "id": "<id:2>",
             "message_id": "<id:3>",
             "pinned_at": "<ts>",
-            "pinned_by": "<id:4>"
+            "pinned_by": {
+                "id": "<id:4>",
+                "type": "user"
+            }
         }
     },
     "headers": {

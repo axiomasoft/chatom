@@ -1,10 +1,14 @@
 {
     "body": {
-        "error": "action_not_allowed",
-        "message": "This action is unauthorized."
+        "code": "action_not_allowed",
+        "detail": "This action is unauthorized.",
+        "instance": "/api/v1/chatom/forum/topics/golden-topic/read",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "urn:chatom:problem:action_not_allowed"
     },
     "headers": {
-        "content-type": "application/json"
+        "content-type": "application/problem+json"
     },
     "request": {
         "body": {

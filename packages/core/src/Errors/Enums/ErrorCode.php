@@ -10,6 +10,11 @@ use Chatom\Attributes\Api;
 #[Api(since: '1.0')]
 enum ErrorCode: string
 {
+    case RequestFailed = 'request_failed';
+    case RequestTooLarge = 'request_too_large';
+    case ServiceUnavailable = 'service_unavailable';
+    case NotFound = 'not_found';
+    case MethodNotAllowed = 'method_not_allowed';
     case ActorNotFound = 'actor_not_found';
     case InvalidCommand = 'invalid_command';
     case UnknownActorType = 'unknown_actor_type';
@@ -62,6 +67,8 @@ enum ErrorCode: string
     public function category(): ErrorCategory
     {
         return match ($this) {
+            self::MethodNotAllowed => ErrorCategory::MethodNotAllowed,
+            self::NotFound,
             self::ChannelNotFound,
             self::MessageNotFound,
             self::ExtensionInstanceNotFound,
@@ -83,6 +90,8 @@ enum ErrorCode: string
             self::SpaceDefinitionDrift,
             self::Frozen => ErrorCategory::Conflict,
             self::RateLimitExceeded => ErrorCategory::RateLimited,
+            self::RequestTooLarge => ErrorCategory::TooLarge,
+            self::ServiceUnavailable,
             self::StorageDriverUnavailable => ErrorCategory::Unavailable,
             self::FeatureUnavailable => ErrorCategory::NotImplemented,
             self::InvalidExtensionDefinition,
@@ -91,6 +100,7 @@ enum ErrorCode: string
             self::InvalidPluginGraph,
             self::PipelineViolation,
             self::InternalError => ErrorCategory::Internal,
+            self::RequestFailed,
             self::InvalidCommand,
             self::UnknownActorType,
             self::UnknownEvent,

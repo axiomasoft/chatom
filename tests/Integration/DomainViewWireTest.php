@@ -163,7 +163,7 @@ it('distinguishes reaction rows from aggregates and preserves the event identity
     $reaction = Reaction::query()->firstOrFail();
     $view = app(ReactionEntryViewMapper::class)->map($reaction);
     $wire = ReactionResource::make($view)->response()->getData(true)['data'];
-    expect(array_keys($wire))->toBe(['id', 'message_id', 'user_id', 'emoji', 'created_at'])
+    expect(array_keys($wire))->toBe(['id', 'message_id', 'reactor', 'emoji', 'created_at'])
         ->and($wire['id'])->toBe((string) $reaction->getKey())
         ->and($wire['message_id'])->toBe($id->value);
     Event::assertDispatched(ReactionAdded::class, fn (ReactionAdded $event): bool => $event->reactionId === $wire['id']

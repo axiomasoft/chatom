@@ -377,7 +377,7 @@ it('422s a below-threshold member over the cap and persists nothing', function (
     // Three of the capped node kind, over the cap of 2 -> rejected.
     postGateReply($channelId, 'd5aedf56-0b92-8e28-9dc4-a76d8765bc4e', content: $docFn(3))
         ->assertStatus(422)
-        ->assertJson(['error' => 'message_rejected']);
+        ->assertJson(['code' => 'message_rejected']);
 
     // NOTHING persisted — the reject rolls the send's transaction back whole.
     expect(ForumMessage::query()->count())->toBe($before);

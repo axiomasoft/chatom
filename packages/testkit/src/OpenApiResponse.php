@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Testkit;
+
+use Composer\InstalledVersions;
+use Illuminate\Testing\TestResponse;
+use RuntimeException;
+use stdClass;
+use Symfony\Component\HttpFoundation\Response;
+
+/** Validates actual HTTP responses and records successful operation coverage. */
+final class OpenApiResponse
+{
+    /** @var array<string, array{operation: stdClass, document: stdClass}>|null */
+    private static ?array $operations = null;
+
+    /** @var array<string, true> */
+    private static array $covered = [];
+
+    /** Select a generated aggregate; by default use installed package documents. */
+    public static function useDocument(string $path): void
+    {
+        self::$operations = [];
+        self::addDocument($path);
+        self::resetCoverage();
+    }
+
+    public static function resetCoverage(): void
+    {
+        self::$covered = [];
+    }
+
+    /** @return list<string> */
+    public static function operationIds(): array
+    {
+        self::load();
+
+        return array_keys(self::$operations ?? []);
+    }
+
+    /** @param TestResponse<Response> $response */
+    public static function assert(TestResponse $response, string $operationId): void
+    {
+        self::load();
+        $entry = self::$operations[$operationId] ?? throw new RuntimeException('Undocumented operation: '.$operationId);
+        $status = $response->getStatusCode();
+        $definition = $entry['operation']->responses->{(string) $status} ?? throw new RuntimeException("{$operationId}: undocumented status {$status}");
+        $definition = self::resolve($definition, $entry['document']);
+        $label = $operationId.' '.$status;
+
+        if (! isset($definition->content)) {
+            if (! in_array($status, [204, 304], true) || $response->getContent() !== '') {
+                throw new RuntimeException($label.': missing response schema or unexpected body');
+            }
+        } else {
+            $mediaType = strtolower(trim(explode(';', (string) $response->headers->get('Content-Type'), 2)[0]));
+            $schema = $definition->content->{$mediaType}->schema ?? throw new RuntimeException($label.': undocumented content type '.$mediaType);
+            $payload = json_decode((string) $response->getContent(), false, flags: JSON_THROW_ON_ERROR);
+
+            if ($mediaType === 'application/problem+json' && (! $payload instanceof stdClass || ($payload->status ?? null) !== $status)) {
+                throw new RuntimeException($label.': problem status differs from HTTP status');
+            }
+            ContractSchema::assertDefinition($schema, $payload, $label, $entry['document']);
+        }
+
+        if ($status >= 200 && $status < 300) {
+            self::$covered[$operationId] = true;
+        }
+    }
+
+    /** @param list<string>|null $required */
+    public static function assertCoverage(?array $required = null): void
+    {
+        $missing = array_diff($required ?? self::operationIds(), array_keys(self::$covered));
+
+        if ($missing !== []) {
+            throw new RuntimeException('Uncovered successful operations: '.implode(', ', $missing));
+        }
+    }
+
+    private static function load(): void
+    {
+        if (self::$operations !== null) {
+            return;
+        }
+        self::$operations = [];
+        foreach (InstalledVersions::getInstalledPackages() as $package) {
+            $root = InstalledVersions::getInstallPath($package);
+            $path = $root.'/resources/contracts/openapi.json';
+
+            if ($root !== null && is_file($path)) {
+                self::addDocument($path);
+            }
+        }
+    }
+
+    private static function addDocument(string $path): void
+    {
+        $document = json_decode((string) file_get_contents($path), false, flags: JSON_THROW_ON_ERROR);
+        foreach ($document->paths as $methods) {
+            foreach ($methods as $operation) {
+                if ($operation instanceof stdClass && isset($operation->operationId)) {
+                    $id = $operation->operationId;
+
+                    if (isset(self::$operations[$id])) {
+                        throw new RuntimeException('Duplicate operationId: '.$id);
+                    }
+                    self::$operations[$id] = ['operation' => $operation, 'document' => $document];
+                }
+            }
+        }
+    }
+
+    private static function resolve(stdClass $value, stdClass $document): stdClass
+    {
+        $visited = [];
+        while (isset($value->{'$ref'}) && str_starts_with($value->{'$ref'}, '#/')) {
+            $reference = $value->{'$ref'};
+
+            if (isset($visited[$reference])) {
+                throw new RuntimeException('Circular response reference: '.$reference);
+            }
+            $visited[$reference] = true;
+            $value = $document;
+            foreach (explode('/', substr($reference, 2)) as $part) {
+                $key = str_replace(['~1', '~0'], ['/', '~'], $part);
+                $value = $value->{$key} ?? throw new RuntimeException('Unresolved response reference: '.$reference);
+            }
+        }
+
+        return $value;
+    }
+}

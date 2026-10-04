@@ -13,6 +13,7 @@ use Chatom\Attributes\Api;
 #[Api(since: '1.0')]
 enum ErrorCategory: string
 {
+    case MethodNotAllowed = 'method_not_allowed';
     case Invalid = 'invalid';
     case Unauthenticated = 'unauthenticated';
     case Forbidden = 'forbidden';

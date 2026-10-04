@@ -1,9 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://chatom.dev/contracts/channel.json",
+  "$id": "urn:chatom:schema:core:json-schema/channel",
   "title": "Channel",
   "type": "object",
-  "additionalProperties": false,
   "required": [
     "id",
     "type",

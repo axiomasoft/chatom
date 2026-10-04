@@ -198,7 +198,7 @@ it('stamps the accepted-answer pointer, timestamp and accepter on a valid post',
 
     // The response resource carries the single pointer, who accepted and when.
     $response->assertJsonPath('data.accepted_message_id', $reply)
-        ->assertJsonPath('data.accepted_by_member_id', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+        ->assertJsonPath('data.accepted_by.id', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
     expect($response->json('data.accepted_at'))->not->toBeNull();
 
     // ...and the reloaded topic row matches.
@@ -222,7 +222,7 @@ it('lets a seated member (holding the AcceptAnswer grant) accept an answer', fun
     acceptAnswer($slug, $reply, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk()
         ->assertJsonPath('data.accepted_message_id', $reply)
-        ->assertJsonPath('data.accepted_by_member_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+        ->assertJsonPath('data.accepted_by.id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 });
 
 // ===========================================================================
@@ -280,7 +280,7 @@ it('422s accepting a message that belongs to another topics channel', function (
 
     acceptAnswer($slugA, $foreign, '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['message_id']);
+        ->assertJsonFragment(['pointer' => '#/message_id']);
 
     // Topic A's pointer stays clear — the foreign message never got stamped.
     $topicA = ForumTopic::query()->where('slug', $slugA)->firstOrFail();

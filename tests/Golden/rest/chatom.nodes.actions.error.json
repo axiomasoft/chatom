@@ -1,10 +1,14 @@
 {
     "body": {
-        "error": "action_not_allowed",
-        "message": "Actor [<id:1>] may not interact with nodes in channel [<id:2>]."
+        "code": "action_not_allowed",
+        "detail": "Actor [<id:1>] may not interact with nodes in channel [<id:2>].",
+        "instance": "/api/v1/chatom/messages/<id:3>/nodes/poll-1/actions",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "urn:chatom:problem:action_not_allowed"
     },
     "headers": {
-        "content-type": "application/json"
+        "content-type": "application/problem+json"
     },
     "request": {
         "body": {

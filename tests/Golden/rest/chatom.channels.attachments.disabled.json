@@ -1,7 +1,11 @@
 {
     "body": {
-        "error": "attachments.disabled",
-        "message": "Attachments are disabled for this space."
+        "code": "attachments.disabled",
+        "detail": "Attachments are disabled for this space.",
+        "instance": "/p04-attachment-error",
+        "status": 422,
+        "title": "Unprocessable Content",
+        "type": "urn:chatom:problem:attachments.disabled"
     },
     "status": 422
 }

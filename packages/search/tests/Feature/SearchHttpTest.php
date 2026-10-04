@@ -161,7 +161,7 @@ it('returns only the matching messages as a MessageResource collection', functio
     );
 
     $response->assertOk()
-        ->assertJsonStructure(['data' => [['id', 'channel_id', 'sender_id', 'type', 'status', 'body']]]);
+        ->assertJsonStructure(['data' => [['id', 'channel_id', 'sender', 'type', 'status', 'body']]]);
 
     $ids = collect($response->json('data'))->pluck('id')->all();
 
@@ -258,7 +258,7 @@ it('403s not_a_member searching a channel the actor is not in', function (): voi
         searchUrl('channels.search', ['channel' => $channel->getKey()]).'?q=secret',
         searchHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
     )->assertStatus(403)
-        ->assertJson(['error' => 'not_a_member']);
+        ->assertJson(['code' => 'not_a_member']);
 });
 
 it('404s channel_not_found searching an unknown channel', function (): void {
@@ -266,7 +266,7 @@ it('404s channel_not_found searching an unknown channel', function (): void {
         searchUrl('channels.search', ['channel' => 'b6957d04-6266-83da-3854-974e02e35fdd']).'?q=anything',
         searchHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(404)
-        ->assertJson(['error' => 'channel_not_found']);
+        ->assertJson(['code' => 'channel_not_found']);
 });
 
 it('401s search when no actor can be resolved', function (): void {
@@ -274,7 +274,7 @@ it('401s search when no actor can be resolved', function (): void {
 
     $this->getJson(searchUrl('channels.search', ['channel' => $channel->getKey()]).'?q=anything')
         ->assertStatus(401)
-        ->assertJson(['error' => 'unauthenticated']);
+        ->assertJson(['code' => 'unauthenticated']);
 });
 
 // ===========================================================================

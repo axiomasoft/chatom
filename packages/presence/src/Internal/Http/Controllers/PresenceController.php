@@ -59,7 +59,7 @@ final class PresenceController extends HttpController
         return new JsonResponse([
             'channel_id' => (string) $model->getKey(),
             'online' => array_map(
-                static fn ($actor): string => $actor->id,
+                static fn ($actor): array => ['type' => $actor->type, 'id' => $actor->id],
                 $this->realtime->online(new OnlineIn(
                     ChannelId::from($model->getKey()),
                     $space === null ? null : SpaceId::from($space),

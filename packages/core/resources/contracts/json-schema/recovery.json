@@ -1,27 +1,197 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://chatom.dev/contracts/recovery.json",
+  "$id": "urn:chatom:schema:core:json-schema/recovery",
   "title": "Channel recovery snapshot",
   "type": "object",
-  "required": ["disposition", "reason", "schema", "checkpoint_verdict", "checkpoint", "replacement", "history_continuation", "history_cursor", "viewer", "channel", "members", "removed_member_ids", "messages", "reactions", "pins", "nodes", "high_position", "core_only"],
+  "required": [
+    "disposition",
+    "reason",
+    "schema",
+    "checkpoint_verdict",
+    "checkpoint",
+    "replacement",
+    "history_continuation",
+    "history_cursor",
+    "viewer",
+    "channel",
+    "members",
+    "removed_members",
+    "messages",
+    "reactions",
+    "pins",
+    "nodes",
+    "high_position",
+    "core_only"
+  ],
   "properties": {
-    "disposition": { "enum": ["replace", "clear"] },
-    "reason": { "type": ["string", "null"] },
-    "schema": { "const": 1 },
-    "checkpoint_verdict": { "type": "string" },
-    "checkpoint": { "type": "string", "minLength": 1 },
-    "replacement": { "type": "array", "items": { "type": "string" } },
-    "history_continuation": { "type": ["string", "null"] },
-    "history_cursor": { "type": ["string", "null"] },
-    "viewer": { "type": "object", "required": ["last_read_position"], "properties": { "last_read_position": { "type": ["integer", "null"] } } },
-    "channel": { "type": ["object", "null"], "properties": { "id": { "type": "string" }, "revision": { "type": "integer" } } },
-    "members": { "type": "array", "items": { "type": "object" } },
-    "removed_member_ids": { "type": "array", "items": { "type": "string" } },
-    "messages": { "type": "array", "items": { "type": "object", "required": ["id", "position", "revision", "visible", "deleted", "body", "content"], "properties": { "id": { "type": "string" }, "position": { "type": "integer" }, "revision": { "type": "integer" }, "visible": { "type": "boolean" }, "deleted": { "type": "boolean" }, "body": { "type": ["string", "null"] }, "content": { "type": ["object", "null"] } } } },
-    "reactions": { "type": "array", "items": { "type": "object" } },
-    "pins": { "type": "array", "items": { "type": "object" } },
-    "nodes": { "type": "array", "items": { "type": "object" } },
-    "high_position": { "type": "integer", "minimum": 0 },
-    "core_only": { "type": "boolean" }
+    "disposition": {
+      "enum": [
+        "replace",
+        "clear"
+      ]
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema": {
+      "const": 1
+    },
+    "checkpoint_verdict": {
+      "type": "string"
+    },
+    "checkpoint": {
+      "type": "string",
+      "minLength": 1
+    },
+    "replacement": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "history_continuation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "history_cursor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "viewer": {
+      "type": "object",
+      "required": [
+        "last_read_position"
+      ],
+      "properties": {
+        "last_read_position": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "channel": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer"
+        }
+      }
+    },
+    "members": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "member"
+        ],
+        "properties": {
+          "member": {
+            "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
+          }
+        }
+      }
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "position",
+          "revision",
+          "visible",
+          "deleted",
+          "body",
+          "content",
+          "sender"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "deleted": {
+            "type": "boolean"
+          },
+          "body": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "content": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "sender": {
+            "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
+          }
+        }
+      }
+    },
+    "reactions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "reactor"
+        ],
+        "properties": {
+          "reactor": {
+            "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
+          }
+        }
+      }
+    },
+    "pins": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "high_position": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "core_only": {
+      "type": "boolean"
+    },
+    "removed_members": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
+      }
+    }
   }
 }

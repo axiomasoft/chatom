@@ -332,7 +332,7 @@ it('flattens an unregistered-slug rejection to message_rejected at the HTTP edge
         ]],
         ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
     )->assertStatus(422)
-        ->assertJson(['error' => 'message_rejected']);
+        ->assertJson(['code' => 'message_rejected']);
 
     expect(Message::query()->count())->toBe(0);
 });
@@ -357,7 +357,7 @@ it('flattens an invalid-payload rejection to message_rejected at the HTTP edge',
         ]],
         ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
     )->assertStatus(422)
-        ->assertJson(['error' => 'message_rejected']);
+        ->assertJson(['code' => 'message_rejected']);
 
     expect(Message::query()->count())->toBe(0);
 });

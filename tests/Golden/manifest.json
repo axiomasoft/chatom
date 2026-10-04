@@ -403,9 +403,9 @@
     "unordered_paths": [
         {
             "file": "rest/chatom.channels.recovery.success.json",
-            "key": "user_id",
+            "key": "member",
             "path": "body.members",
-            "reason": "EloquentRecoveryReader reads channel members without ORDER BY; recovery identifies memberships by user_id."
+            "reason": "EloquentRecoveryReader reads channel members without ORDER BY; recovery identifies memberships by the typed member ActorRef."
         }
     ]
 }

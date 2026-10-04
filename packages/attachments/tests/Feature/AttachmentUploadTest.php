@@ -317,7 +317,7 @@ it('422s a type outside the configured allow-list and stores nothing', function 
     // AttachmentService raises MessageRejectedException(reason: attachment_type_not_allowed);
     // the renderer maps the class basename to the error code and carries the reason
     // as the message. The type-not-allowed cause therefore surfaces in `message`.
-    expect($response->json('message'))->toBe('attachment_type_not_allowed');
+    expect($response->json('detail'))->toBe('attachment_type_not_allowed');
 
     // Nothing was stored — the rejection happens before the driver is touched.
     expect($this->disk->allFiles())->toBe([]);
@@ -356,7 +356,7 @@ it('413s a file over the per-type size ceiling', function (): void {
     );
 
     $response->assertStatus(413)
-        ->assertJson(['error' => 'attachments.too_large']);
+        ->assertJson(['code' => 'attachments.too_large']);
 
     expect($this->disk->allFiles())->toBe([]);
 });
@@ -386,7 +386,7 @@ it('403s not_a_member when an outsider uploads to a channel', function (): void 
         ['file' => UploadedFile::fake()->image('p.jpg')],
         attachmentHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
     )->assertStatus(403)
-        ->assertJson(['error' => 'action_not_allowed']);
+        ->assertJson(['code' => 'action_not_allowed']);
 
     expect($this->disk->allFiles())->toBe([]);
 });
@@ -397,7 +397,7 @@ it('404s channel_not_found when uploading to an unknown channel', function (): v
         ['file' => UploadedFile::fake()->image('p.jpg')],
         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(404)
-        ->assertJson(['error' => 'channel_not_found']);
+        ->assertJson(['code' => 'channel_not_found']);
 
     expect($this->disk->allFiles())->toBe([]);
 });
@@ -417,7 +417,7 @@ it('422s attachments.disabled when the space has attachments turned off', functi
         ['file' => UploadedFile::fake()->image('p.jpg')],
         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(422)
-        ->assertJson(['error' => 'attachments.disabled']);
+        ->assertJson(['code' => 'attachments.disabled']);
 
     expect($this->disk->allFiles())->toBe([]);
 });
@@ -445,7 +445,7 @@ it('422s an upload with no file (FormRequest validation)', function (): void {
         [],
         attachmentHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(422)
-        ->assertJsonValidationErrors(['file']);
+        ->assertJsonFragment(['pointer' => '#/file']);
 });
 
 it('401s the upload route when no actor can be resolved', function (): void {
@@ -455,7 +455,7 @@ it('401s the upload route when no actor can be resolved', function (): void {
         attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
         ['file' => UploadedFile::fake()->image('p.jpg')],
     )->assertStatus(401)
-        ->assertJson(['error' => 'unauthenticated']);
+        ->assertJson(['code' => 'unauthenticated']);
 
     expect($this->disk->allFiles())->toBe([]);
 });
@@ -654,7 +654,7 @@ it('refuses upload for muted members and guests lacking SendMessage before stagi
 
     if ($entry === 'http') {
         $this->postJson(attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]), ['file' => $file], attachmentHeaders($actorId))
-            ->assertForbidden()->assertJsonPath('error', 'action_not_allowed');
+            ->assertForbidden()->assertJsonPath('code', 'action_not_allowed');
     } else {
         expect(fn () => app(AttachmentService::class)->upload($channel, $file, actor: attachmentActor($actorId)))
             ->toThrow(ActionNotAllowedException::class);

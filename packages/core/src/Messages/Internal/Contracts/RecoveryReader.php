@@ -17,7 +17,7 @@ use Chatom\Actors\Data\ActorRef;
  *     active_member: bool,
  *     channel: array<string, mixed>|null,
  *     members: list<array<string, mixed>>,
- *     removed_member_ids: list<string>,
+ *     removed_members: list<array{type: string, id: string}>,
  *     messages: list<array<string, mixed>>,
  *     history_continuation: string|null,
  *     reactions: list<array<string, mixed>>,

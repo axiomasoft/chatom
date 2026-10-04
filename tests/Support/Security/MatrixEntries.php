@@ -87,8 +87,8 @@ final class MatrixEntries
         if ($response->status() >= 200 && $response->status() < 300) {
             return 'allow';
         }
-        // Both legacy core and typed error renderers remain stable wire surfaces.
-        $code = $response->json('error') ?? $response->json('code');
+        // All package HTTP denials expose the stable Problem Details code.
+        $code = $response->json('code');
 
         if (! is_string($code)) {
             $code = 'http_'.$response->status();

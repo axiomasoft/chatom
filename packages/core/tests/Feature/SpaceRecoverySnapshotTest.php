@@ -104,7 +104,7 @@ it('reads a registered non-default space on its own connection and clears after 
     expect($snapshot['disposition'])->toBe('replace')
         ->and($snapshot['channel']['id'])->toBe($channelId)
         ->and($snapshot['messages'][0]['body'])->toBe('space secret')
-        ->and($snapshot['members'][0]['user_id'])->toBe($actorId);
+        ->and($snapshot['members'][0]['member']['id'])->toBe($actorId);
 
     $url = route('chatom.channels.recovery', ['channel' => $channelId]).'?space=audit';
     $this->getJson($url, ['X-Chatom-Actor' => $actorId])->assertOk()

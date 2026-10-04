@@ -24,7 +24,7 @@ final class GoldenNormalizer
             if (is_array($value)) {
                 foreach ($unorderedPaths as $rule) {
                     if ($path === $rule['path'] && array_is_list($value)) {
-                        usort($value, fn (array $left, array $right): int => strcmp((string) $left[$rule['key']], (string) $right[$rule['key']]));
+                        usort($value, fn (array $left, array $right): int => strcmp(json_encode(data_get($left, $rule['key']), JSON_THROW_ON_ERROR), json_encode(data_get($right, $rule['key']), JSON_THROW_ON_ERROR)));
                     }
                 }
 

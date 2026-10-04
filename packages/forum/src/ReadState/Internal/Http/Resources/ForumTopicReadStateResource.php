@@ -26,7 +26,7 @@ final class ForumTopicReadStateResource extends JsonResource
     {
         return [
             'channel_id' => (string) $this->channel_id,
-            'member_id' => (string) $this->member_id,
+            'member' => ['type' => $this->resource->getAttribute('member_type'), 'id' => (string) $this->member_id],
             'last_seen_post_number' => (int) $this->last_seen_post_number,
             'last_read_at' => $this->last_read_at?->toIso8601String(),
             'notification_level' => (string) $this->notification_level,

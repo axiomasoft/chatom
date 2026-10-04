@@ -74,7 +74,7 @@ it('rejects non-integer and out-of-range limits instead of coercing them', funct
     foreach ([0, -1, 1.5, 101, '01', [10]] as $limit) {
         $this->getJson($url.'?'.http_build_query(['limit' => $limit]), $headers)
             ->assertStatus(422)
-            ->assertJsonPath('error', 'validation_failed');
+            ->assertJsonPath('code', 'validation_failed');
     }
 
     $this->getJson($url.'?limit=1', $headers)->assertOk();
@@ -92,11 +92,11 @@ it('rejects malformed, oversized and cross-scope cursors', function (): void {
 
     $this->getJson($url.'?cursor=not-a-cursor', $headers)
         ->assertStatus(422)
-        ->assertJsonPath('error', 'validation_failed');
+        ->assertJsonPath('code', 'validation_failed');
 
     $this->getJson($url.'?cursor='.str_repeat('a', 5000), $headers)
         ->assertStatus(422)
-        ->assertJsonPath('error', 'validation_failed');
+        ->assertJsonPath('code', 'validation_failed');
 
     $other = app(ChannelService::class)->create(new CreateChannelInput(
         type: 'messaging',
@@ -113,7 +113,7 @@ it('rejects malformed, oversized and cross-scope cursors', function (): void {
     if (is_string($stolen) && $stolen !== '') {
         $this->getJson($url.'?cursor='.urlencode($stolen), $headers)
             ->assertStatus(422)
-            ->assertJsonPath('error', 'validation_failed');
+            ->assertJsonPath('code', 'validation_failed');
     }
 });
 
@@ -123,15 +123,15 @@ it('renders package errors on chatom routes for JSON Accept and ignores foreign 
     })->name('app.foreign-chatom-probe');
 
     $foreign = $this->getJson('/app/foreign-chatom-probe');
-    expect($foreign->json('error'))->toBeNull();
+    expect($foreign->json('code'))->toBeNull();
 
     $this->withHeaders(['Accept' => 'application/json'])
         ->get(route('chatom.channels.index'))
         ->assertStatus(401)
-        ->assertJsonPath('error', 'unauthenticated');
+        ->assertJsonPath('code', 'unauthenticated');
 
     $this->withHeaders(['Accept' => 'application/json, */*'])
         ->get(route('chatom.channels.index'))
         ->assertStatus(401)
-        ->assertJsonPath('error', 'unauthenticated');
+        ->assertJsonPath('code', 'unauthenticated');
 });

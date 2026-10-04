@@ -31,7 +31,7 @@ final class PinResource extends JsonResource
             'channel_id' => $view->channel->value,
             'message_id' => $view->message->value,
             'message' => $view->messageView === null ? new MissingValue : MessageResource::make($view->messageView),
-            'pinned_by' => $view->pinnedBy->id,
+            'pinned_by' => ['type' => $view->pinnedBy->type, 'id' => $view->pinnedBy->id],
             'pinned_at' => $view->pinnedAt->format(DATE_ATOM),
         ];
     }

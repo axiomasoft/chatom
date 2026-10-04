@@ -1,10 +1,14 @@
 {
     "body": {
-        "error": "not_a_member",
-        "message": "Actor [<id:1>] is not a member of channel [<id:2>]."
+        "code": "not_a_member",
+        "detail": "Actor [<id:1>] is not a member of channel [<id:2>].",
+        "instance": "/api/v1/chatom/messages/<id:3>/pin",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "urn:chatom:problem:not_a_member"
     },
     "headers": {
-        "content-type": "application/json"
+        "content-type": "application/problem+json"
     },
     "request": {
         "body": [],

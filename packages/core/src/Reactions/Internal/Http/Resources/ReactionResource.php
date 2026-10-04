@@ -24,7 +24,7 @@ final class ReactionResource extends JsonResource
         return [
             'id' => $view->id,
             'message_id' => $view->message->value,
-            'user_id' => $view->actor->id,
+            'reactor' => ['type' => $view->actor->type, 'id' => $view->actor->id],
             'emoji' => $view->emoji,
             'created_at' => $view->createdAt?->format(DATE_ATOM),
         ];

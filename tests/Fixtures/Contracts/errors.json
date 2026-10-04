@@ -2,13 +2,21 @@
   "cases": {
     "membership_denied": {
       "input": {
-        "error": "not_a_member",
-        "message": "Forbidden",
-        "trace_id": "drop-me"
+        "trace_id": "drop-me",
+        "type": "urn:chatom:problem:not_a_member",
+        "title": "Forbidden",
+        "status": 403,
+        "detail": "Forbidden",
+        "code": "not_a_member",
+        "instance": "/chatom/channels/1"
       },
       "expected": {
-        "error": "not_a_member",
-        "message": "Forbidden"
+        "type": "urn:chatom:problem:not_a_member",
+        "title": "Forbidden",
+        "status": 403,
+        "detail": "Forbidden",
+        "code": "not_a_member",
+        "instance": "/chatom/channels/1"
       }
     }
   }

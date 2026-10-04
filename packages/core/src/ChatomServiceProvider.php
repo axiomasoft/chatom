@@ -63,9 +63,11 @@ use Chatom\Documents\Internal\Console\MakeExtensionCommand;
 use Chatom\Documents\Internal\Console\UpgradeNodesCommand;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\DocumentsApi;
+use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Http\Internal\Contract\ErrorStatus;
+use Chatom\Http\Internal\Contract\Problem;
 use Chatom\Internal\Console\InstallCommand;
 use Chatom\Internal\Console\PruneCommand;
 use Chatom\Members\Contracts\Members;
@@ -146,16 +148,26 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use Chatom\Telemetry\Signals;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Throwable;
 use WeakMap;
 
 /**
@@ -501,8 +513,8 @@ final class ChatomServiceProvider extends ServiceProvider
 
     /**
      * Map the domain exceptions to their HTTP status codes (Appendix C). The
-     * exceptions stay status-agnostic; the mapping lives here as JSON
-     * {error, message} responses, with Retry-After on rate limiting.
+     * exceptions stay status-agnostic; the mapping lives here as RFC 9457
+     * Problem Details, with Retry-After on rate limiting.
      */
     private function registerExceptionRendering(): void
     {
@@ -513,12 +525,52 @@ final class ChatomServiceProvider extends ServiceProvider
                     return;
                 }
 
-                $handler->renderable(static function (ChatomException $exception, Request $request): ?Response {
+                $handler->renderable(static function (Throwable $exception, Request $request): ?Response {
                     if (! self::isChatomHttp($request)) {
                         return null;
                     }
 
-                    return self::renderChatomException($exception);
+                    if ($exception instanceof ChatomException) {
+                        return self::renderChatomException($exception, $request);
+                    }
+
+                    $code = match (true) {
+                        $exception instanceof AuthenticationException => ErrorCode::Unauthenticated,
+                        $exception instanceof AuthorizationException, $exception instanceof AccessDeniedHttpException => ErrorCode::Unauthorized,
+                        $exception instanceof ValidationException => ErrorCode::ValidationFailed,
+                        $exception instanceof ModelNotFoundException, $exception instanceof NotFoundHttpException => ErrorCode::NotFound,
+                        $exception instanceof MethodNotAllowedHttpException => ErrorCode::MethodNotAllowed,
+                        $exception instanceof ThrottleRequestsException => ErrorCode::RateLimitExceeded,
+                        $exception instanceof HttpExceptionInterface => match ($exception->getStatusCode()) {
+                            401 => ErrorCode::Unauthenticated,
+                            403 => ErrorCode::Unauthorized,
+                            404 => ErrorCode::NotFound,
+                            405 => ErrorCode::MethodNotAllowed,
+                            413 => ErrorCode::RequestTooLarge,
+                            503 => ErrorCode::ServiceUnavailable,
+                            422 => ErrorCode::ValidationFailed,
+                            429 => ErrorCode::RateLimitExceeded,
+                            default => $exception->getStatusCode() >= 500 ? ErrorCode::InternalError : ErrorCode::RequestFailed,
+                        },
+                        default => ErrorCode::InternalError,
+                    };
+                    $extra = $exception instanceof ValidationException ? ['errors' => Problem::errors($exception->errors())] : [];
+                    $headers = $exception instanceof HttpExceptionInterface ? $exception->getHeaders() : [];
+
+                    $status = $exception instanceof HttpExceptionInterface ? $exception->getStatusCode() : ErrorStatus::http($code->category());
+
+                    return Problem::json($code->value, $status, match ($code) {
+                        ErrorCode::RequestFailed => 'The request could not be completed.',
+                        ErrorCode::RequestTooLarge => 'The request payload is too large.',
+                        ErrorCode::ServiceUnavailable => 'The service is unavailable.',
+                        ErrorCode::Unauthenticated => 'Authentication is required.',
+                        ErrorCode::Unauthorized => 'This action is unauthorized.',
+                        ErrorCode::ValidationFailed => 'The given data was invalid.',
+                        ErrorCode::NotFound => 'The requested resource was not found.',
+                        ErrorCode::MethodNotAllowed => 'The request method is not allowed.',
+                        ErrorCode::RateLimitExceeded => 'Too many requests.',
+                        default => 'An internal error occurred.',
+                    }, $extra, $request, $headers);
                 });
             },
         );
@@ -530,31 +582,36 @@ final class ChatomServiceProvider extends ServiceProvider
      */
     private static function isChatomHttp(Request $request): bool
     {
-        $name = $request->route()?->getName();
+        $route = $request->route();
 
-        return is_string($name) && str_starts_with($name, 'chatom.');
+        if ($route !== null) {
+            $name = $route->getName();
+
+            return is_string($name) && str_starts_with($name, 'chatom.');
+        }
+        // A 405 is raised before route binding; match registered route paths without method.
+        foreach (app('router')->getRoutes()->getRoutes() as $candidate) {
+            $name = $candidate->getName();
+
+            if (is_string($name) && str_starts_with($name, 'chatom.') && $candidate->matches($request, false)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
      * Build the JSON error response for a chatom exception, status-mapped by category.
      */
-    private static function renderChatomException(ChatomException $exception): JsonResponse
+    private static function renderChatomException(ChatomException $exception, Request $request): JsonResponse
     {
-        $data = [
-            'error' => $exception->errorCode(),
-            'message' => $exception->getMessage(),
-        ];
+        $extra = $exception instanceof MessageRejectedException ? ['reason' => $exception->reason()] : [];
+        $headers = $exception instanceof RateLimitExceededException ? ['Retry-After' => (string) $exception->retryAfter()] : [];
 
-        if ($exception instanceof MessageRejectedException) {
-            $data['reason'] = $exception->reason();
-        }
+        $status = ErrorStatus::http($exception->category());
+        $detail = $status >= 500 && ! config('app.debug') ? 'An internal error occurred.' : $exception->getMessage();
 
-        $response = new JsonResponse(data: $data, status: ErrorStatus::http($exception->category()));
-
-        if ($exception instanceof RateLimitExceededException) {
-            $response->headers->set('Retry-After', (string) $exception->retryAfter());
-        }
-
-        return $response;
+        return Problem::json($exception->errorCode(), $status, $detail, $extra, $request, $headers);
     }
 }

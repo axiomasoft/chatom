@@ -202,7 +202,7 @@ it('does not surface another user mentions in the actor inbox', function (): voi
 it('401s the mentions inbox when no actor can be resolved', function (): void {
     $this->getJson(mentionsUrl('mentions.index'))
         ->assertStatus(401)
-        ->assertJson(['error' => 'unauthenticated']);
+        ->assertJson(['code' => 'unauthenticated']);
 });
 
 // ===========================================================================

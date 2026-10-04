@@ -302,7 +302,7 @@ it('returns a uniform 403 for a NON-MEMBER regardless of the instance state', fu
     // interactivity are NOT leaked. A member would see 404 / 422 / 200 respectively.
     fixPost($message, $targetInstanceId, ['action_id' => 'increment', 'idempotency_key' => 'k1'], 'bed945e0-718a-8762-91b2-2dd13f70586a')
         ->assertForbidden()
-        ->assertJsonPath('error', 'action_not_allowed');
+        ->assertJsonPath('code', 'action_not_allowed');
 
     // Nothing was broadcast.
     expect(fixCallsFor($spy, 'extension.updated'))->toBe([]);
@@ -336,7 +336,7 @@ it('returns a uniform 403 for a MEMBER WITHOUT the interact grant on a real inst
 
     fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], '95cf9869-b2e0-edff-f0ba-fb4ffea27a70')
         ->assertForbidden()
-        ->assertJsonPath('error', 'action_not_allowed');
+        ->assertJsonPath('code', 'action_not_allowed');
 
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data'))
         ->toBe(['label' => 'Votes', 'count' => 0])
@@ -362,7 +362,7 @@ it('returns a uniform 403 for a MUTED member on a real instance', function (): v
 
     fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], 'fc9314d4-d3b1-08a4-012b-70b19f965d6a')
         ->assertForbidden()
-        ->assertJsonPath('error', 'action_not_allowed');
+        ->assertJsonPath('code', 'action_not_allowed');
 
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data'))
         ->toBe(['label' => 'Votes', 'count' => 0])
@@ -377,13 +377,13 @@ it('still gives a GRANTED member the normal 404 / 422 / 200 (existence is not hi
     // unknown instanceId -> 404 (a member is allowed to learn it does not exist)
     fixPost($counter, 'nope', ['action_id' => 'increment', 'idempotency_key' => 'k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertNotFound()
-        ->assertJsonPath('error', 'extension_instance_not_found');
+        ->assertJsonPath('code', 'extension_instance_not_found');
 
     // render-only instance -> 422 (a member learns it is not interactive)
     $card = fixSendLinkCard($channel, $sender, instanceId: 'lc-1');
     fixPost($card, 'lc-1', ['action_id' => 'press', 'idempotency_key' => 'k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertStatus(422)
-        ->assertJsonPath('error', 'extension_not_interactive');
+        ->assertJsonPath('code', 'extension_not_interactive');
 
     // real interactive instance -> 200
     fixPost($counter, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')

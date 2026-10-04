@@ -1,15 +1,20 @@
 {
     "body": {
-        "error": "validation_failed",
-        "errors": {
-            "file": [
-                "The file field is required."
-            ]
-        },
-        "message": "The file field is required."
+        "code": "validation_failed",
+        "detail": "The file field is required.",
+        "errors": [
+            {
+                "detail": "The file field is required.",
+                "pointer": "#/file"
+            }
+        ],
+        "instance": "/api/v1/chatom/channels/<id:1>/attachments",
+        "status": 422,
+        "title": "Unprocessable Content",
+        "type": "urn:chatom:problem:validation_failed"
     },
     "headers": {
-        "content-type": "application/json"
+        "content-type": "application/problem+json"
     },
     "request": {
         "body": [],

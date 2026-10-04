@@ -69,7 +69,7 @@ final class ForumTopicResource extends JsonResource
             'first_message_id' => $this->first_message_id !== null ? (string) $this->first_message_id : null,
             'accepted_message_id' => $this->accepted_message_id !== null ? (string) $this->accepted_message_id : null,
             'accepted_at' => $this->accepted_at?->toIso8601String(),
-            'accepted_by_member_id' => $this->accepted_by_member_id,
+            'accepted_by' => $this->accepted_by_member_id === null ? null : ['type' => $this->resource->getAttribute('accepted_by_member_type'), 'id' => (string) $this->accepted_by_member_id],
             'forum_mode' => $this->forum_mode,
             'sort_mode' => $this->sort_mode,
             'view_count' => (int) $this->view_count,

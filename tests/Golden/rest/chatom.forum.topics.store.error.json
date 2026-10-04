@@ -1,20 +1,28 @@
 {
     "body": {
-        "errors": {
-            "body": [
-                "The body field is required when content is not present."
-            ],
-            "content": [
-                "The content field is required when body is not present."
-            ],
-            "title": [
-                "The title field is required."
-            ]
-        },
-        "message": "The title field is required. (and 2 more errors)"
+        "code": "validation_failed",
+        "detail": "The given data was invalid.",
+        "errors": [
+            {
+                "detail": "The title field is required.",
+                "pointer": "#/title"
+            },
+            {
+                "detail": "The content field is required when body is not present.",
+                "pointer": "#/content"
+            },
+            {
+                "detail": "The body field is required when content is not present.",
+                "pointer": "#/body"
+            }
+        ],
+        "instance": "/api/v1/chatom/forum/topics",
+        "status": 422,
+        "title": "Unprocessable Content",
+        "type": "urn:chatom:problem:validation_failed"
     },
     "headers": {
-        "content-type": "application/json"
+        "content-type": "application/problem+json"
     },
     "request": {
         "body": {

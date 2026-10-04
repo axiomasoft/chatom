@@ -1,0 +1,406 @@
+diff --git a/packages/core/src/ChatomServiceProvider.php b/packages/core/src/ChatomServiceProvider.php
+index 15333244..a4da0511 100644
+--- a/packages/core/src/ChatomServiceProvider.php
++++ b/packages/core/src/ChatomServiceProvider.php
+@@ -63,9 +63,11 @@ use Chatom\Documents\Internal\Console\MakeExtensionCommand;
+ use Chatom\Documents\Internal\Console\UpgradeNodesCommand;
+ use Chatom\Documents\Internal\NodeRegistry;
+ use Chatom\Documents\Internal\Services\DocumentsApi;
++use Chatom\Errors\Enums\ErrorCode;
+ use Chatom\Errors\Exceptions\ChatomException;
+ use Chatom\Events\EventFamilyRegistry;
+ use Chatom\Http\Internal\Contract\ErrorStatus;
++use Chatom\Http\Internal\Contract\Problem;
+ use Chatom\Internal\Console\InstallCommand;
+ use Chatom\Internal\Console\PruneCommand;
+ use Chatom\Members\Contracts\Members;
+@@ -146,16 +148,26 @@ use Chatom\Spaces\Internal\SpaceRegistry;
+ use Chatom\Telemetry\Contracts\SignalRecorder;
+ use Chatom\Telemetry\Enums\ProjectionCode;
+ use Chatom\Telemetry\Signals;
++use Illuminate\Auth\Access\AuthorizationException;
++use Illuminate\Auth\AuthenticationException;
+ use Illuminate\Contracts\Debug\ExceptionHandler;
+ use Illuminate\Contracts\Foundation\Application;
+ use Illuminate\Database\ConnectionInterface;
+ use Illuminate\Database\DatabaseManager;
++use Illuminate\Database\Eloquent\ModelNotFoundException;
++use Illuminate\Http\Exceptions\ThrottleRequestsException;
+ use Illuminate\Http\JsonResponse;
+ use Illuminate\Http\Request;
+ use Illuminate\Routing\Router;
+ use Illuminate\Support\Facades\Gate;
+ use Illuminate\Support\ServiceProvider;
++use Illuminate\Validation\ValidationException;
+ use Symfony\Component\HttpFoundation\Response;
++use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
++use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
++use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
++use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
++use Throwable;
+ use WeakMap;
+ 
+ /**
+@@ -501,8 +513,8 @@ final class ChatomServiceProvider extends ServiceProvider
+ 
+     /**
+      * Map the domain exceptions to their HTTP status codes (Appendix C). The
+-     * exceptions stay status-agnostic; the mapping lives here as JSON
+-     * {error, message} responses, with Retry-After on rate limiting.
++     * exceptions stay status-agnostic; the mapping lives here as RFC 9457
++     * Problem Details, with Retry-After on rate limiting.
+      */
+     private function registerExceptionRendering(): void
+     {
+@@ -513,12 +525,52 @@ final class ChatomServiceProvider extends ServiceProvider
+                     return;
+                 }
+ 
+-                $handler->renderable(static function (ChatomException $exception, Request $request): ?Response {
++                $handler->renderable(static function (Throwable $exception, Request $request): ?Response {
+                     if (! self::isChatomHttp($request)) {
+                         return null;
+                     }
+ 
+-                    return self::renderChatomException($exception);
++                    if ($exception instanceof ChatomException) {
++                        return self::renderChatomException($exception, $request);
++                    }
++
++                    $code = match (true) {
++                        $exception instanceof AuthenticationException => ErrorCode::Unauthenticated,
++                        $exception instanceof AuthorizationException, $exception instanceof AccessDeniedHttpException => ErrorCode::Unauthorized,
++                        $exception instanceof ValidationException => ErrorCode::ValidationFailed,
++                        $exception instanceof ModelNotFoundException, $exception instanceof NotFoundHttpException => ErrorCode::NotFound,
++                        $exception instanceof MethodNotAllowedHttpException => ErrorCode::MethodNotAllowed,
++                        $exception instanceof ThrottleRequestsException => ErrorCode::RateLimitExceeded,
++                        $exception instanceof HttpExceptionInterface => match ($exception->getStatusCode()) {
++                            401 => ErrorCode::Unauthenticated,
++                            403 => ErrorCode::Unauthorized,
++                            404 => ErrorCode::NotFound,
++                            405 => ErrorCode::MethodNotAllowed,
++                            413 => ErrorCode::RequestTooLarge,
++                            503 => ErrorCode::ServiceUnavailable,
++                            422 => ErrorCode::ValidationFailed,
++                            429 => ErrorCode::RateLimitExceeded,
++                            default => $exception->getStatusCode() >= 500 ? ErrorCode::InternalError : ErrorCode::RequestFailed,
++                        },
++                        default => ErrorCode::InternalError,
++                    };
++                    $extra = $exception instanceof ValidationException ? ['errors' => Problem::errors($exception->errors())] : [];
++                    $headers = $exception instanceof HttpExceptionInterface ? $exception->getHeaders() : [];
++
++                    $status = $exception instanceof HttpExceptionInterface ? $exception->getStatusCode() : ErrorStatus::http($code->category());
++
++                    return Problem::json($code->value, $status, match ($code) {
++                        ErrorCode::RequestFailed => 'The request could not be completed.',
++                        ErrorCode::RequestTooLarge => 'The request payload is too large.',
++                        ErrorCode::ServiceUnavailable => 'The service is unavailable.',
++                        ErrorCode::Unauthenticated => 'Authentication is required.',
++                        ErrorCode::Unauthorized => 'This action is unauthorized.',
++                        ErrorCode::ValidationFailed => 'The given data was invalid.',
++                        ErrorCode::NotFound => 'The requested resource was not found.',
++                        ErrorCode::MethodNotAllowed => 'The request method is not allowed.',
++                        ErrorCode::RateLimitExceeded => 'Too many requests.',
++                        default => 'An internal error occurred.',
++                    }, $extra, $request, $headers);
+                 });
+             },
+         );
+@@ -530,31 +582,36 @@ final class ChatomServiceProvider extends ServiceProvider
+      */
+     private static function isChatomHttp(Request $request): bool
+     {
+-        $name = $request->route()?->getName();
++        $route = $request->route();
++
++        if ($route !== null) {
++            $name = $route->getName();
++
++            return is_string($name) && str_starts_with($name, 'chatom.');
++        }
++        // A 405 is raised before route binding; match registered route paths without method.
++        foreach (app('router')->getRoutes()->getRoutes() as $candidate) {
++            $name = $candidate->getName();
++
++            if (is_string($name) && str_starts_with($name, 'chatom.') && $candidate->matches($request, false)) {
++                return true;
++            }
++        }
+ 
+-        return is_string($name) && str_starts_with($name, 'chatom.');
++        return false;
+     }
+ 
+     /**
+      * Build the JSON error response for a chatom exception, status-mapped by category.
+      */
+-    private static function renderChatomException(ChatomException $exception): JsonResponse
++    private static function renderChatomException(ChatomException $exception, Request $request): JsonResponse
+     {
+-        $data = [
+-            'error' => $exception->errorCode(),
+-            'message' => $exception->getMessage(),
+-        ];
+-
+-        if ($exception instanceof MessageRejectedException) {
+-            $data['reason'] = $exception->reason();
+-        }
+-
+-        $response = new JsonResponse(data: $data, status: ErrorStatus::http($exception->category()));
++        $extra = $exception instanceof MessageRejectedException ? ['reason' => $exception->reason()] : [];
++        $headers = $exception instanceof RateLimitExceededException ? ['Retry-After' => (string) $exception->retryAfter()] : [];
+ 
+-        if ($exception instanceof RateLimitExceededException) {
+-            $response->headers->set('Retry-After', (string) $exception->retryAfter());
+-        }
++        $status = ErrorStatus::http($exception->category());
++        $detail = $status >= 500 && ! config('app.debug') ? 'An internal error occurred.' : $exception->getMessage();
+ 
+-        return $response;
++        return Problem::json($exception->errorCode(), $status, $detail, $extra, $request, $headers);
+     }
+ }
+diff --git a/packages/core/src/Errors/Enums/ErrorCode.php b/packages/core/src/Errors/Enums/ErrorCode.php
+index 55af79b9..4d622301 100644
+--- a/packages/core/src/Errors/Enums/ErrorCode.php
++++ b/packages/core/src/Errors/Enums/ErrorCode.php
+@@ -10,6 +10,11 @@ use Chatom\Attributes\Api;
+ #[Api(since: '1.0')]
+ enum ErrorCode: string
+ {
++    case RequestFailed = 'request_failed';
++    case RequestTooLarge = 'request_too_large';
++    case ServiceUnavailable = 'service_unavailable';
++    case NotFound = 'not_found';
++    case MethodNotAllowed = 'method_not_allowed';
+     case ActorNotFound = 'actor_not_found';
+     case InvalidCommand = 'invalid_command';
+     case UnknownActorType = 'unknown_actor_type';
+@@ -62,6 +67,8 @@ enum ErrorCode: string
+     public function category(): ErrorCategory
+     {
+         return match ($this) {
++            self::MethodNotAllowed => ErrorCategory::MethodNotAllowed,
++            self::NotFound,
+             self::ChannelNotFound,
+             self::MessageNotFound,
+             self::ExtensionInstanceNotFound,
+@@ -83,6 +90,8 @@ enum ErrorCode: string
+             self::SpaceDefinitionDrift,
+             self::Frozen => ErrorCategory::Conflict,
+             self::RateLimitExceeded => ErrorCategory::RateLimited,
++            self::RequestTooLarge => ErrorCategory::TooLarge,
++            self::ServiceUnavailable,
+             self::StorageDriverUnavailable => ErrorCategory::Unavailable,
+             self::FeatureUnavailable => ErrorCategory::NotImplemented,
+             self::InvalidExtensionDefinition,
+@@ -91,6 +100,7 @@ enum ErrorCode: string
+             self::InvalidPluginGraph,
+             self::PipelineViolation,
+             self::InternalError => ErrorCategory::Internal,
++            self::RequestFailed,
+             self::InvalidCommand,
+             self::UnknownActorType,
+             self::UnknownEvent,
+diff --git a/tests/Integration/ErrorContractTest.php b/tests/Integration/ErrorContractTest.php
+index 43109ed5..c0760fff 100644
+--- a/tests/Integration/ErrorContractTest.php
++++ b/tests/Integration/ErrorContractTest.php
+@@ -195,9 +195,9 @@ it('404s message_not_found when editing an unknown message as a channel member',
+     );
+ 
+     $response->assertStatus(404)
+-        ->assertExactJson([
+-            'error' => 'message_not_found',
+-            'message' => 'Unknown chatom message [478a8386-de95-2e6b-726d-6b893744e983].',
++        ->assertJson([
++            'code' => 'message_not_found',
++            'detail' => 'Unknown chatom message [478a8386-de95-2e6b-726d-6b893744e983].',
+         ]);
+ });
+ 
+@@ -211,9 +211,9 @@ it('404s message_not_found when deleting an unknown message as a channel member'
+     );
+ 
+     $response->assertStatus(404)
+-        ->assertExactJson([
+-            'error' => 'message_not_found',
+-            'message' => 'Unknown chatom message [478a8386-de95-2e6b-726d-6b893744e983].',
++        ->assertJson([
++            'code' => 'message_not_found',
++            'detail' => 'Unknown chatom message [478a8386-de95-2e6b-726d-6b893744e983].',
+         ]);
+ });
+ 
+@@ -236,9 +236,9 @@ it('returns the SAME 404 contract form for an unknown message as for an unknown
+     $channel->assertStatus(404);
+ 
+     expect(array_keys($message->json()))->toEqualCanonicalizing(array_keys($channel->json()))
+-        ->and(array_keys($message->json()))->toEqualCanonicalizing(['error', 'message'])
+-        ->and($message->json('error'))->toBe('message_not_found')
+-        ->and($channel->json('error'))->toBe('channel_not_found');
++        ->and(array_keys($message->json()))->toEqualCanonicalizing(['type', 'title', 'status', 'detail', 'code', 'instance'])
++        ->and($message->json('code'))->toBe('message_not_found')
++        ->and($channel->json('code'))->toBe('channel_not_found');
+ });
+ 
+ it('serves a domain JSON 404, not the default Laravel ModelNotFound 404', function (): void {
+@@ -254,8 +254,8 @@ it('serves a domain JSON 404, not the default Laravel ModelNotFound 404', functi
+ 
+     // A bare Laravel 404 has no 'error' key (it carries {message: "..."} only); the
+     // chatom contract always names a machine-readable error code.
+-    expect($response->json('error'))->toBe('message_not_found')
+-        ->and($response->json())->toHaveKey('error');
++    expect($response->json('code'))->toBe('message_not_found')
++        ->and($response->json())->toHaveKey('code');
+ });
+ 
+ // ===========================================================================
+@@ -273,7 +273,7 @@ it('403s action_not_allowed updating a channel as a member without the update gr
+         ['name' => 'Renamed', 'revision' => (int) $channel->fresh()->revision],
+         errorContractHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+     )->assertStatus(403)
+-        ->assertJson(['error' => 'action_not_allowed']);
++        ->assertJson(['code' => 'action_not_allowed']);
+ });
+ 
+ it('403s action_not_allowed deleting a channel as a member without the grant', function (): void {
+@@ -284,7 +284,7 @@ it('403s action_not_allowed deleting a channel as a member without the grant', f
+         ['revision' => (int) $channel->fresh()->revision],
+         errorContractHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+     )->assertStatus(403)
+-        ->assertJson(['error' => 'action_not_allowed']);
++        ->assertJson(['code' => 'action_not_allowed']);
+ });
+ 
+ it('403s action_not_allowed adding a member as a member without the add_members grant', function (): void {
+@@ -296,7 +296,7 @@ it('403s action_not_allowed adding a member as a member without the add_members
+         ['user_id' => 'b856b4dc-fe88-cedf-7f61-6034d4485c33', 'role' => MemberRole::Member->value],
+         errorContractHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+     )->assertStatus(403)
+-        ->assertJson(['error' => 'action_not_allowed']);
++        ->assertJson(['code' => 'action_not_allowed']);
+ 
+     expect(ChannelMember::query()->where('user_id', 'b856b4dc-fe88-cedf-7f61-6034d4485c33')->exists())->toBeFalse();
+ });
+@@ -310,7 +310,7 @@ it('403s action_not_allowed removing a member as a member without the remove_mem
+         [],
+         errorContractHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+     )->assertStatus(403)
+-        ->assertJson(['error' => 'action_not_allowed']);
++        ->assertJson(['code' => 'action_not_allowed']);
+ });
+ 
+ it('403s action_not_allowed archiving a channel as a member without the grant', function (): void {
+@@ -321,7 +321,7 @@ it('403s action_not_allowed archiving a channel as a member without the grant',
+         ['revision' => (int) $channel->fresh()->revision],
+         errorContractHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+     )->assertStatus(403)
+-        ->assertJson(['error' => 'action_not_allowed']);
++        ->assertJson(['code' => 'action_not_allowed']);
+ });
+ 
+ it('403s action_not_allowed unarchiving a channel as a member without the grant', function (): void {
+@@ -332,7 +332,7 @@ it('403s action_not_allowed unarchiving a channel as a member without the grant'
+         ['revision' => (int) $channel->fresh()->revision],
+         errorContractHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+     )->assertStatus(403)
+-        ->assertJson(['error' => 'action_not_allowed']);
++        ->assertJson(['code' => 'action_not_allowed']);
+ });
+ 
+ // --- B2. Grant denials on the MESSAGE routes -> action_not_allowed ----------
+@@ -348,7 +348,7 @@ it('403s action_not_allowed deleting another member message without delete_any g
+         ['revision' => (int) $message->fresh()->revision],
+         errorContractHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+     )->assertStatus(403)
+-        ->assertJson(['error' => 'action_not_allowed']);
++        ->assertJson(['code' => 'action_not_allowed']);
+ 
+     // The message is untouched (not soft-deleted).
+     expect(Message::query()->whereKey($message->getKey())->whereNull('deleted_at')->exists())->toBeTrue();
+@@ -365,7 +365,7 @@ it('403s action_not_allowed editing another member message (not the owner)', fun
+         ['body' => 'rewritten', 'revision' => (int) $message->fresh()->revision],
+         errorContractHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
+     )->assertStatus(403)
+-        ->assertJson(['error' => 'action_not_allowed']);
++        ->assertJson(['code' => 'action_not_allowed']);
+ 
+     expect($message->fresh()->body)->toBe('not yours to edit');
+ });
+@@ -379,7 +379,7 @@ it('403s not_a_member showing a channel as an outsider', function (): void {
+         errorContractUrl('channels.show', ['channel' => $channel->getKey()]),
+         errorContractHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
+     )->assertStatus(403)
+-        ->assertJson(['error' => 'not_a_member']);
++        ->assertJson(['code' => 'not_a_member']);
+ });
+ 
+ it('403s not_a_member on the message index as an outsider', function (): void {
+@@ -389,7 +389,7 @@ it('403s not_a_member on the message index as an outsider', function (): void {
+         errorContractUrl('messages.index', ['channel' => $channel->getKey()]),
+         errorContractHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
+     )->assertStatus(403)
+-        ->assertJson(['error' => 'not_a_member']);
++        ->assertJson(['code' => 'not_a_member']);
+ });
+ 
+ it('403s not_a_member starting typing as an outsider', function (): void {
+@@ -400,7 +400,7 @@ it('403s not_a_member starting typing as an outsider', function (): void {
+         [],
+         errorContractHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
+     )->assertStatus(403)
+-        ->assertJson(['error' => 'not_a_member']);
++        ->assertJson(['code' => 'not_a_member']);
+ });
+ 
+ it('403s not_a_member marking a channel read as an outsider', function (): void {
+@@ -411,7 +411,7 @@ it('403s not_a_member marking a channel read as an outsider', function (): void
+         [],
+         errorContractHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
+     )->assertStatus(403)
+-        ->assertJson(['error' => 'not_a_member']);
++        ->assertJson(['code' => 'not_a_member']);
+ });
+ 
+ // --- B4. The codes DIFFER for the two distinct 403 causes -------------------
+@@ -433,9 +433,9 @@ it('uses DISTINCT 403 codes for a grant denial vs a membership denial (the split
+     $grantDenied->assertStatus(403);
+     $membershipDenied->assertStatus(403);
+ 
+-    expect($grantDenied->json('error'))->toBe('action_not_allowed')
+-        ->and($membershipDenied->json('error'))->toBe('not_a_member')
+-        ->and($grantDenied->json('error'))->not->toBe($membershipDenied->json('error'));
++    expect($grantDenied->json('code'))->toBe('action_not_allowed')
++        ->and($membershipDenied->json('code'))->toBe('not_a_member')
++        ->and($grantDenied->json('code'))->not->toBe($membershipDenied->json('code'));
+ });
+ 
+ // --- B5. Control: the privileged actor succeeds at the same grant actions ----
+@@ -478,9 +478,9 @@ it('renders companion failures by their own identity and transport-neutral categ
+     })->name('chatom.p04-companion-error');
+ 
+     $exception = $failure();
+-    $this->getJson('/p04-companion-error')->assertStatus($status)->assertExactJson([
+-        'error' => $code,
+-        'message' => $exception->getMessage(),
++    $this->getJson('/p04-companion-error')->assertStatus($status)->assertJson([
++        'code' => $code,
++        'detail' => $status >= 500 && ! config('app.debug') ? 'An internal error occurred.' : $exception->getMessage(),
+     ]);
+ })->with([
+     'forum configuration' => [static fn () => ForumSpaceMisconfiguredException::sharedCompanionTable('forum', 'other', 'forum_topics'), 'forum.space_misconfigured', 500],
+@@ -488,3 +488,12 @@ it('renders companion failures by their own identity and transport-neutral categ
+     'disabled attachments' => [static fn () => AttachmentsDisabledException::forSpace('default'), 'attachments.disabled', 422],
+     'oversized attachment' => [static fn () => new AttachmentTooLargeException(maxBytes: 1, actualBytes: 2), 'attachments.too_large', 413],
+ ]);
++
++it('keeps domain server error details in debug and masks them in production', function (bool $debug): void {
++    config(['app.debug' => $debug]);
++    $exception = MediaProbeUnavailableException::binaryMissing();
++    Route::get('/domain-server-failure', static function () use ($exception): never {
++        throw $exception;
++    })->name('chatom.domain-server-failure');
++    $this->getJson('/domain-server-failure')->assertStatus(503)->assertJsonPath('detail', $debug ? $exception->getMessage() : 'An internal error occurred.');
++})->with([true, false]);

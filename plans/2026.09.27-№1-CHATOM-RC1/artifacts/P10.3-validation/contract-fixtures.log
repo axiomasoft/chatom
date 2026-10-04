@@ -1,0 +1,10 @@
+> vendor/bin/pest tests/Integration/ContractFixtureParityTest.php
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\ContractFixtureParityTest[39m
+  [32;1m✓[39;22m[90m [39m[90mshared contract fixtures normalize identically on PHP (P02.4)[39m[90m       [39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mcontract fixture negative control fails when expectation is mutated[39m[90m…[39m [90m0.10s[39m  
+
+  [90mTests:[39m    [32;1m2 passed[39;22m[90m (10 assertions)[39m
+  [90mDuration:[39m [39m0.40s[39m
+  [90mRandom Order Seed:[39m [39m1791123374[39m
+

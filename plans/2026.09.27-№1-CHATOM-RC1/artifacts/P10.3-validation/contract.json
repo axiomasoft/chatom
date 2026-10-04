@@ -1,0 +1,474 @@
+{
+  "schema_version": "task-contract/v1",
+  "contract_id": "2026.09.27-№1-chatom-rc1-p10-3",
+  "version": {
+    "revision": 1,
+    "content_hash": "034cece3cf4d4385a45370e1c0b73c2e9958362f51c174c3a8a64661b8f4eb39",
+    "supersedes": null
+  },
+  "goal": {
+    "outcome": "Каждый ответ-ошибка на любом `chatom.*` маршруте — RFC 9457 `application/problem+json` с `code` (D19 §5); REST-ресурсы\nнесут `ActorRef`; каждый пакет владеет OpenAPI своих маршрутов и JSON Schema их тел; агрегатор собирает итоговый документ, а\nconformance-тест доказывает: маршрут ↔ операция один-к-одному, и каждая операция проверена хотя бы одним ответом против схемы.",
+    "non_goals": [
+      "генерация TS (P10.4)",
+      "docs `rest-wire.md` (P10.6)",
+      "новые маршруты или изменение их семантики",
+      "Scramble/Spectator."
+    ]
+  },
+  "must": [
+    {
+      "id": "M1",
+      "requirement": "- `Chatom\\Http\\Internal\\Contract\\Problem` (internal builder) + `HttpError` переписан на него: `type` `urn:chatom:problem:<code>`, `title` =\n  reason phrase (`Symfony\\Component\\HttpFoundation\\Response::$statusTexts`), `status`, `detail`, `code`, `instance` (= request path),\n  `errors` `[{pointer, detail}]` (dot-ключ → JSON Pointer), расширения (`reason` для `message_rejected`)",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M2",
+      "requirement": "`Content-Type: application/problem+json`",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M3",
+      "requirement": "`Retry-After` сохраняется.\n- Рендеринг в `ChatomServiceProvider`: для запросов с именем маршрута `chatom.*` — `ChatomException` (как сейчас по категории), плюс\n  `AuthenticationException` → `unauthenticated`, `AuthorizationException`/`AccessDeniedHttpException` → `unauthorized`, `ValidationException` →\n  `validation_failed`, `ModelNotFoundException`/`NotFoundHttpException` → `not_found`, `MethodNotAllowedHttpException` → `method_not_allowed`,\n  `ThrottleRequestsException` → `rate_limit_exceeded`, иное `Throwable` → `internal_error` (500, `detail` общий вне `app.debug`, исключение логируется).\n  Чужие маршруты не перехватываются.\n- `ErrorCode`: `NotFound = 'not_found'`, `MethodNotAllowed = 'method_not_allowed'` (+ `ErrorCategory`/`ErrorStatus` для 405)",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M4",
+      "requirement": "`request_failed`, `request_too_large`, `service_unavailable` сохраняют framework-статусы (D21).\n  Генератор `scripts/generate-error-codes.php` (+ composer script, `--check`) пишет `packages/core/resources/contracts/json-schema/error-code.json` из\n  `ErrorCode` и enum-ов кодов плагинов (`AttachmentsErrorCode` …, префикс `<slug>.`).\n- `json-schema/problem.json` (открытая, `$id` URN) заменяет `error.json`",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M5",
+      "requirement": "все ответы-ошибки в OpenAPI → `$ref` на неё, media type `application/problem+json`.\n- REST-ресурсы: `MessageResource` и прочие ресурсы с актором отдают `ActorRef` (`sender`, `member`, `reactor`, `pinned_by` … по таблице ролей P10.1",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M6",
+      "requirement": "включая recovery-снимок и список online, D21)\n  вместо `*_id`-строк",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M7",
+      "requirement": "схемы ресурсов в `json-schema/*.json` и их `$id` по D19 §2.\n- OpenAPI по пакетам: из core `openapi.json` пути `search`/`attachments`/`presence` переносятся в `packages/<p>/resources/contracts/openapi.json`",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M8",
+      "requirement": "`forum` получает свой документ по `routes/api.php`",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M9",
+      "requirement": "request bodies выносятся в `json-schema/requests/*.json` и подключаются `$ref`.\n  `ContractFiles` находит документ пакета-владельца.\n- Агрегатор `scripts/build-contracts.php` (+ composer scripts `contracts:build`, `test:contracts` = `--check`): обходит пакеты из плагин-графа\n  (по умолчанию все first-party), сливает `paths`/`components`, переписывает `$ref` в URN-ссылки на включённые схемы, детерминированно пишет\n  `docs/reference/contracts/openapi.json`",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M10",
+      "requirement": "конфликт пути/operationId — ошибка с именами пакетов. AsyncAPI добавляется в P10.4.\n- Conformance (a) `tests/Integration/Contracts/RouteConformanceTest.php` (root suite, все first-party плагины):\n  1) множество зарегистрированных `chatom.*` маршрутов (method + uri) == множество операций агрегата (разница — список в сообщении)",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M11",
+      "requirement": "2) helper `Chatom\\Testkit\\OpenApiResponse::assert(TestResponse $r, string $operationId)` выбирает схему по статусу и content type\n     и валидирует через opis",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M12",
+      "requirement": "используется в сценариях на каждую операцию (успех) и на общие отказы (401, 403, 404, 405, 422, 429, 500)",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M13",
+      "requirement": "3) coverage-гейт: recorder в helper-е отмечает operationId",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M14",
+      "requirement": "тест-финализатор краснеет при непокрытой операции.\n- Существующий `tests/Integration/HttpSchemaContractTest.php` поглощается conformance-тестом или переводится на агрегат",
+      "source_ref": "phases/P10.md:10"
+    },
+    {
+      "id": "M15",
+      "requirement": "`tests/Fixtures/Contracts/errors.json`\n  — на problem-форму. TS-клиент на этом шаге не трогается (P10.4/P10.5).",
+      "source_ref": "phases/P10.md:10"
+    }
+  ],
+  "never": [
+    {
+      "id": "N1",
+      "prohibition": "генерация TS (P10.4)",
+      "source_ref": "phases/P10.md:40"
+    },
+    {
+      "id": "N2",
+      "prohibition": "docs `rest-wire.md` (P10.6)",
+      "source_ref": "phases/P10.md:40"
+    },
+    {
+      "id": "N3",
+      "prohibition": "новые маршруты или изменение их семантики",
+      "source_ref": "phases/P10.md:40"
+    },
+    {
+      "id": "N4",
+      "prohibition": "Scramble/Spectator.",
+      "source_ref": "phases/P10.md:40"
+    }
+  ],
+  "done": {
+    "public_acceptance": [
+      {
+        "id": "A1",
+        "predicate": "problem+json на всех `chatom.*` маршрутах, `ActorRef` в REST, OpenAPI по пакетам + request-схемы, агрегатор, conformance маршрутов с coverage-гейтом.",
+        "scope": "public",
+        "check": "- `PHP84 php vendor/bin/pest tests/Integration/Contracts/RouteConformanceTest.php` → passed (маршруты == операции, все операции покрыты).",
+        "evidence_ref": "E13"
+      },
+      {
+        "id": "A2",
+        "predicate": "problem+json на всех `chatom.*` маршрутах, `ActorRef` в REST, OpenAPI по пакетам + request-схемы, агрегатор, conformance маршрутов с coverage-гейтом.",
+        "scope": "public",
+        "check": "- Негативный контроль (D21): удалить одну операцию из агрегата в памяти → тест краснеет с именем маршрута; изменить заголовок реального problem-ответа на `application/json` → helper краснеет (записать в Completion Notes).",
+        "evidence_ref": "E14"
+      },
+      {
+        "id": "A3",
+        "predicate": "problem+json на всех `chatom.*` маршрутах, `ActorRef` в REST, OpenAPI по пакетам + request-схемы, агрегатор, conformance маршрутов с coverage-гейтом.",
+        "scope": "public",
+        "check": "- `PHP84 php scripts/build-contracts.php --check` → exit 0; `PHP84 php scripts/generate-error-codes.php --check` → exit 0.",
+        "evidence_ref": "E15"
+      },
+      {
+        "id": "A4",
+        "predicate": "problem+json на всех `chatom.*` маршрутах, `ActorRef` в REST, OpenAPI по пакетам + request-схемы, агрегатор, conformance маршрутов с coverage-гейтом.",
+        "scope": "public",
+        "check": "- `grep -rn \"'error' =>\" packages/*/src --include=*.php` — diagnostic; acceptance: HTTP serializer/middleware scan пустой (console DoctorCommand severity key вне wire, D21).",
+        "evidence_ref": "E16"
+      },
+      {
+        "id": "A5",
+        "predicate": "problem+json на всех `chatom.*` маршрутах, `ActorRef` в REST, OpenAPI по пакетам + request-схемы, агрегатор, conformance маршрутов с coverage-гейтом.",
+        "scope": "public",
+        "check": "- `PHP84 composer test:packages` → passed; `PHP84 composer test:contract-fixtures` → passed; `PHP84 composer test:api-manifest` → passed; `PHP84 COMPOSER_PROCESS_TIMEOUT=900 composer check` → exit 0 (D21).",
+        "evidence_ref": "E17"
+      },
+      {
+        "id": "A6",
+        "predicate": "problem+json на всех `chatom.*` маршрутах, `ActorRef` в REST, OpenAPI по пакетам + request-схемы, агрегатор, conformance маршрутов с coverage-гейтом.",
+        "scope": "public",
+        "check": "- Финальные исправления единого ревью: после GREEN полного `composer check` — affected Pint/PHPStan/Rector, conformance + ErrorContractTest, golden и generated gates; baseline и post-repair evidence сохраняются отдельно (D21, owner AGENTS).",
+        "evidence_ref": "E18"
+      }
+    ]
+  },
+  "authority": {
+    "class": "routine",
+    "granted": true,
+    "granted_by": "phases/P10/P10.3.md:P10.3",
+    "auto_allowed": [
+      "write the item's declared Files",
+      "run the item's Validation",
+      "close the item with the two-commit topology"
+    ],
+    "stop_boundaries": [
+      "tag/push/release",
+      "fleet rollout",
+      "consumer repositories",
+      "FOREMAN outward parts"
+    ],
+    "loop_budget": {
+      "audit_rounds_max": 2,
+      "same_finding_max": 2
+    },
+    "observed_rounds": 0,
+    "audit_cap_remediation": false
+  },
+  "next": {
+    "form": "run-items",
+    "carrier": "task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.2 P10.3",
+    "context": "continue-root",
+    "origin": "approved-goal",
+    "changed_by": null
+  },
+  "route": {
+    "required": {
+      "model_class": "implementation",
+      "effort": "high"
+    },
+    "actual": {
+      "model_class": "frontier",
+      "effort": "high"
+    },
+    "capabilities": []
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "path": "decisions/D19-p10-wire-design.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E2",
+      "path": "phases/P10/P10.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E3",
+      "path": "phases/P10/P10.1.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E4",
+      "path": "artifacts/P10-design-rag/pplx-01-wire-standards.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E5",
+      "path": "decisions/D19-p10-wire-design.md",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E6",
+      "path": "packages/core/src/ChatomServiceProvider.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E7",
+      "path": "packages/core/src/Http/Internal/Contract/HttpError.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E8",
+      "path": "packages/core/src/Errors/Exceptions/ChatomException.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E9",
+      "path": "tests/Integration/HttpSchemaContractTest.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E10",
+      "path": "packages/core/resources/contracts/openapi.json",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E11",
+      "path": "packages/core/src/Messages/Http/Resources/MessageResource.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E12",
+      "path": "packages/testkit/src/ContractSchema.php",
+      "proof_class": "unknown",
+      "algorithm": "doc-citation"
+    },
+    {
+      "id": "E13",
+      "path": "- `PHP84 php vendor/bin/pest tests/Integration/Contracts/RouteConformanceTest.php` → passed (маршруты == операции, все операции покрыты).",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E14",
+      "path": "- Негативный контроль (D21): удалить одну операцию из агрегата в памяти → тест краснеет с именем маршрута; изменить заголовок реального problem-ответа на `application/json` → helper краснеет (записать в Completion Notes).",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E15",
+      "path": "- `PHP84 php scripts/build-contracts.php --check` → exit 0; `PHP84 php scripts/generate-error-codes.php --check` → exit 0.",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E16",
+      "path": "- `grep -rn \"'error' =>\" packages/*/src --include=*.php` — diagnostic; acceptance: HTTP serializer/middleware scan пустой (console DoctorCommand severity key вне wire, D21).",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E17",
+      "path": "- `PHP84 composer test:packages` → passed; `PHP84 composer test:contract-fixtures` → passed; `PHP84 composer test:api-manifest` → passed; `PHP84 COMPOSER_PROCESS_TIMEOUT=900 composer check` → exit 0 (D21).",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    },
+    {
+      "id": "E18",
+      "path": "- Финальные исправления единого ревью: после GREEN полного `composer check` — affected Pint/PHPStan/Rector, conformance + ErrorContractTest, golden и generated gates; baseline и post-repair evidence сохраняются отдельно (D21, owner AGENTS).",
+      "proof_class": "declared",
+      "algorithm": "shell-command"
+    }
+  ],
+  "portability": {
+    "tier": "committed-bundle",
+    "execution_inputs": [
+      {
+        "path": "decisions/D19-p10-wire-design.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "decisions/D19-p10-wire-design.md",
+        "normalized": "decisions/D19-p10-wire-design.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "phases/P10/P10.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "phases/P10/P10.md",
+        "normalized": "phases/P10/P10.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "phases/P10/P10.1.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "phases/P10/P10.1.md",
+        "normalized": "phases/P10/P10.1.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "artifacts/P10-design-rag/pplx-01-wire-standards.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "artifacts/P10-design-rag/pplx-01-wire-standards.md",
+        "normalized": "artifacts/P10-design-rag/pplx-01-wire-standards.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "decisions/D19-p10-wire-design.md",
+        "kind": "committed",
+        "producer": null,
+        "original": "decisions/D19-p10-wire-design.md",
+        "normalized": "decisions/D19-p10-wire-design.md",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/src/ChatomServiceProvider.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/src/ChatomServiceProvider.php",
+        "normalized": "packages/core/src/ChatomServiceProvider.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/src/Http/Internal/Contract/HttpError.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/src/Http/Internal/Contract/HttpError.php",
+        "normalized": "packages/core/src/Http/Internal/Contract/HttpError.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/src/Errors/Exceptions/ChatomException.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/src/Errors/Exceptions/ChatomException.php",
+        "normalized": "packages/core/src/Errors/Exceptions/ChatomException.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "tests/Integration/HttpSchemaContractTest.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "tests/Integration/HttpSchemaContractTest.php",
+        "normalized": "tests/Integration/HttpSchemaContractTest.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/resources/contracts/openapi.json",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/resources/contracts/openapi.json",
+        "normalized": "packages/core/resources/contracts/openapi.json",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/core/src/Messages/Http/Resources/MessageResource.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/core/src/Messages/Http/Resources/MessageResource.php",
+        "normalized": "packages/core/src/Messages/Http/Resources/MessageResource.php",
+        "path_kind": "internal",
+        "rejection": null
+      },
+      {
+        "path": "packages/testkit/src/ContractSchema.php",
+        "kind": "committed",
+        "producer": null,
+        "original": "packages/testkit/src/ContractSchema.php",
+        "normalized": "packages/testkit/src/ContractSchema.php",
+        "path_kind": "internal",
+        "rejection": null
+      }
+    ],
+    "provenance_only": [],
+    "privacy": {
+      "minimized": true,
+      "excluded_classes": [
+        "chain-of-thought",
+        "raw-transcript-bodies",
+        "secrets",
+        "tool-payloads"
+      ]
+    },
+    "semantic_carrier": "task:plan-run",
+    "provider_renderers": {
+      "claude": "/task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.3",
+      "codex": "$ task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.3"
+    }
+  },
+  "conflicts": [],
+  "slice": {
+    "subagent_keys": [
+      "goal",
+      "must",
+      "never",
+      "done",
+      "authority",
+      "next",
+      "route",
+      "version"
+    ],
+    "root_only_keys": [
+      "evidence",
+      "portability",
+      "conflicts"
+    ]
+  },
+  "cold_start": {
+    "plan_id": "2026.09.27-№1-CHATOM-RC1",
+    "item_id": "P10.3",
+    "reads": [
+      "E5",
+      "E6",
+      "E7",
+      "E8",
+      "E9",
+      "E10",
+      "E11",
+      "E12"
+    ],
+    "carrier": "task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.2 P10.3"
+  }
+}

@@ -6,11 +6,14 @@
             "last_read_at": null,
             "last_read_message_id": null,
             "left_at": null,
+            "member": {
+                "id": "<id:2>",
+                "type": "user"
+            },
             "muted_until": null,
             "notifications": true,
             "role": "member",
-            "unread_count": 0,
-            "user_id": "<id:2>"
+            "unread_count": 0
         }
     },
     "headers": {

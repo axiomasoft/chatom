@@ -246,7 +246,7 @@ it('records a forum_flags row when a seated member flags a post', function (): v
     flagPost($firstMessageId, 'spam', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertCreated()
         ->assertJsonPath('data.message_id', $firstMessageId)
-        ->assertJsonPath('data.flagger_member_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
+        ->assertJsonPath('data.flagger.id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertJsonPath('data.reason', 'spam')
         ->assertJsonPath('data.resolved_at', null);
 
@@ -283,7 +283,7 @@ it('422s a flag with no reason', function (): void {
 
     flagPost($firstMessageId, '', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['reason']);
+        ->assertJsonFragment(['pointer' => '#/reason']);
 
     expect(ForumFlag::query()->count())->toBe(0);
 });
@@ -365,7 +365,7 @@ it('422s flagging a message that does not belong to a forum topic', function ():
 
     flagPost((string) $message->getKey(), 'spam', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['message_id']);
+        ->assertJsonFragment(['pointer' => '#/message_id']);
 
     expect(ForumFlag::query()->count())->toBe(0);
 });
@@ -453,7 +453,7 @@ it('422s re-hiding an already-hidden post', function (): void {
 
     hidePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['message_id']);
+        ->assertJsonFragment(['pointer' => '#/message_id']);
 
     // Still exactly one hide audit row — the rejected second hide added nothing.
     expect(ForumModerationAction::query()
@@ -513,7 +513,7 @@ it('422s restoring a post that is not hidden', function (): void {
 
     restorePost($firstMessageId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['message_id']);
+        ->assertJsonFragment(['pointer' => '#/message_id']);
 
     expect(ForumModerationAction::query()
         ->where('action', ForumModerationAction::ACTION_RESTORE)
@@ -689,7 +689,7 @@ it('422s resolving an already-resolved flag', function (): void {
 
     resolveFlag($flagId, '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['flag']);
+        ->assertJsonFragment(['pointer' => '#/flag']);
 });
 
 it('does not resurface a flag auto-resolved by a hide', function (): void {

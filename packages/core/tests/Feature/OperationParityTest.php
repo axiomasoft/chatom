@@ -122,8 +122,8 @@ it('returns stale_revision from PHP and HTTP for the same expected revision', fu
     );
 
     expect($phpCode)->toBe(ErrorCode::StaleRevision->value)
-        ->and($http->json('error'))->toBe('stale_revision')
-        ->and($http->json('error'))->toBe($phpCode);
+        ->and($http->json('code'))->toBe('stale_revision')
+        ->and($http->json('code'))->toBe($phpCode);
 });
 
 it('cannot bypass MessageType rules through PHP and rejects the same value over HTTP', function (): void {
@@ -143,7 +143,7 @@ it('cannot bypass MessageType rules through PHP and rejects the same value over 
     );
 
     expect($http->status())->toBe(422)
-        ->and($http->json('errors.type'))->not->toBeEmpty();
+        ->and(array_column($http->json('errors'), 'pointer'))->toContain('#/type');
 });
 
 it('does not treat the configured route prefix as part of the PHP operation', function (): void {

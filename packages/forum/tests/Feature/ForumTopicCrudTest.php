@@ -338,7 +338,7 @@ it('shows a topic with its flat post list nested under posts', function (): void
         ->assertJsonStructure([
             'data' => ['channel_id', 'slug', 'first_message_id'],
             'posts' => [
-                'data' => [['id', 'channel_id', 'sender_id', 'body']],
+                'data' => [['id', 'channel_id', 'sender', 'body']],
                 'links' => ['first', 'last', 'prev', 'next'],
                 'meta' => ['path', 'per_page', 'next_cursor', 'prev_cursor'],
             ],
@@ -473,7 +473,7 @@ it('404s a read for an unknown slug', function (): void {
 it('401s the write route when no actor can be resolved', function (): void {
     $this->postJson(forumUrl('topics.store'), ['title' => 'X', 'body' => 'y'])
         ->assertStatus(401)
-        ->assertJson(['error' => 'unauthenticated']);
+        ->assertJson(['code' => 'unauthenticated']);
 });
 
 // ===========================================================================
@@ -483,7 +483,7 @@ it('401s the write route when no actor can be resolved', function (): void {
 it('422s a POST with a missing title', function (): void {
     $this->postJson(forumUrl('topics.store'), ['body' => 'orphan post'], forumHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['title']);
+        ->assertJsonFragment(['pointer' => '#/title']);
 
     expect(ForumTopic::query()->count())->toBe(0);
 });
@@ -491,13 +491,13 @@ it('422s a POST with a missing title', function (): void {
 it('422s a POST with a blank title', function (): void {
     $this->postJson(forumUrl('topics.store'), ['title' => '', 'body' => 'post'], forumHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['title']);
+        ->assertJsonFragment(['pointer' => '#/title']);
 });
 
 it('422s a POST with neither body nor content (topic never opened empty)', function (): void {
     $this->postJson(forumUrl('topics.store'), ['title' => 'Empty First Post'], forumHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['body']);
+        ->assertJsonFragment(['pointer' => '#/body']);
 
     expect(ForumTopic::query()->count())->toBe(0);
 });
@@ -508,5 +508,5 @@ it('422s a POST with an unknown forum_mode', function (): void {
         ['title' => 'Bad Mode', 'body' => 'post', 'forum_mode' => 'threaded'],
         forumHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertStatus(422)
-        ->assertJsonValidationErrors(['forum_mode']);
+        ->assertJsonFragment(['pointer' => '#/forum_mode']);
 });

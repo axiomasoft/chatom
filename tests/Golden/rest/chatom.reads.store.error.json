@@ -1,14 +1,18 @@
 {
     "body": {
-        "error": "not_a_member",
-        "message": "This action is unauthorized."
+        "code": "not_a_member",
+        "detail": "This action is unauthorized.",
+        "instance": "/api/v1/chatom/channels/<id:1>/read",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "urn:chatom:problem:not_a_member"
     },
     "headers": {
-        "content-type": "application/json"
+        "content-type": "application/problem+json"
     },
     "request": {
         "body": {
-            "up_to": "<id:1>"
+            "up_to": "<id:2>"
         },
         "method": "POST",
         "uri_template": "api/v1/chatom/channels/{channel}/read"

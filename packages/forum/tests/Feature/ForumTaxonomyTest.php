@@ -249,7 +249,7 @@ it('422s an unknown category slug on create (no topic created)', function (): vo
         'title' => 'Ghost Category',
         'body' => 'post',
         'category' => '4a465d3b-2aad-f57d-5d0e-07e5f5be873b',
-    ])->assertStatus(422)->assertJsonValidationErrors(['category']);
+    ])->assertStatus(422)->assertJsonFragment(['pointer' => '#/category']);
 
     expect(ForumTopic::query()->count())->toBe(0)
         ->and(Channel::query()->count())->toBe(0);
@@ -263,7 +263,7 @@ it('422s an unknown tag slug on create', function (): void {
         'body' => 'post',
         'category' => 'general',
         'tags' => ['ed62cb50-9839-9a86-d8cf-470ba458930b'],
-    ])->assertStatus(422)->assertJsonValidationErrors(['tags']);
+    ])->assertStatus(422)->assertJsonFragment(['pointer' => '#/tags']);
 
     expect(ForumTopic::query()->count())->toBe(0);
 });
@@ -279,7 +279,7 @@ it('422s when a REQUIRED tag-group has no applied tag', function (): void {
         'body' => 'post',
         'category' => 'qa',
         'tags' => [],
-    ])->assertStatus(422)->assertJsonValidationErrors(['tags']);
+    ])->assertStatus(422)->assertJsonFragment(['pointer' => '#/tags']);
 
     expect(ForumTopic::query()->count())->toBe(0);
 });
@@ -310,7 +310,7 @@ it('422s when MORE than max_count tags from a group are applied', function (): v
         'body' => 'post',
         'category' => 'qa',
         'tags' => ['topic-a', 'topic-b'],
-    ])->assertStatus(422)->assertJsonValidationErrors(['tags']);
+    ])->assertStatus(422)->assertJsonFragment(['pointer' => '#/tags']);
 
     expect(ForumTopic::query()->count())->toBe(0);
 });
@@ -326,7 +326,7 @@ it('422s when FEWER than min_count tags from a group are applied', function (): 
         'body' => 'post',
         'category' => 'qa',
         'tags' => ['topic-a'],
-    ])->assertStatus(422)->assertJsonValidationErrors(['tags']);
+    ])->assertStatus(422)->assertJsonFragment(['pointer' => '#/tags']);
 
     expect(ForumTopic::query()->count())->toBe(0);
 });
@@ -342,7 +342,7 @@ it('422s when an EXCLUSIVE group gets more than one tag', function (): void {
         'body' => 'post',
         'category' => 'qa',
         'tags' => ['topic-a', 'topic-b'],
-    ])->assertStatus(422)->assertJsonValidationErrors(['tags']);
+    ])->assertStatus(422)->assertJsonFragment(['pointer' => '#/tags']);
 
     expect(ForumTopic::query()->count())->toBe(0);
 });

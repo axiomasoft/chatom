@@ -257,7 +257,7 @@ it('422s an out-of-range vote value', function (): void {
 
     castVote($messageId, 2, '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['value']);
+        ->assertJsonFragment(['pointer' => '#/value']);
 
     expect(ForumMessageVote::query()->count())->toBe(0);
 });

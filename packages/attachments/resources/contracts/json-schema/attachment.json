@@ -1,9 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://chatom.dev/contracts/attachment.json",
+  "$id": "urn:chatom:schema:attachments:json-schema/attachment",
   "title": "Attachment",
   "type": "object",
-  "additionalProperties": false,
   "required": [
     "type",
     "url",
@@ -29,14 +28,31 @@
       ]
     },
     "meta": {
-      "type": "object"
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "array",
+          "maxItems": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "id": {
       "type": "string"
     },
     "state": {
       "type": "string",
-      "enum": ["staging", "validated", "finalized", "failed", "deleted"]
+      "enum": [
+        "staging",
+        "validated",
+        "finalized",
+        "failed",
+        "deleted"
+      ]
     }
   }
 }

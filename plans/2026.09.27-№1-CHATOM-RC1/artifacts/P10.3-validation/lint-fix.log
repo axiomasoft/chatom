@@ -1,0 +1,2 @@
+> vendor/bin/pint
+{"tool":"pint","result":"fixed","files":[{"path":"tests\/Integration\/HttpSchemaContractTest.php","fixers":["class_definition","braces_position","no_unused_imports","single_line_empty_body"]}]}

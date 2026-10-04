@@ -28,12 +28,15 @@
                 "last_read_at": "<ts>",
                 "last_read_message_id": "<id:2>",
                 "left_at": null,
+                "member": {
+                    "id": "<id:3>",
+                    "type": "user"
+                },
                 "muted_until": null,
                 "notifications": true,
                 "revision": 1,
                 "role": "owner",
-                "unread_count": 0,
-                "user_id": "<id:3>"
+                "unread_count": 0
             },
             {
                 "channel_id": "<id:1>",
@@ -41,12 +44,15 @@
                 "last_read_at": null,
                 "last_read_message_id": null,
                 "left_at": null,
+                "member": {
+                    "id": "<id:4>",
+                    "type": "user"
+                },
                 "muted_until": null,
                 "notifications": true,
                 "revision": 1,
                 "role": "member",
-                "unread_count": 0,
-                "user_id": "<id:4>"
+                "unread_count": 0
             }
         ],
         "messages": [
@@ -93,7 +99,10 @@
                 "reply_count": 0,
                 "reply_to_id": null,
                 "revision": 1,
-                "sender_id": "<id:3>",
+                "sender": {
+                    "id": "<id:3>",
+                    "type": "user"
+                },
                 "silent": false,
                 "status": "sent",
                 "type": "regular",
@@ -129,7 +138,10 @@
                 "reply_count": 0,
                 "reply_to_id": null,
                 "revision": 1,
-                "sender_id": "<id:3>",
+                "sender": {
+                    "id": "<id:3>",
+                    "type": "user"
+                },
                 "silent": false,
                 "status": "sent",
                 "type": "regular",
@@ -165,7 +177,10 @@
                 "reply_count": 0,
                 "reply_to_id": null,
                 "revision": 1,
-                "sender_id": "<id:3>",
+                "sender": {
+                    "id": "<id:3>",
+                    "type": "user"
+                },
                 "silent": false,
                 "status": "sent",
                 "type": "regular",
@@ -201,7 +216,10 @@
                 "reply_count": 0,
                 "reply_to_id": null,
                 "revision": 1,
-                "sender_id": "<id:3>",
+                "sender": {
+                    "id": "<id:3>",
+                    "type": "user"
+                },
                 "silent": false,
                 "status": "sent",
                 "type": "regular",
@@ -312,11 +330,14 @@
                 "emoji": "👍",
                 "id": "<id:9>",
                 "message_id": "<id:7>",
-                "user_id": "<id:4>"
+                "reactor": {
+                    "id": "<id:4>",
+                    "type": "user"
+                }
             }
         ],
         "reason": null,
-        "removed_member_ids": [],
+        "removed_members": [],
         "replacement": [
             "channel",
             "members",

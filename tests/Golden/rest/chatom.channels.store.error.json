@@ -1,15 +1,20 @@
 {
     "body": {
-        "error": "validation_failed",
-        "errors": {
-            "type": [
-                "The type field is required."
-            ]
-        },
-        "message": "The type field is required."
+        "code": "validation_failed",
+        "detail": "The type field is required.",
+        "errors": [
+            {
+                "detail": "The type field is required.",
+                "pointer": "#/type"
+            }
+        ],
+        "instance": "/api/v1/chatom/channels",
+        "status": 422,
+        "title": "Unprocessable Content",
+        "type": "urn:chatom:problem:validation_failed"
     },
     "headers": {
-        "content-type": "application/json"
+        "content-type": "application/problem+json"
     },
     "request": {
         "body": {

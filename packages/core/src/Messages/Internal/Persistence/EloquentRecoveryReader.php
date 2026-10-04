@@ -122,7 +122,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
                 fn (object $row): array => [
                     'id' => (string) $row->id,
                     'message_id' => (string) $row->message_id,
-                    'user_id' => (string) $row->user_id,
+                    'reactor' => ['type' => (string) $row->user_type, 'id' => (string) $row->user_id],
                     'emoji' => (string) $row->emoji,
                 ],
             )->values()->all();
@@ -155,7 +155,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
 
         foreach ($members as $member) {
             if ($member->left_at !== null) {
-                $removed[] = (string) $member->getAttribute('user_id');
+                $removed[] = ['type' => (string) $member->getAttribute('user_type'), 'id' => (string) $member->getAttribute('user_id')];
 
                 continue;
             }
@@ -164,7 +164,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
 
             $active[] = [
                 'channel_id' => $channelId,
-                'user_id' => (string) $member->getAttribute('user_id'),
+                'member' => ['type' => (string) $member->getAttribute('user_type'), 'id' => (string) $member->getAttribute('user_id')],
                 'role' => $role instanceof MemberRole ? $role->value : (string) $role,
                 'revision' => (int) $member->revision,
                 'unread_count' => (int) $member->unread_count,
@@ -196,7 +196,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
                 'updated_at' => $this->timestamp($channel, 'updated_at'),
             ],
             'members' => $active,
-            'removed_member_ids' => $removed,
+            'removed_members' => $removed,
             'messages' => $projectedMessages,
             'history_continuation' => $continuation,
             'reactions' => $reactions,
@@ -231,7 +231,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
         return [
             'id' => (string) $message->getKey(),
             'channel_id' => (string) $message->getAttribute('channel_id'),
-            'sender_id' => (string) $message->getAttribute('sender_id'),
+            'sender' => ['type' => (string) $message->getAttribute('sender_type'), 'id' => (string) $message->getAttribute('sender_id')],
             'type' => $message->getAttribute('type') instanceof BackedEnum ? $message->getAttribute('type')->value : (string) $message->getAttribute('type'),
             'status' => $status->value,
             'created_at' => $this->timestamp($message, 'created_at'),
@@ -270,7 +270,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
             'active_member' => false,
             'channel' => null,
             'members' => [],
-            'removed_member_ids' => [],
+            'removed_members' => [],
             'messages' => [],
             'history_continuation' => null,
             'reactions' => [],

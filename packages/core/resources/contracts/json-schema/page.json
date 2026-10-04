@@ -1,9 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://chatom.dev/contracts/page.json",
+  "$id": "urn:chatom:schema:core:json-schema/page",
   "title": "CursorPage",
   "type": "object",
-  "additionalProperties": false,
   "required": [
     "data",
     "meta"

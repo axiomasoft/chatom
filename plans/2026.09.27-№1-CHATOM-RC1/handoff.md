@@ -1,26 +1,26 @@
-# HANDOFF — 2026-10-04 — after P10.2
+# HANDOFF — 2026-10-04 — after P10.3
 
-**Next:** run-items: task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.3
+**Next:** run-items: task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.4 P10.5 P10.6
 
 | Параметр | Значение |
 |:--|:--|
-| Batch | B10-A |
+| Batch | B10-B |
 | Model | implementation |
 | Thinking | high |
 | Context | continue-root |
-| Суть | Continue authorized P10.3 in the current root. |
+| Суть | AsyncAPI/codegen, TS clients and REST wire documentation. |
 
 ```session-continuity-decision/v1
-{"outcome": "continue-root", "reason": "compatible-active-work", "evidence": ["batch:02351bfd89f7ce93370a4ba220e7efa0881bad0a2e3a4d1d53a1aaed49727508", "loaded-inputs:reusable", "cold-start-cost:0"], "runnable": true, "schema_version": "session-continuity-decision/v1"}
+{"outcome":"continue-root","reason":"compatible-active-work","evidence":["loaded-inputs:reusable","routing:B10-B","cold-start-cost:0"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
 ```
 
-**Done:** P10.2 GREEN, all declared validation GREEN, one whole-item Grok 4.7/high 500k review GREEN. Completion: artifacts/P10.2-validation/completion.md.
+**Done:** P10.2 and P10.3 GREEN. Each received one whole-item Grok 4.7/high 500k pass; P10.2 no findings, P10.3 two repaired findings. Native verdicts and final checks retained in artifacts/P10.2-validation/ and artifacts/P10.3-validation/.
 
-**Remaining:** Authorized P10.3, then recommended P10.4–P10.6 and P10.7. P10.3 has not yet started.
+**Remaining:** Recommended P10.4 P10.5 P10.6, then P10.7; successor is not yet owner-authorized.
 
-**Open risks:** Canonical SQLite retains PostgreSQL skips. D21 records scan and review scope. Unrelated owner .agents links remain untouched.
+**Open risks:** PostgreSQL-only cases retain skips under SQLite. Final P10.3 repair uses affected checks after a GREEN full baseline (D21). Unrelated owner skills/config changes are untouched.
 
-**Sources of truth:** phases/P10/P10.2.md · journal.jsonl · decisions/D21-p10-2-p10-3-owner-review-and-checks.md · artifacts/P10.2-validation/ · artifacts/P10.2-grok-review/.
+**Sources of truth:** phases/P10/P10.2.md · phases/P10/P10.3.md · journal.jsonl · decisions/D21-p10-2-p10-3-owner-review-and-checks.md · artifacts/P10.2-grok-review/ · artifacts/P10.3-grok-review/ · artifacts/P10.3-validation/.
 
 ## Prior handoff (preserved)
 

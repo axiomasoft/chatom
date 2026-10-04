@@ -265,7 +265,7 @@ it('confirms a granted members can_accept true implies POST accept succeeds (par
     acceptCapAnswer($slug, $reply, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk()
         ->assertJsonPath('data.accepted_message_id', $reply)
-        ->assertJsonPath('data.accepted_by_member_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+        ->assertJsonPath('data.accepted_by.id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 });
 
 // ===========================================================================

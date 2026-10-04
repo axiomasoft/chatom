@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:chatom:schema:forum:json-schema/requests/forum-topics-store",
+  "type": "object",
+  "required": [
+    "title"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "maxLength": 255
+    },
+    "content": {
+      "type": [
+        "object",
+        "array",
+        "null"
+      ]
+    },
+    "body": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "forum_mode": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "flat",
+        "flat_with_reply_refs",
+        null
+      ]
+    },
+    "category": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "content"
+      ],
+      "properties": {
+        "content": {
+          "type": "object"
+        }
+      }
+    },
+    {
+      "required": [
+        "body"
+      ],
+      "properties": {
+        "body": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

@@ -200,9 +200,9 @@ it('404s unknown_space for an unknown HTTP selector before lookup', function ():
     );
 
     $response->assertNotFound()
-        ->assertJson(['error' => 'unknown_space']);
+        ->assertJson(['code' => 'unknown_space']);
 
-    expect($response->json('message'))->not->toContain((string) $channel->getKey())
+    expect($response->json('detail'))->not->toContain((string) $channel->getKey())
         ->and($response->json())->not->toHaveKey('data');
 });
 
@@ -214,7 +214,7 @@ it('404s unknown_space for a non-string HTTP selector', function (): void {
         scopeBoundUrl('channels.show', ['channel' => $channel->getKey()]).'?space[]=x',
         scopeBoundHeaders($actorId),
     )->assertNotFound()
-        ->assertJson(['error' => 'unknown_space']);
+        ->assertJson(['code' => 'unknown_space']);
 });
 
 it('lets HTTP and PHP agree on an omitted selector as the default space', function (): void {
@@ -259,10 +259,10 @@ it('does not disclose a foreign overlapping channel id on the wrong space', func
     );
 
     $response->assertNotFound()
-        ->assertJson(['error' => 'channel_not_found']);
+        ->assertJson(['code' => 'channel_not_found']);
 
-    expect($response->json('message'))->toBe("Unknown chatom channel [{$channelId}].")
-        ->and($response->json('message'))->not->toContain('alpha');
+    expect($response->json('detail'))->toBe("Unknown chatom channel [{$channelId}].")
+        ->and($response->json('detail'))->not->toContain('alpha');
 });
 
 it('lets the owner read the overlapping id on its own space', function (): void {

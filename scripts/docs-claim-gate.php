@@ -347,11 +347,11 @@ function chatomDocsAssertFacade(string $id, array $claim, array $snapshot): arra
  */
 function chatomDocsAssertErrorSchema(string $root, string $id): array
 {
-    $schema = chatomDocsLoadJson($root.'/packages/core/resources/contracts/json-schema/error.json');
+    $schema = chatomDocsLoadJson($root.'/packages/core/resources/contracts/json-schema/problem.json');
     $required = $schema['required'] ?? [];
 
-    if ($required !== ['error', 'message']) {
-        return ["{$id}: error schema required fields drifted"];
+    if ($required !== ['type', 'title', 'status', 'detail', 'code', 'instance']) {
+        return ["{$id}: problem schema required fields drifted"];
     }
 
     return [];

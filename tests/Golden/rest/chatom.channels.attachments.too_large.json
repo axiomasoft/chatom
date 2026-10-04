@@ -1,7 +1,11 @@
 {
     "body": {
-        "error": "attachments.too_large",
-        "message": "Attachment of 2 bytes exceeds the limit of 1 bytes."
+        "code": "attachments.too_large",
+        "detail": "Attachment of 2 bytes exceeds the limit of 1 bytes.",
+        "instance": "/p04-attachment-error",
+        "status": 413,
+        "title": "Content Too Large",
+        "type": "urn:chatom:problem:attachments.too_large"
     },
     "status": 413
 }

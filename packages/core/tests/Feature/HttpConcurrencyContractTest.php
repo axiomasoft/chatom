@@ -85,13 +85,13 @@ it('accepts If-Match as the same revision clock and returns 412 when it is stale
         route('chatom.messages.update', ['message' => $id]),
         ['body' => 'stale', 'revision' => 1],
         ['X-Chatom-Actor' => $actor],
-    )->assertStatus(412)->assertJsonPath('error', 'stale_revision');
+    )->assertStatus(412)->assertJsonPath('code', 'stale_revision');
 
     $this->patchJson(
         route('chatom.messages.update', ['message' => $id]),
         ['body' => 'stale-header'],
         ['X-Chatom-Actor' => $actor, 'If-Match' => '"1"'],
-    )->assertStatus(412)->assertJsonPath('error', 'stale_revision');
+    )->assertStatus(412)->assertJsonPath('code', 'stale_revision');
 });
 
 it('rejects a missing revision and a mismatched If-Match/body pair', function (): void {
@@ -111,13 +111,13 @@ it('rejects a missing revision and a mismatched If-Match/body pair', function ()
         route('chatom.messages.update', ['message' => $id]),
         ['body' => 'no-revision'],
         ['X-Chatom-Actor' => $actor],
-    )->assertStatus(422)->assertJsonPath('error', 'validation_failed');
+    )->assertStatus(422)->assertJsonPath('code', 'validation_failed');
 
     $this->patchJson(
         route('chatom.messages.update', ['message' => $id]),
         ['body' => 'mismatch', 'revision' => 1],
         ['X-Chatom-Actor' => $actor, 'If-Match' => '"9"'],
-    )->assertStatus(412)->assertJsonPath('error', 'stale_revision');
+    )->assertStatus(412)->assertJsonPath('code', 'stale_revision');
 });
 
 it('returns 409 fingerprint_mismatch when the same client key carries a different body', function (): void {
@@ -138,5 +138,5 @@ it('returns 409 fingerprint_mismatch when the same client key carries a differen
         route('chatom.messages.store', ['channel' => $channel->getKey()]),
         ['body' => 'other', 'client_message_id' => 'same-key'],
         ['X-Chatom-Actor' => $actor],
-    )->assertStatus(409)->assertJsonPath('error', 'fingerprint_mismatch');
+    )->assertStatus(409)->assertJsonPath('code', 'fingerprint_mismatch');
 });

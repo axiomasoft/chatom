@@ -508,7 +508,7 @@ it('flattens a nested-child rejection to message_rejected at the HTTP edge', fun
         ]],
         ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
     )->assertStatus(422)
-        ->assertJson(['error' => 'message_rejected'])
+        ->assertJson(['code' => 'message_rejected'])
         ->assertJsonPath('reason', 'content_invalid:link_protocol_not_allowed:javascript');
 
     expect(Message::query()->count())->toBe(0);
@@ -542,7 +542,7 @@ it('422s an oversized content payload at the HTTP edge (request validation)', fu
         ]],
         ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
     )->assertStatus(422)
-        ->assertJsonValidationErrors(['content']);
+        ->assertJsonFragment(['pointer' => '#/content']);
 
     expect(Message::query()->count())->toBe(0);
 });

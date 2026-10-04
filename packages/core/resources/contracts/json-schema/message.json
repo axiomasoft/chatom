@@ -1,13 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://chatom.dev/contracts/message.json",
+  "$id": "urn:chatom:schema:core:json-schema/message",
   "title": "Message",
   "type": "object",
-  "additionalProperties": false,
   "required": [
     "id",
     "channel_id",
-    "sender_id",
+    "sender",
     "type",
     "status",
     "body",
@@ -24,10 +23,6 @@
       "minLength": 1
     },
     "channel_id": {
-      "type": "string",
-      "minLength": 1
-    },
-    "sender_id": {
       "type": "string",
       "minLength": 1
     },
@@ -119,6 +114,9 @@
         "object",
         "null"
       ]
+    },
+    "sender": {
+      "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
     }
   }
 }

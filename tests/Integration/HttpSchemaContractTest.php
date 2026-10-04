@@ -9,7 +9,6 @@ use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Http\Resources\ChannelResource;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Configuration\Testing\ChatomConfig;
-use Chatom\Http\Internal\Contract\ContractFiles;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Testkit\ContractSchema;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
@@ -107,13 +106,13 @@ it('validates the error envelope and rejects a numeric id', function (): void {
         ['X-Chatom-Actor' => $actor],
     )->assertNotFound();
 
-    ContractSchema::assert('error', $response->json());
-    expect($response->json('error'))->toBe('channel_not_found');
+    ContractSchema::assert('problem', $response->json());
+    expect($response->json('code'))->toBe('channel_not_found');
 
     expect(fn () => ContractSchema::assert('message', [
         'id' => 9007199254740993,
         'channel_id' => 'x',
-        'sender_id' => 'x',
+        'sender' => ['type' => 'user', 'id' => 'x'],
         'type' => 'regular',
         'status' => 'visible',
         'body' => 'x',
@@ -127,7 +126,7 @@ it('validates the error envelope and rejects a numeric id', function (): void {
 });
 
 it('lists every core route operationId in the OpenAPI document and is byte-stable', function (): void {
-    $openapiPath = ContractFiles::openApi();
+    $openapiPath = dirname(__DIR__, 2).'/docs/reference/contracts/openapi.json';
     $first = file_get_contents($openapiPath);
     $second = file_get_contents($openapiPath);
     expect($first)->toBe($second)
@@ -148,7 +147,7 @@ it('lists every core route operationId in the OpenAPI document and is byte-stabl
 
     $coreNames = collect(Route::getRoutes())
         ->map(fn ($route): ?string => $route->getName())
-        ->filter(fn (?string $name): bool => is_string($name) && str_starts_with($name, 'chatom.') && ! str_starts_with($name, 'chatom.forum.'))
+        ->filter(fn (?string $name): bool => is_string($name) && str_starts_with($name, 'chatom.'))
         ->values()
         ->all();
 

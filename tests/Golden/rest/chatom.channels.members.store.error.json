@@ -1,15 +1,19 @@
 {
     "body": {
-        "error": "action_not_allowed",
-        "message": "This action is unauthorized."
+        "code": "action_not_allowed",
+        "detail": "This action is unauthorized.",
+        "instance": "/api/v1/chatom/channels/<id:1>/members",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "urn:chatom:problem:action_not_allowed"
     },
     "headers": {
-        "content-type": "application/json"
+        "content-type": "application/problem+json"
     },
     "request": {
         "body": {
             "role": "member",
-            "user_id": "<id:1>"
+            "user_id": "<id:2>"
         },
         "method": "POST",
         "uri_template": "api/v1/chatom/channels/{channel}/members"

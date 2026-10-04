@@ -1,10 +1,14 @@
 {
     "body": {
-        "error": "reaction_not_allowed",
-        "message": "Actor [<id:1>] may not react on message [<id:2>]."
+        "code": "reaction_not_allowed",
+        "detail": "Actor [<id:1>] may not react on message [<id:2>].",
+        "instance": "/api/v1/chatom/messages/<id:2>/reactions",
+        "status": 403,
+        "title": "Forbidden",
+        "type": "urn:chatom:problem:reaction_not_allowed"
     },
     "headers": {
-        "content-type": "application/json"
+        "content-type": "application/problem+json"
     },
     "request": {
         "body": {

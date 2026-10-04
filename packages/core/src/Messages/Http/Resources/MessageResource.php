@@ -54,7 +54,7 @@ final class MessageResource extends JsonResource
         return [
             'id' => $view->id->value,
             'channel_id' => $view->channel->value,
-            'sender_id' => $view->sender->id,
+            'sender' => ['type' => $view->sender->type, 'id' => $view->sender->id],
             'type' => $view->type->value,
             'status' => $view->status->value,
             'content' => $view->content->toArray(),

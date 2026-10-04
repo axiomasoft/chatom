@@ -526,7 +526,7 @@ it('returns 404 for an action on an unknown instanceId', function (): void {
 
     postAction($message, 'b6957d04-6266-83da-3854-974e02e35fdd', ['action_id' => 'increment', 'idempotency_key' => 'k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertNotFound()
-        ->assertJsonPath('error', 'extension_instance_not_found');
+        ->assertJsonPath('code', 'extension_instance_not_found');
 });
 
 it('returns 422 for an action on a render-only / non-interactive extension', function (): void {
@@ -554,7 +554,7 @@ it('returns 422 for an action on a render-only / non-interactive extension', fun
 
     postAction($message, 'lc-1', ['action_id' => 'press', 'idempotency_key' => 'k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertStatus(422)
-        ->assertJsonPath('error', 'extension_not_interactive');
+        ->assertJsonPath('code', 'extension_not_interactive');
 });
 
 // ===========================================================================
@@ -568,7 +568,7 @@ it('rejects a body missing the required action_id and idempotency_key', function
 
     postAction($message, 'cnt-1', [], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['action_id', 'idempotency_key']);
+        ->assertJsonFragment(['pointer' => '#/action_id'])->assertJsonFragment(['pointer' => '#/idempotency_key']);
 });
 
 // ===========================================================================

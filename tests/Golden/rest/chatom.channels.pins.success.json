@@ -35,7 +35,10 @@
                     "reply_count": 0,
                     "reply_to_id": null,
                     "revision": 1,
-                    "sender_id": "<id:4>",
+                    "sender": {
+                        "id": "<id:4>",
+                        "type": "user"
+                    },
                     "silent": false,
                     "status": "sent",
                     "type": "regular",
@@ -44,7 +47,10 @@
                 },
                 "message_id": "<id:3>",
                 "pinned_at": "<ts>",
-                "pinned_by": "<id:4>"
+                "pinned_by": {
+                    "id": "<id:4>",
+                    "type": "user"
+                }
             }
         ],
         "links": {

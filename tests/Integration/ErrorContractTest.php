@@ -195,9 +195,9 @@ it('404s message_not_found when editing an unknown message as a channel member',
     );
 
     $response->assertStatus(404)
-        ->assertExactJson([
-            'error' => 'message_not_found',
-            'message' => 'Unknown chatom message [478a8386-de95-2e6b-726d-6b893744e983].',
+        ->assertJson([
+            'code' => 'message_not_found',
+            'detail' => 'Unknown chatom message [478a8386-de95-2e6b-726d-6b893744e983].',
         ]);
 });
 
@@ -211,9 +211,9 @@ it('404s message_not_found when deleting an unknown message as a channel member'
     );
 
     $response->assertStatus(404)
-        ->assertExactJson([
-            'error' => 'message_not_found',
-            'message' => 'Unknown chatom message [478a8386-de95-2e6b-726d-6b893744e983].',
+        ->assertJson([
+            'code' => 'message_not_found',
+            'detail' => 'Unknown chatom message [478a8386-de95-2e6b-726d-6b893744e983].',
         ]);
 });
 
@@ -236,9 +236,9 @@ it('returns the SAME 404 contract form for an unknown message as for an unknown 
     $channel->assertStatus(404);
 
     expect(array_keys($message->json()))->toEqualCanonicalizing(array_keys($channel->json()))
-        ->and(array_keys($message->json()))->toEqualCanonicalizing(['error', 'message'])
-        ->and($message->json('error'))->toBe('message_not_found')
-        ->and($channel->json('error'))->toBe('channel_not_found');
+        ->and(array_keys($message->json()))->toEqualCanonicalizing(['type', 'title', 'status', 'detail', 'code', 'instance'])
+        ->and($message->json('code'))->toBe('message_not_found')
+        ->and($channel->json('code'))->toBe('channel_not_found');
 });
 
 it('serves a domain JSON 404, not the default Laravel ModelNotFound 404', function (): void {
@@ -254,8 +254,8 @@ it('serves a domain JSON 404, not the default Laravel ModelNotFound 404', functi
 
     // A bare Laravel 404 has no 'error' key (it carries {message: "..."} only); the
     // chatom contract always names a machine-readable error code.
-    expect($response->json('error'))->toBe('message_not_found')
-        ->and($response->json())->toHaveKey('error');
+    expect($response->json('code'))->toBe('message_not_found')
+        ->and($response->json())->toHaveKey('code');
 });
 
 // ===========================================================================
@@ -273,7 +273,7 @@ it('403s action_not_allowed updating a channel as a member without the update gr
         ['name' => 'Renamed', 'revision' => (int) $channel->fresh()->revision],
         errorContractHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(403)
-        ->assertJson(['error' => 'action_not_allowed']);
+        ->assertJson(['code' => 'action_not_allowed']);
 });
 
 it('403s action_not_allowed deleting a channel as a member without the grant', function (): void {
@@ -284,7 +284,7 @@ it('403s action_not_allowed deleting a channel as a member without the grant', f
         ['revision' => (int) $channel->fresh()->revision],
         errorContractHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(403)
-        ->assertJson(['error' => 'action_not_allowed']);
+        ->assertJson(['code' => 'action_not_allowed']);
 });
 
 it('403s action_not_allowed adding a member as a member without the add_members grant', function (): void {
@@ -296,7 +296,7 @@ it('403s action_not_allowed adding a member as a member without the add_members 
         ['user_id' => 'b856b4dc-fe88-cedf-7f61-6034d4485c33', 'role' => MemberRole::Member->value],
         errorContractHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(403)
-        ->assertJson(['error' => 'action_not_allowed']);
+        ->assertJson(['code' => 'action_not_allowed']);
 
     expect(ChannelMember::query()->where('user_id', 'b856b4dc-fe88-cedf-7f61-6034d4485c33')->exists())->toBeFalse();
 });
@@ -310,7 +310,7 @@ it('403s action_not_allowed removing a member as a member without the remove_mem
         [],
         errorContractHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(403)
-        ->assertJson(['error' => 'action_not_allowed']);
+        ->assertJson(['code' => 'action_not_allowed']);
 });
 
 it('403s action_not_allowed archiving a channel as a member without the grant', function (): void {
@@ -321,7 +321,7 @@ it('403s action_not_allowed archiving a channel as a member without the grant', 
         ['revision' => (int) $channel->fresh()->revision],
         errorContractHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(403)
-        ->assertJson(['error' => 'action_not_allowed']);
+        ->assertJson(['code' => 'action_not_allowed']);
 });
 
 it('403s action_not_allowed unarchiving a channel as a member without the grant', function (): void {
@@ -332,7 +332,7 @@ it('403s action_not_allowed unarchiving a channel as a member without the grant'
         ['revision' => (int) $channel->fresh()->revision],
         errorContractHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(403)
-        ->assertJson(['error' => 'action_not_allowed']);
+        ->assertJson(['code' => 'action_not_allowed']);
 });
 
 // --- B2. Grant denials on the MESSAGE routes -> action_not_allowed ----------
@@ -348,7 +348,7 @@ it('403s action_not_allowed deleting another member message without delete_any g
         ['revision' => (int) $message->fresh()->revision],
         errorContractHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(403)
-        ->assertJson(['error' => 'action_not_allowed']);
+        ->assertJson(['code' => 'action_not_allowed']);
 
     // The message is untouched (not soft-deleted).
     expect(Message::query()->whereKey($message->getKey())->whereNull('deleted_at')->exists())->toBeTrue();
@@ -365,7 +365,7 @@ it('403s action_not_allowed editing another member message (not the owner)', fun
         ['body' => 'rewritten', 'revision' => (int) $message->fresh()->revision],
         errorContractHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(403)
-        ->assertJson(['error' => 'action_not_allowed']);
+        ->assertJson(['code' => 'action_not_allowed']);
 
     expect($message->fresh()->body)->toBe('not yours to edit');
 });
@@ -379,7 +379,7 @@ it('403s not_a_member showing a channel as an outsider', function (): void {
         errorContractUrl('channels.show', ['channel' => $channel->getKey()]),
         errorContractHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
     )->assertStatus(403)
-        ->assertJson(['error' => 'not_a_member']);
+        ->assertJson(['code' => 'not_a_member']);
 });
 
 it('403s not_a_member on the message index as an outsider', function (): void {
@@ -389,7 +389,7 @@ it('403s not_a_member on the message index as an outsider', function (): void {
         errorContractUrl('messages.index', ['channel' => $channel->getKey()]),
         errorContractHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
     )->assertStatus(403)
-        ->assertJson(['error' => 'not_a_member']);
+        ->assertJson(['code' => 'not_a_member']);
 });
 
 it('403s not_a_member starting typing as an outsider', function (): void {
@@ -400,7 +400,7 @@ it('403s not_a_member starting typing as an outsider', function (): void {
         [],
         errorContractHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
     )->assertStatus(403)
-        ->assertJson(['error' => 'not_a_member']);
+        ->assertJson(['code' => 'not_a_member']);
 });
 
 it('403s not_a_member marking a channel read as an outsider', function (): void {
@@ -411,7 +411,7 @@ it('403s not_a_member marking a channel read as an outsider', function (): void 
         [],
         errorContractHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
     )->assertStatus(403)
-        ->assertJson(['error' => 'not_a_member']);
+        ->assertJson(['code' => 'not_a_member']);
 });
 
 // --- B4. The codes DIFFER for the two distinct 403 causes -------------------
@@ -433,9 +433,9 @@ it('uses DISTINCT 403 codes for a grant denial vs a membership denial (the split
     $grantDenied->assertStatus(403);
     $membershipDenied->assertStatus(403);
 
-    expect($grantDenied->json('error'))->toBe('action_not_allowed')
-        ->and($membershipDenied->json('error'))->toBe('not_a_member')
-        ->and($grantDenied->json('error'))->not->toBe($membershipDenied->json('error'));
+    expect($grantDenied->json('code'))->toBe('action_not_allowed')
+        ->and($membershipDenied->json('code'))->toBe('not_a_member')
+        ->and($grantDenied->json('code'))->not->toBe($membershipDenied->json('code'));
 });
 
 // --- B5. Control: the privileged actor succeeds at the same grant actions ----
@@ -478,9 +478,9 @@ it('renders companion failures by their own identity and transport-neutral categ
     })->name('chatom.p04-companion-error');
 
     $exception = $failure();
-    $this->getJson('/p04-companion-error')->assertStatus($status)->assertExactJson([
-        'error' => $code,
-        'message' => $exception->getMessage(),
+    $this->getJson('/p04-companion-error')->assertStatus($status)->assertJson([
+        'code' => $code,
+        'detail' => $status >= 500 && ! config('app.debug') ? 'An internal error occurred.' : $exception->getMessage(),
     ]);
 })->with([
     'forum configuration' => [static fn () => ForumSpaceMisconfiguredException::sharedCompanionTable('forum', 'other', 'forum_topics'), 'forum.space_misconfigured', 500],
@@ -488,3 +488,12 @@ it('renders companion failures by their own identity and transport-neutral categ
     'disabled attachments' => [static fn () => AttachmentsDisabledException::forSpace('default'), 'attachments.disabled', 422],
     'oversized attachment' => [static fn () => new AttachmentTooLargeException(maxBytes: 1, actualBytes: 2), 'attachments.too_large', 413],
 ]);
+
+it('keeps domain server error details in debug and masks them in production', function (bool $debug): void {
+    config(['app.debug' => $debug]);
+    $exception = MediaProbeUnavailableException::binaryMissing();
+    Route::get('/domain-server-failure', static function () use ($exception): never {
+        throw $exception;
+    })->name('chatom.domain-server-failure');
+    $this->getJson('/domain-server-failure')->assertStatus(503)->assertJsonPath('detail', $debug ? $exception->getMessage() : 'An internal error occurred.');
+})->with([true, false]);

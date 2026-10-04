@@ -26,7 +26,7 @@ final class MemberResource extends JsonResource
 
         return [
             'channel_id' => $view->channel->value,
-            'user_id' => $view->actor->id,
+            'member' => ['type' => $view->actor->type, 'id' => $view->actor->id],
             'role' => $view->role->value,
             'unread_count' => $view->unreadCount,
             'notifications' => $view->notifications === 'all',

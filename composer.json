@@ -105,6 +105,8 @@
             "@lint:check",
             "@analyse",
             "@refactor:check",
+            "@test:contracts",
+            "@test:error-codes",
             "@php scripts/generate-api-reference.php --check",
             "@php scripts/generate-schema-migrations.php --check",
             "@php scripts/generate-node-manifest.php --check",
@@ -130,7 +132,11 @@
         "test:config-schema": "@php scripts/generate-config-schema.php --check",
         "test:pipelines-doc": "@php scripts/generate-pipelines-doc.php --check",
         "test:data-model-doc": "@php scripts/generate-data-model-doc.php --check",
-        "generate:node-manifest": "php scripts/generate-node-manifest.php"
+        "generate:node-manifest": "php scripts/generate-node-manifest.php",
+        "contracts:build": "@php scripts/build-contracts.php",
+        "test:contracts": "@php scripts/build-contracts.php --check",
+        "generate:error-codes": "@php scripts/generate-error-codes.php",
+        "test:error-codes": "@php scripts/generate-error-codes.php --check"
     },
     "scripts-descriptions": {
         "check": "Run every CI gate locally: code style, static analysis, refactor dry-run and tests.",

@@ -13,6 +13,7 @@ final class ErrorStatus
     public static function http(ErrorCategory $category): int
     {
         return match ($category) {
+            ErrorCategory::MethodNotAllowed => Response::HTTP_METHOD_NOT_ALLOWED,
             ErrorCategory::NotFound => Response::HTTP_NOT_FOUND,
             ErrorCategory::Forbidden => Response::HTTP_FORBIDDEN,
             ErrorCategory::Unauthenticated => Response::HTTP_UNAUTHORIZED,

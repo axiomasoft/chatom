@@ -426,7 +426,7 @@ it('rejects a vote for an unknown option with a 422', function (): void {
 
     postVote($message, 'poll-1', 'Z', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['value']);
+        ->assertJsonFragment(['pointer' => '#/value']);
 
     // No ballot was cast and the aggregate stayed untouched.
     expect(PollVote::query()->count())->toBe(0)
@@ -440,7 +440,7 @@ it('rejects a multi-value vote on a single-select poll with a 422', function ():
 
     postVote($message, 'poll-1', ['A', 'B'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['value']);
+        ->assertJsonFragment(['pointer' => '#/value']);
 
     expect(PollVote::query()->count())->toBe(0)
         ->and(pollCallsFor($this->spy, 'extension.updated'))->toBe([]);

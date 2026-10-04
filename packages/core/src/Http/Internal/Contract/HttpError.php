@@ -19,10 +19,7 @@ final class HttpError
      */
     public static function json(ErrorCode $code, string $message, array $extra = []): JsonResponse
     {
-        return new JsonResponse(
-            data: ['error' => $code->value, 'message' => $message, ...$extra],
-            status: ErrorStatus::http($code->category()),
-        );
+        return Problem::json($code->value, ErrorStatus::http($code->category()), $message, $extra);
     }
 
     /**
@@ -30,13 +27,8 @@ final class HttpError
      */
     public static function validation(array $errors, string $message = 'The given data was invalid.'): never
     {
-        throw new HttpResponseException(new JsonResponse(
-            data: [
-                'error' => ErrorCode::ValidationFailed->value,
-                'message' => $message,
-                'errors' => $errors,
-            ],
-            status: ErrorStatus::http(ErrorCode::ValidationFailed->category()),
+        throw new HttpResponseException(Problem::json(
+            ErrorCode::ValidationFailed->value, 422, $message, ['errors' => Problem::errors($errors)],
         ));
     }
 

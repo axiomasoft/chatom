@@ -257,7 +257,7 @@ it('upserts the read watermark with last_seen_post_number and last_read_at', fun
     $response = markRead($slug, ['post_number' => 2], '25f2b827-1f7f-fa7e-5a33-96421f54155f')->assertOk();
 
     $response->assertJsonPath('data.channel_id', $channelId)
-        ->assertJsonPath('data.member_id', '25f2b827-1f7f-fa7e-5a33-96421f54155f')
+        ->assertJsonPath('data.member.id', '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->assertJsonPath('data.last_seen_post_number', 2);
     expect($response->json('data.last_read_at'))->not->toBeNull();
 
@@ -358,7 +358,7 @@ it('422s a message_id that does not belong to the topics channel', function (): 
 
     markRead($slugA, ['message_id' => $foreign], '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['message_id']);
+        ->assertJsonFragment(['pointer' => '#/message_id']);
 
     // No watermark row was written for topic A's channel.
     expect(ForumTopicUserState::query()->count())->toBe(0);
@@ -389,7 +389,7 @@ it('lets a seated member advance their own watermark', function (): void {
 
     markRead($slug, ['post_number' => 2], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk()
-        ->assertJsonPath('data.member_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
+        ->assertJsonPath('data.member.id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertJsonPath('data.last_seen_post_number', 2);
 });
 
@@ -528,7 +528,7 @@ it('creates a topic subscription with a level (201) and lists it', function (): 
         'level' => ForumSubscriptionLevel::Watching->value,
     ], readHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))->assertCreated();
 
-    $created->assertJsonPath('data.member_id', '25f2b827-1f7f-fa7e-5a33-96421f54155f')
+    $created->assertJsonPath('data.member.id', '25f2b827-1f7f-fa7e-5a33-96421f54155f')
         ->assertJsonPath('data.target_type', 'topic')
         ->assertJsonPath('data.target_id', $channelId)
         ->assertJsonPath('data.level', 'watching');
@@ -676,7 +676,7 @@ it('422s a subscription on an unknown topic target', function (): void {
         'level' => ForumSubscriptionLevel::Watching->value,
     ], readHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['target_id']);
+        ->assertJsonFragment(['pointer' => '#/target_id']);
 
     expect(ForumSubscription::query()->count())->toBe(0);
 });
@@ -688,7 +688,7 @@ it('422s a subscription on an unknown category target', function (): void {
         'level' => ForumSubscriptionLevel::Watching->value,
     ], readHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['target_id']);
+        ->assertJsonFragment(['pointer' => '#/target_id']);
 
     expect(ForumSubscription::query()->count())->toBe(0);
 });
@@ -700,7 +700,7 @@ it('422s a subscription on an unknown tag target', function (): void {
         'level' => ForumSubscriptionLevel::Watching->value,
     ], readHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['target_id']);
+        ->assertJsonFragment(['pointer' => '#/target_id']);
 
     expect(ForumSubscription::query()->count())->toBe(0);
 });
@@ -715,7 +715,7 @@ it('422s a topic subscription from a non-member of the topic channel', function 
         'level' => ForumSubscriptionLevel::Watching->value,
     ], readHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'))
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['target_id']);
+        ->assertJsonFragment(['pointer' => '#/target_id']);
 
     expect(ForumSubscription::query()->count())->toBe(0);
 });
@@ -729,7 +729,7 @@ it('422s an unknown level value at validation', function (): void {
         'level' => 'bogus',
     ], readHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertStatus(422)
-        ->assertJsonValidationErrors(['level']);
+        ->assertJsonFragment(['pointer' => '#/level']);
 });
 
 it('401s the subscription routes when no actor can be resolved', function (): void {

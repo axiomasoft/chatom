@@ -2,12 +2,15 @@
     "body": {
         "data": {
             "created_at": "<ts>",
-            "flagger_member_id": "<id:1>",
+            "flagger": {
+                "id": "<id:1>",
+                "type": "user"
+            },
             "id": "<id:2>",
             "message_id": "<id:3>",
             "reason": "spam",
             "resolved_at": null,
-            "resolved_by_member_id": null,
+            "resolved_by": null,
             "updated_at": "<ts>"
         }
     },

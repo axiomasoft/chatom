@@ -5,7 +5,10 @@
             "emoji": "👍",
             "id": "<id:1>",
             "message_id": "<id:2>",
-            "user_id": "<id:3>"
+            "reactor": {
+                "id": "<id:3>",
+                "type": "user"
+            }
         }
     },
     "headers": {

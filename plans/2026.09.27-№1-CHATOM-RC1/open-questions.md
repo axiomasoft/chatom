@@ -3,7 +3,7 @@ projection: decision-open-questions
 projection_version: v1
 source_scope: decisions/
 through: 2026-10-04/D21
-inputs_sha256: 06ef629daac3a17083057ba9ce21602555dc654701bfc7e073874a5c46fc6707
+inputs_sha256: e8476bc028fdd316f94cd3172bbdc182255d3f3f58472b8c0ba46cc27dbfc10c
 generated_by: task plan-views decisions
 -->
 

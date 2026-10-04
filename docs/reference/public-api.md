@@ -627,6 +627,7 @@ enum
 
 Enum cases:
 
+- `MethodNotAllowed = 'method_not_allowed'`
 - `Invalid = 'invalid'`
 - `Unauthenticated = 'unauthenticated'`
 - `Forbidden = 'forbidden'`
@@ -649,6 +650,11 @@ Methods:
 
 Enum cases:
 
+- `RequestFailed = 'request_failed'`
+- `RequestTooLarge = 'request_too_large'`
+- `ServiceUnavailable = 'service_unavailable'`
+- `NotFound = 'not_found'`
+- `MethodNotAllowed = 'method_not_allowed'`
 - `ActorNotFound = 'actor_not_found'`
 - `InvalidCommand = 'invalid_command'`
 - `UnknownActorType = 'unknown_actor_type'`

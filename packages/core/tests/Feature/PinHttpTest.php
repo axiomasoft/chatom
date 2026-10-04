@@ -174,7 +174,7 @@ it('lets an owner pin a message: 201 with the PinResource shape and a pin row', 
         ->assertJsonStructure(['data' => ['id', 'channel_id', 'message_id', 'pinned_by', 'pinned_at']])
         ->assertJsonPath('data.channel_id', (string) $channel->getKey())
         ->assertJsonPath('data.message_id', (string) $message->getKey())
-        ->assertJsonPath('data.pinned_by', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
+        ->assertJsonPath('data.pinned_by.id', '25f2b827-1f7f-fa7e-5a33-96421f54155f');
 
     expect(Pin::query()
         ->where('channel_id', $channel->getKey())
@@ -192,7 +192,7 @@ it('lets a moderator pin a message: 201 (moderator holds the PinMessage grant)',
         [],
         pinHeaders('d9f32dfe-9070-19c5-878e-32ec0319f32c'),
     )->assertCreated()
-        ->assertJsonPath('data.pinned_by', 'd9f32dfe-9070-19c5-878e-32ec0319f32c');
+        ->assertJsonPath('data.pinned_by.id', 'd9f32dfe-9070-19c5-878e-32ec0319f32c');
 
     expect(Pin::query()->where('message_id', $message->getKey())->count())->toBe(1);
 });
@@ -211,7 +211,7 @@ it('403s action_not_allowed when a member without the PinMessage grant pins', fu
         [],
         pinHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(403)
-        ->assertJson(['error' => 'action_not_allowed']);
+        ->assertJson(['code' => 'action_not_allowed']);
 
     expect(Pin::query()->where('message_id', $message->getKey())->count())->toBe(0);
 });
@@ -229,7 +229,7 @@ it('403s not_a_member when an outsider pins a message', function (): void {
         [],
         pinHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
     )->assertStatus(403)
-        ->assertJson(['error' => 'not_a_member']);
+        ->assertJson(['code' => 'not_a_member']);
 
     expect(Pin::query()->where('message_id', $message->getKey())->count())->toBe(0);
 });
@@ -246,7 +246,7 @@ it('404s message_not_found when pinning an unknown message', function (): void {
         [],
         pinHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertStatus(404)
-        ->assertJson(['error' => 'message_not_found']);
+        ->assertJson(['code' => 'message_not_found']);
 
     expect(Pin::query()->count())->toBe(0);
 });
@@ -351,7 +351,7 @@ it('403s action_not_allowed when a member without the grant unpins', function ()
         [],
         pinHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->assertStatus(403)
-        ->assertJson(['error' => 'action_not_allowed']);
+        ->assertJson(['code' => 'action_not_allowed']);
 
     // The grant denial leaves the pin in place.
     expect(Pin::query()->where('message_id', $message->getKey())->count())->toBe(1);
@@ -416,7 +416,7 @@ it('403s not_a_member listing channel pins as an outsider', function (): void {
         pinUrl('channels.pins', ['channel' => $channel->getKey()]),
         pinHeaders('bed945e0-718a-8762-91b2-2dd13f70586a'),
     )->assertStatus(403)
-        ->assertJson(['error' => 'not_a_member']);
+        ->assertJson(['code' => 'not_a_member']);
 });
 
 it('404s channel_not_found listing pins of an unknown channel', function (): void {
@@ -424,7 +424,7 @@ it('404s channel_not_found listing pins of an unknown channel', function (): voi
         pinUrl('channels.pins', ['channel' => 'b6957d04-6266-83da-3854-974e02e35fdd']),
         pinHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertStatus(404)
-        ->assertJson(['error' => 'channel_not_found']);
+        ->assertJson(['code' => 'channel_not_found']);
 });
 
 // ===========================================================================

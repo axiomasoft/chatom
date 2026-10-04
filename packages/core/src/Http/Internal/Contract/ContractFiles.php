@@ -4,24 +4,33 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Internal\Contract;
 
-/**
- * On-disk JSON Schema 2020-12 / OpenAPI 3.1.1 files. Tests and generators read
- * these; JsonResource remains the live serializer that must satisfy them.
- */
+use Chatom\Plugins\Internal\PluginContributions;
+use Composer\InstalledVersions;
+use RuntimeException;
+
+/** On-disk contracts are resolved through their registered package owner. */
 final class ContractFiles
 {
-    public static function directory(): string
+    public static function directory(string $owner = 'core'): string
     {
-        return dirname(__DIR__, 4).'/resources/contracts';
+        if ($owner === 'core') {
+            return dirname(__DIR__, 4).'/resources/contracts';
+        }
+        $package = app(PluginContributions::class)->graph()->packages[$owner]
+            ?? throw new RuntimeException('Unknown contract owner: '.$owner);
+        $root = InstalledVersions::getInstallPath($package);
+
+        return $root === null ? throw new RuntimeException('Missing contract package: '.$package)
+            : $root.'/resources/contracts';
     }
 
-    public static function schema(string $name): string
+    public static function schema(string $name, string $owner = 'core'): string
     {
-        return self::directory().'/json-schema/'.$name.'.json';
+        return self::directory($owner).'/json-schema/'.$name.'.json';
     }
 
-    public static function openApi(): string
+    public static function openApi(string $owner = 'core'): string
     {
-        return self::directory().'/openapi.json';
+        return self::directory($owner).'/openapi.json';
     }
 }

@@ -7,8 +7,9 @@ namespace Chatom\Actors\Internal\Http\Middleware;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Errors\Enums\ErrorCode;
+use Chatom\Http\Internal\Contract\HttpError;
 use Closure;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -36,10 +37,7 @@ final readonly class ResolveChatomUser
         $actor = $ref instanceof ActorRef ? $this->actors->resolve($ref) : null;
 
         if (! $actor instanceof Actor) {
-            return new JsonResponse(
-                data: ['error' => 'unauthenticated', 'message' => 'No chatom actor could be resolved for this request.'],
-                status: Response::HTTP_UNAUTHORIZED,
-            );
+            return HttpError::json(ErrorCode::Unauthenticated, 'No chatom actor could be resolved for this request.');
         }
 
         $request->attributes->set(self::ATTRIBUTE, $actor);

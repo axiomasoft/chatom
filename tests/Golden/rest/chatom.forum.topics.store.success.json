@@ -2,7 +2,7 @@
     "body": {
         "data": {
             "accepted_at": null,
-            "accepted_by_member_id": null,
+            "accepted_by": null,
             "accepted_message_id": null,
             "category_id": null,
             "channel_id": "<id:1>",

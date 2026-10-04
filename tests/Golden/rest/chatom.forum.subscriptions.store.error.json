@@ -1,20 +1,28 @@
 {
     "body": {
-        "errors": {
-            "level": [
-                "The level field is required."
-            ],
-            "target_id": [
-                "The target id field is required."
-            ],
-            "target_type": [
-                "The target type field is required."
-            ]
-        },
-        "message": "The target type field is required. (and 2 more errors)"
+        "code": "validation_failed",
+        "detail": "The given data was invalid.",
+        "errors": [
+            {
+                "detail": "The target type field is required.",
+                "pointer": "#/target_type"
+            },
+            {
+                "detail": "The target id field is required.",
+                "pointer": "#/target_id"
+            },
+            {
+                "detail": "The level field is required.",
+                "pointer": "#/level"
+            }
+        ],
+        "instance": "/api/v1/chatom/forum/subscriptions",
+        "status": 422,
+        "title": "Unprocessable Content",
+        "type": "urn:chatom:problem:validation_failed"
     },
     "headers": {
-        "content-type": "application/json"
+        "content-type": "application/problem+json"
     },
     "request": {
         "body": {

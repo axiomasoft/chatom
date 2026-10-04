@@ -60,9 +60,9 @@ foreach (['hide-post' => 'forum.messages.hide', 'restore-post' => 'forum.message
 $rows[] = $row('forum.mark-read', $policy($active), 'Forum read watermark belongs to an active member.', ['forum.topics.read'], 'forum');
 $subscriptions = $policy($active, 'validation_failed');
 foreach (['outsider', 'removed', 'other_space'] as $role) {
-    $subscriptions[$role] = ['php' => 'deny:validation_failed', 'http' => 'deny:http_422'];
+    $subscriptions[$role] = ['php' => 'deny:validation_failed', 'http' => 'deny:validation_failed'];
 }
-$rows[] = $row('forum.set-subscription', $subscriptions, 'Topic subscriptions need membership: PHP ValidationException, HTTP native 422 validation envelope.', ['forum.subscriptions.store', 'forum.subscriptions.update'], 'forum');
+$rows[] = $row('forum.set-subscription', $subscriptions, 'Topic subscriptions need membership: PHP ValidationException, HTTP 422 Problem Details with the same validation_failed code.', ['forum.subscriptions.store', 'forum.subscriptions.update'], 'forum');
 $rows[] = $row('forum.delete-subscription', $policy($roles), 'May delete own subscription after leaving the topic.', ['forum.subscriptions.destroy'], 'forum');
 $rows[] = $row('forum.delete-subscription', $policy([]), 'Operation actor must equal subscriber even for owner/moderator.', [], 'forum', ['scenario' => 'foreign-subscriber']);
 $rows[] = $row('attachments.upload', $policy($writers), 'SendMessage before staging/bytes (default messaging grants guest SendMessage).', ['channels.attachments'], extra: ['kind' => 'extra']);
