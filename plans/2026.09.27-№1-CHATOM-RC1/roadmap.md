@@ -1,6 +1,6 @@
 # Roadmap — 2026.09.27-№1-CHATOM-RC1
 
-**Обновлён:** 2026-10-03 · **Соответствует plan.md:** P08 детализирована (2026-10-01), P09 детализирована (2026-10-03), P10–P14 — скелеты; порядок D05
+**Обновлён:** 2026-10-04 · **Соответствует plan.md:** P08 детализирована (2026-10-01), P09 детализирована (2026-10-03), P10 детализирована (2026-10-04), P11–P14 — скелеты; порядок D05
 
 ## Жизненный цикл плана (катящийся дизайн, `PLAN2.D33`, D05)
 
@@ -52,5 +52,9 @@
 | 10 · B09-B | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P09.2 P09.3 P09.4` | `implementation/high` | `none` | `grok/grok-4.7/high` | self-check, same executor | `grok/grok-4.7/high`, ≤2 rounds | — | recommended: secrets → probe/uploads → матрица (P09.4 последним) |
 | 11 · solo | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P09.5` | `implementation/medium` | `none` | `grok/grok-4.7/medium` | self-check, same executor | `grok/grok-4.7/medium`, ≤2 rounds | — | fuzz + CI security + docs |
 | 12 · solo | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P09.6` | `frontier/high` | `none` | `codex/gpt-6.1-sol/xhigh`, fresh (≠ executor grok P09.2–P09.5, D17) | read-only review item (verdict file) | — | close P09 | Review P09; находки → owning item; затем plan-close P09 |
+| 13 · solo | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.1` | `implementation/high` | `none` | `claude-code/sonnet/high` | self-check, same executor | `claude-code/sonnet/high`, ≤2 rounds | — | CE envelope + ActorRef; основа остальных P10 |
+| 14 · B10-A | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.2 P10.3` | `implementation/high` | `none` | `claude-code/sonnet/high` | self-check, same executor | `claude-code/sonnet/high`, ≤2 rounds | — | recommended: webhooks ∥ problem+OpenAPI; независимые файлы |
+| 15 · B10-B | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.4 P10.5 P10.6` | `implementation/high` | `none` | `claude-code/sonnet/high` | self-check, same executor | `claude-code/sonnet/high`, ≤2 rounds | — | recommended: TS-генерация → клиенты → docs (последовательно) |
+| 16 · solo | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.7` | `frontier/high` | `none` | `codex/gpt-6.1-sol/xhigh`, fresh (≠ executor P10.1–P10.6) | read-only review item (verdict file) | — | close P10 | Review P10; находки → owning item; затем plan-close P10 → design P11 |
 
-Строки P10–P14 добавляются при дизайне соответствующей фазы (D05). Executor/Reviewer — рекомендуемые модели пула; класс/effort не понижаются.
+Строки P11–P14 добавляются при дизайне соответствующей фазы (D05). Executor/Reviewer — рекомендуемые модели пула; класс/effort не понижаются.

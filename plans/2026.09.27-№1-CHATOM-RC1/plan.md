@@ -8,7 +8,7 @@
 | Short ID | PLAN3 |
 | Title | Plan №1 — Chatom 1.0.0-rc.1: плагины, security, wire, performance, качество, docs и квалификация |
 | Layout | v2 |
-| Document Type | Executable Master Plan (P08 детализирована 2026-10-01; P09–P14 — скелеты, катящийся дизайн PLAN2.D33/D01) |
+| Document Type | Executable Master Plan (P08–P10 детализированы (2026-10-01…04); P11–P14 — скелеты, катящийся дизайн PLAN2.D33/D01) |
 | Authoring Model | claude-opus-5-5/high (Claude Code, 2026-09-27) |
 | Repository | chatom |
 | Related Packages | все `packages/*` (после PLAN2), `examples/*`, `docs/`, CI, tooling, release |
@@ -199,12 +199,13 @@ Items ещё не детализированы: class/effort/review ниже —
 | B09-B | P09.4 | implementation/high | run | none | recommended: матрица; исполняется после P09.3 внутри группы. |
 | solo | P09.5 | implementation/medium | run | none | Отдельный маршрут (implementation/medium): fuzz + CI-гейты + docs, после P09.1. |
 | solo | P09.6 | frontier/high | run | none | Review P09: один независимый read-only verdict по P09.2–P09.5 + интеграция с P09.1 (D17); named hard risk — Phase Assurance security-external. |
-| B10-A | P10.1 | implementation/high | manual | full | recommended: envelope — вечный wire-контракт. |
-| B10-A | P10.2 | implementation/high | manual | full | recommended: подпись вебхуков. |
-| B10-A | P10.3 | implementation/high | manual | full | recommended: problem+json + conformance. |
-| B10-B | P10.4 | implementation/medium | manual | light | recommended: генерация TS-типов. |
-| B10-B | P10.5 | implementation/high | manual | light | recommended: клиенты: recovery/unknown-event. |
-| B10-B | P10.6 | implementation/medium | manual | light | recommended: policy/docs. |
+| solo | P10.1 | implementation/high | run | none | Отдельный маршрут: CE envelope + ActorRef — основа P10.2–P10.5 (D19); self-check + affected tests, независимое ревью — P10.7. |
+| B10-A | P10.2 | implementation/high | run | none | recommended: Standard Webhooks; после P10.1, независим от P10.3. |
+| B10-A | P10.3 | implementation/high | run | none | recommended: problem+json + OpenAPI по пакетам + conformance маршрутов. |
+| B10-B | P10.4 | implementation/medium | run | none | recommended: генерация TS + AsyncAPI; после P10.1/P10.3. |
+| B10-B | P10.5 | implementation/high | run | none | recommended: клиенты на generated-типах; после P10.4. |
+| B10-B | P10.6 | implementation/medium | run | none | recommended: policy/docs/reconciliation последним в группе. |
+| solo | P10.7 | frontier/high | run | none | Review P10: один независимый read-only verdict по всей фазе (D19 §10); Phase Assurance public-contract. |
 | B11-A | P11.1 | implementation/medium | manual | light | recommended: окружение/датасеты. |
 | B11-A | P11.2 | implementation/high | manual | light | recommended: профили и метрики. |
 | B11-A | P11.3 | implementation/high | manual | light | recommended: plan-регресс. |
@@ -228,7 +229,7 @@ Items ещё не детализированы: class/effort/review ниже —
 
 ## 5. Decision Log
 
-Каталог решений: `decisions/` (D01–D04; решения PLAN2 — `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/decisions/`); собрать: `python3 <task-package>/scripts/plan-views.py decisions --plan-dir <plan-dir>`.
+Каталог решений: `decisions/` (D01–D19; решения PLAN2 — `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/decisions/`); собрать: `python3 <task-package>/scripts/plan-views.py decisions --plan-dir <plan-dir>`.
 
 ## 7. Contracts
 

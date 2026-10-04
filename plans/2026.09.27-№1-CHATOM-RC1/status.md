@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-10-04
-inputs_sha256: ed1890a208c3c0fa46357d5daf7405abbc23640c773409fcf1840aa98d63964e
+inputs_sha256: 339cedde28953a301feac0a1f39560db3208aa1d5d51c31760672a746743d337
 generated_by: task plan-views status
 -->
 
@@ -25,7 +25,7 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P08 | Плагинная модель, lifecycle расширений, testkit | 9/9 | 🟢 Done |
 | P09 | Security hardening | 6/6 | 🟢 Done |
-| P10 | Wire-контракты и TS-клиенты | 0/6 | ⬜ Not started |
+| P10 | Wire-контракты и TS-клиенты | 0/7 | ⬜ Not started |
 | P11 | Performance envelope | 0/5 | ⬜ Not started |
 | P12 | Quality convergence («идеальная кодовая база») | 0/5 | ⬜ Not started |
 | P13 | Документация и DX | 0/5 | ⬜ Not started |
@@ -60,12 +60,13 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P10.1 | Envelope v1 + event schemas по пакетам + эмиссия | ⬜ Not started | — |
-| P10.2 | Standard Webhooks подпись/заголовки + verifier + ротация | ⬜ Not started | — |
-| P10.3 | problem+json ошибки + OpenAPI по пакетам + conformance всех маршрутов | ⬜ Not started | — |
+| P10.1 | CloudEvents envelope v1 + ActorRef/origin + схемы событий по пакетам | ⬜ Not started | — |
+| P10.2 | Standard Webhooks v1 подпись/заголовки + whsec + dual signature | ⬜ Not started | — |
+| P10.3 | problem+json + OpenAPI по пакетам + агрегатор + conformance маршрутов | ⬜ Not started | — |
 | P10.4 | Генерация TS-типов, удаление ручных wire-типов, AsyncAPI | ⬜ Not started | — |
-| P10.5 | Клиенты: recovery/unknown-event контракт, lint/publint/attw/size, поверхности | ⬜ Not started | — |
+| P10.5 | Клиенты: CE-envelope, unknown-event, recovery, lint/publint/attw/size, поверхности | ⬜ Not started | — |
 | P10.6 | Wire versioning policy + docs + reconciliation | ⬜ Not started | — |
+| P10.7 | Review P10 | ⬜ Not started | — |
 
 ## Phase P11
 
@@ -168,6 +169,7 @@ write-site: pre_mutation: allow · pre_final: block:VALIDATION_RECEIPT_NONZERO |
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-10-04 | codex/gpt-6.1-sol/xhigh | plan-close · in-progress · Checking phase-close admission. |
 | 2026-10-04 | codex/gpt-6.1-sol/xhigh | plan-close · closed-green · P09 GREEN from current item acceptance; required closure carrier for P09.6 finalize. Owner scope stops before P10. |
+| 2026-10-04 | claude-code/claude-opus-5-5/high | plan-design · no-op · Design finalized; execution has not started. |
 
 ## Owner Gates
 

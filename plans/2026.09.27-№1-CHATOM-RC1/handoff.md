@@ -1,3 +1,27 @@
+# HANDOFF — 2026-10-04 — after P10
+
+**Next:** run-items: task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.1
+
+| Параметр | Значение |
+|:--|:--|
+| Batch | solo (execution-sheet row 13) |
+| Model | implementation |
+| Thinking | high |
+| Context | continue-root |
+| Суть | CE envelope v1 + ActorRef/chatomorigin + схемы событий по пакетам; затем row 14 (P10.2 ∥ P10.3), row 15 (P10.4→P10.6), row 16 Review P10.7. |
+
+**Done:** P10 детализирована на HEAD `cdf2967f`: D19 (wire design), `phases/P10/P10.md`, P10.1–P10.6 + новый P10.7 Review, Routing §3, execution-sheet rows 13–16.
+Внешние факты (perplexity + npm/composer) — `artifacts/P10-design-rag/pplx-01-wire-standards.md`.
+
+**Remaining:** исполнение P10 по rows 13–16; plan-close P10; design P11.
+
+**Open risks:** URN-идентификаторы схем (D19 §2) — смена на https-домен бесплатна только до rc publish (owner override point);
+`listenToAll` не подтверждён для Socket.IO (fallback на список типов); P12.5 теряет JS-lint scope (сверка при design P12).
+
+**Sources of truth:** plan.md (§3 Routing) · roadmap.md (execution-sheet) · phases/P10/P10.md · decisions/D19-p10-wire-design.md · journal.jsonl.
+
+## Prior handoff (preserved)
+
 # HANDOFF — 2026-10-04 — after P09.6
 
 **Next:** manual: admit owning repairs P09.3 (R1), P09.5 (R2), P09.2 (R3) and resolve P09.6 reviewer-model discrepancy
