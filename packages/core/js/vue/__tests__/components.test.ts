@@ -34,7 +34,9 @@ describe("MessageList", () => {
     ]);
     const { chat, transport } = makeChat(fetch, { userId: "42" });
 
-    const wrapper = mount(withChat(chat, () => h(MessageList, { channelId: "c" })));
+    const wrapper = mount(
+      withChat(chat, () => h(MessageList, { channelId: "c" })),
+    );
     await flush();
     await nextTick();
 
@@ -44,11 +46,11 @@ describe("MessageList", () => {
     transport.emit(channelName("c"), "message.created", {
       id: "m2",
       channel_id: "c",
-      sender_id: "99",
+      sender: { type: "user", id: "99" },
       type: "regular",
       body: "live-arrival",
-      resource_revision: 1,
-      channel_position: 2,
+      chatomrevision: 1,
+      chatomposition: 2,
     });
     await nextTick();
 
@@ -68,19 +70,19 @@ describe("MessageList (U4a styling)", () => {
           // newest-first (the store keeps this order; the list reverses it)
           serverMessage({
             id: "m3",
-            sender_id: "99",
+            sender: { type: "user", id: "99" },
             body: "from them",
             created_at: "2026-07-01T09:00:00.000Z",
           }),
           serverMessage({
             id: "m2",
-            sender_id: "42",
+            sender: { type: "user", id: "42" },
             body: "mine two",
             created_at: "2026-06-30T10:01:00.000Z",
           }),
           serverMessage({
             id: "m1",
-            sender_id: "42",
+            sender: { type: "user", id: "42" },
             body: "mine one",
             created_at: "2026-06-30T10:00:00.000Z",
           }),
@@ -89,7 +91,9 @@ describe("MessageList (U4a styling)", () => {
     ]);
     const { chat } = makeChat(fetch, { userId: "42" });
 
-    const wrapper = mount(withChat(chat, () => h(MessageList, { channelId: "c" })));
+    const wrapper = mount(
+      withChat(chat, () => h(MessageList, { channelId: "c" })),
+    );
     await flush();
     await nextTick();
 
@@ -120,9 +124,19 @@ describe("MessageInput", () => {
   it("sends optimistically — a pending message appears immediately", async () => {
     const { fetch } = makeFetch([
       { json: recovery([]) }, // empty snapshot for the list
-      { status: 201, json: serverMessage({ id: "server-1", client_message_id: "cmid-1", body: "hello" }) },
+      {
+        status: 201,
+        json: serverMessage({
+          id: "server-1",
+          client_message_id: "cmid-1",
+          body: "hello",
+        }),
+      },
     ]);
-    const { chat } = makeChat(fetch, { userId: "42", generateId: () => "cmid-1" });
+    const { chat } = makeChat(fetch, {
+      userId: "42",
+      generateId: () => "cmid-1",
+    });
 
     const wrapper = mount(
       withChat(chat, () => [
@@ -157,7 +171,12 @@ describe("MessageInput", () => {
 describe("ChannelList", () => {
   it("renders channels and emits select on click", async () => {
     const { fetch } = makeFetch([
-      { json: channelPage([channelRecord("a", "Alpha"), channelRecord("b", "Beta")]) },
+      {
+        json: channelPage([
+          channelRecord("a", "Alpha"),
+          channelRecord("b", "Beta"),
+        ]),
+      },
     ]);
     const { chat } = makeChat(fetch);
 
@@ -197,7 +216,8 @@ describe("ChatProvider", () => {
     const wrapper = mount(
       defineComponent({
         setup() {
-          return () => h(ChatProvider, { chat } as never, { default: () => h(Probe) });
+          return () =>
+            h(ChatProvider, { chat } as never, { default: () => h(Probe) });
         },
       }),
     );

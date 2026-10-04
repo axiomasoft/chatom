@@ -23,10 +23,7 @@ import type {
   MessageExtension,
 } from "@axiomasoft/chatom";
 import ChatomContent from "../content/ChatomContent.vue";
-import {
-  provideExtensions,
-  injectMessageContext,
-} from "../content/nodes.js";
+import { provideExtensions, injectMessageContext } from "../content/nodes.js";
 import { useExtensionAction } from "../composables/useExtensionAction.js";
 import ChatProvider from "../components/ChatProvider.vue";
 import { makeChat, makeFetch, serverMessage } from "./helpers.js";
@@ -41,6 +38,9 @@ function extensionDoc(attrs: Record<string, unknown>): MessageDocument {
 }
 
 const COUNTER_ATTRS = {
+  status: "ok",
+  reason: null,
+
   ext: "test.counter",
   instanceId: "ext-1",
   version: 1,
@@ -178,6 +178,9 @@ describe("ChatomContent — message context threading (Slice 7b)", () => {
 describe("useExtensionAction — threaded one-arg form (Slice 7b)", () => {
   function seedCounter(chat: ChatomChat, count = 0): void {
     const ext: MessageExtension = {
+      status: "ok",
+      reason: null,
+
       type: "test.counter",
       version: 1,
       instanceId: "ext-1",
@@ -244,9 +247,9 @@ describe("useExtensionAction — threaded one-arg form (Slice 7b)", () => {
     expect(data).toEqual({ count: 10 });
     expect(extData(chat)).toEqual({ count: 10 });
     // The POST targeted the threaded channel + message id.
-    expect(calls.some((c) => c.url.includes("/messages/m-1/nodes/ext-1/actions"))).toBe(
-      true,
-    );
+    expect(
+      calls.some((c) => c.url.includes("/messages/m-1/nodes/ext-1/actions")),
+    ).toBe(true);
   });
 
   it("the explicit three-arg form still works (back-compat)", async () => {

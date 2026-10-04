@@ -98,7 +98,11 @@ export function topic(over: Partial<ForumTopic> = {}): ForumTopic {
     first_message_id: "m-1",
     accepted_message_id: null,
     accepted_at: null,
-    accepted_by_member_id: null,
+    accepted_by: null,
+    hot_rank_key: "0",
+    top_rank_key: "0",
+    ranking_mode: "live",
+    viewer_state: null,
     forum_mode: "flat",
     sort_mode: "latest",
     view_count: 0,
@@ -111,7 +115,7 @@ export function topic(over: Partial<ForumTopic> = {}): ForumTopic {
     score_updated_at: null,
     seo_meta: { title: "Hello world" },
     created_at: "2026-06-30T10:00:00.000Z",
-    updated_at: null,
+    updated_at: "2026-01-01T00:00:00Z",
     ...over,
   };
 }
@@ -119,8 +123,13 @@ export function topic(over: Partial<ForumTopic> = {}): ForumTopic {
 /** A `ForumPost` (core message + forum extra/viewer_state) with defaults. */
 export function post(over: Partial<ForumPost> & { id: string }): ForumPost {
   return {
+    content: null,
+    nodes: [],
+    position: 0,
+    revision: 1,
+
     channel_id: "01C",
-    sender_id: "u-1",
+    sender: { type: "user", id: "u-1" },
     type: "regular",
     status: "sent",
     body: "a post body",
@@ -133,8 +142,11 @@ export function post(over: Partial<ForumPost> & { id: string }): ForumPost {
     extra_data: null,
     edited_at: null,
     created_at: "2026-06-30T10:00:00.000Z",
-    updated_at: null,
-    extra: { vote: { score: 0, up_count: 0, down_count: 0 }, is_accepted: false },
+    updated_at: "2026-01-01T00:00:00Z",
+    extra: {
+      vote: { score: 0, up_count: 0, down_count: 0 },
+      is_accepted: false,
+    },
     viewer_state: null,
     ...over,
   };

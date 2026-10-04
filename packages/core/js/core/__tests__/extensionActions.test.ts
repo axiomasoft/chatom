@@ -23,8 +23,14 @@ const BASE = "https://app.test/api/v1/chatom";
 
 function serverMessage(over: Partial<Message> & Pick<Message, "id">): Message {
   return {
+    content: null,
+    nodes: [],
+    position: 0,
+    revision: 1,
+    viewer_state: null,
+
     channel_id: "c",
-    sender_id: "42",
+    sender: { type: "user", id: "42" },
     type: "regular",
     status: "sent",
     body: "hi",
@@ -37,7 +43,7 @@ function serverMessage(over: Partial<Message> & Pick<Message, "id">): Message {
     extra_data: null,
     edited_at: null,
     created_at: "2026-06-30T10:00:00.000Z",
-    updated_at: null,
+    updated_at: "2026-01-01T00:00:00Z",
     extra: null,
     ...over,
   };
@@ -45,6 +51,9 @@ function serverMessage(over: Partial<Message> & Pick<Message, "id">): Message {
 
 function counterExtension(votes: number): MessageExtension {
   return {
+    status: "ok",
+    reason: null,
+
     type: "test.counter",
     version: 1,
     instanceId: "ext-1",
@@ -60,7 +69,10 @@ function seed(nodes: MessageExtension[] = [counterExtension(0)]): ChatomStore {
   return store;
 }
 
-function extOf(store: ChatomStore, instanceId: string): MessageExtension | undefined {
+function extOf(
+  store: ChatomStore,
+  instanceId: string,
+): MessageExtension | undefined {
   return store
     .messages("c")
     .find((m) => m.id === "m-1")
@@ -117,9 +129,9 @@ describe("ChatomStore.applyExtensionUpdated", () => {
     const second = store.snapshot();
     // Same resolved data, and only one entry (no duplicate append).
     expect(extOf(store, "ext-1")?.data).toEqual({ count: 9 });
-    expect(
-      store.messages("c").find((m) => m.id === "m-1")?.nodes,
-    ).toHaveLength(1);
+    expect(store.messages("c").find((m) => m.id === "m-1")?.nodes).toHaveLength(
+      1,
+    );
     // Structural share: data is equal both times.
     expect(first.messages.c?.["m-1"]?.nodes).toEqual(
       second.messages.c?.["m-1"]?.nodes,
@@ -169,13 +181,20 @@ describe("dispatchExtensionAction — optimistic + reconcile", () => {
     const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
     const store = seed([counterExtension(3)]);
 
-    const dispatch = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", {
-      actionId: "increment",
-      value: 1,
-      optimistic: (cur) => ({ count: ((cur.count as number) ?? 0) + 1 }),
-      idempotencyKey: "idmp-1",
-      generateId: () => "idmp-1",
-    });
+    const dispatch = dispatchExtensionAction(
+      client,
+      store,
+      "c",
+      "m-1",
+      "ext-1",
+      {
+        actionId: "increment",
+        value: 1,
+        optimistic: (cur) => ({ count: ((cur.count as number) ?? 0) + 1 }),
+        idempotencyKey: "idmp-1",
+        generateId: () => "idmp-1",
+      },
+    );
 
     // Optimistic value is visible immediately (3 → 4).
     expect(extOf(store, "ext-1")?.data).toEqual({ count: 4 });
@@ -191,13 +210,20 @@ describe("dispatchExtensionAction — optimistic + reconcile", () => {
     const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
     const store = seed([counterExtension(3)]);
 
-    const dispatch = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", {
-      actionId: "increment",
-      value: 1,
-      optimistic: (cur) => ({ count: ((cur.count as number) ?? 0) + 1 }),
-      idempotencyKey: "idmp-1",
-      generateId: () => "idmp-1",
-    });
+    const dispatch = dispatchExtensionAction(
+      client,
+      store,
+      "c",
+      "m-1",
+      "ext-1",
+      {
+        actionId: "increment",
+        value: 1,
+        optimistic: (cur) => ({ count: ((cur.count as number) ?? 0) + 1 }),
+        idempotencyKey: "idmp-1",
+        generateId: () => "idmp-1",
+      },
+    );
     await dispatch.result;
     expect(extOf(store, "ext-1")?.data).toEqual({ count: 4 });
 
@@ -211,7 +237,7 @@ describe("dispatchExtensionAction — optimistic + reconcile", () => {
       type: "test.counter",
       version: 9,
       data: { count: 999 }, // a value the own-echo must NOT apply
-      actor_id: "42",
+      actor: { type: "user", id: "42" },
       idempotency_key: "idmp-1",
     });
     // Still the reconciled value — the own echo was deduped.
@@ -223,13 +249,20 @@ describe("dispatchExtensionAction — optimistic + reconcile", () => {
     const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
     const store = seed([counterExtension(3)]);
 
-    const dispatch = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", {
-      actionId: "increment",
-      value: 1,
-      optimistic: (cur) => ({ count: ((cur.count as number) ?? 0) + 1 }),
-      idempotencyKey: "idmp-mine",
-      generateId: () => "idmp-mine",
-    });
+    const dispatch = dispatchExtensionAction(
+      client,
+      store,
+      "c",
+      "m-1",
+      "ext-1",
+      {
+        actionId: "increment",
+        value: 1,
+        optimistic: (cur) => ({ count: ((cur.count as number) ?? 0) + 1 }),
+        idempotencyKey: "idmp-mine",
+        generateId: () => "idmp-mine",
+      },
+    );
     await dispatch.result;
     expect(extOf(store, "ext-1")?.data).toEqual({ count: 4 });
 
@@ -241,7 +274,7 @@ describe("dispatchExtensionAction — optimistic + reconcile", () => {
       type: "test.counter",
       version: 10,
       data: { count: 5 },
-      actor_id: "u-anna",
+      actor: { type: "user", id: "u-anna" },
       idempotency_key: "idmp-anna",
     });
     expect(extOf(store, "ext-1")?.data).toEqual({ count: 5 });
@@ -249,18 +282,35 @@ describe("dispatchExtensionAction — optimistic + reconcile", () => {
 
   it("REVERTS the optimistic state on a failed action", async () => {
     const fake = makeFetch([
-      { status: 403, json: { error: "action_not_allowed", message: "nope" } },
+      {
+        status: 403,
+        json: {
+          type: "urn:chatom:problem:action_not_allowed",
+          code: "action_not_allowed",
+          title: "Failure",
+          status: 400,
+          detail: "nope",
+          instance: "/chatom",
+        },
+      },
     ]);
     const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
     const store = seed([counterExtension(3)]);
 
-    const dispatch = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", {
-      actionId: "increment",
-      value: 1,
-      optimistic: (cur) => ({ count: ((cur.count as number) ?? 0) + 1 }),
-      idempotencyKey: "idmp-bad",
-      generateId: () => "idmp-bad",
-    });
+    const dispatch = dispatchExtensionAction(
+      client,
+      store,
+      "c",
+      "m-1",
+      "ext-1",
+      {
+        actionId: "increment",
+        value: 1,
+        optimistic: (cur) => ({ count: ((cur.count as number) ?? 0) + 1 }),
+        idempotencyKey: "idmp-bad",
+        generateId: () => "idmp-bad",
+      },
+    );
     // Optimistic bump shown.
     expect(extOf(store, "ext-1")?.data).toEqual({ count: 4 });
 

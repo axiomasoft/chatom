@@ -33,7 +33,7 @@ export function useReadReceipts(
     if (userId === undefined) {
       return 0;
     }
-    return state.members[channelId]?.[userId]?.unread_count ?? 0;
+    return state.members[channelId]?.[`user:${userId}`]?.unread_count ?? 0;
   }, [state, channelId, userId]);
 
   const markRead = useCallback(

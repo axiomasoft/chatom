@@ -1,0 +1,80 @@
+{
+  "context": {
+    "schema_version": "validation-context/v1",
+    "spec_sha256": "bfc2cfeeddaa66332d8a56774b31c5b17266d17ab68c07fdc5fdfaa5c1a44a20",
+    "head": "6e8f91fe7e8a69f6a8136d111d348730cbb8a2dd",
+    "tree": "e575e8e8935a1857b48ebb6945bff0a86fcc3e5d5dc407a04424629812762ef2",
+    "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16"
+  },
+  "receipts": [
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E14",
+      "command": "- `pnpm generate:wire --check` → exit 0; повторный `pnpm generate:wire` → `git diff --exit-code -- packages` чисто.",
+      "contract_sha256": "b5474b9669907ec9ae6cb8439a8762aeb848e717cc5dbbb5f289214c97470625",
+      "spec_sha256": "bfc2cfeeddaa66332d8a56774b31c5b17266d17ab68c07fdc5fdfaa5c1a44a20",
+      "head": "6e8f91fe7e8a69f6a8136d111d348730cbb8a2dd",
+      "tree": "e575e8e8935a1857b48ebb6945bff0a86fcc3e5d5dc407a04424629812762ef2",
+      "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+      "exit_code": 0,
+      "executed_at": "2026-10-04T16:15:25Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E15",
+      "command": "- `node scripts/validate-asyncapi.mjs docs/reference/contracts/asyncapi.json` → 0 errors; `PHP84 php scripts/build-contracts.php --check` → exit 0.",
+      "contract_sha256": "b5474b9669907ec9ae6cb8439a8762aeb848e717cc5dbbb5f289214c97470625",
+      "spec_sha256": "bfc2cfeeddaa66332d8a56774b31c5b17266d17ab68c07fdc5fdfaa5c1a44a20",
+      "head": "6e8f91fe7e8a69f6a8136d111d348730cbb8a2dd",
+      "tree": "e575e8e8935a1857b48ebb6945bff0a86fcc3e5d5dc407a04424629812762ef2",
+      "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+      "exit_code": 0,
+      "executed_at": "2026-10-04T16:15:25Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E16",
+      "command": "- Негативный контроль: добавить поле в одну схему события без регенерации → `generate:wire --check` краснеет (записать в Completion Notes).",
+      "contract_sha256": "b5474b9669907ec9ae6cb8439a8762aeb848e717cc5dbbb5f289214c97470625",
+      "spec_sha256": "bfc2cfeeddaa66332d8a56774b31c5b17266d17ab68c07fdc5fdfaa5c1a44a20",
+      "head": "6e8f91fe7e8a69f6a8136d111d348730cbb8a2dd",
+      "tree": "e575e8e8935a1857b48ebb6945bff0a86fcc3e5d5dc407a04424629812762ef2",
+      "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+      "exit_code": 0,
+      "executed_at": "2026-10-04T16:15:25Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E17",
+      "command": "- `grep -rn \"sender_id\\|ChatomErrorBody\\|event_id\" packages/*/js --include=*.ts --include=*.vue --include=*.tsx | grep -v generated` → пусто.",
+      "contract_sha256": "b5474b9669907ec9ae6cb8439a8762aeb848e717cc5dbbb5f289214c97470625",
+      "spec_sha256": "bfc2cfeeddaa66332d8a56774b31c5b17266d17ab68c07fdc5fdfaa5c1a44a20",
+      "head": "6e8f91fe7e8a69f6a8136d111d348730cbb8a2dd",
+      "tree": "e575e8e8935a1857b48ebb6945bff0a86fcc3e5d5dc407a04424629812762ef2",
+      "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+      "exit_code": 0,
+      "executed_at": "2026-10-04T16:15:25Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E18",
+      "command": "- `pnpm -r typecheck` → exit 0; `pnpm -r test` → passed; `PHP84 composer test:contract-fixtures` → passed.",
+      "contract_sha256": "b5474b9669907ec9ae6cb8439a8762aeb848e717cc5dbbb5f289214c97470625",
+      "spec_sha256": "bfc2cfeeddaa66332d8a56774b31c5b17266d17ab68c07fdc5fdfaa5c1a44a20",
+      "head": "6e8f91fe7e8a69f6a8136d111d348730cbb8a2dd",
+      "tree": "e575e8e8935a1857b48ebb6945bff0a86fcc3e5d5dc407a04424629812762ef2",
+      "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+      "exit_code": 0,
+      "executed_at": "2026-10-04T16:15:25Z"
+    }
+  ],
+  "boundary": {
+    "pre_mutation": "allow",
+    "pre_final": "allow",
+    "reason_codes": {
+      "pre_mutation": null,
+      "pre_final": null
+    },
+    "content_hash": "b5474b9669907ec9ae6cb8439a8762aeb848e717cc5dbbb5f289214c97470625"
+  }
+}

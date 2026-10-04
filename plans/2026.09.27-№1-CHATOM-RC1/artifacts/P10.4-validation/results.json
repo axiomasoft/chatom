@@ -1,0 +1,72 @@
+{
+  "status": "GREEN",
+  "checks": {
+    "generate_wire_check": 0,
+    "build_contracts_check": 0,
+    "asyncapi_parser": 0,
+    "typescript_build": 0,
+    "typescript_typecheck": 0,
+    "typescript_tests": 0,
+    "php_fixtures": 0,
+    "php_conformance": 0,
+    "php_asyncapi_test": 0,
+    "pint_affected": 0,
+    "rector_affected": 0,
+    "phpstan": 0
+  },
+  "js_tests_passed": 315,
+  "php_conformance": {
+    "tests": 29,
+    "assertions": 449
+  },
+  "php_asyncapi": {
+    "tests": 1,
+    "assertions": 118
+  },
+  "negative_control": {
+    "mutated_schema": "core/events/message.created.json",
+    "check_exit": 1,
+    "restored_check_exit": 0
+  },
+  "determinism": "byte equality on repeated generation",
+  "environment": {
+    "php": "8.4.1",
+    "node": "24.12.0",
+    "pnpm": "12.6.0",
+    "database": "SQLite :memory:"
+  },
+  "repair": {
+    "checks": {
+      "build": 0,
+      "typecheck": 0,
+      "tests": 0,
+      "php_contracts": 0,
+      "fixtures_schema": 0,
+      "phpstan_affected": 0,
+      "pint_affected": 0,
+      "rector_affected": 0,
+      "api_reference_check": 0,
+      "generate_wire_check": 0,
+      "build_contracts_check": 0,
+      "asyncapi": 0
+    },
+    "php_contracts": {
+      "tests": 32,
+      "assertions": 577
+    },
+    "php_fixtures": {
+      "tests": 3,
+      "assertions": 12
+    },
+    "type_controls": "stale ActorRef field and missing Message.status must fail TypeScript compilation"
+  },
+  "review_status": "FINDINGS_CORRECTED_OWNER_AMENDMENT_D22",
+  "union_repair": {
+    "build": 0,
+    "typecheck": 0,
+    "forum_tests": 0,
+    "generation_check": 0,
+    "generation_byte_equality": 0
+  },
+  "acceptance_decision": "decisions/D22-p10-review-cadence-and-session-boundary.md"
+}

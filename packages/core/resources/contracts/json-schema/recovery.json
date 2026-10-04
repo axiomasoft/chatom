@@ -79,31 +79,155 @@
       }
     },
     "channel": {
-      "type": [
-        "object",
-        "null"
-      ],
-      "properties": {
-        "id": {
-          "type": "string"
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "type",
+            "name",
+            "frozen",
+            "revision",
+            "member_count",
+            "settings",
+            "extra_data",
+            "last_message_at",
+            "archived_at",
+            "created_at",
+            "updated_at"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "type": "string"
+            },
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "frozen": {
+              "type": "boolean"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "member_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "settings": true,
+            "extra_data": true,
+            "last_message_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "archived_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "created_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "updated_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": true
         },
-        "revision": {
-          "type": "integer"
+        {
+          "type": "null"
         }
-      }
+      ]
     },
     "members": {
       "type": "array",
       "items": {
         "type": "object",
         "required": [
-          "member"
+          "channel_id",
+          "role",
+          "unread_count",
+          "notifications",
+          "joined_at",
+          "left_at",
+          "muted_until",
+          "last_read_at",
+          "last_read_message_id",
+          "member",
+          "revision"
         ],
         "properties": {
+          "channel_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "moderator",
+              "member",
+              "guest"
+            ]
+          },
+          "unread_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "notifications": {
+            "type": "boolean"
+          },
+          "joined_at": {
+            "type": "string"
+          },
+          "left_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "muted_until": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_read_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_read_message_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "member": {
             "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
+          },
+          "revision": {
+            "type": "integer"
           }
-        }
+        },
+        "additionalProperties": true
       }
     },
     "messages": {
@@ -112,29 +236,57 @@
         "type": "object",
         "required": [
           "id",
+          "channel_id",
+          "type",
+          "status",
+          "content",
+          "body",
+          "silent",
+          "reply_to_id",
+          "parent_id",
+          "reply_count",
+          "client_message_id",
           "position",
           "revision",
+          "extra_data",
+          "edited_at",
+          "created_at",
+          "updated_at",
+          "sender",
           "visible",
-          "deleted",
-          "body",
-          "content",
-          "sender"
+          "deleted"
         ],
         "properties": {
           "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "channel_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "regular",
+              "system",
+              "ephemeral",
+              "error",
+              "deleted"
+            ]
+          },
+          "status": {
             "type": "string"
           },
-          "position": {
-            "type": "integer"
-          },
-          "revision": {
-            "type": "integer"
-          },
-          "visible": {
-            "type": "boolean"
-          },
-          "deleted": {
-            "type": "boolean"
+          "content": {
+            "anyOf": [
+              {
+                "$ref": "urn:chatom:schema:core:json-schema/message-document"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "body": {
             "type": [
@@ -142,16 +294,81 @@
               "null"
             ]
           },
-          "content": {
+          "silent": {
+            "type": "boolean"
+          },
+          "reply_to_id": {
             "type": [
-              "object",
+              "string",
+              "null"
+            ]
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reply_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "client_message_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "position": {
+            "type": "integer"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "extra_data": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": true
+              },
+              {
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "edited_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "type": [
+              "string",
               "null"
             ]
           },
           "sender": {
             "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
+          },
+          "visible": {
+            "type": "boolean"
+          },
+          "deleted": {
+            "type": "boolean"
           }
-        }
+        },
+        "additionalProperties": true
       }
     },
     "reactions": {
@@ -159,25 +376,68 @@
       "items": {
         "type": "object",
         "required": [
-          "reactor"
+          "id",
+          "message_id",
+          "reactor",
+          "emoji"
         ],
         "properties": {
+          "id": {
+            "type": "string"
+          },
+          "message_id": {
+            "type": "string"
+          },
           "reactor": {
             "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
+          },
+          "emoji": {
+            "type": "string"
           }
-        }
+        },
+        "additionalProperties": true
       }
     },
     "pins": {
       "type": "array",
       "items": {
-        "type": "object"
+        "type": "object",
+        "required": [
+          "id",
+          "message_id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "message_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
       }
     },
     "nodes": {
       "type": "array",
       "items": {
-        "type": "object"
+        "type": "object",
+        "required": [
+          "message_id",
+          "revision",
+          "content"
+        ],
+        "properties": {
+          "message_id": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "content": {
+            "$ref": "urn:chatom:schema:core:json-schema/message-document"
+          }
+        },
+        "additionalProperties": true
       }
     },
     "high_position": {

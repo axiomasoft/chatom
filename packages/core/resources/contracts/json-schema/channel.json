@@ -6,9 +6,16 @@
   "required": [
     "id",
     "type",
+    "name",
+    "title",
     "frozen",
     "revision",
     "member_count",
+    "settings",
+    "extra_data",
+    "last_message_at",
+    "archived_at",
+    "locked_at",
     "created_at",
     "updated_at"
   ],

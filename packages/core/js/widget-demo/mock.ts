@@ -63,7 +63,7 @@ function isoMinutesAgo(minutes: number): string {
 }
 
 function emptyMessage(
-  over: Partial<Message> & Pick<Message, "id" | "channel_id" | "sender_id">,
+  over: Partial<Message> & Pick<Message, "id" | "channel_id" | "sender">,
 ): Message {
   return {
     type: "regular",
@@ -78,7 +78,7 @@ function emptyMessage(
     extra_data: null,
     edited_at: null,
     created_at: isoMinutesAgo(0),
-    updated_at: null,
+    updated_at: "2026-01-01T00:00:00Z",
     extra: null,
     ...over,
   };
@@ -104,8 +104,16 @@ const SEEDS: ChannelSeed[] = [
     members: [ME, "u-anna"],
     unread: 1,
     lines: [
-      { from: "u-anna", body: "Hi! 👋 Thanks for reaching out — how can we help?", minutesAgo: 12 },
-      { from: ME, body: "I'm embedding the chat widget on my site.", minutesAgo: 9 },
+      {
+        from: "u-anna",
+        body: "Hi! 👋 Thanks for reaching out — how can we help?",
+        minutesAgo: 12,
+      },
+      {
+        from: ME,
+        body: "I'm embedding the chat widget on my site.",
+        minutesAgo: 9,
+      },
       {
         from: "u-anna",
         body: "Perfect — just drop the <chatom-widget> tag and you're done 🎉",
@@ -119,7 +127,11 @@ const SEEDS: ChannelSeed[] = [
     members: [ME, "u-ben"],
     unread: 0,
     lines: [
-      { from: "u-ben", body: "Happy to walk you through pricing whenever you're ready.", minutesAgo: 180 },
+      {
+        from: "u-ben",
+        body: "Happy to walk you through pricing whenever you're ready.",
+        minutesAgo: 180,
+      },
       { from: ME, body: "Will do, thanks Ben.", minutesAgo: 175 },
     ],
   },
@@ -128,8 +140,17 @@ const SEEDS: ChannelSeed[] = [
     members: [ME, "u-anna", "u-ben", "u-chloe"],
     unread: 3,
     lines: [
-      { from: "u-chloe", body: "Shadow DOM isolation is working great on our landing page.", minutesAgo: 60 },
-      { from: "u-ben", body: "No CSS leaks at all, even with our aggressive resets.", minutesAgo: 40, reactions: { "🔥": 2 } },
+      {
+        from: "u-chloe",
+        body: "Shadow DOM isolation is working great on our landing page.",
+        minutesAgo: 60,
+      },
+      {
+        from: "u-ben",
+        body: "No CSS leaks at all, even with our aggressive resets.",
+        minutesAgo: 40,
+        reactions: { "🔥": 2 },
+      },
       { from: "u-anna", body: "Ship it.", minutesAgo: 5 },
     ],
   },
@@ -152,7 +173,7 @@ class MockDb {
         emptyMessage({
           id: id("m"),
           channel_id: channelId,
-          sender_id: line.from,
+          sender: { type: "user", id: line.from },
           body: line.body,
           created_at: isoMinutesAgo(line.minutesAgo),
           ...(line.reactions ? { reaction_summary: line.reactions } : {}),
@@ -161,6 +182,9 @@ class MockDb {
       const last = messages[messages.length - 1];
       this.channels.push({
         channel: {
+          locked_at: null,
+          title: null,
+
           id: channelId,
           type: seed.members.length > 2 ? "group" : "direct",
           name: seed.name,
@@ -171,7 +195,7 @@ class MockDb {
           last_message_at: last?.created_at ?? null,
           archived_at: null,
           created_at: isoMinutesAgo(10_000),
-          updated_at: null,
+          updated_at: "2026-01-01T00:00:00Z",
         },
         messages,
       });
@@ -193,7 +217,7 @@ class MockDb {
     const unread = this.unread.get(channelId) ?? 0;
     return ids.map((userId) => ({
       channel_id: channelId,
-      user_id: userId,
+      member: { type: "user", id: userId },
       role: userId === ME ? "owner" : "member",
       unread_count: userId === ME ? unread : 0,
       notifications: true,
@@ -215,7 +239,7 @@ class MockDb {
     const message = emptyMessage({
       id: id("m"),
       channel_id: channelId,
-      sender_id: senderId,
+      sender: { type: "user", id: senderId },
       body,
       created_at: new Date().toISOString(),
     });
@@ -225,13 +249,17 @@ class MockDb {
     return message;
   }
 
-  appendOwn(channelId: string, body: string, clientMessageId: string | null): Message {
+  appendOwn(
+    channelId: string,
+    body: string,
+    clientMessageId: string | null,
+  ): Message {
     const row = this.row(channelId);
     if (!row) throw new Error(`unknown channel ${channelId}`);
     const message = emptyMessage({
       id: id("m"),
       channel_id: channelId,
-      sender_id: ME,
+      sender: { type: "user", id: ME },
       body,
       client_message_id: clientMessageId,
       created_at: new Date().toISOString(),
@@ -296,7 +324,10 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
       const channelId = decodeURIComponent(msgList[1]!);
       const payload = parseBody(init);
       const body = typeof payload.body === "string" ? payload.body : "";
-      const cmid = typeof payload.client_message_id === "string" ? payload.client_message_id : null;
+      const cmid =
+        typeof payload.client_message_id === "string"
+          ? payload.client_message_id
+          : null;
       const message = db.appendOwn(channelId, body, cmid);
       return jsonResponse(message, 201);
     }
@@ -313,15 +344,28 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
       const emoji = typeof payload.emoji === "string" ? payload.emoji : "👍";
       const message = db.findMessage(messageId);
       if (message) {
-        emit(message.channel_id, method === "POST" ? "reaction.added" : "reaction.removed", {
-          message_id: message.id,
-          channel_id: message.channel_id,
-          user_id: ME,
-          emoji,
-        });
+        emit(
+          message.channel_id,
+          method === "POST" ? "reaction.added" : "reaction.removed",
+          {
+            message_id: message.id,
+            channel_id: message.channel_id,
+            user_id: ME,
+            emoji,
+          },
+        );
       }
       return method === "POST"
-        ? jsonResponse({ id: id("r"), message_id: messageId, user_id: ME, emoji, created_at: null }, 201)
+        ? jsonResponse(
+            {
+              id: id("r"),
+              message_id: messageId,
+              user_id: ME,
+              emoji,
+              created_at: "2026-01-01T00:00:00Z",
+            },
+            201,
+          )
         : new Response(null, { status: 204 });
     }
 
@@ -350,7 +394,10 @@ export interface WidgetMock {
   transport: FakeTransport;
   db: MockDb;
   /** The attachment-free seed roster, for preloading unread badges. */
-  rosters(): Array<{ channelId: string; members: Array<Record<string, unknown>> }>;
+  rosters(): Array<{
+    channelId: string;
+    members: Array<Record<string, unknown>>;
+  }>;
   /** Push a peer message into a channel over the transport (and the db). */
   simulateIncoming(channelId?: string): void;
 }
@@ -366,13 +413,19 @@ export function createWidgetMock(): WidgetMock {
     const target = channelId ?? db.channelIds()[0];
     if (!target) return;
     const peer = PEERS[Math.floor(Math.random() * PEERS.length)]!;
-    const body = SAMPLE_INCOMING[Math.floor(Math.random() * SAMPLE_INCOMING.length)]!;
+    const body =
+      SAMPLE_INCOMING[Math.floor(Math.random() * SAMPLE_INCOMING.length)]!;
     const message = db.appendIncoming(target, peer.id, body);
     transport.emit(channelName(target), "message.created", message);
   }
 
-  function rosters(): Array<{ channelId: string; members: Array<Record<string, unknown>> }> {
-    return db.channelIds().map((channelId) => ({ channelId, members: db.members(channelId) }));
+  function rosters(): Array<{
+    channelId: string;
+    members: Array<Record<string, unknown>>;
+  }> {
+    return db
+      .channelIds()
+      .map((channelId) => ({ channelId, members: db.members(channelId) }));
   }
 
   return { fetch, transport, db, rosters, simulateIncoming };

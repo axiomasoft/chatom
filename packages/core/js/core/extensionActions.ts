@@ -21,11 +21,7 @@
 
 import type { ChatomClient } from "./client.js";
 import type { ChatomStore } from "./store.js";
-import type {
-  ChannelId,
-  MessageExtension,
-  MessageId,
-} from "./types.js";
+import type { ChannelId, MessageExtension, MessageId } from "./types.js";
 
 /** A monotonic-ish idempotency-key generator (one per user-initiated attempt). */
 export type IdempotencyKeyFactory = () => string;
@@ -135,13 +131,13 @@ export function dispatchExtensionAction(
         messageId,
         instanceId,
         version: (at?.version ?? before?.version ?? 0) + 1,
-        data: response.data,
+        data: Object.fromEntries(Object.entries(response.data ?? {})),
         ...(before?.type !== undefined ? { type: before.type } : {}),
         ...(before?.fallbackText !== undefined
           ? { fallbackText: before.fallbackText }
           : {}),
       });
-      return response.data;
+      return Object.fromEntries(Object.entries(response.data ?? {}));
     })
     .catch((error: unknown) => {
       // Revert the optimistic change to the pre-action data + version.
@@ -171,8 +167,6 @@ function findExtension(
   messageId: MessageId,
   instanceId: string,
 ): MessageExtension | undefined {
-  const message = store
-    .snapshot()
-    .messages[channelId]?.[messageId];
+  const message = store.snapshot().messages[channelId]?.[messageId];
   return message?.nodes?.find((e) => e.instanceId === instanceId);
 }

@@ -1,3 +1,66 @@
+# HANDOFF — 2026-10-04 — after P10.4
+
+**Next:** run-items: task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.5
+
+| Параметр | Значение |
+|:--|:--|
+| Batch | B10-B, следующий пункт P10.5 |
+| Model | implementation |
+| Thinking | high |
+| Context | cold-start-root: owner-requested-new-session |
+| Суть | CE-клиенты, recovery и строгие JS-проверки в свежем контексте. |
+
+**Native Codex command:**
+
+```bash
+codex -C /home/vostrikov/projects/packages/chatom -m gpt-6-sol -c 'model_reasoning_effort="high"' -a never -s danger-full-access '$ task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.5'
+```
+
+<details>
+<summary>Данные перехода</summary>
+
+```session-continuity-decision/v1
+{"outcome":"cold-start-root","reason":"owner-requested-new-session","evidence":["batch:b778b7911823e5579678d69bf77feafbc5e53ec2de78918a6a77b6b98f1d47e9","loaded-inputs:reusable","cold-start-cost:9","checkpoint:artifacts/P10.4-validation/checkpoint.md#sha256:a47ea119e208da9028069df30df75f14c33dabc0135f014b510d8299b026ffad"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
+```
+
+</details>
+
+**Done:** P10.4 accepted under D22: generated wire types, shared fixtures, AsyncAPI and public export inventory. All findings from both completed Grok passes corrected; current affected validation is GREEN. No independent GREEN is claimed; see artifacts/P10.4-validation/checkpoint.md, owner-amendment.json and results.json.
+
+**Remaining:** P10.5 in a fresh context, then P10.6 with a boundary chosen from its remaining scope; P10.7 whole-phase review remains later under D22, without duplicate automatic item reviews. The owner delegated granularity/resource decisions; the fresh-context boundary is selected for substantial active coding, not claimed context exhaustion. Original P10.5/P10.6 work was not executed in this run.
+
+**Open risks:** P10.5 has substantial strict lint work (isolated diagnostic: 450 errors/152 warnings, 240 fixable); current realtime still needs strict CE/unknown dispatch. Full PHP check/docs reconciliation remains P10.6. Task packet Files globs are literal: explicitly bind every changed/new product file in later reviews. Preserve unrelated baseline changes.
+
+**Sources of truth:** phases/P10/P10.4.md · phases/P10/P10.5.md · decisions/D19-p10-wire-design.md · decisions/D22-p10-review-cadence-and-session-boundary.md · journal.jsonl · artifacts/P10.4-validation/checkpoint.md · artifacts/P10.4/owner-review/.
+
+## Prior handoff (preserved)
+
+# HANDOFF — 2026-10-04 — after P10.4
+
+**Next:** waiting: owner amendment of the P10.4 per-item GREEN review requirement or one bounded extra completed review
+
+| Параметр | Значение |
+|:--|:--|
+| Batch | B10-B |
+| Model | implementation |
+| Thinking | high |
+| Context | waiting-owner |
+| Суть | Исправления P10.4 проверены; согласовать cadence ревью без автоматического нового запуска. |
+
+```session-continuity-decision/v1
+{"outcome":"waiting-owner","reason":"owner-wait","evidence":["batch:b19390b4644d9c1b9c996e055ffd8b74a925a639e6307b9439613c7ce5eb28bc","loaded-inputs:reusable","cold-start-cost:9"],"runnable":false,"schema_version":"session-continuity-decision/v1"}
+```
+
+**Done:** P10.4 implementation and all reported findings corrected; builds/typechecks and affected checks GREEN. No final independent GREEN is claimed. See artifacts/P10.4-validation/checkpoint.md and union-repair.md.
+
+**Remaining:** P10.4 review acceptance policy; then P10.5 and P10.6 in fresh contexts. Neither successor was started. The owner clarified one overall review followed by corrections, while the initial Task --reviewer selection installed per-item current-GREEN acceptance.
+
+**Open risks:** Task two-completed-round cap reached. No third pass was launched or budget reset. P10.5 isolated lint diagnostic: 450 errors/152 warnings, 240 fixable; substantial active coding remains. Preserve unrelated baseline changes. Whole phase review P10.7 remains later.
+
+**Sources of truth:** phases/P10/P10.4.md · decisions/D19-p10-wire-design.md · artifacts/P10.4-validation/checkpoint.md · artifacts/P10.4/owner-review/ · journal.jsonl.
+
+## Prior handoff (preserved)
+
 # HANDOFF — 2026-10-04 — after P10.3
 
 **Next:** run-items: task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.4 P10.5 P10.6

@@ -4,10 +4,49 @@ import type { NodeProps } from "@axiomasoft/chatom/react";
 import { ImageRenderer } from "../index.js";
 afterEach(cleanup);
 it("resolves attachments and rejects unsafe image URLs", () => {
-  const node: NodeProps["node"] = { type: "extension", attrs: { ext: "chatom.image", instanceId: "img", version: 1, data: { attachmentIndex: 0, alt: "<img>" }, fallbackText: "image preview" } };
-  const view = render(<ImageRenderer node={node} attachments={[{ type: "image", url: "https://cdn.test/pic", name: "pic", size_bytes: 1, meta: null }]} />);
-  expect(view.container.querySelector("img")?.getAttribute("alt")).toBe("<img>");
-  view.rerender(<ImageRenderer node={node} attachments={[{ type: "image", url: "javascript:alert(1)", name: "pic", size_bytes: 1, meta: null }]} />);
+  const node: NodeProps["node"] = {
+    type: "extension",
+    attrs: {
+      status: "ok",
+      reason: null,
+      ext: "chatom.image",
+      instanceId: "img",
+      version: 1,
+      data: { attachmentIndex: 0, alt: "<img>" },
+      fallbackText: "image preview",
+    },
+  };
+  const view = render(
+    <ImageRenderer
+      node={node}
+      attachments={[
+        {
+          type: "image",
+          url: "https://cdn.test/pic",
+          name: "pic",
+          size_bytes: 1,
+          meta: null,
+        },
+      ]}
+    />,
+  );
+  expect(view.container.querySelector("img")?.getAttribute("alt")).toBe(
+    "<img>",
+  );
+  view.rerender(
+    <ImageRenderer
+      node={node}
+      attachments={[
+        {
+          type: "image",
+          url: "javascript:alert(1)",
+          name: "pic",
+          size_bytes: 1,
+          meta: null,
+        },
+      ]}
+    />,
+  );
   expect(view.container.querySelector("img")).toBeNull();
   expect(view.container.textContent).toBe("image preview");
 });

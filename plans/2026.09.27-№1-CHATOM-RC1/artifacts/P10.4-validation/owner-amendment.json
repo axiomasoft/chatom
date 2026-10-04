@@ -1,0 +1,12 @@
+{
+  "schema_version": "owner-review-amendment/v1",
+  "decision": "decisions/D22-p10-review-cadence-and-session-boundary.md",
+  "item_id": "P10.4",
+  "active_request": "withdrawn-by-owner",
+  "archived_request": "artifacts/P10.4/owner-review/request.superseded-D22.json",
+  "request_sha256": "003f5725b5421eb8aa45b1f917e7bdfcbdfce1df84a052f2526b4bcd34218768",
+  "independent_verdict": "FINDINGS",
+  "reported_findings": "corrected-and-validated",
+  "review_budget": "retained; no additional review round",
+  "acceptance": "implementation and current affected validation under D22"
+}

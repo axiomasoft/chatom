@@ -93,7 +93,7 @@ export function createForumTopic(
       const { posts: page, ...rest } = view;
       topic.value = rest;
       posts.value = page.data;
-      cursor.value = page.meta.next_cursor;
+      cursor.value = page.meta.next_cursor ?? null;
       hasMore.value = page.meta.next_cursor !== null;
     } catch (err: unknown) {
       error.value = err;
@@ -113,8 +113,8 @@ export function createForumTopic(
         cursor: cursor.value,
       });
       posts.value = [...posts.value, ...view.posts.data];
-      cursor.value = view.posts.meta.next_cursor;
-      hasMore.value = view.posts.meta.next_cursor !== null;
+      cursor.value = view.posts.meta.next_cursor ?? null;
+      hasMore.value = view.posts.meta.next_cursor != null;
       return view.posts.data.length > 0;
     } catch (err: unknown) {
       error.value = err;

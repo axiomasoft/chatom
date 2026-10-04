@@ -4,8 +4,16 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { normalizeWire } from "../contractFixtures/normalizeWire.js";
+import {
+  MembershipDenied,
+  MessageSentEnvelope,
+  MinimalMessage,
+} from "../../generated/fixtures.js";
 
-const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../../../..");
+const repoRoot = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "../../../../..",
+);
 const fixtureRoot = join(repoRoot, "tests/Fixtures/Contracts");
 
 type Manifest = {
@@ -36,6 +44,14 @@ describe("contract fixture parity (P02.4)", () => {
     expect(manifest.schema_version).toBe("1");
   });
 
+  it("shares schema-checked CloudEvents, problem and resource shapes with PHP", () => {
+    expect(MessageSentEnvelope.type).toBe("chatom.message.created");
+    expect(MessageSentEnvelope.data.sender).toEqual({ type: "user", id: "7" });
+    expect(MembershipDenied.code).toBe("not_a_member");
+    expect(MinimalMessage.sender).toEqual({ type: "user", id: "42" });
+    expect(normalizeWire(MessageSentEnvelope)).toEqual(MessageSentEnvelope);
+  });
+
   it.each(manifest.fixtures.map((entry) => [entry.id, entry] as const))(
     "%s normalizes like PHP",
     (_id, entry) => {
@@ -53,7 +69,7 @@ describe("contract fixture parity (P02.4)", () => {
   it("negative control detects a mutated error code", () => {
     const control = manifest.negative_controls[0];
     if (control === undefined) {
-      throw new Error('Missing negative control.');
+      throw new Error("Missing negative control.");
     }
     const doc = loadJson<FixtureDoc>(join(fixtureRoot, control.file));
     const fixtureCase = doc.cases[control.case];

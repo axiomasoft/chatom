@@ -46,7 +46,9 @@ describe("ChatomContent — base nodes", () => {
     expect(wrapper.find(".chatom-text--code").text()).toBe("C");
     // No v-html — a script-looking text run stays literal text.
     const scripted = mount(ChatomContent, {
-      props: { doc: paragraphDoc([{ type: "text", text: "<script>x</script>" }]) },
+      props: {
+        doc: paragraphDoc([{ type: "text", text: "<script>x</script>" }]),
+      },
     });
     expect(scripted.find("script").exists()).toBe(false);
     expect(scripted.text()).toContain("<script>x</script>");
@@ -117,7 +119,9 @@ describe("ChatomContent — base nodes", () => {
     expect(unicode.find(".chatom-emoji").text()).toBe("🎉");
 
     const shortcode = mount(ChatomContent, {
-      props: { doc: paragraphDoc([{ type: "emoji", attrs: { shortcode: "tada" } }]) },
+      props: {
+        doc: paragraphDoc([{ type: "emoji", attrs: { shortcode: "tada" } }]),
+      },
     });
     expect(shortcode.find(".chatom-emoji").text()).toBe(":tada:");
   });
@@ -134,7 +138,9 @@ describe("ChatomContent — base nodes", () => {
   it("coerces a non-string emoji attr — no `:[object Object]:` leak", () => {
     const wrapper = mount(ChatomContent, {
       props: {
-        doc: paragraphDoc([{ type: "emoji", attrs: { shortcode: {} } } as never]),
+        doc: paragraphDoc([
+          { type: "emoji", attrs: { shortcode: {} } } as never,
+        ]),
       },
     });
     // The object did not leak into text; the node simply renders nothing.
@@ -230,7 +236,10 @@ describe("ChatomContent — fallback path", () => {
       content: [
         { type: "paragraph", content: [{ type: "text", text: "before" }] },
         // A node type this client version does not model.
-        { type: "future-callout", attrs: { fallbackText: "A callout" } } as never,
+        {
+          type: "future-callout",
+          attrs: { fallbackText: "A callout" },
+        } as never,
       ],
     };
     const wrapper = mount(ChatomContent, { props: { doc } });
@@ -260,6 +269,9 @@ describe("ChatomContent — fallback path", () => {
       {
         type: "extension",
         attrs: {
+          status: "ok",
+          reason: null,
+
           ext: "chatom.poll",
           instanceId: "x-1",
           version: 1,
@@ -279,7 +291,15 @@ describe("ChatomContent — fallback path", () => {
     const doc = paragraphDoc([
       {
         type: "extension",
-        attrs: { ext: "chatom.poll", instanceId: "x", version: 1, data: {}, fallbackText: {} },
+        attrs: {
+          status: "ok",
+          reason: null,
+          ext: "chatom.poll",
+          instanceId: "x",
+          version: 1,
+          data: {},
+          fallbackText: {},
+        },
       } as never,
     ]);
     const wrapper = mount(ChatomContent, { props: { doc } });
@@ -365,7 +385,8 @@ describe("provideNodes — consumer overrides", () => {
           h(
             "div",
             { class: "my-poll" },
-            (props.node as { attrs: { data: { name: string } } }).attrs.data.name,
+            (props.node as { attrs: { data: { name: string } } }).attrs.data
+              .name,
           );
       },
     });
@@ -382,6 +403,9 @@ describe("provideNodes — consumer overrides", () => {
       {
         type: "extension",
         attrs: {
+          status: "ok",
+          reason: null,
+
           ext: "chatom.poll",
           instanceId: "x-1",
           version: 1,
@@ -417,7 +441,11 @@ describe("MessageBody — document vs plaintext back-compat", () => {
   });
 
   it("falls back to plaintext mention segments when content is absent", async () => {
-    const message = serverMessage({ id: "m1", body: "ping @anna", content: null });
+    const message = serverMessage({
+      id: "m1",
+      body: "ping @anna",
+      content: null,
+    });
     const wrapper = mount(MessageBody, {
       props: {
         message,

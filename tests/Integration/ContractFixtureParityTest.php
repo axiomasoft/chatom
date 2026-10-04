@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Testkit\ContractSchema;
 use Chatom\Tests\Fixtures\Contracts\WireNormalizer;
 
 test('shared contract fixtures normalize identically on PHP (P02.4)', function (): void {
@@ -39,4 +40,16 @@ test('contract fixture negative control fails when expectation is mutated (P02.4
 
     $actual = WireNormalizer::normalize($case['input']);
     expect($actual)->not->toEqual($mutated);
+});
+
+it('validates shared message fixtures as complete owned resources', function (): void {
+    /** @var array{cases: array<string, array{expected: array<string, mixed>}>} $document */
+    $document = json_decode((string) file_get_contents(__DIR__.'/../Fixtures/Contracts/messages.json'), true, flags: JSON_THROW_ON_ERROR);
+
+    foreach ($document['cases'] as $case) {
+        ContractSchema::assert('message', $case['expected']);
+        $incomplete = $case['expected'];
+        unset($incomplete['status']);
+        expect(fn () => ContractSchema::assert('message', $incomplete))->toThrow(RuntimeException::class);
+    }
 });

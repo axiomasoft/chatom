@@ -15,13 +15,15 @@
       "type": [
         "object",
         "array"
-      ]
+      ],
+      "additionalProperties": true
     },
     "extra_data": {
       "type": [
         "object",
         "array"
-      ]
+      ],
+      "additionalProperties": true
     },
     "revision": {
       "type": "integer",

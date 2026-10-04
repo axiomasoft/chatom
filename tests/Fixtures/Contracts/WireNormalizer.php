@@ -14,7 +14,7 @@ use InvalidArgumentException;
 final class WireNormalizer
 {
     /** @var list<string> */
-    private const DROP_KEYS = ['noise', 'trace_id', 'unknown_field'];
+    private const array DROP_KEYS = ['noise', 'trace_id', 'unknown_field'];
 
     /**
      * @param  array<string, mixed>  $payload
@@ -98,7 +98,7 @@ final class WireNormalizer
 
     private static function omitNull(string $key): bool
     {
-        return ! in_array($key, ['reason', 'cursor', 'prev_cursor'], true);
+        return $key === 'deleted_at';
     }
 
     private static function stringifyIdentifier(string $key): bool

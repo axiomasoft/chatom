@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Events\EventFamily;
+use Chatom\Events\EventFamilyRegistry;
 use Composer\InstalledVersions;
 use Illuminate\Contracts\Console\Kernel;
 use Orchestra\Testbench\Foundation\Application;
@@ -25,6 +27,13 @@ $app = Application::create(options: ['extra' => [
     'dont-discover' => ['*'],
 ]]);
 $app->make(Kernel::class)->bootstrap();
+$families = $app->make(EventFamilyRegistry::class)->all();
+usort($families, static fn ($left, $right): int => strcmp($left->type(), $right->type()));
+
+if (in_array('--families', $argv, true)) {
+    echo json_encode(array_map(static fn (EventFamily $family): array => $family->toArray(), $families), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
+    exit(0);
+}
 // Preserve empty JSON objects (e.g. an open request properties map) through the merge.
 $decode = static function (string $file): array {
     $convert = function (mixed $value) use (&$convert): mixed {
@@ -171,17 +180,127 @@ $sort = function (array $value) use (&$sort): array {
 
     return $value;
 };
-$content = json_encode($sort($document), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
-$target = $root.'/docs/reference/contracts/openapi.json';
+$asyncapi = [
+    'asyncapi' => '3.0.0',
+    'info' => ['title' => 'Chatom realtime and webhooks', 'version' => '1.0.0-rc.1'],
+    'defaultContentType' => 'application/cloudevents+json',
+    'channels' => [],
+    'operations' => [],
+    'components' => ['messages' => [], 'schemas' => []],
+];
+$schemasById = [];
+foreach ($document['components']['schemas'] as $schema) {
+    $schemasById[$schema['$id']] = $schema;
+}
+// AsyncAPI's JSON Schema payloads are self-contained: no network URN resolution.
+$embed = function (mixed $schema, array &$definitions) use (&$embed, &$schemasById): mixed {
+    if (! is_array($schema)) {
+        return $schema;
+    }
 
-if (in_array('--check', $argv, true)) {
-    if (! is_file($target) || file_get_contents($target) !== $content) {
-        fwrite(STDERR, "contracts: stale docs/reference/contracts/openapi.json\n");
-        exit(1);
+    if (isset($schema['$ref']) && str_starts_with($schema['$ref'], 'urn:')) {
+        $id = $schema['$ref'];
+
+        $name = str_replace([':', '/', '.'], '_', $id);
+
+        if (! array_key_exists($name, $definitions)) {
+            $definitions[$name] = [];
+            $definitions[$name] = $embed($schemasById[$id] ?? throw new RuntimeException('Unknown AsyncAPI schema: '.$id), $definitions);
+        }
+
+        return ['$ref' => '#/components/schemas/'.$name];
     }
-} else {
-    if (! is_dir(dirname($target))) {
-        mkdir(dirname($target), 0755, true);
+    unset($schema['$schema'], $schema['$id']);
+    foreach ($schema as $key => $value) {
+        $schema[$key] = $embed($value, $definitions);
     }
-    file_put_contents($target, $content);
+
+    return $schema;
+};
+$channels = [
+    'shared' => ['address' => 'chatom.channel.{channelId}', 'parameter' => 'channelId'],
+    'viewer' => ['address' => 'chatom.user.{userId}', 'parameter' => 'userId'],
+    'presence' => ['address' => 'chatom.channel.{channelId}', 'parameter' => 'channelId'],
+    'webhook' => ['address' => null, 'parameter' => null],
+];
+foreach ($channels as $name => $channel) {
+    $asyncapi['channels'][$name] = [
+        'address' => $channel['address'],
+        'description' => $name === 'webhook' ? 'Host-configured webhook endpoint.' : 'Echo '.$name.' channel.',
+        'messages' => [],
+    ];
+
+    if ($channel['parameter'] !== null) {
+        $asyncapi['channels'][$name]['parameters'][$channel['parameter']] = ['description' => 'Resource identifier.'];
+    }
+}
+$envelope = $decode($directories['axiomasoft/chatom'].'/resources/contracts/events/envelope.json');
+foreach ($families as $family) {
+    $data = $decode($directories[$owners[$family->owner]].'/resources/contracts/events/'.$family->schema.'.json');
+    $schemasById[$data['$id']] = $data;
+}
+foreach ($families as $family) {
+    $packageRoot = $directories[$owners[$family->owner]];
+    $data = $decode($packageRoot.'/resources/contracts/events/'.$family->schema.'.json');
+    $schema = $envelope;
+    $schema['properties']['type'] = ['const' => $family->type()];
+    $schema['properties']['dataschema'] = ['const' => $family->dataschema()];
+    $schema['properties']['data'] = $data;
+    $key = str_replace('.', '_', $family->type());
+    $definitions = [];
+    $payload = $embed($schema, $definitions);
+
+    if ($definitions !== []) {
+        $asyncapi['components']['schemas'] = [...$asyncapi['components']['schemas'], ...$definitions];
+    }
+    $asyncapi['components']['messages'][$key] = [
+        'name' => $family->type(),
+        'contentType' => 'application/cloudevents+json',
+        'payload' => ['schemaFormat' => 'application/schema+json;version=draft-07', 'schema' => $payload],
+    ];
+    $reference = ['$ref' => '#/components/messages/'.$key];
+    $asyncapi['channels'][$family->audience->value]['messages'][$key] = $reference;
+
+    if ($family->webhook) {
+        $webhookKey = $key.'_webhook';
+        $asyncapi['channels']['webhook']['messages'][$webhookKey] = ['$ref' => '#/components/messages/'.$webhookKey];
+        $asyncapi['components']['messages'][$webhookKey] = $asyncapi['components']['messages'][$key];
+        $asyncapi['components']['messages'][$webhookKey]['headers'] = [
+            'type' => 'object',
+            'required' => ['webhook-id', 'webhook-timestamp', 'webhook-signature'],
+            'properties' => [
+                'webhook-id' => ['type' => 'string'],
+                'webhook-timestamp' => ['type' => 'string'],
+                'webhook-signature' => ['type' => 'string'],
+            ],
+        ];
+    }
+}
+foreach (array_keys($channels) as $name) {
+    $asyncapi['operations']['receive'.ucfirst($name)] = [
+        'action' => 'receive',
+        'channel' => ['$ref' => '#/channels/'.$name],
+    ];
+
+    if ($name === 'webhook') {
+        $asyncapi['operations']['receiveWebhook']['bindings']['http'] = [
+            'method' => 'POST', 'bindingVersion' => '0.3.0',
+        ];
+    }
+}
+foreach (['openapi' => $document, 'asyncapi' => $asyncapi] as $name => $contract) {
+    $content = json_encode($sort($contract), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n";
+    $target = $root.'/docs/reference/contracts/'.$name.'.json';
+
+    if (in_array('--check', $argv, true)) {
+        if (! is_file($target) || file_get_contents($target) !== $content) {
+            fwrite(STDERR, "contracts: stale docs/reference/contracts/{$name}.json\n");
+            exit(1);
+        }
+    } else {
+        if (! is_dir(dirname($target))) {
+            mkdir(dirname($target), 0755, true);
+        }
+        file_put_contents($target, $content);
+    }
 }

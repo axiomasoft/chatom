@@ -48,7 +48,9 @@ const MessageComponent = computed<Component>(() =>
 );
 
 const chat = useChatom();
-const { messages, loading, hasMore, loadMore } = useMessages(() => props.channelId);
+const { messages, loading, hasMore, loadMore } = useMessages(
+  () => props.channelId,
+);
 
 /** A display row: either a message (with derived flags) or a date divider. */
 interface MessageRow {
@@ -118,18 +120,16 @@ const rows = computed<Row[]>(() => {
     }
     prevDay = day;
 
-    const own = me !== undefined && message.sender_id === me;
-    const grouped = message.sender_id === prevSender;
-    prevSender = message.sender_id;
+    const own = me !== undefined && message.sender.id === me;
+    const grouped = message.sender.id === prevSender;
+    prevSender = message.sender.id;
 
     out.push({ kind: "message", message, own, grouped });
   }
   return out;
 });
 
-const isEmpty = computed(
-  () => messages.value.length === 0 && !loading.value,
-);
+const isEmpty = computed(() => messages.value.length === 0 && !loading.value);
 
 const scroller = ref<HTMLElement | null>(null);
 
@@ -159,7 +159,10 @@ watch(
       <div class="chatom-message-list__empty">No messages yet.</div>
     </slot>
 
-    <template v-for="row in rows" :key="row.kind === 'divider' ? row.key : row.message.id">
+    <template
+      v-for="row in rows"
+      :key="row.kind === 'divider' ? row.key : row.message.id"
+    >
       <div v-if="row.kind === 'divider'" class="chatom-date-divider">
         {{ row.label }}
       </div>
@@ -176,8 +179,8 @@ watch(
           :message="row.message"
           :own="row.own"
           :grouped="row.grouped"
-          :author-name="nameFor?.(row.message.sender_id)"
-          :author-avatar="avatarFor?.(row.message.sender_id) ?? null"
+          :author-name="nameFor?.(row.message.sender.id)"
+          :author-avatar="avatarFor?.(row.message.sender.id) ?? null"
           :resolve-mention="resolveMention"
           @retry="emit('retry', $event)"
           @mention-click="emit('mention-click', $event)"

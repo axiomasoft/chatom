@@ -5,6 +5,7 @@
   "type": "object",
   "required": [
     "data",
+    "links",
     "meta"
   ],
   "properties": {
@@ -12,12 +13,44 @@
       "type": "array"
     },
     "links": {
-      "type": "object"
+      "type": "object",
+      "required": [
+        "first",
+        "last",
+        "prev",
+        "next"
+      ],
+      "properties": {
+        "first": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "last": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prev": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "next": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
     },
     "meta": {
       "type": "object",
       "required": [
-        "cursor",
         "per_page"
       ],
       "additionalProperties": true,
@@ -43,6 +76,9 @@
         "per_page": {
           "type": "integer",
           "minimum": 1
+        },
+        "path": {
+          "type": "string"
         }
       }
     }

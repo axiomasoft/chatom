@@ -46,7 +46,11 @@ describe("parseMentions", () => {
     // 5 segments: "hi ", @anna, " look at <b>this</b> ", @ben, "" (trailing none)
     const mentions = segments.filter((s) => s.kind === "mention");
     expect(mentions).toHaveLength(2);
-    expect(mentions[0]).toMatchObject({ handle: "anna", label: "@Anna", userId: "u-anna" });
+    expect(mentions[0]).toMatchObject({
+      handle: "anna",
+      label: "@Anna",
+      userId: "u-anna",
+    });
     expect(mentions[1]).toMatchObject({ handle: "ben", userId: undefined });
 
     // The raw HTML stays in a TEXT segment — it is never promoted to markup.
@@ -99,8 +103,20 @@ describe("MessageAttachments", () => {
     const message = serverMessage({
       id: "m1",
       attachments: [
-        { type: "image", url: "https://cdn/x.png", size_bytes: 2048, name: "x.png", meta: null },
-        { type: "document", url: "https://cdn/y.pdf", size_bytes: 1048576, name: "y.pdf", meta: null },
+        {
+          type: "image",
+          url: "https://cdn/x.png",
+          size_bytes: 2048,
+          name: "x.png",
+          meta: null,
+        },
+        {
+          type: "document",
+          url: "https://cdn/y.pdf",
+          size_bytes: 1048576,
+          name: "y.pdf",
+          meta: null,
+        },
       ],
     });
     const wrapper = mount(MessageAttachments, { props: { message } });
@@ -128,8 +144,20 @@ describe("MessageAttachments", () => {
       id: "m1",
       attachments: [
         // A hostile javascript: url and a data: image — both must be guarded.
-        { type: "document", url: "javascript:alert(1)", size_bytes: 10, name: "evil", meta: null },
-        { type: "image", url: "data:text/html,<script>x</script>", size_bytes: 10, name: "x", meta: null },
+        {
+          type: "document",
+          url: "javascript:alert(1)",
+          size_bytes: 10,
+          name: "evil",
+          meta: null,
+        },
+        {
+          type: "image",
+          url: "data:text/html,<script>x</script>",
+          size_bytes: 10,
+          name: "x",
+          meta: null,
+        },
       ],
     });
     let wrapper!: ReturnType<typeof mount>;
@@ -153,7 +181,9 @@ describe("MessageAttachments", () => {
 
 describe("Avatar", () => {
   it("renders an image when a src is given", () => {
-    const wrapper = mount(Avatar, { props: { id: "u1", name: "Anna", src: "https://cdn/a.png" } });
+    const wrapper = mount(Avatar, {
+      props: { id: "u1", name: "Anna", src: "https://cdn/a.png" },
+    });
     expect(wrapper.find("img.chatom-avatar--image").exists()).toBe(true);
   });
 
@@ -169,7 +199,9 @@ describe("Avatar", () => {
   });
 
   it("falls back to initials when the image fails to load", async () => {
-    const wrapper = mount(Avatar, { props: { id: "u1", name: "Anna", src: "https://cdn/broken.png" } });
+    const wrapper = mount(Avatar, {
+      props: { id: "u1", name: "Anna", src: "https://cdn/broken.png" },
+    });
     expect(wrapper.find("img").exists()).toBe(true);
     await wrapper.find("img").trigger("error");
     await nextTick();
@@ -185,12 +217,23 @@ describe("Avatar", () => {
 describe("MessageReactions", () => {
   it("toggling a chip sends a reaction and marks it as mine", async () => {
     const { fetch, calls } = makeFetch([
-      { status: 201, json: { id: "r1", message_id: "m1", user_id: "42", emoji: "👍", created_at: null } },
+      {
+        status: 201,
+        json: {
+          id: "r1",
+          message_id: "m1",
+          reactor: { type: "user", id: "42" },
+          emoji: "👍",
+          created_at: "2026-01-01T00:00:00Z",
+        },
+      },
     ]);
     const { chat } = makeChat(fetch, { userId: "42" });
 
     const message = serverMessage({ id: "m1", reaction_summary: { "👍": 1 } });
-    const wrapper = mount(withChat(chat, () => h(MessageReactions, { message })));
+    const wrapper = mount(
+      withChat(chat, () => h(MessageReactions, { message })),
+    );
     await nextTick();
 
     const chip = wrapper.find(".chatom-reaction");
@@ -202,9 +245,13 @@ describe("MessageReactions", () => {
     await nextTick();
 
     // The REST add was issued (POST .../reactions) ...
-    expect(calls.some((c) => c.method === "POST" && c.url.includes("/reactions"))).toBe(true);
+    expect(
+      calls.some((c) => c.method === "POST" && c.url.includes("/reactions")),
+    ).toBe(true);
     // ... and the chip is now highlighted as the acting user's own.
-    expect(wrapper.find(".chatom-reaction").classes()).toContain("chatom-reaction--mine");
+    expect(wrapper.find(".chatom-reaction").classes()).toContain(
+      "chatom-reaction--mine",
+    );
   });
 });
 
@@ -215,13 +262,26 @@ describe("MessageReactions", () => {
 describe("MessageItem actions", () => {
   it("edit-in-place saves via messages.edit (PATCH)", async () => {
     const { fetch, calls } = makeFetch([
-      { status: 200, json: serverMessage({ id: "m1", body: "edited", edited_at: "2026-07-01T10:00:00.000Z" }) },
+      {
+        status: 200,
+        json: serverMessage({
+          id: "m1",
+          body: "edited",
+          edited_at: "2026-07-01T10:00:00.000Z",
+        }),
+      },
     ]);
     const { chat } = makeChat(fetch, { userId: "42" });
 
-    const message = serverMessage({ id: "m1", sender_id: "42", body: "before" });
+    const message = serverMessage({
+      id: "m1",
+      sender: { type: "user", id: "42" },
+      body: "before",
+    });
     chat.store.upsertMessages("c", [message]);
-    const wrapper = mount(withChat(chat, () => h(MessageItem, { message, own: true })));
+    const wrapper = mount(
+      withChat(chat, () => h(MessageItem, { message, own: true })),
+    );
     await nextTick();
 
     // Enter edit mode via the actions menu's edit button.
@@ -236,7 +296,9 @@ describe("MessageItem actions", () => {
     await flush();
     await nextTick();
 
-    const patch = calls.find((c) => c.method === "PATCH" && c.url.includes("/messages/m1"));
+    const patch = calls.find(
+      (c) => c.method === "PATCH" && c.url.includes("/messages/m1"),
+    );
     expect(patch).toBeDefined();
   });
 
@@ -244,18 +306,29 @@ describe("MessageItem actions", () => {
     const { fetch, calls } = makeFetch([{ status: 204 }]);
     const { chat } = makeChat(fetch, { userId: "42" });
 
-    const message = serverMessage({ id: "m1", sender_id: "42", body: "bye" });
+    const message = serverMessage({
+      id: "m1",
+      sender: { type: "user", id: "42" },
+      body: "bye",
+    });
     chat.store.upsertMessages("c", [message]);
-    const wrapper = mount(withChat(chat, () => h(MessageItem, { message, own: true })));
+    const wrapper = mount(
+      withChat(chat, () => h(MessageItem, { message, own: true })),
+    );
     await nextTick();
 
     await wrapper.find('[aria-label="Delete message"]').trigger("click");
     await flush();
     await nextTick();
 
-    const del = calls.find((c) => c.method === "DELETE" && c.url.includes("/messages/m1"));
+    const del = calls.find(
+      (c) => c.method === "DELETE" && c.url.includes("/messages/m1"),
+    );
     expect(del).toBeDefined();
-    expect(JSON.parse(String(del!.body))).toEqual({ revision: 1, scope: "self" });
+    expect(JSON.parse(String(del!.body))).toEqual({
+      revision: 1,
+      scope: "self",
+    });
   });
 });
 
@@ -273,7 +346,15 @@ describe("component-override registry", () => {
     });
 
     const { fetch } = makeFetch([
-      { json: recovery([serverMessage({ id: "m1", sender_id: "99", body: "hi" })]) },
+      {
+        json: recovery([
+          serverMessage({
+            id: "m1",
+            sender: { type: "user", id: "99" },
+            body: "hi",
+          }),
+        ]),
+      },
     ]);
     const { chat } = makeChat(fetch, { userId: "42" });
 
@@ -282,7 +363,10 @@ describe("component-override registry", () => {
         h(
           ChatomComponents,
           { overrides: { Avatar: CustomAvatar } },
-          { default: () => h(MessageList, { channelId: "c", nameFor: () => "Bob" }) },
+          {
+            default: () =>
+              h(MessageList, { channelId: "c", nameFor: () => "Bob" }),
+          },
         ),
       ),
     );
@@ -303,7 +387,15 @@ describe("component-override registry", () => {
     });
 
     const { fetch } = makeFetch([
-      { json: recovery([serverMessage({ id: "m1", sender_id: "99", body: "hi" })]) },
+      {
+        json: recovery([
+          serverMessage({
+            id: "m1",
+            sender: { type: "user", id: "99" },
+            body: "hi",
+          }),
+        ]),
+      },
     ]);
     const { chat } = makeChat(fetch, { userId: "42" });
 
@@ -318,7 +410,10 @@ describe("component-override registry", () => {
               h(
                 ChatomComponents,
                 { overrides: props.overrides as never },
-                { default: () => h(MessageList, { channelId: "c", nameFor: () => "Bob" }) },
+                {
+                  default: () =>
+                    h(MessageList, { channelId: "c", nameFor: () => "Bob" }),
+                },
               ),
           });
       },
@@ -350,12 +445,18 @@ describe("component-override registry", () => {
       props: { message: { type: Object, required: true } },
       setup(props) {
         return () =>
-          h("div", { class: "my-row" }, (props.message as { body: string }).body);
+          h(
+            "div",
+            { class: "my-row" },
+            (props.message as { body: string }).body,
+          );
       },
     });
 
     const { fetch } = makeFetch([
-      { json: recovery([serverMessage({ id: "m1", body: "custom-row-body" })]) },
+      {
+        json: recovery([serverMessage({ id: "m1", body: "custom-row-body" })]),
+      },
     ]);
     const { chat } = makeChat(fetch, { userId: "42" });
 
@@ -387,30 +488,53 @@ describe("MessageInput attachments", () => {
     const { fetch, calls } = makeFetch([
       {
         status: 201,
-        json: { type: "image", url: "https://cdn/up.png", size_bytes: 1234, name: "up.png", meta: null },
+        json: {
+          type: "image",
+          url: "https://cdn/up.png",
+          size_bytes: 1234,
+          name: "up.png",
+          meta: null,
+        },
       },
       {
         status: 201,
-        json: serverMessage({ id: "s1", client_message_id: "cmid-1", body: "with file" }),
+        json: serverMessage({
+          id: "s1",
+          client_message_id: "cmid-1",
+          body: "with file",
+        }),
       },
     ]);
-    const { chat } = makeChat(fetch, { userId: "42", generateId: () => "cmid-1" });
+    const { chat } = makeChat(fetch, {
+      userId: "42",
+      generateId: () => "cmid-1",
+    });
 
     // Import lazily so the earlier helpers stay shared.
-    const MessageInput = (await import("../components/MessageInput.vue")).default;
-    const wrapper = mount(withChat(chat, () => h(MessageInput, { channelId: "c" })));
+    const MessageInput = (await import("../components/MessageInput.vue"))
+      .default;
+    const wrapper = mount(
+      withChat(chat, () => h(MessageInput, { channelId: "c" })),
+    );
     await nextTick();
 
-    const file = new File([new Uint8Array([1, 2, 3])], "up.png", { type: "image/png" });
+    const file = new File([new Uint8Array([1, 2, 3])], "up.png", {
+      type: "image/png",
+    });
     const input = wrapper.find('input[type="file"]');
     // Drive the change handler directly with a files list.
-    Object.defineProperty(input.element, "files", { value: [file], configurable: true });
+    Object.defineProperty(input.element, "files", {
+      value: [file],
+      configurable: true,
+    });
     await input.trigger("change");
     await flush();
     await nextTick();
 
     // Upload was issued and a preview chip is staged.
-    expect(calls.some((c) => c.method === "POST" && c.url.includes("/attachments"))).toBe(true);
+    expect(
+      calls.some((c) => c.method === "POST" && c.url.includes("/attachments")),
+    ).toBe(true);
     expect(wrapper.find(".chatom-attachment-preview").exists()).toBe(true);
 
     // Sending folds the staged attachment into the send body.
@@ -418,7 +542,11 @@ describe("MessageInput attachments", () => {
     await flush();
     await nextTick();
 
-    const send = calls.find((c) => c.method === "POST" && /\/channels\/c\/messages$/.test(new URL(c.url).pathname));
+    const send = calls.find(
+      (c) =>
+        c.method === "POST" &&
+        /\/channels\/c\/messages$/.test(new URL(c.url).pathname),
+    );
     expect(send).toBeDefined();
     // The preview strip clears after send.
     expect(wrapper.find(".chatom-attachment-preview").exists()).toBe(false);

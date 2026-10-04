@@ -5,8 +5,27 @@
   "required": [
     "channel_id",
     "slug",
+    "first_message_id",
+    "accepted_message_id",
+    "accepted_at",
+    "accepted_by",
     "forum_mode",
-    "accepted_by"
+    "sort_mode",
+    "view_count",
+    "pinned_at",
+    "closed_at",
+    "category_id",
+    "hot_score",
+    "top_score",
+    "hot_rank_key",
+    "top_rank_key",
+    "ranking_mode",
+    "needs_rerank",
+    "score_updated_at",
+    "seo_meta",
+    "created_at",
+    "updated_at",
+    "viewer_state"
   ],
   "properties": {
     "channel_id": {
@@ -138,7 +157,8 @@
     "seo_meta": {
       "anyOf": [
         {
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true
         },
         {
           "type": "array",
@@ -178,7 +198,7 @@
     "viewer_state": {
       "anyOf": [
         {
-          "type": "object"
+          "$ref": "urn:chatom:schema:forum:json-schema/topic-viewer-state"
         },
         {
           "type": "null"

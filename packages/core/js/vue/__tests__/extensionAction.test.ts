@@ -19,6 +19,9 @@ import { useExtensionAction } from "../composables/useExtensionAction.js";
 
 function counterExtension(count: number): MessageExtension {
   return {
+    status: "ok",
+    reason: null,
+
     type: "test.counter",
     version: 1,
     instanceId: "ext-1",
@@ -30,7 +33,11 @@ function counterExtension(count: number): MessageExtension {
 /** Seed the chat's store with one message carrying a counter extension. */
 function seedCounter(chat: ChatomChat, count = 0): void {
   chat.store.upsertMessage(
-    serverMessage({ id: "m-1", channel_id: "c", nodes: [counterExtension(count)] }),
+    serverMessage({
+      id: "m-1",
+      channel_id: "c",
+      nodes: [counterExtension(count)],
+    }),
   );
 }
 
@@ -116,7 +123,7 @@ describe("useExtensionAction", () => {
       type: "test.counter",
       version: 9,
       data: { count: 999 },
-      actor_id: "u-me",
+      actor: { type: "user", id: "u-me" },
       idempotency_key: "idmp-mine",
     });
     expect(extData(chat)).toEqual({ count: 4 });
@@ -129,7 +136,7 @@ describe("useExtensionAction", () => {
       type: "test.counter",
       version: 10,
       data: { count: 5 },
-      actor_id: "u-anna",
+      actor: { type: "user", id: "u-anna" },
       idempotency_key: "idmp-anna",
     });
     expect(extData(chat)).toEqual({ count: 5 });
@@ -140,7 +147,17 @@ describe("useExtensionAction", () => {
 
   it("reverts the optimistic state and surfaces the error on a failed action", async () => {
     const { fetch } = makeFetch([
-      { status: 403, json: { error: "action_not_allowed", message: "nope" } },
+      {
+        status: 403,
+        json: {
+          type: "urn:chatom:problem:action_not_allowed",
+          code: "action_not_allowed",
+          title: "Failure",
+          status: 400,
+          detail: "nope",
+          instance: "/chatom",
+        },
+      },
     ]);
     const { chat } = makeChat(fetch, { userId: "u-me" });
     seedCounter(chat, 3);

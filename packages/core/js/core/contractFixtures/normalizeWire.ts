@@ -1,6 +1,6 @@
 const DROP_KEYS = new Set(["noise", "trace_id", "unknown_field"]);
 
-const OMIT_NULL_KEYS = new Set(["reason", "cursor", "prev_cursor"]);
+const OMIT_NULL_KEYS = new Set(["deleted_at"]);
 
 function stringifyIdentifier(key: string): boolean {
   return key === "id" || key.endsWith("_id");
@@ -52,7 +52,7 @@ function normalizeValue(value: unknown): unknown {
         continue;
       }
       let child = record[key];
-      if (child === null && !OMIT_NULL_KEYS.has(key)) {
+      if (child === null && OMIT_NULL_KEYS.has(key)) {
         continue;
       }
       if (typeof child === "number" && Number.isInteger(child) && stringifyIdentifier(key)) {

@@ -52,7 +52,7 @@ function unreadFor(channelId: string): number {
   if (me === undefined) {
     return 0;
   }
-  return allMembers.value[channelId]?.[me]?.unread_count ?? 0;
+  return allMembers.value[channelId]?.[`user:${me}`]?.unread_count ?? 0;
 }
 
 function nameOf(channel: Channel): string {
@@ -101,7 +101,9 @@ const isEmpty = computed(() => channels.value.length === 0);
         v-for="channel in channels"
         :key="channel.id"
         class="chatom-channel-list__item"
-        :class="{ 'chatom-channel-list__item--active': channel.id === activeChannelId }"
+        :class="{
+          'chatom-channel-list__item--active': channel.id === activeChannelId,
+        }"
       >
         <slot
           name="item"
@@ -131,7 +133,9 @@ const isEmpty = computed(() => channels.value.length === 0);
             />
             <span class="chatom-channel-list__main">
               <span class="chatom-channel-list__top">
-                <span class="chatom-channel-list__name">{{ nameOf(channel) }}</span>
+                <span class="chatom-channel-list__name">{{
+                  nameOf(channel)
+                }}</span>
                 <time v-if="timeOf(channel)" class="chatom-channel-list__time">
                   {{ timeOf(channel) }}
                 </time>

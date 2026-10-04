@@ -31,7 +31,11 @@ import {
 import type { ForumClient } from "../../core/client.js";
 
 /** Mount a component under a ForumProvider carrying the stubbed client. */
-function mountForum(client: ForumClient, component: Component, props: object = {}) {
+function mountForum(
+  client: ForumClient,
+  component: Component,
+  props: object = {},
+) {
   return mount(
     defineComponent({
       setup() {
@@ -59,17 +63,19 @@ describe("ForumTopicList", () => {
     expect(wrapper.find('[data-testid="forum-topic-row-first"]').exists()).toBe(
       true,
     );
-    expect(wrapper.find('[data-testid="forum-topic-row-second"]').exists()).toBe(
-      true,
-    );
+    expect(
+      wrapper.find('[data-testid="forum-topic-row-second"]').exists(),
+    ).toBe(true);
     // All four sort tabs.
     for (const s of ["hot", "top", "latest", "new"]) {
-      expect(wrapper.find(`[data-testid="forum-sort-${s}"]`).exists()).toBe(true);
+      expect(wrapper.find(`[data-testid="forum-sort-${s}"]`).exists()).toBe(
+        true,
+      );
     }
     // Hot is active by default.
-    expect(
-      wrapper.find('[data-testid="forum-sort-hot"]').classes(),
-    ).toContain("chatom-forum-list__tab--active");
+    expect(wrapper.find('[data-testid="forum-sort-hot"]').classes()).toContain(
+      "chatom-forum-list__tab--active",
+    );
   });
 
   it("switching a sort tab re-loads with the new sort", async () => {
@@ -88,7 +94,9 @@ describe("ForumTopicList", () => {
     await nextTick();
 
     const topicCalls = calls.filter((c) => c.url.includes("/forum/topics"));
-    expect(new URL(topicCalls.at(-1)!.url).searchParams.get("sort")).toBe("top");
+    expect(new URL(topicCalls.at(-1)!.url).searchParams.get("sort")).toBe(
+      "top",
+    );
     expect(
       wrapper.find('[data-testid="forum-topic-row-top-topic"]').exists(),
     ).toBe(true);
@@ -124,7 +132,9 @@ describe("ForumTopicList", () => {
         '[data-testid="forum-badge-unread"]',
       ),
     ).not.toBeNull();
-    expect(wrapper.find('[data-testid="forum-badge-solved"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="forum-badge-solved"]').exists()).toBe(
+      true,
+    );
     expect(wrapper.find('[data-testid="forum-badge-unread"]').text()).toContain(
       "3",
     );
@@ -140,6 +150,9 @@ function pollDoc(): MessageDocument {
       {
         type: "extension",
         attrs: {
+          status: "ok",
+          reason: null,
+
           ext: "chatom.poll",
           instanceId: "poll-1",
           version: 1,
@@ -157,13 +170,20 @@ function pollDoc(): MessageDocument {
 
 describe("ForumTopicView", () => {
   it("renders posts, incl. a poll node, and highlights the accepted answer", async () => {
-    const t = topic({ slug: "q", first_message_id: "m-1", accepted_message_id: "m-2" });
+    const t = topic({
+      slug: "q",
+      first_message_id: "m-1",
+      accepted_message_id: "m-2",
+    });
     const op = post({ id: "m-1", body: "the question" });
     const answer = post({
       id: "m-2",
       body: null,
       content: pollDoc(),
-      extra: { vote: { score: 3, up_count: 3, down_count: 0 }, is_accepted: true },
+      extra: {
+        vote: { score: 3, up_count: 3, down_count: 0 },
+        is_accepted: true,
+      },
     });
     const { fetch } = makeFetch([{ json: topicView(t, [op, answer]) }]);
 
@@ -182,10 +202,17 @@ describe("ForumTopicView", () => {
           return () =>
             h(ChatProvider as Component, { chat: chatStub } as never, {
               default: () =>
-                h(ForumProvider as Component, { client: makeForum(fetch) } as never, {
-                  default: () =>
-                    h(ForumTopicView as Component, { slug: "q", canAccept: false }),
-                }),
+                h(
+                  ForumProvider as Component,
+                  { client: makeForum(fetch) } as never,
+                  {
+                    default: () =>
+                      h(ForumTopicView as Component, {
+                        slug: "q",
+                        canAccept: false,
+                      }),
+                  },
+                ),
             });
         },
       }),
@@ -197,12 +224,12 @@ describe("ForumTopicView", () => {
     expect(wrapper.find('[data-testid="forum-post-m-1"]').exists()).toBe(true);
     expect(wrapper.find('[data-testid="forum-post-m-2"]').exists()).toBe(true);
     // The accepted answer is highlighted.
-    expect(
-      wrapper.find('[data-testid="forum-post-m-2"]').classes(),
-    ).toContain("chatom-forum-post--accepted");
-    expect(
-      wrapper.find('[data-testid="forum-accepted-badge"]').exists(),
-    ).toBe(true);
+    expect(wrapper.find('[data-testid="forum-post-m-2"]').classes()).toContain(
+      "chatom-forum-post--accepted",
+    );
+    expect(wrapper.find('[data-testid="forum-accepted-badge"]').exists()).toBe(
+      true,
+    );
     // The poll node rendered (its question) inside the accepted post's body.
     expect(wrapper.find(".chatom-poll__question").text()).toBe("Best answer?");
   });
@@ -211,7 +238,10 @@ describe("ForumTopicView", () => {
     const t = topic({ slug: "q", first_message_id: "m-0" });
     const target = post({
       id: "m-5",
-      extra: { vote: { score: 4, up_count: 4, down_count: 0 }, is_accepted: false },
+      extra: {
+        vote: { score: 4, up_count: 4, down_count: 0 },
+        is_accepted: false,
+      },
       viewer_state: null,
     });
     const { fetch } = makeFetch([
@@ -232,7 +262,9 @@ describe("ForumTopicView", () => {
     await nextTick();
     expect(wrapper.find('[data-testid="forum-score-m-5"]').text()).toBe("5");
     expect(
-      wrapper.find('[data-testid="forum-vote-up-m-5"]').attributes("aria-pressed"),
+      wrapper
+        .find('[data-testid="forum-vote-up-m-5"]')
+        .attributes("aria-pressed"),
     ).toBe("true");
 
     await flush();
@@ -254,8 +286,12 @@ describe("ForumTopicView", () => {
     await nextTick();
 
     // Not on the OP (m-1), but offered on the answer (m-2).
-    expect(wrapper.find('[data-testid="forum-accept-m-1"]').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="forum-accept-m-2"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="forum-accept-m-1"]').exists()).toBe(
+      false,
+    );
+    expect(wrapper.find('[data-testid="forum-accept-m-2"]').exists()).toBe(
+      true,
+    );
   });
 });
 
@@ -270,9 +306,15 @@ describe("ForumTopicComposer", () => {
     await flush();
     await nextTick();
 
-    await wrapper.find('[data-testid="forum-composer-title"]').setValue("A title");
-    await wrapper.find('[data-testid="forum-composer-body"]').setValue("A body");
-    await wrapper.find('[data-testid="forum-topic-composer"]').trigger("submit");
+    await wrapper
+      .find('[data-testid="forum-composer-title"]')
+      .setValue("A title");
+    await wrapper
+      .find('[data-testid="forum-composer-body"]')
+      .setValue("A body");
+    await wrapper
+      .find('[data-testid="forum-topic-composer"]')
+      .trigger("submit");
     await flush();
     await nextTick();
 

@@ -18,11 +18,7 @@
  */
 
 import type { ChatomClient } from "./client.js";
-import type {
-  ChannelId,
-  Message,
-  SendMessageInput,
-} from "./types.js";
+import type { ChannelId, Message, SendMessageInput } from "./types.js";
 import type { ChatomStore, StoredMessage } from "./store.js";
 
 /** A monotonic-ish client message id generator. */
@@ -83,8 +79,12 @@ export function sendOptimistic(
   });
   store.insertOptimistic(placeholder);
 
-  const body: SendMessageInput = { ...input, client_message_id: clientMessageId };
-  const sendOptions = options.space !== undefined ? { space: options.space } : {};
+  const body: SendMessageInput = {
+    ...input,
+    client_message_id: clientMessageId,
+  };
+  const sendOptions =
+    options.space !== undefined ? { space: options.space } : {};
 
   const result = client.messages
     .send(channelId, body, sendOptions)
@@ -140,7 +140,8 @@ export function retryOptimistic(
     ...(existing.body !== null ? { body: existing.body } : {}),
     type: existing.type,
   };
-  const sendOptions = options.space !== undefined ? { space: options.space } : {};
+  const sendOptions =
+    options.space !== undefined ? { space: options.space } : {};
 
   const result = client.messages
     .send(channelId, body, sendOptions)
@@ -279,9 +280,15 @@ function buildPlaceholder(args: {
   input: SendMessageInput;
 }): StoredMessage {
   return {
+    content: null,
+    nodes: [],
+    position: 0,
+    revision: 1,
+    viewer_state: null,
+
     id: args.localId,
     channel_id: args.channelId,
-    sender_id: args.senderId,
+    sender: { type: "user", id: args.senderId },
     type: args.input.type ?? "regular",
     status: "sending",
     body: args.input.body ?? null,

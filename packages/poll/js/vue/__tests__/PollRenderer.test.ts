@@ -59,6 +59,9 @@ function pollDoc(config: Record<string, unknown>): MessageDocument {
       {
         type: "extension",
         attrs: {
+          status: "ok",
+          reason: null,
+
           ext: "chatom.poll",
           instanceId: INSTANCE,
           version: 1,
@@ -131,7 +134,9 @@ describe("PollRenderer (chatom.poll) — render", () => {
 
     const wrapper = mountPoll(chat, pollDoc(config));
 
-    expect(wrapper.find(".chatom-poll__question").text()).toBe("Lunch on Friday?");
+    expect(wrapper.find(".chatom-poll__question").text()).toBe(
+      "Lunch on Friday?",
+    );
     const options = wrapper.findAll(".chatom-poll__option");
     expect(options).toHaveLength(2);
 
@@ -173,7 +178,9 @@ describe("PollRenderer (chatom.poll) — render", () => {
     seed(chat, { tallies: {}, totalVotes: 0 });
     const wrapper = mountPoll(chat, pollDoc(config));
     expect(wrapper.find("script").exists()).toBe(false);
-    expect(wrapper.find(".chatom-poll__label").text()).toBe("<script>x</script>");
+    expect(wrapper.find(".chatom-poll__label").text()).toBe(
+      "<script>x</script>",
+    );
   });
 });
 
@@ -252,9 +259,7 @@ describe("PollRenderer (chatom.poll) — voting", () => {
 
     // The actor's `voted` from the REST response highlights their choice.
     expect(pizza().attributes("aria-checked")).toBe("true");
-    expect(
-      wrapper.find(".chatom-poll__option--voted").exists(),
-    ).toBe(true);
+    expect(wrapper.find(".chatom-poll__option--voted").exists()).toBe(true);
   });
 
   it("applies a FOREIGN extension.updated (other actor) to the tallies live", async () => {
@@ -263,7 +268,9 @@ describe("PollRenderer (chatom.poll) — voting", () => {
       { id: "sushi", label: "Sushi" },
     ]);
     const start = { tallies: { pizza: 1, sushi: 1 }, totalVotes: 2 };
-    const { chat, transport } = makeChat(makeFetch([]).fetch, { userId: "u-me" });
+    const { chat, transport } = makeChat(makeFetch([]).fetch, {
+      userId: "u-me",
+    });
     seed(chat, start);
     // The channel must be subscribed for the transport echo to reach the store.
     chat.ensureChannelSubscription(CHANNEL);
@@ -284,7 +291,7 @@ describe("PollRenderer (chatom.poll) — voting", () => {
       type: "chatom.poll",
       version: 9,
       data: { tallies: { pizza: 1, sushi: 2 }, totalVotes: 3 },
-      actor_id: "u-anna",
+      actor: { type: "user", id: "u-anna" },
       idempotency_key: "foreign-1",
     });
     await nextTick();
@@ -308,9 +315,36 @@ describe("PollRenderer (chatom.poll) — voting", () => {
     const start = { tallies: { a: 0, b: 0 }, totalVotes: 0 };
     // Three votes: select a, then b (both on), then toggle a off.
     const { fetch, calls } = makeFetch([
-      { json: { data: { instanceId: INSTANCE, tallies: { a: 1, b: 0 }, totalVotes: 1, voted: ["a"] } } },
-      { json: { data: { instanceId: INSTANCE, tallies: { a: 1, b: 1 }, totalVotes: 2, voted: ["a", "b"] } } },
-      { json: { data: { instanceId: INSTANCE, tallies: { a: 0, b: 1 }, totalVotes: 1, voted: ["b"] } } },
+      {
+        json: {
+          data: {
+            instanceId: INSTANCE,
+            tallies: { a: 1, b: 0 },
+            totalVotes: 1,
+            voted: ["a"],
+          },
+        },
+      },
+      {
+        json: {
+          data: {
+            instanceId: INSTANCE,
+            tallies: { a: 1, b: 1 },
+            totalVotes: 2,
+            voted: ["a", "b"],
+          },
+        },
+      },
+      {
+        json: {
+          data: {
+            instanceId: INSTANCE,
+            tallies: { a: 0, b: 1 },
+            totalVotes: 1,
+            voted: ["b"],
+          },
+        },
+      },
     ]);
     const { chat } = makeChat(fetch, { userId: "u-me" });
     seed(chat, start);
@@ -331,7 +365,10 @@ describe("PollRenderer (chatom.poll) — voting", () => {
     expect(a().attributes("aria-checked")).toBe("true");
     expect(b().attributes("aria-checked")).toBe("true");
     // The second vote sent the full id array.
-    expect(calls.filter((c) => c.method === "POST")[1]!.body.value).toEqual(["a", "b"]);
+    expect(calls.filter((c) => c.method === "POST")[1]!.body.value).toEqual([
+      "a",
+      "b",
+    ]);
 
     // Toggle a OFF.
     await a().trigger("click");
@@ -339,7 +376,9 @@ describe("PollRenderer (chatom.poll) — voting", () => {
     await nextTick();
     expect(a().attributes("aria-checked")).toBe("false");
     expect(b().attributes("aria-checked")).toBe("true");
-    expect(calls.filter((c) => c.method === "POST")[2]!.body.value).toEqual(["b"]);
+    expect(calls.filter((c) => c.method === "POST")[2]!.body.value).toEqual([
+      "b",
+    ]);
   });
 });
 

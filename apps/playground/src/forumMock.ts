@@ -82,7 +82,7 @@ function isoMinutesAgo(minutes: number): string {
 // ---------------------------------------------------------------------------
 
 function emptyPost(
-  over: Partial<ForumPost> & Pick<ForumPost, "id" | "channel_id" | "sender_id">,
+  over: Partial<ForumPost> & Pick<ForumPost, "id" | "channel_id" | "sender">,
 ): ForumPost {
   return {
     type: "regular",
@@ -98,8 +98,11 @@ function emptyPost(
     extra_data: null,
     edited_at: null,
     created_at: isoMinutesAgo(0),
-    updated_at: null,
-    extra: { vote: { score: 0, up_count: 0, down_count: 0 }, is_accepted: false },
+    updated_at: "2026-01-01T00:00:00Z",
+    extra: {
+      vote: { score: 0, up_count: 0, down_count: 0 },
+      is_accepted: false,
+    },
     viewer_state: null,
     ...over,
   } as ForumPost;
@@ -117,7 +120,11 @@ const RICH_POST_DOC: MessageDocument = {
       type: "paragraph",
       content: [
         { type: "text", text: "Great question. I'd lean on " },
-        { type: "text", text: "CSS custom properties", marks: [{ type: "bold" }] },
+        {
+          type: "text",
+          text: "CSS custom properties",
+          marks: [{ type: "bold" }],
+        },
         { type: "text", text: " — see the " },
         {
           type: "link",
@@ -125,7 +132,10 @@ const RICH_POST_DOC: MessageDocument = {
           content: [{ type: "text", text: "theming guide" }],
         },
         { type: "text", text: ". " },
-        { type: "mention", attrs: { userId: "u-anna", label: "@Anna Schmidt" } },
+        {
+          type: "mention",
+          attrs: { userId: "u-anna", label: "@Anna Schmidt" },
+        },
         { type: "text", text: " already migrated the palette 🎉" },
       ],
     },
@@ -146,6 +156,9 @@ const POLL_POST_DOC: MessageDocument = {
     {
       type: "extension",
       attrs: {
+        status: "ok",
+        reason: null,
+
         ext: "chatom.poll",
         instanceId: FORUM_POLL_INSTANCE,
         version: 1,
@@ -159,6 +172,9 @@ const POLL_POST_DOC: MessageDocument = {
 /** The resolved `nodes[]` companion for the poll post (seeded aggregate). */
 const POLL_POST_EXTENSIONS: MessageExtension[] = [
   {
+    status: "ok",
+    reason: null,
+
     type: "chatom.poll",
     version: 1,
     instanceId: FORUM_POLL_INSTANCE,
@@ -218,7 +234,7 @@ function cat(slug: string, title: string, position: number): ForumCategory {
     position,
     config: null,
     created_at: isoMinutesAgo(100_000),
-    updated_at: null,
+    updated_at: "2026-01-01T00:00:00Z",
   };
 }
 
@@ -239,7 +255,7 @@ function tag(slug: string, title: string): ForumTag {
     type: "topic",
     is_restricted: false,
     created_at: isoMinutesAgo(100_000),
-    updated_at: null,
+    updated_at: "2026-01-01T00:00:00Z",
   };
 }
 
@@ -431,7 +447,7 @@ class ForumDb {
         emptyPost({
           id: id("m"),
           channel_id: channelId,
-          sender_id: p.from,
+          sender: { type: "user", id: p.from },
           body: p.body,
           created_at: isoMinutesAgo(p.minutesAgo),
           ...(p.content ? { content: p.content } : {}),
@@ -462,7 +478,7 @@ class ForumDb {
 
       const authorOf = new Map<string, string>();
       for (const p of posts) {
-        authorOf.set(p.id, p.sender_id);
+        authorOf.set(p.id, p.sender.id);
       }
 
       const topic: ForumTopic = {
@@ -471,7 +487,10 @@ class ForumDb {
         first_message_id: first?.id ?? null,
         accepted_message_id: accepted?.id ?? null,
         accepted_at: accepted ? isoMinutesAgo(30) : null,
-        accepted_by_member_id: accepted ? seed.author : null,
+        accepted_by: accepted ? { type: "user", id: seed.author } : null,
+        hot_rank_key: "0",
+        top_rank_key: "0",
+        ranking_mode: "live",
         forum_mode: "qa",
         sort_mode: "hot",
         view_count: seed.viewCount,
@@ -479,13 +498,13 @@ class ForumDb {
         closed_at: null,
         category_id: seed.categorySlug ? `cat-${seed.categorySlug}` : null,
         hot_score: 1_000 - seed.minutesAgo,
-        top_score: (first?.extra?.vote.score ?? 0),
+        top_score: first?.extra?.vote.score ?? 0,
         needs_rerank: false,
         score_updated_at: isoMinutesAgo(5),
         seo_meta: { title: seed.title },
         tags,
         created_at: isoMinutesAgo(seed.minutesAgo),
-        updated_at: null,
+        updated_at: "2026-01-01T00:00:00Z",
         viewer_state:
           seed.unread && seed.unread > 0
             ? {
@@ -526,9 +545,7 @@ class ForumDb {
   /** Sort the topic list for a feed order. */
   sorted(sort: string | undefined): ForumTopic[] {
     const list = this.rows.map((r) => r.topic);
-    const byPinnedThen = (
-      key: (t: ForumTopic) => number,
-    ): ForumTopic[] =>
+    const byPinnedThen = (key: (t: ForumTopic) => number): ForumTopic[] =>
       [...list].sort((a, b) => {
         const pinDelta = Number(!!b.pinned_at) - Number(!!a.pinned_at);
         if (pinDelta !== 0) {
@@ -554,7 +571,10 @@ class ForumDb {
    * shared aggregate by the delta of the viewer's own ballot. Returns the reconciled
    * projection the `vote` endpoint responds with.
    */
-  castVote(messageId: string, value: 1 | -1 | 0): ForumVoteProjection | undefined {
+  castVote(
+    messageId: string,
+    value: 1 | -1 | 0,
+  ): ForumVoteProjection | undefined {
     const found = this.findPost(messageId);
     if (!found) {
       return undefined;
@@ -613,7 +633,7 @@ class ForumDb {
     const post = emptyPost({
       id: id("m"),
       channel_id: channelId,
-      sender_id: ME,
+      sender: { type: "user", id: ME },
       body,
       created_at: new Date().toISOString(),
     });
@@ -635,7 +655,7 @@ class ForumDb {
     const post = emptyPost({
       id: id("m"),
       channel_id: channelId,
-      sender_id: ME,
+      sender: { type: "user", id: ME },
       body,
       created_at: new Date().toISOString(),
     });
@@ -646,7 +666,10 @@ class ForumDb {
       first_message_id: post.id,
       accepted_message_id: null,
       accepted_at: null,
-      accepted_by_member_id: null,
+      accepted_by: null,
+      hot_rank_key: "0",
+      top_rank_key: "0",
+      ranking_mode: "live",
       forum_mode: "qa",
       sort_mode: "hot",
       view_count: 0,
@@ -660,7 +683,7 @@ class ForumDb {
       seo_meta: { title },
       tags,
       created_at: post.created_at,
-      updated_at: null,
+      updated_at: "2026-01-01T00:00:00Z",
       viewer_state: null,
     };
     this.rows.unshift({
@@ -695,11 +718,12 @@ class ForumDb {
         continue;
       }
       const title =
+        !Array.isArray(row.topic.seo_meta) &&
         typeof row.topic.seo_meta?.title === "string"
           ? row.topic.seo_meta.title
           : "";
       for (const post of row.posts) {
-        if (options.author && post.sender_id !== options.author) {
+        if (options.author && post.sender.id !== options.author) {
           continue;
         }
         const text = post.body ?? "";
@@ -713,7 +737,7 @@ class ForumDb {
           message_id: post.id,
           channel_id: post.channel_id,
           category_id: row.topic.category_id,
-          author_id: post.sender_id,
+          author: post.sender,
           is_accepted: post.extra?.is_accepted === true,
           snippet: snippet(text, q),
           created_at: post.created_at,
@@ -816,7 +840,9 @@ function makeForumFetch(db: ForumDb): FetchLike {
         typeof body.body === "string" ? body.body : "",
         typeof body.category === "string" ? body.category : undefined,
         Array.isArray(body.tags)
-          ? (body.tags as unknown[]).filter((t): t is string => typeof t === "string")
+          ? (body.tags as unknown[]).filter(
+              (t): t is string => typeof t === "string",
+            )
           : [],
       );
       return jsonResponse(topic, 201);
@@ -841,7 +867,8 @@ function makeForumFetch(db: ForumDb): FetchLike {
     if (method === "POST" && acceptMatch) {
       const slug = decodeURIComponent(acceptMatch[1]!);
       const body = parseBody(init);
-      const messageId = typeof body.message_id === "string" ? body.message_id : "";
+      const messageId =
+        typeof body.message_id === "string" ? body.message_id : "";
       const topic = db.accept(slug, messageId);
       return topic ? jsonResponse(topic) : new Response(null, { status: 404 });
     }
@@ -856,7 +883,7 @@ function makeForumFetch(db: ForumDb): FetchLike {
       }
       return jsonResponse({
         channel_id: row?.topic.channel_id ?? "",
-        member_id: ME,
+        member: { type: "user", id: ME },
         last_seen_post_number: row?.posts.length ?? 0,
         last_read_at: new Date().toISOString(),
         notification_level: "normal",
@@ -869,9 +896,7 @@ function makeForumFetch(db: ForumDb): FetchLike {
       const messageId = decodeURIComponent(voteMatch[1]!);
       const body = parseBody(init);
       const value = (body.value === 1 || body.value === -1 ? body.value : 0) as
-        | 1
-        | -1
-        | 0;
+        1 | -1 | 0;
       const vote = db.castVote(messageId, value);
       return vote
         ? jsonResponse({ vote })
@@ -887,7 +912,9 @@ function makeForumFetch(db: ForumDb): FetchLike {
         channelId,
         typeof body.body === "string" ? body.body : "",
       );
-      return post ? jsonResponse(post, 201) : new Response(null, { status: 404 });
+      return post
+        ? jsonResponse(post, 201)
+        : new Response(null, { status: 404 });
     }
 
     // GET /forum/categories
@@ -923,16 +950,20 @@ function makeForumFetch(db: ForumDb): FetchLike {
     }
 
     // POST / PUT /forum/subscriptions
-    if ((method === "POST" || method === "PUT") && path === "/forum/subscriptions") {
+    if (
+      (method === "POST" || method === "PUT") &&
+      path === "/forum/subscriptions"
+    ) {
       const body = parseBody(init);
       const sub: ForumSubscription = {
         id: id("sub"),
-        member_id: ME,
-        target_type: (body.target_type as ForumSubscription["target_type"]) ?? "topic",
+        member: { type: "user", id: ME },
+        target_type:
+          (body.target_type as ForumSubscription["target_type"]) ?? "topic",
         target_id: typeof body.target_id === "string" ? body.target_id : "",
         level: (body.level as ForumSubscription["level"]) ?? "normal",
         created_at: new Date().toISOString(),
-        updated_at: null,
+        updated_at: "2026-01-01T00:00:00Z",
       };
       subscriptions.set(`${sub.target_type}:${sub.target_id}`, sub);
       return jsonResponse(sub, method === "POST" ? 201 : 200);
@@ -941,7 +972,9 @@ function makeForumFetch(db: ForumDb): FetchLike {
     // DELETE /forum/subscriptions
     if (method === "DELETE" && path === "/forum/subscriptions") {
       const body = parseBody(init);
-      subscriptions.delete(`${String(body.target_type)}:${String(body.target_id)}`);
+      subscriptions.delete(
+        `${String(body.target_type)}:${String(body.target_id)}`,
+      );
       return new Response(null, { status: 204 });
     }
 
@@ -960,7 +993,8 @@ export interface MockForum {
   chat: ChatomChat;
   db: ForumDb;
   /** The channel/message/instance ids of the inline poll post (for the poll demo). */
-  pollTarget(): { channelId: string; messageId: string; instanceId: string } | undefined;
+  pollTarget():
+    { channelId: string; messageId: string; instanceId: string } | undefined;
 }
 
 /**
@@ -990,9 +1024,13 @@ export function createMockForum(): MockForum {
     chatTransport.emit(channelName(channelId), event, payload);
 
   const pollMessage: Message = {
+    position: 0,
+    revision: 1,
+    viewer_state: null,
+
     id: pollMessageId,
     channel_id: pollChannelId,
-    sender_id: "u-dmitry",
+    sender: { type: "user", id: "u-dmitry" },
     type: "regular",
     status: "sent",
     body: "Which token strategy should we standardise on?",
@@ -1007,13 +1045,18 @@ export function createMockForum(): MockForum {
     extra_data: null,
     edited_at: null,
     created_at: isoMinutesAgo(60),
-    updated_at: null,
+    updated_at: "2026-01-01T00:00:00Z",
     extra: null,
   };
 
   const chatClient = new ChatomClient({
     baseUrl: "https://forum-chat.playground.local/api/v1/chatom",
-    fetch: makeChatPollFetch(pollChannelId, pollMessage, pollExtensions, chatEmit),
+    fetch: makeChatPollFetch(
+      pollChannelId,
+      pollMessage,
+      pollExtensions,
+      chatEmit,
+    ),
   });
   const chat = new ChatomChat({
     client: chatClient,
@@ -1024,8 +1067,7 @@ export function createMockForum(): MockForum {
   chat.connect();
 
   function pollTarget():
-    | { channelId: string; messageId: string; instanceId: string }
-    | undefined {
+    { channelId: string; messageId: string; instanceId: string } | undefined {
     if (!pollChannelId || !pollMessageId) {
       return undefined;
     }
@@ -1066,16 +1108,16 @@ function makeChatPollFetch(
     }
 
     // POST /messages/{id}/nodes/{instance}/actions → vote
-    const action = path.match(
-      /^\/messages\/([^/]+)\/nodes\/([^/]+)\/actions$/,
-    );
+    const action = path.match(/^\/messages\/([^/]+)\/nodes\/([^/]+)\/actions$/);
     if (method === "POST" && action) {
       const instanceId = decodeURIComponent(action[2]!);
       const body = parseBody(init);
       const idempotencyKey =
         typeof body.idempotency_key === "string" ? body.idempotency_key : null;
       const selection = Array.isArray(body.value)
-        ? (body.value as unknown[]).filter((v): v is string => typeof v === "string")
+        ? (body.value as unknown[]).filter(
+            (v): v is string => typeof v === "string",
+          )
         : typeof body.value === "string"
           ? [body.value]
           : [];
@@ -1086,7 +1128,11 @@ function makeChatPollFetch(
         return new Response(null, { status: 404 });
       }
       const optionIds: string[] = FORUM_POLL_CONFIG.options.map((o) => o.id);
-      const seededBase: Record<string, number> = { "css-vars": 5, sass: 1, json: 2 };
+      const seededBase: Record<string, number> = {
+        "css-vars": 5,
+        sass: 1,
+        json: 2,
+      };
       const tallies: Record<string, number> = { ...seededBase };
       // Remove this actor's previously-seeded ballot? Keep it simple: seed + live.
       let totalVotes = Object.values(seededBase).reduce((a, b) => a + b, 0);

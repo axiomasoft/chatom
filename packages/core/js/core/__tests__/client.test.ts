@@ -197,7 +197,11 @@ describe("reactions.add", () => {
 
 describe("attachments.upload (multipart)", () => {
   it("POSTs multipart/form-data without a JSON Content-Type", async () => {
-    const attachment = { type: "image", url: "https://cdn/x.jpg", size_bytes: 1 };
+    const attachment = {
+      type: "image",
+      url: "https://cdn/x.jpg",
+      size_bytes: 1,
+    };
     const { chat, fake } = client([{ status: 201, json: attachment }]);
 
     const blob = new Blob(["binary"], { type: "image/jpeg" });
@@ -221,7 +225,10 @@ describe("search", () => {
     const hits = [{ id: "01M", body: "needle" }];
     const { chat, fake } = client([{ json: hits }]);
 
-    const result = await chat.channels.search("01J", { q: "needle", limit: 10 });
+    const result = await chat.channels.search("01J", {
+      q: "needle",
+      limit: 10,
+    });
 
     const url = new URL(fake.last().url);
     expect(url.pathname).toBe("/api/v1/chatom/channels/01J/search");
@@ -311,7 +318,14 @@ describe("error contract → ChatomApiError", () => {
     const { chat } = client([
       {
         status: 403,
-        json: { error: "not_a_member", message: "Not a member." },
+        json: {
+          type: "urn:chatom:problem:not_a_member",
+          code: "not_a_member",
+          title: "Failure",
+          status: 400,
+          detail: "Not a member.",
+          instance: "/chatom",
+        },
       },
     ]);
 
@@ -329,7 +343,14 @@ describe("error contract → ChatomApiError", () => {
     const { chat } = client([
       {
         status: 404,
-        json: { error: "message_not_found", message: "Unknown message." },
+        json: {
+          type: "urn:chatom:problem:message_not_found",
+          code: "message_not_found",
+          title: "Failure",
+          status: 400,
+          detail: "Unknown message.",
+          instance: "/chatom",
+        },
       },
     ]);
 
@@ -346,8 +367,15 @@ describe("error contract → ChatomApiError", () => {
       {
         status: 422,
         json: {
-          message: "The given data was invalid.",
-          errors: { body: ["The body field is required."] },
+          type: "urn:chatom:problem:validation_failed",
+          title: "Unprocessable Content",
+          status: 422,
+          code: "validation_failed",
+          detail: "The given data was invalid.",
+          instance: "/chatom",
+          errors: [
+            { pointer: "#/body", detail: "The body field is required." },
+          ],
         },
       },
     ]);
@@ -359,14 +387,21 @@ describe("error contract → ChatomApiError", () => {
     const e = err as ChatomApiError;
     expect(e.status).toBe(422);
     expect(e.isValidation()).toBe(true);
-    expect(e.errors?.body?.[0]).toContain("required");
+    expect(e.errors?.["#/body"]?.[0]).toContain("required");
   });
 
   it("captures Retry-After on 429 rate_limit_exceeded", async () => {
     const { chat } = client([
       {
         status: 429,
-        json: { error: "rate_limit_exceeded", message: "Slow down." },
+        json: {
+          type: "urn:chatom:problem:rate_limit_exceeded",
+          code: "rate_limit_exceeded",
+          title: "Failure",
+          status: 400,
+          detail: "Slow down.",
+          instance: "/chatom",
+        },
         headers: { "Retry-After": "30", "Content-Type": "application/json" },
       },
     ]);

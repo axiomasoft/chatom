@@ -3,44 +3,8 @@
   "$id": "urn:chatom:schema:attachments:json-schema/attachment",
   "title": "Attachment",
   "type": "object",
-  "required": [
-    "type",
-    "url",
-    "size_bytes",
-    "name",
-    "meta"
-  ],
+  "required": [],
   "properties": {
-    "type": {
-      "type": "string"
-    },
-    "url": {
-      "type": "string"
-    },
-    "size_bytes": {
-      "type": "integer",
-      "minimum": 0
-    },
-    "name": {
-      "type": [
-        "string",
-        "null"
-      ]
-    },
-    "meta": {
-      "anyOf": [
-        {
-          "type": "object"
-        },
-        {
-          "type": "array",
-          "maxItems": 0
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
     "id": {
       "type": "string"
     },
@@ -54,5 +18,10 @@
         "deleted"
       ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "$ref": "urn:chatom:schema:core:json-schema/attachment"
+    }
+  ]
 }

@@ -71,12 +71,18 @@ function isoMinutesAgo(minutes: number): string {
   return new Date(Date.now() - minutes * 60_000).toISOString();
 }
 
-function emptyMessage(over: Partial<Message> & Pick<Message, "id" | "channel_id" | "sender_id">): Message {
+function emptyMessage(
+  over: Partial<Message> & Pick<Message, "id" | "channel_id" | "sender">,
+): Message {
   return {
     type: "regular",
     status: "sent",
     body: "",
     content: null,
+    nodes: [],
+    viewer_state: null,
+    position: 0,
+    revision: 1,
     silent: false,
     reply_to_id: null,
     parent_id: null,
@@ -86,7 +92,7 @@ function emptyMessage(over: Partial<Message> & Pick<Message, "id" | "channel_id"
     extra_data: null,
     edited_at: null,
     created_at: isoMinutesAgo(0),
-    updated_at: null,
+    updated_at: "2026-01-01T00:00:00Z",
     extra: null,
     ...over,
   };
@@ -168,7 +174,10 @@ const RICH_DEMO_DOC: MessageDocument = {
     {
       type: "paragraph",
       content: [
-        { type: "mention", attrs: { userId: "u-anna", label: "@Anna Schmidt" } },
+        {
+          type: "mention",
+          attrs: { userId: "u-anna", label: "@Anna Schmidt" },
+        },
         { type: "text", text: " see the " },
         {
           type: "link",
@@ -182,7 +191,9 @@ const RICH_DEMO_DOC: MessageDocument = {
     // fallbackText via unknownNode, never blank the message.
     {
       type: "callout",
-      attrs: { fallbackText: "ℹ️ Unknown node type → rendered via the fallback." },
+      attrs: {
+        fallbackText: "ℹ️ Unknown node type → rendered via the fallback.",
+      },
     } as never,
     // A render-only link-card extension (Slice 5) — renders richly via the
     // default LinkCardRenderer (no consumer registration needed). The node
@@ -191,6 +202,9 @@ const RICH_DEMO_DOC: MessageDocument = {
     {
       type: "extension",
       attrs: {
+        status: "ok",
+        reason: null,
+
         ext: "chatom.link-card",
         instanceId: "demo-card-1",
         version: 1,
@@ -209,6 +223,9 @@ const RICH_DEMO_DOC: MessageDocument = {
     {
       type: "extension",
       attrs: {
+        status: "ok",
+        reason: null,
+
         ext: "chatom.image",
         instanceId: "demo-image-1",
         version: 1,
@@ -227,6 +244,9 @@ const RICH_DEMO_DOC: MessageDocument = {
         {
           type: "extension",
           attrs: {
+            status: "ok",
+            reason: null,
+
             ext: "chatom.poll",
             instanceId: "demo-poll-inline-1",
             version: 1,
@@ -243,6 +263,9 @@ const RICH_DEMO_DOC: MessageDocument = {
     {
       type: "extension",
       attrs: {
+        status: "ok",
+        reason: null,
+
         ext: "test.counter",
         instanceId: "demo-counter-1",
         version: 1,
@@ -263,6 +286,9 @@ const RICH_DEMO_DOC: MessageDocument = {
  */
 const RICH_DEMO_EXTENSIONS: MessageExtension[] = [
   {
+    status: "ok",
+    reason: null,
+
     type: "chatom.link-card",
     version: 1,
     instanceId: "demo-card-1",
@@ -276,6 +302,9 @@ const RICH_DEMO_EXTENSIONS: MessageExtension[] = [
     },
   },
   {
+    status: "ok",
+    reason: null,
+
     type: "chatom.image",
     version: 1,
     instanceId: "demo-image-1",
@@ -285,6 +314,9 @@ const RICH_DEMO_EXTENSIONS: MessageExtension[] = [
   // The stateful counter's resolved companion (Slice 6b) — its aggregate `count`
   // is mutated server-side by the action endpoint and echoed via extension.updated.
   {
+    status: "ok",
+    reason: null,
+
     type: "test.counter",
     version: 1,
     instanceId: "demo-counter-1",
@@ -298,6 +330,9 @@ const RICH_DEMO_EXTENSIONS: MessageExtension[] = [
   // bars start non-empty. `vote` actions recompute tallies and echo via
   // extension.updated; the action response also carries the actor's own `voted`.
   {
+    status: "ok",
+    reason: null,
+
     type: "chatom.poll",
     version: 1,
     instanceId: "demo-poll-single-1",
@@ -309,6 +344,9 @@ const RICH_DEMO_EXTENSIONS: MessageExtension[] = [
     },
   },
   {
+    status: "ok",
+    reason: null,
+
     type: "chatom.poll",
     version: 1,
     instanceId: "demo-poll-multi-1",
@@ -346,7 +384,13 @@ function demoImage(label: string, hue: number): Attachment {
 
 /** A demo file attachment (chip — the url is illustrative). */
 function demoFile(name: string, bytes: number): Attachment {
-  return { type: "document", url: `https://files.local/${name}`, size_bytes: bytes, name, meta: null };
+  return {
+    type: "document",
+    url: `https://files.local/${name}`,
+    size_bytes: bytes,
+    name,
+    meta: null,
+  };
 }
 
 /**
@@ -393,6 +437,9 @@ const VOICE_DEMO_DOC: MessageDocument = {
     {
       type: "extension",
       attrs: {
+        status: "ok",
+        reason: null,
+
         ext: "chatom.voice-message",
         instanceId: "voice-1",
         version: 1,
@@ -425,7 +472,11 @@ const SEEDS: ChannelSeed[] = [
     members: [ME, "u-anna", "u-ben", "u-chloe"],
     unread: 2,
     lines: [
-      { from: "u-anna", body: "Morning @me! Pushed the new token palette to the branch.", minutesAgo: 240 },
+      {
+        from: "u-anna",
+        body: "Morning @me! Pushed the new token palette to the branch.",
+        minutesAgo: 240,
+      },
       {
         from: "u-ben",
         body: "Nice — the dark theme finally looks right 🌙",
@@ -438,14 +489,26 @@ const SEEDS: ChannelSeed[] = [
         minutesAgo: 230,
         attachments: [demoImage("before", 12), demoImage("after", 265)],
       },
-      { from: ME, body: "Agreed @anna, the slate ramp reads much cleaner now.", minutesAgo: 228 },
-      { from: ME, body: "I'll wire the runtime toggle into the header.", minutesAgo: 227 },
+      {
+        from: ME,
+        body: "Agreed @anna, the slate ramp reads much cleaner now.",
+        minutesAgo: 228,
+      },
+      {
+        from: ME,
+        body: "I'll wire the runtime toggle into the header.",
+        minutesAgo: 227,
+      },
       {
         from: "u-chloe",
         body: "Can we bump the bubble radius a touch? Feels boxy on mobile. cc @ben",
         minutesAgo: 200,
       },
-      { from: "u-anna", body: "Sure, 16px → already in the lg token.", minutesAgo: 30 },
+      {
+        from: "u-anna",
+        body: "Sure, 16px → already in the lg token.",
+        minutesAgo: 30,
+      },
       {
         from: "u-anna",
         // Slice 2 + Slice 5 demo: the canonical JSON document renderer with
@@ -487,10 +550,18 @@ const SEEDS: ChannelSeed[] = [
     members: [ME, "u-ben"],
     unread: 0,
     lines: [
-      { from: "u-ben", body: "Are you around for a quick sync at 3?", minutesAgo: 1440 },
+      {
+        from: "u-ben",
+        body: "Are you around for a quick sync at 3?",
+        minutesAgo: 1440,
+      },
       { from: ME, body: "Yep, ping me here.", minutesAgo: 1438 },
       { from: "u-ben", body: "👍", minutesAgo: 1437 },
-      { from: "u-ben", body: "Actually — moved it to 3:30, hope that's ok.", minutesAgo: 90 },
+      {
+        from: "u-ben",
+        body: "Actually — moved it to 3:30, hope that's ok.",
+        minutesAgo: 90,
+      },
       { from: ME, body: "Works for me.", minutesAgo: 85 },
     ],
   },
@@ -499,11 +570,32 @@ const SEEDS: ChannelSeed[] = [
     members: [ME, "u-anna", "u-dmitry"],
     unread: 5,
     lines: [
-      { from: "u-dmitry", body: "v0.4 RC is tagged. Running the smoke suite.", minutesAgo: 60 },
-      { from: "u-dmitry", body: "Playground build is green ✅", minutesAgo: 58, reactions: { "🎉": 3 } },
-      { from: "u-anna", body: "Token CSS is emitting both style.css and theme.css now.", minutesAgo: 40 },
-      { from: "u-dmitry", body: "Confirmed. Cascade layers in the right order.", minutesAgo: 12 },
-      { from: "u-dmitry", body: "Anyone want to take the changelog?", minutesAgo: 4 },
+      {
+        from: "u-dmitry",
+        body: "v0.4 RC is tagged. Running the smoke suite.",
+        minutesAgo: 60,
+      },
+      {
+        from: "u-dmitry",
+        body: "Playground build is green ✅",
+        minutesAgo: 58,
+        reactions: { "🎉": 3 },
+      },
+      {
+        from: "u-anna",
+        body: "Token CSS is emitting both style.css and theme.css now.",
+        minutesAgo: 40,
+      },
+      {
+        from: "u-dmitry",
+        body: "Confirmed. Cascade layers in the right order.",
+        minutesAgo: 12,
+      },
+      {
+        from: "u-dmitry",
+        body: "Anyone want to take the changelog?",
+        minutesAgo: 4,
+      },
     ],
   },
   {
@@ -511,7 +603,11 @@ const SEEDS: ChannelSeed[] = [
     members: [ME, "u-anna", "u-ben", "u-chloe", "u-dmitry"],
     unread: 0,
     lines: [
-      { from: "u-chloe", body: "Coffee machine is fixed, crisis averted ☕", minutesAgo: 300 },
+      {
+        from: "u-chloe",
+        body: "Coffee machine is fixed, crisis averted ☕",
+        minutesAgo: 300,
+      },
       { from: "u-ben", body: "A true hero among us.", minutesAgo: 295 },
     ],
   },
@@ -536,7 +632,7 @@ class MockDb {
         emptyMessage({
           id: id("m"),
           channel_id: channelId,
-          sender_id: line.from,
+          sender: { type: "user", id: line.from },
           body: line.body,
           created_at: isoMinutesAgo(line.minutesAgo),
           ...(line.reactions ? { reaction_summary: line.reactions } : {}),
@@ -548,6 +644,9 @@ class MockDb {
       const last = messages[messages.length - 1];
       this.channels.push({
         channel: {
+          locked_at: null,
+          title: null,
+
           id: channelId,
           revision: 1,
           type: seed.members.length > 2 ? "group" : "direct",
@@ -559,7 +658,7 @@ class MockDb {
           last_message_at: last?.created_at ?? null,
           archived_at: null,
           created_at: isoMinutesAgo(10_000),
-          updated_at: null,
+          updated_at: "2026-01-01T00:00:00Z",
         },
         messages,
       });
@@ -581,7 +680,7 @@ class MockDb {
     const unread = this.unread.get(channelId) ?? 0;
     return ids.map((userId) => ({
       channel_id: channelId,
-      user_id: userId,
+      member: { type: "user", id: userId },
       role: userId === ME ? "owner" : "member",
       unread_count: userId === ME ? unread : 0,
       notifications: true,
@@ -606,7 +705,7 @@ class MockDb {
     const message = emptyMessage({
       id: id("m"),
       channel_id: channelId,
-      sender_id: senderId,
+      sender: { type: "user", id: senderId },
       body,
       created_at: new Date().toISOString(),
     });
@@ -630,7 +729,7 @@ class MockDb {
     const message = emptyMessage({
       id: id("m"),
       channel_id: channelId,
-      sender_id: ME,
+      sender: { type: "user", id: ME },
       body,
       client_message_id: clientMessageId,
       created_at: new Date().toISOString(),
@@ -661,7 +760,9 @@ class MockDb {
   bumpCounter(
     messageId: string,
     instanceId: string,
-  ): { data: Record<string, unknown>; version: number; channelId: string } | undefined {
+  ):
+    | { data: Record<string, unknown>; version: number; channelId: string }
+    | undefined {
     const message = this.findMessage(messageId);
     if (!message || !Array.isArray(message.nodes)) {
       return undefined;
@@ -673,7 +774,11 @@ class MockDb {
     const current = typeof entry.data.count === "number" ? entry.data.count : 0;
     entry.data = { ...entry.data, count: current + 1 };
     entry.version += 1;
-    return { data: entry.data, version: entry.version, channelId: message.channel_id };
+    return {
+      data: entry.data,
+      version: entry.version,
+      channelId: message.channel_id,
+    };
   }
 
   /**
@@ -760,11 +865,19 @@ class MockDb {
     instanceId: string,
     optionId: string,
   ):
-    | { tallies: Record<string, number>; totalVotes: number; version: number; channelId: string }
+    | {
+        tallies: Record<string, number>;
+        totalVotes: number;
+        version: number;
+        channelId: string;
+      }
     | undefined {
-    const result = this.votePoll(messageId, instanceId, `u-foreign-${optionId}`, [
-      optionId,
-    ]);
+    const result = this.votePoll(
+      messageId,
+      instanceId,
+      `u-foreign-${optionId}`,
+      [optionId],
+    );
     if (!result) {
       return undefined;
     }
@@ -795,7 +908,7 @@ class MockDb {
     }
     message.type = "deleted";
     message.body = null;
-    message.attachments = null;
+    message.attachments = [];
     message.reaction_summary = null;
     return message;
   }
@@ -851,7 +964,10 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
       const channelId = decodeURIComponent(msgList[1]!);
       const payload = parseBody(init);
       const body = typeof payload.body === "string" ? payload.body : "";
-      const cmid = typeof payload.client_message_id === "string" ? payload.client_message_id : null;
+      const cmid =
+        typeof payload.client_message_id === "string"
+          ? payload.client_message_id
+          : null;
       const attachments = Array.isArray(payload.attachments)
         ? (payload.attachments as Attachment[])
         : [];
@@ -930,7 +1046,16 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
         });
       }
       return method === "POST"
-        ? jsonResponse({ id: id("r"), message_id: messageId, user_id: ME, emoji, created_at: null }, 201)
+        ? jsonResponse(
+            {
+              id: id("r"),
+              message_id: messageId,
+              user_id: ME,
+              emoji,
+              created_at: "2026-01-01T00:00:00Z",
+            },
+            201,
+          )
         : new Response(null, { status: 204 });
     }
 
@@ -947,14 +1072,19 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
       const instanceId = decodeURIComponent(action[2]!);
       const payload = parseBody(init);
       const idempotencyKey =
-        typeof payload.idempotency_key === "string" ? payload.idempotency_key : null;
-      const actionId = typeof payload.action_id === "string" ? payload.action_id : "";
+        typeof payload.idempotency_key === "string"
+          ? payload.idempotency_key
+          : null;
+      const actionId =
+        typeof payload.action_id === "string" ? payload.action_id : "";
 
       // chatom.poll vote (Slice 7c). `value` is the actor's FULL new choice: a
       // single option id (single-select) or an id array (multiselect).
       if (actionId === "vote") {
         const selection = Array.isArray(payload.value)
-          ? (payload.value as unknown[]).filter((v): v is string => typeof v === "string")
+          ? (payload.value as unknown[]).filter(
+              (v): v is string => typeof v === "string",
+            )
           : typeof payload.value === "string"
             ? [payload.value]
             : [];
@@ -1048,18 +1178,22 @@ export interface MockChat {
    * The channel + message id carrying the `demo-counter-1` stateful extension —
    * the target for the Slice-6b interactive demo (action endpoint + echo).
    */
-  counterTarget(): { channelId: string; messageId: string; instanceId: string } | undefined;
+  counterTarget():
+    { channelId: string; messageId: string; instanceId: string } | undefined;
   /**
    * The channel + message id carrying a `chatom.poll` instance (Slice 7c) — the
    * target for the interactive poll demo (action endpoint + echo). `instanceId` is
    * the poll's instance id (e.g. `demo-poll-single-1`).
    */
-  pollTarget(instanceId: string): { channelId: string; messageId: string; instanceId: string } | undefined;
+  pollTarget(
+    instanceId: string,
+  ): { channelId: string; messageId: string; instanceId: string } | undefined;
   /**
    * The channel + message id carrying the seeded `chatom.voice-message` instance (Slice
    * 2c) — the target for the voice-player demo pane. `instanceId` is `voice-1`.
    */
-  voiceTarget(): { channelId: string; messageId: string; instanceId: string } | undefined;
+  voiceTarget():
+    { channelId: string; messageId: string; instanceId: string } | undefined;
   /**
    * Emit a FOREIGN actor's vote on a poll instance as an `extension.updated`
    * broadcast (the "other voter" demo) — a different `idempotency_key` so it is NOT
@@ -1087,15 +1221,24 @@ export function createMockChat(): MockChat {
     baseUrl: "https://playground.local/api/v1/chatom",
     fetch: makeFetch(db, emit),
   });
-  const chat = new ChatomChat({ client, transport, userId: ME, generateId: () => id("cmid") });
+  const chat = new ChatomChat({
+    client,
+    transport,
+    userId: ME,
+    generateId: () => id("cmid"),
+  });
   chat.connect();
 
   function simulateIncoming(channelId: string): void {
-    const peers = (db.row(channelId)?.channel.member_count ?? 0) > 2
-      ? PEERS
-      : PEERS.filter((p) => db.members(channelId).some((m) => m.user_id === p.id));
+    const peers =
+      (db.row(channelId)?.channel.member_count ?? 0) > 2
+        ? PEERS
+        : PEERS.filter((p) =>
+            db.members(channelId).some((m) => m.user_id === p.id),
+          );
     const peer = (peers[Math.floor(Math.random() * peers.length)] ?? PEERS[0])!;
-    const body = SAMPLE_INCOMING[Math.floor(Math.random() * SAMPLE_INCOMING.length)]!;
+    const body =
+      SAMPLE_INCOMING[Math.floor(Math.random() * SAMPLE_INCOMING.length)]!;
     const message = db.appendIncoming(channelId, peer.id, body);
     // Drive the same path a real broadcast would: the transport event updates
     // the store live (the channel must be watched for the subscription to exist).
@@ -1106,7 +1249,9 @@ export function createMockChat(): MockChat {
     for (const channelId of db.channelIds()) {
       chat.store.upsertMembers(
         channelId,
-        db.members(channelId) as unknown as Parameters<typeof chat.store.upsertMembers>[1],
+        db.members(channelId) as unknown as Parameters<
+          typeof chat.store.upsertMembers
+        >[1],
       );
     }
   }
@@ -1131,8 +1276,7 @@ export function createMockChat(): MockChat {
   }
 
   function counterTarget():
-    | { channelId: string; messageId: string; instanceId: string }
-    | undefined {
+    { channelId: string; messageId: string; instanceId: string } | undefined {
     return findInstanceTarget("demo-counter-1");
   }
 
@@ -1149,8 +1293,7 @@ export function createMockChat(): MockChat {
    * `attachments[]`), so we match on the document node's `instanceId` instead.
    */
   function voiceTarget():
-    | { channelId: string; messageId: string; instanceId: string }
-    | undefined {
+    { channelId: string; messageId: string; instanceId: string } | undefined {
     for (const row of db.channels) {
       for (const message of row.messages) {
         const nodes = message.content?.content;
@@ -1159,7 +1302,10 @@ export function createMockChat(): MockChat {
         }
         for (const node of nodes) {
           const attrs = (node as { attrs?: Record<string, unknown> }).attrs;
-          if (attrs?.ext === "chatom.voice-message" && typeof attrs.instanceId === "string") {
+          if (
+            attrs?.ext === "chatom.voice-message" &&
+            typeof attrs.instanceId === "string"
+          ) {
             return {
               channelId: message.channel_id,
               messageId: message.id,

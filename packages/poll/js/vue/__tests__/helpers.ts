@@ -93,8 +93,14 @@ export function serverMessage(
   over: Partial<Message> & Pick<Message, "id">,
 ): Message {
   return {
+    content: null,
+    nodes: [],
+    position: 0,
+    revision: 1,
+    viewer_state: null,
+
     channel_id: "c",
-    sender_id: "42",
+    sender: { type: "user", id: "42" },
     type: "regular",
     status: "sent",
     body: "hi",
@@ -107,7 +113,7 @@ export function serverMessage(
     extra_data: null,
     edited_at: null,
     created_at: "2026-06-30T10:00:00.000Z",
-    updated_at: null,
+    updated_at: "2026-01-01T00:00:00Z",
     extra: null,
     ...over,
   };
@@ -124,7 +130,9 @@ export function makeChat(
     client,
     transport,
     ...(options.userId !== undefined ? { userId: options.userId } : {}),
-    ...(options.generateId !== undefined ? { generateId: options.generateId } : {}),
+    ...(options.generateId !== undefined
+      ? { generateId: options.generateId }
+      : {}),
   });
   chat.connect();
   return { chat, transport };
@@ -136,6 +144,8 @@ export function pollExtension(
   data: Record<string, unknown>,
 ): MessageExtension {
   return {
+    status: "ok",
+    reason: null,
     type: "chatom.poll",
     version: 1,
     instanceId,

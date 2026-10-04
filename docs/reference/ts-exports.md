@@ -24,6 +24,7 @@ Packed proof for `@axiomasoft/chatom` and `@axiomasoft/chatom-forum` is the P11.
 ## `@axiomasoft/chatom` symbols
 
 - `//`
+- `ActorRef`
 - `AddMemberInput`
 - `Attachment`
 - `AttachmentType`
@@ -40,7 +41,8 @@ Packed proof for `@axiomasoft/chatom` and `@axiomasoft/chatom-forum` is the P11.
 - `ChatomClient`
 - `ChatomClientOptions`
 - `ChatomEmojiNode`
-- `ChatomErrorBody`
+- `ChatomErrorCode`
+- `ChatomEvent`
 - `ChatomExtensionNode`
 - `ChatomInlineNode`
 - `ChatomLinkNode`
@@ -52,7 +54,6 @@ Packed proof for `@axiomasoft/chatom` and `@axiomasoft/chatom-forum` is the P11.
 - `ChatomTextNode`
 - `ChatomTransport`
 - `ChatomUnknownNode`
-- `ChatomValidationErrorBody`
 - `ClientMessageIdFactory`
 - `ConnectionState`
 - `CursorPageLinks`
@@ -63,6 +64,8 @@ Packed proof for `@axiomasoft/chatom` and `@axiomasoft/chatom-forum` is the P11.
 - `EchoConnectorLike`
 - `EchoLike`
 - `EditMessageInput`
+- `Envelope`
+- `ErrorCode`
 - `ExtensionActionDispatch`
 - `ExtensionActionInput`
 - `ExtensionActionOptions`
@@ -74,6 +77,7 @@ Packed proof for `@axiomasoft/chatom` and `@axiomasoft/chatom-forum` is the P11.
 - `HttpClientOptions`
 - `HttpMethod`
 - `IdempotencyKeyFactory`
+- `KNOWN_EVENT_TYPES`
 - `LaravelEchoTransport`
 - `LaravelEchoTransportOptions`
 - `ListChannelsOptions`
@@ -93,6 +97,7 @@ Packed proof for `@axiomasoft/chatom` and `@axiomasoft/chatom-forum` is the P11.
 - `OutgoingStatus`
 - `PageOptions`
 - `Pin`
+- `Problem`
 - `QueryParams`
 - `QueryValue`
 - `Reaction`
@@ -109,11 +114,13 @@ Packed proof for `@axiomasoft/chatom` and `@axiomasoft/chatom-forum` is the P11.
 - `SpaceOptions`
 - `StoredMessage`
 - `TransportEventHandler`
+- `UnknownChatomEvent`
 - `UnreadState`
 - `Unsubscribe`
 - `UpdateChannelInput`
 - `UploadAttachmentOptions`
 - `UserId`
+- `WireFields`
 - `applyEvent`
 - `bindChannelRealtime`
 - `channelName`

@@ -7,11 +7,7 @@
  * knowledge — that lives in `client.ts`.
  */
 
-import type {
-  ChatomErrorBody,
-  ChatomErrorCode,
-  ChatomValidationErrorBody,
-} from "./types.js";
+import type { Problem, ChatomErrorCode } from "./types.js";
 
 /** The HTTP verbs the API uses. */
 export type HttpMethod = "GET" | "POST" | "PATCH" | "DELETE";
@@ -28,11 +24,10 @@ export type HeaderRecord = Record<string, string>;
 /**
  * Auth providers. `headers` may be a static record or a (possibly async) factory
  * resolved per request — so a consumer can inject a Bearer token, a custom actor
- * header (e.g. `X-Chatom-Actor`), or both, without the client hardcoding a scheme.
+ * header (e.g. `a host actor header`), or both, without the client hardcoding a scheme.
  */
 export type AuthHeaders =
-  | HeaderRecord
-  | (() => HeaderRecord | Promise<HeaderRecord>);
+  HeaderRecord | (() => HeaderRecord | Promise<HeaderRecord>);
 
 /** Query values accepted by the request builder. */
 export type QueryValue = string | number | boolean | undefined | null;
@@ -104,21 +99,21 @@ function isFormDataBody(value: unknown): value is FormData {
   return typeof FormData !== "undefined" && value instanceof FormData;
 }
 
-function isValidationBody(body: unknown): body is ChatomValidationErrorBody {
+function isProblem(body: unknown): body is Problem {
   return (
     typeof body === "object" &&
     body !== null &&
-    "errors" in body &&
-    typeof (body as { errors: unknown }).errors === "object"
-  );
-}
-
-function isDomainErrorBody(body: unknown): body is ChatomErrorBody {
-  return (
-    typeof body === "object" &&
-    body !== null &&
-    "error" in body &&
-    typeof (body as { error: unknown }).error === "string"
+    "type" in body &&
+    typeof body.type === "string" &&
+    body.type.startsWith("urn:chatom:problem:") &&
+    "code" in body &&
+    typeof body.code === "string" &&
+    "detail" in body &&
+    typeof body.detail === "string" &&
+    "title" in body &&
+    typeof body.title === "string" &&
+    "status" in body &&
+    typeof body.status === "number"
   );
 }
 
@@ -226,25 +221,22 @@ export class HttpClient {
         ? Number(retryAfterHeader)
         : undefined;
 
-    if (isDomainErrorBody(parsed)) {
+    if (isProblem(parsed)) {
+      const errors: Record<string, string[]> = {};
+      for (const entry of parsed.errors ?? []) {
+        const details = errors[entry.pointer] ?? [];
+        details.push(entry.detail);
+        errors[entry.pointer] = details;
+      }
       throw new ChatomApiError({
         status: response.status,
-        error: parsed.error,
-        message: parsed.message,
+        error: parsed.code,
+        message: parsed.detail,
         body: parsed,
-        ...(retryAfter !== undefined && !Number.isNaN(retryAfter)
+        ...(parsed.errors !== undefined ? { errors } : {}),
+        ...(retryAfter !== undefined && Number.isFinite(retryAfter)
           ? { retryAfter }
           : {}),
-      });
-    }
-
-    if (isValidationBody(parsed)) {
-      throw new ChatomApiError({
-        status: response.status,
-        error: "validation_failed",
-        message: parsed.message,
-        body: parsed,
-        errors: parsed.errors,
       });
     }
 

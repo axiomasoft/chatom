@@ -1,0 +1,1184 @@
+{
+  "action": "review-budget-exhausted",
+  "candidate_sha256": "f57a9ced24b60f124e9b62e704faef60cbee6f0288f6a4ffdab3ddcc0eac4567",
+  "detail": "ACP stopReason=end_turn; usage_complete=True",
+  "manifest": {
+    "base": "6e8f91fe7e8a69f6a8136d111d348730cbb8a2dd",
+    "budget_decision": null,
+    "candidate_sha256": "f57a9ced24b60f124e9b62e704faef60cbee6f0288f6a4ffdab3ddcc0eac4567",
+    "effort": "high",
+    "executor_session": "01a10763-2a5d-7303-bb98-c3bceefacddc",
+    "item_id": "P10.4",
+    "packet_sha256": "bfa293081d3ca581329ab9267d7623abeea109fc80acc6b498d01c5c5c59dd1a",
+    "paths": [
+      "apps/playground/src/forumMock.ts",
+      "apps/playground/src/mock.ts",
+      "composer.json",
+      "docs/reference/contracts/asyncapi.json",
+      "docs/reference/contracts/openapi.json",
+      "docs/reference/generated/public-exports.json",
+      "docs/reference/ts-exports.md",
+      "package.json",
+      "packages/*/js/**",
+      "packages/*/js/generated/**",
+      "packages/attachments/js/generated/events.ts",
+      "packages/attachments/js/generated/index.ts",
+      "packages/attachments/js/generated/requests.ts",
+      "packages/attachments/js/generated/resources.ts",
+      "packages/attachments/js/react/ImageRenderer.tsx",
+      "packages/attachments/js/react/__tests__/ImageRenderer.test.tsx",
+      "packages/attachments/js/react/__tests__/plugins.test.tsx",
+      "packages/attachments/js/react/tsconfig.build.json",
+      "packages/attachments/js/vue/ImageRenderer.vue",
+      "packages/attachments/resources/contracts/json-schema/attachment.json",
+      "packages/attachments/resources/contracts/json-schema/image-data.json",
+      "packages/core/js/core/__tests__/chat.test.ts",
+      "packages/core/js/core/__tests__/client.test.ts",
+      "packages/core/js/core/__tests__/contractFixtures.test.ts",
+      "packages/core/js/core/__tests__/extensionActions.test.ts",
+      "packages/core/js/core/__tests__/optimistic.test.ts",
+      "packages/core/js/core/__tests__/realtime.test.ts",
+      "packages/core/js/core/__tests__/store.test.ts",
+      "packages/core/js/core/__tests__/wireTypes.typecheck.ts",
+      "packages/core/js/core/__tests__/{contractFixtures,clientSurface}.test.ts",
+      "packages/core/js/core/chat.ts",
+      "packages/core/js/core/contractFixtures/normalizeWire.ts",
+      "packages/core/js/core/extensionActions.ts",
+      "packages/core/js/core/http.ts",
+      "packages/core/js/core/index.ts",
+      "packages/core/js/core/optimistic.ts",
+      "packages/core/js/core/realtime.ts",
+      "packages/core/js/core/store.ts",
+      "packages/core/js/core/types.ts",
+      "packages/core/js/core/{types,index}.ts",
+      "packages/core/js/generated/events.ts",
+      "packages/core/js/generated/fixtures.ts",
+      "packages/core/js/generated/index.ts",
+      "packages/core/js/generated/requests.ts",
+      "packages/core/js/generated/resources.ts",
+      "packages/core/js/react/__tests__/ChatomContent.test.tsx",
+      "packages/core/js/react/__tests__/helpers.ts",
+      "packages/core/js/react/__tests__/plugins.test.tsx",
+      "packages/core/js/react/__tests__/react.test.tsx",
+      "packages/core/js/react/components/ChannelList.tsx",
+      "packages/core/js/react/components/MessageItem.tsx",
+      "packages/core/js/react/components/MessageList.tsx",
+      "packages/core/js/react/hooks/useReadReceipts.ts",
+      "packages/core/js/vue/__tests__/components.test.ts",
+      "packages/core/js/vue/__tests__/composables.test.ts",
+      "packages/core/js/vue/__tests__/content.test.ts",
+      "packages/core/js/vue/__tests__/extensionAction.test.ts",
+      "packages/core/js/vue/__tests__/helpers.ts",
+      "packages/core/js/vue/__tests__/messageContext.test.ts",
+      "packages/core/js/vue/__tests__/nodes.test.ts",
+      "packages/core/js/vue/__tests__/plugins.test.ts",
+      "packages/core/js/vue/__tests__/u4b.test.ts",
+      "packages/core/js/vue/__tests__/widget.test.ts",
+      "packages/core/js/vue/components/ChannelList.vue",
+      "packages/core/js/vue/components/MessageActions.vue",
+      "packages/core/js/vue/components/MessageItem.vue",
+      "packages/core/js/vue/components/MessageList.vue",
+      "packages/core/js/vue/widget/ChatWindow.vue",
+      "packages/core/js/vue/widget/ChatomWidget.vue",
+      "packages/core/js/vue/widget/useTotalUnread.ts",
+      "packages/core/js/widget-demo/mock.ts",
+      "packages/core/js/widget/__tests__/element.test.ts",
+      "packages/core/resources/contracts/events/envelope.json",
+      "packages/core/resources/contracts/events/extension.updated.json",
+      "packages/core/resources/contracts/events/viewer.extension_state.json",
+      "packages/core/resources/contracts/json-schema/action-result.json",
+      "packages/core/resources/contracts/json-schema/attachment.json",
+      "packages/core/resources/contracts/json-schema/channel.json",
+      "packages/core/resources/contracts/json-schema/document-node.json",
+      "packages/core/resources/contracts/json-schema/emoji-node.json",
+      "packages/core/resources/contracts/json-schema/extension-node.json",
+      "packages/core/resources/contracts/json-schema/extension.json",
+      "packages/core/resources/contracts/json-schema/inline-node.json",
+      "packages/core/resources/contracts/json-schema/link-node.json",
+      "packages/core/resources/contracts/json-schema/member.json",
+      "packages/core/resources/contracts/json-schema/mention-node.json",
+      "packages/core/resources/contracts/json-schema/mention.json",
+      "packages/core/resources/contracts/json-schema/message-attachment-input.json",
+      "packages/core/resources/contracts/json-schema/message-document.json",
+      "packages/core/resources/contracts/json-schema/message.json",
+      "packages/core/resources/contracts/json-schema/online-state.json",
+      "packages/core/resources/contracts/json-schema/page.json",
+      "packages/core/resources/contracts/json-schema/paragraph-node.json",
+      "packages/core/resources/contracts/json-schema/pin.json",
+      "packages/core/resources/contracts/json-schema/recovery.json",
+      "packages/core/resources/contracts/json-schema/requests/channels-store.json",
+      "packages/core/resources/contracts/json-schema/requests/channels-update.json",
+      "packages/core/resources/contracts/json-schema/requests/messages-store.json",
+      "packages/core/resources/contracts/json-schema/requests/messages-update.json",
+      "packages/core/resources/contracts/json-schema/text-mark.json",
+      "packages/core/resources/contracts/json-schema/text-node.json",
+      "packages/core/resources/contracts/json-schema/unknown-node.json",
+      "packages/forum/js/core/__tests__/client.test.ts",
+      "packages/forum/js/core/types.ts",
+      "packages/forum/js/core/{types,index}.ts",
+      "packages/forum/js/generated/events.ts",
+      "packages/forum/js/generated/index.ts",
+      "packages/forum/js/generated/requests.ts",
+      "packages/forum/js/generated/resources.ts",
+      "packages/forum/js/vue/ForumPostCard.vue",
+      "packages/forum/js/vue/ForumTopicList.vue",
+      "packages/forum/js/vue/ForumTopicView.vue",
+      "packages/forum/js/vue/__tests__/components.test.ts",
+      "packages/forum/js/vue/__tests__/composables.test.ts",
+      "packages/forum/js/vue/__tests__/helpers.ts",
+      "packages/forum/js/vue/useForumSearch.ts",
+      "packages/forum/js/vue/useForumTopic.ts",
+      "packages/forum/js/vue/useForumTopics.ts",
+      "packages/forum/resources/contracts/json-schema/category.json",
+      "packages/forum/resources/contracts/json-schema/post-extra.json",
+      "packages/forum/resources/contracts/json-schema/post-viewer-state.json",
+      "packages/forum/resources/contracts/json-schema/post-viewer-vote.json",
+      "packages/forum/resources/contracts/json-schema/post-vote-aggregate.json",
+      "packages/forum/resources/contracts/json-schema/requests/forum-topics-store.json",
+      "packages/forum/resources/contracts/json-schema/topic-read-indicator.json",
+      "packages/forum/resources/contracts/json-schema/topic-viewer-state.json",
+      "packages/forum/resources/contracts/json-schema/topic.json",
+      "packages/forum/resources/contracts/json-schema/vote-projection.json",
+      "packages/forum/resources/contracts/json-schema/vote.json",
+      "packages/poll/js/generated/events.ts",
+      "packages/poll/js/generated/index.ts",
+      "packages/poll/js/generated/requests.ts",
+      "packages/poll/js/generated/resources.ts",
+      "packages/poll/js/react/PollRenderer.tsx",
+      "packages/poll/js/react/__tests__/PollRenderer.test.tsx",
+      "packages/poll/js/react/__tests__/plugins.test.tsx",
+      "packages/poll/js/react/tsconfig.build.json",
+      "packages/poll/js/vue/PollRenderer.vue",
+      "packages/poll/js/vue/__tests__/PollRenderer.test.ts",
+      "packages/poll/js/vue/__tests__/helpers.ts",
+      "packages/poll/resources/contracts/json-schema/poll-data.json",
+      "packages/poll/resources/contracts/json-schema/poll-option.json",
+      "packages/presence/js/generated/events.ts",
+      "packages/presence/js/generated/index.ts",
+      "packages/presence/js/generated/requests.ts",
+      "packages/presence/js/generated/resources.ts",
+      "packages/testkit/js/index.ts",
+      "packages/voice-message/js/generated/events.ts",
+      "packages/voice-message/js/generated/index.ts",
+      "packages/voice-message/js/generated/requests.ts",
+      "packages/voice-message/js/generated/resources.ts",
+      "packages/voice-message/js/react/VoiceMessageRenderer.tsx",
+      "packages/voice-message/js/react/__tests__/VoiceMessageRenderer.test.tsx",
+      "packages/voice-message/js/react/__tests__/plugins.test.tsx",
+      "packages/voice-message/js/react/tsconfig.build.json",
+      "packages/voice-message/js/vue/VoiceMessageRenderer.vue",
+      "packages/voice-message/resources/contracts/json-schema/voice-message-data.json",
+      "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
+      "scripts/build-contracts.php",
+      "scripts/check-affected-plan.php",
+      "scripts/check-clients.sh",
+      "scripts/generate-wire-types.mjs",
+      "scripts/validate-asyncapi.mjs",
+      "scripts/{generate-wire-types,validate-asyncapi}.mjs",
+      "tests/Arch/__snapshots__/client-surface.snapshot.txt",
+      "tests/Consumers/Docs/api-reference-inputs.json",
+      "tests/Fixtures/Contracts/*.json",
+      "tests/Fixtures/Contracts/WireNormalizer.php",
+      "tests/Fixtures/Contracts/messages.json",
+      "tests/Integration/ContractFixtureParityTest.php",
+      "tests/Integration/Contracts/AsyncApiContractTest.php"
+    ],
+    "plan_id": "2026.09.27-№1-CHATOM-RC1",
+    "reviewer": "grok/grok-4.7/500000",
+    "risk_class": "local",
+    "route": {
+      "context_tokens": 500000,
+      "model": "grok-4.7",
+      "provider": "grok"
+    },
+    "schema_version": "review-route/v1",
+    "snapshot": {
+      "diff_sha256": "1ae91f36b45b6e47da4d12bd01c3ea33f61b46b2e5e3996504e73d52fc0a3db8",
+      "inputs": [
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/__tests__/clientSurface.test.ts",
+          "sha256": "76b7939f65af842fcdf116a519dbd6f8a503c9df7543f4a13ca561a2d5939eae"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/__tests__/contractFixtures.test.ts",
+          "sha256": "c14eb209992e1a615a74d37abc750138d50f858173011b49962ef0450c0c4a73"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/contractFixtures/normalizeWire.ts",
+          "sha256": "a3675d044c7ddc201f25ef02f7133658324f08288868a2312f100fcfe59fb9e4"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/types.ts",
+          "sha256": "50a4c20a69884852712ac3fd66540e55be05d279ca97eecf8ce368611101e23c"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/js/core/types.ts",
+          "sha256": "dd1fff4df4809a587b0e2f6ab925906223fcc0a96e94cf64b94d394f9317bef5"
+        },
+        {
+          "mode": 436,
+          "path": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P10-design-rag/pplx-01-wire-standards.md",
+          "sha256": "06e9fbc5bf30a6a32312d29e05e0661d29e03e4e9d75f3cfe915e23452e81401"
+        },
+        {
+          "mode": 436,
+          "path": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P10.4-validation/completion.md",
+          "sha256": "0f6962aafc35d06532c936910601207854bb3d2e0cdd666ebcdc97907a5ce8df"
+        },
+        {
+          "mode": 436,
+          "path": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P10.4-validation/results.json",
+          "sha256": "d2d7b411efd514cfc7fdee066aac1b2b7b4d1e561d4656a961d14108c04c93ca"
+        },
+        {
+          "mode": 436,
+          "path": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P10.4-validation/review-disposition.md",
+          "sha256": "7dcfb92a6c09b163a90e8cbc3e21ec8c78f5e7411474fd382cfb68998e48066a"
+        },
+        {
+          "mode": 436,
+          "path": "plans/2026.09.27-№1-CHATOM-RC1/decisions/D19-p10-wire-design.md",
+          "sha256": "f7c7703c3c21d770452271c176dcbac81d980524adeab8a5a7b17483a9fde697"
+        },
+        {
+          "mode": 436,
+          "path": "plans/2026.09.27-№1-CHATOM-RC1/phases/P10/P10.1.md",
+          "sha256": "7f59829ffa67bfb49bea98b9b0aa917c304d7b8037c968c6abb15696e503c033"
+        },
+        {
+          "mode": 436,
+          "path": "plans/2026.09.27-№1-CHATOM-RC1/phases/P10/P10.3.md",
+          "sha256": "312eb74d16e6d561b2dd2ffaeec8fc8436609be1c2962d738dc34f300440fabb"
+        },
+        {
+          "mode": 436,
+          "path": "plans/2026.09.27-№1-CHATOM-RC1/phases/P10/P10.4.md",
+          "sha256": "bfc2cfeeddaa66332d8a56774b31c5b17266d17ab68c07fdc5fdfaa5c1a44a20"
+        },
+        {
+          "mode": 436,
+          "path": "plans/2026.09.27-№1-CHATOM-RC1/phases/P10/P10.md",
+          "sha256": "9406bc5c47522a2c5d2481abaa565e622beaeb9b289ec4e7ad4338cbbb123673"
+        },
+        {
+          "mode": 436,
+          "path": "scripts/build-contracts.php",
+          "sha256": "2ef2e3ea31f663e40794173c43138c46d151f5cde685c7948ed3501ac2336941"
+        },
+        {
+          "mode": 436,
+          "path": "scripts/check-clients.sh",
+          "sha256": "fa833c677e9ad8e0d2bdcf19aa65acc1de146654fdba5708bd5378821a2a1920"
+        }
+      ],
+      "product": [
+        {
+          "mode": 436,
+          "path": "apps/playground/src/forumMock.ts",
+          "sha256": "091e9bb29a6d45395d96dc15b4ae2e3bd6ad2036b1c5d418434a305e2c71098e"
+        },
+        {
+          "mode": 436,
+          "path": "apps/playground/src/mock.ts",
+          "sha256": "eba3f72675b85c044cf16996a57c0d2e0e873ca4ba34a43138e85f7c2b52a7cc"
+        },
+        {
+          "mode": 436,
+          "path": "composer.json",
+          "sha256": "005c83467ca895fe67a1bb5cc0ccb4d31ce12e63fe53b2c7e34bf552d02e78f7"
+        },
+        {
+          "mode": 436,
+          "path": "docs/reference/contracts/asyncapi.json",
+          "sha256": "2e51b738c048e3042463dfe304f1a962e50e301a4778e91ed16b75f78074f17a"
+        },
+        {
+          "mode": 436,
+          "path": "docs/reference/contracts/openapi.json",
+          "sha256": "f9a4661791665a68ede7075b2fef2724f2fdc94a0f18dbe1724e28d289cc8002"
+        },
+        {
+          "mode": 436,
+          "path": "docs/reference/generated/public-exports.json",
+          "sha256": "a68e6b3b7f88d1daf3c80a8220398c6dc70cb1dc03319af7cd2d950f7a012abc"
+        },
+        {
+          "mode": 436,
+          "path": "docs/reference/ts-exports.md",
+          "sha256": "7f0ffceec781031d3aa71659afb79140f5fc2745c0c9da4079f24f53e9994099"
+        },
+        {
+          "mode": 436,
+          "path": "package.json",
+          "sha256": "72ba8a7b085c06bd2ddebe331aeba58457b8d491ebab363175cd6d2874abbb3d"
+        },
+        {
+          "mode": null,
+          "path": "packages/*/js/**",
+          "sha256": null
+        },
+        {
+          "mode": null,
+          "path": "packages/*/js/generated/**",
+          "sha256": null
+        },
+        {
+          "mode": 436,
+          "path": "packages/attachments/js/generated/events.ts",
+          "sha256": "adb73021938a89d1fe3d407bf52817abdad07c07e44ac1455ae1066a2de0dff5"
+        },
+        {
+          "mode": 436,
+          "path": "packages/attachments/js/generated/index.ts",
+          "sha256": "951aef7144fcadd0f4340961ccf4fb9115fd521490456ce16bff2d793866fc8d"
+        },
+        {
+          "mode": 436,
+          "path": "packages/attachments/js/generated/requests.ts",
+          "sha256": "86189fa152bb947b19dbbf8ed9cf4fa3c758f2979b73b1d2854d0735a8d1aded"
+        },
+        {
+          "mode": 436,
+          "path": "packages/attachments/js/generated/resources.ts",
+          "sha256": "f831a199b11254f10ca80dfbf3ff7b6dfe50639bea1dc1ca6d9ec784204a4e25"
+        },
+        {
+          "mode": 436,
+          "path": "packages/attachments/js/react/ImageRenderer.tsx",
+          "sha256": "8f729c5c4e1beeccf516958d9d76a0bc499cf1919cdd7a2dfa57387155d5a898"
+        },
+        {
+          "mode": 436,
+          "path": "packages/attachments/js/react/__tests__/ImageRenderer.test.tsx",
+          "sha256": "d3f93b8a32922132e4f51bbc2233600a0c2fbcf847d758e1b30b4e1c815800f5"
+        },
+        {
+          "mode": 436,
+          "path": "packages/attachments/js/react/__tests__/plugins.test.tsx",
+          "sha256": "4cae553b3d637d61146565060ec7edb1a3013fe53f8c1f9c7142bb8d47ef7748"
+        },
+        {
+          "mode": 436,
+          "path": "packages/attachments/js/react/tsconfig.build.json",
+          "sha256": "8126d341a256c4c57007b18a71ca3d5fad8a2c3fcdddfae15f5bc2e0a701e218"
+        },
+        {
+          "mode": 436,
+          "path": "packages/attachments/js/vue/ImageRenderer.vue",
+          "sha256": "cda39693fc9009868fa8655e47f27cfbff90c46a3104fd06ce7dcabade8cd201"
+        },
+        {
+          "mode": 436,
+          "path": "packages/attachments/resources/contracts/json-schema/attachment.json",
+          "sha256": "4d7d1853cd4e26866c4807a1c83961d896507c8822008f3b6126606e75922768"
+        },
+        {
+          "mode": 436,
+          "path": "packages/attachments/resources/contracts/json-schema/image-data.json",
+          "sha256": "1d69d3f007d4f95b2bcad1f580eea88805f4459c5dcddf80327b4d166c82385a"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/__tests__/chat.test.ts",
+          "sha256": "ca41d014b4cf376e5b3b471258255b256a7de098d057de5b3f7c793f3e5a6294"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/__tests__/client.test.ts",
+          "sha256": "4f99aa3dadc667c0f39da80171df249602cd706de42f4b3806f9dd5050272407"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/__tests__/contractFixtures.test.ts",
+          "sha256": "c14eb209992e1a615a74d37abc750138d50f858173011b49962ef0450c0c4a73"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/__tests__/extensionActions.test.ts",
+          "sha256": "4f41d5e34312e4c8d452d948263401ca2d2a648f875bdd5c712f89c7f27407a6"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/__tests__/optimistic.test.ts",
+          "sha256": "1ee260a48d5e3771d5be027472b64ad12eeac260dfc883a9911a04766f2b844c"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/__tests__/realtime.test.ts",
+          "sha256": "fab39a0d4e2cbab600c35728ef47e217f10ae9034b214938622b9b527883de7c"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/__tests__/store.test.ts",
+          "sha256": "da8ee9038cd0a534b8ee9b914c1b43411ddc9794a4ad79f5b2ccaaff0b059aa2"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/__tests__/wireTypes.typecheck.ts",
+          "sha256": "5f8566ae59321ee95b3069c550daced20083c2507ef40f0e1a5ff26890bee460"
+        },
+        {
+          "mode": null,
+          "path": "packages/core/js/core/__tests__/{contractFixtures,clientSurface}.test.ts",
+          "sha256": null
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/chat.ts",
+          "sha256": "85341e0459218e0edf09b254c7e96e20bf4100dd9f0f01d1c93dd0c15d425d21"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/contractFixtures/normalizeWire.ts",
+          "sha256": "a3675d044c7ddc201f25ef02f7133658324f08288868a2312f100fcfe59fb9e4"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/extensionActions.ts",
+          "sha256": "6eac7a4d718455f5000517b54a1a94ff97828d930f809f88e391a70b66f2632d"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/http.ts",
+          "sha256": "fadb28f720c1bbe26bf5eea01078187b672a6375e945e3afaa58c7cacc7173ef"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/index.ts",
+          "sha256": "4171bf2bff77f1bde34cf9dfb18edaf990a3ce0ef57fa045b4d0644ca263a33e"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/optimistic.ts",
+          "sha256": "5a57a0485f251ab8e92b80b119a31fe7a57982d8f5203596c06e2cbd4c33d945"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/realtime.ts",
+          "sha256": "16a71aa6126c16de16168cd0eec36f3491715dd4e18fc76f0f145e5f96d42055"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/store.ts",
+          "sha256": "651447e2695fb25dea2d95f90bf43d00e3b09de938cfc5ed38a15dad9798cebb"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/core/types.ts",
+          "sha256": "50a4c20a69884852712ac3fd66540e55be05d279ca97eecf8ce368611101e23c"
+        },
+        {
+          "mode": null,
+          "path": "packages/core/js/core/{types,index}.ts",
+          "sha256": null
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/generated/events.ts",
+          "sha256": "43bf0b0c526ee72c34057b0675f22837657750f1c578184d1575f7d0635f345e"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/generated/fixtures.ts",
+          "sha256": "0dc68229b4417e1680d1a711055ab029e27bcff8f00250d2d5d6b51cc3aea4d8"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/generated/index.ts",
+          "sha256": "951aef7144fcadd0f4340961ccf4fb9115fd521490456ce16bff2d793866fc8d"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/generated/requests.ts",
+          "sha256": "aba6e9463009d47c09a3fd549dcf112294daa2b56c06ba70fdbbb81b11e155f9"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/generated/resources.ts",
+          "sha256": "f1c987ced1a2419886425e87c59a815ee30e79895e9728e227b46dc33c1e5a59"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/react/__tests__/ChatomContent.test.tsx",
+          "sha256": "8fa0ba572b3bbf36c7e716afe3ea02be17c2767fa48a358de898bcc14cdbca7f"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/react/__tests__/helpers.ts",
+          "sha256": "df423a649f344b1188044bf5cbf7458e03174d49e24df9555efeb8803f542db9"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/react/__tests__/plugins.test.tsx",
+          "sha256": "e29060f4e46cace213b2d26ada5090aa7d576206bdf533798f5207e81a03cb35"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/react/__tests__/react.test.tsx",
+          "sha256": "952431b51733a3e64e220df6c1766b05339286e06b6119ba58107b01ebfbc263"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/react/components/ChannelList.tsx",
+          "sha256": "813fc9b22e4129723a21465ff90343edc88f97693b5fcb1b5dd640f295a2c66a"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/react/components/MessageItem.tsx",
+          "sha256": "4f2332a3813d79cef4b81a0c1a205410b78a4157c9f6fd67d78165e571a43046"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/react/components/MessageList.tsx",
+          "sha256": "5f1da75f41b3b7e5755cf208a53b8e562adf4ef3e353e9bdfa53014b733c9f16"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/react/hooks/useReadReceipts.ts",
+          "sha256": "4ebbf41e431740b6e8e0fccd4feef2c61310597d05ed00306f0ecc88b2297e85"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/vue/__tests__/components.test.ts",
+          "sha256": "15098121c4387e4d6f7af0fdcc936b9501c3df05046dfd44a159ba0501aa032a"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/vue/__tests__/composables.test.ts",
+          "sha256": "1fa377fddaa5d72e2293901a5ffa3a2080c81b06054c37929d18671cb241850f"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/vue/__tests__/content.test.ts",
+          "sha256": "e0603eba41fb6fd7a023f66c98901b0bbcabbcfd1a80f41ca411cb76f82a1cd7"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/vue/__tests__/extensionAction.test.ts",
+          "sha256": "99ecfcf90d94dd87c0279f648f450309da8e36e656fc0ff72066710454b6f6b8"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/vue/__tests__/helpers.ts",
+          "sha256": "3e5c9d4312f8d707ce1d15785aa4c69b879a38512b382571e71af970fa01a702"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/vue/__tests__/messageContext.test.ts",
+          "sha256": "9aff51584dc7843faf179b0ea3668fd2076fd950a8a8f7b315a6fa6e5ddbe4fc"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/vue/__tests__/nodes.test.ts",
+          "sha256": "b641b8037e0ebfbf84fc675ec0f6ec7faf3d9cfa0069c0cfbc10aa648f3b4e56"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/vue/__tests__/plugins.test.ts",
+          "sha256": "0536c3239077c54829d490066d589d63557e7f3bf1dcaaada12b780513c56f10"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/vue/__tests__/u4b.test.ts",
+          "sha256": "f5801a00c95678bb3253fef2f49ec149719248ecb61e2d4ba0451baa1bdabd30"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/vue/__tests__/widget.test.ts",
+          "sha256": "162159d0daf63683574990d4aeab62023bb5eb2d59bda22bbc9227a3c0d38ee3"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/vue/components/ChannelList.vue",
+          "sha256": "e4aadb3bba3386187f760652178a834063c76b0517ad93b54d4b3e0aa53262fc"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/vue/components/MessageActions.vue",
+          "sha256": "b3dbceef7dd38eb512737ff2b0e176386c9c618d3242140c40ac43832caf2cd6"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/vue/components/MessageItem.vue",
+          "sha256": "844ca52b6a269f9464eea978448c2e68c3c570cfa4752f4646dbe6b6cf8b043a"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/vue/components/MessageList.vue",
+          "sha256": "5d4b05d6537ff32cf390a7fbd142c204e8050858d009c98ac1994cdf793aeb7c"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/vue/widget/ChatWindow.vue",
+          "sha256": "9a0438816d9a1a95ba2866de1ddea0b76d9c70f85a19b1ab31dd9e8e8709dabd"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/vue/widget/ChatomWidget.vue",
+          "sha256": "b08b18ead5fc0398fb2951983a7d51ee42e4e18e987f4b91b604afcc2cf8e8da"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/vue/widget/useTotalUnread.ts",
+          "sha256": "25e61ed7b3c5b9c43144ba7667b27720d6c84b51a68a1c6172deb9b1e960f1b3"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/widget-demo/mock.ts",
+          "sha256": "4e272ffb75b20c44b0f7623da252c88943f77c319b1da72dd9fbaa7d734ff937"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/js/widget/__tests__/element.test.ts",
+          "sha256": "f389299409ac5a804015b9825ab3d50ce00be97186b6e1e07806864874f1a021"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/events/envelope.json",
+          "sha256": "a6c834e1a8eacde896aa63de2e1920dbfd9d45aea449c0cfbc10d3cfa228aab2"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/events/extension.updated.json",
+          "sha256": "0bf60dc81af76e66a23aa88d2de6d2fd82d9307b622511be7e3451687e8b7652"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/events/viewer.extension_state.json",
+          "sha256": "9e8f1802bb07b7e7f029bba7eae1a5b1e13daf245fc0db9ecbcf7bfcdfad3b6a"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/action-result.json",
+          "sha256": "a6a4e7bdf753ff0998f67799b26f065cd8afef7a5606fac95d3a4ca89d5be42f"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/attachment.json",
+          "sha256": "4bb5732c8b86b606f7b686893f70dc414cd571b5d73bee597ca8ceee7e158b22"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/channel.json",
+          "sha256": "a6ab24cf36a93f9c7f12557d549aafa19cdd81fcfe59c00495e7713eb349eebc"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/document-node.json",
+          "sha256": "d3dbcaafb3c1ed36b8287482988c1fcd65ac6c640dc8c5adc9ef2b3b066cbd0d"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/emoji-node.json",
+          "sha256": "ef5a78c734ddce86b9f65fa88fe76c4938fc2730038afc7dcc0aa7a0277210c6"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/extension-node.json",
+          "sha256": "d78679ecc8b9b460645083c727c2f1225755bdea9dcf72621b8f240b6bf62aa6"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/extension.json",
+          "sha256": "94892e71ad4bc259ddd1ae5a0070bdb67398fe44b3f27db7b5527ff4052121e3"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/inline-node.json",
+          "sha256": "edb7e1e70238d4bbc6a5b0206b4a2d7349811b385f6916c619384790460b2aa4"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/link-node.json",
+          "sha256": "bfa4e16428292699b3f452623b2cd6e89be230303fc8e7b35b4ae599ab78a034"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/member.json",
+          "sha256": "750ce9837e3092bedba9ce337ec5e3c747200b799ca923ebd02ac0d8b385190a"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/mention-node.json",
+          "sha256": "cb4606dd4025f76947dedae9acf3e0023ceb89c36a571fbd7e331d907d04abdf"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/mention.json",
+          "sha256": "ded9a6bfea63ffb287163dfb1b48642bea2a3b3e30e05878b4d7e160a46e35d7"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/message-attachment-input.json",
+          "sha256": "b39ff8dbf6fe0027c7abfdd661d4cabcf9de805a812e4313ec12df2fce12f11d"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/message-document.json",
+          "sha256": "6359de4412ac85a4dc561214b507b5805ee2988bf6a6d137c3f32fda3dfefd0f"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/message.json",
+          "sha256": "a9b1613403dec15389bfe5044e36f0beb4722f604097a2834e6b494d7c627b67"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/online-state.json",
+          "sha256": "36de6b56695659c53932c122580600064601087dad8940370d488474b8d063cf"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/page.json",
+          "sha256": "a031b5dfccbe08881b20470d7e2b92d775c6cbede4de35ccafbe8098f755716c"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/paragraph-node.json",
+          "sha256": "cd18726cf59a0dbed8c094c8ddef8981a70d574b3f89bd4b4ddd4d324e3ad4cd"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/pin.json",
+          "sha256": "f04d9fb72907fe40629270cf70ce8b6c69ca35ad007d0adab94844de48924e70"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/recovery.json",
+          "sha256": "b8c34e9d349708aba286353f1764aa4859851d24cf63cc11a689628193401399"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/requests/channels-store.json",
+          "sha256": "a1f7650b9bd5d44a4eb882fb6f84fe9ac2eb5a27752da8a786b22576cbdeb036"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/requests/channels-update.json",
+          "sha256": "9862b9942361df5c421ca41b2e551e87fc04522ee1c4ee247175835e09e98294"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/requests/messages-store.json",
+          "sha256": "ae6b3ebdc50a977450b443cdaf9c59e7130307cb003a6cb00921a9f61d1068c9"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/requests/messages-update.json",
+          "sha256": "ad8e2b3c16416c69af89cd11198e19e82ea95aa7eee41f0373939ed1d4df0938"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/text-mark.json",
+          "sha256": "95e0315af6d75202d61adb7d709be359ad2e8bd0edcf092dbcc871598a573ae6"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/text-node.json",
+          "sha256": "3051dfb97fe6cab0d898748cda11349f1887db860f008308e2af2062b9869da2"
+        },
+        {
+          "mode": 436,
+          "path": "packages/core/resources/contracts/json-schema/unknown-node.json",
+          "sha256": "48625781c357a64234e47cb69ca50aad8c19fc1feef4773a7227933c0843b74d"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/js/core/__tests__/client.test.ts",
+          "sha256": "20c938eefcb65a745caeb51ede17f6d9a2d355c44f8f6ca65e4a23413a29a471"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/js/core/types.ts",
+          "sha256": "dd1fff4df4809a587b0e2f6ab925906223fcc0a96e94cf64b94d394f9317bef5"
+        },
+        {
+          "mode": null,
+          "path": "packages/forum/js/core/{types,index}.ts",
+          "sha256": null
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/js/generated/events.ts",
+          "sha256": "adb73021938a89d1fe3d407bf52817abdad07c07e44ac1455ae1066a2de0dff5"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/js/generated/index.ts",
+          "sha256": "951aef7144fcadd0f4340961ccf4fb9115fd521490456ce16bff2d793866fc8d"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/js/generated/requests.ts",
+          "sha256": "2574910024ca24d729f8bb04451c0c1b251a94014b6d50056c4d80d9823a4a82"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/js/generated/resources.ts",
+          "sha256": "f01e8890e3a4f2848028806261b06026f63a669fee119a5275594410b80ba106"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/js/vue/ForumPostCard.vue",
+          "sha256": "7a6d28edba61243436accc5f5a27aebc206dd116b92b6796dd62dd795ccc4969"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/js/vue/ForumTopicList.vue",
+          "sha256": "67b06e94538c48ae2168d7453e2fc1050bfb38a3b1a3d23e0d32317be80be292"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/js/vue/ForumTopicView.vue",
+          "sha256": "94fc36d62c8fe39f21ee0ea4f6697e4469b14e3e3f3db995d7209f889821e0d7"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/js/vue/__tests__/components.test.ts",
+          "sha256": "cfac0cad1d60b10bf3fab62a1129b7772be820a785d8fa6607e39a48d31197f8"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/js/vue/__tests__/composables.test.ts",
+          "sha256": "5957de2db80c3da4c95ef0529e5b1a17c0294a53608d3d34b397163f8a6f26ac"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/js/vue/__tests__/helpers.ts",
+          "sha256": "16f1e6dc72608aedd7c45c5978ecbb065d60e975d0bb3ac69aa4868e17fa88b9"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/js/vue/useForumSearch.ts",
+          "sha256": "c8291addc99085f1a1209de3957a8747918dd0c4ecdf3567aa32f7947aeacd37"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/js/vue/useForumTopic.ts",
+          "sha256": "fa91b57080ee81d2277a5760f3d34759f1d46d3ac70aee23a2968fc96b842d04"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/js/vue/useForumTopics.ts",
+          "sha256": "85a99d7f9aacee6765f0c99d0625ad38c7c648f36666f322cb59fce9e4bf7847"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/resources/contracts/json-schema/category.json",
+          "sha256": "c33b23366e721e13c2bcc06218b7fb6657846ddbaf2221da24181cc1501e1211"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/resources/contracts/json-schema/post-extra.json",
+          "sha256": "3474b3269b21442a5e039df91fbba17f20b4540f395a7a236d005980a81fb3a0"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/resources/contracts/json-schema/post-viewer-state.json",
+          "sha256": "f49fcbee608056113e83097c7426b32cfea0e670cf7594690b2429bb7ac4a47d"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/resources/contracts/json-schema/post-viewer-vote.json",
+          "sha256": "b3c408e782326926983a36d479ef409ec81e899f4073899cda7368249c16b11b"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/resources/contracts/json-schema/post-vote-aggregate.json",
+          "sha256": "a6c940ca08547bf34fb4713ea67b349a85d9bc8d19bf9c234b7954c36466da64"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/resources/contracts/json-schema/requests/forum-topics-store.json",
+          "sha256": "46a4878aee419e6e4cf4b37403bfd9fbfce9b04075cebbcf320f23becb91c4f6"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/resources/contracts/json-schema/topic-read-indicator.json",
+          "sha256": "7c1be759fef9c14a55c98c23feb53a19bc98ff65f7a015d2a9984ed678cac1e3"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/resources/contracts/json-schema/topic-viewer-state.json",
+          "sha256": "4ea60c20ee61a869a8b051f49bc7fb50bafd05738595350885417040473fb5b9"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/resources/contracts/json-schema/topic.json",
+          "sha256": "0ef16470c86b357176a5f552ed21668dcd49887581d7eafd66925ce262c4f289"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/resources/contracts/json-schema/vote-projection.json",
+          "sha256": "6fcd056f0cc99e42370924404e1301f2a4ba2dfa1150b70c85fb50d0b949c05e"
+        },
+        {
+          "mode": 436,
+          "path": "packages/forum/resources/contracts/json-schema/vote.json",
+          "sha256": "e07dc535f3984e0c643d645ebe3c93e24c03e3aacb7de2f691f87708db0b4c54"
+        },
+        {
+          "mode": 436,
+          "path": "packages/poll/js/generated/events.ts",
+          "sha256": "adb73021938a89d1fe3d407bf52817abdad07c07e44ac1455ae1066a2de0dff5"
+        },
+        {
+          "mode": 436,
+          "path": "packages/poll/js/generated/index.ts",
+          "sha256": "951aef7144fcadd0f4340961ccf4fb9115fd521490456ce16bff2d793866fc8d"
+        },
+        {
+          "mode": 436,
+          "path": "packages/poll/js/generated/requests.ts",
+          "sha256": "adb73021938a89d1fe3d407bf52817abdad07c07e44ac1455ae1066a2de0dff5"
+        },
+        {
+          "mode": 436,
+          "path": "packages/poll/js/generated/resources.ts",
+          "sha256": "0645abb14eb72487d742a970c5d03468a7cc3b7cb93dc9c25ff00e767d9f2098"
+        },
+        {
+          "mode": 436,
+          "path": "packages/poll/js/react/PollRenderer.tsx",
+          "sha256": "1246b7fd6cb467968374e299ca112c30a9ced006529b7f94dc553255a2e1692d"
+        },
+        {
+          "mode": 436,
+          "path": "packages/poll/js/react/__tests__/PollRenderer.test.tsx",
+          "sha256": "ed2415349283f00c226579b68b690afce7d69de520eb3f7e612563924e5917c6"
+        },
+        {
+          "mode": 436,
+          "path": "packages/poll/js/react/__tests__/plugins.test.tsx",
+          "sha256": "61b4d3044485cb0b6afd0a9fb75e2c887bf0347ab6f01b56d8b538f032a775c7"
+        },
+        {
+          "mode": 436,
+          "path": "packages/poll/js/react/tsconfig.build.json",
+          "sha256": "8126d341a256c4c57007b18a71ca3d5fad8a2c3fcdddfae15f5bc2e0a701e218"
+        },
+        {
+          "mode": 436,
+          "path": "packages/poll/js/vue/PollRenderer.vue",
+          "sha256": "47162e34087fce9e30901e4725f954554c7cce39e1d93fe01fc428c269c2b037"
+        },
+        {
+          "mode": 436,
+          "path": "packages/poll/js/vue/__tests__/PollRenderer.test.ts",
+          "sha256": "f45ade4ebc37245a97fef37b95541f8bc9d572ada6d524fcd5b74c66f1f260e2"
+        },
+        {
+          "mode": 436,
+          "path": "packages/poll/js/vue/__tests__/helpers.ts",
+          "sha256": "1703abf582da7e5d33eb181036a11f2d4bc310eac46f60a06e05b23c22a4065c"
+        },
+        {
+          "mode": 436,
+          "path": "packages/poll/resources/contracts/json-schema/poll-data.json",
+          "sha256": "86e87aea208b161f26778259353f6be2a7074c59c75a9c23d155a4bf364f1b38"
+        },
+        {
+          "mode": 436,
+          "path": "packages/poll/resources/contracts/json-schema/poll-option.json",
+          "sha256": "f85fb0e8e13f42c0a222c0f22cccd0d80ab19e24ae93f03ce15ed31a5b8f39aa"
+        },
+        {
+          "mode": 436,
+          "path": "packages/presence/js/generated/events.ts",
+          "sha256": "adb73021938a89d1fe3d407bf52817abdad07c07e44ac1455ae1066a2de0dff5"
+        },
+        {
+          "mode": 436,
+          "path": "packages/presence/js/generated/index.ts",
+          "sha256": "951aef7144fcadd0f4340961ccf4fb9115fd521490456ce16bff2d793866fc8d"
+        },
+        {
+          "mode": 436,
+          "path": "packages/presence/js/generated/requests.ts",
+          "sha256": "8d8607fed2873407cf3de56aec1389ba83be852a2631b967152c6e084d65ef99"
+        },
+        {
+          "mode": 436,
+          "path": "packages/presence/js/generated/resources.ts",
+          "sha256": "4550a4fb0f1c2cb5a156d47fa75cf2b0e7aa145c6c7e457c4e4cc3abe1be0de2"
+        },
+        {
+          "mode": 436,
+          "path": "packages/testkit/js/index.ts",
+          "sha256": "d76f3708b6fbf005ccd0c8405e3ee03abc813034cbf12d5b1f789fce995e2bfa"
+        },
+        {
+          "mode": 436,
+          "path": "packages/voice-message/js/generated/events.ts",
+          "sha256": "adb73021938a89d1fe3d407bf52817abdad07c07e44ac1455ae1066a2de0dff5"
+        },
+        {
+          "mode": 436,
+          "path": "packages/voice-message/js/generated/index.ts",
+          "sha256": "951aef7144fcadd0f4340961ccf4fb9115fd521490456ce16bff2d793866fc8d"
+        },
+        {
+          "mode": 436,
+          "path": "packages/voice-message/js/generated/requests.ts",
+          "sha256": "adb73021938a89d1fe3d407bf52817abdad07c07e44ac1455ae1066a2de0dff5"
+        },
+        {
+          "mode": 436,
+          "path": "packages/voice-message/js/generated/resources.ts",
+          "sha256": "6c6ab58746a1dd626ff11687da46a0bae3af5ab0a97ab721792c14becd2cfdfc"
+        },
+        {
+          "mode": 436,
+          "path": "packages/voice-message/js/react/VoiceMessageRenderer.tsx",
+          "sha256": "4791250a935e8e65a2a4442e834206d00be2ebb7c3ee1516ce87132fef34f45a"
+        },
+        {
+          "mode": 436,
+          "path": "packages/voice-message/js/react/__tests__/VoiceMessageRenderer.test.tsx",
+          "sha256": "3cff1755c27adc432e8c4decc19d7cd92698c4100d888f78787c32a997cb7917"
+        },
+        {
+          "mode": 436,
+          "path": "packages/voice-message/js/react/__tests__/plugins.test.tsx",
+          "sha256": "853bb1e6cb56aac479f2c88702b317ad4802bdd7ac584e65cd7138ca8919aa45"
+        },
+        {
+          "mode": 436,
+          "path": "packages/voice-message/js/react/tsconfig.build.json",
+          "sha256": "8126d341a256c4c57007b18a71ca3d5fad8a2c3fcdddfae15f5bc2e0a701e218"
+        },
+        {
+          "mode": 436,
+          "path": "packages/voice-message/js/vue/VoiceMessageRenderer.vue",
+          "sha256": "22d488a552675504688ee0b7538df803bf70b10cb0549c904655709ae6555b09"
+        },
+        {
+          "mode": 436,
+          "path": "packages/voice-message/resources/contracts/json-schema/voice-message-data.json",
+          "sha256": "8ab1e41cb4a10c1e5f4cb0b1d21c56d6959188b92a2b3727b4f8dc460574afc6"
+        },
+        {
+          "mode": 384,
+          "path": "pnpm-lock.yaml",
+          "sha256": "b57fe41c41327986453feb4b1036331db4a622134e9357e35cdc535f8c7caba3"
+        },
+        {
+          "mode": 384,
+          "path": "pnpm-workspace.yaml",
+          "sha256": "42e64ecdd205a30226ae013a907fd97b29400f014a2f41185360e63ddda867e5"
+        },
+        {
+          "mode": 436,
+          "path": "scripts/build-contracts.php",
+          "sha256": "2ef2e3ea31f663e40794173c43138c46d151f5cde685c7948ed3501ac2336941"
+        },
+        {
+          "mode": 436,
+          "path": "scripts/check-affected-plan.php",
+          "sha256": "9e257439e8479d0467e549fd6ff7b24df7d37e096b8d71e28370850e8ec5a298"
+        },
+        {
+          "mode": 436,
+          "path": "scripts/check-clients.sh",
+          "sha256": "fa833c677e9ad8e0d2bdcf19aa65acc1de146654fdba5708bd5378821a2a1920"
+        },
+        {
+          "mode": 436,
+          "path": "scripts/generate-wire-types.mjs",
+          "sha256": "90540c670c73409f263a6b9b0babd154636dd00e8d92dffff80ba2ee24c36cdb"
+        },
+        {
+          "mode": 436,
+          "path": "scripts/validate-asyncapi.mjs",
+          "sha256": "78854b306d88e11577325983c066a937dc6244dc60e5088512bdb4743c221a15"
+        },
+        {
+          "mode": null,
+          "path": "scripts/{generate-wire-types,validate-asyncapi}.mjs",
+          "sha256": null
+        },
+        {
+          "mode": 436,
+          "path": "tests/Arch/__snapshots__/client-surface.snapshot.txt",
+          "sha256": "18ee525fe266bd94b21339cc0898b67b013dc242f797a8a159c6aa303a07c52a"
+        },
+        {
+          "mode": 436,
+          "path": "tests/Consumers/Docs/api-reference-inputs.json",
+          "sha256": "00036355e146e705fe63300c7993691e3e9b6075f317778043d9f8642cac1152"
+        },
+        {
+          "mode": null,
+          "path": "tests/Fixtures/Contracts/*.json",
+          "sha256": null
+        },
+        {
+          "mode": 436,
+          "path": "tests/Fixtures/Contracts/WireNormalizer.php",
+          "sha256": "ac191a4d86a1e49e7b103863d38eb69c1ec38f7933e74790a8e0a40b7edc6918"
+        },
+        {
+          "mode": 436,
+          "path": "tests/Fixtures/Contracts/messages.json",
+          "sha256": "e0bdd1f5937d800ac100234305689dbd2c13dd34776dba063da2557a2ccdfd99"
+        },
+        {
+          "mode": 436,
+          "path": "tests/Integration/ContractFixtureParityTest.php",
+          "sha256": "fdd96316afd8c9439971bf3c14cbc88a6c5330b7daeb14b91600fe9b81802082"
+        },
+        {
+          "mode": 436,
+          "path": "tests/Integration/Contracts/AsyncApiContractTest.php",
+          "sha256": "9ef177841bba125fbd8abb5a146fc611d61472998202b778aa6f3eb724ed581f"
+        }
+      ]
+    },
+    "supporting": [
+      "packages/core/js/core/__tests__/clientSurface.test.ts",
+      "packages/core/js/core/__tests__/contractFixtures.test.ts",
+      "packages/core/js/core/contractFixtures/normalizeWire.ts",
+      "packages/core/js/core/types.ts",
+      "packages/forum/js/core/types.ts",
+      "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P10-design-rag/pplx-01-wire-standards.md",
+      "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P10.4-validation/completion.md",
+      "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P10.4-validation/results.json",
+      "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P10.4-validation/review-disposition.md",
+      "plans/2026.09.27-№1-CHATOM-RC1/decisions/D19-p10-wire-design.md",
+      "plans/2026.09.27-№1-CHATOM-RC1/phases/P10/P10.1.md",
+      "plans/2026.09.27-№1-CHATOM-RC1/phases/P10/P10.3.md",
+      "plans/2026.09.27-№1-CHATOM-RC1/phases/P10/P10.md",
+      "scripts/build-contracts.php",
+      "scripts/check-clients.sh"
+    ]
+  },
+  "observed_context_tokens": 500000,
+  "output_sha256": "7a0cb84bd434ea6ef0fa483122a95b9949e21c291712d3efdfa2e61a5d2a992f",
+  "reviewer": "grok/grok-4.7/500000",
+  "reviewer_session": "01a10792-9bcf-7df0-b1b0-3907ed4d06f0",
+  "schema_version": "review-receipt/v1",
+  "status": "complete",
+  "verdict": {
+    "candidate_sha256": "f57a9ced24b60f124e9b62e704faef60cbee6f0288f6a4ffdab3ddcc0eac4567",
+    "findings": [
+      {
+        "area": "generated wire types stay closed unless the schema declares additionalProperties",
+        "evidence": "packages/forum/resources/contracts/json-schema/requests/forum-topics-read.json:5-25 declares properties post_number and message_id, anyOf that requires one of those two, and no additionalProperties. scripts/generate-wire-types.mjs:106 compiles with additionalProperties: false. packages/forum/js/generated/requests.ts:51-56 emits { [k: string]: unknown } & { message_id?: string; post_number?: number }, so neither the one-of requirement nor the closed object is preserved.",
+        "file": "packages/forum/js/generated/requests.ts",
+        "line": 51,
+        "risk_class": "local",
+        "scenario": "MarkTopicReadInput typechecks both an empty body and a body that adds an undeclared key. The owner schema requires post_number or message_id and does not declare additionalProperties, so {} and { sender_id: \"1\" } are invalid mark-read bodies, but both are accepted by the generated type.",
+        "severity": "minor"
+      }
+    ],
+    "reviewer": "grok/grok-4.7/500000",
+    "schema_version": "review-verdict/v1",
+    "verdict": "FINDINGS"
+  }
+}

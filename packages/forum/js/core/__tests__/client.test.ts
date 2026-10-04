@@ -149,7 +149,9 @@ describe("getTopic", () => {
   });
 
   it("URL-encodes a slug path segment", async () => {
-    const { forum, fake } = client([{ json: { slug: "a b", posts: page([]) } }]);
+    const { forum, fake } = client([
+      { json: { slug: "a b", posts: page([]) } },
+    ]);
     await forum.getTopic("a b");
     expect(new URL(fake.last().url).pathname).toBe(
       "/api/v1/chatom/forum/topics/a%20b",
@@ -260,7 +262,11 @@ describe("hide / restore", () => {
     const req = fake.last();
     expect(req.method).toBe("POST");
     expect(req.url).toBe(`${BASE}/forum/messages/01M/hide`);
-    expect(req.body).toEqual({ revision: 3, reason_code: "abuse", note: "off-topic" });
+    expect(req.body).toEqual({
+      revision: 3,
+      reason_code: "abuse",
+      note: "off-topic",
+    });
     expect(result.id).toBe("01M");
   });
 
@@ -388,9 +394,7 @@ describe("subscriptions", () => {
   });
 
   it("updateSubscription PUTs to switch the level (200)", async () => {
-    const { forum, fake } = client([
-      { json: { id: "01S", level: "muted" } },
-    ]);
+    const { forum, fake } = client([{ json: { id: "01S", level: "muted" } }]);
 
     const result = await forum.updateSubscription({
       target_type: "category",
@@ -436,7 +440,9 @@ describe("taxonomy", () => {
   });
 
   it("listTags GETs /forum/tags and unwraps { data }", async () => {
-    const tags = [{ id: "01T", slug: "bug", title: "Bug", is_restricted: false }];
+    const tags = [
+      { id: "01T", slug: "bug", title: "Bug", is_restricted: false },
+    ];
     const { forum, fake } = client([{ json: { data: tags } }]);
 
     const result = await forum.listTags();
@@ -502,7 +508,14 @@ describe("error contract → ChatomApiError (reused transport)", () => {
     const { forum } = client([
       {
         status: 403,
-        json: { error: "action_not_allowed", message: "Denied." },
+        json: {
+          type: "urn:chatom:problem:action_not_allowed",
+          code: "action_not_allowed",
+          title: "Failure",
+          status: 400,
+          detail: "Denied.",
+          instance: "/chatom",
+        },
       },
     ]);
 
@@ -520,20 +533,27 @@ describe("error contract → ChatomApiError (reused transport)", () => {
       {
         status: 422,
         json: {
-          message: "The given data was invalid.",
-          errors: { title: ["The title field is required."] },
+          type: "urn:chatom:problem:validation_failed",
+          title: "Unprocessable Content",
+          status: 422,
+          code: "validation_failed",
+          detail: "The given data was invalid.",
+          instance: "/chatom",
+          errors: [
+            { pointer: "#/title", detail: "The title field is required." },
+          ],
         },
       },
     ]);
 
     const err = await forum
-      .createTopic({ title: "" })
+      .createTopic({ title: "", body: "" })
       .catch((e: unknown) => e as ChatomApiError);
 
     const e = err as ChatomApiError;
     expect(e.status).toBe(422);
     expect(e.isValidation()).toBe(true);
-    expect(e.errors?.title?.[0]).toContain("required");
+    expect(e.errors?.["#/title"]?.[0]).toContain("required");
   });
 });
 

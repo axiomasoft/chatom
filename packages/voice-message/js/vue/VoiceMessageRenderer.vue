@@ -22,6 +22,7 @@
  * SAFETY: text interpolation only — no `v-html`. Theme strictly via `--chatom-*`
  * tokens (the same design tokens `@axiomasoft/chatom/vue` ships).
  */
+import type { VoiceMessageData } from "../generated/index.js";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import type { Attachment, ChatomExtensionNode } from "@axiomasoft/chatom";
 
@@ -59,7 +60,7 @@ const data = computed<Record<string, unknown>>(
 );
 
 /** Which attachment this voice node points at (default 0, non-negative integer). */
-const attachmentIndex = computed<number>(() => {
+const attachmentIndex = computed<VoiceMessageData["attachmentIndex"]>(() => {
   const raw = data.value.attachmentIndex;
   if (typeof raw === "number" && Number.isInteger(raw) && raw >= 0) {
     return raw;
@@ -133,7 +134,7 @@ const bars = computed<number[]>(() =>
 );
 
 /** The clip duration in milliseconds from meta, or `0` when absent/malformed. */
-const durationMs = computed<number>(() => {
+const durationMs = computed<VoiceMessageData["attachmentIndex"]>(() => {
   const raw = meta.value.duration_ms;
   if (typeof raw === "number" && Number.isFinite(raw) && raw >= 0) {
     return raw;
@@ -164,7 +165,7 @@ const speedIndex = ref(0);
 const speed = computed<number>(() => SPEED_STEPS[speedIndex.value] ?? 1);
 
 /** The played fraction (0..1), guarding a zero/absent duration. */
-const progressFraction = computed<number>(() => {
+const progressFraction = computed<VoiceMessageData["attachmentIndex"]>(() => {
   const total = durationMs.value;
   if (total <= 0) {
     return 0;
@@ -405,7 +406,8 @@ onBeforeUnmount(() => {
       class="chatom-voice-message__duration"
       data-testid="voice-duration"
       aria-hidden="true"
-    >{{ durationLabel }}</span>
+      >{{ durationLabel }}</span
+    >
 
     <button
       type="button"
@@ -413,10 +415,16 @@ onBeforeUnmount(() => {
       data-testid="voice-speed"
       :aria-label="`Playback speed ${speedLabel}`"
       @click="cycleSpeed"
-    >{{ speedLabel }}</button>
+    >
+      {{ speedLabel }}
+    </button>
   </div>
 
-  <p v-else class="chatom-voice-message chatom-voice-message--inert" role="note">
+  <p
+    v-else
+    class="chatom-voice-message chatom-voice-message--inert"
+    role="note"
+  >
     {{ fallbackText }}
   </p>
 </template>

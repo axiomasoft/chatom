@@ -91,7 +91,12 @@ const hasPosts = computed(() => posts.value.length > 0);
     <header v-if="topic" class="chatom-forum-topic__header">
       <h1 class="chatom-forum-topic__title" data-testid="forum-topic-title">
         {{
-          (typeof topic.seo_meta?.title === "string" && topic.seo_meta.title) ||
+          (typeof (!Array.isArray(topic.seo_meta)
+            ? topic.seo_meta?.title
+            : undefined) === "string" &&
+            (!Array.isArray(topic.seo_meta)
+              ? topic.seo_meta?.title
+              : undefined)) ||
           topic.slug
         }}
       </h1>

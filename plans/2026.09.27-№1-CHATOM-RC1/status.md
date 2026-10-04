@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-10-04
-inputs_sha256: 7feb3a3ae02b98d7405ef2f461fee45793e0c82af3e7a13290b2b44879815b6d
+inputs_sha256: 99ef1b8ea81bd74424374885c8408596b70883a411627fc4a3c864cceb1c19d8
 generated_by: task plan-views status
 -->
 
@@ -25,7 +25,7 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P08 | Плагинная модель, lifecycle расширений, testkit | 9/9 | 🟢 Done |
 | P09 | Security hardening | 6/6 | 🟢 Done |
-| P10 | Wire-контракты и TS-клиенты | 3/7 | 🟡 In progress |
+| P10 | Wire-контракты и TS-клиенты | 4/7 | 🟡 In progress |
 | P11 | Performance envelope | 0/5 | ⬜ Not started |
 | P12 | Quality convergence («идеальная кодовая база») | 0/5 | ⬜ Not started |
 | P13 | Документация и DX | 0/5 | ⬜ Not started |
@@ -63,7 +63,7 @@ generated_by: task plan-views status
 | P10.1 | CloudEvents envelope v1 + ActorRef/origin + схемы событий по пакетам | 🟢 Done | 2026-10-04 |
 | P10.2 | Standard Webhooks v1 подпись/заголовки + whsec + dual signature | 🟢 Done | 2026-10-04 |
 | P10.3 | problem+json + OpenAPI по пакетам + агрегатор + conformance маршрутов | 🟢 Done | 2026-10-04 |
-| P10.4 | Генерация TS-типов, удаление ручных wire-типов, AsyncAPI | ⬜ Not started | — |
+| P10.4 | Генерация TS-типов, удаление ручных wire-типов, AsyncAPI | 🟢 Done | 2026-10-04 |
 | P10.5 | Клиенты: CE-envelope, unknown-event, recovery, lint/publint/attw/size, поверхности | ⬜ Not started | — |
 | P10.6 | Wire versioning policy + docs + reconciliation | ⬜ Not started | — |
 | P10.7 | Review P10 | ⬜ Not started | — |
@@ -178,6 +178,11 @@ write-site: pre_mutation: allow · pre_final: allow |
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-10-04 | codex | plan-run · in-progress · — |
 | 2026-10-04 | codex | plan-run · closed-green · P10.3 GREEN: implementation, all declared validation, owner-requested whole-item Grok 4.7/high review and disposition. artifacts/P10.3-validation/completion.md
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-10-04 | codex | plan-run · in-progress · — |
+| 2026-10-04 | codex | plan-run · escalated · Checked implementation and all reported findings corrected. Two completed Grok reviews exhausted the current acceptance budget; owner clarified a different cadence. No GREEN fabricated or review requirement waived. Checkpoint: artifacts/P10.4-validation/checkpoint.md |
+| 2026-10-04 | codex | plan-run · in-progress · — |
+| 2026-10-04 | codex | plan-run · closed-green · P10.4 accepted under D22: all Grok findings corrected, affected checks GREEN. No independent GREEN claimed. artifacts/P10.4-validation/checkpoint.md
 write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates

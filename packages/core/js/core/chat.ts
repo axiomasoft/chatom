@@ -114,7 +114,10 @@ export class ChatomChat {
   private readonly channelSubs = new Map<ChannelId, Unsubscribe>();
   private readonly lifecycleSubs: Unsubscribe[] = [];
   private readonly recoveryRequests = new Map<ChannelId, Promise<void>>();
-  private readonly recoveryBuffers = new Map<ChannelId, Array<{ event: string; payload: unknown }>>();
+  private readonly recoveryBuffers = new Map<
+    ChannelId,
+    Array<{ event: string; payload: unknown }>
+  >();
   private readonly checkpoints = new Map<ChannelId, string>();
 
   constructor(options: ChatomChatOptions) {
@@ -210,19 +213,24 @@ export class ChatomChat {
     }
     this.channelSubs.set(
       channelId,
-      bindChannelRealtime(this.store, this.transport, channelId, (event, payload) => {
-        const buffer = this.recoveryBuffers.get(channelId);
-        if (buffer) {
-          buffer.push({ event, payload });
-          return;
-        }
-        applyEvent(this.store, channelId, event, payload);
-        if (this.store.recovery(channelId) === "gap") {
-          void this.recoverChannel(channelId).catch(() => {
-            // The gap flag remains set so the next reconnect or notice retries.
-          });
-        }
-      }),
+      bindChannelRealtime(
+        this.store,
+        this.transport,
+        channelId,
+        (event, payload) => {
+          const buffer = this.recoveryBuffers.get(channelId);
+          if (buffer) {
+            buffer.push({ event, payload });
+            return;
+          }
+          applyEvent(this.store, channelId, event, payload);
+          if (this.store.recovery(channelId) === "gap") {
+            void this.recoverChannel(channelId).catch(() => {
+              // The gap flag remains set so the next reconnect or notice retries.
+            });
+          }
+        },
+      ),
     );
   }
 
@@ -272,7 +280,9 @@ export class ChatomChat {
       const snapshot = await this.client.channels.recover(channelId, {
         limit: this.pageSize,
         ...(this.space !== undefined ? { space: this.space } : {}),
-        ...(this.checkpoints.has(channelId) ? { checkpoint: this.checkpoints.get(channelId)! } : {}),
+        ...(this.checkpoints.has(channelId)
+          ? { checkpoint: this.checkpoints.get(channelId)! }
+          : {}),
       });
       this.checkpoints.set(channelId, snapshot.checkpoint);
       this.store.replaceRecoverySnapshot(channelId, snapshot);
@@ -293,13 +303,19 @@ export class ChatomChat {
       completed = true;
     })();
     this.recoveryRequests.set(channelId, request);
-    void request.finally(() => {
-      this.recoveryBuffers.delete(channelId);
-      this.recoveryRequests.delete(channelId);
-      if (completed && this.store.recovery(channelId) === "gap" && this.channelSubs.has(channelId)) {
-        void this.recoverChannel(channelId).catch(() => {});
-      }
-    }).catch(() => {});
+    void request
+      .finally(() => {
+        this.recoveryBuffers.delete(channelId);
+        this.recoveryRequests.delete(channelId);
+        if (
+          completed &&
+          this.store.recovery(channelId) === "gap" &&
+          this.channelSubs.has(channelId)
+        ) {
+          void this.recoverChannel(channelId).catch(() => {});
+        }
+      })
+      .catch(() => {});
     return request;
   }
 }
@@ -310,7 +326,10 @@ function unorderedDurableNotice(event: string, payload: unknown): boolean {
   }
   if (typeof payload !== "object" || payload === null) return true;
   const envelope = payload as Record<string, unknown>;
-  return typeof envelope.resource_revision !== "number" && typeof envelope.channel_position !== "number";
+  return (
+    typeof envelope.chatomrevision !== "number" &&
+    typeof envelope.chatomposition !== "number"
+  );
 }
 
 /**
@@ -378,8 +397,8 @@ export class ChannelHandle {
     });
     this.chat.store.upsertMessages(this.id, page.data);
     this.chat.store.setCursor(this.id, {
-      nextCursor: page.meta.next_cursor,
-      hasMore: page.meta.next_cursor !== null,
+      nextCursor: page.meta.next_cursor ?? null,
+      hasMore: page.meta.next_cursor != null,
       loaded: true,
     });
   }
@@ -402,8 +421,8 @@ export class ChannelHandle {
     });
     this.chat.store.upsertMessages(this.id, page.data);
     this.chat.store.setCursor(this.id, {
-      nextCursor: page.meta.next_cursor,
-      hasMore: page.meta.next_cursor !== null,
+      nextCursor: page.meta.next_cursor ?? null,
+      hasMore: page.meta.next_cursor != null,
       loaded: true,
     });
     return page.data.length > 0;
@@ -425,8 +444,12 @@ export class ChannelHandle {
 
     return sendOptimistic(this.chat.client, this.chat.store, this.id, payload, {
       senderId: userId,
-      ...(this.chat.idFactory !== undefined ? { generateId: this.chat.idFactory } : {}),
-      ...(this.chat.effectiveSpace !== undefined ? { space: this.chat.effectiveSpace } : {}),
+      ...(this.chat.idFactory !== undefined
+        ? { generateId: this.chat.idFactory }
+        : {}),
+      ...(this.chat.effectiveSpace !== undefined
+        ? { space: this.chat.effectiveSpace }
+        : {}),
     });
   }
 
@@ -436,11 +459,21 @@ export class ChannelHandle {
     if (userId === undefined) {
       throw new Error("ChatomChat.retry requires a actor identifier.");
     }
-    return retryOptimistic(this.chat.client, this.chat.store, this.id, localId, {
-      senderId: userId,
-      ...(this.chat.idFactory !== undefined ? { generateId: this.chat.idFactory } : {}),
-      ...(this.chat.effectiveSpace !== undefined ? { space: this.chat.effectiveSpace } : {}),
-    });
+    return retryOptimistic(
+      this.chat.client,
+      this.chat.store,
+      this.id,
+      localId,
+      {
+        senderId: userId,
+        ...(this.chat.idFactory !== undefined
+          ? { generateId: this.chat.idFactory }
+          : {}),
+        ...(this.chat.effectiveSpace !== undefined
+          ? { space: this.chat.effectiveSpace }
+          : {}),
+      },
+    );
   }
 
   /**
@@ -485,7 +518,8 @@ export class ChannelHandle {
       instanceId,
       {
         ...options,
-        ...(this.chat.effectiveSpace !== undefined && options.space === undefined
+        ...(this.chat.effectiveSpace !== undefined &&
+        options.space === undefined
           ? { space: this.chat.effectiveSpace }
           : {}),
       },
@@ -504,7 +538,11 @@ export class ChannelHandle {
 
   /** Edit a message (REST; store reflects the `message.updated` broadcast). */
   async edit(messageId: MessageId, body: string): Promise<Message> {
-    return this.chat.client.messages.edit(messageId, { body, revision: this.messageRevision(messageId) }, this.spaceOpts());
+    return this.chat.client.messages.edit(
+      messageId,
+      { body, revision: this.messageRevision(messageId) },
+      this.spaceOpts(),
+    );
   }
 
   /** Delete a message (REST; store reflects the `message.deleted` broadcast). */
@@ -512,16 +550,20 @@ export class ChannelHandle {
     messageId: MessageId,
     scope?: "self" | "everyone",
   ): Promise<void> {
-    await this.chat.client.messages.delete(
-      messageId,
-      { revision: this.messageRevision(messageId), ...(scope !== undefined ? { scope } : {}), ...this.spaceOpts() },
-    );
+    await this.chat.client.messages.delete(messageId, {
+      revision: this.messageRevision(messageId),
+      ...(scope !== undefined ? { scope } : {}),
+      ...this.spaceOpts(),
+    });
   }
 
   private messageRevision(messageId: MessageId): number {
-    const revision = this.chat.store.snapshot().messages[this.id]?.[messageId]?.revision;
+    const revision =
+      this.chat.store.snapshot().messages[this.id]?.[messageId]?.revision;
     if (revision === undefined) {
-      throw new Error(`Message ${messageId} has no revision in the channel store.`);
+      throw new Error(
+        `Message ${messageId} has no revision in the channel store.`,
+      );
     }
     return revision;
   }

@@ -16,10 +16,7 @@
 import { describe, expect, it } from "vitest";
 import { defineComponent, h, type Component } from "vue";
 import { mount } from "@vue/test-utils";
-import type {
-  MessageDocument,
-  MessageExtension,
-} from "@axiomasoft/chatom";
+import type { MessageDocument, MessageExtension } from "@axiomasoft/chatom";
 import ChatomContent from "../content/ChatomContent.vue";
 import LinkCardRenderer from "../content/LinkCardRenderer.vue";
 import {
@@ -68,7 +65,9 @@ describe("LinkCardRenderer (chatom.link-card)", () => {
     expect(card.attributes("href")).toBe("https://example.com/article");
     expect(card.attributes("target")).toBe("_blank");
     expect(card.attributes("rel")).toBe("noopener noreferrer");
-    expect(wrapper.find(".chatom-link-card__title").text()).toBe("The headline");
+    expect(wrapper.find(".chatom-link-card__title").text()).toBe(
+      "The headline",
+    );
     expect(wrapper.find(".chatom-link-card__description").text()).toBe(
       "A short summary.",
     );
@@ -113,7 +112,9 @@ describe("LinkCardRenderer (chatom.link-card)", () => {
     expect(wrapper.find("a").exists()).toBe(false);
     expect(wrapper.find(".chatom-link-card--unsafe").exists()).toBe(true);
     // No title → the fallbackText fills the title slot, never blank.
-    expect(wrapper.find(".chatom-link-card__title").text()).toBe("🔗 cannot link");
+    expect(wrapper.find(".chatom-link-card__title").text()).toBe(
+      "🔗 cannot link",
+    );
   });
 
   it("omits an unsafe imageUrl but still renders the safe card", () => {
@@ -132,7 +133,10 @@ describe("LinkCardRenderer (chatom.link-card)", () => {
 
   it("does NOT use v-html — a script-looking title stays literal text", () => {
     const doc = extensionDoc(
-      linkCardAttrs({ url: "https://example.com", title: "<script>x</script>" }),
+      linkCardAttrs({
+        url: "https://example.com",
+        title: "<script>x</script>",
+      }),
     );
     const wrapper = mount(ChatomContent, { props: { doc } });
     expect(wrapper.find("script").exists()).toBe(false);
@@ -146,6 +150,9 @@ describe("nodes[] resolved state — override by instanceId", () => {
   it("resolveExtensionData merges resolved data OVER the node snapshot", () => {
     const nodes: MessageExtension[] = [
       {
+        status: "ok",
+        reason: null,
+
         type: "chatom.link-card",
         version: 1,
         instanceId: "card-1",
@@ -155,7 +162,11 @@ describe("nodes[] resolved state — override by instanceId", () => {
     ];
     const merged = resolveExtensionData(
       "card-1",
-      { url: "https://snapshot.example/old", title: "Snap", description: "Keep me" },
+      {
+        url: "https://snapshot.example/old",
+        title: "Snap",
+        description: "Keep me",
+      },
       nodes,
     );
     // Resolved keys win; snapshot-only keys are kept.
@@ -165,7 +176,10 @@ describe("nodes[] resolved state — override by instanceId", () => {
   });
 
   it("resolveExtensionData returns the snapshot when no entry matches", () => {
-    const snapshot = { url: "https://snapshot.example", title: "Only snapshot" };
+    const snapshot = {
+      url: "https://snapshot.example",
+      title: "Only snapshot",
+    };
     expect(resolveExtensionData("card-1", snapshot, [])).toEqual(snapshot);
     expect(resolveExtensionData("card-1", snapshot, null)).toEqual(snapshot);
     expect(resolveExtensionData(undefined, snapshot, [])).toEqual(snapshot);
@@ -174,10 +188,16 @@ describe("nodes[] resolved state — override by instanceId", () => {
   it("the walker hands an extension renderer the RESOLVED data (overrides snapshot)", () => {
     // Snapshot says one title; the resolved nodes[] entry overrides it.
     const doc = extensionDoc(
-      linkCardAttrs({ url: "https://snapshot.example", title: "Snapshot title" }),
+      linkCardAttrs({
+        url: "https://snapshot.example",
+        title: "Snapshot title",
+      }),
     );
     const nodes: MessageExtension[] = [
       {
+        status: "ok",
+        reason: null,
+
         type: "chatom.link-card",
         version: 1,
         instanceId: "card-1",
@@ -189,16 +209,24 @@ describe("nodes[] resolved state — override by instanceId", () => {
     expect(wrapper.find("a.chatom-link-card").attributes("href")).toBe(
       "https://resolved.example",
     );
-    expect(wrapper.find(".chatom-link-card__title").text()).toBe("Resolved title");
+    expect(wrapper.find(".chatom-link-card__title").text()).toBe(
+      "Resolved title",
+    );
   });
 
   it("falls back to the node snapshot when no resolved entry exists", () => {
     const doc = extensionDoc(
-      linkCardAttrs({ url: "https://snapshot.example", title: "Snapshot title" }),
+      linkCardAttrs({
+        url: "https://snapshot.example",
+        title: "Snapshot title",
+      }),
     );
     // nodes[] present but for a DIFFERENT instance.
     const nodes: MessageExtension[] = [
       {
+        status: "ok",
+        reason: null,
+
         type: "chatom.link-card",
         version: 1,
         instanceId: "other",
@@ -210,7 +238,9 @@ describe("nodes[] resolved state — override by instanceId", () => {
     expect(wrapper.find("a.chatom-link-card").attributes("href")).toBe(
       "https://snapshot.example",
     );
-    expect(wrapper.find(".chatom-link-card__title").text()).toBe("Snapshot title");
+    expect(wrapper.find(".chatom-link-card__title").text()).toBe(
+      "Snapshot title",
+    );
   });
 });
 
@@ -230,6 +260,9 @@ describe("useExtensionState — resolved lookup by instanceId", () => {
     const Probe = probe("card-1");
     const nodes: MessageExtension[] = [
       {
+        status: "ok",
+        reason: null,
+
         type: "chatom.link-card",
         version: 1,
         instanceId: "card-1",
@@ -245,7 +278,9 @@ describe("useExtensionState — resolved lookup by instanceId", () => {
         provideExtensions({ "chatom.link-card": Probe });
         return () =>
           h(ChatomContent, {
-            doc: extensionDoc(linkCardAttrs({ url: "https://snapshot.example" })),
+            doc: extensionDoc(
+              linkCardAttrs({ url: "https://snapshot.example" }),
+            ),
             nodes: props.nodes as never,
           });
       },
@@ -265,7 +300,9 @@ describe("useExtensionState — resolved lookup by instanceId", () => {
         provideExtensions({ "chatom.link-card": Probe });
         return () =>
           h(ChatomContent, {
-            doc: extensionDoc(linkCardAttrs({ url: "https://snapshot.example" })),
+            doc: extensionDoc(
+              linkCardAttrs({ url: "https://snapshot.example" }),
+            ),
             nodes: [],
           });
       },
@@ -288,6 +325,9 @@ describe("default registration + fallback + overrides", () => {
 
   it("an UNREGISTERED slug still falls through to ExtensionFallbackNode (fallbackText)", () => {
     const doc = extensionDoc({
+      status: "ok",
+      reason: null,
+
       ext: "chatom.poll",
       instanceId: "poll-1",
       version: 1,
@@ -309,7 +349,8 @@ describe("default registration + fallback + overrides", () => {
           h(
             "div",
             { class: "my-card" },
-            (props.node as { attrs: { data: { title: string } } }).attrs.data.title,
+            (props.node as { attrs: { data: { title: string } } }).attrs.data
+              .title,
           );
       },
     });

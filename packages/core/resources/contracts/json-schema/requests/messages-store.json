@@ -5,10 +5,13 @@
   "required": [],
   "properties": {
     "content": {
-      "type": [
-        "object",
-        "array",
-        "null"
+      "anyOf": [
+        {
+          "$ref": "urn:chatom:schema:core:json-schema/message-document"
+        },
+        {
+          "type": "null"
+        }
       ]
     },
     "body": {
@@ -58,7 +61,14 @@
       "type": [
         "object",
         "array"
-      ]
+      ],
+      "additionalProperties": true
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:chatom:schema:core:json-schema/message-attachment-input"
+      }
     }
   }
 }

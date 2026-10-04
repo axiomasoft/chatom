@@ -35,10 +35,7 @@ import { computed, ref } from "vue";
 import type { ChatomExtensionNode } from "@axiomasoft/chatom";
 import { useExtensionState, useExtensionAction } from "@axiomasoft/chatom/vue";
 
-interface PollOption {
-  id: string;
-  label: string;
-}
+import type { PollOption } from "../generated/index.js";
 
 const props = defineProps<{
   /** The extension node (carries `ext`, `instanceId`, `data` config snapshot, `fallbackText`). */

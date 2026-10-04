@@ -15,7 +15,8 @@
         "object",
         "array",
         "null"
-      ]
+      ],
+      "additionalProperties": true
     },
     "body": {
       "type": [
@@ -54,7 +55,8 @@
       ],
       "properties": {
         "content": {
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true
         }
       }
     },

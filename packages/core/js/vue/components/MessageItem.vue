@@ -84,7 +84,7 @@ const ActionsComponent = computed<Component>(() =>
 const status = computed(() => props.message._local?.status);
 const isDeleted = computed(() => props.message.type === "deleted");
 
-const displayName = computed(() => props.authorName ?? props.message.sender_id);
+const displayName = computed(() => props.authorName ?? props.message.sender.id);
 
 /** `HH:MM` from an ISO timestamp; empty when unparseable/absent. */
 const time = computed(() => {
@@ -106,7 +106,7 @@ const time = computed(() => {
 const { edit } = useMessageActions(
   () => props.message.channel_id,
   () => props.message.id,
-  () => props.message.sender_id,
+  () => props.message.sender.id,
 );
 
 const editing = ref(false);
@@ -178,10 +178,15 @@ watch(
     :data-message-id="message.id"
   >
     <div class="chatom-message__avatar-slot">
-      <slot v-if="!grouped" name="avatar" :message="message" :name="displayName">
+      <slot
+        v-if="!grouped"
+        name="avatar"
+        :message="message"
+        :name="displayName"
+      >
         <component
           :is="AvatarComponent"
-          :id="message.sender_id"
+          :id="message.sender.id"
           :name="displayName"
           :src="authorAvatar ?? null"
           size="sm"
@@ -269,14 +274,18 @@ watch(
           >
             {{ time }}
           </time>
-          <span v-if="message.edited_at && !isDeleted" class="chatom-message__edited">
+          <span
+            v-if="message.edited_at && !isDeleted"
+            class="chatom-message__edited"
+          >
             edited
           </span>
           <span
             v-if="status === 'pending'"
             class="chatom-message__indicator"
             aria-label="Sending"
-          >…</span>
+            >…</span
+          >
           <button
             v-else-if="status === 'failed'"
             type="button"

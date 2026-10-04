@@ -5,11 +5,15 @@
   "type": "object",
   "required": [
     "channel_id",
-    "member",
     "role",
     "unread_count",
     "notifications",
-    "joined_at"
+    "joined_at",
+    "left_at",
+    "muted_until",
+    "last_read_at",
+    "last_read_message_id",
+    "member"
   ],
   "properties": {
     "channel_id": {

@@ -31,7 +31,10 @@ import {
   useComponents,
   type ComponentOverrides,
 } from "./registry.js";
-import { MessageItem as DefaultMessageItem, type MessageItemProps } from "./MessageItem.js";
+import {
+  MessageItem as DefaultMessageItem,
+  type MessageItemProps,
+} from "./MessageItem.js";
 
 /** The data a `renderMessage` override receives. */
 export interface MessageRowRenderProps {
@@ -137,9 +140,9 @@ export function MessageList({
       }
       prevDay = day;
 
-      const own = me !== undefined && message.sender_id === me;
-      const grouped = message.sender_id === prevSender;
-      prevSender = message.sender_id;
+      const own = me !== undefined && message.sender.id === me;
+      const grouped = message.sender.id === prevSender;
+      prevSender = message.sender.id;
 
       out.push({ kind: "message", message, own, grouped });
     }
@@ -160,10 +163,18 @@ export function MessageList({
   const retry = (localId: string): void => onRetry?.(localId);
 
   return (
-    <div ref={scroller} className="chatom-message-list" data-testid="message-list">
+    <div
+      ref={scroller}
+      className="chatom-message-list"
+      data-testid="message-list"
+    >
       {hasMore && (
         <div className="chatom-message-list__load-more">
-          <button type="button" disabled={loading} onClick={() => void loadMore()}>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => void loadMore()}
+          >
             Load older messages
           </button>
         </div>
@@ -193,8 +204,8 @@ export function MessageList({
             message={row.message}
             own={row.own}
             grouped={row.grouped}
-            authorName={nameFor?.(row.message.sender_id)}
-            authorAvatar={avatarFor?.(row.message.sender_id) ?? null}
+            authorName={nameFor?.(row.message.sender.id)}
+            authorAvatar={avatarFor?.(row.message.sender.id) ?? null}
             resolveMention={resolveMention}
             onRetry={retry}
             onMentionClick={onMentionClick}

@@ -1,0 +1,8 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Contracts\AsyncApiContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit projects each compiled family onto its Echo audience and eligibl[39m[90m…[39m [90m0.20s[39m  
+
+  [90mTests:[39m    [32;1m1 passed[39;22m[90m (118 assertions)[39m
+  [90mDuration:[39m [39m0.27s[39m
+  [90mRandom Order Seed:[39m [39m1791126995[39m
+

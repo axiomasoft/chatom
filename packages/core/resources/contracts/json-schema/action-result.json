@@ -11,7 +11,8 @@
         "object",
         "array",
         "null"
-      ]
+      ],
+      "additionalProperties": true
     }
   }
 }

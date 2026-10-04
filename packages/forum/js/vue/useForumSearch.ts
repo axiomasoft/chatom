@@ -47,7 +47,7 @@ export function createForumSearch(client: ForumClient): UseForumSearch {
     try {
       const page = await client.search(options);
       results.value = page.data;
-      cursor.value = page.meta.next_cursor;
+      cursor.value = page.meta.next_cursor ?? null;
       hasMore.value = page.meta.next_cursor !== null;
     } catch (err: unknown) {
       error.value = err;
@@ -68,7 +68,7 @@ export function createForumSearch(client: ForumClient): UseForumSearch {
         cursor: cursor.value,
       });
       results.value = [...results.value, ...page.data];
-      cursor.value = page.meta.next_cursor;
+      cursor.value = page.meta.next_cursor ?? null;
       hasMore.value = page.meta.next_cursor !== null;
       return page.data.length > 0;
     } catch (err: unknown) {

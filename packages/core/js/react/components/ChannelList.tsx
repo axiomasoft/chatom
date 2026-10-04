@@ -65,7 +65,7 @@ export function ChannelList({
     if (me === undefined) {
       return 0;
     }
-    return state.members[channelId]?.[me]?.unread_count ?? 0;
+    return state.members[channelId]?.[`user:${me}`]?.unread_count ?? 0;
   }
 
   const isEmpty = channels.length === 0;
@@ -80,7 +80,9 @@ export function ChannelList({
   if (error && isEmpty) {
     return (
       <div className="chatom-channel-list">
-        <div className="chatom-channel-list__error">Failed to load channels.</div>
+        <div className="chatom-channel-list__error">
+          Failed to load channels.
+        </div>
       </div>
     );
   }
@@ -137,7 +139,10 @@ export function ChannelList({
                     </span>
                   </span>
                   {unread > 0 && (
-                    <span className="chatom-badge" aria-label={`${unread} unread`}>
+                    <span
+                      className="chatom-badge"
+                      aria-label={`${unread} unread`}
+                    >
                       {unread}
                     </span>
                   )}

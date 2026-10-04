@@ -10,10 +10,44 @@ describe("poll React factory", () => {
     const plugin = poll();
     expect(plugin.nodes).toEqual([{ slug: "chatom.poll", version: 1 }]);
     expect(plugin.renderers?.["chatom.poll"]).toBe(PollRenderer);
-    const chat = new ChatomChat({ client: new ChatomClient({ baseUrl: "https://test.invalid" }), transport: new FakeTransport() });
-    const view = render(<ChatomProvider chat={chat} plugins={[plugin]}><ChatomContent document={{ schemaVersion: 1, type: "doc", content: [{ type: "extension", attrs: { ext: "chatom.poll", instanceId: "node-1", version: 1, data: { question: "Lunch?", options: [{ id: "a", label: "Soup" }], url: "https://test.invalid/image" }, fallbackText: "preview" } }] }} /></ChatomProvider>);
-    expect(view.container.querySelector(".chatom-extension--fallback")).toBeNull();
-    expect(view.container.textContent || view.container.querySelector("img")).toBeTruthy();
+    const chat = new ChatomChat({
+      client: new ChatomClient({ baseUrl: "https://test.invalid" }),
+      transport: new FakeTransport(),
+    });
+    const view = render(
+      <ChatomProvider chat={chat} plugins={[plugin]}>
+        <ChatomContent
+          document={{
+            schemaVersion: 1,
+            type: "doc",
+            content: [
+              {
+                type: "extension",
+                attrs: {
+                  status: "ok",
+                  reason: null,
+                  ext: "chatom.poll",
+                  instanceId: "node-1",
+                  version: 1,
+                  data: {
+                    question: "Lunch?",
+                    options: [{ id: "a", label: "Soup" }],
+                    url: "https://test.invalid/image",
+                  },
+                  fallbackText: "preview",
+                },
+              },
+            ],
+          }}
+        />
+      </ChatomProvider>,
+    );
+    expect(
+      view.container.querySelector(".chatom-extension--fallback"),
+    ).toBeNull();
+    expect(
+      view.container.textContent || view.container.querySelector("img"),
+    ).toBeTruthy();
     chat.disconnect();
   });
 });

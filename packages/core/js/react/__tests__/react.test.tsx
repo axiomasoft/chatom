@@ -1,7 +1,19 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import type { ReactNode } from "react";
-import { channelName, type ChatomChat, type FetchLike } from "@axiomasoft/chatom";
+import {
+  channelName,
+  type ChatomChat,
+  type FetchLike,
+} from "@axiomasoft/chatom";
 import {
   channelPage,
   channelRecord,
@@ -64,7 +76,7 @@ describe("MessageList", () => {
       transport.emit(channelName("c"), "message.created", {
         id: "m2",
         channel_id: "c",
-        sender_id: "99",
+        sender: { type: "user", id: "99" },
         type: "regular",
         body: "live-arrival",
         resource_revision: 1,
@@ -86,19 +98,19 @@ describe("MessageList", () => {
         json: recovery([
           serverMessage({
             id: "m3",
-            sender_id: "99",
+            sender: { type: "user", id: "99" },
             body: "from them",
             created_at: "2026-07-01T09:00:00.000Z",
           }),
           serverMessage({
             id: "m2",
-            sender_id: "42",
+            sender: { type: "user", id: "42" },
             body: "mine two",
             created_at: "2026-06-30T10:01:00.000Z",
           }),
           serverMessage({
             id: "m1",
-            sender_id: "42",
+            sender: { type: "user", id: "42" },
             body: "mine one",
             created_at: "2026-06-30T10:00:00.000Z",
           }),
@@ -157,12 +169,19 @@ describe("MessageInput", () => {
       await postGate;
       return new Response(
         JSON.stringify(
-          serverMessage({ id: "server-1", client_message_id: "cmid-1", body: "hello" }),
+          serverMessage({
+            id: "server-1",
+            client_message_id: "cmid-1",
+            body: "hello",
+          }),
         ),
         { status: 201, headers: { "Content-Type": "application/json" } },
       );
     };
-    const { chat } = makeChat(fetch, { userId: "42", generateId: () => "cmid-1" });
+    const { chat } = makeChat(fetch, {
+      userId: "42",
+      generateId: () => "cmid-1",
+    });
 
     const { container } = render(
       <>
@@ -250,10 +269,9 @@ describe("useSignal (useSyncExternalStore)", () => {
     ]);
     const { chat } = makeChat(fetch);
 
-    const { result } = renderHook(
-      () => useSignal(chat.channels.signal()),
-      { wrapper: wrap(chat) },
-    );
+    const { result } = renderHook(() => useSignal(chat.channels.signal()), {
+      wrapper: wrap(chat),
+    });
     expect(result.current).toHaveLength(0);
 
     // Push a second channel straight into the store (no fetch); the hook must

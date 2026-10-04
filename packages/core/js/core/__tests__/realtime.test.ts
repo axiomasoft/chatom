@@ -17,7 +17,7 @@ describe("realtime → store (each event maps to a mutation)", () => {
     transport.emit(channelName("c"), "message.created", {
       id: "m1",
       channel_id: "c",
-      sender_id: "7",
+      sender: { type: "user", id: "7" },
       type: "regular",
       body: "hi",
     });
@@ -29,7 +29,7 @@ describe("realtime → store (each event maps to a mutation)", () => {
     transport.emit(channelName("c"), "message.created", {
       id: "m1",
       channel_id: "c",
-      sender_id: "7",
+      sender: { type: "user", id: "7" },
       type: "regular",
       body: "hi",
     });
@@ -47,13 +47,17 @@ describe("realtime → store (each event maps to a mutation)", () => {
   it("a thin message.updated envelope keeps the existing body", () => {
     const { store, transport } = setup();
     transport.emit(channelName("c"), "message.created", {
-      id: "m1", channel_id: "c", sender_id: "7", type: "regular", body: "full",
+      id: "m1",
+      channel_id: "c",
+      sender: { type: "user", id: "7" },
+      type: "regular",
+      body: "full",
     });
     transport.emit(channelName("c"), "message.updated", {
-      event: "message.updated",
-      event_id: "message.updated:m1:2",
+      type: "chatom.message.updated",
+      id: "message.updated:m1:2",
       version: 1,
-      resource_revision: 2,
+      chatomrevision: 2,
       data: { id: "m1", channel_id: "c", type: "regular" },
     });
 
@@ -64,10 +68,16 @@ describe("realtime → store (each event maps to a mutation)", () => {
   it("message.deleted removes a message", () => {
     const { store, transport } = setup();
     transport.emit(channelName("c"), "message.created", {
-      id: "m1", channel_id: "c", sender_id: "7", type: "regular", body: "hi",
+      id: "m1",
+      channel_id: "c",
+      sender: { type: "user", id: "7" },
+      type: "regular",
+      body: "hi",
     });
     transport.emit(channelName("c"), "message.deleted", {
-      id: "m1", channel_id: "c", scope: "everyone",
+      id: "m1",
+      channel_id: "c",
+      scope: "everyone",
     });
     expect(store.messages("c")).toHaveLength(0);
   });
@@ -75,14 +85,24 @@ describe("realtime → store (each event maps to a mutation)", () => {
   it("reaction.added / reaction.removed adjust the summary", () => {
     const { store, transport } = setup();
     transport.emit(channelName("c"), "message.created", {
-      id: "m1", channel_id: "c", sender_id: "7", type: "regular", body: "hi",
+      id: "m1",
+      channel_id: "c",
+      sender: { type: "user", id: "7" },
+      type: "regular",
+      body: "hi",
     });
     transport.emit(channelName("c"), "reaction.added", {
-      message_id: "m1", channel_id: "c", emoji: "👍", user_id: "9",
+      message_id: "m1",
+      channel_id: "c",
+      emoji: "👍",
+      reactor: { type: "user", id: "9" },
     });
     expect(store.messages("c")[0]?.reaction_summary).toEqual({ "👍": 1 });
     transport.emit(channelName("c"), "reaction.removed", {
-      message_id: "m1", channel_id: "c", emoji: "👍", user_id: "9",
+      message_id: "m1",
+      channel_id: "c",
+      emoji: "👍",
+      reactor: { type: "user", id: "9" },
     });
     expect(store.messages("c")[0]?.reaction_summary).toBeNull();
   });
@@ -90,7 +110,11 @@ describe("realtime → store (each event maps to a mutation)", () => {
   it("extension.updated updates the message's nodes[] by instanceId", () => {
     const { store, transport } = setup();
     transport.emit(channelName("c"), "message.created", {
-      id: "m1", channel_id: "c", sender_id: "7", type: "regular", body: "hi",
+      id: "m1",
+      channel_id: "c",
+      sender: { type: "user", id: "7" },
+      type: "regular",
+      body: "hi",
     });
     transport.emit(channelName("c"), "extension.updated", {
       message_id: "m1",
@@ -99,7 +123,7 @@ describe("realtime → store (each event maps to a mutation)", () => {
       type: "test.counter",
       version: 2,
       data: { count: 4 },
-      actor_id: "u-anna",
+      actor: { type: "user", id: "u-anna" },
       idempotency_key: "idmp-anna",
     });
     const ext = store
@@ -112,38 +136,63 @@ describe("realtime → store (each event maps to a mutation)", () => {
   it("member.added / member.removed update the roster", () => {
     const { store, transport } = setup();
     transport.emit(channelName("c"), "member.added", {
-      channel_id: "c", user_id: "9", role: "moderator",
+      channel_id: "c",
+      member: { type: "user", id: "9" },
+      role: "moderator",
     });
-    expect(store.members("c").find((m) => m.user_id === "9")?.role).toBe("moderator");
-    transport.emit(channelName("c"), "member.removed", { channel_id: "c", user_id: "9" });
+    expect(store.members("c").find((m) => m.member.id === "9")?.role).toBe(
+      "moderator",
+    );
+    transport.emit(channelName("c"), "member.removed", {
+      channel_id: "c",
+      member: { type: "user", id: "9" },
+    });
     expect(store.members("c")).toHaveLength(0);
   });
 
   it("message.read advances the reader cursor", () => {
     const { store, transport } = setup();
     transport.emit(channelName("c"), "member.added", {
-      channel_id: "c", user_id: "9", role: "member",
+      channel_id: "c",
+      member: { type: "user", id: "9" },
+      role: "member",
     });
     transport.emit(channelName("c"), "message.read", {
-      channel_id: "c", reader_id: "9", last_read_message_id: "m5",
+      channel_id: "c",
+      reader: { type: "user", id: "9" },
+      last_read_message_id: "m5",
     });
-    expect(store.members("c").find((m) => m.user_id === "9")?.last_read_message_id).toBe("m5");
+    expect(
+      store.members("c").find((m) => m.member.id === "9")?.last_read_message_id,
+    ).toBe("m5");
   });
 
   it("typing.started / typing.stopped toggle ephemeral typing", () => {
     const { store, transport } = setup();
-    transport.emit(channelName("c"), "typing.started", { channel_id: "c", user_id: "9" });
-    expect(store.typing("c")).toEqual(["9"]);
-    transport.emit(channelName("c"), "typing.stopped", { channel_id: "c", user_id: "9" });
+    transport.emit(channelName("c"), "typing.started", {
+      channel_id: "c",
+      actor: { type: "user", id: "9" },
+      ttl_seconds: 3,
+    });
+    expect(store.typing("c")).toEqual(["user:9"]);
+    transport.emit(channelName("c"), "typing.stopped", {
+      channel_id: "c",
+      actor: { type: "user", id: "9" },
+    });
     expect(store.typing("c")).toEqual([]);
   });
 
   it("keeps HTTP fields when a late thin message.created arrives", () => {
     const store = new ChatomStore();
     store.upsertMessage({
+      content: null,
+      nodes: [],
+      position: 0,
+      viewer_state: null,
+
       id: "m1",
       channel_id: "c",
-      sender_id: "7",
+      sender: { type: "user", id: "7" },
       type: "regular",
       status: "sent",
       revision: 4,
@@ -161,19 +210,19 @@ describe("realtime → store (each event maps to a mutation)", () => {
       extra: null,
     });
     applyEvent(store, "c", "message.created", {
-      event: "message.created",
-      event_id: "message.created:m1",
+      type: "chatom.message.created",
+      id: "message.created:m1",
       version: 1,
       occurred_at: "2026-09-24T10:00:02Z",
       space: "default",
-      actor_id: "7",
+      actor: { type: "user", id: "7" },
       origin: "human",
-      resource_revision: 2,
-      channel_position: 1,
+      chatomrevision: 2,
+      chatomposition: 1,
       data: {
         id: "m1",
         channel_id: "c",
-        sender_id: "7",
+        sender: { type: "user", id: "7" },
         type: "regular",
         body: "full",
       },
@@ -184,14 +233,20 @@ describe("realtime → store (each event maps to a mutation)", () => {
     expect(message?.silent).toBe(true);
     expect(message?.revision).toBe(4);
     applyEvent(store, "c", "message.created", {
-      event: "message.created",
-      event_id: "message.created:m1",
+      type: "chatom.message.created",
+      id: "message.created:m1",
       version: 1,
       occurred_at: "2026-09-24T10:00:03Z",
       space: "default",
-      actor_id: "7",
+      actor: { type: "user", id: "7" },
       origin: "human",
-      data: { id: "m1", channel_id: "c", sender_id: "7", type: "regular", body: "again" },
+      data: {
+        id: "m1",
+        channel_id: "c",
+        sender: { type: "user", id: "7" },
+        type: "regular",
+        body: "again",
+      },
     });
     expect(store.messages("c")[0]?.body).toBe("full");
   });
@@ -199,9 +254,15 @@ describe("realtime → store (each event maps to a mutation)", () => {
   it("marks a channel-position gap and refuses a stale update after delete", () => {
     const store = new ChatomStore();
     store.upsertMessage({
+      content: null,
+      nodes: [],
+      position: 0,
+      revision: 1,
+      viewer_state: null,
+
       id: "m1",
       channel_id: "c",
-      sender_id: "7",
+      sender: { type: "user", id: "7" },
       type: "regular",
       status: "sent",
       body: "x",
@@ -214,49 +275,71 @@ describe("realtime → store (each event maps to a mutation)", () => {
       extra_data: null,
       edited_at: null,
       created_at: "2026-09-24T10:00:00Z",
-      updated_at: null,
+      updated_at: "2026-01-01T00:00:00Z",
       extra: null,
     });
     applyEvent(store, "c", "message.created", {
-      event: "message.created",
-      event_id: "message.created:m0",
+      type: "chatom.message.created",
+      id: "message.created:m0",
       version: 1,
       occurred_at: "2026-09-24T10:00:03Z",
       space: "default",
-      actor_id: "7",
+      actor: { type: "user", id: "7" },
       origin: "human",
-      channel_position: 1,
-      data: { id: "m0", channel_id: "c", sender_id: "7", type: "regular", body: "older" },
+      chatomposition: 1,
+      data: {
+        id: "m0",
+        channel_id: "c",
+        sender: { type: "user", id: "7" },
+        type: "regular",
+        body: "older",
+      },
     });
     applyEvent(store, "c", "message.deleted", {
-      event: "message.deleted",
-      event_id: "message.deleted:m1",
+      type: "chatom.message.deleted",
+      id: "message.deleted:m1",
       version: 1,
       occurred_at: "2026-09-24T10:00:04Z",
       space: "default",
-      actor_id: null,
+
       origin: "human",
-      channel_position: 4,
+      chatomposition: 4,
       data: { id: "m1", channel_id: "c", scope: "everyone" },
     });
-    expect(store.messages("c").some((message) => message.id === "m1")).toBe(false);
+    expect(store.messages("c").some((message) => message.id === "m1")).toBe(
+      false,
+    );
     expect(store.recovery("c")).toBe("gap");
     applyEvent(store, "c", "message.updated", {
-      event: "message.updated",
-      event_id: "message.updated:m1:5",
+      type: "chatom.message.updated",
+      id: "message.updated:m1:5",
       version: 1,
       occurred_at: "2026-09-24T10:00:05Z",
       space: "default",
-      actor_id: null,
+
       origin: "human",
-      data: { id: "m1", channel_id: "c", type: "regular", body: "back", edited_at: null },
+      data: {
+        id: "m1",
+        channel_id: "c",
+        type: "regular",
+        body: "back",
+        edited_at: null,
+      },
     });
-    expect(store.messages("c").some((message) => message.id === "m1")).toBe(false);
+    expect(store.messages("c").some((message) => message.id === "m1")).toBe(
+      false,
+    );
   });
 
   it("dedups repeated message.created events", () => {
     const { store, transport } = setup();
-    const payload = { id: "m1", channel_id: "c", sender_id: "7", type: "regular", body: "hi" };
+    const payload = {
+      id: "m1",
+      channel_id: "c",
+      sender: { type: "user", id: "7" },
+      type: "regular",
+      body: "hi",
+    };
     transport.emit(channelName("c"), "message.created", payload);
     transport.emit(channelName("c"), "message.created", payload);
     expect(store.messages("c")).toHaveLength(1);
@@ -265,8 +348,12 @@ describe("realtime → store (each event maps to a mutation)", () => {
   it("ignores malformed/unknown events without throwing", () => {
     const store = new ChatomStore();
     expect(() => applyEvent(store, "c", "message.created", null)).not.toThrow();
-    expect(() => applyEvent(store, "c", "message.created", { id: 1 })).not.toThrow();
-    expect(() => applyEvent(store, "c", "totally.unknown", { x: 1 })).not.toThrow();
+    expect(() =>
+      applyEvent(store, "c", "message.created", { id: 1 }),
+    ).not.toThrow();
+    expect(() =>
+      applyEvent(store, "c", "totally.unknown", { x: 1 }),
+    ).not.toThrow();
     expect(store.messages("c")).toHaveLength(0);
   });
 
@@ -274,7 +361,11 @@ describe("realtime → store (each event maps to a mutation)", () => {
     const { store, transport, unsub } = setup();
     unsub();
     transport.emit(channelName("c"), "message.created", {
-      id: "m1", channel_id: "c", sender_id: "7", type: "regular", body: "hi",
+      id: "m1",
+      channel_id: "c",
+      sender: { type: "user", id: "7" },
+      type: "regular",
+      body: "hi",
     });
     expect(store.messages("c")).toHaveLength(0);
   });

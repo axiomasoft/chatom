@@ -111,10 +111,10 @@ watch(newestId, (messageId, previous) => {
     return;
   }
   const message = messages.value?.[messageId];
-  if (!message || message.sender_id === chat.effectiveUserId) {
+  if (!message || message.sender.id === chat.effectiveUserId) {
     return;
   }
-  const who = props.nameFor?.(message.sender_id) ?? message.sender_id;
+  const who = props.nameFor?.(message.sender.id) ?? message.sender.id;
   liveMessage.value = `New message from ${who}`;
 });
 
@@ -154,7 +154,17 @@ function onKeydown(event: KeyboardEvent): void {
         aria-label="Back to conversations"
         @click="emit('back')"
       >
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <path d="M15 18l-6-6 6-6" />
         </svg>
       </button>
@@ -167,7 +177,17 @@ function onKeydown(event: KeyboardEvent): void {
         aria-label="Close chat"
         @click="emit('close')"
       >
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <path d="M6 6l12 12M18 6 6 18" />
         </svg>
       </button>

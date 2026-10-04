@@ -1,6 +1,6 @@
 {
     "name": "axiomasoft/chatom-monorepo",
-    "description": "Development monorepo for chatom — embeddable, transport-agnostic Laravel chat domain core (spaces, channels, members, messages).",
+    "description": "Development monorepo for chatom \u2014 embeddable, transport-agnostic Laravel chat domain core (spaces, channels, members, messages).",
     "license": "MIT",
     "type": "project",
     "authors": [
@@ -134,7 +134,10 @@
         "test:data-model-doc": "@php scripts/generate-data-model-doc.php --check",
         "generate:node-manifest": "php scripts/generate-node-manifest.php",
         "contracts:build": "@php scripts/build-contracts.php",
-        "test:contracts": "@php scripts/build-contracts.php --check",
+        "test:contracts": [
+            "@php scripts/build-contracts.php --check",
+            "node scripts/validate-asyncapi.mjs docs/reference/contracts/asyncapi.json"
+        ],
         "generate:error-codes": "@php scripts/generate-error-codes.php",
         "test:error-codes": "@php scripts/generate-error-codes.php --check"
     },

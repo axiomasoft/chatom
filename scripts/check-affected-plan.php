@@ -23,7 +23,7 @@ foreach ($paths as $path) {
     }
     $clients = $clients || preg_match('#^packages/[^/]+/(js/|package\.json$)#', $path) === 1
         || str_starts_with($path, 'apps/playground/')
-        || in_array($path, ['package.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml', 'scripts/check-clients.sh', 'scripts/finalize-js-types.mjs'], true);
+        || in_array($path, ['package.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml', 'scripts/check-clients.sh', 'scripts/finalize-js-types.mjs', 'scripts/generate-wire-types.mjs', 'scripts/validate-asyncapi.mjs'], true);
     $docs = $docs || str_starts_with($path, 'docs/');
 }
 do {

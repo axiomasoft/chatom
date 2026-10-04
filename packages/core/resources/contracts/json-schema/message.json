@@ -6,16 +6,26 @@
   "required": [
     "id",
     "channel_id",
-    "sender",
     "type",
     "status",
+    "content",
+    "nodes",
     "body",
     "silent",
+    "reply_to_id",
+    "parent_id",
     "reply_count",
+    "reaction_summary",
+    "client_message_id",
     "position",
     "revision",
+    "extra_data",
+    "edited_at",
     "created_at",
-    "updated_at"
+    "updated_at",
+    "viewer_state",
+    "extra",
+    "sender"
   ],
   "properties": {
     "id": {
@@ -40,16 +50,26 @@
       "type": "string"
     },
     "content": {
-      "type": [
-        "object",
-        "null"
+      "anyOf": [
+        {
+          "$ref": "urn:chatom:schema:core:json-schema/message-document"
+        },
+        {
+          "type": "null"
+        }
       ]
     },
     "attachments": {
-      "type": "array"
+      "type": "array",
+      "items": {
+        "$ref": "urn:chatom:schema:core:json-schema/attachment"
+      }
     },
     "nodes": {
-      "type": "array"
+      "type": "array",
+      "items": {
+        "$ref": "urn:chatom:schema:core:json-schema/extension"
+      }
     },
     "body": {
       "type": [
@@ -76,7 +96,19 @@
       "type": "integer",
       "minimum": 0
     },
-    "reaction_summary": true,
+    "reaction_summary": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "client_message_id": {
       "type": [
         "string",
@@ -90,7 +122,20 @@
       "type": "integer",
       "minimum": 1
     },
-    "extra_data": true,
+    "extra_data": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": true
+        },
+        {
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "edited_at": {
       "type": [
         "string",
@@ -107,13 +152,15 @@
       "type": [
         "object",
         "null"
-      ]
+      ],
+      "additionalProperties": true
     },
     "extra": {
       "type": [
         "object",
         "null"
-      ]
+      ],
+      "additionalProperties": true
     },
     "sender": {
       "$ref": "urn:chatom:schema:core:json-schema/actor-ref"

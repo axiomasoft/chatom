@@ -88,17 +88,20 @@ export type {
   CursorPageMeta,
   // error contract
   ChatomErrorCode,
-  ChatomErrorBody,
-  ChatomValidationErrorBody,
+  Problem,
+  ErrorCode,
+  ActorRef,
+  WireFields,
+  Envelope,
+  ChatomEvent,
+  UnknownChatomEvent,
 } from "./types.js";
 
 /**
  * Convenience factory for {@link ChatomClient}. Equivalent to
  * `new ChatomClient(options)`.
  */
-export function createChatomClient(
-  options: ChatomClientOptions,
-): ChatomClient {
+export function createChatomClient(options: ChatomClientOptions): ChatomClient {
   return new ChatomClient(options);
 }
 
@@ -169,4 +172,11 @@ export {
   type ChannelsFacade,
 } from "./chat.js";
 
-export { RendererRegistry, ChatomRegistryError, type ChatomPlugin, type ChatomNodeDefinition } from "./plugins.js";
+export {
+  RendererRegistry,
+  ChatomRegistryError,
+  type ChatomPlugin,
+  type ChatomNodeDefinition,
+} from "./plugins.js";
+
+export { KNOWN_EVENT_TYPES } from "../generated/events.js";

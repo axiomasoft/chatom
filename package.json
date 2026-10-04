@@ -10,6 +10,11 @@
     "build": "pnpm -r --filter './packages/*' build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "lint:packages": "pnpm -r --filter './packages/*' lint:package"
+    "lint:packages": "pnpm -r --filter './packages/*' lint:package",
+    "generate:wire": "node scripts/generate-wire-types.mjs"
+  },
+  "devDependencies": {
+    "@asyncapi/parser": "^3.6.3",
+    "json-schema-to-typescript": "^16.0.0"
   }
 }

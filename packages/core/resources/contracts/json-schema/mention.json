@@ -17,7 +17,9 @@
       "type": "string",
       "minLength": 1
     },
-    "message": true,
+    "message": {
+      "$ref": "urn:chatom:schema:core:json-schema/message"
+    },
     "created_at": {
       "type": "string"
     }

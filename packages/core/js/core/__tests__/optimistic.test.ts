@@ -14,8 +14,14 @@ const BASE = "https://app.test/api/v1/chatom";
 
 function serverMessage(over: Partial<Message> & Pick<Message, "id">): Message {
   return {
+    content: null,
+    nodes: [],
+    position: 0,
+    revision: 1,
+    viewer_state: null,
+
     channel_id: "c",
-    sender_id: "42",
+    sender: { type: "user", id: "42" },
     type: "regular",
     status: "sent",
     body: "hi",
@@ -28,7 +34,7 @@ function serverMessage(over: Partial<Message> & Pick<Message, "id">): Message {
     extra_data: null,
     edited_at: null,
     created_at: "2026-06-30T10:00:00.000Z",
-    updated_at: null,
+    updated_at: "2026-01-01T00:00:00Z",
     extra: null,
     ...over,
   };
@@ -37,15 +43,24 @@ function serverMessage(over: Partial<Message> & Pick<Message, "id">): Message {
 describe("sendOptimistic", () => {
   it("inserts a pending placeholder then reconciles on the 201", async () => {
     const fake = makeFetch([
-      { status: 201, json: serverMessage({ id: "server-1", client_message_id: "cmid-x" }) },
+      {
+        status: 201,
+        json: serverMessage({ id: "server-1", client_message_id: "cmid-x" }),
+      },
     ]);
     const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
     const store = new ChatomStore();
 
-    const handle = sendOptimistic(client, store, "c", { body: "hi" }, {
-      senderId: "42",
-      generateId: () => "cmid-x",
-    });
+    const handle = sendOptimistic(
+      client,
+      store,
+      "c",
+      { body: "hi" },
+      {
+        senderId: "42",
+        generateId: () => "cmid-x",
+      },
+    );
 
     // pending placeholder visible immediately
     expect(store.messages("c")).toHaveLength(1);
@@ -59,23 +74,38 @@ describe("sendOptimistic", () => {
     expect(list[0]?.id).toBe("server-1");
     expect(list[0]?._local).toBeUndefined();
     // client_message_id was threaded into the request body
-    expect(fake.last().body).toEqual({ body: "hi", client_message_id: "cmid-x" });
+    expect(fake.last().body).toEqual({
+      body: "hi",
+      client_message_id: "cmid-x",
+    });
   });
 
   it("dedups when the broadcast arrives before the 201 (same client_message_id)", async () => {
     const fake = makeFetch([
-      { status: 201, json: serverMessage({ id: "server-2", client_message_id: "cmid-y" }) },
+      {
+        status: 201,
+        json: serverMessage({ id: "server-2", client_message_id: "cmid-y" }),
+      },
     ]);
     const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
     const store = new ChatomStore();
 
-    const handle = sendOptimistic(client, store, "c", { body: "race" }, {
-      senderId: "42",
-      generateId: () => "cmid-y",
-    });
+    const handle = sendOptimistic(
+      client,
+      store,
+      "c",
+      { body: "race" },
+      {
+        senderId: "42",
+        generateId: () => "cmid-y",
+      },
+    );
 
     // Broadcast races ahead of the HTTP response and reconciles first.
-    store.reconcileMessage("c", serverMessage({ id: "server-2", client_message_id: "cmid-y" }));
+    store.reconcileMessage(
+      "c",
+      serverMessage({ id: "server-2", client_message_id: "cmid-y" }),
+    );
     expect(store.messages("c")).toHaveLength(1);
     expect(store.messages("c")[0]?.id).toBe("server-2");
 
@@ -87,15 +117,32 @@ describe("sendOptimistic", () => {
 
   it("marks the placeholder failed on a send error", async () => {
     const fake = makeFetch([
-      { status: 422, json: { message: "invalid", errors: { body: ["required"] } } },
+      {
+        status: 422,
+        json: {
+          type: "urn:chatom:problem:validation_failed",
+          title: "Unprocessable Content",
+          status: 422,
+          code: "validation_failed",
+          detail: "invalid",
+          instance: "/chatom",
+          errors: [{ pointer: "#/body", detail: "required" }],
+        },
+      },
     ]);
     const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
     const store = new ChatomStore();
 
-    const handle = sendOptimistic(client, store, "c", { body: "" }, {
-      senderId: "42",
-      generateId: () => "cmid-z",
-    });
+    const handle = sendOptimistic(
+      client,
+      store,
+      "c",
+      { body: "" },
+      {
+        senderId: "42",
+        generateId: () => "cmid-z",
+      },
+    );
 
     await expect(handle.result).rejects.toBeTruthy();
     expect(store.messages("c")[0]?._local?.status).toBe("failed");
@@ -164,7 +211,9 @@ describe("reconcileChannelAfterReconnect", () => {
   it("reloads the freshest page and merges missed messages without dups", async () => {
     const store = new ChatomStore();
     // Already have one message from before the disconnect.
-    store.upsertMessage(serverMessage({ id: "m1", created_at: "2026-06-30T10:00:00.000Z" }));
+    store.upsertMessage(
+      serverMessage({ id: "m1", created_at: "2026-06-30T10:00:00.000Z" }),
+    );
 
     const fake = makeFetch([
       {
@@ -175,7 +224,12 @@ describe("reconcileChannelAfterReconnect", () => {
             serverMessage({ id: "m1", created_at: "2026-06-30T10:00:00.000Z" }),
           ],
           links: { first: null, last: null, prev: null, next: null },
-          meta: { path: "", per_page: 50, next_cursor: null, prev_cursor: null },
+          meta: {
+            path: "",
+            per_page: 50,
+            next_cursor: null,
+            prev_cursor: null,
+          },
         },
       },
     ]);

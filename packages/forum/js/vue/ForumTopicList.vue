@@ -61,7 +61,9 @@ function unreadCount(topic: ForumTopic): number {
  * gets it, otherwise the slug is the readable fallback.
  */
 function titleOf(topic: ForumTopic): string {
-  const seoTitle = topic.seo_meta?.title;
+  const seoTitle = !Array.isArray(topic.seo_meta)
+    ? topic.seo_meta?.title
+    : undefined;
   return typeof seoTitle === "string" && seoTitle.length > 0
     ? seoTitle
     : topic.slug;
@@ -77,7 +79,11 @@ const hasTopics = computed(() => topics.value.length > 0);
 
 <template>
   <section class="chatom-forum-list" data-testid="forum-topic-list">
-    <div class="chatom-forum-list__tabs" role="tablist" aria-label="Sort topics">
+    <div
+      class="chatom-forum-list__tabs"
+      role="tablist"
+      aria-label="Sort topics"
+    >
       <button
         v-for="option in SORTS"
         :key="option.value"
@@ -169,7 +175,10 @@ const hasTopics = computed(() => topics.value.length > 0);
           </span>
 
           <span class="chatom-forum-list__meta">
-            <span class="chatom-forum-list__stat" data-testid="forum-reply-count">
+            <span
+              class="chatom-forum-list__stat"
+              data-testid="forum-reply-count"
+            >
               {{ topic.view_count }} views
             </span>
             <span
@@ -180,7 +189,8 @@ const hasTopics = computed(() => topics.value.length > 0);
                 v-for="t in topic.tags"
                 :key="t.id"
                 class="chatom-forum-list__tag"
-              >{{ t.title }}</span>
+                >{{ t.title }}</span
+              >
             </span>
           </span>
         </button>

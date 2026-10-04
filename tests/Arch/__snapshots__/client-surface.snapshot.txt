@@ -13,13 +13,14 @@ type // request payloads
   CreateChannelInput from ./types.js
 type // resources
   Channel from ./types.js
+type ActorRef from ./types.js
 type AddMemberInput from ./types.js
 type Attachment from ./types.js
 type AttachmentType from ./types.js
 type ChannelMember from ./types.js
 type ChatomClientOptions from ./client.js
 type ChatomEmojiNode from ./types.js
-type ChatomErrorBody from ./types.js
+type ChatomEvent from ./types.js
 type ChatomExtensionNode from ./types.js
 type ChatomInlineNode from ./types.js
 type ChatomLinkNode from ./types.js
@@ -29,12 +30,13 @@ type ChatomParagraphNode from ./types.js
 type ChatomTextMark from ./types.js
 type ChatomTextNode from ./types.js
 type ChatomUnknownNode from ./types.js
-type ChatomValidationErrorBody from ./types.js
 type CursorPageLinks from ./types.js
 type CursorPageMeta from ./types.js
 type DeleteMessageOptions from ./client.js
 type DeleteScope from ./types.js
 type EditMessageInput from ./types.js
+type Envelope from ./types.js
+type ErrorCode from ./types.js
 type ExtensionActionInput from ./types.js
 type ExtensionActionResult from ./types.js
 type ListChannelsOptions from ./client.js
@@ -50,16 +52,19 @@ type MessageType from ./types.js
 type OnlineState from ./types.js
 type PageOptions from ./client.js
 type Pin from ./types.js
+type Problem from ./types.js
 type Reaction from ./types.js
 type ReactionInput from ./types.js
 type RecoverySnapshot from ./types.js
 type SearchOptions from ./client.js
 type SendMessageInput from ./types.js
 type SpaceOptions from ./client.js
+type UnknownChatomEvent from ./types.js
 type UnreadState from ./types.js
 type UpdateChannelInput from ./types.js
 type UploadAttachmentOptions from ./client.js
 type UserId from ./types.js
+type WireFields from ./types.js
 value AuthHeaders from ./http.js
 value BackoffOptions from ./optimistic.js
 value BackoffScheduler from ./optimistic.js
@@ -89,6 +94,7 @@ value HttpClient from ./http.js
 value HttpClientOptions from ./http.js
 value HttpMethod from ./http.js
 value IdempotencyKeyFactory from ./extensionActions.js
+value KNOWN_EVENT_TYPES from ../generated/events.js
 value LaravelEchoTransport from ./transport.js
 value LaravelEchoTransportOptions from ./transport.js
 value NormalizedState from ./store.js

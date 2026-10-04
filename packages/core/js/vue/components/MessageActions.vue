@@ -47,7 +47,7 @@ const messageId = computed(() => props.message.id);
 const { isOwn, remove, pin, unpin } = useMessageActions(
   channelId,
   messageId,
-  () => props.message.sender_id,
+  () => props.message.sender.id,
 );
 const { toggle } = useReactions(channelId, messageId);
 
@@ -89,7 +89,11 @@ async function pinClick(): Promise<void> {
 </script>
 
 <template>
-  <div class="chatom-message-actions" role="toolbar" aria-label="Message actions">
+  <div
+    class="chatom-message-actions"
+    role="toolbar"
+    aria-label="Message actions"
+  >
     <div class="chatom-message-actions__react">
       <button
         type="button"

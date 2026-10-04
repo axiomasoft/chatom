@@ -41,8 +41,7 @@ const isAccepted = computed(() => props.post.extra?.is_accepted === true);
 
 /** Whether the post carries a structured document to walk (else plain body). */
 const hasDocument = computed(
-  () =>
-    props.post.content != null && Array.isArray(props.post.content.content),
+  () => props.post.content != null && Array.isArray(props.post.content.content),
 );
 </script>
 
@@ -62,8 +61,13 @@ const hasDocument = computed(
         :disabled="votePending"
         :data-testid="`forum-vote-up-${post.id}`"
         @click="emit('vote', post, 1)"
-      >▲</button>
-      <span class="chatom-forum-post__score" :data-testid="`forum-score-${post.id}`">
+      >
+        ▲
+      </button>
+      <span
+        class="chatom-forum-post__score"
+        :data-testid="`forum-score-${post.id}`"
+      >
         {{ score }}
       </span>
       <button
@@ -75,13 +79,15 @@ const hasDocument = computed(
         :disabled="votePending"
         :data-testid="`forum-vote-down-${post.id}`"
         @click="emit('vote', post, -1)"
-      >▼</button>
+      >
+        ▼
+      </button>
     </div>
 
     <div class="chatom-forum-post__main">
       <header class="chatom-forum-post__header">
-        <Avatar :id="post.sender_id" size="sm" />
-        <span class="chatom-forum-post__author">{{ post.sender_id }}</span>
+        <Avatar :id="post.sender.id" size="sm" />
+        <span class="chatom-forum-post__author">{{ post.sender.id }}</span>
         <span
           v-if="isAccepted"
           class="chatom-forum-post__accepted-badge"

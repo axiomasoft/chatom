@@ -43,7 +43,8 @@ const props = withDefaults(
     /** Which Shell frames the window. */
     variant?: "popup" | "drawer" | "page" | undefined;
     /** Launcher/popup corner (popup + launcher share it). */
-    corner?: "bottom-right" | "bottom-left" | "top-right" | "top-left" | undefined;
+    corner?:
+      "bottom-right" | "bottom-left" | "top-right" | "top-left" | undefined;
     /** Drawer edge (drawer variant only). */
     side?: "right" | "left" | undefined;
     /** Window heading / dialog accessible name. */
@@ -90,8 +91,8 @@ const inherited = inject(chatomKey, null);
 const chat = props.chat ?? inherited;
 if (chat === null) {
   throw new Error(
-    "[@axiomasoft/chatom/vue] <ChatomWidget> needs a chat. Pass :chat=\"chat\" or wrap it in " +
-      "<ChatProvider :chat=\"chat\"> / install ChatomPlugin.",
+    '[@axiomasoft/chatom/vue] <ChatomWidget> needs a chat. Pass :chat="chat" or wrap it in ' +
+      '<ChatProvider :chat="chat"> / install ChatomPlugin.',
   );
 }
 provide(chatomKey, chat);
@@ -110,7 +111,7 @@ const totalUnread = computed(() => {
   }
   let total = 0;
   for (const channelId of Object.keys(members.value)) {
-    total += members.value[channelId]?.[me]?.unread_count ?? 0;
+    total += members.value[channelId]?.[`user:${me}`]?.unread_count ?? 0;
   }
   return total;
 });
@@ -166,11 +167,7 @@ const isPage = computed(() => props.variant === "page");
   <div class="chatom chatom-widget">
     <!-- The shared window, framed by the selected Shell. The window is identical
          across shells; only the wrapper differs (the Shell pattern). -->
-    <PopupShell
-      v-if="variant === 'popup'"
-      :open="open"
-      :corner="corner"
-    >
+    <PopupShell v-if="variant === 'popup'" :open="open" :corner="corner">
       <ChatWindow
         :dialog-id="dialogId"
         :open="open"

@@ -29,7 +29,8 @@
       ]
     },
     "data": {
-      "type": "object"
+      "type": "object",
+      "additionalProperties": true
     },
     "status": {
       "type": "string",

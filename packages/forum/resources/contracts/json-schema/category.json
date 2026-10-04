@@ -38,7 +38,8 @@
     "config": {
       "anyOf": [
         {
-          "type": "object"
+          "type": "object",
+          "additionalProperties": true
         },
         {
           "type": "array",

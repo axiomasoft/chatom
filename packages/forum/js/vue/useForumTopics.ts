@@ -95,7 +95,7 @@ export function createForumTopics(
     try {
       const page = await client.listTopics(query(undefined));
       topics.value = page.data;
-      cursor.value = page.meta.next_cursor;
+      cursor.value = page.meta.next_cursor ?? null;
       hasMore.value = page.meta.next_cursor !== null;
     } catch (err: unknown) {
       error.value = err;
@@ -113,7 +113,7 @@ export function createForumTopics(
     try {
       const page = await client.listTopics(query(cursor.value));
       topics.value = [...topics.value, ...page.data];
-      cursor.value = page.meta.next_cursor;
+      cursor.value = page.meta.next_cursor ?? null;
       hasMore.value = page.meta.next_cursor !== null;
       return page.data.length > 0;
     } catch (err: unknown) {

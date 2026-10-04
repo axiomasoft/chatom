@@ -27,9 +27,22 @@ import ChatomWidget from "../widget/ChatomWidget.vue";
 /** A channel-list response + one empty message page (per opened channel). */
 function widgetFetch() {
   return makeFetch([
-    { json: channelPage([channelRecord("a", "Alpha"), channelRecord("b", "Beta")]) },
-    { json: recovery([serverMessage({ id: "m1", channel_id: "a", body: "hi from alpha" })]) },
-    { json: recovery([serverMessage({ id: "m2", channel_id: "b", body: "hi from beta" })]) },
+    {
+      json: channelPage([
+        channelRecord("a", "Alpha"),
+        channelRecord("b", "Beta"),
+      ]),
+    },
+    {
+      json: recovery([
+        serverMessage({ id: "m1", channel_id: "a", body: "hi from alpha" }),
+      ]),
+    },
+    {
+      json: recovery([
+        serverMessage({ id: "m2", channel_id: "b", body: "hi from beta" }),
+      ]),
+    },
   ]);
 }
 
@@ -43,7 +56,7 @@ function seedUnread(
   chat.store.upsertMembers(channelId, [
     {
       channel_id: channelId,
-      user_id: me,
+      member: { type: "user", id: me },
       role: "member",
       unread_count: unread,
       notifications: true,
@@ -155,7 +168,9 @@ describe("ChatomWidget — channel navigation", () => {
 
     // In LIST mode there is no back button and no channel view.
     expect(wrapper.find(".chatom-channel-view").exists()).toBe(false);
-    expect(wrapper.find('[aria-label="Back to conversations"]').exists()).toBe(false);
+    expect(wrapper.find('[aria-label="Back to conversations"]').exists()).toBe(
+      false,
+    );
 
     // Open the first channel.
     await wrapper.find(".chatom-channel-list__button").trigger("click");
@@ -181,11 +196,15 @@ describe("ChatomWidget — Escape closes and restores focus to the launcher", ()
     const { chat } = makeChat(fetch, { userId: "u-me" });
 
     // Attach to the document so focus is observable.
-    const wrapper = mount(ChatomWidget, { props: { chat }, attachTo: document.body });
+    const wrapper = mount(ChatomWidget, {
+      props: { chat },
+      attachTo: document.body,
+    });
     await flush();
     await nextTick();
 
-    const launcher = wrapper.find(".chatom-launcher").element as HTMLButtonElement;
+    const launcher = wrapper.find(".chatom-launcher")
+      .element as HTMLButtonElement;
     await wrapper.find(".chatom-launcher").trigger("click");
     await flush();
     await nextTick();
@@ -237,9 +256,7 @@ describe("ChatWindow — focus trap keeps Tab inside the dialog", () => {
     const root = dialog.element as HTMLElement;
 
     // Collect the dialog's tabbable controls (close button, channel buttons, …).
-    const focusables = Array.from(
-      root.querySelectorAll<HTMLElement>("button"),
-    );
+    const focusables = Array.from(root.querySelectorAll<HTMLElement>("button"));
     expect(focusables.length).toBeGreaterThan(0);
 
     // Focus the last one, then Tab forward → the trap wraps to the first.
@@ -257,7 +274,11 @@ describe("ChatWindow — focus trap keeps Tab inside the dialog", () => {
     // Shift+Tab off the first wraps back to the last.
     first.focus();
     document.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true }),
+      new KeyboardEvent("keydown", {
+        key: "Tab",
+        shiftKey: true,
+        bubbles: true,
+      }),
     );
     await nextTick();
     expect(document.activeElement).toBe(last);
@@ -269,7 +290,16 @@ describe("ChatWindow — focus trap keeps Tab inside the dialog", () => {
 describe("ChatWindow — polite live region announces incoming messages", () => {
   it("a peer's new message updates the aria-live region; own sends do not", async () => {
     const { fetch } = makeFetch([
-      { json: recovery([serverMessage({ id: "m1", channel_id: "a", sender_id: "u-me", body: "hi" })]) },
+      {
+        json: recovery([
+          serverMessage({
+            id: "m1",
+            channel_id: "a",
+            sender: { type: "user", id: "u-me" },
+            body: "hi",
+          }),
+        ]),
+      },
     ]);
     const { chat, transport } = makeChat(fetch, { userId: "u-me" });
 
@@ -300,11 +330,11 @@ describe("ChatWindow — polite live region announces incoming messages", () => 
     transport.emit(channelName("a"), "message.created", {
       id: "m2",
       channel_id: "a",
-      sender_id: "u-anna",
+      sender: { type: "user", id: "u-anna" },
       type: "regular",
       body: "ping",
-      resource_revision: 1,
-      channel_position: 2,
+      chatomrevision: 1,
+      chatomposition: 2,
     });
     await nextTick();
     expect(live.text()).toContain("Anna");

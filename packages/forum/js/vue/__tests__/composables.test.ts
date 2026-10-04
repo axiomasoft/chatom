@@ -91,9 +91,7 @@ describe("useForumTopic", () => {
       { json: topicView(t, [post({ id: "m-2" })], null) },
     ]);
     const forum = makeForum(fetch);
-    const { value: view, stop } = inScope(() =>
-      createForumTopic(forum, "q"),
-    );
+    const { value: view, stop } = inScope(() => createForumTopic(forum, "q"));
     await flush();
 
     expect(view.topic.value?.slug).toBe("q");
@@ -132,7 +130,10 @@ describe("useForumVote (optimistic)", () => {
     const t = topic({ slug: "q" });
     const target = post({
       id: "m-1",
-      extra: { vote: { score: 5, up_count: 5, down_count: 0 }, is_accepted: false },
+      extra: {
+        vote: { score: 5, up_count: 5, down_count: 0 },
+        is_accepted: false,
+      },
       viewer_state: null,
     });
     const { fetch } = makeFetch([
@@ -164,7 +165,10 @@ describe("useForumVote (optimistic)", () => {
     const t = topic({ slug: "q" });
     const target = post({
       id: "m-1",
-      extra: { vote: { score: 1, up_count: 1, down_count: 0 }, is_accepted: false },
+      extra: {
+        vote: { score: 1, up_count: 1, down_count: 0 },
+        is_accepted: false,
+      },
       viewer_state: { vote: { myVote: 1 } },
     });
     const { fetch, calls } = makeFetch([
@@ -193,12 +197,25 @@ describe("useForumVote (optimistic)", () => {
     const t = topic({ slug: "q" });
     const target = post({
       id: "m-1",
-      extra: { vote: { score: 2, up_count: 2, down_count: 0 }, is_accepted: false },
+      extra: {
+        vote: { score: 2, up_count: 2, down_count: 0 },
+        is_accepted: false,
+      },
       viewer_state: null,
     });
     const { fetch } = makeFetch([
       { json: topicView(t, [target]) },
-      { status: 500, json: { error: "boom", message: "server error" } },
+      {
+        status: 500,
+        json: {
+          type: "urn:chatom:problem:boom",
+          code: "boom",
+          title: "Failure",
+          status: 400,
+          detail: "server error",
+          instance: "/chatom",
+        },
+      },
     ]);
     const forum = makeForum(fetch);
     const { value: view, stop } = inScope(() => createForumTopic(forum, "q"));

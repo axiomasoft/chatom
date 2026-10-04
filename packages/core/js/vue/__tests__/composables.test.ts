@@ -99,11 +99,11 @@ describe("useMessages", () => {
     transport.emit(channelName("c"), "message.created", {
       id: "m2",
       channel_id: "c",
-      sender_id: "99",
+      sender: { type: "user", id: "99" },
       type: "regular",
       body: "yo",
-      resource_revision: 1,
-      channel_position: 2,
+      chatomrevision: 1,
+      chatomposition: 2,
     });
     await nextTick();
     expect(wrapper.text()).toBe("m2,m1");
@@ -111,11 +111,21 @@ describe("useMessages", () => {
 
   it("loadMore stitches the next page via the cursor", async () => {
     const { fetch, calls } = makeFetch([
-      { json: recovery([serverMessage({ id: "m3", created_at: "2026-06-30T10:03:00.000Z" })], "CURSOR2") },
-      { json: page([
-          serverMessage({ id: "m2", created_at: "2026-06-30T10:02:00.000Z" }),
-          serverMessage({ id: "m1", created_at: "2026-06-30T10:01:00.000Z" }),
-        ], null) },
+      {
+        json: recovery(
+          [serverMessage({ id: "m3", created_at: "2026-06-30T10:03:00.000Z" })],
+          "CURSOR2",
+        ),
+      },
+      {
+        json: page(
+          [
+            serverMessage({ id: "m2", created_at: "2026-06-30T10:02:00.000Z" }),
+            serverMessage({ id: "m1", created_at: "2026-06-30T10:01:00.000Z" }),
+          ],
+          null,
+        ),
+      },
     ]);
     const { chat } = makeChat(fetch, { userId: "42" });
 

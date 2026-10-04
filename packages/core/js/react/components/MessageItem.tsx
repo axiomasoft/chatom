@@ -78,7 +78,7 @@ export function MessageItem({
 
   const status = message._local?.status;
   const isDeleted = message.type === "deleted";
-  const displayName = authorName ?? message.sender_id;
+  const displayName = authorName ?? message.sender.id;
   const time = useMemo(() => timeOf(message.created_at), [message.created_at]);
 
   const className =
@@ -90,11 +90,15 @@ export function MessageItem({
     (isDeleted ? " chatom-message--deleted" : "");
 
   return (
-    <div className={className} data-testid="message" data-message-id={message.id}>
+    <div
+      className={className}
+      data-testid="message"
+      data-message-id={message.id}
+    >
       <div className="chatom-message__avatar-slot">
         {!grouped && (
           <AvatarComponent
-            id={message.sender_id}
+            id={message.sender.id}
             name={displayName}
             src={authorAvatar ?? null}
             size="sm"
@@ -109,9 +113,20 @@ export function MessageItem({
 
         <div className="chatom-message__bubble">
           {!isDeleted && message.content ? (
-            <ChatomContent document={message.content} nodes={message.nodes} attachments={message.attachments} channelId={message.channel_id} messageId={message.id} onMentionClick={onMentionClick} />
+            <ChatomContent
+              document={message.content}
+              nodes={message.nodes}
+              attachments={message.attachments}
+              channelId={message.channel_id}
+              messageId={message.id}
+              onMentionClick={onMentionClick}
+            />
           ) : (
-            <BodyComponent message={message} resolveMention={resolveMention} onMentionClick={onMentionClick} />
+            <BodyComponent
+              message={message}
+              resolveMention={resolveMention}
+              onMentionClick={onMentionClick}
+            />
           )}
         </div>
 

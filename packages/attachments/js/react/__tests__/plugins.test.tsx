@@ -10,10 +10,44 @@ describe("attachments React factory", () => {
     const plugin = attachments();
     expect(plugin.nodes).toEqual([{ slug: "chatom.image", version: 1 }]);
     expect(plugin.renderers?.["chatom.image"]).toBe(ImageRenderer);
-    const chat = new ChatomChat({ client: new ChatomClient({ baseUrl: "https://test.invalid" }), transport: new FakeTransport() });
-    const view = render(<ChatomProvider chat={chat} plugins={[plugin]}><ChatomContent document={{ schemaVersion: 1, type: "doc", content: [{ type: "extension", attrs: { ext: "chatom.image", instanceId: "node-1", version: 1, data: { question: "Lunch?", options: [{ id: "a", label: "Soup" }], url: "https://test.invalid/image" }, fallbackText: "preview" } }] }} /></ChatomProvider>);
-    expect(view.container.querySelector(".chatom-extension--fallback")).toBeNull();
-    expect(view.container.textContent || view.container.querySelector("img")).toBeTruthy();
+    const chat = new ChatomChat({
+      client: new ChatomClient({ baseUrl: "https://test.invalid" }),
+      transport: new FakeTransport(),
+    });
+    const view = render(
+      <ChatomProvider chat={chat} plugins={[plugin]}>
+        <ChatomContent
+          document={{
+            schemaVersion: 1,
+            type: "doc",
+            content: [
+              {
+                type: "extension",
+                attrs: {
+                  status: "ok",
+                  reason: null,
+                  ext: "chatom.image",
+                  instanceId: "node-1",
+                  version: 1,
+                  data: {
+                    question: "Lunch?",
+                    options: [{ id: "a", label: "Soup" }],
+                    url: "https://test.invalid/image",
+                  },
+                  fallbackText: "preview",
+                },
+              },
+            ],
+          }}
+        />
+      </ChatomProvider>,
+    );
+    expect(
+      view.container.querySelector(".chatom-extension--fallback"),
+    ).toBeNull();
+    expect(
+      view.container.textContent || view.container.querySelector("img"),
+    ).toBeTruthy();
     chat.disconnect();
   });
 });

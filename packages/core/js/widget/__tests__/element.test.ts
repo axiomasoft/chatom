@@ -142,6 +142,9 @@ describe("programmatic mount + build", () => {
           JSON.stringify({
             data: [
               {
+                locked_at: null,
+                title: null,
+
                 id: "c1",
                 type: "direct",
                 name: "Demo",
@@ -152,11 +155,16 @@ describe("programmatic mount + build", () => {
                 last_message_at: null,
                 archived_at: null,
                 created_at: "2026-06-30T00:00:00.000Z",
-                updated_at: null,
+                updated_at: "2026-01-01T00:00:00Z",
               },
             ],
             links: { first: null, last: null, prev: null, next: null },
-            meta: { path: "", per_page: 50, next_cursor: null, prev_cursor: null },
+            meta: {
+              path: "",
+              per_page: 50,
+              next_cursor: null,
+              prev_cursor: null,
+            },
           }),
           { status: 200, headers: { "Content-Type": "application/json" } },
         );

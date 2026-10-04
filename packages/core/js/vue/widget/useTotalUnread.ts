@@ -27,7 +27,7 @@ export function useTotalUnread(): ComputedRef<number> {
     }
     let total = 0;
     for (const channelId of Object.keys(members.value)) {
-      total += members.value[channelId]?.[me]?.unread_count ?? 0;
+      total += members.value[channelId]?.[`user:${me}`]?.unread_count ?? 0;
     }
     return total;
   });

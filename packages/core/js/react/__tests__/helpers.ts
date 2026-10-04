@@ -56,8 +56,13 @@ export function serverMessage(
   over: Partial<Message> & Pick<Message, "id">,
 ): Message {
   return {
+    content: null,
+    nodes: [],
+    position: 0,
+    viewer_state: null,
+
     channel_id: "c",
-    sender_id: "42",
+    sender: { type: "user", id: "42" },
     type: "regular",
     status: "sent",
     revision: 1,
@@ -71,7 +76,7 @@ export function serverMessage(
     extra_data: null,
     edited_at: null,
     created_at: "2026-06-30T10:00:00.000Z",
-    updated_at: null,
+    updated_at: "2026-01-01T00:00:00Z",
     extra: null,
     ...over,
   };
@@ -82,7 +87,12 @@ export function page(data: Message[], nextCursor: string | null = null) {
   return {
     data,
     links: { first: null, last: null, prev: null, next: nextCursor },
-    meta: { path: "", per_page: 50, next_cursor: nextCursor, prev_cursor: null },
+    meta: {
+      path: "",
+      per_page: 50,
+      next_cursor: nextCursor,
+      prev_cursor: null,
+    },
   };
 }
 
@@ -98,17 +108,31 @@ export function recovery(
     schema: 1,
     checkpoint_verdict: "issued",
     checkpoint: `checkpoint-${channelId}`,
-    replacement: ["channel", "members", "messages", "reactions", "pins", "nodes", "viewer"],
+    replacement: [
+      "channel",
+      "members",
+      "messages",
+      "reactions",
+      "pins",
+      "nodes",
+      "viewer",
+    ],
     history_continuation: nextCursor,
     history_cursor: nextCursor,
     viewer: { last_read_position: null },
-    channel: { ...channelRecord(channelId), revision: 1 } as RecoverySnapshot["channel"],
+    channel: {
+      ...channelRecord(channelId),
+      revision: 1,
+    } as RecoverySnapshot["channel"],
     members: [],
-    removed_member_ids: [],
+    removed_members: [],
     messages: messages.map((message, index) => ({
+      nodes: [],
+      viewer_state: null,
+
       id: message.id,
       channel_id: channelId,
-      sender_id: message.sender_id,
+      sender: message.sender,
       type: message.type,
       status: message.status,
       position: messages.length - index,
@@ -150,6 +174,9 @@ export function channelRecord(
   name: string | null = null,
 ): Record<string, unknown> {
   return {
+    locked_at: null,
+    title: null,
+
     id,
     type: "group",
     name,
@@ -159,8 +186,8 @@ export function channelRecord(
     extra_data: null,
     last_message_at: null,
     archived_at: null,
-    created_at: null,
-    updated_at: null,
+    created_at: "2026-01-01T00:00:00Z",
+    updated_at: "2026-01-01T00:00:00Z",
   };
 }
 
@@ -175,7 +202,9 @@ export function makeChat(
     client,
     transport,
     ...(options.userId !== undefined ? { userId: options.userId } : {}),
-    ...(options.generateId !== undefined ? { generateId: options.generateId } : {}),
+    ...(options.generateId !== undefined
+      ? { generateId: options.generateId }
+      : {}),
   });
   chat.connect();
   return { chat, transport };

@@ -13,6 +13,8 @@
  */
 
 import type {
+  ActorRef,
+  WireFields,
   Channel,
   ChannelId,
   ChannelMember,
@@ -37,7 +39,12 @@ export type OutgoingStatus = "pending" | "sent" | "failed";
  * `_local` envelope describing optimistic state. `_local` is absent for messages
  * that originated on the server.
  */
-export interface StoredMessage extends Message {
+export interface StoredMessage extends Omit<
+  WireFields<Message>,
+  "created_at" | "updated_at"
+> {
+  created_at: string | null;
+  updated_at: string | null;
   /** Optimistic/local bookkeeping. Absent once the row is purely server-truth. */
   _local?: {
     /** Local lifecycle: pending → sent (reconciled) | failed (retryable). */
@@ -213,7 +220,9 @@ export class ChatomStore {
   }
 
   /** A derived signal of a channel's messages (newest-first). */
-  selectMessages(channelId: ChannelId): ReadableSignal<readonly StoredMessage[]> {
+  selectMessages(
+    channelId: ChannelId,
+  ): ReadableSignal<readonly StoredMessage[]> {
     return derive(
       this.signal,
       (s) => {
@@ -366,7 +375,8 @@ export class ChatomStore {
    */
   mergeMessageNotice(
     channelId: ChannelId,
-    notice: Partial<Message> & Pick<Message, "id" | "channel_id" | "sender_id" | "type">,
+    notice: Partial<Message> &
+      Pick<Message, "id" | "channel_id" | "sender" | "type">,
   ): void {
     if (this.deletedMessages.has(this.messageKey(channelId, notice.id))) {
       return;
@@ -392,9 +402,15 @@ export class ChatomStore {
         return insertMessage(
           next,
           {
+            content: null,
+            nodes: [],
+            position: 0,
+            revision: 1,
+            viewer_state: null,
+
             id: notice.id,
             channel_id: notice.channel_id,
-            sender_id: notice.sender_id,
+            sender: notice.sender,
             type: notice.type,
             status: "sent",
             body: notice.body ?? null,
@@ -420,13 +436,17 @@ export class ChatomStore {
       if (notice.type !== undefined) {
         merged.type = notice.type;
       }
-      if (notice.sender_id !== undefined) {
-        merged.sender_id = notice.sender_id;
+      if (notice.sender !== undefined) {
+        merged.sender = notice.sender;
       }
       if (notice.client_message_id !== undefined) {
         merged.client_message_id = notice.client_message_id;
       }
-      if (notice.revision !== undefined && (existing.revision === undefined || notice.revision >= existing.revision)) {
+      if (
+        notice.revision !== undefined &&
+        (existing.revision === undefined ||
+          notice.revision >= existing.revision)
+      ) {
         merged.revision = notice.revision;
       }
       return insertMessage(next, merged, channelId);
@@ -452,7 +472,10 @@ export class ChatomStore {
   /**
    * A jump in channel position is a gap. The snapshot path must replace state.
    */
-  noteChannelPosition(channelId: ChannelId, position: number): "current" | "gap" {
+  noteChannelPosition(
+    channelId: ChannelId,
+    position: number,
+  ): "current" | "gap" {
     const last = this.lastChannelPosition.get(channelId);
     if (last !== undefined && position > last + 1) {
       this.recoveryByChannel.set(channelId, "gap");
@@ -493,7 +516,10 @@ export class ChatomStore {
   }
 
   /** Replace the complete bounded channel projection after an authorized snapshot. */
-  replaceRecoverySnapshot(channelId: ChannelId, snapshot: RecoverySnapshot): void {
+  replaceRecoverySnapshot(
+    channelId: ChannelId,
+    snapshot: RecoverySnapshot,
+  ): void {
     if (snapshot.disposition === "clear" || snapshot.channel === null) {
       this.removeChannel(channelId);
       this.lastChannelPosition.delete(channelId);
@@ -503,7 +529,13 @@ export class ChatomStore {
     if (snapshot.channel.id !== channelId) {
       throw new Error("Recovery snapshot channel mismatch.");
     }
-    const channel = snapshot.channel;
+    const channel: Channel = {
+      ...snapshot.channel,
+      title: null,
+      locked_at: null,
+      created_at: snapshot.channel.created_at ?? "",
+      updated_at: snapshot.channel.updated_at ?? "",
+    };
     const reactionCounts = new Map<string, Record<string, number>>();
     for (const reaction of snapshot.reactions) {
       const counts = reactionCounts.get(reaction.message_id) ?? {};
@@ -519,31 +551,64 @@ export class ChatomStore {
       }
       this.deletedMessages.delete(this.messageKey(channelId, row.id));
       byId[row.id] = {
-        id: row.id, channel_id: channelId, sender_id: row.sender_id,
-        type: row.type, status: row.status === "pending" || row.status === "hidden" ? "sent" : row.status, revision: row.revision,
-        body: row.body, content: row.content, silent: row.silent,
-        reply_to_id: row.reply_to_id, parent_id: row.parent_id, reply_count: row.reply_count,
+        nodes: [],
+        position: 0,
+        viewer_state: null,
+
+        id: row.id,
+        channel_id: channelId,
+        sender: row.sender,
+        type: row.type,
+        status:
+          row.status === "pending" || row.status === "hidden"
+            ? "sent"
+            : row.status,
+        revision: row.revision,
+        body: row.body,
+        content: row.content,
+        silent: row.silent,
+        reply_to_id: row.reply_to_id,
+        parent_id: row.parent_id,
+        reply_count: row.reply_count,
         reaction_summary: reactionCounts.get(row.id) ?? null,
-        client_message_id: row.client_message_id, extra_data: row.extra_data,
-        edited_at: row.edited_at, created_at: row.created_at,
-        updated_at: row.updated_at, extra: null,
+        client_message_id: row.client_message_id,
+        extra_data: row.extra_data,
+        edited_at: row.edited_at,
+        created_at: row.created_at,
+        updated_at: row.updated_at,
+        extra: null,
       };
       ids.push(row.id);
     }
     const members: Record<UserId, ChannelMember> = {};
     for (const member of snapshot.members) {
-      members[member.user_id] = member;
+      members[actorKey(member.member)] = member;
     }
     this.signal.update((state) => ({
       ...state,
       channels: { ...state.channels, [channelId]: channel },
-      channelIds: state.channelIds.includes(channelId) ? state.channelIds : [...state.channelIds, channelId],
+      channelIds: state.channelIds.includes(channelId)
+        ? state.channelIds
+        : [...state.channelIds, channelId],
       messages: { ...state.messages, [channelId]: byId },
       messageIds: { ...state.messageIds, [channelId]: ids },
       members: { ...state.members, [channelId]: members },
-      pins: { ...state.pins, [channelId]: snapshot.pins.map((pin) => pin.message_id) },
-      viewerReadPositions: { ...state.viewerReadPositions, [channelId]: snapshot.viewer.last_read_position },
-      cursors: { ...state.cursors, [channelId]: { nextCursor: snapshot.history_cursor, hasMore: snapshot.history_cursor !== null, loaded: true } },
+      pins: {
+        ...state.pins,
+        [channelId]: snapshot.pins.map((pin) => pin.message_id),
+      },
+      viewerReadPositions: {
+        ...state.viewerReadPositions,
+        [channelId]: snapshot.viewer.last_read_position,
+      },
+      cursors: {
+        ...state.cursors,
+        [channelId]: {
+          nextCursor: snapshot.history_cursor,
+          hasMore: snapshot.history_cursor !== null,
+          loaded: true,
+        },
+      },
     }));
     this.lastChannelPosition.set(channelId, snapshot.high_position);
     this.recoveryByChannel.set(channelId, "current");
@@ -563,7 +628,10 @@ export class ChatomStore {
       };
       return {
         ...s,
-        messages: { ...s.messages, [channelId]: { ...byId, [messageId]: updated } },
+        messages: {
+          ...s.messages,
+          [channelId]: { ...byId, [messageId]: updated },
+        },
       };
     });
   }
@@ -583,8 +651,13 @@ export class ChatomStore {
     if (this.deletedMessages.has(this.messageKey(patch.channel_id, patch.id))) {
       return;
     }
-    const previousRevision = this.signal.get().messages[patch.channel_id]?.[patch.id]?.revision;
-    if (previousRevision !== undefined && patch.revision !== undefined && patch.revision > previousRevision + 1) {
+    const previousRevision =
+      this.signal.get().messages[patch.channel_id]?.[patch.id]?.revision;
+    if (
+      previousRevision !== undefined &&
+      patch.revision !== undefined &&
+      patch.revision > previousRevision + 1
+    ) {
       this.recoveryByChannel.set(patch.channel_id, "gap");
     }
     this.signal.update((s) => {
@@ -604,7 +677,9 @@ export class ChatomStore {
         ...existing,
         type: patch.type,
         ...(patch.body !== undefined ? { body: patch.body } : {}),
-        ...(patch.edited_at !== undefined ? { edited_at: patch.edited_at } : {}),
+        ...(patch.edited_at !== undefined
+          ? { edited_at: patch.edited_at }
+          : {}),
         ...(patch.revision !== undefined ? { revision: patch.revision } : {}),
       };
       return {
@@ -618,11 +693,17 @@ export class ChatomStore {
   }
 
   /** Remove a message by id from a channel (idempotent). */
-  removeMessage(channelId: ChannelId, messageId: MessageId, revision?: number): void {
-    const previousRevision = this.signal.get().messages[channelId]?.[messageId]?.revision;
+  removeMessage(
+    channelId: ChannelId,
+    messageId: MessageId,
+    revision?: number,
+  ): void {
+    const previousRevision =
+      this.signal.get().messages[channelId]?.[messageId]?.revision;
     if (previousRevision !== undefined && revision !== undefined) {
       if (revision <= previousRevision) return;
-      if (revision > previousRevision + 1) this.recoveryByChannel.set(channelId, "gap");
+      if (revision > previousRevision + 1)
+        this.recoveryByChannel.set(channelId, "gap");
     }
     this.deletedMessages.add(this.messageKey(channelId, messageId));
     this.signal.update((s) => removeMessageFrom(s, channelId, messageId));
@@ -646,7 +727,11 @@ export class ChatomStore {
    * Apply a `reaction.added` broadcast by bumping the emoji count on the
    * message's `reaction_summary`. No-op if the message is unknown.
    */
-  applyReactionAdded(channelId: ChannelId, messageId: MessageId, emoji: string): void {
+  applyReactionAdded(
+    channelId: ChannelId,
+    messageId: MessageId,
+    emoji: string,
+  ): void {
     this.adjustReaction(channelId, messageId, emoji, +1);
   }
 
@@ -687,7 +772,10 @@ export class ChatomStore {
       };
       return {
         ...s,
-        messages: { ...s.messages, [channelId]: { ...byId, [messageId]: updated } },
+        messages: {
+          ...s.messages,
+          [channelId]: { ...byId, [messageId]: updated },
+        },
       };
     });
   }
@@ -734,6 +822,9 @@ export class ChatomStore {
       if (index === -1) {
         // Unknown instance → append a fresh entry (first state via broadcast).
         const created: MessageExtension = {
+          status: "ok",
+          reason: null,
+
           type: patch.type ?? "",
           version: patch.version,
           instanceId: patch.instanceId,
@@ -805,7 +896,7 @@ export class ChatomStore {
     this.signal.update((s) => {
       const byUser = { ...(s.members[channelId] ?? {}) };
       for (const member of members) {
-        byUser[member.user_id] = member;
+        byUser[actorKey(member.member)] = member;
       }
       return { ...s, members: { ...s.members, [channelId]: byUser } };
     });
@@ -816,11 +907,16 @@ export class ChatomStore {
    * `user_id`, `role`); we synthesize a minimal {@link ChannelMember} so the
    * roster updates live without a refetch.
    */
-  applyMemberAdded(channelId: ChannelId, userId: UserId, role: ChannelMember["role"]): void {
+  applyMemberAdded(
+    channelId: ChannelId,
+    userId: UserId | ActorRef,
+    role: ChannelMember["role"],
+  ): void {
     this.signal.update((s) => {
       const byUser = { ...(s.members[channelId] ?? {}) };
-      const existing = byUser[userId];
-      byUser[userId] = existing
+      const key = actorKey(userId);
+      const existing = byUser[key];
+      byUser[key] = existing
         ? { ...existing, role, left_at: null }
         : synthMember(channelId, userId, role);
       return { ...s, members: { ...s.members, [channelId]: byUser } };
@@ -828,13 +924,14 @@ export class ChatomStore {
   }
 
   /** Apply a `member.removed` broadcast (idempotent). */
-  applyMemberRemoved(channelId: ChannelId, userId: UserId): void {
+  applyMemberRemoved(channelId: ChannelId, userId: UserId | ActorRef): void {
     this.signal.update((s) => {
+      const key = actorKey(userId);
       const byUser = s.members[channelId];
-      if (!byUser || byUser[userId] === undefined) {
+      if (!byUser || byUser[key] === undefined) {
         return s;
       }
-      const { [userId]: _drop, ...rest } = byUser;
+      const { [key]: _drop, ...rest } = byUser;
       return { ...s, members: { ...s.members, [channelId]: rest } };
     });
   }
@@ -847,12 +944,12 @@ export class ChatomStore {
    */
   applyMessageRead(
     channelId: ChannelId,
-    readerId: UserId,
+    readerId: UserId | ActorRef,
     lastReadMessageId: MessageId | null,
   ): void {
     this.signal.update((s) => {
       const byUser = s.members[channelId];
-      const existing = byUser?.[readerId];
+      const existing = byUser?.[actorKey(readerId)];
       if (!existing) {
         return s;
       }
@@ -863,7 +960,10 @@ export class ChatomStore {
       };
       return {
         ...s,
-        members: { ...s.members, [channelId]: { ...byUser, [readerId]: updated } },
+        members: {
+          ...s.members,
+          [channelId]: { ...byUser, [actorKey(readerId)]: updated },
+        },
       };
     });
   }
@@ -877,7 +977,10 @@ export class ChatomStore {
       if (current.includes(userId)) {
         return s;
       }
-      return { ...s, typing: { ...s.typing, [channelId]: [...current, userId] } };
+      return {
+        ...s,
+        typing: { ...s.typing, [channelId]: [...current, userId] },
+      };
     });
   }
 
@@ -890,7 +993,10 @@ export class ChatomStore {
       }
       return {
         ...s,
-        typing: { ...s.typing, [channelId]: current.filter((id) => id !== userId) },
+        typing: {
+          ...s.typing,
+          [channelId]: current.filter((id) => id !== userId),
+        },
       };
     });
   }
@@ -914,17 +1020,17 @@ export class ChatomStore {
 // ---------------------------------------------------------------------------
 
 function toStored(message: Message): StoredMessage {
-  return message;
+  return { ...message };
 }
 
 function synthMember(
   channelId: ChannelId,
-  userId: UserId,
+  userId: UserId | ActorRef,
   role: ChannelMember["role"],
 ): ChannelMember {
   return {
     channel_id: channelId,
-    user_id: userId,
+    member: typeof userId === "string" ? { type: "user", id: userId } : userId,
     role,
     unread_count: 0,
     notifications: true,
@@ -1009,11 +1115,17 @@ function insertOrdered(
 function sortKey(message: StoredMessage): { ts: number; id: string } {
   const ts = message.created_at ? Date.parse(message.created_at) : Number.NaN;
   // Pending (no created_at) → +Infinity so it sorts newest (front).
-  return { ts: Number.isNaN(ts) ? Number.POSITIVE_INFINITY : ts, id: message.id };
+  return {
+    ts: Number.isNaN(ts) ? Number.POSITIVE_INFINITY : ts,
+    id: message.id,
+  };
 }
 
 /** Compare for newest-first: returns <0 when `a` is newer than `b`. */
-function compareDesc(a: { ts: number; id: string }, b: { ts: number; id: string }): number {
+function compareDesc(
+  a: { ts: number; id: string },
+  b: { ts: number; id: string },
+): number {
   if (a.ts !== b.ts) {
     return b.ts - a.ts;
   }
@@ -1031,7 +1143,9 @@ function removeMessageFrom(
     return state;
   }
   const { [messageId]: _drop, ...rest } = byId;
-  const ids = (state.messageIds[channelId] ?? []).filter((id) => id !== messageId);
+  const ids = (state.messageIds[channelId] ?? []).filter(
+    (id) => id !== messageId,
+  );
   return {
     ...state,
     messages: { ...state.messages, [channelId]: rest },
@@ -1080,4 +1194,10 @@ function shallowArrayEquals<T>(a: readonly T[], b: readonly T[]): boolean {
     }
   }
   return true;
+}
+
+export function actorKey(actor: ActorRef | string): string {
+  return typeof actor === "string"
+    ? `user:${actor}`
+    : `${actor.type}:${actor.id}`;
 }

@@ -20,6 +20,7 @@
  * degrades to the `fallbackText` (or a neutral marker) — never throws, never blank.
  * No `v-html`.
  */
+import type { ImageData } from "../generated/index.js";
 import { computed } from "vue";
 import type { Attachment, ChatomExtensionNode } from "@axiomasoft/chatom";
 
@@ -54,7 +55,10 @@ function safeUrl(value: unknown): string | null {
 
 /** The referenced attachment, when `attachmentIndex` is in range. */
 const attachment = computed<Attachment | null>(() => {
-  const index = payload.value.attachmentIndex;
+  const index: ImageData["attachmentIndex"] | undefined =
+    typeof payload.value.attachmentIndex === "number"
+      ? payload.value.attachmentIndex
+      : undefined;
   if (typeof index !== "number" || !Number.isInteger(index) || index < 0) {
     return null;
   }
@@ -67,7 +71,9 @@ const attachment = computed<Attachment | null>(() => {
  * payload — both protocol-guarded. `null` when nothing resolves safely.
  */
 const src = computed<string | null>(() => {
-  const fromAttachment = attachment.value ? safeUrl(attachment.value.url) : null;
+  const fromAttachment = attachment.value
+    ? safeUrl(attachment.value.url)
+    : null;
   if (fromAttachment) {
     return fromAttachment;
   }
@@ -109,7 +115,8 @@ const fallbackText = computed<string | null>(() => {
     v-else
     class="chatom-extension chatom-image chatom-image--missing"
     :data-ext="node.attrs?.ext"
-  >{{ fallbackText ?? "[image]" }}</span>
+    >{{ fallbackText ?? "[image]" }}</span
+  >
 </template>
 
 <style src="../style.css"></style>

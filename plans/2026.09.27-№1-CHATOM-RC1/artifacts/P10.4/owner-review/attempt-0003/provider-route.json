@@ -1,0 +1,8 @@
+{
+  "context_tokens": 500000,
+  "cwd": "/home/vostrikov/projects/packages/chatom",
+  "effort": "high",
+  "model": "grok-4.7",
+  "session_id": "01a10792-9bcf-7df0-b1b0-3907ed4d06f0",
+  "source": "/home/vostrikov/.grok/sessions/%2Fhome%2Fvostrikov%2Fprojects%2Fpackages%2Fchatom/01a10792-9bcf-7df0-b1b0-3907ed4d06f0/summary.json"
+}
