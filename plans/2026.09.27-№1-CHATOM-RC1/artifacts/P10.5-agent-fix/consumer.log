@@ -1,0 +1,423 @@
+> bash scripts/test-typescript-reference-consumer.sh
+Scope: all 9 workspace projects
+✓ Lockfile passes supply-chain policies (verified 2h ago)
+Lockfile is up to date, resolution step is skipped
+Done in 20ms using pnpm v12.6.0
+$ pnpm run build:core && pnpm run build:vue && pnpm run build:react && pnpm run build:widget && pnpm run build:types && node ../../scripts/finalize-js-types.mjs
+$ vite build -c js/core/vite.config.ts
+vite v5.4.21 building for production...
+transforming...
+✓ 12 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/core/index.js  70.87 kB │ gzip: 17.17 kB │ map: 217.37 kB
+✓ built in 129ms
+$ vite build -c js/vue/vite.config.ts
+vite v5.4.21 building for production...
+transforming...
+✓ 91 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/vue/index.js  69.74 kB │ gzip: 17.26 kB │ map: 239.88 kB
+✓ built in 420ms
+$ vite build -c js/react/vite.config.ts
+vite v5.4.21 building for production...
+transforming...
+✓ 26 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/react/index.js  25.68 kB │ gzip: 6.96 kB │ map: 100.80 kB
+✓ built in 86ms
+$ vite build -c js/widget/vite.config.ts
+vite v5.4.21 building for production...
+transforming...
+✓ 117 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/widget/chatom-widget.js  208.20 kB │ gzip: 61.95 kB │ map: 1,040.25 kB
+dist/widget/chatom-widget.mjs  309.68 kB │ gzip: 79.20 kB │ map: 1,067.08 kB
+✓ built in 840ms
+$ vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json
+$ pnpm run build:core && pnpm run build:vue && pnpm run build:react && pnpm run build:widget && pnpm run build:types && node ../../scripts/finalize-js-types.mjs
+$ vite build -c js/core/vite.config.ts
+vite v5.4.21 building for production...
+transforming...
+✓ 12 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/core/index.js  70.87 kB │ gzip: 17.17 kB │ map: 217.37 kB
+✓ built in 111ms
+$ vite build -c js/vue/vite.config.ts
+vite v5.4.21 building for production...
+transforming...
+✓ 91 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/vue/index.js  69.74 kB │ gzip: 17.26 kB │ map: 239.88 kB
+✓ built in 407ms
+$ vite build -c js/react/vite.config.ts
+vite v5.4.21 building for production...
+transforming...
+✓ 26 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/react/index.js  25.68 kB │ gzip: 6.96 kB │ map: 100.80 kB
+✓ built in 82ms
+$ vite build -c js/widget/vite.config.ts
+vite v5.4.21 building for production...
+transforming...
+✓ 117 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/widget/chatom-widget.js  208.20 kB │ gzip: 61.95 kB │ map: 1,040.25 kB
+dist/widget/chatom-widget.mjs  309.68 kB │ gzip: 79.20 kB │ map: 1,067.08 kB
+✓ built in 800ms
+$ vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json
+$ vite build -c js/vue/vite.config.ts && vite build -c js/react/vite.config.ts && vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json && node ../../scripts/finalize-js-types.mjs
+vite v5.4.21 building for production...
+transforming...
+✓ 4 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/vue/style.css  2.67 kB │ gzip: 0.80 kB
+dist/vue/index.js   5.97 kB │ gzip: 2.14 kB │ map: 19.68 kB
+✓ built in 206ms
+vite v5.4.21 building for production...
+transforming...
+✓ 3 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/react/style.css  2.67 kB │ gzip: 0.80 kB
+dist/react/index.js   3.45 kB │ gzip: 1.31 kB │ map: 8.14 kB
+✓ built in 60ms
+$ vite build -c js/core/vite.config.ts && vite build -c js/vue/vite.config.ts && vue-tsc -p js/tsconfig.build.json && node ../../scripts/finalize-js-types.mjs
+vite v5.4.21 building for production...
+transforming...
+✓ 2 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/core/index.js  9.36 kB │ gzip: 2.52 kB │ map: 24.10 kB
+✓ built in 44ms
+vite v5.4.21 building for production...
+transforming...
+✓ 28 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/vue/style.css  11.15 kB │ gzip: 1.44 kB
+dist/vue/index.js   28.59 kB │ gzip: 6.87 kB │ map: 93.94 kB
+✓ built in 274ms
+package: @axiomasoft/chatom@1.0.0-rc.1
+Tarball Contents
+dist/core/chat.d.ts
+dist/core/chat.d.ts.map
+dist/core/client.d.ts
+dist/core/client.d.ts.map
+dist/core/contractFixtures/normalizeWire.d.ts
+dist/core/contractFixtures/normalizeWire.d.ts.map
+dist/core/extensionActions.d.ts
+dist/core/extensionActions.d.ts.map
+dist/core/http.d.ts
+dist/core/http.d.ts.map
+dist/core/index.d.ts
+dist/core/index.d.ts.map
+dist/core/index.js
+dist/core/index.js.map
+dist/core/optimistic.d.ts
+dist/core/optimistic.d.ts.map
+dist/core/plugins.d.ts
+dist/core/plugins.d.ts.map
+dist/core/realtime.d.ts
+dist/core/realtime.d.ts.map
+dist/core/signal.d.ts
+dist/core/signal.d.ts.map
+dist/core/store.d.ts
+dist/core/store.d.ts.map
+dist/core/transport.d.ts
+dist/core/transport.d.ts.map
+dist/core/types.d.ts
+dist/core/types.d.ts.map
+dist/generated/events.d.ts
+dist/generated/events.d.ts.map
+dist/generated/index.d.ts
+dist/generated/index.d.ts.map
+dist/generated/requests.d.ts
+dist/generated/requests.d.ts.map
+dist/generated/resources.d.ts
+dist/generated/resources.d.ts.map
+dist/react/components/Avatar.d.ts
+dist/react/components/Avatar.d.ts.map
+dist/react/components/ChannelList.d.ts
+dist/react/components/ChannelList.d.ts.map
+dist/react/components/ChannelView.d.ts
+dist/react/components/ChannelView.d.ts.map
+dist/react/components/index.d.ts
+dist/react/components/index.d.ts.map
+dist/react/components/mentions.d.ts
+dist/react/components/mentions.d.ts.map
+dist/react/components/MessageBody.d.ts
+dist/react/components/MessageBody.d.ts.map
+dist/react/components/MessageInput.d.ts
+dist/react/components/MessageInput.d.ts.map
+dist/react/components/MessageItem.d.ts
+dist/react/components/MessageItem.d.ts.map
+dist/react/components/MessageList.d.ts
+dist/react/components/MessageList.d.ts.map
+dist/react/components/registry.d.ts
+dist/react/components/registry.d.ts.map
+dist/react/components/TypingIndicator.d.ts
+dist/react/components/TypingIndicator.d.ts.map
+dist/react/content/ChatomContent.d.ts
+dist/react/content/ChatomContent.d.ts.map
+dist/react/content/nodes.d.ts
+dist/react/content/nodes.d.ts.map
+dist/react/context.d.ts
+dist/react/context.d.ts.map
+dist/react/hooks/index.d.ts
+dist/react/hooks/index.d.ts.map
+dist/react/hooks/useChannel.d.ts
+dist/react/hooks/useChannel.d.ts.map
+dist/react/hooks/useChannels.d.ts
+dist/react/hooks/useChannels.d.ts.map
+dist/react/hooks/useMessages.d.ts
+dist/react/hooks/useMessages.d.ts.map
+dist/react/hooks/usePresence.d.ts
+dist/react/hooks/usePresence.d.ts.map
+dist/react/hooks/useReactions.d.ts
+dist/react/hooks/useReactions.d.ts.map
+dist/react/hooks/useReadReceipts.d.ts
+dist/react/hooks/useReadReceipts.d.ts.map
+dist/react/hooks/useSendMessage.d.ts
+dist/react/hooks/useSendMessage.d.ts.map
+dist/react/hooks/useTyping.d.ts
+dist/react/hooks/useTyping.d.ts.map
+dist/react/index.d.ts
+dist/react/index.d.ts.map
+dist/react/index.js
+dist/react/index.js.map
+dist/react/plugins.d.ts
+dist/react/plugins.d.ts.map
+dist/react/useSignal.d.ts
+dist/react/useSignal.d.ts.map
+dist/vue/components/Avatar.vue.d.ts
+dist/vue/components/Avatar.vue.d.ts.map
+dist/vue/components/ChannelList.vue.d.ts
+dist/vue/components/ChannelList.vue.d.ts.map
+dist/vue/components/ChannelView.vue.d.ts
+dist/vue/components/ChannelView.vue.d.ts.map
+dist/vue/components/ChatomComponents.vue.d.ts
+dist/vue/components/ChatomComponents.vue.d.ts.map
+dist/vue/components/ChatProvider.vue.d.ts
+dist/vue/components/ChatProvider.vue.d.ts.map
+dist/vue/components/index.d.ts
+dist/vue/components/index.d.ts.map
+dist/vue/components/mentions.d.ts
+dist/vue/components/mentions.d.ts.map
+dist/vue/components/MessageActions.vue.d.ts
+dist/vue/components/MessageActions.vue.d.ts.map
+dist/vue/components/MessageAttachments.vue.d.ts
+dist/vue/components/MessageAttachments.vue.d.ts.map
+dist/vue/components/MessageBody.vue.d.ts
+dist/vue/components/MessageBody.vue.d.ts.map
+dist/vue/components/MessageInput.vue.d.ts
+dist/vue/components/MessageInput.vue.d.ts.map
+dist/vue/components/MessageItem.vue.d.ts
+dist/vue/components/MessageItem.vue.d.ts.map
+dist/vue/components/MessageList.vue.d.ts
+dist/vue/components/MessageList.vue.d.ts.map
+dist/vue/components/MessageReactions.vue.d.ts
+dist/vue/components/MessageReactions.vue.d.ts.map
+dist/vue/components/ReactionPicker.vue.d.ts
+dist/vue/components/ReactionPicker.vue.d.ts.map
+dist/vue/components/registry.d.ts
+dist/vue/components/registry.d.ts.map
+dist/vue/components/TypingIndicator.vue.d.ts
+dist/vue/components/TypingIndicator.vue.d.ts.map
+dist/vue/composables/index.d.ts
+dist/vue/composables/index.d.ts.map
+dist/vue/composables/useAttachments.d.ts
+dist/vue/composables/useAttachments.d.ts.map
+dist/vue/composables/useChannel.d.ts
+dist/vue/composables/useChannel.d.ts.map
+dist/vue/composables/useChannels.d.ts
+dist/vue/composables/useChannels.d.ts.map
+dist/vue/composables/useChatom.d.ts
+dist/vue/composables/useChatom.d.ts.map
+dist/vue/composables/useExtensionAction.d.ts
+dist/vue/composables/useExtensionAction.d.ts.map
+dist/vue/composables/useMessageActions.d.ts
+dist/vue/composables/useMessageActions.d.ts.map
+dist/vue/composables/useMessages.d.ts
+dist/vue/composables/useMessages.d.ts.map
+dist/vue/composables/usePresence.d.ts
+dist/vue/composables/usePresence.d.ts.map
+dist/vue/composables/useReactions.d.ts
+dist/vue/composables/useReactions.d.ts.map
+dist/vue/composables/useReadReceipts.d.ts
+dist/vue/composables/useReadReceipts.d.ts.map
+dist/vue/composables/useSendMessage.d.ts
+dist/vue/composables/useSendMessage.d.ts.map
+dist/vue/composables/useTyping.d.ts
+dist/vue/composables/useTyping.d.ts.map
+dist/vue/content/ChatomContent.vue.d.ts
+dist/vue/content/ChatomContent.vue.d.ts.map
+dist/vue/content/defaults.d.ts
+dist/vue/content/defaults.d.ts.map
+dist/vue/content/EmojiNode.vue.d.ts
+dist/vue/content/EmojiNode.vue.d.ts.map
+dist/vue/content/extensionDefaults.d.ts
+dist/vue/content/extensionDefaults.d.ts.map
+dist/vue/content/ExtensionFallbackNode.vue.d.ts
+dist/vue/content/ExtensionFallbackNode.vue.d.ts.map
+dist/vue/content/index.d.ts
+dist/vue/content/index.d.ts.map
+dist/vue/content/LinkCardRenderer.vue.d.ts
+dist/vue/content/LinkCardRenderer.vue.d.ts.map
+dist/vue/content/LinkNode.vue.d.ts
+dist/vue/content/LinkNode.vue.d.ts.map
+dist/vue/content/MentionNode.vue.d.ts
+dist/vue/content/MentionNode.vue.d.ts.map
+dist/vue/content/nodes.d.ts
+dist/vue/content/nodes.d.ts.map
+dist/vue/content/ParagraphNode.vue.d.ts
+dist/vue/content/ParagraphNode.vue.d.ts.map
+dist/vue/content/registry.d.ts
+dist/vue/content/registry.d.ts.map
+dist/vue/content/TextNode.vue.d.ts
+dist/vue/content/TextNode.vue.d.ts.map
+dist/vue/content/UnknownNode.vue.d.ts
+dist/vue/content/UnknownNode.vue.d.ts.map
+dist/vue/index.d.ts
+dist/vue/index.d.ts.map
+dist/vue/index.js
+dist/vue/index.js.map
+dist/vue/keys.d.ts
+dist/vue/keys.d.ts.map
+dist/vue/plugin.d.ts
+dist/vue/plugin.d.ts.map
+dist/vue/plugins.d.ts
+dist/vue/plugins.d.ts.map
+dist/vue/reactivity.d.ts
+dist/vue/reactivity.d.ts.map
+dist/vue/style.css
+dist/vue/style.css.d.ts
+dist/vue/style.d.css.ts
+dist/vue/theme.css
+dist/vue/theme.css.d.ts
+dist/vue/theme.d.css.ts
+dist/vue/theme/chatom.css
+dist/vue/theme/chatom.css.d.ts
+dist/vue/theme/chatom.d.css.ts
+dist/vue/theme/ChatomTheme.vue.d.ts
+dist/vue/theme/ChatomTheme.vue.d.ts.map
+dist/vue/theme/index.d.ts
+dist/vue/theme/index.d.ts.map
+dist/vue/theme/tokens.css
+dist/vue/theme/tokens.css.d.ts
+dist/vue/theme/tokens.d.css.ts
+dist/vue/theme/useTheme.d.ts
+dist/vue/theme/useTheme.d.ts.map
+dist/vue/widget/ChatLauncher.vue.d.ts
+dist/vue/widget/ChatLauncher.vue.d.ts.map
+dist/vue/widget/ChatomWidget.vue.d.ts
+dist/vue/widget/ChatomWidget.vue.d.ts.map
+dist/vue/widget/ChatWindow.vue.d.ts
+dist/vue/widget/ChatWindow.vue.d.ts.map
+dist/vue/widget/DrawerShell.vue.d.ts
+dist/vue/widget/DrawerShell.vue.d.ts.map
+dist/vue/widget/index.d.ts
+dist/vue/widget/index.d.ts.map
+dist/vue/widget/PageShell.vue.d.ts
+dist/vue/widget/PageShell.vue.d.ts.map
+dist/vue/widget/PopupShell.vue.d.ts
+dist/vue/widget/PopupShell.vue.d.ts.map
+dist/vue/widget/useFocusTrap.d.ts
+dist/vue/widget/useFocusTrap.d.ts.map
+dist/vue/widget/useTotalUnread.d.ts
+dist/vue/widget/useTotalUnread.d.ts.map
+dist/widget/chatom-widget.d.ts
+dist/widget/chatom-widget.js
+dist/widget/chatom-widget.js.map
+dist/widget/chatom-widget.mjs
+dist/widget/chatom-widget.mjs.map
+dist/widget/config.d.ts
+dist/widget/config.d.ts.map
+dist/widget/element.d.ts
+dist/widget/element.d.ts.map
+dist/widget/index.d.ts
+dist/widget/index.d.ts.map
+dist/widget/WidgetRoot.vue.d.ts
+dist/widget/WidgetRoot.vue.d.ts.map
+LICENSE
+package.json
+README.md
+Tarball Details
+/home/vostrikov/projects/packages/chatom/var/npm-pack/axiomasoft-chatom-1.0.0-rc.1.tgz
+package: @axiomasoft/chatom-forum@1.0.0-rc.1
+Tarball Contents
+dist/core/client.d.ts
+dist/core/client.d.ts.map
+dist/core/index.d.ts
+dist/core/index.d.ts.map
+dist/core/index.js
+dist/core/index.js.map
+dist/core/types.d.ts
+dist/core/types.d.ts.map
+dist/generated/events.d.ts
+dist/generated/events.d.ts.map
+dist/generated/index.d.ts
+dist/generated/index.d.ts.map
+dist/generated/requests.d.ts
+dist/generated/requests.d.ts.map
+dist/generated/resources.d.ts
+dist/generated/resources.d.ts.map
+dist/vue/ForumPostCard.vue.d.ts
+dist/vue/ForumPostCard.vue.d.ts.map
+dist/vue/ForumProvider.vue.d.ts
+dist/vue/ForumProvider.vue.d.ts.map
+dist/vue/ForumSearch.vue.d.ts
+dist/vue/ForumSearch.vue.d.ts.map
+dist/vue/ForumTopicComposer.vue.d.ts
+dist/vue/ForumTopicComposer.vue.d.ts.map
+dist/vue/ForumTopicList.vue.d.ts
+dist/vue/ForumTopicList.vue.d.ts.map
+dist/vue/ForumTopicView.vue.d.ts
+dist/vue/ForumTopicView.vue.d.ts.map
+dist/vue/index.d.ts
+dist/vue/index.d.ts.map
+dist/vue/index.js
+dist/vue/index.js.map
+dist/vue/keys.d.ts
+dist/vue/keys.d.ts.map
+dist/vue/plugin.d.ts
+dist/vue/plugin.d.ts.map
+dist/vue/style.css
+dist/vue/style.css.d.ts
+dist/vue/style.d.css.ts
+dist/vue/useAcceptAnswer.d.ts
+dist/vue/useAcceptAnswer.d.ts.map
+dist/vue/useCreateTopic.d.ts
+dist/vue/useCreateTopic.d.ts.map
+dist/vue/useForumClient.d.ts
+dist/vue/useForumClient.d.ts.map
+dist/vue/useForumSearch.d.ts
+dist/vue/useForumSearch.d.ts.map
+dist/vue/useForumTaxonomy.d.ts
+dist/vue/useForumTaxonomy.d.ts.map
+dist/vue/useForumTopic.d.ts
+dist/vue/useForumTopic.d.ts.map
+dist/vue/useForumTopics.d.ts
+dist/vue/useForumTopics.d.ts.map
+dist/vue/useForumVote.d.ts
+dist/vue/useForumVote.d.ts.map
+LICENSE
+package.json
+README.md
+Tarball Details
+/home/vostrikov/projects/packages/chatom/var/npm-pack/axiomasoft-chatom-forum-1.0.0-rc.1.tgz
+[ts-consumer] disposable consumer /home/vostrikov/projects/packages/chatom/var/consumer-work/typescript-chat.mpsRV1
+
+added 2 packages, and audited 3 packages in 2s
+
+found 0 vulnerabilities
+receipt: /home/vostrikov/projects/packages/chatom/tests/Consumers/TypeScript/receipts/typescript-forum-npm-pack.json
+[ts-consumer] done

@@ -235,9 +235,17 @@ function required<T>(value: T | null | undefined): T {
 
 
 describe("agent message identity", () => {
-  it.each(["actor", "origin"])("marks and badges agent by %s", (source) => {
+  it("uses the wire sender kind ahead of the acting event origin", () => {
     const { chat } = makeChat(makeFetch([]).fetch);
-    const message = { ...serverMessage({ id: "agent", sender: { type: source === "actor" ? "agent" : "user", id: "bot" } }), ...(source === "origin" ? { chatomorigin: "agent" as const } : {}) };
+    const message = { ...serverMessage({ id: "human-message", sender: { type: "agent", id: "human-alias" } }), sender_kind: "human" as const, chatomorigin: "agent" as const };
+    const wrapper = mount(withChat(chat, () => h(MessageItem, { message })));
+    expect(wrapper.find('[data-actor-kind="human"]').exists()).toBe(true);
+    expect(wrapper.find('[aria-label="Agent"]').exists()).toBe(false);
+    wrapper.unmount();
+  });
+  it.each(["kind", "origin"])("marks and badges agent by %s", (source) => {
+    const { chat } = makeChat(makeFetch([]).fetch);
+    const message = { ...serverMessage({ id: "agent", sender: { type: "bot", id: "assistant" } }), ...(source === "origin" ? { chatomorigin: "agent" as const } : { sender_kind: "agent" as const }) };
     const wrapper = mount(withChat(chat, () => h(MessageItem, { message })));
     expect(wrapper.find('[data-actor-kind="agent"]').exists()).toBe(true);
     expect(wrapper.find('[aria-label="Agent"]').text()).toBe("Agent");

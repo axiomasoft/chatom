@@ -81,14 +81,14 @@
     "path": "packages/core/dist/widget/chatom-widget.mjs",
     "gzip": true,
     "rolldown": false,
-    "limit": "86.5 kB"
+    "limit": "87 kB"
   },
   {
     "name": "@axiomasoft/chatom/widget/chatom-widget.js",
     "path": "packages/core/dist/widget/chatom-widget.js",
     "gzip": true,
     "rolldown": false,
-    "limit": "68 kB"
+    "limit": "68.5 kB"
   },
   {
     "name": "@axiomasoft/chatom-forum",

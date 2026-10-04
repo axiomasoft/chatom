@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Views;
 
 use ArrayObject;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Actors\Enums\ActorKind;
+use Chatom\Actors\Exceptions\UnknownActorTypeException;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\ResolvedExtension;
@@ -25,6 +28,7 @@ final readonly class MessageViewMapper
     public function __construct(
         private ReactionViewMapper $reactions,
         private MessageExtensionResolver $nodes,
+        private ActorDirectory $actors,
     ) {}
 
     /** @param list<ResolvedExtension>|null $resolvedNodes */
@@ -35,11 +39,12 @@ final readonly class MessageViewMapper
         }
         $content = $message->getAttribute('content');
         $summary = $message->getAttribute('reaction_summary');
+        $sender = ActorRef::of($message->getAttribute('sender_type'), $message->getAttribute('sender_id'));
 
         return new MessageView(
             id: MessageId::from($message->getKey()),
             channel: ChannelId::from($message->getAttribute('channel_id')),
-            sender: ActorRef::of($message->getAttribute('sender_type'), $message->getAttribute('sender_id')),
+            sender: $sender,
             type: $message->type,
             status: $message->status,
             content: MessageDocument::fromArray(is_array($content) ? $content : ['type' => 'doc', 'content' => []]),
@@ -60,7 +65,18 @@ final readonly class MessageViewMapper
             createdAt: $this->date($message->getAttribute('created_at')) ?? new DateTimeImmutable('@0'),
             updatedAt: $this->date($message->getAttribute('updated_at')) ?? new DateTimeImmutable('@0'),
             reactionSummary: is_array($summary) ? $summary : null,
+            senderKind: $this->senderKind($sender),
         );
+    }
+
+    private function senderKind(ActorRef $sender): ?ActorKind
+    {
+        try {
+            return $this->actors->kindOf($sender);
+        } catch (UnknownActorTypeException) {
+            // A retired provider must not make existing history unreadable.
+            return null;
+        }
     }
 
     /**

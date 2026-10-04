@@ -576,6 +576,8 @@ export class ChatomStore {
         continue;
       }
       this.deletedMessages.delete(this.messageKey(channelId, row.id));
+      const previous = this.snapshot().messages[channelId]?.[row.id];
+      const sameSender = previous !== undefined && actorKey(previous.sender) === actorKey(row.sender);
       byId[row.id] = {
         nodes: [],
         position: 0,
@@ -584,6 +586,9 @@ export class ChatomStore {
         id: row.id,
         channel_id: channelId,
         sender: row.sender,
+        ...(row.sender_kind !== undefined ? { sender_kind: row.sender_kind } : {}),
+        ...(sameSender && previous.chatomorigin !== undefined ? { chatomorigin: previous.chatomorigin } : {}),
+        ...(sameSender && previous.chatomactor !== undefined ? { chatomactor: previous.chatomactor } : {}),
         type: row.type,
         status:
           row.status === "pending" || row.status === "hidden"

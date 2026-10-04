@@ -1,0 +1,70 @@
+{
+  "reused_from": "artifacts/P10.5-validation/validation-receipts.json",
+  "basis": "unchanged product/spec/environment; bookkeeping-only delta; original execution timestamps retained",
+  "context": {
+    "schema_version": "validation-context/v1",
+    "spec_sha256": "f54b1003d1682fdc936e289ac209e180e69c70d541726abfe1e6d85c3c9bffc5",
+    "head": "ed06d76a2e808d91bd379f59f6cf983d43e115ce",
+    "tree": "1648ce1799efc9f46fd7cbdaef8e1955b3a55263be6e479338d84317b4b8ea80",
+    "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16"
+  },
+  "receipts": [
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E13",
+      "command": "- `pnpm -r lint` → 0 errors, 0 warnings; `pnpm -r typecheck` → exit 0; `pnpm -r test` → passed (recovery-контракт, unknown-event, оба пути транспорта).",
+      "contract_sha256": "b8e8df100d0a9d69b19258e9428d8d1f31e9ae67881a20ab70663c26ae960431",
+      "spec_sha256": "f54b1003d1682fdc936e289ac209e180e69c70d541726abfe1e6d85c3c9bffc5",
+      "head": "ed06d76a2e808d91bd379f59f6cf983d43e115ce",
+      "tree": "1648ce1799efc9f46fd7cbdaef8e1955b3a55263be6e479338d84317b4b8ea80",
+      "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+      "exit_code": 0,
+      "executed_at": "2026-10-04T17:03:08Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E14",
+      "command": "- `pnpm lint:packages` → exit 0; `pnpm size` → все entry в бюджете; `bash scripts/check-clients.sh` → exit 0 (включая `npm pack --dry-run`).",
+      "contract_sha256": "b8e8df100d0a9d69b19258e9428d8d1f31e9ae67881a20ab70663c26ae960431",
+      "spec_sha256": "f54b1003d1682fdc936e289ac209e180e69c70d541726abfe1e6d85c3c9bffc5",
+      "head": "ed06d76a2e808d91bd379f59f6cf983d43e115ce",
+      "tree": "1648ce1799efc9f46fd7cbdaef8e1955b3a55263be6e479338d84317b4b8ea80",
+      "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+      "exit_code": 0,
+      "executed_at": "2026-10-04T17:03:08Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E15",
+      "command": "- Негативный контроль: убрать ветку `default` в realtime-диспетчере → unknown-event тест краснеет (записать в Completion Notes).",
+      "contract_sha256": "b8e8df100d0a9d69b19258e9428d8d1f31e9ae67881a20ab70663c26ae960431",
+      "spec_sha256": "f54b1003d1682fdc936e289ac209e180e69c70d541726abfe1e6d85c3c9bffc5",
+      "head": "ed06d76a2e808d91bd379f59f6cf983d43e115ce",
+      "tree": "1648ce1799efc9f46fd7cbdaef8e1955b3a55263be6e479338d84317b4b8ea80",
+      "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+      "exit_code": 0,
+      "executed_at": "2026-10-04T17:03:08Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E16",
+      "command": "- `PHP84 composer test:typescript-consumer` → passed.",
+      "contract_sha256": "b8e8df100d0a9d69b19258e9428d8d1f31e9ae67881a20ab70663c26ae960431",
+      "spec_sha256": "f54b1003d1682fdc936e289ac209e180e69c70d541726abfe1e6d85c3c9bffc5",
+      "head": "ed06d76a2e808d91bd379f59f6cf983d43e115ce",
+      "tree": "1648ce1799efc9f46fd7cbdaef8e1955b3a55263be6e479338d84317b4b8ea80",
+      "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+      "exit_code": 0,
+      "executed_at": "2026-10-04T17:03:08Z"
+    }
+  ],
+  "gate": {
+    "pre_mutation": "allow",
+    "pre_final": "allow",
+    "reason_codes": {
+      "pre_mutation": null,
+      "pre_final": null
+    },
+    "content_hash": "b8e8df100d0a9d69b19258e9428d8d1f31e9ae67881a20ab70663c26ae960431"
+  }
+}

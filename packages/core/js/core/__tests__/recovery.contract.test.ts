@@ -3,8 +3,9 @@ import { ChatomClient } from "../client.js";
 import { ChatomChat } from "../chat.js";
 import { ChatomStore } from "../store.js";
 import { FakeTransport, channelName } from "../transport.js";
-import { MessageSentEnvelope } from "../../generated/fixtures.js";
+import { MessageSentEnvelope, MinimalMessage } from "../../generated/fixtures.js";
 import type { RecoverySnapshot } from "../types.js";
+import { applyEvent } from "../realtime.js";
 
 const channel = MessageSentEnvelope.data.channel_id;
 function notice(position: number, id = `event-${String(position)}`) {
@@ -40,6 +41,29 @@ function setup() {
 }
 
 describe("CE recovery contract using the PHP event fixture", () => {
+  it("retains server-resolved sender kind through history and replacement snapshots", () => {
+    const store = new ChatomStore();
+    const row = { ...({ ...MinimalMessage, id: "alias-message", channel_id: channel, sender: { type: "bot", id: "assistant" } }), sender_kind: "agent" as const, visible: true, deleted: false };
+    store.upsertMessages(channel, [row]);
+    expect(store.snapshot().messages[channel]?.[row.id]?.sender_kind).toBe("agent");
+    const replacement = snapshot(1);
+    replacement.messages = [row];
+    store.replaceRecoverySnapshot(channel, replacement);
+    expect(store.snapshot().messages[channel]?.[row.id]?.sender_kind).toBe("agent");
+  });
+  it("preserves live wire origin for a legacy snapshot only while the sender identity matches", () => {
+    const store = new ChatomStore();
+    const payload = { ...notice(1), chatomorigin: "agent" as const, data: { ...notice(1).data, sender: { type: "bot", id: "assistant" } } };
+    applyEvent(store, channel, payload.type, payload);
+    const replacement = snapshot(1);
+    const row = { ...({ ...MinimalMessage, id: payload.data.id, channel_id: channel, sender: payload.data.sender }), visible: true, deleted: false };
+    replacement.messages = [row];
+    store.replaceRecoverySnapshot(channel, replacement);
+    expect(store.snapshot().messages[channel]?.[row.id]?.chatomorigin).toBe("agent");
+    replacement.messages = [{ ...row, sender: { type: "user", id: "different" } }];
+    store.replaceRecoverySnapshot(channel, replacement);
+    expect(store.snapshot().messages[channel]?.[row.id]?.chatomorigin).toBeUndefined();
+  });
   it("keeps successive positions current and event ids idempotent", () => {
     const { chat, recover, emit } = setup();
     emit(notice(1)); emit(notice(2));

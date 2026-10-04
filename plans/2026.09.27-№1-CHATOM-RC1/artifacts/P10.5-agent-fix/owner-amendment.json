@@ -1,0 +1,13 @@
+{
+  "schema_version": "owner-review-amendment/v1",
+  "decision": "decisions/D22-p10-review-cadence-and-session-boundary.md",
+  "resume_decision": "decisions/D23-p10-5-review-liveness-and-resume.md",
+  "item_id": "P10.5",
+  "active_request": "completed-audit; automatic re-review withdrawn under D22",
+  "archived_request": "artifacts/P10.5/owner-review/request.completed-D23-cadence-D22.json",
+  "request_sha256": "834be98262ade6ce6ad634d1294b110a305d353e7173fe38106268a453dcda85",
+  "independent_verdict": "FINDINGS",
+  "reported_findings": "one major; corrected and validated",
+  "review_budget": "two incomplete transports consume zero completed rounds; one authentic completed verdict retained",
+  "acceptance": "implementation and affected validation under D22; no independent GREEN claimed"
+}

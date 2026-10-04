@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Data;
 
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Actors\Enums\ActorKind;
 use Chatom\Attributes\Api;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Documents\Data\MessageDocument;
@@ -49,5 +50,6 @@ final readonly class MessageView
         public DateTimeImmutable $createdAt,
         public DateTimeImmutable $updatedAt,
         public ?array $reactionSummary = null,
+        public ?ActorKind $senderKind = null,
     ) {}
 }

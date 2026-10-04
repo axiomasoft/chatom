@@ -366,6 +366,18 @@
           },
           "deleted": {
             "type": "boolean"
+          },
+          "sender_kind": {
+            "description": "Server-resolved category of the message sender; null when its provider is unavailable.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "human",
+              "agent",
+              null
+            ]
           }
         },
         "additionalProperties": true

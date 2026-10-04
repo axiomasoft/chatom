@@ -83,7 +83,7 @@ const ActionsComponent = computed<Component>(() =>
 
 // -- derived display state ----------------------------------------------------
 const status = computed(() => props.message._local?.status);
-const isAgent = computed(() => props.message.sender.type === "agent" || props.message.chatomorigin === "agent");
+const isAgent = computed(() => (props.message.sender_kind ?? props.message.chatomorigin) === "agent");
 const isDeleted = computed(() => props.message.type === "deleted");
 
 const displayName = computed(() => props.authorName ?? props.message.sender.id);
@@ -178,7 +178,7 @@ watch(
     }"
     data-testid="message"
     :data-message-id="message.id"
-    :data-actor-kind="isAgent ? 'agent' : message.sender.type"
+    :data-actor-kind="isAgent ? 'agent' : message.sender_kind ?? message.sender.type"
   >
     <div class="chatom-message__avatar-slot">
       <slot

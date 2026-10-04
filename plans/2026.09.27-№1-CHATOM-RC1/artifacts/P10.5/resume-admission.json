@@ -1,0 +1,475 @@
+{
+  "owner_decision": "D23",
+  "position": {
+    "schema_version": "plan-recovery/v1",
+    "allowed": true,
+    "code": "START_ITEM",
+    "requested_item": "P10.5",
+    "active_item": "P10.5",
+    "mode": "start",
+    "run_id": "4de432600de98e6682ecb23a1d403bc9b10a401bb6411dbe5d5789ae5adfe633",
+    "attempt": 2,
+    "reason": "P10.5: secure start to first product write"
+  },
+  "batch_receipt": {
+    "schema_version": "batch-receipt/v1",
+    "batch_id": "B10-B",
+    "membership": [
+      "P10.5"
+    ],
+    "invocation_digest": "09d785a709e536855d71d528f28af0b95633a91032a0c4052b559d4f156167cd",
+    "completed_prefix": [],
+    "routing_digest": "5881b69092814c0eddb1247bb3bc5af9c786942ffd550a1890bb10231433b882",
+    "spec_digest": "439fe0902b3468f19463dd3f34bb201c4f3d8e5cbf914075a3611f9e3e30f284",
+    "handoff_digest": "6e9ca493286cf408d34e99935ca57614aa13653792868e8e78911c802bc2aa86",
+    "stop_disposition": "continue"
+  },
+  "contract": {
+    "schema_version": "task-contract/v1",
+    "contract_id": "2026.09.27-№1-chatom-rc1-p10-5",
+    "version": {
+      "revision": 1,
+      "content_hash": "b8e8df100d0a9d69b19258e9428d8d1f31e9ae67881a20ab70663c26ae960431",
+      "supersedes": null
+    },
+    "goal": {
+      "outcome": "TS-клиенты принимают CE envelope v1, неизвестный тип события доходит до store как типизированное `unknown`-событие\n(не падение и не тихий drop), recovery-контракт (gap по `chatomposition` → snapshot) покрыт контракт-тестами, а все публикуемые JS-пакеты\nпроходят ESLint strict, publint, attw, `npm pack --dry-run` и size-бюджеты с публичной поверхностью, зафиксированной по подпутям (D19 §8).",
+      "non_goals": [
+        "генератор типов (P10.4)",
+        "смена транспорта или Echo-версий",
+        "новые UI-фичи кроме различения агента",
+        "docs (P10.6)."
+      ]
+    },
+    "must": [
+      {
+        "id": "M1",
+        "requirement": "- `realtime.ts`: разбор CE (`type`, `id`, `chatomrevision`, `chatomposition`, `chatomorigin`, `chatomactor`) вместо D22-ключей",
+        "source_ref": "phases/P10.md:10"
+      },
+      {
+        "id": "M2",
+        "requirement": "switch по generated union\n  типов",
+        "source_ref": "phases/P10.md:10"
+      },
+      {
+        "id": "M3",
+        "requirement": "ветка `default` → `store.recordUnknownEvent(envelope)` (счётчик + последний envelope + hook `onUnknownEvent`), малформированный\n  payload (не CE) → `onNotice('malformed', …)`",
+        "source_ref": "phases/P10.md:10"
+      },
+      {
+        "id": "M4",
+        "requirement": "оба пути без throw.\n- `transport.ts`: `LaravelEchoTransport` использует `channel.listenToAll((event, data) => …)` при наличии (нормализует имя события к CE `type`),\n  иначе — сгенерированный список известных типов (замена `CHANNEL_EVENTS`)",
+        "source_ref": "phases/P10.md:10"
+      },
+      {
+        "id": "M5",
+        "requirement": "`options.events` сохраняется как override. Тесты обоих путей на фейковом Echo.\n- Recovery-контракт `packages/core/js/core/__tests__/recovery.contract.test.ts`: (1) последовательные позиции → `current`",
+        "source_ref": "phases/P10.md:10"
+      },
+      {
+        "id": "M6",
+        "requirement": "(2) скачок `chatomposition` → `gap`\n  + запрос snapshot",
+        "source_ref": "phases/P10.md:10"
+      },
+      {
+        "id": "M7",
+        "requirement": "(3) snapshot заменяет состояние и снимает gap",
+        "source_ref": "phases/P10.md:10"
+      },
+      {
+        "id": "M8",
+        "requirement": "(4) дубликат `id` идемпотентен",
+        "source_ref": "phases/P10.md:10"
+      },
+      {
+        "id": "M9",
+        "requirement": "(5) неизвестный тип не сдвигает позицию",
+        "source_ref": "phases/P10.md:10"
+      },
+      {
+        "id": "M10",
+        "requirement": "(6) reconnect (`open` после `closed`) инициирует reconcile. Фикстуры — из `tests/Fixtures/Contracts/events.json`.\n- UI: Vue/React компоненты различают участника-агента по `ActorRef`/`chatomorigin` (`data-actor-kind=\"agent\"` + бейдж в default-рендере), `PLAN2.D31`.\n- ESLint: root `eslint.config.js` (ESLint 10 flat, `typescript-eslint` `strictTypeChecked` + `stylisticTypeChecked`, `eslint-plugin-vue` `flat/recommended`,\n  `eslint-plugin-react-hooks` `recommended`), generated-файлы и `dist` игнорируются",
+        "source_ref": "phases/P10.md:10"
+      },
+      {
+        "id": "M11",
+        "requirement": "скрипт `lint` во всех `packages/*/package.json` и root `pnpm -r lint`",
+        "source_ref": "phases/P10.md:10"
+      },
+      {
+        "id": "M12",
+        "requirement": "0 errors, 0 warnings",
+        "source_ref": "phases/P10.md:10"
+      },
+      {
+        "id": "M13",
+        "requirement": "точечные `eslint-disable` только с причиной.\n- Публикация: каждый публикуемый JS-пакет (`@axiomasoft/chatom`, `-attachments`, `-forum`, `-poll`, `-voice-message`",
+        "source_ref": "phases/P10.md:10"
+      },
+      {
+        "id": "M14",
+        "requirement": "testkit — по его `private`/`files`) имеет\n  `lint:package` = `publint && attw --pack . --profile esm-only`, проверку `npm pack --dry-run` (список файлов без тестов/исходников вне `dist`) в `scripts/check-clients.sh`,\n  и `size-limit` (`@size-limit/preset-small-lib`) с бюджетом на каждый entry-подпуть = измеренный gzip ×1.10, округлённый вверх до 0.5 kB",
+        "source_ref": "phases/P10.md:10"
+      },
+      {
+        "id": "M15",
+        "requirement": "root `pnpm size`.\n- Peer ranges сверены с D27/D30 (vue, react/react-dom, laravel-echo) и с минимальными версиями, на которых проходят тесты.\n- Client-surface snapshot: существующий `clientSurface.test.ts` расширен на каждый подпуть каждого пакета (экспортированные имена + kind), обновлён осознанным diff.",
+        "source_ref": "phases/P10.md:10"
+      }
+    ],
+    "never": [
+      {
+        "id": "N1",
+        "prohibition": "генератор типов (P10.4)",
+        "source_ref": "phases/P10.md:29"
+      },
+      {
+        "id": "N2",
+        "prohibition": "смена транспорта или Echo-версий",
+        "source_ref": "phases/P10.md:29"
+      },
+      {
+        "id": "N3",
+        "prohibition": "новые UI-фичи кроме различения агента",
+        "source_ref": "phases/P10.md:29"
+      },
+      {
+        "id": "N4",
+        "prohibition": "docs (P10.6).",
+        "source_ref": "phases/P10.md:29"
+      }
+    ],
+    "done": {
+      "public_acceptance": [
+        {
+          "id": "A1",
+          "predicate": "CE-клиенты, unknown-event путь, recovery-контракт-тесты, рендер агента, ESLint strict, publint/attw/pack/size гейты, client-surface snapshots по подпутям.",
+          "scope": "public",
+          "check": "- `pnpm -r lint` → 0 errors, 0 warnings; `pnpm -r typecheck` → exit 0; `pnpm -r test` → passed (recovery-контракт, unknown-event, оба пути транспорта).",
+          "evidence_ref": "E13"
+        },
+        {
+          "id": "A2",
+          "predicate": "CE-клиенты, unknown-event путь, recovery-контракт-тесты, рендер агента, ESLint strict, publint/attw/pack/size гейты, client-surface snapshots по подпутям.",
+          "scope": "public",
+          "check": "- `pnpm lint:packages` → exit 0; `pnpm size` → все entry в бюджете; `bash scripts/check-clients.sh` → exit 0 (включая `npm pack --dry-run`).",
+          "evidence_ref": "E14"
+        },
+        {
+          "id": "A3",
+          "predicate": "CE-клиенты, unknown-event путь, recovery-контракт-тесты, рендер агента, ESLint strict, publint/attw/pack/size гейты, client-surface snapshots по подпутям.",
+          "scope": "public",
+          "check": "- Негативный контроль: убрать ветку `default` в realtime-диспетчере → unknown-event тест краснеет (записать в Completion Notes).",
+          "evidence_ref": "E15"
+        },
+        {
+          "id": "A4",
+          "predicate": "CE-клиенты, unknown-event путь, recovery-контракт-тесты, рендер агента, ESLint strict, publint/attw/pack/size гейты, client-surface snapshots по подпутям.",
+          "scope": "public",
+          "check": "- `PHP84 composer test:typescript-consumer` → passed.",
+          "evidence_ref": "E16"
+        }
+      ]
+    },
+    "authority": {
+      "class": "routine",
+      "granted": true,
+      "granted_by": "phases/P10/P10.5.md:P10.5",
+      "auto_allowed": [
+        "write the item's declared Files",
+        "run the item's Validation",
+        "close the item with the two-commit topology"
+      ],
+      "stop_boundaries": [
+        "tag/push/release",
+        "fleet rollout",
+        "consumer repositories",
+        "FOREMAN outward parts"
+      ],
+      "loop_budget": {
+        "audit_rounds_max": 2,
+        "same_finding_max": 2
+      },
+      "observed_rounds": 0,
+      "audit_cap_remediation": false
+    },
+    "next": {
+      "form": "run-items",
+      "carrier": "task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.5  --reviewer=grok/grok-4.7/500k",
+      "context": "continue-root",
+      "origin": "approved-goal",
+      "changed_by": null
+    },
+    "route": {
+      "required": {
+        "model_class": "implementation",
+        "effort": "high"
+      },
+      "actual": {
+        "model_class": "frontier",
+        "effort": "high"
+      },
+      "capabilities": []
+    },
+    "evidence": [
+      {
+        "id": "E1",
+        "path": "decisions/D19-p10-wire-design.md",
+        "proof_class": "unknown",
+        "algorithm": "doc-citation"
+      },
+      {
+        "id": "E2",
+        "path": "phases/P10/P10.md",
+        "proof_class": "unknown",
+        "algorithm": "doc-citation"
+      },
+      {
+        "id": "E3",
+        "path": "phases/P10/P10.4.md",
+        "proof_class": "unknown",
+        "algorithm": "doc-citation"
+      },
+      {
+        "id": "E4",
+        "path": "artifacts/P10-design-rag/pplx-01-wire-standards.md",
+        "proof_class": "unknown",
+        "algorithm": "doc-citation"
+      },
+      {
+        "id": "E5",
+        "path": "decisions/D19-p10-wire-design.md",
+        "proof_class": "unknown",
+        "algorithm": "doc-citation"
+      },
+      {
+        "id": "E6",
+        "path": "packages/core/js/core/realtime.ts",
+        "proof_class": "unknown",
+        "algorithm": "doc-citation"
+      },
+      {
+        "id": "E7",
+        "path": "packages/core/js/core/transport.ts",
+        "proof_class": "unknown",
+        "algorithm": "doc-citation"
+      },
+      {
+        "id": "E8",
+        "path": "packages/core/js/core/store.ts",
+        "proof_class": "unknown",
+        "algorithm": "doc-citation"
+      },
+      {
+        "id": "E9",
+        "path": "packages/core/js/core/__tests__/realtime.test.ts",
+        "proof_class": "unknown",
+        "algorithm": "doc-citation"
+      },
+      {
+        "id": "E10",
+        "path": "packages/core/js/core/__tests__/clientSurface.test.ts",
+        "proof_class": "unknown",
+        "algorithm": "doc-citation"
+      },
+      {
+        "id": "E11",
+        "path": "packages/core/package.json",
+        "proof_class": "unknown",
+        "algorithm": "doc-citation"
+      },
+      {
+        "id": "E12",
+        "path": "scripts/check-clients.sh",
+        "proof_class": "unknown",
+        "algorithm": "doc-citation"
+      },
+      {
+        "id": "E13",
+        "path": "- `pnpm -r lint` → 0 errors, 0 warnings; `pnpm -r typecheck` → exit 0; `pnpm -r test` → passed (recovery-контракт, unknown-event, оба пути транспорта).",
+        "proof_class": "declared",
+        "algorithm": "shell-command"
+      },
+      {
+        "id": "E14",
+        "path": "- `pnpm lint:packages` → exit 0; `pnpm size` → все entry в бюджете; `bash scripts/check-clients.sh` → exit 0 (включая `npm pack --dry-run`).",
+        "proof_class": "declared",
+        "algorithm": "shell-command"
+      },
+      {
+        "id": "E15",
+        "path": "- Негативный контроль: убрать ветку `default` в realtime-диспетчере → unknown-event тест краснеет (записать в Completion Notes).",
+        "proof_class": "declared",
+        "algorithm": "shell-command"
+      },
+      {
+        "id": "E16",
+        "path": "- `PHP84 composer test:typescript-consumer` → passed.",
+        "proof_class": "declared",
+        "algorithm": "shell-command"
+      }
+    ],
+    "portability": {
+      "tier": "committed-bundle",
+      "execution_inputs": [
+        {
+          "path": "decisions/D19-p10-wire-design.md",
+          "kind": "committed",
+          "producer": null,
+          "original": "decisions/D19-p10-wire-design.md",
+          "normalized": "decisions/D19-p10-wire-design.md",
+          "path_kind": "internal",
+          "rejection": null
+        },
+        {
+          "path": "phases/P10/P10.md",
+          "kind": "committed",
+          "producer": null,
+          "original": "phases/P10/P10.md",
+          "normalized": "phases/P10/P10.md",
+          "path_kind": "internal",
+          "rejection": null
+        },
+        {
+          "path": "phases/P10/P10.4.md",
+          "kind": "committed",
+          "producer": null,
+          "original": "phases/P10/P10.4.md",
+          "normalized": "phases/P10/P10.4.md",
+          "path_kind": "internal",
+          "rejection": null
+        },
+        {
+          "path": "artifacts/P10-design-rag/pplx-01-wire-standards.md",
+          "kind": "committed",
+          "producer": null,
+          "original": "artifacts/P10-design-rag/pplx-01-wire-standards.md",
+          "normalized": "artifacts/P10-design-rag/pplx-01-wire-standards.md",
+          "path_kind": "internal",
+          "rejection": null
+        },
+        {
+          "path": "decisions/D19-p10-wire-design.md",
+          "kind": "committed",
+          "producer": null,
+          "original": "decisions/D19-p10-wire-design.md",
+          "normalized": "decisions/D19-p10-wire-design.md",
+          "path_kind": "internal",
+          "rejection": null
+        },
+        {
+          "path": "packages/core/js/core/realtime.ts",
+          "kind": "committed",
+          "producer": null,
+          "original": "packages/core/js/core/realtime.ts",
+          "normalized": "packages/core/js/core/realtime.ts",
+          "path_kind": "internal",
+          "rejection": null
+        },
+        {
+          "path": "packages/core/js/core/transport.ts",
+          "kind": "committed",
+          "producer": null,
+          "original": "packages/core/js/core/transport.ts",
+          "normalized": "packages/core/js/core/transport.ts",
+          "path_kind": "internal",
+          "rejection": null
+        },
+        {
+          "path": "packages/core/js/core/store.ts",
+          "kind": "committed",
+          "producer": null,
+          "original": "packages/core/js/core/store.ts",
+          "normalized": "packages/core/js/core/store.ts",
+          "path_kind": "internal",
+          "rejection": null
+        },
+        {
+          "path": "packages/core/js/core/__tests__/realtime.test.ts",
+          "kind": "committed",
+          "producer": null,
+          "original": "packages/core/js/core/__tests__/realtime.test.ts",
+          "normalized": "packages/core/js/core/__tests__/realtime.test.ts",
+          "path_kind": "internal",
+          "rejection": null
+        },
+        {
+          "path": "packages/core/js/core/__tests__/clientSurface.test.ts",
+          "kind": "committed",
+          "producer": null,
+          "original": "packages/core/js/core/__tests__/clientSurface.test.ts",
+          "normalized": "packages/core/js/core/__tests__/clientSurface.test.ts",
+          "path_kind": "internal",
+          "rejection": null
+        },
+        {
+          "path": "packages/core/package.json",
+          "kind": "committed",
+          "producer": null,
+          "original": "packages/core/package.json",
+          "normalized": "packages/core/package.json",
+          "path_kind": "internal",
+          "rejection": null
+        },
+        {
+          "path": "scripts/check-clients.sh",
+          "kind": "committed",
+          "producer": null,
+          "original": "scripts/check-clients.sh",
+          "normalized": "scripts/check-clients.sh",
+          "path_kind": "internal",
+          "rejection": null
+        }
+      ],
+      "provenance_only": [],
+      "privacy": {
+        "minimized": true,
+        "excluded_classes": [
+          "chain-of-thought",
+          "raw-transcript-bodies",
+          "secrets",
+          "tool-payloads"
+        ]
+      },
+      "semantic_carrier": "task:plan-run",
+      "provider_renderers": {
+        "claude": "/task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.5",
+        "codex": "$ task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.5"
+      }
+    },
+    "conflicts": [],
+    "slice": {
+      "subagent_keys": [
+        "goal",
+        "must",
+        "never",
+        "done",
+        "authority",
+        "next",
+        "route",
+        "version"
+      ],
+      "root_only_keys": [
+        "evidence",
+        "portability",
+        "conflicts"
+      ]
+    },
+    "cold_start": {
+      "plan_id": "2026.09.27-№1-CHATOM-RC1",
+      "item_id": "P10.5",
+      "reads": [
+        "E5",
+        "E6",
+        "E7",
+        "E8",
+        "E9",
+        "E10",
+        "E11",
+        "E12"
+      ],
+      "carrier": "task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.5  --reviewer=grok/grok-4.7/500k"
+    }
+  }
+}

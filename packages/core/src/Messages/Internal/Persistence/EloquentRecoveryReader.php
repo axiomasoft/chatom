@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Persistence;
 
 use BackedEnum;
+use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Actors\Enums\ActorKind;
+use Chatom\Actors\Exceptions\UnknownActorTypeException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Members\Enums\MemberRole;
@@ -31,7 +34,8 @@ use LogicException;
 final readonly class EloquentRecoveryReader implements RecoveryReader
 {
     public function __construct(
-        private SpaceTransactions $transactions, private SpaceRegistry $spaces, private PaginationLimits $pagination) {}
+        private SpaceTransactions $transactions, private SpaceRegistry $spaces, private PaginationLimits $pagination,
+        private ActorDirectory $actors) {}
 
     public function read(string $spaceId, string $channelId, ActorRef $actorId, int $messageLimit): array
     {
@@ -227,11 +231,13 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
         $status = $rawStatus instanceof MessageStatus ? $rawStatus : MessageStatus::tryFrom((string) $rawStatus);
         $hidden = $status instanceof MessageStatus && $status->isHiddenFromStream();
         $visible = ! $deleted && ! $hidden;
+        $sender = ActorRef::of((string) $message->getAttribute('sender_type'), (string) $message->getAttribute('sender_id'));
 
         return [
             'id' => (string) $message->getKey(),
             'channel_id' => (string) $message->getAttribute('channel_id'),
-            'sender' => ['type' => (string) $message->getAttribute('sender_type'), 'id' => (string) $message->getAttribute('sender_id')],
+            'sender' => ['type' => $sender->type, 'id' => $sender->id],
+            'sender_kind' => $this->senderKind($sender)?->value,
             'type' => $message->getAttribute('type') instanceof BackedEnum ? $message->getAttribute('type')->value : (string) $message->getAttribute('type'),
             'status' => $status->value,
             'created_at' => $this->timestamp($message, 'created_at'),
@@ -250,6 +256,15 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
             'body' => $visible ? $message->body : null,
             'content' => $visible ? $message->content : null,
         ];
+    }
+
+    private function senderKind(ActorRef $sender): ?ActorKind
+    {
+        try {
+            return $this->actors->kindOf($sender);
+        } catch (UnknownActorTypeException) {
+            return null;
+        }
     }
 
     private function timestamp(Model $message, string $attribute): ?string

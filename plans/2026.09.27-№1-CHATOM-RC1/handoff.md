@@ -1,5 +1,31 @@
 # HANDOFF — 2026-10-04 — after P10.5
 
+**Next:** run-items: task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.6
+
+| Параметр | Значение |
+|:--|:--|
+| Batch | B10-B, следующий пункт P10.6 |
+| Model | implementation |
+| Thinking | high |
+| Context | continue-root |
+| Суть | Wire versioning, docs and reconciliation. P10.6 is a recommendation; this invocation authorized only P10.5. |
+
+```session-continuity-decision/v1
+{"outcome":"continue-root","reason":"authorized-scope-complete","evidence":["batch:b151e9e4f083354f33ba4909968761b742b0a7aed344ba2ab2736ec3b88ce8d5","loaded-inputs:reusable","cold-start-cost:0","lifecycle:scope-complete","checkpoint:artifacts/P10.5/checkpoint.review-complete.md#sha256:f7428df83b49004405574509b8b2773966cd3aa68b214a88606234612527970e"],"runnable":true,"schema_version":"session-continuity-decision/v1"}
+```
+
+**Done:** P10.5 GREEN: CE dispatch and diagnostics, unknown events, Echo modes, recovery contracts, Vue/React agent badges, strict ESLint and publishing/size/surface gates. Original 330 workspace tests remain recorded; current 232 affected SDK tests, PHP recovery/contracts, static checks and PHP8.4 packed consumer pass. Requested independent Grok audit completed with FINDINGS, its one major finding corrected. Closure follows owner D22; no independent GREEN claimed. Evidence: artifacts/P10.5-agent-fix/, artifacts/P10.5-validation/ and artifacts/P10.5/owner-review/.
+
+**Remaining:** Recommended P10.6, then P10.7 whole-phase review. Neither successor was executed in this invocation.
+
+**Open risks:** Documentation/reconciliation and the broader PHP check belong to P10.6. Minimum-peer checks are bounded packed runtime smoke tests, not an exhaustive connector matrix. Preserve unrelated worktree changes in owner skills/config.
+
+**Sources of truth:** phases/P10/P10.5.md · journal.jsonl · artifacts/P10.5/checkpoint.review-complete.md · artifacts/P10.5-validation/completion.md · artifacts/P10.5/owner-review/.
+
+## Prior handoff (preserved)
+
+# HANDOFF — 2026-10-04 — after P10.5
+
 **Next:** waiting: owner decision on exhausted Grok review transport for P10.5
 
 | Параметр | Значение |

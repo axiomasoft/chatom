@@ -86,9 +86,9 @@ function recovery(messages, disposition = "replace", channelId = "c") {
       archived_at: null, created_at: null, updated_at: null,
     },
     members: [],
-    removed_member_ids: [],
+    removed_members: [],
     messages: messages.map((m, index) => ({
-      id: m.id, channel_id: channelId, sender_id: m.sender_id, type: m.type,
+      id: m.id, channel_id: channelId, sender: m.sender, type: m.type,
       status: m.status, position: messages.length - index, revision: m.revision ?? 1,
       visible: true, deleted: false, body: m.body, content: m.content ?? null,
       created_at: m.created_at, updated_at: m.updated_at, edited_at: m.edited_at,

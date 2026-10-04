@@ -59,6 +59,7 @@ final class MessageResource extends JsonResource
             'status' => $view->status->value,
             'content' => $view->content->toArray(),
             ...$view->contributions,
+            'sender_kind' => $view->senderKind?->value,
             'nodes' => ExtensionResource::collection($view->nodes),
             'body' => $view->body,
             'silent' => $view->silent,

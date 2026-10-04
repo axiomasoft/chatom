@@ -256,6 +256,10 @@ export interface Message {
   reply_to_id: string | null;
   revision: number;
   sender: ActorRef;
+  /**
+   * Server-resolved category of the message sender; null when its provider is unavailable.
+   */
+  sender_kind?: "human" | "agent" | null;
   silent: boolean;
   status: string;
   type: "regular" | "system" | "ephemeral" | "error" | "deleted";
@@ -393,6 +397,10 @@ export interface RecoverySnapshot {
     reply_to_id: string | null;
     revision: number;
     sender: ActorRef;
+    /**
+     * Server-resolved category of the message sender; null when its provider is unavailable.
+     */
+    sender_kind?: "human" | "agent" | null;
     silent: boolean;
     status: string;
     type: "regular" | "system" | "ephemeral" | "error" | "deleted";

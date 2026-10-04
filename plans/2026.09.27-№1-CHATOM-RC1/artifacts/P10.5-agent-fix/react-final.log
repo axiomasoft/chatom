@@ -1,0 +1,12 @@
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+
+ ✓ js/react/__tests__/plugins.test.tsx (4 tests) 16ms
+ ✓ js/react/__tests__/ChatomContent.test.tsx (5 tests) 31ms
+ ✓ js/react/__tests__/react.test.tsx (13 tests) 122ms
+
+ Test Files  3 passed (3)
+      Tests  22 passed (22)
+   Start at  21:49:25
+   Duration  629ms (transform 240ms, setup 0ms, collect 739ms, tests 169ms, environment 265ms, prepare 154ms)
+

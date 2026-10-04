@@ -1,0 +1,1 @@
+$ cd ../.. && eslint --config eslint.config.js packages/core --max-warnings 0

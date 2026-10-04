@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-10-04
-inputs_sha256: 98829de35c78bb02e47e4313cc8b3b80f2ac5b42036361e6425161a95bb7bf22
+inputs_sha256: 1f21085f98f403ff53a578ce86a7093e8c0a71fc3126c6c598155e882d65d793
 generated_by: task plan-views status
 -->
 
@@ -16,7 +16,7 @@ generated_by: task plan-views status
 | Field | Meaning |
 |:--|:--|
 | Version | — |
-| Status | 🔴 Blocked |
+| Status | 🟡 In progress |
 | Last Updated | 2026-10-04 |
 
 ## 4. Phase Index & Status Board
@@ -25,7 +25,7 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P08 | Плагинная модель, lifecycle расширений, testkit | 9/9 | 🟢 Done |
 | P09 | Security hardening | 6/6 | 🟢 Done |
-| P10 | Wire-контракты и TS-клиенты | 4/7 | 🔴 Blocked |
+| P10 | Wire-контракты и TS-клиенты | 5/7 | 🟡 In progress |
 | P11 | Performance envelope | 0/5 | ⬜ Not started |
 | P12 | Quality convergence («идеальная кодовая база») | 0/5 | ⬜ Not started |
 | P13 | Документация и DX | 0/5 | ⬜ Not started |
@@ -64,7 +64,7 @@ generated_by: task plan-views status
 | P10.2 | Standard Webhooks v1 подпись/заголовки + whsec + dual signature | 🟢 Done | 2026-10-04 |
 | P10.3 | problem+json + OpenAPI по пакетам + агрегатор + conformance маршрутов | 🟢 Done | 2026-10-04 |
 | P10.4 | Генерация TS-типов, удаление ручных wire-типов, AsyncAPI | 🟢 Done | 2026-10-04 |
-| P10.5 | Клиенты: CE-envelope, unknown-event, recovery, lint/publint/attw/size, поверхности | 🔴 Blocked | 2026-10-04 |
+| P10.5 | Клиенты: CE-envelope, unknown-event, recovery, lint/publint/attw/size, поверхности | 🟢 Done | 2026-10-04 |
 | P10.6 | Wire versioning policy + docs + reconciliation | ⬜ Not started | — |
 | P10.7 | Review P10 | ⬜ Not started | — |
 
@@ -186,7 +186,9 @@ write-site: pre_mutation: allow · pre_final: allow |
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-10-04 | codex | plan-run · in-progress · — |
 | 2026-10-04 | codex | plan-run · escalated · Implementation and all four Validation groups GREEN; 330 tests. Grok has no complete verdict after timeout and max-turns attempts; review transport exhausted; owner decision pending. |
+| 2026-10-04 | codex | plan-run · in-progress · — |
+| 2026-10-04 | codex | plan-run · closed-green · CE clients and strict gates validated; requested Grok audit completed with one major finding, repaired with 232 SDK tests and affected PHP checks; implementation closed under D22, no independent GREEN claimed. |
 
 ## Owner Gates
 
-- P10.5: escalation
+- —

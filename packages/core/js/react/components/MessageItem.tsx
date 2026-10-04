@@ -74,7 +74,7 @@ export function MessageItem({
   const BodyComponent = useMemo(() => resolveComponent(registry, "MessageBody", DefaultMessageBody), [registry]);
 
   const status = message._local?.status;
-  const isAgent = message.sender.type === "agent" || message.chatomorigin === "agent";
+  const isAgent = (message.sender_kind ?? message.chatomorigin) === "agent";
   const isDeleted = message.type === "deleted";
   const displayName = authorName ?? message.sender.id;
   const time = useMemo(() => timeOf(message.created_at), [message.created_at]);
@@ -92,7 +92,7 @@ export function MessageItem({
       className={className}
       data-testid="message"
       data-message-id={message.id}
-      data-actor-kind={isAgent ? "agent" : message.sender.type}
+      data-actor-kind={isAgent ? "agent" : message.sender_kind ?? message.sender.type}
     >
       <div className="chatom-message__avatar-slot">
         {!grouped && (

@@ -2177,6 +2177,18 @@
                     "sender": {
                         "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
                     },
+                    "sender_kind": {
+                        "description": "Server-resolved category of the message sender; null when its provider is unavailable.",
+                        "enum": [
+                            "human",
+                            "agent",
+                            null
+                        ],
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "silent": {
                         "type": "boolean"
                     },
@@ -2855,6 +2867,18 @@
                                 },
                                 "sender": {
                                     "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
+                                },
+                                "sender_kind": {
+                                    "description": "Server-resolved category of the message sender; null when its provider is unavailable.",
+                                    "enum": [
+                                        "human",
+                                        "agent",
+                                        null
+                                    ],
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
                                 },
                                 "silent": {
                                     "type": "boolean"

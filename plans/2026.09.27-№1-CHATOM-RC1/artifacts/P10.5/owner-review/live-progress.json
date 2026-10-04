@@ -1,0 +1,10 @@
+{
+  "activity_events": 3466,
+  "elapsed_seconds": 780.003,
+  "idle_seconds": 0.861,
+  "phase": "session/prompt",
+  "process_alive": true,
+  "responses": 48,
+  "schema_version": "review-heartbeat/v1",
+  "session_id": "01a1081d-a4a2-78c0-b87b-fcf7e43f3670"
+}
