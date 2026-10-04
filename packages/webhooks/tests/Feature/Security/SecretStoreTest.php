@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Data\AuditRecord;
+use Chatom\Audit\Internal\DatabaseAuditRecorder;
 use Chatom\Audit\Internal\Services\RecordingAuditRecorder;
 use Chatom\Webhooks\Contracts\WebhookSecretStore;
 use Chatom\Webhooks\Data\Secret;
@@ -12,6 +13,7 @@ use Chatom\Webhooks\Internal\Services\EndpointAudience;
 use Chatom\Webhooks\Internal\Services\WebhookSignature;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
@@ -83,4 +85,31 @@ it('audits only the rotation identity and version and rolls back on audit failur
     expect(fn () => app(EndpointAudience::class)->rotateSecret($endpoint, 'third'))->toThrow(RuntimeException::class, 'audit_unavailable');
     expect(app(WebhookSecretStore::class)->current((string) $endpoint->getKey())->reveal())->toBe('second')
         ->and($endpoint->refresh()->secret_version)->toBe(2);
+});
+
+it('persists the decimal rotation version on the default database recorder', function (): void {
+    expect(DatabaseAuditRecorder::target([
+        'endpoint_id' => 'ep',
+        'version' => '2',
+        'signing_secret' => 'second-secret',
+    ]))->toBe(['endpoint_id' => 'ep', 'version' => '2'])
+        ->and(DatabaseAuditRecorder::target([
+            'endpoint_id' => 'ep',
+            'version' => 'second-secret',
+        ]))->toBe(['endpoint_id' => 'ep']);
+
+    $endpoint = WebhookEndpoint::query()->create([
+        'space' => 'default', 'url' => 'https://hooks.test/', 'events' => ['message.created'], 'signing_secret' => 'first',
+        'secret_version' => 1, 'revision' => 1,
+    ]);
+    app()->instance(AuditRecorder::class, app(DatabaseAuditRecorder::class));
+    app(EndpointAudience::class)->rotateSecret($endpoint, 'second-secret');
+
+    $row = DB::table('chatom_audit_records')->where('outcome', 'secret_rotated')->sole();
+    $target = json_decode((string) $row->target, true, 512, JSON_THROW_ON_ERROR);
+
+    expect($target)->toBe([
+        'endpoint_id' => (string) $endpoint->getKey(),
+        'version' => '2',
+    ])->and(json_encode($row))->not->toContain('second-secret');
 });

@@ -9,8 +9,6 @@ use Chatom\Attachments\Internal\Services\AttachmentService;
 use Chatom\Attachments\Internal\Services\NullAttachmentProbe;
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Attachments\Models\Attachment;
-use Chatom\Authorization\Contracts\Authorizer;
-use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Configuration\Data\DriverSettings;
@@ -43,6 +41,15 @@ use Illuminate\Http\UploadedFile;
  * A real persisted Channel supplies the {channelId} tail of the prefix.
  */
 uses(DatabaseMigrations::class);
+
+afterEach(function (): void {
+    $probe = AttachmentPathAuthorizer::$current;
+    AttachmentPathAuthorizer::$current = null;
+
+    if ($probe !== null) {
+        expect($probe->authorizations)->toBe(1);
+    }
+});
 
 /**
  * A StorageDriver that records the path it was asked to store under and returns
@@ -128,12 +135,8 @@ function attachmentServiceWith(array $spacesByLookupKey): array
     // These path-only fixtures deliberately use lookup aliases and invalid canonical
     // ids that a production registry would not admit. Pin the authorization call;
     // real authorization behavior is exercised by AttachmentUploadTest.
-    $authorization = Mockery::mock(Authorizer::class);
-    $authorization->shouldReceive('authorize')->once()->withArgs(
-        static fn ($actor, $action, $channel, $space): bool => $actor->id === pathActor()->getChatomId()
-            && $action === ChannelAction::SendMessage
-            && array_key_exists($space->value, $spacesByLookupKey),
-    );
+    $authorization = new AttachmentPathAuthorizer($spacesByLookupKey, pathActor()->getChatomId());
+    AttachmentPathAuthorizer::$current = $authorization;
     $service = new AttachmentService(
         manager: $manager,
         spaces: app(SpaceDefinitions::class),

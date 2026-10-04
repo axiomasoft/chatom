@@ -1,19 +1,25 @@
 # gitleaks v8.24.2 reads a single [allowlist]. [[allowlists]] is ignored by this image.
-# Do not extend these paths to src/, config/, or docs/.
-# Test globs from P09.5, written as path regexes:
-#   tests/**/SecretNoLeakTest.php
-#   packages/*/tests/**
+# Do not extend path rules to src/, config/, docs/, plans/, or composer.json.
+# Content rules match only demonstrated false positives. A credential in those
+# paths still has to match one of the patterns below or the scan reports it.
 [extend]
 useDefault = true
 
 [allowlist]
-description = "Fake test keys, plan-evidence digests, and root composer script names. Not credentials."
+description = "Test canaries, JSON sha256 digests, named Composer api script commands, and public GPG_KEYS fingerprints."
+regexTarget = "line"
 paths = [
   # Planted webhook canaries and package test fixtures.
   '''(^|/)tests/.*/SecretNoLeakTest\.php$''',
   '''(^|/)packages/[^/]+/tests/''',
-  # generic-api-key matches sha256 digests of paths containing "api", and public image-inspect GPG key blocks, inside plan evidence.
-  '''(^|/)plans/''',
-  # generic-api-key matches composer scripts api-manifest, api-classification, and api-snapshot plus their command strings.
-  '''^composer\.json$''',
+]
+regexes = [
+  # File-digest maps: "some/path": "<sha256>". Not a free-form secret assignment.
+  '''"[^"\r\n]*"\s*:\s*"[0-9a-f]{64}"''',
+  # Root composer scripts test:api-manifest, test:api-classification, and test:api-snapshot, including copies in plan evidence.
+  '''"test:api-(?:manifest|classification|snapshot)"\s*:\s*"vendor/bin/pest [^"]+"''',
+  # Public image-inspect fingerprint lists. A private key block does not match.
+  '''GPG_KEYS=[0-9A-Fa-f ]{16,}''',
+  # One historical sentence. "API" and "keys" sit in prose, not in an assignment.
+  '''API snapshot regenerated twice deterministically\. After mapping the renamed keys,''',
 ]

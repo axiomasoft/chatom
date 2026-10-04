@@ -29,7 +29,7 @@ Creating an attachment requires `SendMessage` on the channel. The voice-message 
 
 ## CI gates
 
-The `security` job is separate from lint and test. It runs `composer audit --locked` at the root, `bash scripts/audit-packages.sh` in every package, `pnpm audit --prod --audit-level high`, and gitleaks `v8.24.2` (`git --redact`) with [`.gitleaks.toml`](https://github.com/axiomasoft/chatom/blob/main/.gitleaks.toml). The allowlist is test canaries and package test fixtures. It does not cover `src/`, `config/`, or `docs/`. Dependabot opens weekly minor and patch updates for Composer (root and each package), npm, and GitHub Actions.
+The `security` job is separate from lint and test. It runs `composer audit --locked` at the root, `bash scripts/audit-packages.sh` in every package, `pnpm audit --prod --audit-level high`, and gitleaks `v8.24.2` (`git --redact`) with [`.gitleaks.toml`](https://github.com/axiomasoft/chatom/blob/main/.gitleaks.toml). Path exceptions are the planted webhook canaries and package test fixtures. Separate line patterns allow JSON sha256 digests, the Composer scripts `test:api-manifest`, `test:api-classification` and `test:api-snapshot`, and public `GPG_KEYS=` fingerprints. Those patterns do not ignore `plans/`, `composer.json`, `src/`, `config/`, or `docs/`. A credential in those paths is still reported. Dependabot opens weekly minor and patch updates for Composer (root and each package), npm, and GitHub Actions.
 
 ## Operator note
 

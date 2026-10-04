@@ -42,6 +42,7 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder
         'count',
         'from',
         'to',
+        'version',
     ];
 
     public function __construct(
@@ -101,11 +102,19 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder
                 continue;
             }
 
-            if (! is_scalar($value) || $value === '') {
+            if (! is_scalar($value) || is_bool($value) || $value === '') {
                 continue;
             }
 
-            $clean[$key] = (string) $value;
+            $rendered = (string) $value;
+
+            // Rotation records a decimal key version. Any other value under this
+            // key is dropped so a secret cannot ride along under that name.
+            if ($key === 'version' && preg_match('/\A[0-9]+\z/', $rendered) !== 1) {
+                continue;
+            }
+
+            $clean[$key] = $rendered;
         }
 
         /** @var array<string, mixed> $redacted */

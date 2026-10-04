@@ -6,10 +6,8 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Configuration\Testing\ChatomConfig;
-use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
-use Chatom\Spaces\Space;
 use Chatom\Testkit\SchemaFixtures;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
@@ -21,20 +19,13 @@ use Chatom\Webhooks\Internal\Settings\EgressProfile;
 use Chatom\Webhooks\Internal\Settings\EgressProfiles;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
+use Chatom\Webhooks\Tests\Fixtures\ProfileLedgerSpaceProvider;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 
 uses(RefreshDatabase::class);
-
-final class ProfileLedgerSpaceProvider extends ChatSpaceProvider
-{
-    public function space(Space $space): Space
-    {
-        return $space->id('ledger')->tablePrefix('profile_ledger');
-    }
-}
 
 beforeEach(function (): void {
     ChatomConfig::set('chatom-webhooks.egress.profiles', ['corp' => [
