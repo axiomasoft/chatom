@@ -10,12 +10,18 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
+use Chatom\ChatManager;
 use Chatom\Configuration\Internal\Settings\PresenceSettings;
+use Chatom\Events\EventEnvelope;
+use Chatom\Events\EventFamilyRegistry;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Realtime\Events\PresenceChanged;
+use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
+use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * Online presence, EPHEMERAL by design (F10): an actor's online state is a
@@ -36,6 +42,8 @@ final readonly class PresenceService
         private ChannelRepository $channels,
         private Dispatcher $events,
         private ActorDirectory $actors,
+        private ChatManager $manager,
+        private SpaceDefinitions $spaces,
     ) {}
 
     /**
@@ -51,7 +59,7 @@ final readonly class PresenceService
         $this->presence->touch(key: $key, ttlSeconds: $this->settings->heartbeatTtl);
 
         if (! $wasOnline) {
-            $this->events->dispatch(new PresenceChanged(actor: $this->actors->refOf($actor), online: true));
+            $this->changed($actor, true, $this->lastSeen($actor));
         }
     }
 
@@ -67,9 +75,10 @@ final readonly class PresenceService
             return;
         }
 
+        $lastSeen = $this->lastSeen($actor);
         $this->presence->forget($key);
 
-        $this->events->dispatch(new PresenceChanged(actor: $this->actors->refOf($actor), online: false));
+        $this->changed($actor, false, $lastSeen);
     }
 
     /**
@@ -102,6 +111,30 @@ final readonly class PresenceService
     public function lastSeen(Actor $actor): ?CarbonInterface
     {
         return $this->presence->lastTouchedAt($this->key($actor));
+    }
+
+    private function changed(Actor $actor, bool $online, ?CarbonInterface $lastSeen): void
+    {
+        $ref = $this->actors->refOf($actor);
+        $this->events->dispatch(new PresenceChanged(actor: $ref, online: $online));
+        foreach ($this->spaces->all() as $space) {
+            $broadcast = $this->manager->broadcastDriver($space->driverOverride('broadcast'));
+
+            if ($broadcast instanceof NullBroadcastDriver) {
+                continue;
+            }
+            foreach ($this->channels->getForUser($ref, $space->getId()) as $channel) {
+                $channelId = (string) $channel->getKey();
+                $broadcast->toPresence(
+                    channelId: $channelId,
+                    event: app(EventFamilyRegistry::class)->requireWire('presence.changed')->type(),
+                    payload: EventEnvelope::wrap('presence.changed', 'presence.changed:'.Str::uuid7(), [
+                        'actor' => get_object_vars($ref), 'online' => $online,
+                        'last_seen_at' => $lastSeen?->format(DATE_ATOM),
+                    ], $space->getId(), $ref, subject: 'channels/'.$channelId),
+                );
+            }
+        }
     }
 
     private function key(Actor $actor): string

@@ -2,31 +2,49 @@
   "cases": {
     "message_sent_envelope": {
       "input": {
-        "event": "message.sent",
-        "event_id": "01E",
-        "version": 1,
-        "occurred_at": "2026-06-01T12:00:00.000000Z",
-        "space": "default",
-        "actor_id": 7,
-        "origin": "api",
+        "specversion": "1.0",
+        "id": "01E",
+        "source": "chatom://laravel/spaces/default",
+        "type": "chatom.message.created",
+        "time": "2026-06-01T12:00:00.000Z",
+        "datacontenttype": "application/json",
+        "dataschema": "urn:chatom:event:chatom.message.created:1",
+        "subject": "channels/01J",
+        "chatomspace": "default",
+        "chatomactor": "user:7",
+        "chatomorigin": "human",
         "data": {
-          "message_id": "01M",
-          "channel_id": "01J"
+          "id": "01M",
+          "channel_id": "01J",
+          "sender": {
+            "type": "user",
+            "id": "7"
+          },
+          "type": "regular"
         },
         "noise": true
       },
       "expected": {
-        "actor_id": "7",
+        "specversion": "1.0",
+        "id": "01E",
+        "source": "chatom://laravel/spaces/default",
+        "type": "chatom.message.created",
+        "time": "2026-06-01T12:00:00Z",
+        "datacontenttype": "application/json",
+        "dataschema": "urn:chatom:event:chatom.message.created:1",
+        "subject": "channels/01J",
+        "chatomspace": "default",
+        "chatomactor": "user:7",
+        "chatomorigin": "human",
         "data": {
+          "id": "01M",
           "channel_id": "01J",
-          "message_id": "01M"
-        },
-        "event": "message.sent",
-        "event_id": "01E",
-        "occurred_at": "2026-06-01T12:00:00Z",
-        "origin": "api",
-        "space": "default",
-        "version": 1
+          "sender": {
+            "type": "user",
+            "id": "7"
+          },
+          "type": "regular"
+        }
       }
     }
   }

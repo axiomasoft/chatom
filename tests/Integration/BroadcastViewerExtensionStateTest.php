@@ -248,7 +248,7 @@ function vesUserCallsFor(stdClass $spy, string $event): array
 {
     return array_values(array_filter(
         $spy->userCalls,
-        static fn (array $call): bool => $call['event'] === $event,
+        static fn (array $call): bool => $call['event'] === 'chatom.'.$event,
     ));
 }
 
@@ -259,7 +259,7 @@ function vesChannelCallsFor(stdClass $spy, string $event): array
 {
     return array_values(array_filter(
         $spy->channelCalls,
-        static fn (array $call): bool => $call['event'] === $event,
+        static fn (array $call): bool => $call['event'] === 'chatom.'.$event,
     ));
 }
 
@@ -299,13 +299,13 @@ it('fans BOTH extension.updated and a viewer-scoped viewer.extension_state on a 
     $viewer = vesUserCallsFor($this->spy, 'viewer.extension_state');
 
     expect($viewer)->toHaveCount(1)
-        ->and($viewer[0]['userId'])->toBe('717982dd-6ff5-72fd-8e4c-2d9ceb205148')
+        ->and($viewer[0]['userId'])->toBe('user:717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->and($viewer[0]['payload']['data']['message_id'])->toBe((string) $message->getKey())
         ->and($viewer[0]['payload']['data']['channel_id'])->toBe((string) $channel->getKey())
         ->and($viewer[0]['payload']['data']['instance_id'])->toBe('poll-1')
         ->and($viewer[0]['payload']['data']['type'])->toBe(PollServiceProvider::SLUG)
         ->and($viewer[0]['payload']['data']['version'])->toBe(1)
-        ->and($viewer[0]['payload']['actor_id'])->toBe('717982dd-6ff5-72fd-8e4c-2d9ceb205148')
+        ->and($viewer[0]['payload']['chatomactor'])->toBe('user:717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->and($viewer[0]['payload']['data']['idempotency_key'])->toBe('k1')
         // the per-viewer overlay the shared channel event omits — the SAME read-path
         // projectForViewer shape (voted:bool + option_ids), not handle()'s REST shape.
@@ -327,8 +327,8 @@ it('carries exactly the documented viewer.extension_state payload keys', functio
     $payload = vesUserCallsFor($this->spy, 'viewer.extension_state')[0]['payload'];
 
     expect(array_keys($payload['data']))->toEqualCanonicalizing([
-        'message_id', 'channel_id', 'instance_id', 'type', 'version', 'viewer_state', 'actor_id', 'idempotency_key',
-    ])->and($payload)->toHaveKeys(['event', 'event_id', 'version', 'occurred_at', 'space', 'actor_id', 'origin', 'data']);
+        'message_id', 'channel_id', 'instance_id', 'type', 'version', 'viewer_state', 'actor', 'idempotency_key',
+    ])->and($payload)->toHaveKeys(['specversion', 'id', 'source', 'type', 'time', 'datacontenttype', 'dataschema', 'subject', 'chatomspace', 'chatomactor', 'chatomorigin', 'data']);
 });
 
 // ===========================================================================

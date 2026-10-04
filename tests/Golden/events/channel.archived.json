@@ -1,12 +1,18 @@
 {
+    "chatomactor": "user:<id:1>",
+    "chatomorigin": "human",
+    "chatomrevision": 3,
+    "chatomspace": "default",
     "data": {
-        "channel_id": "<id:1>"
+        "archived_at": "<ts>",
+        "channel_id": "<id:2>"
     },
-    "event": "channel.archived",
-    "event_id": "channel.archived:<id:1>:2",
-    "occurred_at": "<ts>",
-    "origin": "human",
-    "resource_revision": 3,
-    "space": "default",
-    "version": 1
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.channel.archived:1",
+    "id": "channel.archived:<id:2>:2",
+    "source": "chatom://laravel/spaces/default",
+    "specversion": "1.0",
+    "subject": "channels/<id:2>",
+    "time": "<ts>",
+    "type": "chatom.channel.archived"
 }

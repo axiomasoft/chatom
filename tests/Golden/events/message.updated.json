@@ -1,17 +1,22 @@
 {
-    "channel_position": 1,
+    "chatomactor": "user:<id:1>",
+    "chatomorigin": "human",
+    "chatomposition": 1,
+    "chatomrevision": 2,
+    "chatomspace": "default",
     "data": {
         "body": "edited",
-        "channel_id": "<id:1>",
+        "channel_id": "<id:2>",
         "edited_at": "<ts>",
-        "id": "<id:2>",
+        "id": "<id:3>",
         "type": "regular"
     },
-    "event": "message.updated",
-    "event_id": "message.updated:<id:2>:2",
-    "occurred_at": "<ts>",
-    "origin": "human",
-    "resource_revision": 2,
-    "space": "default",
-    "version": 1
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.message.updated:1",
+    "id": "message.updated:<id:3>:2",
+    "source": "chatom://laravel/spaces/default",
+    "specversion": "1.0",
+    "subject": "channels/<id:2>",
+    "time": "<ts>",
+    "type": "chatom.message.updated"
 }

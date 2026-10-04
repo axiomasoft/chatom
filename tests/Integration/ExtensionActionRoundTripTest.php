@@ -224,7 +224,7 @@ function actionCallsFor(stdClass $spy, string $event): array
 {
     return array_values(array_filter(
         $spy->channelCalls,
-        static fn (array $call): bool => $call['event'] === $event,
+        static fn (array $call): bool => $call['event'] === 'chatom.'.$event,
     ));
 }
 
@@ -423,19 +423,19 @@ it('fans extension.updated after commit with the exact aggregate payload', funct
     $payload = $calls[0]['payload']['data'];
 
     expect(array_keys($payload))->toEqualCanonicalizing([
-        'message_id', 'channel_id', 'instance_id', 'type', 'version', 'data', 'actor_id', 'idempotency_key',
+        'message_id', 'channel_id', 'instance_id', 'type', 'version', 'data', 'actor', 'idempotency_key',
     ])
         ->and($payload['message_id'])->toBe((string) $message->getKey())
         ->and($payload['channel_id'])->toBe((string) $channel->getKey())
         ->and($payload['instance_id'])->toBe('cnt-1')
         ->and($payload['type'])->toBe(CounterExtensionFixture::SLUG)
         ->and($payload['version'])->toBe(1)
-        ->and($payload['actor_id'])->toBe('717982dd-6ff5-72fd-8e4c-2d9ceb205148')
+        ->and($payload['actor']['id'])->toBe('717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->and($payload['idempotency_key'])->toBe('broadcast-key')
         ->and($payload['data'])->toBe(['label' => 'Votes', 'count' => 1, 'voters' => ['717982dd-6ff5-72fd-8e4c-2d9ceb205148']])
         ->and($payload['data'])->not->toHaveKey('voted')
-        ->and($calls[0]['payload']['space'])->toBe('default')
-        ->and($calls[0]['payload']['event'])->toBe('extension.updated');
+        ->and($calls[0]['payload']['chatomspace'])->toBe('default')
+        ->and($calls[0]['payload']['type'])->toBe('chatom.extension.updated');
 });
 
 // ===========================================================================

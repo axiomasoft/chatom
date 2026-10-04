@@ -1,16 +1,8 @@
 {
     "driver_coercions": [],
     "events": {
-        "exempt": {
-            "message.sending": "in_process: not a wire event"
-        },
-        "synthetic": [
-            "viewer.read",
-            "viewer.extension_state",
-            "presence.changed",
-            "typing.started",
-            "typing.stopped"
-        ]
+        "exempt": {},
+        "synthetic": []
     },
     "rest": {
         "cases": [

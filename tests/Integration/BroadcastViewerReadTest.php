@@ -153,7 +153,7 @@ function vrUserCallsFor(stdClass $spy, string $event): array
 {
     return array_values(array_filter(
         $spy->userCalls,
-        static fn (array $call): bool => $call['event'] === $event,
+        static fn (array $call): bool => $call['event'] === 'chatom.'.$event,
     ));
 }
 
@@ -164,7 +164,7 @@ function vrChannelCallsFor(stdClass $spy, string $event): array
 {
     return array_values(array_filter(
         $spy->channelCalls,
-        static fn (array $call): bool => $call['event'] === $event,
+        static fn (array $call): bool => $call['event'] === 'chatom.'.$event,
     ));
 }
 
@@ -192,9 +192,9 @@ it('fans BOTH message.read and viewer.read on a real cursor advance', function (
     $viewer = vrUserCallsFor($spy, 'viewer.read');
 
     expect($viewer)->toHaveCount(1)
-        ->and($viewer[0]['userId'])->toBe('1de9b0a3-0075-ae8c-303e-b420c103c320')
+        ->and($viewer[0]['userId'])->toBe('user:1de9b0a3-0075-ae8c-303e-b420c103c320')
         ->and($viewer[0]['payload']['data']['channel_id'])->toBe((string) $channel->getKey())
-        ->and($viewer[0]['payload']['data']['reader_id'])->toBe('1de9b0a3-0075-ae8c-303e-b420c103c320')
+        ->and($viewer[0]['payload']['data']['reader']['id'])->toBe('1de9b0a3-0075-ae8c-303e-b420c103c320')
         ->and($viewer[0]['payload']['data']['last_read_message_id'])->toBe((string) $target->getKey())
         ->and($viewer[0]['payload']['data'])->toHaveKey('unread_count');
 });

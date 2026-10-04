@@ -1,14 +1,21 @@
 {
-    "actor_id": "<id:1>",
+    "chatomactor": "user:<id:1>",
+    "chatomorigin": "human",
+    "chatomspace": "default",
     "data": {
-        "channel_id": "<id:2>",
-        "online": true,
-        "user_id": "<id:1>"
+        "actor": {
+            "id": "<id:1>",
+            "type": "user"
+        },
+        "last_seen_at": "<ts>",
+        "online": true
     },
-    "event": "presence.changed",
-    "event_id": "<id:3>",
-    "occurred_at": "<ts>",
-    "origin": "human",
-    "space": "default",
-    "version": 1
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.presence.changed:1",
+    "id": "presence.changed:<id:2>",
+    "source": "chatom://laravel/spaces/default",
+    "specversion": "1.0",
+    "subject": "channels/<id:3>",
+    "time": "<ts>",
+    "type": "chatom.presence.changed"
 }

@@ -1,13 +1,21 @@
 {
+    "chatomactor": "user:<id:1>",
+    "chatomorigin": "human",
+    "chatomspace": "default",
     "data": {
-        "channel_id": "<id:1>",
-        "role": "owner",
-        "user_id": "<id:2>"
+        "channel_id": "<id:2>",
+        "member": {
+            "id": "<id:1>",
+            "type": "user"
+        },
+        "role": "owner"
     },
-    "event": "member.added",
-    "event_id": "member.added:<id:1>:<id:2>",
-    "occurred_at": "<ts>",
-    "origin": "human",
-    "space": "default",
-    "version": 1
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.member.added:1",
+    "id": "member.added:<id:3>",
+    "source": "chatom://laravel/spaces/default",
+    "specversion": "1.0",
+    "subject": "channels/<id:2>",
+    "time": "<ts>",
+    "type": "chatom.member.added"
 }

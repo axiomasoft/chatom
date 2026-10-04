@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 return [
+    'wire' => ['app_id' => env('CHATOM_WIRE_APP_ID')],
+
     // Explicit acceptance of unsafe settings in production.
     'unsafe' => [
         'allow_in_production' => env('CHATOM_ALLOW_UNSAFE', false),

@@ -267,7 +267,7 @@ it('sends the first post THROUGH the send pipeline, staging the outbox row', fun
 
     expect($outbox)->not->toBeNull()
         ->and($outbox->event_id)->toBe("message.created:{$messageId}")
-        ->and(json_decode($outbox->payload, true)['message_id'])->toBe((string) $messageId)
+        ->and(json_decode($outbox->payload, true)['id'])->toBe((string) $messageId)
         ->and($outbox->status)->toBe('settled');
 });
 

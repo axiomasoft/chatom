@@ -47,7 +47,7 @@ final readonly class PersistReactionRemove implements Stage
             return;
         }
         PendingProjections::of($context)->add(fn (): ReactionMutation => new ReactionMutation($input->channelId, $input->messageId, (string) $input->actor->getChatomId(), $input->emoji));
-        OutboxIntents::of($context)->add(event: OutboxEvent::ReactionRemoved, eventId: 'reaction.removed:'.$input->messageId.':'.$input->actor->getChatomId().':'.$input->emoji, payload: ['message_id' => $input->messageId, 'channel_id' => $input->channelId, 'emoji' => $input->emoji], topic: $input->channelId);
+        OutboxIntents::of($context)->add(event: OutboxEvent::ReactionRemoved, eventId: 'reaction.removed:'.$context->operationId(), payload: ['message_id' => $input->messageId, 'channel_id' => $input->channelId, 'emoji' => $input->emoji, 'reactor' => get_object_vars($context->actor())], topic: $input->channelId);
         PendingEvents::of($context)->add(fn (): ReactionRemoved => new ReactionRemoved(space: $context->space(), channel: ChannelId::from($input->channelId), message: MessageId::from($input->messageId), actor: $context->actor(), emoji: $input->emoji));
     }
 }

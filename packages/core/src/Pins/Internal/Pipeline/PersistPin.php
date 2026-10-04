@@ -39,7 +39,7 @@ final readonly class PersistPin implements Stage
 
             return;
         }
-        OutboxIntents::of($context)->add(event: OutboxEvent::MessagePinned, eventId: 'message.pinned:'.$result->pin->getKey(), payload: ['message_id' => $input->messageId, 'channel_id' => $input->channelId], topic: $input->channelId);
+        OutboxIntents::of($context)->add(event: OutboxEvent::MessagePinned, eventId: 'message.pinned:'.$result->pin->getKey(), payload: ['message_id' => $input->messageId, 'channel_id' => $input->channelId, 'pinned_by' => get_object_vars($context->actor())], topic: $input->channelId);
         PendingEvents::of($context)->add(fn (): MessagePinned => new MessagePinned(space: $context->space(), pin: $this->views->map($result->pin)));
     }
 }

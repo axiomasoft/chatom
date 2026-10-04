@@ -1,18 +1,25 @@
 {
-    "actor_id": "<id:1>",
-    "channel_position": 1,
+    "chatomactor": "user:<id:1>",
+    "chatomorigin": "human",
+    "chatomposition": 1,
+    "chatomrevision": 1,
+    "chatomspace": "default",
     "data": {
         "body": "Hello world",
         "channel_id": "<id:2>",
         "id": "<id:3>",
-        "sender_id": "<id:1>",
+        "sender": {
+            "id": "<id:1>",
+            "type": "user"
+        },
         "type": "regular"
     },
-    "event": "message.created",
-    "event_id": "message.created:<id:3>",
-    "occurred_at": "<ts>",
-    "origin": "human",
-    "resource_revision": 1,
-    "space": "default",
-    "version": 1
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.message.created:1",
+    "id": "message.created:<id:3>",
+    "source": "chatom://laravel/spaces/default",
+    "specversion": "1.0",
+    "subject": "channels/<id:2>",
+    "time": "<ts>",
+    "type": "chatom.message.created"
 }

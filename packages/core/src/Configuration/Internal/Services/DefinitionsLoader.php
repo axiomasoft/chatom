@@ -206,6 +206,7 @@ final readonly class DefinitionsLoader
             unsafePipelineReplacements: $this->app->bound(UnsafePipelineOverrides::class) ? $this->app->make(UnsafePipelineOverrides::class)->replacements() : [],
             connectionIdentities: $identities,
             connectionPrefixes: $prefixes,
+            appName: (string) $config->get('app.name', 'Laravel'),
         );
 
         return [$sections, $roots, $context];

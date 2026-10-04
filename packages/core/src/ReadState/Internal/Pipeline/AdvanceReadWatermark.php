@@ -49,7 +49,7 @@ final readonly class AdvanceReadWatermark implements Stage
             return;
         }
         PendingProjections::of($context)->add(fn (): ReadMutation => new ReadMutation($input->channelId, (string) $input->reader->getChatomId(), $result->lastReadMessageId));
-        OutboxIntents::of($context)->add(event: OutboxEvent::MessageRead, eventId: 'message.read:'.$input->channelId.':'.$input->reader->getChatomId().':'.$result->lastReadMessageId, payload: ['channel_id' => $input->channelId, 'message_id' => $result->lastReadMessageId], topic: $input->channelId);
+        OutboxIntents::of($context)->add(event: OutboxEvent::MessageRead, eventId: 'message.read:'.$context->operationId(), payload: ['channel_id' => $input->channelId, 'last_read_message_id' => $result->lastReadMessageId, 'reader' => get_object_vars($context->actor())], topic: $input->channelId);
         PendingEvents::of($context)->add(fn (): MessagesRead => new MessagesRead(space: $context->space(), channel: ChannelId::from($input->channelId), reader: $context->actor(), lastRead: MessageId::from($result->lastReadMessageId)));
     }
 }

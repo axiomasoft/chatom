@@ -11,19 +11,28 @@ use Acme\X\XPlugin;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Configuration\Internal\Services\DefinitionsCache;
+use Chatom\Events\Enums\EventAudience;
+use Chatom\Events\Enums\EventKind;
+use Chatom\Events\EventFamily;
+use Chatom\Http\Internal\Contract\EventContractFiles;
 use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\Exceptions\InvalidPluginException;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
+use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Plugins\Internal\PluginGraphCompiler;
 use Chatom\Plugins\PluginManifest;
 use Chatom\Plugins\PluginRegistrar;
 use Chatom\Schema\Internal\Components\AuditSchemaComponent;
 use Chatom\Schema\Internal\Components\CoreSchemaComponent;
+use Chatom\Testkit\ContractSchema;
 use Chatom\Tests\Unit\Plugins\Support\FixturePlugin;
 use Chatom\Tests\Unit\Plugins\Support\NeedsArguments;
+use Composer\InstalledVersions;
+use Illuminate\Container\Container;
+use Illuminate\Filesystem\Filesystem;
 
 require_once __DIR__.'/Support/plugins.php';
 
@@ -237,5 +246,55 @@ it('changes the graph cache key when a plugin class file changes', function (): 
             ->and(DefinitionsCache::graphKey([$class], ['acme.x']))->not->toBe(DefinitionsCache::graphKey([$class], []));
     } finally {
         unlink($file);
+    }
+});
+
+it('rejects foreign event prefixes missing package schemas and schema path escapes', function (): void {
+    foreach ([['message.created', 'acme.a', 'message.created'], ['acme.a.created', 'core', 'acme.a.created'], ['acme.a.created', 'acme.a', '../events/acme.a.created'], ['acme.a.created', 'acme.a', 'acme.a.created']] as [$wire, $owner, $schema]) {
+        $plugin = APlugin::define(new PluginManifest('acme.a', 'acme/a'), static fn (PluginRegistrar $registrar) => $registrar->eventFamily(new EventFamily(
+            'acme.a.created', $wire, EventKind::DomainFact, EventAudience::Shared, true,
+            $schema, 'message', 'snapshot', owner: $owner,
+        )));
+        expect(fn () => graphOf([$plugin]))->toThrow(InvalidPluginGraphException::class, 'eventFamily');
+    }
+});
+
+it('resolves an installed plugin schema through its compiled owner', function (): void {
+    $directory = sys_get_temp_dir().'/chatom-event-owner-'.bin2hex(random_bytes(8));
+    mkdir($directory.'/resources/contracts/events', 0777, true);
+    $file = $directory.'/resources/contracts/events/acme.a.created.json';
+    file_put_contents($file, json_encode(['$schema' => 'https://json-schema.org/draft/2020-12/schema', '$id' => 'urn:chatom:schema:acme.a:events/acme.a.created', 'type' => 'object', 'properties' => ['id' => ['type' => 'string']]], JSON_THROW_ON_ERROR));
+    $before = InstalledVersions::getAllRawData();
+
+    try {
+        $data = $before[0];
+        $data['versions']['acme/a'] = ['pretty_version' => '1.0.0', 'version' => '1.0.0.0', 'install_path' => $directory, 'reference' => null];
+        InstalledVersions::reload($data);
+        $family = new EventFamily('acme.a.created', 'acme.a.created', EventKind::DomainFact, EventAudience::Shared, true, 'acme.a.created', 'message', 'snapshot', owner: 'acme.a');
+        $plugin = APlugin::define(new PluginManifest('acme.a', 'acme/a'), static fn (PluginRegistrar $registrar) => $registrar->eventFamily($family));
+        $graph = graphOf([$plugin]);
+        expect($graph->eventFamilies)->toBe([$family]);
+        $container = new Container;
+        $container->instance(PluginContributions::class, new class($graph)
+        {
+            public function __construct(private readonly CompiledPluginGraph $compiled) {}
+
+            public function graph(): CompiledPluginGraph
+            {
+                return $this->compiled;
+            }
+        });
+        $previous = Container::getInstance();
+        Container::setInstance($container);
+
+        try {
+            expect(EventContractFiles::schema($family))->toBe($file);
+            ContractSchema::assertFile($file, ['id' => '1']);
+        } finally {
+            Container::setInstance($previous);
+        }
+    } finally {
+        InstalledVersions::reload($before[0]);
+        (new Filesystem)->deleteDirectory($directory);
     }
 });

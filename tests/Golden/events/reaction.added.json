@@ -1,16 +1,22 @@
 {
-    "actor_id": "<id:1>",
+    "chatomactor": "user:<id:1>",
+    "chatomorigin": "human",
+    "chatomspace": "default",
     "data": {
-        "actor_id": "<id:1>",
         "channel_id": "<id:2>",
         "emoji": "👍",
         "message_id": "<id:3>",
-        "user_id": "<id:1>"
+        "reactor": {
+            "id": "<id:1>",
+            "type": "user"
+        }
     },
-    "event": "reaction.added",
-    "event_id": "reaction.added:<id:4>",
-    "occurred_at": "<ts>",
-    "origin": "human",
-    "space": "default",
-    "version": 1
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.reaction.added:1",
+    "id": "reaction.added:<id:4>",
+    "source": "chatom://laravel/spaces/default",
+    "specversion": "1.0",
+    "subject": "channels/<id:2>",
+    "time": "<ts>",
+    "type": "chatom.reaction.added"
 }

@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
-use Chatom\Events\EventEnvelope;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Realtime\Internal\Services\PresenceService;
+use Chatom\Realtime\Internal\Services\TypingService;
 use Chatom\Tests\Golden\Support\GoldenFiles;
 use Chatom\Tests\Golden\Support\GoldenWorld;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
@@ -45,29 +46,16 @@ it('preserves all registered wire event contracts', function (): void {
     $webhooks = [];
     foreach (Http::recorded() as [$request, $response]) {
         $payload = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
-        $webhooks[$payload['event']] ??= $payload;
+        $webhooks[$payload['type']] ??= $payload;
     }
-    $synthetic = [
-        'viewer.read' => ['channel_id' => $world->channel, 'unread_count' => 2, 'last_read_position' => 2],
-        'viewer.extension_state' => ['message_id' => $world->poll, 'instance_id' => 'poll-1', 'viewer_state' => ['voted' => ['A']]],
-        'presence.changed' => ['channel_id' => $world->channel, 'user_id' => fakeId('alice'), 'online' => true],
-        'typing.started' => ['channel_id' => $world->channel, 'user_id' => fakeId('alice')],
-        'typing.stopped' => ['channel_id' => $world->channel, 'user_id' => fakeId('alice')],
-    ];
-    $manifest = GoldenFiles::manifest();
-    expect(array_keys($synthetic))->toEqualCanonicalizing($manifest['events']['synthetic']);
-    expect(app(EventFamilyRegistry::class)->all())->toHaveCount(21);
+    app(TypingService::class)->start($channel, $world->actor('alice'));
+    app(TypingService::class)->stop($channel, $world->actor('alice'));
+    app(PresenceService::class)->heartbeat($world->actor('alice'));
+    expect(app(EventFamilyRegistry::class)->all())->toHaveCount(20);
     foreach (app(EventFamilyRegistry::class)->all() as $family) {
         $key = $family->wireKey;
 
-        if (isset($manifest['events']['exempt'][$key])) {
-            expect($key)->toBe('message.sending');
-
-            continue;
-        }
-        $payload = isset($synthetic[$key])
-            ? EventEnvelope::wrap($key, fakeId('event-'.$key), $synthetic[$key], 'default', fakeId('alice'), shared: false)
-            : ($world->broadcast->events[$key][0] ?? $webhooks[$key] ?? null);
+        $payload = $world->broadcast->events[$family->type()][0] ?? $webhooks[$family->type()] ?? null;
         expect($payload)->toBeArray($key.' must be captured from a domain action');
         GoldenFiles::assert('events/'.$key.'.json', $payload);
     }

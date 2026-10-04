@@ -1,13 +1,20 @@
 {
-    "actor_id": "<id:1>",
+    "chatomactor": "user:<id:1>",
+    "chatomorigin": "human",
+    "chatomspace": "default",
     "data": {
-        "channel_id": "<id:2>",
-        "user_id": "<id:1>"
+        "actor": {
+            "id": "<id:1>",
+            "type": "user"
+        },
+        "channel_id": "<id:2>"
     },
-    "event": "typing.stopped",
-    "event_id": "<id:3>",
-    "occurred_at": "<ts>",
-    "origin": "human",
-    "space": "default",
-    "version": 1
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.typing.stopped:1",
+    "id": "typing.stopped:<id:2>:user:<id:1>:1767268850",
+    "source": "chatom://laravel/spaces/default",
+    "specversion": "1.0",
+    "subject": "channels/<id:2>",
+    "time": "<ts>",
+    "type": "chatom.typing.stopped"
 }

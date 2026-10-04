@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Jobs;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Events\EventEnvelope;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -152,7 +153,11 @@ final class DeliverWebhook implements ShouldQueue
         $payload = $delivery->payload;
         $resourceRevision = isset($payload['__resource_revision']) ? (int) $payload['__resource_revision'] : null;
         $channelPosition = isset($payload['__channel_position']) ? (int) $payload['__channel_position'] : null;
-        unset($payload['__resource_revision'], $payload['__channel_position']);
+        $actorData = $payload['__actor'] ?? null;
+        $actor = is_array($actorData) ? ActorRef::of($actorData['type'], $actorData['id']) : null;
+        $time = is_string($payload['__time'] ?? null) ? $payload['__time'] : $delivery->created_at?->toISOString();
+        $subject = isset($payload['channel_id']) ? 'channels/'.$payload['channel_id'] : null;
+        unset($payload['__resource_revision'], $payload['__channel_position'], $payload['__actor'], $payload['__time'], $payload['event_id']);
         $projected = app(PayloadAudience::class)->project(
             payload: $payload,
             allowlist: is_array($endpoint->data_allowlist) ? $endpoint->data_allowlist : null,
@@ -163,16 +168,16 @@ final class DeliverWebhook implements ShouldQueue
             return (string) json_encode(EventEnvelope::sharedData($projected), JSON_THROW_ON_ERROR);
         }
 
-        $actor = $projected['actor_id'] ?? $projected['sender_id'] ?? null;
-
         return (string) json_encode(EventEnvelope::wrap(
             wireKey: $delivery->event,
-            eventId: (string) ($delivery->event_id ?? ''),
+            id: (string) ($delivery->event_id ?? ''),
             data: $projected,
             space: $this->spaceId,
-            actorId: is_string($actor) || is_int($actor) ? (string) $actor : null,
-            resourceRevision: $resourceRevision,
-            channelPosition: $channelPosition,
+            actor: $actor,
+            subject: $subject,
+            time: $time,
+            revision: $resourceRevision,
+            position: $channelPosition,
         ), JSON_THROW_ON_ERROR);
     }
 

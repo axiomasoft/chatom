@@ -44,7 +44,7 @@ final readonly class ChannelMutations
             return;
         }
         $event = $verb === 'update' ? OutboxEvent::ChannelUpdated : OutboxEvent::ChannelArchived;
-        OutboxIntents::of($context)->add(event: $event, eventId: $event->value.':'.$input->channelId.':'.$input->expectedRevision, payload: $verb === 'delete' ? ['channel_id' => $input->channelId, 'archived' => true] : ['channel_id' => $input->channelId], topic: $input->channelId, resourceRevision: $input->expectedRevision + 1);
+        OutboxIntents::of($context)->add(event: $event, eventId: $event->value.':'.$input->channelId.':'.$input->expectedRevision, payload: $verb === 'update' ? ['channel_id' => $input->channelId, 'name' => $result->channel?->name] : ['channel_id' => $input->channelId, 'archived_at' => $verb === 'delete' ? now()->format(DATE_ATOM) : $result->channel?->archived_at?->format(DATE_ATOM)], topic: $input->channelId, resourceRevision: $input->expectedRevision + 1);
 
         if ($verb !== 'delete') {
             $channel = $result->channel;

@@ -32,6 +32,7 @@ final readonly class CompileContext
         public array $unsafePipelineReplacements = [],
         public array $connectionIdentities = [],
         public array $connectionPrefixes = [],
+        public string $appName = 'Laravel',
     ) {}
 
     public function isProduction(): bool

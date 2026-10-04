@@ -1,12 +1,21 @@
 {
+    "chatomactor": "user:<id:1>",
+    "chatomorigin": "human",
+    "chatomspace": "default",
     "data": {
-        "channel_id": "<id:1>",
-        "message_id": "<id:2>"
+        "channel_id": "<id:2>",
+        "message_id": "<id:3>",
+        "pinned_by": {
+            "id": "<id:1>",
+            "type": "user"
+        }
     },
-    "event": "message.pinned",
-    "event_id": "message.pinned:<id:3>",
-    "occurred_at": "<ts>",
-    "origin": "human",
-    "space": "default",
-    "version": 1
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.message.pinned:1",
+    "id": "message.pinned:<id:4>",
+    "source": "chatom://laravel/spaces/default",
+    "specversion": "1.0",
+    "subject": "channels/<id:2>",
+    "time": "<ts>",
+    "type": "chatom.message.pinned"
 }

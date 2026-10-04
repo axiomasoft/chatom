@@ -3101,7 +3101,7 @@ Extends `Illuminate\Support\ServiceProvider`.
 
 Constants:
 
-- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\RouteSection', 'Chatom\Configuration\Internal\Sections\ActorsSection', 'Chatom\Configuration\Internal\Sections\StorageSection', 'Chatom\Configuration\Internal\Sections\IdsSection', 'Chatom\Configuration\Internal\Sections\DriversSection', 'Chatom\Configuration\Internal\Sections\PresenceSection', 'Chatom\Configuration\Internal\Sections\PaginationSection', 'Chatom\Configuration\Internal\Sections\ExtraDataSection', 'Chatom\Configuration\Internal\Sections\MigrationsSection', 'Chatom\Configuration\Internal\Sections\SpacesSection', 'Chatom\Configuration\Internal\Sections\MessagesSection', 'Chatom\Configuration\Internal\Sections\ContentFiltersSection', 'Chatom\Configuration\Internal\Sections\ChannelTypesSection', 'Chatom\Configuration\Internal\Sections\OperationsSection', 'Chatom\Configuration\Internal\Sections\PluginsSection']`
+- `const CONFIG_SECTIONS = ['Chatom\Configuration\Internal\Sections\UnsafeSection', 'Chatom\Configuration\Internal\Sections\RouteSection', 'Chatom\Configuration\Internal\Sections\ActorsSection', 'Chatom\Configuration\Internal\Sections\StorageSection', 'Chatom\Configuration\Internal\Sections\IdsSection', 'Chatom\Configuration\Internal\Sections\DriversSection', 'Chatom\Configuration\Internal\Sections\PresenceSection', 'Chatom\Configuration\Internal\Sections\WireSection', 'Chatom\Configuration\Internal\Sections\PaginationSection', 'Chatom\Configuration\Internal\Sections\ExtraDataSection', 'Chatom\Configuration\Internal\Sections\MigrationsSection', 'Chatom\Configuration\Internal\Sections\SpacesSection', 'Chatom\Configuration\Internal\Sections\MessagesSection', 'Chatom\Configuration\Internal\Sections\ContentFiltersSection', 'Chatom\Configuration\Internal\Sections\ChannelTypesSection', 'Chatom\Configuration\Internal\Sections\OperationsSection', 'Chatom\Configuration\Internal\Sections\PluginsSection']`
 
 Methods:
 
@@ -3152,6 +3152,7 @@ final readonly class
 Properties:
 
 - `readonly bool $allowUnsafe`
+- `readonly string $appName`
 - `readonly array $connectionIdentities`
 - `readonly array $connectionPrefixes`
 - `readonly array $connections`
@@ -3163,7 +3164,7 @@ Properties:
 
 Methods:
 
-- `__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $stages = [], array $unsafePipelineReplacements = [], array $connectionIdentities = [], array $connectionPrefixes = [])`
+- `__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $stages = [], array $unsafePipelineReplacements = [], array $connectionIdentities = [], array $connectionPrefixes = [], string $appName = 'Laravel')`
 - `isProduction(): bool`
 - `toArray(): array`
 
@@ -3436,13 +3437,13 @@ final class
 
 Constants:
 
-- `const ENVELOPE_KEYS = ['event', 'event_id', 'version', 'occurred_at', 'space', 'actor_id', 'origin', 'resource_revision', 'channel_position', 'data']`
+- `const ENVELOPE_KEYS = ['specversion', 'id', 'source', 'type', 'time', 'datacontenttype', 'dataschema', 'subject', 'chatomspace', 'chatomactor', 'chatomorigin', 'chatomrevision', 'chatomposition', 'data']`
 - `const VIEWER_KEYS = ['unread_count', 'viewer_state', 'voted', 'notifications', 'muted_until', 'last_read_at', 'last_read_position']`
 
 Methods:
 
 - `static sharedData(array $data): array`
-- `static wrap(string $wireKey, string $eventId, array $data, string $space, ?string $actorId, string $origin = 'human', ?string $occurredAt = null, ?int $resourceRevision = null, ?int $channelPosition = null, bool $shared = true): array`
+- `static wrap(\Chatom\Events\EventFamily|string $wireKey, string $id, array $data, string $space, ?\Chatom\Actors\Data\ActorRef $actor, ?string $subject = null, ?string $time = null, ?int $revision = null, ?int $position = null, bool $shared = true): array`
 
 ### `Chatom\Events\EventFamily` <Badge text="since 1.0" />
 
@@ -3453,6 +3454,7 @@ Properties:
 - `readonly \Chatom\Events\Enums\EventAudience $audience`
 - `readonly string $family`
 - `readonly \Chatom\Events\Enums\EventKind $kind`
+- `readonly string $owner`
 - `readonly string $recovery`
 - `readonly string $revisionScope`
 - `readonly string $schema`
@@ -3462,8 +3464,10 @@ Properties:
 
 Methods:
 
-- `__construct(string $family, string $wireKey, \Chatom\Events\Enums\EventKind $kind, \Chatom\Events\Enums\EventAudience $audience, bool $webhook, string $schema, string $revisionScope, string $recovery, int $schemaVersion = 1)`
+- `__construct(string $family, string $wireKey, \Chatom\Events\Enums\EventKind $kind, \Chatom\Events\Enums\EventAudience $audience, bool $webhook, string $schema, string $revisionScope, string $recovery, int $schemaVersion = 1, string $owner = 'core')`
+- `dataschema(): string`
 - `toArray(): array`
+- `type(): string`
 
 ### `Chatom\Events\EventFamilyRegistry` <Badge text="since 1.0" />
 
@@ -3512,12 +3516,14 @@ final readonly class
 Properties:
 
 - `readonly string $channelId`
+- `readonly ?string $eventId`
 - `readonly string $memberId`
+- `readonly string $memberType`
 - `readonly ?\Chatom\Members\Enums\MemberRole $role`
 
 Methods:
 
-- `__construct(string $channelId, string $memberId, ?\Chatom\Members\Enums\MemberRole $role = null)`
+- `__construct(string $channelId, string $memberId, ?\Chatom\Members\Enums\MemberRole $role = null, string $memberType = 'user', ?string $eventId = null)`
 
 ### `Chatom\Messages\Contracts\MessageLookup` <Badge text="since 1.0" />
 

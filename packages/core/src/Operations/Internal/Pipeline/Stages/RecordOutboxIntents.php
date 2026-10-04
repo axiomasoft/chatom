@@ -36,7 +36,7 @@ final readonly class RecordOutboxIntents implements Stage
                 space: $space,
                 event: $intent['event'],
                 eventId: $intent['eventId'],
-                payload: $intent['payload'],
+                payload: [...$intent['payload'], '__actor' => get_object_vars($context->actor()), '__time' => now()->toISOString()],
                 topic: $intent['topic'],
                 resourceRevision: $intent['resourceRevision'],
                 channelPosition: $intent['channelPosition'],

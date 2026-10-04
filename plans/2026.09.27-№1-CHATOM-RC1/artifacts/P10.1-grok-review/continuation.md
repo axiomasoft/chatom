@@ -1,0 +1,9 @@
+Продолжи эту же общую read-only review-сессию P10.1 и заверши ОДИН общий отчёт всей проделанной работы. Сохрани все уже выявленные выводы, не запускай повторный полный audit и не повторяй прочитанные файлы без причины. Требование владельца остаётся: Grok 4.7/high, 500k, вся работа сразу, не отдельные hunks.
+
+Исполнитель обнаружил ошибку запуска: context_window в проектном config.toml игнорируется. Исправлен user-level ~/.grok/config.toml: [model."grok-4.7"] context_window=500000. Сессия продолжается с тем же ID и историей; это исправление конфигурации, не новое ревью.
+
+Материальные изменения с момента первоначального snapshot: обновлены stale assertion tests BroadcastViewerExtensionStateTest, PollVoteRoundTripTest, ExtensionActionRoundTripTest, ForumTopicCrudTest (реальные 29+20 сценариев GREEN). PresenceService теперь пропускает getForUser для NullBroadcastDriver: ранее standalone heartbeat пытался читать отсутствующую chatom_channels, что ломало QueueLifecycle/QueueRestart; причина воспроизведена, fix+conformance 7 passed/199 assertions. Комментарий PluginGraphCompiler теперь честно говорит о schema file I/O. D20 и item spec явно уточняют дополнительные producer/integration Files, owner-requested review и область legacy scan. Ознакомься с этими точными изменениями как продолжением исходного прохода, если необходимо.
+
+Полный composer check ещё идёт; предварительный root run был начат до обновления перечисленных assertions и дал 36 failures: 34 stale expectations + 2 исправленных presence/queue. Окончательное validation GREEN должен получить исполнитель; непрошедший carrier сам по себе не выдумывай как новый runtime defect. Не пропускай настоящие проблемы.
+
+Формат и область исходного prompt.md остаются обязательными: один Русский verdict GREEN|findings:N с P1/P2/P3, file:line, trigger/consequence/evidence, scoped repair. Не редактируй файлы. Заверши реальным отчётом, а не планом дальнейшего review.

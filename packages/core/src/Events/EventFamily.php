@@ -24,7 +24,18 @@ final readonly class EventFamily
         public string $revisionScope,
         public string $recovery,
         public int $schemaVersion = 1,
+        public string $owner = 'core',
     ) {}
+
+    public function type(): string
+    {
+        return 'chatom.'.$this->wireKey.($this->schemaVersion >= 2 ? '.v'.$this->schemaVersion : '');
+    }
+
+    public function dataschema(): string
+    {
+        return 'urn:chatom:event:'.$this->type().':'.$this->schemaVersion;
+    }
 
     /**
      * @return array<string, mixed>
@@ -39,6 +50,9 @@ final readonly class EventFamily
             'webhook' => $this->webhook,
             'schema' => $this->schema,
             'schema_version' => $this->schemaVersion,
+            'owner' => $this->owner,
+            'type' => $this->type(),
+            'dataschema' => $this->dataschema(),
             'revision_scope' => $this->revisionScope,
             'recovery' => $this->recovery,
         ];

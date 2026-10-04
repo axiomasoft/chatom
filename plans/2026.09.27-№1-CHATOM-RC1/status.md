@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-10-04
-inputs_sha256: 339cedde28953a301feac0a1f39560db3208aa1d5d51c31760672a746743d337
+inputs_sha256: 65638d577731d13f685500aac6d4ff3d02439af1675ffe264782ec270de0b6e9
 generated_by: task plan-views status
 -->
 
@@ -25,7 +25,7 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P08 | Плагинная модель, lifecycle расширений, testkit | 9/9 | 🟢 Done |
 | P09 | Security hardening | 6/6 | 🟢 Done |
-| P10 | Wire-контракты и TS-клиенты | 0/7 | ⬜ Not started |
+| P10 | Wire-контракты и TS-клиенты | 1/7 | 🟡 In progress |
 | P11 | Performance envelope | 0/5 | ⬜ Not started |
 | P12 | Quality convergence («идеальная кодовая база») | 0/5 | ⬜ Not started |
 | P13 | Документация и DX | 0/5 | ⬜ Not started |
@@ -60,7 +60,7 @@ generated_by: task plan-views status
 
 | ID | Title | Status | Updated |
 |:--|:--|:--|:--|
-| P10.1 | CloudEvents envelope v1 + ActorRef/origin + схемы событий по пакетам | ⬜ Not started | — |
+| P10.1 | CloudEvents envelope v1 + ActorRef/origin + схемы событий по пакетам | 🟢 Done | 2026-10-04 |
 | P10.2 | Standard Webhooks v1 подпись/заголовки + whsec + dual signature | ⬜ Not started | — |
 | P10.3 | problem+json + OpenAPI по пакетам + агрегатор + conformance маршрутов | ⬜ Not started | — |
 | P10.4 | Генерация TS-типов, удаление ручных wire-типов, AsyncAPI | ⬜ Not started | — |
@@ -170,6 +170,9 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-10-04 | codex/gpt-6.1-sol/xhigh | plan-close · in-progress · Checking phase-close admission. |
 | 2026-10-04 | codex/gpt-6.1-sol/xhigh | plan-close · closed-green · P09 GREEN from current item acceptance; required closure carrier for P09.6 finalize. Owner scope stops before P10. |
 | 2026-10-04 | claude-code/claude-opus-5-5/high | plan-design · no-op · Design finalized; execution has not started. |
+| 2026-10-04 | codex | plan-run · in-progress · — |
+| 2026-10-04 | codex | plan-run · closed-green · P10.1 GREEN: CE, typed actors, 20 families. Whole-work Grok 4.7/high: 5 findings repaired. Validation GREEN. Completion: artifacts/P10.1-validation/completion.md
+write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates
 

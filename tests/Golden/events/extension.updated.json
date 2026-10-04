@@ -1,7 +1,12 @@
 {
-    "actor_id": "<id:1>",
+    "chatomactor": "user:<id:1>",
+    "chatomorigin": "human",
+    "chatomspace": "default",
     "data": {
-        "actor_id": "<id:1>",
+        "actor": {
+            "id": "<id:1>",
+            "type": "user"
+        },
         "channel_id": "<id:2>",
         "data": {
             "tallies": {
@@ -16,11 +21,12 @@
         "type": "chatom.poll",
         "version": 1
     },
-    "event": "extension.updated",
-    "event_id": "extension.updated:poll-1:1",
-    "occurred_at": "<ts>",
-    "origin": "human",
-    "resource_revision": 1,
-    "space": "default",
-    "version": 1
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.extension.updated:1",
+    "id": "extension.updated:<id:4>",
+    "source": "chatom://laravel/spaces/default",
+    "specversion": "1.0",
+    "subject": "channels/<id:2>",
+    "time": "<ts>",
+    "type": "chatom.extension.updated"
 }

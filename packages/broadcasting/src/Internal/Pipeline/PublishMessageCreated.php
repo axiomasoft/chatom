@@ -31,22 +31,23 @@ final readonly class PublishMessageCreated implements Stage
 
         $this->manager->broadcastDriver($space->driverOverride('broadcast'))->toChannel(
             channelId: $channelId,
-            event: 'message.created',
+            event: 'chatom.message.created',
             payload: EventEnvelope::wrap(
                 wireKey: 'message.created',
-                eventId: 'message.created:'.$messageId,
+                id: 'message.created:'.$messageId,
                 data: [
                     'id' => $messageId,
                     'channel_id' => $channelId,
-                    'sender_id' => $senderId,
+                    'sender' => get_object_vars($context->actor()),
                     'type' => $message->type->value,
                     'body' => $message->body,
                     'client_message_id' => $message->client_message_id,
                 ],
                 space: $space->getId(),
-                actorId: $senderId,
-                resourceRevision: (int) $message->getAttribute('revision'),
-                channelPosition: is_numeric($position) ? (int) $position : null,
+                actor: $context->actor(),
+                subject: 'channels/'.$channelId,
+                revision: (int) $message->getAttribute('revision'),
+                position: is_numeric($position) ? (int) $position : null,
             ),
         );
     }

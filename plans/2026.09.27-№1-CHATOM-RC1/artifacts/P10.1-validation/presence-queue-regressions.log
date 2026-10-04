@@ -1,0 +1,20 @@
+
+   PASS  Tests\Integration\Contracts\EmittedEventConformanceTest
+  ✓ it rejects omitted event scenarios with a complete list of missing…  0.97s  
+  ✓ it checks array items through local schema references                0.90s  
+  ✓ it conforms every actually emitted realtime webhook and outbox fact… 1.68s  
+  ✓ it rejects undeclared producer fields at the root and nested ActorR… 0.89s  
+
+   PASS  Tests\Feature\Lifecycle\QueueRestartTest
+  ✓ it stops on queue restart and processes the remaining job with iden… 0.46s  
+
+   PASS  Chatom\Tests\Integration\Contracts\ActorEventConformanceTest
+  ✓ overlapping human and agent ids emit distinct typed identity and or… 0.61s  
+
+   PASS  Tests\Feature\Lifecycle\QueueLifecycleTest
+  ✓ it resets scoped services and public facade state between database…  0.44s  
+
+  Tests:    7 passed (199 assertions)
+  Duration: 6.01s
+  Random Order Seed: 1791117274
+

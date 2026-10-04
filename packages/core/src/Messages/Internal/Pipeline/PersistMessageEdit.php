@@ -38,7 +38,7 @@ final readonly class PersistMessageEdit implements Stage
         }
         $message = $result->message;
         PendingProjections::of($context)->add(fn (): MessageMutation => new MessageMutation($this->views->map($message, $this->spaces->get($context->space()))));
-        OutboxIntents::of($context)->add(event: OutboxEvent::MessageUpdated, eventId: 'message.updated:'.$input->messageId.':'.$message->revision, payload: ['message_id' => $input->messageId, 'channel_id' => $input->channelId], topic: $input->channelId, resourceRevision: (int) $message->revision, channelPosition: (int) $message->position);
+        OutboxIntents::of($context)->add(event: OutboxEvent::MessageUpdated, eventId: 'message.updated:'.$input->messageId.':'.$message->revision, payload: ['id' => $input->messageId, 'channel_id' => $input->channelId, 'type' => $message->type->value, 'body' => $message->body, 'edited_at' => $message->edited_at?->format(DATE_ATOM)], topic: $input->channelId, resourceRevision: (int) $message->revision, channelPosition: (int) $message->position);
         PendingEvents::of($context)->add(fn (): MessageEdited => new MessageEdited(space: $context->space(), message: $this->views->map($message, $this->spaces->get($context->space()))));
     }
 }

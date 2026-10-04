@@ -36,7 +36,7 @@ final readonly class ApplyNodeAction implements Stage
 
             return;
         }
-        OutboxIntents::of($context)->add(event: OutboxEvent::ExtensionUpdated, eventId: 'extension.updated:'.$context->operationId(), payload: ['message_id' => $input->messageId, 'channel_id' => $input->channelId, 'instance_id' => $input->instanceId], topic: $input->channelId, resourceRevision: $node->version);
+        OutboxIntents::of($context)->add(event: OutboxEvent::ExtensionUpdated, eventId: 'extension.updated:'.$context->operationId(), payload: ['message_id' => $input->messageId, 'channel_id' => $input->channelId, 'instance_id' => $input->instanceId, 'type' => $node->definition->slug, 'version' => $node->version, 'data' => $this->nodes->resolvedData($instance), 'actor' => get_object_vars($context->actor()), 'idempotency_key' => $input->idempotencyKey], topic: $input->channelId);
         $data = $this->nodes->resolvedData($instance);
         $viewer = $this->nodes->viewerState(handler: $node->handler, messageId: $input->messageId, instanceId: $input->instanceId, actorId: $context->actor(), space: $context->space()->value);
         PendingProjections::of($context)->add(fn (): NodeMutation => new NodeMutation($input->channelId, $input->messageId, $input->instanceId, $node->definition->slug, $node->version, $data, (string) $input->actor->getChatomId(), $input->idempotencyKey, $viewer));

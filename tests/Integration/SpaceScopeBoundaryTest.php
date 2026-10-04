@@ -376,7 +376,7 @@ it('stamps space on broadcast payloads and never defaults an unknown discriminat
     app(RealtimePublisher::class)->messageEdited($operation('default'));
 
     expect($spy->channelCalls)->toHaveCount(1)
-        ->and($spy->channelCalls[0]['payload']['space'])->toBe('default');
+        ->and($spy->channelCalls[0]['payload']['chatomspace'])->toBe('default');
 
     expect(fn () => app(RealtimePublisher::class)->messageEdited($operation('ghost')))
         ->toThrow(UnknownSpaceException::class);

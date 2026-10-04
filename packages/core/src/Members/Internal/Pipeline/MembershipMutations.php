@@ -63,13 +63,18 @@ final readonly class MembershipMutations
         $event = match ($verb) {
             'add' => OutboxEvent::MemberAdded, 'remove' => OutboxEvent::MemberRemoved, default => OutboxEvent::MemberRoleChanged,
         };
-        $eventId = $event->value.':'.$input->channelId.':'.$userId.($verb === 'change-role' ? ':'.$input->expectedRevision : '');
+        $eventId = $event->value.':'.$context->operationId();
         $member = $result->member;
 
         if (in_array($verb, ['add', 'remove'], true)) {
-            PendingProjections::of($context)->add(fn (): MembershipMutation => new MembershipMutation($input->channelId, (string) $userId, $verb === 'add' ? $input->role ?? MemberRole::Member : null));
+            PendingProjections::of($context)->add(fn (): MembershipMutation => new MembershipMutation($input->channelId, (string) $userId, $verb === 'add' ? $input->role ?? MemberRole::Member : null, app(ActorDirectory::class)->refOf($input->member)->type, $eventId));
         }
-        OutboxIntents::of($context)->add(event: $event, eventId: $eventId, payload: ['channel_id' => $input->channelId], topic: $input->channelId, resourceRevision: $member instanceof ChannelMember ? (int) $member->revision : null);
+        OutboxIntents::of($context)->add(event: $event, eventId: $eventId, payload: [
+            'channel_id' => $input->channelId,
+            'member' => get_object_vars(app(ActorDirectory::class)->refOf($input->member)),
+            ...($verb === 'remove' ? [] : ['role' => ($input->role ?? MemberRole::Member)->value]),
+            ...($verb === 'change-role' ? ['previous_role' => ($result->previousRole ?? MemberRole::Member)->value] : []),
+        ], topic: $input->channelId, resourceRevision: $member instanceof ChannelMember ? (int) $member->revision : null);
 
         if ($verb === 'remove') {
             PendingEvents::of($context)->add(fn (): MemberRemoved => new MemberRemoved(space: $context->space(), channel: ChannelId::from($input->channelId), member: app(ActorDirectory::class)->refOf($input->member)));

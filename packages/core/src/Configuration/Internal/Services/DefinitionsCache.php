@@ -21,7 +21,7 @@ use Throwable;
  */
 final readonly class DefinitionsCache
 {
-    public const int FORMAT = 6;
+    public const int FORMAT = 7;
 
     public function __construct(
         private string $path,

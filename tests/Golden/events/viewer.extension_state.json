@@ -1,18 +1,31 @@
 {
-    "actor_id": "<id:1>",
+    "chatomactor": "user:<id:1>",
+    "chatomorigin": "human",
+    "chatomspace": "default",
     "data": {
+        "actor": {
+            "id": "<id:1>",
+            "type": "user"
+        },
+        "channel_id": "<id:2>",
+        "idempotency_key": "golden-vote",
         "instance_id": "poll-1",
-        "message_id": "<id:2>",
+        "message_id": "<id:3>",
+        "type": "chatom.poll",
+        "version": 1,
         "viewer_state": {
-            "voted": [
+            "option_ids": [
                 "A"
-            ]
+            ],
+            "voted": true
         }
     },
-    "event": "viewer.extension_state",
-    "event_id": "<id:3>",
-    "occurred_at": "<ts>",
-    "origin": "human",
-    "space": "default",
-    "version": 1
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.viewer.extension_state:1",
+    "id": "viewer.extension_state:<id:4>",
+    "source": "chatom://laravel/spaces/default",
+    "specversion": "1.0",
+    "subject": "channels/<id:2>",
+    "time": "<ts>",
+    "type": "chatom.viewer.extension_state"
 }

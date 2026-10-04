@@ -39,7 +39,7 @@ final readonly class PersistMessageDelete implements Stage
             return;
         }
         PendingProjections::of($context)->add(fn (): MessageMutation => new MessageMutation($this->views->map($result->message, $this->spaces->get($context->space())), $input->scope));
-        OutboxIntents::of($context)->add(event: OutboxEvent::MessageDeleted, eventId: 'message.deleted:'.$input->messageId.':'.$input->expectedRevision, payload: ['message_id' => $input->messageId, 'channel_id' => $input->channelId], topic: $input->channelId, resourceRevision: $input->expectedRevision + 1, channelPosition: (int) $locked->message->position);
+        OutboxIntents::of($context)->add(event: OutboxEvent::MessageDeleted, eventId: 'message.deleted:'.$input->messageId.':'.($input->expectedRevision + 1), payload: ['id' => $input->messageId, 'channel_id' => $input->channelId, 'scope' => $input->scope->value], topic: $input->channelId, resourceRevision: $input->expectedRevision + 1, channelPosition: (int) $locked->message->position);
         PendingEvents::of($context)->add(fn (): MessageDeleted => new MessageDeleted(space: $context->space(), message: $this->views->map($result->message, $this->spaces->get($context->space())), actor: $this->actors->refOf($input->actor), scope: $input->scope));
     }
 }

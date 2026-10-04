@@ -1005,7 +1005,7 @@
             ],
             "extends": "Illuminate\\Support\\ServiceProvider",
             "constants": {
-                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection', 'Chatom\\Configuration\\Internal\\Sections\\PluginsSection']"
+                "CONFIG_SECTIONS": "['Chatom\\Configuration\\Internal\\Sections\\UnsafeSection', 'Chatom\\Configuration\\Internal\\Sections\\RouteSection', 'Chatom\\Configuration\\Internal\\Sections\\ActorsSection', 'Chatom\\Configuration\\Internal\\Sections\\StorageSection', 'Chatom\\Configuration\\Internal\\Sections\\IdsSection', 'Chatom\\Configuration\\Internal\\Sections\\DriversSection', 'Chatom\\Configuration\\Internal\\Sections\\PresenceSection', 'Chatom\\Configuration\\Internal\\Sections\\WireSection', 'Chatom\\Configuration\\Internal\\Sections\\PaginationSection', 'Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection', 'Chatom\\Configuration\\Internal\\Sections\\MigrationsSection', 'Chatom\\Configuration\\Internal\\Sections\\SpacesSection', 'Chatom\\Configuration\\Internal\\Sections\\MessagesSection', 'Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection', 'Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection', 'Chatom\\Configuration\\Internal\\Sections\\OperationsSection', 'Chatom\\Configuration\\Internal\\Sections\\PluginsSection']"
             },
             "methods": {
                 "boot": "boot(): void",
@@ -1073,6 +1073,7 @@
             ],
             "properties": {
                 "allowUnsafe": "readonly bool",
+                "appName": "readonly string",
                 "connectionIdentities": "readonly array",
                 "connectionPrefixes": "readonly array",
                 "connections": "readonly array",
@@ -1083,7 +1084,7 @@
                 "userModelFallback": "readonly ?string"
             },
             "methods": {
-                "__construct": "__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $stages = [], array $unsafePipelineReplacements = [], array $connectionIdentities = [], array $connectionPrefixes = [])",
+                "__construct": "__construct(string $environment, string $defaultConnection, array $connections, ?string $userModelFallback, bool $allowUnsafe, array $stages = [], array $unsafePipelineReplacements = [], array $connectionIdentities = [], array $connectionPrefixes = [], string $appName = 'Laravel')",
                 "isProduction": "isProduction(): bool",
                 "toArray": "toArray(): array"
             }
@@ -1836,12 +1837,12 @@
                 "final"
             ],
             "constants": {
-                "ENVELOPE_KEYS": "['event', 'event_id', 'version', 'occurred_at', 'space', 'actor_id', 'origin', 'resource_revision', 'channel_position', 'data']",
+                "ENVELOPE_KEYS": "['specversion', 'id', 'source', 'type', 'time', 'datacontenttype', 'dataschema', 'subject', 'chatomspace', 'chatomactor', 'chatomorigin', 'chatomrevision', 'chatomposition', 'data']",
                 "VIEWER_KEYS": "['unread_count', 'viewer_state', 'voted', 'notifications', 'muted_until', 'last_read_at', 'last_read_position']"
             },
             "methods": {
                 "sharedData": "static sharedData(array $data): array",
-                "wrap": "static wrap(string $wireKey, string $eventId, array $data, string $space, ?string $actorId, string $origin = 'human', ?string $occurredAt = null, ?int $resourceRevision = null, ?int $channelPosition = null, bool $shared = true): array"
+                "wrap": "static wrap(\\Chatom\\Events\\EventFamily|string $wireKey, string $id, array $data, string $space, ?\\Chatom\\Actors\\Data\\ActorRef $actor, ?string $subject = null, ?string $time = null, ?int $revision = null, ?int $position = null, bool $shared = true): array"
             }
         },
         "Chatom\\Events\\EventFamily": {
@@ -1857,6 +1858,7 @@
                 "audience": "readonly \\Chatom\\Events\\Enums\\EventAudience",
                 "family": "readonly string",
                 "kind": "readonly \\Chatom\\Events\\Enums\\EventKind",
+                "owner": "readonly string",
                 "recovery": "readonly string",
                 "revisionScope": "readonly string",
                 "schema": "readonly string",
@@ -1865,8 +1867,10 @@
                 "wireKey": "readonly string"
             },
             "methods": {
-                "__construct": "__construct(string $family, string $wireKey, \\Chatom\\Events\\Enums\\EventKind $kind, \\Chatom\\Events\\Enums\\EventAudience $audience, bool $webhook, string $schema, string $revisionScope, string $recovery, int $schemaVersion = 1)",
-                "toArray": "toArray(): array"
+                "__construct": "__construct(string $family, string $wireKey, \\Chatom\\Events\\Enums\\EventKind $kind, \\Chatom\\Events\\Enums\\EventAudience $audience, bool $webhook, string $schema, string $revisionScope, string $recovery, int $schemaVersion = 1, string $owner = 'core')",
+                "dataschema": "dataschema(): string",
+                "toArray": "toArray(): array",
+                "type": "type(): string"
             }
         },
         "Chatom\\Events\\EventFamilyRegistry": {
@@ -2281,11 +2285,13 @@
             ],
             "properties": {
                 "channelId": "readonly string",
+                "eventId": "readonly ?string",
                 "memberId": "readonly string",
+                "memberType": "readonly string",
                 "role": "readonly ?\\Chatom\\Members\\Enums\\MemberRole"
             },
             "methods": {
-                "__construct": "__construct(string $channelId, string $memberId, ?\\Chatom\\Members\\Enums\\MemberRole $role = null)"
+                "__construct": "__construct(string $channelId, string $memberId, ?\\Chatom\\Members\\Enums\\MemberRole $role = null, string $memberType = 'user', ?string $eventId = null)"
             }
         },
         "Chatom\\Mentions\\Contracts\\Mentions": {
@@ -5153,7 +5159,8 @@
             "chatom.route.prefix": "api/v1/chatom",
             "chatom.spaces": [],
             "chatom.table_names": [],
-            "chatom.unsafe.allow_in_production": false
+            "chatom.unsafe.allow_in_production": false,
+            "chatom.wire.app_id": null
         },
         "routes": [
             {

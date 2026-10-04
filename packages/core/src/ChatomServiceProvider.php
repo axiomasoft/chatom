@@ -50,6 +50,7 @@ use Chatom\Configuration\Internal\Sections\RouteSection;
 use Chatom\Configuration\Internal\Sections\SpacesSection;
 use Chatom\Configuration\Internal\Sections\StorageSection;
 use Chatom\Configuration\Internal\Sections\UnsafeSection;
+use Chatom\Configuration\Internal\Sections\WireSection;
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Internal\Services\SectionRegistrar;
@@ -175,6 +176,7 @@ final class ChatomServiceProvider extends ServiceProvider
         IdsSection::class,
         DriversSection::class,
         PresenceSection::class,
+        WireSection::class,
         PaginationSection::class,
         ExtraDataSection::class,
         MigrationsSection::class,

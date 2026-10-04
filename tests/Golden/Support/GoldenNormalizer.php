@@ -13,7 +13,7 @@ final class GoldenNormalizer
         $ids = [];
 
         // Wire fixture rules apply to wire envelopes; REST null fields remain observable.
-        if (is_array($payload) && isset($payload['event'], $payload['event_id'])) {
+        if (is_array($payload) && isset($payload['specversion'], $payload['type'], $payload['id'])) {
             $payload = WireNormalizer::normalize($payload);
         }
         $visit = function (mixed $value, string $key = '', string $path = '') use (&$visit, &$ids, $unorderedPaths): mixed {

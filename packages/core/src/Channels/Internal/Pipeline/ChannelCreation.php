@@ -43,14 +43,14 @@ final readonly class ChannelCreation
     {
         $channelId = (string) $channel->getKey();
         PendingProjections::of($context)->add(fn (): BootstrappedMembers => new BootstrappedMembers(array_map(
-            static fn (ChannelMember $member): MembershipMutation => new MembershipMutation($channelId, (string) $member->getAttribute('user_id'), $member->channel_role),
+            static fn (ChannelMember $member): MembershipMutation => new MembershipMutation($channelId, (string) $member->getAttribute('user_id'), $member->channel_role, $member->getAttribute('user_type'), 'member.added:'.$member->getKey()),
             $seated,
         )));
 
         if ($outbox) {
-            OutboxIntents::of($context)->add(event: OutboxEvent::ChannelCreated, eventId: 'channel.created:'.$channelId, payload: ['channel_id' => $channelId], topic: $channelId, resourceRevision: (int) $channel->revision);
+            OutboxIntents::of($context)->add(event: OutboxEvent::ChannelCreated, eventId: 'channel.created:'.$channelId, payload: ['channel_id' => $channelId, 'type' => (string) $channel->type, 'created_by' => get_object_vars($context->actor())], topic: $channelId, resourceRevision: (int) $channel->revision);
             foreach ($seated as $member) {
-                OutboxIntents::of($context)->add(event: OutboxEvent::MemberAdded, eventId: 'member.added:'.$member->getKey(), payload: ['channel_id' => $channelId, 'member_id' => (string) $member->getKey()], topic: $channelId, resourceRevision: (int) $member->revision);
+                OutboxIntents::of($context)->add(event: OutboxEvent::MemberAdded, eventId: 'member.added:'.$member->getKey(), payload: ['channel_id' => $channelId, 'member' => get_object_vars(ActorRef::of($member->getAttribute('user_type'), $member->getAttribute('user_id'))), 'role' => $member->channel_role->value], topic: $channelId, resourceRevision: (int) $member->revision);
             }
         }
         PendingEvents::of($context)->add(fn (): ChannelCreated => new ChannelCreated(space: $context->space(), channel: $this->channelViews->map($channel, $this->spaces->get($context->space()->value))));

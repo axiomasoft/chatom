@@ -81,3 +81,30 @@ Version-anchored package extraction and naming retain live in the docs:
 These notes apply to 0.x only. `migrate:down()` is never a restore.
 
 Release notes and git tags are not this file.
+
+## CloudEvents and typed event actors (1.0 RC)
+
+Realtime and webhook JSON bodies now use CloudEvents 1.0: `event` becomes
+`type` (`chatom.message.created`), `event_id` becomes `id`, `occurred_at` becomes
+`time`, `space` becomes `chatomspace`, and ordering fields become
+`chatomrevision` / `chatomposition`. `dataschema` identifies the event data major
+version, independently of entity revision. Realtime listeners must subscribe to
+the CloudEvents type; private viewer channels use `chatom.user.<type>:<id>`. There are no legacy aliases or parallel publications.
+
+Event data actor roles (`sender`, `reactor`, `member`, `reader`, `actor`,
+`created_by`, `pinned_by`) contain `{type, id}`. Envelope `chatomactor` contains
+`type:id`; `chatomorigin` is derived server-side as `human`, `agent`, or `system`.
+System events omit `chatomactor`. Set `chatom.wire.app_id` to a stable lowercase
+application slug to keep the source URI stable when renaming the host app.
+
+Plugins must declare an event family's `owner` as their manifest id, prefix its
+wire key with that id, and ship `resources/contracts/events/<wire-key>.json` in
+their Composer package. Core owns the generic extension family, including poll
+updates; plugin-specific families belong to the registering package. Event data
+schemas are open to additive consumer fields; producer tests remain strict.
+The unused `message.sending` registry entry is removed. Presence transitions now
+publish `chatom.presence.changed` to the actor's active channel presence audiences.
+Webhook headers and signatures migrate separately in P10.2, and TypeScript wire
+types migrate in P10.4–P10.5.
+
+CloudEvents `id` is opaque. A shared fact keeps the same ID in its outbox and realtime publication; distinct actor transitions and poll votes have distinct IDs. Node `data.version` is its schema version and is not published as `chatomrevision` without an actual resource revision.

@@ -166,8 +166,8 @@ it('puts resource revision and channel position in the envelope, outside allowli
     Http::assertSent(function (Request $request): bool {
         $body = json_decode($request->body(), true, 512, JSON_THROW_ON_ERROR);
 
-        return $body['resource_revision'] === 4
-            && $body['channel_position'] === 7
+        return $body['chatomrevision'] === 4
+            && $body['chatomposition'] === 7
             && ! array_key_exists('__resource_revision', $body['data'])
             && ! array_key_exists('__channel_position', $body['data']);
     });

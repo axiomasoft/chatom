@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Broadcasting\Internal\Services;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Contracts\Channels;
 use Chatom\Channels\Data\ChannelId;
@@ -11,6 +12,7 @@ use Chatom\Channels\Data\FindChannel;
 use Chatom\ChatManager;
 use Chatom\Documents\Pipeline\NodeMutation;
 use Chatom\Events\EventEnvelope;
+use Chatom\Events\EventFamilyRegistry;
 use Chatom\Members\Pipeline\BootstrappedMembers;
 use Chatom\Members\Pipeline\MembershipMutation;
 use Chatom\Messages\Pipeline\MessageMutation;
@@ -37,7 +39,7 @@ final readonly class RealtimePublisher
         $messageId = $message->id->value;
         $revision = $message->revision;
 
-        $this->fanOut($context, $message->channel->value, 'message.updated', 'message.updated:'.$messageId.':'.$revision, null, [
+        $this->fanOut($context, $message->channel->value, 'message.updated', 'message.updated:'.$messageId.':'.$revision, $context->actor(), [
             'id' => $messageId,
             'channel_id' => $message->channel->value,
             'type' => $message->type->value,
@@ -53,7 +55,7 @@ final readonly class RealtimePublisher
         $messageId = $message->id->value;
         $revision = $message->revision;
 
-        $this->fanOut($context, $message->channel->value, 'message.deleted', 'message.deleted:'.$messageId.':'.$revision, null, [
+        $this->fanOut($context, $message->channel->value, 'message.deleted', 'message.deleted:'.$messageId.':'.$revision, $context->actor(), [
             'id' => $messageId,
             'channel_id' => $message->channel->value,
             'scope' => $mutation->deleteScope?->value,
@@ -63,55 +65,53 @@ final readonly class RealtimePublisher
     public function reactionAdded(OperationContext $context): void
     {
         $mutation = $context->get(ReactionMutation::class);
-        $this->fanOut($context, $mutation->channelId, 'reaction.added', 'reaction.added:'.$mutation->reactionId, $mutation->actorId, [
+        $this->fanOut($context, $mutation->channelId, 'reaction.added', 'reaction.added:'.$mutation->reactionId, $context->actor(), [
             'message_id' => $mutation->messageId,
             'channel_id' => $mutation->channelId,
             'emoji' => $mutation->emoji,
-            'user_id' => $mutation->actorId,
-            'actor_id' => $mutation->actorId,
+            'reactor' => get_object_vars($context->actor()),
         ]);
     }
 
     public function reactionRemoved(OperationContext $context): void
     {
         $mutation = $context->get(ReactionMutation::class);
-        $this->fanOut($context, $mutation->channelId, 'reaction.removed', 'reaction.removed:'.$mutation->messageId.':'.$mutation->actorId.':'.$mutation->emoji, $mutation->actorId, [
+        $this->fanOut($context, $mutation->channelId, 'reaction.removed', 'reaction.removed:'.$context->operationId(), $context->actor(), [
             'message_id' => $mutation->messageId,
             'channel_id' => $mutation->channelId,
             'emoji' => $mutation->emoji,
-            'user_id' => $mutation->actorId,
-            'actor_id' => $mutation->actorId,
+            'reactor' => get_object_vars($context->actor()),
         ]);
     }
 
     public function nodeUpdated(OperationContext $context): void
     {
         $mutation = $context->get(NodeMutation::class);
-        $this->fanOut($context, $mutation->channelId, 'extension.updated', 'extension.updated:'.$mutation->instanceId.':'.$mutation->version, $mutation->actorId, [
+        $this->fanOut($context, $mutation->channelId, 'extension.updated', 'extension.updated:'.$context->operationId(), $context->actor(), [
             'message_id' => $mutation->messageId,
             'channel_id' => $mutation->channelId,
             'instance_id' => $mutation->instanceId,
             'type' => $mutation->type,
             'version' => $mutation->version,
             'data' => $mutation->data,
-            'actor_id' => $mutation->actorId,
+            'actor' => get_object_vars($context->actor()),
             'idempotency_key' => $mutation->idempotencyKey,
-        ], $mutation->version);
+        ]);
 
         if ($mutation->viewerState === null) {
             return;
         }
 
-        $this->fanOutToViewer($context, $mutation->actorId, 'viewer.extension_state', 'viewer.extension_state:'.$mutation->instanceId.':'.$mutation->actorId.':'.$mutation->version, $mutation->actorId, [
+        $this->fanOutToViewer($context, 'viewer.extension_state', 'viewer.extension_state:'.$context->operationId(), $context->actor(), [
             'message_id' => $mutation->messageId,
             'channel_id' => $mutation->channelId,
             'instance_id' => $mutation->instanceId,
             'type' => $mutation->type,
             'version' => $mutation->version,
             'viewer_state' => $mutation->viewerState,
-            'actor_id' => $mutation->actorId,
+            'actor' => get_object_vars($context->actor()),
             'idempotency_key' => $mutation->idempotencyKey,
-        ], $mutation->version);
+        ]);
     }
 
     public function memberAdded(OperationContext $context): void
@@ -128,9 +128,9 @@ final readonly class RealtimePublisher
 
     private function publishMemberAdded(OperationContext $context, MembershipMutation $mutation): void
     {
-        $this->fanOut($context, $mutation->channelId, 'member.added', 'member.added:'.$mutation->channelId.':'.$mutation->memberId, null, [
+        $this->fanOut($context, $mutation->channelId, 'member.added', $mutation->eventId ?? 'member.added:'.$context->operationId(), $context->actor(), [
             'channel_id' => $mutation->channelId,
-            'user_id' => $mutation->memberId,
+            'member' => get_object_vars(ActorRef::of($mutation->memberType, $mutation->memberId)),
             'role' => $mutation->role?->value,
         ]);
     }
@@ -138,9 +138,9 @@ final readonly class RealtimePublisher
     public function memberRemoved(OperationContext $context): void
     {
         $mutation = $context->get(MembershipMutation::class);
-        $this->fanOut($context, $mutation->channelId, 'member.removed', 'member.removed:'.$mutation->channelId.':'.$mutation->memberId, null, [
+        $this->fanOut($context, $mutation->channelId, 'member.removed', $mutation->eventId ?? 'member.removed:'.$context->operationId(), $context->actor(), [
             'channel_id' => $mutation->channelId,
-            'user_id' => $mutation->memberId,
+            'member' => get_object_vars(ActorRef::of($mutation->memberType, $mutation->memberId)),
         ]);
     }
 
@@ -154,14 +154,14 @@ final readonly class RealtimePublisher
             return;
         }
 
-        $eventId = $mutation->channelId.':'.$mutation->readerId.':'.$mutation->lastReadMessageId;
+        $eventId = $context->operationId();
         $data = [
             'channel_id' => $mutation->channelId,
-            'reader_id' => $mutation->readerId,
+            'reader' => get_object_vars($context->actor()),
             'last_read_message_id' => $mutation->lastReadMessageId,
         ];
-        $this->fanOut($context, $mutation->channelId, 'message.read', 'message.read:'.$eventId, $mutation->readerId, $data);
-        $this->fanOutToViewer($context, $mutation->readerId, 'viewer.read', 'viewer.read:'.$eventId, $mutation->readerId, [
+        $this->fanOut($context, $mutation->channelId, 'message.read', 'message.read:'.$eventId, $context->actor(), $data);
+        $this->fanOutToViewer($context, 'viewer.read', 'viewer.read:'.$eventId, $context->actor(), [
             ...$data,
             'unread_count' => $this->readState->unreadCount(new UnreadCount(
                 channel: ChannelId::from($mutation->channelId),
@@ -172,24 +172,24 @@ final readonly class RealtimePublisher
     }
 
     /** @param array<string, mixed> $data */
-    private function fanOut(OperationContext $context, string $channelId, string $event, string $eventId, ?string $actorId, array $data, ?int $revision = null, ?int $position = null): void
+    private function fanOut(OperationContext $context, string $channelId, string $event, string $eventId, ActorRef $actor, array $data, ?int $revision = null, ?int $position = null): void
     {
         $space = $this->spaces->get($context->space());
         $this->manager->broadcastDriver($space->driverOverride('broadcast'))->toChannel(
             channelId: $channelId,
-            event: $event,
-            payload: EventEnvelope::wrap(wireKey: $event, eventId: $eventId, data: $data, space: $space->getId(), actorId: $actorId, resourceRevision: $revision, channelPosition: $position),
+            event: app(EventFamilyRegistry::class)->requireWire($event)->type(),
+            payload: EventEnvelope::wrap(wireKey: $event, id: $eventId, data: $data, space: $space->getId(), actor: $actor, subject: isset($data['channel_id']) ? 'channels/'.$data['channel_id'] : null, revision: $revision, position: $position),
         );
     }
 
     /** @param array<string, mixed> $data */
-    private function fanOutToViewer(OperationContext $context, string $userId, string $event, string $eventId, ?string $actorId, array $data, ?int $revision = null): void
+    private function fanOutToViewer(OperationContext $context, string $event, string $eventId, ActorRef $actor, array $data, ?int $revision = null): void
     {
         $space = $this->spaces->get($context->space());
         $this->manager->broadcastDriver($space->driverOverride('broadcast'))->toUser(
-            userId: $userId,
-            event: $event,
-            payload: EventEnvelope::wrap(wireKey: $event, eventId: $eventId, data: $data, space: $space->getId(), actorId: $actorId, resourceRevision: $revision, shared: false),
+            userId: (string) $actor,
+            event: app(EventFamilyRegistry::class)->requireWire($event)->type(),
+            payload: EventEnvelope::wrap(wireKey: $event, id: $eventId, data: $data, space: $space->getId(), actor: $actor, subject: isset($data['channel_id']) ? 'channels/'.$data['channel_id'] : null, revision: $revision, shared: false),
         );
     }
 }

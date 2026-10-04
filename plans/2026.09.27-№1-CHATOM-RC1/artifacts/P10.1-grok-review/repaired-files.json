@@ -1,0 +1,591 @@
+[
+  {
+    "path": "UPGRADING.md",
+    "state": "file",
+    "sha256": "34d2b3579d33fb6d72d9bab2b329a41f882715ffce775b665ae4d1feff91766e"
+  },
+  {
+    "path": "docs/reference/config-schema.md",
+    "state": "file",
+    "sha256": "e819c355b79fe2f9df127ecffb4ef0fc4537caac512c448c2d95651f1d76ac76"
+  },
+  {
+    "path": "docs/reference/public-api.md",
+    "state": "file",
+    "sha256": "38c38b341b7b35fdf91f68dfffa7100b31637c30723d226b3331cdd0ed5138d5"
+  },
+  {
+    "path": "packages/broadcasting/src/Internal/Pipeline/PublishMessageCreated.php",
+    "state": "file",
+    "sha256": "cbfd72de880f62161509b00b062d0e194d11222626203ac31cfc50c0896478d6"
+  },
+  {
+    "path": "packages/broadcasting/src/Internal/Services/RealtimePublisher.php",
+    "state": "file",
+    "sha256": "3d7d36f271f2ab4e554db77acb6d66321049993451c47cca0f714576a1b6cd72"
+  },
+  {
+    "path": "packages/core/config/chatom.php",
+    "state": "file",
+    "sha256": "3330724ae8e492bfc10631aeb69d23fadecd6ee16f073b13083f29358f5a326c"
+  },
+  {
+    "path": "packages/core/resources/contracts/config-schema.json",
+    "state": "file",
+    "sha256": "9df8be4c1f7570303acef16425cf64024b959be4531d3146b6833081f6204b08"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/channel-archived.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/channel-created.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/channel-updated.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/channel.archived.json",
+    "state": "file",
+    "sha256": "d3d99ec34d37a25b5f0be8b1858162f69ef6206258893203598bf17e3c086552"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/channel.created.json",
+    "state": "file",
+    "sha256": "c5d32582a74a8c301220bf692c11fa501f970a1ba6f9505e9dbe7fcd61d70bbb"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/channel.updated.json",
+    "state": "file",
+    "sha256": "45b47459b4ae08a9ba0afbf9e9326d1157424336b14584a927a0d76386c4f21c"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/envelope.json",
+    "state": "file",
+    "sha256": "29cefdcc7773582aa006fd3a979673cc98ee574214b0a8a5a1ec43e7ef490b3c"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/extension-updated.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/extension.updated.json",
+    "state": "file",
+    "sha256": "5482fadd537c486afdfb9908d1b191ab02854383337359ecbe1a8226c13f8075"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/member-added.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/member-removed.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/member-role_changed.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/member.added.json",
+    "state": "file",
+    "sha256": "2eea076f738f9335e0cdb9a97be23da4186b5478d8af3fb3a25f8d8e52f09d23"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/member.removed.json",
+    "state": "file",
+    "sha256": "e881aa34f364ba34e2d97a357cd6f7ac97f2fa21f71d1b544bdb99479facdbde"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/member.role_changed.json",
+    "state": "file",
+    "sha256": "63aa0a9a233631376a4dcfae8e2b5115a50fa0d0c52590365773d4f656eae252"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/message-created.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/message-deleted.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/message-pinned.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/message-read.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/message-sending.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/message-unpinned.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/message-updated.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/message.created.json",
+    "state": "file",
+    "sha256": "55aa33b7fde32da0a743a67593ef22965e3ff64c85d74263bf713e8564da2c23"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/message.deleted.json",
+    "state": "file",
+    "sha256": "b0a5607c2261eb3ecc856943ab8d5b01d1f03544abaef61cd7c5d8c42777a493"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/message.pinned.json",
+    "state": "file",
+    "sha256": "8ab96425d23ae92b3628c126d3af1ecca471bb48313ff45aac69eae6f77c7a3b"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/message.read.json",
+    "state": "file",
+    "sha256": "9b2699b161bcc078c602fcfe4ab9938ff59ce172b14fcd1dfe7356fb8b5d26b8"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/message.unpinned.json",
+    "state": "file",
+    "sha256": "90633f45467b4213d1c1fb2a09cd1d91f54b3c54c3434813165ff04d84c8bb20"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/message.updated.json",
+    "state": "file",
+    "sha256": "3accb8174891adad16304e1d8cc844028bb321be3f115717c9f4d7c0fb90e5c5"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/presence-changed.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/presence.changed.json",
+    "state": "file",
+    "sha256": "2dc992e5c2b54b41757054063abc95cae4d8eda6b0eeb457194a6c7fb7c75a3d"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/reaction-added.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/reaction-removed.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/reaction.added.json",
+    "state": "file",
+    "sha256": "98781a7a758054a83667b60dd9b49f3168129c86e6a2a0272fc3533bf925aa5c"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/reaction.removed.json",
+    "state": "file",
+    "sha256": "f848ffe0d1577fb3082dd23a4ab74813e997859c4add6b6ec482e83b8427ce3e"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/typing-started.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/typing-stopped.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/typing.started.json",
+    "state": "file",
+    "sha256": "7ebab2d688eb6451ac15b0012a376e37f49f81bd4662f1e0a4ab5ce1caeaffb4"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/typing.stopped.json",
+    "state": "file",
+    "sha256": "00b14c3a5702c1335c8aaec5feb702be5322c9cd7412f7770a20a8f1e943f407"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/viewer-extension-state.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/viewer-read.json",
+    "state": "removed"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/viewer.extension_state.json",
+    "state": "file",
+    "sha256": "068be5c3230100c047d20afef6b1578142b91071abe4b2b879333f3245b27329"
+  },
+  {
+    "path": "packages/core/resources/contracts/events/viewer.read.json",
+    "state": "file",
+    "sha256": "3f3b7aeb5a036c5122b9860e8b310f337e60923158e06b57243a616998ec9998"
+  },
+  {
+    "path": "packages/core/resources/contracts/json-schema/actor-ref.json",
+    "state": "file",
+    "sha256": "f369301fe5ac39b35b2dd40388e6eb75f7057345c46e657e204307e509984439"
+  },
+  {
+    "path": "packages/core/resources/contracts/php-api.json",
+    "state": "file",
+    "sha256": "54f7009ff1562f8da9cf202b6dcc3d96925b8f9525f1dbed8bd83ea9843f7e36"
+  },
+  {
+    "path": "packages/core/src/Channels/Internal/Pipeline/ChannelCreation.php",
+    "state": "file",
+    "sha256": "07abd1dce8b61be18a94eca8daaba61683e11e64a91e971caca2b81b2c63275d"
+  },
+  {
+    "path": "packages/core/src/Channels/Internal/Pipeline/ChannelMutations.php",
+    "state": "file",
+    "sha256": "86179436094cda459cbecc12eff75e5eb9079feb6801c5090501244c1d66172f"
+  },
+  {
+    "path": "packages/core/src/ChatomServiceProvider.php",
+    "state": "file",
+    "sha256": "653107446cc872ec8716f4b339a737c5ed15e4f23c5e18f70a65b2ca10e21a3c"
+  },
+  {
+    "path": "packages/core/src/Configuration/Data/CompileContext.php",
+    "state": "file",
+    "sha256": "1079f5c662ecb5cd9cd20e2a34532ac3e62ad4715f3868d0cb6ad451438c7c35"
+  },
+  {
+    "path": "packages/core/src/Configuration/Internal/Sections/WireSection.php",
+    "state": "file",
+    "sha256": "a8eee5bd3676d953a04bb565837b7cd92036a8a00e18af980c01887919f014d7"
+  },
+  {
+    "path": "packages/core/src/Configuration/Internal/Services/DefinitionsCache.php",
+    "state": "file",
+    "sha256": "26bf6139c21800b56c50ece601cbf928033c329edcb95a1d070cbb6a09948a56"
+  },
+  {
+    "path": "packages/core/src/Configuration/Internal/Services/DefinitionsLoader.php",
+    "state": "file",
+    "sha256": "ddc82b824d1ccc810149911d7e9c0286c845481c9b5a1068d1ad8fef5729dc57"
+  },
+  {
+    "path": "packages/core/src/Configuration/Internal/Settings/WireSettings.php",
+    "state": "file",
+    "sha256": "5365aef735fd27036a3953a96d82a844e1cac436522280b6e7bad5ed26f61866"
+  },
+  {
+    "path": "packages/core/src/Documents/Internal/Pipeline/ApplyNodeAction.php",
+    "state": "file",
+    "sha256": "1a114553393ee4ef43866421fd6e4d767e0640664bd97bba6d4fda574ccba0ff"
+  },
+  {
+    "path": "packages/core/src/Events/EventEnvelope.php",
+    "state": "file",
+    "sha256": "4486a214fe631431a8803b42dfac429e9891d7306c2f4ad85797bfb3a046f217"
+  },
+  {
+    "path": "packages/core/src/Events/EventFamily.php",
+    "state": "file",
+    "sha256": "409249362112c7b2c8ff51e6d2a7072b92a2e84e06c1284090a62d3fdaacdab7"
+  },
+  {
+    "path": "packages/core/src/Events/EventFamilyRegistry.php",
+    "state": "file",
+    "sha256": "27395ef97fbafc8d0cfc3500a112d0cbeafffea5d51c5073d210c12430a5c011"
+  },
+  {
+    "path": "packages/core/src/Http/Internal/Contract/EventContractFiles.php",
+    "state": "file",
+    "sha256": "08553bdf48aee1ddb0b7fab1a7aba688d161348abeab9a323342e484fc0bc47e"
+  },
+  {
+    "path": "packages/core/src/Members/Internal/Pipeline/MembershipMutations.php",
+    "state": "file",
+    "sha256": "1aac71330b2730dcdfd47e79baa180e5553199a4f72a4e4739d20041f24aa3d4"
+  },
+  {
+    "path": "packages/core/src/Members/Pipeline/MembershipMutation.php",
+    "state": "file",
+    "sha256": "c8249a9cf103b985560a1ca3e4a73cebfdae60914ffcd37558344350f2451fe3"
+  },
+  {
+    "path": "packages/core/src/Messages/Internal/Pipeline/PersistMessage.php",
+    "state": "file",
+    "sha256": "be01a2d9fb8c6d22922e6b1f5a7c462f9f63c95c582a2b39cfa07015c61bac52"
+  },
+  {
+    "path": "packages/core/src/Messages/Internal/Pipeline/PersistMessageDelete.php",
+    "state": "file",
+    "sha256": "5ca848d6b065944fe38aeff0519cff92c5f9cc97f038a9fbca2372d67d37b3cc"
+  },
+  {
+    "path": "packages/core/src/Messages/Internal/Pipeline/PersistMessageEdit.php",
+    "state": "file",
+    "sha256": "a65c5e236918e8416390ae5209cd4c29f983af4ff9b521db90405e44308df201"
+  },
+  {
+    "path": "packages/core/src/Operations/Internal/Pipeline/Stages/RecordOutboxIntents.php",
+    "state": "file",
+    "sha256": "1b364d6b88d441ca04b087cf4f900e511e01609a9739dd079971cd6289730c8f"
+  },
+  {
+    "path": "packages/core/src/Pins/Internal/Pipeline/PersistPin.php",
+    "state": "file",
+    "sha256": "89d08668d3e77bf637e898dc757052bb59722d04281159e22fe77eac65191742"
+  },
+  {
+    "path": "packages/core/src/Plugins/Internal/PluginGraphCompiler.php",
+    "state": "file",
+    "sha256": "8cfd1c1450c87dc8338d9fd336934a4cc1df03d32baf0827a51ca876db8985ea"
+  },
+  {
+    "path": "packages/core/src/Reactions/Internal/Pipeline/PersistReactionAdd.php",
+    "state": "file",
+    "sha256": "157e9a3e18de265b6f5b0c7648eabf36d164cd1be49dbb1a1b83a6c11094fda4"
+  },
+  {
+    "path": "packages/core/src/Reactions/Internal/Pipeline/PersistReactionRemove.php",
+    "state": "file",
+    "sha256": "4797888534d33c43b0c9b15a90f4f4fea798247b958a7e14173c4cef60aae82e"
+  },
+  {
+    "path": "packages/core/src/ReadState/Internal/Pipeline/AdvanceReadWatermark.php",
+    "state": "file",
+    "sha256": "6c82a8a85d80b4b5f8809ffa17991e6e122e94117e11b4cce3639a9c6a11fd1c"
+  },
+  {
+    "path": "packages/core/src/Realtime/Internal/Services/PresenceService.php",
+    "state": "file",
+    "sha256": "7985227288442db045cf3048a00bc5217ab693dca3207a68491b4f50c13b2415"
+  },
+  {
+    "path": "packages/core/src/Realtime/Internal/Services/TypingService.php",
+    "state": "file",
+    "sha256": "5f0da5113a6557291367942551d23fc5870a9e7642b11d8cc45a6dcfa961006a"
+  },
+  {
+    "path": "packages/core/tests/Feature/EventAudienceContractTest.php",
+    "state": "file",
+    "sha256": "a022771197e36afa5d3ed525b8c34ad5b59ecb0e06c4a0796e7df979f6d0a072"
+  },
+  {
+    "path": "packages/core/tests/Feature/EventSchemaContractTest.php",
+    "state": "file",
+    "sha256": "5ff1f80a83ed383aa5ad9d80c460885c703c5a92adc2c914f0604343dd11e873"
+  },
+  {
+    "path": "packages/forum/tests/Feature/ForumTopicCrudTest.php",
+    "state": "file",
+    "sha256": "1ec202f05a489b7868e14a59a1d872fca00145fa75a193f2e4ff71f2f7314ce4"
+  },
+  {
+    "path": "packages/testkit/src/ContractSchema.php",
+    "state": "file",
+    "sha256": "2665511b8c7eb1920bc2dcacad07c2dc0f96b6dfcc3ce070bc6b6559da5d7f98"
+  },
+  {
+    "path": "packages/webhooks/src/Internal/Jobs/DeliverWebhook.php",
+    "state": "file",
+    "sha256": "4750378db7da8846c905785950554e34e7b06f513befcfb3489f6b1bbc6a7391"
+  },
+  {
+    "path": "packages/webhooks/src/Internal/Services/PayloadAudience.php",
+    "state": "file",
+    "sha256": "ed1da8f82a80ea9dea30625494a7328eef55ce185c380a2cbf0e7805c62de887"
+  },
+  {
+    "path": "packages/webhooks/tests/Feature/DeliverWebhookTest.php",
+    "state": "file",
+    "sha256": "325c6c0bbd402335df4b9eecb1134ee076472fbcc616621f732accd626619184"
+  },
+  {
+    "path": "tests/Arch/ProviderRegistrationTest.php",
+    "state": "file",
+    "sha256": "91e9cc99b7b458d93cade66f8895a82507e9b36b4b862face0bb0d1b61d40167"
+  },
+  {
+    "path": "tests/Fixtures/Contracts/events.json",
+    "state": "file",
+    "sha256": "a791f15fb0456758787d9b9fb7a3e7cd90b3a000a106878079264dbd92adc384"
+  },
+  {
+    "path": "tests/Golden/EventGoldenTest.php",
+    "state": "file",
+    "sha256": "a518b89169d27ccb475ea04221ddb24552fef54b3e33495a5d9b09c7a177291c"
+  },
+  {
+    "path": "tests/Golden/Support/GoldenNormalizer.php",
+    "state": "file",
+    "sha256": "68c7e79757ee0756073d62075f880214b68c7241b1029b26eb8b6ed99cd9f258"
+  },
+  {
+    "path": "tests/Golden/events/channel.archived.json",
+    "state": "file",
+    "sha256": "bb77e375de2da274899268256b74c8a753099a83083b09c02e99a656576e6bcf"
+  },
+  {
+    "path": "tests/Golden/events/channel.created.json",
+    "state": "file",
+    "sha256": "b61caf596ddbb371713c211599f2e6a955271568cbaede305e107fd1dca81ddf"
+  },
+  {
+    "path": "tests/Golden/events/channel.updated.json",
+    "state": "file",
+    "sha256": "877ff08f99e9cce24a68f4c31b86c6723fdfd23575b9ea62b085aec5f8f853c8"
+  },
+  {
+    "path": "tests/Golden/events/extension.updated.json",
+    "state": "file",
+    "sha256": "19211d4d8b84ce7184bddd7784b3c2924eda23fd749b349c53a60fa8efec12f5"
+  },
+  {
+    "path": "tests/Golden/events/member.added.json",
+    "state": "file",
+    "sha256": "3f30b3e0331ebb98787ee2bc5dce41f61dbeb08a9fb9aa7e50a42537ab27e83e"
+  },
+  {
+    "path": "tests/Golden/events/member.removed.json",
+    "state": "file",
+    "sha256": "d3674b4194a5ee38fb4a68675040267e45dcd9b3d6d9b121117cbd4b3cc5128b"
+  },
+  {
+    "path": "tests/Golden/events/member.role_changed.json",
+    "state": "file",
+    "sha256": "e9c8bfff1468fa5591f65e4a55c2610b07b991c2ae06db59bc013535f490b830"
+  },
+  {
+    "path": "tests/Golden/events/message.created.json",
+    "state": "file",
+    "sha256": "5ef34dee9e92cd038f584f45ba23711b3459b0ef6f25a7012fd263bea99ba552"
+  },
+  {
+    "path": "tests/Golden/events/message.deleted.json",
+    "state": "file",
+    "sha256": "70d976108647c46e902eb66fd14bd15a0a163e35342a8e66543516f03f17ecf8"
+  },
+  {
+    "path": "tests/Golden/events/message.pinned.json",
+    "state": "file",
+    "sha256": "9d3247839a4a732f690faddd12efd2a28ba1b9475f88812ac1410f88711ea556"
+  },
+  {
+    "path": "tests/Golden/events/message.read.json",
+    "state": "file",
+    "sha256": "8aa7022a57f95c7bc70e67249eb061644e795e272e44bcaefc556a75d7d7ede5"
+  },
+  {
+    "path": "tests/Golden/events/message.unpinned.json",
+    "state": "file",
+    "sha256": "bd18692932cbc65b0fbc2de7b1209be790ff761bfa309800af28c83081f9a19b"
+  },
+  {
+    "path": "tests/Golden/events/message.updated.json",
+    "state": "file",
+    "sha256": "94ea019df6b8b0c1476336a052baaf9baf552f45359f7873ad964a140d92d3c1"
+  },
+  {
+    "path": "tests/Golden/events/presence.changed.json",
+    "state": "file",
+    "sha256": "5f7bd23cd1f3d8ed059c0a9f1aff25e271d49ad5712c0799f107d852d8950907"
+  },
+  {
+    "path": "tests/Golden/events/reaction.added.json",
+    "state": "file",
+    "sha256": "eee98d24c52d88c6c2b3e70b9d088de0fa7f1bf8bab639c7e200d8bd14440179"
+  },
+  {
+    "path": "tests/Golden/events/reaction.removed.json",
+    "state": "file",
+    "sha256": "80ca97e427eed75a7432fe1dc7825d967cb2a690e1f94b3d513e4c80f7b5fdd0"
+  },
+  {
+    "path": "tests/Golden/events/typing.started.json",
+    "state": "file",
+    "sha256": "9035062bc779ae67c489dec7de3215c8f0af3c6bb9c30a6e11e31219fd6d98ae"
+  },
+  {
+    "path": "tests/Golden/events/typing.stopped.json",
+    "state": "file",
+    "sha256": "9ca39aee0c648eaa43b74f543342e41807d71f62f7d449835b6bcd7e13ee7c0c"
+  },
+  {
+    "path": "tests/Golden/events/viewer.extension_state.json",
+    "state": "file",
+    "sha256": "56ea18d4bb863795dfc47b564eaeb8723131df5090774c49836d26c8ebfdc4de"
+  },
+  {
+    "path": "tests/Golden/events/viewer.read.json",
+    "state": "file",
+    "sha256": "63363b54695ab369e999ba415cd0b7fb32bf44b53d09666061101db7327eca19"
+  },
+  {
+    "path": "tests/Golden/manifest.json",
+    "state": "file",
+    "sha256": "4770264fb3cf40a366ac020059c5266d4ee5ad9d03aabf6626fbb14d35d67d56"
+  },
+  {
+    "path": "tests/Integration/BroadcastDomainEventsTest.php",
+    "state": "file",
+    "sha256": "95579f3e397ee899679b11375d8376b516bc0cbb271620d0bc9af5373105530a"
+  },
+  {
+    "path": "tests/Integration/BroadcastViewerExtensionStateTest.php",
+    "state": "file",
+    "sha256": "43bdbd79e4c08591942ce6dfada56e5170b736c24ae9309353f8d7731626c9f7"
+  },
+  {
+    "path": "tests/Integration/BroadcastViewerReadTest.php",
+    "state": "file",
+    "sha256": "d61a0364e421340579a3c3ccb600b1eedfdec71e998edd2e2b6be6fe1c7ac2aa"
+  },
+  {
+    "path": "tests/Integration/Contracts/ActorEventConformanceTest.php",
+    "state": "file",
+    "sha256": "005f32e889001822cd07e64451761fa8e3ae3ce9558ea1acdad042e1bd5ba829"
+  },
+  {
+    "path": "tests/Integration/Contracts/EmittedEventConformanceTest.php",
+    "state": "file",
+    "sha256": "79a9849406a96b8d0fe629f2de3129394ce709f7650384ffad5ddf56c12be835"
+  },
+  {
+    "path": "tests/Integration/ExtensionActionReviewFixesTest.php",
+    "state": "file",
+    "sha256": "0df6f7638f7e041e5baaa29a237c6295590fadfdaa84f8a006605056a4fe5f38"
+  },
+  {
+    "path": "tests/Integration/ExtensionActionRoundTripTest.php",
+    "state": "file",
+    "sha256": "3506f7afc395322f8d4ac2f62b3bfd770846a8aeac0866402c4cd6497b19ad1d"
+  },
+  {
+    "path": "tests/Integration/MessagePipelineTest.php",
+    "state": "file",
+    "sha256": "c0e5f1214a151543249e399685ee3db01137e44cec7b4278038c105397d5a5f1"
+  },
+  {
+    "path": "tests/Integration/PollVoteRoundTripTest.php",
+    "state": "file",
+    "sha256": "c4de97e74132d0415839f4608977d68d027dee5bc82df1c25b694dd3d2231f68"
+  },
+  {
+    "path": "tests/Integration/SpaceScopeBoundaryTest.php",
+    "state": "file",
+    "sha256": "2594067f5506abeb5a961d3feea6a8f2980e4681c968a041b616a027650e025e"
+  },
+  {
+    "path": "tests/Unit/Configuration/CoreSectionsTest.php",
+    "state": "file",
+    "sha256": "02e317702cddd690884208b8adb6d23c420e5f5b0e9da4a89bcce8acf0204d6d"
+  },
+  {
+    "path": "tests/Unit/Configuration/DefinitionsCacheTest.php",
+    "state": "file",
+    "sha256": "c47acff8fc5664c2ed8f4e63bec81b7fc305e2ad04f127f9e8051e5cd802a013"
+  },
+  {
+    "path": "tests/Unit/Plugins/PluginGraphCompilerTest.php",
+    "state": "file",
+    "sha256": "e8878df10450ee9a716bd82c775bcb4f76fc2a644a1beed14f234e74b4ce670e"
+  }
+]

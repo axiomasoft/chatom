@@ -242,7 +242,7 @@ function fixCallsFor(stdClass $spy, string $event): array
 {
     return array_values(array_filter(
         $spy->channelCalls,
-        static fn (array $call): bool => $call['event'] === $event,
+        static fn (array $call): bool => $call['event'] === 'chatom.'.$event,
     ));
 }
 

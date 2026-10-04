@@ -1,12 +1,23 @@
 {
+    "chatomactor": "user:<id:1>",
+    "chatomorigin": "human",
+    "chatomrevision": 2,
+    "chatomspace": "default",
     "data": {
-        "channel_id": "<id:1>"
+        "channel_id": "<id:2>",
+        "member": {
+            "id": "<id:3>",
+            "type": "user"
+        },
+        "previous_role": "member",
+        "role": "moderator"
     },
-    "event": "member.role_changed",
-    "event_id": "member.role_changed:<id:1>:<id:2>:1",
-    "occurred_at": "<ts>",
-    "origin": "human",
-    "resource_revision": 2,
-    "space": "default",
-    "version": 1
+    "datacontenttype": "application/json",
+    "dataschema": "urn:chatom:event:chatom.member.role_changed:1",
+    "id": "member.role_changed:<id:4>",
+    "source": "chatom://laravel/spaces/default",
+    "specversion": "1.0",
+    "subject": "channels/<id:2>",
+    "time": "<ts>",
+    "type": "chatom.member.role_changed"
 }

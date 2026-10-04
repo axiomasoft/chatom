@@ -40,6 +40,7 @@ use Chatom\Schema\Internal\Components\AuditSchemaComponent;
 use Chatom\Schema\Internal\Components\CoreSchemaComponent;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Storage\Contracts\DriverFactory;
+use Composer\InstalledVersions;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
 use ReflectionClass;
@@ -53,7 +54,8 @@ use ReflectionClass;
  *   3. order the enabled plugins topologically (requires ∪ present optional), ties broken by id;
  *   4. merge their contributions in that order.
  *
- * Pure apart from autoloading: no container, no config, no I/O. The registration order never matters.
+ * No container or config access; checks schema files in installed package roots.
+ * The registration order never matters.
  */
 final class PluginGraphCompiler
 {
@@ -503,6 +505,21 @@ final class PluginGraphCompiler
         foreach ($declarations['eventFamilies'] ?? [] as $family) {
             if (! $family instanceof EventFamily) {
                 $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} eventFamily";
+
+                continue;
+            }
+
+            if ($family->owner !== $id || preg_match('/^'.preg_quote($id, '/').'\.[a-z][a-z0-9_-]*(?:\.[a-z][a-z0-9_-]*)*$/', $family->wireKey) !== 1 || $family->schema !== $family->wireKey || $family->schemaVersion < 1) {
+                $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} eventFamily must use its owner, prefix and wire-key schema filename";
+
+                continue;
+            }
+            $package = $node['manifest']->package;
+            $path = InstalledVersions::isInstalled($package) ? InstalledVersions::getInstallPath($package) : null;
+            $file = $path === null ? null : $path.'/resources/contracts/events/'.$family->schema.'.json';
+
+            if ($file === null || ! is_file($file)) {
+                $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} eventFamily schema is missing from {$package}";
             }
         }
     }
@@ -677,6 +694,7 @@ final class PluginGraphCompiler
         $owners = [];
         foreach (EventFamilyRegistry::withDefaults()->all() as $family) {
             $owners['event family'][$family->family] = 'core';
+            $owners['event wire key'][$family->wireKey] = 'core';
         }
         foreach ([Capability::Reactions, Capability::Pins, Capability::ExtensionChildStorage] as $capability) {
             $owners['capability'][$capability->value] = 'core';
@@ -806,6 +824,7 @@ final class PluginGraphCompiler
 
             foreach ($declarations['eventFamilies'] ?? [] as $family) {
                 if ($family instanceof EventFamily && $claim('event family', $family->family, $id)) {
+                    $claim('event wire key', $family->wireKey, $id);
                     $eventFamilies[] = $family;
                 }
             }

@@ -11,6 +11,7 @@ use Chatom\Channels\Models\Channel;
 use Chatom\ChatManager;
 use Chatom\Configuration\Internal\Settings\PresenceSettings;
 use Chatom\Events\EventEnvelope;
+use Chatom\Events\EventFamilyRegistry;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Realtime\Events\TypingStarted;
 use Chatom\Realtime\Events\TypingStopped;
@@ -95,7 +96,7 @@ final readonly class TypingService
         $userId = (string) app(ActorDirectory::class)->refOf($actor);
         $data = [
             'channel_id' => $channelId,
-            'user_id' => (string) $actor->getChatomId(),
+            'actor' => get_object_vars($this->actors->refOf($actor)),
         ];
 
         if ($event === 'typing.started') {
@@ -104,13 +105,14 @@ final readonly class TypingService
 
         $this->manager->broadcastDriver($space->driverOverride('broadcast'))->toPresence(
             channelId: $channelId,
-            event: $event,
+            event: app(EventFamilyRegistry::class)->requireWire($event)->type(),
             payload: EventEnvelope::wrap(
                 wireKey: $event,
-                eventId: $event.':'.$channelId.':'.$userId.':'.now()->getTimestamp(),
+                id: $event.':'.$channelId.':'.$userId.':'.now()->getTimestamp(),
                 data: $data,
                 space: $space->getId(),
-                actorId: $userId,
+                actor: $this->actors->refOf($actor),
+                subject: 'channels/'.$channelId,
             ),
         );
     }

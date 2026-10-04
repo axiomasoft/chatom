@@ -235,6 +235,13 @@
             "type": "bool",
             "default": false,
             "doc": "Accept settings that switch safety limits off (unsafe_unbounded) in production."
+        },
+        {
+            "path": "chatom.wire.app_id",
+            "type": "string",
+            "default": "laravel",
+            "doc": "CloudEvents source application id; defaults to the slug of app.name.",
+            "pattern": "/^[a-z0-9][a-z0-9-]*$/"
         }
     ]
 }
