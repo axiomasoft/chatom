@@ -1,7 +1,7 @@
 # Brief — PLAN3 (2026.09.27-№1-CHATOM-RC1)
 
 Слой 0 «вход». Исходный бриф владельца продукта (цель 1.0, «неприкасаемого кода нет», стандарт детализации и
-ресерча) — PLAN2 `plans/2026.09.26-№1-CHATOM-STABLE-API/brief/00-brief.md` и `brief/01-owner-decisions.md`;
+ресерча) — PLAN2 `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/brief/00-brief.md` и `brief/01-owner-decisions.md`;
 этот план наследует его без изменений. Ниже — вход, создавший этот план.
 
 ## №1 — делегирование метода (2026-09-27)

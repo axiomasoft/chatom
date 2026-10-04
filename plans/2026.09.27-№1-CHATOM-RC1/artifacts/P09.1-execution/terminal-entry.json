@@ -1,0 +1,69 @@
+{
+  "ts": "2026-10-03T17:18:29Z",
+  "plan_id": "2026.09.27-№1-CHATOM-RC1",
+  "item_id": "P09.1",
+  "command": "plan-run",
+  "session_id": "01a10274-8fb5-7633-a582-96e294532021",
+  "run_id": "d1d20dbc2cbb7a69b030d62513f7606d37bf43a2d224790a707d20ebd6efc8c4",
+  "attempt": 1,
+  "actor": "codex/gpt-6.1-sol/xhigh",
+  "friction": [],
+  "result": "closed-green",
+  "cost_usd": null,
+  "num_turns": null,
+  "duration_ms": null,
+  "note": "P09.1 GREEN; Grok 4.7/high RED -> repaired NAT64/6to4 -> GREEN. Checks GREEN; negative control 37 expected failures. Completion: artifacts/P09.1-execution/completion.md. Commit 978e262d.\nwrite-site: pre_mutation: allow · pre_final: allow",
+  "decision": {
+    "signal_class": "acceptance",
+    "scope_class": "item",
+    "action": "close-green",
+    "recovered": true,
+    "terminal": true,
+    "terminal_evidence": {
+      "schema_version": "terminal-evidence/v1",
+      "spec_sha256": "dca3297ff0316721383e2b85c6b39c69d197be067729dbf89cdd57faab0794f0",
+      "validation": [
+        {
+          "carrier": "- `(cd packages/webhooks && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test)` → passed, включая новые тесты:\n  профиль `corp` с `10.20.0.0/16` разрешает `10.20.1.5` и отклоняет `10.21.0.1`; `169.254.169.254`, `fd00:ec2::254`, `100.100.100.200`,\n  `168.63.129.16`, `fd20:ce::254`, `::ffff:169.254.169.254`, `metadata.google.internal` и `metadata.tencentyun.com` отклоняются в профиле, чей CIDR их покрывает (конфиг с таким CIDR —\n  ошибка компиляции); redirect с публичного на metadata → suppressed; неизвестный профиль → `egress_profile_unknown`;\n  `assignEgressProfile` без ability → `AuthorizationException`, endpoint и audit не изменены; с ability → revision+1 и одна audit-запись\n  `egress_profile_changed`; команда `--clear` → `null` + audit actor `system:cli`; doctor slice fail при host вне CIDR.",
+          "status": "green",
+          "evidence_ids": [
+            "artifacts/P09.1-execution/checks/translation-package.log",
+            "artifacts/P09.1-execution/checks/translation-postgres.log"
+          ]
+        },
+        {
+          "carrier": "- Негативный контроль: временно удалить always-deny проверку → metadata-тесты краснеют (записать в Completion Notes).",
+          "status": "green",
+          "evidence_ids": [
+            "artifacts/P09.1-execution/checks/translation-negative-control.log"
+          ]
+        },
+        {
+          "carrier": "- `PHP84 composer check` → exit 0; `PHP84 composer test` → passed; `PHP84 composer test:api-manifest` → passed.",
+          "status": "green",
+          "evidence_ids": [
+            "artifacts/P09.1-execution/checks/translation-composer-check.log",
+            "artifacts/P09.1-execution/checks/translation-api-manifest.log"
+          ]
+        },
+        {
+          "carrier": "- `rg -n \"allow_private_network|allowPrivateNetwork\" packages/webhooks/src packages/webhooks/tests` → только неизменяемый V1 step, V2 up/down и migration-proof тест; ни один runtime-путь не читает и не принимает старый флаг (D18).",
+          "status": "green",
+          "evidence_ids": [
+            "artifacts/P09.1-execution/checks/translation-legacy-flag-scan.log"
+          ]
+        },
+        {
+          "carrier": "Owner-selected Grok 4.7/high independent review (D17)",
+          "status": "green",
+          "evidence_ids": [
+            "artifacts/P09.1-execution/review.md",
+            "artifacts/P09.1-execution/grok-review-round1.json",
+            "artifacts/P09.1-execution/grok-review-round2.json"
+          ]
+        }
+      ],
+      "repair_exhausted": null
+    }
+  }
+}

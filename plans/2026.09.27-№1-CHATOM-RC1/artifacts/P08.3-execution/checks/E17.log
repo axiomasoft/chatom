@@ -1,0 +1,26 @@
+
+   PASS  Tests\Arch\OwnershipGateTest
+  ✓ namespace ownership uses the longest prefix and exact class declara… 0.18s  
+  ✓ negative control: foreign-namespace                                  0.10s  
+  ✓ negative control: npm names are owned by their actual package direc… 0.10s  
+  ✓ missing ownership declarations fail closed                           0.10s  
+  ✓ negative control: dynamic declarations remain unresolved             0.10s  
+  ✓ surface globs cannot overlap a foreign exact declaration             0.10s  
+  ✓ AST scan detects named command attributes, config keys and publish…  0.10s  
+  ✓ negative control: undeclared-command                                 0.10s  
+  ✓ ownership gate: live surfaces have strict ownership                  0.75s  
+  ✓ negative control: double-table                                       0.10s  
+
+   PASS  Tests\Arch\LegacyRegistrationTest
+  ✓ each temporary plugin seam has a documented removal owner
+  ✓ negative control: a direct chatom.* write is reported
+  ✓ only LegacyRegistration writes core chatom.* configuration           0.01s  
+
+   PASS  Tests\Arch\CoreCompanionResidueTest
+  ✓ residue terminology renames preserve the inventory and reject large… 0.03s  
+  ✓ core companion residue matches the shrink-only inventory             0.06s  
+
+  Tests:    15 passed (198 assertions)
+  Duration: 1.86s
+  Random Order Seed: 1791000092
+

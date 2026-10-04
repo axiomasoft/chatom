@@ -2,15 +2,15 @@
 projection: decision-open-questions
 projection_version: v1
 source_scope: decisions/
-through: 2026-09-27/D01
-inputs_sha256: 2bded80ef69c9d81e19a6885689e2d9d2719630d9e1a44dc2d201aa600461a69
+through: 2026-10-03/D18
+inputs_sha256: 69587b1121f32e466cea80cf8e662e318fbbce2f1b73f2db18c71772ebe7c533
 generated_by: task plan-views decisions
 -->
 
-# Открытые развилки
+# Open forks
 
-> Не править руками: это генерируемый вид.
+> Do not manipulate by hand: this is a generated view.
 
-| ID | Date | Status | Items | Решение |
+| ID | Date | Status | Items | Solution |
 |:--|:--|:--|:--|:--|
-| — | — | — | — | Нет записей |
+| — | — | — | — | No entries |

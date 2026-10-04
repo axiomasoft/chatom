@@ -1,0 +1,16 @@
+  ✓ it requires a non-negative integer attachmentIndex on VoiceMessageD… 0.01s  
+  ✓ it fails validation when attachmentIndex is missing (required)
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with dataset "float"
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with d… 0.01s  
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with d… 0.01s  
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with dataset "array"
+  ✓ it coerces a non-integer attachmentIndex to 0 on fromArray() with dataset "null"
+
+  Tests:    51 passed (1199 assertions)
+  Duration: 1.41s
+  Random Order Seed: 1790981534
+
+
+No composer issues found
+(scanned 24 files in 0.002 s)
+

@@ -1,0 +1,9 @@
+Scope: all 9 workspace projects
+✓ Lockfile passes supply-chain policies (verified 18h ago)
+Lockfile is up to date, resolution step is skipped
+Update available! 12.6.0 → 12.9.1.
+Changelog: https://pnpm.io/v/12.9.1
+To update, run: curl -fsSL https://get.pnpm.io/install.sh | sh -
+Done in 2.1s using pnpm v12.6.0
+No known vulnerabilities found
+EXIT:0

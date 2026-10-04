@@ -80,7 +80,7 @@ agent --workspace "$(git rev-parse --show-toplevel)" --model <пин cursor> --f
 6. Модель недоступна → ближайшая по той же строке класса у другого провайдера; понижение
    класса запрещено.
 
-**Гейт старта этапа A:** `PLAN2.P07` закрыта (`plans/2026.09.26-№1-CHATOM-STABLE-API/status.md`). Дизайн по канону Task — frontier/**high**
+**Гейт старта этапа A:** `PLAN2.P07` закрыта (`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/status.md`). Дизайн по канону Task — frontier/**high**
 (исходные xhigh/medium верхнего слоя PLAN2 приведены к канону; xhigh — только по явному выбору владельца,
 `design-context --owner-accepts-overshoot`).
 

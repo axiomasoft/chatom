@@ -1,0 +1,138 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791044002_3894476_3206_test","actual_database":"chatom_1791044002_3894476_3206_test","configured_user":"chatom","select1":true}
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Arch\ApiManifestTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mit keeps every php-api.json manifest in sync with the code[39m
+  [31;1m⨯[39;22m[90m [39m[90mit identifies package ownership below a parent directory also named packages[39m
+  [31;1m⨯[39;22m[90m [39m[90mit preserves declared self separately from an explicit class return across PHP versions[39m
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Arch\ApiManifestTest[22m [90m>[39m it keeps every php-a… [41;1m QueryException [49;22m  
+[39;1m  SQLSTATE[42723]: Duplicate function: 7 ERROR:  function "chatom_forum_categories_cycle_guard" already exists with same argument types (Connection: testing, Host: postgres, Port: 5432, Database: chatom_1791044002_3894476_3206_test, SQL: CREATE FUNCTION "chatom_forum_categories_cycle_guard"() RETURNS trigger AS $guard$
+BEGIN
+    IF NEW.parent_id IS NULL THEN
+        RETURN NEW;
+    END IF;
+
+    PERFORM pg_advisory_xact_lock(5361, 1639755886);
+
+    IF EXISTS (
+        WITH RECURSIVE ancestors AS (
+            SELECT id, parent_id FROM "chatom_forum_categories" WHERE id = NEW.parent_id
+            UNION
+            SELECT parent.id, parent.parent_id
+            FROM "chatom_forum_categories" AS parent
+            JOIN ancestors ON parent.id = ancestors.parent_id
+        )
+        SELECT 1 FROM ancestors WHERE id = NEW.id
+    ) THEN
+        RAISE EXCEPTION 'A taxonomy parent would close a cycle' USING ERRCODE = '23514';
+    END IF;
+
+    RETURN NEW;
+END;
+$guard$ LANGUAGE plpgsql)[39;22m
+
+  at [32mvendor/laravel/framework/src/Illuminate/Database/Connection.php[39m:[32m601[39m
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+4 vendor frames [22m
+  [33m5   [39m[39;1mpackages/core/src/Schema/Internal/Services/LiveSchemaWriter.php[39;22m:[39;1m44[39;22m
+  [33m6   [39m[39;1mpackages/core/src/Schema/SpaceSchema.php[39;22m:[39;1m322[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Arch\ApiManifestTest[22m [90m>[39m it identifies packag… [41;1m QueryException [49;22m  
+[39;1m  SQLSTATE[42723]: Duplicate function: 7 ERROR:  function "chatom_forum_categories_cycle_guard" already exists with same argument types (Connection: testing, Host: postgres, Port: 5432, Database: chatom_1791044002_3894476_3206_test, SQL: CREATE FUNCTION "chatom_forum_categories_cycle_guard"() RETURNS trigger AS $guard$
+BEGIN
+    IF NEW.parent_id IS NULL THEN
+        RETURN NEW;
+    END IF;
+
+    PERFORM pg_advisory_xact_lock(5361, 1639755886);
+
+    IF EXISTS (
+        WITH RECURSIVE ancestors AS (
+            SELECT id, parent_id FROM "chatom_forum_categories" WHERE id = NEW.parent_id
+            UNION
+            SELECT parent.id, parent.parent_id
+            FROM "chatom_forum_categories" AS parent
+            JOIN ancestors ON parent.id = ancestors.parent_id
+        )
+        SELECT 1 FROM ancestors WHERE id = NEW.id
+    ) THEN
+        RAISE EXCEPTION 'A taxonomy parent would close a cycle' USING ERRCODE = '23514';
+    END IF;
+
+    RETURN NEW;
+END;
+$guard$ LANGUAGE plpgsql)[39;22m
+
+  at [32mvendor/laravel/framework/src/Illuminate/Database/Connection.php[39m:[32m601[39m
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+4 vendor frames [22m
+  [33m5   [39m[39;1mpackages/core/src/Schema/Internal/Services/LiveSchemaWriter.php[39;22m:[39;1m44[39;22m
+  [33m6   [39m[39;1mpackages/core/src/Schema/SpaceSchema.php[39;22m:[39;1m322[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Arch\ApiManifestTest[22m [90m>[39m it preserves declare… [41;1m QueryException [49;22m  
+[39;1m  SQLSTATE[42723]: Duplicate function: 7 ERROR:  function "chatom_forum_categories_cycle_guard" already exists with same argument types (Connection: testing, Host: postgres, Port: 5432, Database: chatom_1791044002_3894476_3206_test, SQL: CREATE FUNCTION "chatom_forum_categories_cycle_guard"() RETURNS trigger AS $guard$
+BEGIN
+    IF NEW.parent_id IS NULL THEN
+        RETURN NEW;
+    END IF;
+
+    PERFORM pg_advisory_xact_lock(5361, 1639755886);
+
+    IF EXISTS (
+        WITH RECURSIVE ancestors AS (
+            SELECT id, parent_id FROM "chatom_forum_categories" WHERE id = NEW.parent_id
+            UNION
+            SELECT parent.id, parent.parent_id
+            FROM "chatom_forum_categories" AS parent
+            JOIN ancestors ON parent.id = ancestors.parent_id
+        )
+        SELECT 1 FROM ancestors WHERE id = NEW.id
+    ) THEN
+        RAISE EXCEPTION 'A taxonomy parent would close a cycle' USING ERRCODE = '23514';
+    END IF;
+
+    RETURN NEW;
+END;
+$guard$ LANGUAGE plpgsql)[39;22m
+
+  at [32mvendor/laravel/framework/src/Illuminate/Database/Connection.php[39m:[32m601[39m
+    597▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    598▕ 
+    599▕             $this->recordsHaveBeenModified();
+    600▕ 
+  ➜ 601▕             return $statement->execute();
+    602▕         });
+    603▕     }
+    604▕ 
+    605▕     /**
+
+      [2m+4 vendor frames [22m
+  [33m5   [39m[39;1mpackages/core/src/Schema/Internal/Services/LiveSchemaWriter.php[39;22m:[39;1m44[39;22m
+  [33m6   [39m[39;1mpackages/core/src/Schema/SpaceSchema.php[39;22m:[39;1m322[39;22m
+
+
+  [90mTests:[39m    [31;1m3 failed[39;22m[90m (0 assertions)[39m
+  [90mDuration:[39m [39m0.25s[39m
+  [90mRandom Order Seed:[39m [39m1791044210[39m
+
+Script vendor/bin/pest tests/Arch/ApiManifestTest.php handling the test:api-manifest event returned with error code 2

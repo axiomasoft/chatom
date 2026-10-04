@@ -1,0 +1,95 @@
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791045004_3965352_15379_test","actual_database":"chatom_1791045004_3965352_15379_test","configured_user":"chatom","select1":true}
+
+   PASS  Tests\Unit\EgressProfileTest
+  ✓ it denies metadata returned by the second DNS resolution under a br… 0.06s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.01s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.01s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.01s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.01s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.01s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.01s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.01s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.01s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.01s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.01s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.01s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.01s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.01s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.03s  
+  ✓ it always denies metadata and reserved addresses even under an adve… 0.02s  
+  ✓ it compiles a named private profile and keeps public implicit        0.04s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.01s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.03s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.03s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.01s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.03s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.01s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.01s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.02s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.03s  
+  ✓ it rejects invalid or unsafe profile configuration during compilati… 0.01s  
+  ✓ it always denies metadata hostnames even when DNS returns a public…  0.01s  
+  ✓ it always denies metadata hostnames even when DNS returns a public…  0.03s  
+  ✓ it always denies metadata hostnames even when DNS returns a public…  0.02s  
+  ✓ it always denies metadata hostnames even when DNS returns a public…  0.01s  
+  ✓ it always denies metadata hostnames even when DNS returns a public…  0.01s  
+  ✓ it always denies metadata hostnames even when DNS returns a public…  0.01s  
+  ✓ it requires both a profile CIDR and its optional host allowlist for… 0.01s  
+  ✓ it normalizes mapped and compatible IPv6 before profile matching an… 0.01s  
+
+   PASS  Tests\Feature\MigrationReversibilityTest
+  ✓ it rolls the receipt step back without dropping messages             0.47s  
+  ✓ it rolls every default-space table back via down() then rebuilds vi… 0.39s  
+  ✓ it discards old private grants and never restores them when the egr… 0.17s  
+
+   PASS  Tests\Feature\EgressProfileManagementTest
+  ✓ it suppresses unknown or untrusted private profiles before HTTP wit… 0.25s  
+  ✓ it suppresses unknown or untrusted private profiles before HTTP wit… 0.04s  
+  ✓ it suppresses unknown or untrusted private profiles before HTTP wit… 0.05s  
+  ✓ it checks the ability on the locked endpoint and records one profil… 0.06s  
+  ✓ it reports healthy egress when no profiles are configured            0.05s  
+  ✓ it assigns in the selected space ledger even when the subscription…  0.14s  
+  ✓ it suppresses redirects to metadata even with an assigned private p… 0.05s  
+  ✓ it suppresses redirects to metadata even with an assigned private p… 0.02s  
+  ✓ it suppresses redirects to metadata even with an assigned private p… 0.03s  
+  ✓ it denies profile assignment without an ability and makes no endpoi… 0.02s  
+  ✓ it denies private assignment unless the endpoint has trusted finite… 0.03s  
+  ✓ it rolls the profile revision back if audit recording fails          0.02s  
+  ✓ it refuses unknown profiles and invalid command arguments without w… 0.03s  
+  ✓ it assigns and clears profiles through the operator command with it… 0.05s  
+  ✓ it checks profile DNS without disclosing resolved addresses and rep… 0.05s  
+  ✓ it checks profile DNS without disclosing resolved addresses and rep… 0.02s  
+  ✓ it checks profile DNS without disclosing resolved addresses and rep… 0.02s  
+  ✓ it checks profile DNS without disclosing resolved addresses and rep… 0.04s  
+  ✓ it checks profile DNS without disclosing resolved addresses and rep… 0.02s  
+
+   PASS  Tests\Feature\WebhookEndpointSecurityTest
+  ✓ it suppresses non-https, userinfo, and ambiguous urls before any re… 0.03s  
+  ✓ it suppresses non-https, userinfo, and ambiguous urls before any re… 0.04s  
+  ✓ it suppresses non-https, userinfo, and ambiguous urls before any re… 0.02s  
+  ✓ it suppresses disabled, revoked, revised, and re-scoped endpoints b… 0.05s  
+  ✓ it suppresses a redirect onto a private address and a hop past the…  0.02s  
+  ✓ it allows a trusted-global endpoint onto a private address only aft… 0.04s  
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.02s  
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.06s  
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.05s  
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.06s  
+  ✓ it suppresses loopback, private, reserved, and mixed answers with (… 0.03s  
+  ✓ it strips viewer-private fields and refuses an unbounded cross-scop… 0.05s  
+  ✓ it suppresses a destination that rebinds between resolutions         0.04s  
+  ✓ it suppresses a redirect past the configured hop limit               0.05s  
+
+  Tests:    81 passed (201 assertions)
+  Duration: 3.48s
+  Random Order Seed: 1791045012
+

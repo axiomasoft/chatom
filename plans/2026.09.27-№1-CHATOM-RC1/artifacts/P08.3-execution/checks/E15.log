@@ -1,0 +1,60 @@
+  ✓ it builds EditMessageInput from named arguments with default null e… 0.01s  
+  ✓ it builds QueryChannelsInput from named arguments with defaults
+  ✓ it keeps every explicit value passed to QueryChannelsInput
+  ✓ it maps an array through PushNotificationData::from
+  ✓ it maps camelCase extraData through EditMessageInput::from
+  ✓ it maps snake_case extra_data through EditMessageInput::from         0.01s  
+  ✓ it leaves extra data null when EditMessageInput::from omits it       0.01s  
+  ✓ it defaults custom data to empty array in PushNotificationData::fro… 0.01s  
+  ✓ it builds AttachmentData from named arguments with defaults
+  ✓ it maps a snake_case array through AttachmentData::from
+  ✓ it keeps every explicit value passed to SendMessageInput
+  ✓ it builds CreateChannelInput from named arguments with defaults      0.01s  
+  ✓ it builds SendMessageInput from named arguments and applies default… 0.01s  
+  ✓ it accepts an AttachmentType instance and camelCase size in Attachm… 0.01s  
+  ✓ it builds PushNotificationData from named arguments with default da… 0.01s  
+
+   PASS  Tests\Unit\EnumsTest
+  ✓ it backs every MemberRole case with its wire value                   0.01s  
+  ✓ it backs every WebhookEvent case with its dotted wire name
+  ✓ it backs every MessageType case with its wire value                  0.01s  
+  ✓ it backs every MessageStatus case with its wire value                0.01s  
+  ✓ it marks Owner and Moderator as privileged with dataset "moderator"  0.01s  
+  ✓ it marks Owner and Moderator as privileged with dataset "owner"
+  ✓ it backs every AttachmentType case with its wire value
+  ✓ it backs every DeleteScope case with its wire value
+  ✓ it marks Member and Guest as not privileged with dataset "guest"
+  ✓ it marks Member and Guest as not privileged with dataset "member"    0.01s  
+
+   PASS  Tests\Unit\NullDriversTest
+  ✓ it swallows every broadcast fan-out without throwing                 0.01s  
+  ✓ it drops search indexing without throwing                            0.01s  
+  ✓ it returns an empty collection from search
+  ✓ it throws StorageDriverUnavailableException when asked to store byt… 0.01s  
+  ✓ it drops every push notification without throwing                    0.01s  
+  ✓ it returns the locator unchanged from temporaryUrl                   0.01s  
+  ✓ it reports deletion as a no-op false                                 0.01s  
+
+   PASS  Tests\Unit\NodeRegistryTest
+  ✓ it shapes chatom.link-card as a render-only inline-payload block no… 0.01s  
+  ✓ it ships only render-only built-ins (none interactive, none child state) with ('chatom.image')
+  ✓ it ships only render-only built-ins (none interactive, none child state) with ('chatom.link-card')
+  ✓ it builds a replacement snapshot with with() and leaves the original untouched
+  ✓ it reports emptiness via isEmpty()                                   0.01s  
+  ✓ it yields the core link card and the attachments image in the app r… 0.01s  
+  ✓ it reports membership via has()                                      0.01s  
+  ✓ it round-trips a registered definition through get()
+  ✓ it lists every registered definition via all()
+  ✓ it shapes chatom.image as a render-only attachment-backed block node
+  ✓ it throws UnknownExtensionException for an unknown slug
+
+  Tests:    1 skipped, 179 passed (523 assertions)
+  Duration: 3.66s
+  Random Order Seed: 1791000085
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/attachments/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 57 files in 0.007 s)
+

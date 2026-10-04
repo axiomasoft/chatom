@@ -1,0 +1,61 @@
+{
+  "adapter_attestation": {
+    "canonical_command_sha256": "sha256:21a20c3b12eb6966dcb6139dc24fa9ab321f52e80cb51ca2820f46618954dd1f",
+    "command_id": "task:plan-run",
+    "package": "task",
+    "version": "0.27.0"
+  },
+  "commit_sha": "9d7aaa7633dc9d7f54885affa32c417381a6a8b9",
+  "continuity": {
+    "evidence": [
+      "loaded-inputs:reusable",
+      "lifecycle:owner-requested-new-session",
+      "checkpoint:artifacts/P09.5-execution/completion.md#sha256:03417c273badee1809a9d86852cd04073969785f069ea820cdf0ea16bd7eae5c"
+    ],
+    "outcome": "cold-start-root",
+    "reason": "owner-requested-new-session",
+    "runnable": true,
+    "schema_version": "session-continuity-decision/v1"
+  },
+  "digests": {
+    "closure": null,
+    "handoff": "sha256:577d0ab75c2a88f2b7d986ab14da7f1e738a66e823af2c4b0cf61947dcb22e05",
+    "plan": "sha256:72725e91891c65a696497f93e2d7d632c9fee06e3214058c1313af79a507420e",
+    "state": "sha256:3ed412da8a2e125a5d77d89fc4224679c2245a04992fb70c87329d1c3cf028ef"
+  },
+  "journal": {
+    "command": "plan-run",
+    "line": 37,
+    "result": "closed-green",
+    "run_id": "7ad87ee9894f24f54215754e0c2dad5651e5298bd38bb18a0ed220270ff2a75d",
+    "sha256": "sha256:533740e2e854becc1580fe896e54067ca1c083e5e0cf512af5c3de198f8ae651"
+  },
+  "next_exact": "run-items: task:plan-run 2026.09.27-№1-CHATOM-RC1 P09.6",
+  "plan_id": "2026.09.27-№1-CHATOM-RC1",
+  "rationale": {
+    "open_risks": null,
+    "remaining": "Review P09.6 → close P09. Следующая команда — свежая сессия Codex, не продолжение этого Grok-чата."
+  },
+  "recommendation": "**Next:** run-items: task:plan-run 2026.09.27-№1-CHATOM-RC1 P09.6\n\n| Параметр | Значение |\n|:--|:--|\n| Batch | solo |\n| Model | frontier |\n| Thinking | xhigh |\n| Capabilities | repository-read, repository-write, shell |\n| Context | cold-start-root: owner-requested-new-session |\n| Суть | Read-only Review P09 на codex/gpt-6.1-sol/xhigh (D17 и запрос владельца). Routing-минимум пункта — frontier/high; xhigh — over. Свежая сессия, ревьюер не этот Grok-исполнитель P09.5. Единственный записываемый файл — artifacts/P09-review/verdict.md. |\n\n```session-continuity-decision/v1\n{\n  \"outcome\": \"cold-start-root\",\n  \"reason\": \"owner-requested-new-session\",\n  \"evidence\": [\n    \"loaded-inputs:reusable\",\n    \"lifecycle:owner-requested-new-session\",\n    \"checkpoint:artifacts/P09.5-execution/completion.md#sha256:03417c273badee1809a9d86852cd04073969785f069ea820cdf0ea16bd7eae5c\"\n  ],\n  \"runnable\": true,\n  \"schema_version\": \"session-continuity-decision/v1\"\n}\n```\n\n```bash\ncodex -C /home/vostrikov/projects/packages/chatom -m gpt-6.1-sol -c 'model_reasoning_effort=\"xhigh\"' -a never -s danger-full-access '$ task:plan-run 2026.09.27-№1-CHATOM-RC1 P09.6'\n```",
+  "route": {
+    "batch": "solo",
+    "command": null,
+    "context": "cold-start-root: owner-requested-new-session",
+    "continuity": {
+      "evidence": [
+        "loaded-inputs:reusable",
+        "lifecycle:owner-requested-new-session",
+        "checkpoint:artifacts/P09.5-execution/completion.md#sha256:03417c273badee1809a9d86852cd04073969785f069ea820cdf0ea16bd7eae5c"
+      ],
+      "outcome": "cold-start-root",
+      "reason": "owner-requested-new-session",
+      "runnable": true,
+      "schema_version": "session-continuity-decision/v1"
+    },
+    "model": "frontier",
+    "thinking": "xhigh"
+  },
+  "schema_version": "terminal-delivery-receipt/v1",
+  "status": "🟢 Done",
+  "subject": "P09.5"
+}

@@ -1,0 +1,72 @@
+
+   PASS  Tests\Unit\Documents\NodeDefinitionGraphTest
+  ✓ it reports NODE_CHILD_STATE for a state model that is not an Eloquent model
+  ✓ it compiles the same node graph for every registration order
+  ✓ it reports a slug contributed by two plugins
+  ✓ it reports NODE_UPGRADE_CHAIN for a duplicated step
+  ✓ it reports a slug declared twice by one plugin instead of keeping the first silently
+  ✓ it reports a malformed slug, a version below one and a codec that is not usable
+  ✓ it reports a slug that collides with a built-in node
+  ✓ it reports NODE_UPGRADE_CHAIN for an upgrader that is not a NodeUpgrader or needs constructor arguments
+  ✓ it puts the built-in link card first and then the nodes of every enabled plugin
+  ✓ it reports NODE_CHILD_STATE for child state above version 1 or with upgraders, because child rows are not upgraded
+  ✓ it survives the definitions cache round trip with enums and class names intact
+  ✓ it takes the nodes of a legacy bridge provider, with its payload class and without the schema component rule
+  ✓ it reports NODE_UPGRADE_CHAIN for a skipped step
+  ✓ it accepts a child state node whose schema component id belongs to its plugin
+  ✓ it accepts an interactive node with an ExtensionHandler
+  ✓ it drops the nodes of a disabled plugin from the graph
+  ✓ it reports NODE_CHILD_STATE for child state without a state model and a schema component id
+  ✓ it reports NODE_CHILD_STATE for a schema component id the plugin does not register
+  ✓ it reports NODE_CHILD_STATE for a state model on a storage that has no child table
+  ✓ it reports NODE_HANDLER for a handler that is not an ExtensionHandler
+  ✓ it reports NODE_UPGRADE_CHAIN for a version without one upgrader per past version
+  ✓ it accepts a complete chain of one upgrader per past version
+
+   PASS  Tests\Unit\Documents\NodeUpgradeTest
+  ✓ it returns the very same document when nothing needs an upgrade      0.01s  
+  ✓ it shows a node of a newer version as unknown with its stored data
+  ✓ it upgrades deterministically: the same input always yields the same data
+  ✓ it leaves a node of the current version as it is
+  ✓ it shows a node whose upgrader fails as unknown with reason upgrade_failed
+  ✓ it reports a failing upgrader as a NodePayloadException from the registry
+  ✓ it runs every step from the stored version up to the current one, in order
+  ✓ it shows a registered node with a version below one as unknown
+  ✓ it shows an unregistered slug as unknown with its stored data
+  ✓ it touches only the requested slug and reports the slug of a failing upgrade
+  ✓ it upgrades the worked example acme.badge v1 to v2 by renaming label to title
+  ✓ it upgrades the nodes of a whole document, nested ones included, and returns the upgraded attrs
+
+   PASS  Tests\Feature\Documents\UpgradeNodesCommandTest
+  ✓ it upgrades every stored node of an older version to the current ve… 0.21s  
+  ✓ it counts a conflict and skips the message when its revision change… 0.12s  
+  ✓ it counts what it would upgrade on --dry-run and writes nothing      0.12s  
+  ✓ it upgrades every node that has an upgrade chain when no --node is…  0.11s  
+  ✓ it leaves a message untouched and counts it invalid when the upgrad… 0.12s  
+  ✓ it leaves a message untouched, counts it invalid and exits 1 when t… 0.12s  
+  ✓ it refuses a node that is not registered and a space that is not de… 0.11s  
+  ✓ it leaves the revision, body and update time of an upgraded message… 0.11s  
+  ✓ it reads in chunks and still upgrades every message                  0.12s  
+
+   PASS  Tests\Feature\Documents\NodeVersionPolicyTest
+  ✓ it read upgrades a known node of an older version lazily and leaves… 0.11s  
+  ✓ it edit rejects an unknown node whose attrs were modified as extens… 0.12s  
+  ✓ it edit accepts a known node of the current version unchanged        0.12s  
+  ✓ it send rejects a known node of an older version as extension_versi… 0.11s  
+  ✓ it edit rejects a known node of a newer version as extension_versio… 0.11s  
+  ✓ it read shows a known node of the current version as it is           0.11s  
+  ✓ it compares an unknown node with the stored one regardless of key o… 0.11s  
+  ✓ it send accepts a known node of the current version                  0.11s  
+  ✓ it send rejects a known node of a newer version as extension_versio… 0.11s  
+  ✓ it send rejects an unknown slug as extension_not_registered          0.11s  
+  ✓ it edit keeps an unknown node that is carried back unchanged, byte…  0.12s  
+  ✓ it edit upgrades a known node of an older version through its chain… 0.12s  
+  ✓ it edit rejects an unknown node that the stored document did not ca… 0.11s  
+  ✓ it edit rejects an upgraded node whose data the current payload ref… 0.12s  
+  ✓ it read shows an unknown slug as unknown with reason unregistered,…  0.11s  
+  ✓ it read shows a known node of a newer version as unknown with reaso… 0.11s  
+
+  Tests:    59 passed (129 assertions)
+  Duration: 3.03s
+  Random Order Seed: 1790962032
+

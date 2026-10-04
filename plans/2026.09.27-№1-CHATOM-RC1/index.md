@@ -10,8 +10,8 @@
 | `session-routing.md` | конкретные модели/effort: дизайн фаз, исполнение, аудиты | все |
 | `phases/Pnn/Pnn.md` | skeleton-индекс фазы с Planned Outcomes (детализируется по фактическому коду) | фаза |
 | `decisions/` | решения PLAN3 (с D01) + генерируемые виды | все |
-| `plans/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` | целевая архитектура (норма по `PLAN2.D16`–`PLAN2.D33`) | все |
-| `plans/2026.09.26-№1-CHATOM-STABLE-API/research/01-external-research.md` | синтез внешнего ресерча R-01…R-12 | P09–P14 |
-| `plans/2026.09.26-№1-CHATOM-STABLE-API/research/03-global-acceptance.md` | чек-лист готовности 1.0-rc | P14 |
-| `plans/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` | вердикт по пунктам аудита (колонка «Фаза») | все |
-| `plans/2026.09.26-№1-CHATOM-STABLE-API/research/P0{4..7}-design.md` §6 | «Для последующих фаз» — входы дизайна P08–P14 | P08–P14 |
+| `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` | целевая архитектура (норма по `PLAN2.D16`–`PLAN2.D33`) | все |
+| `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/01-external-research.md` | синтез внешнего ресерча R-01…R-12 | P09–P14 |
+| `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/03-global-acceptance.md` | чек-лист готовности 1.0-rc | P14 |
+| `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` | вердикт по пунктам аудита (колонка «Фаза») | все |
+| `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/P0{4..7}-design.md` §6 | «Для последующих фаз» — входы дизайна P08–P14 | P08–P14 |

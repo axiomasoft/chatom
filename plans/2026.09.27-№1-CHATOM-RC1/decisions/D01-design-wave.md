@@ -1,11 +1,11 @@
 ---
 id: D01
 date: 2026-09-27
-status: accepted
+status: superseded
 item: P08
 items: [P08, P09, P10, P11, P12, P13, P14]
 supersedes: []
-superseded_by: null
+superseded_by: D05
 ---
 # D01 — Волна дизайна PLAN3: P08–P14 проектируются подряд после закрытия PLAN2, затем finish → audit → исполнение
 
@@ -17,7 +17,7 @@ superseded_by: null
 fingerprint; skeleton-фаза блокирует `design_snapshot`); `runtime/plan-protocol/references/design-mode.md`
 («Do not route a ready P1 to execution while another declared phase remains a skeleton»).
 
-## Решение
+## Solution
 
 1. После закрытия `PLAN2.P07` (и архивации PLAN2) фазы P08 → P09 → P10 → P11 → P12 → P13 → P14
    проектируются **подряд**, каждая — на фактическом коде фундамента PLAN2 и на спроектированных
@@ -30,7 +30,7 @@ fingerprint; skeleton-фаза блокирует `design_snapshot`); `runtime/p
    с повторным `finish` и аудитом.
 4. Поэтапный finish/audit по отдельным фазам не используется (канон Task его не поддерживает).
 
-## Почему
+## Why
 
 - Исходная формулировка противоречит гейту Task: P09 нельзя проектировать «после закрытия P08», потому
   что P08 нельзя исполнить, пока P09–P14 — скелеты. Эстафета остановилась бы после дизайна P08.

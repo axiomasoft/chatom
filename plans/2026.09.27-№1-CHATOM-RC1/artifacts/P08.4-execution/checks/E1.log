@@ -1,0 +1,36 @@
+> @php -d memory_limit=1G vendor/bin/pest
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\PollMigrationsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit applies the chatom_poll_extensions instance table on SQLite[39m[90m      [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit blocks a duplicate ballot via the unique(poll_instance_id, user_[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit applies the chatom_poll_votes ballots table on SQLite[39m[90m            [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the package provider[39m[90m                                   [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\PollPluginTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit declares nothing through the legacy seams[39m[90m                        [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps the provider slug equal to the node slug[39m
+  [32;1m✓[39;22m[90m [39m[90mit round-trips a poll payload through the codec[39m[90m                     [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit registers the poll plugin and compiles its contributions into the graph[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MigrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit runs the package migrations on a fresh database[39m[90m                  [39m [90m0.02s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\PollPostgresRaceTest[39m
+  [33;1m-[39;22m[90m [39m[90mit serializes poll votes and close on a populated PostgreSQL instan[39m[90m…[39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\PollDefinitionRegistrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps the in-core built-ins next to the poll node[39m
+  [32;1m✓[39;22m[90m [39m[90mit resolves the chatom.poll definition from the node registry[39m[90m       [39m [90m0.01s[39m  
+
+  [90mTests:[39m    [33;1m1 skipped[39;22m[90m,[39m[39m [39m[32;1m11 passed[39;22m[90m (36 assertions)[39m
+  [90mDuration:[39m [39m0.38s[39m
+  [90mRandom Order Seed:[39m [39m1791004670[39m
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+[37mUsing config[0m /home/vostrikov/projects/packages/chatom/packages/poll/composer-dependency-analyser.php
+
+[32mNo composer issues found[0m
+[37m(scanned[0m 21 [37mfiles in[0m 0.002 [37ms)[0m
+

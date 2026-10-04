@@ -1,0 +1,71 @@
+{
+  "actor": "grok/grok-4.7/high",
+  "attempt": 1,
+  "command": "plan-run",
+  "cost_usd": null,
+  "decision": {
+    "action": "close-green",
+    "recovered": true,
+    "scope_class": "item",
+    "signal_class": "acceptance",
+    "terminal": true,
+    "terminal_evidence": {
+      "repair_exhausted": null,
+      "schema_version": "terminal-evidence/v1",
+      "spec_sha256": "394f66a0918746576f3a8a64c6dcd9d56ec0d93fa1f66393f80d3f7711321ca2",
+      "validation": [
+        {
+          "carrier": "- `PHP84 php vendor/bin/pest tests/Integration/Security --filter='EgressFuzz|DocumentLimitsFuzz'` → passed; `CHATOM_FUZZ_SEED=1 CHATOM_FUZZ_CASES=2000 PHP84 php vendor/bin/pest tests/Integration/Security --filter=EgressFuzz` → passed.",
+          "evidence_ids": [
+            "artifacts/P09.5-execution/checks/fuzz-default.log",
+            "artifacts/P09.5-execution/checks/fuzz-egress-2000.log",
+            "artifacts/P09.5-execution/validation-receipts.json"
+          ],
+          "status": "green"
+        },
+        {
+          "carrier": "- `composer audit --locked` → no advisories; `bash scripts/audit-packages.sh` → exit 0; `pnpm audit --prod --audit-level high` → exit 0.",
+          "evidence_ids": [
+            "artifacts/P09.5-execution/checks/composer-audit.log",
+            "artifacts/P09.5-execution/checks/audit-packages.log",
+            "artifacts/P09.5-execution/checks/pnpm-audit.log"
+          ],
+          "status": "green"
+        },
+        {
+          "carrier": "- `docker run --rm -v \"$PWD:/repo\" -w /repo ghcr.io/gitleaks/gitleaks:v8.24.2 git --redact --config .gitleaks.toml .` → no leaks found.",
+          "evidence_ids": [
+            "artifacts/P09.5-execution/checks/gitleaks.log"
+          ],
+          "status": "green"
+        },
+        {
+          "carrier": "- `python3 -c \"import yaml,sys; [yaml.safe_load(open(f)) for f in ('.github/workflows/ci.yml','.github/dependabot.yml')]\"` → exit 0.",
+          "evidence_ids": [
+            "artifacts/P09.5-execution/checks/yaml.log"
+          ],
+          "status": "green"
+        },
+        {
+          "carrier": "- `PHP84 composer check` → exit 0 (включая docs claim gate и docs build).",
+          "evidence_ids": [
+            "artifacts/P09.5-execution/checks/composer-check.log",
+            "artifacts/P09.5-execution/checks/docs-claims.log",
+            "artifacts/P09.5-execution/checks/docs-build.log"
+          ],
+          "status": "green"
+        }
+      ]
+    }
+  },
+  "duration_ms": null,
+  "friction": [],
+  "item_id": "P09.5",
+  "note": "P09.5 GREEN. Fuzz 601+2001, audits, gitleaks, composer check 2274 passed. NUL deny, gitleaks allowlist, audit --no-plugins. Completion: artifacts/P09.5-execution/completion.md.\nwrite-site: pre_mutation: allow · pre_final: allow",
+  "num_turns": null,
+  "plan_id": "2026.09.27-№1-CHATOM-RC1",
+  "result": "closed-green",
+  "run_id": "7ad87ee9894f24f54215754e0c2dad5651e5298bd38bb18a0ed220270ff2a75d",
+  "session_id": "01a10567-638f-75c3-ba3b-f94b6de579b9",
+  "ts": "2026-10-04T06:29:19Z"
+}

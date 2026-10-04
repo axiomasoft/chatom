@@ -1,0 +1,85 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Arch\ContainerLifecycleTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps lifecycle dependencies out of package singletons[39m[90m           [39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shares immutable definitions and resets the driver cache per sco[39m[90m…[39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps scoped dependencies out of singleton object graphs[39m[90m         [39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit registers companion driver factories on every new scope[39m[90m          [39m [90m0.09s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit detects singleton request capture and static properties exactly[39m[90m  [39m [90m0.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit has no static properties in package source[39m[90m                       [39m [90m0.48s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Lifecycle\QueueRestartTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit stops on queue restart and processes the remaining job with iden[39m[90m…[39m [90m0.13s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\Configuration\DefinitionsCacheTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit fingerprints connection identities and prefixes[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses closures and objects in raw configuration instead of fingerprinting them as empty maps with (Closure Object ()) #2[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses closures and objects in raw configuration instead of fingerprinting them as empty maps with (Closure Object ()) #1[39m
+  [32;1m✓[39;22m[90m [39m[90mit writes and hydrates definitions only for the same fingerprint and cache format[39m
+  [32;1m✓[39;22m[90m [39m[90mit writes the cache readable by other users according to the umask[39m
+  [32;1m✓[39;22m[90m [39m[90mit fingerprints the installed chatom package versions[39m
+  [32;1m✓[39;22m[90m [39m[90mit adds schema component inputs to the fingerprint and rejects the delivered cache formats[39m
+  [32;1m✓[39;22m[90m [39m[90mit ignores a matching cache that no longer decodes against the installed code[39m
+  [32;1m✓[39;22m[90m [39m[90mit fingerprints associative key and section order independently but retains list order, values and context[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\ExtensionActionRoundTripTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit denies the action with 403 and changes nothing for an unauthoriz[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies the action with 403 and changes nothing for an unauthoriz[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies the action with 403 and changes nothing for an unauthoriz[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit conflicts when the same key carries a different action and write[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fires no extension.updated for an action that yields no state ch[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reconciles stateful child rows on edit: add creates, change upda[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fans extension.updated after commit with the exact aggregate pay[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a body missing the required action_id and idempotency_ke[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns 422 for an action on a render-only / non-interactive ext[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit advances the child row and returns the actor projection on a rea[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not double-apply a retried idempotency key and fires no sec[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit advances again under a different idempotency key from a differen[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns 404 for an action on an unknown instanceId[39m[90m               [39m [90m0.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit short-circuits a retried key directly through the service withou[39m[90m…[39m [90m0.13s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Lifecycle\HttpLifecycleTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit retains test database ownership through definitions and request[39m[90m… [39m [90m0.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit isolates actors spaces and the public realtime state across two[39m[90m… [39m [90m0.17s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\ConfigurationCompilerTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts two spaces with the same table names on distinct named c[39m[90m…[39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an invalid SQL table identifier[39m[90m                          [39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports a table claimed by two registered-component spaces as an[39m[90m…[39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not let a retained builder mutate the compiled snapshot[39m[90m     [39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a second shared-table space that is not an alias[39m[90m         [39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit accepts an explicit alias of the default space[39m[90m                   [39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects mutation of a frozen compiled space[39m[90m                      [39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit compiles the live config into a frozen snapshot without querying[39m[90m…[39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an unregistered namespaced extension config key[39m[90m          [39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an unknown core config key[39m[90m                               [39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit freezes the compiled connection so a later database.default chan[39m[90m…[39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit yields the same digest for a json-round-tripped config array[39m[90m     [39m [90m0.10s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\ExtensionActionReviewFixesTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit DELETES an instance row when its node is removed on edit[39m[90m         [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns a uniform 403 for a NON-MEMBER regardless of the instanc[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns a uniform 403 for a NON-MEMBER regardless of the instanc[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns a uniform 403 for a NON-MEMBER regardless of the instanc[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit CREATES and seeds a brand-new instance row added on edit while p[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit preserves accumulated child state on a body-only edit re-carryin[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns a uniform 403 for a MUTED member on a real instance[39m[90m      [39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns a uniform 403 for a MEMBER WITHOUT the interact grant on[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps dedup on the receipt when the configured cache store is a[39m[90m… [39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not double-apply a replayed idempotency key and fires Exten[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit still gives a GRANTED member the normal 404 / 422 / 200 (existen[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not treat a cache entry as a completed action[39m[90m               [39m [90m0.13s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Lifecycle\QueueLifecycleTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit resets scoped services and public facade state between database[39m[90m… [39m [90m0.11s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Operations\PipelineDefinitionsCacheTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit pins space contributions after the final id is set and freezes t[39m[90m…[39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit optimizes the graph and resolves the runner and inspection comma[39m[90m…[39m [90m0.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit never reads or writes a cache with bound unsafe overrides[39m[90m        [39m [90m0.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a test plugin stage for an unknown operation[39m[90m             [39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit round trips a populated graph and hydrates it without compiling[39m[90m… [39m [90m0.12s[39m  
+
+  [90mTests:[39m    [32;1m62 passed[39;22m[90m (283 assertions)[39m
+  [90mDuration:[39m [39m6.93s[39m
+  [90mRandom Order Seed:[39m [39m1791019926[39m
+

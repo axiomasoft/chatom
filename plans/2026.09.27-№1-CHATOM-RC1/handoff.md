@@ -1,39 +1,68 @@
-# HANDOFF — 2026-09-27 — after P08
+# HANDOFF — 2026-10-04 — after P09.6
 
-**Next:** waiting: PLAN2.P07 закрыта (`plans/2026.09.26-№1-CHATOM-STABLE-API/status.md`: P07 🟢 Done или 🟠 Done with deviations) → design-phase: task:plan-design 2026.09.27-№1-CHATOM-RC1 P08
+**Next:** manual: admit owning repairs P09.3 (R1), P09.5 (R2), P09.2 (R3) and resolve P09.6 reviewer-model discrepancy
 
 | Параметр | Значение |
 |:--|:--|
-| Batch | n/a |
-| Model class | frontier |
-| Effort | high |
-| Capabilities | repository-read, perplexity-web, context7, web-search |
+| Batch | solo |
+| Model | frontier |
+| Thinking | high |
 | Context | continue-root |
-| Суть | Детализировать P08 (Plugin SPI) по фактическому коду после закрытия PLAN2.P07: `Plugin`/`PluginManifest`/`PluginRegistrar`, компилятор плагин-графа (+кэш `PLAN2.P05`), перевод швов `LegacyRegistration::{stage,configSections,schemaComponent}` (`PLAN2.P05`–`PLAN2.P07`) в registrar, `NodeDefinition` + codecs/upgraders/`UnknownNode`, companions как плагины, frontend registry, testkit, `examples/acme-badge`, Agent SPI P08.9 (`PLAN2.D31`). Входы — `PLAN2` досье §6 «Для последующих фаз» (`research/P0{4..7}-design.md`). Ресерч по `plan.md` §2 до контрактов, затем досье по стандарту детализации. |
+| Суть | Read-only review завершён с findings:3; owning repairs требуют отдельного допуска. |
 
-**Provider-native command:**
-
-```text
-# НЕ раньше: PLAN2.P07 закрыта (plans/2026.09.26-№1-CHATOM-STABLE-API/status.md — P07 🟢/🟠)
-/model opus
-/effort high
-/task:plan-design 2026.09.27-№1-CHATOM-RC1 P08
+```session-continuity-decision/v1
+{"evidence": ["batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:artifacts/P09-review/verdict.md#sha256:f553318221b617b1dcbec56285fecb2eaaf08686cd69223f1a85e7f909043880"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
 ```
 
-**Done:** план создан решением `PLAN2.D33` (катящийся дизайн, 2026-09-27): фазы P08–P14 перенесены из PLAN2 без смены номеров как скелеты
-верхнего слоя (цели, границы, Planned Outcomes, Phase Assurance, маршруты §3 Routing); ссылки на PLAN2 квалифицированы (`PLAN2.D25`,
-`PLAN2.P07.3`, пути `plans/2026.09.26-№1-CHATOM-STABLE-API/…`).
+**Done:** P09.6 verdict findings:3; artifacts/P09-review/verdict.md. Security 1209 passed; API manifest 3 passed; gitleaks clean under current exclusions. Package carrier RED: undeclared mockery/mockery. Item escalated at the explicit read-only authority boundary; no product repair was executed.
 
-**Remaining:** после закрытия `PLAN2.P07` — `task:plan-design … P08` … `P14` по одной фазе (по фактическому коду); `finish`; `task:plan-audit … design`;
-исполнение; P14.5 — owner-gate публикации.
+**Remaining:** Owning repairs P09.3/R1, P09.5/R2, P09.2/R3; resolve the actual-reviewer discrepancy. P09 is not GREEN and is not closed.
 
-**Sources of truth:** `plan.md`; `phases/P*/P*.md`; решения PLAN2 `plans/2026.09.26-№1-CHATOM-STABLE-API/decisions/` (D16–D33);
-`plans/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md`; досье PLAN2 `research/P0{4..7}-design.md` §6.
+**Open risks:** R1 package validation aborts; R2 broad scanner exclusions; R3 durable audit drops rotation version. Existing concurrent endpoint revision and agent callback baseline limits remain visible.
 
-**Open risks:** отклонения frontier-items фундамента (`PLAN2.D-P04-X*`, `PLAN2.D-P06-X*`, `PLAN2.D-P07-X*`) меняют входы P08 — дизайн P08 читает
-фактический код, не проекции; forum (11k строк) может вскрыть SPI-пробелы (P08.4); owner-only регистрации vendor/npm (`PLAN2.P00.4` → P14.5).
+## Prior handoff (preserved)
 
-**Workarounds/Deferred/Open questions:**
-- workarounds: —
-- deferred: приняты от PLAN2 (`plans/2026.09.26-№1-CHATOM-STABLE-API/handoff.md` deferred): F-P06-02 outbox `channel.open-direct` → P10.1; forum actions на операциях → P08.4; `LegacyRegistration::{stage,configSections,schemaComponent}()` → P08.1; `EgressPolicy` → P09.1; Octane smoke → P14; хранилище узлов → P08.2; профильные индексы — новые schema steps P11; Agent registry/trigger → P08.9
-- open_questions: `PLAN2.D32` (ребро forum → attachments, proposed) — решение в P08.4
+# HANDOFF — 2026-10-04 — after P09.5
+
+**Next:** run-items: task:plan-run 2026.09.27-№1-CHATOM-RC1 P09.6
+
+| Параметр | Значение |
+|:--|:--|
+| Batch | solo |
+| Model | frontier |
+| Thinking | xhigh |
+| Capabilities | repository-read, repository-write, shell |
+| Context | cold-start-root: owner-requested-new-session |
+| Суть | Read-only Review P09 на codex/gpt-6.1-sol/xhigh (D17 и запрос владельца). Routing-минимум пункта — frontier/high; xhigh — over. Свежая сессия, ревьюер не этот Grok-исполнитель P09.5. Единственный записываемый файл — artifacts/P09-review/verdict.md. |
+
+```session-continuity-decision/v1
+{
+  "outcome": "cold-start-root",
+  "reason": "owner-requested-new-session",
+  "evidence": [
+    "loaded-inputs:reusable",
+    "lifecycle:owner-requested-new-session",
+    "checkpoint:artifacts/P09.5-execution/completion.md#sha256:03417c273badee1809a9d86852cd04073969785f069ea820cdf0ea16bd7eae5c"
+  ],
+  "runnable": true,
+  "schema_version": "session-continuity-decision/v1"
+}
+```
+
+```bash
+codex -C /home/vostrikov/projects/packages/chatom -m gpt-6.1-sol -c 'model_reasoning_effort="xhigh"' -a never -s danger-full-access '$ task:plan-run 2026.09.27-№1-CHATOM-RC1 P09.6'
+```
+
+**Done:** P09.5 GREEN. Seeded egress/document fuzz, CI job security, Dependabot, SECURITY.md и docs/advanced/security.md. `composer check`: 2274 passed, 37 skipped, 7262 assertions. Completion: `artifacts/P09.5-execution/completion.md`. Исполнитель этой сессии: grok/grok-4.7/high (маршрут over относительно implementation/medium).
+
+**Review:** P09.6 ещё не исполнен. Это единственный широкий read-only проход P09.2–P09.5 и стыков с P09.1. P09.1 уже прошёл отдельное ревью.
+
+**Earlier done:** P09.1 GREEN, коммит `978e262d`. P09.2–P09.4 GREEN; фактический исполнитель тех пунктов: Codex gpt-6.1-sol/high. Grok review P09.2–P09.4: `artifacts/P09.2-P09.4-grok-review/`.
+
+**Remaining:** Review P09.6 → close P09. Следующая команда — свежая сессия Codex, не продолжение этого Grok-чата.
+
+**Escalation Needed:** подтверждённая baseline-потеря revision increment при concurrent `EndpointAudience::update`; owning continuation — отдельный bounded webhooks concurrency fix. Agent job вызывает доверенный host callback до downstream проверки членства; матрица доказывает отсутствие сохранённого ответа после mute/removal, но не отсутствие внешних эффектов host callback. Owning continuation — отдельное решение core agents о проверке до callback. Подробности, воспроизведение и границы доказательств: `artifacts/P09.2-P09.4-grok-review/triage.md`; P09.4 не меняет политики авторизации.
+
+**Open limits:** PostgreSQL-only cases остаются пропущены в canonical SQLite; upload теперь требует SendMessage (UPGRADING). Малый long-silent Ogg fixture содержит двухчасовой granule с верным CRC, но не два часа декодированных samples; decoded-output bounds покрыты отдельными тестами. Рабочее дерево и staged index содержат независимые изменения владельца; они сохраняются.
+
+**Sources of truth:** plan.md (§3 Routing) · roadmap.md (execution-sheet) · phases/P09/P09.md · decisions/D15-p09-security-design.md · decisions/D17-p09-model-and-review-split.md · journal.jsonl.

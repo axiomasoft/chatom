@@ -1,0 +1,15 @@
+# cmd: wc -l + file lists of JS registries
+82 packages/core/js/vue/content/registry.ts
+214 packages/core/js/vue/content/nodes.ts
+22 packages/core/js/vue/content/extensionDefaults.ts
+71 packages/core/js/react/components/MessageBody.tsx
+130 packages/core/js/react/components/registry.tsx
+
+core @axiomasoft/chatom [".","./vue","./vue/style.css","./vue/theme.css","./vue/theme/*.css","./react","./widget","./widget/chatom-widget.js","./package.json"] {"laravel-echo":"^1.16.0 || ^2.0.0","vue":"^3.3.0","react":"^18.0.0 || ^19.0.0","react-dom":"^18.0.0 || ^19.0.0"}
+poll @axiomasoft/chatom-poll ["./vue","./vue/style.css","./package.json"] {"@axiomasoft/chatom":"workspace:^","vue":"^3.3.0"}
+voice-message @axiomasoft/chatom-voice-message ["./vue","./vue/style.css","./package.json"] {"@axiomasoft/chatom":"workspace:^","vue":"^3.3.0"}
+forum @axiomasoft/chatom-forum [".","./vue","./vue/style.css","./package.json"] {"@axiomasoft/chatom":"workspace:^","vue":"^3.3.0"}
+attachments no package.json
+
+# React document rendering: grep -rn 'extension\|ChatomContent\|document' packages/core/js/react --include=*.tsx -il
+(none: React renders body text + mentions only)

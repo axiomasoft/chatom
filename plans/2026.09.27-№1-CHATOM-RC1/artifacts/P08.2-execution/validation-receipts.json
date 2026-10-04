@@ -1,0 +1,80 @@
+{
+ "context": {
+  "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+  "head": "3a7d102e03ffdd801b62698f23a3a9a808d46c5e",
+  "schema_version": "validation-context/v1",
+  "spec_sha256": "4314905ecb0ee28fdd1815612d2cd488bd6c23c03fabd40183e217869e24442d",
+  "tree": "fe2aad221d40c7ad72956e9d5a330e603fbb466d35ccbba3f4f4d4b72961d0d9"
+ },
+ "evaluation": {
+  "content_hash": "a805afe58105bd4d8aae11f4f85d5ffb7aa9808e1a24c7b7b45c5d5c8890a3d1",
+  "pre_final": "allow",
+  "pre_mutation": "allow",
+  "reason_codes": {
+   "pre_final": null,
+   "pre_mutation": null
+  }
+ },
+ "receipts": [
+  {
+   "command": "- `PHP84 php vendor/bin/pest tests/Unit/Documents/NodeDefinitionGraphTest.php tests/Unit/Documents/NodeUpgradeTest.php tests/Feature/Documents/NodeVersionPolicyTest.php tests/Feature/Documents/UpgradeNodesCommandTest.php` → passed;\n  `NodeVersionPolicyTest` ≥ 12 it (4 строки × 3 колонки §Ex-7); `UpgradeNodesCommandTest`: dry-run → `scanned=3 upgraded=3 conflicts=0 invalid=0` и 0 изменений БД; реальный → 3 строки `version:2`; подменённая revision → `conflicts=1`; невалидный payload → `invalid=1`, exit 1.",
+   "contract_sha256": "a805afe58105bd4d8aae11f4f85d5ffb7aa9808e1a24c7b7b45c5d5c8890a3d1",
+   "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+   "evidence_id": "E15",
+   "executed_at": "2026-10-02T17:28:36Z",
+   "exit_code": 0,
+   "head": "3a7d102e03ffdd801b62698f23a3a9a808d46c5e",
+   "schema_version": "validation-receipt/v1",
+   "spec_sha256": "4314905ecb0ee28fdd1815612d2cd488bd6c23c03fabd40183e217869e24442d",
+   "tree": "fe2aad221d40c7ad72956e9d5a330e603fbb466d35ccbba3f4f4d4b72961d0d9"
+  },
+  {
+   "command": "- `grep -rn \"ExtensionTypeDefinition\\|ExtensionRegistry\\|ExtensionPresets\\|NodesSection\" packages tests docs` → пусто (кроме CHANGELOG, если есть).",
+   "contract_sha256": "a805afe58105bd4d8aae11f4f85d5ffb7aa9808e1a24c7b7b45c5d5c8890a3d1",
+   "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+   "evidence_id": "E16",
+   "executed_at": "2026-10-02T17:28:36Z",
+   "exit_code": 0,
+   "head": "3a7d102e03ffdd801b62698f23a3a9a808d46c5e",
+   "schema_version": "validation-receipt/v1",
+   "spec_sha256": "4314905ecb0ee28fdd1815612d2cd488bd6c23c03fabd40183e217869e24442d",
+   "tree": "fe2aad221d40c7ad72956e9d5a330e603fbb466d35ccbba3f4f4d4b72961d0d9"
+  },
+  {
+   "command": "- `PHP84 composer check` → exit 0; `PHP84 composer test` → passed; `PHP84 composer test:packages` → passed; `PHP84 composer test:golden` → passed.",
+   "contract_sha256": "a805afe58105bd4d8aae11f4f85d5ffb7aa9808e1a24c7b7b45c5d5c8890a3d1",
+   "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+   "evidence_id": "E17",
+   "executed_at": "2026-10-02T17:28:36Z",
+   "exit_code": 0,
+   "head": "3a7d102e03ffdd801b62698f23a3a9a808d46c5e",
+   "schema_version": "validation-receipt/v1",
+   "spec_sha256": "4314905ecb0ee28fdd1815612d2cd488bd6c23c03fabd40183e217869e24442d",
+   "tree": "fe2aad221d40c7ad72956e9d5a330e603fbb466d35ccbba3f4f4d4b72961d0d9"
+  },
+  {
+   "command": "- `PHP84 composer test:api-manifest` → passed после `composer generate:api-manifest`.",
+   "contract_sha256": "a805afe58105bd4d8aae11f4f85d5ffb7aa9808e1a24c7b7b45c5d5c8890a3d1",
+   "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+   "evidence_id": "E18",
+   "executed_at": "2026-10-02T17:28:36Z",
+   "exit_code": 0,
+   "head": "3a7d102e03ffdd801b62698f23a3a9a808d46c5e",
+   "schema_version": "validation-receipt/v1",
+   "spec_sha256": "4314905ecb0ee28fdd1815612d2cd488bd6c23c03fabd40183e217869e24442d",
+   "tree": "fe2aad221d40c7ad72956e9d5a330e603fbb466d35ccbba3f4f4d4b72961d0d9"
+  },
+  {
+   "command": "- Independent review: reviewer/effort — из нормативной строки `roadmap.md` `execution-sheet/v1`; fresh context, reviewer model ≠ executor; вход — этот item, diff, вывод Validation;\n  строка `review: <provider>/<model> <GREEN|findings:N>` в Completion Notes.",
+   "contract_sha256": "a805afe58105bd4d8aae11f4f85d5ffb7aa9808e1a24c7b7b45c5d5c8890a3d1",
+   "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+   "evidence_id": "E19",
+   "executed_at": "2026-10-02T17:28:36Z",
+   "exit_code": 0,
+   "head": "3a7d102e03ffdd801b62698f23a3a9a808d46c5e",
+   "schema_version": "validation-receipt/v1",
+   "spec_sha256": "4314905ecb0ee28fdd1815612d2cd488bd6c23c03fabd40183e217869e24442d",
+   "tree": "fe2aad221d40c7ad72956e9d5a330e603fbb466d35ccbba3f4f4d4b72961d0d9"
+  }
+ ]
+}

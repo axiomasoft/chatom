@@ -1,0 +1,71 @@
+{
+  "context": {
+    "schema_version": "validation-context/v1",
+    "spec_sha256": "394f66a0918746576f3a8a64c6dcd9d56ec0d93fa1f66393f80d3f7711321ca2",
+    "head": "9d7aaa7633dc9d7f54885affa32c417381a6a8b9",
+    "tree": "dec7feae7c0fa830fa875a1dfb8b28d9b083aad95e7a5843e766b37cf8cd6af0",
+    "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16"
+  },
+  "receipts": [
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E12",
+      "command": "- `PHP84 php vendor/bin/pest tests/Integration/Security --filter='EgressFuzz|DocumentLimitsFuzz'` → passed; `CHATOM_FUZZ_SEED=1 CHATOM_FUZZ_CASES=2000 PHP84 php vendor/bin/pest tests/Integration/Security --filter=EgressFuzz` → passed.",
+      "contract_sha256": "f846ff1e4cf4b39707eac4aed1c1fb8e609d95870b2a31d9f61684084ca2a14f",
+      "spec_sha256": "394f66a0918746576f3a8a64c6dcd9d56ec0d93fa1f66393f80d3f7711321ca2",
+      "head": "9d7aaa7633dc9d7f54885affa32c417381a6a8b9",
+      "tree": "dec7feae7c0fa830fa875a1dfb8b28d9b083aad95e7a5843e766b37cf8cd6af0",
+      "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+      "exit_code": 0,
+      "executed_at": "2026-10-04T06:15:00Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E13",
+      "command": "- `composer audit --locked` → no advisories; `bash scripts/audit-packages.sh` → exit 0; `pnpm audit --prod --audit-level high` → exit 0.",
+      "contract_sha256": "f846ff1e4cf4b39707eac4aed1c1fb8e609d95870b2a31d9f61684084ca2a14f",
+      "spec_sha256": "394f66a0918746576f3a8a64c6dcd9d56ec0d93fa1f66393f80d3f7711321ca2",
+      "head": "9d7aaa7633dc9d7f54885affa32c417381a6a8b9",
+      "tree": "dec7feae7c0fa830fa875a1dfb8b28d9b083aad95e7a5843e766b37cf8cd6af0",
+      "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+      "exit_code": 0,
+      "executed_at": "2026-10-04T06:15:00Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E14",
+      "command": "- `docker run --rm -v \"$PWD:/repo\" -w /repo ghcr.io/gitleaks/gitleaks:v8.24.2 git --redact --config .gitleaks.toml .` → no leaks found.",
+      "contract_sha256": "f846ff1e4cf4b39707eac4aed1c1fb8e609d95870b2a31d9f61684084ca2a14f",
+      "spec_sha256": "394f66a0918746576f3a8a64c6dcd9d56ec0d93fa1f66393f80d3f7711321ca2",
+      "head": "9d7aaa7633dc9d7f54885affa32c417381a6a8b9",
+      "tree": "dec7feae7c0fa830fa875a1dfb8b28d9b083aad95e7a5843e766b37cf8cd6af0",
+      "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+      "exit_code": 0,
+      "executed_at": "2026-10-04T06:15:00Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E15",
+      "command": "- `python3 -c \"import yaml,sys; [yaml.safe_load(open(f)) for f in ('.github/workflows/ci.yml','.github/dependabot.yml')]\"` → exit 0.",
+      "contract_sha256": "f846ff1e4cf4b39707eac4aed1c1fb8e609d95870b2a31d9f61684084ca2a14f",
+      "spec_sha256": "394f66a0918746576f3a8a64c6dcd9d56ec0d93fa1f66393f80d3f7711321ca2",
+      "head": "9d7aaa7633dc9d7f54885affa32c417381a6a8b9",
+      "tree": "dec7feae7c0fa830fa875a1dfb8b28d9b083aad95e7a5843e766b37cf8cd6af0",
+      "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+      "exit_code": 0,
+      "executed_at": "2026-10-04T06:15:00Z"
+    },
+    {
+      "schema_version": "validation-receipt/v1",
+      "evidence_id": "E16",
+      "command": "- `PHP84 composer check` → exit 0 (включая docs claim gate и docs build).",
+      "contract_sha256": "f846ff1e4cf4b39707eac4aed1c1fb8e609d95870b2a31d9f61684084ca2a14f",
+      "spec_sha256": "394f66a0918746576f3a8a64c6dcd9d56ec0d93fa1f66393f80d3f7711321ca2",
+      "head": "9d7aaa7633dc9d7f54885affa32c417381a6a8b9",
+      "tree": "dec7feae7c0fa830fa875a1dfb8b28d9b083aad95e7a5843e766b37cf8cd6af0",
+      "environment_sha256": "609d004d41baff4e2a320a8df64c7920edf000fc257c824b3426077190d8cb16",
+      "exit_code": 0,
+      "executed_at": "2026-10-04T06:15:00Z"
+    }
+  ]
+}

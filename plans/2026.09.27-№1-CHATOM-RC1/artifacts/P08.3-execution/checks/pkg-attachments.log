@@ -1,0 +1,16 @@
+  ✓ it requires a non-negative integer attachmentIndex on ImageData with dataset "zero"
+  ✓ it accepts a well-formed LinkCardData with an http(s) imageUrl       0.01s  
+  ✓ it round-trips ImageData through fromArray()->toArray()
+  ✓ it rejects a non-http(s) url protocol on LinkCardData with dataset…  0.01s  
+  ✓ it rejects a non-http(s) url protocol on LinkCardData with dataset…  0.01s  
+  ✓ it rejects a non-http(s) url protocol on LinkCardData with dataset…  0.01s  
+  ✓ it defaults ImageData attachmentIndex to 0 and alt to null when absent
+
+  Tests:    1 skipped, 179 passed (523 assertions)
+  Duration: 3.17s
+  Random Order Seed: 1790981531
+
+
+No composer issues found
+(scanned 57 files in 0.007 s)
+
