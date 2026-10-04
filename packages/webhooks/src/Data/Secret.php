@@ -20,8 +20,14 @@ final readonly class Secret implements JsonSerializable, Stringable
 
     public static function fromString(#[SensitiveParameter] string $value, int $version): self
     {
-        if ($value === '') {
-            throw new InvalidArgumentException('secret_required');
+        if (! preg_match('/^whsec_[A-Za-z0-9+\/]+={0,2}$/D', $value)) {
+            throw new InvalidArgumentException('secret_format');
+        }
+
+        $decoded = base64_decode(substr($value, 6), true);
+
+        if ($decoded === false || strlen($decoded) < 24 || strlen($decoded) > 64) {
+            throw new InvalidArgumentException('secret_format');
         }
 
         return new self(new SensitiveParameterValue($value), $version);

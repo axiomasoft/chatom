@@ -47,7 +47,7 @@ function securityEndpoint(array $attributes = []): WebhookEndpoint
         'space' => 'default',
         'url' => 'https://hooks.test/receive',
         'events' => ['message.created'],
-        'signing_secret' => 'topsecret',
+        'signing_secret' => 'whsec_UzNqZ2xkwTllU7K3yS84EmdognyTtk2RQgacEO2npyE=',
         'is_active' => true,
         'delivery_scope' => 'storage',
         'revision' => 1,
@@ -186,7 +186,7 @@ it('allows a trusted-global endpoint onto a private address only after profile a
     $endpoint = app(EndpointAudience::class)->create(
         url: 'https://hooks.test/receive',
         events: ['message.created'],
-        secret: 'topsecret',
+        secret: 'whsec_UzNqZ2xkwTllU7K3yS84EmdognyTtk2RQgacEO2npyE=',
         scope: DeliveryScope::TrustedGlobal,
         scopeAllowlist: ['default'],
     );
@@ -257,7 +257,7 @@ it('strips viewer-private fields and refuses an unbounded cross-scope endpoint',
         return str_contains($body, 'message_id')
             && ! str_contains($body, 'viewer')
             && ! str_contains($body, 'unread_count')
-            && ! str_contains($body, 'topsecret');
+            && ! str_contains($body, 'whsec_UzNqZ2xkwTllU7K3yS84EmdognyTtk2RQgacEO2npyE=');
     });
 
     expect($delivery->refresh()->last_error)->toBeNull()

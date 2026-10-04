@@ -89,7 +89,7 @@ final class ActorEventConformanceTest extends TestCase
         $families = ['member.added', 'member.removed', 'member.role_changed', 'message.read', 'reaction.removed'];
         WebhookEndpoint::query()->create([
             'space' => 'default', 'url' => 'https://events.test/hook', 'events' => $families,
-            'signing_secret' => 'test-secret', 'is_active' => true, 'delivery_scope' => 'storage',
+            'signing_secret' => 'whsec_nK8Gu0Q2zb+iCvkSGmJrwQk8T1SzHA+pN5V4VhNTRbY=', 'is_active' => true, 'delivery_scope' => 'storage',
             'revision' => 1, 'secret_version' => 1,
         ]);
         $channel = $this->app->make(Channels::class)->create(new CreateChannel(type: 'messaging', createdBy: $owner, members: [$human, $bot]));

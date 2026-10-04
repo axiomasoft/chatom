@@ -83,7 +83,7 @@ it('prints human output and redacts seeded secrets', function (): void {
         'space' => 'default',
         'url' => 'https://user:leaked-pass@hooks.example/path',
         'events' => ['message.created'],
-        'signing_secret' => 'seeded-signing-secret-xyz',
+        'signing_secret' => 'whsec_EkdrAhn+udDaiTAUONIYkj/Fo+dMTfpr0l4AV5ewFRI=',
         'is_active' => true,
     ]);
 
@@ -97,7 +97,7 @@ it('prints human output and redacts seeded secrets', function (): void {
 
     expect($text)->toContain('chatom doctor space=default')
         ->and($json)->toContain('"DOC-CONFIG"')
-        ->and($json.$text)->not->toContain('seeded-signing-secret-xyz')
+        ->and($json.$text)->not->toContain('whsec_EkdrAhn+udDaiTAUONIYkj/Fo+dMTfpr0l4AV5ewFRI=')
         ->and($json.$text)->not->toContain('leaked-pass')
         ->and($json.$text)->not->toContain('user:leaked-pass');
 });

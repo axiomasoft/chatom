@@ -33,7 +33,7 @@ it('keeps one destination row when two PostgreSQL sessions insert the same ident
         'id' => $endpointId,
         'url' => 'https://hooks.test/pg',
         'events' => json_encode(['message.created']),
-        'signing_secret' => 'topsecret',
+        'signing_secret' => 'whsec_UzNqZ2xkwTllU7K3yS84EmdognyTtk2RQgacEO2npyE=',
         'is_active' => true,
         'revision' => 1,
         'space' => 'fanout',

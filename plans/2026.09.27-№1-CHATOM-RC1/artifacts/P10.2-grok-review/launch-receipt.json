@@ -1,0 +1,39 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "duration_ms": 716606,
+  "duration_api_ms": 700180,
+  "num_turns": 18,
+  "stop_reason": "end_turn",
+  "total_cost_usd": 0.50433628,
+  "usage": {
+    "input_tokens": 155675,
+    "output_tokens": 43684,
+    "cache_read_input_tokens": 1819776,
+    "cache_creation_input_tokens": 0,
+    "server_tool_use": {
+      "web_search_requests": 0
+    }
+  },
+  "modelUsage": {
+    "grok-4.7-build": {
+      "inputTokens": 155675,
+      "outputTokens": 43684,
+      "cacheReadInputTokens": 1819776,
+      "cacheCreationInputTokens": 0,
+      "webSearchRequests": 0,
+      "costUSD": 0.50433628
+    }
+  },
+  "session_id": "01a10717-9fa6-7f60-bc94-5f4120702990",
+  "uuid": "6040d364-8d71-44aa-b1b2-2f240f17d282",
+  "requested_model": "grok-4.7",
+  "requested_effort": "high",
+  "context_window": 500000,
+  "config_scope": "user quoted model override",
+  "continuation_reason": "Two incomplete cancelled headless calls resumed in same session, retaining history; final bypassPermissions with read-only prompt. First continuation initialized while original user config was restored; final completed pass configured 500000.",
+  "initial_output": "/tmp/chatom-p10-2-grok-review.json",
+  "incomplete_continuation": "/tmp/chatom-p10-2-grok-continuation.jsonl",
+  "complete_output": "/tmp/chatom-p10-2-grok-final.jsonl"
+}

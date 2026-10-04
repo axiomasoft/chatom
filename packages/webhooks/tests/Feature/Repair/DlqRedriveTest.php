@@ -21,7 +21,7 @@ function redriveEndpoint(array $attributes = []): WebhookEndpoint
         'space' => 'default',
         'url' => 'https://hooks.test/redrive',
         'events' => ['message.created'],
-        'signing_secret' => 'topsecret',
+        'signing_secret' => 'whsec_UzNqZ2xkwTllU7K3yS84EmdognyTtk2RQgacEO2npyE=',
         'is_active' => true,
         'revision' => 1,
     ], $attributes));

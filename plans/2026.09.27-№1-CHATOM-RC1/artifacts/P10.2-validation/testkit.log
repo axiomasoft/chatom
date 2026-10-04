@@ -1,0 +1,12 @@
+$ vitest run
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/testkit
+
+ ✓ js/__tests__/webhooks.test.ts (1 test) 7ms
+ ✓ js/__tests__/contracts.test.ts (6 tests) 102ms
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  16:23:35
+   Duration  649ms (transform 142ms, setup 0ms, collect 221ms, tests 110ms, environment 342ms, prepare 120ms)
+

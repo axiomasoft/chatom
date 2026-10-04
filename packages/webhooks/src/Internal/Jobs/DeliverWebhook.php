@@ -6,7 +6,6 @@ namespace Chatom\Webhooks\Internal\Jobs;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Events\EventEnvelope;
-use Chatom\Events\EventFamilyRegistry;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Contracts\WebhookSecretStore;
@@ -162,11 +161,6 @@ final class DeliverWebhook implements ShouldQueue
             payload: $payload,
             allowlist: is_array($endpoint->data_allowlist) ? $endpoint->data_allowlist : null,
         );
-        $family = app(EventFamilyRegistry::class)->findWire($delivery->event);
-
-        if ($family === null || ! $family->webhook) {
-            return (string) json_encode(EventEnvelope::sharedData($projected), JSON_THROW_ON_ERROR);
-        }
 
         return (string) json_encode(EventEnvelope::wrap(
             wireKey: $delivery->event,
@@ -194,12 +188,29 @@ final class DeliverWebhook implements ShouldQueue
         $redirects = 0;
         $limit = app(WebhookDeliveryPolicy::class)->maxRedirects;
         $gate = app(DeliveryGate::class);
+        $at = now()->toDateTimeImmutable();
+        $endpointId = (string) $endpoint->getKey();
+        $store = app(WebhookSecretStore::class);
+        $current = $store->current($endpointId);
+        $headers = [
+            'webhook-id' => (string) $delivery->event_id,
+            'webhook-timestamp' => (string) $at->getTimestamp(),
+            'webhook-signature' => app(WebhookSignature::class)->header(
+                current: $current,
+                previous: $store->previous($endpointId, $at),
+                id: (string) $delivery->event_id,
+                timestamp: $at->getTimestamp(),
+                body: $body,
+            ),
+            'chatom-delivery-id' => (string) $delivery->getKey(),
+            'chatom-endpoint-revision' => (string) ($delivery->destination_revision ?? ($endpointId.':'.$endpoint->revision)),
+            'chatom-key-version' => (string) $current->version(),
+        ];
 
         while (true) {
             $response = $this->post(
-                delivery: $delivery,
-                endpoint: $endpoint,
                 body: $body,
+                headers: $headers,
                 url: $url,
                 host: $host,
                 port: $port,
@@ -236,30 +247,15 @@ final class DeliverWebhook implements ShouldQueue
         }
     }
 
+    /** @param array<string, string> $headers */
     private function post(
-        WebhookDelivery $delivery,
-        WebhookEndpoint $endpoint,
         string $body,
+        array $headers,
         string $url,
         string $host,
         int $port,
         string $pin,
     ): Response {
-        $timestamp = (string) now()->getTimestamp();
-        $secret = app(WebhookSecretStore::class)->current((string) $endpoint->getKey());
-        $keyVersion = (string) $secret->version();
-        $eventId = (string) ($delivery->event_id ?? '');
-        $destination = (string) ($delivery->destination_revision ?? ($endpoint->getKey().':'.$endpoint->revision));
-        $signature = app(WebhookSignature::class)->sign(
-            secret: $secret->reveal(),
-            keyVersion: $keyVersion,
-            timestamp: $timestamp,
-            deliveryId: (string) $delivery->getKey(),
-            eventId: $eventId,
-            destinationRevision: $destination,
-            body: $body,
-        );
-
         return Http::timeout(app(WebhookDeliveryPolicy::class)->timeout)
             ->withOptions([
                 'allow_redirects' => false,
@@ -270,17 +266,8 @@ final class DeliverWebhook implements ShouldQueue
                     ],
                 ],
             ])
-            ->withHeaders([
-                'Content-Type' => 'application/json',
-                'X-Chatom-Event' => $delivery->event,
-                'X-Chatom-Signature' => $signature,
-                'X-Chatom-Timestamp' => $timestamp,
-                'X-Chatom-Delivery-Id' => (string) $delivery->getKey(),
-                'X-Chatom-Event-Id' => $eventId,
-                'X-Chatom-Key-Version' => $keyVersion,
-                'X-Chatom-Destination' => $destination,
-            ])
-            ->withBody($body, 'application/json')
+            ->withHeaders($headers)
+            ->withBody($body, 'application/cloudevents+json; charset=utf-8')
             ->post($url);
     }
 

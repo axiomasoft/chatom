@@ -53,7 +53,7 @@ it('keeps endpoint, intent, retry, and HTTP acknowledgement on the owning space 
     $endpoint = app(EndpointAudience::class)->create(
         url: 'https://hooks.test/audit',
         events: ['message.created'],
-        secret: 'audit-secret',
+        secret: 'whsec_oODJsZPu+PJV1jSfbbbiTM/S9Uf8sKG3akNw0D5kxHM=',
         scope: DeliveryScope::Space,
         space: 'audit',
         storageConnection: 'a05_webhooks',
@@ -95,7 +95,7 @@ it('uses the webhooks retention window when prune has no days override', functio
     $endpoint = WebhookEndpoint::query()->create([
         'space' => 'default',
         'url' => 'https://hooks.test/retention', 'events' => ['message.created'],
-        'signing_secret' => 'secret', 'is_active' => true,
+        'signing_secret' => 'whsec_K7gNU3sdo+OL0wNhqoVWhr3g6s1xYv72ol/pe/Unols=', 'is_active' => true,
     ]);
     $delivery = WebhookDelivery::query()->create([
         'endpoint_id' => $endpoint->getKey(), 'event' => 'message.created',

@@ -15,7 +15,7 @@ it('does not let a stale PostgreSQL token overwrite the newer lease', function (
         'space' => 'default',
         'url' => 'https://hooks.test/pg',
         'events' => ['message.created'],
-        'signing_secret' => 'topsecret',
+        'signing_secret' => 'whsec_UzNqZ2xkwTllU7K3yS84EmdognyTtk2RQgacEO2npyE=',
         'is_active' => true,
     ]);
     $delivery = WebhookDelivery::query()->create([

@@ -10,45 +10,30 @@ use Chatom\Webhooks\Contracts\WebhookSecretStore;
 use Chatom\Webhooks\Data\Secret;
 use Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException;
 use Chatom\Webhooks\Internal\Services\EndpointAudience;
-use Chatom\Webhooks\Internal\Services\WebhookSignature;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
-it('agrees with the verifier at the exact previous-key grace deadline', function (): void {
-    $signature = app(WebhookSignature::class);
-    $deadline = 1893456000;
-    $mac = $signature->sign('first', '1', (string) $deadline, 'delivery', 'event', '1', '{}');
-    $verify = static fn (int $now) => $signature->verify(
-        $mac, '1', (string) $deadline, 'delivery', 'event', '1', '{}',
-        'second', '2', 'first', '1', $deadline, $now, [],
-    );
-    expect($verify($deadline - 1)->accepted)->toBeTrue()
-        ->and($verify($deadline)->accepted)->toBeFalse()
-        ->and($verify($deadline)->reason)->toBe('unknown_key')
-        ->and($verify($deadline + 1)->accepted)->toBeFalse();
-});
-
 it('keeps only the latest previous key and excludes the exact grace deadline', function (): void {
     $endpoint = WebhookEndpoint::query()->create([
-        'space' => 'default', 'url' => 'https://hooks.test/', 'events' => ['message.created'], 'signing_secret' => 'first',
+        'space' => 'default', 'url' => 'https://hooks.test/', 'events' => ['message.created'], 'signing_secret' => 'whsec_p5N7ZLjKpY8Dchu2us9ceMsjX+vg5wsbhM2ZVBRhoI4=',
         'secret_version' => 1, 'revision' => 1,
     ]);
     $store = app(WebhookSecretStore::class);
     $id = (string) $endpoint->getKey();
     $until = new DateTimeImmutable('2030-01-01T00:00:00Z');
 
-    expect($store->current($id)->equals(Secret::fromString('first', 1)))->toBeTrue()
+    expect($store->current($id)->equals(Secret::fromString('whsec_p5N7ZLjKpY8Dchu2us9ceMsjX+vg5wsbhM2ZVBRhoI4=', 1)))->toBeTrue()
         ->and($store->previous($id, $until))->toBeNull()
-        ->and($store->rotate($id, Secret::fromString('second', 99), $until))->toBe(2)
+        ->and($store->rotate($id, Secret::fromString('whsec_FjZ6rLZ6SgF8jairlWgsyzkIY3gPcRTdoKDgxVZEx8Q=', 99), $until))->toBe(2)
         ->and($store->current($id)->version())->toBe(2)
-        ->and($store->previous($id, $until->modify('-1 second'))->reveal())->toBe('first')
+        ->and($store->previous($id, $until->modify('-1 second'))->reveal())->toBe('whsec_p5N7ZLjKpY8Dchu2us9ceMsjX+vg5wsbhM2ZVBRhoI4=')
         ->and($store->previous($id, $until))->toBeNull()
         ->and($store->previous($id, $until->modify('+1 second')))->toBeNull()
-        ->and($store->rotate($id, Secret::fromString('third', 3), $until))->toBe(3)
-        ->and($store->previous($id, $until->modify('-1 second'))->reveal())->toBe('second')
+        ->and($store->rotate($id, Secret::fromString('whsec_semTJFBb0y2g4fhdz14ZoJ2wSB6KFfYsQesyAwSo6Sc=', 3), $until))->toBe(3)
+        ->and($store->previous($id, $until->modify('-1 second'))->reveal())->toBe('whsec_FjZ6rLZ6SgF8jairlWgsyzkIY3gPcRTdoKDgxVZEx8Q=')
         ->and($store->previous($id, $until->modify('-1 second'))->version())->toBe(2);
 });
 
@@ -56,17 +41,17 @@ it('refuses unknown endpoints for every store operation', function (): void {
     $store = app(WebhookSecretStore::class);
     expect(fn () => $store->current('missing'))->toThrow(UnknownWebhookEndpointException::class)
         ->and(fn () => $store->previous('missing', new DateTimeImmutable))->toThrow(UnknownWebhookEndpointException::class)
-        ->and(fn () => $store->rotate('missing', Secret::fromString('next', 1), new DateTimeImmutable))->toThrow(UnknownWebhookEndpointException::class);
+        ->and(fn () => $store->rotate('missing', Secret::fromString('whsec_xsHJqchUPx5M2YAGTPFiXuthqQcDskZP/wOfIWglCLM=', 1), new DateTimeImmutable))->toThrow(UnknownWebhookEndpointException::class);
 });
 
 it('audits only the rotation identity and version and rolls back on audit failure', function (): void {
     $endpoint = WebhookEndpoint::query()->create([
-        'space' => 'default', 'url' => 'https://hooks.test/', 'events' => ['message.created'], 'signing_secret' => 'first',
+        'space' => 'default', 'url' => 'https://hooks.test/', 'events' => ['message.created'], 'signing_secret' => 'whsec_p5N7ZLjKpY8Dchu2us9ceMsjX+vg5wsbhM2ZVBRhoI4=',
         'secret_version' => 1, 'revision' => 1,
     ]);
     $audits = new RecordingAuditRecorder;
     app()->instance(AuditRecorder::class, $audits);
-    app(EndpointAudience::class)->rotateSecret($endpoint, 'second');
+    app(EndpointAudience::class)->rotateSecret($endpoint, 'whsec_FjZ6rLZ6SgF8jairlWgsyzkIY3gPcRTdoKDgxVZEx8Q=');
     expect($audits->recorded()[0]->outcome)->toBe('secret_rotated')
         ->and($audits->recorded()[0]->target)->toBe(['endpoint_id' => (string) $endpoint->getKey(), 'version' => '2']);
 
@@ -74,7 +59,7 @@ it('audits only the rotation identity and version and rolls back on audit failur
     {
         public function record(AuditRecord $record): void
         {
-            throw new RuntimeException('audit_unavailable');
+            throw new RuntimeException('whsec_saEjaXtGjzrGzZogdFK+xwTdjdHXF57/MVrFvu3+OEo=');
         }
 
         public function recorded(): array
@@ -82,8 +67,8 @@ it('audits only the rotation identity and version and rolls back on audit failur
             return [];
         }
     });
-    expect(fn () => app(EndpointAudience::class)->rotateSecret($endpoint, 'third'))->toThrow(RuntimeException::class, 'audit_unavailable');
-    expect(app(WebhookSecretStore::class)->current((string) $endpoint->getKey())->reveal())->toBe('second')
+    expect(fn () => app(EndpointAudience::class)->rotateSecret($endpoint, 'whsec_semTJFBb0y2g4fhdz14ZoJ2wSB6KFfYsQesyAwSo6Sc='))->toThrow(RuntimeException::class, 'whsec_saEjaXtGjzrGzZogdFK+xwTdjdHXF57/MVrFvu3+OEo=');
+    expect(app(WebhookSecretStore::class)->current((string) $endpoint->getKey())->reveal())->toBe('whsec_FjZ6rLZ6SgF8jairlWgsyzkIY3gPcRTdoKDgxVZEx8Q=')
         ->and($endpoint->refresh()->secret_version)->toBe(2);
 });
 
@@ -91,19 +76,19 @@ it('persists the decimal rotation version on the default database recorder', fun
     expect(DatabaseAuditRecorder::target([
         'endpoint_id' => 'ep',
         'version' => '2',
-        'signing_secret' => 'second-secret',
+        'signing_secret' => 'whsec_CucPoETPEKD8OIe4X+NnWsxiCn0V5Yjl8fR+iyd4fl8=',
     ]))->toBe(['endpoint_id' => 'ep', 'version' => '2'])
         ->and(DatabaseAuditRecorder::target([
             'endpoint_id' => 'ep',
-            'version' => 'second-secret',
+            'version' => 'whsec_CucPoETPEKD8OIe4X+NnWsxiCn0V5Yjl8fR+iyd4fl8=',
         ]))->toBe(['endpoint_id' => 'ep']);
 
     $endpoint = WebhookEndpoint::query()->create([
-        'space' => 'default', 'url' => 'https://hooks.test/', 'events' => ['message.created'], 'signing_secret' => 'first',
+        'space' => 'default', 'url' => 'https://hooks.test/', 'events' => ['message.created'], 'signing_secret' => 'whsec_p5N7ZLjKpY8Dchu2us9ceMsjX+vg5wsbhM2ZVBRhoI4=',
         'secret_version' => 1, 'revision' => 1,
     ]);
     app()->instance(AuditRecorder::class, app(DatabaseAuditRecorder::class));
-    app(EndpointAudience::class)->rotateSecret($endpoint, 'second-secret');
+    app(EndpointAudience::class)->rotateSecret($endpoint, 'whsec_CucPoETPEKD8OIe4X+NnWsxiCn0V5Yjl8fR+iyd4fl8=');
 
     $row = DB::table('chatom_audit_records')->where('outcome', 'secret_rotated')->sole();
     $target = json_decode((string) $row->target, true, 512, JSON_THROW_ON_ERROR);
@@ -111,5 +96,5 @@ it('persists the decimal rotation version on the default database recorder', fun
     expect($target)->toBe([
         'endpoint_id' => (string) $endpoint->getKey(),
         'version' => '2',
-    ])->and(json_encode($row))->not->toContain('second-secret');
+    ])->and(json_encode($row))->not->toContain('whsec_CucPoETPEKD8OIe4X+NnWsxiCn0V5Yjl8fR+iyd4fl8=');
 });

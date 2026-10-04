@@ -1,6 +1,6 @@
 {
     "name": "axiomasoft/chatom-monorepo",
-    "description": "Development monorepo for chatom \u2014 embeddable, transport-agnostic Laravel chat domain core (spaces, channels, members, messages).",
+    "description": "Development monorepo for chatom — embeddable, transport-agnostic Laravel chat domain core (spaces, channels, members, messages).",
     "license": "MIT",
     "type": "project",
     "authors": [
@@ -34,7 +34,8 @@
         "nette/neon": "^3.4",
         "axiomasoft/chatom-testkit": "1.0.0-rc.1",
         "nikic/php-parser": "^5.4",
-        "phpstan/phpdoc-parser": "^2.3"
+        "phpstan/phpdoc-parser": "^2.3",
+        "standard-webhooks/standard-webhooks": "^1.0.2"
     },
     "autoload-dev": {
         "psr-4": {

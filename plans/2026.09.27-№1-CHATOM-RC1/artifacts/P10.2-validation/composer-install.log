@@ -1,0 +1,71 @@
+Loading composer repositories with package information
+Dependency axiomasoft/chatom is also a root requirement. Package has not been listed as an update argument, so keeping locked at old version. Use --with-all-dependencies (-W) to include root dependencies.
+Dependency phpstan/phpdoc-parser is also a root requirement. Package has not been listed as an update argument, so keeping locked at old version. Use --with-all-dependencies (-W) to include root dependencies.
+Updating dependencies
+Lock file operations: 1 install, 25 updates, 0 removals
+  - Upgrading axiomasoft/chatom-voice-message (1.0.0-rc.1 311bc05 => 1.0.0-rc.1 385c430)
+  - Upgrading axiomasoft/chatom-webhooks (1.0.0-rc.1 0e27d6c => 1.0.0-rc.1 b318824)
+  - Upgrading doctrine/lexer (3.0.2 => 3.0.3)
+  - Upgrading laravel/framework (v13.33.0 => v13.34.0)
+  - Upgrading monolog/monolog (3.12.0 => 3.12.1)
+  - Upgrading nesbot/carbon (3.14.1 => 3.14.2)
+  - Upgrading phpdocumentor/type-resolver (2.0.0 => 2.1.0)
+  - Locking standard-webhooks/standard-webhooks (v1.0.2)
+  - Upgrading symfony/console (v8.1.7 => v8.1.8)
+  - Upgrading symfony/error-handler (v8.1.5 => v8.1.8)
+  - Upgrading symfony/finder (v8.1.7 => v8.1.8)
+  - Upgrading symfony/http-foundation (v8.1.7 => v8.1.8)
+  - Upgrading symfony/http-kernel (v8.1.7 => v8.1.8)
+  - Upgrading symfony/polyfill-intl-grapheme (v1.41.0 => v1.43.0)
+  - Upgrading symfony/polyfill-intl-idn (v1.42.0 => v1.43.0)
+  - Upgrading symfony/polyfill-intl-normalizer (v1.42.0 => v1.43.0)
+  - Upgrading symfony/polyfill-mbstring (v1.38.2 => v1.43.0)
+  - Upgrading symfony/polyfill-php80 (v1.37.0 => v1.43.0)
+  - Upgrading symfony/polyfill-php82 (v1.38.1 => v1.43.0)
+  - Upgrading symfony/polyfill-php83 (v1.41.0 => v1.43.0)
+  - Upgrading symfony/polyfill-php84 (v1.38.1 => v1.43.0)
+  - Upgrading symfony/polyfill-php85 (v1.41.0 => v1.43.0)
+  - Upgrading symfony/polyfill-php86 (v1.41.0 => v1.43.0)
+  - Upgrading symfony/polyfill-uuid (v1.37.0 => v1.43.0)
+  - Upgrading symfony/routing (v8.1.6 => v8.1.8)
+  - Upgrading symfony/uid (v8.1.5 => v8.1.8)
+Writing lock file
+Installing dependencies from lock file (including require-dev)
+Package operations: 1 install, 25 updates, 0 removals
+  - Downloading standard-webhooks/standard-webhooks (v1.0.2)
+ 0/1 [>---------------------------]   0%
+ 1/1 [============================] 100%
+  - Upgrading symfony/polyfill-mbstring (v1.38.2 => v1.43.0): Extracting archive
+  - Upgrading symfony/http-foundation (v8.1.7 => v8.1.8): Extracting archive
+  - Upgrading symfony/polyfill-php85 (v1.41.0 => v1.43.0): Extracting archive
+  - Upgrading symfony/error-handler (v8.1.5 => v8.1.8): Extracting archive
+  - Upgrading symfony/http-kernel (v8.1.7 => v8.1.8): Extracting archive
+  - Upgrading symfony/polyfill-php80 (v1.37.0 => v1.43.0): Extracting archive
+  - Upgrading symfony/polyfill-uuid (v1.37.0 => v1.43.0): Extracting archive
+  - Upgrading symfony/uid (v8.1.5 => v8.1.8): Extracting archive
+  - Upgrading symfony/routing (v8.1.6 => v8.1.8): Extracting archive
+  - Upgrading symfony/polyfill-php86 (v1.41.0 => v1.43.0): Extracting archive
+  - Upgrading symfony/polyfill-php84 (v1.38.1 => v1.43.0): Extracting archive
+  - Upgrading symfony/polyfill-intl-normalizer (v1.42.0 => v1.43.0): Extracting archive
+  - Upgrading symfony/polyfill-intl-idn (v1.42.0 => v1.43.0): Extracting archive
+  - Upgrading doctrine/lexer (3.0.2 => 3.0.3): Extracting archive
+  - Upgrading symfony/finder (v8.1.7 => v8.1.8): Extracting archive
+  - Upgrading symfony/polyfill-intl-grapheme (v1.41.0 => v1.43.0): Extracting archive
+  - Upgrading symfony/console (v8.1.7 => v8.1.8): Extracting archive
+  - Upgrading nesbot/carbon (3.14.1 => 3.14.2): Extracting archive
+  - Upgrading monolog/monolog (3.12.0 => 3.12.1): Extracting archive
+  - Upgrading symfony/polyfill-php82 (v1.38.1 => v1.43.0): Extracting archive
+  - Upgrading laravel/framework (v13.33.0 => v13.34.0): Extracting archive
+  - Upgrading axiomasoft/chatom-webhooks (1.0.0-rc.1 0e27d6c => 1.0.0-rc.1 b318824): Source already present
+  - Upgrading phpdocumentor/type-resolver (2.0.0 => 2.1.0): Extracting archive
+  - Upgrading symfony/polyfill-php83 (v1.41.0 => v1.43.0): Extracting archive
+  - Upgrading axiomasoft/chatom-voice-message (1.0.0-rc.1 311bc05 => 1.0.0-rc.1 385c430): Source already present
+  - Installing standard-webhooks/standard-webhooks (v1.0.2): Extracting archive
+  0/24 [>---------------------------]   0%
+ 17/24 [===================>--------]  70%
+ 23/24 [==========================>-]  95%
+ 24/24 [============================] 100%
+Generating autoload files
+96 packages you are using are looking for funding.
+Use the `composer fund` command to find out more!
+No security vulnerability advisories found.

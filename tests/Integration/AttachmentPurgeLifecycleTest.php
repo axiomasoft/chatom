@@ -104,7 +104,7 @@ it('waits for pending delivery but lets suppressed delivery release the blob', f
         'space' => 'default',
         'url' => 'https://hooks.example.test/in',
         'events' => ['message.created'],
-        'signing_secret' => 'secret',
+        'signing_secret' => 'whsec_K7gNU3sdo+OL0wNhqoVWhr3g6s1xYv72ol/pe/Unols=',
     ]);
     $delivery = WebhookDelivery::query()->create([
         'endpoint_id' => $endpoint->getKey(),

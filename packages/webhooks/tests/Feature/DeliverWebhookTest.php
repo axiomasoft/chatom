@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
+use Chatom\Webhooks\Data\Secret;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Services\DeliveryGate;
 use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
@@ -23,7 +24,7 @@ use Illuminate\Support\Facades\Http;
  *
  * HTTP is faked (Http::fake), so no socket opens; the job runs synchronously by
  * resolving it and invoking handle() with the real WebhookDispatcher (whose sign()
- * we re-derive to assert the X-Chatom-Signature header byte-for-byte). The queue
+ * we re-derive to assert the webhook-signature header byte-for-byte). The queue
  * release() on backoff is a no-op under a direct handle() call (no underlying
  * \Illuminate\Contracts\Queue\Job), so re-driving handle() walks the delivery from
  * failed -> ... -> dead exactly as a queue worker would on each retry.
@@ -40,7 +41,7 @@ function webhookEndpoint(array $attributes = []): WebhookEndpoint
         'space' => 'default',
         'url' => 'https://hooks.test/receive',
         'events' => ['message.created'],
-        'signing_secret' => 'topsecret',
+        'signing_secret' => 'whsec_UzNqZ2xkwTllU7K3yS84EmdognyTtk2RQgacEO2npyE=',
         'is_active' => true,
         'failure_count' => 0,
     ], $attributes));
@@ -51,6 +52,7 @@ function pendingDelivery(WebhookEndpoint $endpoint, array $attributes = []): Web
     return WebhookDelivery::query()->create(array_merge([
         'endpoint_id' => $endpoint->getKey(),
         'event' => 'message.created',
+        'event_id' => 'test-event',
         'payload' => ['message_id' => 'm-1', 'channel_id' => '298a664f-356e-310d-baf9-117a0d108b1e'],
         'status' => 'pending',
         'attempts' => 0,
@@ -107,19 +109,16 @@ it('marks the delivery delivered and sends the signed, evented POST on a 2xx', f
 
     Http::assertSent(function (Request $request): bool {
         $expected = app(WebhookSignature::class)->sign(
-            secret: 'topsecret',
-            keyVersion: $request->header('X-Chatom-Key-Version')[0],
-            timestamp: $request->header('X-Chatom-Timestamp')[0],
-            deliveryId: $request->header('X-Chatom-Delivery-Id')[0],
-            eventId: $request->header('X-Chatom-Event-Id')[0],
-            destinationRevision: $request->header('X-Chatom-Destination')[0],
+            secret: Secret::fromString('whsec_UzNqZ2xkwTllU7K3yS84EmdognyTtk2RQgacEO2npyE=', 1),
+            id: $request->header('webhook-id')[0],
+            timestamp: (int) $request->header('webhook-timestamp')[0],
             body: $request->body(),
         );
 
         return $request->url() === 'https://hooks.test/receive'
             && $request->method() === 'POST'
-            && $request->header('X-Chatom-Event')[0] === 'message.created'
-            && $request->header('X-Chatom-Signature')[0] === $expected;
+            && json_decode($request->body(), true)['type'] === 'chatom.message.created'
+            && $request->header('webhook-signature')[0] === $expected;
     });
 
     Http::assertSentCount(1);
@@ -128,20 +127,17 @@ it('marks the delivery delivered and sends the signed, evented POST on a 2xx', f
 it('signs the exact JSON body the endpoint receives with the endpoint secret', function (): void {
     Http::fake(['https://hooks.test/*' => Http::response('', 200)]);
 
-    $endpoint = webhookEndpoint(['signing_secret' => 'per-endpoint-secret']);
+    $endpoint = webhookEndpoint(['signing_secret' => 'whsec_quJ1/3IQUZ8ZSpjmjK0A96SeX3rQfM2oA9QhQjOWJn4=']);
     $delivery = pendingDelivery($endpoint);
 
     runDeliver($delivery);
 
     Http::assertSent(function (Request $request): bool {
-        $signature = $request->header('X-Chatom-Signature')[0];
+        $signature = $request->header('webhook-signature')[0];
         $expected = app(WebhookSignature::class)->sign(
-            secret: 'per-endpoint-secret',
-            keyVersion: $request->header('X-Chatom-Key-Version')[0],
-            timestamp: $request->header('X-Chatom-Timestamp')[0],
-            deliveryId: $request->header('X-Chatom-Delivery-Id')[0],
-            eventId: $request->header('X-Chatom-Event-Id')[0],
-            destinationRevision: $request->header('X-Chatom-Destination')[0],
+            secret: Secret::fromString('whsec_quJ1/3IQUZ8ZSpjmjK0A96SeX3rQfM2oA9QhQjOWJn4=', 1),
+            id: $request->header('webhook-id')[0],
+            timestamp: (int) $request->header('webhook-timestamp')[0],
             body: $request->body(),
         );
 

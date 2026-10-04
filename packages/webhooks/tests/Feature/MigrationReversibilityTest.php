@@ -72,7 +72,7 @@ it('discards old private grants and never restores them when the egress step rol
     $table = defaultSpaceTable('webhook_endpoints');
     $endpoint = WebhookEndpoint::query()->create([
         'space' => 'default', 'url' => 'https://hooks.test/hook', 'events' => ['message.created'],
-        'signing_secret' => 'migration-secret', 'egress_profile' => 'corp',
+        'signing_secret' => 'whsec_Ab8lCxVN4OFOpERvv975nwZZGTbZKmUIYkHT/ogXPE8=', 'egress_profile' => 'corp',
     ]);
 
     $runner->down('default', 'webhooks', $step);

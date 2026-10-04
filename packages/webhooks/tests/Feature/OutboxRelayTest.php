@@ -52,7 +52,7 @@ function relayEndpoint(array $attributes = []): WebhookEndpoint
         'space' => 'default',
         'url' => 'https://hooks.test/receive',
         'events' => ['message.created'],
-        'signing_secret' => 'topsecret',
+        'signing_secret' => 'whsec_UzNqZ2xkwTllU7K3yS84EmdognyTtk2RQgacEO2npyE=',
         'is_active' => true,
         'failure_count' => 0,
     ], $attributes));

@@ -1,0 +1,7 @@
+{
+  "secret": "whsec_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+  "id": "evt-cross-language",
+  "timestamp": 1700000000,
+  "body": "{\"text\":\"Привет 🌍\",\"n\":1}",
+  "signature": "v1,2L8AmnBAft1PgoOGzhEzWKpgFuXPPNodd9JALE1LzUE="
+}

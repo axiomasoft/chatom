@@ -44,7 +44,7 @@ function profileEndpoint(array $attributes = []): WebhookEndpoint
 {
     return WebhookEndpoint::query()->create(array_merge([
         'space' => 'default', 'url' => 'https://hooks.test/hook', 'events' => ['message.created'],
-        'signing_secret' => 'test-profile-secret', 'is_active' => true, 'revision' => 1,
+        'signing_secret' => 'whsec_LCoWxS+h2JvUDAxCCgsTq8Yb0Nt0Me6WSKS+ZhO2zTE=', 'is_active' => true, 'revision' => 1,
         'delivery_scope' => 'trusted_global', 'scope_allowlist' => ['default'], 'allow_cross_scope' => true,
     ], $attributes));
 }
@@ -210,7 +210,7 @@ it('assigns in the selected space ledger even when the subscription names a diff
     (new SchemaFixtures)->migrate($space);
     $endpoint = WebhookStorage::endpoint($space)->newQuery()->create([
         'space' => 'default', 'url' => 'https://hooks.test/hook', 'events' => ['message.created'],
-        'signing_secret' => 'ledger-secret', 'delivery_scope' => 'trusted_global',
+        'signing_secret' => 'whsec_tKhJxjdGr1SaiDPaqm32FaOub40Ov3WxsfECko4oUXo=', 'delivery_scope' => 'trusted_global',
         'scope_allowlist' => ['default'], 'is_active' => true, 'revision' => 1,
     ]);
 

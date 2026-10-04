@@ -1,0 +1,38 @@
+{
+  "webhooks package": {
+    "exit_code": 0,
+    "log": "webhooks.log",
+    "summary": [
+      "Tests:    2 skipped, 186 passed (648 assertions)"
+    ]
+  },
+  "security": {
+    "exit_code": 0,
+    "log": "security.log",
+    "summary": [
+      "Tests:    1209 passed (2073 assertions)"
+    ]
+  },
+  "testkit": {
+    "exit_code": 0,
+    "log": "testkit.log",
+    "summary": [
+      "Test Files  2 passed (2)",
+      "Tests  7 passed (7)"
+    ]
+  },
+  "composer check": {
+    "exit_code": 0,
+    "log": "composer-check.log",
+    "summary": [
+      "Tests:    37 skipped, 2284 passed (7561 assertions)"
+    ]
+  },
+  "wire scan": {
+    "exit_code": 0,
+    "log": "wire-scan.log",
+    "summary": [
+      "Webhook protocol scan GREEN"
+    ]
+  }
+}

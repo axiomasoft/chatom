@@ -59,7 +59,8 @@
         "orchestra/testbench-core": "^10.12|^11.3",
         "pestphp/pest": "^5.0",
         "shipmonk/composer-dependency-analyser": "^1.8",
-        "axiomasoft/chatom-testkit": "self.version"
+        "axiomasoft/chatom-testkit": "self.version",
+        "standard-webhooks/standard-webhooks": "^1.0.2"
     },
     "autoload-dev": {
         "psr-4": {

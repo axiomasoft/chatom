@@ -1,0 +1,158 @@
+docs/reference/rest-api.md:52:::: warning `X-Chatom-Actor` is not built in
+docs/reference/rest-api.md:53:There is **no** built-in `X-Chatom-Actor` header. It is a convention used by a *custom* `ActorProvider` (chatom's own test suite ships one that reads `X-Chatom-Actor`). To act as a given actor, wire a resolver that maps your transport's identity to a `Actor`. The examples on this page assume such a resolver and use `X-Chatom-Actor` purely for illustration.
+docs/reference/rest-api.md:76:        $id = $request->header('X-Chatom-Actor');
+docs/reference/rest-api.md:158:  -H 'X-Chatom-Actor: 42' \
+docs/reference/rest-api.md:292:  -H 'X-Chatom-Actor: 42' \
+docs/reference/rest-api.md:435:  -H 'Accept: application/json' -H 'X-Chatom-Actor: 42' \
+tests/Feature/Lifecycle/HttpLifecycleTest.php:31:        $id = $request->header('X-Chatom-Actor');
+tests/Feature/Lifecycle/HttpLifecycleTest.php:64:    $channel = $this->postJson(route('chatom.channels.store'), ['type' => 'messaging', 'name' => 'A private channel'], ['X-Chatom-Actor' => $actorA])
+tests/Feature/Lifecycle/HttpLifecycleTest.php:66:    $this->postJson(route('chatom.messages.store', ['channel' => $channel]), ['body' => 'A secret message'], ['X-Chatom-Actor' => $actorA])->assertCreated();
+tests/Feature/Lifecycle/HttpLifecycleTest.php:71:    $this->getJson(route('chatom.channels.index', ['space' => 'support']), ['X-Chatom-Actor' => $actorB])
+tests/Feature/Lifecycle/HttpLifecycleTest.php:73:    $this->getJson(route('chatom.messages.index', ['channel' => $channel]), ['X-Chatom-Actor' => $actorB])->assertForbidden();
+packages/voice-message/tests/Feature/VoiceWaveformReadBackTest.php:51:            $id = $request->header('X-Chatom-Actor');
+packages/voice-message/tests/Feature/VoiceWaveformReadBackTest.php:247:        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
+tests/Regression/ReadStateReproducerTest.php:31:            $id = $request->header('X-Chatom-Actor');
+tests/Regression/ReadStateReproducerTest.php:136:        ['X-Chatom-Actor' => $readerId],
+packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php:53:            $id = $request->header('X-Chatom-Actor');
+packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php:275:        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
+packages/voice-message/tests/Feature/VoiceAttachmentProbeSeamTest.php:68:            $id = $request->header('X-Chatom-Actor');
+packages/voice-message/tests/Feature/VoiceAttachmentProbeSeamTest.php:112:        ['X-Chatom-Actor' => (string) $actorId],
+packages/search/tests/Feature/SearchHttpTest.php:22: * reads the acting actor identifier from X-Chatom-Actor, so each request acts as a
+packages/search/tests/Feature/SearchHttpTest.php:71:            $id = $request->header('X-Chatom-Actor');
+packages/search/tests/Feature/SearchHttpTest.php:103:    return ['X-Chatom-Actor' => (string) $actorId];
+tests/Integration/ExtensionActionReviewFixesTest.php:51: * (X-Chatom-Actor), a spy BroadcastDriver registered as 'spy', and
+tests/Integration/ExtensionActionReviewFixesTest.php:68:            $id = $request->header('X-Chatom-Actor');
+tests/Integration/ExtensionActionReviewFixesTest.php:259:        ['X-Chatom-Actor' => $actor],
+tests/Integration/HttpSchemaContractTest.php:53:            $id = $request->header('X-Chatom-Actor');
+tests/Integration/HttpSchemaContractTest.php:78:        ['X-Chatom-Actor' => $actor],
+tests/Integration/HttpSchemaContractTest.php:87:        ['X-Chatom-Actor' => $actor],
+tests/Integration/HttpSchemaContractTest.php:96:        ['X-Chatom-Actor' => $actor],
+tests/Integration/HttpSchemaContractTest.php:107:        ['X-Chatom-Actor' => $actor],
+tests/Integration/PollVoteRoundTripTest.php:36: * the chatom.user group; a header-driven ActorProvider (X-Chatom-Actor) lets each case
+tests/Integration/PollVoteRoundTripTest.php:54:            $id = $request->header('X-Chatom-Actor');
+tests/Integration/PollVoteRoundTripTest.php:233:        ['X-Chatom-Actor' => $actor],
+tests/Integration/ErrorContractTest.php:43: * config('chatom.actors.providers') reads the acting actor identifier from X-Chatom-Actor,
+tests/Integration/ErrorContractTest.php:88:            $id = $request->header('X-Chatom-Actor');
+tests/Integration/ErrorContractTest.php:114:    return ['X-Chatom-Actor' => (string) $actorId];
+tests/Integration/SendMessageAttachmentsTest.php:55:            $id = $request->header('X-Chatom-Actor');
+tests/Integration/SendMessageAttachmentsTest.php:568:        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
+tests/Integration/SendMessageAttachmentsTest.php:747:        ['X-Chatom-Actor' => 'f6777f75-a72a-bf7b-2ecc-e3b51f5a98d8'],
+tests/Integration/SpaceScopeBoundaryTest.php:77:            $id = $request->header('X-Chatom-Actor');
+tests/Integration/SpaceScopeBoundaryTest.php:98:    return ['X-Chatom-Actor' => (string) $actorId];
+packages/attachments/tests/Feature/SpaceWorkerRehydrationTest.php:69:            $id = $request->header('X-Chatom-Actor');
+tests/Integration/ExtensionActionRoundTripTest.php:41: * case act as a concrete member via X-Chatom-Actor; a spy BroadcastDriver
+tests/Integration/ExtensionActionRoundTripTest.php:63:            $id = $request->header('X-Chatom-Actor');
+tests/Integration/ExtensionActionRoundTripTest.php:241:        ['X-Chatom-Actor' => $actor],
+tests/Integration/HttpAccessLayerTest.php:34: * the actor identifier from the X-Chatom-Actor header, so each request can act as a
+tests/Integration/HttpAccessLayerTest.php:73: * Bind a ActorProvider that resolves the acting Actor from the X-Chatom-Actor
+tests/Integration/HttpAccessLayerTest.php:85:            $id = $request->header('X-Chatom-Actor');
+tests/Integration/HttpAccessLayerTest.php:115:    return ['X-Chatom-Actor' => (string) $actorId];
+tests/Integration/HttpAccessLayerTest.php:198:    // No X-Chatom-Actor header => the resolver returns null => middleware 401s.
+tests/Golden/AttachmentGoldenTest.php:28:    $response = $this->post(route($name, ['channel' => $world->channel]), ['file' => UploadedFile::fake()->create('golden.txt', 1, 'text/plain')], ['Accept' => 'application/json', 'X-Chatom-Actor' => fakeId('alice')])->assertCreated();
+packages/attachments/tests/Feature/AttachmentUploadTest.php:41: * actor identifier from X-Chatom-Actor, so each request acts as a distinct subject.
+packages/attachments/tests/Feature/AttachmentUploadTest.php:92:            $id = $request->header('X-Chatom-Actor');
+packages/attachments/tests/Feature/AttachmentUploadTest.php:129:    return ['X-Chatom-Actor' => (string) $actorId];
+tests/Integration/ViewerProjectionReadPathTest.php:41: * the acting Actor from X-Chatom-Actor, so each case can read AS a concrete viewer.
+tests/Integration/ViewerProjectionReadPathTest.php:54:            $id = $request->header('X-Chatom-Actor');
+tests/Integration/ViewerProjectionReadPathTest.php:378:        ['X-Chatom-Actor' => '25f2b827-1f7f-fa7e-5a33-96421f54155f'],
+tests/Integration/ViewerProjectionReadPathTest.php:395:        ['X-Chatom-Actor' => '25f2b827-1f7f-fa7e-5a33-96421f54155f'],
+tests/Integration/ViewerProjectionReadPathTest.php:413:        ['X-Chatom-Actor' => '25f2b827-1f7f-fa7e-5a33-96421f54155f'],
+tests/Integration/ViewerProjectionReadPathTest.php:439:        ['X-Chatom-Actor' => 'dc131bc5-6fc2-6141-5d26-6c7270631024'],
+tests/Integration/ViewerProjectionCapabilitiesTest.php:51:    // case can read AS a concrete viewer via X-Chatom-Actor. Declared per-file because
+tests/Integration/ViewerProjectionCapabilitiesTest.php:59:            $id = $request->header('X-Chatom-Actor');
+tests/Integration/BroadcastViewerExtensionStateTest.php:58:            $id = $request->header('X-Chatom-Actor');
+tests/Integration/BroadcastViewerExtensionStateTest.php:274:        ['X-Chatom-Actor' => $actor],
+tests/Golden/Support/GoldenWorld.php:137:        $id = $request->header('X-Chatom-Actor');
+tests/Golden/Support/GoldenWorld.php:146:        return $this->test->json($method, route($name, $parameters), $body, $actor === null ? [] : ['X-Chatom-Actor' => fakeId($actor)]);
+tests/Integration/StatefulExtensionStorageTest.php:65:            $id = $request->header('X-Chatom-Actor');
+tests/Integration/StatefulExtensionStorageTest.php:419:        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
+tests/Integration/Forum/ForumSearchTest.php:32: * from X-Chatom-Actor. openSearchTopic() seats its author as Owner (the store path
+tests/Integration/Forum/ForumSearchTest.php:88:            $id = $request->header('X-Chatom-Actor');
+tests/Integration/Forum/ForumSearchTest.php:121:    return ['X-Chatom-Actor' => (string) $actorId];
+tests/Integration/SendExtensionContentTest.php:46:            $id = $request->header('X-Chatom-Actor');
+tests/Integration/SendExtensionContentTest.php:333:        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
+tests/Integration/SendExtensionContentTest.php:358:        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
+tests/Integration/SendExtensionContentTest.php:383:        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
+tests/Support/Security/MatrixActorProvider.php:37:        $id = $request->header('X-Chatom-Actor');
+tests/Support/Security/MatrixEntries.php:85:        $response = test()->json($method, route('chatom.'.$route, array_filter($parameters, static fn ($v) => $v !== null)), $data, ['X-Chatom-Actor' => MatrixFixture::ACTOR, 'X-Idempotency-Key' => 'matrix-http']);
+packages/forum/tests/Feature/ForumTaxonomyTest.php:41: * config('chatom.user.resolver') resolves the acting Actor from X-Chatom-Actor.
+packages/forum/tests/Feature/ForumTaxonomyTest.php:81:            $id = $request->header('X-Chatom-Actor');
+packages/forum/tests/Feature/ForumTaxonomyTest.php:107:    return ['X-Chatom-Actor' => (string) $actorId];
+packages/forum/tests/Feature/ForumReadStateTest.php:44: * from X-Chatom-Actor. openReadTopic() seats its author as Owner; extra viewers are
+packages/forum/tests/Feature/ForumReadStateTest.php:85:            $id = $request->header('X-Chatom-Actor');
+packages/forum/tests/Feature/ForumReadStateTest.php:118:    return ['X-Chatom-Actor' => (string) $actorId];
+packages/forum/tests/Feature/ForumPublishGateTest.php:52: * from X-Chatom-Actor. openGateTopic() seats its author as Owner (default trust 100,
+packages/forum/tests/Feature/ForumPublishGateTest.php:94:            $id = $request->header('X-Chatom-Actor');
+packages/forum/tests/Feature/ForumPublishGateTest.php:128:    return ['X-Chatom-Actor' => (string) $actorId];
+packages/forum/tests/Feature/ForumVoteTest.php:32: * config('chatom.user.resolver') resolves the acting Actor from X-Chatom-Actor.
+packages/forum/tests/Feature/ForumVoteTest.php:74:            $id = $request->header('X-Chatom-Actor');
+packages/forum/tests/Feature/ForumVoteTest.php:101:    return ['X-Chatom-Actor' => (string) $actorId];
+packages/forum/tests/Feature/ForumAcceptAnswerTest.php:31: * config('chatom.user.resolver') resolves the acting Actor from X-Chatom-Actor.
+packages/forum/tests/Feature/ForumAcceptAnswerTest.php:73:            $id = $request->header('X-Chatom-Actor');
+packages/forum/tests/Feature/ForumAcceptAnswerTest.php:106:    return ['X-Chatom-Actor' => (string) $actorId];
+packages/forum/tests/Feature/ForumModerationTest.php:47: * from X-Chatom-Actor. openModTopic() seats its author as Owner (the store path seats
+packages/forum/tests/Feature/ForumModerationTest.php:89:            $id = $request->header('X-Chatom-Actor');
+packages/forum/tests/Feature/ForumModerationTest.php:122:    return ['X-Chatom-Actor' => (string) $actorId];
+packages/forum/tests/Feature/ForumRankingTest.php:34: * from X-Chatom-Actor. openRankedTopic() seats its author as Owner; extra voters are
+packages/forum/tests/Feature/ForumRankingTest.php:75:            $id = $request->header('X-Chatom-Actor');
+packages/forum/tests/Feature/ForumRankingTest.php:108:    return ['X-Chatom-Actor' => (string) $actorId];
+packages/forum/tests/Feature/ForumTopicCrudTest.php:48: * config('chatom.user.resolver') resolves the acting Actor from X-Chatom-Actor;
+packages/forum/tests/Feature/ForumTopicCrudTest.php:89:            $id = $request->header('X-Chatom-Actor');
+packages/forum/tests/Feature/ForumTopicCrudTest.php:117:    return ['X-Chatom-Actor' => (string) $actorId];
+packages/forum/js/core/client.ts:74:   * a Bearer token, the `X-Chatom-Actor` header, or both.
+packages/forum/tests/Feature/ForumCanAcceptCapabilityTest.php:41: * from X-Chatom-Actor. openCapTopic() seats its author as Owner (the store path seats
+packages/forum/tests/Feature/ForumCanAcceptCapabilityTest.php:82:            $id = $request->header('X-Chatom-Actor');
+packages/forum/tests/Feature/ForumCanAcceptCapabilityTest.php:113:    return ['X-Chatom-Actor' => (string) $actorId];
+packages/forum/js/core/__tests__/client.test.ts:21:    auth: { Authorization: "Bearer t0ken", "X-Chatom-Actor": "42" },
+packages/forum/js/core/__tests__/client.test.ts:49:    expect(req.headers["X-Chatom-Actor"]).toBe("42");
+packages/testkit/src/Fixtures/ViewerProjectionFixtures.php:143:        ['X-Chatom-Actor' => $actor],
+packages/testkit/src/Fixtures/ViewerProjectionFixtures.php:154:        ['X-Chatom-Actor' => $actor],
+packages/core/tests/Feature/HttpConcurrencyContractTest.php:47:            $id = $request->header('X-Chatom-Actor');
+packages/core/tests/Feature/HttpConcurrencyContractTest.php:72:        ['X-Chatom-Actor' => $actor],
+packages/core/tests/Feature/HttpConcurrencyContractTest.php:81:        ['X-Chatom-Actor' => $actor, 'If-Match' => $etag],
+packages/core/tests/Feature/HttpConcurrencyContractTest.php:87:        ['X-Chatom-Actor' => $actor],
+packages/core/tests/Feature/HttpConcurrencyContractTest.php:93:        ['X-Chatom-Actor' => $actor, 'If-Match' => '"1"'],
+packages/core/tests/Feature/HttpConcurrencyContractTest.php:107:        ['X-Chatom-Actor' => $actor],
+packages/core/tests/Feature/HttpConcurrencyContractTest.php:113:        ['X-Chatom-Actor' => $actor],
+packages/core/tests/Feature/HttpConcurrencyContractTest.php:119:        ['X-Chatom-Actor' => $actor, 'If-Match' => '"9"'],
+packages/core/tests/Feature/HttpConcurrencyContractTest.php:134:        ['X-Chatom-Actor' => $actor],
+packages/core/tests/Feature/HttpConcurrencyContractTest.php:140:        ['X-Chatom-Actor' => $actor],
+packages/core/tests/Feature/SpaceRecoverySnapshotTest.php:41:            return $request->header('X-Chatom-Actor') === $this->actor->getChatomId() ? $this->actor : null;
+packages/core/tests/Feature/SpaceRecoverySnapshotTest.php:110:    $this->getJson($url, ['X-Chatom-Actor' => $actorId])->assertOk()
+packages/core/tests/Feature/SpaceRecoverySnapshotTest.php:120:    $this->getJson($url, ['X-Chatom-Actor' => $actorId])->assertOk()
+packages/core/tests/Feature/EditMessageContentTest.php:44:    // edit cases below can act as the message owner via X-Chatom-Actor.
+packages/core/tests/Feature/EditMessageContentTest.php:51:            $id = $request->header('X-Chatom-Actor');
+packages/core/tests/Feature/EditMessageContentTest.php:350:        ['X-Chatom-Actor' => '25f2b827-1f7f-fa7e-5a33-96421f54155f'],
+packages/core/tests/Feature/EditMessageContentTest.php:386:        ['X-Chatom-Actor' => '25f2b827-1f7f-fa7e-5a33-96421f54155f'],
+packages/core/tests/Feature/HttpPaginationContractTest.php:49:            $id = $request->header('X-Chatom-Actor');
+packages/core/tests/Feature/HttpPaginationContractTest.php:72:    $headers = ['X-Chatom-Actor' => $actor];
+packages/core/tests/Feature/HttpPaginationContractTest.php:91:    $headers = ['X-Chatom-Actor' => $actor];
+packages/core/tests/Feature/OperationParityTest.php:40:            $id = $request->header('X-Chatom-Actor');
+packages/core/tests/Feature/OperationParityTest.php:81:        headers: ['X-Chatom-Actor' => $actorId],
+packages/core/tests/Feature/OperationParityTest.php:121:        headers: ['X-Chatom-Actor' => $actorId],
+packages/core/tests/Feature/OperationParityTest.php:142:        headers: ['X-Chatom-Actor' => $actorId],
+packages/core/tests/Feature/PinHttpTest.php:26: * acting actor identifier from X-Chatom-Actor, so each request acts as a distinct
+packages/core/tests/Feature/PinHttpTest.php:75:            $id = $request->header('X-Chatom-Actor');
+packages/core/tests/Feature/PinHttpTest.php:101:    return ['X-Chatom-Actor' => (string) $actorId];
+packages/core/js/widget/config.ts:57:  /** Name of a custom actor header (default `X-Chatom-Actor`) paired with `actorId`. */
+packages/core/js/widget/config.ts:151: * `actorId` (under `actorHeader`, default `X-Chatom-Actor`).
+packages/core/js/widget/config.ts:162:    headers[config.actorHeader ?? "X-Chatom-Actor"] = config.actorId;
+packages/core/js/core/client.ts:53:   * (`X-Chatom-Actor`), or both.
+packages/core/js/core/http.ts:31: * header (e.g. `X-Chatom-Actor`), or both, without the client hardcoding a scheme.
+packages/core/tests/Feature/SpacePolicyOverrideTest.php:73:            $id = $request->header('X-Chatom-Actor');
+packages/core/tests/Feature/SpacePolicyOverrideTest.php:96:    return ['X-Chatom-Actor' => (string) $actorId];
+packages/core/js/core/__tests__/client.test.ts:16:    auth: { Authorization: "Bearer t0ken", "X-Chatom-Actor": "42" },
+packages/core/js/core/__tests__/client.test.ts:30:    expect(req.headers["X-Chatom-Actor"]).toBe("42");
+packages/core/js/core/__tests__/client.test.ts:40:      auth: async () => ({ "X-Chatom-Actor": String(++n) }),
+packages/core/js/core/__tests__/client.test.ts:46:    expect(fake.calls[0]?.headers["X-Chatom-Actor"]).toBe("1");
+packages/core/js/core/__tests__/client.test.ts:47:    expect(fake.calls[1]?.headers["X-Chatom-Actor"]).toBe("2");
+packages/core/tests/Feature/SendContentDocumentTest.php:46:    // cases below can act as a member via X-Chatom-Actor.
+packages/core/tests/Feature/SendContentDocumentTest.php:53:            $id = $request->header('X-Chatom-Actor');
+packages/core/tests/Feature/SendContentDocumentTest.php:509:        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
+packages/core/tests/Feature/SendContentDocumentTest.php:543:        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
+packages/core/tests/Feature/SendContentDocumentTest.php:568:        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
+packages/core/tests/Feature/RecoveryHttpTest.php:29:            $id = $request->header('X-Chatom-Actor');
+packages/core/tests/Feature/RecoveryHttpTest.php:58:    $headers = ['X-Chatom-Actor' => $actorId];
+packages/core/tests/Feature/MentionsHttpTest.php:22: * actor identifier from X-Chatom-Actor, so each request acts as a distinct subject
+packages/core/tests/Feature/MentionsHttpTest.php:69:            $id = $request->header('X-Chatom-Actor');
+packages/core/tests/Feature/MentionsHttpTest.php:95:    return ['X-Chatom-Actor' => (string) $actorId];

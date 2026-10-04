@@ -229,7 +229,7 @@ it('records a delivery attempt without payload or URL labels', function (): void
         'space' => 'default',
         'url' => 'https://hooks.test/secret-path',
         'events' => ['message.created'],
-        'signing_secret' => 'topsecret-hook',
+        'signing_secret' => 'whsec_ncX8JLCHxylJH/paFCJDtWTDmE2iScP7/rtDTljkjDM=',
         'is_active' => true,
     ]);
     $delivery = WebhookDelivery::query()->create([
@@ -258,5 +258,5 @@ it('records a delivery attempt without payload or URL labels', function (): void
         ->and($rows[0]['labels'])->toBe(['outcome' => 'delivered'])
         ->and(json_encode($recorder->events()))->not->toContain('do-not-leak')
         ->and(json_encode($recorder->events()))->not->toContain('secret-path')
-        ->and(json_encode($recorder->events()))->not->toContain('topsecret-hook');
+        ->and(json_encode($recorder->events()))->not->toContain('whsec_ncX8JLCHxylJH/paFCJDtWTDmE2iScP7/rtDTljkjDM=');
 });

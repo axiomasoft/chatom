@@ -22,7 +22,7 @@ it('stages committed message revisions and positions for create, edit and delete
         'space' => 'default',
         'url' => 'https://hooks.test/events',
         'events' => ['message.created', 'message.updated', 'message.deleted'],
-        'signing_secret' => 'test-secret',
+        'signing_secret' => 'whsec_nK8Gu0Q2zb+iCvkSGmJrwQk8T1SzHA+pN5V4VhNTRbY=',
         'is_active' => true,
     ]);
     $actor = recoveryActor('11111111-1111-7111-8111-111111111111');

@@ -199,7 +199,7 @@ it('M6 discards outbox fanout when Record fails after intent staging', function 
         'space' => 'default',
         'url' => 'https://hooks.test/matrix',
         'events' => ['message.created'],
-        'signing_secret' => 'matrix-secret',
+        'signing_secret' => 'whsec_2puWbo9t6RSSrSzZWov7gSQ8xKXQbNpnWFjF4e7vO5U=',
         'is_active' => true,
     ]);
     $actor = matrixActor();

@@ -24,7 +24,42 @@ A delivery moves through `pending`, `leased`, then `delivered`, `retryable`, `de
 
 ## Receiver verification
 
-The POST includes `X-Chatom-Event`, `X-Chatom-Event-Id`, `X-Chatom-Delivery-Id`, `X-Chatom-Timestamp`, `X-Chatom-Key-Version`, `X-Chatom-Destination` and `X-Chatom-Signature`. The signature is a versioned HMAC over the exact body and those identity fields. Verify it with the current and, during its grace period, previous endpoint signing key. Reject timestamps outside the configured replay window and duplicate delivery IDs. The canonical byte sequence is defined by `Chatom\Webhooks\Internal\Services\WebhookSignature`; hashing the body alone does not verify a current delivery.
+The body is a CloudEvents 1.0 structured envelope, sent as `application/cloudevents+json; charset=utf-8`.
+Delivery follows [Standard Webhooks v1](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md):
+
+| Header | Meaning |
+|:--|:--|
+| `webhook-id` | Envelope `id`; stable across retries, redrive and destinations |
+| `webhook-timestamp` | Attempt time, Unix seconds |
+| `webhook-signature` | `v1,<base64-HMAC>`; current key first, previous key second during grace |
+| `chatom-delivery-id` | Informational delivery identity |
+| `chatom-endpoint-revision` | Informational destination revision |
+| `chatom-key-version` | Informational current key version |
+
+Only id, timestamp and exact raw body bytes are authenticated. The HMAC-SHA256 input is
+`{id}.{timestamp}.{body}`; the key is the base64-decoded remainder of the `whsec_` secret.
+Redirect hops reuse the body and signature; a retry gets a fresh timestamp. Receivers verify
+the raw body before parsing and deduplicate the verified `webhook-id` per consumer.
+Use the reference libraries, which reject old timestamps and mismatched signatures:
+
+```php
+// composer require standard-webhooks/standard-webhooks
+$event = (new \StandardWebhooks\Webhook($secret))->verify($request->getContent(), [
+    'webhook-id' => $request->header('webhook-id'),
+    'webhook-timestamp' => $request->header('webhook-timestamp'),
+    'webhook-signature' => $request->header('webhook-signature'),
+]);
+```
+
+```ts
+// npm install standardwebhooks
+import { Webhook } from "standardwebhooks";
+const event = new Webhook(secret).verify(rawBody, {
+  "webhook-id": headers["webhook-id"],
+  "webhook-timestamp": headers["webhook-timestamp"],
+  "webhook-signature": headers["webhook-signature"],
+});
+```
 
 Keep endpoint URLs and signing keys private. Configure endpoint subscriptions and audience scope before enabling an endpoint; delivery rechecks that policy at send time. [Privacy](/guide/privacy) covers logging limits.
 
@@ -87,9 +122,9 @@ and `rotate(string $endpointId, Secret $next, DateTimeImmutable $graceUntil): in
 Unknown identities throw `UnknownWebhookEndpointException`. The default store uses the existing
 Laravel encrypted columns. Rotation increments the stored version, retains only the latest previous
 key until strictly before the grace deadline, bumps the destination revision, and audits
-`secret_rotated` with the endpoint id and version. The signing bytes and headers are unchanged.
+`secret_rotated` with the endpoint id and version. During grace, a fresh delivery verifies with either key; after expiry it verifies only with the current key.
 
-`Secret::fromString($value, $version)` rejects empty keys. Only `reveal()` returns plaintext;
+`Secret::fromString($value, $version)` requires a `whsec_` prefix and base64 decoding to 24–64 bytes, otherwise it throws `InvalidArgumentException('secret_format')`. Internal endpoint creation and rotation generate a fresh random 32-byte key when the secret is omitted. Only `reveal()` returns plaintext;
 printing, debugging and JSON redact it, object exports contain no plaintext, and serialization or
 reconstruction throws `LogicException`. Keep keys out of jobs, events, caches, logs and exception
 messages. The delivery job carries only delivery and space identifiers. Transport failure text is

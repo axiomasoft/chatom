@@ -211,7 +211,7 @@ final class MatrixFixture
         }
 
         if ($row['op'] === 'webhooks.assign-egress-profile') {
-            $this->endpoint = app(EndpointAudience::class)->create(url: 'https://hooks.example.test', events: ['message.created'], secret: 'fixture-secret', scope: DeliveryScope::TrustedGlobal, scopeAllowlist: ['default']);
+            $this->endpoint = app(EndpointAudience::class)->create(url: 'https://hooks.example.test', events: ['message.created'], secret: 'whsec_s8U8CIKIR/EbMIOlsfqD3fZ1ERJlPw/Z1WN1QJLsZfc=', scope: DeliveryScope::TrustedGlobal, scopeAllowlist: ['default']);
         }
 
         if ($row['op'] === 'worker.agent') {

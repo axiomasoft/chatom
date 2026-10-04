@@ -56,8 +56,8 @@ final class WebhookDispatcher
     }
 
     /**
-     * Sign a serialized payload with HMAC-SHA256 for the X-Chatom-Signature
-     * header the relay sends. The endpoint verifies it with its signing key.
+     * Sign a serialized payload with HMAC-SHA256 for internal legacy callers.
+     * Delivery signatures are produced by WebhookSignature.
      */
     public function sign(string $payload, #[SensitiveParameter] string $secret): string
     {

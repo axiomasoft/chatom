@@ -47,15 +47,16 @@ final class EndpointAudience
     public function create(
         string $url,
         array $events,
-        #[SensitiveParameter] string $secret,
-        DeliveryScope $scope,
+        #[SensitiveParameter] ?string $secret = null,
+        DeliveryScope $scope = DeliveryScope::Storage,
         ?string $space = null,
         ?string $storageConnection = null,
         ?array $dataAllowlist = null,
         ?array $scopeAllowlist = null,
     ): WebhookEndpoint {
         $this->assertEvents($events);
-        $this->assertSecret($secret);
+        $secret ??= 'whsec_'.base64_encode(random_bytes(32));
+        Secret::fromString($secret, 1);
         $allowlist = $this->assertScope(
             scope: $scope,
             scopeAllowlist: $scopeAllowlist,
@@ -212,9 +213,10 @@ final class EndpointAudience
         return $revoked;
     }
 
-    public function rotateSecret(WebhookEndpoint $endpoint, #[SensitiveParameter] string $secret): WebhookEndpoint
+    public function rotateSecret(WebhookEndpoint $endpoint, #[SensitiveParameter] ?string $secret = null): WebhookEndpoint
     {
-        $this->assertSecret($secret);
+        $secret ??= 'whsec_'.base64_encode(random_bytes(32));
+        Secret::fromString($secret, 1);
 
         return $this->transactions->run($this->storageSpace($endpoint), function () use ($endpoint, $secret): WebhookEndpoint {
             $version = app(WebhookSecretStore::class)->rotate(
@@ -261,13 +263,6 @@ final class EndpointAudience
             if ($event === '') {
                 throw new InvalidArgumentException('event_allowlist_required');
             }
-        }
-    }
-
-    private function assertSecret(#[SensitiveParameter] string $secret): void
-    {
-        if ($secret === '') {
-            throw new InvalidArgumentException('secret_required');
         }
     }
 

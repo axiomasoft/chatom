@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Queue;
 uses(RefreshDatabase::class)->group('security');
 
 it('scans logs, failures, queued jobs, audits, telemetry, exports and operator output', function (string $scenario): void {
-    $canary = 'chatom-canary-'.bin2hex(random_bytes(16));
+    $canary = 'whsec_'.base64_encode(random_bytes(32));
     $scanner = new CanaryScanner($canary);
     $audits = new RecordingAuditRecorder;
     $signals = new RecordingSignalRecorder;
@@ -47,7 +47,7 @@ it('scans logs, failures, queued jobs, audits, telemetry, exports and operator o
     });
     $audience = app(EndpointAudience::class);
     $endpoint = $audience->create('https://hooks.test/hook', ['message.created'], $canary, DeliveryScope::Storage);
-    $audience->rotateSecret($endpoint, $canary.'-rotated');
+    $audience->rotateSecret($endpoint, $canary);
     $secret = app(WebhookSecretStore::class)->current((string) $endpoint->getKey());
     foreach ([$endpoint->toJson(), var_export($endpoint->toArray(), true), (string) $secret,
         json_encode($secret), var_export($secret, true), print_r($secret, true)] as $surface) {

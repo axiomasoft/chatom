@@ -215,7 +215,7 @@ Event::listen(function (ChannelCreated $event, WebhookDispatcher $webhooks): voi
 });
 ```
 
-`WebhookDispatcher::dispatch()` is idempotent by the payload's `event_id` and merely stages an outbox row in the same transaction as your write. Actual HTTP delivery is performed by the [`chatom:relay`](#chatom-relay) tick. Payloads are signed with HMAC-SHA256 (`WebhookDispatcher::sign($payload, $secret)`) into the `X-Chatom-Signature` header. See [Webhooks & the outbox](/realtime/webhooks).
+`WebhookDispatcher::dispatch()` is idempotent by the payload's `event_id` and merely stages an outbox row in the same transaction as your write. Actual HTTP delivery is performed by the [`chatom:relay`](#chatom-relay) tick. Deliveries use Standard Webhooks v1 HMAC-SHA256 in the `webhook-signature` header. See [Webhooks & the outbox](/realtime/webhooks).
 
 ## Console commands
 

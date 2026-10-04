@@ -73,6 +73,7 @@
     "@axiomasoft/chatom-attachments": "workspace:^",
     "@axiomasoft/chatom-voice-message": "workspace:^",
     "@axiomasoft/chatom-poll": "workspace:^",
-    "@axiomasoft/chatom-forum": "workspace:^"
+    "@axiomasoft/chatom-forum": "workspace:^",
+    "standardwebhooks": "^1.1.1"
   }
 }

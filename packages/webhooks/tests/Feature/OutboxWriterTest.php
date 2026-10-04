@@ -27,7 +27,7 @@ it('rolls back the intent and every destination when the domain transaction abor
         'space' => 'default',
         'url' => 'https://hooks.test/a',
         'events' => ['message.created'],
-        'signing_secret' => 'topsecret',
+        'signing_secret' => 'whsec_UzNqZ2xkwTllU7K3yS84EmdognyTtk2RQgacEO2npyE=',
         'is_active' => true,
     ]);
     $space = app(SpaceRegistry::class)->get('default');
@@ -61,7 +61,7 @@ it('does not insert a second intent when the same event id is staged again', fun
         'space' => 'default',
         'url' => 'https://hooks.test/a',
         'events' => ['message.created'],
-        'signing_secret' => 'topsecret',
+        'signing_secret' => 'whsec_UzNqZ2xkwTllU7K3yS84EmdognyTtk2RQgacEO2npyE=',
         'is_active' => true,
     ]);
     $space = app(SpaceRegistry::class)->get('default');

@@ -1,26 +1,26 @@
-# HANDOFF — 2026-10-04 — after P10.1
+# HANDOFF — 2026-10-04 — after P10.2
 
-**Next:** run-items: task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.2 P10.3
+**Next:** run-items: task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.3
 
 | Параметр | Значение |
 |:--|:--|
-| Batch | B10-A (execution-sheet row 14) |
+| Batch | B10-A |
 | Model | implementation |
 | Thinking | high |
 | Context | continue-root |
-| Суть | Standard Webhooks headers/signing (P10.2) и problem+json/REST contracts (P10.3); рекомендация следующего scope. |
+| Суть | Continue authorized P10.3 in the current root. |
 
 ```session-continuity-decision/v1
-{"evidence": ["batch:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945", "loaded-inputs:reusable", "cold-start-cost:0", "lifecycle:scope-complete", "checkpoint:artifacts/P10.1-validation/completion.md#sha256:8eba9756cb292c2641833fd780334b61b38d4a48f01f48f6acec7ab03497fcb1"], "outcome": "continue-root", "reason": "authorized-scope-complete", "runnable": true, "schema_version": "session-continuity-decision/v1"}
+{"outcome": "continue-root", "reason": "compatible-active-work", "evidence": ["batch:02351bfd89f7ce93370a4ba220e7efa0881bad0a2e3a4d1d53a1aaed49727508", "loaded-inputs:reusable", "cold-start-cost:0"], "runnable": true, "schema_version": "session-continuity-decision/v1"}
 ```
 
-**Done:** P10.1 GREEN. CE envelope, ActorRef/origin, wire.app_id, owner schemas, strict producer conformance. Grok whole-work review: findings:5, все замечания исправлены; повторное независимое GREEN-ревью не заявляется. Полная проверка: Tests:    37 skipped, 2284 passed (7561 assertions). Completion: artifacts/P10.1-validation/completion.md.
+**Done:** P10.2 GREEN, all declared validation GREEN, one whole-item Grok 4.7/high 500k review GREEN. Completion: artifacts/P10.2-validation/completion.md.
 
-**Remaining:** P10.2–P10.6 → P10.7 Review P10 → close P10. Этот запуск разрешал только P10.1, следующий scope не исполнялся.
+**Remaining:** Authorized P10.3, then recommended P10.4–P10.6 and P10.7. P10.3 has not yet started.
 
-**Open risks:** canonical SQLite skips PostgreSQL-only cases; webhook headers/signatures, REST/errors и TS остаются в последующих пунктах D19. Исходный review verdict и исправления — artifacts/P10.1-grok-review/.
+**Open risks:** Canonical SQLite retains PostgreSQL skips. D21 records scan and review scope. Unrelated owner .agents links remain untouched.
 
-**Sources of truth:** phases/P10/P10.1.md · decisions/D19-p10-wire-design.md · decisions/D20-p10-1-execution-and-owner-review.md · journal.jsonl · artifacts/P10.1-validation/.
+**Sources of truth:** phases/P10/P10.2.md · journal.jsonl · decisions/D21-p10-2-p10-3-owner-review-and-checks.md · artifacts/P10.2-validation/ · artifacts/P10.2-grok-review/.
 
 ## Prior handoff (preserved)
 

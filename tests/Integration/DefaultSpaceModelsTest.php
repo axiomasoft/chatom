@@ -266,7 +266,7 @@ it('round-trips the payload json array on OutboxMessage and WebhookDelivery', fu
     $endpoint = WebhookEndpoint::query()->create(['space' => 'default',
         'url' => 'https://hook.test/in',
         'events' => ['message.sent', 'message.edited'],
-        'signing_secret' => 'shh',
+        'signing_secret' => 'whsec_EhtpqNICac+oUPeJMe/zsfzzzKGYKiLX/bERc0xl5eM=',
     ]);
 
     $delivery = WebhookDelivery::query()->create([
@@ -300,7 +300,7 @@ it('casts the boolean columns to real bools after a round-trip', function (): vo
     $endpoint = WebhookEndpoint::query()->create(['space' => 'default',
         'url' => 'https://hook.test/in',
         'events' => [],
-        'signing_secret' => 'shh',
+        'signing_secret' => 'whsec_EhtpqNICac+oUPeJMe/zsfzzzKGYKiLX/bERc0xl5eM=',
         'is_active' => 0,
     ]);
     $endpoint->refresh();
@@ -476,7 +476,7 @@ it('resolves the webhook endpoint/delivery relations', function (): void {
     $endpoint = WebhookEndpoint::query()->create(['space' => 'default',
         'url' => 'https://hook.test/in',
         'events' => ['message.sent'],
-        'signing_secret' => 'shh',
+        'signing_secret' => 'whsec_EhtpqNICac+oUPeJMe/zsfzzzKGYKiLX/bERc0xl5eM=',
     ]);
 
     $delivery = WebhookDelivery::query()->create([

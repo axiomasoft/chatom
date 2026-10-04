@@ -18,7 +18,7 @@ function attemptDelivery(): WebhookDelivery
         'space' => 'default',
         'url' => 'https://hooks.test/a',
         'events' => ['message.created'],
-        'signing_secret' => 'topsecret',
+        'signing_secret' => 'whsec_UzNqZ2xkwTllU7K3yS84EmdognyTtk2RQgacEO2npyE=',
         'is_active' => true,
     ]);
 
