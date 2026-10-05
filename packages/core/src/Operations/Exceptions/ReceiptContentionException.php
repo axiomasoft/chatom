@@ -31,7 +31,7 @@ final class ReceiptContentionException extends ChatomException
 
         return new self(
             sqlstate: $sqlstate !== '' ? $sqlstate : 'unknown',
-            message: 'Receipt attempt must be retried: '.$exception->getMessage(),
+            message: 'Receipt attempt must be retried.',
             previous: $exception,
         );
     }

@@ -3,7 +3,7 @@ projection: status-view
 projection_version: v1
 source_scope: plan core + phases + journal
 through: 2026-10-05
-inputs_sha256: c71f0e486c14470aab6f5165bf2132f56a51f364053eb12d5b5b75658795df4d
+inputs_sha256: fc4842b3ac8a52bdd76ad3681642d67db2c69329612d44101d176407fd99ee0f
 generated_by: task plan-views status
 -->
 
@@ -25,7 +25,7 @@ generated_by: task plan-views status
 |:--|:--|:--|:--|
 | P08 | Плагинная модель, lifecycle расширений, testkit | 9/9 | 🟢 Done |
 | P09 | Security hardening | 6/6 | 🟢 Done |
-| P10 | Wire-контракты и TS-клиенты | 6/7 | 🟡 In progress |
+| P10 | Wire-контракты и TS-клиенты | 7/7 | 🟢 Done |
 | P11 | Performance envelope | 0/5 | ⬜ Not started |
 | P12 | Quality convergence («идеальная кодовая база») | 0/5 | ⬜ Not started |
 | P13 | Документация и DX | 0/5 | ⬜ Not started |
@@ -66,7 +66,7 @@ generated_by: task plan-views status
 | P10.4 | Генерация TS-типов, удаление ручных wire-типов, AsyncAPI | 🟢 Done | 2026-10-04 |
 | P10.5 | Клиенты: CE-envelope, unknown-event, recovery, lint/publint/attw/size, поверхности | 🟢 Done | 2026-10-05 |
 | P10.6 | Wire versioning policy + docs + reconciliation | 🟢 Done | 2026-10-05 |
-| P10.7 | Review P10 | ⬜ Not started | — |
+| P10.7 | Review P10 | 🟢 Done | 2026-10-05 |
 
 ## Phase P11
 
@@ -193,6 +193,9 @@ write-site: pre_mutation: allow · pre_final: allow |
 | 2026-10-05 | codex | plan-run · no-op · Recorded qualified boundary codes from artifacts/P10.5/close-contract-check.json.
 write-site: pre_mutation: allow · pre_final: allow |
 | 2026-10-05 | codex | plan-run · no-op · Recorded qualified boundary codes from artifacts/P10.6/qualification.json.
+write-site: pre_mutation: allow · pre_final: allow |
+| 2026-10-05 | codex | plan-run · in-progress · — |
+| 2026-10-05 | codex | plan-run · closed-green · P10.7 GREEN under D25: R1 fixed; seven affected checks passed, including HTTP regression in both debug modes. Original Grok FINDINGS retained; no new audit. Details: artifacts/P10-review/verdict.md.
 write-site: pre_mutation: allow · pre_final: allow |
 
 ## Owner Gates

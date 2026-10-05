@@ -1,0 +1,24 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\HttpConcurrencyContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns 409 fingerprint_mismatch when the same client key carrie[39m[90m…[39m [90m0.28s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a missing revision and a mismatched If-Match/body pair[39m[90m   [39m [90m0.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit accepts If-Match as the same revision clock and returns 412 when[39m[90m…[39m [90m0.13s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\IdempotencyReceiptStoreTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit stores the named receipt key on the space connection[39m[90m             [39m [90m0.09s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rethrows another unique, foreign-key or check failure with ('fk'[39m[90m…[39m [90m0.12s[39m  
+  [33;1m-[39;22m[90m [39m[90mit rethrows another unique, foreign-key or check failure with ('che[39m[90m…[39m [90m0.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rethrows another unique, foreign-key or check failure with ('uni[39m[90m…[39m [90m0.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit states the sqlite isolation limit instead of claiming a postgres[39m[90m…[39m [90m0.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an empty caller key before writing a row[39m[90m                 [39m [90m0.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls a domain failure back to one rolled_back row and allows a[39m[90m… [39m [90m0.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not write when the fingerprint or its version differs[39m[90m       [39m [90m0.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit commits the receipt and the business row together and replays wi[39m[90m…[39m [90m0.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reads the winner through the write PDO[39m[90m                           [39m [90m0.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps two space ids and two connections from sharing a receipt[39m[90m   [39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lets a fully rolled-back winner be claimed again[39m[90m                 [39m [90m0.08s[39m  
+
+  [90mTests:[39m    [33;1m1 skipped[39;22m[90m,[39m[39m [39m[32;1m14 passed[39;22m[90m (65 assertions)[39m
+  [90mDuration:[39m [39m1.72s[39m
+  [90mRandom Order Seed:[39m [39m1791190009[39m
+

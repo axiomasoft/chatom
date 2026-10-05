@@ -17,8 +17,10 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
+use Chatom\Operations\Exceptions\ReceiptContentionException;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\VoiceMessage\Exceptions\MediaProbeUnavailableException;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -496,4 +498,29 @@ it('keeps domain server error details in debug and masks them in production', fu
         throw $exception;
     })->name('chatom.domain-server-failure');
     $this->getJson('/domain-server-failure')->assertStatus(503)->assertJsonPath('detail', $debug ? $exception->getMessage() : 'An internal error occurred.');
+})->with([true, false]);
+
+it('keeps receipt contention driver diagnostics out of HTTP problems', function (bool $debug): void {
+    config(['app.debug' => $debug]);
+    $driver = new QueryException(
+        connectionName: 'testing',
+        sql: 'insert into receipt_probe (payload) values (?)',
+        bindings: ['sensitive-receipt-payload'],
+        previous: new PDOException('SQLSTATE[40001]: deadlock detected', 40001),
+    );
+    $exception = ReceiptContentionException::fromQuery($driver);
+    Route::get('/receipt-contention-failure', static function () use ($exception): never {
+        throw $exception;
+    })->name('chatom.receipt-contention-failure');
+
+    $response = $this->getJson('/receipt-contention-failure')
+        ->assertStatus(409)
+        ->assertHeader('Content-Type', 'application/problem+json')
+        ->assertJsonPath('code', 'receipt_contention')
+        ->assertJsonPath('detail', 'Receipt attempt must be retried.');
+
+    expect($driver->getMessage())->toContain('sensitive-receipt-payload')
+        ->and($exception->getPrevious())->toBe($driver)
+        ->and($exception->sqlstate)->toBe('40001')
+        ->and($response->getContent())->not->toContain('sensitive-receipt-payload', 'receipt_probe', 'SQLSTATE');
 })->with([true, false]);
