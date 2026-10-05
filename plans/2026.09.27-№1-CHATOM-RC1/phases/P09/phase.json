@@ -1,0 +1,111 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:phase:v1",
+  "id": "P09",
+  "title": "Security hardening",
+  "design": "detailed",
+  "goal": "Базовая безопасность уже сильная: HTTPS-only egress, DNS pinning, повторная проверка каждого redirect, подписанные вебхуки,\n`encrypted` секреты с ротацией, finfo/spoof/size проверки upload до записи байтов, finalize под блокировкой с проверкой\nвладельца/канала/состояния, argv-`Process` с таймаутом и лимитом вывода в ffprobe. P09 закрывает два достижимых\nконфигурацией небезопасных состояния (булев `allow_private_network`, upload по одному `view`), делает утечку секрета\nобнаруживаемой тестом, вводит генерируемую негативную матрицу авторизации, fuzz-свойства и CI security-гейты.\n\nОкружение исполнения: `PHP84` = PHP 8.4 CLI (`php8.4`), как в `@plan/knowledge/research-P08-design.json` §1; один пакет —\n`(cd packages/<p> && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test)`; gitleaks — через docker.\n\n> **Phase Contract.** Потребляет: P08 (плагины, `PluginRegistrar::healthCheck`, Authorize-стадии forum, Agent SPI), `PLAN2.P06`\n> (обязательные стадии), `PLAN2.P05` (unsafe flags), `PLAN2.D18` (версии). Производит: egress profiles + always-deny набор +\n> ability `chatom.webhooks.manage-egress` + audit + команду `chatom:webhooks:egress-profile`; `#[Spi] WebhookSecretStore`,\n> `Secret` VO, no-leak сканер; hardening probe и upload authority; `tests/Integration/Security/*` (матрица, no-leak, fuzz);\n> CI job `security`, `.gitleaks.toml`, `.github/dependabot.yml`; `SECURITY.md`, `docs/advanced/security.md`, `UPGRADING.md`.\n> Границы: формат подписи Standard Webhooks и dual-signature заголовки — P10.2 (здесь только `previous()` в store);\n> публичный API управления endpoint не вводится (D15 §1).\n\n> **Phase Assurance | v1.**\n> Impact: security-external\n> Integration Seams: webhooks-egress · secrets · authorization · uploads · media-processing · ci\n> Live or Irreversible: no\n> Audit Intent: direct-close-eligible\n> Rationale: P09.1 (SSRF) — независимое ревью другой моделью сразу после item; P09.2–P09.5 — self-check + affected tests и один общий read-only review `P09.6` (D17).",
+  "context": "Базовая безопасность уже сильная: HTTPS-only egress, DNS pinning, повторная проверка каждого redirect, подписанные вебхуки,\n`encrypted` секреты с ротацией, finfo/spoof/size проверки upload до записи байтов, finalize под блокировкой с проверкой\nвладельца/канала/состояния, argv-`Process` с таймаутом и лимитом вывода в ffprobe. P09 закрывает два достижимых\nконфигурацией небезопасных состояния (булев `allow_private_network`, upload по одному `view`), делает утечку секрета\nобнаруживаемой тестом, вводит генерируемую негативную матрицу авторизации, fuzz-свойства и CI security-гейты.\n\nОкружение исполнения: `PHP84` = PHP 8.4 CLI (`php8.4`), как в `@plan/knowledge/research-P08-design.json` §1; один пакет —\n`(cd packages/<p> && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test)`; gitleaks — через docker.\n\n> **Phase Contract.** Потребляет: P08 (плагины, `PluginRegistrar::healthCheck`, Authorize-стадии forum, Agent SPI), `PLAN2.P06`\n> (обязательные стадии), `PLAN2.P05` (unsafe flags), `PLAN2.D18` (версии). Производит: egress profiles + always-deny набор +\n> ability `chatom.webhooks.manage-egress` + audit + команду `chatom:webhooks:egress-profile`; `#[Spi] WebhookSecretStore`,\n> `Secret` VO, no-leak сканер; hardening probe и upload authority; `tests/Integration/Security/*` (матрица, no-leak, fuzz);\n> CI job `security`, `.gitleaks.toml`, `.github/dependabot.yml`; `SECURITY.md`, `docs/advanced/security.md`, `UPGRADING.md`.\n> Границы: формат подписи Standard Webhooks и dual-signature заголовки — P10.2 (здесь только `previous()` в store);\n> публичный API управления endpoint не вводится (D15 §1).\n\n> **Phase Assurance | v1.**\n> Impact: security-external\n> Integration Seams: webhooks-egress · secrets · authorization · uploads · media-processing · ci\n> Live or Irreversible: no\n> Audit Intent: direct-close-eligible\n> Rationale: P09.1 (SSRF) — независимое ревью другой моделью сразу после item; P09.2–P09.5 — self-check + affected tests и один общий read-only review `P09.6` (D17).",
+  "scope": {
+    "include": [
+      "1. **Egress (P09.1):** config-профили вместо `allow_private_network`, always-deny набор поверх любого профиля, новый schema step,\n   назначение профиля через ability + audit + операторскую команду, health check DNS профилей, сохранение revalidation тестами.",
+      "2. **Secrets (P09.2):** `WebhookSecretStore` SPI + encrypted-column реализация, `Secret` VO, audit ротации, no-leak сканер\n   (логи, исключения с аргументами, job payload, audit, telemetry, model array/json).",
+      "3. **Probe + attachments (P09.3):** guard пути/MIME/размера/протокола в `FfprobeAttachmentProbe`, malformed fixtures;\n   upload под `SendMessage`, валидация сегментов storage key, guard locator в драйвере, health check неподписанных URL, sweep-тесты.",
+      "4. **Матрица (P09.4):** одна таблица → генерируемый dataset (операции × входы × роли), coverage-гейт по каталогу операций и маршрутам,\n   extension actions плагинов, мета-тест чувствительности.",
+      "5. **Fuzz + CI + docs (P09.5):** seeded fuzz egress-парсера и документов; CI job `security`; Dependabot; `SECURITY.md`; `docs/advanced/security.md`.",
+      "6. **Review (P09.6):** независимый read-only review фазы → verdict-файл."
+    ],
+    "exclude": [
+      "KMS/Vault реализации secret store (контракт + пример в docs); публичный endpoint-management API; пентест третьей стороной;\nWAF/rate-limit инфраструктура (стадия `EnforceRateLimit` — только строки матрицы); SAST-сканер (D15 §8);\ndual-signature заголовки (P10.2); отдельный egress worker/network policy (operator docs only)."
+    ]
+  },
+  "depends_on": [
+    "P08"
+  ],
+  "items": [
+    "P09.1",
+    "P09.2",
+    "P09.3",
+    "P09.4",
+    "P09.5",
+    "P09.6"
+  ],
+  "batches": [
+    {
+      "id": "BP09-1",
+      "items": [
+        "P09.1"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B09-B",
+      "items": [
+        "P09.2",
+        "P09.3",
+        "P09.4"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "BP09-5",
+      "items": [
+        "P09.5"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "BP09-6",
+      "items": [
+        "P09.6"
+      ],
+      "mode": "recommended"
+    }
+  ],
+  "closed": {
+    "at": "2026-10-04T10:55:26Z",
+    "result": "done",
+    "summary": "P09 GREEN from current item acceptance; required closure carrier for P09.6 finalize. Owner scope stops before P10."
+  },
+  "sections": [
+    {
+      "id": "S1",
+      "title": "Phase Context",
+      "text": "Базовая безопасность уже сильная: HTTPS-only egress, DNS pinning, повторная проверка каждого redirect, подписанные вебхуки,\n`encrypted` секреты с ротацией, finfo/spoof/size проверки upload до записи байтов, finalize под блокировкой с проверкой\nвладельца/канала/состояния, argv-`Process` с таймаутом и лимитом вывода в ffprobe. P09 закрывает два достижимых\nконфигурацией небезопасных состояния (булев `allow_private_network`, upload по одному `view`), делает утечку секрета\nобнаруживаемой тестом, вводит генерируемую негативную матрицу авторизации, fuzz-свойства и CI security-гейты.\n\nОкружение исполнения: `PHP84` = PHP 8.4 CLI (`php8.4`), как в `@plan/knowledge/research-P08-design.json` §1; один пакет —\n`(cd packages/<p> && COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install -q && composer test)`; gitleaks — через docker.\n\n> **Phase Contract.** Потребляет: P08 (плагины, `PluginRegistrar::healthCheck`, Authorize-стадии forum, Agent SPI), `PLAN2.P06`\n> (обязательные стадии), `PLAN2.P05` (unsafe flags), `PLAN2.D18` (версии). Производит: egress profiles + always-deny набор +\n> ability `chatom.webhooks.manage-egress` + audit + команду `chatom:webhooks:egress-profile`; `#[Spi] WebhookSecretStore`,\n> `Secret` VO, no-leak сканер; hardening probe и upload authority; `tests/Integration/Security/*` (матрица, no-leak, fuzz);\n> CI job `security`, `.gitleaks.toml`, `.github/dependabot.yml`; `SECURITY.md`, `docs/advanced/security.md`, `UPGRADING.md`.\n> Границы: формат подписи Standard Webhooks и dual-signature заголовки — P10.2 (здесь только `previous()` в store);\n> публичный API управления endpoint не вводится (D15 §1).\n\n> **Phase Assurance | v1.**\n> Impact: security-external\n> Integration Seams: webhooks-egress · secrets · authorization · uploads · media-processing · ci\n> Live or Irreversible: no\n> Audit Intent: direct-close-eligible\n> Rationale: P09.1 (SSRF) — независимое ревью другой моделью сразу после item; P09.2–P09.5 — self-check + affected tests и один общий read-only review `P09.6` (D17)."
+    },
+    {
+      "id": "S2",
+      "title": "Scope Included",
+      "text": "1. **Egress (P09.1):** config-профили вместо `allow_private_network`, always-deny набор поверх любого профиля, новый schema step,\n   назначение профиля через ability + audit + операторскую команду, health check DNS профилей, сохранение revalidation тестами.\n2. **Secrets (P09.2):** `WebhookSecretStore` SPI + encrypted-column реализация, `Secret` VO, audit ротации, no-leak сканер\n   (логи, исключения с аргументами, job payload, audit, telemetry, model array/json).\n3. **Probe + attachments (P09.3):** guard пути/MIME/размера/протокола в `FfprobeAttachmentProbe`, malformed fixtures;\n   upload под `SendMessage`, валидация сегментов storage key, guard locator в драйвере, health check неподписанных URL, sweep-тесты.\n4. **Матрица (P09.4):** одна таблица → генерируемый dataset (операции × входы × роли), coverage-гейт по каталогу операций и маршрутам,\n   extension actions плагинов, мета-тест чувствительности.\n5. **Fuzz + CI + docs (P09.5):** seeded fuzz egress-парсера и документов; CI job `security`; Dependabot; `SECURITY.md`; `docs/advanced/security.md`.\n6. **Review (P09.6):** независимый read-only review фазы → verdict-файл."
+    },
+    {
+      "id": "S3",
+      "title": "Scope Excluded",
+      "text": "KMS/Vault реализации secret store (контракт + пример в docs); публичный endpoint-management API; пентест третьей стороной;\nWAF/rate-limit инфраструктура (стадия `EnforceRateLimit` — только строки матрицы); SAST-сканер (D15 §8);\ndual-signature заголовки (P10.2); отдельный egress worker/network policy (operator docs only)."
+    },
+    {
+      "id": "S4",
+      "title": "Dependencies",
+      "text": "P08 закрыт (`phases/P08/P08.closed.md`). Параллельно с P10; общий файл — `packages/webhooks/**`: P09.1/P09.2 и P10.2 не исполняются\nодновременно. Внутри фазы: P09.1 → P09.2 (те же `EndpointAudience`/`DeliverWebhook`); P09.3 независим; P09.4 после P09.1 и P09.3\n(строки egress-назначения и upload); P09.5 после P09.1 (fuzz профильного egress); P09.6 после всех."
+    },
+    {
+      "id": "S5",
+      "title": "Planned Outcomes",
+      "text": "- **P09.1** Egress profiles, always-deny metadata set, privileged ability + audit + operator command.\n- **P09.2** `WebhookSecretStore` + `Secret` + no-leak сканер + audit ротации.\n- **P09.3** Probe guard + malformed media fixtures; upload authority + storage key/locator guards + sweep-тесты.\n- **P09.4** Генерируемая негативная матрица авторизации с coverage-гейтом.\n- **P09.5** Fuzz/property тесты + CI security job + Dependabot + `SECURITY.md` + `docs/advanced/security.md`.\n- **P09.6** Review P09 — независимый verdict."
+    },
+    {
+      "id": "S6",
+      "title": "Pitfalls",
+      "text": "- Always-deny проверяется **до** профиля и на каждом redirect hop; профиль не может «вычесть» metadata-диапазон.\n- IPv4-mapped/compat IPv6 (`::ffff:a.b.c.d`, `::a.b.c.d`), scoped IPv6 (`fe80::1%eth0`) и decimal/octal/hex IPv4 нормализуются до классификации.\n- `Secret` нельзя положить в job/cache: `__serialize` бросает — значит job держит только endpoint id.\n- `zend.exception_ignore_args=0` в no-leak тесте, иначе trace-аргументы не проверяются.\n- Матрица не должна молча пропускать операцию: coverage-гейт читает скомпилированный каталог, а не список в тесте.\n- Негативный контроль каждого hardening: тест краснеет при откате защиты (фиксируется в Completion Notes item)."
+    },
+    {
+      "id": "S7",
+      "title": "Validation (phase-level)",
+      "text": "`PHP84 composer check` → exit 0; `PHP84 composer test` → passed; `PHP84 composer test:packages` → passed; `PHP84 composer test:api-manifest` → passed;\n`PHP84 php vendor/bin/pest tests/Integration/Security` → passed; `composer audit --locked` → no advisories; `pnpm audit --prod --audit-level high` → exit 0;\n`docker run --rm -v \"$PWD:/repo\" -w /repo ghcr.io/gitleaks/gitleaks:v8.24.2 git --redact --config .gitleaks.toml .` → no leaks;\n`grep -rn \"allow_private_network\\|allowPrivateNetwork\" packages tests/Golden docs --include=*.php --include=*.json --include=*.md` → only the new drop step and `UPGRADING.md`."
+    },
+    {
+      "id": "S8",
+      "title": "Deliverables",
+      "text": "Код политик и контрактов, `tests/Integration/Security/*`, CI job `security`, `.gitleaks.toml`, `.github/dependabot.yml`, `SECURITY.md`,\n`docs/advanced/security.md`, `UPGRADING.md` раздел P09, `artifacts/P09-review/verdict.md`."
+    }
+  ]
+}

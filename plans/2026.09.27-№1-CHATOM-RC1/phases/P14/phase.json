@@ -1,0 +1,88 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:phase:v1",
+  "id": "P14",
+  "title": "Релизная квалификация 1.0.0-rc.1",
+  "design": "skeleton",
+  "goal": "> SKELETON — not detailed; разворачивается `design-phase: task:plan-design 2026.09.27-№1-CHATOM-RC1 P14`\n\nP14 замораживает кандидата `1.0.0-rc.1` всей экосистемы, прогоняет полную квалификацию на\nупакованных артефактах (Composer dist + npm tarballs) во всех объявленных комбинациях и\nготовит (но не выполняет) публикацию. Публикация, регистрация vendor/scope, split-репозитории\nи push тегов — owner-gated действия.\n\n> **Контракт фазы.** Потребляет: всё; PLAN2.D28, PLAN2.D17 (owner-only регистрация),\n> research PLAN2.R-02, PLAN2.R-11. Производит: candidate manifest (версии, digest каждого артефакта),\n> matrix-квалификацию (package combinations × PHP × Laravel × DB), Roave BC baseline на RC,\n> split/publish workflows в dry-run режиме, release notes, readiness verdict.\n> Границы: реальная публикация — только после явного owner-gate `[OWNER-GATE:PUBLISH-1.0-RC]`.\n\n> **Phase Assurance | v1.**\n> Impact: public-contract\n> Integration Seams: packaging · registries · ci · docs\n> Live or Irreversible: yes\n> Audit Intent: direct-close-eligible\n> Rationale: публикация необратима (имена пакетов/версии в реестрах); перед owner-gate рекомендуется независимый аудит по owner-admission.",
+  "context": "> SKELETON — not detailed; разворачивается `design-phase: task:plan-design 2026.09.27-№1-CHATOM-RC1 P14`\n\nP14 замораживает кандидата `1.0.0-rc.1` всей экосистемы, прогоняет полную квалификацию на\nупакованных артефактах (Composer dist + npm tarballs) во всех объявленных комбинациях и\nготовит (но не выполняет) публикацию. Публикация, регистрация vendor/scope, split-репозитории\nи push тегов — owner-gated действия.\n\n> **Контракт фазы.** Потребляет: всё; PLAN2.D28, PLAN2.D17 (owner-only регистрация),\n> research PLAN2.R-02, PLAN2.R-11. Производит: candidate manifest (версии, digest каждого артефакта),\n> matrix-квалификацию (package combinations × PHP × Laravel × DB), Roave BC baseline на RC,\n> split/publish workflows в dry-run режиме, release notes, readiness verdict.\n> Границы: реальная публикация — только после явного owner-gate `[OWNER-GATE:PUBLISH-1.0-RC]`.\n\n> **Phase Assurance | v1.**\n> Impact: public-contract\n> Integration Seams: packaging · registries · ci · docs\n> Live or Irreversible: yes\n> Audit Intent: direct-close-eligible\n> Rationale: публикация необратима (имена пакетов/версии в реестрах); перед owner-gate рекомендуется независимый аудит по owner-admission.",
+  "scope": {
+    "include": [
+      "1. **Candidate freeze:** `dist/1.0.0-rc.1/` — `composer archive` каждого пакета (проверка\n   export-ignore: нет JS/тестов), `pnpm pack` каждого npm-пакета; manifest с sha256; любой\n   последующий коммит в пакет инвалидирует кандидата (скрипт) — переиспользовать P12.1-подход\n   PLAN1 (`scripts/freeze-p12-candidate.sh`) в обобщённой форме.",
+      "2. **Package combination matrix** (из аудита + новая топология): core; core+attachments;\n   core+attachments+voice-message; core+webhooks; core+broadcasting; core+presence;\n   core+search; core+poll; core+forum; full; full+все плагины; core+acme-badge. Для каждой:\n   install из артефактов в чистое Laravel-приложение (L12, L13), `migrate`, smoke-сценарий,\n   `optimize`, добавление плагина позже (`schema:sync`+`migrate`), удаление плагина (политика:\n   отключение без потери данных), `schema:doctor` чист. JS: чистое Vite-приложение (Vue и\n   React) импортирует `@axiomasoft/chatom/*` и плагинные подпути из tarballs, build проходит, attw.",
+      "3. **BC-инструменты:** Roave per package `--from=` (нет предыдущего → фиксируется RC как\n   baseline для будущего rc.2/1.0.0); API-манифест snapshot заморожен; wire-схемы заморожены.",
+      "4. **Release tooling (dry-run):** split workflow (`danharrin/monorepo-split-github-action` или\n   PLAN2.D28 выбор) с `dry-run`; npm publish workflow с `--provenance --dry-run`; Packagist\n   webhook инструкция; `symplify/monorepo-builder` (или скрипт) для синхронизации версий\n   lockstep в composer.json/package.json.",
+      "5. **Release notes:** CHANGELOG 1.0.0-rc.1 (по пакетам), migration notes «с 0.5.0» — только\n   если PLAN2.D16 потребовал (по умолчанию: «0.5.0 не публиковался, миграции нет»).",
+      "6. **Readiness verdict:** `findings/P14/readiness.md` — чек-лист Global Acceptance (`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/03-global-acceptance.md`)\n   с доказательствами; residual risks; рекомендация владельцу.",
+      "7. **Owner gate `[OWNER-GATE:PUBLISH-1.0-RC]`:** регистрация Packagist vendor и npm org,\n   создание split-репозиториев, push тега, публикация — отдельный manual item, исполняется\n   только по явной команде владельца.",
+      "- **Аудит G-01** (`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md`): матрица комбинаций пакетов на артефактах проверяет install, migrate, upgrade, rollback и uninstall."
+    ],
+    "exclude": []
+  },
+  "depends_on": [
+    "P13"
+  ],
+  "items": [
+    "P14.1",
+    "P14.2",
+    "P14.3",
+    "P14.4",
+    "P14.5"
+  ],
+  "batches": [
+    {
+      "id": "B14-A",
+      "items": [
+        "P14.1",
+        "P14.2",
+        "P14.3"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "BP14-4",
+      "items": [
+        "P14.4"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "BP14-5",
+      "items": [
+        "P14.5"
+      ],
+      "mode": "recommended"
+    }
+  ],
+  "sections": [
+    {
+      "id": "S1",
+      "title": "Phase Context",
+      "text": "> SKELETON — not detailed; разворачивается `design-phase: task:plan-design 2026.09.27-№1-CHATOM-RC1 P14`\n\nP14 замораживает кандидата `1.0.0-rc.1` всей экосистемы, прогоняет полную квалификацию на\nупакованных артефактах (Composer dist + npm tarballs) во всех объявленных комбинациях и\nготовит (но не выполняет) публикацию. Публикация, регистрация vendor/scope, split-репозитории\nи push тегов — owner-gated действия.\n\n> **Контракт фазы.** Потребляет: всё; PLAN2.D28, PLAN2.D17 (owner-only регистрация),\n> research PLAN2.R-02, PLAN2.R-11. Производит: candidate manifest (версии, digest каждого артефакта),\n> matrix-квалификацию (package combinations × PHP × Laravel × DB), Roave BC baseline на RC,\n> split/publish workflows в dry-run режиме, release notes, readiness verdict.\n> Границы: реальная публикация — только после явного owner-gate `[OWNER-GATE:PUBLISH-1.0-RC]`.\n\n> **Phase Assurance | v1.**\n> Impact: public-contract\n> Integration Seams: packaging · registries · ci · docs\n> Live or Irreversible: yes\n> Audit Intent: direct-close-eligible\n> Rationale: публикация необратима (имена пакетов/версии в реестрах); перед owner-gate рекомендуется независимый аудит по owner-admission."
+    },
+    {
+      "id": "S2",
+      "title": "Scope Included",
+      "text": "1. **Candidate freeze:** `dist/1.0.0-rc.1/` — `composer archive` каждого пакета (проверка\n   export-ignore: нет JS/тестов), `pnpm pack` каждого npm-пакета; manifest с sha256; любой\n   последующий коммит в пакет инвалидирует кандидата (скрипт) — переиспользовать P12.1-подход\n   PLAN1 (`scripts/freeze-p12-candidate.sh`) в обобщённой форме.\n2. **Package combination matrix** (из аудита + новая топология): core; core+attachments;\n   core+attachments+voice-message; core+webhooks; core+broadcasting; core+presence;\n   core+search; core+poll; core+forum; full; full+все плагины; core+acme-badge. Для каждой:\n   install из артефактов в чистое Laravel-приложение (L12, L13), `migrate`, smoke-сценарий,\n   `optimize`, добавление плагина позже (`schema:sync`+`migrate`), удаление плагина (политика:\n   отключение без потери данных), `schema:doctor` чист. JS: чистое Vite-приложение (Vue и\n   React) импортирует `@axiomasoft/chatom/*` и плагинные подпути из tarballs, build проходит, attw.\n3. **BC-инструменты:** Roave per package `--from=` (нет предыдущего → фиксируется RC как\n   baseline для будущего rc.2/1.0.0); API-манифест snapshot заморожен; wire-схемы заморожены.\n4. **Release tooling (dry-run):** split workflow (`danharrin/monorepo-split-github-action` или\n   PLAN2.D28 выбор) с `dry-run`; npm publish workflow с `--provenance --dry-run`; Packagist\n   webhook инструкция; `symplify/monorepo-builder` (или скрипт) для синхронизации версий\n   lockstep в composer.json/package.json.\n5. **Release notes:** CHANGELOG 1.0.0-rc.1 (по пакетам), migration notes «с 0.5.0» — только\n   если PLAN2.D16 потребовал (по умолчанию: «0.5.0 не публиковался, миграции нет»).\n6. **Readiness verdict:** `findings/P14/readiness.md` — чек-лист Global Acceptance (`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/03-global-acceptance.md`)\n   с доказательствами; residual risks; рекомендация владельцу.\n7. **Owner gate `[OWNER-GATE:PUBLISH-1.0-RC]`:** регистрация Packagist vendor и npm org,\n   создание split-репозиториев, push тега, публикация — отдельный manual item, исполняется\n   только по явной команде владельца.\n\n- **Аудит G-01** (`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md`): матрица комбинаций пакетов на артефактах проверяет install, migrate, upgrade, rollback и uninstall."
+    },
+    {
+      "id": "S3",
+      "title": "Dependencies",
+      "text": "P13 закрыт."
+    },
+    {
+      "id": "S4",
+      "title": "Planned Outcomes (top-layer detail; normative after phase design)",
+      "text": "- **P14.1** Candidate freeze + manifest + инвалидация.\n- **P14.2** Package combination matrix (PHP/Laravel/DB/JS).\n- **P14.3** BC baseline + release tooling dry-run.\n- **P14.4** Release notes + readiness verdict.\n- **P14.5** [OWNER-GATE] Публикация (manual, вне обычного исполнения)."
+    },
+    {
+      "id": "S5",
+      "title": "Validation (phase-level)",
+      "text": "Все комбинации зелёные на артефактах (не на рабочем дереве); manifest digests совпадают при\nповторной сборке; dry-run workflows успешны; readiness чек-лист закрыт доказательствами."
+    },
+    {
+      "id": "S6",
+      "title": "Deliverables",
+      "text": "`dist/1.0.0-rc.1/**`, `.github/workflows/{split,release-npm}.yml`, release notes,\n`findings/P14/readiness.md`."
+    }
+  ]
+}

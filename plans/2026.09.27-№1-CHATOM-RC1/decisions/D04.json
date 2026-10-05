@@ -1,0 +1,39 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D04",
+  "title": "Ребро forum → attachments узаконено (закрывает `PLAN2.D32`)",
+  "date": "2026-10-01",
+  "status": "accepted",
+  "context": "\n# D04 — Ребро forum → attachments узаконено (закрывает `PLAN2.D32`)\n\n**Actor:** author-choice (claude-opus-5-5/high, plan-design P08); `PLAN2.D32` (proposed) делегировал решение в P08.4 — принято при дизайне,\nчтобы исполнителю P08.4 не оставалось развилок.\n**Evidence:** RAG:— `packages/forum/src/Internal/Models/ForumAttachment.php` (`final class ForumAttachment extends Chatom\\Attachments\\Models\\Attachment`,\n`HasChatomSpace`), `packages/forum/src/ForumSpaceProvider.php:61` (модель вложений forum-space), `packages/forum/composer.json`\n(`axiomasoft/chatom-attachments: self.version` уже в require), forum не импортирует `Chatom\\Attachments\\…\\Internal` (facts `package-sizes.txt`,\n`grep -rln \"Chatom\\\\Attachments\" packages/forum/src` → 1 файл).\n\n",
+  "decision": "`chatom.forum` манифестом объявляет `requires: ['chatom.attachments']`; Composer-ребро `forum → attachments` сохраняется;\nforum использует только `#[Spi]`/`#[Api]` типы attachments (`Models\\Attachment`). Правило рёбер `docs/architecture/`\n(`companion → core`, `voice-message → attachments`, **`forum → attachments`**) дописывается в P08.4.",
+  "rationale": "Все модели forum-space — space-конкретные наследники (`ForumChannel`, `ForumMember`, …); вложения — тот же паттерн и\nпродуктовое поведение forum. Опциональное ребро потребовало бы условных моделей space и подавления shadow-dependency в\n`composer-dependency-analyser` — сложность без выгоды для 1.0.",
+  "consequences": [
+    "`PLAN2.D32` считается решённым этим D# (PLAN2 неизменяем после архивации; ссылка односторонняя). P08.4 Files: `docs/architecture/core-boundary.md`\n(правило рёбер), манифест `ForumPlugin`."
+  ],
+  "applies_to": [
+    "P08.4"
+  ],
+  "supersedes": [],
+  "actor": {
+    "provider": "claude-code",
+    "model": "claude-opus-5-5",
+    "effort": "high"
+  },
+  "sections": [
+    {
+      "id": "S1",
+      "title": "Solution",
+      "text": "`chatom.forum` манифестом объявляет `requires: ['chatom.attachments']`; Composer-ребро `forum → attachments` сохраняется;\nforum использует только `#[Spi]`/`#[Api]` типы attachments (`Models\\Attachment`). Правило рёбер `docs/architecture/`\n(`companion → core`, `voice-message → attachments`, **`forum → attachments`**) дописывается в P08.4."
+    },
+    {
+      "id": "S2",
+      "title": "Why",
+      "text": "Все модели forum-space — space-конкретные наследники (`ForumChannel`, `ForumMember`, …); вложения — тот же паттерн и\nпродуктовое поведение forum. Опциональное ребро потребовало бы условных моделей space и подавления shadow-dependency в\n`composer-dependency-analyser` — сложность без выгоды для 1.0."
+    },
+    {
+      "id": "S3",
+      "title": "Consequences",
+      "text": "`PLAN2.D32` считается решённым этим D# (PLAN2 неизменяем после архивации; ссылка односторонняя). P08.4 Files: `docs/architecture/core-boundary.md`\n(правило рёбер), манифест `ForumPlugin`."
+    }
+  ]
+}

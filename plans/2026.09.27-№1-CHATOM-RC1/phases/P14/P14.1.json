@@ -1,0 +1,111 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P14.1",
+  "title": "Candidate freeze + manifest + инвалидация",
+  "status": "todo",
+  "summary": "Candidate freeze + manifest + инвалидация. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P14`; исход описан в `@plan/phases/P14/phase.json` §Planned Outcomes.",
+  "why": "Pending phase design.",
+  "scope": {
+    "include": [],
+    "exclude": []
+  },
+  "reads": [
+    {
+      "path": "@plan/phases/P14/phase.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    },
+    {
+      "path": "plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    },
+    {
+      "path": "plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    },
+    {
+      "path": "plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    }
+  ],
+  "task_files": [],
+  "rules": [],
+  "guidance": "Pending phase design.",
+  "validation": [],
+  "deliverables": [],
+  "route": {
+    "class": "implementation",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "self"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "updated_at": "2026-10-05T14:29:45Z",
+  "sections": [
+    {
+      "id": "S1",
+      "title": "Intent",
+      "text": "Candidate freeze + manifest + инвалидация. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P14`; исход описан в `@plan/phases/P14/phase.json` §Planned Outcomes."
+    },
+    {
+      "id": "S2",
+      "title": "Why",
+      "text": "—"
+    },
+    {
+      "id": "S3",
+      "title": "Scope Included",
+      "text": "—"
+    },
+    {
+      "id": "S4",
+      "title": "Scope Excluded",
+      "text": "—"
+    },
+    {
+      "id": "S5",
+      "title": "Inputs",
+      "text": "`@plan/phases/P14/phase.json` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`"
+    },
+    {
+      "id": "S6",
+      "title": "Files",
+      "text": "—"
+    },
+    {
+      "id": "S7",
+      "title": "Required Reads",
+      "text": "—"
+    },
+    {
+      "id": "S8",
+      "title": "Implementation Rules",
+      "text": "—"
+    },
+    {
+      "id": "S9",
+      "title": "Code Guidance",
+      "text": "—"
+    },
+    {
+      "id": "S10",
+      "title": "Validation",
+      "text": "—"
+    },
+    {
+      "id": "S11",
+      "title": "Deliverables",
+      "text": "—"
+    }
+  ]
+}

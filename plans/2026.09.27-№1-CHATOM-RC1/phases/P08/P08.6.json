@@ -1,0 +1,252 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P08.6",
+  "title": "Frontend registry в `@axiomasoft/chatom` + плагинные фабрики в JS-пакетах",
+  "status": "done",
+  "summary": "Per-app реестр рендереров узлов во Vue и React (`createChatom({ plugins })`, `registerNodeRenderer`, `ChatomProvider`) с ошибкой на\nдубликат slug и fallback для неизвестных/будущих узлов; React впервые рендерит документ сообщения (`ChatomContent`); каждый плагинный npm-пакет\nэкспортирует фабрику; `chatom.image`/`ImageRenderer` переезжают в новый JS-пакет `@axiomasoft/chatom-attachments`.",
+  "why": "R2 §3 JS-правила (`registerNodeRenderer`, дубликат → ошибка); `PLAN2.D27` (JS колоцирован), `PLAN2.D30` (React для core); E10;\nD-P08-12/13. Implementation/high, review light.",
+  "scope": {
+    "include": [
+      "- `packages/core/js/core/plugins.ts` (`ChatomPlugin`, `ChatomNodeDefinition`), `packages/core/js/vue/plugins.ts` (`createChatom`, `registerNodeRenderer`, `RendererRegistry`, `ChatomRegistryError`),\n  экспорты в `packages/core/js/vue/index.ts`; `provideExtensions` остаётся внутренним механизмом поддерева (`registerNodeRenderer` — публичная форма).",
+      "- `packages/core/js/react/{plugins.tsx,content/ChatomContent.tsx,content/nodes.tsx}` — порт Vue-рендера документа (paragraph, text+marks, mention, link, emoji, extension, unknown);\n  `MessageItem` использует `ChatomContent`, если у сообщения есть `content`, иначе текущий `MessageBody`.",
+      "- Новый пакет `packages/attachments/js` (`@axiomasoft/chatom-attachments`, exports `./vue`, `./react`, `./package.json`; peer `@axiomasoft/chatom` `workspace:^`, vue/react optional peers):\n  `ImageRenderer` (Vue перенос из core + React), фабрика `attachments()`; `packages/attachments/package.json`, `.gitattributes` export-ignore JS (как у poll).",
+      "- Core `DEFAULT_EXTENSIONS` = только `chatom.link-card`.",
+      "- Фабрики: `voiceMessage()` (`./vue`, новый `./react`), `poll()` (`./vue`, новый `./react` — render-only голосование через существующий action API клиента), `forum()` (`./vue`; React — нет, `PLAN2.D30`).",
+      "- Vitest: `packages/core/js/vue/__tests__/plugins.test.ts`, `packages/core/js/react/__tests__/{plugins,ChatomContent}.test.tsx`, тест фабрики в каждом плагинном пакете.",
+      "- Docs: `docs/advanced/plugins.md` §Frontend, README пакетов (`createChatom` пример)."
+    ],
+    "exclude": [
+      "генерация TS-типов payload из JSON Schema (P10.4); recovery/unknown-event клиента (P10.5); forum React; widget (использует Vue-путь без изменений)."
+    ]
+  },
+  "reads": [
+    {
+      "path": "@plan/knowledge/research-P08-design.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/core/js/vue/content/registry.ts",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/core/js/vue/content/nodes.ts",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/core/js/vue/content/ChatomContent.vue",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/core/js/react/components/MessageBody.tsx",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/poll/package.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/voice-message/js/vue/index.ts",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/research-P08-design-rag.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/phases/P08/P08.5.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    },
+    {
+      "path": "plans/archive/2026.09.26-№1-CHATOM-STABLE-API/artifacts/research-rag/pplx-14-js-subpath-exports.md",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    }
+  ],
+  "task_files": [
+    {
+      "path": "packages/core/js/{core,vue,react}/**",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/package.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/attachments/{js/**,package.json,.gitattributes,tsconfig*.json,vite.config.ts,vitest.config.ts}",
+      "change": "any"
+    },
+    {
+      "path": "packages/{poll,voice-message,forum}/js/**",
+      "change": "any"
+    },
+    {
+      "path": "package.json",
+      "change": "any"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "change": "any"
+    },
+    {
+      "path": "docs/advanced/plugins.md",
+      "change": "any"
+    },
+    {
+      "path": "packages/*/README.md",
+      "change": "any"
+    }
+  ],
+  "rules": [
+    "- Registry per app (не module-level mutable singleton); дубликат без `replace: true` → `ChatomRegistryError` с текстом `Renderer already registered for \"<slug>\"`.",
+    "- `ResolvedExtension.status === 'unknown'` → fallback даже при зарегистрированном renderer; fallback показывает `fallbackText` и `data-node-type`.",
+    "- React рендер экранирует текст (без `dangerouslySetInnerHTML`); ссылки — те же правила протоколов, что Vue (`javascript:` не рендерится как ссылка).",
+    "- Пакеты ESM-only, `exports` с `types` первым, vue/react — optional peers (R2 §3); `pnpm -r lint:package` зелёный.",
+    "- Версия узла в фабрике = `NodeDefinition::version` PHP-стороны (сверка в P08.7 testkit)."
+  ],
+  "guidance": "runbook §4.6; сигнатуры и worked examples §Ex-8.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "- `pnpm --filter @axiomasoft/chatom test` → passed, включая `plugins.test.ts` (дубликат → ошибка с текстом; `replace` → второй; unknown slug → fallback; `status:'unknown'` → fallback) и React `ChatomContent.test.tsx` (все базовые узлы + extension + unknown; `javascript:` ссылка не активна).",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "- `pnpm --filter @axiomasoft/chatom-attachments test`, `pnpm --filter @axiomasoft/chatom-poll test`, `pnpm --filter @axiomasoft/chatom-voice-message test`, `pnpm --filter @axiomasoft/chatom-forum test` → passed.",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "- `bash scripts/check-clients.sh` → exit 0; `pnpm -r lint:package` → exit 0 (publint/attw).",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "- `grep -rn \"chatom.image\\|ImageRenderer\" packages/core/js` → пусто.",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Vue/React plugin registry, React `ChatomContent`, `@axiomasoft/chatom-attachments`, фабрики плагинов, тесты, docs."
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "self"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-10-03T09:59:30Z",
+    "finished_at": "2026-10-03T10:33:55Z",
+    "executor": {
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "effort": "high"
+    },
+    "notes": "P08.6 GREEN. Validation: artifacts/P08.6-execution/completion.md. Heavy review deferred by owner.\nwrite-site: pre_mutation: allow · pre_final: allow",
+    "deviations": [],
+    "pending": [],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-03T10:33:55Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-03T10:33:55Z"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-03T10:33:55Z"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-03T10:33:55Z"
+      }
+    ],
+    "evidence": []
+  },
+  "updated_at": "2026-10-03T10:33:55Z",
+  "sections": [
+    {
+      "id": "S1",
+      "title": "Intent",
+      "text": "Per-app реестр рендереров узлов во Vue и React (`createChatom({ plugins })`, `registerNodeRenderer`, `ChatomProvider`) с ошибкой на\nдубликат slug и fallback для неизвестных/будущих узлов; React впервые рендерит документ сообщения (`ChatomContent`); каждый плагинный npm-пакет\nэкспортирует фабрику; `chatom.image`/`ImageRenderer` переезжают в новый JS-пакет `@axiomasoft/chatom-attachments`."
+    },
+    {
+      "id": "S2",
+      "title": "Why",
+      "text": "R2 §3 JS-правила (`registerNodeRenderer`, дубликат → ошибка); `PLAN2.D27` (JS колоцирован), `PLAN2.D30` (React для core); E10;\nD-P08-12/13. Implementation/high, review light."
+    },
+    {
+      "id": "S3",
+      "title": "Scope Included",
+      "text": "- `packages/core/js/core/plugins.ts` (`ChatomPlugin`, `ChatomNodeDefinition`), `packages/core/js/vue/plugins.ts` (`createChatom`, `registerNodeRenderer`, `RendererRegistry`, `ChatomRegistryError`),\n  экспорты в `packages/core/js/vue/index.ts`; `provideExtensions` остаётся внутренним механизмом поддерева (`registerNodeRenderer` — публичная форма).\n- `packages/core/js/react/{plugins.tsx,content/ChatomContent.tsx,content/nodes.tsx}` — порт Vue-рендера документа (paragraph, text+marks, mention, link, emoji, extension, unknown);\n  `MessageItem` использует `ChatomContent`, если у сообщения есть `content`, иначе текущий `MessageBody`.\n- Новый пакет `packages/attachments/js` (`@axiomasoft/chatom-attachments`, exports `./vue`, `./react`, `./package.json`; peer `@axiomasoft/chatom` `workspace:^`, vue/react optional peers):\n  `ImageRenderer` (Vue перенос из core + React), фабрика `attachments()`; `packages/attachments/package.json`, `.gitattributes` export-ignore JS (как у poll).\n- Core `DEFAULT_EXTENSIONS` = только `chatom.link-card`.\n- Фабрики: `voiceMessage()` (`./vue`, новый `./react`), `poll()` (`./vue`, новый `./react` — render-only голосование через существующий action API клиента), `forum()` (`./vue`; React — нет, `PLAN2.D30`).\n- Vitest: `packages/core/js/vue/__tests__/plugins.test.ts`, `packages/core/js/react/__tests__/{plugins,ChatomContent}.test.tsx`, тест фабрики в каждом плагинном пакете.\n- Docs: `docs/advanced/plugins.md` §Frontend, README пакетов (`createChatom` пример)."
+    },
+    {
+      "id": "S4",
+      "title": "Scope Excluded",
+      "text": "генерация TS-типов payload из JSON Schema (P10.4); recovery/unknown-event клиента (P10.5); forum React; widget (использует Vue-путь без изменений)."
+    },
+    {
+      "id": "S5",
+      "title": "Inputs",
+      "text": "`@plan/knowledge/research-P08-design.json` (§3.5, §4.6, §5 D-P08-12/13) · `@plan/knowledge/research-P08-design-rag.json` (E10, E14) · `artifacts/P08-design/examples.md` (§Ex-8) ·\n`artifacts/P08-design/facts/js-registries.txt` · `@plan/phases/P08/P08.5.json` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/artifacts/research-rag/pplx-14-js-subpath-exports.md`"
+    },
+    {
+      "id": "S6",
+      "title": "Files",
+      "text": "`packages/core/js/{core,vue,react}/**`; `packages/core/package.json`; `packages/attachments/{js/**,package.json,.gitattributes,tsconfig*.json,vite.config.ts,vitest.config.ts}`;\n`packages/{poll,voice-message,forum}/js/**` и их `package.json`; `pnpm-lock.yaml`; `docs/advanced/plugins.md`; `packages/*/README.md` (JS-разделы)."
+    },
+    {
+      "id": "S7",
+      "title": "Required Reads",
+      "text": "1) `@plan/knowledge/research-P08-design.json` §4.6; 2) `artifacts/P08-design/examples.md` §Ex-8; 3) `packages/core/js/vue/content/registry.ts`; 4) `packages/core/js/vue/content/nodes.ts`;\n5) `packages/core/js/vue/content/ChatomContent.vue`; 6) `packages/core/js/react/components/MessageBody.tsx`; 7) `packages/poll/package.json`; 8) `packages/voice-message/js/vue/index.ts`"
+    },
+    {
+      "id": "S8",
+      "title": "Implementation Rules",
+      "text": "- Registry per app (не module-level mutable singleton); дубликат без `replace: true` → `ChatomRegistryError` с текстом `Renderer already registered for \"<slug>\"`.\n- `ResolvedExtension.status === 'unknown'` → fallback даже при зарегистрированном renderer; fallback показывает `fallbackText` и `data-node-type`.\n- React рендер экранирует текст (без `dangerouslySetInnerHTML`); ссылки — те же правила протоколов, что Vue (`javascript:` не рендерится как ссылка).\n- Пакеты ESM-only, `exports` с `types` первым, vue/react — optional peers (R2 §3); `pnpm -r lint:package` зелёный.\n- Версия узла в фабрике = `NodeDefinition::version` PHP-стороны (сверка в P08.7 testkit)."
+    },
+    {
+      "id": "S9",
+      "title": "Code Guidance",
+      "text": "runbook §4.6; сигнатуры и worked examples §Ex-8."
+    },
+    {
+      "id": "S10",
+      "title": "Validation",
+      "text": "- `pnpm --filter @axiomasoft/chatom test` → passed, включая `plugins.test.ts` (дубликат → ошибка с текстом; `replace` → второй; unknown slug → fallback; `status:'unknown'` → fallback) и React `ChatomContent.test.tsx` (все базовые узлы + extension + unknown; `javascript:` ссылка не активна).\n- `pnpm --filter @axiomasoft/chatom-attachments test`, `pnpm --filter @axiomasoft/chatom-poll test`, `pnpm --filter @axiomasoft/chatom-voice-message test`, `pnpm --filter @axiomasoft/chatom-forum test` → passed.\n- `bash scripts/check-clients.sh` → exit 0; `pnpm -r lint:package` → exit 0 (publint/attw).\n- `grep -rn \"chatom.image\\|ImageRenderer\" packages/core/js` → пусто."
+    },
+    {
+      "id": "S11",
+      "title": "Deliverables",
+      "text": "Vue/React plugin registry, React `ChatomContent`, `@axiomasoft/chatom-attachments`, фабрики плагинов, тесты, docs."
+    }
+  ]
+}

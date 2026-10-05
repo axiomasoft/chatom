@@ -1,0 +1,238 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P08.7",
+  "title": "Testkit (PHP+JS)",
+  "status": "done",
+  "summary": "`axiomasoft/chatom-testkit` даёт авторам плагинов абстрактные контрактные наборы (PHPUnit-совместимые, запускаются из Pest),\nпокрывающие 10 проверок аудита (compile, round-trip, invalid, upgrades, child table / id strategy, idempotent handler, unauthorized без\nэффектов, projection без утечек, `config:cache`, граница namespace); все first-party плагины проходят их; JS-harness `@axiomasoft/chatom-testkit`\nрендерит узлы плагина во Vue/React.",
+  "why": "Аудит G-04/G-06/G-07 (`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` §Contract test kit); E9 (Pest 5.3.0 / PHPUnit 13,\nабстрактные test case). Implementation/high, review light.",
+  "scope": {
+    "include": [
+      "- `packages/testkit/src/Contracts/{PluginContractTestCase,NodeContractTestCase,StageContractTestCase,HandlerContractTestCase,OperationContractTestCase,ProjectionContractTestCase}.php` по §Ex-9 (таблица 10 проверок → методы).",
+      "- Применение: `packages/<p>/tests/Contract/<P>PluginContractTest.php` для attachments, voice-message, poll, forum, webhooks, broadcasting, presence, search;\n  `NodeContractTest` для `chatom.image`, `chatom.voice-message`, `chatom.poll`, core `chatom.link-card` (`packages/core/tests/Contract/LinkCardNodeContractTest.php`);\n  `HandlerContractTest` для `PollHandler`; `OperationContractTest` для `forum.create-topic`; `ProjectionContractTest` для poll viewer projection.",
+      "- Негативный контроль: `tests/Fixtures/Plugins/LeakyPlugin` (стадия вне namespace) и `BrokenCodecNode` (round-trip теряет поле) → `tests/Feature/Testkit/ContractSensitivityTest.php` доказывает падение соответствующих методов.",
+      "- JS: `packages/testkit/js` + `packages/testkit/package.json` (`@axiomasoft/chatom-testkit`, private:false, exports `.`), `renderNode(plugin, node, { framework })`, `nodeFixtures(slug)`;\n  проверка «версия узла фабрики = PHP-версии» — `nodeVersionMatches(plugin, manifestJson)` против `resources/contracts/nodes.json` пакета\n  (генерируется `scripts/generate-node-manifest.php` из графа; добавить в `composer check`).",
+      "- Docs: `docs/advanced/plugins.md` §Testing your plugin."
+    ],
+    "exclude": [
+      "acme-badge тесты (P08.8); agent-сценарий (P08.9); mutation-пороги (P12)."
+    ]
+  },
+  "reads": [
+    {
+      "path": "@plan/knowledge/research-P08-design.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/testkit/src/PackageTestCase.php",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/testkit/src/SchemaFixtures.php",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/testkit/composer.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/phases/P08/P08.5.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/research-P08-design-rag.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    }
+  ],
+  "task_files": [
+    {
+      "path": "packages/testkit/{src/Contracts/**,js/**,package.json,tsconfig*.json,vitest.config.ts,composer.json}",
+      "change": "any"
+    },
+    {
+      "path": "packages/*/tests/Contract/**",
+      "change": "any"
+    },
+    {
+      "path": "packages/*/resources/contracts/nodes.json",
+      "change": "any"
+    },
+    {
+      "path": "scripts/generate-node-manifest.php",
+      "change": "any"
+    },
+    {
+      "path": "composer.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Fixtures/Plugins/**",
+      "change": "any"
+    },
+    {
+      "path": "tests/Feature/Testkit/**",
+      "change": "any"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "change": "any"
+    },
+    {
+      "path": "docs/advanced/plugins.md",
+      "change": "any"
+    }
+  ],
+  "rules": [
+    "- Абстрактные классы с суффиксом `ContractTestCase` (не `*Test`) — раннер не исполняет базу (E9).",
+    "- Testkit не требует установленных companions: наборы получают всё через абстрактные фабрики.",
+    "- Каждый из 10 пунктов — минимум один метод и один негативный контроль в `ContractSensitivityTest`.",
+    "- `nodes.json` — генерируемый артефакт (`--check` в `composer check`), не правится руками."
+  ],
+  "guidance": "runbook §4.7; таблица соответствия §Ex-9.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "- `PHP84 composer test:packages` → passed, у каждого из 8 плагинов есть и проходит `tests/Contract/*PluginContractTest.php`.",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "- `PHP84 php vendor/bin/pest tests/Feature/Testkit/ContractSensitivityTest.php` → passed (LeakyPlugin → `test_namespace_boundary` fail; BrokenCodecNode → `test_round_trip` fail — проверяется через `Process` запуск суб-сьюта, ожидаемый exit 1).",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "- `PHP84 php scripts/generate-node-manifest.php --check` → exit 0; `PHP84 composer check` → exit 0.",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "- `pnpm --filter @axiomasoft/chatom-testkit test` → passed; `bash scripts/check-clients.sh` → exit 0.",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "контрактные наборы testkit (PHP+JS), контракты всех first-party плагинов, `nodes.json` манифесты, docs."
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "self"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-10-03T10:36:02Z",
+    "finished_at": "2026-10-03T11:21:22Z",
+    "executor": {
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "effort": "high"
+    },
+    "notes": "P08.7 GREEN. Validation: artifacts/P08.7-execution/completion.md. Heavy review deferred by owner.\nwrite-site: pre_mutation: allow · pre_final: allow",
+    "deviations": [],
+    "pending": [],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-03T11:21:22Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-03T11:21:22Z"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-03T11:21:22Z"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-03T11:21:22Z"
+      }
+    ],
+    "evidence": []
+  },
+  "updated_at": "2026-10-03T11:21:22Z",
+  "sections": [
+    {
+      "id": "S1",
+      "title": "Intent",
+      "text": "`axiomasoft/chatom-testkit` даёт авторам плагинов абстрактные контрактные наборы (PHPUnit-совместимые, запускаются из Pest),\nпокрывающие 10 проверок аудита (compile, round-trip, invalid, upgrades, child table / id strategy, idempotent handler, unauthorized без\nэффектов, projection без утечек, `config:cache`, граница namespace); все first-party плагины проходят их; JS-harness `@axiomasoft/chatom-testkit`\nрендерит узлы плагина во Vue/React."
+    },
+    {
+      "id": "S2",
+      "title": "Why",
+      "text": "Аудит G-04/G-06/G-07 (`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` §Contract test kit); E9 (Pest 5.3.0 / PHPUnit 13,\nабстрактные test case). Implementation/high, review light."
+    },
+    {
+      "id": "S3",
+      "title": "Scope Included",
+      "text": "- `packages/testkit/src/Contracts/{PluginContractTestCase,NodeContractTestCase,StageContractTestCase,HandlerContractTestCase,OperationContractTestCase,ProjectionContractTestCase}.php` по §Ex-9 (таблица 10 проверок → методы).\n- Применение: `packages/<p>/tests/Contract/<P>PluginContractTest.php` для attachments, voice-message, poll, forum, webhooks, broadcasting, presence, search;\n  `NodeContractTest` для `chatom.image`, `chatom.voice-message`, `chatom.poll`, core `chatom.link-card` (`packages/core/tests/Contract/LinkCardNodeContractTest.php`);\n  `HandlerContractTest` для `PollHandler`; `OperationContractTest` для `forum.create-topic`; `ProjectionContractTest` для poll viewer projection.\n- Негативный контроль: `tests/Fixtures/Plugins/LeakyPlugin` (стадия вне namespace) и `BrokenCodecNode` (round-trip теряет поле) → `tests/Feature/Testkit/ContractSensitivityTest.php` доказывает падение соответствующих методов.\n- JS: `packages/testkit/js` + `packages/testkit/package.json` (`@axiomasoft/chatom-testkit`, private:false, exports `.`), `renderNode(plugin, node, { framework })`, `nodeFixtures(slug)`;\n  проверка «версия узла фабрики = PHP-версии» — `nodeVersionMatches(plugin, manifestJson)` против `resources/contracts/nodes.json` пакета\n  (генерируется `scripts/generate-node-manifest.php` из графа; добавить в `composer check`).\n- Docs: `docs/advanced/plugins.md` §Testing your plugin."
+    },
+    {
+      "id": "S4",
+      "title": "Scope Excluded",
+      "text": "acme-badge тесты (P08.8); agent-сценарий (P08.9); mutation-пороги (P12)."
+    },
+    {
+      "id": "S5",
+      "title": "Inputs",
+      "text": "`@plan/knowledge/research-P08-design.json` (§4.7) · `@plan/knowledge/research-P08-design-rag.json` (E9) · `artifacts/P08-design/examples.md` (§Ex-9, §Ex-12) · `@plan/phases/P08/P08.5.json` ·\n`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `artifacts/P08-design-rag/pplx-09-pest5-contract-suites.md`"
+    },
+    {
+      "id": "S6",
+      "title": "Files",
+      "text": "`packages/testkit/{src/Contracts/**,js/**,package.json,tsconfig*.json,vitest.config.ts,composer.json}`; `packages/*/tests/Contract/**`; `packages/*/resources/contracts/nodes.json`;\n`scripts/generate-node-manifest.php`; `composer.json` (script `check` + `generate:node-manifest`); `tests/Fixtures/Plugins/**`; `tests/Feature/Testkit/**`; `pnpm-lock.yaml`; `docs/advanced/plugins.md`."
+    },
+    {
+      "id": "S7",
+      "title": "Required Reads",
+      "text": "1) `@plan/knowledge/research-P08-design.json` §4.7; 2) `artifacts/P08-design/examples.md` §Ex-9, §Ex-12; 3) `packages/testkit/src/PackageTestCase.php`; 4) `packages/testkit/src/SchemaFixtures.php`;\n5) `packages/testkit/composer.json`; 6) `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` (§Contract test kit); 7) `@plan/phases/P08/P08.5.json`"
+    },
+    {
+      "id": "S8",
+      "title": "Implementation Rules",
+      "text": "- Абстрактные классы с суффиксом `ContractTestCase` (не `*Test`) — раннер не исполняет базу (E9).\n- Testkit не требует установленных companions: наборы получают всё через абстрактные фабрики.\n- Каждый из 10 пунктов — минимум один метод и один негативный контроль в `ContractSensitivityTest`.\n- `nodes.json` — генерируемый артефакт (`--check` в `composer check`), не правится руками."
+    },
+    {
+      "id": "S9",
+      "title": "Code Guidance",
+      "text": "runbook §4.7; таблица соответствия §Ex-9."
+    },
+    {
+      "id": "S10",
+      "title": "Validation",
+      "text": "- `PHP84 composer test:packages` → passed, у каждого из 8 плагинов есть и проходит `tests/Contract/*PluginContractTest.php`.\n- `PHP84 php vendor/bin/pest tests/Feature/Testkit/ContractSensitivityTest.php` → passed (LeakyPlugin → `test_namespace_boundary` fail; BrokenCodecNode → `test_round_trip` fail — проверяется через `Process` запуск суб-сьюта, ожидаемый exit 1).\n- `PHP84 php scripts/generate-node-manifest.php --check` → exit 0; `PHP84 composer check` → exit 0.\n- `pnpm --filter @axiomasoft/chatom-testkit test` → passed; `bash scripts/check-clients.sh` → exit 0."
+    },
+    {
+      "id": "S11",
+      "title": "Deliverables",
+      "text": "контрактные наборы testkit (PHP+JS), контракты всех first-party плагинов, `nodes.json` манифесты, docs."
+    }
+  ]
+}

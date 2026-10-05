@@ -1,0 +1,102 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D19",
+  "title": "P10 design: CloudEvents envelope, Standard Webhooks, problem+json, schema ownership, TS generation, review shape",
+  "date": "2026-10-04",
+  "status": "accepted",
+  "context": "\n\n# D19 — P10 design: CloudEvents envelope, Standard Webhooks, problem+json, schema ownership, TS generation, review shape\n\n**Actor:** claude-opus-5-5/high, `task:plan-design 2026.09.27-№1-CHATOM-RC1 P10`, 2026-10-04; author choice under\n`PLAN2.D26`/`PLAN2.D27`/`PLAN2.D31` and the owner mandate «самые правильные кодовые решения».\n**Evidence:** code at HEAD `cdf2967f` (paths below); external facts `artifacts/P10-design-rag/pplx-01-wire-standards.md`.\n\n",
+  "decision": "### 1 Envelope v1 = CloudEvents 1.0 structured JSON.\n\nAttributes: `specversion:\"1.0\"`, `id` (existing event id, stable\nacross retries and redrive), `source:\"chatom://<app-id>/spaces/<space>\"`, `type:\"chatom.<wire-key>\"` (v1) or\n`\"chatom.<wire-key>.v<N>\"` (N ≥ 2, from `EventFamily::$schemaVersion`), `time` (RFC 3339 UTC, millisecond precision),\n`datacontenttype:\"application/json\"`, `dataschema`, `subject:\"channels/<id>\"` when channel-scoped, extensions\n`chatomspace`, `chatomactor:\"<type>:<id>\"` (absent for system), `chatomorigin:\"human\"|\"agent\"|\"system\"`,\n`chatomrevision`, `chatomposition`. All names ≤ 14 chars, `a-z0-9`. The D22 keys are removed, no alias (`PLAN2.D16`).\n`chatomorigin` is computed by the server from `ActorDirectory::kindOf()` of the acting actor; callers cannot pass it.\n`<app-id>` comes from a new typed config key `chatom.wire.app_id` (default: slug of `app.name`, pattern `^[a-z0-9][a-z0-9-]*$`).\n\n### 2 Schema identifiers are URNs, no hosting.\n\n`dataschema` = `urn:chatom:event:<type>:1` (major only; additive change keeps the\nURI because published schemas stay open). Every JSON Schema `$id` becomes `urn:chatom:schema:<package>:<path-without-.json>`\n(e.g. `urn:chatom:schema:core:events/message.created`); problem `type` = `urn:chatom:problem:<code>`. URNs are absolute\nURIs as CloudEvents requires and need no domain. Owner override point: moving to an `https://` domain is free until the\nrc publish (`PLAN2.D16`) and breaking after it.\n\n### 3 Schema ownership and openness.\n\nThe package that registers an event family (or route, or node) owns its schema\nunder its own `resources/contracts/`; core keeps only core families. Plugin event types must be `chatom.<plugin-slug>.*`\n(compiler check); core reserves its existing family prefixes. Published schemas never set `additionalProperties:false`\n(`PLAN2.R-08`); producer tests validate strictly through a test-only closed-world check. Every actor reference in\n`data` and REST resources is `ActorRef {type, id}` from one shared schema `urn:chatom:schema:core:json-schema/actor-ref`.\n\n### 4 Webhooks = Standard Webhooks v1, body = envelope.\n\nHeaders `webhook-id` (= envelope `id`), `webhook-timestamp`\n(attempt time), `webhook-signature: v1,<b64>[ v1,<b64-previous>]`; informational unsigned `chatom-delivery-id`,\n`chatom-endpoint-revision`, `chatom-key-version`; `Content-Type: application/cloudevents+json; charset=utf-8`.\nSigning key = base64-decoded remainder of a `whsec_` secret (24–64 bytes). `EndpointAudience::create` generates\n`whsec_`+base64(32 random bytes) when no secret is given and rejects any other format. The body is serialized once\nand the same bytes are signed and sent. No chatom PHP/TS verifier is published: receivers use the reference libraries\n(`standard-webhooks/standard-webhooks`, npm `standardwebhooks`), which are dev dependencies for conformance tests;\nthe unused internal `verify()`/`SignatureVerdict` are deleted.\n\n### 5 Errors = RFC 9457.\n\n`application/problem+json` body `{type, title, status, detail, code, instance?, errors?}` plus\ncode-specific extensions (`reason` for `message_rejected`). `title` = HTTP reason phrase of `status` (stable per type);\n`detail` = the already-safe exception message; 5xx `detail` is generic outside debug. `errors` = `[{pointer, detail}]`\nwith JSON Pointer into the request body (Laravel dot keys → `#/a/0/b`). Every exception on a `chatom.*` route renders\nas a problem (authentication, authorization, validation, model/route not found, method not allowed, throttling,\nunhandled → `internal_error`). Missing generic codes are added to `ErrorCode` (MINOR before rc: `not_found`,\n`method_not_allowed`). `ErrorCode` → `json-schema/error-code.json` enum is generated from the PHP enum.\n\n### 6 OpenAPI per package + aggregator.\n\nEach route-owning package (core, attachments, forum, presence, search) has\n`resources/contracts/openapi.json` with its paths and `$ref`s to its JSON Schemas; request bodies move into\n`json-schema/requests/*.json` so TS input types are generated too. `scripts/build-contracts.php` (with `--check`)\nmerges installed packages into `docs/reference/contracts/{openapi.json,asyncapi.json}`; AsyncAPI 3 is generated from\nthe compiled event families (Echo channels + webhook operation) and validated by `@asyncapi/parser`. Response\nconformance stays on opis (no new validator dependency); a coverage gate requires every operation to be exercised.\n\n### 7 TS from schemas.\n\n`json-schema-to-typescript` with a `urn:chatom:` resolver writes `packages/<p>/js/generated/*.ts`\n(deterministic, banner, sorted); `pnpm generate:wire --check` fails on drift. Hand-written wire types are deleted and\nre-exported from generated files; client-only types stay hand-written. No runtime schema validation in the client\n(bundle cost; tolerance to additive fields); contract fixtures prove shapes.\n\n### 8 Clients.\n\nTransport uses Echo `listenToAll` when available (Pusher protocol/Reverb) and otherwise the generated\nlist of known types; an unknown `type` becomes a typed `unknown` store event (counter + last envelope), never a\nthrow or silent drop. Recovery contract keeps `chatomposition` gap detection + snapshot replacement. ESLint 10 flat\nconfig (`typescript-eslint` `strictTypeChecked`, `eslint-plugin-vue`, `eslint-plugin-react-hooks`) for every JS\npackage with zero errors; `publint` + `attw` + `npm pack --dry-run` + `size-limit` budgets for every published\nJS package; client-surface snapshots per subpath. This satisfies the JS-lint part of P12.5 (reconciled at P12 design).\n\n### 9 Versioning.\n\n`docs/reference/wire-versioning.md` defines additive vs breaking for events, REST, webhooks and\nproblems. The `.v<N>` type rule is implemented now; a dual-publish flag is **not** built until a first v2 exists\n(no speculative switch in 1.0; recorded as a 1.x policy).\n\n### 10 Review shape.\n\nItems run with self-check + affected tests (Review `none`); one independent read-only\n`P10.7 Review P10` (fresh session, model ≠ executor) checks the whole wire against D19 before close. Rationale:\nthe wire is one cross-cutting contract (envelope ↔ webhooks ↔ problem ↔ generated TS), so a whole-phase reviewer\nsees seams that per-item reviews split; P09 used the same shape (D17).",
+  "rationale": "Standard semantics and reference verifiers for third parties (`PLAN2.D26`, R-07/R-08), one schema source for PHP and\nTS (target architecture §10), typed actors on the wire before 1.0 makes them irreversible (`PLAN2.D31`), and no\nspeculative compatibility machinery before a breaking change exists.",
+  "consequences": [
+    "- Breaking wire change for every consumer of realtime, webhooks and REST errors; acceptable pre-rc (`PLAN2.D16`);\n  `UPGRADING.md` gets a P10 section; golden fixtures are updated by a reviewed diff.",
+    "- `@plan/plan.json` §2 «Review full» for P10.1–P10.3 is replaced by `P10.7` (this decision); Routing rows change accordingly.",
+    "- P11 load tests use the final envelope; P12.5 drops its JS-lint scope; P13 reference docs consume the aggregated contracts."
+  ],
+  "applies_to": [
+    "P10.1",
+    "P10.2",
+    "P10.3",
+    "P10.4",
+    "P10.5",
+    "P10.6",
+    "P10.7"
+  ],
+  "supersedes": [],
+  "actor": {
+    "provider": "claude-code",
+    "model": "claude-opus-5-5",
+    "effort": "high"
+  },
+  "sections": [
+    {
+      "id": "S1",
+      "title": "Facts that shaped the choices",
+      "text": "- `Chatom\\Events\\EventEnvelope::wrap()` emits the D22 shape `{event, event_id, version, occurred_at, space, actor_id,\n  origin, resource_revision?, channel_position?, data}`; `origin` defaults to `'human'` at every call site\n  (`broadcasting/.../PublishMessageCreated.php`, `RealtimePublisher.php:181,192`, `core/.../TypingService.php:108`,\n  `webhooks/.../DeliverWebhook.php:168`) — the `PLAN2.D31` drift. `ActorKind {Human, Agent}` and\n  `ActorDirectory::kindOf(ActorRef)` already exist.\n- 22 event schemas live only in `packages/core/resources/contracts/events/`; every one is `additionalProperties:false`\n  and carries `sender_id`/`actor_id` strings, not `ActorRef`. `EventFamilyRegistry::withDefaults()` registers every\n  family from core; `PluginRegistrar::eventFamily()` exists but no plugin calls it.\n- `openapi.json` (3.1.1, 22 paths) is in core but includes routes owned by `search`, `attachments`, `presence`;\n  `forum` has `routes/api.php` and no OpenAPI. REST `MessageResource` exposes `sender_id` only.\n- Errors render as `{error, message, reason?, errors?}` with `application/json` (`ChatomServiceProvider::renderChatomException`,\n  `Http\\Internal\\Contract\\HttpError`); only `ChatomException` is intercepted on `chatom.*` routes.\n- Webhooks sign a chatom-specific canonical string (`WebhookSignature::canonical`, `v1=<hex>`) with `X-Chatom-*`\n  headers; `WebhookSignature::verify()`/`SignatureVerdict` have no production caller (tests only). P09.2 delivered\n  `WebhookSecretStore::previous()`. Secrets are host-provided arbitrary strings.\n- TS wire types are hand-written (`packages/core/js/core/types.ts` 583 lines, `forum/js/core/types.ts` 416 lines).\n  The Echo transport listens to a fixed `CHANNEL_EVENTS` list, so an unknown event type can never reach the client;\n  `realtime.ts` drops unknown shapes. Gap detection by channel position already exists (`store.ts:455`).\n  `publint`/`attw` exist only as `lint:package`; no ESLint/Biome, no size budget. `opis/json-schema` 2.3.0 (2020-12)\n  is already the PHP schema validator (`Chatom\\Testkit\\ContractSchema`)."
+    },
+    {
+      "id": "S2",
+      "title": "Solution",
+      "text": ""
+    },
+    {
+      "id": "S3",
+      "title": "1 Envelope v1 = CloudEvents 1.0 structured JSON.",
+      "text": "Attributes: `specversion:\"1.0\"`, `id` (existing event id, stable\nacross retries and redrive), `source:\"chatom://<app-id>/spaces/<space>\"`, `type:\"chatom.<wire-key>\"` (v1) or\n`\"chatom.<wire-key>.v<N>\"` (N ≥ 2, from `EventFamily::$schemaVersion`), `time` (RFC 3339 UTC, millisecond precision),\n`datacontenttype:\"application/json\"`, `dataschema`, `subject:\"channels/<id>\"` when channel-scoped, extensions\n`chatomspace`, `chatomactor:\"<type>:<id>\"` (absent for system), `chatomorigin:\"human\"|\"agent\"|\"system\"`,\n`chatomrevision`, `chatomposition`. All names ≤ 14 chars, `a-z0-9`. The D22 keys are removed, no alias (`PLAN2.D16`).\n`chatomorigin` is computed by the server from `ActorDirectory::kindOf()` of the acting actor; callers cannot pass it.\n`<app-id>` comes from a new typed config key `chatom.wire.app_id` (default: slug of `app.name`, pattern `^[a-z0-9][a-z0-9-]*$`)."
+    },
+    {
+      "id": "S4",
+      "title": "2 Schema identifiers are URNs, no hosting.",
+      "text": "`dataschema` = `urn:chatom:event:<type>:1` (major only; additive change keeps the\nURI because published schemas stay open). Every JSON Schema `$id` becomes `urn:chatom:schema:<package>:<path-without-.json>`\n(e.g. `urn:chatom:schema:core:events/message.created`); problem `type` = `urn:chatom:problem:<code>`. URNs are absolute\nURIs as CloudEvents requires and need no domain. Owner override point: moving to an `https://` domain is free until the\nrc publish (`PLAN2.D16`) and breaking after it."
+    },
+    {
+      "id": "S5",
+      "title": "3 Schema ownership and openness.",
+      "text": "The package that registers an event family (or route, or node) owns its schema\nunder its own `resources/contracts/`; core keeps only core families. Plugin event types must be `chatom.<plugin-slug>.*`\n(compiler check); core reserves its existing family prefixes. Published schemas never set `additionalProperties:false`\n(`PLAN2.R-08`); producer tests validate strictly through a test-only closed-world check. Every actor reference in\n`data` and REST resources is `ActorRef {type, id}` from one shared schema `urn:chatom:schema:core:json-schema/actor-ref`."
+    },
+    {
+      "id": "S6",
+      "title": "4 Webhooks = Standard Webhooks v1, body = envelope.",
+      "text": "Headers `webhook-id` (= envelope `id`), `webhook-timestamp`\n(attempt time), `webhook-signature: v1,<b64>[ v1,<b64-previous>]`; informational unsigned `chatom-delivery-id`,\n`chatom-endpoint-revision`, `chatom-key-version`; `Content-Type: application/cloudevents+json; charset=utf-8`.\nSigning key = base64-decoded remainder of a `whsec_` secret (24–64 bytes). `EndpointAudience::create` generates\n`whsec_`+base64(32 random bytes) when no secret is given and rejects any other format. The body is serialized once\nand the same bytes are signed and sent. No chatom PHP/TS verifier is published: receivers use the reference libraries\n(`standard-webhooks/standard-webhooks`, npm `standardwebhooks`), which are dev dependencies for conformance tests;\nthe unused internal `verify()`/`SignatureVerdict` are deleted."
+    },
+    {
+      "id": "S7",
+      "title": "5 Errors = RFC 9457.",
+      "text": "`application/problem+json` body `{type, title, status, detail, code, instance?, errors?}` plus\ncode-specific extensions (`reason` for `message_rejected`). `title` = HTTP reason phrase of `status` (stable per type);\n`detail` = the already-safe exception message; 5xx `detail` is generic outside debug. `errors` = `[{pointer, detail}]`\nwith JSON Pointer into the request body (Laravel dot keys → `#/a/0/b`). Every exception on a `chatom.*` route renders\nas a problem (authentication, authorization, validation, model/route not found, method not allowed, throttling,\nunhandled → `internal_error`). Missing generic codes are added to `ErrorCode` (MINOR before rc: `not_found`,\n`method_not_allowed`). `ErrorCode` → `json-schema/error-code.json` enum is generated from the PHP enum."
+    },
+    {
+      "id": "S8",
+      "title": "6 OpenAPI per package + aggregator.",
+      "text": "Each route-owning package (core, attachments, forum, presence, search) has\n`resources/contracts/openapi.json` with its paths and `$ref`s to its JSON Schemas; request bodies move into\n`json-schema/requests/*.json` so TS input types are generated too. `scripts/build-contracts.php` (with `--check`)\nmerges installed packages into `docs/reference/contracts/{openapi.json,asyncapi.json}`; AsyncAPI 3 is generated from\nthe compiled event families (Echo channels + webhook operation) and validated by `@asyncapi/parser`. Response\nconformance stays on opis (no new validator dependency); a coverage gate requires every operation to be exercised."
+    },
+    {
+      "id": "S9",
+      "title": "7 TS from schemas.",
+      "text": "`json-schema-to-typescript` with a `urn:chatom:` resolver writes `packages/<p>/js/generated/*.ts`\n(deterministic, banner, sorted); `pnpm generate:wire --check` fails on drift. Hand-written wire types are deleted and\nre-exported from generated files; client-only types stay hand-written. No runtime schema validation in the client\n(bundle cost; tolerance to additive fields); contract fixtures prove shapes."
+    },
+    {
+      "id": "S10",
+      "title": "8 Clients.",
+      "text": "Transport uses Echo `listenToAll` when available (Pusher protocol/Reverb) and otherwise the generated\nlist of known types; an unknown `type` becomes a typed `unknown` store event (counter + last envelope), never a\nthrow or silent drop. Recovery contract keeps `chatomposition` gap detection + snapshot replacement. ESLint 10 flat\nconfig (`typescript-eslint` `strictTypeChecked`, `eslint-plugin-vue`, `eslint-plugin-react-hooks`) for every JS\npackage with zero errors; `publint` + `attw` + `npm pack --dry-run` + `size-limit` budgets for every published\nJS package; client-surface snapshots per subpath. This satisfies the JS-lint part of P12.5 (reconciled at P12 design)."
+    },
+    {
+      "id": "S11",
+      "title": "9 Versioning.",
+      "text": "`docs/reference/wire-versioning.md` defines additive vs breaking for events, REST, webhooks and\nproblems. The `.v<N>` type rule is implemented now; a dual-publish flag is **not** built until a first v2 exists\n(no speculative switch in 1.0; recorded as a 1.x policy)."
+    },
+    {
+      "id": "S12",
+      "title": "10 Review shape.",
+      "text": "Items run with self-check + affected tests (Review `none`); one independent read-only\n`P10.7 Review P10` (fresh session, model ≠ executor) checks the whole wire against D19 before close. Rationale:\nthe wire is one cross-cutting contract (envelope ↔ webhooks ↔ problem ↔ generated TS), so a whole-phase reviewer\nsees seams that per-item reviews split; P09 used the same shape (D17)."
+    },
+    {
+      "id": "S13",
+      "title": "Why",
+      "text": "Standard semantics and reference verifiers for third parties (`PLAN2.D26`, R-07/R-08), one schema source for PHP and\nTS (target architecture §10), typed actors on the wire before 1.0 makes them irreversible (`PLAN2.D31`), and no\nspeculative compatibility machinery before a breaking change exists."
+    },
+    {
+      "id": "S14",
+      "title": "Consequences",
+      "text": "- Breaking wire change for every consumer of realtime, webhooks and REST errors; acceptable pre-rc (`PLAN2.D16`);\n  `UPGRADING.md` gets a P10 section; golden fixtures are updated by a reviewed diff.\n- `@plan/plan.json` §2 «Review full» for P10.1–P10.3 is replaced by `P10.7` (this decision); Routing rows change accordingly.\n- P11 load tests use the final envelope; P12.5 drops its JS-lint scope; P13 reference docs consume the aggregated contracts."
+    }
+  ]
+}

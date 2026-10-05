@@ -1,0 +1,102 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:phase:v1",
+  "id": "P11",
+  "title": "Performance envelope",
+  "design": "skeleton",
+  "goal": "> SKELETON — not detailed; разворачивается `design-phase: task:plan-design 2026.09.27-№1-CHATOM-RC1 P11`\n\nЦель — не «оптимизировать», а **измерить и опубликовать** воспроизводимую границу нагрузки,\nнайти реальные hotspots по профилям и поставить CI-регресс-гейт. Оптимизации — только по\nдоказательству (EXPLAIN/профиль), кроме уже принятых в PLAN2.P07 решений (bigint, дубль индекса).\n\n> **Контракт фазы.** Потребляет: PLAN2.P07 (baseline схемы), P10 (финальный wire), PLAN2.D19, research\n> PLAN2.R-06, существующие `tests/Performance`, `tests/Support/Performance`, `docs/reference/\n> scale-contract.md`. Производит: воспроизводимое окружение (docker compose: PG 17 + Redis +\n> app + workers), генератор датасетов, workload-профили, SLO-таблица, query-plan регресс-тесты,\n> отчёт с сырыми результатами, опубликованный envelope в README/docs, CI-гейт (сокращённые\n> профили на PR/nightly), исправления доказанных hotspots.\n> Границы: не меняет семантику ordering (gapless position сохраняется — PLAN2.R-06); SaaS-масштаб\n> (Scylla и т.п.) вне scope.\n\n> **Phase Assurance | v1.**\n> Impact: internal-integration\n> Integration Seams: database · queue · realtime · webhooks · multi-space\n> Live or Irreversible: no\n> Audit Intent: direct-close-eligible\n> Rationale: измерения обратимы; оптимизации проходят обычный review.",
+  "context": "> SKELETON — not detailed; разворачивается `design-phase: task:plan-design 2026.09.27-№1-CHATOM-RC1 P11`\n\nЦель — не «оптимизировать», а **измерить и опубликовать** воспроизводимую границу нагрузки,\nнайти реальные hotspots по профилям и поставить CI-регресс-гейт. Оптимизации — только по\nдоказательству (EXPLAIN/профиль), кроме уже принятых в PLAN2.P07 решений (bigint, дубль индекса).\n\n> **Контракт фазы.** Потребляет: PLAN2.P07 (baseline схемы), P10 (финальный wire), PLAN2.D19, research\n> PLAN2.R-06, существующие `tests/Performance`, `tests/Support/Performance`, `docs/reference/\n> scale-contract.md`. Производит: воспроизводимое окружение (docker compose: PG 17 + Redis +\n> app + workers), генератор датасетов, workload-профили, SLO-таблица, query-plan регресс-тесты,\n> отчёт с сырыми результатами, опубликованный envelope в README/docs, CI-гейт (сокращённые\n> профили на PR/nightly), исправления доказанных hotspots.\n> Границы: не меняет семантику ordering (gapless position сохраняется — PLAN2.R-06); SaaS-масштаб\n> (Scylla и т.п.) вне scope.\n\n> **Phase Assurance | v1.**\n> Impact: internal-integration\n> Integration Seams: database · queue · realtime · webhooks · multi-space\n> Live or Irreversible: no\n> Audit Intent: direct-close-eligible\n> Rationale: измерения обратимы; оптимизации проходят обычный review.",
+  "scope": {
+    "include": [
+      "1. **Окружение:** `bench/` в корне: `compose.yaml` (postgres:17 с `pg_stat_statements`,\n   `shared_preload_libraries`, фиксированные ресурсы cpus/mem), redis, php-fpm/octane app\n   (решить), N queue workers; `bench/Makefile` (`make bench-up/seed/run PROFILE=…`).\n   Каждый прогон пишет `bench/results/<date>-<sha>-<profile>.json`: commit, PHP/Laravel/PG\n   версии, CPU/RAM, driver, workers, cardinality, warm-up, duration, thresholds, raw.",
+      "2. **Датасеты:** детерминированный seeded генератор (много каналов; горячий канал; канал\n   с 5M сообщений; сообщение с 100k реакций; 500 webhook endpoints; 2+ spaces на одной БД).",
+      "3. **Профили** (из аудита + уточнение): send many-channels; hot-channel 100/500/1000\n   конкурентных отправителей (ожидаемый потолок — сериализация, измерить tx duration и lock\n   wait); history read (первая/глубокая страница, keyset); channel list; reaction storm;\n   extension action (poll vote storm); outbox relay lag; webhook fan-out + slow/failed endpoints;\n   presence heartbeat; mixed; multi-space noisy neighbour; large documents на границе лимитов.\n   Драйвер нагрузки: k6 для HTTP (R-A38 аудита) + PHP-harness для прямого API/очередей.",
+      "4. **Метрики/SLO:** p50/p95/p99, throughput, ошибки/ретраи/deadlocks, `pg_stat_statements`\n   top-N, `pg_locks` ожидания, WAL, buffer hits, queue lag. SLO-таблица фиксирует **цели** на\n   референс-железе (решение владельца по порогам — через D в дизайне фазы, дефолт: измерить\n   baseline → цель = baseline ±, без маркетинговых чисел).",
+      "5. **Query-plan регресс:** для каждого `QRY-*` (уже есть в `operationalIndexes()` — перенести в\n   schema components): EXPLAIN (FORMAT JSON) на датасете → assert использования ожидаемого\n   индекса и отсутствия Seq Scan на больших таблицах; PG обязательно, MySQL по PLAN2.D19.",
+      "6. **Hotspot-гипотезы из аудита** (проверить, не чинить вслепую): `next_message_position` lock,\n   denormalized counters (`member_count`, `reply_count`, `unread_count` fan-out),\n   `reaction_summary` JSON contention, N+1 child-state чтение узлов, JSON (де)сериализация\n   больших документов, per-request сборка definitions (должна уйти после PLAN2.P05 — подтвердить).\n   Каждая: вердикт (подтверждено/нет) + если да — отдельный fix-item с до/после.",
+      "7. **CI:** nightly — полный набор сокращённой длительности; PR — smoke 2–3 профиля на\n   маленьком датасете с порогом регресса (например, +20% p95 относительно сохранённого\n   baseline-артефакта) — точные пороги в дизайне.",
+      "8. **Публикация:** `docs/reference/performance.md` (envelope, методология, как воспроизвести),\n   README-раздел с ссылкой; `scale-contract.md` сверить/переписать.",
+      "- **Аудит G-02/G-03** (`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md`): S3-compatible storage (MinIO) в bench/integration окружении для upload/sweep вложений; EXPLAIN-тесты сверяются с таблицей «запрос → индекс-владелец» PLAN2.P07."
+    ],
+    "exclude": [
+      "Партиционирование (future), шардинг, замена БД."
+    ]
+  },
+  "depends_on": [
+    "P09",
+    "P10"
+  ],
+  "items": [
+    "P11.1",
+    "P11.2",
+    "P11.3",
+    "P11.4",
+    "P11.5"
+  ],
+  "batches": [
+    {
+      "id": "B11-A",
+      "items": [
+        "P11.1",
+        "P11.2",
+        "P11.3"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "BP11-4",
+      "items": [
+        "P11.4"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "BP11-5",
+      "items": [
+        "P11.5"
+      ],
+      "mode": "recommended"
+    }
+  ],
+  "sections": [
+    {
+      "id": "S1",
+      "title": "Phase Context",
+      "text": "> SKELETON — not detailed; разворачивается `design-phase: task:plan-design 2026.09.27-№1-CHATOM-RC1 P11`\n\nЦель — не «оптимизировать», а **измерить и опубликовать** воспроизводимую границу нагрузки,\nнайти реальные hotspots по профилям и поставить CI-регресс-гейт. Оптимизации — только по\nдоказательству (EXPLAIN/профиль), кроме уже принятых в PLAN2.P07 решений (bigint, дубль индекса).\n\n> **Контракт фазы.** Потребляет: PLAN2.P07 (baseline схемы), P10 (финальный wire), PLAN2.D19, research\n> PLAN2.R-06, существующие `tests/Performance`, `tests/Support/Performance`, `docs/reference/\n> scale-contract.md`. Производит: воспроизводимое окружение (docker compose: PG 17 + Redis +\n> app + workers), генератор датасетов, workload-профили, SLO-таблица, query-plan регресс-тесты,\n> отчёт с сырыми результатами, опубликованный envelope в README/docs, CI-гейт (сокращённые\n> профили на PR/nightly), исправления доказанных hotspots.\n> Границы: не меняет семантику ordering (gapless position сохраняется — PLAN2.R-06); SaaS-масштаб\n> (Scylla и т.п.) вне scope.\n\n> **Phase Assurance | v1.**\n> Impact: internal-integration\n> Integration Seams: database · queue · realtime · webhooks · multi-space\n> Live or Irreversible: no\n> Audit Intent: direct-close-eligible\n> Rationale: измерения обратимы; оптимизации проходят обычный review."
+    },
+    {
+      "id": "S2",
+      "title": "Scope Included",
+      "text": "1. **Окружение:** `bench/` в корне: `compose.yaml` (postgres:17 с `pg_stat_statements`,\n   `shared_preload_libraries`, фиксированные ресурсы cpus/mem), redis, php-fpm/octane app\n   (решить), N queue workers; `bench/Makefile` (`make bench-up/seed/run PROFILE=…`).\n   Каждый прогон пишет `bench/results/<date>-<sha>-<profile>.json`: commit, PHP/Laravel/PG\n   версии, CPU/RAM, driver, workers, cardinality, warm-up, duration, thresholds, raw.\n2. **Датасеты:** детерминированный seeded генератор (много каналов; горячий канал; канал\n   с 5M сообщений; сообщение с 100k реакций; 500 webhook endpoints; 2+ spaces на одной БД).\n3. **Профили** (из аудита + уточнение): send many-channels; hot-channel 100/500/1000\n   конкурентных отправителей (ожидаемый потолок — сериализация, измерить tx duration и lock\n   wait); history read (первая/глубокая страница, keyset); channel list; reaction storm;\n   extension action (poll vote storm); outbox relay lag; webhook fan-out + slow/failed endpoints;\n   presence heartbeat; mixed; multi-space noisy neighbour; large documents на границе лимитов.\n   Драйвер нагрузки: k6 для HTTP (R-A38 аудита) + PHP-harness для прямого API/очередей.\n4. **Метрики/SLO:** p50/p95/p99, throughput, ошибки/ретраи/deadlocks, `pg_stat_statements`\n   top-N, `pg_locks` ожидания, WAL, buffer hits, queue lag. SLO-таблица фиксирует **цели** на\n   референс-железе (решение владельца по порогам — через D в дизайне фазы, дефолт: измерить\n   baseline → цель = baseline ±, без маркетинговых чисел).\n5. **Query-plan регресс:** для каждого `QRY-*` (уже есть в `operationalIndexes()` — перенести в\n   schema components): EXPLAIN (FORMAT JSON) на датасете → assert использования ожидаемого\n   индекса и отсутствия Seq Scan на больших таблицах; PG обязательно, MySQL по PLAN2.D19.\n6. **Hotspot-гипотезы из аудита** (проверить, не чинить вслепую): `next_message_position` lock,\n   denormalized counters (`member_count`, `reply_count`, `unread_count` fan-out),\n   `reaction_summary` JSON contention, N+1 child-state чтение узлов, JSON (де)сериализация\n   больших документов, per-request сборка definitions (должна уйти после PLAN2.P05 — подтвердить).\n   Каждая: вердикт (подтверждено/нет) + если да — отдельный fix-item с до/после.\n7. **CI:** nightly — полный набор сокращённой длительности; PR — smoke 2–3 профиля на\n   маленьком датасете с порогом регресса (например, +20% p95 относительно сохранённого\n   baseline-артефакта) — точные пороги в дизайне.\n8. **Публикация:** `docs/reference/performance.md` (envelope, методология, как воспроизвести),\n   README-раздел с ссылкой; `scale-contract.md` сверить/переписать.\n\n- **Аудит G-02/G-03** (`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md`): S3-compatible storage (MinIO) в bench/integration окружении для upload/sweep вложений; EXPLAIN-тесты сверяются с таблицей «запрос → индекс-владелец» PLAN2.P07."
+    },
+    {
+      "id": "S3",
+      "title": "Scope Excluded",
+      "text": "Партиционирование (future), шардинг, замена БД."
+    },
+    {
+      "id": "S4",
+      "title": "Dependencies",
+      "text": "PLAN2.P07 и P10 закрыты."
+    },
+    {
+      "id": "S5",
+      "title": "Planned Outcomes (top-layer detail; normative after phase design)",
+      "text": "- **P11.1** Окружение, датасеты, формат результатов.\n- **P11.2** Профили + сбор метрик; baseline прогон.\n- **P11.3** Query-plan регресс-тесты.\n- **P11.4** Проверка гипотез hotspots + доказанные исправления.\n- **P11.5** CI-гейт + публикация envelope."
+    },
+    {
+      "id": "S6",
+      "title": "Pitfalls",
+      "text": "- Бенчмарк на ноутбуке с шумом ≠ доказательство — фиксировать окружение, повторять N раз,\n  публиковать разброс.\n- Не удалять индекс «по интуиции» — только EXPLAIN + write benchmark.\n- Laravel Pulse/Telescope — не источник истины для бенчмарка."
+    },
+    {
+      "id": "S7",
+      "title": "Validation (phase-level)",
+      "text": "Воспроизводимость (два прогона одного профиля в пределах заявленного разброса); regression-\nгейт падает на внедрённом N+1 (негативный контроль); docs claim gate для чисел."
+    },
+    {
+      "id": "S8",
+      "title": "Deliverables",
+      "text": "`bench/**`, `tests/Performance/**` (plan-регресс), результаты-артефакты, docs performance."
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D15",
+  "title": "P09 design: egress profiles, secret store, upload authority, matrix, fuzz and CI choices",
+  "date": "2026-10-03",
+  "status": "accepted",
+  "context": "\n\n# D15 — P09 design: egress profiles, secret store, upload authority, matrix, fuzz and CI choices\n\n**Actor:** claude-opus-5-5/high, `task:plan-design 2026.09.27-№1-CHATOM-RC1 P09`, 2026-10-03.\n**Evidence:** code at HEAD `62987df5` (facts cited by path in each section).\n\n",
+  "decision": "### 1 Egress authority (P09.1).\n\nProfiles are defined only in config\n`chatom-webhooks.egress.profiles.<name> = {allowed_private_cidrs: list, allowed_hosts: list}`; the\nimplicit profile `public` (no private ranges) is the default and cannot be redefined. Endpoints store\n`egress_profile` (nullable string, `null` = `public`) through a **new schema step**\n(V1 steps stay immutable); the step drops `allow_private_network` and does not translate `true` rows\n(fail-closed: such endpoints become public-only; documented in `UPGRADING.md`). `DeliveryScope`\nno longer grants private egress; a non-public profile still requires `trusted_global` + finite allowlist.\nAssignment goes only through `EndpointAudience::assignEgressProfile(endpoint, ?profile, ActorRef by)`,\nwhich checks Laravel Gate ability `chatom.webhooks.manage-egress` (undefined ability ⇒ denied) and\nrecords `AuditAction::Endpoint` with outcome `egress_profile_changed` (old/new profile names, actor).\nOperator path: `php artisan chatom:webhooks:egress-profile {endpoint} {profile|--clear}` (shell authority,\naudit actor `system:cli`). `create()/update()` lose the `allowPrivateNetwork`/`allow_private_network`\ninputs (Internal API, no SemVer surface). No public endpoint-management API is introduced in P09.\n### 2 Always-deny set (P09.1).\n\nEvaluated before any profile allowance, for every resolved address,\nliteral and redirect hop: whole `169.254.0.0/16`, `fe80::/10`, `0.0.0.0/8`, `127.0.0.0/8`, `::1/128`,\n`::/128`, multicast/reserved, plus explicit metadata addresses outside link-local:\n`100.100.100.200/32` (Alibaba), `fd00:ec2::254/128` (AWS IMDS IPv6), `fd00:ec2::23/128`\n(EKS Pod Identity IPv6), `fd20:ce::254/128` (GCP IPv6), `192.0.0.192/32` (Oracle), `168.63.129.16/32` (Azure WireServer).\nHost deny: `metadata.google.internal`, `metadata.goog`, `metadata.tencentyun.com`, `instance-data`, `instance-data.ec2.internal`.\nBasis: owner-requested Perplexity check `artifacts/P09-design-rag/pplx-01-metadata-and-gitleaks.md` (provenance, not authority);\nthe executor puts the vendor doc URL next to each constant. A profile CIDR overlapping the set is a config compile error\n(`chatom:config` / boot), not a silent subtraction.\n### 3 Secret store (P09.2).\n\n`#[Spi(kind: IMPLEMENT)] Chatom\\Webhooks\\Contracts\\WebhookSecretStore` with\n`current(string $endpointId): Secret`, `previous(string $endpointId, DateTimeImmutable $at): ?Secret`,\n`rotate(string $endpointId, #[\\SensitiveParameter] Secret $next, DateTimeImmutable $graceUntil): int`\n(returns the new version). `Chatom\\Webhooks\\Data\\Secret` (final, readonly value + version): `reveal()`\nis the only accessor; `__toString`/`jsonSerialize`/`__debugInfo` return `[redacted]`; `__serialize`\nand `__unserialize` throw `LogicException`. Default binding: encrypted-column store over the existing\ncolumns (no schema change). Delivery signs with `current()`; `rotateSecret` delegates to the store and\nnow writes an audit record (outcome `secret_rotated`, version only). Dual-signature header format stays P10.2.\n### 4 Upload authority (P09.3).\n\nUpload requires `ChannelAction::SendMessage` through `Authorizer::authorize()`\n(muted members and guests without the grant are refused) in both `AttachmentService::upload()` and the\nHTTP controller; storage key segments are validated against `^[A-Za-z0-9_-]{1,128}$` before composing;\n`FlysystemStorageDriver::delete/temporaryUrl` refuse locators that do not resolve under `chatom/`.\nUnsigned URLs remain allowed on disks that cannot sign; a doctor health check reports it (no new setting).\n### 5 Probe guard (P09.3).\n\nThe probe validates the path itself (realpath, regular file, not a symlink, under\n`sys_get_temp_dir()` or `ini_get('upload_tmp_dir')`), re-sniffs `audio/*` with finfo, enforces the\nvoice size cap before spawning, passes the input as `file:<realpath>` with `-protocol_whitelist file`\nand `-nostdin`, and reports a bounded, path-free reason. It creates no temp files.\n### 6 Matrix (P09.4).\n\nOne table `tests/Integration/Security/authorization-matrix.php` → generated Pest\ndataset. Roles: `outsider`, `guest`, `member`, `muted`, `removed`, `moderator`, `owner`, `other_space`.\nEntries: `php` (ChatManager/Operations), `http` (registered routes), `realtime` (the documented callback\ncontract `Authorizer::memberOf/can` used by host `routes/channels.php`), `job` (worker re-execution after\nmembership loss: `ReauthorizeScopedWork`, `RunAgentHandler`). A coverage test fails when an operation in\nthe compiled catalog or an `api` route has no matrix row. Unauthenticated entries are intentional\nrows with a written reason (`channel.create`, `channel.open-direct`, `read.mark`).\n### 7 Fuzz (P09.5).\n\nNo new dependency: a seeded in-repo generator (`tests/Support/Fuzz/`) with\n`CHATOM_FUZZ_SEED` (default fixed) and `CHATOM_FUZZ_CASES` (default 300). `giorgiosironi/eris` is not adopted.\n### 8 CI (P09.5).\n\nNew `security` job: `composer audit --locked` (root) and per package after install,\n`pnpm audit --prod --audit-level high`, gitleaks CLI through the pinned container image\n(`ghcr.io/gitleaks/gitleaks:v8.24.2`, `git --redact`; `detect` is deprecated; the action license applies only to\n`gitleaks/gitleaks-action` — pplx-01) with `.gitleaks.toml` allowlisting\ntest canaries; Dependabot (composer root+packages, npm, github-actions; weekly, grouped). SAST is excluded\n(PHPStan/Larastan already gate). `SECURITY.md` gets supported versions per `PLAN2.D18` and the pre-1.0 policy.",
+  "rationale": "The owner asked for unsafe states to be unreachable by configuration; the boolean escape hatch and\nview-only upload are the two reachable ones in the current code. Keeping management internal avoids\ninventing a public endpoint API inside a hardening phase while still giving the privileged path an\nability, an operator command and an audit trail.",
+  "consequences": [],
+  "applies_to": [
+    "P09.1",
+    "P09.2",
+    "P09.3",
+    "P09.4",
+    "P09.5",
+    "P09.6"
+  ],
+  "supersedes": [],
+  "actor": {
+    "provider": "claude-code",
+    "model": "claude-opus-5-5",
+    "effort": "high"
+  },
+  "sections": [
+    {
+      "id": "S1",
+      "title": "Facts that shaped the choices",
+      "text": "- `packages/webhooks` exposes no public endpoint-management API: `EndpointAudience`, `WebhookEgress`,\n  `DeliveryGate`, `WebhookEndpoint` are `Internal`; `resources/contracts/php-api.json` lists only\n  `WebhooksPlugin`/`WebhooksServiceProvider`. `allow_private_network` (bool, V1 step) turns off the whole\n  private/reserved check in `WebhookEgress::classify()` for a `trusted_global` endpoint with a finite scope\n  allowlist (`DeliveryGate::egress()`, `DeliverWebhook` redirect loop line ~221).\n- Signing secrets already use `encrypted` casts and `$hidden`; rotation keeps `previous_signing_secret`\n  plus `previous_secret_expires_at` (`EndpointAudience::rotateSecret`). `rotateSecret` writes no audit record.\n- `FfprobeAttachmentProbe` already uses argv `Process`, timeout, stdout byte caps and `-t` decode bound;\n  it passes the raw upload path without a protocol guard and puts ffprobe stderr into the exception reason.\n- `AttachmentService::upload()` authorizes with `ChannelPolicy::view()` only; finfo MIME, spoof check,\n  type allowlist and size limit run before bytes are stored; finalize (`EloquentAttachmentStoreRepository`)\n  already locks and checks actor, channel and `Validated` state.\n- 30 operations exist (`tests/Integration/Pipelines/all.txt`); `channel.create`, `channel.open-direct`,\n  `read.mark` have no `authorize` stage. Realtime channel authorization is host-owned\n  (`docs/realtime/broadcasting.md` §headless).\n- CI (`.github/workflows/ci.yml`) has no audit, secret scanning or dependency-update config; `SECURITY.md`\n  has no supported-versions table; `docs/advanced/security.md` does not exist."
+    },
+    {
+      "id": "S2",
+      "title": "Solution",
+      "text": ""
+    },
+    {
+      "id": "S3",
+      "title": "1 Egress authority (P09.1).",
+      "text": "Profiles are defined only in config\n`chatom-webhooks.egress.profiles.<name> = {allowed_private_cidrs: list, allowed_hosts: list}`; the\nimplicit profile `public` (no private ranges) is the default and cannot be redefined. Endpoints store\n`egress_profile` (nullable string, `null` = `public`) through a **new schema step**\n(V1 steps stay immutable); the step drops `allow_private_network` and does not translate `true` rows\n(fail-closed: such endpoints become public-only; documented in `UPGRADING.md`). `DeliveryScope`\nno longer grants private egress; a non-public profile still requires `trusted_global` + finite allowlist.\nAssignment goes only through `EndpointAudience::assignEgressProfile(endpoint, ?profile, ActorRef by)`,\nwhich checks Laravel Gate ability `chatom.webhooks.manage-egress` (undefined ability ⇒ denied) and\nrecords `AuditAction::Endpoint` with outcome `egress_profile_changed` (old/new profile names, actor).\nOperator path: `php artisan chatom:webhooks:egress-profile {endpoint} {profile|--clear}` (shell authority,\naudit actor `system:cli`). `create()/update()` lose the `allowPrivateNetwork`/`allow_private_network`\ninputs (Internal API, no SemVer surface). No public endpoint-management API is introduced in P09."
+    },
+    {
+      "id": "S4",
+      "title": "2 Always-deny set (P09.1).",
+      "text": "Evaluated before any profile allowance, for every resolved address,\nliteral and redirect hop: whole `169.254.0.0/16`, `fe80::/10`, `0.0.0.0/8`, `127.0.0.0/8`, `::1/128`,\n`::/128`, multicast/reserved, plus explicit metadata addresses outside link-local:\n`100.100.100.200/32` (Alibaba), `fd00:ec2::254/128` (AWS IMDS IPv6), `fd00:ec2::23/128`\n(EKS Pod Identity IPv6), `fd20:ce::254/128` (GCP IPv6), `192.0.0.192/32` (Oracle), `168.63.129.16/32` (Azure WireServer).\nHost deny: `metadata.google.internal`, `metadata.goog`, `metadata.tencentyun.com`, `instance-data`, `instance-data.ec2.internal`.\nBasis: owner-requested Perplexity check `artifacts/P09-design-rag/pplx-01-metadata-and-gitleaks.md` (provenance, not authority);\nthe executor puts the vendor doc URL next to each constant. A profile CIDR overlapping the set is a config compile error\n(`chatom:config` / boot), not a silent subtraction."
+    },
+    {
+      "id": "S5",
+      "title": "3 Secret store (P09.2).",
+      "text": "`#[Spi(kind: IMPLEMENT)] Chatom\\Webhooks\\Contracts\\WebhookSecretStore` with\n`current(string $endpointId): Secret`, `previous(string $endpointId, DateTimeImmutable $at): ?Secret`,\n`rotate(string $endpointId, #[\\SensitiveParameter] Secret $next, DateTimeImmutable $graceUntil): int`\n(returns the new version). `Chatom\\Webhooks\\Data\\Secret` (final, readonly value + version): `reveal()`\nis the only accessor; `__toString`/`jsonSerialize`/`__debugInfo` return `[redacted]`; `__serialize`\nand `__unserialize` throw `LogicException`. Default binding: encrypted-column store over the existing\ncolumns (no schema change). Delivery signs with `current()`; `rotateSecret` delegates to the store and\nnow writes an audit record (outcome `secret_rotated`, version only). Dual-signature header format stays P10.2."
+    },
+    {
+      "id": "S6",
+      "title": "4 Upload authority (P09.3).",
+      "text": "Upload requires `ChannelAction::SendMessage` through `Authorizer::authorize()`\n(muted members and guests without the grant are refused) in both `AttachmentService::upload()` and the\nHTTP controller; storage key segments are validated against `^[A-Za-z0-9_-]{1,128}$` before composing;\n`FlysystemStorageDriver::delete/temporaryUrl` refuse locators that do not resolve under `chatom/`.\nUnsigned URLs remain allowed on disks that cannot sign; a doctor health check reports it (no new setting)."
+    },
+    {
+      "id": "S7",
+      "title": "5 Probe guard (P09.3).",
+      "text": "The probe validates the path itself (realpath, regular file, not a symlink, under\n`sys_get_temp_dir()` or `ini_get('upload_tmp_dir')`), re-sniffs `audio/*` with finfo, enforces the\nvoice size cap before spawning, passes the input as `file:<realpath>` with `-protocol_whitelist file`\nand `-nostdin`, and reports a bounded, path-free reason. It creates no temp files."
+    },
+    {
+      "id": "S8",
+      "title": "6 Matrix (P09.4).",
+      "text": "One table `tests/Integration/Security/authorization-matrix.php` → generated Pest\ndataset. Roles: `outsider`, `guest`, `member`, `muted`, `removed`, `moderator`, `owner`, `other_space`.\nEntries: `php` (ChatManager/Operations), `http` (registered routes), `realtime` (the documented callback\ncontract `Authorizer::memberOf/can` used by host `routes/channels.php`), `job` (worker re-execution after\nmembership loss: `ReauthorizeScopedWork`, `RunAgentHandler`). A coverage test fails when an operation in\nthe compiled catalog or an `api` route has no matrix row. Unauthenticated entries are intentional\nrows with a written reason (`channel.create`, `channel.open-direct`, `read.mark`)."
+    },
+    {
+      "id": "S9",
+      "title": "7 Fuzz (P09.5).",
+      "text": "No new dependency: a seeded in-repo generator (`tests/Support/Fuzz/`) with\n`CHATOM_FUZZ_SEED` (default fixed) and `CHATOM_FUZZ_CASES` (default 300). `giorgiosironi/eris` is not adopted."
+    },
+    {
+      "id": "S10",
+      "title": "8 CI (P09.5).",
+      "text": "New `security` job: `composer audit --locked` (root) and per package after install,\n`pnpm audit --prod --audit-level high`, gitleaks CLI through the pinned container image\n(`ghcr.io/gitleaks/gitleaks:v8.24.2`, `git --redact`; `detect` is deprecated; the action license applies only to\n`gitleaks/gitleaks-action` — pplx-01) with `.gitleaks.toml` allowlisting\ntest canaries; Dependabot (composer root+packages, npm, github-actions; weekly, grouped). SAST is excluded\n(PHPStan/Larastan already gate). `SECURITY.md` gets supported versions per `PLAN2.D18` and the pre-1.0 policy."
+    },
+    {
+      "id": "S11",
+      "title": "Compatibility",
+      "text": "Pre-1.0 and unpublished (P12 candidate 0.5.0, Packagist 404). New public surface: `WebhookSecretStore`,\n`Secret`, the egress config section and the artisan command — added to the webhooks API manifest.\nBehavior changes: `allow_private_network` removed (fail-closed), upload needs `SendMessage`. Both go to\n`UPGRADING.md`. Dependency direction is unchanged (webhooks/attachments/voice-message → core public API)."
+    },
+    {
+      "id": "S12",
+      "title": "Why",
+      "text": "The owner asked for unsafe states to be unreachable by configuration; the boolean escape hatch and\nview-only upload are the two reachable ones in the current code. Keeping management internal avoids\ninventing a public endpoint API inside a hardening phase while still giving the privileged path an\nability, an operator command and an audit trail."
+    }
+  ]
+}

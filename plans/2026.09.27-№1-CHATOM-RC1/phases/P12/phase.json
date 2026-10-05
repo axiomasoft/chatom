@@ -1,0 +1,112 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:phase:v1",
+  "id": "P12",
+  "title": "Quality convergence («идеальная кодовая база»)",
+  "design": "skeleton",
+  "goal": "> SKELETON — not detailed; разворачивается `design-phase: task:plan-design 2026.09.27-№1-CHATOM-RC1 P12`\n\nПосле структурных и функциональных фаз код стабилен по форме — время довести статическую\nстрогость, мутационное покрытие и гигиену до целевой планки (`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02` §11) **без\nbaseline-исключений**, и включить BC-инструмент.\n\n> **Контракт фазы.** Потребляет: весь код после PLAN2.P02–PLAN2.P07 и P08–P11, PLAN2.D18, research PLAN2.R-02, PLAN2.R-03.\n> Производит: PHPStan level max + strict-rules + bleedingEdge на всех пакетах с пустым baseline,\n> type coverage (100% Api/Spi), Rector-наборы PHP 8.4/Laravel, Pint; mutation-пороги по зонам\n> с per-package jobs; очистка комментариев и мёртвого кода; единые конвенции (final, readonly,\n> named args, early return); JS: strict lint, 0 `any` в публичных типах, coverage; Roave BC\n> подготовка (конфиг, per-package запуск, baseline regex для `\\Internal\\`).\n> Границы: поведение не меняется (кроме исправления дефектов, найденных анализом — каждый\n> отдельной строкой с тестом).\n\n> **Phase Assurance | v1.**\n> Impact: internal-integration\n> Integration Seams: all-packages · ci\n> Live or Irreversible: no\n> Audit Intent: direct-close-eligible\n> Rationale: обратимо; тесты + golden гарантируют отсутствие регресса.",
+  "context": "> SKELETON — not detailed; разворачивается `design-phase: task:plan-design 2026.09.27-№1-CHATOM-RC1 P12`\n\nПосле структурных и функциональных фаз код стабилен по форме — время довести статическую\nстрогость, мутационное покрытие и гигиену до целевой планки (`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02` §11) **без\nbaseline-исключений**, и включить BC-инструмент.\n\n> **Контракт фазы.** Потребляет: весь код после PLAN2.P02–PLAN2.P07 и P08–P11, PLAN2.D18, research PLAN2.R-02, PLAN2.R-03.\n> Производит: PHPStan level max + strict-rules + bleedingEdge на всех пакетах с пустым baseline,\n> type coverage (100% Api/Spi), Rector-наборы PHP 8.4/Laravel, Pint; mutation-пороги по зонам\n> с per-package jobs; очистка комментариев и мёртвого кода; единые конвенции (final, readonly,\n> named args, early return); JS: strict lint, 0 `any` в публичных типах, coverage; Roave BC\n> подготовка (конфиг, per-package запуск, baseline regex для `\\Internal\\`).\n> Границы: поведение не меняется (кроме исправления дефектов, найденных анализом — каждый\n> отдельной строкой с тестом).\n\n> **Phase Assurance | v1.**\n> Impact: internal-integration\n> Integration Seams: all-packages · ci\n> Live or Irreversible: no\n> Audit Intent: direct-close-eligible\n> Rationale: обратимо; тесты + golden гарантируют отсутствие регресса.",
+  "scope": {
+    "include": [
+      "1. **PHPStan:** поэтапно level 7 → 8 → 9 → 10 (max) по пакетам (сначала маленькие), затем\n   `phpstan/phpstan-strict-rules`, `phpstan-deprecation-rules`, bleedingEdge,\n   `checkUninitializedProperties`, `checkImplicitMixed`; `larastan` актуальной версии.\n   Правило: исправлять код, не глушить; `@phpstan-ignore` только с identifier и комментарием\n   «почему» (гейт считает количество, цель 0 в `#[Api]/#[Spi]`).",
+      "2. **Type coverage:** `--type-coverage --min=100` для Api/Spi пакетов (или общий ≥99.5 с\n   отчётом) — решение в дизайне.",
+      "3. **Rector:** `withPhpSets(php84: true)`, Laravel sets (`driftingly/rector-laravel` [VERIFY]),\n   `deadCode`, `codeQuality`, `typeDeclarations`, `privatization`, `earlyReturn`, `naming`\n   (выборочно) — `refactor:check` чистый.",
+      "4. **Mutation:** Infection per package (`packages/<p>/infection.json5`), пороги: authz/\n   security стадии и policies ≥95% MSI; operations/idempotency/receipts ≥90%; schema/compiler/\n   plugin-graph/pipeline-compiler ≥90%; прочее ≥75%; covered MSI ≥90% везде. CI: PR — только\n   затронутые файлы (`--git-diff-filter=AM`), nightly — полный.",
+      "5. **Гигиена кода:** удалить комментарии-историю (Slice/Part/D-номера/TODO(slice-N)/«PLAN2.P07 may…»),\n   оставить «почему»; docblock только где добавляет информацию (типы generics, throws); единый\n   стиль исключений; нет `mixed` в публичных сигнатурах; все классы `final` кроме `#[Spi]`\n   базовых; DTO `readonly`; `declare(strict_types=1)` везде (гейт); named arguments по\n   конвенции репо (проверить `php:named-arguments` правило проекта).",
+      "6. **Dead code:** неиспользуемые классы/методы/config-ключи/маршруты/стабы/переводы — удалить\n   (инструмент: phpstan dead code rules / `tomasvotruba/unused-public` [VERIFY]).",
+      "7. **JS:** ESLint flat config (typescript-eslint strict-type-checked, vue, react-hooks) или\n   Biome — решение в дизайне; 0 `any`/`as unknown as` в публичных типах; Vitest coverage\n   пороги; `knip` для мёртвых экспортов/зависимостей.",
+      "8. **Roave BC:** `packages/<p>/roave-bc-check.xml` (baseline regex `#\\\\Internal\\\\#`), CI job\n   на PHP 8.4, `--from` = последний тег серии; в P12 — только подготовка/dry-run против\n   `HEAD~` (реальное сравнение начнётся с `1.0.0-rc.1`)."
+    ],
+    "exclude": [
+      "Новые фичи; изменения публичных форм (кроме найденных дефектов типизации — через ревью\nAPI-манифеста)."
+    ]
+  },
+  "depends_on": [
+    "P11"
+  ],
+  "items": [
+    "P12.1",
+    "P12.2",
+    "P12.3",
+    "P12.4",
+    "P12.5"
+  ],
+  "batches": [
+    {
+      "id": "BP12-1",
+      "items": [
+        "P12.1"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "BP12-2",
+      "items": [
+        "P12.2"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "BP12-3",
+      "items": [
+        "P12.3"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "BP12-4",
+      "items": [
+        "P12.4"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "BP12-5",
+      "items": [
+        "P12.5"
+      ],
+      "mode": "recommended"
+    }
+  ],
+  "sections": [
+    {
+      "id": "S1",
+      "title": "Phase Context",
+      "text": "> SKELETON — not detailed; разворачивается `design-phase: task:plan-design 2026.09.27-№1-CHATOM-RC1 P12`\n\nПосле структурных и функциональных фаз код стабилен по форме — время довести статическую\nстрогость, мутационное покрытие и гигиену до целевой планки (`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02` §11) **без\nbaseline-исключений**, и включить BC-инструмент.\n\n> **Контракт фазы.** Потребляет: весь код после PLAN2.P02–PLAN2.P07 и P08–P11, PLAN2.D18, research PLAN2.R-02, PLAN2.R-03.\n> Производит: PHPStan level max + strict-rules + bleedingEdge на всех пакетах с пустым baseline,\n> type coverage (100% Api/Spi), Rector-наборы PHP 8.4/Laravel, Pint; mutation-пороги по зонам\n> с per-package jobs; очистка комментариев и мёртвого кода; единые конвенции (final, readonly,\n> named args, early return); JS: strict lint, 0 `any` в публичных типах, coverage; Roave BC\n> подготовка (конфиг, per-package запуск, baseline regex для `\\Internal\\`).\n> Границы: поведение не меняется (кроме исправления дефектов, найденных анализом — каждый\n> отдельной строкой с тестом).\n\n> **Phase Assurance | v1.**\n> Impact: internal-integration\n> Integration Seams: all-packages · ci\n> Live or Irreversible: no\n> Audit Intent: direct-close-eligible\n> Rationale: обратимо; тесты + golden гарантируют отсутствие регресса."
+    },
+    {
+      "id": "S2",
+      "title": "Scope Included",
+      "text": "1. **PHPStan:** поэтапно level 7 → 8 → 9 → 10 (max) по пакетам (сначала маленькие), затем\n   `phpstan/phpstan-strict-rules`, `phpstan-deprecation-rules`, bleedingEdge,\n   `checkUninitializedProperties`, `checkImplicitMixed`; `larastan` актуальной версии.\n   Правило: исправлять код, не глушить; `@phpstan-ignore` только с identifier и комментарием\n   «почему» (гейт считает количество, цель 0 в `#[Api]/#[Spi]`).\n2. **Type coverage:** `--type-coverage --min=100` для Api/Spi пакетов (или общий ≥99.5 с\n   отчётом) — решение в дизайне.\n3. **Rector:** `withPhpSets(php84: true)`, Laravel sets (`driftingly/rector-laravel` [VERIFY]),\n   `deadCode`, `codeQuality`, `typeDeclarations`, `privatization`, `earlyReturn`, `naming`\n   (выборочно) — `refactor:check` чистый.\n4. **Mutation:** Infection per package (`packages/<p>/infection.json5`), пороги: authz/\n   security стадии и policies ≥95% MSI; operations/idempotency/receipts ≥90%; schema/compiler/\n   plugin-graph/pipeline-compiler ≥90%; прочее ≥75%; covered MSI ≥90% везде. CI: PR — только\n   затронутые файлы (`--git-diff-filter=AM`), nightly — полный.\n5. **Гигиена кода:** удалить комментарии-историю (Slice/Part/D-номера/TODO(slice-N)/«PLAN2.P07 may…»),\n   оставить «почему»; docblock только где добавляет информацию (типы generics, throws); единый\n   стиль исключений; нет `mixed` в публичных сигнатурах; все классы `final` кроме `#[Spi]`\n   базовых; DTO `readonly`; `declare(strict_types=1)` везде (гейт); named arguments по\n   конвенции репо (проверить `php:named-arguments` правило проекта).\n6. **Dead code:** неиспользуемые классы/методы/config-ключи/маршруты/стабы/переводы — удалить\n   (инструмент: phpstan dead code rules / `tomasvotruba/unused-public` [VERIFY]).\n7. **JS:** ESLint flat config (typescript-eslint strict-type-checked, vue, react-hooks) или\n   Biome — решение в дизайне; 0 `any`/`as unknown as` в публичных типах; Vitest coverage\n   пороги; `knip` для мёртвых экспортов/зависимостей.\n8. **Roave BC:** `packages/<p>/roave-bc-check.xml` (baseline regex `#\\\\Internal\\\\#`), CI job\n   на PHP 8.4, `--from` = последний тег серии; в P12 — только подготовка/dry-run против\n   `HEAD~` (реальное сравнение начнётся с `1.0.0-rc.1`)."
+    },
+    {
+      "id": "S3",
+      "title": "Scope Excluded",
+      "text": "Новые фичи; изменения публичных форм (кроме найденных дефектов типизации — через ревью\nAPI-манифеста)."
+    },
+    {
+      "id": "S4",
+      "title": "Dependencies",
+      "text": "P09, P10, P11 закрыты. P13 после P12."
+    },
+    {
+      "id": "S5",
+      "title": "Planned Outcomes (top-layer detail; normative after phase design)",
+      "text": "- **P12.1** PHPStan max+strict по пакетам (серия по размеру: search, presence, broadcasting, voice-message, poll, attachments, webhooks, testkit, forum, core).\n- **P12.2** Type coverage + Rector-наборы.\n- **P12.3** Mutation per package + пороги + CI.\n- **P12.4** Гигиена комментариев/стиля + dead code.\n- **P12.5** JS lint/knip/coverage + Roave BC подготовка + reconciliation."
+    },
+    {
+      "id": "S6",
+      "title": "Pitfalls",
+      "text": "- Повышение level «массовым ignore» — запрещено; baseline-файл должен быть пуст к концу.\n- Mutation на всём core может идти часами — scope по зонам и кэш (`--coverage` переиспользовать).\n- Rector `naming` может переименовать публичные параметры (ломает API) — ограничить Internal."
+    },
+    {
+      "id": "S7",
+      "title": "Validation (phase-level)",
+      "text": "`composer analyse` (max+strict, 0 ошибок, пустой baseline); `composer test:types`; Infection\nпороги; `composer refactor:check`; гейт «нет комментариев-истории» (regex-сканер: `Slice \\d`,\n`TODO\\(slice`, `\\bD\\d{2}\\b` вне qualified `PLAN\\d+\\.D\\d+`); `pnpm -r lint`; knip чистый."
+    },
+    {
+      "id": "S8",
+      "title": "Deliverables",
+      "text": "Конфиги анализаторов, исправленный код, per-package infection конфиги, CI jobs, roave конфиги."
+    }
+  ]
+}

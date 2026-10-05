@@ -1,0 +1,286 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P10.7",
+  "title": "Review P10",
+  "status": "done",
+  "summary": "Независимый read-only review фазы P10 в свежей сессии (модель ≠ исполнитель P10.1–P10.6): подтверждает, что wire соответствует D19 и стандартам\n(CloudEvents 1.0, Standard Webhooks v1, RFC 9457), швы envelope ↔ webhooks ↔ problem ↔ generated TS согласованы, conformance-гейты не обходятся;\nрезультат — один verdict-файл с ранжированными находками и owning-продолжением каждой.",
+  "why": "Phase Assurance P10 (`public-contract`, seams http · events · webhooks · realtime · ts-clients · contracts); wire необратим после rc.\nItems идут с self-check + affected tests; это единственный широкий проход фазы (D19 §10).",
+  "scope": {
+    "include": [
+      "- Вход: `phases/P10/P10.{1..6}.md`, их Completion Notes (`*.state.md`), `@plan/decisions/D19.json`, diff фазы относительно коммита закрытия P09\n  (`git diff <P09-close>..HEAD -- packages tests docs scripts composer.json package.json UPGRADING.md CHANGELOG.md`; коммит закрытия P09 — из `journal.jsonl`).",
+      "- Оси: CE-атрибуты (имена, `dataschema` абсолютный URI, `id` стабилен, `chatomorigin` не подделывается), открытость публикуемых схем vs строгость producer-тестов,\n  владелец каждой схемы/маршрута (нет ссылок core → плагин), подпись над сырыми байтами и dual signature, `whsec_` декодирование, отсутствие утечки секрета\n  (P09.2 сканер), problem+json на всех `chatom.*` маршрутах без утечки 5xx-деталей, маршрут ↔ операция полнота, детерминизм генерации, отсутствие ручных\n  wire-типов, unknown-event путь и recovery, size/publint/attw, SemVer-поверхность (api-manifest, client-surface, UPGRADING).",
+      "- По D25: исправление единственной подтверждённой R1 в owning P10.3 factory и HTTP regression; результаты affected validation — в verdict. Исходный FINDINGS сохраняется."
+    ],
+    "exclude": [
+      "другие правки продукта; новые аудиты; P11. D25 разрешает только исправление R1 и его affected validation."
+    ]
+  },
+  "reads": [
+    {
+      "path": "@plan/decisions/D19.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/phases/P10/phase.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/phases/P10/P10.1.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/phases/P10/P10.2.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/phases/P10/P10.3.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/phases/P10/P10.4.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/phases/P10/P10.5.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/phases/P10/P10.6.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/decisions/D25.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/phases/P10/P10.1.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/phases/P10/P10.2.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/phases/P10/P10.3.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/phases/P10/P10.4.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/phases/P10/P10.5.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/phases/P10/P10.6.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    }
+  ],
+  "task_files": [
+    {
+      "path": "@plan/artifacts/P10-review/verdict.md",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Operations/Exceptions/ReceiptContentionException.php",
+      "change": "any"
+    },
+    {
+      "path": "tests/Integration/ErrorContractTest.php",
+      "change": "any"
+    }
+  ],
+  "rules": [
+    "- Исходный независимый read-only review завершён. По D25 исправить только R1, выполнить affected checks и закрыть GREEN без нового аудита; сохранить исходный FINDINGS и provenance.",
+    "- Находка содержит файл:строку, сценарий отказа и owning item; неподтверждённое — `PLAUSIBLE`, не `CONFIRMED`.",
+    "- Свежая сессия; модель ревьюера ≠ модель исполнителя P10.1–P10.6."
+  ],
+  "guidance": "формат verdict — `verdict: GREEN|findings:N`, таблица находок (severity, ось, файл:строка, сценарий, owner), список выполненных команд с итогом.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "php8.4 vendor/bin/pest tests/Integration/ErrorContractTest.php tests/Integration/Contracts/RouteConformanceTest.php",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "cd packages/core && php8.4 vendor/bin/pest tests/Feature/HttpConcurrencyContractTest.php tests/Feature/IdempotencyReceiptStoreTest.php",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "php8.4 vendor/bin/pint --test packages/core/src/Operations/Exceptions/ReceiptContentionException.php tests/Integration/ErrorContractTest.php",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "php8.4 vendor/bin/phpstan analyse --memory-limit=1G packages/core/src/Operations/Exceptions/ReceiptContentionException.php",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "php8.4 vendor/bin/rector process --dry-run packages/core/src/Operations/Exceptions/ReceiptContentionException.php",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "cmd": "php8.4 vendor/bin/pest tests/Arch/ApiManifestTest.php",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V7",
+      "cmd": "php8.4 scripts/build-contracts.php --check",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "`artifacts/P10-review/verdict.md` · `packages/core/src/Operations/Exceptions/ReceiptContentionException.php` · `tests/Integration/ErrorContractTest.php`."
+  ],
+  "route": {
+    "class": "frontier",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-10-05T07:52:47Z",
+    "finished_at": "2026-10-05T08:49:37Z",
+    "executor": {
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "effort": "high"
+    },
+    "notes": "P10.7 GREEN under D25: R1 fixed; seven affected checks passed, including HTTP regression in both debug modes. Original Grok FINDINGS retained; no new audit. Details: artifacts/P10-review/verdict.md.\nwrite-site: pre_mutation: allow · pre_final: allow",
+    "deviations": [],
+    "pending": [],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-05T08:49:37Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-05T08:49:37Z"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-05T08:49:37Z"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-05T08:49:37Z"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-05T08:49:37Z"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-05T08:49:37Z"
+      },
+      {
+        "id": "V7",
+        "exit": 0,
+        "at": "2026-10-05T08:49:37Z"
+      }
+    ],
+    "evidence": [
+      "@plan/artifacts/P10.7/validation/d88967d7ef8580689b10df67eb3448e6d21cd63e0441bdf5736467d2c4de1ea3/r1-affected-final-2/receipt.json"
+    ]
+  },
+  "updated_at": "2026-10-05T08:49:37Z",
+  "sections": [
+    {
+      "id": "S1",
+      "title": "Intent",
+      "text": "Независимый read-only review фазы P10 в свежей сессии (модель ≠ исполнитель P10.1–P10.6): подтверждает, что wire соответствует D19 и стандартам\n(CloudEvents 1.0, Standard Webhooks v1, RFC 9457), швы envelope ↔ webhooks ↔ problem ↔ generated TS согласованы, conformance-гейты не обходятся;\nрезультат — один verdict-файл с ранжированными находками и owning-продолжением каждой."
+    },
+    {
+      "id": "S2",
+      "title": "Why",
+      "text": "Phase Assurance P10 (`public-contract`, seams http · events · webhooks · realtime · ts-clients · contracts); wire необратим после rc.\nItems идут с self-check + affected tests; это единственный широкий проход фазы (D19 §10)."
+    },
+    {
+      "id": "S3",
+      "title": "Scope Included",
+      "text": "- Вход: `phases/P10/P10.{1..6}.md`, их Completion Notes (`*.state.md`), `@plan/decisions/D19.json`, diff фазы относительно коммита закрытия P09\n  (`git diff <P09-close>..HEAD -- packages tests docs scripts composer.json package.json UPGRADING.md CHANGELOG.md`; коммит закрытия P09 — из `journal.jsonl`).\n- Оси: CE-атрибуты (имена, `dataschema` абсолютный URI, `id` стабилен, `chatomorigin` не подделывается), открытость публикуемых схем vs строгость producer-тестов,\n  владелец каждой схемы/маршрута (нет ссылок core → плагин), подпись над сырыми байтами и dual signature, `whsec_` декодирование, отсутствие утечки секрета\n  (P09.2 сканер), problem+json на всех `chatom.*` маршрутах без утечки 5xx-деталей, маршрут ↔ операция полнота, детерминизм генерации, отсутствие ручных\n  wire-типов, unknown-event путь и recovery, size/publint/attw, SemVer-поверхность (api-manifest, client-surface, UPGRADING).\n- По D25: исправление единственной подтверждённой R1 в owning P10.3 factory и HTTP regression; результаты affected validation — в verdict. Исходный FINDINGS сохраняется."
+    },
+    {
+      "id": "S4",
+      "title": "Scope Excluded",
+      "text": "другие правки продукта; новые аудиты; P11. D25 разрешает только исправление R1 и его affected validation."
+    },
+    {
+      "id": "S5",
+      "title": "Inputs",
+      "text": "`@plan/decisions/D25.json` · `@plan/decisions/D19.json` · `@plan/phases/P10/phase.json` · `@plan/phases/P10/P10.1.json` · `@plan/phases/P10/P10.2.json` · `@plan/phases/P10/P10.3.json` · `@plan/phases/P10/P10.4.json` · `@plan/phases/P10/P10.5.json` · `@plan/phases/P10/P10.6.json`"
+    },
+    {
+      "id": "S6",
+      "title": "Files",
+      "text": "`artifacts/P10-review/verdict.md` · `packages/core/src/Operations/Exceptions/ReceiptContentionException.php` · `tests/Integration/ErrorContractTest.php`. D25 разрешает bounded repair; Task-owned evidence and views are generated by runtime."
+    },
+    {
+      "id": "S7",
+      "title": "Required Reads",
+      "text": "1) `@plan/decisions/D19.json`; 2) `@plan/phases/P10/phase.json`; 3) `@plan/phases/P10/P10.1.json`; 4) `@plan/phases/P10/P10.2.json`; 5) `@plan/phases/P10/P10.3.json`;\n6) `@plan/phases/P10/P10.4.json`; 7) `@plan/phases/P10/P10.5.json`; 8) `@plan/phases/P10/P10.6.json`"
+    },
+    {
+      "id": "S8",
+      "title": "Implementation Rules",
+      "text": "- Исходный независимый read-only review завершён. По D25 исправить только R1, выполнить affected checks и закрыть GREEN без нового аудита; сохранить исходный FINDINGS и provenance.\n- Находка содержит файл:строку, сценарий отказа и owning item; неподтверждённое — `PLAUSIBLE`, не `CONFIRMED`.\n- Свежая сессия; модель ревьюера ≠ модель исполнителя P10.1–P10.6."
+    },
+    {
+      "id": "S9",
+      "title": "Code Guidance",
+      "text": "формат verdict — `verdict: GREEN|findings:N`, таблица находок (severity, ось, файл:строка, сценарий, owner), список выполненных команд с итогом."
+    },
+    {
+      "id": "S10",
+      "title": "Validation",
+      "text": "- `php8.4 vendor/bin/pest tests/Integration/ErrorContractTest.php tests/Integration/Contracts/RouteConformanceTest.php` → passed.\n- `cd packages/core && php8.4 vendor/bin/pest tests/Feature/HttpConcurrencyContractTest.php tests/Feature/IdempotencyReceiptStoreTest.php` → passed.\n- `php8.4 vendor/bin/pint --test packages/core/src/Operations/Exceptions/ReceiptContentionException.php tests/Integration/ErrorContractTest.php` → passed.\n- `php8.4 vendor/bin/phpstan analyse --memory-limit=1G packages/core/src/Operations/Exceptions/ReceiptContentionException.php` → passed.\n- `php8.4 vendor/bin/rector process --dry-run packages/core/src/Operations/Exceptions/ReceiptContentionException.php` → passed.\n- `php8.4 vendor/bin/pest tests/Arch/ApiManifestTest.php` → passed.\n- `php8.4 scripts/build-contracts.php --check` → exit 0."
+    },
+    {
+      "id": "S11",
+      "title": "Deliverables",
+      "text": "`artifacts/P10-review/verdict.md` · `packages/core/src/Operations/Exceptions/ReceiptContentionException.php` · `tests/Integration/ErrorContractTest.php`."
+    }
+  ]
+}

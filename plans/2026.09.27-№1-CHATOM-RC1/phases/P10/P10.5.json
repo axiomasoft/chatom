@@ -1,0 +1,260 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P10.5",
+  "title": "Клиенты: CE-envelope, unknown-event, recovery, lint/publint/attw/size, поверхности",
+  "status": "done",
+  "summary": "TS-клиенты принимают CE envelope v1, неизвестный тип события доходит до store как типизированное `unknown`-событие\n(не падение и не тихий drop), recovery-контракт (gap по `chatomposition` → snapshot) покрыт контракт-тестами, а все публикуемые JS-пакеты\nпроходят ESLint strict, publint, attw, `npm pack --dry-run` и size-бюджеты с публичной поверхностью, зафиксированной по подпутям (D19 §8).",
+  "why": "D19 §8; `PLAN2.D27`, `PLAN2.D30`, `PLAN2.R-08` («не рвать SDK на неизвестном типе»). Сейчас Echo слушает фиксированный список, так\nчто новый тип сервера никогда не доходит; ESLint и size-бюджетов нет; publint/attw только у части пакетов.",
+  "scope": {
+    "include": [
+      "- `realtime.ts`: разбор CE (`type`, `id`, `chatomrevision`, `chatomposition`, `chatomorigin`, `chatomactor`) вместо D22-ключей; switch по generated union\n  типов; ветка `default` → `store.recordUnknownEvent(envelope)` (счётчик + последний envelope + hook `onUnknownEvent`), малформированный\n  payload (не CE) → `onNotice('malformed', …)`; оба пути без throw.",
+      "- `transport.ts`: `LaravelEchoTransport` использует `channel.listenToAll((event, data) => …)` при наличии (нормализует имя события к CE `type`),\n  иначе — сгенерированный список известных типов (замена `CHANNEL_EVENTS`); `options.events` сохраняется как override. Тесты обоих путей на фейковом Echo.",
+      "- Recovery-контракт `packages/core/js/core/__tests__/recovery.contract.test.ts`: (1) последовательные позиции → `current`; (2) скачок `chatomposition` → `gap`\n  + запрос snapshot; (3) snapshot заменяет состояние и снимает gap; (4) дубликат `id` идемпотентен; (5) неизвестный тип не сдвигает позицию;\n  (6) reconnect (`open` после `closed`) инициирует reconcile. Фикстуры — из `tests/Fixtures/Contracts/events.json`.",
+      "- UI: Vue/React компоненты различают участника-агента по `ActorRef`/`chatomorigin` (`data-actor-kind=\"agent\"` + бейдж в default-рендере), `PLAN2.D31`.",
+      "- ESLint: root `eslint.config.js` (ESLint 10 flat, `typescript-eslint` `strictTypeChecked` + `stylisticTypeChecked`, `eslint-plugin-vue` `flat/recommended`,\n  `eslint-plugin-react-hooks` `recommended`), generated-файлы и `dist` игнорируются; скрипт `lint` во всех `packages/*/package.json` и root `pnpm -r lint`; 0 errors, 0 warnings;\n  точечные `eslint-disable` только с причиной.",
+      "- Публикация: каждый публикуемый JS-пакет (`@axiomasoft/chatom`, `-attachments`, `-forum`, `-poll`, `-voice-message`; testkit — по его `private`/`files`) имеет\n  `lint:package` = `publint && attw --pack . --profile esm-only`, проверку `npm pack --dry-run` (список файлов без тестов/исходников вне `dist`) в `scripts/check-clients.sh`,\n  и `size-limit` (`@size-limit/preset-small-lib`) с бюджетом на каждый entry-подпуть = измеренный gzip ×1.10, округлённый вверх до 0.5 kB; root `pnpm size`.",
+      "- Peer ranges сверены с D27/D30 (vue, react/react-dom, laravel-echo) и с минимальными версиями, на которых проходят тесты.",
+      "- Client-surface snapshot: существующий `clientSurface.test.ts` расширен на каждый подпуть каждого пакета (экспортированные имена + kind), обновлён осознанным diff."
+    ],
+    "exclude": [
+      "генератор типов (P10.4); смена транспорта или Echo-версий; новые UI-фичи кроме различения агента; docs (P10.6)."
+    ]
+  },
+  "reads": [
+    {
+      "path": "@plan/decisions/D19.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/core/js/core/realtime.ts",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/core/js/core/transport.ts",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/core/js/core/store.ts",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/core/js/core/__tests__/realtime.test.ts",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/core/js/core/__tests__/clientSurface.test.ts",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/core/package.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "scripts/check-clients.sh",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/phases/P10/phase.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/phases/P10/P10.4.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    }
+  ],
+  "task_files": [
+    {
+      "path": "packages/core/js/core/{realtime,transport,store,chat,client,index}.ts",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/js/core/__tests__/**",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/js/{vue,react,widget}/**",
+      "change": "any"
+    },
+    {
+      "path": "packages/{forum,poll,attachments,voice-message}/js/**",
+      "change": "any"
+    },
+    {
+      "path": "eslint.config.js",
+      "change": "any"
+    },
+    {
+      "path": ".size-limit.*",
+      "change": "any"
+    },
+    {
+      "path": "packages/*/package.json",
+      "change": "any"
+    },
+    {
+      "path": "package.json",
+      "change": "any"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "change": "any"
+    },
+    {
+      "path": "scripts/check-clients.sh",
+      "change": "any"
+    }
+  ],
+  "rules": [
+    "- Неизвестный тип и неизвестные поля известного типа никогда не бросают и не ломают store; известный тип с невалидной формой — `onNotice`, не throw.",
+    "- `chatomorigin` для UI читается только с wire; клиент его не вычисляет и не отправляет.",
+    "- Бюджеты size-limit — по фактическому измерению на этом коммите (числа записать в Completion Notes), не «с запасом».",
+    "- Правила ESLint не ослабляются глобально ради прохождения; исправляется код."
+  ],
+  "guidance": "`listenToAll` feature-detect: `typeof (channel as { listenToAll?: unknown }).listenToAll === \"function\"`; имя из Pusher-протокола может прийти\nс ведущей точкой или namespace — нормализация одним хелпером с тестом; `recordUnknownEvent` хранит только последний envelope (без роста памяти).",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "`pnpm -r lint` → 0 errors, 0 warnings; `pnpm -r typecheck` → exit 0; `pnpm -r test` → passed (recovery-контракт, unknown-event, оба пути транспорта).",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "`pnpm lint:packages` → exit 0; `pnpm size` → все entry в бюджете; `bash scripts/check-clients.sh` → exit 0 (включая `npm pack --dry-run`).",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "Негативный контроль: убрать ветку `default` в realtime-диспетчере → unknown-event тест краснеет (записать в Completion Notes).",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "`PHP84 composer test:typescript-consumer` → passed.",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "CE-клиенты, unknown-event путь, recovery-контракт-тесты, рендер агента, ESLint strict, publint/attw/pack/size гейты, client-surface snapshots по подпутям."
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-10-04T16:27:57Z",
+    "finished_at": "2026-10-04T18:50:49Z",
+    "executor": {
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "effort": "high"
+    },
+    "notes": "CE clients and strict gates validated; requested Grok audit completed with one major finding, repaired with 232 SDK tests and affected PHP checks; implementation closed under D22, no independent GREEN claimed.\nwrite-site: pre_mutation: allow · pre_final: allow",
+    "deviations": [],
+    "pending": [],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-04T18:50:49Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-04T18:50:49Z"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-04T18:50:49Z"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-04T18:50:49Z"
+      }
+    ],
+    "evidence": []
+  },
+  "updated_at": "2026-10-04T18:50:49Z",
+  "sections": [
+    {
+      "id": "S1",
+      "title": "Intent",
+      "text": "TS-клиенты принимают CE envelope v1, неизвестный тип события доходит до store как типизированное `unknown`-событие\n(не падение и не тихий drop), recovery-контракт (gap по `chatomposition` → snapshot) покрыт контракт-тестами, а все публикуемые JS-пакеты\nпроходят ESLint strict, publint, attw, `npm pack --dry-run` и size-бюджеты с публичной поверхностью, зафиксированной по подпутям (D19 §8)."
+    },
+    {
+      "id": "S2",
+      "title": "Why",
+      "text": "D19 §8; `PLAN2.D27`, `PLAN2.D30`, `PLAN2.R-08` («не рвать SDK на неизвестном типе»). Сейчас Echo слушает фиксированный список, так\nчто новый тип сервера никогда не доходит; ESLint и size-бюджетов нет; publint/attw только у части пакетов."
+    },
+    {
+      "id": "S3",
+      "title": "Scope Included",
+      "text": "- `realtime.ts`: разбор CE (`type`, `id`, `chatomrevision`, `chatomposition`, `chatomorigin`, `chatomactor`) вместо D22-ключей; switch по generated union\n  типов; ветка `default` → `store.recordUnknownEvent(envelope)` (счётчик + последний envelope + hook `onUnknownEvent`), малформированный\n  payload (не CE) → `onNotice('malformed', …)`; оба пути без throw.\n- `transport.ts`: `LaravelEchoTransport` использует `channel.listenToAll((event, data) => …)` при наличии (нормализует имя события к CE `type`),\n  иначе — сгенерированный список известных типов (замена `CHANNEL_EVENTS`); `options.events` сохраняется как override. Тесты обоих путей на фейковом Echo.\n- Recovery-контракт `packages/core/js/core/__tests__/recovery.contract.test.ts`: (1) последовательные позиции → `current`; (2) скачок `chatomposition` → `gap`\n  + запрос snapshot; (3) snapshot заменяет состояние и снимает gap; (4) дубликат `id` идемпотентен; (5) неизвестный тип не сдвигает позицию;\n  (6) reconnect (`open` после `closed`) инициирует reconcile. Фикстуры — из `tests/Fixtures/Contracts/events.json`.\n- UI: Vue/React компоненты различают участника-агента по `ActorRef`/`chatomorigin` (`data-actor-kind=\"agent\"` + бейдж в default-рендере), `PLAN2.D31`.\n- ESLint: root `eslint.config.js` (ESLint 10 flat, `typescript-eslint` `strictTypeChecked` + `stylisticTypeChecked`, `eslint-plugin-vue` `flat/recommended`,\n  `eslint-plugin-react-hooks` `recommended`), generated-файлы и `dist` игнорируются; скрипт `lint` во всех `packages/*/package.json` и root `pnpm -r lint`; 0 errors, 0 warnings;\n  точечные `eslint-disable` только с причиной.\n- Публикация: каждый публикуемый JS-пакет (`@axiomasoft/chatom`, `-attachments`, `-forum`, `-poll`, `-voice-message`; testkit — по его `private`/`files`) имеет\n  `lint:package` = `publint && attw --pack . --profile esm-only`, проверку `npm pack --dry-run` (список файлов без тестов/исходников вне `dist`) в `scripts/check-clients.sh`,\n  и `size-limit` (`@size-limit/preset-small-lib`) с бюджетом на каждый entry-подпуть = измеренный gzip ×1.10, округлённый вверх до 0.5 kB; root `pnpm size`.\n- Peer ranges сверены с D27/D30 (vue, react/react-dom, laravel-echo) и с минимальными версиями, на которых проходят тесты.\n- Client-surface snapshot: существующий `clientSurface.test.ts` расширен на каждый подпуть каждого пакета (экспортированные имена + kind), обновлён осознанным diff."
+    },
+    {
+      "id": "S4",
+      "title": "Scope Excluded",
+      "text": "генератор типов (P10.4); смена транспорта или Echo-версий; новые UI-фичи кроме различения агента; docs (P10.6)."
+    },
+    {
+      "id": "S5",
+      "title": "Inputs",
+      "text": "`@plan/decisions/D19.json` (§8) · `@plan/phases/P10/phase.json` · `@plan/phases/P10/P10.4.json` · `artifacts/P10-design-rag/pplx-01-wire-standards.md`"
+    },
+    {
+      "id": "S6",
+      "title": "Files",
+      "text": "`packages/core/js/core/{realtime,transport,store,chat,client,index}.ts`; `packages/core/js/core/__tests__/**`; `packages/core/js/{vue,react,widget}/**` (рендер агента);\n`packages/{forum,poll,attachments,voice-message}/js/**` (CE/generated адаптация); `eslint.config.js`; `.size-limit.*` или `size-limit` в `packages/*/package.json`;\n`package.json`, `packages/*/package.json`; `pnpm-lock.yaml`; `scripts/check-clients.sh`."
+    },
+    {
+      "id": "S7",
+      "title": "Required Reads",
+      "text": "1) `@plan/decisions/D19.json` §8; 2) `packages/core/js/core/realtime.ts`; 3) `packages/core/js/core/transport.ts`;\n4) `packages/core/js/core/store.ts` (recovery 450–600); 5) `packages/core/js/core/__tests__/realtime.test.ts`; 6) `packages/core/js/core/__tests__/clientSurface.test.ts`;\n7) `packages/core/package.json`; 8) `scripts/check-clients.sh`"
+    },
+    {
+      "id": "S8",
+      "title": "Implementation Rules",
+      "text": "- Неизвестный тип и неизвестные поля известного типа никогда не бросают и не ломают store; известный тип с невалидной формой — `onNotice`, не throw.\n- `chatomorigin` для UI читается только с wire; клиент его не вычисляет и не отправляет.\n- Бюджеты size-limit — по фактическому измерению на этом коммите (числа записать в Completion Notes), не «с запасом».\n- Правила ESLint не ослабляются глобально ради прохождения; исправляется код."
+    },
+    {
+      "id": "S9",
+      "title": "Code Guidance",
+      "text": "`listenToAll` feature-detect: `typeof (channel as { listenToAll?: unknown }).listenToAll === \"function\"`; имя из Pusher-протокола может прийти\nс ведущей точкой или namespace — нормализация одним хелпером с тестом; `recordUnknownEvent` хранит только последний envelope (без роста памяти)."
+    },
+    {
+      "id": "S10",
+      "title": "Validation",
+      "text": "- `pnpm -r lint` → 0 errors, 0 warnings; `pnpm -r typecheck` → exit 0; `pnpm -r test` → passed (recovery-контракт, unknown-event, оба пути транспорта).\n- `pnpm lint:packages` → exit 0; `pnpm size` → все entry в бюджете; `bash scripts/check-clients.sh` → exit 0 (включая `npm pack --dry-run`).\n- Негативный контроль: убрать ветку `default` в realtime-диспетчере → unknown-event тест краснеет (записать в Completion Notes).\n- `PHP84 composer test:typescript-consumer` → passed."
+    },
+    {
+      "id": "S11",
+      "title": "Deliverables",
+      "text": "CE-клиенты, unknown-event путь, recovery-контракт-тесты, рендер агента, ESLint strict, publint/attw/pack/size гейты, client-surface snapshots по подпутям."
+    }
+  ]
+}

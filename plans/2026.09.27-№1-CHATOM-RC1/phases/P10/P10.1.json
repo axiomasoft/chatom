@@ -1,0 +1,716 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P10.1",
+  "title": "CloudEvents envelope v1 + ActorRef/origin + схемы событий по пакетам",
+  "status": "done",
+  "summary": "Каждое realtime- и webhook-событие эмитируется как CloudEvents 1.0 structured JSON (D19 §1) с вычисляемым сервером\n`chatomorigin` и `ActorRef` в `data`; схема каждого события лежит у пакета, регистрирующего его семейство, открыта для аддитивной\nэволюции, имеет URN `$id`, и тест доказывает, что каждое эмитируемое событие валидно против своей схемы.",
+  "why": "D19 §1–§3; `PLAN2.D26`, `PLAN2.D31` (drift: `origin` всегда `human`). Envelope — основа P10.2 (тело вебхука), P10.4 (TS) и P11.",
+  "scope": {
+    "include": [
+      "- `Chatom\\Events\\EventEnvelope` переписан: `wrap(EventFamily|string $wireKey, string $id, array $data, string $space, ?ActorRef $actor,\n  ?string $subject, ?string $time, ?int $revision, ?int $position, bool $shared)` → массив с ключами D19 §1 в фиксированном порядке\n  (`specversion, id, source, type, time, datacontenttype, dataschema, subject?, chatomspace, chatomactor?, chatomorigin, chatomrevision?,\n  chatomposition?, data`). `chatomorigin` = `ActorDirectory::kindOf($actor)` (`human`/`agent`), без актора — `system`; параметра origin нет.\n  `ENVELOPE_KEYS` обновлены; `VIEWER_KEYS`/`sharedData` сохраняют поведение.",
+      "- `EventFamily`: метод `type(): string` (`chatom.<wireKey>` для v1, `.v<N>` для N ≥ 2) и `dataschema(): string`\n  (`urn:chatom:event:<type>:<N>`); новое поле `owner` (slug пакета, `core` по умолчанию) — для пути схемы и проверки префикса.",
+      "- Typed config `chatom.wire.app_id` (секция core, default `Str::slug(config('app.name'))`, pattern D19 §1, ошибка boot при нарушении);\n  `config-schema.json` и `docs/reference/config-schema.md` регенерированы.",
+      "- Все call sites: `broadcasting/.../PublishMessageCreated.php`, `broadcasting/.../RealtimePublisher.php` (оба пути), `core/.../TypingService.php`,\n  `webhooks/.../DeliverWebhook.php::body()` передают `ActorRef` вместо `actorId` и `subject` (`channels/<id>`), имя broadcast = CE `type`.",
+      "- `data` каждого семейства: актор-строки (`sender_id`, `actor_id`, `user_id` …) заменены на `ActorRef` (`sender`, `actor`, `member` …,\n  по таблице ролей D31); общая схема `packages/core/resources/contracts/json-schema/actor-ref.json` (`$id` `urn:chatom:schema:core:json-schema/actor-ref`).",
+      "- Схемы: `packages/core/resources/contracts/events/*.json` (имя файла = wire key) (например `message.created.json`),\n  `envelope.json` под CE; у всех `$id` по D19 §2, `additionalProperties:false` удалён; `EventFamily::$schema` указывает на файл владельца.\n  `EventContractFiles` ищет схему у пакета-владельца (через плагин-граф), а не только в core.",
+      "- `PluginGraphCompiler`: семейство плагина обязано иметь `wireKey` с префиксом `<plugin-slug>.` и файл схемы в своём пакете;\n  нарушение — `InvalidPluginGraph` (тест с синтетическим плагином).",
+      "- Producer conformance `tests/Integration/Contracts/EmittedEventConformanceTest.php` (root suite, все first-party плагины): перехват\n  на уровне broadcast (`Event::fake`/broadcast manager spy) и outbox → каждое событие сценариев (send/edit/delete/react/pin/member/read/typing/\n  extension/poll vote) валидно против `envelope.json` + `dataschema` через `ContractSchema`, и строгая проверка закрытого мира:\n  helper `ContractSchema::assertNoUndeclared($schema, $payload)` (рекурсивно: ключи ⊆ `properties`).",
+      "- Coverage-гейт: каждое семейство `EventFamilyRegistry::all()` эмитировано хотя бы раз в conformance-тесте (иначе тест краснеет со списком).",
+      "- `packages/core/tests/Feature/EventSchemaContractTest.php`, golden и `tests/Fixtures/Contracts/events.json` обновлены осознанным diff."
+    ],
+    "exclude": [
+      "заголовки и подпись вебхуков (P10.2); REST-ресурсы и ошибки (P10.3); TS-клиенты (P10.4/P10.5); dual-publish."
+    ]
+  },
+  "reads": [
+    {
+      "path": "@plan/decisions/D19.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/core/src/Events/EventEnvelope.php",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/core/src/Events/EventFamilyRegistry.php",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/broadcasting/src/Internal/Services/RealtimePublisher.php",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/core/src/Actors/Contracts/ActorDirectory.php",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/core/tests/Feature/EventSchemaContractTest.php",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "packages/testkit/src/ContractSchema.php",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": ".claude/rules/public-api.md",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": true
+    },
+    {
+      "path": "@plan/decisions/D20.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    },
+    {
+      "path": "@plan/phases/P10/phase.json",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    },
+    {
+      "path": "plans/archive/2026.09.26-№1-CHATOM-STABLE-API/decisions/D31-actors-agents-accepted.md",
+      "why": "Source item input; complete detail preserved in sections.",
+      "required": false
+    }
+  ],
+  "task_files": [
+    {
+      "path": "UPGRADING.md",
+      "change": "any"
+    },
+    {
+      "path": "docs/reference/config-schema.md",
+      "change": "any"
+    },
+    {
+      "path": "docs/reference/public-api.md",
+      "change": "any"
+    },
+    {
+      "path": "packages/broadcasting/src/Internal/Pipeline/PublishMessageCreated.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/broadcasting/src/Internal/Services/RealtimePublisher.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/config/chatom.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/config-schema.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/channel-archived.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/channel-created.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/channel-updated.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/channel.archived.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/channel.created.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/channel.updated.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/envelope.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/extension-updated.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/extension.updated.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/member-added.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/member-removed.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/member-role_changed.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/member.added.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/member.removed.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/member.role_changed.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/message-created.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/message-deleted.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/message-pinned.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/message-read.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/message-sending.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/message-unpinned.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/message-updated.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/message.created.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/message.deleted.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/message.pinned.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/message.read.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/message.unpinned.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/message.updated.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/presence-changed.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/presence.changed.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/reaction-added.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/reaction-removed.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/reaction.added.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/reaction.removed.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/typing-started.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/typing-stopped.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/typing.started.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/typing.stopped.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/viewer-extension-state.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/viewer-read.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/viewer.extension_state.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/events/viewer.read.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/json-schema/actor-ref.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/resources/contracts/php-api.json",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Channels/Internal/Pipeline/ChannelCreation.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Channels/Internal/Pipeline/ChannelMutations.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/ChatomServiceProvider.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Configuration/Data/CompileContext.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Sections/WireSection.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/DefinitionsCache.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/DefinitionsLoader.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Settings/WireSettings.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Documents/Internal/Pipeline/ApplyNodeAction.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Events/EventEnvelope.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Events/EventFamily.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Events/EventFamilyRegistry.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Http/Internal/Contract/EventContractFiles.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Members/Internal/Pipeline/MembershipMutations.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Members/Pipeline/MembershipMutation.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Pipeline/PersistMessage.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Pipeline/PersistMessageDelete.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Pipeline/PersistMessageEdit.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Operations/Internal/Pipeline/Stages/RecordOutboxIntents.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Pins/Internal/Pipeline/PersistPin.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Plugins/Internal/PluginGraphCompiler.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Reactions/Internal/Pipeline/PersistReactionAdd.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Reactions/Internal/Pipeline/PersistReactionRemove.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/ReadState/Internal/Pipeline/AdvanceReadWatermark.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Realtime/Internal/Services/PresenceService.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/Realtime/Internal/Services/TypingService.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/tests/Feature/EventAudienceContractTest.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/tests/Feature/EventSchemaContractTest.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumTopicCrudTest.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/testkit/src/ContractSchema.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Jobs/DeliverWebhook.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Services/PayloadAudience.php",
+      "change": "any"
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/DeliverWebhookTest.php",
+      "change": "any"
+    },
+    {
+      "path": "tests/Arch/ProviderRegistrationTest.php",
+      "change": "any"
+    },
+    {
+      "path": "tests/Fixtures/Contracts/events.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/EventGoldenTest.php",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/Support/GoldenNormalizer.php",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/channel.archived.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/channel.created.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/channel.updated.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/extension.updated.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/member.added.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/member.removed.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/member.role_changed.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/message.created.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/message.deleted.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/message.pinned.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/message.read.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/message.unpinned.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/message.updated.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/presence.changed.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/reaction.added.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/reaction.removed.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/typing.started.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/typing.stopped.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/viewer.extension_state.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/events/viewer.read.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Golden/manifest.json",
+      "change": "any"
+    },
+    {
+      "path": "tests/Integration/BroadcastDomainEventsTest.php",
+      "change": "any"
+    },
+    {
+      "path": "tests/Integration/BroadcastViewerExtensionStateTest.php",
+      "change": "any"
+    },
+    {
+      "path": "tests/Integration/BroadcastViewerReadTest.php",
+      "change": "any"
+    },
+    {
+      "path": "tests/Integration/Contracts/ActorEventConformanceTest.php",
+      "change": "any"
+    },
+    {
+      "path": "tests/Integration/Contracts/EmittedEventConformanceTest.php",
+      "change": "any"
+    },
+    {
+      "path": "tests/Integration/ExtensionActionReviewFixesTest.php",
+      "change": "any"
+    },
+    {
+      "path": "tests/Integration/ExtensionActionRoundTripTest.php",
+      "change": "any"
+    },
+    {
+      "path": "tests/Integration/MessagePipelineTest.php",
+      "change": "any"
+    },
+    {
+      "path": "tests/Integration/PollVoteRoundTripTest.php",
+      "change": "any"
+    },
+    {
+      "path": "tests/Integration/SpaceScopeBoundaryTest.php",
+      "change": "any"
+    },
+    {
+      "path": "tests/Unit/Configuration/CoreSectionsTest.php",
+      "change": "any"
+    },
+    {
+      "path": "tests/Unit/Configuration/DefinitionsCacheTest.php",
+      "change": "any"
+    },
+    {
+      "path": "tests/Unit/Plugins/PluginGraphCompilerTest.php",
+      "change": "any"
+    }
+  ],
+  "rules": [
+    "- Никаких алиасов старых ключей (`event`, `event_id`, `origin` …) и параллельной эмиссии (`PLAN2.D16`); остаточная ссылка — дефект.",
+    "- `chatomorigin` и `chatomactor` выводятся из одного `ActorRef`; вызывающий не может их подменить.",
+    "- `id` берётся из существующего event id (outbox/delivery), не генерируется в `wrap()`.",
+    "- Новые/изменённые публичные типы (`EventFamily`, `EventEnvelope`) — в api-manifest; Internal не экспортируется.",
+    "- Viewer-специфичные события остаются отдельными типами (`chatom.viewer.*`) с приватной аудиторией."
+  ],
+  "guidance": "порядок ключей фиксирован литералом массива (golden стабилен); `time` — `CarbonImmutable::now('UTC')->format('Y-m-d\\TH:i:s.v\\Z')`;\n`assertNoUndeclared` обходит `properties`/`items`/`$ref` через уже загруженный opis-loader; таблица ролей актора — один массив в тесте конформности.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "- `PHP84 php vendor/bin/pest tests/Integration/Contracts/EmittedEventConformanceTest.php` → passed (все семейства покрыты).",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "- Негативный контроль: временно добавить лишний ключ в `data` одного семейства → strict-проверка краснеет; убрать семейство из сценария → coverage-гейт краснеет (записать в Completion Notes).",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "- `python3 artifacts/P10.1-validation/check-wire.py` → exit 0: старых emitted map keys нет в event-сериализаторах; event/ActorRef-схемы открыты и без старых properties (D20). Полный исходный scan сохранён как диагностический, внутренние DB/outbox/test поля и REST вне P10.1 не являются wire-алиасами.",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "- `PHP84 composer test:packages` → passed; `PHP84 composer test:api-manifest` → passed; `PHP84 composer test:contract-fixtures` → passed; `PHP84 composer check` → exit 0.",
+      "expect": "Source evidence: green",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "CE envelope v1, `ActorRef`/`chatomorigin` на wire, схемы по владельцам с URN, `wire.app_id`, conformance событий с coverage-гейтом."
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-10-04T11:46:35Z",
+    "finished_at": "2026-10-04T13:12:53Z",
+    "executor": {
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "effort": "high"
+    },
+    "notes": "P10.1 GREEN: CE, typed actors, 20 families. Whole-work Grok 4.7/high: 5 findings repaired. Validation GREEN. Completion: artifacts/P10.1-validation/completion.md\nwrite-site: pre_mutation: allow · pre_final: allow",
+    "deviations": [],
+    "pending": [],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-04T13:12:53Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-04T13:12:53Z"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-04T13:12:53Z"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-04T13:12:53Z"
+      }
+    ],
+    "evidence": []
+  },
+  "updated_at": "2026-10-04T13:12:53Z",
+  "sections": [
+    {
+      "id": "S1",
+      "title": "Intent",
+      "text": "Каждое realtime- и webhook-событие эмитируется как CloudEvents 1.0 structured JSON (D19 §1) с вычисляемым сервером\n`chatomorigin` и `ActorRef` в `data`; схема каждого события лежит у пакета, регистрирующего его семейство, открыта для аддитивной\nэволюции, имеет URN `$id`, и тест доказывает, что каждое эмитируемое событие валидно против своей схемы."
+    },
+    {
+      "id": "S2",
+      "title": "Why",
+      "text": "D19 §1–§3; `PLAN2.D26`, `PLAN2.D31` (drift: `origin` всегда `human`). Envelope — основа P10.2 (тело вебхука), P10.4 (TS) и P11."
+    },
+    {
+      "id": "S3",
+      "title": "Scope Included",
+      "text": "- `Chatom\\Events\\EventEnvelope` переписан: `wrap(EventFamily|string $wireKey, string $id, array $data, string $space, ?ActorRef $actor,\n  ?string $subject, ?string $time, ?int $revision, ?int $position, bool $shared)` → массив с ключами D19 §1 в фиксированном порядке\n  (`specversion, id, source, type, time, datacontenttype, dataschema, subject?, chatomspace, chatomactor?, chatomorigin, chatomrevision?,\n  chatomposition?, data`). `chatomorigin` = `ActorDirectory::kindOf($actor)` (`human`/`agent`), без актора — `system`; параметра origin нет.\n  `ENVELOPE_KEYS` обновлены; `VIEWER_KEYS`/`sharedData` сохраняют поведение.\n- `EventFamily`: метод `type(): string` (`chatom.<wireKey>` для v1, `.v<N>` для N ≥ 2) и `dataschema(): string`\n  (`urn:chatom:event:<type>:<N>`); новое поле `owner` (slug пакета, `core` по умолчанию) — для пути схемы и проверки префикса.\n- Typed config `chatom.wire.app_id` (секция core, default `Str::slug(config('app.name'))`, pattern D19 §1, ошибка boot при нарушении);\n  `config-schema.json` и `docs/reference/config-schema.md` регенерированы.\n- Все call sites: `broadcasting/.../PublishMessageCreated.php`, `broadcasting/.../RealtimePublisher.php` (оба пути), `core/.../TypingService.php`,\n  `webhooks/.../DeliverWebhook.php::body()` передают `ActorRef` вместо `actorId` и `subject` (`channels/<id>`), имя broadcast = CE `type`.\n- `data` каждого семейства: актор-строки (`sender_id`, `actor_id`, `user_id` …) заменены на `ActorRef` (`sender`, `actor`, `member` …,\n  по таблице ролей D31); общая схема `packages/core/resources/contracts/json-schema/actor-ref.json` (`$id` `urn:chatom:schema:core:json-schema/actor-ref`).\n- Схемы: `packages/core/resources/contracts/events/*.json` (имя файла = wire key) (например `message.created.json`),\n  `envelope.json` под CE; у всех `$id` по D19 §2, `additionalProperties:false` удалён; `EventFamily::$schema` указывает на файл владельца.\n  `EventContractFiles` ищет схему у пакета-владельца (через плагин-граф), а не только в core.\n- `PluginGraphCompiler`: семейство плагина обязано иметь `wireKey` с префиксом `<plugin-slug>.` и файл схемы в своём пакете;\n  нарушение — `InvalidPluginGraph` (тест с синтетическим плагином).\n- Producer conformance `tests/Integration/Contracts/EmittedEventConformanceTest.php` (root suite, все first-party плагины): перехват\n  на уровне broadcast (`Event::fake`/broadcast manager spy) и outbox → каждое событие сценариев (send/edit/delete/react/pin/member/read/typing/\n  extension/poll vote) валидно против `envelope.json` + `dataschema` через `ContractSchema`, и строгая проверка закрытого мира:\n  helper `ContractSchema::assertNoUndeclared($schema, $payload)` (рекурсивно: ключи ⊆ `properties`).\n- Coverage-гейт: каждое семейство `EventFamilyRegistry::all()` эмитировано хотя бы раз в conformance-тесте (иначе тест краснеет со списком).\n- `packages/core/tests/Feature/EventSchemaContractTest.php`, golden и `tests/Fixtures/Contracts/events.json` обновлены осознанным diff."
+    },
+    {
+      "id": "S4",
+      "title": "Scope Excluded",
+      "text": "заголовки и подпись вебхуков (P10.2); REST-ресурсы и ошибки (P10.3); TS-клиенты (P10.4/P10.5); dual-publish."
+    },
+    {
+      "id": "S5",
+      "title": "Inputs",
+      "text": "`@plan/decisions/D20.json` · `@plan/decisions/D19.json` (§1–§3) · `@plan/phases/P10/phase.json` · `artifacts/P10-design-rag/pplx-01-wire-standards.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/decisions/D31-actors-agents-accepted.md`"
+    },
+    {
+      "id": "S6",
+      "title": "Files",
+      "text": "`UPGRADING.md`;\n`docs/reference/config-schema.md`;\n`docs/reference/public-api.md`;\n`packages/broadcasting/src/Internal/Pipeline/PublishMessageCreated.php`;\n`packages/broadcasting/src/Internal/Services/RealtimePublisher.php`;\n`packages/core/config/chatom.php`;\n`packages/core/resources/contracts/config-schema.json`;\n`packages/core/resources/contracts/events/channel-archived.json`;\n`packages/core/resources/contracts/events/channel-created.json`;\n`packages/core/resources/contracts/events/channel-updated.json`;\n`packages/core/resources/contracts/events/channel.archived.json`;\n`packages/core/resources/contracts/events/channel.created.json`;\n`packages/core/resources/contracts/events/channel.updated.json`;\n`packages/core/resources/contracts/events/envelope.json`;\n`packages/core/resources/contracts/events/extension-updated.json`;\n`packages/core/resources/contracts/events/extension.updated.json`;\n`packages/core/resources/contracts/events/member-added.json`;\n`packages/core/resources/contracts/events/member-removed.json`;\n`packages/core/resources/contracts/events/member-role_changed.json`;\n`packages/core/resources/contracts/events/member.added.json`;\n`packages/core/resources/contracts/events/member.removed.json`;\n`packages/core/resources/contracts/events/member.role_changed.json`;\n`packages/core/resources/contracts/events/message-created.json`;\n`packages/core/resources/contracts/events/message-deleted.json`;\n`packages/core/resources/contracts/events/message-pinned.json`;\n`packages/core/resources/contracts/events/message-read.json`;\n`packages/core/resources/contracts/events/message-sending.json`;\n`packages/core/resources/contracts/events/message-unpinned.json`;\n`packages/core/resources/contracts/events/message-updated.json`;\n`packages/core/resources/contracts/events/message.created.json`;\n`packages/core/resources/contracts/events/message.deleted.json`;\n`packages/core/resources/contracts/events/message.pinned.json`;\n`packages/core/resources/contracts/events/message.read.json`;\n`packages/core/resources/contracts/events/message.unpinned.json`;\n`packages/core/resources/contracts/events/message.updated.json`;\n`packages/core/resources/contracts/events/presence-changed.json`;\n`packages/core/resources/contracts/events/presence.changed.json`;\n`packages/core/resources/contracts/events/reaction-added.json`;\n`packages/core/resources/contracts/events/reaction-removed.json`;\n`packages/core/resources/contracts/events/reaction.added.json`;\n`packages/core/resources/contracts/events/reaction.removed.json`;\n`packages/core/resources/contracts/events/typing-started.json`;\n`packages/core/resources/contracts/events/typing-stopped.json`;\n`packages/core/resources/contracts/events/typing.started.json`;\n`packages/core/resources/contracts/events/typing.stopped.json`;\n`packages/core/resources/contracts/events/viewer-extension-state.json`;\n`packages/core/resources/contracts/events/viewer-read.json`;\n`packages/core/resources/contracts/events/viewer.extension_state.json`;\n`packages/core/resources/contracts/events/viewer.read.json`;\n`packages/core/resources/contracts/json-schema/actor-ref.json`;\n`packages/core/resources/contracts/php-api.json`;\n`packages/core/src/Channels/Internal/Pipeline/ChannelCreation.php`;\n`packages/core/src/Channels/Internal/Pipeline/ChannelMutations.php`;\n`packages/core/src/ChatomServiceProvider.php`;\n`packages/core/src/Configuration/Data/CompileContext.php`;\n`packages/core/src/Configuration/Internal/Sections/WireSection.php`;\n`packages/core/src/Configuration/Internal/Services/DefinitionsCache.php`;\n`packages/core/src/Configuration/Internal/Services/DefinitionsLoader.php`;\n`packages/core/src/Configuration/Internal/Settings/WireSettings.php`;\n`packages/core/src/Documents/Internal/Pipeline/ApplyNodeAction.php`;\n`packages/core/src/Events/EventEnvelope.php`;\n`packages/core/src/Events/EventFamily.php`;\n`packages/core/src/Events/EventFamilyRegistry.php`;\n`packages/core/src/Http/Internal/Contract/EventContractFiles.php`;\n`packages/core/src/Members/Internal/Pipeline/MembershipMutations.php`;\n`packages/core/src/Members/Pipeline/MembershipMutation.php`;\n`packages/core/src/Messages/Internal/Pipeline/PersistMessage.php`;\n`packages/core/src/Messages/Internal/Pipeline/PersistMessageDelete.php`;\n`packages/core/src/Messages/Internal/Pipeline/PersistMessageEdit.php`;\n`packages/core/src/Operations/Internal/Pipeline/Stages/RecordOutboxIntents.php`;\n`packages/core/src/Pins/Internal/Pipeline/PersistPin.php`;\n`packages/core/src/Plugins/Internal/PluginGraphCompiler.php`;\n`packages/core/src/Reactions/Internal/Pipeline/PersistReactionAdd.php`;\n`packages/core/src/Reactions/Internal/Pipeline/PersistReactionRemove.php`;\n`packages/core/src/ReadState/Internal/Pipeline/AdvanceReadWatermark.php`;\n`packages/core/src/Realtime/Internal/Services/PresenceService.php`;\n`packages/core/src/Realtime/Internal/Services/TypingService.php`;\n`packages/core/tests/Feature/EventAudienceContractTest.php`;\n`packages/core/tests/Feature/EventSchemaContractTest.php`;\n`packages/forum/tests/Feature/ForumTopicCrudTest.php`;\n`packages/testkit/src/ContractSchema.php`;\n`packages/webhooks/src/Internal/Jobs/DeliverWebhook.php`;\n`packages/webhooks/src/Internal/Services/PayloadAudience.php`;\n`packages/webhooks/tests/Feature/DeliverWebhookTest.php`;\n`tests/Arch/ProviderRegistrationTest.php`;\n`tests/Fixtures/Contracts/events.json`;\n`tests/Golden/EventGoldenTest.php`;\n`tests/Golden/Support/GoldenNormalizer.php`;\n`tests/Golden/events/channel.archived.json`;\n`tests/Golden/events/channel.created.json`;\n`tests/Golden/events/channel.updated.json`;\n`tests/Golden/events/extension.updated.json`;\n`tests/Golden/events/member.added.json`;\n`tests/Golden/events/member.removed.json`;\n`tests/Golden/events/member.role_changed.json`;\n`tests/Golden/events/message.created.json`;\n`tests/Golden/events/message.deleted.json`;\n`tests/Golden/events/message.pinned.json`;\n`tests/Golden/events/message.read.json`;\n`tests/Golden/events/message.unpinned.json`;\n`tests/Golden/events/message.updated.json`;\n`tests/Golden/events/presence.changed.json`;\n`tests/Golden/events/reaction.added.json`;\n`tests/Golden/events/reaction.removed.json`;\n`tests/Golden/events/typing.started.json`;\n`tests/Golden/events/typing.stopped.json`;\n`tests/Golden/events/viewer.extension_state.json`;\n`tests/Golden/events/viewer.read.json`;\n`tests/Golden/manifest.json`;\n`tests/Integration/BroadcastDomainEventsTest.php`;\n`tests/Integration/BroadcastViewerExtensionStateTest.php`;\n`tests/Integration/BroadcastViewerReadTest.php`;\n`tests/Integration/Contracts/ActorEventConformanceTest.php`;\n`tests/Integration/Contracts/EmittedEventConformanceTest.php`;\n`tests/Integration/ExtensionActionReviewFixesTest.php`;\n`tests/Integration/ExtensionActionRoundTripTest.php`;\n`tests/Integration/MessagePipelineTest.php`;\n`tests/Integration/PollVoteRoundTripTest.php`;\n`tests/Integration/SpaceScopeBoundaryTest.php`;\n`tests/Unit/Configuration/CoreSectionsTest.php`;\n`tests/Unit/Configuration/DefinitionsCacheTest.php`;\n`tests/Unit/Plugins/PluginGraphCompilerTest.php`."
+    },
+    {
+      "id": "S7",
+      "title": "Required Reads",
+      "text": "1) `@plan/decisions/D19.json`; 2) `packages/core/src/Events/EventEnvelope.php`; 3) `packages/core/src/Events/EventFamilyRegistry.php`;\n4) `packages/broadcasting/src/Internal/Services/RealtimePublisher.php`; 5) `packages/core/src/Actors/Contracts/ActorDirectory.php`;\n6) `packages/core/tests/Feature/EventSchemaContractTest.php`; 7) `packages/testkit/src/ContractSchema.php`; 8) `.claude/rules/public-api.md`"
+    },
+    {
+      "id": "S8",
+      "title": "Implementation Rules",
+      "text": "- Никаких алиасов старых ключей (`event`, `event_id`, `origin` …) и параллельной эмиссии (`PLAN2.D16`); остаточная ссылка — дефект.\n- `chatomorigin` и `chatomactor` выводятся из одного `ActorRef`; вызывающий не может их подменить.\n- `id` берётся из существующего event id (outbox/delivery), не генерируется в `wrap()`.\n- Новые/изменённые публичные типы (`EventFamily`, `EventEnvelope`) — в api-manifest; Internal не экспортируется.\n- Viewer-специфичные события остаются отдельными типами (`chatom.viewer.*`) с приватной аудиторией."
+    },
+    {
+      "id": "S9",
+      "title": "Code Guidance",
+      "text": "порядок ключей фиксирован литералом массива (golden стабилен); `time` — `CarbonImmutable::now('UTC')->format('Y-m-d\\TH:i:s.v\\Z')`;\n`assertNoUndeclared` обходит `properties`/`items`/`$ref` через уже загруженный opis-loader; таблица ролей актора — один массив в тесте конформности."
+    },
+    {
+      "id": "S10",
+      "title": "Validation",
+      "text": "- `PHP84 php vendor/bin/pest tests/Integration/Contracts/EmittedEventConformanceTest.php` → passed (все семейства покрыты).\n- Негативный контроль: временно добавить лишний ключ в `data` одного семейства → strict-проверка краснеет; убрать семейство из сценария → coverage-гейт краснеет (записать в Completion Notes).\n- `python3 artifacts/P10.1-validation/check-wire.py` → exit 0: старых emitted map keys нет в event-сериализаторах; event/ActorRef-схемы открыты и без старых properties (D20). Полный исходный scan сохранён как диагностический, внутренние DB/outbox/test поля и REST вне P10.1 не являются wire-алиасами.\n- `PHP84 composer test:packages` → passed; `PHP84 composer test:api-manifest` → passed; `PHP84 composer test:contract-fixtures` → passed; `PHP84 composer check` → exit 0."
+    },
+    {
+      "id": "S11",
+      "title": "Deliverables",
+      "text": "CE envelope v1, `ActorRef`/`chatomorigin` на wire, схемы по владельцам с URN, `wire.app_id`, conformance событий с coverage-гейтом."
+    }
+  ]
+}
