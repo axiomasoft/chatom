@@ -19,6 +19,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * Typing indicators, EPHEMERAL by design (F10): state is a short-TTL key in the
@@ -93,7 +94,6 @@ final readonly class TypingService
         $space = $this->scopes->spaceFromModel($channel);
 
         $channelId = (string) $channel->getKey();
-        $userId = (string) app(ActorDirectory::class)->refOf($actor);
         $data = [
             'channel_id' => $channelId,
             'actor' => get_object_vars($this->actors->refOf($actor)),
@@ -108,7 +108,7 @@ final readonly class TypingService
             event: app(EventFamilyRegistry::class)->requireWire($event)->type(),
             payload: EventEnvelope::wrap(
                 wireKey: $event,
-                id: $event.':'.$channelId.':'.$userId.':'.now()->getTimestamp(),
+                id: $event.':'.Str::uuid7(),
                 data: $data,
                 space: $space->getId(),
                 actor: $this->actors->refOf($actor),

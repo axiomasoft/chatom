@@ -99,6 +99,7 @@ export function applyEvent(
   const payload: Record<string, unknown> = {
     ...(isRecord(envelope.data) ? envelope.data : {}),
     ...(envelope.chatomrevision !== undefined ? { revision: envelope.chatomrevision } : {}),
+    ...(envelope.chatomposition !== undefined ? { position: envelope.chatomposition } : {}),
     chatomorigin: envelope.chatomorigin,
     ...(envelope.chatomactor !== undefined ? { chatomactor: envelope.chatomactor } : {}),
   };
@@ -193,6 +194,9 @@ function onMessageCreated(
       : {}),
     ...(typeof payload.revision === "number"
       ? { revision: payload.revision }
+      : {}),
+    ...(typeof payload.position === "number"
+      ? { position: payload.position }
       : {}),
   });
 }

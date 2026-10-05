@@ -168,7 +168,7 @@ export class ForumClient {
     input: CreateTopicInput,
     options: AbortOptions = {},
   ): Promise<ForumTopic> {
-    return this.http.request<ForumTopic>("POST", "/forum/topics", {
+    return resource<ForumTopic>(this.http, "POST", "/forum/topics", {
       body: input,
       ...sig(options.signal),
     });
@@ -179,11 +179,11 @@ export class ForumClient {
    * The topic fields sit at the top level; the posts envelope (data + cursor meta) is
    * nested under `posts`, so `result.posts.meta.next_cursor` pages the thread.
    */
-  getTopic(
+  async getTopic(
     slug: TopicSlug,
     options: GetTopicOptions = {},
   ): Promise<ForumTopicView> {
-    return this.http.request<ForumTopicView>(
+    const result = await this.http.request<ForumTopicView | { data: ForumTopic; posts: ForumTopicView["posts"] }>(
       "GET",
       `/forum/topics/${enc(slug)}`,
       {
@@ -191,6 +191,7 @@ export class ForumClient {
         ...sig(options.signal),
       },
     );
+    return "data" in result ? { ...result.data, posts: result.posts } : result;
   }
 
   /**
@@ -204,7 +205,8 @@ export class ForumClient {
     input: ForumReplyInput,
     options: AbortOptions = {},
   ): Promise<ForumPost> {
-    return this.http.request<ForumPost>(
+    return resource<ForumPost>(
+      this.http,
       "POST",
       `/channels/${enc(channelId)}/messages`,
       {
@@ -226,7 +228,8 @@ export class ForumClient {
     options: AbortOptions = {},
   ): Promise<ForumTopic> {
     const input: AcceptAnswerInput = { message_id: messageId };
-    return this.http.request<ForumTopic>(
+    return resource<ForumTopic>(
+      this.http,
       "POST",
       `/forum/topics/${enc(slug)}/accept`,
       { body: input, ...sig(options.signal) },
@@ -270,7 +273,8 @@ export class ForumClient {
     options: AbortOptions = {},
   ): Promise<ForumFlag> {
     const input: FlagPostInput = { reason };
-    return this.http.request<ForumFlag>(
+    return resource<ForumFlag>(
+      this.http,
       "POST",
       `/forum/messages/${enc(messageId)}/flag`,
       { body: input, ...sig(options.signal) },
@@ -287,7 +291,8 @@ export class ForumClient {
     input: HidePostInput,
     options: AbortOptions = {},
   ): Promise<ForumPost> {
-    return this.http.request<ForumPost>(
+    return resource<ForumPost>(
+      this.http,
       "POST",
       `/forum/messages/${enc(messageId)}/hide`,
       { body: input, ...sig(options.signal) },
@@ -304,7 +309,8 @@ export class ForumClient {
     input: RestorePostInput,
     options: AbortOptions = {},
   ): Promise<ForumPost> {
-    return this.http.request<ForumPost>(
+    return resource<ForumPost>(
+      this.http,
       "POST",
       `/forum/messages/${enc(messageId)}/restore`,
       { body: input, ...sig(options.signal) },
@@ -358,7 +364,8 @@ export class ForumClient {
     input: MarkTopicReadInput,
     options: AbortOptions = {},
   ): Promise<ForumTopicReadState> {
-    return this.http.request<ForumTopicReadState>(
+    return resource<ForumTopicReadState>(
+      this.http,
       "POST",
       `/forum/topics/${enc(slug)}/read`,
       { body: input, ...sig(options.signal) },
@@ -393,7 +400,8 @@ export class ForumClient {
     input: SetSubscriptionInput,
     options: AbortOptions = {},
   ): Promise<ForumSubscription> {
-    return this.http.request<ForumSubscription>(
+    return resource<ForumSubscription>(
+      this.http,
       "POST",
       "/forum/subscriptions",
       { body: input, ...sig(options.signal) },
@@ -411,7 +419,8 @@ export class ForumClient {
     // The forum route binds PUT (and POST) to the same upsert. Core's HttpMethod
     // union predates PUT; the transport passes the verb straight to fetch, so PUT
     // works at runtime — the cast is only to satisfy the shared method type.
-    return this.http.request<ForumSubscription>(
+    return resource<ForumSubscription>(
+      this.http,
       "PUT" as HttpMethod,
       "/forum/subscriptions",
       { body: input, ...sig(options.signal) },
@@ -498,6 +507,12 @@ export class ForumClient {
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+/** Decode Laravel resource responses while retaining hosts with unwrapped resources. */
+async function resource<T>(http: HttpClient, ...args: Parameters<HttpClient["request"]>): Promise<T> {
+  const result: unknown = await http.request(...args);
+  return result !== null && typeof result === "object" && "data" in result ? result.data as T : result as T;
+}
 
 /** Percent-encode a path segment (ids/slugs are opaque strings). */
 function enc(segment: string): string {

@@ -1,0 +1,9 @@
+{
+  "action": "return-owning-continuation",
+  "detail": "ACP stopReason=end_turn; usage_complete=True",
+  "elapsed_seconds": 486.445,
+  "phase": "complete",
+  "process_alive": false,
+  "schema_version": "review-heartbeat/v1",
+  "session_id": "01a10b1c-b569-7ef1-af3c-136fc9f912fd"
+}

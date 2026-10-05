@@ -41,6 +41,25 @@ function setup() {
 }
 
 describe("CE recovery contract using the PHP event fixture", () => {
+  it("retains message positions from an authoritative replacement", () => {
+    const store = new ChatomStore();
+    const replacement = snapshot(17);
+    replacement.messages = [{ ...MinimalMessage, channel_id: channel, position: 17, revision: 4, visible: true, deleted: false }];
+    store.replaceRecoverySnapshot(channel, replacement);
+    expect(store.messages(channel)[0]).toMatchObject({ position: 17, revision: 4 });
+  });
+  it("keeps a creation notice's revision so a stale edit cannot roll it back", () => {
+    const store = new ChatomStore();
+    const created = { ...notice(5), data: { ...notice(5).data, body: "current" } };
+    applyEvent(store, channel, created.type, created);
+    expect(store.messages(channel)[0]).toMatchObject({ revision: 5, position: 5 });
+    applyEvent(store, channel, "chatom.message.updated", {
+      ...created, id: "stale-edit", type: "chatom.message.updated", chatomrevision: 4,
+      data: { id: created.data.id, channel_id: channel, type: "regular", body: "stale" },
+    });
+    expect(store.messages(channel)[0]?.body).toBe(created.data.body);
+    expect(store.messages(channel)[0]?.revision).toBe(5);
+  });
   it("retains server-resolved sender kind through history and replacement snapshots", () => {
     const store = new ChatomStore();
     const row = { ...({ ...MinimalMessage, id: "alias-message", channel_id: channel, sender: { type: "bot", id: "assistant" } }), sender_kind: "agent" as const, visible: true, deleted: false };

@@ -133,7 +133,8 @@ describe("getTopic", () => {
       forum_mode: "flat",
       posts: page([{ id: "01M", channel_id: "01C", body: "First" }], "PNEXT"),
     };
-    const { forum, fake } = client([{ json: view }]);
+    const { posts, ...topic } = view;
+    const { forum, fake } = client([{ json: { data: topic, posts } }]);
 
     const result = await forum.getTopic("hello", { cursor: "c1", limit: 25 });
 
@@ -194,7 +195,7 @@ describe("reply (core message send with the forum space)", () => {
 describe("accept", () => {
   it("POSTs /forum/topics/{slug}/accept with message_id", async () => {
     const topic = { slug: "hello", accepted_message_id: "01M" };
-    const { forum, fake } = client([{ json: topic }]);
+    const { forum, fake } = client([{ json: { data: topic } }]);
 
     const result = await forum.accept("hello", "01M");
 
@@ -236,7 +237,7 @@ describe("vote", () => {
 describe("flag", () => {
   it("POSTs /forum/messages/{id}/flag with reason and returns the flag", async () => {
     const flag = { id: "01F", message_id: "01M", reason: "spam" };
-    const { forum, fake } = client([{ status: 201, json: flag }]);
+    const { forum, fake } = client([{ status: 201, json: { data: flag } }]);
 
     const result = await forum.flag("01M", "spam");
 
@@ -251,7 +252,7 @@ describe("flag", () => {
 describe("hide / restore", () => {
   it("hide POSTs reason_code + note and returns the post", async () => {
     const post = { id: "01M", status: "sent" };
-    const { forum, fake } = client([{ json: post }]);
+    const { forum, fake } = client([{ json: { data: post } }]);
 
     const result = await forum.hide("01M", {
       revision: 3,
@@ -329,7 +330,7 @@ describe("markRead", () => {
       last_read_at: null,
       notification_level: "tracking",
     };
-    const { forum, fake } = client([{ json: state }]);
+    const { forum, fake } = client([{ json: { data: state } }]);
 
     const result = await forum.markRead("hello", { post_number: 7 });
 
@@ -374,7 +375,7 @@ describe("subscriptions", () => {
       target_id: "01C",
       level: "watching",
     };
-    const { forum, fake } = client([{ status: 201, json: sub }]);
+    const { forum, fake } = client([{ status: 201, json: { data: sub } }]);
 
     const result = await forum.createSubscription({
       target_type: "topic",

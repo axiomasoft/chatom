@@ -93,3 +93,5 @@ Thumbs.db
 /packages/*/composer.lock
 /packages/*/.phpunit.cache/
 .grok/config.toml
+.grok/state/
+.agents/.swissknifeman-codex-links.json

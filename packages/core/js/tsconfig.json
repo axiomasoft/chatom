@@ -39,7 +39,8 @@
     "vue/**/*.ts",
     "vue/**/*.vue",
     "widget/**/*.ts",
-    "widget/**/*.vue"
+    "widget/**/*.vue",
+    "widget-demo/**/*.ts"
   ],
   "exclude": [
     "**/vite.config.ts",

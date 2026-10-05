@@ -1,0 +1,19 @@
+$ vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json
+node:fs:1569
+  const result = binding.readdir(
+                         ^
+
+Error: ENOENT: no such file or directory, scandir 'dist'
+    at readdirSync (node:fs:1569:26)
+    at finalize (file:///home/vostrikov/projects/packages/chatom/scripts/finalize-js-types.mjs:7:23)
+    at file:///home/vostrikov/projects/packages/chatom/scripts/finalize-js-types.mjs:26:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:413:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'scandir',
+  path: 'dist'
+}
+
+Node.js v24.12.0

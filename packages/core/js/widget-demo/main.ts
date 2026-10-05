@@ -47,7 +47,7 @@ el.addEventListener("chatom:chat-ready", (event) => {
   for (const { channelId, members } of mock.rosters()) {
     chat.store.upsertMembers(
       channelId,
-      members as unknown as Parameters<typeof chat.store.upsertMembers>[1],
+      members,
     );
   }
 });

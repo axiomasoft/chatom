@@ -1,0 +1,9 @@
+$ vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit
+js/widget-demo/mock.ts(336,45): error TS2322: Type 'Channel' is not assignable to type '{ [k: string]: unknown; archived_at: string | null; created_at: string | null; extra_data: unknown; frozen: boolean; id: string; last_message_at: string | null; member_count: number; name: string | null; revision: number; settings: unknown; type: string; updated_at: string | null; }'.
+  Index signature for type 'string' is missing in type 'Channel'.
+[ELIFECYCLE] Command failed with exit code 2.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /home/vostrikov/projects/packages/chatom/
+  │ packages/core
+

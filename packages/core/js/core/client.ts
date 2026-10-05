@@ -198,7 +198,7 @@ class ChannelsApi extends BaseApi {
 
   /** `GET channels/{id}`. */
   get(channelId: ChannelId, options: SpaceOptions = {}): Promise<Channel> {
-    return this.http.request<Channel>("GET", `/channels/${enc(channelId)}`, {
+    return resource<Channel>(this.http, "GET", `/channels/${enc(channelId)}`, {
       query: { space: this.resolveSpace(options.space) },
       ...sig(options.signal),
     });
@@ -209,7 +209,7 @@ class ChannelsApi extends BaseApi {
     input: CreateChannelInput,
     options: SpaceOptions = {},
   ): Promise<Channel> {
-    return this.http.request<Channel>("POST", "/channels", {
+    return resource<Channel>(this.http, "POST", "/channels", {
       body: input,
       query: { space: this.resolveSpace(options.space) },
       ...sig(options.signal),
@@ -222,7 +222,7 @@ class ChannelsApi extends BaseApi {
     input: UpdateChannelInput,
     options: SpaceOptions = {},
   ): Promise<Channel> {
-    return this.http.request<Channel>("PATCH", `/channels/${enc(channelId)}`, {
+    return resource<Channel>(this.http, "PATCH", `/channels/${enc(channelId)}`, {
       body: input,
       query: { space: this.resolveSpace(options.space) },
       ...sig(options.signal),
@@ -240,7 +240,8 @@ class ChannelsApi extends BaseApi {
 
   /** `POST channels/{id}/archive`. */
   archive(channelId: ChannelId, revision: number, options: SpaceOptions = {}): Promise<Channel> {
-    return this.http.request<Channel>(
+    return resource<Channel>(
+      this.http,
       "POST",
       `/channels/${enc(channelId)}/archive`,
       {
@@ -253,7 +254,8 @@ class ChannelsApi extends BaseApi {
 
   /** `POST channels/{id}/unarchive`. */
   unarchive(channelId: ChannelId, revision: number, options: SpaceOptions = {}): Promise<Channel> {
-    return this.http.request<Channel>(
+    return resource<Channel>(
+      this.http,
       "POST",
       `/channels/${enc(channelId)}/unarchive`,
       {
@@ -270,7 +272,8 @@ class ChannelsApi extends BaseApi {
     input: AddMemberInput,
     options: SpaceOptions = {},
   ): Promise<ChannelMember> {
-    return this.http.request<ChannelMember>(
+    return resource<ChannelMember>(
+      this.http,
       "POST",
       `/channels/${enc(channelId)}/members`,
       {
@@ -299,7 +302,8 @@ class ChannelsApi extends BaseApi {
 
   /** `GET channels/{id}/search` — flat message hits (not paginated). */
   search(channelId: ChannelId, options: SearchOptions): Promise<Message[]> {
-    return this.http.request<Message[]>(
+    return resource<Message[]>(
+      this.http,
       "GET",
       `/channels/${enc(channelId)}/search`,
       {
@@ -344,7 +348,8 @@ class MessagesApi extends BaseApi {
     input: SendMessageInput,
     options: SpaceOptions = {},
   ): Promise<Message> {
-    return this.http.request<Message>(
+    return resource<Message>(
+      this.http,
       "POST",
       `/channels/${enc(channelId)}/messages`,
       {
@@ -361,7 +366,7 @@ class MessagesApi extends BaseApi {
     input: EditMessageInput,
     options: SpaceOptions = {},
   ): Promise<Message> {
-    return this.http.request<Message>("PATCH", `/messages/${enc(messageId)}`, {
+    return resource<Message>(this.http, "PATCH", `/messages/${enc(messageId)}`, {
       body: input,
       query: { space: this.resolveSpace(options.space) },
       ...sig(options.signal),
@@ -392,7 +397,8 @@ class ReactionsApi extends BaseApi {
     input: ReactionInput,
     options: SpaceOptions = {},
   ): Promise<Reaction> {
-    return this.http.request<Reaction>(
+    return resource<Reaction>(
+      this.http,
       "POST",
       `/messages/${enc(messageId)}/reactions`,
       {
@@ -463,7 +469,7 @@ class ExtensionsApi extends BaseApi {
 class PinsApi extends BaseApi {
   /** `POST messages/{id}/pin` — idempotent (`201`). */
   pin(messageId: MessageId, options: SpaceOptions = {}): Promise<Pin> {
-    return this.http.request<Pin>("POST", `/messages/${enc(messageId)}/pin`, {
+    return resource<Pin>(this.http, "POST", `/messages/${enc(messageId)}/pin`, {
       query: { space: this.resolveSpace(options.space) },
       ...sig(options.signal),
     });
@@ -545,7 +551,8 @@ class AttachmentsApi extends BaseApi {
       form.append("file", file);
     }
 
-    return this.http.request<Attachment>(
+    return resource<Attachment>(
+      this.http,
       "POST",
       `/channels/${enc(channelId)}/attachments`,
       {
@@ -657,6 +664,12 @@ class PresenceApi extends BaseApi {
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+/** Decode Laravel resource responses while retaining hosts with unwrapped resources. */
+async function resource<T>(http: HttpClient, ...args: Parameters<HttpClient["request"]>): Promise<T> {
+  const result: unknown = await http.request(...args);
+  return result !== null && typeof result === "object" && "data" in result ? result.data as T : result as T;
+}
 
 /** Percent-encode a path segment (ids are opaque strings). */
 function enc(segment: string): string {

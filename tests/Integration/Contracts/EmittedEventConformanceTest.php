@@ -193,3 +193,24 @@ it('identifies every presence audience separately and preserves last seen on off
         ContractSchema::assertFile(EventContractFiles::schema('presence.changed'), $event['data']);
     }
 });
+
+it('keeps each typing occurrence distinct even within the same second', function (): void {
+    $world = new GoldenWorld($this);
+    $channel = Channel::query()->findOrFail($world->channel);
+    $typing = app(TypingService::class);
+    $actor = $world->actor('alice');
+
+    $typing->start(channel: $channel, actor: $actor);
+    $typing->stop(channel: $channel, actor: $actor);
+    $typing->start(channel: $channel, actor: $actor);
+    $typing->stop(channel: $channel, actor: $actor);
+
+    $events = [
+        ...$world->broadcast->events['chatom.typing.started'],
+        ...$world->broadcast->events['chatom.typing.stopped'],
+    ];
+    $identities = array_map(static fn (array $event): string => $event['source'].'#'.$event['id'], $events);
+    expect($events)->toHaveCount(4)
+        ->and(array_unique(array_column($events, 'time')))->toHaveCount(1)
+        ->and(array_unique($identities))->toHaveCount(4);
+});

@@ -410,8 +410,8 @@ export class ChatomStore {
           {
             content: null,
             nodes: [],
-            position: 0,
-            revision: 1,
+            position: notice.position ?? 0,
+            revision: notice.revision ?? 1,
             viewer_state: null,
 
             id: notice.id,
@@ -445,6 +445,7 @@ export class ChatomStore {
       }
       merged.type = notice.type;
       merged.sender = notice.sender;
+      if (notice.position !== undefined) merged.position = notice.position;
       if (notice.client_message_id !== undefined) {
         merged.client_message_id = notice.client_message_id;
       }
@@ -580,7 +581,7 @@ export class ChatomStore {
       const sameSender = previous !== undefined && actorKey(previous.sender) === actorKey(row.sender);
       byId[row.id] = {
         nodes: [],
-        position: 0,
+        position: row.position,
         viewer_state: null,
 
         id: row.id,

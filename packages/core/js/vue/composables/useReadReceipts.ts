@@ -35,7 +35,7 @@ export function useReadReceipts(
     if (uid === undefined) {
       return 0;
     }
-    return allMembers.value[id.value]?.[uid]?.unread_count ?? 0;
+    return allMembers.value[id.value]?.[`user:${uid}`]?.unread_count ?? 0;
   });
 
   async function markRead(upTo?: MessageId): Promise<void> {

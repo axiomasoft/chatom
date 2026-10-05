@@ -27,21 +27,21 @@
 
 <!-- swissknifeman:hub:start -->
 <!-- swissknifeman hub: stub — skills and task-commands are connected natively; index and priority rules are not duplicated here. -->
-<!-- swissknifeman:registry sha=9ea5e5679c72 skills=232 -->
+<!-- swissknifeman:registry sha=273bdbe54ab3 skills=232 -->
 <!-- Full index: `skiller status` or generate-hub.sh --target <dir> --full-index. -->
 <!-- swissknifeman:hub:end -->
-<!-- maind:healthcheck hash=01a36e7bfcef (managed by maind — do not edit manually) -->
-## ⚠ PRIORITY №1 — connection with mAInd (shared memory + graph)
+<!-- maind:healthcheck hash=9044f02e957a (managed by maind — do not edit manually) -->
+## mAInd — temporary project context and graph
 
-Before starting work, make sure that the project is connected to the hub **mAInd**. This is critical:
-without communication changes this session **will not hit** to shared memory and the graph to history
-development, irreparable gaps will appear, and further connections will not be drawn.
+Memory defaults to this project's private scope `project:chatom`. Read `ns:*` or `global`
+only for an explicit cross-project request and when the scope is authorized.
 
-1. Check connection: `maind health --cwd`
-2. If the status `partial` / `standalone` — fix: `maind health --cwd --fix`
-   (will raise the memory daemon and add MCP-hub servers to this project).
-3. Proceed with the task only when the status `connected`.
+Store only short useful temporary context: 48-hour default TTL, 72-hour maximum,
+800 characters, at most 8 live entries per scope. Use one replaceable `active-handoff`
+for continuity, then forget it when work finishes. Keep plans, decisions, progress,
+commit history and durable rules in repository artifacts. Empty memory is normal.
 
-Memory **general** (demon mAInd), scope of this project - `project:chatom`; facts about the entire ecosystem - in
-scope `global`. Project connections with others: `maind graph --project chatom`.
+Use `maind health --cwd` for connection symptoms or setup changes; repair with
+`maind health --cwd --fix`. A memory outage does not block ordinary repository work.
+Project connections: `maind graph --project chatom`.
 <!-- /maind:healthcheck -->

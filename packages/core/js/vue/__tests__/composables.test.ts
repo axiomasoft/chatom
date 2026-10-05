@@ -1,6 +1,6 @@
 import { eventEnvelope } from "../../core/__tests__/eventEnvelope.js";
 import { describe, expect, it } from "vitest";
-import { defineComponent, h, nextTick, type Component } from "vue";
+import { defineComponent, h, nextTick, ref, type Component } from "vue";
 import { mount } from "@vue/test-utils";
 import type { ChatomChat } from "@axiomasoft/chatom";
 import { channelName } from "@axiomasoft/chatom";
@@ -19,6 +19,7 @@ import ChatProvider from "../components/ChatProvider.vue";
 import { useChannels } from "../composables/useChannels.js";
 import { useMessages } from "../composables/useMessages.js";
 import { useChatom } from "../composables/useChatom.js";
+import { useReadReceipts } from "../composables/useReadReceipts.js";
 
 /**
  * Mount `child` (which consumes the composables via `inject`) under a real
@@ -75,6 +76,38 @@ describe("useChannels", () => {
     );
     await nextTick();
     expect(wrapper.text()).toBe("a,b");
+  });
+});
+
+describe("useReadReceipts", () => {
+  it("reads typed member keys and reacts to reads and user changes", async () => {
+    const { fetch } = makeFetch([]);
+    const { chat } = makeChat(fetch);
+    chat.store.applyMemberAdded("c", { type: "user", id: "42" }, "member");
+    chat.store.applyMemberAdded("c", { type: "user", id: "43" }, "member");
+    chat.store.upsertMembers("c", chat.store.members("c").map((member) => ({
+      ...member, unread_count: member.member.id === "42" ? 7 : 3,
+    })));
+    const userId = ref<string | undefined>("42");
+    const Child = defineComponent({
+      setup() {
+        const { unreadCount } = useReadReceipts("c", userId);
+        return () => h("div", String(unreadCount.value));
+      },
+    });
+    const wrapper = mountUnderChat(chat, Child);
+    expect(wrapper.text()).toBe("7");
+    chat.store.applyMessageRead("c", { type: "user", id: "42" }, "m5");
+    await nextTick();
+    expect(wrapper.text()).toBe("0");
+    userId.value = "43";
+    await nextTick();
+    expect(wrapper.text()).toBe("3");
+    userId.value = undefined;
+    await nextTick();
+    expect(wrapper.text()).toBe("0");
+    wrapper.unmount();
+    chat.disconnect();
   });
 });
 

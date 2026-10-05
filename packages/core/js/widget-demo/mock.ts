@@ -15,8 +15,10 @@ import {
   FakeTransport,
   channelName,
   type Channel,
+  type ChannelMember,
   type FetchLike,
   type Message,
+  type RecoverySnapshot,
 } from "@axiomasoft/chatom";
 
 /** The acting user — their sends render on the right. */
@@ -65,6 +67,11 @@ function emptyMessage(
   over: Partial<Message> & Pick<Message, "id" | "channel_id" | "sender">,
 ): Message {
   return {
+    content: null,
+    nodes: [],
+    position: 0,
+    revision: 1,
+    viewer_state: null,
     type: "regular",
     status: "sent",
     body: "",
@@ -168,12 +175,13 @@ class MockDb {
   constructor() {
     for (const seed of SEEDS) {
       const channelId = id("ch");
-      const messages = seed.lines.map((line) =>
+      const messages = seed.lines.map((line, index) =>
         emptyMessage({
           id: id("m"),
           channel_id: channelId,
           sender: { type: "user", id: line.from },
           body: line.body,
+          position: index + 1,
           created_at: isoMinutesAgo(line.minutesAgo),
           ...(line.reactions ? { reaction_summary: line.reactions } : {}),
         }),
@@ -188,6 +196,7 @@ class MockDb {
           type: seed.members.length > 2 ? "group" : "direct",
           name: seed.name,
           frozen: false,
+          revision: 1,
           member_count: seed.members.length,
           settings: null,
           extra_data: null,
@@ -211,7 +220,7 @@ class MockDb {
     return this.channels.find((c) => c.channel.id === channelId);
   }
 
-  members(channelId: string): Record<string, unknown>[] {
+  members(channelId: string): ChannelMember[] {
     const ids = this.memberIds.get(channelId) ?? [];
     const unread = this.unread.get(channelId) ?? 0;
     return ids.map((userId) => ({
@@ -240,6 +249,7 @@ class MockDb {
       channel_id: channelId,
       sender: { type: "user", id: senderId },
       body,
+      position: row.messages.length + 1,
       created_at: new Date().toISOString(),
     });
     row.messages.push(message);
@@ -260,6 +270,7 @@ class MockDb {
       channel_id: channelId,
       sender: { type: "user", id: ME },
       body,
+      position: row.messages.length + 1,
       client_message_id: clientMessageId,
       created_at: new Date().toISOString(),
     });
@@ -314,6 +325,33 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
       return Promise.resolve(jsonResponse(cursorPage(db.channels.map((c) => c.channel))));
     }
 
+    const recovery = /^\/channels\/([^/]+)\/recovery$/.exec(path);
+    if (method === "GET" && recovery) {
+      const channelId = decodeURIComponent(required(recovery[1]));
+      const row = db.row(channelId);
+      if (!row) return Promise.resolve(jsonResponse({ message: "Unknown channel" }, 404));
+      const snapshot: RecoverySnapshot = {
+        schema: 1, core_only: true, disposition: "replace", reason: null,
+        checkpoint: `demo:${channelId}:${String(row.messages.length)}`, checkpoint_verdict: "issued",
+        high_position: row.messages.length, channel: { ...row.channel },
+        members: db.members(channelId).map((member) => ({ ...member, revision: 1 })),
+        removed_members: [],
+        messages: row.messages.map((message) => ({ ...message, visible: true, deleted: false })),
+        reactions: row.messages.flatMap((message) =>
+          Object.entries(message.reaction_summary ?? {}).flatMap(([emoji, count]) =>
+            Array.from({ length: count }, (_, index) => ({
+              id: `${message.id}:${emoji}:${String(index)}`, message_id: message.id, emoji,
+              reactor: db.members(channelId)[index % row.channel.member_count]?.member ?? { type: "user", id: ME },
+            })),
+          ),
+        ),
+        pins: [], nodes: [], viewer: { last_read_position: null },
+        history_cursor: null, history_continuation: null,
+        replacement: ["channel", "members", "messages", "reactions", "pins", "nodes", "viewer"],
+      };
+      return Promise.resolve(jsonResponse(snapshot));
+    }
+
     const msgList = /^\/channels\/([^/]+)\/messages$/.exec(path);
     if (method === "GET" && msgList) {
       const row = db.row(decodeURIComponent(required(msgList[1])));
@@ -329,7 +367,7 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
           ? payload.client_message_id
           : null;
       const message = db.appendOwn(channelId, body, cmid);
-      return Promise.resolve(jsonResponse(message, 201));
+      return Promise.resolve(jsonResponse({ data: message }, 201));
     }
 
     const editMatch = /^\/messages\/([^/]+)$/.exec(path);
@@ -350,20 +388,20 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
           {
             message_id: message.id,
             channel_id: message.channel_id,
-            user_id: ME,
+            reactor: { type: "user", id: ME },
             emoji,
           },
         );
       }
       return Promise.resolve(method === "POST"
         ? jsonResponse(
-            {
+            { data: {
               id: id("r"),
               message_id: messageId,
-              user_id: ME,
+              reactor: { type: "user", id: ME },
               emoji,
               created_at: "2026-01-01T00:00:00Z",
-            },
+            } },
             201,
           )
         : new Response(null, { status: 204 }));
@@ -396,7 +434,7 @@ export interface WidgetMock {
   /** The attachment-free seed roster, for preloading unread badges. */
   rosters(): {
     channelId: string;
-    members: Record<string, unknown>[];
+    members: ChannelMember[];
   }[];
   /** Push a peer message into a channel over the transport (and the db). */
   simulateIncoming(channelId?: string): void;
@@ -405,7 +443,19 @@ export interface WidgetMock {
 export function createWidgetMock(): WidgetMock {
   const db = new MockDb();
   const transport = new FakeTransport();
-  const emit: Emit = (channelId, event, payload) => { transport.emit(channelName(channelId), event, payload); };
+  const emit: Emit = (channelId, event, payload) => {
+    const data = payload as Record<string, unknown>;
+    const actor = (data.sender ?? data.reactor) as { type: string; id: string };
+    transport.emit(channelName(channelId), event, {
+      specversion: "1.0", id: id("event"), source: "chatom://widget-demo/spaces/default",
+      type: `chatom.${event}`, time: new Date().toISOString(),
+      datacontenttype: "application/json", dataschema: `urn:chatom:event:chatom.${event}:1`,
+      subject: `channels/${channelId}`, chatomspace: "default",
+      chatomactor: `${actor.type}:${actor.id}`, chatomorigin: "human",
+      ...(event === "message.created" ? { chatomposition: data.position, chatomrevision: data.revision } : {}),
+      data: payload,
+    });
+  };
   const fetch = makeFetch(db, emit);
 
   function simulateIncoming(channelId?: string): void {
@@ -415,12 +465,12 @@ export function createWidgetMock(): WidgetMock {
     const body =
       required(SAMPLE_INCOMING[Math.floor(Math.random() * SAMPLE_INCOMING.length)]);
     const message = db.appendIncoming(target, peer.id, body);
-    transport.emit(channelName(target), "message.created", message);
+    emit(target, "message.created", message);
   }
 
   function rosters(): {
     channelId: string;
-    members: Record<string, unknown>[];
+    members: ChannelMember[];
   }[] {
     return db
       .channelIds()

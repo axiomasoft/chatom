@@ -1,0 +1,19 @@
+packages/poll typecheck$ vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit
+packages/voice-message typecheck$ vue-tsc -p js/tsconfig.json --noEmit && tsc -p js/react/tsconfig.json --noEmit
+packages/voice-message typecheck: js/vue/VoiceMessageRenderer.vue(27,54): error TS7016: Could not find a declaration file for module '@axiomasoft/chatom'. '/home/vostrikov/projects/packages/chatom/packages/core/dist/core/index.js' implicitly has an 'any' type.
+packages/voice-message typecheck:   If the '@axiomasoft/chatom' package actually exposes this module, try adding a new declaration (.d.ts) file containing `declare module '@axiomasoft/chatom';`
+packages/voice-message typecheck: js/vue/__tests__/VoiceMessageRenderer.test.ts(27,33): error TS7016: Could not find a declaration file for module '@axiomasoft/chatom'. '/home/vostrikov/projects/packages/chatom/packages/core/dist/core/index.js' implicitly has an 'any' type.
+packages/voice-message typecheck:   If the '@axiomasoft/chatom' package actually exposes this module, try adding a new declaration (.d.ts) file containing `declare module '@axiomasoft/chatom';`
+packages/voice-message typecheck: js/vue/__tests__/helpers.ts(10,50): error TS7016: Could not find a declaration file for module '@axiomasoft/chatom'. '/home/vostrikov/projects/packages/chatom/packages/core/dist/core/index.js' implicitly has an 'any' type.
+packages/voice-message typecheck:   If the '@axiomasoft/chatom' package actually exposes this module, try adding a new declaration (.d.ts) file containing `declare module '@axiomasoft/chatom';`
+packages/voice-message typecheck: js/vue/index.ts(33,35): error TS7016: Could not find a declaration file for module '@axiomasoft/chatom'. '/home/vostrikov/projects/packages/chatom/packages/core/dist/core/index.js' implicitly has an 'any' type.
+packages/voice-message typecheck:   If the '@axiomasoft/chatom' package actually exposes this module, try adding a new declaration (.d.ts) file containing `declare module '@axiomasoft/chatom';`
+packages/voice-message typecheck: Failed
+[ELIFECYCLE] Command failed with exit code 2.
+packages/poll typecheck: Failed
+[ELIFECYCLE] Command failed.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /home/vostrikov/projects/packages/chatom/
+  │ packages/voice-message
+

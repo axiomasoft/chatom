@@ -1,0 +1,2 @@
+{"schema_version": "review-heartbeat/v1", "session_id": "01a10b12-66ed-7842-be44-90960da8f981", "phase": "session/prompt", "process_alive": true, "updated_at": 1791187147.7114398, "elapsed_seconds": 30.0, "idle_seconds": 1.602, "activity_events": 119, "responses": 2}
+{"schema_version": "review-heartbeat/v1", "session_id": "01a10b12-66ed-7842-be44-90960da8f981", "phase": "session/prompt", "process_alive": true, "updated_at": 1791187177.7095747, "elapsed_seconds": 60.0, "idle_seconds": 0.087, "activity_events": 223, "responses": 4}

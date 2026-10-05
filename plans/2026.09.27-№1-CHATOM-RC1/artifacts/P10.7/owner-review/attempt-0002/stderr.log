@@ -1,0 +1,1 @@
+[2m2026-10-05T08:11:46.588960Z[0m [31mERROR[0m tool_error: tool_output_error [3msession_id[0m[2m=[0m01a10b1c-b569-7ef1-af3c-136fc9f912fd [3mtool_name[0m[2m=[0m"read_file" [3meffective_tool_name[0m[2m=[0m"read_file" [3mmodel_id[0m[2m=[0m"grok-4.7" [3merror_kind[0m[2m=[0m"tool_output_error"

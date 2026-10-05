@@ -52,7 +52,7 @@ describe("auth headers", () => {
 describe("channels.create", () => {
   it("POSTs to /channels with the JSON body and Content-Type", async () => {
     const created = { id: "01J", type: "group", name: "Launch" };
-    const { chat, fake } = client([{ status: 201, json: created }]);
+    const { chat, fake } = client([{ status: 201, json: { data: created } }]);
 
     const channel = await chat.channels.create({
       type: "group",
@@ -96,7 +96,7 @@ describe("channel revision mutations", () => {
 describe("messages.send", () => {
   it("POSTs to /channels/{id}/messages with the body and parses the resource", async () => {
     const message = { id: "01M", channel_id: "01J", body: "Hi" };
-    const { chat, fake } = client([{ status: 201, json: message }]);
+    const { chat, fake } = client([{ status: 201, json: { data: message } }]);
 
     const result = await chat.messages.send("01J", {
       body: "Hi",
@@ -184,7 +184,7 @@ describe("channels.list filters", () => {
 describe("reactions.add", () => {
   it("POSTs the emoji to /messages/{id}/reactions", async () => {
     const reaction = { id: "01R", message_id: "01M", emoji: "👍" };
-    const { chat, fake } = client([{ status: 201, json: reaction }]);
+    const { chat, fake } = client([{ status: 201, json: { data: reaction } }]);
 
     const result = await chat.reactions.add("01M", { emoji: "👍" });
 

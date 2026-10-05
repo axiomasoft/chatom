@@ -1,0 +1,105 @@
+{
+  "candidate_sha256": "1daa620f3daadee0d5760aa2800a0b2b4a647ac07e5bbc4dc678a184c82c6e50",
+  "checks": [
+    {
+      "command": "PHP84 composer check",
+      "item_id": "P10.6",
+      "path": "artifacts/P10.6-validation/fd6c9dff7e31dfa16eb2ebf5aa309f618967ddf1e0593b4b7f2d78630b1668c0/p10.6-full-final-006/receipt.json",
+      "requirement": "`PHP84 composer check` → exit 0; `PHP84 composer test:packages` → passed; `PHP84 composer test:api-manifest` → passed;\n`PHP84 composer test:contract-fixtures` → passed; `PHP84 php scripts/build-contracts.php --check` → exit 0;\n`pnpm generate:wire --check` → exit 0; `pnpm -r lint` → 0 errors; `pnpm -r typecheck` → exit 0; `pnpm -r test` → passed;\n`pnpm lint:packages` → exit 0; `pnpm size` → within budgets; `bash scripts/check-clients.sh` → exit 0.",
+      "sha256": "903b6efc019d550a60586424a3f6aa0b832bdcf6a6faccf38414d7b140da3e76",
+      "status": "green"
+    },
+    {
+      "command": "PHP84 composer test:packages",
+      "item_id": "P10.3",
+      "path": "artifacts/P10.3-validation/completion.md",
+      "requirement": "`PHP84 composer check` → exit 0; `PHP84 composer test:packages` → passed; `PHP84 composer test:api-manifest` → passed;\n`PHP84 composer test:contract-fixtures` → passed; `PHP84 php scripts/build-contracts.php --check` → exit 0;\n`pnpm generate:wire --check` → exit 0; `pnpm -r lint` → 0 errors; `pnpm -r typecheck` → exit 0; `pnpm -r test` → passed;\n`pnpm lint:packages` → exit 0; `pnpm size` → within budgets; `bash scripts/check-clients.sh` → exit 0.",
+      "sha256": "63bccaeb8f2a164a2a62fd96473254ec4fa8ca19ecc304b7bdaf3bf007035384",
+      "status": "green"
+    },
+    {
+      "command": "PHP84 composer test:api-manifest",
+      "item_id": "P10.3",
+      "path": "artifacts/P10.3-validation/completion.md",
+      "requirement": "`PHP84 composer check` → exit 0; `PHP84 composer test:packages` → passed; `PHP84 composer test:api-manifest` → passed;\n`PHP84 composer test:contract-fixtures` → passed; `PHP84 php scripts/build-contracts.php --check` → exit 0;\n`pnpm generate:wire --check` → exit 0; `pnpm -r lint` → 0 errors; `pnpm -r typecheck` → exit 0; `pnpm -r test` → passed;\n`pnpm lint:packages` → exit 0; `pnpm size` → within budgets; `bash scripts/check-clients.sh` → exit 0.",
+      "sha256": "63bccaeb8f2a164a2a62fd96473254ec4fa8ca19ecc304b7bdaf3bf007035384",
+      "status": "green"
+    },
+    {
+      "command": "PHP84 composer test:contract-fixtures",
+      "item_id": "P10.4",
+      "path": "artifacts/P10.4-validation/completion.md",
+      "requirement": "`PHP84 composer check` → exit 0; `PHP84 composer test:packages` → passed; `PHP84 composer test:api-manifest` → passed;\n`PHP84 composer test:contract-fixtures` → passed; `PHP84 php scripts/build-contracts.php --check` → exit 0;\n`pnpm generate:wire --check` → exit 0; `pnpm -r lint` → 0 errors; `pnpm -r typecheck` → exit 0; `pnpm -r test` → passed;\n`pnpm lint:packages` → exit 0; `pnpm size` → within budgets; `bash scripts/check-clients.sh` → exit 0.",
+      "sha256": "bb60841ce0361f697b93f6d184c8e8f495b6c0bd3a3ce1788201adbdda67c38b",
+      "status": "green"
+    },
+    {
+      "command": "PHP84 php scripts/build-contracts.php --check",
+      "item_id": "P10.6",
+      "path": "artifacts/P10.6-validation/fd6c9dff7e31dfa16eb2ebf5aa309f618967ddf1e0593b4b7f2d78630b1668c0/p10.6-full-final-006/receipt.json",
+      "requirement": "`PHP84 composer check` → exit 0; `PHP84 composer test:packages` → passed; `PHP84 composer test:api-manifest` → passed;\n`PHP84 composer test:contract-fixtures` → passed; `PHP84 php scripts/build-contracts.php --check` → exit 0;\n`pnpm generate:wire --check` → exit 0; `pnpm -r lint` → 0 errors; `pnpm -r typecheck` → exit 0; `pnpm -r test` → passed;\n`pnpm lint:packages` → exit 0; `pnpm size` → within budgets; `bash scripts/check-clients.sh` → exit 0.",
+      "sha256": "903b6efc019d550a60586424a3f6aa0b832bdcf6a6faccf38414d7b140da3e76",
+      "status": "green"
+    },
+    {
+      "command": "pnpm generate:wire --check",
+      "item_id": "P10.4",
+      "path": "artifacts/P10.4-validation/completion.md",
+      "requirement": "`PHP84 composer check` → exit 0; `PHP84 composer test:packages` → passed; `PHP84 composer test:api-manifest` → passed;\n`PHP84 composer test:contract-fixtures` → passed; `PHP84 php scripts/build-contracts.php --check` → exit 0;\n`pnpm generate:wire --check` → exit 0; `pnpm -r lint` → 0 errors; `pnpm -r typecheck` → exit 0; `pnpm -r test` → passed;\n`pnpm lint:packages` → exit 0; `pnpm size` → within budgets; `bash scripts/check-clients.sh` → exit 0.",
+      "sha256": "bb60841ce0361f697b93f6d184c8e8f495b6c0bd3a3ce1788201adbdda67c38b",
+      "status": "green"
+    },
+    {
+      "command": "pnpm -r lint",
+      "item_id": "P10.5",
+      "path": "artifacts/P10.5-agent-fix/lint.log",
+      "requirement": "`PHP84 composer check` → exit 0; `PHP84 composer test:packages` → passed; `PHP84 composer test:api-manifest` → passed;\n`PHP84 composer test:contract-fixtures` → passed; `PHP84 php scripts/build-contracts.php --check` → exit 0;\n`pnpm generate:wire --check` → exit 0; `pnpm -r lint` → 0 errors; `pnpm -r typecheck` → exit 0; `pnpm -r test` → passed;\n`pnpm lint:packages` → exit 0; `pnpm size` → within budgets; `bash scripts/check-clients.sh` → exit 0.",
+      "sha256": "99db73bdc1a509c0a900f389ae9a28d1ac557294bac7bd27124a84888cd3a4e6",
+      "status": "green"
+    },
+    {
+      "command": "pnpm -r typecheck",
+      "item_id": "P10.5",
+      "path": "artifacts/P10.5-agent-fix/lint.log",
+      "requirement": "`PHP84 composer check` → exit 0; `PHP84 composer test:packages` → passed; `PHP84 composer test:api-manifest` → passed;\n`PHP84 composer test:contract-fixtures` → passed; `PHP84 php scripts/build-contracts.php --check` → exit 0;\n`pnpm generate:wire --check` → exit 0; `pnpm -r lint` → 0 errors; `pnpm -r typecheck` → exit 0; `pnpm -r test` → passed;\n`pnpm lint:packages` → exit 0; `pnpm size` → within budgets; `bash scripts/check-clients.sh` → exit 0.",
+      "sha256": "99db73bdc1a509c0a900f389ae9a28d1ac557294bac7bd27124a84888cd3a4e6",
+      "status": "green"
+    },
+    {
+      "command": "pnpm -r test",
+      "item_id": "P10.6",
+      "path": "artifacts/P10.6-validation/fd6c9dff7e31dfa16eb2ebf5aa309f618967ddf1e0593b4b7f2d78630b1668c0/p10.6-full-final-006/receipt.json",
+      "requirement": "`PHP84 composer check` → exit 0; `PHP84 composer test:packages` → passed; `PHP84 composer test:api-manifest` → passed;\n`PHP84 composer test:contract-fixtures` → passed; `PHP84 php scripts/build-contracts.php --check` → exit 0;\n`pnpm generate:wire --check` → exit 0; `pnpm -r lint` → 0 errors; `pnpm -r typecheck` → exit 0; `pnpm -r test` → passed;\n`pnpm lint:packages` → exit 0; `pnpm size` → within budgets; `bash scripts/check-clients.sh` → exit 0.",
+      "sha256": "903b6efc019d550a60586424a3f6aa0b832bdcf6a6faccf38414d7b140da3e76",
+      "status": "green"
+    },
+    {
+      "command": "pnpm lint:packages",
+      "item_id": "P10.5",
+      "path": "artifacts/P10.5-agent-fix/package.log",
+      "requirement": "`PHP84 composer check` → exit 0; `PHP84 composer test:packages` → passed; `PHP84 composer test:api-manifest` → passed;\n`PHP84 composer test:contract-fixtures` → passed; `PHP84 php scripts/build-contracts.php --check` → exit 0;\n`pnpm generate:wire --check` → exit 0; `pnpm -r lint` → 0 errors; `pnpm -r typecheck` → exit 0; `pnpm -r test` → passed;\n`pnpm lint:packages` → exit 0; `pnpm size` → within budgets; `bash scripts/check-clients.sh` → exit 0.",
+      "sha256": "e74e3b816b4dba93ee060bc172623d23720827f7c76e6a9c268f9233d6e41284",
+      "status": "green"
+    },
+    {
+      "command": "pnpm size",
+      "item_id": "P10.5",
+      "path": "artifacts/P10.5-agent-fix/package.log",
+      "requirement": "`PHP84 composer check` → exit 0; `PHP84 composer test:packages` → passed; `PHP84 composer test:api-manifest` → passed;\n`PHP84 composer test:contract-fixtures` → passed; `PHP84 php scripts/build-contracts.php --check` → exit 0;\n`pnpm generate:wire --check` → exit 0; `pnpm -r lint` → 0 errors; `pnpm -r typecheck` → exit 0; `pnpm -r test` → passed;\n`pnpm lint:packages` → exit 0; `pnpm size` → within budgets; `bash scripts/check-clients.sh` → exit 0.",
+      "sha256": "e74e3b816b4dba93ee060bc172623d23720827f7c76e6a9c268f9233d6e41284",
+      "status": "green"
+    },
+    {
+      "command": "bash scripts/check-clients.sh",
+      "item_id": "P10.5",
+      "path": "artifacts/P10.5-agent-fix/package.log",
+      "requirement": "`PHP84 composer check` → exit 0; `PHP84 composer test:packages` → passed; `PHP84 composer test:api-manifest` → passed;\n`PHP84 composer test:contract-fixtures` → passed; `PHP84 php scripts/build-contracts.php --check` → exit 0;\n`pnpm generate:wire --check` → exit 0; `pnpm -r lint` → 0 errors; `pnpm -r typecheck` → exit 0; `pnpm -r test` → passed;\n`pnpm lint:packages` → exit 0; `pnpm size` → within budgets; `bash scripts/check-clients.sh` → exit 0.",
+      "sha256": "e74e3b816b4dba93ee060bc172623d23720827f7c76e6a9c268f9233d6e41284",
+      "status": "green"
+    }
+  ],
+  "plan_id": "2026.09.27-№1-CHATOM-RC1",
+  "schema_version": "plan-acceptance/v1",
+  "subject": "P10",
+  "validation_sha256": "2d252c8eaf4a809847abc29e2ba431da90cca80de29aa93556594d354fd576b6"
+}

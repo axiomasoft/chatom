@@ -1,0 +1,10 @@
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+
+ ✓ js/core/__tests__/widgetDemo.test.ts (1 test) 8ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:34:31
+   Duration  300ms (transform 93ms, setup 0ms, collect 107ms, tests 8ms, environment 0ms, prepare 52ms)
+

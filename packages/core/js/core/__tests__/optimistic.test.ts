@@ -45,7 +45,7 @@ describe("sendOptimistic", () => {
     const fake = makeFetch([
       {
         status: 201,
-        json: serverMessage({ id: "server-1", client_message_id: "cmid-x" }),
+        json: { data: serverMessage({ id: "server-1", client_message_id: "cmid-x" }) },
       },
     ]);
     const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });

@@ -12,7 +12,7 @@
     },
     "datacontenttype": "application/json",
     "dataschema": "urn:chatom:event:chatom.typing.started:1",
-    "id": "typing.started:<id:2>:user:<id:1>:1767268850",
+    "id": "typing.started:<id:3>",
     "source": "chatom://laravel/spaces/default",
     "specversion": "1.0",
     "subject": "channels/<id:2>",
