@@ -12,7 +12,7 @@ chatom keeps connected clients in sync through a swappable [`BroadcastDriver`](/
 
 chatom never owns a socket layer. It only *publishes* small JSON payloads to logical channel names; an application's broadcasting stack (Reverb, Pusher, Ably, soketi, a Redis subscriber) carries them to the browser. The package contributes two kinds of stages:
 
-1. **`message.created`** — `broadcasting.publish-message-created` on `message.send`, before `core.notify-offline`.
+1. **`chatom.message.created`** — `broadcasting.publish-message-created` on `message.send`, before `core.notify-offline`.
 2. **Other mutations** — `broadcasting.publish-*` on the corresponding edit, delete, reaction, node, membership or read operation; viewer-scoped events use the same stages.
 
 Both producers share three guarantees:
@@ -46,8 +46,8 @@ interface BroadcastDriver
 | Method | Used for | Laravel channel |
 | --- | --- | --- |
 | `toChannel` | message + mutation events (created/updated/deleted, reactions, members, reads) | private `chatom.channel.{channelId}` |
-| `toUser` | [viewer-scoped events](#viewer-scoped-events) (`viewer.read`, `viewer.extension_state`) | private `chatom.user.{userId}` |
-| `toPresence` | typing indicators | presence `chatom.channel.{channelId}` |
+| `toUser` | [viewer-scoped events](#viewer-scoped-events) (`chatom.viewer.read`, `chatom.viewer.extension_state`) | private `chatom.user.{userId}` |
+| `toPresence` | typing and online-presence transitions | presence `chatom.channel.{channelId}` |
 
 The driver is resolved by the [`ChatManager`](/reference/drivers) (Laravel's Manager pattern: a config-keyed name maps to a registered factory; resolved instances are cached per type + name). The active driver comes from `chatom.drivers.broadcast`:
 
@@ -69,7 +69,7 @@ Resolving an unregistered driver name throws — config flags mean what they say
 | --- | --- | --- | --- |
 | `null` | `NullBroadcastDriver` | none | Default. No-op — used in tests, CI and "no realtime" deployments. |
 | `echo` | `LaravelEchoBroadcastDriver` | Laravel broadcasting (Echo + Reverb/Pusher/Ably) | Builds anonymous events through the `Broadcast` facade — no per-event classes. |
-| `redis` | `RedisBroadcastDriver` | Redis pub/sub | Publishes a `{ event, data }` JSON envelope; an external gateway (laravel-echo-server, soketi, custom subscriber) relays it. |
+| `redis` | `RedisBroadcastDriver` | Redis pub/sub | Publishes a `{ event, data }` transport frame whose `data` is the CloudEvents envelope; an external gateway (laravel-echo-server, soketi, custom subscriber) relays it. |
 
 ::: code-group
 
@@ -111,28 +111,43 @@ Both real drivers use the same channel naming, so they are interchangeable behin
 
 - channel events → `chatom.channel.{channelId}` (private)
 - user events → `chatom.user.{userId}` (private)
-- presence (typing) → `chatom.channel.{channelId}` (presence)
+- presence (typing and online state) → `chatom.channel.{channelId}` (presence)
 
 With `echo`, the `Broadcast` facade adds the `private-`/`presence-` prefix for you. The `redis` driver writes the fully-prefixed name (`private-chatom.channel.{id}`, `presence-chatom.channel.{id}`) into the published channel itself.
 
-## `message.created` via the pipeline
+## `chatom.message.created` via the pipeline
 
 `broadcasting.publish-message-created` reads the persisted `SentMessage` fact in `AfterCommit`. It skips silent messages and resolves the driver from the operation's space.
 
-It resolves the driver from the message's space override (falling back to the configured driver when the space has none) and emits `message.created` on the channel:
+It emits `chatom.message.created` on the channel. Every broadcast payload is a CloudEvents 1.0 structured envelope; resource fields live in `data`:
 
 ```json
 {
-  "id": "0191e8c0-...",
-  "channel_id": "0191e7aa-...",
-  "sender_id": "42",
-  "type": "regular",
-  "body": "hello",
-  "client_message_id": "optimistic-1"
+  "specversion": "1.0",
+  "id": "message.created:0191e8c0-...",
+  "source": "chatom://my-app/spaces/default",
+  "type": "chatom.message.created",
+  "time": "2026-06-30T10:15:00.000Z",
+  "datacontenttype": "application/json",
+  "dataschema": "urn:chatom:event:chatom.message.created:1",
+  "subject": "channels/0191e7aa-...",
+  "chatomspace": "default",
+  "chatomactor": "user:42",
+  "chatomorigin": "human",
+  "chatomrevision": 1,
+  "chatomposition": 1,
+  "data": {
+    "id": "0191e8c0-...",
+    "channel_id": "0191e7aa-...",
+    "sender": { "type": "user", "id": "42" },
+    "type": "regular",
+    "body": "hello",
+    "client_message_id": "optimistic-1"
+  }
 }
 ```
 
-`client_message_id` echoes the sender's idempotency key (or `null` when none was supplied). Echo is safe: the client dedupes the optimistic message against the broadcast by `client_message_id`, so reconciliation does not depend on the REST `201` and there is no flicker.
+`data.client_message_id` echoes the sender's idempotency key (or `null` when none was supplied). Echo is safe: the client dedupes the optimistic message against the broadcast by `client_message_id`, so reconciliation does not depend on the REST `201` and there is no flicker.
 
 ::: tip Silent messages
 A message sent with `silent: true` is persisted but **never broadcast** — useful for system bookkeeping that should not light up clients.
@@ -144,7 +159,7 @@ The broadcasting provider registers `broadcasting.publish-*` stages in `AfterCom
 
 ### Read receipts are channel-type gated
 
-`message.read` fans out only when the channel type opts into read events (`ChannelTypeDefinition::readEvents`, default `true`). An unknown channel type produces no read fan-out.
+`chatom.message.read` fans out only when the channel type opts into read events (`ChannelTypeDefinition::readEvents`, default `true`). An unknown channel type produces no read fan-out.
 
 ::: tip Idempotent sources
 The mutation events themselves are emitted idempotently by the services: `ReactionAdded`/`MessagePinned` fire only on create, `ReactionRemoved` only on real delete, `MessagesRead` only when the watermark actually advances. So a duplicate API call does not produce a duplicate broadcast.
@@ -152,27 +167,30 @@ The mutation events themselves are emitted idempotently by the services: `Reacti
 
 ## Broadcast event names & payloads
 
-| Event | Producer | Driver call | Payload keys |
-| --- | --- | --- | --- |
-| `message.created` | `broadcasting.publish-message-created` | `toChannel(channelId, ...)` | `id`, `channel_id`, `sender_id`, `type`, `body`, `client_message_id` (idempotency key or `null`), `actor_id`, `space` |
-| `message.updated` | `broadcasting.publish-message-updated` | `toChannel` | `id`, `channel_id`, `type`, `body`, `edited_at` (ISO-8601 or `null`), `space` |
-| `message.deleted` | `broadcasting.publish-message-deleted` | `toChannel` | `id`, `channel_id`, `scope` (`self`/`everyone`), `space` |
-| `reaction.added` | `broadcasting.publish-reaction-added` | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id`, `actor_id`, `space` |
-| `reaction.removed` | `broadcasting.publish-reaction-removed` | `toChannel` | `message_id`, `channel_id`, `emoji`, `user_id`, `actor_id`, `space` |
-| `extension.updated` | `broadcasting.publish-extension-updated` | `toChannel` | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `data` (shared tally), `actor_id`, `idempotency_key`, `space` |
-| `member.added` | `broadcasting.publish-member-added` | `toChannel` (channel id) | `channel_id`, `user_id`, `role`, `space` |
-| `member.removed` | `broadcasting.publish-member-removed` | `toChannel` (channel id) | `channel_id`, `user_id`, `space` |
-| `message.read` | `broadcasting.publish-messages-read` | `toChannel` (channel id) | `channel_id`, `reader_id`, `last_read_message_id`, `space` |
-| `viewer.read` | `broadcasting.publish-messages-read` | `toUser` (reader) | `channel_id`, `reader_id`, `last_read_message_id`, `unread_count`, `space` |
-| `viewer.extension_state` | `broadcasting.publish-extension-updated` | `toUser` (actor) | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `viewer_state`, `actor_id`, `idempotency_key`, `space` |
-| `typing.started` | `TypingService::start` | `toPresence` | `channel_id`, `user_id`, `space` |
-| `typing.stopped` | `TypingService::stop` | `toPresence` | `channel_id`, `user_id`, `space` |
+The table lists the installed broadcasting producers and keys inside envelope `data`. The transport event name equals the CloudEvents `type`; subscription wire keys such as `message.created` remain separate identifiers. `chatomspace`, `chatomactor`, `chatomorigin`, and available revision/position metadata belong to the envelope. See [Event wire contract](/reference/events-wire) for the full family catalog and [Wire versioning](/reference/wire-versioning) for schema evolution.
 
-::: warning Channel id vs. message id
-`member.*` and `message.read` broadcast on the **channel's** channel (`toChannel(channelId: channel id, ...)`), where `channel_id` equals the channel key. `reaction.*` carry the affected `message_id` but still broadcast on the message's `channel_id`. All values in payloads are stringified.
-:::
+| Event type | Producer | Driver call | `data` keys |
+| --- | --- | --- | --- |
+| `chatom.message.created` | `broadcasting.publish-message-created` | `toChannel` | `id`, `channel_id`, `sender`, `type`, `body`, `client_message_id` |
+| `chatom.message.updated` | `broadcasting.publish-message-updated` | `toChannel` | `id`, `channel_id`, `type`, `body`, `edited_at` |
+| `chatom.message.deleted` | `broadcasting.publish-message-deleted` | `toChannel` | `id`, `channel_id`, `scope` |
+| `chatom.reaction.added` | `broadcasting.publish-reaction-added` | `toChannel` | `message_id`, `channel_id`, `emoji`, `reactor` |
+| `chatom.reaction.removed` | `broadcasting.publish-reaction-removed` | `toChannel` | `message_id`, `channel_id`, `emoji`, `reactor` |
+| `chatom.extension.updated` | `broadcasting.publish-extension-updated` | `toChannel` | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `data`, `actor`, `idempotency_key` |
+| `chatom.member.added` | `broadcasting.publish-member-added` | `toChannel` | `channel_id`, `member`, `role` |
+| `chatom.member.removed` | `broadcasting.publish-member-removed` | `toChannel` | `channel_id`, `member` |
+| `chatom.message.read` | `broadcasting.publish-messages-read` | `toChannel` | `channel_id`, `reader`, `last_read_message_id` |
+| `chatom.viewer.read` | `broadcasting.publish-messages-read` | `toUser` | `channel_id`, `reader`, `last_read_message_id`, `unread_count` |
+| `chatom.viewer.extension_state` | `broadcasting.publish-extension-updated` | `toUser` | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `viewer_state`, `actor`, `idempotency_key` |
+| `chatom.typing.started` | `TypingService::start` | `toPresence` | `channel_id`, `actor`, `ttl_seconds` |
+| `chatom.typing.stopped` | `TypingService::stop` | `toPresence` | `channel_id`, `actor` |
+| `chatom.presence.changed` | `PresenceService` transition | `toPresence` | `actor`, `online`, `last_seen_at` |
+
+Actor roles (`sender`, `reactor`, `member`, `reader`, `actor`) are `{ "type": "user", "id": "42" }` references, preserving actor types that reuse an id. Resource ids are strings. Membership, read, and reaction fan-out targets the affected channel id.
 
 ### Example payloads
+
+These examples show only the envelope `data` object.
 
 ::: code-group
 
@@ -191,14 +209,14 @@ The mutation events themselves are emitted idempotently by the services: `Reacti
   "message_id": "0191e8c0-...",
   "channel_id": "0191e7aa-...",
   "emoji": "👍",
-  "user_id": "42"
+  "reactor": { "type": "user", "id": "42" }
 }
 ```
 
 ```json [member.added]
 {
   "channel_id": "0191e7aa-...",
-  "user_id": "57",
+  "member": { "type": "user", "id": "57" },
   "role": "member"
 }
 ```
@@ -206,7 +224,7 @@ The mutation events themselves are emitted idempotently by the services: `Reacti
 ```json [message.read]
 {
   "channel_id": "0191e7aa-...",
-  "reader_id": "42",
+  "reader": { "type": "user", "id": "42" },
   "last_read_message_id": "0191e8c0-..."
 }
 ```
@@ -221,26 +239,26 @@ Their purpose is cross-session reconciliation: they let a viewer's **other** ses
 
 | Event | Fires with | Fanned to | Carries |
 | --- | --- | --- | --- |
-| `viewer.read` | `message.read` (on a real cursor advance) | the reader (`toUser`) | `channel_id`, `reader_id`, `last_read_message_id`, `unread_count`, `space` |
-| `viewer.extension_state` | `extension.updated` (on a real instance transition) | the actor (`toUser`) | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `viewer_state`, `actor_id`, `idempotency_key`, `space` |
+| `chatom.viewer.read` | `chatom.message.read` (on a real cursor advance) | the reader (`toUser`) | `channel_id`, `reader`, `last_read_message_id`, `unread_count` |
+| `chatom.viewer.extension_state` | `chatom.extension.updated` (on a real instance transition) | the actor (`toUser`) | `message_id`, `channel_id`, `instance_id`, `type`, `version`, `viewer_state`, `actor`, `idempotency_key` |
 
-- **`viewer.read`** carries the reader's freshly-computed `unread_count` as-of the read action. It is gated by the same `readEvents` channel-type flag and the same real cursor advance as `message.read` — re-reading the same position stays silent.
-- **`viewer.extension_state`** carries the actor's **own** projected [per-viewer state](/features/per-viewer-projection) for the instance (e.g. a poll's `voted` / `option_ids`), which the shared `extension.updated` payload deliberately omits (it carries only the shared `data` tally). It is emitted **only when the kind's handler implements `ProvidesViewerProjection`** — otherwise an honest skip: no event, no fabricated state. It is gated by the same real-transition condition as `extension.updated`.
+- **`chatom.viewer.read`** carries the reader's freshly-computed `unread_count` as-of the read action. It is gated by the same `readEvents` channel-type flag and the same real cursor advance as `chatom.message.read` — re-reading the same position stays silent.
+- **`chatom.viewer.extension_state`** carries the actor's **own** projected [per-viewer state](/features/per-viewer-projection) for the instance (e.g. a poll's `voted` / `option_ids`), which the shared `chatom.extension.updated` payload deliberately omits (it carries only the shared `data` tally). It is emitted **only when the kind's handler implements `ProvidesViewerProjection`** — otherwise an honest skip: no event, no fabricated state. It is gated by the same real-transition condition as `chatom.extension.updated`.
 
 ::: tip Transition-or-noop, and `null` is silent
 Both viewer-scoped events fire only on a **real** transition (a cursor that actually moved, an extension instance that actually changed) — never on a no-op repeat. And like every fan-out, with the `null` driver they are silently swallowed.
 :::
 
 ::: warning `/broadcasting/auth` is the host's concern
-chatom fans `viewer.*` out to the private `chatom.user.{userId}` channel but **does not** ship the channel authorization. The host app is responsible for authorizing `chatom.user.{id}` to the resolved chatom-actor whose id equals `{id}` (typically one line in `routes/channels.php`). The broadcasting transport and its auth endpoint are transport-agnostic host concerns the package never owns.
+chatom fans `viewer.*` out to the private `chatom.user.{userId}` channel but **does not** ship the channel authorization. The host app is responsible for authorizing `chatom.user.{id}` to the resolved chatom-actor whose canonical `type:id` reference equals `{id}` (typically one line in `routes/channels.php`). The broadcasting transport and its auth endpoint are transport-agnostic host concerns the package never owns.
 :::
 
 On the client, subscribe to the user channel to reconcile a badge or a poll bit across tabs:
 
 ```js
-window.Echo.private(`chatom.user.${myActorId}`)
-    .listen('.viewer.read', (e) => setUnreadBadge(e.channel_id, e.unread_count))
-    .listen('.viewer.extension_state', (e) => reconcileMyPollVote(e.instance_id, e.viewer_state))
+window.Echo.private(`chatom.user.${myActor.type}:${myActor.id}`)
+    .listen('.chatom.viewer.read', (e) => setUnreadBadge(e.data.channel_id, e.data.unread_count))
+    .listen('.chatom.viewer.extension_state', (e) => reconcileMyPollVote(e.data.instance_id, e.data.viewer_state))
 ```
 
 ## Wiring Reverb / Echo
@@ -281,52 +299,38 @@ On the client, subscribe to the same logical channels the drivers publish to (Ec
 import Echo from 'laravel-echo'
 
 window.Echo.private(`chatom.channel.${channelId}`)
-    .listen('.message.created', (e) => appendMessage(e))
-    .listen('.message.updated', (e) => patchMessage(e))
-    .listen('.message.deleted', (e) => removeMessage(e))
-    .listen('.reaction.added', (e) => addReaction(e))
-    .listen('.reaction.removed', (e) => removeReaction(e))
-    .listen('.member.added', (e) => addMember(e))
-    .listen('.member.removed', (e) => removeMember(e))
-    .listen('.message.read', (e) => advanceReadCursor(e))
+    .listen('.chatom.message.created', (e) => appendMessage(e.data))
+    .listen('.chatom.message.updated', (e) => patchMessage(e.data))
+    .listen('.chatom.message.deleted', (e) => removeMessage(e.data))
+    .listen('.chatom.reaction.added', (e) => addReaction(e.data))
+    .listen('.chatom.reaction.removed', (e) => removeReaction(e.data))
+    .listen('.chatom.member.added', (e) => addMember(e.data))
+    .listen('.chatom.member.removed', (e) => removeMember(e.data))
+    .listen('.chatom.message.read', (e) => advanceReadCursor(e.data))
 ```
 
 ::: tip Leading dot
-chatom names events with the `as($event)` builder (e.g. `message.created`). Laravel Echo prefixes app-namespaced events; the leading `.` in `listen('.message.created', ...)` tells Echo to use the raw name as broadcast.
+chatom names events with the `as($event)` builder (e.g. `chatom.message.created`). Laravel Echo prefixes app-namespaced events; the leading `.` in `listen('.chatom.message.created', ...)` tells Echo to use the raw name as broadcast.
 :::
 
 ### Using Redis instead
 
-Set `CHATOM_BROADCAST=redis` and run a gateway that subscribes to the published channels. The `redis` driver publishes the same `{ event, data }` envelope Laravel's `RedisBroadcaster` emits, so an existing `laravel-echo-server` / soketi + redis setup understands chatom events without extra glue.
+Set `CHATOM_BROADCAST=redis` and run a gateway that subscribes to the published channels. The `redis` driver publishes the same `{ event, data }` transport frame Laravel's `RedisBroadcaster` emits, with the CloudEvents envelope inside its `data`, so an existing `laravel-echo-server` / soketi + redis setup understands chatom events without extra glue.
 
 ## Presence channels
 
-chatom uses presence channels for **typing indicators** only. `TypingService::start` / `stop` touch a short-TTL key in the [`PresenceStore`](/reference/drivers) and broadcast over `toPresence` on the channel's presence channel:
+Typing and online-presence transitions use `toPresence` with CloudEvents envelopes. Typing resolves the channel's space and its broadcast override; its TTL keys also include the space, so overlapping channel ids stay isolated. `chatom.typing.started` includes `data.ttl_seconds`; clients expire the affordance locally if a stop event is missed. Expiring a TTL key removes state without emitting a synthetic stop event.
 
-```php
-$this->manager->broadcastDriver()->toPresence(
-    channelId: (string) $channel->getKey(),
-    event: $event, // 'typing.started' | 'typing.stopped'
-    payload: [
-        'channel_id' => (string) $channel->getKey(),
-        'user_id' => (string) $actor->getChatomId(),
-    ],
-);
-```
-
-::: warning Typing is not space-aware
-Unlike the message and mutation paths, typing broadcasts resolve the **default** broadcast driver — the typing API carries no space context, so there is no space to read a `driverOverride('broadcast')` from. If you run space-specific broadcast transports, typing currently goes over the globally configured driver.
-:::
-
-Online presence (`heartbeat`, `markOffline`, `lastSeen`, `onlineInChannel`) is tracked in the `PresenceStore` and surfaces `PresenceChanged` domain events, but it does **not** broadcast through the `BroadcastDriver` — it is a read-side concern exposed through the presence endpoints and `PresenceService`. See [presence](/features/presence) for that side.
-
-On the client, subscribe to the presence channel to render the typing affordance:
+`PresenceService::heartbeat` publishes `chatom.presence.changed` only on an offline-to-online transition. `markOffline` publishes the reverse transition, retaining the last observed heartbeat in `data.last_seen_at`. Fan-out visits the actor's active membership channels in each registered space and uses that space's driver. Heartbeat TTL expiry does not itself emit a presence event. See [presence](/features/presence).
 
 ```js
+const actorKey = (actor) => `${actor.type}:${actor.id}`
+
 window.Echo.join(`chatom.channel.${channelId}`)
-    .here((members) => { /* current presence membership */ })
-    .listen('.typing.started', (e) => showTyping(e.user_id))
-    .listen('.typing.stopped', (e) => hideTyping(e.user_id))
+    .here((members) => { /* transport presence membership */ })
+    .listen('.chatom.typing.started', (e) => showTyping(actorKey(e.data.actor), e.data.ttl_seconds))
+    .listen('.chatom.typing.stopped', (e) => hideTyping(actorKey(e.data.actor)))
+    .listen('.chatom.presence.changed', (e) => updatePresence(actorKey(e.data.actor), e.data.online))
 ```
 
 ::: tip You own channel authorization

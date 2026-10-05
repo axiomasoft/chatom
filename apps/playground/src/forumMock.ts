@@ -29,6 +29,7 @@ import {
   type Message,
   type MessageExtension,
 } from "@axiomasoft/chatom";
+import { mockEvent, mockRecovery, type MockEmit } from "./mockWire.js";
 import { ForumClient } from "@axiomasoft/chatom-forum";
 import type {
   ForumCategory,
@@ -87,6 +88,7 @@ function emptyPost(
   return {
     type: "regular",
     status: "sent",
+    sender_kind: "human",
     body: "",
     content: null,
     silent: false,
@@ -1020,8 +1022,8 @@ export function createMockForum(): MockForum {
   }));
 
   const chatTransport = new FakeTransport();
-  const chatEmit = (channelId: string, event: string, payload: unknown): void =>
-    chatTransport.emit(channelName(channelId), event, payload);
+  const chatEmit: MockEmit = (channelId, event, payload, actor) =>
+    chatTransport.emit(channelName(channelId), event, mockEvent(channelId, event, payload, actor));
 
   const pollMessage: Message = {
     position: 0,
@@ -1031,6 +1033,7 @@ export function createMockForum(): MockForum {
     id: pollMessageId,
     channel_id: pollChannelId,
     sender: { type: "user", id: "u-dmitry" },
+    sender_kind: "human",
     type: "regular",
     status: "sent",
     body: "Which token strategy should we standardise on?",
@@ -1090,7 +1093,7 @@ function makeChatPollFetch(
   channelId: string,
   message: Message,
   nodes: MessageExtension[],
-  emit: (channelId: string, event: string, payload: unknown) => void,
+  emit: MockEmit,
 ): FetchLike {
   /** per-actor vote record for the poll (recompute tallies). */
   const votes = new Map<string, string[]>();
@@ -1099,6 +1102,26 @@ function makeChatPollFetch(
     const method = (init?.method ?? "GET").toUpperCase();
     const url = new URL(rawUrl);
     const path = url.pathname.replace(/^.*\/api\/v1\/chatom/, "");
+
+    const recovery = path.match(/^\/channels\/([^/]+)\/recovery$/);
+    if (method === "GET" && recovery && decodeURIComponent(recovery[1]!) === channelId) {
+      return jsonResponse(mockRecovery({
+        id: channelId,
+        revision: 1,
+        type: "group",
+        name: "Forum poll",
+        title: null,
+        locked_at: null,
+        frozen: false,
+        member_count: 1,
+        settings: null,
+        extra_data: null,
+        last_message_at: message.created_at,
+        archived_at: null,
+        created_at: message.created_at ?? isoMinutesAgo(60),
+        updated_at: message.updated_at ?? isoMinutesAgo(0),
+      }, [], [message]));
+    }
 
     // GET /channels/{id}/messages → the single poll message
     const msgList = path.match(/^\/channels\/([^/]+)\/messages$/);
@@ -1147,14 +1170,14 @@ function makeChatPollFetch(
       entry.data = { ...entry.data, tallies, totalVotes };
       entry.version += 1;
 
-      emit(channelId, "extension.updated", {
+      emit(channelId, "chatom.extension.updated", {
         message_id: message.id,
         channel_id: channelId,
         instance_id: instanceId,
         type: "chatom.poll",
         version: entry.version,
         data: { tallies, totalVotes },
-        actor_id: ME,
+        actor: { type: "user", id: ME },
         idempotency_key: idempotencyKey,
       });
 

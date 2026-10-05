@@ -1,0 +1,8 @@
+{
+  "effort": "high",
+  "executor_session": "01a10a3b-0337-7b62-a099-6e15d3ec0b00",
+  "invocation": "task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.6 --reviewer=grok/grok-4.7/500k",
+  "item_id": "P10.6",
+  "reviewer": "grok/grok-4.7/500000",
+  "schema_version": "owner-review-request/v1"
+}

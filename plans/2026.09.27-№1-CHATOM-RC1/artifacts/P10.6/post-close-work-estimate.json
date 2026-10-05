@@ -1,0 +1,17 @@
+{
+  "route_attested": true,
+  "capabilities_attested": true,
+  "capabilities_sufficient": true,
+  "context_attested": true,
+  "context_health": "sufficient",
+  "batch_receipt_valid": true,
+  "remaining_batch_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "loaded_inputs_reusable": true,
+  "cold_start_cost": 0,
+  "lifecycle": "scope-complete",
+  "isolated_review": false,
+  "reviewer_task": null,
+  "checkpoint": "journal.jsonl:60:sha256:5e5bf198fa2020db169bbf2d7b7557bc5a27e94594c820157bd47a0b619ee61d",
+  "external_pause": null,
+  "schema_version": "session-work-estimate/v1"
+}

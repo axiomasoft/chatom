@@ -103,6 +103,7 @@
                     "id": "<id:3>",
                     "type": "user"
                 },
+                "sender_kind": "human",
                 "silent": false,
                 "status": "sent",
                 "type": "regular",
@@ -142,6 +143,7 @@
                     "id": "<id:3>",
                     "type": "user"
                 },
+                "sender_kind": "human",
                 "silent": false,
                 "status": "sent",
                 "type": "regular",
@@ -181,6 +183,7 @@
                     "id": "<id:3>",
                     "type": "user"
                 },
+                "sender_kind": "human",
                 "silent": false,
                 "status": "sent",
                 "type": "regular",
@@ -220,6 +223,7 @@
                     "id": "<id:3>",
                     "type": "user"
                 },
+                "sender_kind": "human",
                 "silent": false,
                 "status": "sent",
                 "type": "regular",

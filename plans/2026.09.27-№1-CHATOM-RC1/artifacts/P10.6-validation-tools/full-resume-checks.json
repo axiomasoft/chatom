@@ -1,0 +1,58 @@
+[
+  {
+    "id": "composer-check",
+    "argv": [
+      "/usr/bin/env",
+      "-u",
+      "CHATOM_TEST_FORUM_CONNECTION",
+      "-u",
+      "CHATOM_TEST_FORUM_DATABASE",
+      "-u",
+      "CHATOM_GOLDEN_DIR",
+      "COMPOSER_PROCESS_TIMEOUT=0",
+      "APP_ENV=testing",
+      "DB_CONNECTION=sqlite",
+      "DB_DATABASE=:memory:",
+      "CHATOM_TEST_DESTRUCTIVE_OPT_IN=1",
+      "CHATOM_GOLDEN_UPDATE=0",
+      "UPDATE_PIPELINE_GOLDEN=0",
+      "CHATOM_UPDATE_API_MANIFEST=0",
+      "XDEBUG_MODE=off",
+      "TMPDIR=/tmp/chatom-p106-runtime/tmp",
+      "PATH=/tmp/chatom-p106-runtime/bin:/home/vostrikov/.codex/packages/standalone/releases/0.160.0-x86_64-unknown-linux-musl/codex-path:/home/vostrikov/.local/bin:/home/vostrikov/.spin/bin:/home/vostrikov/.codex/tmp/arg0/codex-arg0oZGQm5:/home/vostrikov/.codex/packages/standalone/releases/0.160.0-x86_64-unknown-linux-musl/codex-path:/home/vostrikov/.grok/bin:/home/vostrikov/.local/bin:/home/vostrikov/.mimocode/bin:/home/vostrikov/.npm-global/bin:/home/vostrikov/.local/bin:/home/vostrikov/.config/herd-lite/bin:/home/vostrikov/.nvm/versions/node/v24.12.0/bin:/home/vostrikov/.cargo/bin:/home/vostrikov/.local/bin:/home/vostrikov/.local/bin:/home/vostrikov/.spin/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/vostrikov/.config/composer/vendor/bin:/home/vostrikov/soft/flutter/bin:/home/vostrikov/soft/android-studio/android-studio/bin:/snap/bin:/home/vostrikov/.pub-cache/bin",
+      "/usr/bin/php8.4",
+      "/home/vostrikov/.config/herd-lite/bin/composer",
+      "check"
+    ],
+    "depends_on": []
+  },
+  {
+    "id": "js-tests",
+    "argv": [
+      "/usr/bin/env",
+      "-u",
+      "CHATOM_TEST_FORUM_CONNECTION",
+      "-u",
+      "CHATOM_TEST_FORUM_DATABASE",
+      "-u",
+      "CHATOM_GOLDEN_DIR",
+      "COMPOSER_PROCESS_TIMEOUT=0",
+      "APP_ENV=testing",
+      "DB_CONNECTION=sqlite",
+      "DB_DATABASE=:memory:",
+      "CHATOM_TEST_DESTRUCTIVE_OPT_IN=1",
+      "CHATOM_GOLDEN_UPDATE=0",
+      "UPDATE_PIPELINE_GOLDEN=0",
+      "CHATOM_UPDATE_API_MANIFEST=0",
+      "XDEBUG_MODE=off",
+      "TMPDIR=/tmp/chatom-p106-runtime/tmp",
+      "PATH=/tmp/chatom-p106-runtime/bin:/home/vostrikov/.codex/packages/standalone/releases/0.160.0-x86_64-unknown-linux-musl/codex-path:/home/vostrikov/.local/bin:/home/vostrikov/.spin/bin:/home/vostrikov/.codex/tmp/arg0/codex-arg0oZGQm5:/home/vostrikov/.codex/packages/standalone/releases/0.160.0-x86_64-unknown-linux-musl/codex-path:/home/vostrikov/.grok/bin:/home/vostrikov/.local/bin:/home/vostrikov/.mimocode/bin:/home/vostrikov/.npm-global/bin:/home/vostrikov/.local/bin:/home/vostrikov/.config/herd-lite/bin:/home/vostrikov/.nvm/versions/node/v24.12.0/bin:/home/vostrikov/.cargo/bin:/home/vostrikov/.local/bin:/home/vostrikov/.local/bin:/home/vostrikov/.spin/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/snap/bin:/home/vostrikov/.config/composer/vendor/bin:/home/vostrikov/soft/flutter/bin:/home/vostrikov/soft/android-studio/android-studio/bin:/snap/bin:/home/vostrikov/.pub-cache/bin",
+      "pnpm",
+      "-r",
+      "test"
+    ],
+    "depends_on": [
+      "composer-check"
+    ]
+  }
+]

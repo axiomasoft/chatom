@@ -213,11 +213,10 @@ describe("realtime → store (each event maps to a mutation)", () => {
     applyEvent(store, "c", "message.created", eventEnvelope("message.created", {
       type: "chatom.message.created",
       id: "message.created:m1",
-      version: 1,
-      occurred_at: "2026-09-24T10:00:02Z",
-      space: "default",
-      actor: { type: "user", id: "7" },
-      origin: "human",
+      time: "2026-09-24T10:00:02Z",
+      chatomspace: "default",
+      chatomactor: "user:7",
+      chatomorigin: "human",
       chatomrevision: 2,
       chatomposition: 1,
       data: {
@@ -236,11 +235,10 @@ describe("realtime → store (each event maps to a mutation)", () => {
     applyEvent(store, "c", "message.created", eventEnvelope("message.created", {
       type: "chatom.message.created",
       id: "message.created:m1",
-      version: 1,
-      occurred_at: "2026-09-24T10:00:03Z",
-      space: "default",
-      actor: { type: "user", id: "7" },
-      origin: "human",
+      time: "2026-09-24T10:00:03Z",
+      chatomspace: "default",
+      chatomactor: "user:7",
+      chatomorigin: "human",
       data: {
         id: "m1",
         channel_id: "c",
@@ -282,11 +280,10 @@ describe("realtime → store (each event maps to a mutation)", () => {
     applyEvent(store, "c", "message.created", eventEnvelope("message.created", {
       type: "chatom.message.created",
       id: "message.created:m0",
-      version: 1,
-      occurred_at: "2026-09-24T10:00:03Z",
-      space: "default",
-      actor: { type: "user", id: "7" },
-      origin: "human",
+      time: "2026-09-24T10:00:03Z",
+      chatomspace: "default",
+      chatomactor: "user:7",
+      chatomorigin: "human",
       chatomposition: 1,
       data: {
         id: "m0",
@@ -299,11 +296,10 @@ describe("realtime → store (each event maps to a mutation)", () => {
     applyEvent(store, "c", "message.deleted", eventEnvelope("message.deleted", {
       type: "chatom.message.deleted",
       id: "message.deleted:m1",
-      version: 1,
-      occurred_at: "2026-09-24T10:00:04Z",
-      space: "default",
+      time: "2026-09-24T10:00:04Z",
+      chatomspace: "default",
 
-      origin: "human",
+      chatomorigin: "human",
       chatomposition: 4,
       data: { id: "m1", channel_id: "c", scope: "everyone" },
     }));
@@ -314,11 +310,10 @@ describe("realtime → store (each event maps to a mutation)", () => {
     applyEvent(store, "c", "message.updated", eventEnvelope("message.updated", {
       type: "chatom.message.updated",
       id: "message.updated:m1:5",
-      version: 1,
-      occurred_at: "2026-09-24T10:00:05Z",
-      space: "default",
+      time: "2026-09-24T10:00:05Z",
+      chatomspace: "default",
 
-      origin: "human",
+      chatomorigin: "human",
       data: {
         id: "m1",
         channel_id: "c",

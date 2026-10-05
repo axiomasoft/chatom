@@ -185,9 +185,14 @@ curl -X POST https://app.test/api/v1/chatom/channels/{channel}/messages \
   "data": {
     "id": "0190f0c3-44d5-7a6b-8c9d-ee55ff6600aa",
     "channel_id": "0190f0c2-1a2b-7c3d-9e4f-aa11bb22cc33",
-    "sender_id": "1",
+    "sender": { "type": "user", "id": "1" },
+    "sender_kind": "human",
     "type": "regular",
     "status": "sent",
+    "content": { "schemaVersion": 1, "type": "doc", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Hello team 👋" }] }] },
+    "nodes": [],
+    "position": 1,
+    "revision": 1,
     "body": "Hello team 👋",
     "silent": false,
     "reply_to_id": null,
@@ -199,6 +204,7 @@ curl -X POST https://app.test/api/v1/chatom/channels/{channel}/messages \
     "edited_at": null,
     "created_at": "2026-06-30T07:01:00+00:00",
     "updated_at": "2026-06-30T07:01:00+00:00",
+    "viewer_state": null,
     "extra": null
   }
 }
@@ -304,7 +310,7 @@ curl -X DELETE https://app.test/api/v1/chatom/messages/{message}/reactions \
   "data": {
     "id": "0190f0c4-77e8-7b9c-...",
     "message_id": "0190f0c3-44d5-...",
-    "user_id": "2",
+    "reactor": { "type": "user", "id": "2" },
     "emoji": "👍",
     "created_at": "2026-06-30T07:02:00+00:00"
   }
@@ -423,5 +429,5 @@ Chatom::readState()->markRead(new MarkRead($channel->id, $bobRef));
 - [Realtime broadcasting](/realtime/broadcasting) — after-commit, space-aware fan-out over a swappable driver.
 
 ::: tip Error responses
-Every domain exception maps to a stable JSON error: `{ "error": "<error_code>", "message": "<human-readable>" }` with the matching HTTP status (404 `channel_not_found`, 403 `not_a_member`, 422 `message_rejected`, 429 `rate_limit_exceeded`, …). See the [REST API reference](/reference/rest-api#error-contract).
+Registered Chatom routes return `application/problem+json` errors with `type`, `title`, `status`, `detail`, `code`, and `instance`. Branch on `code` and the HTTP status (404 `channel_not_found`, 403 `not_a_member`, 422 `message_rejected`, 429 `rate_limit_exceeded`). Validation adds pointer-based `errors`. See the [REST wire contract](/reference/rest-wire) and [REST API reference](/reference/rest-api#error-contract).
 :::

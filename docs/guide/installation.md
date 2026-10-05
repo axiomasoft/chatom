@@ -134,7 +134,7 @@ That is the entire identity seam — three methods. A user, a bot, or a guest ca
 
 ## Step 4 — Resolve the acting user for the REST API
 
-If you use chatom's bundled REST API, every protected route runs the `chatom.user` middleware, which resolves the acting `Actor` and stashes it on the request. An unresolved actor on a protected route is a hard **401** (`{"error": "unauthenticated", ...}`) — the access layer never falls through to a null sender.
+If you use chatom's bundled REST API, every protected route runs the `chatom.user` middleware, which resolves the acting `Actor` and stashes it on the request. An unresolved actor on a protected route is a hard **401** (`application/problem+json`, `code: unauthenticated`) — the access layer never falls through to a null sender. See [REST wire contract](/reference/rest-wire) for error bodies and actor identities.
 
 ::: code-group
 

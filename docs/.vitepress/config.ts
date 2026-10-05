@@ -80,6 +80,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'API snapshot', link: '/reference/api-snapshot' },
       { text: 'Events wire contract', link: '/reference/events-wire' },
       { text: 'REST wire contract', link: '/reference/rest-wire' },
+      { text: 'Wire versioning', link: '/reference/wire-versioning' },
       { text: 'Extension points', link: '/reference/extension-points' },
       { text: 'Scale contract', link: '/reference/scale-contract' },
       { text: 'SemVer policy', link: '/reference/semver-policy' },

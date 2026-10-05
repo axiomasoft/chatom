@@ -23,7 +23,9 @@ import {
   type FetchLike,
   type Message,
   type MessageExtension,
+  type Member,
 } from "@axiomasoft/chatom";
+import { mockEvent, mockRecovery, type MockEmit } from "./mockWire.js";
 import type { MentionResolver } from "@axiomasoft/chatom/vue";
 
 /** The acting user. Their messages render on the right. */
@@ -77,6 +79,7 @@ function emptyMessage(
   return {
     type: "regular",
     status: "sent",
+    sender_kind: "human",
     body: "",
     content: null,
     nodes: [],
@@ -675,7 +678,7 @@ class MockDb {
     return this.channels.find((c) => c.channel.id === channelId);
   }
 
-  members(channelId: string): Array<Record<string, unknown>> {
+  members(channelId: string): Member[] {
     const ids = this.memberIds.get(channelId) ?? [];
     const unread = this.unread.get(channelId) ?? 0;
     return ids.map((userId) => ({
@@ -930,7 +933,7 @@ function cursorPage<T>(data: T[]): unknown {
 }
 
 /** Emit a domain event onto a message's channel (drives the live store update). */
-type Emit = (channelId: string, event: string, payload: unknown) => void;
+type Emit = MockEmit;
 
 /**
  * Build an injectable fetch over the db. Routes the endpoints the playground
@@ -949,6 +952,16 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
     // GET /channels
     if (method === "GET" && path === "/channels") {
       return jsonResponse(cursorPage(db.channels.map((c) => c.channel)));
+    }
+
+    // GET /channels/{id}/recovery → replacement required by channel.watch().
+    const recovery = path.match(/^\/channels\/([^/]+)\/recovery$/);
+    if (method === "GET" && recovery) {
+      const channelId = decodeURIComponent(recovery[1]!);
+      const row = db.row(channelId);
+      return row
+        ? jsonResponse(mockRecovery(row.channel, db.members(channelId), row.messages))
+        : new Response(null, { status: 404 });
     }
 
     // GET /channels/{id}/messages  → newest-first
@@ -998,7 +1011,7 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
       const body = typeof payload.body === "string" ? payload.body : "";
       const message = db.editMessage(messageId, body);
       if (message) {
-        emit(message.channel_id, "message.updated", {
+        emit(message.channel_id, "chatom.message.updated", {
           id: message.id,
           channel_id: message.channel_id,
           type: message.type,
@@ -1018,7 +1031,7 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
       const messageId = decodeURIComponent(editMatch[1]!);
       const message = db.deleteMessage(messageId);
       if (message) {
-        emit(message.channel_id, "message.updated", {
+        emit(message.channel_id, "chatom.message.updated", {
           id: message.id,
           channel_id: message.channel_id,
           type: "deleted",
@@ -1037,11 +1050,11 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
       const emoji = typeof payload.emoji === "string" ? payload.emoji : "👍";
       const message = db.findMessage(messageId);
       if (message) {
-        const event = method === "POST" ? "reaction.added" : "reaction.removed";
+        const event = method === "POST" ? "chatom.reaction.added" : "chatom.reaction.removed";
         emit(message.channel_id, event, {
           message_id: message.id,
           channel_id: message.channel_id,
-          user_id: ME,
+          reactor: { type: "user", id: ME },
           emoji,
         });
       }
@@ -1050,7 +1063,7 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
             {
               id: id("r"),
               message_id: messageId,
-              user_id: ME,
+              reactor: { type: "user", id: ME },
               emoji,
               created_at: "2026-01-01T00:00:00Z",
             },
@@ -1094,14 +1107,14 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
         }
         // Broadcast carries ONLY the aggregate (NO per-viewer `voted`), exactly
         // like the real backend's extension.updated.
-        emit(next.channelId, "extension.updated", {
+        emit(next.channelId, "chatom.extension.updated", {
           message_id: messageId,
           channel_id: next.channelId,
           instance_id: instanceId,
           type: "chatom.poll",
           version: next.version,
           data: { tallies: next.tallies, totalVotes: next.totalVotes },
-          actor_id: ME,
+          actor: { type: "user", id: ME },
           idempotency_key: idempotencyKey,
         });
         // The REST response carries the actor's OWN `voted` (known only here).
@@ -1122,14 +1135,14 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
       }
       // Actor-tagged echo for everyone (the actor's own copy is deduped client-side
       // by idempotency_key). Mirrors the real `extension.updated` broadcast.
-      emit(next.channelId, "extension.updated", {
+      emit(next.channelId, "chatom.extension.updated", {
         message_id: messageId,
         channel_id: next.channelId,
         instance_id: instanceId,
         type: "test.counter",
         version: next.version,
         data: next.data,
-        actor_id: ME,
+        actor: { type: "user", id: ME },
         idempotency_key: idempotencyKey,
       });
       return jsonResponse({ data: next.data });
@@ -1215,8 +1228,8 @@ const SAMPLE_INCOMING = [
 export function createMockChat(): MockChat {
   const db = new MockDb();
   const transport = new FakeTransport();
-  const emit: Emit = (channelId, event, payload) =>
-    transport.emit(channelName(channelId), event, payload);
+  const emit: Emit = (channelId, event, payload, actor) =>
+    transport.emit(channelName(channelId), event, mockEvent(channelId, event, payload, actor));
   const client = new ChatomClient({
     baseUrl: "https://playground.local/api/v1/chatom",
     fetch: makeFetch(db, emit),
@@ -1234,7 +1247,7 @@ export function createMockChat(): MockChat {
       (db.row(channelId)?.channel.member_count ?? 0) > 2
         ? PEERS
         : PEERS.filter((p) =>
-            db.members(channelId).some((m) => m.user_id === p.id),
+            db.members(channelId).some((m) => m.member.type === "user" && m.member.id === p.id),
           );
     const peer = (peers[Math.floor(Math.random() * peers.length)] ?? PEERS[0])!;
     const body =
@@ -1242,16 +1255,21 @@ export function createMockChat(): MockChat {
     const message = db.appendIncoming(channelId, peer.id, body);
     // Drive the same path a real broadcast would: the transport event updates
     // the store live (the channel must be watched for the subscription to exist).
-    transport.emit(channelName(channelId), "message.created", message);
+    emit(channelId, "chatom.message.created", {
+      id: message.id,
+      channel_id: message.channel_id,
+      sender: message.sender,
+      type: message.type,
+      body: message.body,
+      client_message_id: message.client_message_id,
+    }, message.sender);
   }
 
   function preloadRosters(): void {
     for (const channelId of db.channelIds()) {
       chat.store.upsertMembers(
         channelId,
-        db.members(channelId) as unknown as Parameters<
-          typeof chat.store.upsertMembers
-        >[1],
+        db.members(channelId),
       );
     }
   }
@@ -1329,16 +1347,17 @@ export function createMockChat(): MockChat {
     }
     // A foreign extension.updated (different idempotency_key) — NOT deduped, so the
     // aggregate moves live on this client, proving multi-client convergence.
-    chat.channel(target.channelId).applyEvent("extension.updated", {
+    const actor = { type: "user", id: `u-foreign-${optionId}` };
+    emit(target.channelId, "chatom.extension.updated", {
       message_id: target.messageId,
       channel_id: target.channelId,
       instance_id: instanceId,
       type: "chatom.poll",
       version: next.version,
       data: { tallies: next.tallies, totalVotes: next.totalVotes },
-      actor_id: `u-foreign-${optionId}`,
+      actor,
       idempotency_key: `foreign-poll-${next.version}`,
-    });
+    }, actor);
   }
 
   return {

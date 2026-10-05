@@ -24,6 +24,7 @@ import type { MessageDocument } from "@axiomasoft/chatom";
 import { ChatomContent, provideExtensions, useChatom, useMessages } from "@axiomasoft/chatom/vue";
 import CounterRenderer from "./CounterRenderer.vue";
 import type { MockChat } from "./mock.js";
+import { mockEvent } from "./mockWire.js";
 
 const props = defineProps<{ mock: MockChat }>();
 
@@ -87,16 +88,17 @@ function simulateOtherActor(): void {
   // chat's per-channel applyEvent escape hatch — the same store path a real
   // broadcast takes. It is NOT deduped (a foreign key), so the aggregate moves
   // live on this client.
-  props.mock.chat.channel(channelId.value).applyEvent("extension.updated", {
+  const actor = { type: "user", id: "u-anna" };
+  props.mock.chat.channel(channelId.value).applyEvent("extension.updated", mockEvent(channelId.value, "chatom.extension.updated", {
     message_id: messageId.value,
     channel_id: channelId.value,
     instance_id: instanceId,
     type: "test.counter",
     version: next.version,
     data: next.data,
-    actor_id: "u-anna",
+    actor,
     idempotency_key: `foreign-${next.version}`,
-  });
+  }, actor));
 }
 </script>
 

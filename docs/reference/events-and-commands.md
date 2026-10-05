@@ -4,15 +4,13 @@ title: Events & console commands
 
 # Events & console commands
 
-chatom emits a typed PHP **domain event** for every meaningful mutation and ships five **artisan commands** for installation, space scaffolding and the webhook outbox. This page is the exhaustive reference for both: every event with its payload and firing semantics, how to listen, the webhook event enum, and every command signature and option — all grounded in the package source.
+Chatom emits typed PHP domain facts and provides Artisan commands for setup and operations. This page covers listeners, webhook subscription keys, and common commands. See [Event wire contract](/reference/events-wire) for CloudEvents and [Schema commands](/reference/commands) for schema administration.
 
 ## Domain events
 
 Domain events are plain, `final`, immutable value objects. They use Laravel's event dispatcher but **do not** implement `ShouldBroadcast` — chatom never couples its facts to a transport. The optional broadcasting package publishes realtime payloads from operation `AfterCommit` stages. See [Realtime broadcasting](/realtime/broadcasting).
 
-There are two kinds of event:
-
-- **Fact** — fired *after* the work, announcing something that already happened. Facts are never cancellable; returning a value from a fact listener does nothing.
+These events are facts: they announce completed work. Returning a value from a fact listener does not cancel the mutation. Payloads contain immutable views, typed ids, and `ActorRef` identities, rather than live Eloquent models.
 
 ::: tip After-commit semantics
 Operation facts are dispatched in `AfterCommit`, after the outermost space transaction commits. Broadcasting stages run in that phase too, so a rolled-back mutation is not published. With the `null` broadcast driver, fan-out is silent.
@@ -35,11 +33,11 @@ Several facts fire **only when state actually changed**, so listeners never see 
 
 | Event | Kind | Constructor payload | When it fires |
 | --- | --- | --- | --- |
-| `MessageSent` | Fact | `Message $message`, `SendMessageInput $data` | After the message was persisted and the full pipeline ran. The canonical hook for side-effect listeners (agents, integrations). |
-| `MessageEdited` | Fact | `Message $message` | After an edit persisted (`edited_at` stamped). Original body is **not** retained in core — only `edited_at` marks the change. |
-| `MessageDeleted` | Fact | `Message $message`, `Actor $actor`, `DeleteScope $scope` | After a soft-delete. `$scope` (`Self` vs `Everyone`) lets listeners fan the removal out to the right audience. |
+| `MessageSent` | Fact | `SpaceId $space`, `MessageView $message`, `?string $clientMessageId` | After the message was persisted and the full pipeline ran. The canonical hook for side-effect listeners (agents, integrations). |
+| `MessageEdited` | Fact | `SpaceId $space`, `MessageView $message` | After an edit persisted (`edited_at` stamped). Original body is **not** retained in core — only `edited_at` marks the change. |
+| `MessageDeleted` | Fact | `SpaceId $space`, `MessageView $message`, `ActorRef $actor`, `DeleteScope $scope` | After a soft-delete. `$scope` (`Self` vs `Everyone`) lets listeners fan the removal out to the right audience. |
 
-Full namespace: `Chatom\Events\Messages\*`.
+Full namespace: `Chatom\Messages\Events\*`.
 
 #### `MessageSent` (fact)
 
@@ -48,8 +46,8 @@ use Chatom\Messages\Events\MessageSent;
 use Illuminate\Support\Facades\Event;
 
 Event::listen(function (MessageSent $event): void {
-    $message = $event->message;  // persisted Chatom\Messages\Models\Message
-    $command = $event->data;     // the originating SendMessageInput
+    $message = $event->message;  // immutable Chatom\Messages\Data\MessageView
+    $clientMessageId = $event->clientMessageId;
     // notify an external system, kick off an AI reply, etc.
 });
 ```
@@ -58,40 +56,40 @@ Event::listen(function (MessageSent $event): void {
 
 | Event | Kind | Constructor payload | When it fires |
 | --- | --- | --- | --- |
-| `ChannelCreated` | Fact | `Channel $channel` | After a channel and its initial members were created (including the deterministic 1:1 `direct()` path). |
-| `ChannelUpdated` | Fact | `Channel $channel` | After mutable attributes (name, settings, …) changed. |
-| `ChannelArchived` | Fact | `Channel $channel`, `bool $archived = true` | After a soft archive/unarchive (`archived_at`). `$archived` distinguishes the two directions, so one listener handles both. |
+| `ChannelCreated` | Fact | `SpaceId $space`, `ChannelView $channel` | After a channel and its initial members were created (including the deterministic 1:1 `direct()` path). |
+| `ChannelUpdated` | Fact | `SpaceId $space`, `ChannelView $channel` | After mutable attributes (name, settings, …) changed. |
+| `ChannelArchived` | Fact | `SpaceId $space`, `ChannelView $channel`, `bool $archived = true` | After a soft archive/unarchive (`archived_at`). `$archived` distinguishes the two directions, so one listener handles both. |
 
-Full namespace: `Chatom\Events\Channels\*`.
+Full namespace: `Chatom\Channels\Events\*`.
 
 ### Member events
 
 | Event | Kind | Constructor payload | When it fires |
 | --- | --- | --- | --- |
-| `MemberAdded` | Fact | `Channel $channel`, `ChannelMember $member` | After an actor became (or rejoined as) an active member. Also fired once per initial member during channel creation. |
-| `MemberRemoved` | Fact | `Channel $channel`, `string\|int $userId` | After an actor left or was removed (soft, via `left_at`). Carries the actor **id**, not the now-inactive membership row. |
-| `MemberRoleChanged` | Fact | `Channel $channel`, `ChannelMember $member`, `MemberRole $previousRole` | After a role change. Carries the previous role so listeners can react to the transition. |
-| `MessagesRead` | Fact | `Channel $channel`, `Actor $reader`, `string $lastReadMessageId` | When a reader's cursor **advanced** to a message. Read-state is a pointer (`last_read_message_id`), so this carries the message read up to — not a row per message. Silent when the cursor didn't move. |
+| `MemberAdded` | Fact | `SpaceId $space`, `ChannelId $channel`, `MemberView $member` | After an actor became (or rejoined as) an active member. Also fired once per initial member during channel creation. |
+| `MemberRemoved` | Fact | `SpaceId $space`, `ChannelId $channel`, `ActorRef $member` | After an actor left or was removed (soft, via `left_at`). Carries the member's typed actor reference. |
+| `MemberRoleChanged` | Fact | `SpaceId $space`, `ChannelId $channel`, `MemberView $member`, `MemberRole $previousRole` | After a role change. Carries the previous role so listeners can react to the transition. |
+| `MessagesRead` | Fact | `SpaceId $space`, `ChannelId $channel`, `ActorRef $reader`, `MessageId $lastRead` | When a reader's cursor **advanced** to a message. Read-state is a pointer (`last_read_message_id`), so this carries the message read up to — not a row per message. Silent when the cursor didn't move. |
 
-Full namespace: `Chatom\Events\Members\*`.
+Member facts: `Chatom\Members\Events\*`. Read facts: `Chatom\ReadState\Events\MessagesRead`.
 
 ### Reaction events
 
 | Event | Kind | Constructor payload | When it fires |
 | --- | --- | --- | --- |
-| `ReactionAdded` | Fact | `Message $message`, `Reaction $reaction` | Only when a **new** reaction row was created (idempotent re-add is silent). The `$message` carries its refreshed denormalised `reaction_summary`. |
-| `ReactionRemoved` | Fact | `Message $message`, `string\|int $userId`, `string $emoji` | Only when a reaction was actually deleted. The reaction row is gone, so this carries the message (refreshed `reaction_summary`), the actor identifier and the removed emoji. |
+| `ReactionAdded` | Fact | `SpaceId $space`, `ChannelId $channel`, `MessageId $message`, `ActorRef $actor`, `string $emoji`, `string $reactionId` | Only when a **new** reaction row was created (idempotent re-add is silent). The payload identifies the message, actor, emoji, and new reaction. |
+| `ReactionRemoved` | Fact | `SpaceId $space`, `ChannelId $channel`, `MessageId $message`, `ActorRef $actor`, `string $emoji` | Only when a reaction was actually deleted. The reaction row is gone, so this carries the message id, the typed actor reference and the removed emoji. |
 
-Full namespace: `Chatom\Events\Reactions\*`.
+Full namespace: `Chatom\Reactions\Events\*`.
 
 ### Pin events
 
 | Event | Kind | Constructor payload | When it fires |
 | --- | --- | --- | --- |
-| `MessagePinned` | Fact | `Channel $channel`, `Message $message`, `Pin $pin` | Only when a **new** pin row committed (idempotent re-pin is silent). |
-| `MessageUnpinned` | Fact | `Channel $channel`, `Message $message`, `string\|int $userId` | Only when a pin row was actually deleted. The pin row is gone, so this carries the channel, the message and the actor identifier. |
+| `MessagePinned` | Fact | `SpaceId $space`, `PinView $pin` | Only when a **new** pin row committed (idempotent re-pin is silent). |
+| `MessageUnpinned` | Fact | `SpaceId $space`, `ChannelId $channel`, `MessageId $message`, `ActorRef $actor` | Only when a pin row was actually deleted. The pin row is gone, so this carries the channel, the message and the actor identifier. |
 
-Full namespace: `Chatom\Events\Pins\*`.
+Full namespace: `Chatom\Pins\Events\*`.
 
 ### Presence events
 
@@ -99,11 +97,11 @@ Presence is **ephemeral**: it lives in the `PresenceStore` (TTL-backed cache/red
 
 | Event | Kind | Constructor payload | When it fires |
 | --- | --- | --- | --- |
-| `PresenceChanged` | Fact | `Actor $actor`, `bool $online` | Only on an online-state **transition** — offline→online on first heartbeat, online→offline on `markOffline()`. `$online` distinguishes the direction. |
-| `TypingStarted` | Fact | `Channel $channel`, `Actor $actor` | When an actor starts typing. Derived from the typing key in the `PresenceStore`. |
-| `TypingStopped` | Fact | `Channel $channel`, `Actor $actor` | When an actor stops typing (explicitly, or when the typing key expires). |
+| `PresenceChanged` | Fact | `ActorRef $actor`, `bool $online` | Only on an online-state **transition** — offline→online on first heartbeat, online→offline on `markOffline()`. `$online` distinguishes the direction. |
+| `TypingStarted` | Fact | `SpaceId $space`, `ChannelId $channel`, `ActorRef $actor` | When an actor starts typing. Derived from the typing key in the `PresenceStore`. |
+| `TypingStopped` | Fact | `SpaceId $space`, `ChannelId $channel`, `ActorRef $actor` | When an actor explicitly stops typing. TTL expiry clears state without dispatching an event. |
 
-Full namespace: `Chatom\Events\Presence\*`. See [Read receipts, typing & presence](/features/presence).
+Full namespace: `Chatom\Realtime\Events\*`. See [Read receipts, typing & presence](/features/presence).
 
 ### How to listen
 
@@ -148,78 +146,59 @@ final class NotifyExternalSystem implements ShouldQueue
 
 :::
 
-::: tip Cancellable listeners must be synchronous
-:::
-
 ### Realtime fan-out
 
 The optional broadcasting package contributes `broadcasting.publish-*` stages to operation pipelines. They read committed operation facts and publish the corresponding wire events; they are not Laravel event subscribers. The mapping is:
 
 | Domain event | Broadcast event name | Notes |
 | --- | --- | --- |
-| `MessageEdited` | `message.updated` | |
-| `MessageDeleted` | `message.deleted` | carries the `scope` |
-| `ReactionAdded` | `reaction.added` | |
-| `ReactionRemoved` | `reaction.removed` | |
-| `ExtensionUpdated` | `extension.updated` | carries the shared instance `data` (e.g. a poll tally); fires only on a real instance transition |
-| `MemberAdded` | `member.added` | carries the `role` |
-| `MemberRemoved` | `member.removed` | |
-| `MessagesRead` | `message.read` | only when the channel type opts into read events (`ChannelTypeDefinition::readEvents`) |
+| `MessageEdited` | `chatom.message.updated` | |
+| `MessageDeleted` | `chatom.message.deleted` | carries the `scope` |
+| `ReactionAdded` | `chatom.reaction.added` | |
+| `ReactionRemoved` | `chatom.reaction.removed` | |
+| `ExtensionUpdated` | `chatom.extension.updated` | carries the shared instance `data` (e.g. a poll tally); fires only on a real instance transition |
+| `MemberAdded` | `chatom.member.added` | carries the `role` |
+| `MemberRemoved` | `chatom.member.removed` | |
+| `MessagesRead` | `chatom.message.read` | only when the channel type opts into read events (`ChannelTypeDefinition::readEvents`) |
 
 Two of these additionally fan a **viewer-scoped** event out to a single viewer's private user channel (`toUser`), carrying state only meaningful for that viewer:
 
 | Domain event | Viewer event | Fanned to | Notes |
 | --- | --- | --- | --- |
-| `MessagesRead` | `viewer.read` | the reader | adds the reader's freshly-computed `unread_count`; same `readEvents` + real-advance gate as `message.read` |
-| `ExtensionUpdated` | `viewer.extension_state` | the actor | carries the actor's own [per-viewer projection](/features/per-viewer-projection) (e.g. a poll's `voted`); **only** when the kind's handler implements `ProvidesViewerProjection`, else an honest skip |
+| `MessagesRead` | `chatom.viewer.read` | the reader | adds the reader's freshly-computed `unread_count`; same `readEvents` + real-advance gate as `chatom.message.read` |
+| `ExtensionUpdated` | `chatom.viewer.extension_state` | the actor | carries the actor's own [per-viewer projection](/features/per-viewer-projection) (e.g. a poll's `voted`); **only** when the kind's handler implements `ProvidesViewerProjection`, else an honest skip |
 
-`message.created` is published by `broadcasting.publish-message-created` on `message.send`. The operation space is stamped onto each payload and selects the space's broadcast override (`space-override ?? configured`). An unknown space fails closed. See [Realtime broadcasting](/realtime/broadcasting).
+`chatom.message.created` is published by `broadcasting.publish-message-created` on `message.send`. Every payload is a CloudEvents envelope with resource fields inside `data`; the operation space is stamped as `chatomspace` and selects the space's broadcast override (`space-override ?? configured`). An unknown space fails closed. See [Realtime broadcasting](/realtime/broadcasting).
 
 ## Webhook event enum
 
-Webhooks are a separate, reliable delivery channel from realtime broadcasting: domain facts are staged in a transactional outbox and delivered to subscribed HTTP endpoints with retries. The wire identity of each deliverable event is the `Chatom\Outbox\Enums\OutboxEvent` string-backed enum — its **value** is the name carried in the delivery payload and matched against an endpoint's subscriptions.
+Webhooks use the transactional outbox and retry delivery to subscribed endpoints. `Chatom\Outbox\Enums\OutboxEvent` values are subscription **wire keys**, such as `message.created`. The delivered CloudEvents `type` is `chatom.message.created` for schema version 1; `dataschema` is `urn:chatom:event:chatom.message.created:1`.
 
-| Case | Wire value |
+| `OutboxEvent` case | Subscription wire key |
 | --- | --- |
-| `WebhookEvent::MessageCreated` | `message.created` |
-| `WebhookEvent::MessageUpdated` | `message.updated` |
-| `WebhookEvent::MessageDeleted` | `message.deleted` |
-| `WebhookEvent::ChannelCreated` | `channel.created` |
-| `WebhookEvent::ChannelUpdated` | `channel.updated` |
-| `WebhookEvent::MemberAdded` | `member.added` |
-| `WebhookEvent::MemberRemoved` | `member.removed` |
-| `WebhookEvent::ReactionAdded` | `reaction.added` |
-| `WebhookEvent::MessageRead` | `message.read` |
+| `MessageCreated` | `message.created` |
+| `MessageUpdated` | `message.updated` |
+| `MessageDeleted` | `message.deleted` |
+| `ChannelCreated` | `channel.created` |
+| `ChannelUpdated` | `channel.updated` |
+| `ChannelArchived` | `channel.archived` |
+| `MemberAdded` | `member.added` |
+| `MemberRemoved` | `member.removed` |
+| `MemberRoleChanged` | `member.role_changed` |
+| `ReactionAdded` | `reaction.added` |
+| `ReactionRemoved` | `reaction.removed` |
+| `MessageRead` | `message.read` |
+| `MessagePinned` | `message.pinned` |
+| `MessageUnpinned` | `message.unpinned` |
+| `ExtensionUpdated` | `extension.updated` |
 
-::: warning Enum surface vs what core stages today
-The enum defines the webhook vocabulary. Built-in write operations record matching intents in the core outbox where supported; consult the [operation graph](/advanced/pipelines) and outbox behavior for exact coverage. Registered consumers expand intents in the space transaction; delivery is dispatched after commit. There are **no** presence webhook events (presence is ephemeral and broadcast-only).
-:::
+Built-in operations stage supported intents in the space transaction; installed consumers expand those intents and dispatch delivery after commit. Use the declared [operation pipeline extension points](/advanced/pipelines) to extend that path. An after-commit Laravel listener is not a way to atomically stage an event with the original write. There is no public webhook-dispatcher facade.
 
-Stage a webhook from a listener with the (non-faceted, container-resolved) `WebhookDispatcher`:
-
-```php
-use Chatom\Outbox\Enums\OutboxEvent;
-use Chatom\Channels\Events\ChannelCreated;
-use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
-use Illuminate\Support\Facades\Event;
-
-Event::listen(function (ChannelCreated $event, WebhookDispatcher $webhooks): void {
-    $webhooks->dispatch(
-        event: WebhookEvent::ChannelCreated,
-        payload: [
-            'event_id'   => "channel.created:{$event->channel->getKey()}", // idempotency key
-            'channel_id' => (string) $event->channel->getKey(),
-        ],
-        space: $event->channel->getAttribute('space'),
-    );
-});
-```
-
-`WebhookDispatcher::dispatch()` is idempotent by the payload's `event_id` and merely stages an outbox row in the same transaction as your write. Actual HTTP delivery is performed by the [`chatom:relay`](#chatom-relay) tick. Deliveries use Standard Webhooks v1 HMAC-SHA256 in the `webhook-signature` header. See [Webhooks & the outbox](/realtime/webhooks).
+Viewer projections, typing, and online presence are excluded from webhook delivery. See [Event wire contract](/reference/events-wire) for the full catalog and [Webhooks & the outbox](/realtime/webhooks) for signatures and delivery identities.
 
 ## Console commands
 
-chatom registers five artisan commands. `chatom:install` and `chatom:make-space`/`chatom:schema:sync` are one-time setup; `chatom:relay` and `chatom:prune` are operational and meant for the scheduler.
+Core registers setup, schema, diagnosis, repair, and prune commands. `axiomasoft/chatom-webhooks` adds `chatom:relay` and `chatom:redrive`; relay requires that package. The commonly used commands follow.
 
 ### `chatom:install`
 
@@ -283,7 +262,7 @@ php artisan chatom:relay [--limit=N]
 
 The tick of the reliable webhook channel. Each run:
 
-1. **Re-arms due retries first** — re-dispatches every non-terminal delivery (`pending`/`failed`) whose `next_retry_at <= now`. This sweep is the **single owner of retries**; `DeliverWebhook` never self-releases, so retries flow only through this tick.
+1. **Re-arms due retries first** — re-dispatches every non-terminal delivery in `pending`/`retryable` (including legacy `failed`) whose `next_retry_at <= now`, plus `leased` attempts whose lease has expired. This sweep is the **single owner of retries**; `DeliverWebhook` never self-releases, so retries flow only through this tick.
 2. **Drains the outbox** — `OutboxRelay::process()` fans pending outbox rows out into per-endpoint deliveries and jobs.
 
 It is **idempotent**, so overlapping ticks never double-deliver. Realtime broadcast is a separate operation-stage path and is **not** this command's concern.
@@ -309,7 +288,7 @@ php artisan chatom:prune [--days=N]
 
 Reclaims settled webhook plumbing past the retention window:
 
-- **Outbox rows** with status `dispatched` older than the cutoff.
+- **Outbox rows** with status `settled`, `fanned`, or legacy `dispatched` older than the cutoff.
 - **Webhook deliveries** in a terminal status (`delivered` or `dead`) older than the cutoff.
 
 Pending/failed work and active rows are always kept — only fully settled history is removed.

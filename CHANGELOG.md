@@ -36,6 +36,26 @@ Pre-1.0 candidate qualified on git tag `v0.5.0`. Rebuild the local freeze with `
 
 ## [Unreleased]
 
+### P10 wire contracts
+
+- Realtime and webhook payloads use CloudEvents 1.0 with typed actor roles,
+  server-derived `chatomorigin`, stable event identity and separate revision/position
+  attributes. Broadcast names match the CloudEvents type.
+- Webhooks use Standard Webhooks v1 headers and signatures, `whsec_` keys, and
+  current/previous signatures during key-rotation grace.
+- Registered package HTTP routes render RFC 9457 `application/problem+json`,
+  including framework failures and JSON Pointer validation errors. REST actor
+  resources use `{type, id}`; optional nullable `sender_kind` supports author category
+  in history and recovery without guessing provider aliases.
+- Package-owned schemas generate aggregate OpenAPI/AsyncAPI contracts and exported
+  TypeScript wire types. Echo clients support unknown received event types and
+  recover position gaps through snapshots.
+- [Wire versioning](docs/reference/wire-versioning.md) defines additive evolution and
+  future major event representations. There is no current dual-publish flag.
+
+These replace the earlier wire envelope, webhook signing format and JSON error body;
+consumer migration instructions are in [UPGRADING](UPGRADING.md#p10-wire-contracts-and-typescript-clients-10-rc).
+
 ### Breaking — stable API foundation
 
 No upgrade path from `0.x` databases or code; see [UPGRADING](UPGRADING.md).

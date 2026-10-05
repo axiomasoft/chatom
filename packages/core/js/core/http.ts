@@ -61,7 +61,7 @@ export interface HttpClientOptions {
 
 /**
  * A typed error for any non-2xx response. Carries the HTTP status, the parsed
- * `error` code and human `message` from the domain-error body, the raw parsed
+ * problem `code` as `error` and `detail` as the human `message`, the raw parsed
  * body, and validation `errors` when the response was a `422`.
  */
 export class ChatomApiError extends Error {

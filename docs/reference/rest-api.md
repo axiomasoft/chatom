@@ -24,7 +24,7 @@ All routes are registered under a configurable prefix and a shared `chatom.` nam
 So `POST channels` resolves to `POST /api/v1/chatom/channels`, route name `chatom.channels.store`. Build URLs with `route('chatom.channels.store')` rather than hardcoding the prefix.
 
 ::: tip Content type
-Write endpoints accept JSON bodies (`Content-Type: application/json`); the attachment-upload endpoint accepts `multipart/form-data`. Send `Accept: application/json` so that validation and domain errors render as JSON (see [the error contract](#error-contract)).
+Write endpoints accept JSON bodies (`Content-Type: application/json`); the attachment-upload endpoint accepts `multipart/form-data`. Success responses use `application/json`; errors on registered `chatom.*` routes use `application/problem+json` regardless of the mount prefix or `Accept` header (see [the error contract](#error-contract)).
 :::
 
 ## Authentication
@@ -86,13 +86,17 @@ When the resolver returns anything that is not a `Actor`, the middleware short-c
 
 ```http
 HTTP/1.1 401 Unauthorized
-Content-Type: application/json
+Content-Type: application/problem+json
 ```
 
 ```json
 {
-  "error": "unauthenticated",
-  "message": "No chatom actor could be resolved for this request."
+  "type": "urn:chatom:problem:unauthenticated",
+  "title": "Unauthorized",
+  "status": 401,
+  "detail": "No chatom actor could be resolved for this request.",
+  "code": "unauthenticated",
+  "instance": "/api/v1/chatom/channels"
 }
 ```
 
@@ -565,7 +569,7 @@ Both `hide` and `restore` require a JSON `revision` integer from the current mes
 
 ## Resource shapes
 
-Every resource is a read-only transformation of an already-loaded model. Timestamps are ISO-8601 strings (or `null`).
+Resources serialize immutable read projections. Timestamps are ISO-8601 strings (or `null`). Actor roles use `{ "type": "user", "id": "42" }` references; actor types can reuse the same id. See [REST wire contract](/reference/rest-wire) for schemas, response headers, revision checks, and recovery.
 
 ### Channel resource
 
@@ -574,6 +578,7 @@ Every resource is a read-only transformation of an already-loaded model. Timesta
   "id": "01J...",
   "type": "group",
   "name": "Launch",
+  "title": null,
   "frozen": false,
   "revision": 1,
   "member_count": 3,
@@ -581,6 +586,7 @@ Every resource is a read-only transformation of an already-loaded model. Timesta
   "extra_data": { },
   "last_message_at": "2026-06-30T10:11:12+00:00",
   "archived_at": null,
+  "locked_at": null,
   "created_at": "2026-06-01T09:00:00+00:00",
   "updated_at": "2026-06-30T10:11:12+00:00"
 }
@@ -591,7 +597,7 @@ Every resource is a read-only transformation of an already-loaded model. Timesta
 ```json
 {
   "channel_id": "01J...",
-  "user_id": "7",
+  "member": { "type": "user", "id": "7" },
   "role": "member",
   "unread_count": 0,
   "notifications": true,
@@ -609,9 +615,13 @@ Every resource is a read-only transformation of an already-loaded model. Timesta
 {
   "id": "01J...",
   "channel_id": "01J...",
-  "sender_id": "42",
+  "sender": { "type": "user", "id": "42" },
+  "sender_kind": "human",
   "type": "regular",
   "status": "sent",
+  "content": { "schemaVersion": 1, "type": "doc", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "Hi @sam" }] }] },
+  "nodes": [],
+  "position": 1,
   "revision": 1,
   "body": "Hi @sam",
   "silent": false,
@@ -634,7 +644,7 @@ Every resource is a read-only transformation of an already-loaded model. Timesta
 ### Reaction resource
 
 ```json
-{ "id": "01J...", "message_id": "01J...", "user_id": "42", "emoji": "👍", "created_at": "2026-06-30T10:12:00+00:00" }
+{ "id": "01J...", "message_id": "01J...", "reactor": { "type": "user", "id": "42" }, "emoji": "👍", "created_at": "2026-06-30T10:12:00+00:00" }
 ```
 
 ### Pin resource
@@ -645,7 +655,7 @@ Every resource is a read-only transformation of an already-loaded model. Timesta
   "channel_id": "01J...",
   "message_id": "01J...",
   "message": { },
-  "pinned_by": "42",
+  "pinned_by": { "type": "user", "id": "42" },
   "pinned_at": "2026-06-30T10:13:00+00:00"
 }
 ```
@@ -677,21 +687,26 @@ Every resource is a read-only transformation of an already-loaded model. Timesta
 
 ## Error contract
 
-Every domain error is rendered as JSON with a stable, machine-readable `error` code and a human `message`. The shape is uniform across the surface:
+Registered Chatom routes return RFC 9457 Problem Details with `Content-Type: application/problem+json`. Consumers branch on the stable `code` and HTTP status; `detail` is for people.
 
 ```json
-{ "error": "channel_not_found", "message": "Unknown chatom channel [01J...]." }
+{
+  "type": "urn:chatom:problem:channel_not_found",
+  "title": "Not Found",
+  "status": 404,
+  "detail": "Unknown chatom channel [01J...].",
+  "code": "channel_not_found",
+  "instance": "/api/v1/chatom/channels/01J..."
+}
 ```
 
-::: tip JSON rendering
-The domain-error renderer activates when the request `expectsJson()` (send `Accept: application/json`) or the path matches `api/*`. Otherwise the framework's default handler runs. Validation failures from `FormRequest` rules follow Laravel's standard `422` `{message, errors}` shape.
-:::
+The renderer recognizes registered `chatom.*` routes even at a custom prefix and regardless of `Accept`. It also recognizes method mismatches on registered paths. Foreign Laravel routes keep their own renderer. Validation is a `422 validation_failed` problem with an `errors` array of `{ "pointer": "#/body", "detail": "The body field is required." }` entries. Server errors hide internal details when `app.debug` is disabled. See [REST wire contract](/reference/rest-wire) for the complete contract.
 
 ### Exception → status table {#exception-status-table}
 
-The exceptions stay status-agnostic; the mapping lives in the service provider. The `error` code is the snake_case of the exception base name.
+Exceptions declare a transport-neutral category and `errorCode()`; HTTP status follows that category. Codes need not equal the exception class name.
 
-| Exception | Status | `error` code | When |
+| Exception | Status | `code` | When |
 | --- | --- | --- | --- |
 | `ChannelNotFoundException` | `404` | `channel_not_found` | Unknown / inaccessible channel id. |
 | `MessageNotFoundException` | `404` | `message_not_found` | Unknown message id. |
@@ -712,7 +727,7 @@ The exceptions stay status-agnostic; the mapping lives in the service provider. 
 
 Plus the auth short-circuit (not a `ChatomException`, emitted by the middleware):
 
-| Condition | Status | `error` code |
+| Condition | Status | `code` |
 | --- | --- | --- |
 | No actor resolved | `401` | `unauthenticated` |
 
@@ -721,9 +736,9 @@ A `429` carries `Retry-After`:
 ```http
 HTTP/1.1 429 Too Many Requests
 Retry-After: 30
-Content-Type: application/json
+Content-Type: application/problem+json
 
-{ "error": "rate_limit_exceeded", "message": "Rate limit exceeded, retry after 30s." }
+{ "type": "urn:chatom:problem:rate_limit_exceeded", "title": "Too Many Requests", "status": 429, "detail": "Rate limit exceeded, retry after 30s.", "code": "rate_limit_exceeded", "instance": "/api/v1/chatom/channels/01J.../messages" }
 ```
 
 ## Cursor pagination {#cursor-pagination}

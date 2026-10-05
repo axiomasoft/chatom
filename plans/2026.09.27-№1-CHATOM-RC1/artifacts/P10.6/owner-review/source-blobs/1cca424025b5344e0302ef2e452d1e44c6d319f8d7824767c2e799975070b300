@@ -1,0 +1,2347 @@
+{
+  "schema_version": "chatom-p10.6-reconciliation/v1",
+  "notes": "Individually audited initial occurrences. Identity is path plus exact text plus multiplicity; initial_lines are informational. Planned stale public-wire fixtures/docs and the removed internal dispatcher example are absent. New or changed matches require a factual audit before acceptance.",
+  "entries": [
+    {
+      "path": "docs/reference/data-model.md",
+      "text": "| `chatom_audit_records_action_occurred_at_idx` | `action`, `occurred_at` | no |",
+      "count": 1,
+      "initial_lines": [
+        326
+      ],
+      "category": "persisted-audit-record",
+      "reason": "Audit record storage/serialization, its timestamp index, or the test audit-table declaration retains occurred_at; CloudEvents envelope timestamps use time."
+    },
+    {
+      "path": "docs/reference/data-model.md",
+      "text": "| `occurred_at` | dateTime | no | — |",
+      "count": 1,
+      "initial_lines": [
+        320
+      ],
+      "category": "persisted-audit-record",
+      "reason": "Audit record storage/serialization, its timestamp index, or the test audit-table declaration retains occurred_at; CloudEvents envelope timestamps use time."
+    },
+    {
+      "path": "docs/reference/rest-api.md",
+      "text": "        $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        76
+      ],
+      "category": "custom-auth-header",
+      "reason": "The REST guide explicitly explains and demonstrates a host-defined ActorProvider using this custom actor authentication header; the package does not provide that header automatically."
+    },
+    {
+      "path": "docs/reference/rest-api.md",
+      "text": "  -H 'Accept: application/json' -H 'X-Chatom-Actor: 42' \\",
+      "count": 1,
+      "initial_lines": [
+        435
+      ],
+      "category": "custom-auth-header",
+      "reason": "The REST guide explicitly explains and demonstrates a host-defined ActorProvider using this custom actor authentication header; the package does not provide that header automatically."
+    },
+    {
+      "path": "docs/reference/rest-api.md",
+      "text": "  -H 'X-Chatom-Actor: 42' \\",
+      "count": 2,
+      "initial_lines": [
+        158,
+        292
+      ],
+      "category": "custom-auth-header",
+      "reason": "The REST guide explicitly explains and demonstrates a host-defined ActorProvider using this custom actor authentication header; the package does not provide that header automatically."
+    },
+    {
+      "path": "docs/reference/rest-api.md",
+      "text": "::: warning `X-Chatom-Actor` is not built in",
+      "count": 1,
+      "initial_lines": [
+        52
+      ],
+      "category": "custom-auth-header",
+      "reason": "The REST guide explicitly explains and demonstrates a host-defined ActorProvider using this custom actor authentication header; the package does not provide that header automatically."
+    },
+    {
+      "path": "docs/reference/rest-api.md",
+      "text": "There is **no** built-in `X-Chatom-Actor` header. It is a convention used by a *custom* `ActorProvider` (chatom's own test suite ships one that reads `X-Chatom-Actor`). To act as a given actor, wire a resolver that maps your transport's identity to a `Actor`. The examples on this page assume such a resolver and use `X-Chatom-Actor` purely for illustration.",
+      "count": 1,
+      "initial_lines": [
+        53
+      ],
+      "category": "custom-auth-header",
+      "reason": "The REST guide explicitly explains and demonstrates a host-defined ActorProvider using this custom actor authentication header; the package does not provide that header automatically."
+    },
+    {
+      "path": "docs/reference/rest-api.md",
+      "text": "Write endpoints accept JSON bodies (`Content-Type: application/json`); the attachment-upload endpoint accepts `multipart/form-data`. Success responses use `application/json`; errors on registered `chatom.*` routes use `application/problem+json` regardless of the mount prefix or `Accept` header (see [the error contract](#error-contract)).",
+      "count": 1,
+      "initial_lines": [
+        27
+      ],
+      "category": "current-problem-content-type",
+      "reason": "This line explicitly distinguishes current application/json success responses from application/problem+json errors; the broad reconciliation regex matches that correct distinction."
+    },
+    {
+      "path": "examples/laravel-comments/app/Chatom/HeaderActorProvider.php",
+      "text": "        $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        47
+      ],
+      "category": "custom-auth-header",
+      "reason": "The example deliberately defines its own HeaderActorProvider that resolves this custom actor authentication header."
+    },
+    {
+      "path": "packages/attachments/tests/Feature/AttachmentUploadTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        92
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/attachments/tests/Feature/AttachmentUploadTest.php",
+      "text": "    return ['X-Chatom-Actor' => (string) $actorId];",
+      "count": 1,
+      "initial_lines": [
+        129
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/attachments/tests/Feature/AttachmentUploadTest.php",
+      "text": " * actor identifier from X-Chatom-Actor, so each request acts as a distinct subject.",
+      "count": 1,
+      "initial_lines": [
+        41
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/attachments/tests/Feature/SpaceWorkerRehydrationTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        69
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/dist/core/client.d.ts",
+      "text": "     * (`X-Chatom-Actor`), or both.",
+      "count": 1,
+      "initial_lines": [
+        21
+      ],
+      "category": "generated-custom-auth-header",
+      "reason": "Generated declaration of the same configurable host actor authentication option; unrelated to retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/dist/widget/config.d.ts",
+      "text": "    /** Name of a custom actor header (default `X-Chatom-Actor`) paired with `actorId`. */",
+      "count": 1,
+      "initial_lines": [
+        42
+      ],
+      "category": "generated-custom-auth-header",
+      "reason": "Generated declaration of the same configurable host actor authentication option; unrelated to retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/dist/widget/config.d.ts",
+      "text": " * `actorId` (under `actorHeader`, default `X-Chatom-Actor`).",
+      "count": 1,
+      "initial_lines": [
+        80
+      ],
+      "category": "generated-custom-auth-header",
+      "reason": "Generated declaration of the same configurable host actor authentication option; unrelated to retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/js/core/__tests__/client.test.ts",
+      "text": "      auth:  () => Promise.resolve(({ \"X-Chatom-Actor\": String(++n) })),",
+      "count": 1,
+      "initial_lines": [
+        41
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/js/core/__tests__/client.test.ts",
+      "text": "    auth: { Authorization: \"Bearer t0ken\", \"X-Chatom-Actor\": \"42\" },",
+      "count": 1,
+      "initial_lines": [
+        16
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/js/core/__tests__/client.test.ts",
+      "text": "    expect(fake.calls[0]?.headers[\"X-Chatom-Actor\"]).toBe(\"1\");",
+      "count": 1,
+      "initial_lines": [
+        47
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/js/core/__tests__/client.test.ts",
+      "text": "    expect(fake.calls[1]?.headers[\"X-Chatom-Actor\"]).toBe(\"2\");",
+      "count": 1,
+      "initial_lines": [
+        48
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/js/core/__tests__/client.test.ts",
+      "text": "    expect(req.headers[\"X-Chatom-Actor\"]).toBe(\"42\");",
+      "count": 1,
+      "initial_lines": [
+        30
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/js/core/client.ts",
+      "text": "   * (`X-Chatom-Actor`), or both.",
+      "count": 1,
+      "initial_lines": [
+        53
+      ],
+      "category": "custom-auth-header",
+      "reason": "The client accepts host-defined authentication headers; this comment names one custom actor-resolver convention, not a package-provided auth or webhook header."
+    },
+    {
+      "path": "packages/core/js/widget/config.ts",
+      "text": "    headers[config.actorHeader ?? \"X-Chatom-Actor\"] = config.actorId;",
+      "count": 1,
+      "initial_lines": [
+        162
+      ],
+      "category": "custom-auth-header",
+      "reason": "The existing public widget actorHeader option defaults to this custom actor authentication header; the host supplies a matching custom ActorProvider."
+    },
+    {
+      "path": "packages/core/js/widget/config.ts",
+      "text": "  /** Name of a custom actor header (default `X-Chatom-Actor`) paired with `actorId`. */",
+      "count": 1,
+      "initial_lines": [
+        57
+      ],
+      "category": "custom-auth-header",
+      "reason": "The existing public widget actorHeader option defaults to this custom actor authentication header; the host supplies a matching custom ActorProvider."
+    },
+    {
+      "path": "packages/core/js/widget/config.ts",
+      "text": " * `actorId` (under `actorHeader`, default `X-Chatom-Actor`).",
+      "count": 1,
+      "initial_lines": [
+        151
+      ],
+      "category": "custom-auth-header",
+      "reason": "The existing public widget actorHeader option defaults to this custom actor authentication header; the host supplies a matching custom ActorProvider."
+    },
+    {
+      "path": "packages/core/src/Audit/Data/AuditRecord.php",
+      "text": "            'occurred_at' => $this->occurredAt->format('c'),",
+      "count": 1,
+      "initial_lines": [
+        68
+      ],
+      "category": "persisted-audit-record",
+      "reason": "Audit record storage/serialization, its timestamp index, or the test audit-table declaration retains occurred_at; CloudEvents envelope timestamps use time."
+    },
+    {
+      "path": "packages/core/src/Audit/Internal/DatabaseAuditRecorder.php",
+      "text": "                occurredAt: new DateTimeImmutable((string) $row->occurred_at),",
+      "count": 1,
+      "initial_lines": [
+        79
+      ],
+      "category": "persisted-audit-record",
+      "reason": "Audit record storage/serialization, its timestamp index, or the test audit-table declaration retains occurred_at; CloudEvents envelope timestamps use time."
+    },
+    {
+      "path": "packages/core/src/Audit/Internal/DatabaseAuditRecorder.php",
+      "text": "            'occurred_at' => $record->occurredAt->format('Y-m-d H:i:s'),",
+      "count": 1,
+      "initial_lines": [
+        63
+      ],
+      "category": "persisted-audit-record",
+      "reason": "Audit record storage/serialization, its timestamp index, or the test audit-table declaration retains occurred_at; CloudEvents envelope timestamps use time."
+    },
+    {
+      "path": "packages/core/src/Audit/Internal/DatabaseAuditRecorder.php",
+      "text": "            ->orderBy('occurred_at')",
+      "count": 1,
+      "initial_lines": [
+        70
+      ],
+      "category": "persisted-audit-record",
+      "reason": "Audit record storage/serialization, its timestamp index, or the test audit-table declaration retains occurred_at; CloudEvents envelope timestamps use time."
+    },
+    {
+      "path": "packages/core/src/Audit/Internal/DatabaseAuditRecorder.php",
+      "text": "        'event_id',",
+      "count": 1,
+      "initial_lines": [
+        40
+      ],
+      "category": "persisted-audit-record",
+      "reason": "The audit target allowlist can record an internal delivery event_id as operational evidence; it is not an event-envelope property."
+    },
+    {
+      "path": "packages/core/src/Events/EventEnvelope.php",
+      "text": "        unset($payload['event_id'], $payload['checkpoint'], $payload['space']);",
+      "count": 1,
+      "initial_lines": [
+        60
+      ],
+      "category": "remove-internal-staging-metadata",
+      "reason": "This occurrence explicitly removes internal event_id metadata before construction or validation of the public CloudEvents data."
+    },
+    {
+      "path": "packages/core/src/Outbox/Internal/Data/OutboundIntent.php",
+      "text": "        $payload['event_id'] = $eventId;",
+      "count": 1,
+      "initial_lines": [
+        19
+      ],
+      "category": "internal-staging-id",
+      "reason": "Internal outbox staging carries an idempotency identity under event_id before the public CloudEvents envelope maps it to id."
+    },
+    {
+      "path": "packages/core/src/Outbox/OutboxWriter.php",
+      "text": "            $space, (string) $row['event'], (string) $row['event_id'],",
+      "count": 1,
+      "initial_lines": [
+        52
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/core/src/Outbox/OutboxWriter.php",
+      "text": "            'event_id' => $eventId,",
+      "count": 1,
+      "initial_lines": [
+        66
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/core/src/Outbox/OutboxWriter.php",
+      "text": "            ? $payload['event_id'] : (string) Str::uuid7();",
+      "count": 1,
+      "initial_lines": [
+        31
+      ],
+      "category": "internal-staging-id",
+      "reason": "Internal outbox staging carries an idempotency identity under event_id before the public CloudEvents envelope maps it to id."
+    },
+    {
+      "path": "packages/core/src/Outbox/OutboxWriter.php",
+      "text": "        $connection->table($table)->where('event_id', $eventId)->update([",
+      "count": 1,
+      "initial_lines": [
+        96
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/core/src/Outbox/OutboxWriter.php",
+      "text": "        $eventId = is_string($payload['event_id'] ?? null) && $payload['event_id'] !== ''",
+      "count": 1,
+      "initial_lines": [
+        30
+      ],
+      "category": "internal-staging-id",
+      "reason": "Internal outbox staging carries an idempotency identity under event_id before the public CloudEvents envelope maps it to id."
+    },
+    {
+      "path": "packages/core/src/Outbox/OutboxWriter.php",
+      "text": "        $row = $connection->table($table)->where('event_id', $eventId)->lockForUpdate()->first();",
+      "count": 1,
+      "initial_lines": [
+        77
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/core/src/Schema/Internal/Steps/V1/CreateAuditRecords.php",
+      "text": "            $schema->index($table, ['action', 'occurred_at'], 'action_occurred_at_idx');",
+      "count": 1,
+      "initial_lines": [
+        26
+      ],
+      "category": "persisted-audit-record",
+      "reason": "Audit record storage/serialization, its timestamp index, or the test audit-table declaration retains occurred_at; CloudEvents envelope timestamps use time."
+    },
+    {
+      "path": "packages/core/src/Schema/Internal/Steps/V1/CreateAuditRecords.php",
+      "text": "            $schema->time($table, 'occurred_at', nullable: false);",
+      "count": 1,
+      "initial_lines": [
+        24
+      ],
+      "category": "persisted-audit-record",
+      "reason": "Audit record storage/serialization, its timestamp index, or the test audit-table declaration retains occurred_at; CloudEvents envelope timestamps use time."
+    },
+    {
+      "path": "packages/core/src/Schema/Internal/Steps/V1/CreateOutbox.php",
+      "text": "            $schema->unique($table, ['event_id'], 'event_id_unique');",
+      "count": 1,
+      "initial_lines": [
+        33
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/core/src/Schema/Internal/Steps/V1/CreateOutbox.php",
+      "text": "            $table->string('event_id', 64);",
+      "count": 1,
+      "initial_lines": [
+        22
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/core/tests/Feature/Audit/MembershipAuditTest.php",
+      "text": "    $rows = DB::table('chatom_audit_records')->orderBy('occurred_at')->get();",
+      "count": 1,
+      "initial_lines": [
+        66
+      ],
+      "category": "persisted-audit-record",
+      "reason": "Audit record storage/serialization, its timestamp index, or the test audit-table declaration retains occurred_at; CloudEvents envelope timestamps use time."
+    },
+    {
+      "path": "packages/core/tests/Feature/EditMessageContentTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        51
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/EditMessageContentTest.php",
+      "text": "        ['X-Chatom-Actor' => '25f2b827-1f7f-fa7e-5a33-96421f54155f'],",
+      "count": 2,
+      "initial_lines": [
+        350,
+        386
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/EditMessageContentTest.php",
+      "text": "    // edit cases below can act as the message owner via X-Chatom-Actor.",
+      "count": 1,
+      "initial_lines": [
+        44
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/EventSchemaContractTest.php",
+      "text": "            ->and($family->revisionScope)->not->toBe('event_id');",
+      "count": 1,
+      "initial_lines": [
+        32
+      ],
+      "category": "negative-revision-scope",
+      "reason": "This assertion rejects event_id as a resource revision scope; it does not emit or accept the retired event envelope."
+    },
+    {
+      "path": "packages/core/tests/Feature/Evidence/PostgresMembershipTransitionRaceTest.php",
+      "text": "            occurred_at timestamp not null",
+      "count": 1,
+      "initial_lines": [
+        206
+      ],
+      "category": "persisted-audit-record",
+      "reason": "Audit record storage/serialization, its timestamp index, or the test audit-table declaration retains occurred_at; CloudEvents envelope timestamps use time."
+    },
+    {
+      "path": "packages/core/tests/Feature/HttpConcurrencyContractTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        47
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/HttpConcurrencyContractTest.php",
+      "text": "        ['X-Chatom-Actor' => $actor, 'If-Match' => $etag],",
+      "count": 1,
+      "initial_lines": [
+        81
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/HttpConcurrencyContractTest.php",
+      "text": "        ['X-Chatom-Actor' => $actor, 'If-Match' => '\"1\"'],",
+      "count": 1,
+      "initial_lines": [
+        93
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/HttpConcurrencyContractTest.php",
+      "text": "        ['X-Chatom-Actor' => $actor, 'If-Match' => '\"9\"'],",
+      "count": 1,
+      "initial_lines": [
+        119
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/HttpConcurrencyContractTest.php",
+      "text": "        ['X-Chatom-Actor' => $actor],",
+      "count": 6,
+      "initial_lines": [
+        72,
+        87,
+        107,
+        113,
+        134,
+        140
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/HttpPaginationContractTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        49
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/HttpPaginationContractTest.php",
+      "text": "    $headers = ['X-Chatom-Actor' => $actor];",
+      "count": 2,
+      "initial_lines": [
+        72,
+        91
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/MentionsHttpTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        69
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/MentionsHttpTest.php",
+      "text": "    return ['X-Chatom-Actor' => (string) $actorId];",
+      "count": 1,
+      "initial_lines": [
+        95
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/MentionsHttpTest.php",
+      "text": " * actor identifier from X-Chatom-Actor, so each request acts as a distinct subject",
+      "count": 1,
+      "initial_lines": [
+        22
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/OperationParityTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        40
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/OperationParityTest.php",
+      "text": "        headers: ['X-Chatom-Actor' => $actorId],",
+      "count": 3,
+      "initial_lines": [
+        81,
+        121,
+        142
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/OutboxWriterTest.php",
+      "text": "    $row = app(SpaceTransactions::class)->connection($space->spaceId())->table($space->table('outbox'))->where('event_id', 'core:only')->first();",
+      "count": 1,
+      "initial_lines": [
+        15
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/core/tests/Feature/OutboxWriterTest.php",
+      "text": "    app(OutboundEventSink::class)->dispatch(OutboxEvent::MessageCreated, ['event_id' => 'core:only']);",
+      "count": 1,
+      "initial_lines": [
+        13
+      ],
+      "category": "internal-staging-id",
+      "reason": "Internal outbox staging carries an idempotency identity under event_id before the public CloudEvents envelope maps it to id."
+    },
+    {
+      "path": "packages/core/tests/Feature/PinHttpTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        75
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/PinHttpTest.php",
+      "text": "    return ['X-Chatom-Actor' => (string) $actorId];",
+      "count": 1,
+      "initial_lines": [
+        101
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/PinHttpTest.php",
+      "text": " * acting actor identifier from X-Chatom-Actor, so each request acts as a distinct",
+      "count": 1,
+      "initial_lines": [
+        26
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/RecoveryHttpTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        34
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/RecoveryHttpTest.php",
+      "text": "    $headers = ['X-Chatom-Actor' => $actorId];",
+      "count": 2,
+      "initial_lines": [
+        62,
+        92
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/SendContentDocumentTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        53
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/SendContentDocumentTest.php",
+      "text": "        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],",
+      "count": 3,
+      "initial_lines": [
+        509,
+        543,
+        568
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/SendContentDocumentTest.php",
+      "text": "    // cases below can act as a member via X-Chatom-Actor.",
+      "count": 1,
+      "initial_lines": [
+        46
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/SpaceAwareSendTest.php",
+      "text": "        ->and(OutboxMessage::query()->where('event_id', $outbox->event_id)->exists())->toBeFalse();",
+      "count": 1,
+      "initial_lines": [
+        121
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/core/tests/Feature/SpacePolicyOverrideTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        73
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/SpacePolicyOverrideTest.php",
+      "text": "    return ['X-Chatom-Actor' => (string) $actorId];",
+      "count": 1,
+      "initial_lines": [
+        96
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/SpaceRecoverySnapshotTest.php",
+      "text": "            return $request->header('X-Chatom-Actor') === $this->actor->getChatomId() ? $this->actor : null;",
+      "count": 1,
+      "initial_lines": [
+        41
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/core/tests/Feature/SpaceRecoverySnapshotTest.php",
+      "text": "    $this->getJson($url, ['X-Chatom-Actor' => $actorId])->assertOk()",
+      "count": 2,
+      "initial_lines": [
+        110,
+        120
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/dist/core/client.d.ts",
+      "text": "     * a Bearer token, the `X-Chatom-Actor` header, or both.",
+      "count": 1,
+      "initial_lines": [
+        34
+      ],
+      "category": "generated-custom-auth-header",
+      "reason": "Generated declaration of the same configurable host actor authentication option; unrelated to retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/js/core/__tests__/client.test.ts",
+      "text": "    auth: { Authorization: \"Bearer t0ken\", \"X-Chatom-Actor\": \"42\" },",
+      "count": 1,
+      "initial_lines": [
+        21
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/js/core/__tests__/client.test.ts",
+      "text": "    expect(req.headers[\"X-Chatom-Actor\"]).toBe(\"42\");",
+      "count": 1,
+      "initial_lines": [
+        49
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/js/core/client.ts",
+      "text": "   * a Bearer token, the `X-Chatom-Actor` header, or both.",
+      "count": 1,
+      "initial_lines": [
+        74
+      ],
+      "category": "custom-auth-header",
+      "reason": "The client accepts host-defined authentication headers; this comment names one custom actor-resolver convention, not a package-provided auth or webhook header."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumAcceptAnswerTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        73
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumAcceptAnswerTest.php",
+      "text": "    return ['X-Chatom-Actor' => (string) $actorId];",
+      "count": 1,
+      "initial_lines": [
+        106
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumAcceptAnswerTest.php",
+      "text": " * config('chatom.user.resolver') resolves the acting Actor from X-Chatom-Actor.",
+      "count": 1,
+      "initial_lines": [
+        31
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumCanAcceptCapabilityTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        82
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumCanAcceptCapabilityTest.php",
+      "text": "    return ['X-Chatom-Actor' => (string) $actorId];",
+      "count": 1,
+      "initial_lines": [
+        113
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumCanAcceptCapabilityTest.php",
+      "text": " * from X-Chatom-Actor. openCapTopic() seats its author as Owner (the store path seats",
+      "count": 1,
+      "initial_lines": [
+        41
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumModerationTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        89
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumModerationTest.php",
+      "text": "    return ['X-Chatom-Actor' => (string) $actorId];",
+      "count": 1,
+      "initial_lines": [
+        122
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumModerationTest.php",
+      "text": " * from X-Chatom-Actor. openModTopic() seats its author as Owner (the store path seats",
+      "count": 1,
+      "initial_lines": [
+        47
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumPublishGateTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        94
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumPublishGateTest.php",
+      "text": "    return ['X-Chatom-Actor' => (string) $actorId];",
+      "count": 1,
+      "initial_lines": [
+        128
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumPublishGateTest.php",
+      "text": " * from X-Chatom-Actor. openGateTopic() seats its author as Owner (default trust 100,",
+      "count": 1,
+      "initial_lines": [
+        52
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumRankingTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        75
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumRankingTest.php",
+      "text": "    return ['X-Chatom-Actor' => (string) $actorId];",
+      "count": 1,
+      "initial_lines": [
+        108
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumRankingTest.php",
+      "text": " * from X-Chatom-Actor. openRankedTopic() seats its author as Owner; extra voters are",
+      "count": 1,
+      "initial_lines": [
+        34
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumReadStateTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        85
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumReadStateTest.php",
+      "text": "    return ['X-Chatom-Actor' => (string) $actorId];",
+      "count": 1,
+      "initial_lines": [
+        118
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumReadStateTest.php",
+      "text": " * from X-Chatom-Actor. openReadTopic() seats its author as Owner; extra viewers are",
+      "count": 1,
+      "initial_lines": [
+        44
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumTaxonomyTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        81
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumTaxonomyTest.php",
+      "text": "    return ['X-Chatom-Actor' => (string) $actorId];",
+      "count": 1,
+      "initial_lines": [
+        107
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumTaxonomyTest.php",
+      "text": " * config('chatom.user.resolver') resolves the acting Actor from X-Chatom-Actor.",
+      "count": 1,
+      "initial_lines": [
+        41
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumTopicCrudTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        89
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumTopicCrudTest.php",
+      "text": "    return ['X-Chatom-Actor' => (string) $actorId];",
+      "count": 1,
+      "initial_lines": [
+        117
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumTopicCrudTest.php",
+      "text": " * config('chatom.user.resolver') resolves the acting Actor from X-Chatom-Actor;",
+      "count": 1,
+      "initial_lines": [
+        48
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumVoteTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        74
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumVoteTest.php",
+      "text": "    return ['X-Chatom-Actor' => (string) $actorId];",
+      "count": 1,
+      "initial_lines": [
+        101
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/forum/tests/Feature/ForumVoteTest.php",
+      "text": " * config('chatom.user.resolver') resolves the acting Actor from X-Chatom-Actor.",
+      "count": 1,
+      "initial_lines": [
+        32
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/poll/tests/Contract/PollHandlerContractTest.php",
+      "text": "            self::assertSame(1, $this->app['db']->table('chatom_outbox')->where('event_id', $receipt->delivery_intent_id)->count());",
+      "count": 1,
+      "initial_lines": [
+        70
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/search/tests/Feature/SearchHttpTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        71
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/search/tests/Feature/SearchHttpTest.php",
+      "text": "    return ['X-Chatom-Actor' => (string) $actorId];",
+      "count": 1,
+      "initial_lines": [
+        103
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/search/tests/Feature/SearchHttpTest.php",
+      "text": " * reads the acting actor identifier from X-Chatom-Actor, so each request acts as a",
+      "count": 1,
+      "initial_lines": [
+        22
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/testkit/src/Fixtures/ViewerProjectionFixtures.php",
+      "text": "        ['X-Chatom-Actor' => $actor],",
+      "count": 2,
+      "initial_lines": [
+        143,
+        154
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/voice-message/tests/Feature/VoiceAttachmentProbeSeamTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        68
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/voice-message/tests/Feature/VoiceAttachmentProbeSeamTest.php",
+      "text": "        ['X-Chatom-Actor' => (string) $actorId],",
+      "count": 1,
+      "initial_lines": [
+        112
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        53
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/voice-message/tests/Feature/VoiceDefinitionRegistrationTest.php",
+      "text": "        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],",
+      "count": 1,
+      "initial_lines": [
+        275
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/voice-message/tests/Feature/VoiceWaveformReadBackTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        51
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/voice-message/tests/Feature/VoiceWaveformReadBackTest.php",
+      "text": "        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],",
+      "count": 1,
+      "initial_lines": [
+        247
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Jobs/DeliverWebhook.php",
+      "text": "        unset($payload['__resource_revision'], $payload['__channel_position'], $payload['__actor'], $payload['__time'], $payload['event_id']);",
+      "count": 1,
+      "initial_lines": [
+        159
+      ],
+      "category": "remove-internal-staging-metadata",
+      "reason": "This occurrence explicitly removes internal event_id metadata before construction or validation of the public CloudEvents data."
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Schema/Steps/V1/CreateWebhookDeliveries.php",
+      "text": "            $schema->unique($table, ['event_id', 'destination_revision'], 'event_destination_unique');",
+      "count": 1,
+      "initial_lines": [
+        32
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Schema/Steps/V1/CreateWebhookDeliveries.php",
+      "text": "            $table->string('event_id', 64)->nullable();",
+      "count": 1,
+      "initial_lines": [
+        19
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Services/DlqRedrive.php",
+      "text": "                'event_id' => $eventId,",
+      "count": 1,
+      "initial_lines": [
+        205
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Services/DlqRedrive.php",
+      "text": "            ->where('event_id', $eventId)",
+      "count": 1,
+      "initial_lines": [
+        172
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Services/WebhookDispatcher.php",
+      "text": "            ->where('event_id', $eventId)->pluck('id')->map(static fn ($id): string => (string) $id)->all();",
+      "count": 1,
+      "initial_lines": [
+        50
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Services/WebhookDispatcher.php",
+      "text": "        $supplied = $payload['event_id'] ?? null;",
+      "count": 1,
+      "initial_lines": [
+        76
+      ],
+      "category": "internal-staging-id",
+      "reason": "Internal outbox staging carries an idempotency identity under event_id before the public CloudEvents envelope maps it to id."
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Services/WebhookFanout.php",
+      "text": "                'event_id' => $eventId,",
+      "count": 1,
+      "initial_lines": [
+        139
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Services/WebhookFanout.php",
+      "text": "                ->where('event_id', $eventId)",
+      "count": 1,
+      "initial_lines": [
+        151
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Services/WebhookFanout.php",
+      "text": "            ->where('event_id', $eventId)",
+      "count": 1,
+      "initial_lines": [
+        125
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/DeliverWebhookTest.php",
+      "text": "        'event_id' => 'test-event',",
+      "count": 1,
+      "initial_lines": [
+        55
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/DeliveryAttemptTest.php",
+      "text": "        'event_id' => 'message.created:lease',",
+      "count": 1,
+      "initial_lines": [
+        28
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/EgressProfileManagementTest.php",
+      "text": "        'endpoint_id' => $endpoint->getKey(), 'event' => 'message.created', 'event_id' => 'profile-evt',",
+      "count": 1,
+      "initial_lines": [
+        55
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/Evidence/PostgresDeliveryLeaseRaceTest.php",
+      "text": "        'event_id' => 'message.created:pg-lease',",
+      "count": 1,
+      "initial_lines": [
+        24
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/Evidence/PostgresOutboxFanoutCrashTest.php",
+      "text": "        ->and($left->table($space->table('webhook_deliveries'))->where('event_id', 'message.created:pg')->count())->toBe(1);",
+      "count": 1,
+      "initial_lines": [
+        63
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/Evidence/PostgresOutboxFanoutCrashTest.php",
+      "text": "    expect($left->table($space->table('outbox'))->where('event_id', 'message.created:pg')->count())->toBe(1)",
+      "count": 1,
+      "initial_lines": [
+        62
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/OutboxRelayTest.php",
+      "text": "        'event_id' => 'evt-'.Str::uuid7(),",
+      "count": 1,
+      "initial_lines": [
+        38
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/OutboxRelayTest.php",
+      "text": "    $fanned = relayOutbox(['event_id' => 'old-fanned', 'status' => 'fanned']);",
+      "count": 1,
+      "initial_lines": [
+        379
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/OutboxRelayTest.php",
+      "text": "    $freshDispatched = relayOutbox(['event_id' => 'fresh-dispatched', 'status' => 'dispatched']);",
+      "count": 1,
+      "initial_lines": [
+        330
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/OutboxRelayTest.php",
+      "text": "    $oldDispatched = relayOutbox(['event_id' => 'old-dispatched', 'status' => 'dispatched']);",
+      "count": 1,
+      "initial_lines": [
+        324
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/OutboxRelayTest.php",
+      "text": "    $oldPending = relayOutbox(['event_id' => 'old-pending', 'status' => 'pending']);",
+      "count": 1,
+      "initial_lines": [
+        327
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/OutboxRelayTest.php",
+      "text": "    $pending = relayOutbox(['event_id' => 'old-pending-check', 'status' => 'pending']);",
+      "count": 1,
+      "initial_lines": [
+        381
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/OutboxRelayTest.php",
+      "text": "    $recent = relayOutbox(['event_id' => 'recent-fanned', 'status' => 'fanned']);",
+      "count": 1,
+      "initial_lines": [
+        383
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/OutboxRelayTest.php",
+      "text": "    $settled = relayOutbox(['event_id' => 'old-settled', 'status' => 'settled']);",
+      "count": 1,
+      "initial_lines": [
+        377
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/OutboxRelayTest.php",
+      "text": "    relayOutbox(['event_id' => 'a', 'available_at' => now()->subSeconds(2)]);",
+      "count": 1,
+      "initial_lines": [
+        298
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/OutboxRelayTest.php",
+      "text": "    relayOutbox(['event_id' => 'b', 'available_at' => now()->subSecond()]);",
+      "count": 1,
+      "initial_lines": [
+        299
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/OutboxWriterTest.php",
+      "text": "        ->and(OutboxMessage::query()->where('event_id', 'core:settled')->value('status'))->toBe('settled');",
+      "count": 1,
+      "initial_lines": [
+        125
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/OutboxWriterTest.php",
+      "text": "        ->and(OutboxMessage::query()->where('event_id', 'message.created:once')->value('status'))->toBe('fanned');",
+      "count": 1,
+      "initial_lines": [
+        84
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/OutboxWriterTest.php",
+      "text": "        ->where('event_id', 'channel.created:conn')",
+      "count": 1,
+      "initial_lines": [
+        113
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/OutboxWriterTest.php",
+      "text": "    expect(OutboxMessage::query()->where('event_id', 'message.created:empty')->value('status'))->toBe('settled')",
+      "count": 1,
+      "initial_lines": [
+        97
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/OutboxWriterTest.php",
+      "text": "    expect(OutboxMessage::query()->where('event_id', 'message.created:once')->count())->toBe(1)",
+      "count": 1,
+      "initial_lines": [
+        82
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/OutboxWriterTest.php",
+      "text": "    expect(OutboxMessage::query()->where('event_id', 'message.created:rollback')->exists())->toBeFalse()",
+      "count": 1,
+      "initial_lines": [
+        50
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/Repair/DlqRedriveTest.php",
+      "text": "        'event_id' => 'message.created:leased',",
+      "count": 1,
+      "initial_lines": [
+        109
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/Repair/DlqRedriveTest.php",
+      "text": "        'event_id' => 'message.created:pending',",
+      "count": 1,
+      "initial_lines": [
+        115
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/Repair/DlqRedriveTest.php",
+      "text": "        'event_id' => 'message.created:redrive-1',",
+      "count": 1,
+      "initial_lines": [
+        35
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/Repair/DlqRedriveTest.php",
+      "text": "        'event_id' => 'message.created:revoked',",
+      "count": 1,
+      "initial_lines": [
+        129
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/Repair/DlqRedriveTest.php",
+      "text": "        'event_id' => 'message.created:suppressed',",
+      "count": 1,
+      "initial_lines": [
+        104
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/StandardWebhooksConformanceTest.php",
+      "text": "            'endpoint_id' => $endpoint->getKey(), 'event' => 'message.created', 'event_id' => 'evt-conformance',",
+      "count": 1,
+      "initial_lines": [
+        44
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/Telemetry/BoundedSignalsTest.php",
+      "text": "        'event_id' => 'message.created:signal',",
+      "count": 1,
+      "initial_lines": [
+        238
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/WebhookEndpointSecurityTest.php",
+      "text": "        'event_id' => 'evt-1',",
+      "count": 1,
+      "initial_lines": [
+        63
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/WebhookEndpointSecurityTest.php",
+      "text": "        'event_id' => 'evt-s',",
+      "count": 1,
+      "initial_lines": [
+        229
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/WebhookEndpointSecurityTest.php",
+      "text": "    $delivery = securityDelivery(securityEndpoint(), ['event_id' => 'evt-2']);",
+      "count": 1,
+      "initial_lines": [
+        174
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/WebhookEndpointSecurityTest.php",
+      "text": "    $revisedDelivery = securityDelivery($revised, ['event_id' => 'evt-v']);",
+      "count": 1,
+      "initial_lines": [
+        222
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/WebhookEndpointSecurityTest.php",
+      "text": "    $revokedDelivery = securityDelivery($revoked, ['event_id' => 'evt-r']);",
+      "count": 1,
+      "initial_lines": [
+        217
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/WebhookFanoutTest.php",
+      "text": "        ->and(DB::table('chatom_webhook_deliveries')->where('event_id', 'message.created:scope')->count())->toBe(1);",
+      "count": 1,
+      "initial_lines": [
+        48
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "tests/Feature/Lifecycle/HttpLifecycleTest.php",
+      "text": "        $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        31
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Feature/Lifecycle/HttpLifecycleTest.php",
+      "text": "    $channel = $this->postJson(route('chatom.channels.store'), ['type' => 'messaging', 'name' => 'A private channel'], ['X-Chatom-Actor' => $actorA])",
+      "count": 1,
+      "initial_lines": [
+        64
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Feature/Lifecycle/HttpLifecycleTest.php",
+      "text": "    $this->getJson(route('chatom.channels.index', ['space' => 'support']), ['X-Chatom-Actor' => $actorB])",
+      "count": 1,
+      "initial_lines": [
+        71
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Feature/Lifecycle/HttpLifecycleTest.php",
+      "text": "    $this->getJson(route('chatom.messages.index', ['channel' => $channel]), ['X-Chatom-Actor' => $actorB])->assertForbidden();",
+      "count": 1,
+      "initial_lines": [
+        73
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Feature/Lifecycle/HttpLifecycleTest.php",
+      "text": "    $this->postJson(route('chatom.messages.store', ['channel' => $channel]), ['body' => 'A secret message'], ['X-Chatom-Actor' => $actorA])->assertCreated();",
+      "count": 1,
+      "initial_lines": [
+        66
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Feature/Operations/PipelineSafetyMatrixTest.php",
+      "text": "            occurred_at timestamp not null",
+      "count": 1,
+      "initial_lines": [
+        306
+      ],
+      "category": "persisted-audit-record",
+      "reason": "Audit record storage/serialization, its timestamp index, or the test audit-table declaration retains occurred_at; CloudEvents envelope timestamps use time."
+    },
+    {
+      "path": "tests/Fixtures/Performance/PerformanceDataset.php",
+      "text": "                'event_id' => 'perf-event-'.$i,",
+      "count": 1,
+      "initial_lines": [
+        272
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "tests/Golden/AttachmentGoldenTest.php",
+      "text": "    $response = $this->post(route($name, ['channel' => $world->channel]), ['file' => UploadedFile::fake()->create('golden.txt', 1, 'text/plain')], ['Accept' => 'application/json', 'X-Chatom-Actor' => fakeId('alice')])->assertCreated();",
+      "count": 1,
+      "initial_lines": [
+        28
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Golden/Support/GoldenWorld.php",
+      "text": "        $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        137
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Golden/Support/GoldenWorld.php",
+      "text": "        return $this->test->json($method, route($name, $parameters), $body, $actor === null ? [] : ['X-Chatom-Actor' => fakeId($actor)]);",
+      "count": 1,
+      "initial_lines": [
+        146
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Golden/schema/pgsql-default.json",
+      "text": "            \"column_name\": \"actor_id\",",
+      "count": 6,
+      "initial_lines": [
+        5,
+        117,
+        313,
+        1258,
+        1594,
+        3043
+      ],
+      "category": "generated-persisted-schema",
+      "reason": "The generated PostgreSQL schema snapshot records persisted database columns/indexes, rather than an event envelope or REST actor representation."
+    },
+    {
+      "path": "tests/Golden/schema/pgsql-default.json",
+      "text": "            \"column_name\": \"event_id\",",
+      "count": 4,
+      "initial_lines": [
+        1356,
+        2231,
+        2805,
+        3239
+      ],
+      "category": "generated-persisted-schema",
+      "reason": "The generated PostgreSQL schema snapshot records persisted database columns/indexes, rather than an event envelope or REST actor representation."
+    },
+    {
+      "path": "tests/Golden/schema/pgsql-default.json",
+      "text": "            \"column_name\": \"occurred_at\",",
+      "count": 1,
+      "initial_lines": [
+        145
+      ],
+      "category": "generated-persisted-schema",
+      "reason": "The generated PostgreSQL schema snapshot records persisted database columns/indexes, rather than an event envelope or REST actor representation."
+    },
+    {
+      "path": "tests/Golden/schema/pgsql-default.json",
+      "text": "            \"columns\": \"event_id\",",
+      "count": 2,
+      "initial_lines": [
+        4328,
+        5450
+      ],
+      "category": "generated-persisted-schema",
+      "reason": "The generated PostgreSQL schema snapshot records persisted database columns/indexes, rather than an event envelope or REST actor representation."
+    },
+    {
+      "path": "tests/Golden/schema/pgsql-default.json",
+      "text": "            \"indexdef\": \"CREATE INDEX chatom_audit_records_action_occurred_at_idx ON public.chatom_audit_records USING btree (action, occurred_at)\",",
+      "count": 1,
+      "initial_lines": [
+        5934
+      ],
+      "category": "generated-persisted-schema",
+      "reason": "The generated PostgreSQL schema snapshot records persisted database columns/indexes, rather than an event envelope or REST actor representation."
+    },
+    {
+      "path": "tests/Golden/schema/pgsql-default.json",
+      "text": "            \"indexname\": \"chatom_audit_records_action_occurred_at_idx\",",
+      "count": 1,
+      "initial_lines": [
+        5935
+      ],
+      "category": "generated-persisted-schema",
+      "reason": "The generated PostgreSQL schema snapshot records persisted database columns/indexes, rather than an event envelope or REST actor representation."
+    },
+    {
+      "path": "tests/Integration/BroadcastViewerExtensionStateTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        58
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/BroadcastViewerExtensionStateTest.php",
+      "text": "        ['X-Chatom-Actor' => $actor],",
+      "count": 1,
+      "initial_lines": [
+        274
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/Contracts/ActorEventConformanceTest.php",
+      "text": "            $delivered = WebhookDelivery::query()->where('event', $family)->pluck('event_id')->all();",
+      "count": 1,
+      "initial_lines": [
+        114
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "tests/Integration/Contracts/ActorEventConformanceTest.php",
+      "text": "            $ids = $rows->where('event', $family)->pluck('event_id')->all();",
+      "count": 1,
+      "initial_lines": [
+        111
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "tests/Integration/Contracts/EmittedEventConformanceTest.php",
+      "text": "            unset($data['event_id'], $data['__resource_revision'], $data['__channel_position'], $data['__actor'], $data['__time']);",
+      "count": 1,
+      "initial_lines": [
+        112
+      ],
+      "category": "remove-internal-staging-metadata",
+      "reason": "This occurrence explicitly removes internal event_id metadata before construction or validation of the public CloudEvents data."
+    },
+    {
+      "path": "tests/Integration/Contracts/EmittedEventConformanceTest.php",
+      "text": "    expect($deliveries->pluck('event_id')->all())->toEqualCanonicalizing(array_column($events, 'id'));",
+      "count": 1,
+      "initial_lines": [
+        159
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "tests/Integration/Contracts/RouteConformanceTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        79
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/Contracts/RouteConformanceTest.php",
+      "text": "        $response = $this->json($route->methods()[0], route($id, $parameters), $body, $actor === null ? $headers : ['X-Chatom-Actor' => $actor]);",
+      "count": 1,
+      "initial_lines": [
+        114
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/Contracts/RouteConformanceTest.php",
+      "text": "    $headers = ['X-Chatom-Actor' => $owner];",
+      "count": 1,
+      "initial_lines": [
+        111
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/DefaultSpaceMigrationsTest.php",
+      "text": "        'event_id',",
+      "count": 1,
+      "initial_lines": [
+        88
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "tests/Integration/DefaultSpaceModelsTest.php",
+      "text": "        'event_id' => 'evt-1',",
+      "count": 1,
+      "initial_lines": [
+        255
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "tests/Integration/ErrorContractTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        88
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/ErrorContractTest.php",
+      "text": "    return ['X-Chatom-Actor' => (string) $actorId];",
+      "count": 1,
+      "initial_lines": [
+        114
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/ErrorContractTest.php",
+      "text": " * config('chatom.actors.providers') reads the acting actor identifier from X-Chatom-Actor,",
+      "count": 1,
+      "initial_lines": [
+        43
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/ExtensionActionReviewFixesTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        68
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/ExtensionActionReviewFixesTest.php",
+      "text": "        ['X-Chatom-Actor' => $actor],",
+      "count": 1,
+      "initial_lines": [
+        259
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/ExtensionActionReviewFixesTest.php",
+      "text": " * (X-Chatom-Actor), a spy BroadcastDriver registered as 'spy', and",
+      "count": 1,
+      "initial_lines": [
+        51
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/ExtensionActionRoundTripTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        63
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/ExtensionActionRoundTripTest.php",
+      "text": "        ['X-Chatom-Actor' => $actor],",
+      "count": 1,
+      "initial_lines": [
+        241
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/ExtensionActionRoundTripTest.php",
+      "text": " * case act as a concrete member via X-Chatom-Actor; a spy BroadcastDriver",
+      "count": 1,
+      "initial_lines": [
+        41
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/Forum/ForumSearchTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        88
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/Forum/ForumSearchTest.php",
+      "text": "    return ['X-Chatom-Actor' => (string) $actorId];",
+      "count": 1,
+      "initial_lines": [
+        121
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/Forum/ForumSearchTest.php",
+      "text": " * from X-Chatom-Actor. openSearchTopic() seats its author as Owner (the store path",
+      "count": 1,
+      "initial_lines": [
+        32
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/HttpAccessLayerTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        85
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/HttpAccessLayerTest.php",
+      "text": "    // No X-Chatom-Actor header => the resolver returns null => middleware 401s.",
+      "count": 1,
+      "initial_lines": [
+        198
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/HttpAccessLayerTest.php",
+      "text": "    return ['X-Chatom-Actor' => (string) $actorId];",
+      "count": 1,
+      "initial_lines": [
+        115
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/HttpAccessLayerTest.php",
+      "text": " * Bind a ActorProvider that resolves the acting Actor from the X-Chatom-Actor",
+      "count": 1,
+      "initial_lines": [
+        73
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/HttpAccessLayerTest.php",
+      "text": " * the actor identifier from the X-Chatom-Actor header, so each request can act as a",
+      "count": 1,
+      "initial_lines": [
+        34
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/HttpSchemaContractTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        52
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/HttpSchemaContractTest.php",
+      "text": "        ['X-Chatom-Actor' => $actor],",
+      "count": 4,
+      "initial_lines": [
+        77,
+        86,
+        95,
+        106
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/PollVoteRoundTripTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        54
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/PollVoteRoundTripTest.php",
+      "text": "        ['X-Chatom-Actor' => $actor],",
+      "count": 1,
+      "initial_lines": [
+        233
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/PollVoteRoundTripTest.php",
+      "text": " * the chatom.user group; a header-driven ActorProvider (X-Chatom-Actor) lets each case",
+      "count": 1,
+      "initial_lines": [
+        36
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/Security/SecretNoLeakTest.php",
+      "text": "            'endpoint_id' => $endpoint->getKey(), 'event' => 'message.created', 'event_id' => 'canary-event',",
+      "count": 1,
+      "initial_lines": [
+        105
+      ],
+      "category": "persisted-outbox-and-delivery-identity",
+      "reason": "This database column, row fixture, or database assertion identifies an internal outbox/webhook-delivery row; the emitted CloudEvents identity is id."
+    },
+    {
+      "path": "tests/Integration/SendExtensionContentTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        46
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/SendExtensionContentTest.php",
+      "text": "        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],",
+      "count": 3,
+      "initial_lines": [
+        333,
+        358,
+        383
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/SendMessageAttachmentsTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        55
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/SendMessageAttachmentsTest.php",
+      "text": "        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],",
+      "count": 1,
+      "initial_lines": [
+        568
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/SendMessageAttachmentsTest.php",
+      "text": "        ['X-Chatom-Actor' => 'f6777f75-a72a-bf7b-2ecc-e3b51f5a98d8'],",
+      "count": 1,
+      "initial_lines": [
+        747
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/SpaceScopeBoundaryTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        77
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/SpaceScopeBoundaryTest.php",
+      "text": "    return ['X-Chatom-Actor' => (string) $actorId];",
+      "count": 1,
+      "initial_lines": [
+        98
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/StatefulExtensionStorageTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        65
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/StatefulExtensionStorageTest.php",
+      "text": "        ['X-Chatom-Actor' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148'],",
+      "count": 1,
+      "initial_lines": [
+        419
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/ViewerProjectionCapabilitiesTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        59
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/ViewerProjectionCapabilitiesTest.php",
+      "text": "    // case can read AS a concrete viewer via X-Chatom-Actor. Declared per-file because",
+      "count": 1,
+      "initial_lines": [
+        51
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/ViewerProjectionReadPathTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        54
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/ViewerProjectionReadPathTest.php",
+      "text": "        ['X-Chatom-Actor' => '25f2b827-1f7f-fa7e-5a33-96421f54155f'],",
+      "count": 3,
+      "initial_lines": [
+        378,
+        395,
+        413
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/ViewerProjectionReadPathTest.php",
+      "text": "        ['X-Chatom-Actor' => 'dc131bc5-6fc2-6141-5d26-6c7270631024'],",
+      "count": 1,
+      "initial_lines": [
+        439
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Integration/ViewerProjectionReadPathTest.php",
+      "text": " * the acting Actor from X-Chatom-Actor, so each case can read AS a concrete viewer.",
+      "count": 1,
+      "initial_lines": [
+        41
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Regression/ReadStateReproducerTest.php",
+      "text": "            $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        31
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Regression/ReadStateReproducerTest.php",
+      "text": "        ['X-Chatom-Actor' => $readerId],",
+      "count": 1,
+      "initial_lines": [
+        136
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Support/Security/MatrixActorProvider.php",
+      "text": "        $id = $request->header('X-Chatom-Actor');",
+      "count": 1,
+      "initial_lines": [
+        37
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    },
+    {
+      "path": "tests/Support/Security/MatrixEntries.php",
+      "text": "        $response = test()->json($method, route('chatom.'.$route, array_filter($parameters, static fn ($v) => $v !== null)), $data, ['X-Chatom-Actor' => MatrixFixture::ACTOR, 'X-Idempotency-Key' => 'matrix-http']);",
+      "count": 1,
+      "initial_lines": [
+        85
+      ],
+      "category": "custom-auth-header",
+      "reason": "An explicitly configured custom actor resolver or its request/header-forwarding fixture uses this actor authentication header; it is unrelated to the retired webhook delivery headers."
+    }
+  ]
+}

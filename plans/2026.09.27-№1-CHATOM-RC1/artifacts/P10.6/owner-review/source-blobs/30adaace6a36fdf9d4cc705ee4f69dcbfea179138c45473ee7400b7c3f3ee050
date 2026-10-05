@@ -1,0 +1,13 @@
+{
+  "runtime": "Task",
+  "version": "0.28.2",
+  "source_root": "/home/vostrikov/projects/packages/swissknifeman/packages/task",
+  "source_fix": "unreleased owning-source file manifest traversal repair",
+  "file_manifest_sha256": "02cb03c77f8746b8406aafc385ea0a6cf11fc21aa4d99884c83109717c2be543",
+  "source_regression_tests": 70,
+  "loaded_source_not_installed_cache": true,
+  "executor_base": "c7b500dc4c33debc7fdf7a769775e80f17e5a68e",
+  "reviewer_requested": "grok/grok-4.7/500k",
+  "reviewer_runtime": "grok 1.0.46 (2765805b9442)",
+  "historical_route_evidence": "five recent native summaries; live route must be verified by review-run before prompt"
+}

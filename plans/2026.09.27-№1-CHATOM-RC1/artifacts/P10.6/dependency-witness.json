@@ -1,0 +1,21 @@
+{
+  "schema_version": "chatom-environment-witness/v1",
+  "bytes_unchanged_since_full_check_setup": true,
+  "members": {
+    "composer.lock": {
+      "sha256": "b0e330b4851ba9e212d01858527d84879b953e895defef1a37d49b7eb29611c6"
+    },
+    "vendor/composer/installed.json": {
+      "sha256": "0ee34d1506912efc8d4e532ea4313abbda687b115285282777b9cb37665ad7c6"
+    },
+    "pnpm-lock.yaml": {
+      "sha256": "056ec73527078166d5bb0084c92f5bbc87a62ff324d73cef48e8bb6910fdb278"
+    },
+    "package.json": {
+      "sha256": "885ad21a07fcf52c3d056cb69b77be6a942414ab37fe67bb80cf60f3b714774f"
+    },
+    "composer.json": {
+      "sha256": "005c83467ca895fe67a1bb5cc0ccb4d31ce12e63fe53b2c7e34bf552d02e78f7"
+    }
+  }
+}

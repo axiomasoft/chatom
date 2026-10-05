@@ -24,13 +24,13 @@ Omit `--apply` for dry-run. The same default applies to `chatom:redrive` and `ch
 
 Rebuildable `PRJ-*` **catch up from the live source** under the row lock. Apply does not freeze dry-run counters.
 
-Redrive does not mint a second `event_id` and does not unsend HTTP bytes.
+Redrive preserves the CloudEvents `id` (`webhook-id`) and does not unsend HTTP bytes. Receivers deduplicate verified deliveries by `(source, id)` per consumer; a redrive does not create a new domain fact. See [Webhooks & the outbox](/realtime/webhooks).
 
 Restore rehearsal is not production cutover (P12).
 
 ## Packed command ownership
 
 `chatom:repair` and `chatom:restore-rehearse` are engine commands.
-`chatom:redrive` is registered by `axiomasoft/chatom-delivery`.
+`chatom:redrive` is registered by `axiomasoft/chatom-webhooks`.
 The current P09 core smoke verifies repair and doctor command registration;
 the P11.2 comments consumer uses the same core archive.

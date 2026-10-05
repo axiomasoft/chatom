@@ -82,7 +82,7 @@ These notes apply to 0.x only. `migrate:down()` is never a restore.
 
 Release notes and git tags are not this file.
 
-## CloudEvents and typed event actors (1.0 RC)
+## P10 wire contracts and TypeScript clients (1.0 RC)
 
 Realtime and webhook JSON bodies now use CloudEvents 1.0: `event` becomes
 `type` (`chatom.message.created`), `event_id` becomes `id`, `occurred_at` becomes
@@ -104,7 +104,48 @@ updates; plugin-specific families belong to the registering package. Event data
 schemas are open to additive consumer fields; producer tests remain strict.
 The unused `message.sending` registry entry is removed. Presence transitions now
 publish `chatom.presence.changed` to the actor's active channel presence audiences.
-Webhook headers and signatures migrate separately in P10.2, and TypeScript wire
-types migrate in P10.4–P10.5.
+REST actor resources now use the same typed identities: messages expose `sender`,
+members `member`, reactions `reactor`, and pins an object `pinned_by`. Replace reads
+of primitive actor fields with the corresponding `{type, id}` role and compare both
+parts of the identity. Message history and recovery add optional nullable
+`sender_kind` (`human`, `agent`, or `null`). It identifies the author category;
+`chatomorigin` identifies the acting actor. Do not infer either category from a
+provider alias. Missing or retired author providers remain readable with a null
+category, and older producers may omit `sender_kind`.
+
+Webhook receivers must replace `X-Chatom-*` delivery/signature headers with
+`webhook-id`, `webhook-timestamp`, and `webhook-signature`. The body content type
+is `application/cloudevents+json; charset=utf-8`. Signatures are Standard Webhooks
+v1 (`v1,<base64>`), over `{id}.{timestamp}.{raw-body}` with the decoded signing key.
+Provision `whsec_` secrets whose base64 remainder decodes to 24–64 bytes; arbitrary
+old secret strings are rejected. Omitted secrets generate a random 32-byte key.
+Verify raw bytes using a Standard Webhooks reference library before deduplicating
+`webhook-id`; current and previous signatures coexist during rotation grace.
+`chatom-delivery-id`, `chatom-endpoint-revision`, and `chatom-key-version` are
+informational unsigned headers. See [Webhooks](docs/realtime/webhooks.md).
+
+HTTP failures on registered `chatom.*` routes now use `application/problem+json`:
+`{type, title, status, detail, code, instance, errors?}`, with code-specific optional
+extra fields such as `reason`. Replace wire `error` reads with `code` and `message`
+reads with `detail`. Validation `errors` changes from Laravel's field map to an array
+of `{pointer, detail}` entries; dotted fields become `#/a/0/b` JSON Pointers.
+This also covers framework authentication, authorization, validation, missing-resource,
+method and throttling errors on package routes, independently of Accept or mount prefix.
+
+TypeScript wire types are generated from the owning schemas and re-exported through
+the existing package entry points. Rebuild consumers against those exported types;
+do not maintain a second hand-written envelope or resource definition. The public
+`ChatomApiError.error` and `message` properties remain available and map from problem
+`code` and `detail`; its validation map is keyed by pointer. Echo uses `listenToAll`
+when available and otherwise the generated list of known types. Unknown received CE
+types are recorded without advancing channel position; malformed frames are reported.
 
 CloudEvents `id` is opaque. A shared fact keeps the same ID in its outbox and realtime publication; distinct actor transitions and poll votes have distinct IDs. Node `data.version` is its schema version and is not published as `chatomrevision` without an actual resource revision.
+
+Deduplicate publications by `(source, id)` and optimistic message echoes by
+`client_message_id`. Follow `chatomposition` gaps with snapshot recovery. Additive wire
+fields keep the same `type` and `dataschema`; breaking event representations use a new
+`.v<N>` type and schema identifier. The current release has no dual-publish switch;
+one must accompany the first v2 while retaining old publication through 1.x. See
+[Wire versioning](docs/reference/wire-versioning.md) and the generated
+[OpenAPI](docs/reference/contracts/openapi.json) / [AsyncAPI](docs/reference/contracts/asyncapi.json) contracts.

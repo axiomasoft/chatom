@@ -39,6 +39,7 @@
                         "id": "<id:4>",
                         "type": "user"
                     },
+                    "sender_kind": "human",
                     "silent": false,
                     "status": "sent",
                     "type": "regular",

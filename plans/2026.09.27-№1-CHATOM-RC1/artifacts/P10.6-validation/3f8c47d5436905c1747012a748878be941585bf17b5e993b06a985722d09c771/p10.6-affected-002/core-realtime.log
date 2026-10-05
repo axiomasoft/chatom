@@ -1,0 +1,10 @@
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+
+ ✓ js/core/__tests__/realtime.test.ts (16 tests) 12ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  07:46:13
+   Duration  232ms (transform 63ms, setup 0ms, collect 65ms, tests 12ms, environment 0ms, prepare 58ms)
+

@@ -24,7 +24,9 @@ A delivery moves through `pending`, `leased`, then `delivered`, `retryable`, `de
 
 ## Receiver verification
 
-The body is a CloudEvents 1.0 structured envelope, sent as `application/cloudevents+json; charset=utf-8`.
+The body is a CloudEvents 1.0 structured envelope, sent as `application/cloudevents+json; charset=utf-8`. Endpoint subscriptions use wire keys such as `message.created`; the version-1 envelope uses `type: chatom.message.created` and `dataschema: urn:chatom:event:chatom.message.created:1`. Resource fields live inside `data`, including typed actor roles such as `sender: { "type": "user", "id": "42" }`. Space and origin metadata live in `chatomspace`, `chatomactor`, and `chatomorigin`.
+
+Webhook envelopes contain shared facts. Viewer fields such as `viewer_state`, `unread_count`, and `voted` are excluded; viewer and ephemeral event families are not webhook subscriptions. See [Event wire contract](/reference/events-wire) and [Wire versioning](/reference/wire-versioning).
 Delivery follows [Standard Webhooks v1](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md):
 
 | Header | Meaning |
@@ -39,7 +41,7 @@ Delivery follows [Standard Webhooks v1](https://github.com/standard-webhooks/sta
 Only id, timestamp and exact raw body bytes are authenticated. The HMAC-SHA256 input is
 `{id}.{timestamp}.{body}`; the key is the base64-decoded remainder of the `whsec_` secret.
 Redirect hops reuse the body and signature; a retry gets a fresh timestamp. Receivers verify
-the raw body before parsing and deduplicate the verified `webhook-id` per consumer.
+the raw body before parsing and deduplicate the verified envelope `(source, id)` per consumer. Within one source, `webhook-id` is the stable event id.
 Use the reference libraries, which reject old timestamps and mismatched signatures:
 
 ```php
@@ -65,7 +67,7 @@ Keep endpoint URLs and signing keys private. Configure endpoint subscriptions an
 
 ## Operations
 
-Use `php artisan chatom:doctor --format=json` for read-only backlog and worker diagnostics. `php artisan chatom:prune` removes legacy dispatched outbox and terminal delivery rows after the configured retention window while preserving pending work and idempotency receipts. [Diagnosis](/guide/diagnosis) explains the codes, and [Recovery](/guide/recovery) covers repair, redrive and restore rehearsal.
+Use `php artisan chatom:doctor --format=json` for read-only backlog and worker diagnostics. `php artisan chatom:prune` removes settled/fanned outbox rows (including legacy dispatched rows) and delivered/dead delivery rows after the configured retention window while preserving pending work and idempotency receipts. [Diagnosis](/guide/diagnosis) explains the codes, and [Recovery](/guide/recovery) covers repair, redrive and restore rehearsal.
 
 ## Private egress profiles
 

@@ -1,0 +1,694 @@
+> vendor/bin/pint --test
+{"tool":"pint","result":"passed"}> vendor/bin/phpstan analyse --memory-limit=1G
+Note: Using configuration file /home/vostrikov/projects/packages/chatom/phpstan.neon.
+   0/989 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0%
+ 989/989 [▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓] 100%
+
+
+ [OK] No errors                                                                 
+
+> vendor/bin/rector process --dry-run
+
+ [OK] Rector is done!                                                           
+
+> @php scripts/build-contracts.php --check
+> node scripts/validate-asyncapi.mjs docs/reference/contracts/asyncapi.json
+AsyncAPI: 0 errors
+> @php scripts/generate-error-codes.php --check
+> @php scripts/generate-api-reference.php --check
+{
+    "ok": true,
+    "errors": []
+}
+> @php scripts/generate-schema-migrations.php --check
+core: 10 files (ok)
+attachments: 1 files (ok)
+webhooks: 3 files (ok)
+poll: 2 files (ok)
+total: 16 files
+> @php scripts/generate-node-manifest.php --check
+> @php scripts/generate-config-schema.php --check
+config-schema: 5 packages OK (attachments, core, forum, voice-message, webhooks)
+> @php scripts/generate-pipelines-doc.php --check
+pipelines-doc: current
+> @php scripts/generate-data-model-doc.php --check
+data-model-doc: ok
+> @php -d memory_limit=1G vendor/bin/pest
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Schema\TwoSpaceMatrixTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit M2: different connections with the same table prefix do not coll[39m[90m…[39m [90m0.30s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit M6: a component added later gives the same schema as installing[39m[90m… [39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit M4: uuid and bigint spaces use their key types and keep their fo[39m[90m…[39m [90m0.24s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit M8: a failing step of space B leaves space A intact and a retry[39m[90m… [39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit M7: a queued job restores a prefixed-space model with its space[39m[90m… [39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit M5: spaces with different features have the same schema[39m[90m          [39m [90m0.23s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit M3: a prefixed space with its own models stores a titled channel[39m[90m…[39m [90m0.26s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit M1: two spaces in one database migrate independently and stay is[39m[90m…[39m [90m0.24s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\NamingRetainTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps the D24 retain spellings loadable[39m[90m                          [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps accepted_by_member_id as the actor column spelling[39m[90m         [39m [90m0.15s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\SpaceConnectionIsolationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps overlapping ids on two named connections physically isolat[39m[90m…[39m [90m0.60s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lets an explicit alias share the named connection and channel ro[39m[90m…[39m [90m0.39s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not create tables on another named connection[39m[90m               [39m [90m0.37s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fails closed when the named connection is not declared[39m[90m           [39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps forum moderation and flag rows in the forum space transact[39m[90m…[39m [90m0.64s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a model that would write on a different connection than[39m[90m… [39m [90m0.37s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\CoreOnlyCapabilityTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit serves nonempty history without querying the attachments table o[39m[90m…[39m [90m0.25s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not treat disabled attachments as readable in the capabilit[39m[90m…[39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports disabled attachments in compiled capability state and di[39m[90m…[39m [90m0.18s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\ViewerProjectionReadPathTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit omits the read overlay on a silent foreign message (parity with[39m[90m… [39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit never persists viewer_state to the poll instance row (canonical[39m[90m… [39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit carries read alongside own_reactions and poll viewer_state on th[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit never persists the read overlay: reading history leaves message[39m[90m… [39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit omits the read overlay when no channelId is supplied (standalone[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit sets read false for every foreign message when the viewer has ne[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit computes viewer_state with batched queries that do not scale per[39m[90m…[39m [90m0.25s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit omits an instance the viewer never voted on from the projection[39m[90m… [39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit agrees with the real markRead cursor and unreadCount (overlay↔cu[39m[90m…[39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit surfaces the per-viewer voted on a FRESH read with no prior vote[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit omits the read overlay for a viewer who can view but is not a me[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shows a non-voting viewer no poll viewer_state while the shared[39m[90m… [39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps the GET history query count flat as the page grows (no per[39m[90m…[39m [90m0.28s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shows each distinct viewer ONLY their own reactions[39m[90m              [39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns an empty projection for a blank viewer or an empty id se[39m[90m…[39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit projects poll viewer-state for many instances in ONE batched que[39m[90m…[39m [90m0.23s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit omits own_reactions and poll state when the viewer has no reacti[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit sets read true for messages at/under the cursor and false for ne[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit adds exactly one query to the projection hook for the read overl[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keys projection by (message, instance) so a shared instance_id n[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shows two members at different cursors different read flags on t[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit omits read on the viewer own message and emits it on a foreign o[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit nests poll voted/option_ids for the acting viewer on GET history[39m[90m [39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit adds a bounded, page-size-independent query cost for the read ov[39m[90m…[39m [90m0.26s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit nests the acting viewer poll voted/option_ids on GET forum topic[39m[90m…[39m [90m0.24s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit declares PollHandler as a ProvidesViewerProjection capability[39m[90m    [39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit nests own_reactions for the acting viewer on GET history[39m[90m         [39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shows a forum reader NO foreign viewer_state (per-distinct-viewe[39m[90m…[39m [90m0.23s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit nests both own_reactions and poll state on the same message[39m[90m      [39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shows each distinct viewer ONLY their own poll vote (no cross-vi[39m[90m…[39m [90m0.21s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Schema\DriftTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit reports the drift of the recorded space definition[39m[90m               [39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses to accept the definition while a structural difference r[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit accepts a proven current definition without changing DDL or the[39m[90m… [39m [90m0.16s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Contracts\RouteConformanceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit normalizes oversized requests before route binding[39m[90m               [39m [90m0.35s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit validates successful live responses for every operation and fina[39m[90m…[39m [90m0.66s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit detects a missing operation and names its route[39m[90m                  [39m [90m0.34s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit preserves unclassified HTTP failure statuses without leaking mes[39m[90m…[39m [90m0.34s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit preserves unclassified HTTP failure statuses without leaking mes[39m[90m…[39m [90m0.34s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit normalizes the pre-routing 405 and keeps foreign routes outside[39m[90m… [39m [90m0.36s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects the wrong error media type and escapes nested validation[39m[90m…[39m [90m0.33s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit matches every first-party route to exactly one method, path and[39m[90m… [39m [90m0.34s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders Laravel failures as safe RFC 9457 responses and preserve[39m[90m…[39m [90m0.35s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders Laravel failures as safe RFC 9457 responses and preserve[39m[90m…[39m [90m0.35s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders Laravel failures as safe RFC 9457 responses and preserve[39m[90m…[39m [90m0.35s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders Laravel failures as safe RFC 9457 responses and preserve[39m[90m…[39m [90m0.34s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders Laravel failures as safe RFC 9457 responses and preserve[39m[90m…[39m [90m0.35s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders Laravel failures as safe RFC 9457 responses and preserve[39m[90m…[39m [90m0.35s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders Laravel failures as safe RFC 9457 responses and preserve[39m[90m…[39m [90m0.34s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders Laravel failures as safe RFC 9457 responses and preserve[39m[90m…[39m [90m0.34s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders Laravel failures as safe RFC 9457 responses and preserve[39m[90m…[39m [90m0.34s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Schema\RepairTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses to record a step that is already in the journal[39m[90m          [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses an unknown step[39m[90m                                          [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit repairs a matching step including primary, UNIQUE and IN-CHECK o[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses with the differences and leaves the journal untouched wh[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit never creates or alters an object while refusing[39m[90m                 [39m [90m0.16s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\SendExtensionContentTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit flattens an invalid-payload rejection to message_rejected at the[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls back the whole send when the message-document is nested pa[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit accepts a valid registered link-card node over HTTP (201)[39m[90m        [39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the DocumentValidator from the container carrying the b[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit flattens an unregistered-slug rejection to message_rejected at t[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls back the whole send when a link-card imageUrl is a javascr[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls back the whole send when a registered extension payload is[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit binds the NodeRegistry as a shared singleton seeded with the pre[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit persists a message whose content carries a valid registered link[39m[90m…[39m [90m0.19s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Schema\SchemaSyncCommandTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit fails the check before writing and passes after[39m[90m                  [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit synchronizes an external component in default space without dupl[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit has nothing to write while no schema component is registered[39m[90m     [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports a changed file as a conflict and leaves it alone[39m[90m         [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit preserves a changed file in a directory not yet registered with[39m[90m… [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit preserves a changed file in a directory not yet registered with[39m[90m… [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit limits the work to one space[39m[90m                                     [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit makes a newly created migration directory visible to migrate in[39m[90m… [39m [90m0.26s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Integration\Schema\DoctorCapabilitiesTest[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses missing actual action metadata through the repair command[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses a MySQL CHECK that is NOT ENFORCED[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit keeps primary and unique modifiers unverified and refuses repair with ('primary')[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit keeps primary and unique modifiers unverified and refuses repair with ('unique')[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses changed physical column shapes without changing the journal with dataset "decimal scale"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses changed physical column shapes without changing the journal with dataset "collation"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses changed physical column shapes without changing the journal with dataset "timestamp precision"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses changed physical column shapes without changing the journal with dataset "varchar length"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit starts from provable columns, an ordinary index, CHECK and foreign key[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses an unsupported CHECK expression even with the same name[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses MySQL unsigned drift for integer and decimal columns with ('quota', 'int')[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses MySQL unsigned drift for integer and decimal columns with ('price', 'decimal(8,2)')[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses a CHECK that kept its name but changed its expression with ('amount >= 1')[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses a CHECK that kept its name but changed its expression with ('amount >= -1')[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses a foreign key that kept its name but changed an action with dataset "ON DELETE"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses a foreign key that kept its name but changed an action with dataset "ON UPDATE"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses PostgreSQL CHECK validation and inheritance modifiers with ('no inherit', 'object-definition-unverified')[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses PostgreSQL CHECK validation and inheritance modifiers with ('not valid', 'object-definition')[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses an unknown expected FK modifier even when the grammar ignored it[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses PostgreSQL foreign key modifiers without changing the journal with dataset "delete-column subset"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses PostgreSQL foreign key modifiers without changing the journal with dataset "NOT VALID"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses PostgreSQL foreign key modifiers without changing the journal with dataset "MATCH FULL"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses PostgreSQL foreign key modifiers without changing the journal with dataset "deferrable immediate"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses PostgreSQL foreign key modifiers without changing the journal with dataset "deferrable deferred"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\ViewerProjectionCapabilitiesTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit matches MessagePolicy on the viewer OWN message (member)[39m[90m         [39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shows a moderator can_delete=true on a FOREIGN message (DeleteAn[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit adds a bounded, page-size-independent overhead for capabilities[39m[90m… [39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit sets can_edit true on the viewer OWN message and false on a fore[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit matches MessagePolicy on a FOREIGN message for a privileged role[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shows an owner can_delete=true on a FOREIGN message (DeleteAnyMe[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit omits capabilities when no channelId is supplied (standalone for[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shows a plain member can_delete=false on a FOREIGN message (no D[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit carries capabilities alongside read, own_reactions and poll view[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit matches MessagePolicy across a mixed page for every (viewer, mes[39m[90m…[39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit never persists capabilities: reading history leaves the message[39m[90m… [39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit matches MessagePolicy on a FOREIGN message for a plain member[39m[90m    [39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit omits capabilities for a viewer who is not a member of the chann[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit sets can_delete true on the viewer OWN message (DeleteOwnMessage[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps the GET history query count flat as the page grows with ca[39m[90m…[39m [90m0.25s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\ChatManagerRealDriversTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit resolves the flysystem storage driver by explicit name[39m[90m           [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit caches each resolved real driver and returns the same instance f[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the redis presence store by explicit name without openi[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the echo broadcast driver by explicit name[39m[90m              [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit still fails fast on an unknown broadcast driver name alongside t[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the redis broadcast driver by explicit name[39m[90m             [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit still fails fast on an unknown presence store name alongside the[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the database search driver by explicit name[39m[90m             [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit distinguishes the echo and redis broadcast built-ins[39m[90m             [39m [90m0.15s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\OptionalCapabilityMatrixTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit includes capability posture in the compiled digest generation[39m[90m    [39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit emits stable CAP-* diagnostics for disabled capabilities without[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit maps attachments to disabled, enabled, or misconfigured from com[39m[90m…[39m [90m0.16s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Pipelines\SendPipelineGraphTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit prints the approved send graph with all companion contributions[39m[90m  [39m [90m0.16s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\ExtensionActionRoundTripTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit advances again under a different idempotency key from a differen[39m[90m…[39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fires no extension.updated for an action that yields no state ch[39m[90m…[39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reconciles stateful child rows on edit: add creates, change upda[39m[90m…[39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit conflicts when the same key carries a different action and write[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns 404 for an action on an unknown instanceId[39m[90m               [39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fans extension.updated after commit with the exact aggregate pay[39m[90m…[39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not double-apply a retried idempotency key and fires no sec[39m[90m…[39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns 422 for an action on a render-only / non-interactive ext[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit advances the child row and returns the actor projection on a rea[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a body missing the required action_id and idempotency_ke[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit short-circuits a retried key directly through the service withou[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies the action with 403 and changes nothing for an unauthoriz[39m[90m…[39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies the action with 403 and changes nothing for an unauthoriz[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies the action with 403 and changes nothing for an unauthoriz[39m[90m…[39m [90m0.22s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\PollVoteRoundTripTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit replaces the single-select ballot when the actor switches option[39m[90m…[39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit toggles a multiselect ballot off when the same option is voted a[39m[90m…[39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does NOT yet surface a per-viewer voted on a fresh read — only t[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit tallies multiselect votes and projects voted as the list of chos[39m[90m…[39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit tallies a single-select vote and fans the aggregate broadcast on[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit aggregates tallies across several distinct voters[39m[90m                [39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a multi-value vote on a single-select poll with a 422[39m[90m    [39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a vote for an unknown option with a 422[39m[90m                  [39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit treats a re-vote of the same single-select option as a no-op wit[39m[90m…[39m [90m0.22s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\ErrorContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit renders companion failures by their own identity and transport-n[39m[90m…[39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders companion failures by their own identity and transport-n[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders companion failures by their own identity and transport-n[39m[90m…[39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders companion failures by their own identity and transport-n[39m[90m…[39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s action_not_allowed deleting another member message without[39m[90m… [39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s action_not_allowed archiving a channel as a member without[39m[90m… [39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns the SAME 404 contract form for an unknown message as for[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s action_not_allowed adding a member as a member without the[39m[90m… [39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s action_not_allowed unarchiving a channel as a member withou[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s not_a_member showing a channel as an outsider[39m[90m               [39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s action_not_allowed updating a channel as a member without t[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 404s message_not_found when deleting an unknown message as a cha[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s action_not_allowed editing another member message (not the[39m[90m… [39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps domain server error details in debug and masks them in pro[39m[90m…[39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps domain server error details in debug and masks them in pro[39m[90m…[39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lets the owner update the channel — proving the 403 is the missi[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit serves a domain JSON 404, not the default Laravel ModelNotFound[39m[90m… [39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s not_a_member marking a channel read as an outsider[39m[90m          [39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s action_not_allowed removing a member as a member without th[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s not_a_member on the message index as an outsider[39m[90m            [39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lets a moderator delete another member message (delete_any grant[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit uses DISTINCT 403 codes for a grant denial vs a membership denia[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 404s message_not_found when editing an unknown message as a chan[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s not_a_member starting typing as an outsider[39m[90m                 [39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s action_not_allowed deleting a channel as a member without t[39m[90m…[39m [90m0.19s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\SecretNoLeakTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit scans logs, failures, queued jobs, audits, telemetry, exports an[39m[90m…[39m [90m0.37s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit scans logs, failures, queued jobs, audits, telemetry, exports an[39m[90m…[39m [90m0.28s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit scans logs, failures, queued jobs, audits, telemetry, exports an[39m[90m…[39m [90m0.27s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit scans logs, failures, queued jobs, audits, telemetry, exports an[39m[90m…[39m [90m0.27s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit scans logs, failures, queued jobs, audits, telemetry, exports an[39m[90m…[39m [90m0.27s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit scans logs, failures, queued jobs, audits, telemetry, exports an[39m[90m…[39m [90m0.27s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\PollPresetLayeringTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the poll node through the plugin graph next to the bui[39m[90m…[39m [90m0.15s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Schema\FreshUpgradedTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit gives the same schema when everything is installed at once and w[39m[90m…[39m [90m0.48s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\SendMessageAttachmentsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit persists one attachment row per AttachmentData linked by message[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not wipe persisted attachments on an idempotent resend carr[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit round-trips a populated meta intact[39m[90m                              [39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit persists two attachments preserving order (index 0/1 map to the[39m[90m… [39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit uses server-owned attachment metadata and rejects a changed type[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit persists an empty meta as null (matching the extra_data conventi[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit exposes an empty attachments[] for a message sent without attach[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit eager-loads attachments across a history page without N+1[39m[90m        [39m [90m0.23s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit exposes the persisted attachments[] in the read-back MessageReso[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit binds a staged token to the uploader and channel[39m[90m                 [39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not duplicate attachment rows for an idempotent resend with[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit includes attachments[] on search hits[39m[90m                            [39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit exposes an empty attachments[] on the send response itself (no r[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves a chatom.image node attachmentIndex to the persisted im[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an arbitrary attachment URL and rolls the message back[39m[90m   [39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit leaves no attachment rows when the send is rejected before the b[39m[90m…[39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit carries attachments[] identically on the send response as on a r[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves a chatom.voice-message node attachmentIndex to the pers[39m[90m…[39m [90m0.20s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\PackageGraphTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit pins the batteries metapackage to engine, attachments, webhooks,[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps the engine free of companion requires[39m[90m                      [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit ships extracted classes from the package src roots with their de[39m[90m…[39m [90m0.15s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\BroadcastViewerReadTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit fans NEITHER message.read NOR viewer.read when the type has read[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fans NEITHER event when re-marking a pre-seeded held position (n[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit carries unread_count 0 when the read reaches the latest message[39m[90m  [39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fans BOTH message.read and viewer.read on a real cursor advance[39m[90m  [39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does NOT fan viewer.read again on a no-op re-mark of the held po[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit carries unread_count == ReadReceiptService::unreadCount for a pa[39m[90m…[39m [90m0.20s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\HttpSchemaContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit lists every core route operationId in the OpenAPI document and i[39m[90m…[39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit validates live channel and message resources against JSON Schema[39m[90m…[39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit validates the error envelope and rejects a numeric id[39m[90m            [39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not treat MessageResource as a second schema owner[39m[90m          [39m [90m0.18s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Schema\FreshMigrationOrderTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit orders default baseline files before the forum companion steps[39m[90m   [39m [90m0.15s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Integration\Schema\BaselineCapabilitiesTest[39m
+  [33;1m-[39;22m[90m [39m[90mit proves the complete installed V1 baseline clean[39m[90m [39m[33m→ PostgreSQL 17[39m[90m… [39m [90m0.15s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Security\EgressFuzzTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit EgressFuzz keeps inspect total and refuses tainted or non-public[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies the raw NUL EgressFuzz found in a URL[39m[90m                     [39m [90m0.16s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\MakeExtensionCommandTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit prints inline storage and no state model line for --render-only[39m[90m  [39m [90m0.24s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders a valid child model and migration that parse under php -[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit --force prunes the prior child-table migration: exactly one rema[39m[90m…[39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit prints the handler line ONLY for --interactive[39m[90m                   [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders a valid handler implementing ExtensionHandler for --inte[39m[90m…[39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an invalid slug that is not vendor.kind lowercase-kebab[39m[90m… [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an invalid slug that is not vendor.kind lowercase-kebab[39m[90m… [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an invalid slug that is not vendor.kind lowercase-kebab[39m[90m… [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an invalid slug that is not vendor.kind lowercase-kebab[39m[90m… [39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an invalid slug that is not vendor.kind lowercase-kebab[39m[90m… [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses to overwrite an existing extension without --force[39m[90m       [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit applies the generated child-table schema on SQLite via up()/down[39m[90m…[39m [90m0.23s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit --render-only (inline): ONLY payload + Vue renderer, no model/mi[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit --interactive (stateful + interactive): also emits the handler[39m[90m   [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit default (stateful non-interactive): payload + child model + migr[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a path-traversal slug and writes no file outside the tar[39m[90m…[39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a path-traversal slug and writes no file outside the tar[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a path-traversal slug and writes no file outside the tar[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a path-traversal slug and writes no file outside the tar[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a path-traversal slug and writes no file outside the tar[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit always emits the Vue renderer carrying the required fallbackText[39m[90m [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit overwrites an existing extension when --force is passed[39m[90m          [39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders a valid payload DTO implementing MessageNodePayload with[39m[90m…[39m [90m0.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit writes the codec next to the payload and names it in the printed[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects --interactive together with --render-only[39m[90m                [39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit switches the reference policy to both when --source is given[39m[90m     [39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit matches the hand-written poll package table name (ground truth p[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit prints the stateful non-interactive registration snippet (state[39m[90m… [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does NOT collapse a third-party vendor: acme.foo -> chatom_acme_[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit collapses the framework vendor: chatom.poll -> chatom_poll_exten[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit emits an extension-owned child-table migration with the expected[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit leaves NO @see source reference in the payload stub when --sourc[39m[90m…[39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit omits the handler line for the default (non-interactive) snippet[39m[90m [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit weaves --source into the generated payload stub as an @see refer[39m[90m…[39m [90m0.18s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Schema\DoctorCleanTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit reports findings=0 for the complete fixture on supported catalog[39m[90m…[39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit treats a column attribute outside the known set as unverified[39m[90m    [39m [90m0.16s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports no structural finding after a clean migrate on any drive[39m[90m…[39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit proves the provable table clean (no finding for it, none unverif[39m[90m…[39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit is read-only[39m[90m                                                     [39m [90m0.16s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\ExtensionActionReviewFixesTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit preserves accumulated child state on a body-only edit re-carryin[39m[90m…[39m [90m0.23s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns a uniform 403 for a NON-MEMBER regardless of the instanc[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns a uniform 403 for a NON-MEMBER regardless of the instanc[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns a uniform 403 for a NON-MEMBER regardless of the instanc[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not treat a cache entry as a completed action[39m[90m               [39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns a uniform 403 for a MEMBER WITHOUT the interact grant on[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit still gives a GRANTED member the normal 404 / 422 / 200 (existen[39m[90m…[39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns a uniform 403 for a MUTED member on a real instance[39m[90m      [39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit CREATES and seeds a brand-new instance row added on edit while p[39m[90m…[39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit DELETES an instance row when its node is removed on edit[39m[90m         [39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not double-apply a replayed idempotency key and fires Exten[39m[90m…[39m [90m0.23s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps dedup on the receipt when the configured cache store is a[39m[90m… [39m [90m0.22s[39m  
+The following exception is caused by a process timeout
+Check https://getcomposer.org/doc/06-config.md#process-timeout for details
+
+In Process.php line 1205:
+                                                                               
+  The process "'/usr/bin/php8.4' -d allow_url_fopen='1' -d disable_functions=  
+  '' -d memory_limit='-1' -d memory_limit=1G vendor/bin/pest" exceeded the ti  
+  meout of 300 seconds.                                                        
+                                                                               
+
+check [--dev] [--no-dev] [--] [<args>...]
+

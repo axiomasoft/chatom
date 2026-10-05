@@ -610,7 +610,7 @@ final class ChatomServiceProvider extends ServiceProvider
         $headers = $exception instanceof RateLimitExceededException ? ['Retry-After' => (string) $exception->retryAfter()] : [];
 
         $status = ErrorStatus::http($exception->category());
-        $detail = $status >= 500 && ! config('app.debug') ? 'An internal error occurred.' : $exception->getMessage();
+        $detail = $status >= 500 && ! app()->hasDebugModeEnabled() ? 'An internal error occurred.' : $exception->getMessage();
 
         return Problem::json($exception->errorCode(), $status, $detail, $extra, $request, $headers);
     }

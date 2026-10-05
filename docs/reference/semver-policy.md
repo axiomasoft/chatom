@@ -31,7 +31,7 @@ The [generated PHP public API](/reference/public-api) is the inventory of classi
 | Application API | `#[Api]` | удалить/переименовать тип, метод, параметр (имена параметров — API), сузить параметр, расширить return, убрать case enum, сменить код ошибки/категорию | новый тип, метод в `#[Api]`-интерфейсе (приложения их не реализуют), параметр с default в конце, case enum, код ошибки |
 | Extension SPI — implement | `#[Spi(kind: IMPLEMENT)]` | **любой** новый метод/абстрактный метод, новый параметр (даже с default), новый return type, сужение параметра | новый отдельный интерфейс (capability), новый опциональный интерфейс, который ядро проверяет `instanceof` |
 | Extension SPI — call | `#[Spi(kind: CALL)]` | как Api | как Api; отдельная секция changelog |
-| Wire | JSON Schema/OpenAPI | по версии схемы (PLAN3.P10) | — |
+| Wire | JSON Schema/OpenAPI | incompatible existing representations; see [wire versioning](/reference/wire-versioning) | optional fields, new event types, problem codes and operations |
 | Internal | `\Internal\` | нет обещания | — |
 
 Parameter names are part of the PHP contract because callers may use named arguments. Adding a method to an Application API interface is MINOR; adding a method to SPI implement is MAJOR.
@@ -47,7 +47,7 @@ Roave must exclude internal namespaces using `#\\Internal\\#` in its baseline. R
 | Published schema | Removing/renaming an observable table or column; changing its type; requiring manual migration | New nullable column, index, table or migration |
 | Publish tags and commands | Removing/renaming a tag, command or option; changing a target path or existing option meaning | New tag, command or optional option |
 | Extension registration | Removing a declared hookup; changing its anchor or replacing fail-loud behavior with silent degradation | New declared hookup or capability interface |
-| Wire | Changes are classified by the versioned JSON Schema/OpenAPI contract | Additions follow the wire schema policy |
+| Wire | Changes to existing field types, meanings, paths, statuses or required delivery contracts | Optional fields, new types, codes and operations under [wire versioning](/reference/wire-versioning) |
 
 ## Deprecation policy
 
@@ -58,7 +58,7 @@ Roave must exclude internal namespaces using `#\\Internal\\#` in its baseline. R
 | `@deprecated <version announced> <successor, or "no successor">` | The docblock of the element itself (class, method, enum case, config key) |
 | A line in `UPGRADING.md` with the announced version, the removal version, and the successor | Repository root |
 | For a REST endpoint: `Deprecation` and `Sunset` response headers plus a `Link` header with `rel="deprecation"` | The endpoint's response |
-| For an event registry key: the successor key is emitted in parallel throughout the window | `EventRegistry` (both keys present, the old one flagged deprecated) |
+| For an event type: publish the successor alongside the old type, retaining the old representation throughout 1.x | Future first-v2 dual-publication mechanism; see [wire versioning](/reference/wire-versioning#event-representations) |
 
 **What does *not* count as a deprecation:** silently dropping support; removing something in a MINOR; a CHANGELOG entry with no `@deprecated` marker and no `UPGRADING.md` line; "we mentioned it in the README."
 
@@ -89,7 +89,7 @@ A signature snapshot cannot see everything. The following classes of change are 
 | Pipeline pipe order changed while composition stays the same | MAJOR | Configuration composition is unchanged | Deterministic-order test with two packages installed, `POSITION` constants in the snapshot |
 | Fail-loud replaced with silent degradation at an extension point | MAJOR | The exception isn't part of the method signature | "Unknown axis value throws" test per axis |
 | Delivery guarantee changed (e.g. broadcast becomes synchronous) | MAJOR | The `void` return type doesn't change | Guarantee tests per axis |
-| Human-readable error `message` text changed | PATCH | — | `message` is explicitly declared not part of the contract |
+| Human-readable problem `detail` text changed | PATCH | — | `detail` wording is explicitly outside the machine contract |
 
 These checks are independent of the PHP manifest. The manifest does not prove authorization, config defaults or side-effect behavior; their affected tests and the required `UPGRADING.md` entry remain necessary.
 
@@ -108,3 +108,4 @@ These checks are independent of the PHP manifest. The manifest does not prove au
 - [Config schema reference](/reference/config-schema) — the config keys, defaults and env vars covered by the config-key rules above.
 - [REST wire reference](/reference/rest-wire) — routes, envelope, cursor pagination and error codes covered by the REST rules above.
 - [Events wire reference](/reference/events-wire) — the event registry, envelope and payload rules covered above.
+- [Wire versioning](/reference/wire-versioning) — additive changes, major event representations and webhook/problem compatibility.
