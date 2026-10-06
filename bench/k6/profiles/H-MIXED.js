@@ -1,6 +1,6 @@
 import http from 'k6/http';
 import { check } from 'k6';
-import { base, inputs, headers, nonce, arrival, scaled, warmup, duration, phaseOf, thresholds, seq } from '../lib/config.js';
+import { base, inputs, headers, nonce, arrival, scaled, warmup, duration, phaseOf, thresholds, seq, arrays, spaceBMembers } from '../lib/config.js';
 import { actor, channelFor, hotMember, stormUser, pollVoter } from '../lib/actors.js';
 
 export const options = { scenarios: arrival(scaled(400), 'mixed', { pre: 150, max: 500 }), summaryTrendStats: thresholds.summaryTrendStats };
@@ -8,7 +8,7 @@ export const options = { scenarios: arrival(scaled(400), 'mixed', { pre: 150, ma
 // 70% history, 15% send, 5% reaction, 5% read, 5% unread of one acting user across its own channels.
 export function mixed() {
   const slot = seq() % 20;
-  const channel = inputs.actor_channels[(seq() * 31 + __VU) % inputs.actor_channels.length];
+  const channel = arrays.actor_channels[(seq() * 31 + __VU) % arrays.actor_channels.length];
   const h = headers(actor);
   let res;
   if (slot < 14) {

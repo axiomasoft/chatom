@@ -68,7 +68,7 @@ foreach (ProfileCatalog::load()->all() as $entry) {
         }
     }
 
-    if (is_array($manifest) && ($result['commit'] ?? null) !== ($manifest['commit'] ?? null)) {
+    if (is_array($manifest) && ! in_array($result['commit'] ?? null, $manifest['commits'] ?? [$manifest['commit'] ?? null], true)) {
         $problems[] = $entry['id'].': commit differs from manifest.json';
     }
 

@@ -8,9 +8,24 @@ export const nonce = __ENV.RUN || String(Date.now());
 export const warmup = parseInt(__ENV.WARMUP || (tier === 'ref' ? '30' : '5'), 10);
 export const duration = parseInt(__ENV.DURATION || (tier === 'ref' ? '120' : '20'), 10);
 
-// `bench:seed` writes the ids of the dataset (same layout as the generator) next to the manifest.
-const holder = new SharedArray('inputs', () => [JSON.parse(open(`/results/inputs-${tier}.json`))]);
-export const inputs = holder[0];
+// `bench:seed` writes the ids of the dataset (same layout as the generator) next to the manifest. Every large array is its
+// own SharedArray (one copy for all VUs, read lazily); `inputs` holds only the small scalars. Parsing the 3 MB file of the
+// `ref` tier into every VU would need gigabytes at 1000+ VUs.
+const file = `/results/inputs-${tier}.json`;
+const read = () => JSON.parse(open(file));
+export const arrays = {};
+['channels', 'senders', 'actor_channels', 'hot_members', 'storm_users', 'poll_voters', 'readers'].forEach((name) => {
+  arrays[name] = new SharedArray(name, () => read()[name]);
+});
+export const spaceBMembers = new SharedArray('space_b_members', () => read().space_b.members);
+const scalars = new SharedArray('scalars', () => {
+  const data = read();
+  const small = { ...data };
+  Object.keys(arrays).forEach((name) => delete small[name]);
+  small.space_b = { channels: data.space_b.channels.slice(0, 1) };
+  return [small];
+});
+export const inputs = scalars[0];
 
 export const headers = (actor) => ({ 'Content-Type': 'application/json', Accept: 'application/json', 'X-Bench-Actor': actor });
 

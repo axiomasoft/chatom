@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 /**
  * `php bench/bin/baseline-manifest.php <dir>`: writes `<dir>/manifest.json` from the results in the directory: the tier, the
- * single commit they were taken at, the host, the digest of `versions.lock.json` and the profiles with their stability.
- * Fails when the results disagree about the commit, the tier or the host.
+ * commit(s) they were taken at, the host, the digest of `versions.lock.json` and the profiles with their stability.
+ * Fails when the results disagree about the tier, the seed or the host. A baseline taken at several commits lists them all.
  */
 require __DIR__.'/../../vendor/autoload.php';
 
@@ -45,7 +45,10 @@ foreach (ProfileCatalog::load()->all() as $entry) {
     ];
 }
 
-foreach (['commit', 'tier', 'host', 'seed'] as $fact) {
+$commits = array_keys($facts['commit']);
+unset($facts['commit']);
+
+foreach (['tier', 'host', 'seed'] as $fact) {
     if (count($facts[$fact]) !== 1) {
         fwrite(STDERR, "results disagree about {$fact}: ".implode(' | ', array_keys($facts[$fact]))."\n");
         exit(1);
@@ -56,7 +59,9 @@ $first = ResultFile::read($directory.'/'.array_key_first($profiles).'.json');
 $manifest = [
     'schema' => 'urn:chatom:bench:baseline:1',
     'tier' => (string) array_key_first($facts['tier']),
-    'commit' => (string) array_key_first($facts['commit']),
+    // One commit normally; several only when a fix to the measuring tools (never to the measured code) landed mid-baseline.
+    'commit' => (string) end($commits),
+    'commits' => $commits,
     'seed' => (int) array_key_first($facts['seed']),
     'host' => $first['environment']['host'],
     'limits' => $first['environment']['limits'],
