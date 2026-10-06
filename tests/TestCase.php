@@ -22,6 +22,7 @@ use Chatom\Testkit\PackageTestCase;
 use Chatom\VoiceMessage\Testing\FakeAttachmentProbe;
 use Chatom\VoiceMessage\VoiceMessageServiceProvider;
 use Chatom\Webhooks\WebhooksServiceProvider;
+use Illuminate\Database\Events\MigrationsStarted;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 
@@ -103,6 +104,8 @@ abstract class TestCase extends PackageTestCase
             }
         });
 
+        $app['events']->listen(MigrationsStarted::class, fn () => $this->dropOrphanedPostgresFunctions());
+
         // VoiceMessageServiceProvider binds the real FfprobeAttachmentProbe app-wide, which
         // would need an ffprobe binary (and real audio bytes) to run. The suite has
         // neither, so swap in the deterministic FakeAttachmentProbe: a Voice upload
@@ -136,6 +139,32 @@ abstract class TestCase extends PackageTestCase
         if (is_dir($directory)) {
             $this->app['migrator']->path($directory);
             $this->loadMigrationsFrom($directory);
+        }
+    }
+
+    /**
+     * PostgreSQL keeps functions when `migrate:fresh` wipes the tables, so the next schema build would stop at
+     * "function already exists" (the forum cycle guard creates plain functions). When a wipe left no table behind, the
+     * remaining non-extension functions of the disposable test database are orphans: drop them before migrations run.
+     */
+    private function dropOrphanedPostgresFunctions(): void
+    {
+        $db = $this->app['db']->connection();
+
+        if ($db->getDriverName() !== 'pgsql') {
+            return;
+        }
+
+        $tables = $db->scalar("select count(*) from pg_tables where schemaname = current_schema() and tablename <> 'migrations'");
+
+        if ((int) $tables !== 0) {
+            return;
+        }
+
+        $orphans = $db->select("select p.oid::regprocedure::text as signature from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = current_schema() and p.prokind = 'f' and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')");
+
+        foreach ($orphans as $function) {
+            $db->statement('drop function if exists '.$function->signature.' cascade');
         }
     }
 }

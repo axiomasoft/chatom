@@ -8,6 +8,8 @@ return RectorConfig::configure()
     ->withoutParallel()
     ->withPaths([
         __DIR__.'/packages/core/src',
+        __DIR__.'/bench/src',
+        __DIR__.'/bench/bin',
     ])
     ->withPhpSets()
     ->withPreparedSets(

@@ -40,6 +40,7 @@
     "autoload-dev": {
         "psr-4": {
             "Chatom\\Tests\\": "tests/",
+            "Chatom\\Bench\\": "bench/src/",
             "Acme\\EchoBot\\": "examples/echo-bot/src/",
             "Acme\\EchoBot\\Tests\\": "examples/echo-bot/tests/"
         }

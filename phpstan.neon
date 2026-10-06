@@ -15,6 +15,7 @@ parameters:
         - packages/voice-message/src
         - packages/testkit/src/Contracts
         - packages/testkit/src/Internal/Contracts
+        - bench/src
 
     excludePaths:
         - tests/Arch/fixtures/api

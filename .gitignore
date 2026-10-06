@@ -1,5 +1,7 @@
 # --- PHP / Laravel package ---
 /var/
+/bench/results/
+/bench/k6/out/
 /vendor/
 composer.lock
 .phpunit.result.cache

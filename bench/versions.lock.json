@@ -1,0 +1,28 @@
+{
+    "schema": "urn:chatom:bench:versions:1",
+    "resolved_on": "2026-10-06",
+    "note": "Every image of bench/compose.yaml and bench/docker/app/Dockerfile is pinned tag@digest (multi-arch index digest). Bump by pulling the new tag, copying the digest here and into the file that uses it; tests/Unit/Bench/VersionsLockTest.php fails when they drift apart.",
+    "images": {
+        "postgres": {
+            "ref": "postgres:17",
+            "digest": "sha256:c6222b54873a2fb19591cb06b93ef2825c03cdb680396e3600f24921f340f630"
+        },
+        "valkey": {
+            "ref": "valkey/valkey:8.1.10",
+            "digest": "sha256:640c5e62cea04b6d6f2084232651d0cc70362d31f4f805e7be94dbed6855e8f2"
+        },
+        "seaweedfs": {
+            "ref": "chrislusf/seaweedfs:4.48",
+            "digest": "sha256:4e61d15fd35994cb1e43e1e553dff106794841fd9a99ade2fc8c8bfce4d7872d"
+        },
+        "php": {
+            "ref": "serversideup/php:8.4-fpm-nginx-bookworm",
+            "digest": "sha256:d866bdce5202d11540d6a410e266835d51146e64b6a7a13fa36a63ee47a24705"
+        },
+        "k6": {
+            "ref": "grafana/k6:2.3.0",
+            "digest": "sha256:9c2dee7f8ed74d317e4027c06a10f169b625638189de8d4555d0b3486a5aeb34"
+        }
+    },
+    "seaweedfs_tag": "4.48"
+}

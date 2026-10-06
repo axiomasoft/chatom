@@ -1,0 +1,17 @@
+.git
+.github
+**/vendor
+**/node_modules
+apps
+art
+audits
+docs
+examples
+plans
+planning
+storage
+tools
+var
+bench/results
+bench/k6/out
+**/*.log

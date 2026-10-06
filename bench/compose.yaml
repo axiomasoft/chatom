@@ -1,0 +1,108 @@
+# Disposable performance stand. Limits are part of the measurement contract (D26 §2, §8).
+# Every image is pinned tag@digest; the digests live in bench/versions.lock.json.
+name: chatom-bench
+
+x-app-env: &app_env
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_KEY: base64:YmVuY2hiZW5jaGJlbmNoYmVuY2hiZW5jaGJlbmNoMDA=
+  DB_CONNECTION: pgsql
+  DB_HOST: pg
+  DB_PORT: "5432"
+  DB_DATABASE: chatom_bench
+  DB_USERNAME: bench
+  DB_PASSWORD: bench
+  REDIS_CLIENT: phpredis
+  REDIS_HOST: valkey
+  QUEUE_CONNECTION: redis
+  CACHE_STORE: redis
+  BROADCAST_CONNECTION: "null"
+  CHATOM_BENCH: "1"
+  AWS_ACCESS_KEY_ID: bench
+  AWS_SECRET_ACCESS_KEY: bench-secret
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_BUCKET: chatom-bench
+  AWS_ENDPOINT: http://s3:8333
+  AWS_USE_PATH_STYLE_ENDPOINT: "true"
+  BENCH_SINK_URL: http://sink:8080
+  BENCH_PROFILE: ${BENCH_PROFILE:-0}
+
+x-app-image: &app_image chatom-bench-app:local
+
+services:
+  pg:
+    image: postgres:17@sha256:c6222b54873a2fb19591cb06b93ef2825c03cdb680396e3600f24921f340f630
+    environment: { POSTGRES_DB: chatom_bench, POSTGRES_USER: bench, POSTGRES_PASSWORD: bench }
+    command: [postgres,
+      -c, shared_preload_libraries=pg_stat_statements, -c, pg_stat_statements.max=10000,
+      -c, track_io_timing=on, -c, track_wal_io_timing=on,
+      -c, max_connections=300, -c, shared_buffers=2GB, -c, effective_cache_size=6GB,
+      -c, work_mem=16MB, -c, maintenance_work_mem=1GB, -c, max_wal_size=8GB]
+    cpus: 4
+    mem_limit: 8g
+    shm_size: 1g
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U bench -d chatom_bench"], interval: 2s, retries: 60 }
+
+  valkey:
+    image: valkey/valkey:8.1.10@sha256:640c5e62cea04b6d6f2084232651d0cc70362d31f4f805e7be94dbed6855e8f2
+    command: [valkey-server, --maxmemory-policy, noeviction, --save, "", --appendonly, "no"]
+    cpus: 1
+    mem_limit: 1g
+    healthcheck: { test: ["CMD", "valkey-cli", "ping"], interval: 2s, retries: 30 }
+
+  s3:
+    image: chrislusf/seaweedfs:4.48@sha256:4e61d15fd35994cb1e43e1e553dff106794841fd9a99ade2fc8c8bfce4d7872d
+    command: [server, -s3, -dir=/data]
+    environment: { AWS_ACCESS_KEY_ID: bench, AWS_SECRET_ACCESS_KEY: bench-secret }
+    cpus: 1
+    mem_limit: 1g
+
+  app:
+    image: *app_image
+    build: { context: .., dockerfile: bench/docker/app/Dockerfile }
+    environment: *app_env
+    depends_on: { pg: { condition: service_healthy }, valkey: { condition: service_healthy } }
+    cpus: 4
+    mem_limit: 4g
+    ports: ["127.0.0.1:8088:8080"]
+    volumes: ["../bench/results:/repo/bench/results"]
+    healthcheck: { test: ["CMD", "curl", "-fsS", "http://localhost:8080/up"], interval: 2s, retries: 60 }
+
+  worker:
+    image: *app_image
+    pull_policy: never
+    environment: *app_env
+    command: ["php", "/var/www/html/artisan", "queue:work", "--sleep=0.1", "--tries=1"]
+    deploy: { replicas: 4 }
+    healthcheck: { disable: true }   # the base image probes nginx, which workers do not run
+    cpus: 1
+    mem_limit: 512m
+    depends_on: { app: { condition: service_healthy } }
+
+  relay:
+    image: *app_image
+    pull_policy: never
+    environment: *app_env
+    command: ["sh", "-c", "while true; do php /var/www/html/artisan chatom:relay --limit=500; sleep 0.2; done"]
+    healthcheck: { disable: true }
+    cpus: 1
+    mem_limit: 512m
+    depends_on: { app: { condition: service_healthy } }
+
+  sink:
+    image: *app_image
+    pull_policy: never
+    environment: { PHP_CLI_SERVER_WORKERS: "16" }
+    command: ["php", "-S", "0.0.0.0:8080", "/repo/bench/docker/sink/server.php"]
+    healthcheck: { test: ["CMD", "curl", "-fsS", "http://localhost:8080/"], interval: 2s, retries: 30 }
+    cpus: 1
+    mem_limit: 256m
+    depends_on: { app: { condition: service_healthy } }
+
+  k6:
+    image: grafana/k6:2.3.0@sha256:9c2dee7f8ed74d317e4027c06a10f169b625638189de8d4555d0b3486a5aeb34
+    profiles: ["tools"]
+    volumes: ["../bench/k6:/k6", "../bench/results:/results"]
+    environment: { BENCH_BASE_URL: http://app:8080/api/v1/chatom }
+    cpus: 4
+    mem_limit: 2g
