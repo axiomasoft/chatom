@@ -40,7 +40,30 @@ make -C bench down               # stop and drop volumes
 `[space][table]` and a digest of the first 1000 ids of every table. Two runs with the same seed produce the same
 `manifest_sha256`; the only non-deterministic column is the encrypted webhook secret (random IV), which the digest ignores.
 
-Targets `run`, `direct`, `baseline` and `explain` call commands that arrive with P11.2.
+## Profiles
+
+`profiles.json` is the single list of profiles and of their order. **Direct** profiles (`D-*`, `src/Direct/Profiles`) fork workers
+inside the app container and call the public contracts of the packages; **HTTP** profiles (`H-*`, `k6/profiles`) drive the
+php-fpm app with k6 (open model `constant-arrival-rate`, or closed `constant-vus` for the hot-channel ladder).
+
+```bash
+make -C bench direct PROFILE=D-HOT-SEND TIER=ref REPS=3     # waits for a quiet stand first; D-RELAY stops the relay service
+make -C bench run PROFILE=H-SEND-MANY TIER=ref REPS=3       # RATE_SCALE=0.1 scales the arrival rates, WARMUP=/DURATION= shorten the windows
+make -C bench baseline TIER=ci                              # every profile, summaries in bench/results/baseline-ci (rates x BASELINE_RATE_SCALE)
+make -C bench explain TIER=ci                               # natural-choice plans of the owner queries
+php bench/bin/direct.php seed mini && php bench/bin/direct.php direct D-SEND-MANY --tier=mini   # Docker-free, Testbench, DB_* must be disposable
+```
+
+A profile runs 3 repetitions (up to 5 while the p95 of its primary operation varies more than 10%; then the result carries
+`"stable": false` and is never quoted as a number). Warm-up/measure windows: `ref` 30 s + 120 s, `ci` 5 s + 20 s.
+Per repetition the collector stores the PostgreSQL deltas (`pg_stat_statements` top 20, WAL, buffer hit ratio, deadlocks,
+rollbacks), a 250 ms `pg_locks` waiting sample and, for D-RELAY and D-WEBHOOK-FANOUT, the queue lag. The HTTP database deltas
+bracket the whole k6 run (warm-up included). Percentiles come from raw samples only (`Results\Percentiles`; k6's summary is
+never parsed). `bin/verify-results.php <dir>` checks a baseline directory, `bin/compare.php --gate=repro` the reproducibility.
+
+Why the HTTP rates are scaled in baselines: the app container (4 CPUs, 32 fpm children) saturates far below the design rates
+(about 50 sends per second), so a run at the design rate measures a queue, not the service. The scale is recorded in
+`profile.params.rate_scale`.
 
 ## Datasets
 

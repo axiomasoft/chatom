@@ -21,6 +21,8 @@ use LogicException;
  * with the invariants `chatom:doctor` checks: positions 1..N without gaps, `next_message_position` = N,
  * `last_message_*` = the last message, `member_count` = active roster, `reaction_summary` = grouped reactions.
  * The only nondeterministic column is the webhook signing-secret ciphertext (random IV); it is not part of the manifest.
+ * Webhook endpoints are seeded inactive: with them armed every send fans out into one delivery per endpoint, which
+ * would drown every other profile. Only D-WEBHOOK-FANOUT arms them (and disarms them again).
  */
 final class Generator
 {
@@ -189,7 +191,7 @@ final class Generator
                     'events' => json_encode(['message.created'], JSON_THROW_ON_ERROR),
                     'signing_secret' => $this->encrypter->encryptString('bench-secret-'.$n),
                     'secret_version' => 1,
-                    'is_active' => true,
+                    'is_active' => false,
                     'revision' => 1,
                     'space' => Names::SPACE_A,
                     'delivery_scope' => 'storage',

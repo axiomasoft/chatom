@@ -32,6 +32,7 @@ final class BulkWriter
      */
     private function copy(Connection $db, string $table, array $columns, iterable $rows): int
     {
+        $db->reconnectIfMissingConnection();
         $pdo = $db->getPdo();
         $fields = implode(',', $columns);
         // The NULL marker goes through an E'' literal (two backslashes become the single-backslash `\N` of copyField).

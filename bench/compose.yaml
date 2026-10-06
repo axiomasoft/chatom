@@ -24,6 +24,7 @@ x-app-env: &app_env
   AWS_BUCKET: chatom-bench
   AWS_ENDPOINT: http://s3:8333
   AWS_USE_PATH_STYLE_ENDPOINT: "true"
+  CHATOM_ATTACHMENTS_DISK: s3
   BENCH_SINK_URL: http://sink:8080
   BENCH_PROFILE: ${BENCH_PROFILE:-0}
 

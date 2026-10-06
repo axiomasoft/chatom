@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Bench\Http;
 
+use Chatom\Bench\Console\BaselineCommand;
+use Chatom\Bench\Console\DirectCommand;
+use Chatom\Bench\Console\ExplainCommand;
 use Chatom\Bench\Console\SeedCommand;
+use Chatom\Bench\Console\SnapshotCommand;
+use Chatom\Bench\Console\SummarizeCommand;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -30,11 +35,13 @@ final class BenchServiceProvider extends ServiceProvider
 
         $spaces = config('chatom.spaces', []);
         $this->app['config']->set([
-            'chatom.spaces' => [...is_array($spaces) ? $spaces : [], BenchSpaceBProvider::class],
+            // The Docker-free direct mode keeps one space: the second one would need migration files on disk.
+            'chatom.spaces' => self::$direct ? (is_array($spaces) ? $spaces : []) : [...is_array($spaces) ? $spaces : [], BenchSpaceBProvider::class],
             'chatom.actors.providers' => [BenchActorProvider::class],
             'chatom.drivers.broadcast' => 'null',
             'chatom.drivers.storage' => self::$direct ? 'null' : 'flysystem',
-            'chatom.drivers.presence' => self::$direct ? 'array' : 'redis',
+            // `cache` rides the Valkey cache store: the `redis` presence driver fails under phpredis (Redis::set() argument count).
+            'chatom.drivers.presence' => self::$direct ? 'array' : 'cache',
             'chatom.drivers.search' => 'null',
         ]);
     }
@@ -42,7 +49,7 @@ final class BenchServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([SeedCommand::class]);
+            $this->commands([SeedCommand::class, DirectCommand::class, SnapshotCommand::class, SummarizeCommand::class, BaselineCommand::class, ExplainCommand::class]);
         }
     }
 }

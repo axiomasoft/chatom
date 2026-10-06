@@ -149,6 +149,12 @@ final class Layout
         return $channels;
     }
 
+    /** A user seated in the given first-space channel: user `c div k` holds seat `c mod k` of its `k` consecutive channels. */
+    public function memberOf(int $channel): int
+    {
+        return intdiv($channel, $this->tier->membershipsPerUser);
+    }
+
     /**
      * Active roster size of every first-space channel, index → seats.
      *

@@ -21,6 +21,6 @@ php -r '$f="composer.json";$j=json_decode(file_get_contents($f),true);$j["autolo
 COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer require -W --no-interaction \
   axiomasoft/chatom:1.0.0-rc.1 axiomasoft/chatom-attachments:1.0.0-rc.1 axiomasoft/chatom-poll:1.0.0-rc.1 \
   axiomasoft/chatom-presence:1.0.0-rc.1 axiomasoft/chatom-webhooks:1.0.0-rc.1 axiomasoft/chatom-broadcasting:1.0.0-rc.1 \
-  league/flysystem-aws-s3-v3
+  league/flysystem-aws-s3-v3 opis/json-schema:2.3.0
 php -r '$f="bootstrap/providers.php";$s=file_get_contents($f);$s=str_replace("];","    Chatom\\Bench\\Http\\BenchServiceProvider::class,\n];",$s);file_put_contents($f,$s);'
 composer dump-autoload -o

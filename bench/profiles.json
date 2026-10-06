@@ -1,0 +1,141 @@
+{
+    "schema": "urn:chatom:bench:profiles:1",
+    "note": "Single source of the profile catalog and of its order (D26 \u00a75). `stops` lists stand services that must be stopped while a profile runs.",
+    "profiles": [
+        {
+            "id": "D-SEND-MANY",
+            "driver": "direct",
+            "class": "Chatom\\Bench\\Direct\\Profiles\\SendMany",
+            "primary_op": "send"
+        },
+        {
+            "id": "D-HOT-SEND",
+            "driver": "direct",
+            "class": "Chatom\\Bench\\Direct\\Profiles\\HotSend",
+            "primary_op": "send:w32"
+        },
+        {
+            "id": "D-HISTORY",
+            "driver": "direct",
+            "class": "Chatom\\Bench\\Direct\\Profiles\\History",
+            "primary_op": "history_deep"
+        },
+        {
+            "id": "D-UNREAD",
+            "driver": "direct",
+            "class": "Chatom\\Bench\\Direct\\Profiles\\Unread",
+            "primary_op": "total_unread:RALL"
+        },
+        {
+            "id": "D-REACTION-STORM",
+            "driver": "direct",
+            "class": "Chatom\\Bench\\Direct\\Profiles\\ReactionStorm",
+            "primary_op": "reaction_remove"
+        },
+        {
+            "id": "D-POLL-VOTE",
+            "driver": "direct",
+            "class": "Chatom\\Bench\\Direct\\Profiles\\PollVote",
+            "primary_op": "vote"
+        },
+        {
+            "id": "D-JOIN-STORM",
+            "driver": "direct",
+            "class": "Chatom\\Bench\\Direct\\Profiles\\JoinStorm",
+            "primary_op": "member_add"
+        },
+        {
+            "id": "D-RELAY",
+            "driver": "direct",
+            "class": "Chatom\\Bench\\Direct\\Profiles\\Relay",
+            "primary_op": "relay_claim:p2",
+            "stops": [
+                "relay"
+            ]
+        },
+        {
+            "id": "D-WEBHOOK-FANOUT",
+            "driver": "direct",
+            "class": "Chatom\\Bench\\Direct\\Profiles\\WebhookFanout",
+            "primary_op": "send:fast"
+        },
+        {
+            "id": "D-BOOT",
+            "driver": "direct",
+            "class": "Chatom\\Bench\\Direct\\Profiles\\Boot",
+            "primary_op": "load:cached"
+        },
+        {
+            "id": "D-SWEEP",
+            "driver": "direct",
+            "class": "Chatom\\Bench\\Direct\\Profiles\\Sweep",
+            "primary_op": "sweep"
+        },
+        {
+            "id": "H-SEND-MANY",
+            "driver": "http",
+            "script": "profiles/H-SEND-MANY.js",
+            "primary_op": "send"
+        },
+        {
+            "id": "H-HOT-SEND",
+            "driver": "http",
+            "script": "profiles/H-HOT-SEND.js",
+            "primary_op": "send:v500"
+        },
+        {
+            "id": "H-HISTORY",
+            "driver": "http",
+            "script": "profiles/H-HISTORY.js",
+            "primary_op": "history_deep"
+        },
+        {
+            "id": "H-CHANNEL-LIST",
+            "driver": "http",
+            "script": "profiles/H-CHANNEL-LIST.js",
+            "primary_op": "channel_list"
+        },
+        {
+            "id": "H-REACTION-STORM",
+            "driver": "http",
+            "script": "profiles/H-REACTION-STORM.js",
+            "primary_op": "reaction_remove"
+        },
+        {
+            "id": "H-POLL-VOTE",
+            "driver": "http",
+            "script": "profiles/H-POLL-VOTE.js",
+            "primary_op": "vote"
+        },
+        {
+            "id": "H-PRESENCE-HEARTBEAT",
+            "driver": "http",
+            "script": "profiles/H-PRESENCE-HEARTBEAT.js",
+            "primary_op": "heartbeat"
+        },
+        {
+            "id": "H-MIXED",
+            "driver": "http",
+            "script": "profiles/H-MIXED.js",
+            "primary_op": "history"
+        },
+        {
+            "id": "H-NOISY-NEIGHBOUR",
+            "driver": "http",
+            "script": "profiles/H-NOISY-NEIGHBOUR.js",
+            "primary_op": "history_a"
+        },
+        {
+            "id": "H-LARGE-DOC",
+            "driver": "http",
+            "script": "profiles/H-LARGE-DOC.js",
+            "primary_op": "send_large"
+        },
+        {
+            "id": "H-ATTACHMENT-UPLOAD",
+            "driver": "http",
+            "script": "profiles/H-ATTACHMENT-UPLOAD.js",
+            "primary_op": "upload"
+        }
+    ]
+}
