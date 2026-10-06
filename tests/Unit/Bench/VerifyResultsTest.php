@@ -3,9 +3,10 @@
 declare(strict_types=1);
 
 use Chatom\Bench\Direct\ProfileCatalog;
+use Chatom\Bench\Results\HostProfile;
 use Chatom\Tests\Support\Bench\ResultFixture;
 
-function verifyDir(array $mutate = [], bool $manifest = true): string
+function verifyDir(array $mutate = [], bool $manifest = true, ?string $hostProfile = null): string
 {
     $directory = sys_get_temp_dir().'/bench-verify-'.uniqid();
     mkdir($directory, 0777, true);
@@ -22,17 +23,28 @@ function verifyDir(array $mutate = [], bool $manifest = true): string
     }
 
     if ($manifest) {
-        file_put_contents("{$directory}/manifest.json", json_encode(['commit' => ResultFixture::make()['commit'], 'tier' => 'ci']));
+        $manifestData = ['commit' => ResultFixture::make()['commit'], 'tier' => 'ci'];
+
+        if ($hostProfile !== null) {
+            $manifestData['host_profile'] = $hostProfile;
+            $manifestData['profiles'] = array_fill_keys(
+                array_column(ProfileCatalog::load()->all(), 'id'),
+                ['mode' => 'gate'],
+            );
+        }
+
+        file_put_contents("{$directory}/manifest.json", json_encode($manifestData));
     }
 
     return $directory;
 }
 
 /** @return array{0: int, 1: string} */
-function runVerify(string $directory): array
+function runVerify(string $directory, ?string $hostConfig = null): array
 {
     $output = [];
-    exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg(dirname(__DIR__, 3).'/bench/bin/verify-results.php').' '.escapeshellarg($directory).' 2>&1', $output, $exit);
+    $environment = $hostConfig === null ? '' : 'BENCH_HOST_CONFIG='.escapeshellarg($hostConfig).' ';
+    exec($environment.escapeshellarg(PHP_BINARY).' '.escapeshellarg(dirname(__DIR__, 3).'/bench/bin/verify-results.php').' '.escapeshellarg($directory).' 2>&1', $output, $exit);
 
     return [$exit, implode("\n", $output)];
 }
@@ -90,4 +102,32 @@ it('requires the manifest', function (): void {
     [$exit, $output] = runVerify(verifyDir(manifest: false));
 
     expect($exit)->toBe(1)->and($output)->toContain('manifest.json is missing');
+});
+
+it('accepts an error-heavy profile only when this host classifies it as a ceiling', function (): void {
+    $directory = verifyDir([
+        'H-HISTORY' => function (array $result): array {
+            $result['reps'][0]['errors'] = 5000;
+
+            return $result;
+        },
+    ], hostProfile: 'test-xeon');
+    $manifest = json_decode((string) file_get_contents("{$directory}/manifest.json"), true, 512, JSON_THROW_ON_ERROR);
+    $manifest['profiles']['H-HISTORY'] = ['mode' => 'ceiling'];
+    file_put_contents("{$directory}/manifest.json", json_encode($manifest));
+
+    $config = $directory.'/host.local.json';
+    file_put_contents($config, json_encode([
+        'schema' => HostProfile::SCHEMA,
+        'id' => 'test-xeon',
+        'label' => 'Test Xeon',
+        'host' => ResultFixture::make()['environment']['host'],
+        'profiles' => [
+            'H-HISTORY' => ['mode' => 'ceiling', 'reason' => 'Local saturation ceiling.'],
+        ],
+    ]));
+
+    [$exit, $output] = runVerify($directory, $config);
+
+    expect($exit)->toBe(0, $output)->and($output)->toContain('OK:');
 });

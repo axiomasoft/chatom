@@ -10,6 +10,7 @@ declare(strict_types=1);
 require __DIR__.'/../../vendor/autoload.php';
 
 use Chatom\Bench\Direct\ProfileCatalog;
+use Chatom\Bench\Results\HostProfile;
 use Chatom\Bench\Results\ResultFile;
 
 $directory = rtrim($argv[1] ?? '', '/');
@@ -20,11 +21,16 @@ if ($directory === '' || ! is_dir($directory)) {
 }
 
 $problems = [];
+$hostProfile = HostProfile::fromEnvironment();
 $manifestPath = $directory.'/manifest.json';
 $manifest = is_file($manifestPath) ? json_decode((string) file_get_contents($manifestPath), true) : null;
 
 if (! is_array($manifest) || ! isset($manifest['commit'])) {
     $problems[] = 'manifest.json is missing or has no commit';
+}
+
+if ($hostProfile instanceof HostProfile && ($manifest['host_profile'] ?? null) !== $hostProfile->id()) {
+    $problems[] = "manifest host_profile differs from local profile [{$hostProfile->id()}]";
 }
 
 foreach (ProfileCatalog::load()->all() as $entry) {
@@ -37,6 +43,18 @@ foreach (ProfileCatalog::load()->all() as $entry) {
     }
 
     $result = ResultFile::read($file);
+
+    if ($hostProfile instanceof HostProfile) {
+        foreach ($hostProfile->resultViolations($result) as $violation) {
+            $problems[] = $entry['id'].': '.$violation;
+        }
+
+        $manifestMode = is_array($manifest) ? ($manifest['profiles'][$entry['id']]['mode'] ?? null) : null;
+
+        if ($manifestMode !== $hostProfile->mode($entry['id'])) {
+            $problems[] = $entry['id'].': manifest mode differs from local host profile';
+        }
+    }
 
     foreach (ResultFile::violations($result) as $violation) {
         $problems[] = $entry['id'].': schema '.$violation;
@@ -63,7 +81,9 @@ foreach (ProfileCatalog::load()->all() as $entry) {
     foreach ($result['reps'] ?? [] as $index => $rep) {
         $calls = ($rep['ops'] ?? 0) + ($rep['errors'] ?? 0);
 
-        if ($calls > 0 && ($rep['errors'] ?? 0) / $calls > 0.01) {
+        $ceiling = $hostProfile?->mode($entry['id']) === 'ceiling';
+
+        if (! $ceiling && $calls > 0 && ($rep['errors'] ?? 0) / $calls > 0.01) {
             $problems[] = $entry['id'].': repetition '.($index + 1).' has more than 1% errors';
         }
     }

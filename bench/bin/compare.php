@@ -8,10 +8,11 @@ declare(strict_types=1);
  */
 require __DIR__.'/../../vendor/autoload.php';
 
+use Chatom\Bench\Results\HostProfile;
 use Chatom\Bench\Results\Percentiles;
 use Chatom\Bench\Results\ResultFile;
 
-$options = getopt('', ['gate:', 'base:', 'head:']);
+$options = getopt('', ['gate:', 'base:', 'head:', 'host-config:']);
 $gate = $options['gate'] ?? '';
 
 if ($gate !== 'repro') {
@@ -19,9 +20,19 @@ if ($gate !== 'repro') {
     exit(2);
 }
 
+$hostProfile = isset($options['host-config'])
+    ? HostProfile::read((string) $options['host-config'])
+    : null;
+
 /** @return array{op: string, p95: float} */
-$primary = static function (string $path): array {
+$primary = static function (string $path) use ($hostProfile): array {
     $result = ResultFile::read($path);
+
+    if ($hostProfile instanceof HostProfile && ($violations = $hostProfile->resultViolations($result)) !== []) {
+        fwrite(STDERR, "{$path}: ".implode('; ', $violations)."\n");
+        exit(2);
+    }
+
     $op = (string) $result['profile']['params']['primary_op'];
     $p95 = array_map(static fn (array $rep): float => (float) $rep['latency_ms'][$op]['p95'], array_values(array_filter($result['reps'], static fn (array $rep): bool => isset($rep['latency_ms'][$op]))));
 

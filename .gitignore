@@ -2,6 +2,8 @@
 /var/
 /bench/results/
 /bench/k6/out/
+/bench/host*.local.json
+/bench/baselines/local/
 /vendor/
 composer.lock
 .phpunit.result.cache

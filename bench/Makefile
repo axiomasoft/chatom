@@ -6,6 +6,9 @@ OUT ?= runs
 # Arrival rates of the HTTP profiles are multiplied by RATE_SCALE (1 = the design rates of D26 §5).
 RATE_SCALE ?= 1
 BASELINE_RATE_SCALE ?= 0.1
+HOST_CONFIG ?= $(CURDIR)/host.local.json
+HOST_ID ?= $(shell hostname -s | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9._-')
+HOST_LABEL ?= $(HOST_ID)
 RUN := $(shell date +%s)
 # Optional shorter windows (seconds), for smoke runs; the defaults of the tier apply when unset.
 WINDOW := $(if $(WARMUP),-e WARMUP=$(WARMUP)) $(if $(DURATION),-e DURATION=$(DURATION))
@@ -18,9 +21,13 @@ EXEC := $(COMPOSE) exec -T -e BENCH_COMMIT=$(BENCH_COMMIT) -e BENCH_DIRTY=$(BENC
 # Services a profile must stop while it runs (bench/profiles.json `stops`), e.g. the relay loop for D-RELAY.
 STOPS = $(shell python3 -c "import json;print(' '.join(next((p.get('stops', []) for p in json.load(open('$(CURDIR)/profiles.json'))['profiles'] if p['id'] == '$(PROFILE)'), [])))")
 
-.PHONY: help up down ps seed doctor quiesce run direct baseline explain
+.PHONY: help up down ps seed doctor quiesce run direct baseline explain host-init host-check baseline-local verify-local repro-local
 help: ## list targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/ —/'
+host-init: ## create the ignored host.local.json for this machine
+	php $(CURDIR)/bin/host-profile.php init $(HOST_CONFIG) $(HOST_ID) "$(HOST_LABEL)"
+host-check: ## validate host.local.json against this machine
+	php $(CURDIR)/bin/host-profile.php check $(HOST_CONFIG)
 up: ## start the stand
 	mkdir -p $(CURDIR)/results $(CURDIR)/k6/out && chmod 0777 $(CURDIR)/results $(CURDIR)/k6/out
 	$(COMPOSE) up -d --build --wait
@@ -64,5 +71,23 @@ baseline: ## every profile of D26 §5 for the tier, summaries in bench/results/b
 	  if [ "$$driver" = direct ]; then target=direct; else target=run; fi; \
 	  $(MAKE) $$target PROFILE=$$id OUT=baseline-$(TIER) RATE_SCALE=$(BASELINE_RATE_SCALE); \
 	done
+baseline-local: ## run and assemble this machine's ignored baseline
+	php $(CURDIR)/bin/host-profile.php check $(HOST_CONFIG)
+	$(MAKE) baseline TIER=$(TIER) REPS=$(REPS) BASELINE_RATE_SCALE=$(BASELINE_RATE_SCALE)
+	@baseline_dir="$$(php $(CURDIR)/bin/host-profile.php baseline-dir $(HOST_CONFIG) $(TIER))"; \
+	  mkdir -p "$$baseline_dir"; \
+	  cp $(CURDIR)/results/baseline-$(TIER)/*.json "$$baseline_dir/"; \
+	  BENCH_HOST_CONFIG=$(HOST_CONFIG) php $(CURDIR)/bin/baseline-manifest.php "$$baseline_dir"; \
+	  BENCH_HOST_CONFIG=$(HOST_CONFIG) php $(CURDIR)/bin/verify-results.php "$$baseline_dir"
+verify-local: ## verify this machine's ignored baseline
+	@baseline_dir="$$(php $(CURDIR)/bin/host-profile.php baseline-dir $(HOST_CONFIG) $(TIER))"; \
+	  BENCH_HOST_CONFIG=$(HOST_CONFIG) php $(CURDIR)/bin/verify-results.php "$$baseline_dir"
+repro-local: ## re-run the two repro gates against this machine's baseline
+	php $(CURDIR)/bin/host-profile.php check $(HOST_CONFIG)
+	$(MAKE) run PROFILE=H-SEND-MANY TIER=ref REPS=3 RATE_SCALE=$(BASELINE_RATE_SCALE) OUT=repro-local
+	$(MAKE) direct PROFILE=D-HOT-SEND TIER=ref REPS=3 OUT=repro-local
+	@set -e; baseline_dir="$$(php $(CURDIR)/bin/host-profile.php baseline-dir $(HOST_CONFIG) ref)"; \
+	  php $(CURDIR)/bin/compare.php --gate=repro --host-config=$(HOST_CONFIG) --base="$$baseline_dir/H-SEND-MANY.json" --head=$(CURDIR)/results/repro-local/H-SEND-MANY.json; \
+	  php $(CURDIR)/bin/compare.php --gate=repro --host-config=$(HOST_CONFIG) --base="$$baseline_dir/D-HOT-SEND.json" --head=$(CURDIR)/results/repro-local/D-HOT-SEND.json
 explain: ## natural-choice EXPLAIN of the owner queries
 	$(COMPOSE) exec -T app php artisan bench:explain --tier=$(TIER)

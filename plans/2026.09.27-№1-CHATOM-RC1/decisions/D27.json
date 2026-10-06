@@ -1,0 +1,28 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D27",
+  "title": "Per-host benchmark baselines replace the universal reference host",
+  "date": "2026-10-06",
+  "status": "accepted",
+  "question": "Per-host benchmark baselines replace the universal reference host",
+  "context": "Owner clarification on 2026-10-06: deployment hardware is heterogeneous and there is no globally authoritative reference host. Each machine must measure and regress against its own configuration; machine configuration is local and absent from Git.",
+  "decision": "Per-host benchmark baselines and machine-local host profiles; ceiling classifications are local findings.",
+  "rationale": "The owner explicitly clarified that every machine is its own reference and that machine configurations must remain outside Git.",
+  "consequences": [
+    "Machine config and local baselines are git-ignored.",
+    "Repro tooling rejects cross-host comparisons.",
+    "H-HOT-SEND and H-HISTORY on the Xeon host are accepted as ceiling findings.",
+    "P11.2 can close from the completed catalog, host-local repro evidence and documented deviations; no universal ref baseline is required."
+  ],
+  "applies_to": [
+    "P11",
+    "P11.2",
+    "P11.4",
+    "P11.5"
+  ],
+  "actor": {
+    "provider": "openai",
+    "model": "gpt-6.1-sol"
+  },
+  "answered_by": "owner"
+}

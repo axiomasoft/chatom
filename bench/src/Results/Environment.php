@@ -73,7 +73,7 @@ final class Environment
     }
 
     /** @return array{cpu_model: string, cpus: int, mem_gib: float|int} */
-    private static function host(): array
+    public static function host(): array
     {
         $cpuinfo = is_readable('/proc/cpuinfo') ? (string) file_get_contents('/proc/cpuinfo') : '';
         $model = preg_match('/^model name\s*:\s*(.+)$/m', $cpuinfo, $match) === 1 ? trim($match[1]) : 'unknown';

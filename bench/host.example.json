@@ -1,0 +1,11 @@
+{
+    "schema": "urn:chatom:bench:host-profile:1",
+    "id": "my-machine",
+    "label": "My benchmark machine",
+    "host": {
+        "cpu_model": "replace with the exact value reported by bench results",
+        "cpus": 1,
+        "mem_gib": 1
+    },
+    "profiles": {}
+}

@@ -7,7 +7,7 @@ package; bench code lives in `bench/src` (`Chatom\Bench\`, root `autoload-dev`) 
 ## Requirements
 
 Docker Engine with `docker compose` v2 and about 12 CPUs / 20 GiB of free capacity (the limits in `compose.yaml` are part
-of the measurement contract; the reference host is recorded in every result). Images are pinned `tag@digest`;
+of the measurement contract; the host is recorded in every result). Images are pinned `tag@digest`;
 `versions.lock.json` is the single list of digests and `tests/Unit/Bench/VersionsLockTest.php` keeps compose, Dockerfile and
 lock in step.
 
@@ -30,6 +30,8 @@ service provider (`CHATOM_BENCH=1`) adds the second space `bench_b` and the head
 
 ```bash
 make -C bench up                 # build and start (waits until healthy)
+make -C bench host-init          # create ignored host.local.json once per machine
+make -C bench host-check         # exact CPU/count/memory identity must still match
 make -C bench seed TIER=ci       # migrate:fresh + schema of bench_b + deterministic dataset
 make -C bench doctor             # chatom:doctor for both spaces; every report must say "ok": true
 make -C bench down               # stop and drop volumes
@@ -53,6 +55,20 @@ make -C bench baseline TIER=ci                              # every profile, sum
 make -C bench explain TIER=ci                               # natural-choice plans of the owner queries
 php bench/bin/direct.php seed mini && php bench/bin/direct.php direct D-SEND-MANY --tier=mini   # Docker-free, Testbench, DB_* must be disposable
 ```
+
+`host.local.json` is the identity and validation policy of one physical or hosted machine. It and
+`baselines/local/<host-id>/` are ignored by Git. Copy `host.example.json`, or let `host-init` record the current CPU model,
+CPU count and memory. A baseline or repro comparison is meaningful only within this profile:
+
+```bash
+make -C bench baseline-local TIER=ref     # run, assemble and verify the local catalog
+make -C bench verify-local TIER=ref       # verify it later on the same machine
+make -C bench repro-local                 # H-SEND-MANY + D-HOT-SEND, ±15% against this host
+```
+
+Profiles use `"mode": "gate"` by default. A host may record an observed saturation case as a ceiling without changing
+its load, for example `"H-HOT-SEND": {"mode": "ceiling", "reason": "closed ladder reaches the local queue ceiling"}`.
+Only a configured ceiling may exceed the normal 1% error rule; the errors remain in the result as the finding.
 
 A profile runs 3 repetitions (up to 5 while the p95 of its primary operation varies more than 10%; then the result carries
 `"stable": false` and is never quoted as a number). Warm-up/measure windows: `ref` 30 s + 120 s, `ci` 5 s + 20 s.
@@ -82,5 +98,5 @@ the same database and seats 64 users in every channel.
 `schema/result.v1.json` (JSON Schema 2020-12, `urn:chatom:bench:result:1`) describes one run: profile, dataset manifest
 digest, environment (versions, host, service limits), timing, per-repetition latencies (nearest-rank percentiles,
 `Results\Percentiles`), summary with the p95 coefficient of variation, PostgreSQL deltas and optional queue lag.
-`Results\ResultFile` validates before it writes. Raw samples stay out of git; only summaries are committed under
-`bench/baselines/<tier>/`.
+`Results\ResultFile` validates before it writes. Raw samples and machine-local baselines stay out of Git. The committed
+`bench/baselines/<tier>/` tree is historical/CI-owned evidence and is never treated as a universal hardware baseline.

@@ -2,17 +2,29 @@
   "$schema": "urn:swissknifeman:task:plan:unit:v1",
   "id": "U3",
   "item": "P11.2",
-  "title": "Baseline ci/ref + reproducibility",
-  "goal": "Сводки всех профилей каталога в `bench/baselines/{ci,ref}`, repro-гейт зелёный, baseline-summary.md записан.",
+  "title": "Per-host baseline evidence + reproducibility guard",
+  "goal": "Committed ci evidence verified; ignored host-local config/baseline contract enforced; local probes and host-labelled summary recorded.",
   "files": [
-    "bench/baselines/**",
-    "bench/bin/compare.php"
+    ".gitignore",
+    "bench/host.example.json",
+    "bench/Makefile",
+    "bench/README.md",
+    "bench/src/Results/Environment.php",
+    "bench/src/Results/HostProfile.php",
+    "bench/bin/host-profile.php",
+    "bench/bin/baseline-manifest.php",
+    "bench/bin/verify-results.php",
+    "bench/bin/compare.php",
+    "tests/Unit/Bench/**",
+    "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11.2/baseline-summary.md"
   ],
   "depends_on": [
     "U1",
     "U2"
   ],
   "checks": [
+    "V1",
+    "V2",
     "V3",
     "V4",
     "V5"
@@ -21,8 +33,30 @@
     "class": "implementation",
     "effort": "high"
   },
-  "mode": "self",
-  "status": "todo",
-  "outcome": null,
-  "updated_at": "2026-10-06T06:12:54Z"
+  "mode": "either",
+  "status": "accepted",
+  "outcome": {
+    "agent": {
+      "provider": "openai",
+      "model": "gpt-6.1-sol"
+    },
+    "at": "2026-10-06T21:05:47Z",
+    "notes": "V1-V5 green under D27; cross-host compare refused; owner-approved two-run deviation recorded.",
+    "changed": [
+      ".gitignore",
+      "bench/host.example.json",
+      "bench/Makefile",
+      "bench/README.md",
+      "bench/src/Results/Environment.php",
+      "bench/src/Results/HostProfile.php",
+      "bench/bin/host-profile.php",
+      "bench/bin/baseline-manifest.php",
+      "bench/bin/verify-results.php",
+      "bench/bin/compare.php",
+      "tests/Unit/Bench/HostProfileTest.php",
+      "tests/Unit/Bench/VerifyResultsTest.php",
+      "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11.2/baseline-summary.md"
+    ]
+  },
+  "updated_at": "2026-10-06T21:05:47Z"
 }

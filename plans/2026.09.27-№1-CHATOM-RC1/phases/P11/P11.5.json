@@ -3,7 +3,7 @@
   "id": "P11.5",
   "title": "CI-гейт + публикация envelope",
   "status": "todo",
-  "summary": "PR-гейт `perf-smoke` (парный A/B merge-base↔head, D26 §6) и nightly-прогон работают в `.github/workflows/bench.yml` с A/A-калибровкой и негативными контролями; measured envelope опубликован в `docs/reference/performance.md` генерируемым блоком под `composer check`, `scale-contract.md` и README сверены.",
+  "summary": "PR paired A/B gate and nightly evidence run on one host profile; documentation publishes host-labelled measurements and ceiling observations without a universal hardware envelope.",
   "why": "D26 §6/§8; skeleton P11 §Scope 7–8, phase validation «regression-гейт падает на внедрённом N+1; docs claim gate для чисел». Риски: шумный раннер даёт ложные красные (поэтому A/A-калибровка и inconclusive без ретраев) и docs с числами, расходящимися с данными (поэтому генерируемый блок + `--check`).",
   "scope": {
     "include": [
@@ -22,7 +22,8 @@
     "P11.4"
   ],
   "decisions": [
-    "D26"
+    "D26",
+    "D27"
   ],
   "reads": [
     {
@@ -58,6 +59,11 @@
     {
       "path": "@plan/decisions/D26.json",
       "why": "§6, §8",
+      "required": true
+    },
+    {
+      "path": "@plan/decisions/D27.json",
+      "why": "Per-host baselines, ceiling profiles and prohibition on universal hardware thresholds.",
       "required": true
     },
     {
@@ -144,7 +150,7 @@
     "- Ни push, ни изменение настроек репозитория GitHub (required checks) не выполняются без owner-gate; A/A на GitHub — только если ветка уже доступна, иначе локальный эквивалент с той же командой.",
     "- `performance.md` явно: measured, not guaranteed; стенд, лимиты, хост, дата, commit baseline; unstable-профили без чисел."
   ],
-  "guidance": "`perf-smoke.sh <base> <head> <mode>`: в режиме `aa` git/worktree не используются (одно дерево для обеих сторон) — поэтому V3 исполним в контейнере `db-test-env.sh`; базы создаются через PDO (`CREATE DATABASE base_bench`/`head_bench` на `DB_HOST`), не `createdb`. В режиме `pr`: `base=$(git merge-base \"$1\" \"$2\")` (в режиме `aa` base=head), `git worktree add var/bench/base $base`, `composer install --no-interaction` в обоих деревьях, `CREATE EXTENSION pg_stat_statements` не нужен (коллектор деградирует до пустого `statements_top` без preload — проверить, что verify допускает пустой список в режиме smoke), засев `ci` в каждую, затем 7 пар ABBA × 3 профиля (`D-SEND-MANY`, `D-HISTORY`, `D-REACTION-STORM`, warm-up 5 s, 20 s), `compare.php --gate=pr --pairs=var/bench/pairs` → exit 0/1/78. Нужна оценка длительности job ≤ 30 мин; если больше — уменьшить длительность замера до 15 s (не число пар) и записать.",
+  "guidance": "`perf-smoke.sh <base> <head> <mode>`: в режиме `aa` git/worktree не используются (одно дерево для обеих сторон) — поэтому V3 исполним в контейнере `db-test-env.sh`; базы создаются через PDO (`CREATE DATABASE base_bench`/`head_bench` на `DB_HOST`), не `createdb`. В режиме `pr`: `base=$(git merge-base \"$1\" \"$2\")` (в режиме `aa` base=head), `git worktree add var/bench/base $base`, `composer install --no-interaction` в обоих деревьях, `CREATE EXTENSION pg_stat_statements` не нужен (коллектор деградирует до пустого `statements_top` без preload — проверить, что verify допускает пустой список в режиме smoke), засев `ci` в каждую, затем 7 пар ABBA × 3 профиля (`D-SEND-MANY`, `D-HISTORY`, `D-REACTION-STORM`, warm-up 5 s, 20 s), `compare.php --gate=pr --pairs=var/bench/pairs` → exit 0/1/78. Нужна оценка длительности job ≤ 30 мин; если больше — уменьшить длительность замера до 15 s (не число пар) и записать. D27 applies to CI and docs: comparisons are paired within one runner/host profile; nightly baselines and machine config are local artifacts keyed by host identity; published numbers name their host and are evidence, not universal thresholds.",
   "examples": [
     {
       "path": "@plan/knowledge/examples-P11-design.json",
@@ -188,7 +194,7 @@
     }
   ],
   "deliverables": [
-    "`bench.yml` с perf-smoke/perf-nightly, калибровка, негативные контроли в gate-sensitivity, `docs/reference/performance.md` с генерируемым envelope, обновлённые scale-contract/README/CHANGELOG."
+    "`bench.yml` with same-host perf-smoke/perf-nightly, calibration, negative controls in gate-sensitivity, and `docs/reference/performance.md` with host-labelled evidence; updated scale-contract/README/CHANGELOG."
   ],
   "route": {
     "class": "implementation",
@@ -208,6 +214,6 @@
       "@plan/artifacts/P11-design-rag/README.md"
     ]
   },
-  "updated_at": "2026-10-06T06:13:32Z",
+  "updated_at": "2026-10-06T21:07:12Z",
   "sections": []
 }

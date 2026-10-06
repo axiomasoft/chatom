@@ -23,7 +23,8 @@
     "P11.3"
   ],
   "decisions": [
-    "D26"
+    "D26",
+    "D27"
   ],
   "reads": [
     {
@@ -56,12 +57,7 @@
     },
     {
       "path": "@plan/phases/P11/P11.2.json",
-      "why": "Baseline: результат и Completion Notes (сводка — в `bench/baselines/ref/*.json`)",
-      "required": true
-    },
-    {
-      "path": "bench/baselines/ref/manifest.json",
-      "why": "Baseline `ref`: commit, хост, digests; сводки профилей рядом",
+      "why": "Per-host baseline contract, Completion Notes and D27 deviation.",
       "required": true
     },
     {
@@ -154,7 +150,7 @@
     "- Индекс меняется только новым schema-step (`2026_…_add_*`/`drop_*`), golden DDL и `generate-schema-migrations.php --check` обновляются в том же коммите.",
     "- Любое изменение публичного контракта сверх F1/F2 (wire, REST, config, SPI, семантика unread) — стоп: `plan.py add-decision` с вариантами и эскалация владельцу."
   ],
-  "guidance": "Frontier-item: варианты и критерии — dossier §10.2/§10.3, решение по каждому — твоё, с записью D# для F1/F2 и для H1, если выбран вариант (b). Рекомендуемый порядок по ожидаемой отдаче: H3 (unread COUNT — растёт с backlog, затрагивает REST и realtime) → H6 (каждый запрос) → H4 → H2 → H1 (самый рискованный по инвариантам) → H7 → F1/F2. Для H1 сначала оценить вариант (c) (меньше работы под локом) — он не меняет инварианты; (b) — только если (c) не даёт 15%.",
+  "guidance": "D27 applies: use host-labelled observations from P11.2 and take every optimization before/after pair on one machine under its ignored host profile; never treat another host as a numeric threshold. Frontier-item: варианты и критерии — dossier §10.2/§10.3, решение по каждому — твоё, с записью D# для F1/F2 и для H1, если выбран вариант (b). Рекомендуемый порядок по ожидаемой отдаче: H3 (unread COUNT — растёт с backlog, затрагивает REST и realtime) → H6 (каждый запрос) → H4 → H2 → H1 (самый рискованный по инвариантам) → H7 → F1/F2. Для H1 сначала оценить вариант (c) (меньше работы под локом) — он не меняет инварианты; (b) — только если (c) не даёт 15%.",
   "validation": [
     {
       "id": "V1",
@@ -182,13 +178,13 @@
     },
     {
       "id": "V5",
-      "cmd": "php8.4 bench/bin/verify-results.php bench/baselines/ci && php8.4 bench/bin/verify-results.php bench/baselines/ref",
-      "expect": "exit 0 (обновлённые сводки затронутых профилей валидны)",
+      "cmd": "php8.4 bench/bin/verify-results.php bench/baselines/ci && make -C bench host-check",
+      "expect": "exit 0: committed catalog stays valid and all new before/after measurements use the current ignored host profile; cross-host deltas are forbidden by D27",
       "kind": "acceptance"
     }
   ],
   "deliverables": [
-    "`@plan/artifacts/P11.4/verdicts.md`, Excimer-профили, исправления с тестами и до/после, D# по F1/F2 (и H1 при варианте b), обновлённые baselines и docs."
+    "`@plan/artifacts/P11.4/verdicts.md`, host-labelled Excimer and before/after profiles, fixes with tests and same-host evidence, D# for F1/F2 (and H1 variant b), updated local baseline observations and docs claims."
   ],
   "route": {
     "class": "frontier",
@@ -208,6 +204,6 @@
       "@plan/artifacts/P11-design-rag/README.md"
     ]
   },
-  "updated_at": "2026-10-06T06:13:32Z",
+  "updated_at": "2026-10-06T21:07:29Z",
   "sections": []
 }
