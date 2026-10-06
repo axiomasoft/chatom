@@ -1,0 +1,379 @@
+{
+    "schema": "urn:chatom:bench:result:1",
+    "run_id": "20261006-1974767-H-POLL-VOTE-ci",
+    "commit": "1974767b836fbf1800e651e4faa7fdd0a07938d1",
+    "dirty": true,
+    "started_at": "2026-10-06T09:50:45Z",
+    "profile": {
+        "id": "H-POLL-VOTE",
+        "driver": "http",
+        "params": {
+            "script": "profiles/H-POLL-VOTE.js",
+            "model": "k6",
+            "rate_scale": 0.1,
+            "primary_op": "vote"
+        }
+    },
+    "dataset": {
+        "tier": "ci",
+        "seed": 20261006,
+        "manifest_sha256": "0d8d89b127fb5fc3f5463dd6d516a86a191ca4f5c2c75b9ae2a619336699ce4c"
+    },
+    "environment": {
+        "php": "8.4.25",
+        "laravel": "13.34.0",
+        "postgres": "17.11 (Debian 17.11-1.pgdg13+2)",
+        "host": {
+            "cpu_model": "Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz",
+            "cpus": 32,
+            "mem_gib": 31.2
+        },
+        "limits": {
+            "pg": {
+                "cpus": 4,
+                "mem": "8g"
+            },
+            "valkey": {
+                "cpus": 1,
+                "mem": "1g"
+            },
+            "s3": {
+                "cpus": 1,
+                "mem": "1g"
+            },
+            "app": {
+                "cpus": 4,
+                "mem": "4g"
+            },
+            "worker": {
+                "cpus": 1,
+                "mem": "512m"
+            },
+            "relay": {
+                "cpus": 1,
+                "mem": "512m"
+            },
+            "sink": {
+                "cpus": 1,
+                "mem": "256m"
+            },
+            "k6": {
+                "cpus": 4,
+                "mem": "2g"
+            }
+        },
+        "workers": 0,
+        "opcache": true,
+        "profiler": null,
+        "fpm_max_children": 32,
+        "valkey": "8.1.10",
+        "k6": "2.3.0"
+    },
+    "timing": {
+        "warmup_s": 5,
+        "duration_s": 20,
+        "reps": 3
+    },
+    "reps": [
+        {
+            "latency_ms": {
+                "vote": {
+                    "p50": 4244.038,
+                    "p95": 5534.685,
+                    "p99": 5673.399,
+                    "max": 5722.769
+                }
+            },
+            "throughput_per_s": 23.48,
+            "op_throughput_per_s": {
+                "vote": 23.48
+            },
+            "ops": 565,
+            "errors": 0,
+            "dropped": 36,
+            "retries": 0
+        },
+        {
+            "latency_ms": {
+                "vote": {
+                    "p50": 4169.426,
+                    "p95": 5651.124,
+                    "p99": 5788.097,
+                    "max": 5813.698
+                }
+            },
+            "throughput_per_s": 23.25,
+            "op_throughput_per_s": {
+                "vote": 23.25
+            },
+            "ops": 566,
+            "errors": 0,
+            "dropped": 35,
+            "retries": 0
+        },
+        {
+            "latency_ms": {
+                "vote": {
+                    "p50": 4166.684,
+                    "p95": 5765.952,
+                    "p99": 5926.453,
+                    "max": 5946.927
+                }
+            },
+            "throughput_per_s": 21.87,
+            "op_throughput_per_s": {
+                "vote": 21.87
+            },
+            "ops": 564,
+            "errors": 0,
+            "dropped": 36,
+            "retries": 0
+        }
+    ],
+    "summary": {
+        "vote": {
+            "p50": 4169.426,
+            "p95": 5651.124,
+            "p99": 5788.097,
+            "cv_p95": 0.0167,
+            "throughput_median": 23.25
+        }
+    },
+    "db": {
+        "statements_top": [
+            {
+                "queryid": "7412443507050428571",
+                "calls": 2146,
+                "total_ms": 2423840.798,
+                "mean_ms": 1129.4692,
+                "rows": 2146,
+                "shared_hit": 6438,
+                "shared_read": 0,
+                "wal_bytes": 115884,
+                "query": "select * from \"chatom_channels\" where \"chatom_channels\".\"id\" = $1 and \"chatom_channels\".\"deleted_at\" is null limit $2 for update"
+            },
+            {
+                "queryid": "-8349095339658924108",
+                "calls": 4292,
+                "total_ms": 6837.332,
+                "mean_ms": 1.593,
+                "rows": 42920,
+                "shared_hit": 1440401,
+                "shared_read": 0,
+                "wal_bytes": 9764,
+                "query": "select option_id, COUNT(*) as aggregate from \"chatom_poll_votes\" where \"poll_instance_id\" = $1 group by \"option_id\""
+            },
+            {
+                "queryid": "6293184074800023179",
+                "calls": 140151,
+                "total_ms": 3526.705,
+                "mean_ms": 0.0252,
+                "rows": 140151,
+                "shared_hit": 420453,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select * from \"chatom_webhook_deliveries\" where \"chatom_webhook_deliveries\".\"id\" = $1 limit $2"
+            },
+            {
+                "queryid": "1043979224713569953",
+                "calls": 1915,
+                "total_ms": 1109.435,
+                "mean_ms": 0.5793,
+                "rows": 1915,
+                "shared_hit": 46252,
+                "shared_read": 0,
+                "wal_bytes": 1099215,
+                "query": "insert into \"chatom_poll_votes\" (\"poll_instance_id\", \"user_type\", \"user_id\", \"option_id\", \"id\", \"created_at\") values ($1, $2, $3, $4, $5, $6)"
+            },
+            {
+                "queryid": "5501109297062879713",
+                "calls": 2146,
+                "total_ms": 921.44,
+                "mean_ms": 0.4294,
+                "rows": 2146,
+                "shared_hit": 86794,
+                "shared_read": 0,
+                "wal_bytes": 1615818,
+                "query": "insert into \"chatom_receipts\" (\"actor_type\", \"actor_id\", \"operation\", \"target_key\", \"client_key\", \"fingerprint_version\", \"fingerprint\", \"state\", \"outcome\", \"resource_type\", \"resource_id\", \"delivery_intent_id\", \"retention\", \"attempt\", \"created_at\", \"updated_at\") values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)"
+            },
+            {
+                "queryid": "-7501811839465103090",
+                "calls": 1915,
+                "total_ms": 833.015,
+                "mean_ms": 0.435,
+                "rows": 1915,
+                "shared_hit": 124455,
+                "shared_read": 0,
+                "wal_bytes": 3907579,
+                "query": "insert into \"chatom_outbox\" (\"id\", \"event_id\", \"space\", \"topic\", \"event\", \"payload\", \"available_at\", \"status\", \"attempts\", \"created_at\", \"updated_at\") values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) on conflict do nothing"
+            },
+            {
+                "queryid": "8482053081020301314",
+                "calls": 204536,
+                "total_ms": 576.142,
+                "mean_ms": 0.0028,
+                "rows": 0,
+                "shared_hit": 0,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "DEALLOCATE $1"
+            },
+            {
+                "queryid": "-4058457820598739788",
+                "calls": 2146,
+                "total_ms": 375.33,
+                "mean_ms": 0.1749,
+                "rows": 2146,
+                "shared_hit": 15853,
+                "shared_read": 0,
+                "wal_bytes": 635903,
+                "query": "update \"chatom_receipts\" set \"state\" = $1, \"outcome\" = $2, \"resource_type\" = $3, \"resource_id\" = $4, \"delivery_intent_id\" = $5, \"retention\" = $6, \"updated_at\" = $7 where (\"actor_type\" = $8 and \"actor_id\" = $9 and \"operation\" = $10 and \"target_key\" = $11 and \"client_key\" = $12) and \"state\" = $13"
+            },
+            {
+                "queryid": "102388531084620615",
+                "calls": 1915,
+                "total_ms": 265.406,
+                "mean_ms": 0.1386,
+                "rows": 1915,
+                "shared_hit": 27865,
+                "shared_read": 0,
+                "wal_bytes": 701076,
+                "query": "update \"chatom_outbox\" set \"status\" = $1, \"dispatched_at\" = $2, \"updated_at\" = $3 where \"event_id\" = $4"
+            },
+            {
+                "queryid": "4405650812188125105",
+                "calls": 449,
+                "total_ms": 262.027,
+                "mean_ms": 0.5836,
+                "rows": 449,
+                "shared_hit": 449,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT count(*) FILTER (WHERE NOT granted) FROM pg_locks WHERE database = (SELECT oid FROM pg_database WHERE datname = current_database())"
+            },
+            {
+                "queryid": "9104494665149312773",
+                "calls": 4292,
+                "total_ms": 251.016,
+                "mean_ms": 0.0585,
+                "rows": 4292,
+                "shared_hit": 4292,
+                "shared_read": 0,
+                "wal_bytes": 3882,
+                "query": "select * from \"chatom_poll_extensions\" where \"message_id\" = $1 and \"instance_id\" = $2 limit $3"
+            },
+            {
+                "queryid": "-4360060417069348328",
+                "calls": 4292,
+                "total_ms": 249.747,
+                "mean_ms": 0.0582,
+                "rows": 4292,
+                "shared_hit": 17168,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select * from \"chatom_members\" where \"channel_id\" = $1 and \"user_type\" = $2 and \"user_id\" = $3 and \"left_at\" is null limit $4"
+            },
+            {
+                "queryid": "-6163985292779223461",
+                "calls": 1915,
+                "total_ms": 205.984,
+                "mean_ms": 0.1076,
+                "rows": 0,
+                "shared_hit": 9575,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select * from \"chatom_webhook_endpoints\" where \"is_active\" = $1"
+            },
+            {
+                "queryid": "5042888422981123506",
+                "calls": 4292,
+                "total_ms": 188.751,
+                "mean_ms": 0.044,
+                "rows": 4292,
+                "shared_hit": 17568,
+                "shared_read": 0,
+                "wal_bytes": 27522,
+                "query": "select * from \"chatom_receipts\" where (\"actor_type\" = $1 and \"actor_id\" = $2 and \"operation\" = $3 and \"target_key\" = $4 and \"client_key\" = $5) limit $6"
+            },
+            {
+                "queryid": "8063320070538465186",
+                "calls": 2146,
+                "total_ms": 180.444,
+                "mean_ms": 0.0841,
+                "rows": 2146,
+                "shared_hit": 4292,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select * from \"chatom_channels\" where \"chatom_channels\".\"id\" = $1 and \"chatom_channels\".\"deleted_at\" is null limit $2"
+            },
+            {
+                "queryid": "2441179713569134304",
+                "calls": 2146,
+                "total_ms": 179.122,
+                "mean_ms": 0.0835,
+                "rows": 2146,
+                "shared_hit": 8584,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select * from \"chatom_messages\" where \"chatom_messages\".\"id\" = $1 and \"chatom_messages\".\"deleted_at\" is null limit $2"
+            },
+            {
+                "queryid": "2788129295887160476",
+                "calls": 1915,
+                "total_ms": 169.212,
+                "mean_ms": 0.0884,
+                "rows": 1915,
+                "shared_hit": 13405,
+                "shared_read": 0,
+                "wal_bytes": 322238,
+                "query": "update \"chatom_poll_extensions\" set \"data\" = $1, \"updated_at\" = $2 where \"id\" = $3"
+            },
+            {
+                "queryid": "-3915884831382902947",
+                "calls": 1915,
+                "total_ms": 149.412,
+                "mean_ms": 0.078,
+                "rows": 1915,
+                "shared_hit": 9617,
+                "shared_read": 0,
+                "wal_bytes": 124,
+                "query": "select \"chatom_poll_extensions\".\"message_id\" as \"message_id\", \"chatom_poll_extensions\".\"instance_id\" as \"node_instance_id\", \"chatom_poll_votes\".\"option_id\" as \"option_id\" from \"chatom_poll_votes\" inner join \"chatom_poll_extensions\" on \"chatom_poll_extensions\".\"id\" = \"chatom_poll_votes\".\"poll_instance_id\" where \"chatom_poll_extensions\".\"message_id\" in ($1) and \"chatom_poll_extensions\".\"instance_id\" in ($2) and \"chatom_poll_votes\".\"user_type\" = $3 and \"chatom_poll_votes\".\"user_id\" = $4 order by \"c"
+            },
+            {
+                "queryid": "-3328203709015380248",
+                "calls": 2146,
+                "total_ms": 141.899,
+                "mean_ms": 0.0661,
+                "rows": 1915,
+                "shared_hit": 9697,
+                "shared_read": 0,
+                "wal_bytes": 305970,
+                "query": "delete from \"chatom_poll_votes\" where \"poll_instance_id\" = $1 and \"user_type\" = $2 and \"user_id\" = $3 and \"option_id\" != $4"
+            },
+            {
+                "queryid": "-2488116452851493316",
+                "calls": 2146,
+                "total_ms": 137.155,
+                "mean_ms": 0.0639,
+                "rows": 2146,
+                "shared_hit": 14833,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select \"option_id\" from \"chatom_poll_votes\" where \"poll_instance_id\" = $1 and \"user_type\" = $2 and \"user_id\" = $3 order by \"created_at\" asc"
+            }
+        ],
+        "wal_bytes": 9530904,
+        "blks_hit_ratio": 1,
+        "deadlocks": 0,
+        "xact_rollback": 0,
+        "lock_wait": {
+            "samples": 449,
+            "max_waiting": 29,
+            "p95_waiting": 29
+        }
+    },
+    "raw": {
+        "path": "/repo/bench/results/H-POLL-VOTE-ci-rep1.ndjson.gz,/repo/bench/results/H-POLL-VOTE-ci-rep2.ndjson.gz,/repo/bench/results/H-POLL-VOTE-ci-rep3.ndjson.gz",
+        "sha256": "4f9ada41f895a6f87752ff0a9f6d6b0db34aa0d3633bc4326b0bfc077588ac76"
+    }
+}

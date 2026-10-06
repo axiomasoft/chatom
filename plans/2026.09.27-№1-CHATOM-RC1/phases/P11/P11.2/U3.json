@@ -1,0 +1,28 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:unit:v1",
+  "id": "U3",
+  "item": "P11.2",
+  "title": "Baseline ci/ref + reproducibility",
+  "goal": "Сводки всех профилей каталога в `bench/baselines/{ci,ref}`, repro-гейт зелёный, baseline-summary.md записан.",
+  "files": [
+    "bench/baselines/**",
+    "bench/bin/compare.php"
+  ],
+  "depends_on": [
+    "U1",
+    "U2"
+  ],
+  "checks": [
+    "V3",
+    "V4",
+    "V5"
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "high"
+  },
+  "mode": "self",
+  "status": "todo",
+  "outcome": null,
+  "updated_at": "2026-10-06T06:12:54Z"
+}

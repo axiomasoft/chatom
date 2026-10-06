@@ -1,0 +1,346 @@
+{
+    "schema": "urn:chatom:bench:result:1",
+    "run_id": "20261006-1974767-H-CHANNEL-LIST-ci",
+    "commit": "1974767b836fbf1800e651e4faa7fdd0a07938d1",
+    "dirty": true,
+    "started_at": "2026-10-06T09:47:05Z",
+    "profile": {
+        "id": "H-CHANNEL-LIST",
+        "driver": "http",
+        "params": {
+            "script": "profiles/H-CHANNEL-LIST.js",
+            "model": "k6",
+            "rate_scale": 0.1,
+            "primary_op": "channel_list"
+        }
+    },
+    "dataset": {
+        "tier": "ci",
+        "seed": 20261006,
+        "manifest_sha256": "0d8d89b127fb5fc3f5463dd6d516a86a191ca4f5c2c75b9ae2a619336699ce4c"
+    },
+    "environment": {
+        "php": "8.4.25",
+        "laravel": "13.34.0",
+        "postgres": "17.11 (Debian 17.11-1.pgdg13+2)",
+        "host": {
+            "cpu_model": "Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz",
+            "cpus": 32,
+            "mem_gib": 31.2
+        },
+        "limits": {
+            "pg": {
+                "cpus": 4,
+                "mem": "8g"
+            },
+            "valkey": {
+                "cpus": 1,
+                "mem": "1g"
+            },
+            "s3": {
+                "cpus": 1,
+                "mem": "1g"
+            },
+            "app": {
+                "cpus": 4,
+                "mem": "4g"
+            },
+            "worker": {
+                "cpus": 1,
+                "mem": "512m"
+            },
+            "relay": {
+                "cpus": 1,
+                "mem": "512m"
+            },
+            "sink": {
+                "cpus": 1,
+                "mem": "256m"
+            },
+            "k6": {
+                "cpus": 4,
+                "mem": "2g"
+            }
+        },
+        "workers": 0,
+        "opcache": true,
+        "profiler": null,
+        "fpm_max_children": 32,
+        "valkey": "8.1.10",
+        "k6": "2.3.0"
+    },
+    "timing": {
+        "warmup_s": 5,
+        "duration_s": 20,
+        "reps": 3
+    },
+    "reps": [
+        {
+            "latency_ms": {
+                "channel_list": {
+                    "p50": 74.321,
+                    "p95": 88.175,
+                    "p99": 95.74,
+                    "max": 106.134
+                }
+            },
+            "throughput_per_s": 20.04,
+            "op_throughput_per_s": {
+                "channel_list": 20.04
+            },
+            "ops": 401,
+            "errors": 0,
+            "dropped": 0,
+            "retries": 0
+        },
+        {
+            "latency_ms": {
+                "channel_list": {
+                    "p50": 77.18,
+                    "p95": 90.224,
+                    "p99": 97.233,
+                    "max": 103.505
+                }
+            },
+            "throughput_per_s": 20.04,
+            "op_throughput_per_s": {
+                "channel_list": 20.04
+            },
+            "ops": 401,
+            "errors": 0,
+            "dropped": 0,
+            "retries": 0
+        },
+        {
+            "latency_ms": {
+                "channel_list": {
+                    "p50": 74.252,
+                    "p95": 88.883,
+                    "p99": 94.249,
+                    "max": 105.161
+                }
+            },
+            "throughput_per_s": 20.05,
+            "op_throughput_per_s": {
+                "channel_list": 20.05
+            },
+            "ops": 401,
+            "errors": 0,
+            "dropped": 0,
+            "retries": 0
+        }
+    ],
+    "summary": {
+        "channel_list": {
+            "p50": 74.321,
+            "p95": 88.883,
+            "p99": 95.74,
+            "cv_p95": 0.0095,
+            "throughput_median": 20.04
+        }
+    },
+    "db": {
+        "statements_top": [
+            {
+                "queryid": "6293184074800023179",
+                "calls": 115304,
+                "total_ms": 2962.166,
+                "mean_ms": 0.0257,
+                "rows": 115304,
+                "shared_hit": 345912,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select * from \"chatom_webhook_deliveries\" where \"chatom_webhook_deliveries\".\"id\" = $1 limit $2"
+            },
+            {
+                "queryid": "-2761865935489410208",
+                "calls": 1505,
+                "total_ms": 1998.508,
+                "mean_ms": 1.3279,
+                "rows": 76755,
+                "shared_hit": 105350,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select * from \"chatom_channels\" where exists (select $3 from \"chatom_members\" where \"chatom_members\".\"channel_id\" = \"chatom_channels\".\"id\" and \"chatom_members\".\"user_type\" = $1 and \"chatom_members\".\"user_id\" = $2 and \"chatom_members\".\"left_at\" is null) and \"archived_at\" is null and \"chatom_channels\".\"deleted_at\" is null order by \"last_message_at\" desc, \"id\" desc limit $4"
+            },
+            {
+                "queryid": "8482053081020301314",
+                "calls": 119687,
+                "total_ms": 349.729,
+                "mean_ms": 0.0029,
+                "rows": 0,
+                "shared_hit": 0,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "DEALLOCATE $1"
+            },
+            {
+                "queryid": "4405650812188125105",
+                "calls": 380,
+                "total_ms": 120.794,
+                "mean_ms": 0.3179,
+                "rows": 380,
+                "shared_hit": 380,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT count(*) FILTER (WHERE NOT granted) FROM pg_locks WHERE database = (SELECT oid FROM pg_database WHERE datname = current_database())"
+            },
+            {
+                "queryid": "6226329061870596326",
+                "calls": 1619,
+                "total_ms": 40.126,
+                "mean_ms": 0.0248,
+                "rows": 0,
+                "shared_hit": 0,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "set search_path to \"public\""
+            },
+            {
+                "queryid": "6204351172395266848",
+                "calls": 432,
+                "total_ms": 19.498,
+                "mean_ms": 0.0451,
+                "rows": 432,
+                "shared_hit": 1728,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select exists (select $1 from pg_class c, pg_namespace n where n.nspname = current_schema() and c.relname = $2 and c.relkind in ($3, $4) and n.oid = c.relnamespace)"
+            },
+            {
+                "queryid": "-8910990882013462125",
+                "calls": 108,
+                "total_ms": 14.711,
+                "mean_ms": 0.1362,
+                "rows": 0,
+                "shared_hit": 1404,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select * from \"chatom_outbox\" where \"status\" in ($1, $2) and \"available_at\" <= $3 order by \"available_at\" asc limit $4 FOR UPDATE SKIP LOCKED"
+            },
+            {
+                "queryid": "-2040854071174609252",
+                "calls": 3,
+                "total_ms": 11.246,
+                "mean_ms": 3.7485,
+                "rows": 1817,
+                "shared_hit": 3,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT queryid::text AS queryid, calls, total_exec_time, rows, shared_blks_hit, shared_blks_read, wal_bytes, left(query, $1) AS query FROM pg_stat_statements WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database())"
+            },
+            {
+                "queryid": "-378757479911042600",
+                "calls": 108,
+                "total_ms": 7.741,
+                "mean_ms": 0.0717,
+                "rows": 0,
+                "shared_hit": 432,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select * from \"chatom_webhook_deliveries\" where ((\"status\" in ($1, $2, $3) and \"next_retry_at\" <= $4) or (\"status\" = $5 and \"lease_expires_at\" <= $6))"
+            },
+            {
+                "queryid": "8517686426042175529",
+                "calls": 3,
+                "total_ms": 5.994,
+                "mean_ms": 1.998,
+                "rows": 3,
+                "shared_hit": 0,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT $1 FROM pg_stat_statements LIMIT $2"
+            },
+            {
+                "queryid": "-5975413361058100494",
+                "calls": 108,
+                "total_ms": 1.915,
+                "mean_ms": 0.0177,
+                "rows": 0,
+                "shared_hit": 216,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select * from \"chatom_benchb_outbox\" where \"status\" in ($1, $2) and \"available_at\" <= $3 order by \"available_at\" asc limit $4 FOR UPDATE SKIP LOCKED"
+            },
+            {
+                "queryid": "-2821911472633629844",
+                "calls": 108,
+                "total_ms": 0.876,
+                "mean_ms": 0.0081,
+                "rows": 0,
+                "shared_hit": 0,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select * from \"chatom_benchb_webhook_deliveries\" where ((\"status\" in ($1, $2, $3) and \"next_retry_at\" <= $4) or (\"status\" = $5 and \"lease_expires_at\" <= $6))"
+            },
+            {
+                "queryid": "11701968915743190",
+                "calls": 216,
+                "total_ms": 0.203,
+                "mean_ms": 0.0009,
+                "rows": 0,
+                "shared_hit": 0,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "BEGIN"
+            },
+            {
+                "queryid": "-2835399305386018931",
+                "calls": 216,
+                "total_ms": 0.201,
+                "mean_ms": 0.0009,
+                "rows": 0,
+                "shared_hit": 0,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "COMMIT"
+            },
+            {
+                "queryid": "6477271352880829836",
+                "calls": 3,
+                "total_ms": 0.071,
+                "mean_ms": 0.0237,
+                "rows": 3,
+                "shared_hit": 3,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT count(*) FROM pg_extension WHERE extname = $1"
+            },
+            {
+                "queryid": "5052754503734227082",
+                "calls": 3,
+                "total_ms": 0.066,
+                "mean_ms": 0.0221,
+                "rows": 3,
+                "shared_hit": 3,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT blks_hit, blks_read, deadlocks, xact_commit, xact_rollback FROM pg_stat_database WHERE datname = current_database()"
+            },
+            {
+                "queryid": "8715342081929730474",
+                "calls": 3,
+                "total_ms": 0.062,
+                "mean_ms": 0.0208,
+                "rows": 3,
+                "shared_hit": 0,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT wal_bytes::bigint FROM pg_stat_wal"
+            }
+        ],
+        "wal_bytes": 244,
+        "blks_hit_ratio": 1,
+        "deadlocks": 0,
+        "xact_rollback": 0,
+        "lock_wait": {
+            "samples": 380,
+            "max_waiting": 0,
+            "p95_waiting": 0
+        }
+    },
+    "raw": {
+        "path": "/repo/bench/results/H-CHANNEL-LIST-ci-rep1.ndjson.gz,/repo/bench/results/H-CHANNEL-LIST-ci-rep2.ndjson.gz,/repo/bench/results/H-CHANNEL-LIST-ci-rep3.ndjson.gz",
+        "sha256": "dbe5418ad4dc20c20801db6f4427921edb1b1113cf9d6aab4a94ae052aa692dc"
+    }
+}

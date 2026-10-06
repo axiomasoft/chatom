@@ -1,0 +1,407 @@
+{
+    "schema": "urn:chatom:bench:result:1",
+    "run_id": "20261006-1974767-H-HOT-SEND-ci",
+    "commit": "1974767b836fbf1800e651e4faa7fdd0a07938d1",
+    "dirty": true,
+    "started_at": "2026-10-06T09:37:07Z",
+    "profile": {
+        "id": "H-HOT-SEND",
+        "driver": "http",
+        "params": {
+            "script": "profiles/H-HOT-SEND.js",
+            "model": "k6",
+            "rate_scale": 0.1,
+            "primary_op": "send:v500"
+        }
+    },
+    "dataset": {
+        "tier": "ci",
+        "seed": 20261006,
+        "manifest_sha256": "0d8d89b127fb5fc3f5463dd6d516a86a191ca4f5c2c75b9ae2a619336699ce4c"
+    },
+    "environment": {
+        "php": "8.4.25",
+        "laravel": "13.34.0",
+        "postgres": "17.11 (Debian 17.11-1.pgdg13+2)",
+        "host": {
+            "cpu_model": "Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz",
+            "cpus": 32,
+            "mem_gib": 31.2
+        },
+        "limits": {
+            "pg": {
+                "cpus": 4,
+                "mem": "8g"
+            },
+            "valkey": {
+                "cpus": 1,
+                "mem": "1g"
+            },
+            "s3": {
+                "cpus": 1,
+                "mem": "1g"
+            },
+            "app": {
+                "cpus": 4,
+                "mem": "4g"
+            },
+            "worker": {
+                "cpus": 1,
+                "mem": "512m"
+            },
+            "relay": {
+                "cpus": 1,
+                "mem": "512m"
+            },
+            "sink": {
+                "cpus": 1,
+                "mem": "256m"
+            },
+            "k6": {
+                "cpus": 4,
+                "mem": "2g"
+            }
+        },
+        "workers": 0,
+        "opcache": true,
+        "profiler": null,
+        "fpm_max_children": 32,
+        "valkey": "8.1.10",
+        "k6": "2.3.0"
+    },
+    "timing": {
+        "warmup_s": 5,
+        "duration_s": 20,
+        "reps": 3
+    },
+    "reps": [
+        {
+            "latency_ms": {
+                "send:v100": {
+                    "p50": 6667.913,
+                    "p95": 6813.417,
+                    "p99": 6882.247,
+                    "max": 6909.064
+                },
+                "send:v500": {
+                    "p50": 32906.784,
+                    "p95": 33560.721,
+                    "p99": 33648.346,
+                    "max": 33722.475
+                }
+            },
+            "throughput_per_s": 7.57,
+            "op_throughput_per_s": {
+                "send:v100": 15.22,
+                "send:v500": 14.56
+            },
+            "ops": 555,
+            "errors": 0,
+            "dropped": 0,
+            "retries": 0
+        },
+        {
+            "latency_ms": {
+                "send:v100": {
+                    "p50": 5041.309,
+                    "p95": 5164.079,
+                    "p99": 5164.079,
+                    "max": 5164.079
+                },
+                "send:v500": {
+                    "p50": 32010.009,
+                    "p95": 32210.905,
+                    "p99": 32285.224,
+                    "max": 32310
+                }
+            },
+            "throughput_per_s": 5.12,
+            "op_throughput_per_s": {
+                "send:v100": 4,
+                "send:v500": 15.54
+            },
+            "ops": 282,
+            "errors": 0,
+            "dropped": 0,
+            "retries": 0
+        },
+        {
+            "latency_ms": {
+                "send:v100": {
+                    "p50": 6259.436,
+                    "p95": 6520.508,
+                    "p99": 6543.649,
+                    "max": 6543.649
+                },
+                "send:v500": {
+                    "p50": 31846.139,
+                    "p95": 32013.957,
+                    "p99": 32109.269,
+                    "max": 32123.84
+                }
+            },
+            "throughput_per_s": 5.77,
+            "op_throughput_per_s": {
+                "send:v100": 22.27,
+                "send:v500": 15.81
+            },
+            "ops": 322,
+            "errors": 0,
+            "dropped": 0,
+            "retries": 0
+        }
+    ],
+    "summary": {
+        "send:v100": {
+            "p50": 6259.436,
+            "p95": 6520.508,
+            "p99": 6543.649,
+            "cv_p95": 0.1165,
+            "throughput_median": 15.22
+        },
+        "send:v500": {
+            "p50": 32010.009,
+            "p95": 32210.905,
+            "p99": 32285.224,
+            "cv_p95": 0.0211,
+            "throughput_median": 15.54
+        }
+    },
+    "db": {
+        "statements_top": [
+            {
+                "queryid": "7412443507050428571",
+                "calls": 11591,
+                "total_ms": 214677.22,
+                "mean_ms": 18.521,
+                "rows": 11591,
+                "shared_hit": 58334,
+                "shared_read": 0,
+                "wal_bytes": 319569,
+                "query": "select * from \"chatom_channels\" where \"chatom_channels\".\"id\" = $1 and \"chatom_channels\".\"deleted_at\" is null limit $2 for update"
+            },
+            {
+                "queryid": "5936542699735032723",
+                "calls": 5797,
+                "total_ms": 24434.422,
+                "mean_ms": 4.215,
+                "rows": 11588203,
+                "shared_hit": 3588343,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select \"user_id\" from \"chatom_members\" where \"channel_id\" = $1 and \"left_at\" is null and \"notifications\" = $2 and (\"user_type\" != $3 or \"user_id\" != $4)"
+            },
+            {
+                "queryid": "6293184074800023179",
+                "calls": 294288,
+                "total_ms": 7358.144,
+                "mean_ms": 0.025,
+                "rows": 294288,
+                "shared_hit": 883553,
+                "shared_read": 0,
+                "wal_bytes": 10996,
+                "query": "select * from \"chatom_webhook_deliveries\" where \"chatom_webhook_deliveries\".\"id\" = $1 limit $2"
+            },
+            {
+                "queryid": "3893904164591656162",
+                "calls": 5796,
+                "total_ms": 4930.19,
+                "mean_ms": 0.8506,
+                "rows": 5796,
+                "shared_hit": 216021,
+                "shared_read": 0,
+                "wal_bytes": 10044137,
+                "query": "insert into \"chatom_messages\" (\"channel_id\", \"sender_type\", \"sender_id\", \"type\", \"content\", \"body\", \"status\", \"reply_to_id\", \"parent_id\", \"client_message_id\", \"silent\", \"extra_data\", \"position\", \"position_source\", \"revision\", \"id\", \"updated_at\", \"created_at\") values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)"
+            },
+            {
+                "queryid": "-7501811839465103090",
+                "calls": 5796,
+                "total_ms": 2561.299,
+                "mean_ms": 0.4419,
+                "rows": 5796,
+                "shared_hit": 412079,
+                "shared_read": 0,
+                "wal_bytes": 11797236,
+                "query": "insert into \"chatom_outbox\" (\"id\", \"event_id\", \"space\", \"topic\", \"event\", \"payload\", \"available_at\", \"status\", \"attempts\", \"created_at\", \"updated_at\") values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) on conflict do nothing"
+            },
+            {
+                "queryid": "5501109297062879713",
+                "calls": 5796,
+                "total_ms": 2212.691,
+                "mean_ms": 0.3818,
+                "rows": 5796,
+                "shared_hit": 227777,
+                "shared_read": 0,
+                "wal_bytes": 6650463,
+                "query": "insert into \"chatom_receipts\" (\"actor_type\", \"actor_id\", \"operation\", \"target_key\", \"client_key\", \"fingerprint_version\", \"fingerprint\", \"state\", \"outcome\", \"resource_type\", \"resource_id\", \"delivery_intent_id\", \"retention\", \"attempt\", \"created_at\", \"updated_at\") values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)"
+            },
+            {
+                "queryid": "8063320070538465186",
+                "calls": 28979,
+                "total_ms": 1534.887,
+                "mean_ms": 0.053,
+                "rows": 28979,
+                "shared_hit": 60860,
+                "shared_read": 0,
+                "wal_bytes": 29314,
+                "query": "select * from \"chatom_channels\" where \"chatom_channels\".\"id\" = $1 and \"chatom_channels\".\"deleted_at\" is null limit $2"
+            },
+            {
+                "queryid": "8482053081020301314",
+                "calls": 478304,
+                "total_ms": 1314.164,
+                "mean_ms": 0.0027,
+                "rows": 0,
+                "shared_hit": 0,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "DEALLOCATE $1"
+            },
+            {
+                "queryid": "-4360060417069348328",
+                "calls": 17388,
+                "total_ms": 925.52,
+                "mean_ms": 0.0532,
+                "rows": 17388,
+                "shared_hit": 69552,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select * from \"chatom_members\" where \"channel_id\" = $1 and \"user_type\" = $2 and \"user_id\" = $3 and \"left_at\" is null limit $4"
+            },
+            {
+                "queryid": "-2284757148168318474",
+                "calls": 5422,
+                "total_ms": 918.616,
+                "mean_ms": 0.1694,
+                "rows": 5422,
+                "shared_hit": 118650,
+                "shared_read": 0,
+                "wal_bytes": 2422604,
+                "query": "update \"chatom_channels\" set \"last_message_id\" = $1, \"updated_at\" = $2 where \"id\" = $3"
+            },
+            {
+                "queryid": "-4058457820598739788",
+                "calls": 5796,
+                "total_ms": 840.729,
+                "mean_ms": 0.1451,
+                "rows": 5796,
+                "shared_hit": 37141,
+                "shared_read": 0,
+                "wal_bytes": 1290467,
+                "query": "update \"chatom_receipts\" set \"state\" = $1, \"outcome\" = $2, \"resource_type\" = $3, \"resource_id\" = $4, \"delivery_intent_id\" = $5, \"retention\" = $6, \"updated_at\" = $7 where (\"actor_type\" = $8 and \"actor_id\" = $9 and \"operation\" = $10 and \"target_key\" = $11 and \"client_key\" = $12) and \"state\" = $13"
+            },
+            {
+                "queryid": "9021550207412217028",
+                "calls": 5796,
+                "total_ms": 807.379,
+                "mean_ms": 0.1393,
+                "rows": 5796,
+                "shared_hit": 82188,
+                "shared_read": 0,
+                "wal_bytes": 808567,
+                "query": "update \"chatom_channels\" set \"next_message_position\" = $1, \"updated_at\" = $2 where \"id\" = $3"
+            },
+            {
+                "queryid": "102388531084620615",
+                "calls": 5796,
+                "total_ms": 669.387,
+                "mean_ms": 0.1155,
+                "rows": 5796,
+                "shared_hit": 81571,
+                "shared_read": 0,
+                "wal_bytes": 2076948,
+                "query": "update \"chatom_outbox\" set \"status\" = $1, \"dispatched_at\" = $2, \"updated_at\" = $3 where \"event_id\" = $4"
+            },
+            {
+                "queryid": "-6163985292779223461",
+                "calls": 5796,
+                "total_ms": 561.994,
+                "mean_ms": 0.097,
+                "rows": 0,
+                "shared_hit": 28980,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select * from \"chatom_webhook_endpoints\" where \"is_active\" = $1"
+            },
+            {
+                "queryid": "5042888422981123506",
+                "calls": 11592,
+                "total_ms": 522.819,
+                "mean_ms": 0.0451,
+                "rows": 11592,
+                "shared_hit": 46676,
+                "shared_read": 0,
+                "wal_bytes": 98390,
+                "query": "select * from \"chatom_receipts\" where (\"actor_type\" = $1 and \"actor_id\" = $2 and \"operation\" = $3 and \"target_key\" = $4 and \"client_key\" = $5) limit $6"
+            },
+            {
+                "queryid": "4405650812188125105",
+                "calls": 1488,
+                "total_ms": 521.151,
+                "mean_ms": 0.3502,
+                "rows": 1488,
+                "shared_hit": 1488,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT count(*) FILTER (WHERE NOT granted) FROM pg_locks WHERE database = (SELECT oid FROM pg_database WHERE datname = current_database())"
+            },
+            {
+                "queryid": "-6325249164014716109",
+                "calls": 5796,
+                "total_ms": 415.154,
+                "mean_ms": 0.0716,
+                "rows": 0,
+                "shared_hit": 17388,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select * from \"chatom_messages\" where \"channel_id\" = $1 and \"client_message_id\" = $2 and \"sender_type\" = $3 and \"sender_id\" = $4 and \"chatom_messages\".\"deleted_at\" is null limit $5"
+            },
+            {
+                "queryid": "7989420390664146130",
+                "calls": 11534,
+                "total_ms": 399.585,
+                "mean_ms": 0.0346,
+                "rows": 0,
+                "shared_hit": 11534,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select * from \"chatom_poll_extensions\" where \"message_id\" in ($1)"
+            },
+            {
+                "queryid": "-378757479911042600",
+                "calls": 391,
+                "total_ms": 367.783,
+                "mean_ms": 0.9406,
+                "rows": 22246,
+                "shared_hit": 65625,
+                "shared_read": 0,
+                "wal_bytes": 10380,
+                "query": "select * from \"chatom_webhook_deliveries\" where ((\"status\" in ($1, $2, $3) and \"next_retry_at\" <= $4) or (\"status\" = $5 and \"lease_expires_at\" <= $6))"
+            },
+            {
+                "queryid": "-8800431237811514842",
+                "calls": 1720,
+                "total_ms": 323.872,
+                "mean_ms": 0.1883,
+                "rows": 1720,
+                "shared_hit": 62775,
+                "shared_read": 0,
+                "wal_bytes": 1796624,
+                "query": "update \"chatom_webhook_deliveries\" set \"status\" = $1, \"next_retry_at\" = $2, \"last_error\" = $3, \"failure_class\" = $4, \"lease_token\" = $5, \"lease_expires_at\" = $6, \"updated_at\" = $7 where \"id\" = $8 and \"status\" = $9 and \"lease_token\" = $10"
+            }
+        ],
+        "wal_bytes": 45129282,
+        "blks_hit_ratio": 1,
+        "deadlocks": 0,
+        "xact_rollback": 0,
+        "lock_wait": {
+            "samples": 1488,
+            "max_waiting": 24,
+            "p95_waiting": 1
+        }
+    },
+    "raw": {
+        "path": "/repo/bench/results/H-HOT-SEND-ci-rep1.ndjson.gz,/repo/bench/results/H-HOT-SEND-ci-rep2.ndjson.gz,/repo/bench/results/H-HOT-SEND-ci-rep3.ndjson.gz",
+        "sha256": "3c6ce723e0558b9a34c91c60755545360d9f12a0d6f655d4be8bba597ae37074"
+    }
+}

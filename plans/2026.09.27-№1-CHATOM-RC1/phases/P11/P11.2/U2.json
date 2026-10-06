@@ -1,0 +1,32 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:unit:v1",
+  "id": "U2",
+  "item": "P11.2",
+  "title": "k6 HTTP profiles + point reader",
+  "goal": "H-* профили dossier §5 исполнимы `make -C bench run`, `K6PointReader` даёт перцентили по `op`.",
+  "files": [
+    "bench/k6/**",
+    "bench/src/Results/K6PointReader.php",
+    "bench/Makefile",
+    "tests/Unit/Bench/K6PointReaderTest.php"
+  ],
+  "checks": [
+    "V1"
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "high"
+  },
+  "mode": "either",
+  "status": "accepted",
+  "outcome": {
+    "agent": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "high"
+    },
+    "at": "2026-10-06T11:20:09Z",
+    "notes": "V1 V2 green on SQLite and PG; every profile smoke-tested in the stand"
+  },
+  "updated_at": "2026-10-06T11:20:09Z"
+}

@@ -2,110 +2,238 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P11.2",
   "title": "Профили + сбор метрик; baseline прогон",
-  "status": "todo",
-  "summary": "Профили + сбор метрик; baseline прогон. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P11`; исход описан в `@plan/phases/P11/phase.json` §Planned Outcomes.",
-  "why": "Pending phase design.",
+  "status": "in_progress",
+  "summary": "Каталог профилей D26 §5 исполним двумя драйверами (direct PHP и k6 HTTP), коллектор снимает PG/lock/queue метрики, и закоммичен baseline тиров `ci` и `ref` (≥ 3 повтора, CV, топ statements) с доказанной воспроизводимостью.",
+  "why": "D26 §1/§3/§4; skeleton P11 §Scope 3–4. Baseline — вход и для вердиктов hotspots (P11.4), и для CI-гейта/публикации (P11.5). Риск: шумные или неполные измерения выдают ложные hotspots — поэтому повторы, CV, fixed limits, отдельный replay-прогон воспроизводимости и запрет профилировщика во время замеров.",
   "scope": {
-    "include": [],
-    "exclude": []
+    "include": [
+      "- U1: `bench/src/Metrics/{PgSnapshot,LockSampler,QueueLag}`, `bench/src/Direct/{DirectApplication,Runner,SampleReader,Profiles/*}` (все D-* профили dossier §5), artisan `bench:direct|snapshot|summarize|baseline|explain`, `bench/bin/{direct,verify-results}.php`, `bench/profiles.json`, тесты `tests/Unit/Bench/{SampleReaderTest,PgSnapshotDeltaTest,VerifyResultsTest}.php`, `tests/Integration/Bench/DirectRunnerTest.php` (mini, 2 воркера, 2 s: результат валиден по схеме).",
+      "- U2: `bench/k6/{lib/*.js,profiles/H-*.js,selftest.js}`, `bench/src/Results/K6PointReader.php`, `tests/Unit/Bench/K6PointReaderTest.php` (фикстура NDJSON из Ex-10-формата → ожидаемые перцентили), Makefile цели `run`/`baseline` по Ex-3.",
+      "- U3: прогоны `ci` и `ref` всех профилей каталога, сводки `bench/baselines/{ci,ref}/*.json` + `manifest.json`, воспроизводимость (повтор H-SEND-MANY и D-HOT-SEND на `ref`, гейт `repro`), `@plan/artifacts/P11.2/baseline-summary.md`."
+    ],
+    "exclude": [
+      "исправления кода пакетов (P11.4); Excimer-профили (P11.4); CI-workflow и docs (P11.5); `compare.php` гейты `pr`/`nightly` — пишутся здесь только в части `repro` (остальное P11.5)."
+    ]
   },
+  "depends_on": [
+    "P11.1"
+  ],
+  "decisions": [
+    "D26"
+  ],
   "reads": [
     {
-      "path": "@plan/phases/P11/phase.json",
-      "why": "Source item input; complete detail preserved in sections.",
-      "required": false
+      "path": "@plan/knowledge/research-P11-design.json",
+      "section": "5 Профили",
+      "why": "Каталог профилей и параметров",
+      "required": true
     },
     {
-      "path": "plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md",
-      "why": "Source item input; complete detail preserved in sections.",
-      "required": false
+      "path": "@plan/knowledge/research-P11-design.json",
+      "section": "6 Формат результата v1",
+      "why": "Поля результата и коммитимые сводки",
+      "required": true
     },
     {
-      "path": "plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md",
-      "why": "Source item input; complete detail preserved in sections.",
-      "required": false
+      "path": "@plan/knowledge/research-P11-design.json",
+      "section": "8 Runbook P11.2",
+      "why": "Runbook",
+      "required": true
     },
     {
-      "path": "plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md",
-      "why": "Source item input; complete detail preserved in sections.",
-      "required": false
+      "path": "@plan/knowledge/research-P11-design.json",
+      "section": "12 Failure playbook",
+      "why": "Классы падений измерений",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/research-P11-design.json",
+      "section": "3 Предвычисленные факты (RAG:—, HEAD `be32fe4e`)",
+      "why": "Факты hotspot-путей, чтобы профили били в нужные операции",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/examples-P11-design.json",
+      "section": "Ex-6 Direct runner и Testbench-boot",
+      "why": "Runner/Testbench-boot",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/examples-P11-design.json",
+      "section": "Ex-7 Collector SQL (PG 17/18-совместимый)",
+      "why": "SQL коллектора",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/examples-P11-design.json",
+      "section": "Ex-9 Percentiles и гейты (алгоритм + worked examples)",
+      "why": "гейт repro и перцентили",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/examples-P11-design.json",
+      "section": "Ex-10 k6-профиль (H-SEND-MANY)",
+      "why": "k6-профиль и правила парсера",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/examples-P11-design.json",
+      "section": "Ex-3 bench/Makefile",
+      "why": "Makefile run/baseline",
+      "required": true
+    },
+    {
+      "path": "@plan/decisions/D26.json",
+      "why": "§1, §3, §4",
+      "required": true
+    },
+    {
+      "path": "@plan/phases/P11/P11.1.json",
+      "why": "Что уже построено (результат P11.1, Completion Notes)",
+      "required": true
     }
   ],
-  "task_files": [],
-  "rules": [],
-  "guidance": "Pending phase design.",
-  "validation": [],
-  "deliverables": [],
+  "task_files": [
+    {
+      "path": "bench/src/Metrics/**",
+      "change": "create"
+    },
+    {
+      "path": "bench/src/Direct/**",
+      "change": "create"
+    },
+    {
+      "path": "bench/src/Results/K6PointReader.php",
+      "change": "create"
+    },
+    {
+      "path": "bench/bin/**",
+      "change": "any"
+    },
+    {
+      "path": "bench/k6/**",
+      "change": "create"
+    },
+    {
+      "path": "bench/profiles.json",
+      "change": "create"
+    },
+    {
+      "path": "bench/Makefile",
+      "change": "any"
+    },
+    {
+      "path": "bench/baselines/**",
+      "change": "create"
+    },
+    {
+      "path": "tests/Unit/Bench/**",
+      "change": "any"
+    },
+    {
+      "path": "tests/Integration/Bench/**",
+      "change": "any"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "@plan/artifacts/P11.2/baseline-summary.md",
+      "role": "output"
+    },
+    {
+      "path": "bench/baselines/ref/manifest.json",
+      "role": "output"
+    }
+  ],
+  "rules": [
+    "- Профили вызывают только публичные контракты пакетов (direct) или REST (H); прямой SQL допустим лишь для предвычисления входов в `boot()` и в коллекторе.",
+    "- Перцентили только через `Results\\Percentiles` (nearest-rank); summary k6 не парсится (pplx-02); `--vus` в k6-командах запрещён.",
+    "- `BENCH_PROFILE` (Excimer) во время baseline выключен; результат с `environment.profiler != null` отвергает `verify-results.php`.",
+    "- Профиль с CV(p95) > 10% после 5 повторов не перезапускается дальше: сводка помечается `\"stable\": false` (поле добавляется в схему v1 как optional bool, default true).",
+    "- Пары D/H одного профиля используют одну и ту же операцию и тиры; число повторов `ref` = 3 (до 5 при CV > 10%), `ci` = 3."
+  ],
+  "guidance": "Порядок: U1 → U2 → U3 (U1 и U2 независимы по файлам, U3 зависит от обоих). Direct-профили наследуют `Profile` (`boot(int $worker)`, `iteration(int $worker): string` возвращает имя операции, `opName()`); входы (каналы актора, id сообщений) — в `boot()` одним запросом, без запросов-подготовок в цикле. D-UNREAD перебирает `READER_R0…RALL` (по 60 s каждый) и пишет op `total_unread:<reader>` / `unread:<reader>` — так P11.4 видит рост по backlog. D-WEBHOOK-FANOUT меняет режим sink через env `BENCH_SINK_MODE` endpoint-URL (`?mode=`) — три подпрогона. Воспроизводимость: два независимых `ref`-прогона H-SEND-MANY и D-HOT-SEND(32) → `php bench/bin/compare.php --gate=repro --base=<run1> --head=<run2>` exit 0 (Ex-9). Если `ref`-засев > 60 мин — failure playbook, не уменьшать тир. Пути: `bench:summarize` пишет сводку в `bench/results/${OUT:-runs}/<profile>.json` (переменная Makefile `OUT`); baseline — `OUT=baseline-<tier>`, затем копирование в `bench/baselines/<tier>/`; repro — `OUT=repro` (V4).",
+  "examples": [
+    {
+      "path": "@plan/knowledge/examples-P11-design.json",
+      "section": "Ex-6 Direct runner и Testbench-boot"
+    },
+    {
+      "path": "@plan/knowledge/examples-P11-design.json",
+      "section": "Ex-7 Collector SQL (PG 17/18-совместимый)"
+    },
+    {
+      "path": "@plan/knowledge/examples-P11-design.json",
+      "section": "Ex-10 k6-профиль (H-SEND-MANY)"
+    }
+  ],
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "php8.4 vendor/bin/pest tests/Unit/Bench tests/Integration/Bench",
+      "expect": "exit 0 (включая SampleReaderTest, K6PointReaderTest, PgSnapshotDeltaTest, VerifyResultsTest, DirectRunnerTest на SQLite)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "bash -c 'source scripts/db-test-env.sh && trap db_cleanup EXIT && db_setup && db_use pgsql && PHP84 php vendor/bin/pest tests/Integration/Bench'",
+      "expect": "exit 0 (DirectRunnerTest с pcntl на PostgreSQL, коллектор читает pg_stat_* без ошибок)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "php8.4 bench/bin/verify-results.php bench/baselines/ci && php8.4 bench/bin/verify-results.php bench/baselines/ref",
+      "expect": "exit 0: каждая запись каталога `bench/profiles.json` имеет сводку в обоих тирах, схема v1 валидна, reps ≥ 3, `cv_p95` и `db.statements_top` присутствуют, единый `commit` в манифесте тира",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "php8.4 bench/bin/compare.php --gate=repro --base=bench/baselines/ref/H-SEND-MANY.json --head=bench/results/repro/H-SEND-MANY.json && php8.4 bench/bin/compare.php --gate=repro --base=bench/baselines/ref/D-HOT-SEND.json --head=bench/results/repro/D-HOT-SEND.json",
+      "expect": "exit 0 (|Δ медианы p95| ≤ 15%)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "vendor/bin/pint --test bench tests/Unit/Bench tests/Integration/Bench && vendor/bin/phpstan analyse --memory-limit=1G && vendor/bin/rector process --dry-run",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Профили D-*/H-*, коллектор, k6-скрипты, `bench/baselines/{ci,ref}/` сводки, `@plan/artifacts/P11.2/baseline-summary.md` (таблица p50/p95/p99/throughput/CV по профилям + топ-5 statements + наблюдения для P11.4 без вердиктов), repro-результаты."
+  ],
   "route": {
     "class": "implementation",
     "effort": "high"
   },
   "review": {
-    "mode": "self"
+    "mode": "none"
   },
   "authority": {
     "kind": "routine"
   },
   "rag": {
-    "need": "none",
-    "status": "not_needed"
+    "need": "required",
+    "status": "complete",
+    "notes": "Design research captures; executor re-checks dossier §1.4 VERIFY-AT-EXEC on the execution date.",
+    "captures": [
+      "@plan/artifacts/P11-design-rag/README.md"
+    ]
   },
-  "updated_at": "2026-10-05T14:29:45Z",
-  "sections": [
-    {
-      "id": "S1",
-      "title": "Intent",
-      "text": "Профили + сбор метрик; baseline прогон. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P11`; исход описан в `@plan/phases/P11/phase.json` §Planned Outcomes."
-    },
-    {
-      "id": "S2",
-      "title": "Why",
-      "text": "—"
-    },
-    {
-      "id": "S3",
-      "title": "Scope Included",
-      "text": "—"
-    },
-    {
-      "id": "S4",
-      "title": "Scope Excluded",
-      "text": "—"
-    },
-    {
-      "id": "S5",
-      "title": "Inputs",
-      "text": "`@plan/phases/P11/phase.json` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`"
-    },
-    {
-      "id": "S6",
-      "title": "Files",
-      "text": "—"
-    },
-    {
-      "id": "S7",
-      "title": "Required Reads",
-      "text": "—"
-    },
-    {
-      "id": "S8",
-      "title": "Implementation Rules",
-      "text": "—"
-    },
-    {
-      "id": "S9",
-      "title": "Code Guidance",
-      "text": "—"
-    },
-    {
-      "id": "S10",
-      "title": "Validation",
-      "text": "—"
-    },
-    {
-      "id": "S11",
-      "title": "Deliverables",
-      "text": "—"
+  "units": [
+    "U1",
+    "U2",
+    "U3"
+  ],
+  "result": {
+    "started_at": "2026-10-06T06:16:37Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "session": "5f886fa1-1bb8-4501-afe6-6561126ec93e"
     }
-  ]
+  },
+  "updated_at": "2026-10-06T06:21:29Z",
+  "sections": []
 }
