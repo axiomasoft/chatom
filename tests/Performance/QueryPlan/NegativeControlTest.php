@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
+use Chatom\Tests\Fixtures\Performance\PerformanceDataset;
+use Chatom\Tests\Performance\QueryPlan\PlanCatalog;
+use Chatom\Tests\Support\Performance\PlanAssert;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\ExpectationFailedException;
+
+uses(DatabaseMigrations::class);
+
+beforeEach(function (): void {
+    $this->dataset = new PerformanceDataset;
+    $this->dataset->seed();
+});
+
+it('fails the plan assertion once the index that serves history is dropped', function (): void {
+    $row = collect(PlanCatalog::rows())->firstWhere('index', 'channel_position_unique');
+    $select = PlanCatalog::select($row, $this->dataset);
+    $index = PlanCatalog::physicalIndex($row);
+    $table = PlanCatalog::physicalTable('messages');
+
+    // The assertion holds while the index exists …
+    PlanAssert::pgUsable($select['sql'], $select['bindings'], PlanCatalog::tables(), $index, 'order');
+
+    // … and is the thing that breaks when the index is gone (the unique constraint owns the index).
+    DB::beginTransaction();
+
+    try {
+        DB::statement('ALTER TABLE "'.$table.'" DROP CONSTRAINT "'.$index.'"');
+
+        expect(fn () => PlanAssert::pgUsable($select['sql'], $select['bindings'], PlanCatalog::tables(), $index, 'order'))
+            ->toThrow(ExpectationFailedException::class, 'Expected order access via '.$index);
+    } finally {
+        DB::rollBack();
+    }
+})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);
