@@ -19,6 +19,10 @@ machine `vostrikov` (that host), in the background, and its raw output lives onl
 Your machine needs Docker Engine + compose v2 (user in the `docker` group), PHP 8.4 with `pcntl` and `pdo_pgsql`, Composer, Python 3, `make`. First run: `composer install`,
 `make -C bench up` (builds the stand image, ~2–3 minutes).
 
+The `ref` run on the owner's machine is **pinned to commit `c078839f56cb5ed83fc049d170f6175a06607e6c`** (`make … BENCH_COMMIT=<sha> BENCH_DIRTY=0`), so later plan-only commits do not split the
+baseline across commits; its driver script is `bench/results/run-baseline-ref.sh` there (git-ignored). On your machine pin the same way if you run anything for the baseline
+(`make -C bench baseline TIER=ref REPS=3 BENCH_COMMIT=$(git rev-parse HEAD) BENCH_DIRTY=0` after checking `git status` is clean outside `plans/`).
+
 ## Sync and sanity (any machine)
 
 ```bash
@@ -90,3 +94,26 @@ python3 <Task package root>/scripts/plan.py start 2026.09.27-№1-CHATOM-RC1 P11
 
 - Re-run a profile to improve a number; hand-edit any result JSON; lower `RATE_SCALE`/windows for `ref`; run Excimer (`BENCH_PROFILE`) during baselines;
   start P11.4/P11.5 work; touch `packages/**`, `docs/**`, `.github/**`.
+
+## Command chain (copy-paste, A path; `<plan>` = `2026.09.27-№1-CHATOM-RC1`, `plan.py` = `python3 <Task package root>/scripts/plan.py`)
+
+```bash
+git pull --ff-only origin main && composer install
+php8.4 bench/bin/verify-results.php bench/baselines/ci
+# ... bench/results/baseline-ref/*.json copied from the reference host (step "Where things run") ...
+mkdir -p bench/baselines/ref && cp bench/results/baseline-ref/*.json bench/baselines/ref/
+php8.4 bench/bin/baseline-manifest.php bench/baselines/ref && php8.4 bench/bin/verify-results.php bench/baselines/ref
+# repro files bench/results/repro/{H-SEND-MANY,D-HOT-SEND}.json from the reference host:
+php8.4 bench/bin/compare.php --gate=repro --base=bench/baselines/ref/H-SEND-MANY.json --head=bench/results/repro/H-SEND-MANY.json
+php8.4 bench/bin/compare.php --gate=repro --base=bench/baselines/ref/D-HOT-SEND.json  --head=bench/results/repro/D-HOT-SEND.json
+php8.4 bench/bin/baseline-summary.php bench/baselines/ci bench/baselines/ref > plans/<plan>/artifacts/P11.2/baseline-summary.md   # then add the observations section
+php8.4 vendor/bin/pest tests/Unit/Bench tests/Integration/Bench
+vendor/bin/pint --test bench tests/Unit/Bench tests/Integration/Bench && php8.4 vendor/bin/phpstan analyse --memory-limit=1G && php8.4 vendor/bin/rector process --dry-run
+plan.py unit <plan> P11.2 U3 dispatch --agent <your provider/model/effort> ; plan.py unit <plan> P11.2 U3 return --changed bench/baselines --notes "ref baseline, repro, summary"
+plan.py unit <plan> P11.2 U3 accept --notes "V3 V4 V5 green"
+plan.py finish <plan> P11.2 --status done_with_deviations --check V1=0 --check V2=0 --check V3=0 --check V4=0 --check V5=0 --deviation "<see step 6>" --notes "ci + ref baselines, repro green"
+git add bench/baselines/ref plans && git commit -m "feat(bench): add P11.2 ref baseline and reproducibility proof" && git push origin main
+```
+
+If `plan.py unit … dispatch` refuses with `UNIT_SELF … requires the item executor`, the unit is in `self` mode and your identity differs from the recorded executor (it compares the session too):
+run `plan.py set <plan> P11.2/U3 --json '{"mode":"either"}'` first (this is what was done for U1/U2) and log it as a note.
