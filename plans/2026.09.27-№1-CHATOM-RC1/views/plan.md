@@ -11,6 +11,7 @@
 | Status | active |
 | Repository | chatom |
 | Owner | repository owner |
+| Pause |  |
 | Authoring Model | claude-code/claude-opus-5-5/high |
 | Design Audit | none |
 
@@ -139,7 +140,7 @@ RC1 successor to PLAN2. P08–P10 completed; P11–P14 await phase design. Migra
 | P08 | Плагинная модель, lifecycle расширений, testkit | detailed | 9/9 | 🟢 Done |
 | P09 | Security hardening | detailed | 6/6 | 🟢 Done |
 | P10 | Wire-контракты и TS-клиенты | detailed | 7/7 | 🟢 Done |
-| P11 | Performance envelope | skeleton | 0/5 | ⬜ Skeleton |
+| P11 | Performance envelope | detailed | 2/5 | 🟡 In progress |
 | P12 | Quality convergence («идеальная кодовая база») | skeleton | 0/5 | ⬜ Skeleton |
 | P13 | Документация и DX | skeleton | 0/5 | ⬜ Skeleton |
 | P14 | Релизная квалификация 1.0.0-rc.1 | skeleton | 0/5 | ⬜ Skeleton |
@@ -173,3 +174,4 @@ RC1 successor to PLAN2. P08–P10 completed; P11–P14 await phase design. Migra
 | D23 | Owner instruction: long-running review liveness and P10.5 resume | accepted | 2026-10-04 |
 | D24 | Sender category on message projections | accepted | 2026-10-04 |
 | D25 | Close the completed P10 review finding with affected checks | accepted | 2026-10-05 |
+| D26 | P11 design: bench stand, drivers, datasets, metrics, plan tests, CI gates, hotspot criteria, envelope publication | accepted | 2026-10-06 |

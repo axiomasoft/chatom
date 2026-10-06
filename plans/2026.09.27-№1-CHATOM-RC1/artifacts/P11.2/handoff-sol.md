@@ -5,6 +5,31 @@ Units **U1** (direct harness + collector) and **U2** (k6 profiles + reader) are 
 reproducibility) is yours; everything below that is not code is mechanical. Do not change code under `bench/src`, `bench/k6`, `bench/schema`
 or `packages/**`; if a profile is broken, stop and log a `blocker` (see "Stop conditions").
 
+## Where things run (read first)
+
+The `ref` tier is tied to the **reference host** (D26 §8: 32 vCPU Xeon E5-2683 v4, 31 GiB; recorded in every result). The `ref` baseline was started on the owner's
+machine `vostrikov` (that host), in the background, and its raw output lives only there (`bench/results/` is git-ignored). Two ways to finish, the owner picks:
+
+- **A (default): results come from the reference host.** When `bench/results/baseline-ref.log` there ends with `BASELINE-REF-EXIT=0`, copy the **summaries only** to your machine:
+  `scp -r vostrikov-host:<repo>/bench/results/baseline-ref/ bench/results/baseline-ref/` (22 JSON files, a few hundred KB; leave `bench/results/raw/` behind). Then do steps 2–8 below on
+  your machine; step 3 (repro) needs a live stand on the reference host, so ask the owner to run the two repro commands there and copy `bench/results/repro/*.json` over, or run them over ssh.
+- **B: re-run everything on your own machine.** Only if the owner says so: `compare.php`/`verify-results` do not check the host, but the manifest then records a different host class and
+  the numbers are **not comparable** with the `ci` baseline taken on the reference host. Log that as a `deviation` and say it in the final report.
+
+Your machine needs Docker Engine + compose v2 (user in the `docker` group), PHP 8.4 with `pcntl` and `pdo_pgsql`, Composer, Python 3, `make`. First run: `composer install`,
+`make -C bench up` (builds the stand image, ~2–3 minutes).
+
+## Sync and sanity (any machine)
+
+```bash
+git pull --ff-only origin main            # brings plan state, code (1974767b), ci baseline, this file
+composer install
+php8.4 bench/bin/verify-results.php bench/baselines/ci     # → OK: bench/baselines/ci
+php8.4 vendor/bin/pest tests/Unit/Bench                    # → all green
+python3 <Task package root>/scripts/plan.py next 2026.09.27-№1-CHATOM-RC1   # → run-items … P11.2 (U3 is the open unit)
+python3 <Task package root>/scripts/plan.py start 2026.09.27-№1-CHATOM-RC1 P11.2 --actor <provider>/<model>/<effort> --session auto   # resumes the item under your identity
+```
+
 ## State when you start
 
 - Docker stand `chatom-bench` is up (built from `1974767b`); the `ci` tier baseline is **done** and verified: `bench/baselines/ci/*.json` + `manifest.json`
@@ -12,8 +37,8 @@ or `packages/**`; if a profile is broken, stop and log a `blocker` (see "Stop co
 - The `ref` baseline was **started in the background** by the previous session: `bench/results/baseline-ref/` fills with `<profile>.json` as each profile ends,
   log `bench/results/baseline-ref.log` (the line `BASELINE-REF-EXIT=<n>` marks the end; check `grep -E '^==|ERROR|EXIT' bench/results/baseline-ref.log | tail`).
   Expect 4–5 hours; do not start another run while it is alive (`pgrep -fa "make -C bench baseline"`), the stand is single-tenant.
-- Docker needs `sg docker` and a clean `DOCKER_CONFIG` on this host (`~/.docker/config.json` names a missing credential helper): run every docker/make command as
-  `DOCKER_CONFIG=<dir with {}> DOCKER_CONTEXT=default sg docker -c "<command>"`; do not edit `~/.docker`.
+- On the owner's machine Docker needs `sg docker` and a clean `DOCKER_CONFIG` (`~/.docker/config.json` names a missing credential helper): run docker/make there as
+  `DOCKER_CONFIG=<dir with {}> DOCKER_CONTEXT=default sg docker -c "<command>"`; do not edit `~/.docker`. On your machine plain `docker` is expected to work.
 - PHP tools: `php8.4` (the default `php` is 8.3). Pint may be called bare.
 
 ## Steps

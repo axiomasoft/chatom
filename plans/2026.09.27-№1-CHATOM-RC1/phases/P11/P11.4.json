@@ -3,109 +3,211 @@
   "id": "P11.4",
   "title": "Проверка гипотез hotspots + доказанные исправления",
   "status": "todo",
-  "summary": "Проверка гипотез hotspots + доказанные исправления. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P11`; исход описан в `@plan/phases/P11/phase.json` §Planned Outcomes.",
-  "why": "Pending phase design.",
+  "summary": "По каждой гипотезе H1–H7 и находке F-P11-01…05 записан вердикт с данными профилей и Excimer-профилями; подтверждённые hotspots исправлены только при доказанном выигрыше (критерии D26 §7) с тестом и до/после, а `pending`-строки каталога P11.3 сняты.",
+  "why": "D26 §7; skeleton P11 §Scope 6 («проверить, не чинить вслепую»). Дизайн уже нашёл конкретные точки: лок строки канала сериализует send/реакции/пины/голоса (H1), COUNT roster на каждый join (H2), unread как COUNT по backlog при обратном утверждении docs (H3/F-P11-04), полный пересчёт `reaction_summary` (H4), компиляция definitions на каждый запрос даже с кэшем (H6), индекс без owner (H7), мёртвые wire-поля `members.unread_count`/`messages.reply_count` (F1/F2). Жёсткие риски: gapless position (PLAN2.R-06), порядок ревизий/`chatomposition` при снятии лока канала, wire-изменения до rc, удаление индекса без write-бенчмарка.",
   "scope": {
-    "include": [],
-    "exclude": []
+    "include": [
+      "- `@plan/artifacts/P11.4/verdicts.md`: таблица гипотеза → профили/команды → числа (p50/p95/throughput, lock waits, доля в Excimer) → вердикт (confirmed / refuted / confirmed-not-fixed) → действие.",
+      "- Excimer-профили (`BENCH_PROFILE=1`, отдельные от baseline прогоны) для H4/H5/H6 — speedscope-файлы в `@plan/artifacts/P11.4/profiles/`.",
+      "- Исправления подтверждённых hotspots по вариантам dossier §10.2, каждое — отдельный коммит: код пакета + тест (query-count/plan/инвариант) + повторный профиль до/после (≥ 3 повтора) + обновление `bench/baselines/{ci,ref}` затронутых профилей.",
+      "- F1/F2: удалить мёртвое wire-поле (новый schema-step `drop_*`, wire-схемы/OpenAPI/TS-генерация, UPGRADING, docs) **или** начать его поддерживать — выбор фиксируется D# этим item.",
+      "- Снятие всех `pending: P11.4` из `tests/Performance/QueryPlan/catalog.php` (H7: удалить индекс + строку docs, или назвать owner-запрос и покрыть).",
+      "- `docs/reference/scale-contract.md` §Structural guarantees — утверждение про unread приведено в соответствие с вердиктом H3; `docs/concepts/channels-and-messages.md` — `reply_count` по вердикту F2."
+    ],
+    "exclude": [
+      "изменение семантики gapless position и идемпотентности send; партиционирование/шардинг; ослабление unread-семантики (cap) без решения владельца; CI-workflow и performance.md (P11.5)."
+    ]
   },
+  "depends_on": [
+    "P11.2",
+    "P11.3"
+  ],
+  "decisions": [
+    "D26"
+  ],
   "reads": [
     {
-      "path": "@plan/phases/P11/phase.json",
-      "why": "Source item input; complete detail preserved in sections.",
-      "required": false
+      "path": "@plan/knowledge/research-P11-design.json",
+      "section": "10 P11.4 (frontier) — гипотезы, варианты, критерии",
+      "why": "Гипотезы, варианты, критерии — нормативно",
+      "required": true
     },
     {
-      "path": "plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md",
-      "why": "Source item input; complete detail preserved in sections.",
-      "required": false
+      "path": "@plan/knowledge/research-P11-design.json",
+      "section": "3 Предвычисленные факты (RAG:—, HEAD `be32fe4e`)",
+      "why": "Факты кода по каждой гипотезе (файлы и строки)",
+      "required": true
     },
     {
-      "path": "plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md",
-      "why": "Source item input; complete detail preserved in sections.",
-      "required": false
+      "path": "@plan/knowledge/research-P11-design.json",
+      "section": "5 Профили",
+      "why": "Профили, бьющие в каждую гипотезу",
+      "required": true
     },
     {
-      "path": "plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md",
-      "why": "Source item input; complete detail preserved in sections.",
+      "path": "@plan/decisions/D26.json",
+      "why": "§7 критерии и запреты",
+      "required": true
+    },
+    {
+      "path": "@plan/phases/P11/P11.3.json",
+      "why": "pending-строки каталога (Completion Notes)",
+      "required": true
+    },
+    {
+      "path": "@plan/phases/P11/P11.2.json",
+      "why": "Baseline: результат и Completion Notes (сводка — в `bench/baselines/ref/*.json`)",
+      "required": true
+    },
+    {
+      "path": "bench/baselines/ref/manifest.json",
+      "why": "Baseline `ref`: commit, хост, digests; сводки профилей рядом",
+      "required": true
+    },
+    {
+      "path": "packages/core/src/Channels/Internal/Persistence/EloquentChannelRepository.php",
+      "why": "lockChannelForSend 374–386, totalUnreadForUser 205–228, projectMemberCount 579–590",
+      "required": true
+    },
+    {
+      "path": "packages/core/src/Reactions/Internal/Persistence/EloquentReactionRepository.php",
+      "why": "лок-контекст 35–70, projectReactionSummary 132–145",
+      "required": true
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php",
+      "why": "create 40–65",
+      "required": true
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/DefinitionsLoader.php",
+      "why": "load 40–49, prepare 89+",
+      "required": true
+    },
+    {
+      "path": "plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/01-external-research.md",
+      "section": "R-06 Gapless per-channel position в PostgreSQL",
+      "why": "R-06 gapless position — допустимые варианты",
+      "required": true
+    },
+    {
+      "path": "docs/reference/wire-versioning.md",
+      "why": "Классификация удаления поля wire до rc",
       "required": false
     }
   ],
-  "task_files": [],
-  "rules": [],
-  "guidance": "Pending phase design.",
-  "validation": [],
-  "deliverables": [],
+  "task_files": [
+    {
+      "path": "packages/core/src/**",
+      "change": "any",
+      "note": "только подтверждённые hotspots"
+    },
+    {
+      "path": "packages/core/src/Schema/Internal/Steps/**",
+      "change": "create",
+      "note": "новые шаги add_*/drop_*, никогда правка V1"
+    },
+    {
+      "path": "packages/*/resources/contracts/**",
+      "change": "any",
+      "note": "только F1/F2"
+    },
+    {
+      "path": "tests/Performance/**",
+      "change": "any"
+    },
+    {
+      "path": "bench/baselines/**",
+      "change": "modify"
+    },
+    {
+      "path": "docs/reference/{scale-contract,data-model}.md",
+      "change": "modify"
+    },
+    {
+      "path": "docs/concepts/channels-and-messages.md",
+      "change": "modify"
+    },
+    {
+      "path": "UPGRADING.md",
+      "change": "modify"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "change": "modify"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "@plan/artifacts/P11.4/verdicts.md",
+      "role": "output"
+    },
+    {
+      "path": "@plan/artifacts/P11.4/profiles/",
+      "role": "output"
+    }
+  ],
+  "rules": [
+    "- Вердикт без чисел запрещён: каждая строка verdicts.md ссылается на файл результата и команду воспроизведения.",
+    "- Исправление принимается только по D26 §7 (≥ 15% p95 или потолка на том же профиле/тире/хосте, ни один `ci`-профиль не хуже > 5%); иначе откат и вердикт `confirmed-not-fixed`.",
+    "- Gapless position, идемпотентность send, тумбстоуны, порядок `revision`/`chatomposition` — неизменны: `PG(vendor/bin/pest)` полностью и `ConcurrencyHarnessTest` зелёные после каждого исправления.",
+    "- Индекс меняется только новым schema-step (`2026_…_add_*`/`drop_*`), golden DDL и `generate-schema-migrations.php --check` обновляются в том же коммите.",
+    "- Любое изменение публичного контракта сверх F1/F2 (wire, REST, config, SPI, семантика unread) — стоп: `plan.py add-decision` с вариантами и эскалация владельцу."
+  ],
+  "guidance": "Frontier-item: варианты и критерии — dossier §10.2/§10.3, решение по каждому — твоё, с записью D# для F1/F2 и для H1, если выбран вариант (b). Рекомендуемый порядок по ожидаемой отдаче: H3 (unread COUNT — растёт с backlog, затрагивает REST и realtime) → H6 (каждый запрос) → H4 → H2 → H1 (самый рискованный по инвариантам) → H7 → F1/F2. Для H1 сначала оценить вариант (c) (меньше работы под локом) — он не меняет инварианты; (b) — только если (c) не даёт 15%.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "bash -c 'f=plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11.4/verdicts.md; for h in H1 H2 H3 H4 H5 H6 H7 F-P11-01 F-P11-02 F-P11-03 F-P11-04 F-P11-05; do grep -qE \"^\\| ?$h ?\\|.*\\| ?(confirmed|refuted|confirmed-not-fixed) ?\\|\" $f || { echo missing $h; exit 1; }; done'",
+      "expect": "exit 0: строка с вердиктом по каждой гипотезе/находке",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "! grep -n \"pending\" tests/Performance/QueryPlan/catalog.php",
+      "expect": "exit 0 (нет pending-строк)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "bash -c 'source scripts/db-test-env.sh && trap db_cleanup EXIT && db_setup && db_use pgsql && PHP84 php vendor/bin/pest'",
+      "expect": "exit 0 на PostgreSQL 17 (полный suite, включая Performance и ConcurrencyHarness)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "composer check && composer test:golden && composer test:docs-claims",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "php8.4 bench/bin/verify-results.php bench/baselines/ci && php8.4 bench/bin/verify-results.php bench/baselines/ref",
+      "expect": "exit 0 (обновлённые сводки затронутых профилей валидны)",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "`@plan/artifacts/P11.4/verdicts.md`, Excimer-профили, исправления с тестами и до/после, D# по F1/F2 (и H1 при варианте b), обновлённые baselines и docs."
+  ],
   "route": {
     "class": "frontier",
     "effort": "high"
   },
   "review": {
-    "mode": "requested"
+    "mode": "none"
   },
   "authority": {
     "kind": "routine"
   },
   "rag": {
-    "need": "none",
-    "status": "not_needed"
+    "need": "required",
+    "status": "complete",
+    "notes": "Design research captures; executor re-checks dossier §1.4 VERIFY-AT-EXEC on the execution date.",
+    "captures": [
+      "@plan/artifacts/P11-design-rag/README.md"
+    ]
   },
-  "updated_at": "2026-10-05T14:29:45Z",
-  "sections": [
-    {
-      "id": "S1",
-      "title": "Intent",
-      "text": "Проверка гипотез hotspots + доказанные исправления. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P11`; исход описан в `@plan/phases/P11/phase.json` §Planned Outcomes."
-    },
-    {
-      "id": "S2",
-      "title": "Why",
-      "text": "—"
-    },
-    {
-      "id": "S3",
-      "title": "Scope Included",
-      "text": "—"
-    },
-    {
-      "id": "S4",
-      "title": "Scope Excluded",
-      "text": "—"
-    },
-    {
-      "id": "S5",
-      "title": "Inputs",
-      "text": "`@plan/phases/P11/phase.json` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`"
-    },
-    {
-      "id": "S6",
-      "title": "Files",
-      "text": "—"
-    },
-    {
-      "id": "S7",
-      "title": "Required Reads",
-      "text": "—"
-    },
-    {
-      "id": "S8",
-      "title": "Implementation Rules",
-      "text": "—"
-    },
-    {
-      "id": "S9",
-      "title": "Code Guidance",
-      "text": "—"
-    },
-    {
-      "id": "S10",
-      "title": "Validation",
-      "text": "—"
-    },
-    {
-      "id": "S11",
-      "title": "Deliverables",
-      "text": "—"
-    }
-  ]
+  "updated_at": "2026-10-06T06:13:32Z",
+  "sections": []
 }

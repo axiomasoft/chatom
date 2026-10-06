@@ -3,109 +3,211 @@
   "id": "P11.5",
   "title": "CI-гейт + публикация envelope",
   "status": "todo",
-  "summary": "CI-гейт + публикация envelope. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P11`; исход описан в `@plan/phases/P11/phase.json` §Planned Outcomes.",
-  "why": "Pending phase design.",
+  "summary": "PR-гейт `perf-smoke` (парный A/B merge-base↔head, D26 §6) и nightly-прогон работают в `.github/workflows/bench.yml` с A/A-калибровкой и негативными контролями; measured envelope опубликован в `docs/reference/performance.md` генерируемым блоком под `composer check`, `scale-contract.md` и README сверены.",
+  "why": "D26 §6/§8; skeleton P11 §Scope 7–8, phase validation «regression-гейт падает на внедрённом N+1; docs claim gate для чисел». Риски: шумный раннер даёт ложные красные (поэтому A/A-калибровка и inconclusive без ретраев) и docs с числами, расходящимися с данными (поэтому генерируемый блок + `--check`).",
   "scope": {
-    "include": [],
-    "exclude": []
+    "include": [
+      "- `.github/workflows/bench.yml` (Ex-12), `bench/ci/perf-smoke.sh`, гейты `compare.php --gate=pr|nightly` (Ex-9), `bench:explain` natural-choice для каталога P11.3 на `ci`.",
+      "- A/A-калибровка: 5 запусков `workflow_dispatch aa=true` (или локально `bash bench/ci/perf-smoke.sh HEAD HEAD aa` ×5 при отсутствии push-прав) → `@plan/artifacts/P11.5/calibration.md`; порог по D26 §6.",
+      "- Негативные контроли `bench/negative-controls/{nplus1.patch,drop-history-index.sql}`, `scripts/test-bench-sensitivity.sh`, шаг в `gate-sensitivity` job `ci.yml`.",
+      "- `bench/bin/render-envelope.php` (`--check`), composer-скрипт `test:perf-envelope` + в `check`; `docs/reference/performance.md` (Ex-13), навигация `docs/.vitepress/config.*`, `docs/reference/scale-contract.md` (раздел чисел), `README.md` раздел Performance, `CHANGELOG.md` Unreleased."
+    ],
+    "exclude": [
+      "новые профили или изменения кода пакетов; публикация на внешние ресурсы; включение `perf-smoke` в required checks репозитория (owner-настройка GitHub, вне плана)."
+    ]
   },
+  "depends_on": [
+    "P11.2",
+    "P11.3",
+    "P11.4"
+  ],
+  "decisions": [
+    "D26"
+  ],
   "reads": [
     {
-      "path": "@plan/phases/P11/phase.json",
-      "why": "Source item input; complete detail preserved in sections.",
-      "required": false
+      "path": "@plan/knowledge/research-P11-design.json",
+      "section": "11 Runbook P11.5",
+      "why": "Runbook CI и docs",
+      "required": true
     },
     {
-      "path": "plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md",
-      "why": "Source item input; complete detail preserved in sections.",
-      "required": false
+      "path": "@plan/knowledge/examples-P11-design.json",
+      "section": "Ex-9 Percentiles и гейты (алгоритм + worked examples)",
+      "why": "Гейты и worked examples",
+      "required": true
     },
     {
-      "path": "plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md",
-      "why": "Source item input; complete detail preserved in sections.",
-      "required": false
+      "path": "@plan/knowledge/examples-P11-design.json",
+      "section": "Ex-12 .github/workflows/bench.yml (каркас)",
+      "why": "workflow и perf-smoke.sh",
+      "required": true
     },
     {
-      "path": "plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md",
-      "why": "Source item input; complete detail preserved in sections.",
-      "required": false
+      "path": "@plan/knowledge/examples-P11-design.json",
+      "section": "Ex-13 docs/reference/performance.md (каркас)",
+      "why": "performance.md и render-envelope",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/examples-P11-design.json",
+      "section": "Ex-14 Негативные контроли",
+      "why": "негативные контроли",
+      "required": true
+    },
+    {
+      "path": "@plan/decisions/D26.json",
+      "why": "§6, §8",
+      "required": true
+    },
+    {
+      "path": "@plan/phases/P11/P11.4.json",
+      "why": "Вердикты и известные потолки (результат P11.4; таблица — в `@plan/artifacts/P11.4/verdicts.md`, путь из artifacts)",
+      "required": true
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "why": "Стиль jobs, `gate-sensitivity` (строки 465–485), `test-postgres` service",
+      "required": true
+    },
+    {
+      "path": "scripts/test-quality-sensitivity.sh",
+      "why": "Образец скрипта негативных контролей",
+      "required": true
+    },
+    {
+      "path": "docs/reference/scale-contract.md",
+      "why": "Раздел чисел и Structural guarantees",
+      "required": true
     }
   ],
-  "task_files": [],
-  "rules": [],
-  "guidance": "Pending phase design.",
-  "validation": [],
-  "deliverables": [],
+  "task_files": [
+    {
+      "path": ".github/workflows/bench.yml",
+      "change": "create"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "change": "modify",
+      "note": "шаг gate-sensitivity"
+    },
+    {
+      "path": "bench/ci/**",
+      "change": "create"
+    },
+    {
+      "path": "bench/bin/**",
+      "change": "any"
+    },
+    {
+      "path": "bench/negative-controls/**",
+      "change": "create"
+    },
+    {
+      "path": "scripts/test-bench-sensitivity.sh",
+      "change": "create"
+    },
+    {
+      "path": "composer.json",
+      "change": "modify"
+    },
+    {
+      "path": "docs/reference/performance.md",
+      "change": "create"
+    },
+    {
+      "path": "docs/reference/scale-contract.md",
+      "change": "modify"
+    },
+    {
+      "path": "docs/.vitepress/config.*",
+      "change": "modify"
+    },
+    {
+      "path": "README.md",
+      "change": "modify"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "change": "modify"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "@plan/artifacts/P11.5/calibration.md",
+      "role": "output"
+    }
+  ],
+  "rules": [
+    "- Числа в docs — только из генерируемого блока (`render-envelope.php`); ручной текст не содержит чисел латентности/throughput (docs-claims).",
+    "- Inconclusive никогда не ретраится до зелёного; exit 78 = warning, шаг успешен.",
+    "- Ни push, ни изменение настроек репозитория GitHub (required checks) не выполняются без owner-gate; A/A на GitHub — только если ветка уже доступна, иначе локальный эквивалент с той же командой.",
+    "- `performance.md` явно: measured, not guaranteed; стенд, лимиты, хост, дата, commit baseline; unstable-профили без чисел."
+  ],
+  "guidance": "`perf-smoke.sh <base> <head> <mode>`: в режиме `aa` git/worktree не используются (одно дерево для обеих сторон) — поэтому V3 исполним в контейнере `db-test-env.sh`; базы создаются через PDO (`CREATE DATABASE base_bench`/`head_bench` на `DB_HOST`), не `createdb`. В режиме `pr`: `base=$(git merge-base \"$1\" \"$2\")` (в режиме `aa` base=head), `git worktree add var/bench/base $base`, `composer install --no-interaction` в обоих деревьях, `CREATE EXTENSION pg_stat_statements` не нужен (коллектор деградирует до пустого `statements_top` без preload — проверить, что verify допускает пустой список в режиме smoke), засев `ci` в каждую, затем 7 пар ABBA × 3 профиля (`D-SEND-MANY`, `D-HISTORY`, `D-REACTION-STORM`, warm-up 5 s, 20 s), `compare.php --gate=pr --pairs=var/bench/pairs` → exit 0/1/78. Нужна оценка длительности job ≤ 30 мин; если больше — уменьшить длительность замера до 15 s (не число пар) и записать.",
+  "examples": [
+    {
+      "path": "@plan/knowledge/examples-P11-design.json",
+      "section": "Ex-12 .github/workflows/bench.yml (каркас)"
+    },
+    {
+      "path": "@plan/knowledge/examples-P11-design.json",
+      "section": "Ex-13 docs/reference/performance.md (каркас)"
+    }
+  ],
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "php8.4 vendor/bin/pest tests/Unit/Bench",
+      "expect": "exit 0, включая CompareGateTest с тремя worked examples Ex-9 (PASS/FAIL/INCONCLUSIVE → exit 0/1/78) и RenderEnvelopeTest",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "bash scripts/test-bench-sensitivity.sh",
+      "expect": "exit 0: nplus1.patch валит QRY-HISTORY-FIRST budget, drop-history-index валит PlanAssert; рабочее дерево не изменено (`git status --porcelain` пуст до/после)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "bash -c 'source scripts/db-test-env.sh && trap db_cleanup EXIT && db_setup && db_use pgsql && PHP84 bash bench/ci/perf-smoke.sh HEAD HEAD aa'",
+      "expect": "exit 0 (A/A на одной ревизии: PASS или INCONCLUSIVE-warning, не FAIL); итоговые 5 A/A-прогонов записаны в calibration.md",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "composer test:perf-envelope && composer test:docs-claims && composer check",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "docker run --rm -v \"$PWD:/repo\" -w /repo rhysd/actionlint:latest .github/workflows/bench.yml .github/workflows/ci.yml",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "`bench.yml` с perf-smoke/perf-nightly, калибровка, негативные контроли в gate-sensitivity, `docs/reference/performance.md` с генерируемым envelope, обновлённые scale-contract/README/CHANGELOG."
+  ],
   "route": {
     "class": "implementation",
-    "effort": "medium"
+    "effort": "high"
   },
   "review": {
-    "mode": "self"
+    "mode": "none"
   },
   "authority": {
     "kind": "routine"
   },
   "rag": {
-    "need": "none",
-    "status": "not_needed"
+    "need": "required",
+    "status": "complete",
+    "notes": "Design research captures; executor re-checks dossier §1.4 VERIFY-AT-EXEC on the execution date.",
+    "captures": [
+      "@plan/artifacts/P11-design-rag/README.md"
+    ]
   },
-  "updated_at": "2026-10-05T14:29:45Z",
-  "sections": [
-    {
-      "id": "S1",
-      "title": "Intent",
-      "text": "CI-гейт + публикация envelope. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P11`; исход описан в `@plan/phases/P11/phase.json` §Planned Outcomes."
-    },
-    {
-      "id": "S2",
-      "title": "Why",
-      "text": "—"
-    },
-    {
-      "id": "S3",
-      "title": "Scope Included",
-      "text": "—"
-    },
-    {
-      "id": "S4",
-      "title": "Scope Excluded",
-      "text": "—"
-    },
-    {
-      "id": "S5",
-      "title": "Inputs",
-      "text": "`@plan/phases/P11/phase.json` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/research/02-target-architecture.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md` · `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md`"
-    },
-    {
-      "id": "S6",
-      "title": "Files",
-      "text": "—"
-    },
-    {
-      "id": "S7",
-      "title": "Required Reads",
-      "text": "—"
-    },
-    {
-      "id": "S8",
-      "title": "Implementation Rules",
-      "text": "—"
-    },
-    {
-      "id": "S9",
-      "title": "Code Guidance",
-      "text": "—"
-    },
-    {
-      "id": "S10",
-      "title": "Validation",
-      "text": "—"
-    },
-    {
-      "id": "S11",
-      "title": "Deliverables",
-      "text": "—"
-    }
-  ]
+  "updated_at": "2026-10-06T06:13:32Z",
+  "sections": []
 }
