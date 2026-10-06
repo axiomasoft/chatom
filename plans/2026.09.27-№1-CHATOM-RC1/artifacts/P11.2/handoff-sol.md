@@ -1,5 +1,17 @@
 # P11.2 U3 — handoff prompt for sol (baseline `ref`, reproducibility, summary, close)
 
+## STATE UPDATE 2026-10-06 (read before everything below)
+
+The `ref` run on the reference host finished (`bench/results/ref-final.status` = DONE, 22 profiles, pinned `6a95240c`, D-*/H-SEND-MANY/D-BOOT/D-SWEEP at `c078839f`; the manifest lists both commits).
+Assembled copy: `bench/baselines/ref/` on that host (untracked, **not acceptable yet**): `verify-results` reports 6 problems, all in two profiles:
+
+- **H-HOT-SEND** (closed ladder 100/500/1000 VUs on the hot channel): ~90–100% k6 timeouts (60 s) at every level; abandoned requests keep running server-side. Owner decision needed: lower the ladder (e.g. 100/200/400) or accept it as a documented ceiling profile without the 1% rule. Do not decide alone.
+- **H-HISTORY** (open 30 req/s at `RATE_SCALE=0.1`): 100% timeouts in two independent runs, the second on a quiet stand. Sequential requests are 70–120 ms; 16 parallel requests all hang >60 s; PG shows ~30 active CPU-bound `chatom_messages` history statements while `EXPLAIN ANALYZE` of the same shape is 3 ms. A product/stand finding for P11.4, not a stand-queue artefact. Owner decision: lower this profile's rate/VU model or record it as a ceiling finding.
+
+Everything else is valid (the four profiles that first failed behind H-HOT-SEND were rerun and have 0 errors). Do not rerun anything to improve numbers; the owner's budget of extra runs on the previous machine is used up.
+The new session on the other machine: get the owner's decision first, then follow the steps below; raw/summary files for `ref` stay on the reference host (`bench/results/baseline-ref/*.json`, 22 files).
+
+
 You continue **P11.2** of plan `2026.09.27-№1-CHATOM-RC1` (`plan.py` = `python3 <Task package root>/scripts/plan.py`, plan changes only through it).
 Units **U1** (direct harness + collector) and **U2** (k6 profiles + reader) are implemented, committed (`1974767b`) and accepted. **U3** (baseline `ci`/`ref`,
 reproducibility) is yours; everything below that is not code is mechanical. Do not change code under `bench/src`, `bench/k6`, `bench/schema`
