@@ -1,0 +1,19 @@
+--- a/packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php
++++ b/packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php
+@@ -205,10 +205,15 @@
+ 
+         $query->with(app(PluginContributions::class)->messageEagerLoads($resolvedSpace));
+ 
+-        return $query->cursorPaginate(
++        $page = $query->cursorPaginate(
+             perPage: $limit,
+             cursor: $cursor !== null ? Cursor::fromEncoded($cursor) : null,
+         );
++        foreach ($page as $message) {
++            $model->newQuery()->find($message->getKey());
++        }
++
++        return $page;
+     }
+ 
+     public function latestInChannel(string $channelId, ?string $space = null): ?Message

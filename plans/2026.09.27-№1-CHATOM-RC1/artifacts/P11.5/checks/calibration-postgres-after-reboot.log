@@ -1,0 +1,803 @@
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "en_US.utf8".
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+fixing permissions on existing directory /var/lib/postgresql/data ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 100
+selecting default "shared_buffers" ... 128MB
+selecting default time zone ... Etc/UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+
+
+Success. You can now start the database server using:
+
+    pg_ctl -D /var/lib/postgresql/data -l logfile start
+
+waiting for server to start....2026-10-07 07:51:31.966 UTC [48] LOG:  starting PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-10-07 07:51:31.967 UTC [48] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-10-07 07:51:31.970 UTC [51] LOG:  database system was shut down at 2026-10-07 07:51:31 UTC
+2026-10-07 07:51:31.973 UTC [48] LOG:  database system is ready to accept connections
+ done
+server started
+CREATE DATABASE
+
+
+/usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+
+waiting for server to shut down...2026-10-07 07:51:32.133 UTC [48] LOG:  received fast shutdown request
+.2026-10-07 07:51:32.135 UTC [48] LOG:  aborting any active transactions
+2026-10-07 07:51:32.137 UTC [48] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+2026-10-07 07:51:32.137 UTC [49] LOG:  shutting down
+2026-10-07 07:51:32.138 UTC [49] LOG:  checkpoint starting: shutdown immediate
+2026-10-07 07:51:32.250 UTC [49] LOG:  checkpoint complete: wrote 925 buffers (5.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.022 s, sync=0.082 s, total=0.113 s; sync files=301, longest=0.002 s, average=0.001 s; distance=4256 kB, estimate=4256 kB; lsn=0/19179C0, redo lsn=0/19179C0
+2026-10-07 07:51:32.252 UTC [48] LOG:  database system is shut down
+ done
+server stopped
+
+PostgreSQL init process complete; ready for start up.
+
+2026-10-07 07:51:32.350 UTC [1] LOG:  starting PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-10-07 07:51:32.351 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-10-07 07:51:32.351 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-10-07 07:51:32.353 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-10-07 07:51:32.358 UTC [64] LOG:  database system was shut down at 2026-10-07 07:51:32 UTC
+2026-10-07 07:51:32.363 UTC [1] LOG:  database system is ready to accept connections
+2026-10-07 07:51:52.266 UTC [241] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:51:52.266 UTC [241] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:52:12.318 UTC [241] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:52:12.318 UTC [241] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:52:17.549 UTC [459] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:52:17.549 UTC [459] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:52:37.605 UTC [459] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:52:37.605 UTC [459] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:52:42.795 UTC [671] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:52:42.795 UTC [671] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:53:02.836 UTC [671] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:53:02.836 UTC [671] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:53:08.031 UTC [882] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:53:08.031 UTC [882] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:53:28.093 UTC [882] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:53:28.093 UTC [882] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:53:33.278 UTC [1110] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:53:33.278 UTC [1110] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:53:43.506 UTC [62] LOG:  checkpoint starting: wal
+2026-10-07 07:53:53.332 UTC [1110] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:53:53.332 UTC [1110] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:53:58.671 UTC [1337] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:53:58.671 UTC [1337] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:54:18.738 UTC [1337] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:54:18.738 UTC [1337] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:54:24.110 UTC [1549] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:54:24.110 UTC [1549] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:54:44.156 UTC [1549] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:54:44.156 UTC [1549] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:54:49.388 UTC [1768] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:54:49.388 UTC [1768] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:55:09.432 UTC [1768] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:55:09.432 UTC [1768] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:55:14.608 UTC [1980] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:55:14.608 UTC [1980] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:55:34.649 UTC [1980] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:55:34.649 UTC [1980] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:55:39.857 UTC [2192] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:55:39.857 UTC [2192] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:55:59.895 UTC [2192] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:55:59.895 UTC [2192] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:56:05.092 UTC [2419] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:56:05.092 UTC [2419] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:56:25.157 UTC [2419] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:56:25.157 UTC [2419] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:56:31.064 UTC [2649] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:56:31.064 UTC [2649] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:56:51.113 UTC [2649] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:56:51.113 UTC [2649] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:56:56.365 UTC [2860] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:56:56.365 UTC [2860] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:57:16.419 UTC [2860] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:57:16.419 UTC [2860] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:57:21.623 UTC [3071] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:57:21.623 UTC [3071] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:57:22.402 UTC [62] LOG:  checkpoint complete: wrote 3827 buffers (23.4%); 0 WAL file(s) added, 0 removed, 33 recycled; write=218.608 s, sync=0.190 s, total=218.897 s; sync files=829, longest=0.030 s, average=0.001 s; distance=531362 kB, estimate=531362 kB; lsn=0/3FC370D0, redo lsn=0/220001E0
+2026-10-07 07:57:33.633 UTC [62] LOG:  checkpoint starting: wal
+2026-10-07 07:57:41.671 UTC [3071] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:57:41.671 UTC [3071] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:57:46.864 UTC [3282] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:57:46.864 UTC [3282] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:58:06.921 UTC [3282] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:58:06.921 UTC [3282] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:58:12.096 UTC [3499] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:58:12.096 UTC [3499] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:58:32.134 UTC [3499] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:58:32.134 UTC [3499] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:58:37.320 UTC [3729] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:58:37.320 UTC [3729] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:58:57.363 UTC [3729] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:58:57.363 UTC [3729] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:59:02.580 UTC [3957] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:59:02.580 UTC [3957] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:59:22.636 UTC [3957] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:59:22.636 UTC [3957] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:59:27.815 UTC [4168] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:59:27.815 UTC [4168] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:59:47.861 UTC [4168] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:59:47.861 UTC [4168] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 07:59:53.039 UTC [4379] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 07:59:53.039 UTC [4379] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:00:13.085 UTC [4379] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:00:13.085 UTC [4379] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:00:18.263 UTC [4590] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:00:18.263 UTC [4590] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:00:38.317 UTC [4590] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:00:38.317 UTC [4590] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:00:43.492 UTC [4809] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:00:43.492 UTC [4809] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:01:03.539 UTC [4809] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:01:03.539 UTC [4809] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:01:08.725 UTC [5035] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:01:08.725 UTC [5035] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:01:28.757 UTC [5035] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:01:28.757 UTC [5035] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:01:33.974 UTC [5262] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:01:33.974 UTC [5262] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:01:54.018 UTC [5262] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:01:54.018 UTC [5262] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:01:55.233 UTC [62] LOG:  checkpoint complete: wrote 3515 buffers (21.5%); 0 WAL file(s) added, 0 removed, 33 recycled; write=261.449 s, sync=0.054 s, total=261.600 s; sync files=103, longest=0.009 s, average=0.001 s; distance=540684 kB, estimate=540684 kB; lsn=0/60B6B428, redo lsn=0/43003448
+2026-10-07 08:01:59.258 UTC [5473] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:01:59.258 UTC [5473] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:02:08.184 UTC [62] LOG:  checkpoint starting: wal
+2026-10-07 08:02:19.313 UTC [5473] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:02:19.313 UTC [5473] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:02:24.521 UTC [5685] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:02:24.521 UTC [5685] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:02:44.572 UTC [5685] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:02:44.572 UTC [5685] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:02:49.795 UTC [5896] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:02:49.795 UTC [5896] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:03:09.850 UTC [5896] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:03:09.850 UTC [5896] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:03:15.052 UTC [6116] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:03:15.052 UTC [6116] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:03:35.102 UTC [6116] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:03:35.102 UTC [6116] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:03:40.295 UTC [6344] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:03:40.295 UTC [6344] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:04:00.341 UTC [6344] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:04:00.341 UTC [6344] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:04:05.628 UTC [6571] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:04:05.628 UTC [6571] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:04:25.671 UTC [6571] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:04:25.671 UTC [6571] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:04:30.918 UTC [6782] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:04:30.918 UTC [6782] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:04:50.967 UTC [6782] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:04:50.967 UTC [6782] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:04:56.159 UTC [6993] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:04:56.159 UTC [6993] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:05:00.854 UTC [62] LOG:  checkpoint complete: wrote 2980 buffers (18.2%); 0 WAL file(s) added, 0 removed, 33 recycled; write=172.449 s, sync=0.114 s, total=172.671 s; sync files=103, longest=0.017 s, average=0.002 s; distance=540665 kB, estimate=540682 kB; lsn=0/81BE0430, redo lsn=0/64001BE8
+2026-10-07 08:05:13.037 UTC [62] LOG:  checkpoint starting: wal
+2026-10-07 08:05:16.204 UTC [6993] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:05:16.204 UTC [6993] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:05:21.380 UTC [7204] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:05:21.380 UTC [7204] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:05:41.419 UTC [7204] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:05:41.419 UTC [7204] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:05:46.621 UTC [7423] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:05:46.621 UTC [7423] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:06:06.660 UTC [7423] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:06:06.660 UTC [7423] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:06:11.855 UTC [7650] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:06:11.855 UTC [7650] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:06:31.910 UTC [7650] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:06:31.910 UTC [7650] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:06:37.229 UTC [7877] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:06:37.229 UTC [7877] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:06:57.272 UTC [7877] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:06:57.272 UTC [7877] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:07:02.533 UTC [8088] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:07:02.533 UTC [8088] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:07:22.580 UTC [8088] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:07:22.580 UTC [8088] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:07:27.764 UTC [8299] ERROR:  pg_stat_statements must be loaded via "shared_preload_libraries"
+2026-10-07 08:07:27.764 UTC [8299] STATEMENT:  SELECT 1 FROM pg_stat_statements LIMIT 1
+2026-10-07 08:07:34.403 UTC [1] LOG:  server process (PID 8263) was terminated by signal 4: Illegal instruction
+2026-10-07 08:07:34.403 UTC [1] DETAIL:  Failed process was running: insert into "chatom_outbox" ("id", "event_id", "space", "topic", "event", "payload", "available_at", "status", "attempts", "created_at", "updated_at") values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) on conflict do nothing
+2026-10-07 08:07:34.403 UTC [1] LOG:  terminating any other active server processes
+2026-10-07 08:07:34.407 UTC [8356] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.408 UTC [8357] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.409 UTC [8358] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.409 UTC [8359] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.409 UTC [8360] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.409 UTC [8361] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.410 UTC [8362] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.410 UTC [8363] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.410 UTC [8364] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.410 UTC [8365] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.411 UTC [1] LOG:  all server processes terminated; reinitializing
+2026-10-07 08:07:34.440 UTC [8366] LOG:  database system was interrupted; last known up at 2026-10-07 08:05:00 UTC
+2026-10-07 08:07:34.440 UTC [8369] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.440 UTC [8370] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.440 UTC [8371] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.440 UTC [8372] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.440 UTC [8373] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.441 UTC [8374] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.441 UTC [8375] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.441 UTC [8376] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.441 UTC [8377] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.442 UTC [8378] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.442 UTC [8379] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.442 UTC [8380] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.442 UTC [8381] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.442 UTC [8382] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.443 UTC [8383] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.443 UTC [8384] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.443 UTC [8385] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.443 UTC [8386] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.444 UTC [8387] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.444 UTC [8388] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.444 UTC [8389] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.444 UTC [8390] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.444 UTC [8391] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.445 UTC [8392] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.445 UTC [8393] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.445 UTC [8394] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.445 UTC [8395] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.445 UTC [8396] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.445 UTC [8397] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.446 UTC [8398] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.446 UTC [8399] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.446 UTC [8400] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.446 UTC [8401] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.446 UTC [8402] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.447 UTC [8403] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.447 UTC [8404] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.447 UTC [8405] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.447 UTC [8406] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.447 UTC [8407] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.448 UTC [8408] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.448 UTC [8409] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.448 UTC [8410] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.448 UTC [8411] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.449 UTC [8412] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.449 UTC [8413] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.449 UTC [8414] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.449 UTC [8415] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.449 UTC [8416] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.450 UTC [8417] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.450 UTC [8418] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.450 UTC [8419] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.450 UTC [8420] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.450 UTC [8421] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.451 UTC [8422] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.451 UTC [8423] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.451 UTC [8424] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.451 UTC [8425] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.451 UTC [8426] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.452 UTC [8427] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.452 UTC [8428] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.452 UTC [8429] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.452 UTC [8430] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.452 UTC [8431] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.453 UTC [8432] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.453 UTC [8433] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.453 UTC [8434] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.453 UTC [8435] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.454 UTC [8436] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.454 UTC [8437] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.454 UTC [8438] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.454 UTC [8439] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.454 UTC [8440] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.455 UTC [8441] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.455 UTC [8442] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.455 UTC [8443] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.455 UTC [8444] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.455 UTC [8445] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.456 UTC [8446] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.456 UTC [8447] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.456 UTC [8448] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.457 UTC [8449] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.457 UTC [8450] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.457 UTC [8451] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.458 UTC [8452] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.458 UTC [8453] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.458 UTC [8454] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.459 UTC [8455] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.459 UTC [8456] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.459 UTC [8457] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.460 UTC [8458] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.460 UTC [8459] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.461 UTC [8461] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.461 UTC [8462] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.461 UTC [8460] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.462 UTC [8463] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.462 UTC [8464] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.462 UTC [8465] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.462 UTC [8466] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.463 UTC [8467] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.463 UTC [8468] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.463 UTC [8469] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.463 UTC [8470] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.464 UTC [8471] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.464 UTC [8472] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.464 UTC [8473] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.464 UTC [8474] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.464 UTC [8475] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.465 UTC [8476] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.465 UTC [8477] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.465 UTC [8478] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.466 UTC [8479] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.466 UTC [8480] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.466 UTC [8481] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.466 UTC [8482] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.466 UTC [8483] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.467 UTC [8484] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.467 UTC [8485] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.467 UTC [8486] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.468 UTC [8487] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.468 UTC [8488] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.468 UTC [8489] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.468 UTC [8490] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.469 UTC [8491] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.469 UTC [8492] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.469 UTC [8493] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.469 UTC [8494] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.469 UTC [8495] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.470 UTC [8496] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.470 UTC [8497] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.470 UTC [8498] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.470 UTC [8499] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.471 UTC [8500] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.471 UTC [8501] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.471 UTC [8502] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.471 UTC [8503] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.471 UTC [8504] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.471 UTC [8505] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.472 UTC [8506] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.472 UTC [8507] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.472 UTC [8508] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.472 UTC [8509] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.473 UTC [8510] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.473 UTC [8511] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.473 UTC [8512] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.473 UTC [8513] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.473 UTC [8514] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.474 UTC [8515] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.474 UTC [8516] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.474 UTC [8517] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.474 UTC [8518] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.474 UTC [8519] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.474 UTC [8520] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.475 UTC [8521] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.475 UTC [8522] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.475 UTC [8523] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.475 UTC [8524] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.476 UTC [8525] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.476 UTC [8526] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.476 UTC [8527] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.476 UTC [8528] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.476 UTC [8529] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.477 UTC [8530] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.477 UTC [8531] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.477 UTC [8532] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.477 UTC [8533] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.477 UTC [8534] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.478 UTC [8535] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.478 UTC [8536] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.478 UTC [8537] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.478 UTC [8538] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.478 UTC [8539] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.479 UTC [8540] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.479 UTC [8541] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.479 UTC [8542] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.479 UTC [8543] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.479 UTC [8544] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.480 UTC [8545] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.480 UTC [8546] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.480 UTC [8547] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.480 UTC [8548] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.481 UTC [8549] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.481 UTC [8550] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.481 UTC [8551] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.481 UTC [8552] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.481 UTC [8553] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.481 UTC [8554] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.482 UTC [8555] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.482 UTC [8556] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.482 UTC [8557] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.482 UTC [8558] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.483 UTC [8559] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.483 UTC [8560] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.483 UTC [8561] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.483 UTC [8562] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.483 UTC [8563] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.483 UTC [8564] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.484 UTC [8565] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.484 UTC [8566] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.484 UTC [8567] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.484 UTC [8568] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.485 UTC [8569] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.485 UTC [8570] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.485 UTC [8571] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.485 UTC [8572] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.486 UTC [8573] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.486 UTC [8574] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.486 UTC [8575] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.486 UTC [8576] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.486 UTC [8577] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.487 UTC [8578] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.487 UTC [8579] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.487 UTC [8580] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.487 UTC [8581] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.487 UTC [8582] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.488 UTC [8583] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.488 UTC [8584] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.488 UTC [8585] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.488 UTC [8586] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.489 UTC [8587] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.489 UTC [8588] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.489 UTC [8589] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.489 UTC [8590] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.489 UTC [8591] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.490 UTC [8592] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.490 UTC [8593] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.490 UTC [8594] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.490 UTC [8595] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.490 UTC [8596] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.491 UTC [8597] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.491 UTC [8598] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.491 UTC [8599] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.491 UTC [8600] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.492 UTC [8601] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.492 UTC [8602] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.492 UTC [8603] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.492 UTC [8604] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.493 UTC [8605] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.493 UTC [8606] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.493 UTC [8607] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.493 UTC [8608] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.493 UTC [8609] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.494 UTC [8610] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.494 UTC [8611] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.494 UTC [8612] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.494 UTC [8613] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.494 UTC [8614] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.495 UTC [8615] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.495 UTC [8616] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.495 UTC [8617] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.495 UTC [8618] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.495 UTC [8619] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.496 UTC [8620] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.496 UTC [8621] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.496 UTC [8622] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.496 UTC [8623] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.496 UTC [8624] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.497 UTC [8625] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.497 UTC [8626] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.497 UTC [8627] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.497 UTC [8628] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.497 UTC [8629] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.498 UTC [8630] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.498 UTC [8631] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.498 UTC [8632] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.499 UTC [8633] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.499 UTC [8634] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.499 UTC [8635] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.499 UTC [8636] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.499 UTC [8637] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.500 UTC [8638] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.500 UTC [8639] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.500 UTC [8640] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.500 UTC [8641] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.501 UTC [8642] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.501 UTC [8643] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.501 UTC [8644] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.501 UTC [8645] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.502 UTC [8646] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.502 UTC [8647] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.502 UTC [8648] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.502 UTC [8649] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.502 UTC [8650] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.503 UTC [8651] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.503 UTC [8652] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.503 UTC [8653] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.503 UTC [8654] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.504 UTC [8655] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.504 UTC [8656] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.504 UTC [8657] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.504 UTC [8658] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.504 UTC [8659] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.504 UTC [8660] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.505 UTC [8661] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.505 UTC [8662] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.505 UTC [8663] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.505 UTC [8664] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.505 UTC [8665] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.506 UTC [8666] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.506 UTC [8667] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.506 UTC [8668] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.506 UTC [8669] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.506 UTC [8670] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.507 UTC [8671] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.507 UTC [8672] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.507 UTC [8673] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.507 UTC [8674] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.507 UTC [8675] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.508 UTC [8676] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.508 UTC [8677] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.508 UTC [8678] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.508 UTC [8679] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.508 UTC [8680] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.509 UTC [8681] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.509 UTC [8682] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.509 UTC [8683] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.509 UTC [8684] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.509 UTC [8685] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.510 UTC [8686] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.510 UTC [8687] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.510 UTC [8688] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.511 UTC [8689] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.511 UTC [8690] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.511 UTC [8691] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.511 UTC [8692] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.511 UTC [8693] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.511 UTC [8694] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.512 UTC [8695] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.512 UTC [8696] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.512 UTC [8697] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.512 UTC [8698] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.513 UTC [8699] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.513 UTC [8700] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.513 UTC [8701] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.513 UTC [8702] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.513 UTC [8703] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.513 UTC [8704] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.514 UTC [8705] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.514 UTC [8706] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.514 UTC [8707] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.514 UTC [8708] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.515 UTC [8709] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.515 UTC [8710] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.515 UTC [8711] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.516 UTC [8712] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.516 UTC [8713] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.516 UTC [8714] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.516 UTC [8715] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.516 UTC [8716] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.517 UTC [8717] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.517 UTC [8718] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.518 UTC [8719] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.518 UTC [8720] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.518 UTC [8721] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.518 UTC [8722] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.519 UTC [8723] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.519 UTC [8724] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.519 UTC [8725] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.519 UTC [8726] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.520 UTC [8727] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.520 UTC [8728] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.520 UTC [8729] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.520 UTC [8730] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.520 UTC [8731] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.521 UTC [8732] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.521 UTC [8733] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.521 UTC [8734] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.521 UTC [8735] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.522 UTC [8736] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.522 UTC [8737] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.522 UTC [8738] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.522 UTC [8739] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.523 UTC [8740] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.523 UTC [8741] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.523 UTC [8742] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.523 UTC [8743] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.524 UTC [8744] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.524 UTC [8745] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.524 UTC [8746] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.524 UTC [8747] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.524 UTC [8748] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.525 UTC [8749] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.525 UTC [8750] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.525 UTC [8751] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.526 UTC [8752] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.526 UTC [8753] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.526 UTC [8754] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.526 UTC [8755] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.526 UTC [8756] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.527 UTC [8757] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.527 UTC [8758] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.527 UTC [8759] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.527 UTC [8760] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.527 UTC [8761] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.527 UTC [8762] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.528 UTC [8763] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.528 UTC [8764] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.528 UTC [8765] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.528 UTC [8766] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.529 UTC [8767] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.529 UTC [8768] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.529 UTC [8769] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.529 UTC [8770] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.529 UTC [8771] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.530 UTC [8772] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.530 UTC [8773] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.530 UTC [8774] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.530 UTC [8775] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.531 UTC [8776] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.531 UTC [8777] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.531 UTC [8778] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.531 UTC [8779] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.532 UTC [8780] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.532 UTC [8781] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.532 UTC [8782] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.532 UTC [8783] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.532 UTC [8784] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.533 UTC [8785] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.533 UTC [8786] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.533 UTC [8787] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.533 UTC [8788] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.533 UTC [8789] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.534 UTC [8790] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.534 UTC [8791] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.534 UTC [8792] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.534 UTC [8793] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.535 UTC [8794] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.535 UTC [8795] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.535 UTC [8796] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.535 UTC [8797] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.536 UTC [8798] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.536 UTC [8799] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.536 UTC [8800] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.536 UTC [8801] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.536 UTC [8802] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.537 UTC [8803] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.537 UTC [8804] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.537 UTC [8805] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.538 UTC [8806] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.538 UTC [8807] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.538 UTC [8808] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.538 UTC [8809] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.538 UTC [8810] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.539 UTC [8811] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.539 UTC [8812] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.539 UTC [8813] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.540 UTC [8814] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.540 UTC [8815] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.540 UTC [8816] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.541 UTC [8817] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.541 UTC [8818] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.541 UTC [8819] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.541 UTC [8820] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.542 UTC [8821] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.542 UTC [8822] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.542 UTC [8823] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.542 UTC [8824] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.543 UTC [8825] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.543 UTC [8826] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.543 UTC [8827] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.544 UTC [8828] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.544 UTC [8829] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.544 UTC [8830] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.545 UTC [8831] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.545 UTC [8832] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.545 UTC [8833] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.545 UTC [8834] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.546 UTC [8835] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.546 UTC [8836] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.546 UTC [8837] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.546 UTC [8838] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.546 UTC [8839] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.547 UTC [8840] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.547 UTC [8841] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.547 UTC [8842] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.548 UTC [8843] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.548 UTC [8844] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.548 UTC [8845] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.548 UTC [8846] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.548 UTC [8847] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.549 UTC [8848] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.549 UTC [8849] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.549 UTC [8850] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.550 UTC [8851] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.550 UTC [8852] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.550 UTC [8853] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.550 UTC [8854] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.550 UTC [8855] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.551 UTC [8856] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.551 UTC [8857] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.551 UTC [8858] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.552 UTC [8859] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.552 UTC [8860] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.552 UTC [8861] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.552 UTC [8862] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.552 UTC [8863] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.553 UTC [8864] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.554 UTC [8865] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.554 UTC [8866] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.554 UTC [8867] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.554 UTC [8868] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.554 UTC [8869] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.555 UTC [8870] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.555 UTC [8871] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.555 UTC [8872] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.555 UTC [8873] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.555 UTC [8874] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.556 UTC [8875] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.556 UTC [8876] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.556 UTC [8877] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.557 UTC [8878] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.557 UTC [8879] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.557 UTC [8880] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.557 UTC [8881] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.557 UTC [8882] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.558 UTC [8883] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.558 UTC [8884] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.558 UTC [8885] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.559 UTC [8886] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.559 UTC [8887] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.559 UTC [8888] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.559 UTC [8889] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.559 UTC [8890] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.560 UTC [8891] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.560 UTC [8892] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.560 UTC [8893] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.561 UTC [8894] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.561 UTC [8895] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.561 UTC [8896] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.561 UTC [8897] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.561 UTC [8898] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.562 UTC [8899] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.562 UTC [8900] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.562 UTC [8901] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.562 UTC [8902] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.562 UTC [8903] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.562 UTC [8904] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.563 UTC [8905] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.563 UTC [8906] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.563 UTC [8907] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.563 UTC [8908] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.563 UTC [8909] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.564 UTC [8910] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.564 UTC [8911] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.564 UTC [8912] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.564 UTC [8913] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.565 UTC [8914] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.565 UTC [8915] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.565 UTC [8916] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.565 UTC [8917] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.565 UTC [8918] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.566 UTC [8919] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.566 UTC [8920] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.566 UTC [8921] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.566 UTC [8922] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.566 UTC [8923] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.567 UTC [8924] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.567 UTC [8925] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.567 UTC [8926] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.567 UTC [8927] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.567 UTC [8928] FATAL:  the database system is in recovery mode
+2026-10-07 08:07:34.572 UTC [8366] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-10-07 08:07:34.573 UTC [8941] LOG:  could not receive data from client: Connection reset by peer
+2026-10-07 08:07:34.575 UTC [8937] LOG:  could not receive data from client: Connection reset by peer
+2026-10-07 08:07:34.575 UTC [8939] LOG:  could not receive data from client: Connection reset by peer
+2026-10-07 08:07:34.575 UTC [8930] LOG:  could not receive data from client: Connection reset by peer
+2026-10-07 08:07:34.575 UTC [8938] LOG:  could not receive data from client: Connection reset by peer
+2026-10-07 08:07:34.576 UTC [8940] LOG:  could not receive data from client: Connection reset by peer
+2026-10-07 08:07:34.576 UTC [8366] LOG:  redo starts at 0/64001BE8
+2026-10-07 08:07:34.576 UTC [8935] LOG:  could not receive data from client: Connection reset by peer
+2026-10-07 08:07:34.576 UTC [8929] LOG:  could not receive data from client: Connection reset by peer
+2026-10-07 08:07:34.577 UTC [8934] LOG:  could not receive data from client: Connection reset by peer
+2026-10-07 08:07:34.577 UTC [8932] LOG:  could not receive data from client: Connection reset by peer
+2026-10-07 08:07:34.578 UTC [8931] LOG:  could not receive data from client: Connection reset by peer
+2026-10-07 08:07:34.578 UTC [8936] LOG:  could not receive data from client: Connection reset by peer
+2026-10-07 08:07:34.579 UTC [8933] LOG:  could not receive data from client: Connection reset by peer

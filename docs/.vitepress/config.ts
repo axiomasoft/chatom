@@ -83,6 +83,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Wire versioning', link: '/reference/wire-versioning' },
       { text: 'Extension points', link: '/reference/extension-points' },
       { text: 'Scale contract', link: '/reference/scale-contract' },
+      { text: 'Measured performance', link: '/reference/performance' },
       { text: 'SemVer policy', link: '/reference/semver-policy' },
       { text: 'Release truth', link: '/reference/release-truth' },
       { text: 'PHP public exports', link: '/reference/php-exports' },

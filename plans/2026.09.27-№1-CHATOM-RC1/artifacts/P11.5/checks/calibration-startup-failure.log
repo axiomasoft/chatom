@@ -1,0 +1,17 @@
+Own network ID: 85af5307cb35e28f83bb32286bc4d77a5e83b2d466d1d16cab99e052a84f1785; own container IDs: 5bacfda3e0102e7f7f5e5360f0f3e547e526f1f7d9a8b2a8f3a1ebbd2b68284e 038aa108a318e065ba7e867a0179e7f108b358ba7c5d7b27b7ccc6c4fcf53827
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791352388_1726033_7217_test","actual_database":"chatom_1791352388_1726033_7217_test","configured_user":"chatom","select1":true}
+CALIBRATION_RUN=1
+wrote /app/var/bench/aa-20261007055317_9_2034/host.local.json for [ci-20261007055317_9_2034]
+CALIBRATION_EXIT=255
+CALIBRATION_RUN=2
+wrote /app/var/bench/aa-20261007055317_18_11306/host.local.json for [ci-20261007055317_18_11306]
+CALIBRATION_EXIT=255
+CALIBRATION_RUN=3
+wrote /app/var/bench/aa-20261007055318_27_30384/host.local.json for [ci-20261007055318_27_30384]
+CALIBRATION_EXIT=255
+CALIBRATION_RUN=4
+wrote /app/var/bench/aa-20261007055318_36_7534/host.local.json for [ci-20261007055318_36_7534]
+CALIBRATION_EXIT=255
+CALIBRATION_RUN=5
+wrote /app/var/bench/aa-20261007055318_45_28493/host.local.json for [ci-20261007055318_45_28493]
+CALIBRATION_EXIT=255

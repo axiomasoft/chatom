@@ -53,6 +53,11 @@
       "mode": "recommended"
     }
   ],
+  "closed": {
+    "at": "2026-10-07T08:14:58Z",
+    "result": "done_with_deviations",
+    "summary": "5 item(s): 5 done_with_deviations"
+  },
   "sections": [
     {
       "id": "S1",

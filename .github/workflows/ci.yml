@@ -483,6 +483,9 @@ jobs:
       - name: Run controlled negative controls
         run: bash scripts/test-quality-sensitivity.sh
 
+      - name: Run benchmark sensitivity controls
+        run: bash scripts/test-bench-sensitivity.sh
+
   quality-mutation:
     name: Targeted mutation (scheduled / manual)
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

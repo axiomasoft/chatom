@@ -173,7 +173,7 @@ final class Layout
         return $counts;
     }
 
-    /** Last read position of a seat: readers of the hot channel trail by their backlog, every other seat is caught up. */
+    /** Read-state watermark of a seat: readers of the hot channel trail by their backlog, every other seat is caught up. */
     public function lastReadPosition(int $user, int $channel): int
     {
         $reader = $user - Names::READER_FIRST_USER;

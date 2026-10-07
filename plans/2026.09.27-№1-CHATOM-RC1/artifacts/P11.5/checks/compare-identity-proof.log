@@ -1,0 +1,21 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\Bench\CompareGateTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects incomplete and mismatched paired evidence instead of goi[39m[90m…[39m [90m0.15s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects incomplete and mismatched paired evidence instead of goi[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects incomplete and mismatched paired evidence instead of goi[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects incomplete and mismatched paired evidence instead of goi[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects incomplete and mismatched paired evidence instead of goi[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects incomplete and mismatched paired evidence instead of goi[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects incomplete and mismatched paired evidence instead of goi[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses cross-host repro evidence even without a host configurat[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fails a demonstrable regression even when its ratios are noisy[39m
+  [32;1m✓[39;22m[90m [39m[90mit fails nightly on a regressed catalog profile and rejects a missi[39m[90m…[39m [90m0.27s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit implements the three PR worked examples including CLI exit codes[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit implements the three PR worked examples including CLI exit codes[39m[90m…[39m [90m0.20s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit implements the three PR worked examples including CLI exit codes[39m[90m…[39m [90m0.17s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit uses the calibrated threshold without weakening the absolute floor[39m
+
+  [90mTests:[39m    [32;1m14 passed[39;22m[90m (27 assertions)[39m
+  [90mDuration:[39m [39m1.86s[39m
+  [90mRandom Order Seed:[39m [39m1791354339[39m
+

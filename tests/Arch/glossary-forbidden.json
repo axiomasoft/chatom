@@ -2,6 +2,12 @@
     "preserve": [
         {
             "rule": "G06",
+            "path": ".github/workflows/bench.yml",
+            "contains": "extensions: dom, mbstring, pdo_pgsql, pgsql, pdo_sqlite, sqlite3, pcntl, posix",
+            "term": "extensions"
+        },
+        {
+            "rule": "G06",
             "path": ".github/workflows/ci.yml",
             "contains": "extensions: dom, mbstring, pdo_sqlite, sqlite3",
             "term": "extensions"

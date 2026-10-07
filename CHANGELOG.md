@@ -42,6 +42,12 @@ Pre-1.0 candidate qualified on git tag `v0.5.0`. Rebuild the local freeze with `
 
 ## [Unreleased]
 
+### Performance evidence and CI
+
+- Add paired PR performance smoke and same-host nightly catalog comparisons, with explicit inconclusive warnings and retained evidence.
+- Add query-count and dropped-index negative controls to CI sensitivity checks.
+- Publish generated historical measurements with host, revision and capture metadata; verify documentation against saved results in `composer check`. Local machine profiles and accepted baselines remain ignored.
+
 ### P10 wire contracts
 
 - Realtime and webhook payloads use CloudEvents 1.0 with typed actor roles,

@@ -30,7 +30,9 @@ it('fails the plan assertion once the index that serves history is dropped', fun
     DB::beginTransaction();
 
     try {
-        DB::statement('ALTER TABLE "'.$table.'" DROP CONSTRAINT "'.$index.'"');
+        $sql = (string) file_get_contents(dirname(__DIR__, 3).'/bench/negative-controls/drop-history-index.sql');
+        $sql = strtr($sql, ['chatom_messages_channel_position_unique' => '"'.$index.'"', 'chatom_messages' => '"'.$table.'"']);
+        DB::statement($sql);
 
         expect(fn () => PlanAssert::pgUsable($select['sql'], $select['bindings'], PlanCatalog::tables(), $index, 'order'))
             ->toThrow(ExpectationFailedException::class, 'Expected order access via '.$index);

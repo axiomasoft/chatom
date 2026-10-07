@@ -18,7 +18,9 @@ final class Environment
             'laravel' => app()->version(),
             'postgres' => self::server($db),
             'host' => self::host(),
-            'limits' => ComposeLimits::read(),
+            'limits' => getenv('BENCH_LIMITS_MODE') === 'service'
+                ? ['runner' => ['cpus' => self::host()['cpus'], 'mem' => 'shared host; service containers without compose quotas']]
+                : ComposeLimits::read(),
             'workers' => $workers,
             'opcache' => (bool) ini_get('opcache.enable_cli'),
             'profiler' => getenv('BENCH_PROFILE') === '1' ? 'excimer' : null,

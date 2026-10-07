@@ -1,0 +1,447 @@
+Own network ID: 990c484d474ebe599874301f02c26ee085bdf2272a05256aaa4692264f4b2ccf; own container IDs: c45e3c1fa964c7294105801907e5c9307a6779cda8f24a527d945837c7e12993 eec046458fa2301087209d7b29cd53aa67632f5b92f122624d457a412f3c61dc
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791354947_112717_29122_test","actual_database":"chatom_1791354947_112717_29122_test","configured_user":"chatom","select1":true}
+CALIBRATION_RUN=1
+wrote /app/var/bench/aa-20261007063556_12_16574/host.local.json for [ci-20261007063556_12_16574]
+[perf-smoke] pair=1 profile=D-SEND-MANY side=base
+[perf-smoke] pair=1 profile=D-SEND-MANY side=head
+[perf-smoke] pair=1 profile=D-HISTORY side=base
+[perf-smoke] pair=1 profile=D-HISTORY side=head
+[perf-smoke] pair=1 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=1 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=2 profile=D-SEND-MANY side=head
+[perf-smoke] pair=2 profile=D-SEND-MANY side=base
+[perf-smoke] pair=2 profile=D-HISTORY side=head
+[perf-smoke] pair=2 profile=D-HISTORY side=base
+[perf-smoke] pair=2 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=2 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=3 profile=D-SEND-MANY side=head
+[perf-smoke] pair=3 profile=D-SEND-MANY side=base
+[perf-smoke] pair=3 profile=D-HISTORY side=head
+[perf-smoke] pair=3 profile=D-HISTORY side=base
+[perf-smoke] pair=3 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=3 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=4 profile=D-SEND-MANY side=base
+[perf-smoke] pair=4 profile=D-SEND-MANY side=head
+[perf-smoke] pair=4 profile=D-HISTORY side=base
+[perf-smoke] pair=4 profile=D-HISTORY side=head
+[perf-smoke] pair=4 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=4 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=5 profile=D-SEND-MANY side=base
+[perf-smoke] pair=5 profile=D-SEND-MANY side=head
+[perf-smoke] pair=5 profile=D-HISTORY side=base
+[perf-smoke] pair=5 profile=D-HISTORY side=head
+[perf-smoke] pair=5 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=5 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=6 profile=D-SEND-MANY side=head
+[perf-smoke] pair=6 profile=D-SEND-MANY side=base
+[perf-smoke] pair=6 profile=D-HISTORY side=head
+[perf-smoke] pair=6 profile=D-HISTORY side=base
+[perf-smoke] pair=6 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=6 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=7 profile=D-SEND-MANY side=head
+[perf-smoke] pair=7 profile=D-SEND-MANY side=base
+[perf-smoke] pair=7 profile=D-HISTORY side=head
+[perf-smoke] pair=7 profile=D-HISTORY side=base
+[perf-smoke] pair=7 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=7 profile=D-REACTION-STORM side=base
+{
+    "gate": "pr",
+    "exit": 78,
+    "threshold": 0.2,
+    "profiles": {
+        "D-SEND-MANY": {
+            "status": "PASS",
+            "exit": 0,
+            "ratio": 0.9914008174531558,
+            "delta_ms": -0.6640000000000015,
+            "spread": 0.03249107201731105,
+            "base_p95_ms": [
+                19.682,
+                18.839,
+                21.249,
+                19.9,
+                18.453,
+                19.561,
+                19.445
+            ],
+            "head_p95_ms": [
+                18.897,
+                18.677,
+                19.759,
+                25.557,
+                18.829,
+                20.141,
+                18.646
+            ],
+            "commits": [
+                "9278991e31fb4e41d67f0742f6705872f23574b4",
+                "9278991e31fb4e41d67f0742f6705872f23574b4"
+            ]
+        },
+        "D-HISTORY": {
+            "status": "PASS",
+            "exit": 0,
+            "ratio": 1.009678098043341,
+            "delta_ms": 0.402000000000001,
+            "spread": 0.018516481881724833,
+            "base_p95_ms": [
+                21.961,
+                23.765,
+                22.085,
+                22.076,
+                21.791,
+                22.176,
+                21.607
+            ],
+            "head_p95_ms": [
+                21.669,
+                23.995,
+                23.366,
+                22.478,
+                22.729,
+                21.98,
+                21.491
+            ],
+            "commits": [
+                "9278991e31fb4e41d67f0742f6705872f23574b4",
+                "9278991e31fb4e41d67f0742f6705872f23574b4"
+            ]
+        },
+        "D-REACTION-STORM": {
+            "status": "INCONCLUSIVE",
+            "exit": 78,
+            "ratio": 1.045654632590459,
+            "delta_ms": 16.462000000000003,
+            "spread": 0.11997982297722931,
+            "base_p95_ms": [
+                236.153,
+                122.901,
+                187.443,
+                122.514,
+                125.138,
+                119.969,
+                123.378
+            ],
+            "head_p95_ms": [
+                251.132,
+                128.512,
+                169.78,
+                111.76,
+                204.406,
+                139.84,
+                119.257
+            ],
+            "commits": [
+                "9278991e31fb4e41d67f0742f6705872f23574b4",
+                "9278991e31fb4e41d67f0742f6705872f23574b4"
+            ]
+        }
+    }
+}
+::warning::Performance comparison is INCONCLUSIVE; evidence retained, no retry.
+[perf-smoke] evidence=/app/var/bench/aa-20261007063556_12_16574
+CALIBRATION_EXIT=0
+CALIBRATION_RUN=2
+wrote /app/var/bench/aa-20261007065343_1937_3882/host.local.json for [ci-20261007065343_1937_3882]
+[perf-smoke] pair=1 profile=D-SEND-MANY side=base
+[perf-smoke] pair=1 profile=D-SEND-MANY side=head
+[perf-smoke] pair=1 profile=D-HISTORY side=base
+[perf-smoke] pair=1 profile=D-HISTORY side=head
+[perf-smoke] pair=1 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=1 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=2 profile=D-SEND-MANY side=head
+[perf-smoke] pair=2 profile=D-SEND-MANY side=base
+[perf-smoke] pair=2 profile=D-HISTORY side=head
+[perf-smoke] pair=2 profile=D-HISTORY side=base
+[perf-smoke] pair=2 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=2 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=3 profile=D-SEND-MANY side=head
+[perf-smoke] pair=3 profile=D-SEND-MANY side=base
+[perf-smoke] pair=3 profile=D-HISTORY side=head
+[perf-smoke] pair=3 profile=D-HISTORY side=base
+[perf-smoke] pair=3 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=3 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=4 profile=D-SEND-MANY side=base
+[perf-smoke] pair=4 profile=D-SEND-MANY side=head
+[perf-smoke] pair=4 profile=D-HISTORY side=base
+[perf-smoke] pair=4 profile=D-HISTORY side=head
+[perf-smoke] pair=4 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=4 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=5 profile=D-SEND-MANY side=base
+[perf-smoke] pair=5 profile=D-SEND-MANY side=head
+[perf-smoke] pair=5 profile=D-HISTORY side=base
+[perf-smoke] pair=5 profile=D-HISTORY side=head
+[perf-smoke] pair=5 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=5 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=6 profile=D-SEND-MANY side=head
+[perf-smoke] pair=6 profile=D-SEND-MANY side=base
+[perf-smoke] pair=6 profile=D-HISTORY side=head
+[perf-smoke] pair=6 profile=D-HISTORY side=base
+[perf-smoke] pair=6 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=6 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=7 profile=D-SEND-MANY side=head
+[perf-smoke] pair=7 profile=D-SEND-MANY side=base
+[perf-smoke] pair=7 profile=D-HISTORY side=head
+[perf-smoke] pair=7 profile=D-HISTORY side=base
+[perf-smoke] pair=7 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=7 profile=D-REACTION-STORM side=base
+{
+    "gate": "pr",
+    "exit": 78,
+    "threshold": 0.2,
+    "profiles": {
+        "D-SEND-MANY": {
+            "status": "PASS",
+            "exit": 0,
+            "ratio": 0.9757195185766615,
+            "delta_ms": -0.045999999999999375,
+            "spread": 0.013673115496136257,
+            "base_p95_ms": [
+                19.032,
+                19.11,
+                18.494,
+                18.005,
+                20.432,
+                18.572,
+                18.234
+            ],
+            "head_p95_ms": [
+                18.526,
+                18.646,
+                18.043,
+                18.421,
+                19.105,
+                18.375,
+                18.676
+            ],
+            "commits": [
+                "9278991e31fb4e41d67f0742f6705872f23574b4",
+                "9278991e31fb4e41d67f0742f6705872f23574b4"
+            ]
+        },
+        "D-HISTORY": {
+            "status": "PASS",
+            "exit": 0,
+            "ratio": 0.992408929614158,
+            "delta_ms": -0.3769999999999989,
+            "spread": 0.007262632343332798,
+            "base_p95_ms": [
+                22.263,
+                23.408,
+                21.313,
+                21.752,
+                22.356,
+                22.2,
+                21.543
+            ],
+            "head_p95_ms": [
+                22.094,
+                22.053,
+                21.306,
+                21.506,
+                22.593,
+                21.823,
+                21.533
+            ],
+            "commits": [
+                "9278991e31fb4e41d67f0742f6705872f23574b4",
+                "9278991e31fb4e41d67f0742f6705872f23574b4"
+            ]
+        },
+        "D-REACTION-STORM": {
+            "status": "INCONCLUSIVE",
+            "exit": 78,
+            "ratio": 1.1076372206403713,
+            "delta_ms": -3.832000000000022,
+            "spread": 0.11511100611856517,
+            "base_p95_ms": [
+                114.198,
+                225.164,
+                197.729,
+                198.353,
+                114.956,
+                185.254,
+                232.589
+            ],
+            "head_p95_ms": [
+                131.946,
+                230.728,
+                219.012,
+                146.929,
+                153.693,
+                226.519,
+                193.897
+            ],
+            "commits": [
+                "9278991e31fb4e41d67f0742f6705872f23574b4",
+                "9278991e31fb4e41d67f0742f6705872f23574b4"
+            ]
+        }
+    }
+}
+::warning::Performance comparison is INCONCLUSIVE; evidence retained, no retry.
+[perf-smoke] evidence=/app/var/bench/aa-20261007065343_1937_3882
+CALIBRATION_EXIT=0
+CALIBRATION_RUN=3
+wrote /app/var/bench/aa-20261007071129_3862_4489/host.local.json for [ci-20261007071129_3862_4489]
+[perf-smoke] pair=1 profile=D-SEND-MANY side=base
+[perf-smoke] pair=1 profile=D-SEND-MANY side=head
+[perf-smoke] pair=1 profile=D-HISTORY side=base
+[perf-smoke] pair=1 profile=D-HISTORY side=head
+[perf-smoke] pair=1 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=1 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=2 profile=D-SEND-MANY side=head
+[perf-smoke] pair=2 profile=D-SEND-MANY side=base
+[perf-smoke] pair=2 profile=D-HISTORY side=head
+[perf-smoke] pair=2 profile=D-HISTORY side=base
+[perf-smoke] pair=2 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=2 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=3 profile=D-SEND-MANY side=head
+[perf-smoke] pair=3 profile=D-SEND-MANY side=base
+[perf-smoke] pair=3 profile=D-HISTORY side=head
+[perf-smoke] pair=3 profile=D-HISTORY side=base
+[perf-smoke] pair=3 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=3 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=4 profile=D-SEND-MANY side=base
+[perf-smoke] pair=4 profile=D-SEND-MANY side=head
+[perf-smoke] pair=4 profile=D-HISTORY side=base
+[perf-smoke] pair=4 profile=D-HISTORY side=head
+[perf-smoke] pair=4 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=4 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=5 profile=D-SEND-MANY side=base
+[perf-smoke] pair=5 profile=D-SEND-MANY side=head
+[perf-smoke] pair=5 profile=D-HISTORY side=base
+[perf-smoke] pair=5 profile=D-HISTORY side=head
+[perf-smoke] pair=5 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=5 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=6 profile=D-SEND-MANY side=head
+[perf-smoke] pair=6 profile=D-SEND-MANY side=base
+[perf-smoke] pair=6 profile=D-HISTORY side=head
+[perf-smoke] pair=6 profile=D-HISTORY side=base
+[perf-smoke] pair=6 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=6 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=7 profile=D-SEND-MANY side=head
+[perf-smoke] pair=7 profile=D-SEND-MANY side=base
+[perf-smoke] pair=7 profile=D-HISTORY side=head
+[perf-smoke] pair=7 profile=D-HISTORY side=base
+[perf-smoke] pair=7 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=7 profile=D-REACTION-STORM side=base
+{
+    "gate": "pr",
+    "exit": 0,
+    "threshold": 0.2,
+    "profiles": {
+        "D-SEND-MANY": {
+            "status": "PASS",
+            "exit": 0,
+            "ratio": 0.9972488941633401,
+            "delta_ms": 0.09100000000000108,
+            "spread": 0.005984159702625225,
+            "base_p95_ms": [
+                17.832,
+                19.375,
+                18.249,
+                18.538,
+                20.505,
+                18.885,
+                18.063
+            ],
+            "head_p95_ms": [
+                18.629,
+                19.115,
+                18.308,
+                18.487,
+                18.843,
+                18.825,
+                18.052
+            ],
+            "commits": [
+                "9278991e31fb4e41d67f0742f6705872f23574b4",
+                "9278991e31fb4e41d67f0742f6705872f23574b4"
+            ]
+        },
+        "D-HISTORY": {
+            "status": "PASS",
+            "exit": 0,
+            "ratio": 0.997662349805975,
+            "delta_ms": 0.13200000000000145,
+            "spread": 0.01462019437008999,
+            "base_p95_ms": [
+                21.523,
+                22.405,
+                22.038,
+                22.109,
+                22.656,
+                21.901,
+                21.389
+            ],
+            "head_p95_ms": [
+                22.07,
+                22.299,
+                21.606,
+                22.53,
+                22.324,
+                22.17,
+                21.339
+            ],
+            "commits": [
+                "9278991e31fb4e41d67f0742f6705872f23574b4",
+                "9278991e31fb4e41d67f0742f6705872f23574b4"
+            ]
+        },
+        "D-REACTION-STORM": {
+            "status": "PASS",
+            "exit": 0,
+            "ratio": 1.0145534976947623,
+            "delta_ms": -3.712999999999994,
+            "spread": 0.06736549066256003,
+            "base_p95_ms": [
+                180.778,
+                225.493,
+                239.043,
+                233.719,
+                240.973,
+                209.402,
+                174.723
+            ],
+            "head_p95_ms": [
+                198.511,
+                221.78,
+                241.645,
+                168.947,
+                244.48,
+                226.556,
+                196.635
+            ],
+            "commits": [
+                "9278991e31fb4e41d67f0742f6705872f23574b4",
+                "9278991e31fb4e41d67f0742f6705872f23574b4"
+            ]
+        }
+    }
+}
+[perf-smoke] evidence=/app/var/bench/aa-20261007071129_3862_4489
+CALIBRATION_EXIT=0
+CALIBRATION_RUN=4
+wrote /app/var/bench/aa-20261007072917_5787_31052/host.local.json for [ci-20261007072917_5787_31052]
+[perf-smoke] pair=1 profile=D-SEND-MANY side=base
+[perf-smoke] pair=1 profile=D-SEND-MANY side=head
+[perf-smoke] pair=1 profile=D-HISTORY side=base
+[perf-smoke] pair=1 profile=D-HISTORY side=head
+[perf-smoke] pair=1 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=1 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=2 profile=D-SEND-MANY side=head
+[perf-smoke] pair=2 profile=D-SEND-MANY side=base
+[perf-smoke] pair=2 profile=D-HISTORY side=head
+[perf-smoke] pair=2 profile=D-HISTORY side=base
+[perf-smoke] pair=2 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=2 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=3 profile=D-SEND-MANY side=head
+[perf-smoke] pair=3 profile=D-SEND-MANY side=base
+[perf-smoke] pair=3 profile=D-HISTORY side=head
+[perf-smoke] pair=3 profile=D-HISTORY side=base
+[perf-smoke] pair=3 profile=D-REACTION-STORM side=head
+[perf-smoke] pair=3 profile=D-REACTION-STORM side=base
+[perf-smoke] pair=4 profile=D-SEND-MANY side=base
+[perf-smoke] pair=4 profile=D-SEND-MANY side=head
+[perf-smoke] pair=4 profile=D-HISTORY side=base

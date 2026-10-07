@@ -1,0 +1,160 @@
+name: Bench
+
+on:
+  pull_request:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+    inputs:
+      aa:
+        description: 'A/A calibration on this revision'
+        type: boolean
+        default: false
+      baseline:
+        description: 'Accepted nightly baseline revision (default: previous commit)'
+        type: string
+        default: 'HEAD^'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  perf-smoke:
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.aa)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: bench
+          POSTGRES_PASSWORD: bench
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U bench -d postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '5432'
+      DB_USERNAME: bench
+      DB_PASSWORD: bench
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_pgsql, pgsql, pdo_sqlite, sqlite3, pcntl, posix
+          coverage: none
+          tools: composer:v2
+      - name: Check fork support
+        run: |
+          php -r 'exit(extension_loaded("pcntl") && extension_loaded("posix") ? 0 : 1);'
+      - name: Paired same-host smoke
+        env:
+          BASE_REVISION: ${{ github.event.pull_request.base.sha || github.sha }}
+          HEAD_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+          MODE: ${{ inputs.aa && 'aa' || 'pr' }}
+        run: bash bench/ci/perf-smoke.sh "$BASE_REVISION" "$HEAD_REVISION" "$MODE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-smoke-${{ github.run_id }}
+          path: var/bench/
+
+  perf-nightly:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.aa)
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: bench
+          POSTGRES_PASSWORD: bench
+          POSTGRES_DB: chatom_perf_plans_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U bench -d chatom_perf_plans_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '5432'
+      DB_DATABASE: chatom_perf_plans_test
+      DB_USERNAME: bench
+      DB_PASSWORD: bench
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_pgsql, pgsql, pdo_sqlite, sqlite3, pcntl, posix
+          coverage: none
+          tools: composer:v2
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Deterministic benchmark sensitivity controls
+        run: bash scripts/test-bench-sensitivity.sh
+      - name: Natural-choice plans of the full owner catalog
+        run: php bench/bin/direct.php explain --tier=ci --catalog
+      - name: Full same-host accepted-base and candidate catalogs
+        env:
+          BASE_REVISION: ${{ inputs.baseline || 'HEAD^' }}
+          HEAD_REVISION: ${{ github.sha }}
+        run: bash bench/ci/perf-nightly.sh "$BASE_REVISION" "$HEAD_REVISION"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-nightly-${{ github.run_id }}
+          path: |
+            var/bench/
+            var/bench-sensitivity/
+
+  perf-sensitivity:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.aa)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: bench
+          POSTGRES_PASSWORD: bench
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U bench -d postgres"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: '5432'
+      DB_USERNAME: bench
+      DB_PASSWORD: bench
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_pgsql, pgsql, pdo_sqlite, sqlite3, pcntl, posix
+          coverage: none
+          tools: composer:v2
+      - name: Measured N+1 paired negative control
+        run: bash bench/ci/perf-sensitivity.sh HEAD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-sensitivity-${{ github.run_id }}
+          path: var/bench/

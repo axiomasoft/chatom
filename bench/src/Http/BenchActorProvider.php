@@ -9,7 +9,7 @@ use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Enums\ActorKind;
 use Illuminate\Http\Request;
 
-/** Header-driven actor: `X-Bench-Actor: <user id>` is the whole authentication of the bench stand. */
+/** Header-driven actor: `X-Bench-Actor: <actor-ref id>` is the whole authentication of the bench stand. */
 final class BenchActorProvider implements ActorProvider
 {
     public const string HEADER = 'X-Bench-Actor';

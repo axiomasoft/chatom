@@ -11,6 +11,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Console\Command;
+use Symfony\Component\Process\Process;
 use Throwable;
 
 /** `bench:explain`: natural-choice plans (no planner switches) of the owner queries on the seeded database. */
@@ -18,12 +19,27 @@ final class ExplainCommand extends Command
 {
     use ResolvesRun;
 
-    protected $signature = 'bench:explain {--tier=ci}';
+    protected $signature = 'bench:explain {--tier=ci} {--catalog : Full owner catalog via the isolated repository test harness}';
 
     protected $description = 'EXPLAIN the owner queries on the seeded dataset and print the index each one picks';
 
     public function handle(SpaceDefinitions $spaces, SpaceTransactions $transactions): int
     {
+        if ($this->option('catalog')) {
+            if ((string) $this->option('tier') !== 'ci' || getenv('DB_CONNECTION') !== 'pgsql' || ! str_ends_with(getenv('DB_DATABASE') ?: '', '_test')) {
+                $this->components->error('The nightly owner catalog requires tier=ci and an isolated PostgreSQL *_test database.');
+
+                return self::FAILURE;
+            }
+            $root = dirname(__DIR__, 3);
+            $process = new Process([PHP_BINARY, $root.'/vendor/bin/pest', $root.'/tests/Performance/QueryPlan/NaturalChoiceReportTest.php'], $root, ['BENCH_EXPLAIN_CATALOG' => '1']);
+            $process->setTimeout(600);
+            $process->run(function (string $type, string $buffer): void {
+                $this->output->write($buffer);
+            });
+
+            return $process->getExitCode() ?? self::FAILURE;
+        }
         $space = $spaces->get(SpaceId::from(Names::SPACE_A));
         $db = $transactions->connection($space->spaceId());
 
@@ -46,6 +62,7 @@ final class ExplainCommand extends Command
             'outbox due' => ["select * from {$space->table('outbox')} where status in ('open', 'pending') and available_at <= now() order by available_at limit 100", []],
         ];
         $report = [];
+        $failed = false;
 
         foreach ($queries as $name => [$sql, $bindings]) {
             try {
@@ -55,13 +72,14 @@ final class ExplainCommand extends Command
                 $report[$name] = ['nodes' => $this->nodes($plan), 'indexes' => $indexes];
                 $this->line(sprintf('%-24s %s', $name, $indexes === [] ? 'NO INDEX ('.implode(' > ', $report[$name]['nodes']).')' : implode(', ', $indexes)));
             } catch (Throwable $e) {
+                $failed = true;
                 $this->components->error($name.': '.$e->getMessage());
             }
         }
 
         file_put_contents($this->resultsDir().'/explain-'.$tier->name.'.json', json_encode($report, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT));
 
-        return self::SUCCESS;
+        return $failed ? self::FAILURE : self::SUCCESS;
     }
 
     /**

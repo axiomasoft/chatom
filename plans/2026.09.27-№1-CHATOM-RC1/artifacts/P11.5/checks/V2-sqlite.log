@@ -1,0 +1,3 @@
+[bench-sensitivity] N+1 fails QRY-HISTORY-FIRST budget
+[bench-sensitivity] index control requires PostgreSQL; SQLite query-count control completed
+[bench-sensitivity] working tree unchanged

@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P11.5",
   "title": "CI-гейт + публикация envelope",
-  "status": "todo",
+  "status": "done_with_deviations",
   "summary": "PR paired A/B gate and nightly evidence run on one host profile; documentation publishes host-labelled measurements and ceiling observations without a universal hardware envelope.",
   "why": "D26 §6/§8; skeleton P11 §Scope 7–8, phase validation «regression-гейт падает на внедрённом N+1; docs claim gate для чисел». Риски: шумный раннер даёт ложные красные (поэтому A/A-калибровка и inconclusive без ретраев) и docs с числами, расходящимися с данными (поэтому генерируемый блок + `--check`).",
   "scope": {
@@ -136,6 +136,66 @@
     {
       "path": "CHANGELOG.md",
       "change": "modify"
+    },
+    {
+      "path": "bench/src/Results/**",
+      "change": "any",
+      "note": "Comparison and envelope logic backing declared bench/bin gates"
+    },
+    {
+      "path": "bench/src/Console/ExplainCommand.php",
+      "change": "modify",
+      "note": "Declared bench:explain full natural-choice owner catalog"
+    },
+    {
+      "path": "tests/Unit/Bench/**",
+      "change": "any",
+      "note": "V1 gate worked examples and envelope negative controls"
+    },
+    {
+      "path": "tests/Performance/QueryPlan/NegativeControlTest.php",
+      "change": "modify",
+      "note": "Run declared SQL drop-index fixture under transactional PlanAssert control"
+    },
+    {
+      "path": "bench/src/Direct/DirectApplication.php",
+      "change": "modify",
+      "note": "VERIFY-AT-EXEC X4: defer configuration until Testbench LoadConfiguration"
+    },
+    {
+      "path": "bench/src/Console/DirectCommand.php",
+      "change": "modify",
+      "note": "Keep smoke raw samples in the requested run-owned output directory"
+    },
+    {
+      "path": "tests/Performance/QueryPlan/NaturalChoiceReportTest.php",
+      "change": "create",
+      "note": "Full owner catalog on ci cardinalities, using existing isolated test harness"
+    },
+    {
+      "path": "tests/Integration/Schema/FreshMigrationOrderTest.php",
+      "change": "modify",
+      "note": "V4 exposed stale 16-file expectation after P11.4 added the seventeenth V2 migration; preserve ordering assertions"
+    },
+    {
+      "path": "tests/Arch/glossary-forbidden.json",
+      "change": "modify",
+      "note": "Preserve the literal setup-php extensions key in bench.yml, as in existing ci.yml"
+    },
+    {
+      "path": "tests/Arch/Support/GlossaryScanner.php",
+      "change": "modify",
+      "note": "Exclude ignored benchmark raw outputs and machine-local baselines from shipped-source scans"
+    },
+    {
+      "path": "bench/src/Dataset/Layout.php",
+      "change": "modify",
+      "note": "Align one comment with read-state terminology exposed by V4 glossary gate"
+    },
+    {
+      "path": "bench/src/Http/BenchActorProvider.php",
+      "change": "modify",
+      "note": "Align one comment with actor-ref terminology exposed by V4 glossary gate"
     }
   ],
   "artifacts": [
@@ -214,6 +274,47 @@
       "@plan/artifacts/P11-design-rag/README.md"
     ]
   },
-  "updated_at": "2026-10-06T21:07:12Z",
+  "result": {
+    "started_at": "2026-10-07T05:48:50Z",
+    "finished_at": "2026-10-07T08:14:58Z",
+    "executor": {
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "session": "01a114e7-4a1a-7c52-937a-ba27ac114f5a"
+    },
+    "notes": "Implemented same-host PR/nightly gates, isolated negative controls, full natural-choice owner plans, generated host-labelled historical evidence and local threshold configuration. Final benchmark unit tests: 86 passed, 190 assertions. Docs/envelope, affected PHP gates, ShellCheck and Actionlint passed. Three immutable A/A experiments retained; owner requested completion without remaining long runs. See artifacts/P11.5/validation.md and calibration.md.",
+    "deviations": [
+      "Owner reiterated D27 and deferred remaining local A/A experiments 4 and 5; V3 original five-run wrapper exited 2 due PostgreSQL SIGILL with kernel Machine check errors. No five-run qualification or local calibrated policy is claimed. V4 original aggregate timed out; completed full-suite component found two stale checks, both repaired with targeted passes. Script-specific Composer timeout repair passed 86 benchmark tests under a one-second caller limit; successful broad gates were not repeated for ceremony. Generated tracked legacy views remain outside the current Task CLI scoped commit."
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-07T08:14:58Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-07T08:14:58Z"
+      },
+      {
+        "id": "V3",
+        "exit": 2,
+        "at": "2026-10-07T08:14:58Z"
+      },
+      {
+        "id": "V4",
+        "exit": 1,
+        "at": "2026-10-07T08:14:58Z"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-07T08:14:58Z"
+      }
+    ]
+  },
+  "updated_at": "2026-10-07T08:14:58Z",
   "sections": []
 }

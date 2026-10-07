@@ -22,6 +22,10 @@ npm install
 npm run docs:dev
 ```
 
+## Performance
+
+[Measured performance](docs/reference/performance.md) publishes host-labelled historical evidence, methodology and local reproduction. Numbers are observations, not guarantees. PR smoke compares paired runs on one host; nightly records the full catalog and natural-choice query plans. Machine configurations and accepted local baselines stay outside Git.
+
 ## Governance
 
 [LICENSE](LICENSE) (MIT) · [SECURITY](SECURITY.md) · [CONTRIBUTING](CONTRIBUTING.md) · [SUPPORT](SUPPORT.md) · [UPGRADING](UPGRADING.md) · [CODE OF CONDUCT](CODE_OF_CONDUCT.md)

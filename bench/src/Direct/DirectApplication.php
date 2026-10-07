@@ -28,11 +28,14 @@ final class DirectApplication
             resolvingCallback: static function (Application $app): void {
                 $connection = self::connection();
                 DisposableDatabase::assertSafe($connection);
-                $app['config']->set('database.default', 'bench');
-                $app['config']->set('database.connections.bench', $connection);
-                $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('b', 32)));
+                // Testbench resolves this callback before configuration exists; configure before providers boot.
+                $app->booting(static function (Application $app) use ($connection): void {
+                    $app['config']->set('database.default', 'bench');
+                    $app['config']->set('database.connections.bench', $connection);
+                    $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('b', 32)));
+                });
             },
-            options: ['extra' => ['providers' => [...$config['providers'], BenchServiceProvider::class]]],
+            options: ['extra' => ['providers' => [...array_map(static fn (string $provider): string => str_replace('\\\\', '\\', $provider), $config['providers']), BenchServiceProvider::class]]],
         );
     }
 

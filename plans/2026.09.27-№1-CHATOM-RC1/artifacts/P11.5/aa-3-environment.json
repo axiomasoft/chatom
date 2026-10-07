@@ -1,0 +1,8 @@
+{
+    "host": {
+        "cpu_model": "Intel(R) Core(TM) i7-14700K",
+        "cpus": 28,
+        "mem_gib": 31.1
+    },
+    "candidate_sha256": "96ec467bd319704a2859d98d4e74866ce26f1f7a1d0cb3b7424467f552d35295"
+}

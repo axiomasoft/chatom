@@ -1,0 +1,3 @@
+Own network ID: 85aad278bd65a115d8408de86014af412464f81f303e9a35dfb2df43702cb78b; own container IDs: 8c418dbfa4bfc0ef5ca8d3913df7f1e80e8354c5040e38d67ec745b10ec1bc1e 11e1017f550482f238f0b61e6ae19f08c7b58ccccf47110077aa5ec82b7f6bdf
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791353494_24682_785_test","actual_database":"chatom_1791353494_24682_785_test","configured_user":"chatom","select1":true}
+scripts/test-bench-sensitivity.sh: line 20: rg: command not found

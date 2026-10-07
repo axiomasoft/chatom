@@ -84,7 +84,10 @@
         }
     },
     "scripts": {
-        "test": "@php -d memory_limit=1G vendor/bin/pest",
+        "test": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php -d memory_limit=1G vendor/bin/pest"
+        ],
         "test:unit": "CHATOM_TEST_SUITE=Unit bash scripts/test-packages.sh",
         "test:feature": "CHATOM_TEST_SUITE=Feature bash scripts/test-packages.sh",
         "test:arch": "vendor/bin/pest --testsuite=Arch",
@@ -114,6 +117,7 @@
             "@test:config-schema",
             "@test:pipelines-doc",
             "@test:data-model-doc",
+            "@test:perf-envelope",
             "@test"
         ],
         "fix": [
@@ -140,7 +144,8 @@
             "node scripts/validate-asyncapi.mjs docs/reference/contracts/asyncapi.json"
         ],
         "generate:error-codes": "@php scripts/generate-error-codes.php",
-        "test:error-codes": "@php scripts/generate-error-codes.php --check"
+        "test:error-codes": "@php scripts/generate-error-codes.php --check",
+        "test:perf-envelope": "@php bench/bin/render-envelope.php --check"
     },
     "scripts-descriptions": {
         "check": "Run every CI gate locally: code style, static analysis, refactor dry-run and tests.",

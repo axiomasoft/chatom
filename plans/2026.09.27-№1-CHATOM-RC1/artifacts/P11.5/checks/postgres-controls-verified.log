@@ -1,0 +1,14 @@
+Own network ID: 21cd8b7638d50b3fc36da03ed02bf01d065f827a3cdd204294ae3613484fb513; own container IDs: 96ca88ddd6c33cdec4af20326772702ae79f79b35ef2cb0f2f779f02f30a5a21 6778f79ab99a3e1cb101bbd9950f395b8f99a8c328f2e387e3f7f4f89ad16094
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791353658_42754_20469_test","actual_database":"chatom_1791353658_42754_20469_test","configured_user":"chatom","select1":true}
+[bench-sensitivity] N+1 fails QRY-HISTORY-FIRST budget
+[bench-sensitivity] dropped history constraint fails PlanAssert; transaction rolls back
+[bench-sensitivity] working tree unchanged
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791353658_42754_20469_test","actual_database":"chatom_1791353658_42754_20469_test","configured_user":"chatom","select1":true}
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Performance\QueryPlan\NaturalChoiceReportTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit captures the entire owner catalog on ci cardinalities without pl[39m[90m…[39m [90m4.29s[39m  
+
+  [90mTests:[39m    [32;1m1 passed[39;22m[90m (2 assertions)[39m
+  [90mDuration:[39m [39m4.33s[39m
+  [90mRandom Order Seed:[39m [39m1791353682[39m
+

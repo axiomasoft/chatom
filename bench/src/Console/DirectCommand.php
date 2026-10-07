@@ -35,7 +35,7 @@ final class DirectCommand extends Command
             $tier = $this->tier();
             $seed = $this->seedOf($tier);
             $profile = ProfileCatalog::load()->make((string) $this->argument('profile'), $tier, new Layout($tier, $seed));
-            $raw = $this->resultsDir().'/raw/'.gmdate('Ymd-His').'-'.$profile->id().'-'.$tier->name;
+            $raw = $this->resultsDir().'/'.$this->option('out').'/raw/'.gmdate('Ymd-His').'-'.$profile->id().'-'.$tier->name;
             $run = new ProfileRun(Collector::connection());
             $result = $run->execute($profile, $tier, $this->manifestSha($tier), $raw, $seed, [
                 'reps' => (int) $this->option('reps'),

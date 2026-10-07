@@ -1,0 +1,4 @@
+Own network ID: c80c288352da1c241174fc40b4bf9c16396704015b669895dd89245c9cbdbcdb; own container IDs: fc82389b79e049649d081c0bd6c969d14a5983a431fe364a49021ce1ae381aa9 23d2ccda33cc3cfa651e1ff3644a064140d3a46a79570fbcc2e59a58c3c1c8fa
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791353583_35433_18019_test","actual_database":"chatom_1791353583_35433_18019_test","configured_user":"chatom","select1":true}
+[bench-sensitivity] N+1 fails QRY-HISTORY-FIRST budget
+[bench-sensitivity] dropped history constraint fails PlanAssert; transaction rolls back
