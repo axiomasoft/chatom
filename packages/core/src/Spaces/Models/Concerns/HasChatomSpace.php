@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use UnexpectedValueException;
 
 /**
- * Makes a concrete per-space model space-aware (D13).
+ * Makes a concrete per-space model space-aware.
  *
  * A default-space model (Chatom\Models\*) resolves its table through
  * Support\Config (the shared chatom_* schema) and its key strategy through the
@@ -48,7 +48,7 @@ use UnexpectedValueException;
 trait HasChatomSpace
 {
     /**
-     * Resolve the physical table from the space's table map (D3) instead of the
+     * Resolve the physical table from the space's table map  instead of the
      * shared default-space config. Falls back to the parent resolution when no
      * space is declared.
      */
@@ -72,7 +72,7 @@ trait HasChatomSpace
     }
 
     /**
-     * Resolve the key strategy from the declared space (D6/D13) so the per-space
+     * Resolve the key strategy from the declared space  so the per-space
      * model uses the space's uuid7|ulid|bigint, not the global default. Falls
      * back to the parent (global) strategy when no space is declared.
      */

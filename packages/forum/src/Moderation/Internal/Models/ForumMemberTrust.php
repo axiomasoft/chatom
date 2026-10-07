@@ -16,9 +16,8 @@ use Illuminate\Support\Carbon;
  * row inherits config('chatom-forum.moderation.default_trust_level'), so existing / unseeded
  * members are ungated by design (the band is default-off).
  *
- * SCOPE (slice 7b): a THIN band. The engagement counters (posts_read / replies /
- * likes_received) and last_recalc_at are persisted for a FUTURE auto-promotion sweep
- * but are unread by 7b — auto-promotion is DEFERRED, the level is administered.
+ * The level is administered. Engagement counters and last_recalc_at are
+ * stored for later promotion work; they do not affect the current gates.
  *
  * The model's primary key is member_id (no surrogate id), so it disables incrementing
  * and marks the key non-numeric-safe (a uuid/ulid member id).

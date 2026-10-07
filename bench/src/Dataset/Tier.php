@@ -6,7 +6,7 @@ namespace Chatom\Bench\Dataset;
 
 use InvalidArgumentException;
 
-/** Cardinalities of one dataset tier (D26 §9, dossier §4). */
+/** Cardinalities of one dataset tier. */
 final readonly class Tier
 {
     public const array NAMES = ['mini', 'ci', 'ref'];

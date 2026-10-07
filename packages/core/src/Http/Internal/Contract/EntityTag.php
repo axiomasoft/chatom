@@ -7,7 +7,7 @@ namespace Chatom\Http\Internal\Contract;
 use Chatom\Errors\Enums\ErrorCode;
 
 /**
- * Strong ETag spelling of the domain expected revision (D14 / RFC 9110).
+ * Strong ETag spelling of the domain expected revision (RFC 9110).
  * One clock: `If-Match: "3"` is revision 3. `*` is rejected — it would skip
  * the observed-revision rule.
  */

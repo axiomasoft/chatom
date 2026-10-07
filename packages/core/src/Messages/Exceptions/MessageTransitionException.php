@@ -10,7 +10,7 @@ use Chatom\Errors\Exceptions\ChatomException;
 use LogicException;
 
 /**
- * Raised when a message command is rejected under lock (P05.3, D14).
+ * Raised when a message command is rejected under lock.
  */
 #[Api(since: '1.0')]
 final class MessageTransitionException extends ChatomException

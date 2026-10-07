@@ -9,7 +9,7 @@ use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 
 /**
- * Per-space channel model for the forum space (D13).
+ * Per-space channel model for the forum space.
  *
  * A thin CONCRETE subclass — never a runtime $table footgun: HasChatomSpace
  * resolves getTable() to the forum space's "channels" table (forum_channels) and

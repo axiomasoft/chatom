@@ -12,7 +12,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Package FormRequests share the `{error, message, errors}` validation body so
- * 422 is never a second envelope (D13 / D22).
+ * 422 is never a second envelope.
  */
 #[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 abstract class ChatomFormRequest extends FormRequest

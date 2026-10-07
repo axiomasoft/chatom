@@ -7,7 +7,7 @@ namespace Chatom\Capabilities\Enums;
 use Chatom\Attributes\Api;
 
 /**
- * Compiled capability posture for one space (P03.5). Derived from the D05 snapshot
+ * Compiled capability posture for one space. Derived from the snapshot
  * only — never from live table probes or caught query failures.
  */
 #[Api(since: '1.0')]

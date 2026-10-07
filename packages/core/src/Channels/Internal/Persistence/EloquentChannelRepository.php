@@ -34,7 +34,7 @@ use Illuminate\Support\Facades\Date;
 
 /**
  * Eloquent-backed channel store/read plus the membership lookups the send
- * pipeline relies on (AuthorizeSender). Resolved space-aware (D3/D13): channel
+ * pipeline relies on (AuthorizeSender). Resolved space-aware: channel
  * and member model classes come from the space's model map. Opens no
  * transactions and dispatches no events.
  */

@@ -6,7 +6,7 @@ namespace Chatom\Forum\Ranking\Internal\Services;
 
 /**
  * Exact ranking cursor key. A PHP float re-encoded through JSON is not a stable
- * keyset boundary (D23 DATA-RANK). The stored key is a fixed-width decimal of
+ * keyset boundary (DATA-RANK). The stored key is a fixed-width decimal of
  * score + bias, so byte order matches numeric order and the cursor repeats the
  * same characters the feed returned.
  */

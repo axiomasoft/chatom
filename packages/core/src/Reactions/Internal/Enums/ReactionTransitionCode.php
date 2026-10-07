@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Reactions\Internal\Enums;
 
 /**
- * Domain outcome of one reaction transition (P05.4 / transition-contract).
+ * Domain outcome of one reaction transition (transition-contract).
  */
 enum ReactionTransitionCode: string
 {

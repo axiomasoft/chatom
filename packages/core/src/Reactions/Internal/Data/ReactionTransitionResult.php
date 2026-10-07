@@ -8,7 +8,7 @@ use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Models\Reaction;
 
 /**
- * Typed outcome of one reaction command after locks are held (P05.4).
+ * Typed outcome of one reaction command after locks are held.
  */
 final readonly class ReactionTransitionResult
 {

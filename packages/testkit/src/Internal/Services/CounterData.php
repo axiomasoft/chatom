@@ -7,11 +7,9 @@ namespace Chatom\Testkit\Internal\Services;
 use Chatom\Documents\Contracts\MessageNodePayload;
 
 /**
- * Minimal STATEFUL fixture payload for the in-tests `test.counter` extension
- * (Slice 4). It proves the generic stateful tier end-to-end WITHOUT shipping a
- * stateful built-in in core (poll is Slice 7's package): a tiny `{label, count}`
- * snapshot whose `count` is the mutable tally an action handler would advance in
- * Slice 6. Hand-rolled final readonly DTO like LinkCardData — illuminate/* only.
+ * Minimal stateful fixture payload for `test.counter`. Its label/count snapshot
+ * exercises child-row persistence and action-driven tallies without coupling the
+ * core test harness to a feature package.
  */
 final readonly class CounterData implements MessageNodePayload
 {

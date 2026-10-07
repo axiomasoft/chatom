@@ -9,7 +9,7 @@ use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * One durable receipt row on the space connection (D19). Identity is the
+ * One durable receipt row on the space connection. Identity is the
  * composite `receipt_key`, not a surrogate id.
  *
  * @property string $space

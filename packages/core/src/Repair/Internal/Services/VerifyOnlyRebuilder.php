@@ -13,7 +13,7 @@ use Chatom\Spaces\Space;
 use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
- * PRJ-* rows that doctor may checksum but apply must refuse (D25).
+ * PRJ-* rows that doctor may checksum but apply must refuse.
  */
 final readonly class VerifyOnlyRebuilder implements ProjectionRebuilder
 {

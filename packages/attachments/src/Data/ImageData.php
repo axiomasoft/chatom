@@ -49,7 +49,7 @@ final readonly class ImageData implements MessageNodePayload
     /**
      * The node must reference a non-negative attachment index on its message; alt
      * text is optional. The index is bound-checked against the actual attachments[]
-     * at attach time (Slice 4) — here it is only shape-validated.
+     * at attach time — here it is only shape-validated.
      *
      * @return array{attachmentIndex: list<string>, alt: list<string>}
      */

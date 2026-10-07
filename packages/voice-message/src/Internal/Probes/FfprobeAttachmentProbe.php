@@ -20,7 +20,7 @@ use Throwable;
  * Server-authoritative media probe for voice attachments (axiomasoft/chatom-voice-message). It shells
  * out to `ffprobe` on the raw uploaded file for a measured `duration_ms` (plus the
  * detected codec), then to `ffmpeg` to distil a compact WAVEFORM PEAK envelope
- * (`waveform_peaks`) the slice-2b renderer scrubs — so both the bubble length and
+ * (`waveform_peaks`) the voice-message renderer scrubs — so both the bubble length and
  * the waveform are facts the client could never have faked.
  *
  * Only AttachmentType::Voice is handled; any other type passes through untouched
@@ -34,11 +34,8 @@ use Throwable;
  *     We NEVER emit fake/zero peaks to fake success, and a missing ffmpeg must not
  *     fail an upload whose duration probed fine.
  *
- * TRADEOFF: waveform extraction runs SYNCHRONOUSLY at upload here — acceptable for
- * short, size-capped voice notes. Research §4 prefers async/queued extraction; that
- * is deferred to slice 3 alongside normalization (ffmpeg→Opus) and a StorageDriver
- * read seam (so a queued job can re-read the stored file). Slice 2a stays sync to
- * unblock the visible player fastest.
+ * Waveform extraction runs synchronously at upload for short, size-capped
+ * audio messages; it uses the uploaded file while that file is still available.
  */
 final class FfprobeAttachmentProbe implements AttachmentProbe
 {

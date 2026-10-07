@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
 /**
- * Eloquent-backed attachment store, resolved space-aware (D3/D13). The model class
+ * Eloquent-backed attachment store, resolved space-aware. The model class
  * comes from the space's model map (a per-space subclass on its own attachments
  * table, or the shared default Attachment on chatom_attachments), so rows always
  * land in the right schema. Opens no transactions and dispatches no events — the
@@ -142,8 +142,8 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
 
     /**
      * A fresh model instance of the space's bound attachment class. Resolving the
-     * class through the space registry (not a hardcoded ::class) is what makes every
-     * operation honour the per-space table/model map (D3/D13).
+     * class through the space registry (not a hardcoded::class) is what makes every
+     * operation honour the per-space table/model map.
      */
     private function query(?string $space): Attachment
     {

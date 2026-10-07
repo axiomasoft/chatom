@@ -13,12 +13,12 @@ use Chatom\Spaces\Internal\Services\SpaceStorage;
 /**
  * A space value object built fluently (Filament-style mutable builder, NOT
  * readonly): it carries one embedding's table map, model map, feature flags and
- * id strategy. A space is the storage/isolation axis (D2/D3), strictly separate
+ * id strategy. A space is the storage/isolation axis, strictly separate
  * from a channel type (the behaviour axis). Unset values fall back to the global
  * chatom config, so a space only declares what it overrides.
  *
  * Compiler input stays mutable. `materialize()` returns a frozen clone whose
- * table/model/id-strategy getters no longer read live config (D05).
+ * table/model/id-strategy getters no longer read live config.
  */
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final class Space
@@ -123,7 +123,7 @@ final class Space
 
     /**
      * Declare this space id as an explicit alias of another space's storage
-     * boundary (D06). Implicit sharing of tables is rejected at compile time.
+     * boundary. Implicit sharing of tables is rejected at compile time.
      */
     public function aliasOf(string $spaceId): self
     {
@@ -355,7 +355,7 @@ final class Space
 
     /**
      * Resolve the model class bound to an entity key: space map wins, else the
-     * global default model (swappable per D3). Frozen copies never read live config.
+     * global default model (swappable per). Frozen copies never read live config.
      *
      * @return class-string
      */
@@ -479,7 +479,7 @@ final class Space
     }
 
     /**
-     * Physical storage identity used to detect implicit shared tables (D06).
+     * Physical storage identity used to detect implicit shared tables.
      * Includes the named connection so two dedicated databases with overlapping
      * table names remain independent.
      */
@@ -524,7 +524,7 @@ final class Space
             }
 
             // A space that already owns its channels table must not inherit the
-            // default receipt table when the global map gains `receipts` (D19).
+            // default receipt table when the global map gains `receipts`.
             $channels = $copy->tableMap['channels'] ?? null;
 
             if ($key === 'receipts' && is_string($channels) && str_ends_with($channels, '_channels')) {

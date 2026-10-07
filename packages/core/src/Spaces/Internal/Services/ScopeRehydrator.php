@@ -16,7 +16,7 @@ use Throwable;
 /**
  * Reloads a serialized scope on a worker. Compares the definition digest, then
  * resolves space and actor from authoritative registries — never from Request
- * or leftover container bindings (P03.4).
+ * or leftover container bindings.
  */
 final readonly class ScopeRehydrator
 {

@@ -8,7 +8,7 @@ use Chatom\Attributes\Spi;
 use Chatom\Plugins\Exceptions\InvalidPluginException;
 
 /**
- * Identity and dependencies of a plugin. Versions are not declared here: Composer is the version authority (D03).
+ * Identity and dependencies of a plugin. Versions are not declared here: Composer is the version authority.
  */
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final readonly class PluginManifest

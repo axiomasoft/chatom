@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Enums;
 
 /**
- * Domain outcome of one message mutation under lock (P05.3, D14).
+ * Domain outcome of one message mutation under lock.
  */
 enum MessageTransitionCode: string
 {

@@ -12,7 +12,7 @@ use Chatom\Support\Internal\Values;
  * Expected (recorded steps) vs actual (introspection) for one space. Pure; the input `actual` is what SchemaInspector
  * collected. Compares tables, columns (full type via ColumnShape, nullability, collation), primary key, indexes and uniques by name,
  * foreign keys by name (by columns + referenced table on SQLite, which reports no FK names), and object definitions. Unsupported equivalence is a finding and always refuses repair.
- * Default values are not compared here (driver-specific rendering); fresh≡upgraded dumps cover them (P07.6).
+ * Default values are not compared here (driver-specific rendering); fresh≡upgraded dumps cover them.
  *
  * @phpstan-import-type Table from ExpectedSchema
  * @phpstan-import-type ActualTable from SchemaInspector

@@ -10,9 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * The server-authoritative interaction contract for an INTERACTIVE extension
- * (poll vote, button press, …). DEFINED here; concrete handlers land in Slice 6
- * with the action endpoint — this slice only wires the registry that points at a
- * handler class-string.
+ * (poll vote, button press, …). The registry resolves the handler for each kind.
  *
  * Two deliberate separations (the Telegram + Matrix lessons):
  *   - The action contract is SEPARATE from the payload shape (MessageNodePayload):
@@ -22,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  *     responsible for deciding whether $actor may perform $actionId on $instance
  *     before mutating any state — the endpoint only carries the request.
  *
- * A handler mutates its OWN child row (Slice 4 storage) inside a transaction and
+ * A handler mutates its OWN child row inside a transaction and
  * returns the actor's projected state (e.g. {voted, tally}) so the caller can
  * reconcile an optimistic UI against the server truth.
  */

@@ -10,7 +10,7 @@ use Chatom\Errors\Exceptions\ChatomException;
 use LogicException;
 
 /**
- * Raised when a pin command is rejected under lock (P05.4).
+ * Raised when a pin command is rejected under lock.
  */
 #[Api(since: '1.0')]
 final class PinTransitionException extends ChatomException

@@ -7,7 +7,7 @@ namespace Chatom\Repair\Enums;
 use Chatom\Attributes\Spi;
 
 /**
- * A24 outcomes for AUD-REPAIR / AUD-REDRIVE (D25).
+ * A24 outcomes for AUD-REPAIR / AUD-REDRIVE.
  */
 #[Spi(kind: Spi::CALL, since: '1.0')]
 enum RepairOutcome: string

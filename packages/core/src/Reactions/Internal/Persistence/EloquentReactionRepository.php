@@ -20,11 +20,11 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 
 /**
- * Eloquent-backed reaction store/read, resolved space-aware (D3/D13). The model
+ * Eloquent-backed reaction store/read, resolved space-aware. The model
  * class comes from the space's model map, so rows always land in the right
  * schema. Opens no transactions and dispatches no events.
  */
-readonly class EloquentReactionRepository implements ReactionRepository
+final readonly class EloquentReactionRepository implements ReactionRepository
 {
     public function __construct(
         private SpaceTransactions $transactions,
@@ -262,8 +262,8 @@ readonly class EloquentReactionRepository implements ReactionRepository
 
     /**
      * A fresh model instance of the space's bound reaction class. Resolving the
-     * class through the space registry (not a hardcoded ::class) is what makes
-     * every operation honour the per-space table/model map (D3/D13).
+     * class through the space registry (not a hardcoded::class) is what makes
+     * every operation honour the per-space table/model map.
      */
     private function query(?string $space): Reaction
     {

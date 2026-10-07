@@ -7,7 +7,7 @@ namespace Chatom\Operations\Internal\Services;
 use InvalidArgumentException;
 
 /**
- * Versioned SHA-256 of a canonical JSON intent (D19 version 1).
+ * Versioned SHA-256 of a canonical JSON intent (version 1).
  *
  * Object keys are sorted lexicographically at every object. Arrays keep the
  * caller's order. A missing field stays missing; JSON null stays present.

@@ -31,10 +31,8 @@ use Illuminate\Support\Collection;
  * reaction_summary (emoji => count) under the message lock, only on a real
  * transition, so reads never need to aggregate the rows; `chatom:repair`
  * (PRJ-REACTION) rebuilds drift.
- *
- * P09.4 feature-first home; caller-public FQCN is the Services\\Reactions bridge (ADR-0003).
  */
-readonly class ReactionService
+final readonly class ReactionService
 {
     public function __construct(
         private OperationRunner $runner,

@@ -9,7 +9,7 @@ use Chatom\Diagnostics\Internal\Services\DoctorReportBuilder;
 use Illuminate\Console\Command;
 
 /**
- * Read-only operator doctor (D25 DOC-*). Never mutates storage and never prints
+ * Read-only operator doctor (DOC-*). Never mutates storage and never prints
  * secret values. Human text and stable JSON share the same codes.
  */
 final class DoctorCommand extends Command

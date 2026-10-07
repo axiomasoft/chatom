@@ -18,7 +18,7 @@ use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Space;
 
 /**
- * The forum's OWN chatom space (D12 per-space opt-in). The forum is a distinct,
+ * The forum's OWN chatom space (per-space opt-in). The forum is a distinct,
  * long-lived domain, so its conversational state lives in isolated forum_* tables
  * rather than the shared default-space chatom_* schema — keeping forum channels,
  * posts, members and the per-message reactions/mentions/attachments fully
@@ -27,8 +27,8 @@ use Chatom\Spaces\Space;
  * The space declares EXPLICIT maps rather than a bare prefix:
  *  - an explicit table map (forum_channels/members/messages + the per-space core
  *    reactions/mentions/attachments tables, all forum_*), so the physical names
- *    are git-visible and the side-table migrations can target them in P2;
- *  - a CONCRETE model map (D13) of thin per-space models under Models/Space/ —
+ *    are git-visible and the side-table migrations can target them when creating the schema;
+ *  - a CONCRETE model map  of thin per-space models under Internal/Models/ —
  *    NOT runtime-$table — so the core repositories rehydrate forum rows to the
  *    right table across jobs, broadcasts and Scout.
  *

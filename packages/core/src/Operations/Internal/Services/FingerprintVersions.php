@@ -7,7 +7,7 @@ namespace Chatom\Operations\Internal\Services;
 use Chatom\Operations\Exceptions\UnknownFingerprintVersionException;
 
 /**
- * Fingerprint algorithms this deployment can read (D19 version 1).
+ * Fingerprint algorithms this deployment can read (version 1).
  *
  * An unknown version fails closed. A supported older version stays comparable.
  * Changing configuration does not rewrite a stored digest.

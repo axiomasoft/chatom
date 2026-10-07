@@ -10,7 +10,7 @@ use Chatom\Capabilities\Internal\Services\SpaceCapabilities;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 
 /**
- * Compiled capability posture for every space in the current generation (D05).
+ * Compiled capability posture for every space in the current generation.
  */
 final readonly class CapabilityRegistry
 {

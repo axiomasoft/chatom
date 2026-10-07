@@ -13,7 +13,7 @@ use UnexpectedValueException;
  * @phpstan-type Snapshot array{statements: array<string, array{calls: int, total_exec_time: float, rows: int, shared_blks_hit: int, shared_blks_read: int, wal_bytes: int, query: string}>, wal_bytes: int, database: array<string, int>}
  * @phpstan-type Delta array{statements: array<string, array{calls: int, total_exec_time: float, rows: int, shared_blks_hit: int, shared_blks_read: int, wal_bytes: int, query: string}>, wal_bytes: int, blks_hit: int, blks_read: int, deadlocks: int, xact_rollback: int}
  *
- * PostgreSQL counters before and after a measurement window (D26 §4). Only columns common to PostgreSQL 17 and 18 are
+ * PostgreSQL counters before and after a measurement window. Only columns common to PostgreSQL 17 and 18 are
  * read; statistics are never reset, so overlapping runs and the server's own history stay intact. Other drivers
  * yield an empty snapshot. A server without `pg_stat_statements` still reports WAL, buffer and rollback counters.
  */

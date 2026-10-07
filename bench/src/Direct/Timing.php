@@ -6,7 +6,7 @@ namespace Chatom\Bench\Direct;
 
 use Chatom\Bench\Dataset\Tier;
 
-/** Warm-up and measurement windows per tier (D26 §5): `ref` 30 s + 120 s, `ci` 5 s + 20 s, `mini` is for tests. */
+/** Warm-up and measurement windows per tier: `ref` 30 s + 120 s, `ci` 5 s + 20 s, `mini` is for tests. */
 final class Timing
 {
     /** @return array{0: float, 1: float} warm-up and measurement seconds */

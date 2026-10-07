@@ -416,5 +416,51 @@
       "reason": "Сохраняет стандартный PHP serialization contract, передающий map свойств без ограничений типов.",
       "test": "packages/webhooks/tests/Unit/SecretTest.php"
     }
+  },
+  "nonfinal": {
+    "Chatom\\Authorization\\Internal\\Policies\\MessagePolicy": {
+      "reason": "Space policy resolver accepts readonly subclasses that reuse message ownership/grant logic.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\Authorization\\Policies\\ChannelPolicy": {
+      "reason": "Declared SPI implementation base; consumers override channel grants through the space policy map.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\Configuration\\Exceptions\\InvalidConfigurationException": {
+      "reason": "Base of FrozenDefinitionException, SharedStorageException, UnknownSpaceConnectionException and StaleScopeException; inherited late-static factories preserve their concrete type.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\Forum\\ForumSpaceProvider": {
+      "reason": "Declared SPI implementation seam for consumer forum space registration and configuration.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\Operations\\Internal\\Models\\IdempotencyReceipt": {
+      "reason": "Configured Eloquent model root at chatom.models.receipt; consumer subclasses preserve casts, relationships and table resolution while supplying their own model class.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\Outbox\\Internal\\Models\\OutboxMessage": {
+      "reason": "Configured Eloquent model root at chatom.models.outbox; consumer subclasses preserve casts, relationships and table resolution while supplying their own model class.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\Poll\\Data\\PollData": {
+      "reason": "Declared SPI implementation payload; readonly consumer subclasses preserve the node payload contract.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\VoiceMessage\\Data\\VoiceMessageData": {
+      "reason": "Declared SPI implementation payload; readonly consumer subclasses preserve the attachment index contract.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\VoiceMessage\\Testing\\FakeAttachmentProbe": {
+      "reason": "Declared SPI implementation seam; consumers customize attachment enrichment while keeping the probe contract.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\Webhooks\\Models\\Internal\\WebhookDelivery": {
+      "reason": "Configured Eloquent model root at chatom-webhooks.models.webhook_delivery; consumer subclasses preserve casts, relationships and table resolution while supplying their own model class.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\Webhooks\\Models\\Internal\\WebhookEndpoint": {
+      "reason": "Configured Eloquent model root at chatom-webhooks.models.webhook_endpoint; consumer subclasses preserve casts, relationships and table resolution while supplying their own model class.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    }
   }
 }

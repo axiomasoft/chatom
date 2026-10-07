@@ -10,7 +10,7 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 
 /**
- * Version 1 of the normalized message.send intent (D19).
+ * Version 1 of the normalized message.send intent.
  *
  * The client key is not part of the digest. Empty optional collections are
  * omitted. A present null stays present. Contributed media values are not part of the digest:

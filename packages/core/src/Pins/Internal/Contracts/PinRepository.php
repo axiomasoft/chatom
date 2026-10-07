@@ -11,14 +11,14 @@ use Chatom\Pins\Models\Pin;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 
 /**
- * Read/store access to channel pins, resolved space-aware (D3/D13): the concrete
+ * Read/store access to channel pins, resolved space-aware: the concrete
  * model and physical table come from the space's model map. Opens no
  * transactions and dispatches no events — the PinService orchestrates.
  */
 interface PinRepository
 {
     /**
-     * Lock channel, membership, message and the pin key in D20 order (P05.4).
+     * Lock channel, membership, message and the pin key in order.
      */
     public function lockPinTransition(
         string $channelId,

@@ -81,7 +81,7 @@ final readonly class ExtensionActionService
 
     /**
      * The concrete space name for the child-row lookup: the request selector, then
-     * the message discriminator. Unknown names never fall back to default (P03.4).
+     * the message discriminator. Unknown names never fall back to default.
      */
     private function spaceOf(Message $message, ?string $space): string
     {

@@ -7,7 +7,7 @@ namespace Chatom\Telemetry\Enums;
 use Chatom\Attributes\Spi;
 
 /**
- * Closed signal catalog (D25 SIG-*). Metric labels are the allow list per case.
+ * Closed signal catalog (SIG-*). Metric labels are the allow list per case.
  *
  * @api
  */

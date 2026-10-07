@@ -19,7 +19,7 @@ use Illuminate\Support\Collection;
 
 /**
  * Read/store access to channels and the membership lookups the send pipeline
- * needs, resolved space-aware (D3/D13): models and physical tables come from the
+ * needs, resolved space-aware: models and physical tables come from the
  * space map. The optional $space argument selects the space; null resolves the
  * default space through the central SpaceRegistry.
  */
@@ -119,12 +119,12 @@ interface ChannelRepository
 
     /**
      * Lock the channel row for a send or message mutation. Must run inside the
-     * caller's space transaction before the D19 receipt savepoint work.
+     * caller's space transaction before the receipt savepoint work.
      */
     public function lockChannelForSend(string $channelId, ?string $space = null): Channel;
 
     /**
-     * Advance last_message_id/at when the candidate has a greater position (D20).
+     * Advance last_message_id/at when the candidate has a greater position.
      */
     public function projectLastMessageIfNewer(Channel $channel, Message $message): void;
 
@@ -145,7 +145,7 @@ interface ChannelRepository
     ): MembershipTransitionResult;
 
     /**
-     * Change role when the expected membership revision matches (D14).
+     * Change role when the expected membership revision matches.
      */
     public function transitionMembershipRole(
         MembershipTransitionContext $context,
@@ -203,7 +203,7 @@ interface ChannelRepository
 
     /**
      * The canonical direct (1:1) channel for an ordered member pair, or
-     * null (D15: a deterministic id keeps one channel per pair).
+     * null (a deterministic id keeps one channel per pair).
      */
     public function findDirectChannel(string $channelId, ?string $space = null): ?Channel;
 

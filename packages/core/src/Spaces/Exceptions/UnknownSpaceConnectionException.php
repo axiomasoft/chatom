@@ -10,7 +10,7 @@ use Chatom\Errors\Enums\ErrorCode;
 
 /**
  * Raised when a space names a database connection that is not declared in
- * `database.connections`. Fail closed before any atomic write (D06 / CH-005).
+ * `database.connections`. Fail closed before any atomic write (CH-005).
  */
 #[Api(since: '1.0')]
 final class UnknownSpaceConnectionException extends InvalidConfigurationException

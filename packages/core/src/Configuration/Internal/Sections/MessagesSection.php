@@ -8,7 +8,7 @@ use Chatom\Configuration\Contracts\ConfigReader;
 use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Internal\Settings\MessageLimits;
 
-/** Template for every P05.2/P05.3 section: one reader call per key, ranges from research/P05-design.md §3.4. */
+/** Each key is read once; the reader enforces the configured numeric bounds. */
 final class MessagesSection implements ConfigSection
 {
     public function key(): string

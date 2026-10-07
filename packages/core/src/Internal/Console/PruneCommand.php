@@ -72,7 +72,7 @@ final class PruneCommand extends Command
     }
 
     /**
-     * D19 has no measured retry horizon, so no receipt row is eligible.
+     * has no measured retry horizon, so no receipt row is eligible.
      * `idempotency.ttl` is not this window. In-flight, rolled-back and
      * committed rows, including deleted and purged resources, stay.
      */

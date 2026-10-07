@@ -16,7 +16,7 @@ use InvalidArgumentException;
  * Resolves the policy to use for a given channel/message: a space may swap in its
  * own policy (custom logic on top of the channel-type grants), otherwise the
  * default policy is used (space-override ?? global). The model's `space`
- * discriminator selects the space; an unknown name fails closed (P03.4).
+ * discriminator selects the space; an unknown name fails closed.
  *
  * The override class extends the matching default policy, so the return type holds
  * covariantly. Controllers resolve the policy from the already-loaded model.
@@ -72,7 +72,7 @@ final readonly class SpacePolicyResolver
 
     /**
      * The space that owns a model, by its `space` discriminator. Unknown names
-     * never fall back to `default` (P03.4).
+     * never fall back to `default`.
      */
     private function spaceOf(Channel|Message $model): Space
     {

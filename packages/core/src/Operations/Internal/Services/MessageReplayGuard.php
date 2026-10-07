@@ -16,7 +16,7 @@ use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
 
 /**
- * Current visibility for a committed message.send replay (D09).
+ * Current visibility for a committed message.send replay.
  *
  * Membership is checked before the resource is described, so a removed member
  * learns the same denial as a fresh send. A purged receipt is not_found and

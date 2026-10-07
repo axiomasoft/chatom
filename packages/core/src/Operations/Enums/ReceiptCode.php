@@ -7,7 +7,7 @@ namespace Chatom\Operations\Enums;
 use Chatom\Attributes\Api;
 
 /**
- * Product codes for one receipt attempt (D19). These are stable strings, not
+ * Product codes for one receipt attempt. These are stable strings, not
  * exception class names. HTTP status is owned by a later item.
  */
 #[Api(since: '1.0')]

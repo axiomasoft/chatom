@@ -8,7 +8,7 @@ use Chatom\Attributes\Spi;
 use Chatom\Telemetry\Enums\SignalName;
 
 /**
- * Transport-neutral optional telemetry (D25 E-SIGNAL). The default is no-op.
+ * Transport-neutral optional telemetry (E-SIGNAL). The default is no-op.
  * Metric labels must be closed enums. Correlation belongs in traces, not labels.
  */
 #[Spi(kind: Spi::IMPLEMENT, since: '1.0')]

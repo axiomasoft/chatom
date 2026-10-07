@@ -22,7 +22,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Pagination\Cursor;
 
 /**
- * Eloquent-backed pin store/read, resolved space-aware (D3/D13). The model class
+ * Eloquent-backed pin store/read, resolved space-aware. The model class
  * comes from the space's model map, so rows always land in the right schema. Opens
  * no transactions and dispatches no events.
  */
@@ -209,8 +209,8 @@ final readonly class EloquentPinRepository implements PinRepository
 
     /**
      * A fresh model instance of the space's bound pin class. Resolving the class
-     * through the space registry (not a hardcoded ::class) is what makes every
-     * operation honour the per-space table/model map (D3/D13).
+     * through the space registry (not a hardcoded::class) is what makes every
+     * operation honour the per-space table/model map.
      */
     private function query(?string $space): Pin
     {

@@ -8,7 +8,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Attributes\Spi;
 
 /**
- * Immutable facts for one mutating operation (D07). Nested sends get a new
+ * Immutable facts for one mutating operation. Nested sends get a new
  * instance. Never holds Request, Container, query builders or live connections.
  */
 #[Spi(kind: Spi::CALL, since: '1.0')]

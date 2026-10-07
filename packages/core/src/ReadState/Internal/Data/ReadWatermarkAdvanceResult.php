@@ -8,7 +8,7 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\ReadState\Internal\Enums\ReadMarkTransitionCode;
 
 /**
- * Typed outcome of advancing a membership read watermark (P05.5).
+ * Typed outcome of advancing a membership read watermark.
  */
 final readonly class ReadWatermarkAdvanceResult
 {

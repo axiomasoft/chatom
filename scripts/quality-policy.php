@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 use Chatom\Tests\Arch\Support\ApiSurface;
 use Nette\Neon\Neon;
+use PhpParser\Node;
+use PhpParser\NodeFinder;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitor\NameResolver;
+use PhpParser\ParserFactory;
 
 require dirname(__DIR__).'/vendor/autoload.php';
 
@@ -222,8 +227,8 @@ function qualityMixedCatalog(string $root): array
     $data = json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
     $members = $data['members'] ?? null;
 
-    if (! is_array($members) || array_keys($data) !== ['members']) {
-        throw new RuntimeException('POLICY_MIXED '.$file.': expected only a members map');
+    if (! is_array($members) || array_diff(array_keys($data), ['members', 'nonfinal']) !== []) {
+        throw new RuntimeException('POLICY_MIXED '.$file.': expected a members map and optional nonfinal map');
     }
     foreach ($members as $key => $entry) {
         if (! is_string($key) || ! preg_match('/^Chatom\\\\[A-Za-z0-9_\\\\]+::(?:[A-Za-z_][A-Za-z0-9_]*#(?:return|param:[A-Za-z_][A-Za-z0-9_]*)|\$[A-Za-z_][A-Za-z0-9_]*)$/', $key)
@@ -389,6 +394,140 @@ function qualityHasUnboundedMixedType(string $type): bool
     return preg_match('/(^|[^A-Za-z0-9_])mixed($|[^A-Za-z0-9_])/i', $type) === 1;
 }
 
+/**
+ * Parse declarations without loading product code, so even an invalid readonly
+ * hierarchy can be diagnosed instead of terminating the policy process.
+ */
+function qualityHygienePolicy(string $root): void
+{
+    $policyFile = $root.'/tests/Arch/quality-policy.json';
+    $policy = json_decode(file_get_contents($policyFile), true, 512, JSON_THROW_ON_ERROR);
+    $exceptions = $policy['nonfinal'] ?? null;
+
+    if (! is_array($exceptions)) {
+        throw new RuntimeException('POLICY_FINAL '.$policyFile.': missing exact exception catalog');
+    }
+    foreach ($exceptions as $name => $entry) {
+        if (! is_string($name) || ! preg_match('/^[A-Za-z_][A-Za-z0-9_]*(?:\\\\[A-Za-z_][A-Za-z0-9_]*)+$/', $name)
+            || ! is_array($entry) || array_keys($entry) !== ['reason', 'test']
+            || ! is_string($entry['reason']) || trim($entry['reason']) === ''
+            || ! is_string($entry['test']) || ! preg_match('#^(?:tests|packages/[^/]+/tests)/.+\.php$#', $entry['test'])
+            || ! is_file($root.'/'.$entry['test'])) {
+            throw new RuntimeException('POLICY_FINAL '.$policyFile.': malformed, broad, or undocumented class '.$name);
+        }
+    }
+    $parser = (new ParserFactory)->createForNewestSupportedVersion();
+    $finder = new NodeFinder;
+    $classes = [];
+    $traits = [];
+    $actual = [];
+    $violations = [];
+
+    foreach (qualitySourceRoots($root) as $sourceRoot) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($sourceRoot, FilesystemIterator::SKIP_DOTS)) as $file) {
+            if (! $file->isFile() || $file->getExtension() !== 'php') {
+                continue;
+            }
+            $path = $file->getPathname();
+            $source = file_get_contents($path);
+            foreach (token_get_all($source) as $token) {
+                if (is_array($token) && in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true)
+                    && preg_match('/\b(?:Slice[\s_-]*\d+[a-z]*(?:-[a-z]+)?|Part[\s_-]*\d+)\b|(?<![\w.])(?:P\d{2}\.\d+|D\d+)\b|TODO\s*\(slice/i', $token[1])) {
+                    $violations[] = 'POLICY_COMMENT '.$path.':'.$token[2].': unexplained history marker';
+                }
+            }
+            $nodes = $parser->parse($source) ?? [];
+            $first = $nodes[0] ?? null;
+            $strict = $first instanceof Node\Stmt\Declare_
+                && count($first->declares) === 1 && $first->stmts === null
+                && $first->declares[0]->key->toString() === 'strict_types'
+                && $first->declares[0]->value instanceof Node\Scalar\Int_
+                && $first->declares[0]->value->value === 1;
+
+            foreach ($finder->findInstanceOf($nodes, Node\Stmt\Declare_::class) as $declare) {
+                foreach ($declare->declares as $directive) {
+                    if ($directive->key->toString() === 'strict_types'
+                        && (! $directive->value instanceof Node\Scalar\Int_ || $directive->value->value !== 1)) {
+                        $strict = false;
+                    }
+                }
+            }
+
+            if (! $strict) {
+                $violations[] = 'POLICY_STRICT '.$path.': first statement must declare(strict_types=1)';
+            }
+            $nodes = (new NodeTraverser(new NameResolver))->traverse($nodes);
+            foreach ($finder->findInstanceOf($nodes, Node\Stmt\Trait_::class) as $trait) {
+                $traits[$trait->namespacedName->toString()] = $trait;
+            }
+            foreach ($finder->findInstanceOf($nodes, Node\Stmt\Class_::class) as $class) {
+                $name = $class->name === null ? $path.':'.$class->getStartLine() : $class->namespacedName->toString();
+                $classes[$name] = ['node' => $class, 'path' => $path];
+
+                if ($class->name !== null && ! $class->isAbstract() && ! $class->isFinal()) {
+                    $actual[$name] = true;
+
+                    if (! isset($exceptions[$name])) {
+                        $violations[] = 'POLICY_FINAL '.$path.':'.$class->getStartLine().': '.$name.' requires final or an exact extension exception';
+                    }
+                }
+            }
+        }
+    }
+    foreach (array_keys($exceptions) as $name) {
+        if (! isset($actual[$name])) {
+            $violations[] = 'POLICY_FINAL '.$name.': stale exception';
+        }
+    }
+    foreach ($classes as $name => ['node' => $class, 'path' => $path]) {
+        if ($class->extends !== null) {
+            $parent = $class->extends->toString();
+            $parentReadonly = isset($classes[$parent]) ? $classes[$parent]['node']->isReadonly()
+                : (class_exists($parent) ? (new ReflectionClass($parent))->isReadOnly() : null);
+
+            if ($parentReadonly !== null && $parentReadonly !== $class->isReadonly()) {
+                $violations[] = 'POLICY_READONLY '.$path.': '.$name.' must match parent '.$parent;
+            }
+        }
+
+        if (! $class->isReadonly()) {
+            continue;
+        }
+        $definitions = [$class];
+        $visited = [];
+        for ($index = 0; $index < count($definitions); $index++) {
+            $definition = $definitions[$index];
+            foreach ($definition->getTraitUses() as $use) {
+                foreach ($use->traits as $traitName) {
+                    $trait = $traitName->toString();
+
+                    if (isset($traits[$trait]) && ! isset($visited[$trait])) {
+                        $visited[$trait] = true;
+                        $definitions[] = $traits[$trait];
+                    }
+                }
+            }
+            foreach ($definition->getProperties() as $property) {
+                if ($property->isStatic() || $property->type === null
+                    || array_any($property->props, static fn (Node\PropertyItem $item): bool => $item->default !== null)) {
+                    $violations[] = 'POLICY_READONLY '.$path.':'.$property->getStartLine().': invalid readonly property';
+                }
+            }
+            $constructor = $definition->getMethod('__construct');
+            foreach ($constructor?->params ?? [] as $parameter) {
+                if ($parameter->flags !== 0 && $parameter->type === null) {
+                    $violations[] = 'POLICY_READONLY '.$path.':'.$parameter->getStartLine().': invalid readonly promotion';
+                }
+            }
+        }
+    }
+    sort($violations);
+
+    if ($violations !== []) {
+        throw new RuntimeException(implode(PHP_EOL, $violations));
+    }
+}
+
 try {
     $options = getopt('', ['mode:', 'root:', 'final']);
     $root = realpath($options['root'] ?? dirname(__DIR__));
@@ -406,8 +545,8 @@ try {
         qualityPublicTypesPolicy($root);
     }
 
-    if (! in_array($mode, ['strict', 'public-types', 'all'], true)) {
-        throw new RuntimeException('POLICY_MODE '.$mode.': mode awaits its owning implementation item');
+    if ($mode === 'hygiene' || $mode === 'all') {
+        qualityHygienePolicy($root);
     }
     fwrite(STDOUT, 'OK quality policy mode='.$mode.(isset($options['final']) ? ' final' : '').PHP_EOL);
     exit(0);

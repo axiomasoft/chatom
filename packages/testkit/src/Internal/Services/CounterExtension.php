@@ -17,9 +17,9 @@ use Illuminate\Support\Carbon;
  * message() relation resolved through the config model map, and casts for the
  * jsonb `data` and the smallint `version`. Its row is keyed by the document
  * node's instance_id and written by PersistExtensionNodeState; an action handler would
- * advance its `data.count` in Slice 6 — TODO(slice-6).
+ * advance its `data.count` through the action endpoint.
  *
- * A real stateful kind (chatom.poll, Slice 7) ships exactly this shape in its own
+ * A real stateful kind (chatom.poll) ships exactly this shape in its own
  * package; this fixture stands in so core can prove the generic mechanism without
  * a built-in stateful extension.
  *

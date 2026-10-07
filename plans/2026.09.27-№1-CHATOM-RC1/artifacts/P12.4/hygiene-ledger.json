@@ -1,0 +1,92 @@
+{
+  "source_revision": "ba4cddba37d49a7a38fd20ad7db6d9b1a29cf0b0",
+  "comment_scan": {
+    "candidate_comment_tokens": 162,
+    "changed_comment_tokens": 157,
+    "changed_files": 134,
+    "method": "T_COMMENT/T_DOC_COMMENT replacement only; 134-file scratch syntax and executable-token equality checks passed before transfer",
+    "final_source_token_parity": "checks/source-token-parity.log: 136 changed source files preserve executable tokens apart from the four final modifiers, and preserve every PHPDoc type tag."
+  },
+  "finalized_internal_classes": [
+    "packages/core/src/Reactions/Internal/Http/Controllers/ReactionController.php",
+    "packages/core/src/Reactions/Internal/Http/Requests/AddReactionRequest.php",
+    "packages/core/src/Reactions/Internal/Persistence/EloquentReactionRepository.php",
+    "packages/core/src/Reactions/Internal/Services/ReactionService.php"
+  ],
+  "extension_roots": {
+    "Chatom\\Authorization\\Internal\\Policies\\MessagePolicy": {
+      "reason": "Space policy resolver accepts readonly subclasses that reuse message ownership/grant logic.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\Authorization\\Policies\\ChannelPolicy": {
+      "reason": "Declared SPI implementation base; consumers override channel grants through the space policy map.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\Configuration\\Exceptions\\InvalidConfigurationException": {
+      "reason": "Base of FrozenDefinitionException, SharedStorageException, UnknownSpaceConnectionException and StaleScopeException; inherited late-static factories preserve their concrete type.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\Forum\\ForumSpaceProvider": {
+      "reason": "Declared SPI implementation seam for consumer forum space registration and configuration.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\Operations\\Internal\\Models\\IdempotencyReceipt": {
+      "reason": "Configured Eloquent model root at chatom.models.receipt; consumer subclasses preserve casts, relationships and table resolution while supplying their own model class.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\Outbox\\Internal\\Models\\OutboxMessage": {
+      "reason": "Configured Eloquent model root at chatom.models.outbox; consumer subclasses preserve casts, relationships and table resolution while supplying their own model class.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\Poll\\Data\\PollData": {
+      "reason": "Declared SPI implementation payload; readonly consumer subclasses preserve the node payload contract.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\VoiceMessage\\Data\\VoiceMessageData": {
+      "reason": "Declared SPI implementation payload; readonly consumer subclasses preserve the attachment index contract.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\VoiceMessage\\Testing\\FakeAttachmentProbe": {
+      "reason": "Declared SPI implementation seam; consumers customize attachment enrichment while keeping the probe contract.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\Webhooks\\Models\\Internal\\WebhookDelivery": {
+      "reason": "Configured Eloquent model root at chatom-webhooks.models.webhook_delivery; consumer subclasses preserve casts, relationships and table resolution while supplying their own model class.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    },
+    "Chatom\\Webhooks\\Models\\Internal\\WebhookEndpoint": {
+      "reason": "Configured Eloquent model root at chatom-webhooks.models.webhook_endpoint; consumer subclasses preserve casts, relationships and table resolution while supplying their own model class.",
+      "test": "tests/Arch/QualityPolicyTest.php"
+    }
+  },
+  "readonly": {
+    "unchanged": true,
+    "preserved_nonreadonly_data_classes": {
+      "packages/core/src/Outbox/Internal/Data/OutboundIntent.php": "Stateless static event-staging helper, rather than a constructor-initialized DTO.",
+      "packages/core/src/Schema/Internal/Data/ExpectedSchema.php": "Mutable schema accumulator: tables are populated while interpreting schema steps."
+    }
+  },
+  "deletions": [],
+  "dead_code_scan": {
+    "unreferenced_private_candidates": [],
+    "nonreadonly_data_classes": [
+      "packages/core/src/Outbox/Internal/Data/OutboundIntent.php",
+      "packages/core/src/Schema/Internal/Data/ExpectedSchema.php"
+    ]
+  },
+  "preserved_roots": [
+    "Public Api/Spi symbols, plugin callbacks, providers, routes, stubs, translations and configuration model FQCNs remain roots; no deletion was justified."
+  ],
+  "registration_search": [
+    "rg extends <nonfinal bases> packages tests bench: four InvalidConfigurationException descendants and policy consumer fixtures",
+    "StorageSection::compile and WebhookStorageSection::MODEL_DEFAULTS/compile: receipt/outbox/webhook model configuration roots"
+  ],
+  "api_manifest": "Existing manifest; no regeneration or product contract deletion. V3 checks semantic parity.",
+  "affected_check": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "isolated core package tests"
+  ]
+}

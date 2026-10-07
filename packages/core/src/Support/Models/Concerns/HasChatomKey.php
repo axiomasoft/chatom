@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
 /**
  * Config-driven primary key for default-space models.
  *
- * Deliberately NOT `use HasUuids` (D13 footgun): a static framework trait would
+ * Deliberately NOT `use HasUuids` (footgun): a static framework trait would
  * hardcode the key type at class-definition time, breaking the per-space
  * "uuid7 | ulid | bigint" choice that lives in config('chatom.ids.default').
  * Instead this concern reads the strategy at runtime — initialize* configures
@@ -96,7 +96,7 @@ trait HasChatomKey
      * The id strategy key (uuid7|ulid|bigint) that governs this model's key.
      *
      * Default-space models read the global default; the HasChatomSpace concern
-     * overrides this to read the per-space strategy (D13). Kept as a seam so the
+     * overrides this to read the per-space strategy. Kept as a seam so the
      * key behaviour follows the same space that owns getTable().
      */
     protected function chatomIdStrategyKey(): string

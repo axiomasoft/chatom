@@ -14,7 +14,7 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Pagination\Cursor;
 
 /**
- * Eloquent-backed mention read/store, resolved space-aware (D3/D13). The model
+ * Eloquent-backed mention read/store, resolved space-aware. The model
  * class comes from the space's model map, so rows always land in the right
  * schema. Opens no transactions and dispatches no events — the write runs inside
  * the send pipeline's surrounding transaction.
@@ -67,8 +67,8 @@ final readonly class EloquentMentionRepository implements MentionRepository
 
     /**
      * A fresh model instance of the space's bound mention class. Resolving the
-     * class through the space registry (not a hardcoded ::class) is what makes
-     * every operation honour the per-space table/model map (D3/D13).
+     * class through the space registry (not a hardcoded::class) is what makes
+     * every operation honour the per-space table/model map.
      */
     private function query(?string $space): Mention
     {

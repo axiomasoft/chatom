@@ -7,7 +7,7 @@ namespace Chatom\Spaces\Internal\Data;
 use Chatom\Spaces\Exceptions\StaleScopeException;
 
 /**
- * Serializable space/actor/operation scope (P03.4). Jobs and queued listeners
+ * Serializable space/actor/operation scope. Jobs and queued listeners
  * carry these scalars, then reload authoritative objects. Never holds Request,
  * Container, or live models.
  */

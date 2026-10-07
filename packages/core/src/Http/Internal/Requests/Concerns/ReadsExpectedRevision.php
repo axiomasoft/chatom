@@ -11,7 +11,7 @@ use Chatom\Support\Internal\Values;
 
 /**
  * Merge `If-Match` into the body `revision` field so HTTP and the domain share
- * one expected-revision clock (D14).
+ * one expected-revision clock.
  */
 trait ReadsExpectedRevision
 {

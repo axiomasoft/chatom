@@ -9,7 +9,7 @@ use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 
 /**
- * Per-space attachment model for the forum space (D13).
+ * Per-space attachment model for the forum space.
  *
  * A thin CONCRETE subclass: HasChatomSpace resolves getTable() to the forum
  * space's "attachments" table (forum_attachments) and the space's id strategy, so

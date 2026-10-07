@@ -9,7 +9,7 @@ use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 
 /**
- * Raised by the action round-trip (Slice 6a) when an action is posted to
+ * Raised by the action round-trip when an action is posted to
  * an extension instance whose registered definition is NOT interactive (it declares
  * no handler). A render-only node (a static map, a link card) has no server-side
  * action contract, so the endpoint rejects the request rather than inventing one.

@@ -9,7 +9,7 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Operations\Internal\Services\OperationFingerprint;
 
 /**
- * Version 1 of the normalized extension.act intent (D19).
+ * Version 1 of the normalized extension.act intent.
  *
  * Message, instance, type and schema version are also in the receipt target.
  * Action and value are fingerprint-only, so the same client key with a

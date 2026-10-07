@@ -17,7 +17,7 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 
 /**
- * Scaffolds a chat space (D2/D3/D13): a consumer-owned ChatSpaceProvider class
+ * Scaffolds a chat space: a consumer-owned ChatSpaceProvider class
  * plus the CONCRETE per-space models its tables need. The provider goes to
  * app/Chatom/Spaces and the models to app/Chatom/Models, both from stubs, so the
  * consumer immediately has thin classes to edit (feature flags, casts, hooks) —

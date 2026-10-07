@@ -7,7 +7,7 @@ namespace Chatom\Attachments\Contracts\Internal;
 use Chatom\Attachments\Data\AttachmentData;
 
 /**
- * Store access to a message's attachment rows, resolved space-aware (D3/D13): the
+ * Store access to a message's attachment rows, resolved space-aware: the
  * concrete model and physical table come from the space's model/table map, so the
  * same contract serves the shared default schema and any per-space schema.
  *

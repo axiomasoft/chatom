@@ -27,7 +27,7 @@ use Illuminate\Database\Schema\Builder as SchemaBuilder;
 use Throwable;
 
 /**
- * Read-only operator doctor (D25 E-DOCTOR). Zero writes. Secrets stay out of
+ * Read-only operator doctor (E-DOCTOR). Zero writes. Secrets stay out of
  * findings. CAP-* rows from ConfigurationDiagnostics are the config slice.
  */
 final readonly class DoctorReportBuilder

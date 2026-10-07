@@ -9,7 +9,7 @@ use Chatom\Members\Models\ChannelMember;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 
 /**
- * Per-space member model for the forum space (D13).
+ * Per-space member model for the forum space.
  *
  * A thin CONCRETE subclass: HasChatomSpace resolves getTable() to the forum
  * space's "members" table (forum_members) and the space's id strategy, so the

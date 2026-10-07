@@ -58,7 +58,7 @@ abstract class Attachment extends Model
     ];
 
     /**
-     * Base entity key for per-space subclasses (D13). Unused on the default
+     * Base entity key for per-space subclasses. Unused on the default
      * space, where getTable() resolves through Support\Config.
      */
     protected string $chatomEntity = 'attachments';

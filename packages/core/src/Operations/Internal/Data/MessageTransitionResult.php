@@ -8,7 +8,7 @@ use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Models\Message;
 
 /**
- * Typed outcome of one message command after locks are held (P05.3).
+ * Typed outcome of one message command after locks are held.
  */
 final readonly class MessageTransitionResult
 {

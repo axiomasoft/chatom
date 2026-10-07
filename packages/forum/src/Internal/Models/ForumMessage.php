@@ -9,7 +9,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 
 /**
- * Per-space message model for the forum space (D13).
+ * Per-space message model for the forum space.
  *
  * A thin CONCRETE subclass: HasChatomSpace resolves getTable() to the forum
  * space's "messages" table (forum_messages) and the space's id strategy, so a

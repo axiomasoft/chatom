@@ -11,7 +11,7 @@ use Chatom\Errors\Enums\ErrorCode;
 /**
  * Raised when a queued/event scope was serialized against a different compiled
  * definition generation than the worker now holds. Fail closed; never infer
- * space or actor from ambient request/container state (P03.4).
+ * space or actor from ambient request/container state.
  */
 #[Api(since: '1.0')]
 final class StaleScopeException extends InvalidConfigurationException

@@ -7,7 +7,7 @@ namespace Chatom\Telemetry\Enums;
 use Chatom\Attributes\Spi;
 
 /**
- * Closed projection ids for SIG-PROJ-DRIFT (D25 PRJ-*).
+ * Closed projection ids for SIG-PROJ-DRIFT (PRJ-*).
  *
  * @api
  */

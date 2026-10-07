@@ -8,7 +8,7 @@ use Chatom\Pins\Internal\Enums\PinTransitionCode;
 use Chatom\Pins\Models\Pin;
 
 /**
- * Typed outcome of one pin command after locks are held (P05.4).
+ * Typed outcome of one pin command after locks are held.
  */
 final readonly class PinTransitionResult
 {

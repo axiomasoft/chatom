@@ -11,14 +11,14 @@ use Chatom\Reactions\Models\Reaction;
 use Illuminate\Support\Collection;
 
 /**
- * Read/store access to message reactions, resolved space-aware (D3/D13): the
+ * Read/store access to message reactions, resolved space-aware: the
  * concrete model and physical table come from the space's model/table map. Opens
  * no transactions and dispatches no events — the ReactionService orchestrates.
  */
 interface ReactionRepository
 {
     /**
-     * Lock channel, membership, message and the reaction key in D20 order (P05.4).
+     * Lock channel, membership, message and the reaction key in order.
      */
     public function lockReactionTransition(
         string $channelId,

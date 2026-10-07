@@ -71,7 +71,7 @@ final readonly class SenderAuthorization
      * Whether the member may interact with an interactive extension (poll vote,
      * button press, …): the role must be granted ChannelAction::InteractWithExtension
      * and the member must not be muted. Reused by an ExtensionHandler so the
-     * interaction rule is not duplicated per kind (Slice 6a). Unlike reactions there
+     * interaction rule is not duplicated per kind. Unlike reactions there
      * is no type-level on/off flag — an extension's presence in the document is the
      * opt-in, so only the grant gates it.
      */

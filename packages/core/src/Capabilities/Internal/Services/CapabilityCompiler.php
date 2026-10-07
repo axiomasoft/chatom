@@ -17,7 +17,7 @@ use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Pure compile-time capability map (P03.5). No database or network.
+ * Pure compile-time capability map. No database or network.
  */
 final class CapabilityCompiler
 {

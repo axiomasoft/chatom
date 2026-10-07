@@ -10,7 +10,7 @@ use Chatom\Errors\Enums\ErrorCode;
 
 /**
  * Raised when two space ids resolve to the same physical tables without an
- * explicit alias. Shared isolation is unsupported (D06); name the second id as
+ * explicit alias. Shared isolation is unsupported; name the second id as
  * `aliasOf($target)` or give it dedicated tables.
  */
 #[Api(since: '1.0')]

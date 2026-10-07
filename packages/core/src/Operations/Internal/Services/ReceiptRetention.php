@@ -9,7 +9,7 @@ use Chatom\Spaces\Space;
 use InvalidArgumentException;
 
 /**
- * Moves committed receipt rows between D19 retention states.
+ * Moves committed receipt rows between retention states.
  *
  * In-flight and rolled-back rows are left alone. A purged row is not moved
  * back to deleted. The key is never removed here.

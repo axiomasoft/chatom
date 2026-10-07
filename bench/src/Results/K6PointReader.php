@@ -11,7 +11,7 @@ use ValueError;
 /**
  * Reads the NDJSON written by `k6 run --out json=<file>` (plain or `.gz`) and returns raw latencies per operation.
  * Only `Point` lines of the measure phase count (`phase=measure`): `http_req_duration` per `op` tag, `http_req_failed`
- * with value 1 as an error of that operation, `dropped_iterations` summed. The summary shape of k6 is never parsed (D26 R2).
+ * with value 1 as an error of that operation, `dropped_iterations` summed. The summary shape of k6 is never parsed.
  * A failed request also contributes its duration; with the error budget at 1% that cannot move a percentile.
  */
 final class K6PointReader

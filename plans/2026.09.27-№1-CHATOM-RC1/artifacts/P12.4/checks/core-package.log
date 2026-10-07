@@ -1,0 +1,712 @@
+[packages] core
+> @php -d memory_limit=1G vendor/bin/pest
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\PersistMentionsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit persists a mention row per mention node when a message is sent[39m[90m   [39m [90m0.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit surfaces a persisted mention in the mentioned actor inbox read[39m[90m   [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit writes no mention rows when the message mentions nobody[39m[90m          [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not extract mentions from a plain @-string when no document[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit persists mentions supplied explicitly on the command[39m[90m             [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not duplicate mention rows for an idempotent resend[39m[90m         [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MySqlReceiptKeyTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit preserves full utf8 receipt keys and replays only the exact six-[39m[90m…[39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\HttpPaginationContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects malformed, oversized and cross-scope cursors[39m[90m             [39m [90m0.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders package errors on chatom routes for JSON Accept and igno[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects non-integer and out-of-range limits instead of coercing[39m[90m… [39m [90m0.04s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\Evidence\PostgresMessageRevisionRaceTest[39m
+  [33;1m-[39;22m[90m [39m[90mit rejects a concurrent edit at the same expected revision[39m[90m [39m[33m→ Postgr[39m[90m…[39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BigintKeyStrategyModelsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps an auto-incrementing integer key on the models under bigin[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit assigns an auto-increment integer key on create under bigint[39m[90m     [39m [90m0.05s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\PublicPhpContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit exposes Actor implementer ids without closing them to string-onl[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns an explicit absence outcome instead of a missing class[39m
+  [32;1m✓[39;22m[90m [39m[90mit stores public mention and channel ids as strings[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps facade @method lines identical to the manager public proxies[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects an unknown MessageType at the PHP boundary[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Evidence\RealtimeRecoveryTraceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit refetch equals the converged projection after a missed delete[39m[90m    [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit drops older, duplicate, and reordered notices and keeps a newer[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit ignores a buffered create already inside the snapshot window and[39m[90m…[39m [90m0.03s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\Evidence\PostgresMembershipTransitionRaceTest[39m
+  [33;1m-[39;22m[90m [39m[90mit rejects role change on a seat removed under lock ordering[39m[90m [39m[33m→ Post[39m[90m…[39m [90m0.01s[39m  
+  [33;1m-[39;22m[90m [39m[90mit linearizes concurrent rejoin so member_count matches the active roster[39m[90m [39m[33m→ PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.[39m
+  [33;1m-[39;22m[90m [39m[90mit linearizes concurrent duplicate add as one created and one unchanged[39m[90m [39m[33m→ PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.[39m
+  [33;1m-[39;22m[90m [39m[90mit linearizes add after remove as a single active rejoin seat[39m[90m [39m[33m→ PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.[39m
+  [33;1m-[39;22m[90m [39m[90mit rejects removing the last owner under concurrency[39m[90m [39m[33m→ PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\HttpConcurrencyContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns 409 fingerprint_mismatch when the same client key carrie[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a missing revision and a mismatched If-Match/body pair[39m[90m   [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit accepts If-Match as the same revision clock and returns 412 when[39m[90m…[39m [90m0.04s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\BootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit merges the package configuration[39m[90m                                 [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit registers the package routes[39m[90m                                     [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit registers the package provider[39m[90m                                   [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\SpaceRecoverySnapshotTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit reads a registered non-default space on its own connection and c[39m[90m…[39m [90m0.16s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MessageIdempotencyOutcomeTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit replays the same key and intent without a second message, child,[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps sends without a client key as separate messages and writes[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit conflicts when the same key carries a different body and writes[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls the message and delivery intent back with the receipt, the[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit persists one mention row when the same keyed send is retried[39m[90m     [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit creates two messages for different keys with the same body[39m[90m       [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not let two actors share a client key in one channel[39m[90m        [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not dispatch MessageSent again on replay[39m[90m                    [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit conflicts when the same key changes a meaning-bearing flag[39m[90m       [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps the same client key independent across channels[39m[90m            [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not write a receipt when validation rejects the send[39m[90m        [39m [90m0.03s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\Evidence\PostgresExtensionActionRaceTest[39m
+  [33;1m-[39;22m[90m [39m[90mit gives one session the extension transition and the other a repla[39m[90m…[39m [90m0.01s[39m  
+  [33;1m-[39;22m[90m [39m[90mit uses the committed document when a node action waits behind a message edit[39m[90m [39m[33m→ PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.[39m
+  [33;1m-[39;22m[90m [39m[90mit rejects a node action that waited for a concurrently removed membership[39m[90m [39m[33m→ PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\OperationReplayAuthorizationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not return another actor's message for the same client key[39m[90m  [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not project an action after the message is deleted[39m[90m          [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit answers not_found after purge and does not create another messag[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns the same message when the sender may still see it[39m[90m        [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not disclose a soft-deleted message and does not restore it[39m[90m [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not project an action after the actor loses membership[39m[90m      [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not return the body after membership is revoked and does no[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit withholds the body after delete-for-self and delete-for-everyone[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit withholds the body after delete-for-self and delete-for-everyone[39m[90m…[39m [90m0.04s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Repair\ProjectionRepairTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit dry-runs member_count without writing projections and audits A24[39m[90m [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resumes member_count from a checkpoint and refuses verify-only p[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit applies member_count from live seats and catches up after a conc[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rebuilds reaction, activity, unread and public-read without movi[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a resume checkpoint outside the approved range[39m[90m           [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit prints a dry-run manifest from artisan and refuses an empty appl[39m[90m…[39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MessageRepositoriesTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit updates a message and returns it refreshed[39m[90m                       [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns a cursor-paginated history newest-first, clamped to the[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports a member role, or null for a non-member[39m[90m                  [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns null when finding a missing message[39m[90m                      [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit soft-deletes a message through the repository[39m[90m                    [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves an active membership and ignores a member who has left[39m[90m  [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit creates a message via the repository with the given attributes[39m[90m   [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit finds and creates channels via the repository[39m[90m                    [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lists notifiable member ids, excluding the sender and opted-out[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit looks up a message by client_message_id for idempotency, scoped[39m[90m… [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\OperationFingerprintVersionTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit replays a stored version 1 digest and rejects an unknown version[39m[90m…[39m [90m0.03s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\Evidence\PostgresReadWatermarkRaceTest[39m
+  [33;1m-[39;22m[90m [39m[90mit linearizes concurrent duplicate mark as one created and one unch[39m[90m…[39m [90m0.01s[39m  
+  [33;1m-[39;22m[90m [39m[90mit keeps the greater watermark when low and high marks race[39m[90m [39m[33m→ PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Audit\MembershipAuditTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit audits role change and remove without bodies or secrets[39m[90m          [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\PinServiceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a pin from a non-member with NotAMemberException and wri[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit dispatches MessagePinned only after the pin transaction closes[39m[90m   [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit treats an unpin of a non-pin as a no-op: succeeds but fires NO e[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit pins a message and returns the Pin row stamped with the actor[39m[90m    [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit is idempotent on channel+message: a repeated pin returns the sam[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit scopes pinsFor to the given channel only[39m[90m                         [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit paginates channel pins newest-first with the message eager-loade[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an unpin from a member without the grant with ActionNotA[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit unpins a pin and dispatches MessageUnpinned after the transactio[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a pin from a seated member without the grant with Action[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit throws ChannelNotFoundException when the message channel is gone[39m[90m [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fires MessagePinned exactly once on the transition, not on the i[39m[90m…[39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\IdempotencyReceiptRetentionTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps in-flight and committed receipts when prune runs twice[39m[90m     [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not put client keys, actor ids or fingerprints on receipt d[39m[90m…[39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\SendContentDocumentTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit emits the message-document in the MessageResource payload[39m[90m        [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an extension node whose slug is not registered (registry[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit persists mention rows extracted from the message-document[39m[90m        [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit persists the message-document and its derived plaintext body[39m[90m     [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit flattens a nested-child rejection to message_rejected at the HTT[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an unknown node type before persisting anything[39m[90m          [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit wraps a plain-string body into a document and persists content +[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an empty message-document with no attachments as empty_m[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls back the send when an unknown node is nested under a link[39m[90m  [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lets a content payload under the HTTP-edge size bound through (2[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 422s an oversized content payload at the HTTP edge (request vali[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls back the send when a content array sits on a leaf inline n[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls back the whole send when the message-document is invalid[39m[90m   [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit persists a content doc carrying a registered built-in extension[39m[90m… [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MessagePipelineAtomicityTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rechecks membership after the channel lock before persisting a s[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls back the message and delivery intent when a later pipe fai[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not keep a receipt when authorization fails before the clai[39m[90m…[39m [90m0.03s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\Evidence\PostgresIdempotencyReceiptRaceTest[39m
+  [33;1m-[39;22m[90m [39m[90mit gives one session the receipt and the other a replay without 25P[39m[90m…[39m [90m0.01s[39m  
+  [33;1m-[39;22m[90m [39m[90mit gives one session the receipt and the other a replay without 25P02 with ('read committed')[39m[90m [39m[33m→ PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.[39m
+  [33;1m-[39;22m[90m [39m[90mit gives one session the receipt and the other a replay without 25P02 with ('serializable')[39m[90m [39m[33m→ PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\PinHttpTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit 403s action_not_allowed when a member without the grant unpins[39m[90m   [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit dispatches MessagePinned when a message is pinned[39m[90m                [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lets a moderator pin a message: 201 (moderator holds the PinMess[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit unpins an unpinned message as a no-op: 204, no rows touched, no[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 404s channel_not_found listing pins of an unknown channel[39m[90m        [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit is idempotent: a repeated pin of the same message keeps a single[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s not_a_member listing channel pins as an outsider[39m[90m            [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lets an owner unpin a pin: 204 and the pin row is removed[39m[90m        [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s action_not_allowed when a member without the PinMessage gra[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s not_a_member when an outsider pins a message[39m[90m                [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 404s message_not_found when pinning an unknown message[39m[90m           [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lets an owner pin a message: 201 with the PinResource shape and[39m[90m… [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit dispatches MessagePinned once on the transition and not again on[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lists a channel pins for a member: 200, pinned_at desc, with the[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit dispatches MessageUnpinned when a message is unpinned[39m[90m            [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\EloquentMentionRepositoryTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit cursor-paginates the mentions with the requested limit[39m[90m           [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit eager-loads the mentioning message[39m[90m                               [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns only the given user mentions[39m[90m                             [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit clamps the per-page limit to the configured maximum[39m[90m              [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit orders the mentions newest first by created_at[39m[90m                   [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit walks to the next page via the encoded cursor without overlap[39m[90m    [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Repair\RestoreRehearseTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses the live space connection[39m[90m                                [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit inventories a disposable connection and never migrates down[39m[90m      [39m [90m0.04s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MembershipQueryShapeTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit lists an actor channel page with exists rather than an unbounded[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not grow total-unread query count with memberships[39m[90m          [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\ChannelServiceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit unarchives a channel (clears archived_at) and fires ChannelArchi[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit adds a member and fires MemberAdded[39m[90m                              [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit soft-removes a member (left_at stamped) and fires MemberRemoved[39m[90m  [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns a cursor paginator of the channels the actor belongs to[39m[90m  [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit updates a member role and fires MemberRoleChanged with the previ[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not seat the creator twice when they appear in memberIds[39m[90m    [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit excludes archived channels from query() unless includeArchived i[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit creates a channel, seats the creator as Owner plus the member ro[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects add with a different role for an already-active seat[39m[90m     [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the same direct channel regardless of member order (a,b[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit mutes a member until a given time and clears it on unmute[39m[90m        [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not fire MemberAdded when the same seat is added again unch[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit soft-deletes a channel via delete() (deleted_at stamped, row rec[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit creates a frozen direct channel with both members seated[39m[90m         [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit is idempotent on direct(): a second call returns the same channe[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fires ChannelCreated once and one MemberAdded per seated member[39m[90m… [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit archives a channel (archived_at) and fires ChannelArchived(true)[39m[90m [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MutationTransitionSafetyTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit linearizes channel changes, ignores repeated intent and rejects[39m[90m… [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit deletes a message once and rejects an edit based on an old revis[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rechecks the actor after loading a channel or message for mutati[39m[90m…[39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MessageModerationGateTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit exposes additive Pending and Hidden moderation-gate statuses[39m[90m     [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit marks Pending and Hidden as hidden-from-stream and the rest as v[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps every pre-existing message status intact (none renamed or[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit persists a message under the Hidden gate status without altering[39m[90m…[39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MessageOperationContextTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not install OperationContext on the container during a send[39m[90m [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps each context and persisted fact separate when a stage send[39m[90m…[39m [90m0.04s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\ProviderTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the chatom service provider[39m[90m                            [39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Operations\AgentSenderTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit runs an agent through the same send authorization and records it[39m[90m…[39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\ChannelServiceUnit9bTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit soft-deletes via delete(): trashed() true, deleted_at set, defau[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit decrements member_count by one when an active member is removed[39m[90m  [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit increments member_count by one when a new member is added[39m[90m        [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit clamps member_count at zero: a double remove never drives it neg[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit allows direct() on the default uuid7 space and yields exactly on[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lists a single message-less channel on its own (degenerate curso[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit counts the creator plus the seated roster in member_count on cre[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit restores a soft-deleted channel back into the default scope[39m[90m      [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects direct() on a ulid-keyed space with DirectChannelsUnsupp[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit cursor-paginates message-less channels created via the service w[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit seeds last_message_at on create so a message-less channel has a[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit re-increments member_count when a previously-removed member rejo[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports a failing ChannelCreated listener and returns the commit[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit leaves member_count unchanged when an active member only changes[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects direct() on a bigint-keyed space with DirectChannelsUnsu[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not double-count the creator in member_count when they appe[39m[90m…[39m [90m0.03s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\Evidence\PostgresMessageIdempotencyRaceTest[39m
+  [33;1m-[39;22m[90m [39m[90mit gives one session the message and the other a replay without a s[39m[90m…[39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\RecoveryAuthorizationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit checks authorization at snapshot time and omits hidden or delete[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns the same canonical messages to two devices and a private[39m[90m…[39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\SpacePipelineOverrideTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit retains mandatory content limits for a space with no contributed[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit places channel-scoped and space-owned stages around the fixed co[39m[90m…[39m [90m0.04s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\IdempotencyReceiptStoreTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not write when the fingerprint or its version differs[39m[90m       [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls a domain failure back to one rolled_back row and allows a[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit states the sqlite isolation limit instead of claiming a postgres[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit stores the named receipt key on the space connection[39m[90m             [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reads the winner through the write PDO[39m[90m                           [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit commits the receipt and the business row together and replays wi[39m[90m…[39m [90m0.03s[39m  
+  [33;1m-[39;22m[90m [39m[90mit rethrows another unique, foreign-key or check failure with ('che[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rethrows another unique, foreign-key or check failure with ('uni[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rethrows another unique, foreign-key or check failure with ('fk'[39m[90m…[39m [90m0.06s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps two space ids and two connections from sharing a receipt[39m[90m   [39m [90m0.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an empty caller key before writing a row[39m[90m                 [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lets a fully rolled-back winner be claimed again[39m[90m                 [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\ReactionServiceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit fires ReactionAdded exactly once on the transition, not on the i[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a reaction on a channel type with reactions disabled[39m[90m     [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns the emoji counts as a summary collection[39m[90m                 [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a reaction from a non-member[39m[90m                             [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit aggregates distinct emojis and counts in the message summary[39m[90m     [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit removing a reaction that was never there is a no-op: fires NO Re[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit adds a reaction, refreshes the message summary and fires Reactio[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit annotates the summary with [39m[37mme[39m[90m for the emojis the actor reacted w[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit projects real reaction transitions without recounting the entire[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit removes a reaction, refreshes the summary and fires ReactionRemo[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit is idempotent on the same message+user+emoji: no duplicate row,[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit nulls the message summary when the last reaction is removed[39m[90m      [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\EventSchemaContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers every P06 family once and validates a string-id fixtur[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit versions the type and schema URI together without changing v1 na[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit derives origin from the typed actor and orders optional CloudEve[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit compiles the source app id from app.name and rejects invalid exp[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a numeric id and a breaking shape[39m[90m                        [39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MigrationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit runs the package migrations on a fresh database[39m[90m                  [39m [90m0.03s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\Evidence\ConcurrencyHarnessTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects an unsafe host even when the database name looks like a[39m[90m… [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit skips PostgreSQL concurrency proof on the default sqlite profile with an explicit reason[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a missing test-only opt-in even when the database name ends with _test[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a system database whose name does not prove test identity[39m
+  [33;1m-[39;22m[90m [39m[90mit a staged insert and controlled release select the unique-winner without sleeps[39m[90m [39m[33m→ PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a non-testing application environment before connecting[39m
+  [33;1m-[39;22m[90m [39m[90mit a deliberately unreleased barrier times out, cleans up and fails diagnostically[39m[90m [39m[33m→ PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.[39m
+  [33;1m-[39;22m[90m [39m[90mit detects a negative control that reuses one physical connection[39m[90m [39m[33m→ PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.[39m
+  [33;1m-[39;22m[90m [39m[90mit a killed worker leaves no hanging child or open test transaction[39m[90m [39m[33m→ PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects the default sqlite profile before destructive work[39m
+  [33;1m-[39;22m[90m [39m[90mit two process actors expose distinct backend PIDs and meet a named barrier[39m[90m [39m[33m→ PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\SpaceConsoleCommandsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit publishes the config when installing[39m[90m                             [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit prints the next-step embed guidance after install[39m[90m                [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the registry binding the generator depends on (sanity)[39m[90m  [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit confirms migrations when the operator accepts[39m[90m                    [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit runs the installer, asks for the id strategy and declines migrat[39m[90m…[39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\SpaceAwareSendTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit sends a message into the space-prefixed messages table, not the[39m[90m… [39m [90m0.06s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\ExtensionActionIdempotencyTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not let the same client key collide across messages that sh[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit conflicts when the same message key changes the action value[39m[90m     [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit writes no receipt when the action has no client key[39m[90m              [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit discards node state, receipt, outbox and event when an outer tra[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit publishes a node action only after the outer transaction commits[39m[90m [39m [90m0.04s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\Evidence\PostgresDirectChannelRaceTest[39m
+  [33;1m-[39;22m[90m [39m[90mit converges on one direct channel after two concurrent inserts con[39m[90m…[39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\EventAudienceContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps viewer fields off shared and webhook families[39m[90m              [39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\RecoveryHttpTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit exposes a bounded, schema-valid snapshot and clears on revoked m[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports registered agent kind in history and recovery without tr[39m[90m…[39m [90m0.04s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\ForumChannelColumnsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit persists and reads title and locked_at through the Channel model[39m[90m [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit exposes title and locked_at on the ChannelResource[39m[90m               [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit adds title and locked_at to the channels table[39m[90m                   [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit leaves title and locked_at null on an ordinary channel[39m[90m           [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders a null locked_at on an open channel resource[39m[90m             [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\CachedConfigurationBootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit resolves the same compiled digest after forgetting container sin[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit boots the compiled snapshot before the first container consumer runs[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\RecoverySnapshotTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit clears local state when membership is revoked or the channel is[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a foreign space and a stale or wrong checkpoint without[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit replaces a bounded window and keeps history, read mark, and chec[39m[90m…[39m [90m0.04s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\HasChatomSpaceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit generates a ulid key on create under an explicit ulid space stra[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit configures the key type from the space id strategy, not the glob[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit falls back to parent resolution when the concern declares no spa[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves getTable() through the declared space for a per-space M[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit leaves the base Message and Channel on the shared default-space[39m[90m… [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit generates a uuid7 key on create when the space inherits the glob[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps an auto-increment integer key under a bigint space strateg[39m[90m…[39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\SpaceAwareModelTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit persists a per-space model into the prefixed table[39m[90m               [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit leaves the base default-space models on the shared schema[39m[90m        [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves getTable() through the space for a per-space model[39m[90m      [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit follows an explicit per-space id strategy regardless of the glob[39m[90m…[39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MakeSpaceCommandSmokeTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses to overwrite without force[39m[90m                               [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit scaffolds a space provider and per-space models[39m[90m                  [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit omits the members model for a member-less space[39m[90m                  [39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\EditMessageContentTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects an invalid edit document and does not mutate the message[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an invalid edit document and does not mutate the message[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an invalid edit document and does not mutate the message[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 422s an oversized edit content payload at the HTTP edge (request[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit edits content + body through the real PATCH route[39m[90m                [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit edits with a structural content doc and updates content + the re[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps content and body consistent after an edit (regression for[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an oversized edit document and does not mutate the messa[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit wraps a plain-string edit into a single-paragraph doc and update[39m[90m…[39m [90m0.04s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\SpacePolicyOverrideTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit lets a non-member view a channel on a space whose ChannelPolicy[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s the owner editing their message on a space whose MessagePol[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lets the same member view an equivalent channel on the default s[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lets the owner edit their message on the default space (parity)[39m[90m  [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s the same non-member on an equivalent channel on the default[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit 403s a member viewing a channel on a space whose ChannelPolicy d[39m[90m…[39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\SpaceChannelTypesScopeTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit lets direct() create a DM on a scoped space even when the scope[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit creates any valid type on the default space, which carries no sc[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit creates a channel whose type IS within the space scope[39m[90m           [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit creates any valid type on a space without a channel-type scope ([39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit creates any valid type on a space without a channel-type scope ([39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit creates any valid type on a space without a channel-type scope ([39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects creating a channel of a type outside the space scope[39m[90m     [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not persist anything when the scope rejects the type (guard[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit allows every type a multi-type scope lists with dataset "team"[39m[90m   [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit allows every type a multi-type scope lists with dataset "messagi[39m[90m…[39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\ReadReceiptServiceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not rewind the watermark when marking an older message afte[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports the active members who have read a message, excluding th[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit is a no-op when the reader is not an active member[39m[90m               [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a read target deleted after the caller loaded it[39m[90m         [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit excludes moderation-hidden messages from history, unread and rea[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit excludes soft-deleted messages from the unread count[39m[90m             [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit sums unread across every channel the actor is an active member o[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fires MessagesRead exactly once on a forward cursor advance[39m[90m      [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns zero unread for a non-member[39m[90m                             [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit marks read up to an explicit message rather than the latest[39m[90m      [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit counts only messages created after the cursor[39m[90m                    [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does NOT fire MessagesRead when re-marking the position the curs[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit advances the cursor, zeroes the unread counter and fires Message[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit is a no-op when the channel has no messages[39m[90m                      [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit counts unread messages after the cursor, excluding the reader ow[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit excludes silent messages from the unread count[39m[90m                   [39m [90m0.03s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\Evidence\PostgresReactionPinRaceTest[39m
+  [33;1m-[39;22m[90m [39m[90mit linearizes concurrent duplicate reaction add as one created and[39m[90m… [39m [90m0.01s[39m  
+  [33;1m-[39;22m[90m [39m[90mit linearizes concurrent duplicate pin as one created and one unchanged[39m[90m [39m[33m→ PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.[39m
+  [33;1m-[39;22m[90m [39m[90mit linearizes concurrent pin and unpin on the same message[39m[90m [39m[33m→ PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.[39m
+  [33;1m-[39;22m[90m [39m[90mit linearizes concurrent remove and add on the same reaction key[39m[90m [39m[33m→ PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\HttpErrorBoundaryTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit preserves repeated exception response headers[39m[90m                    [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit preserves the default detail for a falsy validation message[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\OutboxWriterTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit stages a settled event with only the core provider installed[39m[90m     [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\AbsentContributionTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit knows no media field: without a contributor a send needs a body[39m[90m… [39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MentionsHttpTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit 401s the mentions inbox when no actor can be resolved[39m[90m            [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns a 200 empty collection for an actor with no mentions[39m[90m     [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lists the actor mentions newest first with the message included,[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not surface another user mentions in the actor inbox[39m[90m        [39m [90m0.03s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\Evidence\PostgresMessageOrderRaceTest[39m
+  [33;1m-[39;22m[90m [39m[90mit orders concurrent sends by commit position even when the later-s[39m[90m…[39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\OperationParityTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit cannot bypass MessageType rules through PHP and rejects the same[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns stale_revision from PHP and HTTP for the same expected r[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not treat the configured route prefix as part of the PHP op[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit sends the same message through PHP, HTTP and a queued job[39m[90m        [39m [90m0.04s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\SpaceDriverOverrideTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit falls back to the configured default broadcast driver when the s[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does NOT route the broadcast into the spy on the default space ([39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does NOT route the push into the spy on the default space (parit[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit routes the offline push fan-out into the spy driver named by the[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit leaves broadcast delivery to the broadcasting package[39m[90m            [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit falls back to the configured default push driver when the space[39m[90m… [39m [90m0.03s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\OperationFingerprintTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a non-canonical digest and a version below 1[39m[90m             [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit treats a missing field as different from null and does not trim or normalize[39m
+  [32;1m✓[39;22m[90m [39m[90mit sorts object keys and keeps array order in version 1[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\Telemetry\LabelGuardTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts PRJ-* projection codes and drops row ids[39m[90m                 [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps only closed metric labels and coerces unknown operations to other[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\SpacesTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit exposes the default space via default()[39m[90m                          [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit throws UnknownSpaceException for an unknown space[39m
+  [32;1m✓[39;22m[90m [39m[90mit names a database connection and includes it in the storage fingerprint[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns null for the member model when members are disabled[39m
+  [32;1m✓[39;22m[90m [39m[90mit round-trips the resource class through resourceClass()[39m
+  [32;1m✓[39;22m[90m [39m[90mit falls back to the configured auth user model for members[39m
+  [32;1m✓[39;22m[90m [39m[90mit lets a features map override the defaults[39m
+  [32;1m✓[39;22m[90m [39m[90mit lets a single feature toggle override the default[39m
+  [32;1m✓[39;22m[90m [39m[90mit lists every registered space via all()[39m
+  [32;1m✓[39;22m[90m [39m[90mit applies the documented builder defaults[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the documented per-feature defaults with dataset "mixed_members"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the documented per-feature defaults with dataset "reactions"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the documented per-feature defaults with dataset "reads"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the documented per-feature defaults with dataset "members"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the documented per-feature defaults with dataset "plugin capability"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the documented per-feature defaults with dataset "pins"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the documented per-feature defaults with dataset "threads"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the documented per-feature defaults with dataset "unknown feature"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the documented per-feature defaults with dataset "extra_data"[39m
+  [32;1m✓[39;22m[90m [39m[90mit derives a table name from the space prefix when no explicit map exists[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the same instance from every fluent setter with dataset "members"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the same instance from every fluent setter with dataset "id"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the same instance from every fluent setter with dataset "aliasOf"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the same instance from every fluent setter with dataset "tables"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the same instance from every fluent setter with dataset "feature"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the same instance from every fluent setter with dataset "channelType"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the same instance from every fluent setter with dataset "withoutMembers"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the same instance from every fluent setter with dataset "resource"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the same instance from every fluent setter with dataset "connection"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the same instance from every fluent setter with dataset "idStrategy"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the same instance from every fluent setter with dataset "features"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the same instance from every fluent setter with dataset "models"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the same instance from every fluent setter with dataset "host"[39m
+  [32;1m✓[39;22m[90m [39m[90mit resolves the default prefix table name for the default space with neither map nor prefix[39m
+  [32;1m✓[39;22m[90m [39m[90mit resolves the built-in default space[39m[90m                              [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit prefers an explicit table map over a prefix or the config defaul[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit prefers an explicit id strategy over the config default[39m
+  [32;1m✓[39;22m[90m [39m[90mit resolves the compiled default connection when no connection is n[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the compiled global model when the space has no override[39m
+  [32;1m✓[39;22m[90m [39m[90mit round-trips a registered space through get()[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers only the default space from an empty config list[39m[90m       [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit prefers an explicit member model over the auth user model[39m
+  [32;1m✓[39;22m[90m [39m[90mit ties the members feature flag to withoutMembers()[39m
+  [32;1m✓[39;22m[90m [39m[90mit reports membership via has()[39m[90m                                     [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit builds custom spaces from a config provider list[39m[90m                 [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the compiled default id strategy[39m[90m                        [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit registers a space from its provider[39m[90m                              [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit round-trips the channel type through channelTypeKey()[39m[90m            [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves a directly registered space through the table resolver[39m[90m  [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit prefers the space model map over the config default[39m[90m              [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit delegates table resolution to the registry[39m[90m                       [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit round-trips the host model through hostModel()[39m[90m                   [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lets an explicit features map override the members flag[39m[90m          [39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\PlainTextRendererTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit renders an empty document as an empty string[39m[90m                     [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders an emoji as :shortcode: when only a shortcode is present[39m
+  [32;1m✓[39;22m[90m [39m[90mit renders an extension node as its fallbackText[39m
+  [32;1m✓[39;22m[90m [39m[90mit renders a mention as attrs.label when present[39m
+  [32;1m✓[39;22m[90m [39m[90mit renders an emoji as its unicode value[39m
+  [32;1m✓[39;22m[90m [39m[90mit renders a rich multi-block document end-to-end[39m
+  [32;1m✓[39;22m[90m [39m[90mit concatenates text nodes within a block[39m
+  [32;1m✓[39;22m[90m [39m[90mit trims the final projection and drops empty blocks[39m
+  [32;1m✓[39;22m[90m [39m[90mit renders a mention as @userId when no label is present[39m
+  [32;1m✓[39;22m[90m [39m[90mit joins blocks with a blank line[39m
+  [32;1m✓[39;22m[90m [39m[90mit renders a link as its inline text content[39m
+  [32;1m✓[39;22m[90m [39m[90mit PRESERVES inner whitespace verbatim (does not collapse runs)[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\Telemetry\RedactorTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit redacts nested bodies, secrets, tokens, URLs, fingerprints and v[39m[90m…[39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\SmokeTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit merges the chatom config defaults[39m[90m                                [39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\DocumentValidatorTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects an extension node missing its instanceId[39m[90m                 [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit accepts mention, link and emoji inline nodes[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts an emoji node carrying a unicode value OR a shortcode[39m[90m    [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an unknown node nested inside a link content array[39m[90m       [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit currently accepts an arbitrary extension slug (shape-only; slug[39m[90m… [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an oversized document on SIZE before walking node types[39m[90m  [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit accepts an empty document[39m[90m                                        [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a document whose serialized size exceeds the byte ceilin[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a document whose schemaVersion is from the future[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a link with a disallowed protocol[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts a well-shaped block extension node[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects an unknown inline node type[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a node whose content is not a list[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts a paragraph of text with the allowed marks[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts a large node count when the node bound is explicitly dis[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an extension node missing an integer version[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a text node missing its text string[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects an extension node missing its ext slug[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a document exceeding the configured node ceiling[39m[90m         [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit accepts an oversized document when the byte bound is explicitly[39m[90m… [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an emoji node carrying neither emoji nor shortcode[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts an extension node with an optional source object[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects an unknown block node type[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts an inline extension node inside a paragraph[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts a valid link carrying a text child (does not over-reject[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a mention node missing its userId[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a javascript: link nested inside a link content array[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a malformed extension node whose data is not an object[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a content array on a leaf/atom inline node with dataset[39m[90m… [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a content array on a leaf/atom inline node with dataset "text"[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a content array on a leaf/atom inline node with dataset "mention"[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a content array on a leaf/atom inline node with dataset[39m[90m… [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a text node mark outside bold|italic|code[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects an extension node missing its fallbackText[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\ChannelTypePresetsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit replaces a per-type preset wholesale rather than merging it[39m[90m      [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit leaves untouched types as their typed defaults during a per-type override[39m
+  [32;1m✓[39;22m[90m [39m[90mit resolves allows() through the enum on a typed support preset[39m
+  [32;1m✓[39;22m[90m [39m[90mit marks the messaging preset as a flat, reaction-friendly channel[39m
+  [32;1m✓[39;22m[90m [39m[90mit marks the support preset as throttled, reaction-free, guests send-only[39m
+  [32;1m✓[39;22m[90m [39m[90mit grants the owner every ChannelAction case in each preset with dataset "support"[39m
+  [32;1m✓[39;22m[90m [39m[90mit grants the owner every ChannelAction case in each preset with dataset "messaging"[39m
+  [32;1m✓[39;22m[90m [39m[90mit grants the owner every ChannelAction case in each preset with dataset "team"[39m
+  [32;1m✓[39;22m[90m [39m[90mit yields exactly the three typed defaults for an empty config[39m
+  [32;1m✓[39;22m[90m [39m[90mit adds a custom config-only type alongside the three typed defaults[39m
+  [32;1m✓[39;22m[90m [39m[90mit exposes exactly the three built-in types as ChannelTypeDefinition instances[39m
+  [32;1m✓[39;22m[90m [39m[90mit marks the team preset as threaded with members able to add members[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\SpaceSettingsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the space value for a key set via setting()[39m[90m              [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit merges settings() on top of earlier setting()/settings() calls without dropping prior keys[39m
+  [32;1m✓[39;22m[90m [39m[90mit lets a space setting win over the global config value[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the same instance from settings fluent setters with dataset "setting"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the same instance from settings fluent setters with dataset "settings"[39m
+  [32;1m✓[39;22m[90m [39m[90mit merges multiple keys via settings() and keeps both readable[39m
+  [32;1m✓[39;22m[90m [39m[90mit lets a later settings() merge override an earlier key value[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns null rather than reading global config when no override is set[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns null from settingValue() when nothing resolves and no default is given[39m
+  [32;1m✓[39;22m[90m [39m[90mit allows callers to choose a typed fallback for an absent override[39m
+  [32;1m✓[39;22m[90m [39m[90mit resolves an array setting value (e.g. attachments.max_size) through settingValue()[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\ChannelTypesTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a features map whose values are not booleans[39m[90m             [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit treats an enum action and its string value identically[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not mutate the source definition on with()[39m
+  [32;1m✓[39;22m[90m [39m[90mit grants an action listed for the role with dataset "member -> send_message"[39m
+  [32;1m✓[39;22m[90m [39m[90mit grants an action listed for the role with dataset "owner -> send_message"[39m
+  [32;1m✓[39;22m[90m [39m[90mit grants an action listed for the role with dataset "owner -> delete_any_message"[39m
+  [32;1m✓[39;22m[90m [39m[90mit names exactly fourteen channel actions[39m
+  [32;1m✓[39;22m[90m [39m[90mit backs every ChannelAction case with its wire value[39m
+  [32;1m✓[39;22m[90m [39m[90mit throws InvalidChannelTypeException for an unknown type[39m
+  [32;1m✓[39;22m[90m [39m[90mit withholds delete_any_message from messaging members[39m
+  [32;1m✓[39;22m[90m [39m[90mit hydrates every field from a snake_case config array[39m
+  [32;1m✓[39;22m[90m [39m[90mit lets messaging guests talk and react but not pin[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns an immutable copy with overridden fields[39m
+  [32;1m✓[39;22m[90m [39m[90mit denies every action for a role with no grant entry[39m[90m               [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lists every registered type via all()[39m[90m                            [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit denies an action not listed for the role with dataset "owner -> add_reaction"[39m
+  [32;1m✓[39;22m[90m [39m[90mit denies an action not listed for the role with dataset "member -> add_members"[39m
+  [32;1m✓[39;22m[90m [39m[90mit denies an action not listed for the role with dataset "member -> delete_any_message"[39m
+  [32;1m✓[39;22m[90m [39m[90mit applies the documented constructor defaults[39m
+  [32;1m✓[39;22m[90m [39m[90mit grants moderators moderation powers in the messaging preset[39m
+  [32;1m✓[39;22m[90m [39m[90mit denies every action when the grant matrix is empty with dataset "moderator"[39m
+  [32;1m✓[39;22m[90m [39m[90mit denies every action when the grant matrix is empty with dataset "member"[39m
+  [32;1m✓[39;22m[90m [39m[90mit denies every action when the grant matrix is empty with dataset "guest"[39m
+  [32;1m✓[39;22m[90m [39m[90mit denies every action when the grant matrix is empty with dataset[39m[90m… [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit honours the hydrated grant matrix through allows()[39m[90m               [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit builds a registry from the config presets map[39m
+  [32;1m✓[39;22m[90m [39m[90mit shapes the support preset as a throttled, reaction-free channel[39m
+  [32;1m✓[39;22m[90m [39m[90mit reports membership via has()[39m
+  [32;1m✓[39;22m[90m [39m[90mit lets team members invite teammates while messaging members cannot[39m
+  [32;1m✓[39;22m[90m [39m[90mit round-trips a registered definition through get()[39m
+  [32;1m✓[39;22m[90m [39m[90mit falls back to constructor defaults for omitted config keys[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\SpacePolicyResolverTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit ignores a message-only override when resolving the channel polic[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not throw for a valid channel override that extends the default (control)[39m
+  [32;1m✓[39;22m[90m [39m[90mit resolves the space override class for a message whose space decl[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit ignores a channel-only override when resolving the message polic[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not throw for a valid message override that extends the default (control)[39m
+  [32;1m✓[39;22m[90m [39m[90mit resolves both overrides independently when a space declares chan[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit throws when the channel space is not registered[39m
+  [32;1m✓[39;22m[90m [39m[90mit throws when the message space is not registered[39m
+  [32;1m✓[39;22m[90m [39m[90mit honours a channel override only on its own space, default policy on the default space[39m
+  [32;1m✓[39;22m[90m [39m[90mit throws when a message space override does not extend the default MessagePolicy[39m
+  [32;1m✓[39;22m[90m [39m[90mit resolves the default MessagePolicy for a registered space with no message override[39m
+  [32;1m✓[39;22m[90m [39m[90mit resolves the space override class for a channel whose space declared one[39m
+  [32;1m✓[39;22m[90m [39m[90mit resolves the default ChannelPolicy for a registered space with no channel override[39m
+  [32;1m✓[39;22m[90m [39m[90mit throws when a channel space override does not extend the default ChannelPolicy[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\SpaceDriverScopeTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit round-trips a channel-type scope through allowedChannelTypes()[39m[90m   [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit sets multiple driver overrides at once via drivers()[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns null for allowedChannelTypes() when the space sets no scope[39m
+  [32;1m✓[39;22m[90m [39m[90mit round-trips a single push driver override through driverOverride()[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the same instance from driver()/drivers()/channelTypes() with dataset "drivers"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the same instance from driver()/drivers()/channelTypes() with dataset "driver"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns the same instance from driver()/drivers()/channelTypes() with dataset "channelTypes"[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns null for an unset kind even when another kind is overridden[39m
+  [32;1m✓[39;22m[90m [39m[90mit lets a later drivers() entry override the same kind set earlier[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns null for a driver kind the space does not override[39m
+  [32;1m✓[39;22m[90m [39m[90mit merges drivers() on top of the existing driver map without dropping prior kinds[39m
+  [32;1m✓[39;22m[90m [39m[90mit round-trips a single broadcast driver override through driverOverride()[39m
+  [32;1m✓[39;22m[90m [39m[90mit replaces the channel-type scope on a second channelTypes() call[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps an empty channel-type scope as an empty list, not null[39m
+  [32;1m✓[39;22m[90m [39m[90mit lets a later driver() call override the same kind set earlier[39m
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\ChatomDocumentTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns no mention ids for a document with no mention nodes[39m[90m      [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit trims the wrapped text but does not collapse inner whitespace[39m
+  [32;1m✓[39;22m[90m [39m[90mit reports an empty document as empty and a content-bearing one as non-empty[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects an envelope whose top-level type is not "doc"[39m
+  [32;1m✓[39;22m[90m [39m[90mit hydrates a doc envelope and defaults the schema version[39m
+  [32;1m✓[39;22m[90m [39m[90mit re-indexes the content list with array_values (string keys dropped to ints)[39m
+  [32;1m✓[39;22m[90m [39m[90mit extracts the userId of every mention node in document order, deduped[39m
+  [32;1m✓[39;22m[90m [39m[90mit coerces an integer mention userId to a string[39m
+  [32;1m✓[39;22m[90m [39m[90mit treats a missing or non-list content as an empty doc[39m
+  [32;1m✓[39;22m[90m [39m[90mit round-trips a document through toArray losslessly[39m
+  [32;1m✓[39;22m[90m [39m[90mit ignores a mention node missing a usable userId[39m
+  [32;1m✓[39;22m[90m [39m[90mit PRESERVES unknown node types losslessly (never drops them)[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a missing top-level type with a content_invalid reason[39m
+  [32;1m✓[39;22m[90m [39m[90mit wraps an empty/blank string into an empty doc[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps an explicit schemaVersion from the envelope[39m
+  [32;1m✓[39;22m[90m [39m[90mit wraps a plain string into a single-paragraph document[39m
+
+  [30;42;1m PASS [39;49;22m[39m Chatom\Core\Tests\Contract\LinkCardNodeContractTest[39m
+  [32;1m✓[39;22m[90m [39m[90munknown safe[39m[90m                                                        [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mround trip[39m
+  [32;1m✓[39;22m[90m [39m[90mupgrade chain[39m
+  [32;1m✓[39;22m[90m [39m[90minvalid rejected[39m
+
+  [90mTests:[39m    [33;1m27 skipped[39;22m[90m,[39m[39m [39m[32;1m510 passed[39;22m[90m (1716 assertions)[39m
+  [90mDuration:[39m [39m10.52s[39m
+  [90mRandom Order Seed:[39m [39m1791404953[39m
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/core/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 781 files in 0.056 s)
+

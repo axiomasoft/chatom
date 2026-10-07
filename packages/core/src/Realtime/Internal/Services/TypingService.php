@@ -29,7 +29,7 @@ use Illuminate\Support\Str;
  * so typing never persists and never fans out through the message tables.
  *
  * Key shape: "typing:{digest}:{spaceId}:{channelId}:{userId}". Overlapping
- * channel ids on two spaces never share a live typing key (P03.4).
+ * channel ids on two spaces never share a live typing key.
  */
 final readonly class TypingService
 {

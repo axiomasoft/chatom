@@ -2,6 +2,17 @@
 
 declare(strict_types=1);
 
+use Chatom\Authorization\Internal\Policies\MessagePolicy;
+use Chatom\Authorization\Policies\ChannelPolicy;
+use Chatom\Configuration\Exceptions\InvalidConfigurationException;
+use Chatom\Forum\ForumSpaceProvider;
+use Chatom\Operations\Internal\Models\IdempotencyReceipt;
+use Chatom\Outbox\Internal\Models\OutboxMessage;
+use Chatom\Poll\Data\PollData;
+use Chatom\VoiceMessage\Data\VoiceMessageData;
+use Chatom\VoiceMessage\Testing\FakeAttachmentProbe;
+use Chatom\Webhooks\Models\Internal\WebhookDelivery;
+use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
 
@@ -24,7 +35,7 @@ function runQualityFixture(Closure $change, bool $final = false, string $mode = 
         mkdir($root.'/tests/Arch/Support', 0777, true);
         symlink($repository.'/vendor', $root.'/vendor');
         symlink($repository.'/tests/Arch/Support/ApiSurface.php', $root.'/tests/Arch/Support/ApiSurface.php');
-        file_put_contents($root.'/tests/Arch/quality-policy.json', '{"members":{}}');
+        file_put_contents($root.'/tests/Arch/quality-policy.json', '{"members":{},"nonfinal":{}}');
         file_put_contents($root.'/tests/Arch/fixture-test.php', '<?php');
         file_put_contents($root.'/config/rules.neon', str_replace('vendor/', '../vendor/', file_get_contents($repository.'/phpstan.rules.neon')));
         file_put_contents($root.'/phpstan.strict.neon', <<<'NEON'
@@ -209,3 +220,118 @@ PHP);
         expect($process->getErrorOutput())->toContain('stale exception');
     }
 })->with([false, true]);
+
+test('hygiene scans comments without rejecting literals or qualified rationale', function (string $source, ?string $code): void {
+    $process = runQualityFixture(static function (string $root) use ($source): void {
+        file_put_contents($root.'/packages/testkit/src/Probe.php', "<?php\ndeclare(strict_types=1);\n".$source);
+    }, mode: 'hygiene');
+    expect($process->getExitCode())->toBe($code === null ? 0 : 1);
+
+    if ($code !== null) {
+        expect($process->getErrorOutput())->toContain($code, 'Probe.php:3');
+    }
+})->with([
+    ["\$value = 'Slice6 Part 2 TODO(slice-6) P12.4 D19';", null],
+    ['// PLAN2.D19: preserve canonical key order so retries compare the same intent.', null],
+    ['/** @template T @param T $value @return T @throws RuntimeException */', null],
+    ['// Slice6: implemented in this item.', 'POLICY_COMMENT'],
+    ['/** TODO(slice-6): implement later. */', 'POLICY_COMMENT'],
+    ['// Part 2 implementation.', 'POLICY_COMMENT'],
+    ['// P12.4 implementation.', 'POLICY_COMMENT'],
+    ['/** D19 contract. */', 'POLICY_COMMENT'],
+]);
+
+test('hygiene requires strict types as the first statement in every source owner', function (string $source, bool $valid): void {
+    $process = runQualityFixture(static function (string $root) use ($source): void {
+        file_put_contents($root.'/bench/src/Probe.php', $source);
+    }, mode: 'hygiene');
+    expect($process->getExitCode())->toBe($valid ? 0 : 1);
+
+    if (! $valid) {
+        expect($process->getErrorOutput())->toContain('POLICY_STRICT', '/bench/src/Probe.php');
+    }
+})->with([
+    ["<?php\n/** rationale */\ndeclare(strict_types=1);", true],
+    ['<?php declare(strict_types=0);', false],
+    ['<?php namespace Fixture; final class Probe {}', false],
+    ['<?php declare(ticks=1); declare(strict_types=1);', false],
+    ['<?php declare(strict_types=1, ticks=1);', false],
+    ['<?php declare(strict_types=1); declare(strict_types=0);', false],
+]);
+
+test('hygiene enforces concrete finality and exact live extension entries', function (string $kind, bool $valid): void {
+    $process = runQualityFixture(static function (string $root) use ($kind): void {
+        $class = $kind === 'abstract' ? 'abstract class' : ($kind === 'final' || $kind === 'stale' ? 'final class' : 'class');
+        file_put_contents($root.'/packages/core/src/Probe.php', '<?php declare(strict_types=1); namespace Fixture; '.$class.' Probe {}');
+        $entries = match ($kind) {
+            'exact', 'stale' => ['Fixture\\Probe' => ['reason' => 'Consumer inheritance fixture', 'test' => 'tests/Arch/fixture-test.php']],
+            'wildcard' => ['Fixture\\*' => ['reason' => 'fixture', 'test' => 'tests/Arch/fixture-test.php']],
+            'untested' => ['Fixture\\Probe' => ['reason' => 'fixture', 'test' => 'tests/Arch/missing.php']],
+            'unexplained' => ['Fixture\\Probe' => ['reason' => '', 'test' => 'tests/Arch/fixture-test.php']],
+            default => [],
+        };
+        file_put_contents($root.'/tests/Arch/quality-policy.json', json_encode(['members' => [], 'nonfinal' => $entries], JSON_THROW_ON_ERROR));
+    }, mode: 'hygiene');
+    expect($process->getExitCode())->toBe($valid ? 0 : 1);
+
+    if (! $valid) {
+        expect($process->getErrorOutput())->toContain('POLICY_FINAL');
+    }
+})->with([
+    ['exact', true], ['final', true], ['abstract', true], ['missing', false],
+    ['wildcard', false], ['untested', false], ['unexplained', false], ['stale', false],
+]);
+
+test('hygiene validates readonly declarations without loading invalid classes', function (string $declarations, bool $valid): void {
+    $process = runQualityFixture(static function (string $root) use ($declarations): void {
+        file_put_contents($root.'/packages/core/src/Probe.php', '<?php declare(strict_types=1); namespace Fixture; '.$declarations);
+    }, mode: 'hygiene');
+    expect($process->getExitCode())->toBe($valid ? 0 : 1);
+
+    if (! $valid) {
+        expect($process->getErrorOutput())->toContain('POLICY_READONLY');
+    }
+})->with([
+    ['final readonly class Probe { public function __construct(public string $value = "ok") {} }', true],
+    ['final class Probe { public int $count = 0; public function increment(): void { $this->count++; } }', true],
+    ['abstract readonly class Base {} final readonly class Probe extends Base {}', true],
+    ['abstract class Base {} final readonly class Probe extends Base {}', false],
+    ['abstract readonly class Base {} final class Probe extends Base {}', false],
+    ['final readonly class Probe { public static int $value; }', false],
+    ['final readonly class Probe { public $value; }', false],
+    ['final readonly class Probe { public string $value = "bad"; }', false],
+    ['final readonly class Probe { public function __construct(public $value) {} }', false],
+    ['$probe = new readonly class { public static int $value; };', false],
+    ['trait State { public int $value; } final readonly class Probe { use State; }', true],
+    ['trait State { public int $value = 0; } trait Nested { use State; } final readonly class Probe { use Nested; }', false],
+    ['trait State { public function __construct(public $value) {} } final readonly class Probe { use State; }', false],
+]);
+
+test('declared extension roots accept consumer subclasses with matching mutability', function (string $parent): void {
+    $base = new ReflectionClass($parent);
+    $child = 'Chatom\\Tests\\QualityFixtures\\Consumer'.$base->getShortName();
+    $modifier = $base->isReadOnly() ? 'readonly ' : '';
+    eval('namespace Chatom\\Tests\\QualityFixtures; '.$modifier.'class Consumer'.$base->getShortName().' extends \\'.$parent.' {}');
+    $consumer = new ReflectionClass($child);
+
+    expect($consumer->isSubclassOf($parent))->toBeTrue()
+        ->and($consumer->isReadOnly())->toBe($base->isReadOnly());
+
+    if ($parent === InvalidConfigurationException::class) {
+        $error = $child::fromProblems(['fixture.key: invalid']);
+        expect($error)->toBeInstanceOf($child)
+            ->and($error->problems())->toBe(['fixture.key: invalid']);
+    }
+})->with([
+    ChannelPolicy::class,
+    MessagePolicy::class,
+    InvalidConfigurationException::class,
+    ForumSpaceProvider::class,
+    PollData::class,
+    VoiceMessageData::class,
+    FakeAttachmentProbe::class,
+    OutboxMessage::class,
+    IdempotencyReceipt::class,
+    WebhookEndpoint::class,
+    WebhookDelivery::class,
+]);

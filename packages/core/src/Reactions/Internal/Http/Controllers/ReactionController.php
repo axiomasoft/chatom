@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  * through the read repository, responses through ReactionResource. No Eloquent
  * calls and no re-implemented authorization here.
  */
-class ReactionController extends Controller
+final class ReactionController extends Controller
 {
     public function __construct(
         private readonly ReactionService $reactions,

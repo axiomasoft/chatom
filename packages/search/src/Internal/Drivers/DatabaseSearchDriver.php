@@ -92,7 +92,7 @@ final readonly class DatabaseSearchDriver implements SearchDriver
 
     /**
      * A fresh model instance of the default space's bound message class, so the
-     * query lands in the right table/schema (D3/D13).
+     * query lands in the right table/schema.
      */
     private function message(): Message
     {

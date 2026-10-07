@@ -1,0 +1,2 @@
+> vendor/bin/pint --test
+{"tool":"pint","result":"fail","files":[{"path":"packages\/core\/src\/Outbox\/Internal\/Models\/OutboxMessage.php","fixers":["self_static_accessor"]},{"path":"packages\/webhooks\/src\/Models\/Internal\/WebhookDelivery.php","fixers":["self_static_accessor"]},{"path":"packages\/webhooks\/src\/Models\/Internal\/WebhookEndpoint.php","fixers":["self_static_accessor"]}]}Script vendor/bin/pint --test handling the lint:check event returned with error code 1

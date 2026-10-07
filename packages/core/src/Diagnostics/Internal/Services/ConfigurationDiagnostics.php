@@ -11,7 +11,7 @@ use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Diagnostics\Data\CapabilityDiagnostic;
 
 /**
- * No-I/O configuration/readiness diagnostics from the compiled snapshot (P03.5).
+ * No-I/O configuration/readiness diagnostics from the compiled snapshot.
  */
 final class ConfigurationDiagnostics
 {

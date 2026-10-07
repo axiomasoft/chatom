@@ -43,12 +43,12 @@ use RuntimeException;
 
 /**
  * The thin orchestration point for channel and membership lifecycle. All
- * persistence runs through the space-aware ChannelRepository (D3/D13); this
+ * persistence runs through the space-aware ChannelRepository; this
  * service only sequences the row work inside a transaction and dispatches the
  * domain events. No queries or where-chains live here — those are the
  * repository's job.
  *
- * Direct (1:1) channels are deterministic (D15): the channel id is a stable hash
+ * Direct (1:1) channels are deterministic: the channel id is a stable hash
  * of the sorted member pair, so direct() is an idempotent get-or-create and
  * there is exactly one canonical DM per pair. Direct channels are frozen (no
  * membership churn).
@@ -83,10 +83,10 @@ final readonly class ChannelService
 
     /**
      * The canonical direct (1:1) channel for two actors, get-or-create. The id is
-     * deterministic from the sorted member pair (D15), so concurrent or
+     * deterministic from the sorted member pair, so concurrent or
      * repeated calls converge on one frozen channel. Both actors are seated.
      *
-     * D15 constraint — uuid-only: the deterministic id is a UUIDv5 hash, which
+     * storage constraint — uuid-only: the deterministic id is a UUIDv5 hash, which
      * needs a uuid key column. On a space whose id strategy is bigint or ulid this
      * is impossible (the hash would collide to id=0 or fail the ulid format), so
      * direct() fails fast with DirectChannelsUnsupportedException. The default

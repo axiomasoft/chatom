@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P12.4",
   "title": "Гигиена source, final/readonly и доказуемое удаление dead code",
-  "status": "todo",
+  "status": "done",
   "summary": "Product comments описывают причины, strict_types присутствует в PHP source, final/readonly соответствуют явным extension roots; доказанный private dead code удалён без потери публичных callbacks/config.",
   "why": "160 regex candidates содержат как историю, так и полезные объяснения; blind stripping или global final/readonly сломает consumer inheritance и framework mutable state.",
   "scope": {
@@ -161,6 +161,39 @@
       "@plan/artifacts/P12-design-rag/README.md"
     ]
   },
-  "updated_at": "2026-10-07T08:56:30Z",
+  "result": {
+    "started_at": "2026-10-07T20:16:24Z",
+    "finished_at": "2026-10-07T20:31:57Z",
+    "executor": {
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "session": "01a11801-13de-70d3-8cef-47a494b05c61"
+    },
+    "notes": "Hygiene token/AST policy and negative controls green; 157 comments rewritten, four Internal reaction classes finalized, eleven exact consumer-tested extension roots preserved. No justified dead-code deletions. Unit/Arch: 534 passed; isolated core: 510 passed, 27 SQLite platform skips. Source/runtime/PHPDoc parity and existing API/ownership gates pass. Evidence: artifacts/P12.4/validation.md.",
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-07T20:31:57Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-07T20:31:57Z"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-07T20:31:57Z"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-07T20:31:57Z"
+      }
+    ]
+  },
+  "updated_at": "2026-10-07T20:31:57Z",
   "sections": []
 }

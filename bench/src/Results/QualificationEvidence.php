@@ -6,7 +6,7 @@ namespace Chatom\Bench\Results;
 
 use RuntimeException;
 
-/** Recompute the deferred P14.6 verdict and bind it to the real comparator exit and selected revisions. */
+/** Recompute the release qualification verdict and bind it to the real comparator exit and selected revisions. */
 final class QualificationEvidence
 {
     /** @return list<float> */

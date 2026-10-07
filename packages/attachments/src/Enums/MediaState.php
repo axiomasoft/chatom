@@ -7,7 +7,7 @@ namespace Chatom\Attachments\Enums;
 use Chatom\Attributes\Spi;
 
 /**
- * Attachment blob lifecycle (D23 MEDIA-STATE). A message-visible reference
+ * Attachment blob lifecycle (MEDIA-STATE). A message-visible reference
  * exists only in {@see self::Finalized}.
  */
 #[Spi(kind: Spi::CALL, since: '1.0')]

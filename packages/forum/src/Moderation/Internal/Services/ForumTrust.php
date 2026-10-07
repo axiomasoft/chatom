@@ -20,8 +20,8 @@ use Chatom\Forum\Moderation\Internal\Persistence\ForumMemberTrustReadRepository;
  * members are "trusted enough to post freely" and sit at or above every gate
  * threshold, leaving their behaviour unchanged.
  *
- * SCOPE (slice 7b): the level is administered (stored), NOT engagement-driven. There
- * is no auto-promotion here — the counters on the band feed a DEFERRED sweep.
+ * The stored level is administered, so engagement counters do not trigger
+ * automatic promotion here.
  */
 final readonly class ForumTrust
 {

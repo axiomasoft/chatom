@@ -12,7 +12,7 @@ use Chatom\Spaces\Space;
 use Closure;
 
 /**
- * Connection-bound claim, finalize and replay for one D19 receipt.
+ * Connection-bound claim, finalize and replay for one receipt.
  * The store joins the caller's space transaction when one is already open.
  */
 interface IdempotencyReceiptStore

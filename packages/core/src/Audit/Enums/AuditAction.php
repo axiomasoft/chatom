@@ -7,7 +7,7 @@ namespace Chatom\Audit\Enums;
 use Chatom\Attributes\Spi;
 
 /**
- * Closed A24 actions (D25 AUD-*).
+ * Closed A24 actions (AUD-*).
  *
  * @api
  */

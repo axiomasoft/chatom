@@ -9,7 +9,7 @@ use Chatom\Reactions\Models\Reaction;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 
 /**
- * Per-space reaction model for the forum space (D13).
+ * Per-space reaction model for the forum space.
  *
  * A thin CONCRETE subclass: HasChatomSpace resolves getTable() to the forum
  * space's "reactions" table (forum_reactions) and the space's id strategy, so a

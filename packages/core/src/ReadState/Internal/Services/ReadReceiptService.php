@@ -23,7 +23,7 @@ use Illuminate\Support\Collection;
  * Read-state as a cursor, NOT a row per message (F7). A member carries one
  * last_read_position / last_read_message_id / last_read_at pointer plus a
  * denormalised unread_count; marking read advances the watermark atomically and
- * resets the counter. Unread and readBy compare commit positions (D20), never
+ * resets the counter. Unread and readBy compare commit positions, never
  * wall-clock timestamps.
  */
 final readonly class ReadReceiptService

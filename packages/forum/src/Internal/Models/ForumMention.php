@@ -9,7 +9,7 @@ use Chatom\Mentions\Models\Mention;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 
 /**
- * Per-space mention model for the forum space (D13).
+ * Per-space mention model for the forum space.
  *
  * A thin CONCRETE subclass: HasChatomSpace resolves getTable() to the forum
  * space's "mentions" table (forum_mentions) and the space's id strategy, so a

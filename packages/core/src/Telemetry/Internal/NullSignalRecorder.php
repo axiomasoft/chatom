@@ -8,7 +8,7 @@ use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
 
 /**
- * Core default: zero exporter, zero cardinality, zero I/O (D25).
+ * Core default: zero exporter, zero cardinality, zero I/O.
  */
 final class NullSignalRecorder implements SignalRecorder
 {

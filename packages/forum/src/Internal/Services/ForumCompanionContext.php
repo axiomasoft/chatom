@@ -14,7 +14,7 @@ use Chatom\Spaces\Space;
 
 /**
  * Forum sidecar tables are one physical set per connection, bound to the
- * configured forum space (D23 DATA-SPACE). A second dedicated space that claims
+ * configured forum space (DATA-SPACE). A second dedicated space that claims
  * the same companion table name on that connection fails before a write.
  * Distinct connections may reuse the name.
  */

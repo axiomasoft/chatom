@@ -15,7 +15,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Turnkey wiring for the in-tests stateful `test.counter` extension (Slice 4).
+ * Turnkey wiring for the in-tests stateful `test.counter` extension.
  * It registers the kind into the live NodeRegistry and creates/drops the fixture-owned typed child table, proving
  * (write child row keyed by instanceId + read-side state merge) without shipping
  * a stateful built-in in core.

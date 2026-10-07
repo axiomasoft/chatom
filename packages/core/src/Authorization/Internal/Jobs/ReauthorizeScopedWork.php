@@ -16,7 +16,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
  * Reloads a serialized scope on a worker and re-authorizes the actor against the
- * channel at execution (P03.4 / D07). The payload is scalar IDs plus the
+ * channel at execution. The payload is scalar IDs plus the
  * definition digest — never Request, Container, or live models.
  */
 final class ReauthorizeScopedWork implements ShouldQueue

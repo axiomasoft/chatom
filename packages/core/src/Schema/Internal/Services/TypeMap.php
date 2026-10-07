@@ -7,7 +7,7 @@ namespace Chatom\Schema\Internal\Services;
 /**
  * Blueprint column type => `type_name` reported by Schema::getColumns() per driver (PostgreSQL: pg_type.typname,
  * MySQL: information_schema data_type, SQLite: declared type). Only the types SpaceSchema steps use are listed; an
- * unlisted type is a doctor finding, never a silent match. PostgreSQL/MySQL rows are VERIFY-AT-EXEC (P07.6 CI jobs).
+ * unlisted type is a doctor finding, never a silent match. PostgreSQL/MySQL rows are VERIFY-AT-EXEC (CI jobs).
  */
 final class TypeMap
 {

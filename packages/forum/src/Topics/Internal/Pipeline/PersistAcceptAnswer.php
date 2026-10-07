@@ -109,7 +109,7 @@ final readonly class PersistAcceptAnswer implements Stage
 
     /**
      * The stored acceptor is the Actor key. A channel-membership row id is a different identity and is rejected
-     * (D23 DATA-ACTOR).
+     * (DATA-ACTOR).
      */
     private function assertActorKey(ForumTopic $topic, ActorRef $acceptorId): void
     {

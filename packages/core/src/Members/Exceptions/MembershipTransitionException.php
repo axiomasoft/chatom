@@ -10,7 +10,7 @@ use Chatom\Errors\Exceptions\ChatomException;
 use LogicException;
 
 /**
- * Raised when a membership command is rejected under lock (P05.2).
+ * Raised when a membership command is rejected under lock.
  */
 #[Api(since: '1.0')]
 final class MembershipTransitionException extends ChatomException

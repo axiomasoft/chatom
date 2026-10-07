@@ -16,8 +16,8 @@ use Chatom\Operations\Internal\Services\OperationFingerprint;
 use Chatom\Operations\Pipeline\OperationContext;
 
 /**
- * Adapts a plugin's public ReceiptPolicy (D06, D-P08-X1) to the receipt gate: the intent is hashed with the
- * D19 version 1 fingerprint over the operation id and the plugin's intent; the outcome follows changed().
+ * Adapts a plugin's public ReceiptPolicy  to the receipt gate: the intent is hashed with the
+ * version 1 fingerprint over the operation id and the plugin's intent; the outcome follows changed().
  */
 final readonly class PluginReceiptStrategy implements ReceiptStrategy
 {

@@ -11,7 +11,7 @@ use Chatom\Operations\Internal\Data\MessageTransitionResult;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 
 /**
- * Read/store access to messages, resolved space-aware (D3/D13): the concrete
+ * Read/store access to messages, resolved space-aware: the concrete
  * model and physical table come from the space's model/table map, so the same
  * contract serves the shared default schema and any per-space schema. The
  * optional $space argument selects the space; null resolves the default space
@@ -25,7 +25,7 @@ interface MessageRepository
     /**
      * Persist a new message from already-validated attributes. status is set by
      * the pipeline ('sent' = accepted by server). Allocates the next channel
-     * position under the channel lock (D20). Implementations stay inside the
+     * position under the channel lock. Implementations stay inside the
      * caller's transaction and dispatch no events.
      *
      * @param  array<string, mixed>  $attributes
@@ -66,7 +66,7 @@ interface MessageRepository
     public function softDelete(Message $message): void;
 
     /**
-     * Lock the channel and message rows for an intent-changing mutation (D20).
+     * Lock the channel and message rows for an intent-changing mutation.
      */
     public function lockMessageTransition(
         string $channelId,
@@ -75,7 +75,7 @@ interface MessageRepository
     ): MessageTransitionContext;
 
     /**
-     * Apply a guarded update when the expected revision matches (D14).
+     * Apply a guarded update when the expected revision matches.
      *
      * @param  array<string, mixed>  $attributes
      */

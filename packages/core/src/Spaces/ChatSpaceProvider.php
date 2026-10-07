@@ -12,7 +12,7 @@ use Chatom\Messages\Models\Message;
 use LogicException;
 
 /**
- * Base class for a chat space provider (D2). A consumer subclasses this and
+ * Base class for a chat space provider. A consumer subclasses this and
  * configures the fluent Space in space(); the space is registered into the
  * central SpaceRegistry by its id. Optional hooks let a space enrich the send
  * pipeline and the message representation without forking the package.

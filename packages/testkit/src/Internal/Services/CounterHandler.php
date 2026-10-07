@@ -21,10 +21,10 @@ use Illuminate\Database\Eloquent\Model;
 use UnexpectedValueException;
 
 /**
- * The interactive handler for the in-tests `test.counter` kind (Slice 6a). It makes
+ * The interactive handler for the in-tests `test.counter` kind. It makes
  * the counter fixture exercise the FULL action round-trip — authz -> idempotent
  * transition -> actor projection -> broadcast — without shipping a stateful handler
- * in core src (poll is Slice 7).
+ * in core src (the poll implementation is a separate package).
  *
  * It models the poll-vote discipline at counter scale: action_id='increment' adds
  * the actor to a per-user voter set stored in the child row `data` and recomputes

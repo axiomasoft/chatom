@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\File;
 use Throwable;
 
 /**
- * Named connections for P03.3 isolation proof. SQLite uses disposable files
+ * Named connections for isolation proof. SQLite uses disposable files
  * (the supported SQLite profile). PostgreSQL uses a dedicated schema on the
  * guarded test database. Neither mutates `database.default`.
  */

@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 
 /**
- * One space-resolution path for HTTP and PHP (P03.4). Unknown space ids never
+ * One space-resolution path for HTTP and PHP. Unknown space ids never
  * fall back to `default`. An omitted selector names the default space explicitly.
  */
 final readonly class ScopeResolver

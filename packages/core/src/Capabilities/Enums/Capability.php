@@ -7,7 +7,7 @@ namespace Chatom\Capabilities\Enums;
 use Chatom\Attributes\Api;
 
 /**
- * Optional product capabilities whose read/write paths must stay absent-safe (P03.5).
+ * Optional product capabilities whose read/write paths must stay absent-safe.
  */
 #[Api(since: '1.0')]
 enum Capability: string

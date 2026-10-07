@@ -7,7 +7,7 @@ namespace Chatom\Diagnostics\Internal\Services;
 use Chatom\Operations\Internal\Services\FingerprintVersions;
 
 /**
- * Privacy-safe receipt diagnostics (D19).
+ * Privacy-safe receipt diagnostics.
  *
  * Labels are a closed set. Client keys, actor ids, fingerprints and message
  * bodies are not accepted as labels.

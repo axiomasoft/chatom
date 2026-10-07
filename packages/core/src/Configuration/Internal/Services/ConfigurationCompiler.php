@@ -37,7 +37,7 @@ use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 
 /**
- * Pure config → RuntimeDefinitions compiler (D05/D06). No database, no network,
+ * Pure config → RuntimeDefinitions compiler. No database, no network,
  * no closures: the input is the `chatom` config array (config-cache safe) plus
  * provider FQCNs already listed there.
  */

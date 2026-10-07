@@ -62,7 +62,7 @@ use Chatom\Plugins\PluginRegistrar;
 /**
  * Forum topics over the chat core: the `forum_topic` channel type and its space, the forum tables, ranking, search and
  * moderation, and the ten forum operations (every write the HTTP API makes). It builds on the attachments plugin — the
- * forum space stores post attachments in its own table through the attachments model (D04).
+ * forum space stores post attachments in its own table through the attachments model.
  */
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final class ForumPlugin implements Plugin

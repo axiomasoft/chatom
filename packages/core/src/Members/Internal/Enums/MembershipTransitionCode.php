@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Members\Internal\Enums;
 
 /**
- * Domain outcome of one membership transition (P05.2 / transition-contract).
+ * Domain outcome of one membership transition (transition-contract).
  * HTTP mapping is owned by a later item; these strings are stable product codes.
  */
 enum MembershipTransitionCode: string

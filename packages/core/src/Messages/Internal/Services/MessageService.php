@@ -146,7 +146,7 @@ final readonly class MessageService
 
     /**
      * Remove the message row. The receipt stays so the same key cannot create
-     * another message. Replay is not_found (D09); the body is not returned.
+     * another message. Replay is not_found; the body is not returned.
      */
     public function purge(Message $message): void
     {

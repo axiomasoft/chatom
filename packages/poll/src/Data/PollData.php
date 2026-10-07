@@ -10,11 +10,11 @@ use Chatom\Documents\Contracts\MessageNodePayload;
 /**
  * The typed `data` payload (poll CONFIG) for the `chatom.poll` extension node —
  * the question, its options and whether more than one may be picked. This is the
- * node-level contract the Vue renderer (Slice 7c-vue) consumes verbatim:
+ * node-level contract the Vue renderer consumes verbatim:
  *
  *   { question: string, options: [{ id: string, label: string }], allowMultiselect: bool }
  *
- * Hand-rolled `final readonly` DTO in the AttachmentData / CounterData style — the
+ * Readonly payload DTO in the AttachmentData / CounterData style — the
  * package stays illuminate/* only (no spatie/laravel-data), exactly like core. The
  * INSTANCE state (tallies/totalVotes) lives on the child row, NOT here: this object
  * is the immutable configuration frozen into the document node when the poll is sent.

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Spaces\Internal\Services;
 
 /**
- * Compiled physical storage identity for one space (D06). Connection plus the
+ * Compiled physical storage identity for one space. Connection plus the
  * channel tables is one boundary; an alias must match this exactly.
  */
 final readonly class SpaceStorage

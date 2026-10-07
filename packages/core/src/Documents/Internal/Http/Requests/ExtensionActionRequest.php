@@ -8,7 +8,7 @@ use Chatom\Http\Requests\ChatomFormRequest;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Validates an action payload (Slice 6a). The actor and the target come
+ * Validates an action payload. The actor and the target come
  * from the resolved request attribute and the route ({message}/{instance}); only
  * the action contract travels in the body: a stable `action_id` (never a positional
  * index — the Telegram lesson), an opaque `value`, and a REQUIRED client-supplied

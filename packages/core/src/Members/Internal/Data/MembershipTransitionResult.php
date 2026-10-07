@@ -9,7 +9,7 @@ use Chatom\Members\Internal\Enums\MembershipTransitionCode;
 use Chatom\Members\Models\ChannelMember;
 
 /**
- * Typed outcome of one membership command after locks are held (P05.2).
+ * Typed outcome of one membership command after locks are held.
  */
 final readonly class MembershipTransitionResult
 {
