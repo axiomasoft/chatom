@@ -1,0 +1,38 @@
+{
+  "text": "{\"verdict\":\"PASS\",\"findings\":[],\"remaining_risks\":[\"Same-host H3/H4 p95 series stay unstable local observations. There is no whole-catalog <=5% claim, no ref reseed, and no CI envelope update.\",\"messages.channel_created_at_idx stays. The single unbalanced before/after run does not prove an index cost or a regression.\",\"members.unread_count remains the internal repair column. The existing mark writer still stores 0 on a watermark advance, including a partial read. Exact unread stays on the reads endpoints and viewer.read.\",\"SDK badges change when a read response or viewer.read carries unread_count. message.created does not increment them.\"],\"review_scope\":\"Limited re-review of the two round-1 findings only. Widget-demo and playground chat-ready handlers now call applyMessageRead with roster unreadCount and an undefined watermark; reply_count is gone from the member/message fixtures and from the REST and quick-start examples; members-and-grants describes the retained repair column. No PHP hotspot or schema change. Prior documented measurement deviations stand.\"}",
+  "stopReason": "end_turn",
+  "sessionId": "c35a3061-a44a-4b3c-a4b8-4ecc812bb9cd",
+  "requestId": "f418ec9c-df38-450a-bf99-c820251fde80",
+  "usage": {
+    "input_tokens": 204565,
+    "cache_read_input_tokens": 1152,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 362,
+    "reasoning_tokens": 123,
+    "total_tokens": 206079
+  },
+  "num_turns": 1,
+  "total_cost_usd": 0.28007704,
+  "total_cost_usd_ticks": 2800770400,
+  "modelUsage": {
+    "grok-4.7-build": {
+      "inputTokens": 204565,
+      "outputTokens": 362,
+      "cacheReadInputTokens": 1152,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 1,
+      "costUSD": 0.28007704
+    }
+  },
+  "structuredOutput": {
+    "verdict": "PASS",
+    "findings": [],
+    "remaining_risks": [
+      "Same-host H3/H4 p95 series stay unstable local observations. There is no whole-catalog <=5% claim, no ref reseed, and no CI envelope update.",
+      "messages.channel_created_at_idx stays. The single unbalanced before/after run does not prove an index cost or a regression.",
+      "members.unread_count remains the internal repair column. The existing mark writer still stores 0 on a watermark advance, including a partial read. Exact unread stays on the reads endpoints and viewer.read.",
+      "SDK badges change when a read response or viewer.read carries unread_count. message.created does not increment them."
+    ],
+    "review_scope": "Limited re-review of the two round-1 findings only. Widget-demo and playground chat-ready handlers now call applyMessageRead with roster unreadCount and an undefined watermark; reply_count is gone from the member/message fixtures and from the REST and quick-start examples; members-and-grants describes the retained repair column. No PHP hotspot or schema change. Prior documented measurement deviations stand."
+  }
+}

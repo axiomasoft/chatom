@@ -1177,13 +1177,6 @@
             "table_name": "chatom_forum_messages"
         },
         {
-            "column_default": "'0'::bigint",
-            "column_name": "reply_count",
-            "data_type": "bigint",
-            "is_nullable": "NO",
-            "table_name": "chatom_forum_messages"
-        },
-        {
             "column_default": "",
             "column_name": "reply_to_id",
             "data_type": "uuid",
@@ -2696,13 +2689,6 @@
             "table_name": "chatom_messages"
         },
         {
-            "column_default": "'0'::bigint",
-            "column_name": "reply_count",
-            "data_type": "bigint",
-            "is_nullable": "NO",
-            "table_name": "chatom_messages"
-        },
-        {
             "column_default": "",
             "column_name": "reply_to_id",
             "data_type": "uuid",
@@ -4193,12 +4179,6 @@
             "table_name": "chatom_forum_messages"
         },
         {
-            "columns": null,
-            "constraint_name": "<not-null>",
-            "constraint_type": "CHECK",
-            "table_name": "chatom_forum_messages"
-        },
-        {
             "columns": "channel_id",
             "constraint_name": "chatom_forum_messages_channel_id_fk",
             "constraint_type": "FOREIGN KEY",
@@ -5295,12 +5275,6 @@
             "constraint_name": "chatom_mentions_pkey",
             "constraint_type": "PRIMARY KEY",
             "table_name": "chatom_mentions"
-        },
-        {
-            "columns": null,
-            "constraint_name": "<not-null>",
-            "constraint_type": "CHECK",
-            "table_name": "chatom_messages"
         },
         {
             "columns": null,

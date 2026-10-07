@@ -154,7 +154,6 @@ final class PerformanceDataset
                 'body' => 'needle body '.$i,
                 'status' => MessageStatus::Sent->value,
                 'silent' => false,
-                'reply_count' => 0,
                 'created_at' => $now->copy()->addSeconds($i),
                 'updated_at' => $now->copy()->addSeconds($i),
             ];

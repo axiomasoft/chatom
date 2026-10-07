@@ -49,6 +49,20 @@ use Illuminate\Testing\TestResponse;
  */
 uses(RefreshDatabase::class);
 
+it('matches literal percent underscore escape marker and backslash in substring search', function (): void {
+    if (app('db')->connection()->getDriverName() === 'pgsql') {
+        $this->markTestSkipped('This checks the non-PostgreSQL substring fallback.');
+    }
+
+    [, $literal] = openSearchTopic(body: 'rate 50% file_name wow! path\\leaf');
+    openSearchTopic(body: 'rate 500 fileXname wow pathleaf');
+
+    foreach (['50%', 'file_name', 'wow!', 'path\\leaf'] as $term) {
+        $response = fsearchRun(['q' => $term])->assertOk();
+        expect(fsearchResultIds($response))->toBe([$literal]);
+    }
+});
+
 // ---------------------------------------------------------------------------
 // Test actor wiring — a header-driven ActorProvider bound via config
 // ---------------------------------------------------------------------------

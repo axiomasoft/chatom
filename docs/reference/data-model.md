@@ -40,7 +40,6 @@ Which index serves which query. Every row is checked against the generated schem
 | Query | Table | Index |
 | --- | --- | --- |
 | Channel history by position | `messages` | `channel_position_unique` |
-| Channel history by time | `messages` | `channel_created_at_idx` |
 | Send idempotency | `messages` | `channel_sender_client_unique` |
 | Channels of a user | `members` | `user_left_at_idx` |
 | Channel roster | `members` | `roster_idx`, `channel_user_unique` |
@@ -51,7 +50,7 @@ Which index serves which query. Every row is checked against the generated schem
 | Deliveries to retry or lease | `webhook_deliveries` | `status_next_retry_idx`, `status_lease_idx` |
 | Attachment staging cleanup | `attachments` | `state_created_at_idx` |
 | Forum hot and top feed | `topics` | `hot_key_idx`, `top_key_idx` |
-| Forum search | `search_document` | `recent_idx` |
+| Forum search within a channel | `search_document` | `recent_idx` |
 
 ## Supported databases
 
@@ -164,7 +163,6 @@ Primary key: `id`.
 | `reply_to_id` | uuid | yes | — |
 | `parent_id` | uuid | yes | — |
 | `thread_root_id` | uuid | yes | — |
-| `reply_count` | bigInteger unsigned | no | `0` |
 | `quoted_message_id` | uuid | yes | — |
 | `client_message_id` | string(255) | yes | — |
 | `reaction_summary` | json | yes | — |

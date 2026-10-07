@@ -149,3 +149,9 @@ fields keep the same `type` and `dataschema`; breaking event representations use
 one must accompany the first v2 while retaining old publication through 1.x. See
 [Wire versioning](docs/reference/wire-versioning.md) and the generated
 [OpenAPI](docs/reference/contracts/openapi.json) / [AsyncAPI](docs/reference/contracts/asyncapi.json) contracts.
+
+## Pre-RC counter correction
+
+Member REST resources and recovery members no longer expose `unread_count`, and `MemberView` no longer takes `unreadCount`. Read exact unread through the reads endpoints or the viewer-specific `viewer.read` event. The SDK stores those values in `store.state.unreadCounts[channelId][actorKey]`; member roster data is not an unread source. A member read event only advances the watermark and never assumes that a partial read leaves zero unread.
+
+Message REST resources and recovery messages no longer expose `reply_count`, and `MessageView` no longer takes `replyCount`. The new `2026_10_07_000001_drop_reply_count` schema step removes the unmaintained message column in each space; run the normal schema sync/migrate workflow. Compute application thread counts explicitly when needed. Released V1 migrations remain unchanged. The internal member counter remains available to the existing unread repair projection.

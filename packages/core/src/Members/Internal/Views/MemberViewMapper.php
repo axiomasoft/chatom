@@ -22,7 +22,6 @@ final readonly class MemberViewMapper
             channel: ChannelId::from($member->getAttribute('channel_id')),
             actor: ActorRef::of($member->getAttribute('user_type'), $member->getAttribute('user_id')),
             role: $member->channel_role,
-            unreadCount: (int) $member->getAttribute('unread_count'),
             notifications: (bool) $member->getAttribute('notifications') ? 'all' : 'none',
             joinedAt: $this->date($member->getAttribute('joined_at')) ?? new DateTimeImmutable('@0'),
             leftAt: $this->date($member->getAttribute('left_at')),

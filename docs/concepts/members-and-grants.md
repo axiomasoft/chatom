@@ -37,7 +37,7 @@ The columns (from the `chatom_members` table) and their casts:
 | `muted_until`           | datetime, null   | Mute expiry; a future value means muted (see [Mute](#mute)). |
 | `last_read_message_id`  | reference, null  | The watermark — last message the member has seen. |
 | `last_read_at`          | datetime, null   | Timestamp of the watermark. |
-| `unread_count`          | unsigned int     | Denormalised unread tally (refreshed on write, default `0`). |
+| `unread_count`          | unsigned int     | Internal repair projection, default `0`; exact unread comes from reads endpoints and viewer events. |
 | `notifications`         | bool             | Per-member notification preference (default `true`). |
 
 ::: tip Uniqueness
@@ -145,7 +145,7 @@ A member counts as muted when `muted_until` is set **and in the future**
 ### watermark & unread
 
 Reading is modelled as a **cursor** that advances forward, not as a per-message read flag. The
-member row holds `last_read_message_id` / `last_read_at`, and a denormalised `unread_count`.
+member row holds `last_read_position`, `last_read_message_id` and `last_read_at`. Its internal `unread_count` is a repair projection, not a live wire tally.
 Advancing the cursor is driven by `Chatom::readState()`:
 
 ```php

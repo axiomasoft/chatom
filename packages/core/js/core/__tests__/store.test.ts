@@ -3,6 +3,20 @@ import { describe, expect, it } from "vitest";
 import { ChatomStore, type StoredMessage } from "../store.js";
 import type { Channel, ChannelMember, Message } from "../types.js";
 
+it("keeps exact partial-read counts separate from absent roster members", () => {
+  const store = new ChatomStore();
+  store.applyMessageRead("c", { type: "user", id: "7" }, "m9", 3);
+  store.applyMessageRead("c", { type: "agent", id: "7" }, "m9", 8);
+  expect(store.state.get().unreadCounts?.c).toEqual({ "user:7": 3, "agent:7": 8 });
+  store.applyMemberAdded("c", "7", "member");
+  store.applyMessageRead("c", "7", "m10");
+  expect(store.state.get().unreadCounts?.c?.["user:7"]).toBe(3);
+  expect(store.members("c")[0]?.last_read_message_id).toBe("m10");
+  store.applyMessageRead("c", "7", undefined, 2);
+  expect(store.members("c")[0]?.last_read_message_id).toBe("m10");
+  expect(store.state.get().unreadCounts?.c?.["user:7"]).toBe(2);
+});
+
 function msg(
   over: Partial<Message> & Pick<Message, "id" | "channel_id">,
 ): Message {
@@ -20,7 +34,6 @@ function msg(
     silent: false,
     reply_to_id: null,
     parent_id: null,
-    reply_count: 0,
     reaction_summary: null,
     client_message_id: null,
     extra_data: null,
@@ -37,7 +50,6 @@ function member(
 ): ChannelMember {
   return {
     role: "member",
-    unread_count: 0,
     notifications: true,
     joined_at: "2026-06-30T09:00:00.000Z",
     left_at: null,
@@ -272,15 +284,14 @@ describe("ChatomStore — members & read cursors", () => {
       member({
         channel_id: "c",
         member: { type: "user", id: "7" },
-        unread_count: 5,
       }),
     ]);
 
-    store.applyMessageRead("c", "7", "m9");
+    store.applyMessageRead("c", "7", "m9", 0);
 
     const m = store.members("c").find((x) => x.member.id === "7");
     expect(m?.last_read_message_id).toBe("m9");
-    expect(m?.unread_count).toBe(0);
+    expect(store.state.get().unreadCounts?.c?.["user:7"]).toBe(0);
   });
 });
 

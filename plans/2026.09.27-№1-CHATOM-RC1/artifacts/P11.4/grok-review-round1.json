@@ -1,0 +1,27 @@
+{
+  "text": "The typecheck was cancelled before a verdict. I'll check only whether the widget demo still feeds unread badges after the roster field was removed.{\"verdict\":\"CHANGES_REQUESTED\",\"findings\":[{\"severity\":\"Minor\",\"path\":\"packages/core/js/widget-demo/main.ts\",\"line\":48,\"trigger\":\"On chatom:chat-ready the demo preloads each seed roster only through upsertMembers. Seeded counts (1 and 3 for the acting user) are still attached as member.unread_count in packages/core/js/widget-demo/mock.ts:229. Channel list and launcher badges now read store.state.unreadCounts, which this preload never writes.\",\"impact\":\"The widget demo opens with badge 0 on channels whose seed unread is 1 or 3. A later POST /read returns unread_count 0, so the badge stays 0.\",\"correction\":\"In that chat-ready handler, after upserting members, call store.applyMessageRead(channelId, ME, undefined, seededCount) for the acting user. Remove unread_count from the ChannelMember object in mock.ts members().\"},{\"severity\":\"Minor\",\"path\":\"docs/reference/rest-api.md\",\"line\":629,\"trigger\":\"The Message resource example still contains reply_count. MessageResource, message.json, recovery.json, and openapi.json no longer emit or require that field.\",\"impact\":\"The REST reference shows a counter the server omits. The same stale key remains in the quick-start 201 example at docs/guide/quick-start.md:200.\",\"correction\":\"Delete reply_count from both examples.\"}],\"remaining_risks\":[\"Same-host H3/H4 p95 series stay unstable local observations. There is no whole-catalog <=5% claim, no ref reseed, and no CI envelope update.\",\"messages.channel_created_at_idx stays. The single unbalanced before/after run does not prove an index cost or a regression.\",\"members.unread_count remains the internal repair column. The existing mark writer still stores 0 on a watermark advance, including a partial read. Exact unread stays on the reads endpoints and viewer.read.\",\"SDK badges change when a read response or viewer.read carries unread_count. message.created does not increment them.\",\"Playground, forum JS, and poll JS fixtures outside the reviewed product paths still construct reply_count.\"],\"review_scope\":\"One combined read-only review of the P11.4 diff against be3ca2c3204c7636595ce88438a829a6f0c620fc, including the untracked DropReplyCount step and default-space migration, the product-path inventory, D28, and the recorded measurement deviations. Affected checks were reconciled from the existing P11.4 receipts; V3/V4 are the amended reconciliation. No product files changed during this review.\"}",
+  "stopReason": "end_turn",
+  "sessionId": "c35a3061-a44a-4b3c-a4b8-4ecc812bb9cd",
+  "requestId": "576948d7-7621-4398-bc90-fc09ab64bc8c",
+  "usage": {
+    "input_tokens": 5593,
+    "cache_read_input_tokens": 793472,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 6280,
+    "reasoning_tokens": 5475,
+    "total_tokens": 805345
+  },
+  "num_turns": 4,
+  "total_cost_usd": 0.22876016,
+  "total_cost_usd_ticks": 2287601600,
+  "modelUsage": {
+    "grok-4.7-build": {
+      "inputTokens": 5593,
+      "outputTokens": 6280,
+      "cacheReadInputTokens": 793472,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 4,
+      "costUSD": 0.22876016
+    }
+  }
+}

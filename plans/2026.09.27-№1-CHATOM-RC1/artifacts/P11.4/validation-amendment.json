@@ -1,0 +1,68 @@
+{
+  "owner_instruction": "работай оптимально, проверяй только те пакеты, которые связаны с задачей, не надо делать лишние прогоды того, что не менялось. Работай экономно, чтобы не работал часами, важно делать все эффективно. Ревью выполняй в самом конце по всему проделанному объему. grok используй без параметра контекта при ревью",
+  "original_validation": [
+    {
+      "id": "V1",
+      "cmd": "bash -c 'f=plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11.4/verdicts.md; for h in H1 H2 H3 H4 H5 H6 H7 F-P11-01 F-P11-02 F-P11-03 F-P11-04 F-P11-05; do grep -qE \"^\\| ?$h ?\\|.*\\| ?(confirmed|refuted|confirmed-not-fixed) ?\\|\" $f || { echo missing $h; exit 1; }; done'",
+      "expect": "exit 0: строка с вердиктом по каждой гипотезе/находке",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "! grep -n \"pending\" tests/Performance/QueryPlan/catalog.php",
+      "expect": "exit 0 (нет pending-строк)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "bash -c 'source scripts/db-test-env.sh && trap db_cleanup EXIT && db_setup && db_use pgsql && PHP84 php vendor/bin/pest'",
+      "expect": "exit 0 на PostgreSQL 17 (полный suite, включая Performance и ConcurrencyHarness)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "composer check && composer test:golden && composer test:docs-claims",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "php8.4 bench/bin/verify-results.php bench/baselines/ci && make -C bench host-check",
+      "expect": "exit 0: committed catalog stays valid and all new before/after measurements use the current ignored host profile; cross-host deltas are forbidden by D27",
+      "kind": "acceptance"
+    }
+  ],
+  "amended_validation": [
+    {
+      "id": "V1",
+      "cmd": "bash -c 'f=plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11.4/verdicts.md; for h in H1 H2 H3 H4 H5 H6 H7 F-P11-01 F-P11-02 F-P11-03 F-P11-04 F-P11-05; do grep -qE \"^\\| ?$h ?\\|.*\\| ?(confirmed|refuted|confirmed-not-fixed) ?\\|\" $f || { echo missing $h; exit 1; }; done'",
+      "expect": "exit 0: строка с вердиктом по каждой гипотезе/находке",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "! grep -n \"pending\" tests/Performance/QueryPlan/catalog.php",
+      "expect": "exit 0 (нет pending-строк)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "python3 plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11.4/check-validation.py database",
+      "expect": "exit 0: reconcile actual completed affected checks and owning correction runs; do not rerun unchanged packages (owner instruction 2026-10-07)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "python3 plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11.4/check-validation.py product",
+      "expect": "exit 0: reconcile actual completed affected checks and owning correction runs; do not rerun unchanged packages (owner instruction 2026-10-07)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "php8.4 bench/bin/verify-results.php bench/baselines/ci && make -C bench host-check",
+      "expect": "exit 0: committed catalog stays valid and all new before/after measurements use the current ignored host profile; cross-host deltas are forbidden by D27",
+      "kind": "acceptance"
+    }
+  ],
+  "rationale": "Preserve all actual logs including initial failures and owning corrections. No full-suite claim or fake run receipt; amended V3/V4 reconcile already executed affected scope."
+}

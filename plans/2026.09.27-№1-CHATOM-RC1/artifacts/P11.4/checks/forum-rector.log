@@ -1,0 +1,39 @@
+
+1 file with changes
+===================
+
+1) packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php:51
+
+    ---------- begin diff ----------
+@@ Line 51 @@
+      * returns a single bounded page of the best-ranked posts. Recent-sort pagination is
+      * unbounded via the cursor.
+      */
+-    private const RELEVANCE_LIMIT = 50;
++    private const int RELEVANCE_LIMIT = 50;
+
+     public function __construct(
+         private SpaceDefinitions $spaces,
+-        private readonly ForumSettings $forumSettings,
++        private ForumSettings $forumSettings,
+     ) {}
+
+     /**
+@@ Line 245 @@
+             $builder->whereIn("{$document}.category_id", [$query->categoryId]);
+         }
+
+-        if ($query->authorId !== null) {
++        if ($query->authorId instanceof \Chatom\Actors\Data\ActorRef) {
+             $builder->whereIn("{$document}.author_type", [$query->authorId->type])->whereIn("{$document}.author_id", [$query->authorId->id]);
+         }
+    ----------- end diff -----------
+
+Applied rules:
+ * RemoveReadonlyPropertyVisibilityOnReadonlyClassRector
+ * FlipTypeControlToUseExclusiveTypeRector
+ * AddTypeToConstRector
+
+
+ [OK] 1 file would have been changed (dry-run) by Rector                        
+

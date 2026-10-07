@@ -108,7 +108,6 @@ export function serverMessage(
     silent: false,
     reply_to_id: null,
     parent_id: null,
-    reply_count: 0,
     reaction_summary: null,
     client_message_id: null,
     extra_data: null,

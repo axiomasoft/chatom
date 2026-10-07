@@ -89,7 +89,6 @@ function emptyMessage(
     silent: false,
     reply_to_id: null,
     parent_id: null,
-    reply_count: 0,
     reaction_summary: null,
     client_message_id: null,
     extra_data: null,
@@ -678,14 +677,16 @@ class MockDb {
     return this.channels.find((c) => c.channel.id === channelId);
   }
 
+  unreadCount(channelId: string): number {
+    return this.unread.get(channelId) ?? 0;
+  }
+
   members(channelId: string): Member[] {
     const ids = this.memberIds.get(channelId) ?? [];
-    const unread = this.unread.get(channelId) ?? 0;
     return ids.map((userId) => ({
       channel_id: channelId,
       member: { type: "user", id: userId },
       role: userId === ME ? "owner" : "member",
-      unread_count: userId === ME ? unread : 0,
       notifications: true,
       joined_at: isoMinutesAgo(10_000),
       left_at: null,
@@ -1271,6 +1272,7 @@ export function createMockChat(): MockChat {
         channelId,
         db.members(channelId),
       );
+      chat.store.applyMessageRead(channelId, ME, undefined, db.unreadCount(channelId));
     }
   }
 

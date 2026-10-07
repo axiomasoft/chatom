@@ -1,0 +1,21 @@
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+
+ ✓ js/core/__tests__/store.test.ts (20 tests) 7ms
+ ✓ js/core/__tests__/realtime.test.ts (16 tests) 10ms
+ ✓ js/core/__tests__/chat.test.ts (9 tests) 16ms
+
+ Test Files  3 passed (3)
+      Tests  45 passed (45)
+   Start at  07:20:10
+   Duration  2.36s (transform 1.79s, setup 0ms, collect 1.72s, tests 32ms, environment 0ms, prepare 1.62s)
+
+$ vite build -c js/core/vite.config.ts
+vite v5.4.21 building for production...
+transforming...
+✓ 12 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/core/index.js  71.41 kB │ gzip: 17.35 kB │ map: 219.49 kB
+✓ built in 125ms
+$ vue-tsc -p js/tsconfig.build.json && tsc -p js/react/tsconfig.build.json

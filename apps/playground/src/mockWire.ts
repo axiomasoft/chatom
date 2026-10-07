@@ -88,7 +88,6 @@ export function mockRecovery(
       silent: message.silent,
       reply_to_id: message.reply_to_id,
       parent_id: message.parent_id,
-      reply_count: message.reply_count,
       client_message_id: message.client_message_id,
       extra_data: message.extra_data,
     })),

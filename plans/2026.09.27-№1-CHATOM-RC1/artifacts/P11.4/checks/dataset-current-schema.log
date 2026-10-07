@@ -1,0 +1,16 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Bench\DatasetGeneratorTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit passes chatom:doctor in both spaces[39m[90m                              [39m [90m1.55s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit seeds the mini tier with the documented cardinalities[39m[90m            [39m [90m0.95s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit detects a drifted member_count through chatom:doctor (negative c[39m[90m…[39m [90m1.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit produces the same manifest on every run and the ids it digests a[39m[90m…[39m [90m1.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a space that does not use uuid7 ids[39m[90m                      [39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps the generator invariants in both spaces[39m[90m                    [39m [90m0.95s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit changes the manifest when the seed changes[39m[90m                       [39m [90m0.97s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit detects a corrupted position counter (negative control)[39m[90m          [39m [90m0.97s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit seeds readers with the documented backlogs[39m[90m                       [39m [90m0.95s[39m  
+
+  [90mTests:[39m    [32;1m9 passed[39;22m[90m (39 assertions)[39m
+  [90mDuration:[39m [39m9.34s[39m
+  [90mRandom Order Seed:[39m [39m1791347022[39m
+

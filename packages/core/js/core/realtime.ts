@@ -335,6 +335,7 @@ function onMessageRead(
     p.channel_id,
     p.reader,
     typeof p.last_read_message_id === "string" ? p.last_read_message_id : null,
+    typeof payload.unread_count === "number" ? payload.unread_count : undefined,
   );
 }
 

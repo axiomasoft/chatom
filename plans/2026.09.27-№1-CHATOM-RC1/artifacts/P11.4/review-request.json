@@ -1,0 +1,9 @@
+{
+  "provider": "grok",
+  "model": "grok-4.7",
+  "effort": "high",
+  "session_id": "c35a3061-a44a-4b3c-a4b8-4ecc812bb9cd",
+  "context_parameter": null,
+  "base_commit": "be3ca2c3204c7636595ce88438a829a6f0c620fc",
+  "scope": "combined P11.4 product diff and evidence; read-only; single final pass"
+}

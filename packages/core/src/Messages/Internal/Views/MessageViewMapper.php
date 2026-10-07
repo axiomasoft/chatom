@@ -52,7 +52,6 @@ final readonly class MessageViewMapper
             silent: (bool) $message->getAttribute('silent'),
             replyTo: $this->id($message->getAttribute('reply_to_id')),
             parent: $this->id($message->getAttribute('parent_id')),
-            replyCount: (int) $message->getAttribute('reply_count'),
             reactions: $this->reactions->summary(is_array($summary) ? $summary : []),
             clientMessageId: $this->nullableString($message->getAttribute('client_message_id')),
             position: (int) $message->getAttribute('position'),

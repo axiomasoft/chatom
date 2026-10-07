@@ -18,7 +18,6 @@ final readonly class MemberView
         public ChannelId $channel,
         public ActorRef $actor,
         public MemberRole $role,
-        public int $unreadCount,
         public string $notifications,
         public DateTimeImmutable $joinedAt,
         public ?DateTimeImmutable $leftAt,

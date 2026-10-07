@@ -21,3 +21,12 @@ it('appends the egress profile step to the immutable V1 DDL on every driver', fu
     expect($current)->toStartWith($baseline)
         ->and(substr($current, strlen($baseline)))->toContain('egress_profile', 'allow_private_network');
 })->with(['sqlite', 'pgsql', 'mysql']);
+
+it('drops the unused reply counter only in an appended schema step', function (string $driver): void {
+    $baseline = SchemaDdl::pretend($driver);
+    $current = SchemaDdl::pretend($driver, baselineOnly: false);
+
+    expect($baseline)->toContain('reply_count')
+        ->and($current)->toStartWith($baseline)
+        ->and(substr($current, strlen($baseline)))->toMatch('/alter table .*messages.* drop (?:column )?[`"]?reply_count/i');
+})->with(['sqlite', 'pgsql', 'mysql']);

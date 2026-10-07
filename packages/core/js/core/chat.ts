@@ -575,11 +575,16 @@ export class ChannelHandle {
 
   /** Advance the watermark (REST; store reflects the `message.read` broadcast). */
   async markRead(upTo?: MessageId): Promise<void> {
-    await this.chat.client.reads.mark(
+    const result = await this.chat.client.reads.mark(
       this.id,
       upTo !== undefined ? { up_to: upTo } : {},
       this.spaceOpts(),
     );
+    const me = this.chat.effectiveUserId;
+    if (me !== undefined) {
+      // The read response supplies a count, not the committed watermark (a stale upTo may be a no-op).
+      this.chat.store.applyMessageRead(this.id, me, undefined, result.unread_count);
+    }
   }
 
   /** Signal typing start (REST → presence broadcast). */

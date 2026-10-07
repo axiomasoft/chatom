@@ -6,7 +6,6 @@
   "required": [
     "channel_id",
     "role",
-    "unread_count",
     "notifications",
     "joined_at",
     "left_at",
@@ -28,10 +27,6 @@
         "member",
         "guest"
       ]
-    },
-    "unread_count": {
-      "type": "integer",
-      "minimum": 0
     },
     "notifications": {
       "type": "boolean"

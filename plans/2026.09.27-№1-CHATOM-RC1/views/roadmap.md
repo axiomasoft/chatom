@@ -22,8 +22,8 @@ Execution sheet: run the batches in order. Route is the maximum class/effort of 
 | 15 | P10 | B10-B | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.4 P10.5 P10.6` | implementation/high | done |
 | 16 | P10 | BP10-7 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P10.7` | frontier/high | done |
 | 17 | P11 | B11-A | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P11.1 P11.2 P11.3` | implementation/high | done |
-| 18 | P11 | B11-B | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P11.4` | frontier/high | ready |
-| 19 | P11 | B11-C | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P11.5` | implementation/high | waiting: B11-B |
+| 18 | P11 | B11-B | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P11.4` | frontier/high | done |
+| 19 | P11 | B11-C | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P11.5` | implementation/high | ready |
 | 20 | P12 | BP12-1 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.1` | implementation/high | design-required |
 | 21 | P12 | BP12-2 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.2` | economy/high | design-required |
 | 22 | P12 | BP12-3 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.3` | implementation/medium | design-required |

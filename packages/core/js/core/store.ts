@@ -81,6 +81,8 @@ export interface NormalizedState {
   messageIds: Record<ChannelId, MessageId[]>;
   /** Members by channel then actor identifier. */
   members: Record<ChannelId, Record<UserId, ChannelMember>>;
+  /** Exact per-actor unread values from read responses and viewer.read, separate from the roster. */
+  unreadCounts?: Record<ChannelId, Record<string, number>>;
   /** Ephemeral typing user ids per channel. */
   typing: Record<ChannelId, UserId[]>;
   /** Ephemeral presence (online) user ids per channel. */
@@ -104,6 +106,7 @@ function emptyState(): NormalizedState {
     cursors: {},
     pins: {},
     viewerReadPositions: {},
+    unreadCounts: {},
   };
 }
 
@@ -425,7 +428,6 @@ export class ChatomStore {
             silent: false,
             reply_to_id: null,
             parent_id: null,
-            reply_count: 0,
             reaction_summary: null,
             client_message_id: notice.client_message_id ?? null,
             extra_data: null,
@@ -601,7 +603,6 @@ export class ChatomStore {
         silent: row.silent,
         reply_to_id: row.reply_to_id,
         parent_id: row.parent_id,
-        reply_count: row.reply_count,
         reaction_summary: reactionCounts.get(row.id) ?? null,
         client_message_id: row.client_message_id,
         extra_data: row.extra_data,
@@ -969,32 +970,28 @@ export class ChatomStore {
 
   // -- read cursors ----------------------------------------------------------
 
-  /**
-   * Apply a `message.read` broadcast: advance the reader's `last_read_message_id`
-   * (and clear their unread). No-op if the member is unknown.
-   */
+  /** Advance the roster watermark; only viewer-specific events/responses supply an exact unread count. */
   applyMessageRead(
     channelId: ChannelId,
     readerId: UserId | ActorRef,
-    lastReadMessageId: MessageId | null,
+    lastReadMessageId: MessageId | null | undefined,
+    unreadCount?: number,
   ): void {
     this.signal.update((s) => {
       const byUser = s.members[channelId];
-      const existing = byUser?.[actorKey(readerId)];
-      if (!existing) {
-        return s;
-      }
-      const updated: ChannelMember = {
-        ...existing,
-        last_read_message_id: lastReadMessageId,
-        unread_count: 0,
-      };
+      const key = actorKey(readerId);
+      const existing = byUser?.[key];
+      if ((!existing || lastReadMessageId === undefined) && unreadCount === undefined) return s;
       return {
         ...s,
-        members: {
+        ...(existing && lastReadMessageId !== undefined ? { members: {
           ...s.members,
-          [channelId]: { ...byUser, [actorKey(readerId)]: updated },
-        },
+          [channelId]: { ...byUser, [key]: { ...existing, last_read_message_id: lastReadMessageId } },
+        } } : {}),
+        ...(unreadCount !== undefined ? { unreadCounts: {
+          ...s.unreadCounts,
+          [channelId]: { ...s.unreadCounts?.[channelId], [key]: unreadCount },
+        } } : {}),
       };
     });
   }
@@ -1063,7 +1060,6 @@ function synthMember(
     channel_id: channelId,
     member: typeof userId === "string" ? { type: "user", id: userId } : userId,
     role,
-    unread_count: 0,
     notifications: true,
     joined_at: new Date().toISOString(),
     left_at: null,

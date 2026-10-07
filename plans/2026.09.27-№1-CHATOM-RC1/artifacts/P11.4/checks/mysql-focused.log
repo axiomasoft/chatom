@@ -1,0 +1,31 @@
+Own network ID: f4e985a8f48b39908a8af22e005b8b2418a422ed4502bb668ec9461fd8aa8026; own container IDs: b6015999625b6052a993e84d622cb84f6fe09783bc10aaaeb80477744d17defa 5044e243827268ad2a36de29d3ab316f9a648ebced4f152bbf7ffad7e29a1f8f
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1791346868_1166709_13402_test","actual_database":"chatom_1791346868_1166709_13402_test","configured_user":"chatom","select1":true}
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Performance\QueryPlan\MysqlIndexChoiceTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mit lets the MySQL optimizer choose the documented index for every[39m[90m… [39m [90m59.42s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lets the MySQL optimizer choose the documented index for every[39m[90m… [39m [90m53.00s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lets the MySQL optimizer choose the documented index for every[39m[90m… [39m [90m31.02s[39m  
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Performance\QueryPlan\MysqlIndexChoiceTest[22m…  [41;1m QueryException [49;22m  
+[39;1m  SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near ''\' and `chatom_forum_messages`.`status` not in (?, ?) order by `chatom_forum_se' at line 1 (Connection: testing, Host: mysql, Port: 3306, Database: chatom_1791346868_1166709_13402_test, SQL: select `chatom_forum_search_document`.*, `chatom_forum_topics`.`accepted_message_id` as `topic_accepted_message_id` from `chatom_forum_search_document` left join `chatom_forum_topics` on `chatom_forum_topics`.`channel_id` = `chatom_forum_search_document`.`channel_id` inner join `chatom_forum_messages` on `chatom_forum_messages`.`id` = `chatom_forum_search_document`.`message_id` where `chatom_forum_search_document`.`channel_id` in (b05e8025-e10f-e2a4-f266-425ec937bc29) and LOWER(chatom_forum_search_document.body_text) LIKE LOWER(%needle%) ESCAPE '\' and `chatom_forum_messages`.`status` not in (pending, hidden) order by `chatom_forum_search_document`.`created_at` desc, `chatom_forum_search_document`.`message_id` desc limit 21)[39;22m
+
+  at [32mvendor/laravel/framework/src/Illuminate/Database/Connection.php[39m:[32m435[39m
+    431▕             // For select statements, we'll simply execute the query and return an array
+    432▕             // of the database result set. Each element in the array will be a single
+    433▕             // row from the database table, and will either be an array or objects.
+    434▕             $statement = $this->prepared(
+  ➜ 435▕                 $this->getPdoForSelect($useReadPdo)->prepare($query)
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕
+
+      [2m+10 vendor frames [22m
+  [33m11  [39m[39;1mpackages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php[39;22m:[39;1m79[39;22m
+  [33m12  [39m[39;1mtests/Performance/QueryPlan/catalog.php[39;22m:[39;1m109[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m,[39m[39m [39m[32;1m2 passed[39;22m[90m (2 assertions)[39m
+  [90mDuration:[39m [39m143.50s[39m
+  [90mRandom Order Seed:[39m [39m1791346886[39m
+

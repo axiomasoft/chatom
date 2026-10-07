@@ -1,12 +1,4 @@
-/**
- * `useReadReceipts` (U3, plan §3.3) — mark-read + reactive unread count for one
- * channel.
- *
- * `markRead(upTo?)` advances the watermark on the core (which broadcasts
- * `message.read`, zeroing the member's unread live). The `unreadCount` is read
- * off the acting member's `unread_count` in the store — kept reactive by
- * subscribing to the members slice. Thin over `ChannelHandle.markRead`.
- */
+/** Exact unread counts come from read responses and viewer.read, independently of roster data. */
 
 import { useCallback, useMemo } from "react";
 import type { ChannelId, MessageId, UserId } from "@axiomasoft/chatom";
@@ -23,7 +15,7 @@ export interface UseReadReceipts {
 
 export function useReadReceipts(
   channelId: ChannelId,
-  /** The acting user's id, used to read their unread count from the roster. */
+  /** The acting user's id, used to select their exact unread count. */
   userId: UserId | undefined,
 ): UseReadReceipts {
   const chat = useChatom();
@@ -33,7 +25,7 @@ export function useReadReceipts(
     if (userId === undefined) {
       return 0;
     }
-    return state.members[channelId]?.[`user:${userId}`]?.unread_count ?? 0;
+    return state.unreadCounts?.[channelId]?.[`user:${userId}`] ?? 0;
   }, [state, channelId, userId]);
 
   const markRead = useCallback(

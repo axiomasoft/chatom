@@ -223,7 +223,7 @@ it('lets a member post a message: 201 with the MessageResource shape', function 
     $response->assertCreated()
         ->assertJsonStructure(['data' => [
             'id', 'channel_id', 'sender', 'type', 'status', 'body', 'silent',
-            'reply_to_id', 'parent_id', 'reply_count', 'reaction_summary',
+            'reply_to_id', 'parent_id', 'reaction_summary',
             'created_at', 'updated_at',
         ]])
         ->assertJsonPath('data.channel_id', (string) $channel->getKey())
@@ -487,7 +487,7 @@ it('adds and removes a member through the channel members routes', function (): 
         ['user_id' => 'b856b4dc-fe88-cedf-7f61-6034d4485c33', 'role' => MemberRole::Member->value],
         actingHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'),
     )->assertCreated()
-        ->assertJsonStructure(['data' => ['channel_id', 'member', 'role', 'unread_count', 'joined_at']])
+        ->assertJsonStructure(['data' => ['channel_id', 'member', 'role', 'joined_at']])
         ->assertJsonPath('data.member.id', 'b856b4dc-fe88-cedf-7f61-6034d4485c33')
         ->assertJsonPath('data.role', MemberRole::Member->value);
 

@@ -5,6 +5,12 @@ All notable changes to `axioma-studio/chatom` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+### Pre-RC corrections
+
+- Remove stale member `unread_count` and message `reply_count` from resources/recovery and typed views; drop the unmaintained reply column with a new schema step. SDK badges use exact read responses and viewer events.
+- Correct the unread scale contract: exact counts scan the eligible unread range.
+- Make forum substring search escaping portable across SQLite and MySQL SQL modes.
+
 ## [0.5.0] — 2026-09-25
 
 Pre-1.0 candidate qualified on git tag `v0.5.0`. Rebuild the local freeze with `scripts/freeze-p12-candidate.sh` into `dist/p12.1` (archives are gitignored). This tag is not a Packagist/npm publication and does not mark `1.0.0` or general availability (`plans/archive/2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION/findings/P12/release-readiness.md`).

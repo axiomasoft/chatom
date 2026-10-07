@@ -25,10 +25,10 @@ final class PlanCatalog
         return $rows;
     }
 
-    /** Rows with an owner that PostgreSQL must serve through the named index (everything not `pending`). @return list<array<string, mixed>> */
+    /** Rows whose real owner queries must be served through the named index. @return list<array<string, mixed>> */
     public static function servedRows(): array
     {
-        return array_values(array_filter(self::rows(), static fn (array $row): bool => ! isset($row['pending'])));
+        return self::rows();
     }
 
     /** @return list<array<string, mixed>> */

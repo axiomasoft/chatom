@@ -117,7 +117,6 @@ it('validates the error envelope and rejects a numeric id', function (): void {
         'status' => 'visible',
         'body' => 'x',
         'silent' => false,
-        'reply_count' => 0,
         'position' => 1,
         'revision' => 1,
         'created_at' => '2026-01-01T00:00:00+00:00',

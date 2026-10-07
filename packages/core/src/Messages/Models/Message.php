@@ -31,7 +31,6 @@ use Illuminate\Support\Carbon;
  * @property bool $silent
  * @property int $position
  * @property int $revision
- * @property int $reply_count
  * @property string|null $client_message_id
  * @property array<string, mixed>|null $reaction_summary
  * @property Carbon|null $edited_at
@@ -136,7 +135,6 @@ abstract class Message extends Model
             'position' => 'integer',
             'position_source' => PositionSource::class,
             'revision' => 'integer',
-            'reply_count' => 'integer',
             'reaction_summary' => 'array',
             'edited_at' => 'datetime',
         ];

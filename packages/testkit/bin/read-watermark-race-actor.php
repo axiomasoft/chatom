@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\ChatomServiceProvider;
@@ -119,7 +120,7 @@ function runReadWatermarkRaceActor(array $payload): array
 
     $code = $role === 'A'
         ? app(SpaceTransactions::class)->run(app(SpaceRegistry::class)->get('default')->spaceId(), static function () use ($channelId, $readerId, $payload, $perform): string {
-            app(ChannelRepository::class)->lockMemberForReadMark(channelId: $channelId, userId: $readerId);
+            app(ChannelRepository::class)->lockMemberForReadMark(channelId: $channelId, userId: ActorRef::of('user', $readerId));
             signalReadWatermarkGate($payload);
 
             return $perform();

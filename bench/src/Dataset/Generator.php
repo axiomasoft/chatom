@@ -364,7 +364,6 @@ final class Generator
                     'body' => $isPoll ? '' : 'bench '.$ordinal,
                     'status' => 'sent',
                     'silent' => false,
-                    'reply_count' => 0,
                     'reaction_summary' => $hot && $position === $this->layout->stormPosition() ? $summary : null,
                     'created_at' => $at,
                     'updated_at' => $at,
@@ -473,6 +472,6 @@ final class Generator
 
     private const array MESSAGE_COLUMNS = [
         'id', 'channel_id', 'position', 'position_source', 'revision', 'sender_type', 'sender_id', 'type', 'content',
-        'body', 'status', 'silent', 'reply_count', 'reaction_summary', 'created_at', 'updated_at',
+        'body', 'status', 'silent', 'reaction_summary', 'created_at', 'updated_at',
     ];
 }

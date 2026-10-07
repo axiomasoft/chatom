@@ -1,0 +1,28 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Forum\ForumSearchTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit registers the forum search route under the chatom prefix[39m[90m         [39m [90m0.64s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit re-projects body_text when a post is edited[39m[90m                      [39m [90m1.29s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit treats a whitespace-only q as absent — a facet-only scan over th[39m[90m…[39m [90m0.63s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns an empty page for an unknown ?category slug (no-match se[39m[90m…[39m [90m0.64s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit computes the accepted badge from the CURRENT accepted answer and[39m[90m…[39m [90m0.75s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit cursor-paginates the default recent sort stably across pages (ne[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit matches the q term case-insensitively[39m[90m                            [39m [90m0.66s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit narrows results by the ?author facet[39m[90m                             [39m [90m0.67s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit drops the search document when a post is deleted[39m[90m                 [39m [90m0.70s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit projects a search document for a forum topic first post[39m[90m          [39m [90m0.62s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit narrows results by the ?tag facet via the topic-tags pivot[39m[90m       [39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit includes a solved post and excludes an unsolved one when ?solved[39m[90m…[39m [90m0.67s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns a topic solved AFTER projection under ?solved=1 with NO[39m[90m… [39m [90m0.71s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit excludes a moderator-hidden post from search results for a norma[39m[90m…[39m [90m0.74s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns only posts whose body matches the q term[39m[90m                 [39m [90m0.68s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit composes the q term with a facet[39m[90m                                 [39m [90m0.68s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit projects a search document for a forum reply[39m[90m                     [39m [90m0.65s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit excludes an unsolved topic from ?solved=1 and includes it in ?so[39m[90m…[39m [90m0.63s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns an empty result for a q term that matches nothing[39m[90m        [39m [90m0.62s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does NOT project a search document for a chat (default-space) me[39m[90m…[39m [90m0.59s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit narrows results by the ?category facet[39m[90m                           [39m [90m0.67s[39m  
+
+  [90mTests:[39m    [32;1m21 passed[39;22m[90m (120 assertions)[39m
+  [90mDuration:[39m [39m14.93s[39m
+  [90mRandom Order Seed:[39m [39m1791347094[39m
+

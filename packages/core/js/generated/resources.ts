@@ -46,7 +46,6 @@ export interface ChannelMember {
   muted_until: string | null;
   notifications: boolean;
   role: "owner" | "moderator" | "member" | "guest";
-  unread_count: number;
 }
 
 export interface ChatomEmojiNode {
@@ -252,7 +251,6 @@ export interface Message {
   reaction_summary: {
     [k: string]: number;
   } | null;
-  reply_count: number;
   reply_to_id: string | null;
   revision: number;
   sender: ActorRef;
@@ -373,7 +371,6 @@ export interface RecoverySnapshot {
     notifications: boolean;
     revision: number;
     role: "owner" | "moderator" | "member" | "guest";
-    unread_count: number;
     [k: string]: unknown;
   }[];
   messages: {
@@ -393,7 +390,6 @@ export interface RecoverySnapshot {
     id: string;
     parent_id: string | null;
     position: number;
-    reply_count: number;
     reply_to_id: string | null;
     revision: number;
     sender: ActorRef;

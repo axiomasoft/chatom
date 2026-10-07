@@ -162,7 +162,6 @@
         "required": [
           "channel_id",
           "role",
-          "unread_count",
           "notifications",
           "joined_at",
           "left_at",
@@ -185,10 +184,6 @@
               "member",
               "guest"
             ]
-          },
-          "unread_count": {
-            "type": "integer",
-            "minimum": 0
           },
           "notifications": {
             "type": "boolean"
@@ -244,7 +239,6 @@
           "silent",
           "reply_to_id",
           "parent_id",
-          "reply_count",
           "client_message_id",
           "position",
           "revision",
@@ -308,10 +302,6 @@
               "string",
               "null"
             ]
-          },
-          "reply_count": {
-            "type": "integer",
-            "minimum": 0
           },
           "client_message_id": {
             "type": [

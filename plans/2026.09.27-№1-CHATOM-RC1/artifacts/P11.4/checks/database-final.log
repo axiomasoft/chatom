@@ -1,0 +1,158 @@
+Own network ID: 59dda40f6f97e800e8fc2d9dce9e3c84b0e257a469cf2a663ec9c262be5cef62; own container IDs: 20b41cda90bb1aff2839359a73dfaa0881f1adc0264fbde2d260fa12e9d1f469 554ae38ddb1e16747c2ab933b8e454bbbd2349d369d93146d9478dec104cd89f
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791346397_1064553_7435_test","actual_database":"chatom_1791346397_1064553_7435_test","configured_user":"chatom","select1":true}
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Schema\BaselineDdlTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit drops the unused reply counter only in an appended schema step w[39m[90m…[39m [90m0.55s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit drops the unused reply counter only in an appended schema step w[39m[90m…[39m [90m0.42s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit drops the unused reply counter only in an appended schema step w[39m[90m…[39m [90m0.39s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit appends the egress profile step to the immutable V1 DDL on every[39m[90m…[39m [90m0.43s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit appends the egress profile step to the immutable V1 DDL on every[39m[90m…[39m [90m0.42s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit appends the egress profile step to the immutable V1 DDL on every[39m[90m…[39m [90m0.42s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit produces the frozen baseline DDL with ('mysql')[39m[90m                  [39m [90m0.41s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit produces the frozen baseline DDL with ('pgsql')[39m[90m                  [39m [90m0.45s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit produces the frozen baseline DDL with ('sqlite')[39m[90m                 [39m [90m0.51s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Performance\QueryPathTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit derives a query-count ceiling from a repeated series (median × 1[39m[90m…[39m [90m0.69s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit batches QRY-REACTION own-reactions for a history page[39m[90m            [39m [90m0.37s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit orders QRY-FORUM-FEED by rank key plus channel_id[39m[90m                [39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps QRY-HISTORY-FIRST query count independent of channel depth[39m[90m [39m [90m0.39s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit pins the environment manifest for every QRY-* number[39m[90m             [39m [90m0.74s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit claims QRY-OUTBOX-DUE with a single due-row read[39m[90m                 [39m [90m0.40s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps QRY-CHANNEL-LIST on an exists membership predicate without[39m[90m…[39m [90m0.68s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit batches QRY-POLL-VIEWER for the page instances (A15)[39m[90m             [39m [90m0.33s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit runs QRY-FORUM-SEARCH as one bounded document query[39m[90m              [39m [90m0.66s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit runs channel search (QRY-ID-STRATEGY uses the suite id strategy)[39m[90m [39m [90m0.32s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps QRY-EXT-VIEWER query count flat as the page grows (A15)[39m[90m    [39m [90m0.65s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit computes QRY-UNREAD in one statement regardless of membership co[39m[90m…[39m [90m0.35s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps QRY-CHANNEL-LIST query count independent of membership car[39m[90m…[39m [90m0.62s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit pages QRY-MEMBERSHIP without loading the whole roster (CH-107)[39m[90m   [39m [90m0.36s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit pages QRY-PIN without a per-pin query[39m[90m                            [39m [90m0.60s[39m  
+
+  [90mTests:[39m    [32;1m24 passed[39;22m[90m (62 assertions)[39m
+  [90mDuration:[39m [39m11.99s[39m
+  [90mRandom Order Seed:[39m [39m1791346404[39m
+
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"pgsql","host":"postgres","port":"5432","configured_database":"chatom_1791346397_1064553_7435_test","actual_database":"chatom_1791346397_1064553_7435_test","configured_user":"chatom","select1":true}
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\ReadReceiptServiceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit excludes moderation-hidden messages from history, unread and rea[39m[90m…[39m [90m0.29s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit marks read up to an explicit message rather than the latest[39m[90m      [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit sums unread across every channel the actor is an active member o[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit is a no-op when the reader is not an active member[39m[90m               [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does NOT fire MessagesRead when re-marking the position the curs[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit advances the cursor, zeroes the unread counter and fires Message[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit counts only messages created after the cursor[39m[90m                    [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit is a no-op when the channel has no messages[39m[90m                      [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports the active members who have read a message, excluding th[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit excludes soft-deleted messages from the unread count[39m[90m             [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not rewind the watermark when marking an older message afte[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a read target deleted after the caller loaded it[39m[90m         [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fires MessagesRead exactly once on a forward cursor advance[39m[90m      [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit excludes silent messages from the unread count[39m[90m                   [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit counts unread messages after the cursor, excluding the reader ow[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns zero unread for a non-member[39m[90m                             [39m [90m0.02s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\Evidence\PostgresReadWatermarkRaceTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mit keeps the greater watermark when low and high marks race[39m[90m        [39m [90m15.16s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit linearizes concurrent duplicate mark as one created and one unc[39m[90m…[39m [90m15.15s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MessageRepositoriesTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit finds and creates channels via the repository[39m[90m                    [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit updates a message and returns it refreshed[39m[90m                       [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit creates a message via the repository with the given attributes[39m[90m   [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns null when finding a missing message[39m[90m                      [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns a cursor-paginated history newest-first, clamped to the[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves an active membership and ignores a member who has left[39m[90m  [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit looks up a message by client_message_id for idempotency, scoped[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit soft-deletes a message through the repository[39m[90m                    [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports a member role, or null for a non-member[39m[90m                  [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lists notifiable member ids, excluding the sender and opted-out[39m[90m… [39m [90m0.02s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\Evidence\ConcurrencyHarnessTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a non-testing application environment before connecting[39m[90m  [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit two process actors expose distinct backend PIDs and meet a named[39m[90m…[39m [90m0.17s[39m  
+  [33;1m-[39;22m[90m [39m[90mit skips PostgreSQL concurrency proof on the default sqlite profile[39m[90m…[39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit detects a negative control that reuses one physical connection[39m[90m   [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit a deliberately unreleased barrier times out, cleans up and fails[39m[90m…[39m [90m1.58s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit a killed worker leaves no hanging child or open test transaction[39m[90m [39m [90m0.09s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a missing test-only opt-in even when the database name e[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit a staged insert and controlled release select the unique-winner[39m[90m… [39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an unsafe host even when the database name looks like a[39m[90m… [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects the default sqlite profile before destructive work[39m[90m       [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a system database whose name does not prove test identit[39m[90m…[39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\ReactionServiceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a reaction on a channel type with reactions disabled[39m[90m     [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit adds a reaction, refreshes the message summary and fires Reactio[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns the emoji counts as a summary collection[39m[90m                 [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit projects real reaction transitions without recounting the entire[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a reaction from a non-member[39m[90m                             [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit removes a reaction, refreshes the summary and fires ReactionRemo[39m[90m…[39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit is idempotent on the same message+user+emoji: no duplicate row,[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit annotates the summary with [39m[37mme[39m[90m for the emojis the actor reacted w[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit nulls the message summary when the last reaction is removed[39m[90m      [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit removing a reaction that was never there is a no-op: fires NO Re[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fires ReactionAdded exactly once on the transition, not on the i[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit aggregates distinct emojis and counts in the message summary[39m[90m     [39m [90m0.04s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MessageIdempotencyOutcomeTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit conflicts when the same key changes a meaning-bearing flag[39m[90m       [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit persists one mention row when the same keyed send is retried[39m[90m     [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not dispatch MessageSent again on replay[39m[90m                    [39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit replays the same key and intent without a second message, child,[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps the same client key independent across channels[39m[90m            [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls the message and delivery intent back with the receipt, the[39m[90m…[39m [90m0.06s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not let two actors share a client key in one channel[39m[90m        [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not write a receipt when validation rejects the send[39m[90m        [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps sends without a client key as separate messages and writes[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit conflicts when the same key carries a different body and writes[39m[90m… [39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit creates two messages for different keys with the same body[39m[90m       [39m [90m0.04s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Evidence\PostgresReactionPinRaceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit linearizes concurrent duplicate reaction add as one created and[39m[90m… [39m [90m0.69s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit linearizes concurrent remove and add on the same reaction key[39m[90m    [39m [90m0.67s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit linearizes concurrent pin and unpin on the same message[39m[90m          [39m [90m0.68s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit linearizes concurrent duplicate pin as one created and one uncha[39m[90m…[39m [90m0.69s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\MessagePipelineAtomicityTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rechecks membership after the channel lock before persisting a s[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls back the message and delivery intent when a later pipe fai[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not keep a receipt when authorization fails before the clai[39m[90m…[39m [90m0.03s[39m  
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Evidence\PostgresReadWatermarkRac[22m… [41;1m RuntimeException [49;22m  
+[39;1m  read watermark race gate was not signaled: {"A":{"running":false,"exit":1,"stdout":"{\"status\":\"failed\",\"message\":\"Chatom\\\\Channels\\\\Internal\\\\Persistence\\\\EloquentChannelRepository::lockMemberForReadMark(): Argument #2 ($userId) must be of type Chatom\\\\Actors\\\\Data\\\\ActorRef, string given, called in \\\/app\\\/packages\\\/testkit\\\/bin\\\/read-watermark-race-actor.php on line 122\",\"backend_pid\":317}\n","stderr":""},"B":{"running":true,"exit":null,"stdout":"","stderr":""}}[39;22m
+
+  at [32mtests/Feature/Evidence/PostgresReadWatermarkRaceTest.php[39m:[32m223[39m
+    219▕             'stderr' => $process->getErrorOutput(),
+    220▕         ];
+    221▕     }
+    222▕ 
+  ➜ 223▕     throw new RuntimeException('read watermark race gate was not signaled: '.json_encode($details, JSON_THROW_ON_ERROR));
+    224▕ }
+    225▕
+
+  [33m1   [39m[39;1mtests/Feature/Evidence/PostgresReadWatermarkRaceTest.php[39;22m:[39;1m223[39;22m
+  [33m2   [39m[39;1mtests/Feature/Evidence/PostgresReadWatermarkRaceTest.php[39;22m:[39;1m92[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\Evidence\PostgresReadWatermarkRac[22m… [41;1m RuntimeException [49;22m  
+[39;1m  read watermark race gate was not signaled: {"A":{"running":false,"exit":1,"stdout":"{\"status\":\"failed\",\"message\":\"Chatom\\\\Channels\\\\Internal\\\\Persistence\\\\EloquentChannelRepository::lockMemberForReadMark(): Argument #2 ($userId) must be of type Chatom\\\\Actors\\\\Data\\\\ActorRef, string given, called in \\\/app\\\/packages\\\/testkit\\\/bin\\\/read-watermark-race-actor.php on line 122\",\"backend_pid\":448}\n","stderr":""},"B":{"running":true,"exit":null,"stdout":"","stderr":""}}[39;22m
+
+  at [32mtests/Feature/Evidence/PostgresReadWatermarkRaceTest.php[39m:[32m223[39m
+    219▕             'stderr' => $process->getErrorOutput(),
+    220▕         ];
+    221▕     }
+    222▕ 
+  ➜ 223▕     throw new RuntimeException('read watermark race gate was not signaled: '.json_encode($details, JSON_THROW_ON_ERROR));
+    224▕ }
+    225▕
+
+  [33m1   [39m[39;1mtests/Feature/Evidence/PostgresReadWatermarkRaceTest.php[39;22m:[39;1m223[39;22m
+  [33m2   [39m[39;1mtests/Feature/Evidence/PostgresReadWatermarkRaceTest.php[39;22m:[39;1m92[39;22m
+
+
+  [90mTests:[39m    [31;1m2 failed[39;22m[90m,[39m[39m [39m[33;1m1 skipped[39;22m[90m,[39m[39m [39m[32;1m66 passed[39;22m[90m (202 assertions)[39m
+  [90mDuration:[39m [39m37.15s[39m
+  [90mRandom Order Seed:[39m [39m1791346417[39m
+

@@ -103,7 +103,7 @@ const activeChannelId = ref<string | null>(null);
 // Summary unread across all channels for the acting user — read directly off the
 // resolved chat (mirrors `useTotalUnread`, but bound to THIS instance, since our
 // own setup is above the provider boundary).
-const members = useSelector(chat.store.state, (s) => s.members);
+const members = useSelector(chat.store.state, (s) => s.unreadCounts ?? {});
 const totalUnread = computed(() => {
   const me = chat.effectiveUserId;
   if (me === undefined) {
@@ -111,7 +111,7 @@ const totalUnread = computed(() => {
   }
   let total = 0;
   for (const channelId of Object.keys(members.value)) {
-    total += members.value[channelId]?.[`user:${me}`]?.unread_count ?? 0;
+    total += members.value[channelId]?.[`user:${me}`] ?? 0;
   }
   return total;
 });

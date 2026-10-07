@@ -1,0 +1,5 @@
+member_add                   p50    75.073  p95   105.021  p99   125.343  cv 0.284      117.2/s
+member_remove                p50    87.042  p95   107.907  p99   127.946  cv 0.298      118.8/s
+
+   INFO  UNSTABLE (cv p95 > 10%) /repo/bench/results/P11.4-before/D-JOIN-STORM.json.  
+

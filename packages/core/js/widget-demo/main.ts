@@ -44,11 +44,12 @@ el.configure({
 // render before any channel is opened.
 el.addEventListener("chatom:chat-ready", (event) => {
   const chat = (event as CustomEvent<{ chat: ChatomChat }>).detail.chat;
-  for (const { channelId, members } of mock.rosters()) {
+  for (const { channelId, members, unreadCount } of mock.rosters()) {
     chat.store.upsertMembers(
       channelId,
       members,
     );
+    chat.store.applyMessageRead(channelId, ME, undefined, unreadCount);
   }
 });
 

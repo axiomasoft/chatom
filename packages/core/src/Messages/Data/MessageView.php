@@ -37,7 +37,6 @@ final readonly class MessageView
         public bool $silent,
         public ?MessageId $replyTo,
         public ?MessageId $parent,
-        public int $replyCount,
         public array $reactions,
         public ?string $clientMessageId,
         public int $position,

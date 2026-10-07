@@ -295,7 +295,6 @@ function buildPlaceholder(args: {
     silent: args.input.silent ?? false,
     reply_to_id: args.input.reply_to_id ?? null,
     parent_id: args.input.parent_id ?? null,
-    reply_count: 0,
     reaction_summary: null,
     client_message_id: args.clientMessageId,
     extra_data: args.input.extra_data ?? null,

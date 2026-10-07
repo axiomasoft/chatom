@@ -85,9 +85,8 @@ describe("useReadReceipts", () => {
     const { chat } = makeChat(fetch);
     chat.store.applyMemberAdded("c", { type: "user", id: "42" }, "member");
     chat.store.applyMemberAdded("c", { type: "user", id: "43" }, "member");
-    chat.store.upsertMembers("c", chat.store.members("c").map((member) => ({
-      ...member, unread_count: member.member.id === "42" ? 7 : 3,
-    })));
+    chat.store.applyMessageRead("c", "42", null, 7);
+    chat.store.applyMessageRead("c", "43", null, 3);
     const userId = ref<string | undefined>("42");
     const Child = defineComponent({
       setup() {
@@ -97,7 +96,7 @@ describe("useReadReceipts", () => {
     });
     const wrapper = mountUnderChat(chat, Child);
     expect(wrapper.text()).toBe("7");
-    chat.store.applyMessageRead("c", { type: "user", id: "42" }, "m5");
+    chat.store.applyMessageRead("c", { type: "user", id: "42" }, "m5", 0);
     await nextTick();
     expect(wrapper.text()).toBe("0");
     userId.value = "43";

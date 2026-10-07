@@ -810,11 +810,10 @@ Properties:
 - `readonly ?\DateTimeImmutable $mutedUntil`
 - `readonly string $notifications`
 - `readonly \Chatom\Members\Enums\MemberRole $role`
-- `readonly int $unreadCount`
 
 Methods:
 
-- `__construct(\Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $actor, \Chatom\Members\Enums\MemberRole $role, int $unreadCount, string $notifications, \DateTimeImmutable $joinedAt, ?\DateTimeImmutable $leftAt, ?\DateTimeImmutable $mutedUntil, ?\DateTimeImmutable $lastReadAt, ?\Chatom\Messages\Data\MessageId $lastReadMessage)`
+- `__construct(\Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $actor, \Chatom\Members\Enums\MemberRole $role, string $notifications, \DateTimeImmutable $joinedAt, ?\DateTimeImmutable $leftAt, ?\DateTimeImmutable $mutedUntil, ?\DateTimeImmutable $lastReadAt, ?\Chatom\Messages\Data\MessageId $lastReadMessage)`
 
 ### `Chatom\Members\Data\MuteMember` <Badge text="since 1.0" />
 
@@ -1110,7 +1109,6 @@ Properties:
 - `readonly int $position`
 - `readonly ?array $reactionSummary`
 - `readonly array $reactions`
-- `readonly int $replyCount`
 - `readonly ?\Chatom\Messages\Data\MessageId $replyTo`
 - `readonly int $revision`
 - `readonly \Chatom\Actors\Data\ActorRef $sender`
@@ -1122,7 +1120,7 @@ Properties:
 
 Methods:
 
-- `__construct(\Chatom\Messages\Data\MessageId $id, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $sender, \Chatom\Messages\Enums\MessageType $type, \Chatom\Messages\Enums\MessageStatus $status, \Chatom\Documents\Data\MessageDocument $content, string $body, bool $silent, ?\Chatom\Messages\Data\MessageId $replyTo, ?\Chatom\Messages\Data\MessageId $parent, int $replyCount, array $reactions, ?string $clientMessageId, int $position, int $revision, ?array $extraData, array $nodes, array $contributions, array $extra, ?\DateTimeImmutable $editedAt, \DateTimeImmutable $createdAt, \DateTimeImmutable $updatedAt, ?array $reactionSummary = null, ?\Chatom\Actors\Enums\ActorKind $senderKind = null)`
+- `__construct(\Chatom\Messages\Data\MessageId $id, \Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $sender, \Chatom\Messages\Enums\MessageType $type, \Chatom\Messages\Enums\MessageStatus $status, \Chatom\Documents\Data\MessageDocument $content, string $body, bool $silent, ?\Chatom\Messages\Data\MessageId $replyTo, ?\Chatom\Messages\Data\MessageId $parent, array $reactions, ?string $clientMessageId, int $position, int $revision, ?array $extraData, array $nodes, array $contributions, array $extra, ?\DateTimeImmutable $editedAt, \DateTimeImmutable $createdAt, \DateTimeImmutable $updatedAt, ?array $reactionSummary = null, ?\Chatom\Actors\Enums\ActorKind $senderKind = null)`
 
 ### `Chatom\Messages\Data\SendMessage` <Badge text="since 1.0" />
 

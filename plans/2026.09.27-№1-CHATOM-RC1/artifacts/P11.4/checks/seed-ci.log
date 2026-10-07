@@ -1,0 +1,67 @@
+make: Entering directory '/home/vostrikov/projects/packages/chatom/bench'
+docker compose -f /home/vostrikov/projects/packages/chatom/bench/compose.yaml exec -T app php artisan bench:seed ci
+
+  Dropping all tables .......................................... 108.95ms DONE
+
+   INFO  Preparing database.  
+
+  Creating migration table ....................................... 4.56ms DONE
+
+   INFO  Running migrations.  
+
+  0001_01_01_000000_create_users_table ........................... 3.93ms DONE
+  0001_01_01_000001_create_cache_table ........................... 1.97ms DONE
+  0001_01_01_000002_create_jobs_table ............................ 3.65ms DONE
+  2026_10_01_000001_chatom_bench_b_core_create_space_state ....... 3.60ms DONE
+  2026_10_01_000001_chatom_default_core_create_space_state ....... 1.43ms DONE
+  2026_10_01_000002_chatom_bench_b_core_create_channels .......... 2.90ms DONE
+  2026_10_01_000002_chatom_default_core_create_channels .......... 2.31ms DONE
+  2026_10_01_000003_chatom_bench_b_core_create_members ........... 3.70ms DONE
+  2026_10_01_000003_chatom_default_core_create_members ........... 2.94ms DONE
+  2026_10_01_000004_chatom_bench_b_core_create_messages .......... 3.60ms DONE
+  2026_10_01_000004_chatom_default_core_create_messages .......... 3.54ms DONE
+  2026_10_01_000005_chatom_bench_b_core_create_reactions ......... 2.31ms DONE
+  2026_10_01_000005_chatom_default_core_create_reactions ......... 2.27ms DONE
+  2026_10_01_000006_chatom_bench_b_core_create_pins .............. 2.62ms DONE
+  2026_10_01_000006_chatom_default_core_create_pins .............. 2.65ms DONE
+  2026_10_01_000007_chatom_bench_b_core_create_mentions .......... 2.57ms DONE
+  2026_10_01_000007_chatom_default_core_create_mentions .......... 2.62ms DONE
+  2026_10_01_000008_chatom_bench_b_core_create_receipts .......... 3.80ms DONE
+  2026_10_01_000008_chatom_default_core_create_receipts .......... 3.20ms DONE
+  2026_10_01_000009_chatom_bench_b_core_create_outbox ............ 3.68ms DONE
+  2026_10_01_000009_chatom_default_core_create_outbox ............ 3.45ms DONE
+  2026_10_01_000010_chatom_default_audit_create_audit_records .... 4.05ms DONE
+  2026_10_01_000101_chatom_bench_b_attachments_create_attachments  5.14ms DONE
+  2026_10_01_000101_chatom_default_attachments_create_attachments  5.37ms DONE
+  2026_10_01_000201_chatom_bench_b_webhooks_create_webhook_endpoints  3.65ms DONE
+  2026_10_01_000201_chatom_default_webhooks_create_webhook_endpoints  3.73ms DONE
+  2026_10_01_000202_chatom_bench_b_webhooks_create_webhook_deliveries  4.27ms DONE
+  2026_10_01_000202_chatom_default_webhooks_create_webhook_deliveries  4.50ms DONE
+  2026_10_01_000301_chatom_bench_b_poll_create_poll_extensions ... 3.71ms DONE
+  2026_10_01_000301_chatom_default_poll_create_poll_extensions ... 3.92ms DONE
+  2026_10_01_000302_chatom_bench_b_poll_create_poll_votes ........ 3.70ms DONE
+  2026_10_01_000302_chatom_default_poll_create_poll_votes ........ 4.31ms DONE
+  2026_10_03_000203_chatom_bench_b_webhooks_replace_private_network_flag  2.32ms DONE
+  2026_10_03_000203_chatom_default_webhooks_replace_private_network_flag  2.30ms DONE
+
+chatom:schema:sync {"present":15}
+
+   INFO  Nothing to migrate.  
+
+   WARN  Could not prepare the S3 bucket [chatom-bench]: Error executing "HeadBucket" on "http://s3:8333/chatom-bench"; AWS HTTP error: cURL error 6: Could not resolve host: s3 (see https://curl.se/libcurl/c/libcurl-errors.html) for http://s3:8333/chatom-bench.  
+
+default  channels                 200
+default  members                23990
+default  messages              150000
+default  reactions               5000
+default  poll_extensions            1
+default  poll_votes              2000
+default  webhook_endpoints         20
+default  attachments             1000
+bench_b  channels                  50
+bench_b  members                 3200
+bench_b  messages               20000
+
+   INFO  Seeded tier [ci] in 2.7s: /repo/bench/results/seed-ci.json.  
+
+make: Leaving directory '/home/vostrikov/projects/packages/chatom/bench'

@@ -143,7 +143,6 @@ Because the id is a UUIDv5 hash, the target space **must** use a uuid id strateg
 | `reply_to_id` | reference, nullable | The message this one is a direct reply to. |
 | `parent_id` | reference, nullable | The parent message (threading). |
 | `thread_root_id` | reference, nullable | The root of the thread this message belongs to. |
-| `reply_count` | unsigned int, default `0` | Denormalised count of replies, cast to integer. |
 | `quoted_message_id` | reference, nullable | A quoted/forwarded message. |
 | `client_message_id` | string, nullable | Client key for send idempotency. Unique per `(channel_id, sender_id, client_message_id)`. The receipt key also includes the space and actor. |
 | `reaction_summary` | JSON, nullable | Denormalised emoji→count map, refreshed on reaction writes. Cast to `array`. |
@@ -160,7 +159,7 @@ Three nullable self-references model channel structure independently:
 - **`parent_id`** — the immediate parent in a threaded view.
 - **`thread_root_id`** — the top of the thread, so an entire thread can be fetched without walking parents.
 
-The `reply_count` column denormalises how many replies a message has accrued, so a thread badge needs no aggregation query.
+Replies are linked through `reply_to_id`, `parent_id` and `thread_root_id`. Message responses do not include a reply count; applications that need a thread badge must compute their own aggregate.
 
 ### Relations
 

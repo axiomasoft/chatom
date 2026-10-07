@@ -1,0 +1,11 @@
+Own network ID: 4d4d813d769110a10ecb67e8f8ae9f26c969a657ec252a4a380c2b5b4cff1dde; own container IDs: e8abbe38d91862ac3c830cb188c1b347d4cd7033d62603fefe62f408f6eecf2a 5f4f6462705ee0f167626d319216d735ae569f2902d9a79ae3205322d800e42a
+mysql: [Warning] Using a password on the command line interface can be insecure.
+{"php":"8.4.25","drivers":["sqlite","mysql","pgsql"],"driver":"mysql","host":"mysql","port":"3306","configured_database":"chatom_1791347095_1220492_6225_test","actual_database":"chatom_1791347095_1220492_6225_test","configured_user":"chatom","select1":true}
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Performance\QueryPlan\MysqlIndexChoiceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit lets the MySQL optimizer choose the documented index for every[39m[90m… [39m [90m37.55s[39m  
+
+  [90mTests:[39m    [32;1m1 passed[39;22m[90m (1 assertions)[39m
+  [90mDuration:[39m [39m37.64s[39m
+  [90mRandom Order Seed:[39m [39m1791347120[39m
+

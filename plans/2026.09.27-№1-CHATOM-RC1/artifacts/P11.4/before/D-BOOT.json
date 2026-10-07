@@ -1,0 +1,276 @@
+{
+    "schema": "urn:chatom:bench:result:1",
+    "run_id": "20261007-0000000-D-BOOT-ci",
+    "commit": "0000000",
+    "dirty": false,
+    "started_at": "2026-10-07T04:05:28Z",
+    "profile": {
+        "id": "D-BOOT",
+        "driver": "direct",
+        "params": {
+            "iterations": 1000,
+            "model": "count",
+            "stages": [
+                {
+                    "suffix": "cached",
+                    "workers": 1,
+                    "warmup_s": 0,
+                    "duration_s": null
+                },
+                {
+                    "suffix": "uncached",
+                    "workers": 1,
+                    "warmup_s": 0,
+                    "duration_s": null
+                }
+            ],
+            "primary_op": "load:cached"
+        }
+    },
+    "dataset": {
+        "tier": "ci",
+        "seed": 20261006,
+        "manifest_sha256": "0d8d89b127fb5fc3f5463dd6d516a86a191ca4f5c2c75b9ae2a619336699ce4c"
+    },
+    "environment": {
+        "php": "8.4.25",
+        "laravel": "13.35.0",
+        "postgres": "17.11 (Debian 17.11-1.pgdg13+2)",
+        "host": {
+            "cpu_model": "Intel(R) Core(TM) i7-14700K",
+            "cpus": 28,
+            "mem_gib": 31.1
+        },
+        "limits": {
+            "pg": {
+                "cpus": 4,
+                "mem": "8g"
+            },
+            "valkey": {
+                "cpus": 1,
+                "mem": "1g"
+            },
+            "s3": {
+                "cpus": 1,
+                "mem": "1g"
+            },
+            "app": {
+                "cpus": 4,
+                "mem": "4g"
+            },
+            "worker": {
+                "cpus": 1,
+                "mem": "512m"
+            },
+            "relay": {
+                "cpus": 1,
+                "mem": "512m"
+            },
+            "sink": {
+                "cpus": 1,
+                "mem": "256m"
+            },
+            "k6": {
+                "cpus": 4,
+                "mem": "2g"
+            }
+        },
+        "workers": 1,
+        "opcache": true,
+        "profiler": null,
+        "fpm_max_children": 32,
+        "valkey": "8.1.10"
+    },
+    "timing": {
+        "warmup_s": 0,
+        "duration_s": 1,
+        "reps": 3
+    },
+    "reps": [
+        {
+            "latency_ms": {
+                "load:cached": {
+                    "p50": 2.389,
+                    "p95": 2.534,
+                    "p99": 3.292,
+                    "max": 5.774
+                },
+                "load:uncached": {
+                    "p50": 2.084,
+                    "p95": 2.179,
+                    "p99": 2.267,
+                    "max": 4.785
+                }
+            },
+            "throughput_per_s": 420.05,
+            "op_throughput_per_s": {
+                "load:cached": 398.94,
+                "load:uncached": 443.51
+            },
+            "ops": 2000,
+            "errors": 0,
+            "dropped": 0,
+            "retries": 0
+        },
+        {
+            "latency_ms": {
+                "load:cached": {
+                    "p50": 2.391,
+                    "p95": 2.489,
+                    "p99": 2.932,
+                    "max": 6.131
+                },
+                "load:uncached": {
+                    "p50": 2.089,
+                    "p95": 2.22,
+                    "p99": 2.368,
+                    "max": 5.042
+                }
+            },
+            "throughput_per_s": 419.93,
+            "op_throughput_per_s": {
+                "load:cached": 399.1,
+                "load:uncached": 443.07
+            },
+            "ops": 2000,
+            "errors": 0,
+            "dropped": 0,
+            "retries": 0
+        },
+        {
+            "latency_ms": {
+                "load:cached": {
+                    "p50": 2.4,
+                    "p95": 2.534,
+                    "p99": 4.652,
+                    "max": 5.961
+                },
+                "load:uncached": {
+                    "p50": 2.091,
+                    "p95": 2.183,
+                    "p99": 2.267,
+                    "max": 5.291
+                }
+            },
+            "throughput_per_s": 419.82,
+            "op_throughput_per_s": {
+                "load:cached": 398.78,
+                "load:uncached": 443.21
+            },
+            "ops": 2000,
+            "errors": 0,
+            "dropped": 0,
+            "retries": 0
+        }
+    ],
+    "summary": {
+        "load:cached": {
+            "p50": 2.391,
+            "p95": 2.534,
+            "p99": 3.292,
+            "cv_p95": 0.0084,
+            "throughput_median": 398.94
+        },
+        "load:uncached": {
+            "p50": 2.089,
+            "p95": 2.183,
+            "p99": 2.267,
+            "cv_p95": 0.0084,
+            "throughput_median": 443.21
+        }
+    },
+    "db": {
+        "statements_top": [
+            {
+                "queryid": "4405650812188125105",
+                "calls": 63,
+                "total_ms": 6.781,
+                "mean_ms": 0.1076,
+                "rows": 63,
+                "shared_hit": 63,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT count(*) FILTER (WHERE NOT granted) FROM pg_locks WHERE database = (SELECT oid FROM pg_database WHERE datname = current_database())"
+            },
+            {
+                "queryid": "5722654228518367259",
+                "calls": 6,
+                "total_ms": 3.056,
+                "mean_ms": 0.5094,
+                "rows": 1746,
+                "shared_hit": 6,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT queryid::text AS queryid, calls, total_exec_time, rows, shared_blks_hit, shared_blks_read, wal_bytes, left(query, $1) AS query FROM pg_stat_statements WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database())"
+            },
+            {
+                "queryid": "-8175506270382652332",
+                "calls": 6,
+                "total_ms": 2.377,
+                "mean_ms": 0.3962,
+                "rows": 6,
+                "shared_hit": 0,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT $1 FROM pg_stat_statements LIMIT $2"
+            },
+            {
+                "queryid": "8482053081020301314",
+                "calls": 93,
+                "total_ms": 0.121,
+                "mean_ms": 0.0013,
+                "rows": 0,
+                "shared_hit": 0,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "DEALLOCATE $1"
+            },
+            {
+                "queryid": "6477271352880829836",
+                "calls": 6,
+                "total_ms": 0.046,
+                "mean_ms": 0.0077,
+                "rows": 6,
+                "shared_hit": 6,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT count(*) FROM pg_extension WHERE extname = $1"
+            },
+            {
+                "queryid": "8715342081929730474",
+                "calls": 6,
+                "total_ms": 0.043,
+                "mean_ms": 0.0072,
+                "rows": 6,
+                "shared_hit": 0,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT wal_bytes::bigint FROM pg_stat_wal"
+            },
+            {
+                "queryid": "5052754503734227082",
+                "calls": 6,
+                "total_ms": 0.039,
+                "mean_ms": 0.0065,
+                "rows": 6,
+                "shared_hit": 6,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT blks_hit, blks_read, deadlocks, xact_commit, xact_rollback FROM pg_stat_database WHERE datname = current_database()"
+            }
+        ],
+        "wal_bytes": 0,
+        "blks_hit_ratio": 0.99073,
+        "deadlocks": 0,
+        "xact_rollback": 0,
+        "lock_wait": {
+            "samples": 63,
+            "max_waiting": 0,
+            "p95_waiting": 0
+        }
+    },
+    "raw": {
+        "path": "/repo/bench/results/raw/20261007-040528-D-BOOT-ci/",
+        "sha256": "22defa2973b7ae169703813db24cbd341e41ebd86a68284394f21b953d436ad2"
+    }
+}

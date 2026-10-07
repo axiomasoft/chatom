@@ -65,7 +65,7 @@ export function ChannelList({
     if (me === undefined) {
       return 0;
     }
-    return state.members[channelId]?.[`user:${me}`]?.unread_count ?? 0;
+    return state.unreadCounts?.[channelId]?.[`user:${me}`] ?? 0;
   }
 
   const isEmpty = channels.length === 0;

@@ -60,7 +60,6 @@ it('builds the messages table with its key columns', function (): void {
         'reply_to_id',
         'parent_id',
         'thread_root_id',
-        'reply_count',
         'quoted_message_id',
         'client_message_id',
         'reaction_summary',

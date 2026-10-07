@@ -1,0 +1,25 @@
+{
+  "round": 1,
+  "findings_disposition": "corrected",
+  "paths": [
+    "packages/core/js/widget-demo/main.ts",
+    "packages/core/js/widget-demo/mock.ts",
+    "docs/reference/rest-api.md",
+    "docs/guide/quick-start.md",
+    "docs/concepts/members-and-grants.md",
+    "apps/playground/src/mock.ts",
+    "apps/playground/src/mockWire.ts",
+    "apps/playground/src/forumMock.ts",
+    "packages/forum/js/vue/__tests__/helpers.ts",
+    "packages/poll/js/vue/__tests__/helpers.ts"
+  ],
+  "checks": {
+    "widget_seed_runtime": "PASS: 1/0/3 counts; no roster unread field",
+    "core_sdk_typecheck": "passed",
+    "forum_and_poll_typecheck": "passed",
+    "playground_typecheck": "passed",
+    "playground_mock_tests": "4 passed",
+    "docs_claims": "passed"
+  },
+  "no_php_hotspot_or_schema_changes_in_correction": true
+}

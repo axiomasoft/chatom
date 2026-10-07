@@ -201,7 +201,6 @@ describe("realtime → store (each event maps to a mutation)", () => {
       silent: true,
       reply_to_id: null,
       parent_id: null,
-      reply_count: 2,
       reaction_summary: { "👍": 1 },
       client_message_id: "opt-1",
       extra_data: null,
@@ -229,7 +228,6 @@ describe("realtime → store (each event maps to a mutation)", () => {
     }));
     const message = store.messages("c")[0];
     expect(message?.created_at).toBe("2026-09-24T10:00:00Z");
-    expect(message?.reply_count).toBe(2);
     expect(message?.silent).toBe(true);
     expect(message?.revision).toBe(4);
     applyEvent(store, "c", "message.created", eventEnvelope("message.created", {
@@ -268,7 +266,6 @@ describe("realtime → store (each event maps to a mutation)", () => {
       silent: false,
       reply_to_id: null,
       parent_id: null,
-      reply_count: 0,
       reaction_summary: null,
       client_message_id: null,
       extra_data: null,

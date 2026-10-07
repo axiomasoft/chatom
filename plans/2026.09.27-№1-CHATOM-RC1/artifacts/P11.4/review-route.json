@@ -1,0 +1,9 @@
+{
+  "agent_id": "ag1.25afa6e860f94dc49a227dc8857d0a05",
+  "current_model_id": "grok-4.7",
+  "reasoning_effort": "high",
+  "session_kind": "headless",
+  "agent_name": "grok-build-plan",
+  "session_id": "c35a3061-a44a-4b3c-a4b8-4ecc812bb9cd",
+  "context_parameter": null
+}

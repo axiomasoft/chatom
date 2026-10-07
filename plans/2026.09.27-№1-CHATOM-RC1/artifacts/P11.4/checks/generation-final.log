@@ -1,0 +1,16 @@
+wire types: 25 files current
+core: 11 files (ok)
+attachments: 1 files (ok)
+webhooks: 3 files (ok)
+poll: 2 files (ok)
+total: 17 files
+data-model-doc: ok
+{
+    "ok": true,
+    "errors": []
+}
+OK: bench/baselines/ci
+make: Entering directory '/home/vostrikov/projects/packages/chatom/bench'
+php /home/vostrikov/projects/packages/chatom/bench/bin/host-profile.php check /home/vostrikov/projects/packages/chatom/bench/host.local.json
+OK: /home/vostrikov/projects/packages/chatom/bench/host.local.json [vostrikov-dev-i7-14700k]
+make: Leaving directory '/home/vostrikov/projects/packages/chatom/bench'

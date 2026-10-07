@@ -12,8 +12,7 @@
             },
             "muted_until": null,
             "notifications": true,
-            "role": "member",
-            "unread_count": 0
+            "role": "member"
         }
     },
     "headers": {

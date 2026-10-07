@@ -59,7 +59,6 @@ function seedUnread(
       channel_id: channelId,
       member: { type: "user", id: me },
       role: "member",
-      unread_count: unread,
       notifications: true,
       joined_at: "2026-06-30T10:00:00.000Z",
       left_at: null,
@@ -68,6 +67,7 @@ function seedUnread(
       last_read_message_id: null,
     },
   ]);
+  chat.store.applyMessageRead(channelId, me, null, unread);
 }
 
 describe("ChatLauncher", () => {

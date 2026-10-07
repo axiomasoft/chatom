@@ -1,0 +1,4 @@
+send                         p50    23.478  p95   133.993  p99   179.771  cv 0.354      310.1/s
+
+   INFO  UNSTABLE (cv p95 > 10%) /repo/bench/results/P11.4-before/D-SEND-MANY.json.  
+

@@ -65,7 +65,6 @@ final class MessageResource extends JsonResource
             'silent' => $view->silent,
             'reply_to_id' => $view->replyTo?->value,
             'parent_id' => $view->parent?->value,
-            'reply_count' => $view->replyCount,
             'reaction_summary' => $view->reactionSummary,
             'client_message_id' => $view->clientMessageId,
             'position' => $view->position,

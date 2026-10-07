@@ -1,0 +1,374 @@
+Note: Using configuration file /home/vostrikov/projects/packages/chatom/phpstan.neon.
+Instructions for interpreting errors
+---------
+
+Each error has an associated identifier, like `argument.type`
+or `return.missing`.
+
+Each error identifier has documentation at URL https://phpstan.org/error-identifiers/<identifier>
+This page contains code example, explanation why is this an error
+and instruction how to fix it.
+Before fixing the error, fetch the documentation page for its identifier.
+
+The error usually indicates a real bug or incorrect type in the code. Fix the underlying cause, do not just make the error go away.
+Do not add `@phpstan-ignore` comments, `@phpstan-ignore-next-line` comments, or baseline entries to suppress the error.
+Do not use assert() or inline @var PHPDoc tag to override PHPStan's inferred type.
+Do not add type casts just to silence errors.
+Do not widen parameter or return types just to make the error go away.
+ ------ ------------------------------------------------------------------- 
+  Line   packages/core/src/Schema/Internal/Steps/V2/DropReplyCount.php      
+ ------ ------------------------------------------------------------------- 
+  15     Parameter #2 $define of method Chatom\Schema\SpaceSchema::alter()  
+         expects Closure(Illuminate\Database\Schema\Blueprint): void,       
+         Closure(Illuminate\Database\Schema\Blueprint):                     
+         Illuminate\Support\Fluent given.                                   
+         🪪  argument.type                                                  
+ ------ ------------------------------------------------------------------- 
+
+ ------ ----------------------------------------------------------------------- 
+  Line   packages/core/tests/Feature/ReactionServiceTest.php                    
+ ------ ----------------------------------------------------------------------- 
+  67     Function reactionChannel() has parameter $memberIds with no value      
+         type specified in iterable type array.                                 
+         🪪  missingType.iterableValue                                          
+         💡  See:                                                               
+         https://phpstan.org/blog/solving-phpstan-no-value-type-specified-in-i  
+         terable-type                                                           
+  117    Access to an undefined property                                        
+         Chatom\Reactions\Models\Reaction::$user_id.                            
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  200    Call to an undefined method Pest\PendingCalls\TestCall::fail().        
+         🪪  method.notFound                                                    
+ ------ ----------------------------------------------------------------------- 
+
+ ------ ----------------------------------------------------------------------- 
+  Line   tests/Integration/HttpAccessLayerTest.php                              
+ ------ ----------------------------------------------------------------------- 
+  90     Method                                                                 
+         Chatom\Actors\Contracts\ActorProvider@anonymous/tests/Integration/Htt  
+         pAccessLayerTest.php:79::resolveById() never returns null so it can    
+         be removed from the return type.                                       
+         🪪  return.unusedType                                                  
+  122    Function chatomUrl() has parameter $parameters with no value type      
+         specified in iterable type array.                                      
+         🪪  missingType.iterableValue                                          
+         💡  See:                                                               
+         https://phpstan.org/blog/solving-phpstan-no-value-type-specified-in-i  
+         terable-type                                                           
+  188    Call to an undefined method Pest\PendingCalls\TestCall::getJson().     
+         🪪  method.notFound                                                    
+  199    Call to an undefined method Pest\PendingCalls\TestCall::getJson().     
+         🪪  method.notFound                                                    
+  205    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  217    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  259    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  278    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  302    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  315    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  322    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  341    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  361    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  374    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  403    Call to an undefined method Pest\PendingCalls\TestCall::getJson().     
+         🪪  method.notFound                                                    
+  407    Unable to resolve the template type TKey in call to function collect   
+         🪪  argument.templateType                                              
+         💡  See:                                                               
+         https://phpstan.org/blog/solving-phpstan-error-unable-to-resolve-temp  
+         late-type                                                              
+  407    Unable to resolve the template type TValue in call to function         
+         collect                                                                
+         🪪  argument.templateType                                              
+         💡  See:                                                               
+         https://phpstan.org/blog/solving-phpstan-error-unable-to-resolve-temp  
+         late-type                                                              
+  416    Call to an undefined method Pest\PendingCalls\TestCall::getJson().     
+         🪪  method.notFound                                                    
+  425    Call to an undefined method Pest\PendingCalls\TestCall::getJson().     
+         🪪  method.notFound                                                    
+  437    Call to an undefined method Pest\PendingCalls\TestCall::patchJson().   
+         🪪  method.notFound                                                    
+  452    Call to an undefined method Pest\PendingCalls\TestCall::patchJson().   
+         🪪  method.notFound                                                    
+  454    Call to an undefined method Pest\PendingCalls\TestCall::patchJson().   
+         🪪  method.notFound                                                    
+  463    Call to an undefined method Pest\PendingCalls\TestCall::patchJson().   
+         🪪  method.notFound                                                    
+  474    Call to an undefined method Pest\PendingCalls\TestCall::deleteJson().  
+         🪪  method.notFound                                                    
+  485    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  501    Call to an undefined method Pest\PendingCalls\TestCall::deleteJson().  
+         🪪  method.notFound                                                    
+  517    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  523    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  530    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  550    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  579    Call to an undefined method Pest\PendingCalls\TestCall::deleteJson().  
+         🪪  method.notFound                                                    
+  600    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  621    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  652    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  665    Call to an undefined method Pest\PendingCalls\TestCall::getJson().     
+         🪪  method.notFound                                                    
+  680    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  683    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  692    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  695    Call to an undefined method Pest\PendingCalls\TestCall::getJson().     
+         🪪  method.notFound                                                    
+  703    Unable to resolve the template type TKey in call to function collect   
+         🪪  argument.templateType                                              
+         💡  See:                                                               
+         https://phpstan.org/blog/solving-phpstan-error-unable-to-resolve-temp  
+         late-type                                                              
+  703    Unable to resolve the template type TValue in call to function         
+         collect                                                                
+         🪪  argument.templateType                                              
+         💡  See:                                                               
+         https://phpstan.org/blog/solving-phpstan-error-unable-to-resolve-temp  
+         late-type                                                              
+  712    Call to an undefined method Pest\PendingCalls\TestCall::getJson().     
+         🪪  method.notFound                                                    
+  720    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  731    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  746    Call to an undefined method Pest\PendingCalls\TestCall::getJson().     
+         🪪  method.notFound                                                    
+  763    Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+ ------ ----------------------------------------------------------------------- 
+
+ ------ ----------------------------------------------------------------------- 
+  Line   tests/Integration/HttpSchemaContractTest.php                           
+ ------ ----------------------------------------------------------------------- 
+  28     Method                                                                 
+         Chatom\Actors\Contracts\Actor@anonymous/tests/Integration/HttpSchemaC  
+         ontractTest.php:24::getChatomId() never returns int so it can be       
+         removed from the return type.                                          
+         🪪  return.unusedType                                                  
+  57     Method                                                                 
+         Chatom\Actors\Contracts\ActorProvider@anonymous/tests/Integration/Htt  
+         pSchemaContractTest.php:46::resolveById() never returns null so it     
+         can be removed from the return type.                                   
+         🪪  return.unusedType                                                  
+  75     Call to an undefined method Pest\PendingCalls\TestCall::getJson().     
+         🪪  method.notFound                                                    
+  83     Call to an undefined method Pest\PendingCalls\TestCall::postJson().    
+         🪪  method.notFound                                                    
+  93     Call to an undefined method Pest\PendingCalls\TestCall::getJson().     
+         🪪  method.notFound                                                    
+  104    Call to an undefined method Pest\PendingCalls\TestCall::getJson().     
+         🪪  method.notFound                                                    
+  147    Unable to resolve the template type TKey in call to function collect   
+         🪪  argument.templateType                                              
+         💡  See:                                                               
+         https://phpstan.org/blog/solving-phpstan-error-unable-to-resolve-temp  
+         late-type                                                              
+  147    Unable to resolve the template type TValue in call to function         
+         collect                                                                
+         🪪  argument.templateType                                              
+         💡  See:                                                               
+         https://phpstan.org/blog/solving-phpstan-error-unable-to-resolve-temp  
+         late-type                                                              
+  157    Call to function is_subclass_of() with                                 
+         'Chatom\\Messages\\Http\\Resources\\MessageResource' and               
+         'Illuminate\\Http\\Resources\\Json\\JsonResource' will always          
+         evaluate to true.                                                      
+         🪪  function.alreadyNarrowedType                                       
+  158    Call to function is_subclass_of() with                                 
+         'Chatom\\Channels\\Internal\\Http\\Resources\\ChannelResource' and     
+         'Illuminate\\Http\\Resources\\Json\\JsonResource' will always          
+         evaluate to true.                                                      
+         🪪  function.alreadyNarrowedType                                       
+ ------ ----------------------------------------------------------------------- 
+
+ ------ ----------------------------------------------------------------------- 
+  Line   tests/Performance/QueryPathTest.php                                    
+ ------ ----------------------------------------------------------------------- 
+  32     Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  34     Access to an undefined property                                        
+         Pest\PendingCalls\TestCall::$manifest.                                 
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  38     Access to an undefined property                                        
+         Pest\PendingCalls\TestCall::$manifest.                                 
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  39     Access to an undefined property                                        
+         Pest\PendingCalls\TestCall::$manifest.                                 
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  40     Access to an undefined property                                        
+         Pest\PendingCalls\TestCall::$manifest.                                 
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  41     Access to an undefined property                                        
+         Pest\PendingCalls\TestCall::$manifest.                                 
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  45     Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  61     Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  81     Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  90     Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  91     Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  96     Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  97     Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  100    Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  101    Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  112    Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  121    Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  122    Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  126    Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  127    Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  138    Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  154    Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  181    Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  190    Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  196    Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  263    Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  271    Access to an undefined property                                        
+         Pest\PendingCalls\TestCall::$manifest.                                 
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+  278    Access to an undefined property Pest\PendingCalls\TestCall::$dataset.  
+         🪪  property.notFound                                                  
+         💡  Learn more: https://phpstan.org/blog/solving-phpstan-access-to-und  
+         efined-property                                                        
+ ------ ----------------------------------------------------------------------- 
+
+ ------ ----------------------------------------------------------------------- 
+  Line   tests/Performance/QueryPlan/PlanCatalog.php                            
+ ------ ----------------------------------------------------------------------- 
+  29     Method Chatom\Tests\Performance\QueryPlan\PlanCatalog::servedRows()    
+         return type has no value type specified in iterable type array.        
+         🪪  missingType.iterableValue                                          
+         💡  See:                                                               
+         https://phpstan.org/blog/solving-phpstan-no-value-type-specified-in-i  
+         terable-type                                                           
+  44     Method Chatom\Tests\Performance\QueryPlan\PlanCatalog::named() has     
+         parameter $rows with no value type specified in iterable type array.   
+         🪪  missingType.iterableValue                                          
+         💡  See:                                                               
+         https://phpstan.org/blog/solving-phpstan-no-value-type-specified-in-i  
+         terable-type                                                           
+  44     Method Chatom\Tests\Performance\QueryPlan\PlanCatalog::named() return  
+         type has no value type specified in iterable type array.               
+         🪪  missingType.iterableValue                                          
+         💡  See:                                                               
+         https://phpstan.org/blog/solving-phpstan-no-value-type-specified-in-i  
+         terable-type                                                           
+  64     Method                                                                 
+         Chatom\Tests\Performance\QueryPlan\PlanCatalog::physicalIndex() has    
+         parameter $row with no value type specified in iterable type array.    
+         🪪  missingType.iterableValue                                          
+         💡  See:                                                               
+         https://phpstan.org/blog/solving-phpstan-no-value-type-specified-in-i  
+         terable-type                                                           
+  76     Method Chatom\Tests\Performance\QueryPlan\PlanCatalog::select() has    
+         parameter $row with no value type specified in iterable type array.    
+         🪪  missingType.iterableValue                                          
+         💡  See:                                                               
+         https://phpstan.org/blog/solving-phpstan-no-value-type-specified-in-i  
+         terable-type                                                           
+  76     Method Chatom\Tests\Performance\QueryPlan\PlanCatalog::select()        
+         return type has no value type specified in iterable type array.        
+         🪪  missingType.iterableValue                                          
+         💡  See:                                                               
+         https://phpstan.org/blog/solving-phpstan-no-value-type-specified-in-i  
+         terable-type                                                           
+ ------ ----------------------------------------------------------------------- 
+
+ [ERROR] Found 94 errors                                                        
+

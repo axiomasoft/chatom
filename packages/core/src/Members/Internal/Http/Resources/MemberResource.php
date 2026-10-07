@@ -28,7 +28,6 @@ final class MemberResource extends JsonResource
             'channel_id' => $view->channel->value,
             'member' => ['type' => $view->actor->type, 'id' => $view->actor->id],
             'role' => $view->role->value,
-            'unread_count' => $view->unreadCount,
             'notifications' => $view->notifications === 'all',
             'joined_at' => $view->joinedAt->format(DATE_ATOM),
             'left_at' => $view->leftAt?->format(DATE_ATOM),

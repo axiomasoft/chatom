@@ -60,18 +60,9 @@ it('keeps every docs row covered by the catalog and every catalog row documented
         ->and(array_values(array_diff($catalog, $docs)))->toBe([], 'plan tests without a docs row');
 });
 
-it('lets a pending row point at P11.4 only, with a reason, and no owner exactly when pending', function (): void {
+it('requires a callable owner for every catalog entry', function (): void {
     foreach (PlanCatalog::rows() as $row) {
-        $label = $row['row'].' ['.$row['index'].']';
-
-        if (isset($row['pending'])) {
-            expect($row['pending'])->toStartWith('P11.4: ', $label);
-            expect(strlen($row['pending']))->toBeGreaterThan(20, $label);
-        }
-
-        if ($row['probe'] === null) {
-            expect($row['pending'] ?? null)->not->toBeNull($label.': a row without an owner must be pending');
-        }
+        expect(is_callable($row['probe']))->toBeTrue($row['row']);
     }
 });
 

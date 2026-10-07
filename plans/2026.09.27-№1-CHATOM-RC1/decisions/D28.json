@@ -1,0 +1,17 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D28",
+  "title": "P11.4: remove stale member/message wire counters before RC",
+  "date": "2026-10-07",
+  "status": "accepted",
+  "decision": "Remove members.unread_count from MemberView, REST members and recovery, and messages.reply_count from MessageView, REST/recovery and storage with a new drop step. Retain members.unread_count as the existing internal PRJ-UNREAD repair projection: execution inspection found an actual writer, so dropping it would remove a separate public repair capability beyond the authorized F1/F2 wire correction. Exact unread remains ReadState/REST reads/viewer.read; SDK badges consume that viewer-specific value independently of roster data. Preserve immutable V1 DDL. No new reply-counter semantics or sender fan-out.",
+  "rationale": "F1/F2 values in ordinary responses are stale or always zero. Returning them as authoritative is incorrect. Pre-RC removal is explicitly authorized by D26/PLAN2.D16; preserving existing repair contracts avoids unrelated API changes.",
+  "applies_to": [
+    "P11.4"
+  ],
+  "actor": {
+    "provider": "codex",
+    "model": "gpt-6.1-sol",
+    "effort": "high"
+  }
+}

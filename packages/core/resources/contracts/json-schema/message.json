@@ -14,7 +14,6 @@
     "silent",
     "reply_to_id",
     "parent_id",
-    "reply_count",
     "reaction_summary",
     "client_message_id",
     "position",
@@ -91,10 +90,6 @@
         "string",
         "null"
       ]
-    },
-    "reply_count": {
-      "type": "integer",
-      "minimum": 0
     },
     "reaction_summary": {
       "anyOf": [

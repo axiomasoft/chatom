@@ -33,7 +33,7 @@ const { channels, loading, error } = useChannels();
 
 // Project the member roster so unread badges track `message.read` broadcasts.
 const chat = useChatom();
-const allMembers = useSelector(chat.store.state, (s) => s.members);
+const allMembers = useSelector(chat.store.state, (s) => s.unreadCounts ?? {});
 
 // A consumer can swap the whole row via the `ChannelPreview` registry key, or
 // the avatar alone via `Avatar`.
@@ -50,7 +50,7 @@ function unreadFor(channelId: string): number {
   if (me === undefined) {
     return 0;
   }
-  return allMembers.value[channelId]?.[`user:${me}`]?.unread_count ?? 0;
+  return allMembers.value[channelId]?.[`user:${me}`] ?? 0;
 }
 
 function nameOf(channel: Channel): string {

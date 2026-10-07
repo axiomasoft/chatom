@@ -1,0 +1,844 @@
+{
+    "\/tmp\/p11-profile.php": {
+        "file": "\/tmp\/p11-profile.php",
+        "line": 63,
+        "self": 5,
+        "inclusive": 741
+    },
+    "Chatom\\Bench\\Direct\\Profiles\\Boot::iteration": {
+        "file": "\/repo\/bench\/src\/Direct\/Profiles\/Boot.php",
+        "line": 66,
+        "class": "Chatom\\Bench\\Direct\\Profiles\\Boot",
+        "function": "iteration",
+        "self": 0,
+        "inclusive": 736
+    },
+    "Chatom\\Configuration\\Internal\\Services\\DefinitionsLoader::load": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/DefinitionsLoader.php",
+        "line": 42,
+        "class": "Chatom\\Configuration\\Internal\\Services\\DefinitionsLoader",
+        "function": "load",
+        "self": 10,
+        "inclusive": 736
+    },
+    "Chatom\\Configuration\\Internal\\Services\\DefinitionsLoader::prepare": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/DefinitionsLoader.php",
+        "line": 91,
+        "class": "Chatom\\Configuration\\Internal\\Services\\DefinitionsLoader",
+        "function": "prepare",
+        "self": 1,
+        "inclusive": 451
+    },
+    "Chatom\\Configuration\\Internal\\Services\\DefinitionsCache::data": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/DefinitionsCache.php",
+        "line": 104,
+        "class": "Chatom\\Configuration\\Internal\\Services\\DefinitionsCache",
+        "function": "data",
+        "self": 1,
+        "inclusive": 417
+    },
+    "\/var\/www\/html\/bootstrap\/cache\/chatom.php": {
+        "file": "\/var\/www\/html\/bootstrap\/cache\/chatom.php",
+        "line": 2,
+        "class": "Chatom\\Configuration\\Internal\\Services\\DefinitionsCache",
+        "self": 416,
+        "inclusive": 416
+    },
+    "Chatom\\Configuration\\Internal\\Services\\DefinitionsLoader::graph": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/DefinitionsLoader.php",
+        "line": 172,
+        "class": "Chatom\\Configuration\\Internal\\Services\\DefinitionsLoader",
+        "function": "graph",
+        "self": 0,
+        "inclusive": 277
+    },
+    "Chatom\\Configuration\\Internal\\Services\\DefinitionsCache::read": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/DefinitionsCache.php",
+        "line": 61,
+        "class": "Chatom\\Configuration\\Internal\\Services\\DefinitionsCache",
+        "function": "read",
+        "self": 0,
+        "inclusive": 272
+    },
+    "Chatom\\Configuration\\Internal\\Services\\DefinitionsCache::graph": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/DefinitionsCache.php",
+        "line": 83,
+        "class": "Chatom\\Configuration\\Internal\\Services\\DefinitionsCache",
+        "function": "graph",
+        "self": 16,
+        "inclusive": 233
+    },
+    "Chatom\\Configuration\\Internal\\Services\\DefinitionsCodec::decode": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/DefinitionsCodec.php",
+        "line": 79,
+        "class": "Chatom\\Configuration\\Internal\\Services\\DefinitionsCodec",
+        "function": "decode",
+        "self": 2,
+        "inclusive": 73
+    },
+    "{closure:\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/DefinitionsCodec.php(62)}": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/DefinitionsCodec.php",
+        "line": 62,
+        "class": "Chatom\\Configuration\\Internal\\Services\\DefinitionsCodec",
+        "function": "decode",
+        "closure_line": 62,
+        "self": 56,
+        "inclusive": 71
+    },
+    "Chatom\\Configuration\\Internal\\Services\\DefinitionsCache::fingerprint": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/DefinitionsCache.php",
+        "line": 48,
+        "class": "Chatom\\Configuration\\Internal\\Services\\DefinitionsCache",
+        "function": "fingerprint",
+        "self": 25,
+        "inclusive": 56
+    },
+    "Chatom\\Configuration\\Internal\\Services\\SectionCompiler::compile": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/SectionCompiler.php",
+        "line": 47,
+        "class": "Chatom\\Configuration\\Internal\\Services\\SectionCompiler",
+        "function": "compile",
+        "self": 6,
+        "inclusive": 54
+    },
+    "Chatom\\Configuration\\Internal\\Services\\DefinitionsCache::graphKey": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/DefinitionsCache.php",
+        "line": 154,
+        "class": "Chatom\\Configuration\\Internal\\Services\\DefinitionsCache",
+        "function": "graphKey",
+        "self": 19,
+        "inclusive": 42
+    },
+    "Chatom\\Configuration\\Internal\\Services\\DefinitionsCodec::encode": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/DefinitionsCodec.php",
+        "line": 37,
+        "class": "Chatom\\Configuration\\Internal\\Services\\DefinitionsCodec",
+        "function": "encode",
+        "self": 21,
+        "inclusive": 31
+    },
+    "Chatom\\Schema\\Internal\\Services\\SchemaComponentInputs::fingerprintPayload": {
+        "file": "\/repo\/packages\/core\/src\/Schema\/Internal\/Services\/SchemaComponentInputs.php",
+        "line": 24,
+        "class": "Chatom\\Schema\\Internal\\Services\\SchemaComponentInputs",
+        "function": "fingerprintPayload",
+        "self": 5,
+        "inclusive": 30
+    },
+    "Chatom\\Schema\\Internal\\Services\\SchemaComponentInputs::source": {
+        "file": "\/repo\/packages\/core\/src\/Schema\/Internal\/Services\/SchemaComponentInputs.php",
+        "line": 52,
+        "class": "Chatom\\Schema\\Internal\\Services\\SchemaComponentInputs",
+        "function": "source",
+        "self": 25,
+        "inclusive": 25
+    },
+    "Chatom\\Configuration\\Internal\\Services\\DefinitionsCache::installedPackages": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/DefinitionsCache.php",
+        "line": 175,
+        "class": "Chatom\\Configuration\\Internal\\Services\\DefinitionsCache",
+        "function": "installedPackages",
+        "self": 8,
+        "inclusive": 23
+    },
+    "Chatom\\Configuration\\Internal\\Services\\DefinitionsCache::canonical": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/DefinitionsCache.php",
+        "line": 213,
+        "class": "Chatom\\Configuration\\Internal\\Services\\DefinitionsCache",
+        "function": "canonical",
+        "self": 1,
+        "inclusive": 17
+    },
+    "{closure:\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/DefinitionsCache.php(204)}": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/DefinitionsCache.php",
+        "line": 213,
+        "class": "Chatom\\Configuration\\Internal\\Services\\DefinitionsCache",
+        "function": "canonical",
+        "closure_line": 204,
+        "self": 16,
+        "inclusive": 16
+    },
+    "Chatom\\Configuration\\Internal\\Services\\SectionCompiler::reportUnknown": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/SectionCompiler.php",
+        "line": 106,
+        "class": "Chatom\\Configuration\\Internal\\Services\\SectionCompiler",
+        "function": "reportUnknown",
+        "self": 0,
+        "inclusive": 15
+    },
+    "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader::take": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/JournalingConfigReader.php",
+        "line": 374,
+        "class": "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader",
+        "function": "take",
+        "self": 2,
+        "inclusive": 14
+    },
+    "Chatom\\Configuration\\Internal\\Services\\CompileJournal::isConsumed": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/CompileJournal.php",
+        "line": 66,
+        "class": "Chatom\\Configuration\\Internal\\Services\\CompileJournal",
+        "function": "isConsumed",
+        "self": 1,
+        "inclusive": 14
+    },
+    "Composer\\InstalledVersions::getInstalled": {
+        "file": "\/var\/www\/html\/vendor\/composer\/InstalledVersions.php",
+        "line": 372,
+        "class": "Composer\\InstalledVersions",
+        "function": "getInstalled",
+        "self": 10,
+        "inclusive": 13
+    },
+    "{closure:\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/CompileJournal.php(66)}": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/CompileJournal.php",
+        "line": 66,
+        "class": "Chatom\\Configuration\\Internal\\Services\\CompileJournal",
+        "function": "{closure:Chatom\\Configuration\\Internal\\Services\\CompileJournal::isConsumed():66}",
+        "closure_line": 66,
+        "self": 13,
+        "inclusive": 13
+    },
+    "Composer\\InstalledVersions::getReference": {
+        "file": "\/var\/www\/html\/vendor\/composer\/InstalledVersions.php",
+        "line": 223,
+        "class": "Composer\\InstalledVersions",
+        "function": "getReference",
+        "self": 3,
+        "inclusive": 11
+    },
+    "Illuminate\\Foundation\\Application::make": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Foundation\/Application.php",
+        "line": 1066,
+        "class": "Illuminate\\Foundation\\Application",
+        "function": "make",
+        "self": 0,
+        "inclusive": 10
+    },
+    "Chatom\\Configuration\\Internal\\Services\\DefinitionsCodec::promoted": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/DefinitionsCodec.php",
+        "line": 94,
+        "class": "Chatom\\Configuration\\Internal\\Services\\DefinitionsCodec",
+        "function": "promoted",
+        "self": 10,
+        "inclusive": 10
+    },
+    "Chatom\\Configuration\\Internal\\Services\\DefinitionsLoader::inputs": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/DefinitionsLoader.php",
+        "line": 204,
+        "class": "Chatom\\Configuration\\Internal\\Services\\DefinitionsLoader",
+        "function": "inputs",
+        "self": 0,
+        "inclusive": 10
+    },
+    "Illuminate\\Container\\Container::make": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 867,
+        "class": "Illuminate\\Container\\Container",
+        "function": "make",
+        "self": 1,
+        "inclusive": 8
+    },
+    "Chatom\\Operations\\Internal\\Pipeline\\CompiledStage::__construct": {
+        "file": "\/repo\/packages\/core\/src\/Operations\/Internal\/Pipeline\/CompiledStage.php",
+        "line": 18,
+        "class": "Chatom\\Operations\\Internal\\Pipeline\\CompiledStage",
+        "function": "__construct",
+        "self": 8,
+        "inclusive": 8
+    },
+    "Illuminate\\Container\\Container::resolve": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 952,
+        "class": "Illuminate\\Container\\Container",
+        "function": "resolve",
+        "self": 1,
+        "inclusive": 7
+    },
+    "Illuminate\\Foundation\\Application::resolve": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Foundation\/Application.php",
+        "line": 1086,
+        "class": "Illuminate\\Foundation\\Application",
+        "function": "resolve",
+        "self": 0,
+        "inclusive": 7
+    },
+    "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader::int": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/JournalingConfigReader.php",
+        "line": 82,
+        "class": "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader",
+        "function": "int",
+        "self": 0,
+        "inclusive": 7
+    },
+    "{closure:\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/JournalingConfigReader.php(376)}": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/JournalingConfigReader.php",
+        "line": 376,
+        "class": "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader",
+        "function": "{closure:Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader::take():376}",
+        "closure_line": 376,
+        "self": 7,
+        "inclusive": 7
+    },
+    "Composer\\InstalledVersions::getVersion": {
+        "file": "\/var\/www\/html\/vendor\/composer\/InstalledVersions.php",
+        "line": 181,
+        "class": "Composer\\InstalledVersions",
+        "function": "getVersion",
+        "self": 2,
+        "inclusive": 6
+    },
+    "Illuminate\\Container\\Container::isShared": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 289,
+        "class": "Illuminate\\Container\\Container",
+        "function": "isShared",
+        "self": 2,
+        "inclusive": 5
+    },
+    "Chatom\\Configuration\\Internal\\Services\\CompileJournal::schema": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/CompileJournal.php",
+        "line": 85,
+        "class": "Chatom\\Configuration\\Internal\\Services\\CompileJournal",
+        "function": "schema",
+        "self": 4,
+        "inclusive": 4
+    },
+    "Chatom\\Configuration\\Internal\\Sections\\WireSection::compile": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Sections\/WireSection.php",
+        "line": 26,
+        "class": "Chatom\\Configuration\\Internal\\Sections\\WireSection",
+        "function": "compile",
+        "self": 0,
+        "inclusive": 4
+    },
+    "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader::string": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/JournalingConfigReader.php",
+        "line": 44,
+        "class": "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader",
+        "function": "string",
+        "self": 2,
+        "inclusive": 4
+    },
+    "Chatom\\Configuration\\Internal\\Services\\DefinitionsCache::codeVersions": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/DefinitionsCache.php",
+        "line": 194,
+        "class": "Chatom\\Configuration\\Internal\\Services\\DefinitionsCache",
+        "function": "codeVersions",
+        "self": 1,
+        "inclusive": 4
+    },
+    "Chatom\\Configuration\\Internal\\Sections\\PresenceSection::compile": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Sections\/PresenceSection.php",
+        "line": 25,
+        "class": "Chatom\\Configuration\\Internal\\Sections\\PresenceSection",
+        "function": "compile",
+        "self": 1,
+        "inclusive": 4
+    },
+    "{closure:\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php(679)}": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 681,
+        "class": "Illuminate\\Container\\Container",
+        "function": "{closure:Illuminate\\Container\\Container::tagged():679}",
+        "closure_line": 679,
+        "self": 0,
+        "inclusive": 4
+    },
+    "Chatom\\Configuration\\Internal\\Sections\\RouteSection::compile": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Sections\/RouteSection.php",
+        "line": 25,
+        "class": "Chatom\\Configuration\\Internal\\Sections\\RouteSection",
+        "function": "compile",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Composer\\InstalledVersions::getSelfDir": {
+        "file": "\/var\/www\/html\/vendor\/composer\/InstalledVersions.php",
+        "line": 340,
+        "class": "Composer\\InstalledVersions",
+        "function": "getSelfDir",
+        "self": 3,
+        "inclusive": 3
+    },
+    "Illuminate\\Support\\Str::slug": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Support\/Str.php",
+        "line": 1663,
+        "class": "Illuminate\\Support\\Str",
+        "function": "slug",
+        "self": 1,
+        "inclusive": 3
+    },
+    "Illuminate\\Foundation\\Application::bound": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Foundation\/Application.php",
+        "line": 1110,
+        "class": "Illuminate\\Foundation\\Application",
+        "function": "bound",
+        "self": 2,
+        "inclusive": 3
+    },
+    "Chatom\\Webhooks\\Internal\\Sections\\WebhooksSection::compile": {
+        "file": "\/repo\/packages\/webhooks\/src\/Internal\/Sections\/WebhooksSection.php",
+        "line": 40,
+        "class": "Chatom\\Webhooks\\Internal\\Sections\\WebhooksSection",
+        "function": "compile",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Foundation\\Application::environment": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Foundation\/Application.php",
+        "line": 765,
+        "class": "Illuminate\\Foundation\\Application",
+        "function": "environment",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Container\\Container::offsetGet": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 1846,
+        "class": "Illuminate\\Container\\Container",
+        "function": "offsetGet",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Container\\Container::getScopedTyped": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 314,
+        "class": "Illuminate\\Container\\Container",
+        "function": "getScopedTyped",
+        "self": 2,
+        "inclusive": 2
+    },
+    "Chatom\\Configuration\\Internal\\Sections\\MessagesSection::compile": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Sections\/MessagesSection.php",
+        "line": 31,
+        "class": "Chatom\\Configuration\\Internal\\Sections\\MessagesSection",
+        "function": "compile",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection::compile": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Sections\/ContentFiltersSection.php",
+        "line": 25,
+        "class": "Chatom\\Configuration\\Internal\\Sections\\ContentFiltersSection",
+        "function": "compile",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Chatom\\Configuration\\Internal\\Services\\CompileJournal::consume": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/CompileJournal.php",
+        "line": 34,
+        "class": "Chatom\\Configuration\\Internal\\Services\\CompileJournal",
+        "function": "consume",
+        "self": 2,
+        "inclusive": 2
+    },
+    "Chatom\\Plugins\\Plugins::registered": {
+        "file": "\/repo\/packages\/core\/src\/Plugins\/Plugins.php",
+        "line": 58,
+        "class": "Chatom\\Plugins\\Plugins",
+        "function": "registered",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection::compile": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Sections\/ChannelTypesSection.php",
+        "line": 26,
+        "class": "Chatom\\Configuration\\Internal\\Sections\\ChannelTypesSection",
+        "function": "compile",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Chatom\\Schema\\Internal\\Services\\ConnectionIdentity::of": {
+        "file": "\/repo\/packages\/core\/src\/Schema\/Internal\/Services\/ConnectionIdentity.php",
+        "line": 18,
+        "class": "Chatom\\Schema\\Internal\\Services\\ConnectionIdentity",
+        "function": "of",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader::full": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/JournalingConfigReader.php",
+        "line": 457,
+        "class": "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader",
+        "function": "full",
+        "self": 2,
+        "inclusive": 2
+    },
+    "Chatom\\Configuration\\Internal\\Sections\\SpacesSection::key": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Sections\/SpacesSection.php",
+        "line": 17,
+        "class": "Chatom\\Configuration\\Internal\\Sections\\SpacesSection",
+        "function": "key",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Internal\\Sections\\ActorsSection::compile": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Sections\/ActorsSection.php",
+        "line": 36,
+        "class": "Chatom\\Configuration\\Internal\\Sections\\ActorsSection",
+        "function": "compile",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Foundation\\Application::loadDeferredProviderIfNeeded": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Foundation\/Application.php",
+        "line": 1097,
+        "class": "Illuminate\\Foundation\\Application",
+        "function": "loadDeferredProviderIfNeeded",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Data\\DriverSettings::__construct": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Data\/DriverSettings.php",
+        "line": 13,
+        "class": "Chatom\\Configuration\\Data\\DriverSettings",
+        "function": "__construct",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Internal\\Services\\SectionCompiler::subtree": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/SectionCompiler.php",
+        "line": 80,
+        "class": "Chatom\\Configuration\\Internal\\Services\\SectionCompiler",
+        "function": "subtree",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Documents\\NodeDefinition::__construct": {
+        "file": "\/repo\/packages\/core\/src\/Documents\/NodeDefinition.php",
+        "line": 40,
+        "class": "Chatom\\Documents\\NodeDefinition",
+        "function": "__construct",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Container\\Container::getAlias": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 1681,
+        "class": "Illuminate\\Container\\Container",
+        "function": "getAlias",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader::each": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/JournalingConfigReader.php",
+        "line": 314,
+        "class": "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader",
+        "function": "each",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Internal\\Settings\\ActorSettings::__construct": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Settings\/ActorSettings.php",
+        "line": 16,
+        "class": "Chatom\\Configuration\\Internal\\Settings\\ActorSettings",
+        "function": "__construct",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Schema\\Internal\\Services\\ConnectionIdentity::searchPath": {
+        "file": "\/repo\/packages\/core\/src\/Schema\/Internal\/Services\/ConnectionIdentity.php",
+        "line": 64,
+        "class": "Chatom\\Schema\\Internal\\Services\\ConnectionIdentity",
+        "function": "searchPath",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader::nullableString": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/JournalingConfigReader.php",
+        "line": 67,
+        "class": "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader",
+        "function": "nullableString",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Internal\\Sections\\MigrationsSection::compile": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Sections\/MigrationsSection.php",
+        "line": 25,
+        "class": "Chatom\\Configuration\\Internal\\Sections\\MigrationsSection",
+        "function": "compile",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Container\\Container::getCallbacksForType": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 1629,
+        "class": "Illuminate\\Container\\Container",
+        "function": "getCallbacksForType",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Container\\Container::fireResolvingCallbacks": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 1568,
+        "class": "Illuminate\\Container\\Container",
+        "function": "fireResolvingCallbacks",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Channels\\Data\\ChannelTypeDefinition::__construct": {
+        "file": "\/repo\/packages\/core\/src\/Channels\/Data\/ChannelTypeDefinition.php",
+        "line": 28,
+        "class": "Chatom\\Channels\\Data\\ChannelTypeDefinition",
+        "function": "__construct",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Schema\\Internal\\Data\\CompiledSchema::__construct": {
+        "file": "\/repo\/packages\/core\/src\/Schema\/Internal\/Data\/CompiledSchema.php",
+        "line": 22,
+        "class": "Chatom\\Schema\\Internal\\Data\\CompiledSchema",
+        "function": "__construct",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Composer\\Autoload\\ClassLoader::loadClass": {
+        "file": "\/var\/www\/html\/vendor\/composer\/ClassLoader.php",
+        "line": 432,
+        "class": "Composer\\Autoload\\ClassLoader",
+        "function": "loadClass",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Capabilities\\Internal\\CapabilityRegistry::__construct": {
+        "file": "\/repo\/packages\/core\/src\/Capabilities\/Internal\/CapabilityRegistry.php",
+        "line": 20,
+        "class": "Chatom\\Capabilities\\Internal\\CapabilityRegistry",
+        "function": "__construct",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Internal\\Services\\CompileJournal::isContainer": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/CompileJournal.php",
+        "line": 44,
+        "class": "Chatom\\Configuration\\Internal\\Services\\CompileJournal",
+        "function": "isContainer",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader::bool": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/JournalingConfigReader.php",
+        "line": 116,
+        "class": "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader",
+        "function": "bool",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Container\\Container::makeWith": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 852,
+        "class": "Illuminate\\Container\\Container",
+        "function": "makeWith",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Spaces\\Space::__construct": {
+        "file": "\/repo\/packages\/core\/src\/Spaces\/Space.php",
+        "line": 37,
+        "class": "Chatom\\Spaces\\Space",
+        "function": "__construct",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Support\\Str::lower": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Support\/Str.php",
+        "line": 800,
+        "class": "Illuminate\\Support\\Str",
+        "function": "lower",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Support\\Arr::forget": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Arr.php",
+        "line": 437,
+        "class": "Illuminate\\Support\\Arr",
+        "function": "forget",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Channels\\Internal\\ChannelTypePresets::team": {
+        "file": "\/repo\/packages\/core\/src\/Channels\/Internal\/ChannelTypePresets.php",
+        "line": 66,
+        "class": "Chatom\\Channels\\Internal\\ChannelTypePresets",
+        "function": "team",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Channels\\Internal\\ChannelTypePresets::definitions": {
+        "file": "\/repo\/packages\/core\/src\/Channels\/Internal\/ChannelTypePresets.php",
+        "line": 40,
+        "class": "Chatom\\Channels\\Internal\\ChannelTypePresets",
+        "function": "definitions",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Channels\\ChannelTypeRegistry::withPresets": {
+        "file": "\/repo\/packages\/core\/src\/Channels\/ChannelTypeRegistry.php",
+        "line": 37,
+        "class": "Chatom\\Channels\\ChannelTypeRegistry",
+        "function": "withPresets",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader::context": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/JournalingConfigReader.php",
+        "line": 34,
+        "class": "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader",
+        "function": "context",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Config\\Repository::get": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Config\/Repository.php",
+        "line": 57,
+        "class": "Illuminate\\Config\\Repository",
+        "function": "get",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader::unsafeBool": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/JournalingConfigReader.php",
+        "line": 121,
+        "class": "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader",
+        "function": "unsafeBool",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Support\\Arr::get": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Arr.php",
+        "line": 505,
+        "class": "Illuminate\\Support\\Arr",
+        "function": "get",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Attachments\\Internal\\Sections\\AttachmentsSection::compile": {
+        "file": "\/repo\/packages\/attachments\/src\/Internal\/Sections\/AttachmentsSection.php",
+        "line": 27,
+        "class": "Chatom\\Attachments\\Internal\\Sections\\AttachmentsSection",
+        "function": "compile",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader::intMap": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/JournalingConfigReader.php",
+        "line": 256,
+        "class": "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader",
+        "function": "intMap",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Internal\\Services\\CompileJournal::describe": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/CompileJournal.php",
+        "line": 50,
+        "class": "Chatom\\Configuration\\Internal\\Services\\CompileJournal",
+        "function": "describe",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Support\\Arr::pull": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Arr.php",
+        "line": 945,
+        "class": "Illuminate\\Support\\Arr",
+        "function": "pull",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader::stringList": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/JournalingConfigReader.php",
+        "line": 150,
+        "class": "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader",
+        "function": "stringList",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Support\\ConfigurationUrlParser::parseConfiguration": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Support\/ConfigurationUrlParser.php",
+        "line": 41,
+        "class": "Illuminate\\Support\\ConfigurationUrlParser",
+        "function": "parseConfiguration",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader::className": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/JournalingConfigReader.php",
+        "line": 282,
+        "class": "Chatom\\Configuration\\Internal\\Services\\JournalingConfigReader",
+        "function": "className",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Internal\\Sections\\SpacesSection::compile": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Sections\/SpacesSection.php",
+        "line": 27,
+        "class": "Chatom\\Configuration\\Internal\\Sections\\SpacesSection",
+        "function": "compile",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Container\\Container::bound": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 240,
+        "class": "Illuminate\\Container\\Container",
+        "function": "bound",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Composer\\InstalledVersions::getInstalledPackages": {
+        "file": "\/var\/www\/html\/vendor\/composer\/InstalledVersions.php",
+        "line": 66,
+        "class": "Composer\\InstalledVersions",
+        "function": "getInstalledPackages",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection::key": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Sections\/ExtraDataSection.php",
+        "line": 15,
+        "class": "Chatom\\Configuration\\Internal\\Sections\\ExtraDataSection",
+        "function": "key",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Internal\\Sections\\DriversSection::compile": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Sections\/DriversSection.php",
+        "line": 25,
+        "class": "Chatom\\Configuration\\Internal\\Sections\\DriversSection",
+        "function": "compile",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Internal\\Settings\\ContentFilterSettings::__construct": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Settings\/ContentFilterSettings.php",
+        "line": 12,
+        "class": "Chatom\\Configuration\\Internal\\Settings\\ContentFilterSettings",
+        "function": "__construct",
+        "self": 1,
+        "inclusive": 1
+    },
+    "voku\\helper\\ASCII::to_ascii": {
+        "file": "\/var\/www\/html\/vendor\/voku\/portable-ascii\/src\/voku\/helper\/ASCII.php",
+        "line": 813,
+        "class": "voku\\helper\\ASCII",
+        "function": "to_ascii",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Support\\Str::ascii": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Support\/Str.php",
+        "line": 144,
+        "class": "Illuminate\\Support\\Str",
+        "function": "ascii",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Configuration\\Internal\\Sections\\UnsafeSection::compile": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Sections\/UnsafeSection.php",
+        "line": 30,
+        "class": "Chatom\\Configuration\\Internal\\Sections\\UnsafeSection",
+        "function": "compile",
+        "self": 0,
+        "inclusive": 1
+    }
+}

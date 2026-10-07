@@ -206,13 +206,12 @@ final readonly class ForumSearchReadRepository
             return;
         }
 
-        // An explicit ESCAPE clause is mandatory (sqlite/pgsql have no default LIKE
-        // escape char) and LOWER(...) makes the match portably case-insensitive — the
-        // exact discipline of core's DatabaseSearchDriver.
+        // A non-backslash escape also works with MySQL's SQL string-literal modes.
+        // LOWER(...) keeps the substring fallback case-insensitive across drivers.
         $pattern = '%'.$this->escapeLike($trimmed).'%';
 
         $builder->whereRaw(
-            'LOWER('.(new ForumSearchDocument)->getTable().'.body_text) LIKE LOWER(?) ESCAPE \'\\\'',
+            'LOWER('.(new ForumSearchDocument)->getTable().".body_text) LIKE LOWER(?) ESCAPE '!'",
             [$pattern],
         );
     }
@@ -327,7 +326,7 @@ final readonly class ForumSearchReadRepository
      */
     private function escapeLike(string $value): string
     {
-        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);
+        return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value);
     }
 
     /**
