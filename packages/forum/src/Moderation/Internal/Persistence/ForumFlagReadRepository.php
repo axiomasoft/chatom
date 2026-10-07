@@ -24,7 +24,7 @@ final readonly class ForumFlagReadRepository
 {
     public function __construct(
         private SpaceDefinitions $spaces,
-        private readonly ForumSettings $forumSettings,
+        private ForumSettings $forumSettings,
     ) {}
 
     /**

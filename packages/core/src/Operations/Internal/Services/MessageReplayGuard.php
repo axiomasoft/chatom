@@ -38,7 +38,7 @@ final readonly class MessageReplayGuard
     ): Message {
         $member = $this->authorization->memberOf(
             channelId: $channelId,
-            userId: app(ActorDirectory::class)->refOf($actor),
+            userId: resolve(ActorDirectory::class)->refOf($actor),
             space: $space->getId(),
         );
 

@@ -13,6 +13,7 @@ use Chatom\Bench\Results\ResultBuilder;
 use Chatom\Bench\Results\Values;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Sleep;
 use RuntimeException;
 use Throwable;
 
@@ -97,7 +98,7 @@ final class SnapshotCommand extends Command
 
             while (! is_file($prefix.'.stop')) {
                 $sampler->sample();
-                usleep(LockSampler::INTERVAL_MS * 1000);
+                Sleep::usleep(LockSampler::INTERVAL_MS * 1000);
             }
 
             file_put_contents($prefix.'.locks.json', json_encode($sampler->samples(), JSON_THROW_ON_ERROR));
@@ -121,7 +122,7 @@ final class SnapshotCommand extends Command
         touch($prefix.'.stop');
 
         for ($i = 0; $i < 100 && ! is_file($prefix.'.locks.json'); $i++) {
-            usleep(100_000);
+            Sleep::usleep(100_000);
         }
 
         /** @var array{snapshot: array<string, mixed>, since: string} $begin */

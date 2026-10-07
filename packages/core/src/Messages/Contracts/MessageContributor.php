@@ -9,7 +9,8 @@ use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Space;
 use Illuminate\Http\Request;
 
-/** Contributes send rules, payload objects, eager loads and wire fields of a plugin to messages. */
+/** Contributes send rules, payload objects, eager loads and wire fields of a plugin to messages.
+ */
 #[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 interface MessageContributor
 {

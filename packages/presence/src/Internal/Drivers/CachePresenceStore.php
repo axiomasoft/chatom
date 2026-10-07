@@ -29,9 +29,9 @@ use Illuminate\Contracts\Cache\Repository;
  */
 final readonly class CachePresenceStore implements PresenceStore
 {
-    private const INDEX_KEY = 'chatom:presence:index';
+    private const string INDEX_KEY = 'chatom:presence:index';
 
-    private const ENTRY_PREFIX = 'chatom:presence:';
+    private const string ENTRY_PREFIX = 'chatom:presence:';
 
     public function __construct(
         private Repository $cache,

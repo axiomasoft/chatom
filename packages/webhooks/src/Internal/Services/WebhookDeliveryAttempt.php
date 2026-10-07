@@ -9,6 +9,7 @@ use Chatom\Telemetry\Enums\SignalName;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
 /**
@@ -28,11 +29,11 @@ final class WebhookDeliveryAttempt
         $expires = now()->addSeconds($this->policy->leaseSeconds);
         $updated = $delivery->newQuery()
             ->whereKey($delivery->getKey())
-            ->where(function ($query): void {
-                $query->where(function ($due): void {
-                    $due->tap(static fn ($query) => $query->getQuery()->whereIn('status', ['pending', 'retryable', 'failed']))
+            ->where(function (Builder $query): void {
+                $query->where(function (Builder $due): void {
+                    $due->tap(static fn (Builder $query) => $query->getQuery()->whereIn('status', ['pending', 'retryable', 'failed']))
                         ->where('next_retry_at', '<=', now());
-                })->orWhere(function ($expired): void {
+                })->orWhere(function (Builder $expired): void {
                     $expired->where('status', 'leased')
                         ->where('lease_expires_at', '<=', now());
                 });

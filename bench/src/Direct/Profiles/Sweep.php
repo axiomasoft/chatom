@@ -59,7 +59,7 @@ final class Sweep extends Profile
         $this->cleanup = null;
         $this->db()->table($this->table('attachments'))->where('name', 'like', 'staging-%')->update(['state' => 'staging']);
         // Give every staging row a real blob, so the sweep deletes something through the storage driver.
-        $driver = app(ChatManager::class)->storageDriver();
+        $driver = resolve(ChatManager::class)->storageDriver();
         $path = tempnam(sys_get_temp_dir(), 'bench-blob');
         file_put_contents($path, 'bench');
         $file = new UploadedFile($path, 'staging.bin', 'application/octet-stream', null, true);
@@ -99,7 +99,7 @@ final class Sweep extends Profile
         $saved = (string) file_get_contents($this->exitPath ?? throw new LogicException('Bench profile must be prepared and booted before use.'));
         $exit = $saved === '' ? null : (int) $saved;
         unlink($this->exitPath ?? throw new LogicException('Bench profile must be prepared and booted before use.'));
-        $disk = Storage::disk(app(AttachmentSettings::class)->disk);
+        $disk = Storage::disk(resolve(AttachmentSettings::class)->disk);
         $remaining = array_values(array_filter($this->keys, $disk->exists(...)));
         $this->pending = $this->db()->table($this->table('attachments'))->where('name', 'like', 'staging-%')->where('state', 'staging')->count();
         $this->cleanup = ['command_exit' => $exit, 'pending' => $this->pending, 'cleanup_status' => $exit === 0 && $this->pending === 0 && $remaining === [] ? 'healthy' : 'failed', 'staging_keys' => $this->keys, 'remaining_keys' => $remaining];

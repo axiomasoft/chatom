@@ -16,7 +16,7 @@ final class ContractFiles
         if ($owner === 'core') {
             return dirname(__DIR__, 4).'/resources/contracts';
         }
-        $package = app(PluginContributions::class)->graph()->packages[$owner]
+        $package = resolve(PluginContributions::class)->graph()->packages[$owner]
             ?? throw new RuntimeException('Unknown contract owner: '.$owner);
         $root = InstalledVersions::getInstallPath($package);
 

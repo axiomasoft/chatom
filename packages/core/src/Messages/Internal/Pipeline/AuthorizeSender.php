@@ -29,7 +29,7 @@ final readonly class AuthorizeSender implements Stage
         assert($data instanceof SendMessageInput);
         $member = $this->authorization->memberOf(
             channelId: $data->channelId,
-            userId: app(ActorDirectory::class)->refOf($data->sender),
+            userId: resolve(ActorDirectory::class)->refOf($data->sender),
             space: $data->space,
         );
 

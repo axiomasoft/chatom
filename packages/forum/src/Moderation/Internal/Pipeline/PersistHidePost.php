@@ -22,7 +22,7 @@ use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -66,7 +66,7 @@ final readonly class PersistHidePost implements Stage
             space: $context->space()->value,
         );
 
-        if ($locked->message === null) {
+        if (! $locked->message instanceof Message) {
             throw MessageTransitionException::fromOutcome(
                 outcome: ErrorCode::InvalidIntent->value,
                 message: "Hide for message [{$messageId}] has no live target.",
@@ -102,7 +102,7 @@ final readonly class PersistHidePost implements Stage
             }
         }
 
-        if ($result->message === null) {
+        if (! $result->message instanceof Message) {
             throw MessageTransitionException::fromOutcome(
                 outcome: ErrorCode::InvalidIntent->value,
                 message: "Hide for message [{$messageId}] finished without a row.",
@@ -123,7 +123,7 @@ final readonly class PersistHidePost implements Stage
             $this->flags->resolveAllForMessage(
                 messageId: $messageId,
                 resolverMemberId: $actorId,
-                resolvedAt: Carbon::now(),
+                resolvedAt: Date::now(),
             );
         }
 

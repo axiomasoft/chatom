@@ -119,7 +119,7 @@ final class MakeSpaceCommand extends Command
     {
         // Contributed child models precede the pin and mention models in the scaffold.
         return array_slice(self::ENTITIES, 0, 4, true)
-            + app(PluginContributions::class)->spaceEntities()
+            + resolve(PluginContributions::class)->spaceEntities()
             + array_slice(self::ENTITIES, 4, null, true);
     }
 

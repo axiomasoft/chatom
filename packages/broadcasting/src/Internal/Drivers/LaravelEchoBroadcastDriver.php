@@ -26,9 +26,9 @@ use Illuminate\Support\Facades\Broadcast;
  */
 final class LaravelEchoBroadcastDriver implements BroadcastDriver
 {
-    private const CHANNEL_PREFIX = 'chatom.channel.';
+    private const string CHANNEL_PREFIX = 'chatom.channel.';
 
-    private const USER_PREFIX = 'chatom.user.';
+    private const string USER_PREFIX = 'chatom.user.';
 
     public function toChannel(string $channelId, string $event, array $payload): void
     {

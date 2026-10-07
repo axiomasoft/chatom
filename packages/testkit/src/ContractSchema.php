@@ -8,6 +8,7 @@ use Chatom\Http\Internal\Contract\ContractFiles;
 use Composer\InstalledVersions;
 use FilesystemIterator;
 use Opis\JsonSchema\Errors\ErrorFormatter;
+use Opis\JsonSchema\Schema;
 use Opis\JsonSchema\Uri;
 use Opis\JsonSchema\Validator;
 use RecursiveDirectoryIterator;
@@ -32,7 +33,7 @@ final class ContractSchema
     {
         $validator = self::validator();
 
-        if ($document !== null) {
+        if ($document instanceof stdClass) {
             $document = clone $document;
             $id = 'urn:chatom:testkit:openapi:'.hash('sha256', json_encode($document, JSON_THROW_ON_ERROR));
             $document->{'$id'} = $id;
@@ -142,7 +143,7 @@ final class ContractSchema
             $uri = Uri::merge($reference, $base, true) ?? throw new RuntimeException('Invalid schema reference.');
             $resolved = $validator->loader()->loadSchemaById($uri);
 
-            if ($resolved === null) {
+            if (! $resolved instanceof Schema) {
                 throw new RuntimeException('Unresolved producer schema: '.$reference);
             }
             self::walk($validator, $resolved->info()->data(), $data, $path, (string) $uri);

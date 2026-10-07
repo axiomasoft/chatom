@@ -106,7 +106,7 @@ final readonly class TypingService
 
         $this->manager->broadcastDriver($space->driverOverride('broadcast'))->toPresence(
             channelId: $channelId,
-            event: app(EventFamilyRegistry::class)->requireWire($event)->type(),
+            event: resolve(EventFamilyRegistry::class)->requireWire($event)->type(),
             payload: EventEnvelope::wrap(
                 wireKey: $event,
                 id: $event.':'.Str::uuid7(),
@@ -120,7 +120,7 @@ final readonly class TypingService
 
     private function key(Channel $channel, Actor $actor): string
     {
-        return $this->prefix($channel).app(ActorDirectory::class)->refOf($actor);
+        return $this->prefix($channel).resolve(ActorDirectory::class)->refOf($actor);
     }
 
     private function prefix(Channel $channel): string

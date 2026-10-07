@@ -6,6 +6,7 @@ namespace Chatom\Forum\Moderation\Internal\Services;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Internal\Settings\ForumModerationSettings;
+use Chatom\Forum\Moderation\Internal\Models\ForumMemberTrust;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumMemberTrustReadRepository;
 
 /**
@@ -26,7 +27,7 @@ final readonly class ForumTrust
 {
     public function __construct(
         private ForumMemberTrustReadRepository $trust,
-        private readonly ForumModerationSettings $moderationSettings,
+        private ForumModerationSettings $moderationSettings,
     ) {}
 
     /**
@@ -38,7 +39,7 @@ final readonly class ForumTrust
     {
         $band = $this->trust->findByMember($memberId);
 
-        if ($band !== null) {
+        if ($band instanceof ForumMemberTrust) {
             return $band->level;
         }
 

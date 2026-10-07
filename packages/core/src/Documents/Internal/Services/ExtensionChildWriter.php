@@ -87,7 +87,7 @@ final readonly class ExtensionChildWriter
         $survivors = $this->persist(document: $document, messageId: $messageId, space: $space);
 
         foreach ($this->statefulModels() as $modelClass) {
-            $query = Values::model(method_exists($modelClass, 'forSpace') ? $modelClass::forSpace(app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space)) : new $modelClass)->newQuery();
+            $query = Values::model(method_exists($modelClass, 'forSpace') ? $modelClass::forSpace(resolve(CompiledSchema::class)->space(resolve(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space)) : new $modelClass)->newQuery();
             $query->getQuery()->where('message_id', $messageId);
 
             if ($survivors !== []) {
@@ -272,6 +272,6 @@ final readonly class ExtensionChildWriter
         /** @var class-string<Model> $class */
         $class = $definition->stateModel;
 
-        return Values::model(method_exists($class, 'forSpace') ? $class::forSpace(app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space)) : new $class);
+        return Values::model(method_exists($class, 'forSpace') ? $class::forSpace(resolve(CompiledSchema::class)->space(resolve(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space)) : new $class);
     }
 }

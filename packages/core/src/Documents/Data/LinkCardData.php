@@ -40,7 +40,7 @@ final readonly class LinkCardData implements MessageNodePayload
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{url: string, title: string|null, description: string|null, imageUrl: string|null}
      */
     public function toArray(): array
     {
@@ -56,7 +56,7 @@ final readonly class LinkCardData implements MessageNodePayload
      * The card requires an http(s) URL; title/description/image are optional. The
      * imageUrl, when present, is itself protocol-allowlisted — never rendered raw.
      *
-     * @return array<string, mixed>
+     * @return array<string, list<string>>
      */
     public function rules(): array
     {

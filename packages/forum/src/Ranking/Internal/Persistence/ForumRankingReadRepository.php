@@ -29,7 +29,7 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class ForumRankingReadRepository
 {
-    public function __construct(private readonly ForumSettings $forumSettings) {}
+    public function __construct(private ForumSettings $forumSettings) {}
 
     /**
      * A locked chunk of topics the reranker must recompute: those flagged needs_rerank
@@ -172,13 +172,13 @@ final readonly class ForumRankingReadRepository
      */
     private function spaceTable(string $entity): string
     {
-        return app(SpaceDefinitions::class)
+        return resolve(SpaceDefinitions::class)
             ->get(SpaceId::from($this->forumSettings->space))
             ->table($entity);
     }
 
     private function spaceConnection(): Connection
     {
-        return app(SpaceTransactions::class)->connection(SpaceId::from((app(SpaceDefinitions::class)->get(SpaceId::from($this->forumSettings->space)))->getId()));
+        return resolve(SpaceTransactions::class)->connection(SpaceId::from((resolve(SpaceDefinitions::class)->get(SpaceId::from($this->forumSettings->space)))->getId()));
     }
 }

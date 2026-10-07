@@ -11,6 +11,7 @@ use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingStoreRepository;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Date;
 
 /**
  * Recompute service (plan §ranking): turns a batch of topics into their two stored
@@ -49,7 +50,7 @@ final readonly class RecomputeTopicScoresService
             return 0;
         }
 
-        $scoredAt ??= Carbon::now();
+        $scoredAt ??= Date::now();
 
         $channelIds = $topics
             ->map(static fn (ForumTopic $topic): string => StoredValue::string($topic->getKey()))

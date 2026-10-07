@@ -100,8 +100,6 @@ final readonly class SearchService
      */
     private function spaceOf(Channel $channel): string
     {
-        $space = $channel->chatomSpaceId();
-
-        return $space;
+        return $channel->chatomSpaceId();
     }
 }

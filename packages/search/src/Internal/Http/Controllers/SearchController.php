@@ -13,6 +13,7 @@ use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\FindMessages;
 use Chatom\Messages\Data\MessageId;
+use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Chatom\Messages\Models\Message;
 use Chatom\Search\Internal\Services\SearchService;
@@ -65,7 +66,7 @@ final class SearchController extends HttpController
             $views[$view->id->value] = $view;
         }
 
-        return MessageResource::collection($results->filter(fn ($message): bool => isset($views[$this->messageId($message)->value]))->map(fn ($message) => $views[$this->messageId($message)->value]));
+        return MessageResource::collection($results->filter(fn (Message $message): bool => isset($views[$this->messageId($message)->value]))->map(fn (Message $message): MessageView => $views[$this->messageId($message)->value]));
     }
 
     private function messageId(Message $message): MessageId

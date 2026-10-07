@@ -65,7 +65,7 @@ final class ForumCategory extends Model
     protected static function booted(): void
     {
         self::saving(function (self $category): void {
-            app(ForumTaxonomyGraph::class)->assertParent(
+            resolve(ForumTaxonomyGraph::class)->assertParent(
                 table: $category->getTable(),
                 id: $category->getKey() !== null ? StoredValue::string($category->getKey()) : null,
                 parentId: $category->parent_id !== null ? (string) $category->parent_id : null,

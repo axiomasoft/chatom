@@ -8,6 +8,7 @@ use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\CursorPaginator;
 
 /**
@@ -60,9 +61,9 @@ final readonly class ForumPostReadRepository
 
         return $model->newQuery()
             ->where('channel_id', $channelId)
-            ->when(
-                ! $includeHidden,
-                fn ($query) => $query->whereNotIn('status', $this->hiddenStatuses()),
+            ->unless(
+                $includeHidden,
+                fn (Builder $query) => $query->whereNotIn('status', $this->hiddenStatuses()),
             )
             ->latest('created_at')
             ->orderByDesc($model->getKeyName())

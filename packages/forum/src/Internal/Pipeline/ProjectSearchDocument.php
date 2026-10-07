@@ -7,6 +7,7 @@ namespace Chatom\Forum\Internal\Pipeline;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Search\Internal\Persistence\ForumSearchStoreRepository;
+use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\FindMessage;
@@ -50,7 +51,7 @@ final readonly class ProjectSearchDocument implements Stage
         $channelId = $message->channel->value;
         $topic = $this->topics->findByChannelId($channelId);
 
-        if ($topic === null) {
+        if (! $topic instanceof ForumTopic) {
             return;
         }
 

@@ -125,7 +125,7 @@ trait HasChatomKey
             return parent::getConnectionName();
         }
 
-        $registry = app(SpaceRegistry::class);
+        $registry = resolve(SpaceRegistry::class);
 
         if (! $registry->has($spaceId)) {
             return parent::getConnectionName();
@@ -155,8 +155,8 @@ trait HasChatomKey
     {
         $id = $this->chatomConnectionSpaceId();
 
-        if (app()->bound(SpaceRegistry::class) && app(SpaceRegistry::class)->has($id)) {
-            return app(SpaceRegistry::class)->get($id)->aliasOfId() ?? $id;
+        if (app()->bound(SpaceRegistry::class) && resolve(SpaceRegistry::class)->has($id)) {
+            return resolve(SpaceRegistry::class)->get($id)->aliasOfId() ?? $id;
         }
 
         return $id;
@@ -190,7 +190,7 @@ trait HasChatomKey
     protected function chatomRelatedModel(string $entity): string
     {
         if ($this->usesSpaceConnection() && app()->bound(SpaceRegistry::class)) {
-            $registry = app(SpaceRegistry::class);
+            $registry = resolve(SpaceRegistry::class);
             $spaceId = $this->chatomConnectionSpaceId();
 
             if ($registry->has($spaceId)) {

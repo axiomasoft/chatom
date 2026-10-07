@@ -40,11 +40,11 @@ final class ForumMessageVote extends Model
 
     protected string $forumTable = 'message_votes';
 
-    public const UP = 1;
+    public const int UP = 1;
 
-    public const DOWN = -1;
+    public const int DOWN = -1;
 
-    public const CLEAR = 0;
+    public const int CLEAR = 0;
 
     public $incrementing = false;
 

@@ -14,7 +14,7 @@ use Chatom\Spaces\Space;
 use Generator as Rows;
 use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Database\Connection;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use LogicException;
 
 /**
@@ -52,8 +52,8 @@ final class Generator
     public function run(): SeedManifest
     {
         $started = hrtime(true);
-        $previous = Carbon::getTestNow();
-        Carbon::setTestNow(Names::SEED_NOW);
+        $previous = Date::getTestNow();
+        Date::setTestNow(Names::SEED_NOW);
 
         try {
             $this->counts = [];
@@ -77,7 +77,7 @@ final class Generator
 
             $this->analyze([[$a, $dbA], [$b, $dbB]]);
         } finally {
-            Carbon::setTestNow($previous);
+            Date::setTestNow($previous);
         }
 
         $digests = [];

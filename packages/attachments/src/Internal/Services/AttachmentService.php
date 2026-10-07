@@ -27,6 +27,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Storage\Contracts\AddressableStorageDriver;
 use finfo;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Throwable;
@@ -49,8 +50,8 @@ final readonly class AttachmentService
         private AttachmentProbe $probe,
         private Authorizer $authorization,
         private ActorDirectory $actors,
-        private readonly AttachmentSettings $settings,
-        private readonly DriverSettings $drivers,
+        private AttachmentSettings $settings,
+        private DriverSettings $drivers,
     ) {}
 
     /**
@@ -67,7 +68,7 @@ final readonly class AttachmentService
 
         $spaceId = SpaceId::from($space ?? 'default');
         $resolved = $this->spaces->get($spaceId);
-        app(SpaceTransactions::class)->assertSame(space: $spaceId, model: $channel);
+        resolve(SpaceTransactions::class)->assertSame(space: $spaceId, model: $channel);
 
         if (! $resolved->featureEnabled('attachments')) {
             throw AttachmentsDisabledException::forSpace($resolved->getId());
@@ -93,7 +94,7 @@ final readonly class AttachmentService
 
         // The staging row must commit before bytes are written. An enclosing
         // transaction could roll that row back after the driver persisted bytes.
-        if (app(SpaceTransactions::class)->connection($spaceId)->transactionLevel() > 0) {
+        if (resolve(SpaceTransactions::class)->connection($spaceId)->transactionLevel() > 0) {
             throw new MessageRejectedException(reason: 'attachment_upload_in_transaction');
         }
 
@@ -102,7 +103,7 @@ final readonly class AttachmentService
         /** @var class-string<Attachment> $class */
         $class = $resolved->model('attachment');
         $row = new $class;
-        app(SpaceTransactions::class)->assertSame(space: $spaceId, model: $row);
+        resolve(SpaceTransactions::class)->assertSame(space: $spaceId, model: $row);
 
         $row->fill([
             'message_id' => null,
@@ -125,8 +126,8 @@ final readonly class AttachmentService
         $row->save();
 
         try {
-            return app(SpaceTransactions::class)->run($spaceId, function () use ($row, $driver, $file, $key, $type): Attachment {
-                $locked = $row->newQuery()->whereKey($row->getKey())->tap(static fn ($query) => $query->getQuery()->lockForUpdate())->firstOrFail();
+            return resolve(SpaceTransactions::class)->run($spaceId, function () use ($row, $driver, $file, $key, $type): Attachment {
+                $locked = $row->newQuery()->whereKey($row->getKey())->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->firstOrFail();
 
                 if ($locked->state !== MediaState::Staging) {
                     throw new MessageRejectedException(reason: 'attachment_upload_expired');
@@ -150,8 +151,8 @@ final readonly class AttachmentService
             });
         } catch (Throwable $exception) {
             try {
-                app(SpaceTransactions::class)->run($spaceId, function () use ($row, $driver): void {
-                    $locked = $row->newQuery()->whereKey($row->getKey())->tap(static fn ($query) => $query->getQuery()->lockForUpdate())->first();
+                resolve(SpaceTransactions::class)->run($spaceId, function () use ($row, $driver): void {
+                    $locked = $row->newQuery()->whereKey($row->getKey())->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->first();
 
                     if (! $locked instanceof Attachment || $locked->state !== MediaState::Staging) {
                         return;
@@ -185,7 +186,7 @@ final readonly class AttachmentService
             return 'application/octet-stream';
         }
 
-        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($path);
+        $mime = new finfo(FILEINFO_MIME_TYPE)->file($path);
 
         return is_string($mime) && $mime !== '' ? $mime : 'application/octet-stream';
     }
@@ -270,6 +271,6 @@ final readonly class AttachmentService
         $name = str_replace(['\\', "\0"], '/', $file->getClientOriginalName());
         $base = basename($name);
 
-        return $base === '' || $base === '.' || $base === '..' ? 'upload' : $base;
+        return in_array($base, ['', '.', '..'], true) ? 'upload' : $base;
     }
 }

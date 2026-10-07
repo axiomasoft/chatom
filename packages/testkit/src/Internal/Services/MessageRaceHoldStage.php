@@ -8,6 +8,7 @@ use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Testkit\Internal\Support\StoredValue;
+use Illuminate\Support\Sleep;
 use PDO;
 use RuntimeException;
 
@@ -23,7 +24,7 @@ final class MessageRaceHoldStage implements Stage
         $data = $context->command();
         assert($data instanceof MessagePipeData);
         /** @var array<string, mixed> $payload */
-        $payload = app('message-race-payload');
+        $payload = resolve('message-race-payload');
 
         if (($payload['role'] ?? null) === 'A') {
             self::signalAndWait($payload);
@@ -56,7 +57,7 @@ final class MessageRaceHoldStage implements Stage
                 return;
             }
 
-            usleep(20_000);
+            Sleep::usleep(20_000);
         }
 
         throw new RuntimeException('message race gate was not signaled');

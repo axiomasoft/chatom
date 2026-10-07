@@ -155,7 +155,7 @@ final readonly class MessageService
         $messageId = Values::string($message->getKey());
 
         $this->transactions->run($space->spaceId(), function () use ($message, $space, $messageId): void {
-            $members = app(PluginContributions::class)->purgeMembers();
+            $members = resolve(PluginContributions::class)->purgeMembers();
 
             // Every member vetoes before any member removes irreversible data (stored blobs).
             foreach ($members as $member) {

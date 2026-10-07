@@ -67,17 +67,17 @@ final readonly class MembershipMutations
         $member = $result->member;
 
         if (in_array($verb, ['add', 'remove'], true)) {
-            PendingProjections::of($context)->add(fn (): MembershipMutation => new MembershipMutation($input->channelId, (string) $userId, $verb === 'add' ? $input->role ?? MemberRole::Member : null, app(ActorDirectory::class)->refOf($input->member)->type, $eventId));
+            PendingProjections::of($context)->add(fn (): MembershipMutation => new MembershipMutation($input->channelId, (string) $userId, $verb === 'add' ? $input->role ?? MemberRole::Member : null, resolve(ActorDirectory::class)->refOf($input->member)->type, $eventId));
         }
         OutboxIntents::of($context)->add(event: $event, eventId: $eventId, payload: [
             'channel_id' => $input->channelId,
-            'member' => get_object_vars(app(ActorDirectory::class)->refOf($input->member)),
+            'member' => get_object_vars(resolve(ActorDirectory::class)->refOf($input->member)),
             ...($verb === 'remove' ? [] : ['role' => ($input->role ?? MemberRole::Member)->value]),
             ...($verb === 'change-role' ? ['previous_role' => ($result->previousRole ?? MemberRole::Member)->value] : []),
         ], topic: $input->channelId, resourceRevision: $member instanceof ChannelMember ? $member->revision : null);
 
         if ($verb === 'remove') {
-            PendingEvents::of($context)->add(fn (): MemberRemoved => new MemberRemoved(space: $context->space(), channel: ChannelId::from($input->channelId), member: app(ActorDirectory::class)->refOf($input->member)));
+            PendingEvents::of($context)->add(fn (): MemberRemoved => new MemberRemoved(space: $context->space(), channel: ChannelId::from($input->channelId), member: resolve(ActorDirectory::class)->refOf($input->member)));
 
             return;
         }

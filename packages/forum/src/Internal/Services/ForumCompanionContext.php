@@ -26,7 +26,7 @@ final class ForumCompanionContext
 
     public function space(): Space
     {
-        return ($this->registry ?? app(SpaceDefinitions::class))->get(SpaceId::from(app(ForumSettings::class)->space));
+        return ($this->registry ?? resolve(SpaceDefinitions::class))->get(SpaceId::from(resolve(ForumSettings::class)->space));
     }
 
     /**
@@ -36,7 +36,7 @@ final class ForumCompanionContext
      */
     public function assertSingleContext(iterable $spaces, ?string $forumSpaceId = null): void
     {
-        $this->assertTable($spaces, $forumSpaceId ?? app(ForumSettings::class)->space, (new ForumTopic)->getTable());
+        $this->assertTable($spaces, $forumSpaceId ?? resolve(ForumSettings::class)->space, (new ForumTopic)->getTable());
     }
 
     /**

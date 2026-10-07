@@ -37,18 +37,18 @@ final class WebhookDispatcher
     {
         $eventId = $this->eventId(event: $event, payload: $payload);
         $spaceId = SpaceId::from($space ?? 'default');
-        $resolved = app(SpaceDefinitions::class)->get($spaceId);
+        $resolved = resolve(SpaceDefinitions::class)->get($spaceId);
         $topic = isset($payload['channel_id']) ? StoredValue::string($payload['channel_id']) : null;
 
-        $result = app(OutboxWriter::class)->stage(
+        $result = resolve(OutboxWriter::class)->stage(
             space: $resolved,
             event: $event->value,
             eventId: $eventId,
             payload: $payload,
             topic: $topic,
         );
-        $ids = app(SpaceTransactions::class)->connection($spaceId)->table($resolved->table('webhook_deliveries'))
-            ->where('event_id', $eventId)->pluck('id')->map(static fn ($id): string => StoredValue::string($id))->values()->all();
+        $ids = resolve(SpaceTransactions::class)->connection($spaceId)->table($resolved->table('webhook_deliveries'))
+            ->where('event_id', $eventId)->pluck('id')->map(static fn (mixed $id): string => StoredValue::string($id))->values()->all();
 
         return new FanoutOutcome(
             eventId: $eventId, status: $result->status, eligibleCount: count($ids),

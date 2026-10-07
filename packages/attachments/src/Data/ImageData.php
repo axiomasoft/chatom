@@ -36,7 +36,7 @@ final readonly class ImageData implements MessageNodePayload
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{attachmentIndex: int, alt: string|null}
      */
     public function toArray(): array
     {
@@ -51,7 +51,7 @@ final readonly class ImageData implements MessageNodePayload
      * text is optional. The index is bound-checked against the actual attachments[]
      * at attach time (Slice 4) — here it is only shape-validated.
      *
-     * @return array<string, mixed>
+     * @return array{attachmentIndex: list<string>, alt: list<string>}
      */
     public function rules(): array
     {

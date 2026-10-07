@@ -29,6 +29,6 @@ final class ForumReaction extends Reaction
      */
     protected function chatomSpaceName(): string
     {
-        return app(ForumSettings::class)->space;
+        return resolve(ForumSettings::class)->space;
     }
 }

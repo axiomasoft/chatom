@@ -11,8 +11,8 @@ use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Console\Command;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Date;
 
 /**
  * The recompute DRIVER for the topic feed ranking (plan §ranking). It is the SINGLE
@@ -47,11 +47,11 @@ final class RerankTopicsCommand extends Command
         ForumCompanionContext $context,
     ): int {
         $chunk = $this->chunkSize();
-        $scoredAt = Carbon::now();
+        $scoredAt = Date::now();
         $total = 0;
 
         while (true) {
-            $rescored = app(SpaceTransactions::class)->run(SpaceId::from(($context->space())->getId()), function () use ($reads, $recompute, $chunk, $scoredAt): int {
+            $rescored = resolve(SpaceTransactions::class)->run(SpaceId::from(($context->space())->getId()), function () use ($reads, $recompute, $chunk, $scoredAt): int {
                 /** @var Collection<int, ForumTopic> $topics */
                 $topics = $reads->lockDirtyChunk(limit: $chunk);
 

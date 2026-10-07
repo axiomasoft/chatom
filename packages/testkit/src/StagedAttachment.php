@@ -18,10 +18,10 @@ final class StagedAttachment
 {
     public static function forSend(AttachmentData $data, Actor $sender, Channel $channel, ?string $space = null): AttachmentData
     {
-        $resolved = app(SpaceRegistry::class)->get($space ?? 'default');
+        $resolved = resolve(SpaceRegistry::class)->get($space ?? 'default');
         /** @var class-string<Attachment> $class */
         $class = $resolved->model('attachment');
-        $identity = app(ActorDirectory::class)->refOf($sender);
+        $identity = resolve(ActorDirectory::class)->refOf($sender);
 
         $row = $class::query()->create([
             'message_id' => null,

@@ -20,6 +20,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\Cursor;
 
 /**
@@ -83,7 +84,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         return $this->query(space: $space)->newQuery()
             ->where('channel_id', $channelId)
             ->where('client_message_id', $clientMessageId)
-            ->when($senderId instanceof ActorRef, function ($query) use ($senderId): void {
+            ->when($senderId instanceof ActorRef, function (Builder $query) use ($senderId): void {
                 if ($senderId instanceof ActorRef) {
                     $query->where('sender_type', $senderId->type)->where('sender_id', $senderId->id);
                 }
@@ -208,7 +209,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
             ->orderByDesc('position')
             ->orderByDesc($model->getKeyName());
 
-        $query->with(app(PluginContributions::class)->messageEagerLoads($resolvedSpace));
+        $query->with(resolve(PluginContributions::class)->messageEagerLoads($resolvedSpace));
 
         return $query->cursorPaginate(
             perPage: $limit,

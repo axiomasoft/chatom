@@ -210,7 +210,7 @@ final class ChatomServiceProvider extends ServiceProvider
         SectionRegistrar::register($this->app, ...self::CONFIG_SECTIONS);
         $this->app->bind(DefinitionsLoader::class);
 
-        $this->app->bind(ActorDirectory::class, static function (Application $app): ActorDirectory {
+        $this->app->bind(static function (Application $app): ActorDirectory {
             $classes = $app->make(ActorSettings::class)->providers;
 
             if ($classes === []) {
@@ -317,7 +317,7 @@ final class ChatomServiceProvider extends ServiceProvider
         ]));
         $this->app->bind(PluginContributions::class, static fn (Application $app): PluginContributions => new PluginContributions($app));
         // One registry per definitions snapshot, like every settings object: resetting the snapshot resets it.
-        $this->app->bind(NodeRegistry::class, static function (Application $app): NodeRegistry {
+        $this->app->bind(static function (Application $app): NodeRegistry {
             /** @var WeakMap<RuntimeDefinitions, NodeRegistry> $registries */
             static $registries = new WeakMap;
             $definitions = $app->make(RuntimeDefinitions::class);
@@ -349,7 +349,6 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->bind(Realtime::class, RealtimeApi::class);
 
         $this->app->singleton(
-            SignalRecorder::class,
             static function (Application $app): SignalRecorder {
                 $class = $app->make(OperationRecorders::class)->signalRecorder;
 
@@ -357,7 +356,6 @@ final class ChatomServiceProvider extends ServiceProvider
             },
         );
         $this->app->singleton(
-            AuditRecorder::class,
             static function (Application $app): AuditRecorder {
                 $class = $app->make(OperationRecorders::class)->auditRecorder;
 
@@ -638,7 +636,7 @@ final class ChatomServiceProvider extends ServiceProvider
             return is_string($name) && str_starts_with($name, 'chatom.');
         }
         // A 405 is raised before route binding; match registered route paths without method.
-        foreach (app('router')->getRoutes()->getRoutes() as $candidate) {
+        foreach (resolve('router')->getRoutes()->getRoutes() as $candidate) {
             $name = $candidate->getName();
 
             if (is_string($name) && str_starts_with($name, 'chatom.') && $candidate->matches($request, false)) {

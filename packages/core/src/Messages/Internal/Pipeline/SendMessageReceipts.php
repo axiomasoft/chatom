@@ -38,7 +38,7 @@ final readonly class SendMessageReceipts implements ReceiptStrategy
             return null;
         }
 
-        $actor = app(ActorDirectory::class)->refOf($data->sender);
+        $actor = resolve(ActorDirectory::class)->refOf($data->sender);
 
         return new ReceiptIntent(
             actor: $actor,

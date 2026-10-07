@@ -34,7 +34,7 @@ final class WebhookSignature
     ): string {
         $header = $this->sign($current, $id, $timestamp, $body);
 
-        if ($previous !== null) {
+        if ($previous instanceof Secret) {
             $header .= ' '.$this->sign($previous, $id, $timestamp, $body);
         }
 

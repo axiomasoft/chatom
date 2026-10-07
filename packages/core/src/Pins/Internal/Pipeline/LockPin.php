@@ -18,6 +18,6 @@ final readonly class LockPin implements Stage
     {
         $input = $context->command();
         assert($input instanceof PinInput);
-        $context->put(new LockedPin($this->pins->lockPinTransition(channelId: $input->channelId, messageId: $input->messageId, pinnedBy: app(ActorDirectory::class)->refOf($input->actor), space: $input->space)));
+        $context->put(new LockedPin($this->pins->lockPinTransition(channelId: $input->channelId, messageId: $input->messageId, pinnedBy: resolve(ActorDirectory::class)->refOf($input->actor), space: $input->space)));
     }
 }

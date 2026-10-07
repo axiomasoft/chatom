@@ -58,7 +58,7 @@ final class PollExtension extends Model
      */
     private ?SchemaSpace $schemaSpace = null;
 
-    public const LOGICAL = 'poll_extensions';
+    public const string LOGICAL = 'poll_extensions';
 
     public static function forSpace(SchemaSpace $space): static
     {
@@ -72,7 +72,7 @@ final class PollExtension extends Model
         return $model;
     }
 
-    public function newInstance($attributes = [], $exists = false)
+    public function newInstance($attributes = [], $exists = false): static
     {
         $model = parent::newInstance($attributes, $exists);
         $model->schemaSpace = $this->schemaSpace;
@@ -84,12 +84,12 @@ final class PollExtension extends Model
 
     public function chatomSpaceId(): string
     {
-        return ($this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve())->id;
+        return ($this->schemaSpace ?? resolve(SchemaSpaceResolver::class)->resolve())->id;
     }
 
     protected function chatomIdStrategyKey(): string
     {
-        return $this->schemaSpace?->idStrategy->value ?? app(IdStrategySettings::class)->default->value;
+        return $this->schemaSpace?->idStrategy->value ?? resolve(IdStrategySettings::class)->default->value;
     }
 
     public function getConnectionName(): string
@@ -98,15 +98,15 @@ final class PollExtension extends Model
             $this->connection instanceof BackedEnum => (string) $this->connection->value,
             $this->connection instanceof UnitEnum => $this->connection->name,
             default => $this->connection,
-        } ?? ($this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve())->connection;
+        } ?? ($this->schemaSpace ?? resolve(SchemaSpaceResolver::class)->resolve())->connection;
     }
 
-    protected function newRelatedInstance($class)
+    protected function newRelatedInstance($class): Model
     {
         $requestedClass = $class;
 
         if ($class === PollVote::class || $class === PollExtension::class) {
-            $model = $class::forSpace($this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve());
+            $model = $class::forSpace($this->schemaSpace ?? resolve(SchemaSpaceResolver::class)->resolve());
             assert($model instanceof $requestedClass);
 
             return $model;
@@ -114,7 +114,7 @@ final class PollExtension extends Model
         $model = parent::newRelatedInstance($class);
 
         if ($model instanceof Message) {
-            $space = $this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve();
+            $space = $this->schemaSpace ?? resolve(SchemaSpaceResolver::class)->resolve();
             $model->setConnection($space->connection);
             $model->setTable($space->table('messages'));
         }
@@ -124,14 +124,14 @@ final class PollExtension extends Model
 
     public function schemaSpace(): SchemaSpace
     {
-        return $this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve();
+        return $this->schemaSpace ?? resolve(SchemaSpaceResolver::class)->resolve();
     }
 
     protected $guarded = [];
 
     public function getTable(): string
     {
-        return $this->table ?? ($this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve())->table(self::LOGICAL);
+        return $this->table ?? ($this->schemaSpace ?? resolve(SchemaSpaceResolver::class)->resolve())->table(self::LOGICAL);
     }
 
     /**
@@ -139,7 +139,7 @@ final class PollExtension extends Model
      */
     public function message(): BelongsTo
     {
-        $definitions = app(SpaceDefinitions::class);
+        $definitions = resolve(SpaceDefinitions::class);
         $space = SpaceId::from($this->schemaSpace()->id);
         /** @var class-string<Message> $related */
         $related = $definitions->has($space)

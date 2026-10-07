@@ -31,7 +31,7 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
         private ProjectSearchDocument $projector,
         private ForumSearchStoreRepository $store,
         private Messages $messages,
-        private readonly ForumSettings $forumSettings,
+        private ForumSettings $forumSettings,
     ) {}
 
     public function projection(): ProjectionCode

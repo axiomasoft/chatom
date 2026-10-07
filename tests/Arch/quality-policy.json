@@ -1,0 +1,420 @@
+{
+  "members": {
+    "Chatom\\Configuration\\Testing\\ChatomConfig::set#param:value": {
+      "reason": "Тестовый helper намеренно пропускает любое значение в компилятор конфигурации, чтобы проверять ошибочные конфигурации без раннего ограничения входа.",
+      "test": "tests/Feature/Configuration/ChatomConfigTest.php"
+    },
+    "Chatom\\Documents\\Contracts\\ExtensionHandler::handle#param:value": {
+      "reason": "Значение action приходит из декодированного JSON; PHPDoc ограничивает верхний уровень scalar/array/null, а обработчик проверяет action-specific форму.",
+      "test": "tests/Integration/ExtensionActionRoundTripTest.php"
+    },
+    "Chatom\\Documents\\Data\\ActOnNode::$value": {
+      "reason": "Команда сохраняет декодированное JSON-значение до валидации его action-specific формы обработчиком.",
+      "test": "tests/Feature/Documents/NodeActionVersionTest.php"
+    },
+    "Chatom\\Documents\\Data\\ActOnNode::__construct#param:value": {
+      "reason": "Promoted parameter является тем же wire JSON значением, что и свойство value, и сохраняет совместимость конструктора команды.",
+      "test": "tests/Feature/Documents/NodeActionVersionTest.php"
+    },
+    "Chatom\\Http\\Resources\\CursorResourceCollection::__construct#param:collects": {
+      "reason": "Конструктор сохраняет parent contract Laravel AnonymousResourceCollection, который принимает resource и collects без native ограничений; PhpDoc задаёт фактический class-string.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Http\\Resources\\CursorResourceCollection::__construct#param:resource": {
+      "reason": "Конструктор сохраняет parent contract Laravel AnonymousResourceCollection, принимающий resource без native ограничений; PhpDoc задаёт коллекцию, paginator, array или null.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Http\\Resources\\CursorResourceCollection::paginationInformation#param:paginated": {
+      "reason": "Laravel передаёт framework paginator payload; hook использует переданный default и не сужает совместимый override contract.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Http\\Resources\\CursorResourceCollection::paginationInformation#param:request": {
+      "reason": "Laravel вызывает hook со значением framework boundary; runtime guard сохраняет поведение для Request и non-Request значений.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Spaces\\Contracts\\SpaceTransactions::run#return": {
+      "reason": "Возвращаемое значение сохраняет тип callback через template R; native mixed нужен для generic interface contract.",
+      "test": "tests/Feature/Operations/SpaceTransactionsTest.php"
+    },
+    "Chatom\\Spaces\\Space::setting#param:value": {
+      "reason": "Настройки space сохраняют прежние scalar, array и null значения; PHPDoc задаёт их wire/config boundary.",
+      "test": "packages/core/tests/Unit/SpaceSettingsTest.php"
+    },
+    "Chatom\\Spaces\\Space::settingValue#return": {
+      "reason": "Разрешение настройки сохраняет scalar, array и null; null остаётся результатом отсутствующего ключа.",
+      "test": "packages/core/tests/Unit/SpaceSettingsTest.php"
+    },
+    "Chatom\\Support\\Models\\Concerns\\ResolvesConfiguredModel::destroy#param:ids": {
+      "reason": "Trait сохраняет Laravel Eloquent Model::destroy совместимость со всеми поддерживаемыми runtime формами id; native mixed не сужает parent input.",
+      "test": "tests/Feature/Spaces/ModelEntryPointsTest.php"
+    },
+    "Chatom\\Support\\Models\\Concerns\\ResolvesConfiguredModel::on#param:connection": {
+      "reason": "Trait повторяет framework-compatible Eloquent Model::on connection input без сужения; downstream возвращает типизированный Builder.",
+      "test": "tests/Feature/Spaces/ModelEntryPointsTest.php"
+    },
+    "Chatom\\Attachments\\Contracts\\AttachmentProbe::enrich#param:meta": {
+      "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
+      "test": "tests/Integration/SendMessageAttachmentsTest.php"
+    },
+    "Chatom\\Attachments\\Contracts\\AttachmentProbe::enrich#return": {
+      "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
+      "test": "tests/Integration/SendMessageAttachmentsTest.php"
+    },
+    "Chatom\\Attachments\\Data\\AttachmentData::__construct#param:meta": {
+      "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
+      "test": "tests/Feature/Api/ApplicationApiTest.php"
+    },
+    "Chatom\\Attachments\\Data\\AttachmentData::from#param:attributes": {
+      "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
+      "test": "tests/Feature/Api/ApplicationApiTest.php"
+    },
+    "Chatom\\Attachments\\Data\\ImageData::fromArray#param:data": {
+      "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
+      "test": "packages/voice-message/tests/Unit/VoiceDataTest.php"
+    },
+    "Chatom\\Capabilities\\Contracts\\CapabilityEvaluator::state#param:config": {
+      "reason": "Принимает произвольные значения конфигурации, включая framework-типы; ограничения принадлежат компилятору конфигурации и тестам его владельца.",
+      "test": "tests/Integration/OptionalCapabilityMatrixTest.php"
+    },
+    "Chatom\\Channels\\Data\\ChannelView::__construct#param:extraData": {
+      "reason": "Сохраняет открытые настройки и extra-data каналов, которые расширяются потребителями; wire-тест фиксирует их перенос без изменения.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Channels\\Data\\ChannelView::__construct#param:settings": {
+      "reason": "Сохраняет открытые настройки и extra-data каналов, которые расширяются потребителями; wire-тест фиксирует их перенос без изменения.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Channels\\Data\\CreateChannel::__construct#param:extraData": {
+      "reason": "Сохраняет открытые настройки и extra-data каналов, которые расширяются потребителями; wire-тест фиксирует их перенос без изменения.",
+      "test": "tests/Integration/ErrorContractTest.php"
+    },
+    "Chatom\\Channels\\Data\\CreateChannel::__construct#param:settings": {
+      "reason": "Сохраняет открытые настройки и extra-data каналов, которые расширяются потребителями; wire-тест фиксирует их перенос без изменения.",
+      "test": "tests/Integration/ErrorContractTest.php"
+    },
+    "Chatom\\Channels\\Data\\UpdateChannel::__construct#param:extraData": {
+      "reason": "Сохраняет открытые настройки и extra-data каналов, которые расширяются потребителями; wire-тест фиксирует их перенос без изменения.",
+      "test": "packages/core/tests/Unit/ChannelTypesTest.php"
+    },
+    "Chatom\\Channels\\Data\\UpdateChannel::__construct#param:settings": {
+      "reason": "Сохраняет открытые настройки и extra-data каналов, которые расширяются потребителями; wire-тест фиксирует их перенос без изменения.",
+      "test": "packages/core/tests/Unit/ChannelTypesTest.php"
+    },
+    "Chatom\\Configuration\\Contracts\\ConfigReader::subtree#param:default": {
+      "reason": "Принимает произвольные значения конфигурации, включая framework-типы; ограничения принадлежат компилятору конфигурации и тестам его владельца.",
+      "test": "tests/Unit/Configuration/SectionCompilerTest.php"
+    },
+    "Chatom\\Configuration\\Contracts\\ConfigReader::subtree#return": {
+      "reason": "Принимает произвольные значения конфигурации, включая framework-типы; ограничения принадлежат компилятору конфигурации и тестам его владельца.",
+      "test": "tests/Unit/Configuration/SectionCompilerTest.php"
+    },
+    "Chatom\\Configuration\\Testing\\ChatomConfig::override#param:values": {
+      "reason": "Принимает произвольные значения конфигурации, включая framework-типы; ограничения принадлежат компилятору конфигурации и тестам его владельца.",
+      "test": "tests/Arch/NoRuntimeConfigTest.php"
+    },
+    "Chatom\\Diagnostics\\Contracts\\HealthCheck::slice#return": {
+      "reason": "Health-check slices расширяются установленными пакетами; общий report сохраняет их данные, а finding остаётся типизированным.",
+      "test": "packages/forum/tests/Feature/ForumPluginTest.php"
+    },
+    "Chatom\\Diagnostics\\Data\\DoctorReport::__construct#param:slices": {
+      "reason": "Health-check slices расширяются установленными пакетами; общий report сохраняет их данные, а finding остаётся типизированным.",
+      "test": "tests/Integration/Schema/DoctorCleanTest.php"
+    },
+    "Chatom\\Diagnostics\\Data\\DoctorReport::toArray#return": {
+      "reason": "Health-check slices расширяются установленными пакетами; общий report сохраняет их данные, а finding остаётся типизированным.",
+      "test": "tests/Integration/Schema/DoctorCleanTest.php"
+    },
+    "Chatom\\Documents\\Contracts\\ExtensionHandler::handle#return": {
+      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
+      "test": "tests/Regression/IdempotencyReproducerTest.php"
+    },
+    "Chatom\\Documents\\Contracts\\MessageNodePayload::fromArray#param:data": {
+      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
+      "test": "tests/Integration/MakeExtensionCommandTest.php"
+    },
+    "Chatom\\Documents\\Contracts\\MessageNodePayload::rules#return": {
+      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
+      "test": "tests/Integration/MakeExtensionCommandTest.php"
+    },
+    "Chatom\\Documents\\Contracts\\MessageNodePayload::toArray#return": {
+      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
+      "test": "tests/Integration/MakeExtensionCommandTest.php"
+    },
+    "Chatom\\Documents\\Contracts\\NodeCodec::decode#param:data": {
+      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
+      "test": "tests/Integration/MakeExtensionCommandTest.php"
+    },
+    "Chatom\\Documents\\Contracts\\NodeCodec::encode#return": {
+      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
+      "test": "tests/Integration/MakeExtensionCommandTest.php"
+    },
+    "Chatom\\Documents\\Contracts\\NodeUpgrader::upgrade#param:data": {
+      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
+      "test": "tests/Unit/Documents/NodeDefinitionGraphTest.php"
+    },
+    "Chatom\\Documents\\Contracts\\NodeUpgrader::upgrade#return": {
+      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
+      "test": "tests/Unit/Documents/NodeDefinitionGraphTest.php"
+    },
+    "Chatom\\Documents\\Contracts\\ProjectsActionState::projectAction#return": {
+      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
+      "test": "tests/Integration/ExtensionActionRoundTripTest.php"
+    },
+    "Chatom\\Documents\\Contracts\\ProvidesViewerProjection::projectForViewer#return": {
+      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
+      "test": "tests/Integration/ViewerProjectionReadPathTest.php"
+    },
+    "Chatom\\Documents\\Data\\LinkCardData::fromArray#param:data": {
+      "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
+      "test": "packages/attachments/tests/Unit/NodeRegistryTest.php"
+    },
+    "Chatom\\Documents\\Data\\MessageDocument::__construct#param:content": {
+      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Documents\\Data\\MessageDocument::extensionNodes#return": {
+      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Documents\\Data\\MessageDocument::fromArray#param:document": {
+      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Documents\\Data\\MessageDocument::toArray#return": {
+      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Documents\\Data\\NodeActionResult::__construct#param:data": {
+      "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
+      "test": "tests/Integration/ExtensionActionRoundTripTest.php"
+    },
+    "Chatom\\Documents\\Data\\NodeActionResult::__construct#param:viewerState": {
+      "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
+      "test": "tests/Integration/ExtensionActionRoundTripTest.php"
+    },
+    "Chatom\\Documents\\Data\\ResolvedExtension::__construct#param:data": {
+      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
+      "test": "tests/Integration/StatefulExtensionStorageTest.php"
+    },
+    "Chatom\\Documents\\Data\\ResolvedExtension::toArray#return": {
+      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
+      "test": "tests/Integration/StatefulExtensionStorageTest.php"
+    },
+    "Chatom\\Documents\\Events\\ExtensionUpdated::__construct#param:data": {
+      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
+      "test": "tests/Integration/ExtensionActionReviewFixesTest.php"
+    },
+    "Chatom\\Documents\\Events\\ExtensionUpdated::__construct#param:viewerState": {
+      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
+      "test": "tests/Integration/ExtensionActionReviewFixesTest.php"
+    },
+    "Chatom\\Documents\\Pipeline\\NodeMutation::__construct#param:data": {
+      "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
+      "test": "tests/Integration/ExtensionActionRoundTripTest.php"
+    },
+    "Chatom\\Documents\\Pipeline\\NodeMutation::__construct#param:viewerState": {
+      "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
+      "test": "tests/Integration/ExtensionActionRoundTripTest.php"
+    },
+    "Chatom\\Events\\EventEnvelope::sharedData#param:data": {
+      "reason": "Event data является wire payload конкретного family и redaction/delivery rules принадлежат его владельцу.",
+      "test": "packages/core/tests/Feature/EventSchemaContractTest.php"
+    },
+    "Chatom\\Events\\EventEnvelope::sharedData#return": {
+      "reason": "Event data является wire payload конкретного family и redaction/delivery rules принадлежат его владельцу.",
+      "test": "packages/core/tests/Feature/EventSchemaContractTest.php"
+    },
+    "Chatom\\Events\\EventEnvelope::wrap#param:data": {
+      "reason": "Event data является wire payload конкретного family и redaction/delivery rules принадлежат его владельцу.",
+      "test": "packages/core/tests/Feature/EventSchemaContractTest.php"
+    },
+    "Chatom\\Events\\EventEnvelope::wrap#return": {
+      "reason": "Event data является wire payload конкретного family и redaction/delivery rules принадлежат его владельцу.",
+      "test": "packages/core/tests/Feature/EventSchemaContractTest.php"
+    },
+    "Chatom\\Http\\Resources\\CursorResourceCollection::paginationInformation#param:default": {
+      "reason": "Повторяет открытый payload-контракт Laravel resource/paginator; hook сохраняет дополнительные framework-поля и защищает non-Request значения.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Http\\Resources\\CursorResourceCollection::paginationInformation#return": {
+      "reason": "Повторяет открытый payload-контракт Laravel resource/paginator; hook сохраняет дополнительные framework-поля и защищает non-Request значения.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Messages\\Contracts\\MessageContributor::fromValidated#param:validated": {
+      "reason": "Контракт принимает поля contribution от независимых message contributors; имена и значения принадлежат владельцу расширения.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Messages\\Contracts\\MessageContributor::resourceFields#return": {
+      "reason": "Контракт принимает поля contribution от независимых message contributors; имена и значения принадлежат владельцу расширения.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Messages\\Contracts\\MessageContributor::sendRules#return": {
+      "reason": "Контракт принимает поля contribution от независимых message contributors; имена и значения принадлежат владельцу расширения.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Messages\\Contracts\\MessageContributor::viewFields#return": {
+      "reason": "Контракт принимает поля contribution от независимых message contributors; имена и значения принадлежат владельцу расширения.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Messages\\Contracts\\MessageTransitions::update#param:attributes": {
+      "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Messages\\Contracts\\SearchDriver::indexMessage#param:meta": {
+      "reason": "Результаты задаёт выбранный search driver; core сохраняет vendor-neutral collection без фиксации модели или hit DTO.",
+      "test": "tests/Integration/ChatManagerRealDriversTest.php"
+    },
+    "Chatom\\Messages\\Contracts\\SearchDriver::search#return": {
+      "reason": "Результаты задаёт выбранный search driver; core сохраняет vendor-neutral collection без фиксации модели или hit DTO.",
+      "test": "tests/Integration/ChatManagerRealDriversTest.php"
+    },
+    "Chatom\\Messages\\Data\\EditMessage::__construct#param:extraData": {
+      "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
+      "test": "tests/Integration/MessagePipelineTest.php"
+    },
+    "Chatom\\Messages\\Data\\MessageView::__construct#param:contributions": {
+      "reason": "Поля сообщения и viewer/space contributions добавляются независимыми расширениями и сохраняются при сборке wire-представления.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Messages\\Data\\MessageView::__construct#param:extra": {
+      "reason": "Поля сообщения и viewer/space contributions добавляются независимыми расширениями и сохраняются при сборке wire-представления.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Messages\\Data\\MessageView::__construct#param:extraData": {
+      "reason": "Поля сообщения и viewer/space contributions добавляются независимыми расширениями и сохраняются при сборке wire-представления.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Messages\\Data\\SendMessage::__construct#param:extraData": {
+      "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
+      "test": "tests/Feature/Agents/AgentCycleTest.php"
+    },
+    "Chatom\\Messages\\Http\\Resources\\MessageResource::__construct#param:viewerState": {
+      "reason": "Поля сообщения и viewer/space contributions добавляются независимыми расширениями и сохраняются при сборке wire-представления.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Messages\\Http\\Resources\\MessageResource::toArray#return": {
+      "reason": "Поля сообщения и viewer/space contributions добавляются независимыми расширениями и сохраняются при сборке wire-представления.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Messages\\Http\\Resources\\MessageResource::withSpaceExtras#param:extras": {
+      "reason": "Поля сообщения и viewer/space contributions добавляются независимыми расширениями и сохраняются при сборке wire-представления.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Messages\\Http\\Resources\\MessageResource::withViewerState#param:viewerState": {
+      "reason": "Поля сообщения и viewer/space contributions добавляются независимыми расширениями и сохраняются при сборке wire-представления.",
+      "test": "tests/Integration/DomainViewWireTest.php"
+    },
+    "Chatom\\Messages\\ViewerProjection::forPage#return": {
+      "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
+      "test": "tests/Performance/QueryPathTest.php"
+    },
+    "Chatom\\Notifications\\Data\\PushNotificationData::__construct#param:data": {
+      "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
+      "test": "packages/attachments/tests/Unit/DataTest.php"
+    },
+    "Chatom\\Notifications\\Data\\PushNotificationData::from#param:attributes": {
+      "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
+      "test": "packages/attachments/tests/Unit/DataTest.php"
+    },
+    "Chatom\\Operations\\Data\\ReceiptRequest::__construct#param:intent": {
+      "reason": "Intent map определяет конкретный operation handler; общий receipt transport сохраняет его поля без core-specific coercion.",
+      "test": "tests/Feature/Operations/SpaceTransactionsTest.php"
+    },
+    "Chatom\\Outbox\\Contracts\\OutboundEventSink::dispatch#param:payload": {
+      "reason": "Payload является версионируемым событием его владельца и хранится/доставляется непрозрачно для core outbox.",
+      "test": "packages/core/tests/Feature/OutboxWriterTest.php"
+    },
+    "Chatom\\Outbox\\Data\\OutboxRecord::__construct#param:payload": {
+      "reason": "Payload является версионируемым событием его владельца и хранится/доставляется непрозрачно для core outbox.",
+      "test": "packages/webhooks/tests/Feature/OutboxWriterTest.php"
+    },
+    "Chatom\\Outbox\\OutboxWriter::completeLocked#param:row": {
+      "reason": "Payload является версионируемым событием его владельца и хранится/доставляется непрозрачно для core outbox.",
+      "test": "packages/core/tests/Feature/OutboxWriterTest.php"
+    },
+    "Chatom\\Outbox\\OutboxWriter::dispatch#param:payload": {
+      "reason": "Payload является версионируемым событием его владельца и хранится/доставляется непрозрачно для core outbox.",
+      "test": "packages/core/tests/Feature/OutboxWriterTest.php"
+    },
+    "Chatom\\Outbox\\OutboxWriter::stage#param:payload": {
+      "reason": "Payload является версионируемым событием его владельца и хранится/доставляется непрозрачно для core outbox.",
+      "test": "packages/core/tests/Feature/OutboxWriterTest.php"
+    },
+    "Chatom\\Plugins\\PluginRegistrar::declarations#return": {
+      "reason": "Декларации поставляются независимыми plugins и сохраняют произвольные extension values для последующей компиляции.",
+      "test": "tests/Arch/PluginRegistrarTypesTest.php"
+    },
+    "Chatom\\Poll\\Data\\PollData::fromArray#param:data": {
+      "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
+      "test": "packages/poll/tests/Unit/PollInputTest.php"
+    },
+    "Chatom\\Poll\\Data\\PollOption::fromArray#param:data": {
+      "reason": "Открытая map сохраняет совместимый контракт владельца; специализированная валидация и интерпретация остаются на его boundary.",
+      "test": "packages/poll/tests/Unit/PollInputTest.php"
+    },
+    "Chatom\\Realtime\\Contracts\\BroadcastDriver::toChannel#param:payload": {
+      "reason": "Broadcast payload содержит поля конкретного event family и должен проходить до transport adapter без сужения core.",
+      "test": "tests/Integration/PollVoteRoundTripTest.php"
+    },
+    "Chatom\\Realtime\\Contracts\\BroadcastDriver::toPresence#param:payload": {
+      "reason": "Broadcast payload содержит поля конкретного event family и должен проходить до transport adapter без сужения core.",
+      "test": "tests/Integration/PollVoteRoundTripTest.php"
+    },
+    "Chatom\\Realtime\\Contracts\\BroadcastDriver::toUser#param:payload": {
+      "reason": "Broadcast payload содержит поля конкретного event family и должен проходить до transport adapter без сужения core.",
+      "test": "tests/Integration/PollVoteRoundTripTest.php"
+    },
+    "Chatom\\Repair\\Data\\RepairManifest::__construct#param:extra": {
+      "reason": "Extra section отчёта repair формируется владельцем projection и сохраняется в wire receipt как extension point.",
+      "test": "packages/core/tests/Feature/Repair/ProjectionRepairTest.php"
+    },
+    "Chatom\\Repair\\Data\\RepairManifest::toArray#return": {
+      "reason": "Extra section отчёта repair формируется владельцем projection и сохраняется в wire receipt как extension point.",
+      "test": "packages/core/tests/Feature/Repair/ProjectionRepairTest.php"
+    },
+    "Chatom\\Spaces\\ChatSpaceProvider::fillMessage#return": {
+      "reason": "Space settings являются пользовательской конфигурацией с вложенными значениями; setter сохраняет совместимость без новой coercion policy.",
+      "test": "tests/Feature/Lifecycle/HttpLifecycleTest.php"
+    },
+    "Chatom\\Spaces\\ChatSpaceProvider::presentMessage#return": {
+      "reason": "Space settings являются пользовательской конфигурацией с вложенными значениями; setter сохраняет совместимость без новой coercion policy.",
+      "test": "tests/Feature/Lifecycle/HttpLifecycleTest.php"
+    },
+    "Chatom\\Spaces\\Space::__construct#param:settings": {
+      "reason": "Space settings являются пользовательской конфигурацией с вложенными значениями; setter сохраняет совместимость без новой coercion policy.",
+      "test": "tests/Arch/GlossaryTest.php"
+    },
+    "Chatom\\Spaces\\Space::settings#param:values": {
+      "reason": "Space settings являются пользовательской конфигурацией с вложенными значениями; setter сохраняет совместимость без новой coercion policy.",
+      "test": "tests/Arch/GlossaryTest.php"
+    },
+    "Chatom\\Support\\Models\\Concerns\\ResolvesConfiguredModel::__callStatic#param:parameters": {
+      "reason": "Проксирует динамические вызовы Laravel Eloquent model API и сохраняет framework-совместимую форму аргументов.",
+      "test": "tests/Feature/Spaces/ModelEntryPointsTest.php"
+    },
+    "Chatom\\Telemetry\\Contracts\\SignalRecorder::trace#param:fields": {
+      "reason": "Поля signal являются расширяемыми структурированными данными наблюдаемого события; recorder не интерпретирует их значения.",
+      "test": "tests/Feature/Agents/AgentCycleTest.php"
+    },
+    "Chatom\\VoiceMessage\\Data\\VoiceMessageData::fromArray#param:data": {
+      "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
+      "test": "packages/voice-message/tests/Unit/VoiceDataTest.php"
+    },
+    "Chatom\\VoiceMessage\\Testing\\FakeAttachmentProbe::enrich#param:meta": {
+      "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
+      "test": "tests/Integration/SendMessageAttachmentsTest.php"
+    },
+    "Chatom\\VoiceMessage\\Testing\\FakeAttachmentProbe::enrich#return": {
+      "reason": "Оставляет metadata attachment/probe расширяемой и совместимой с пользовательскими drivers; тест владельца фиксирует enrichment round-trip.",
+      "test": "tests/Integration/SendMessageAttachmentsTest.php"
+    },
+    "Chatom\\Webhooks\\Data\\Secret::__set_state#param:properties": {
+      "reason": "Сохраняет стандартный PHP serialization contract, передающий map свойств без ограничений типов.",
+      "test": "packages/webhooks/tests/Unit/SecretTest.php"
+    },
+    "Chatom\\Webhooks\\Data\\Secret::__unserialize#param:data": {
+      "reason": "Сохраняет стандартный PHP serialization contract, передающий map свойств без ограничений типов.",
+      "test": "packages/webhooks/tests/Unit/SecretTest.php"
+    }
+  }
+}

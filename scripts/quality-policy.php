@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Tests\Arch\Support\ApiSurface;
 use Nette\Neon\Neon;
 
 require dirname(__DIR__).'/vendor/autoload.php';
@@ -52,12 +53,12 @@ function qualityAbsolutePath(string $base, string $path): string
 }
 
 /**
- * Only installed extension configurations are trusted; project includes are
+ * Only installed PHPStan rule configurations are trusted; project includes are
  * walked individually so a later override cannot hide a suppression.
  *
  * @param  list<string>  $roots
  * @param  list<string>  $stack
- * @return array{parameters: array<string, mixed>, paths: list<string>, extensions: list<string>}
+ * @return array{parameters: array<string, mixed>, paths: list<string>, ruleConfigs: list<string>}
  */
 function qualityReadConfig(string $file, string $root, array $roots, array $stack = []): array
 {
@@ -77,7 +78,7 @@ function qualityReadConfig(string $file, string $root, array $roots, array $stac
     if (! is_array($config)) {
         throw new RuntimeException('POLICY_CONFIG '.$file.': expected NEON mapping');
     }
-    $result = ['parameters' => [], 'paths' => [], 'extensions' => []];
+    $result = ['parameters' => [], 'paths' => [], 'ruleConfigs' => []];
     $trusted = [
         $root.'/vendor/larastan/larastan/extension.neon',
         $root.'/vendor/phpstan/phpstan-strict-rules/rules.neon',
@@ -89,7 +90,7 @@ function qualityReadConfig(string $file, string $root, array $roots, array $stac
         }
 
         if ($include === 'phar://phpstan.phar/conf/bleedingEdge.neon') {
-            $result['extensions'][] = $include;
+            $result['ruleConfigs'][] = $include;
 
             continue;
         }
@@ -99,14 +100,14 @@ function qualityReadConfig(string $file, string $root, array $roots, array $stac
             if (! is_file($included)) {
                 throw new RuntimeException('POLICY_INCLUDE '.$included.': missing extension');
             }
-            $result['extensions'][] = $included;
+            $result['ruleConfigs'][] = $included;
 
             continue;
         }
         $child = qualityReadConfig($included, $root, $roots, $stack);
         $result['parameters'] = array_replace_recursive($result['parameters'], $child['parameters']);
         $result['paths'] = array_merge($result['paths'], $child['paths']);
-        $result['extensions'] = array_merge($result['extensions'], $child['extensions']);
+        $result['ruleConfigs'] = array_merge($result['ruleConfigs'], $child['ruleConfigs']);
     }
     $parameters = $config['parameters'] ?? [];
 
@@ -184,11 +185,11 @@ function qualityStrictPolicy(string $root, bool $final): void
             throw new RuntimeException('POLICY_'.($key === 'level' ? 'LEVEL' : 'RULES').' '.$file.': '.$key);
         }
     }
-    foreach (['vendor/larastan/larastan/extension.neon', 'vendor/phpstan/phpstan-strict-rules/rules.neon', 'vendor/phpstan/phpstan-deprecation-rules/rules.neon', 'phar://phpstan.phar/conf/bleedingEdge.neon'] as $extension) {
-        $path = str_starts_with($extension, 'phar://') ? $extension : $root.'/'.$extension;
+    foreach (['vendor/larastan/larastan/extension.neon', 'vendor/phpstan/phpstan-strict-rules/rules.neon', 'vendor/phpstan/phpstan-deprecation-rules/rules.neon', 'phar://phpstan.phar/conf/bleedingEdge.neon'] as $ruleConfig) {
+        $path = str_starts_with($ruleConfig, 'phar://') ? $ruleConfig : $root.'/'.$ruleConfig;
 
-        if (! in_array($path, $config['extensions'], true)) {
-            throw new RuntimeException('POLICY_RULES '.$file.': missing '.$extension);
+        if (! in_array($path, $config['ruleConfigs'], true)) {
+            throw new RuntimeException('POLICY_RULES '.$file.': missing '.$ruleConfig);
         }
     }
     foreach ($roots as $source) {
@@ -210,6 +211,184 @@ function qualityStrictPolicy(string $root, bool $final): void
 
 }
 
+/** @return array<string, array{reason: string, test: string}> */
+function qualityMixedCatalog(string $root): array
+{
+    $file = $root.'/tests/Arch/quality-policy.json';
+
+    if (! is_file($file)) {
+        throw new RuntimeException('POLICY_MIXED '.$file.': missing exact exception catalog');
+    }
+    $data = json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+    $members = $data['members'] ?? null;
+
+    if (! is_array($members) || array_keys($data) !== ['members']) {
+        throw new RuntimeException('POLICY_MIXED '.$file.': expected only a members map');
+    }
+    foreach ($members as $key => $entry) {
+        if (! is_string($key) || ! preg_match('/^Chatom\\\\[A-Za-z0-9_\\\\]+::(?:[A-Za-z_][A-Za-z0-9_]*#(?:return|param:[A-Za-z_][A-Za-z0-9_]*)|\$[A-Za-z_][A-Za-z0-9_]*)$/', $key)
+            || ! is_array($entry) || array_keys($entry) !== ['reason', 'test']
+            || ! is_string($entry['reason']) || trim($entry['reason']) === ''
+            || ! is_string($entry['test']) || ! preg_match('#^(?:tests|packages/[^/]+/tests)/.+\.php$#', $entry['test'])
+            || ! is_file($root.'/'.$entry['test'])) {
+            throw new RuntimeException('POLICY_MIXED '.$file.': malformed, broad, or undocumented member '.$key);
+        }
+    }
+    ksort($members);
+
+    return $members;
+}
+
+/** @return array{type: string, unbounded: bool}|null */
+function qualityDocTag(string $doc, string $tag, ?string $variable = null): ?array
+{
+    if (! preg_match_all('/@'.preg_quote($tag, '/').'\\s+([^\\r\\n*]+)/', $doc, $matches)) {
+        return null;
+    }
+    foreach ($matches[1] as $line) {
+        $line = trim($line);
+
+        if ($variable !== null) {
+            if (! preg_match('/^(.*?)\\s+\\$'.preg_quote($variable, '/').'(?:\\s|$)/', $line, $variableMatch)) {
+                continue;
+            }
+            $type = trim($variableMatch[1]);
+        } else {
+            $type = '';
+            $depth = 0;
+            foreach (str_split($line) as $character) {
+                if (ctype_space($character) && $depth === 0) {
+                    break;
+                }
+                $type .= $character;
+
+                if (in_array($character, ['<', '{', '('], true)) {
+                    $depth++;
+                } elseif (in_array($character, ['>', '}', ')'], true)) {
+                    $depth--;
+                }
+            }
+        }
+
+        return ['type' => $type, 'unbounded' => qualityHasUnboundedMixedType($type)];
+    }
+
+    return null;
+}
+
+function qualityNativeMixed(?ReflectionType $type): bool
+{
+    return $type instanceof ReflectionNamedType && strtolower($type->getName()) === 'mixed';
+}
+
+function qualityPublicTypesPolicy(string $root): void
+{
+    require_once $root.'/tests/Arch/Support/ApiSurface.php';
+    $surface = ApiSurface::fromRoot($root);
+    $catalog = qualityMixedCatalog($root);
+    $actual = [];
+    $violations = [];
+
+    foreach ($surface->types() as $class => $owner) {
+        if ($surface->classify($class)['layer'] === 'none') {
+            continue;
+        }
+        $reflection = new ReflectionClass($class);
+
+        foreach ($reflection->getMethods(ReflectionMethod::IS_PUBLIC | ReflectionMethod::IS_PROTECTED) as $method) {
+            if ($method->getDeclaringClass()->getName() !== $class || $method->getFileName() !== $owner['file']) {
+                continue;
+            }
+            $methodName = $method->getName();
+            $doc = $method->getDocComment() ?: '';
+            $returnKey = $class.'::'.$methodName.'#return';
+
+            $returnDoc = qualityDocTag($doc, 'return');
+
+            if (! $method->isConstructor() && ! $method->isDestructor() && ! str_starts_with($methodName, '__')
+                && ! $method->hasReturnType() && $returnDoc === null) {
+                $violations[] = 'POLICY_TYPE '.$returnKey.': missing native or PHPDoc return type';
+            }
+
+            if ($method->hasReturnType() && $method->getReturnType() instanceof ReflectionNamedType
+                && strtolower($method->getReturnType()->getName()) === 'mixed') {
+                $actual[$returnKey] = true;
+            }
+
+            if ($returnDoc !== null && $returnDoc['unbounded']) {
+                $actual[$returnKey] = true;
+            }
+
+            if (! $method->isConstructor() && ! $method->isDestructor() && ! str_starts_with($methodName, '__')
+                && qualityNativeMixed($method->getReturnType())
+                && ($returnDoc === null || $returnDoc['unbounded']) && ! isset($catalog[$returnKey])) {
+                $violations[] = 'POLICY_TYPE '.$returnKey.': native mixed requires a bounded PHPDoc return type';
+            }
+            foreach ($method->getParameters() as $parameter) {
+                $key = $class.'::'.$methodName.'#param:'.$parameter->getName();
+                $parameterDoc = qualityDocTag($doc, 'param', $parameter->getName());
+
+                if (! str_starts_with($methodName, '__') && ! $parameter->hasType() && $parameterDoc === null) {
+                    $violations[] = 'POLICY_TYPE '.$key.': missing native or PHPDoc parameter type';
+                }
+
+                if (! str_starts_with($methodName, '__') && qualityNativeMixed($parameter->getType())
+                    && ($parameterDoc === null || $parameterDoc['unbounded']) && ! isset($catalog[$key])) {
+                    $violations[] = 'POLICY_TYPE '.$key.': native mixed requires a bounded PHPDoc parameter type';
+                }
+
+                if (($parameter->hasType() && $parameter->getType() instanceof ReflectionNamedType
+                        && strtolower($parameter->getType()->getName()) === 'mixed')
+                    || ($parameterDoc !== null && qualityHasUnboundedMixedType($parameterDoc['type']))) {
+                    $actual[$key] = true;
+                }
+            }
+        }
+
+        foreach ($reflection->getProperties(ReflectionProperty::IS_PUBLIC | ReflectionProperty::IS_PROTECTED) as $property) {
+            if ($property->getDeclaringClass()->getName() !== $class || $property->getDeclaringClass()->getFileName() !== $owner['file']) {
+                continue;
+            }
+            $key = $class.'::$'.$property->getName();
+            $doc = $property->getDocComment() ?: '';
+            $propertyDoc = qualityDocTag($doc, 'var');
+
+            // Laravel model properties can be inherited untyped extension points.
+            if (qualityNativeMixed($property->getType()) && ($propertyDoc === null || $propertyDoc['unbounded'])
+                && ! isset($catalog[$key])) {
+                $violations[] = 'POLICY_TYPE '.$key.': native mixed requires a bounded PHPDoc property type';
+            }
+
+            if (($property->hasType() && $property->getType() instanceof ReflectionNamedType
+                    && strtolower($property->getType()->getName()) === 'mixed')
+                || ($propertyDoc !== null && qualityHasUnboundedMixedType($propertyDoc['type']))) {
+                $actual[$key] = true;
+            }
+        }
+    }
+
+    foreach (array_keys($actual) as $key) {
+        if (! isset($catalog[$key])) {
+            $violations[] = 'POLICY_MIXED '.$key.': missing exact reason and regression test';
+        }
+    }
+    foreach (array_keys($catalog) as $key) {
+        if (! isset($actual[$key])) {
+            $violations[] = 'POLICY_MIXED '.$key.': stale exception';
+        }
+    }
+    sort($violations);
+
+    if ($violations !== []) {
+        throw new RuntimeException(implode(PHP_EOL, $violations));
+    }
+}
+
+function qualityHasUnboundedMixedType(string $type): bool
+{
+    return preg_match('/(^|[^A-Za-z0-9_])mixed($|[^A-Za-z0-9_])/i', $type) === 1;
+}
+
 try {
     $options = getopt('', ['mode:', 'root:', 'final']);
     $root = realpath($options['root'] ?? dirname(__DIR__));
@@ -223,7 +402,11 @@ try {
         qualityStrictPolicy($root, isset($options['final']));
     }
 
-    if ($mode !== 'strict') {
+    if ($mode === 'public-types' || $mode === 'all') {
+        qualityPublicTypesPolicy($root);
+    }
+
+    if (! in_array($mode, ['strict', 'public-types', 'all'], true)) {
         throw new RuntimeException('POLICY_MODE '.$mode.': mode awaits its owning implementation item');
     }
     fwrite(STDOUT, 'OK quality policy mode='.$mode.(isset($options['final']) ? ' final' : '').PHP_EOL);

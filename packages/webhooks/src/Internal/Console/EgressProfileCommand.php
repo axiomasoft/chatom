@@ -9,6 +9,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Webhooks\Internal\Services\EndpointAudience;
 use Chatom\Webhooks\Internal\Services\WebhookStorage;
+use Chatom\Webhooks\Internal\Settings\EgressProfile;
 use Chatom\Webhooks\Internal\Settings\EgressProfiles;
 use Illuminate\Console\Command;
 use InvalidArgumentException;
@@ -36,7 +37,7 @@ final class EgressProfileCommand extends Command
 
         $profile = $this->option('clear') ? null : (string) $name;
 
-        if ($policy->profile($profile) === null) {
+        if (! $policy->profile($profile) instanceof EgressProfile) {
             $this->error('egress_profile_unknown');
 
             return self::FAILURE;

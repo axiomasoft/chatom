@@ -18,6 +18,6 @@ final readonly class LockMembership implements Stage
     {
         $input = $context->command();
         assert($input instanceof MembershipInput);
-        $context->put(new LockedMembership($this->channels->lockMembershipTransition(channelId: $input->channelId, userId: app(ActorDirectory::class)->refOf($input->member), space: $input->space)));
+        $context->put(new LockedMembership($this->channels->lockMembershipTransition(channelId: $input->channelId, userId: resolve(ActorDirectory::class)->refOf($input->member), space: $input->space)));
     }
 }

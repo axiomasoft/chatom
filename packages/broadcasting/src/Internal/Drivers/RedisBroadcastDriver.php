@@ -22,9 +22,9 @@ use Illuminate\Support\Facades\Redis;
  */
 final readonly class RedisBroadcastDriver implements BroadcastDriver
 {
-    private const CHANNEL_PREFIX = 'chatom.channel.';
+    private const string CHANNEL_PREFIX = 'chatom.channel.';
 
-    private const USER_PREFIX = 'chatom.user.';
+    private const string USER_PREFIX = 'chatom.user.';
 
     public function __construct(
         private ?string $connection = null,

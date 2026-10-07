@@ -17,7 +17,7 @@ final class Problem
      */
     public static function json(string $code, int $status, string $detail, array $extra = [], ?Request $request = null, array $headers = []): JsonResponse
     {
-        $request ??= app('request');
+        $request ??= resolve('request');
 
         return new JsonResponse([
             ...$extra,

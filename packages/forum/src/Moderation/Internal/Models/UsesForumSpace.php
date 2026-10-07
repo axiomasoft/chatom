@@ -19,12 +19,12 @@ trait UsesForumSpace
 
     protected function chatomSpaceName(): string
     {
-        return app(ForumSettings::class)->space;
+        return resolve(ForumSettings::class)->space;
     }
 
     protected function chatomIdStrategyKey(): string
     {
-        return $this->forumSpace()?->idStrategyKey() ?? app(IdStrategySettings::class)->default->value;
+        return $this->forumSpace()?->idStrategyKey() ?? resolve(IdStrategySettings::class)->default->value;
     }
 
     private function forumSpace(): ?Space
@@ -33,8 +33,8 @@ trait UsesForumSpace
             return null;
         }
 
-        $registry = app(SpaceDefinitions::class);
-        $id = app(ForumSettings::class)->space;
+        $registry = resolve(SpaceDefinitions::class);
+        $id = resolve(ForumSettings::class)->space;
 
         return $registry->has(SpaceId::from($id)) ? $registry->get(SpaceId::from($id)) : null;
     }

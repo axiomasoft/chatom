@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P12.2",
   "title": "100% public type coverage и безопасный Rector для всех пакетов",
-  "status": "todo",
+  "status": "in_progress",
   "summary": "Public parameters/returns/properties полностью типизированы, включая traits; общий coverage>=99.5 по всем src. Rector PHP8.4/Laravel12 floor проверяет весь product source без изменения public conventions.",
   "why": "Pest current source core-only и trait skip даёт ложное подтверждение whole-public coverage; Laravel13-driven Rector может поднять support floor незаметно.",
   "scope": {
@@ -25,7 +25,8 @@
   ],
   "decisions": [
     "D29",
-    "D31"
+    "D31",
+    "D34"
   ],
   "reads": [
     {
@@ -121,6 +122,13 @@
       "change": "create"
     }
   ],
+  "artifacts": [
+    {
+      "id": "p122-validation",
+      "path": "@plan/artifacts/P12.2/validation.md",
+      "role": "output"
+    }
+  ],
   "rules": [
     "Изменять source только owning package; core не импортирует companions, чужие таблицы/manifest не становятся обходом typing. Public Api/Spi/wire/dependency surfaces сохраняются, явный найденный дефект отдельно с тестом и manifest evidence.",
     "Не снижать пороги и не добавлять baseline/blanket ignores, unsafe casts или исключение runtime source ради зелёного гейта. Вырезанные public symbols не доказываются отсутствием внутренних вызовов.",
@@ -182,6 +190,15 @@
       "@plan/artifacts/P12-design-rag/README.md"
     ]
   },
-  "updated_at": "2026-10-07T08:56:28Z",
+  "result": {
+    "started_at": "2026-10-07T18:55:37Z",
+    "executor": {
+      "provider": "codex",
+      "model": "gpt-6",
+      "effort": "high",
+      "session": "01a117b8-e9bd-7fd2-ba18-4ee78cd13622"
+    }
+  },
+  "updated_at": "2026-10-07T20:10:19Z",
   "sections": []
 }

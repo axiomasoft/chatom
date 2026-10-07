@@ -42,7 +42,7 @@ final class JoinStorm extends Profile
 
     public function boot(int $worker, Stage $stage): void
     {
-        $this->members = app(Members::class);
+        $this->members = resolve(Members::class);
         $this->channel = ChannelId::from($this->layout->channelId(Names::ROSTER_CHANNEL));
         $this->owner = ActorRef::of('user', $this->layout->actorId());
     }

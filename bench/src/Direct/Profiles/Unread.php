@@ -52,7 +52,7 @@ final class Unread extends Profile
     public function boot(int $worker, Stage $stage): void
     {
         $index = array_search($stage->suffix, Names::READERS, true);
-        $this->readState = app(ReadState::class);
+        $this->readState = resolve(ReadState::class);
         $this->reader = ActorRef::of('user', $this->layout->readerId((int) $index));
         $this->channel = ChannelId::from($this->layout->channelId(Names::HOT_CHANNEL));
     }

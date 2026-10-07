@@ -18,6 +18,8 @@ use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
 use Chatom\Forum\Ranking\Internal\Enums\ForumFeedSort;
 use Chatom\Forum\ReadState\Internal\Http\Resources\ForumTopicViewerState;
 use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateReadRepository;
+use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
+use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
 use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
@@ -101,7 +103,7 @@ final class ForumTopicController extends HttpController
         // into each topic resource's viewer_state (null when nothing is unread), correct
         // per DISTINCT viewer.
         $viewer = $this->actor($request);
-        $memberId = app(ActorDirectory::class)->refOf($viewer);
+        $memberId = resolve(ActorDirectory::class)->refOf($viewer);
 
         $channelIds = array_map(
             static fn (ForumTopic $topic): string => (string) $topic->channel_id,
@@ -244,7 +246,7 @@ final class ForumTopicController extends HttpController
 
         $ownVotes = $this->votes->ownVotesForViewer(
             messageIds: $messageIds,
-            memberId: app(ActorDirectory::class)->refOf($actor),
+            memberId: resolve(ActorDirectory::class)->refOf($actor),
         );
 
         $voteStats = $this->votes->statsForMessages(messageIds: $messageIds);
@@ -300,7 +302,7 @@ final class ForumTopicController extends HttpController
     {
         $topic = $this->topics->findBySlug($slug);
 
-        if ($topic === null) {
+        if (! $topic instanceof ForumTopic) {
             throw ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}].");
         }
 
@@ -390,7 +392,7 @@ final class ForumTopicController extends HttpController
     {
         $channel = $this->channels->find(id: $id, space: $this->space($request));
 
-        if ($channel === null) {
+        if (! $channel instanceof Channel) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
         }
 
@@ -423,7 +425,7 @@ final class ForumTopicController extends HttpController
 
         $category = $this->categories->findBySlug($slug);
 
-        return $category !== null ? (string) $category->id : ForumTopicReadRepository::NO_MATCH;
+        return $category instanceof ForumCategory ? (string) $category->id : ForumTopicReadRepository::NO_MATCH;
     }
 
     /**
@@ -440,6 +442,6 @@ final class ForumTopicController extends HttpController
 
         $tag = $this->tags->findBySlug($slug);
 
-        return $tag !== null ? (string) $tag->id : ForumTopicReadRepository::NO_MATCH;
+        return $tag instanceof ForumTag ? (string) $tag->id : ForumTopicReadRepository::NO_MATCH;
     }
 }

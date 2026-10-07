@@ -53,7 +53,7 @@ abstract class PackageTestCase extends Orchestra
         $files = new Filesystem;
         $files->deleteDirectory($directory);
         $this->application()->instance(SchemaPaths::class, new SchemaPaths($directory));
-        (new SchemaMigrationFiles($files))->sync(
+        new SchemaMigrationFiles($files)->sync(
             $compiled, $directory, $this->application()->make(MigrationJournal::class)->files(), dryRun: false,
         );
 

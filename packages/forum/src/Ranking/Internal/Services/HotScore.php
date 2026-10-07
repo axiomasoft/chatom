@@ -33,24 +33,24 @@ final readonly class HotScore
      * The Reddit hot-score epoch (2005-12-08 07:46:43 UTC). A class constant (not a
      * typed const — target PHP ^8.2) so the magic number lives in exactly one place.
      */
-    public const EPOCH = 1134028003;
+    public const int EPOCH = 1134028003;
 
     /**
      * The age-term divisor: ~45000 seconds (12.5h) per unit of the decay term, the
      * canonical Reddit value balancing quality against freshness.
      */
-    public const DECAY = 45000;
+    public const int DECAY = 45000;
 
     /**
      * The accepted-answer bonus added to quality when a topic has an accepted answer.
      */
-    public const ACCEPTED_BONUS = 2.0;
+    public const float ACCEPTED_BONUS = 2.0;
 
     /**
      * The reply-count weight: a diminishing (logarithmic) reward for discussion volume
      * so a busy thread ranks above a quiet one without a long thread dominating votes.
      */
-    public const REPLY_WEIGHT = 1.2;
+    public const float REPLY_WEIGHT = 1.2;
 
     /**
      * The topic's cumulative quality: summed post vote score, a logarithmic reply-count

@@ -41,6 +41,6 @@ trait GatesForumPosts
      */
     protected function forumSpace(): string
     {
-        return app(ForumSettings::class)->space;
+        return resolve(ForumSettings::class)->space;
     }
 }

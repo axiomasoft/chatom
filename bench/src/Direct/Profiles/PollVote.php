@@ -44,7 +44,7 @@ final class PollVote extends Profile
 
     public function boot(int $worker, Stage $stage): void
     {
-        $this->documents = app(Documents::class);
+        $this->documents = resolve(Documents::class);
         $this->message = MessageId::from($this->layout->pollMessageId());
     }
 

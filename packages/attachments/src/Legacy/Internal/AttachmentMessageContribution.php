@@ -14,6 +14,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\MissingValue;
 use TypeError;
@@ -96,7 +97,7 @@ final readonly class AttachmentMessageContribution implements MessageContributor
         }
 
         return ['attachments' => $attachments
-            ->map(static function ($attachment): array {
+            ->map(static function (Model $attachment): array {
                 if (! $attachment instanceof Attachment) {
                     throw new TypeError('Invalid attachment relation member.');
                 }

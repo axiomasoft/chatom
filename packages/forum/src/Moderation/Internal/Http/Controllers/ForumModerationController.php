@@ -195,7 +195,7 @@ final class ForumModerationController extends HttpController
     {
         $message = $this->messages->find(id: $id, space: $this->space($request));
 
-        if ($message === null) {
+        if (! $message instanceof Message) {
             throw MessageNotFoundException::forMessage("Unknown chatom message [{$id}].");
         }
 
@@ -210,7 +210,7 @@ final class ForumModerationController extends HttpController
     {
         $channel = $this->channels->find(id: $id, space: $this->space($request));
 
-        if ($channel === null) {
+        if (! $channel instanceof Channel) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
         }
 
@@ -224,7 +224,7 @@ final class ForumModerationController extends HttpController
     {
         $topic = $this->topics->findBySlug($slug);
 
-        if ($topic === null) {
+        if (! $topic instanceof ForumTopic) {
             throw ChannelNotFoundException::forMessage("Unknown forum topic [{$slug}].");
         }
 
@@ -238,7 +238,7 @@ final class ForumModerationController extends HttpController
     {
         $flag = $this->flags->find($id);
 
-        if ($flag === null) {
+        if (! $flag instanceof ForumFlag) {
             throw MessageNotFoundException::forMessage("Unknown forum flag [{$id}].");
         }
 

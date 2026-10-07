@@ -18,7 +18,7 @@ final class WebhookPurgeGuard implements MessagePurgeMember
     public function blocksPurge(Space $space, string $messageId): bool
     {
         $table = $space->table('webhook_deliveries');
-        $connection = app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
+        $connection = resolve(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
 
         if (! $connection->getSchemaBuilder()->hasTable($table)) {
             return false;

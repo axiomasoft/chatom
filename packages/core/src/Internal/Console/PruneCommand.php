@@ -49,7 +49,7 @@ final class PruneCommand extends Command
 
         $this->components->info("Pruned {$outbox} outbox row(s). Kept {$protected} idempotency receipt(s).");
 
-        foreach (app(PluginContributions::class)->pruners() as $pruner) {
+        foreach (resolve(PluginContributions::class)->pruners() as $pruner) {
             $this->components->info($pruner->prune($spaces, $cutoff));
         }
 
@@ -105,7 +105,7 @@ final class PruneCommand extends Command
             return (int) $days;
         }
 
-        foreach (app(PluginContributions::class)->pruners() as $pruner) {
+        foreach (resolve(PluginContributions::class)->pruners() as $pruner) {
             return $pruner->retentionDays();
         }
 

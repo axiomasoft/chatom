@@ -12,7 +12,7 @@ use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumModerationStoreRepository;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -37,7 +37,7 @@ final readonly class PersistResolveFlag implements Stage
         $resolved = $this->store->resolve(
             flagId: StoredValue::string($command->flag->getKey()),
             resolverMemberId: $resolverId,
-            resolvedAt: Carbon::now(),
+            resolvedAt: Date::now(),
         );
 
         if ($resolved === 0) {

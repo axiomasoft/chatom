@@ -44,7 +44,7 @@ final class ForumTaxonomyGraph
             }
 
             $seen[$current] = true;
-            $next = app(SpaceTransactions::class)->connection(SpaceId::from((app(ForumCompanionContext::class)->space())->getId()))
+            $next = resolve(SpaceTransactions::class)->connection(SpaceId::from((resolve(ForumCompanionContext::class)->space())->getId()))
                 ->table($table)->where('id', $current)->value('parent_id');
             $current = $next === null ? null : StoredValue::string($next);
         }

@@ -39,7 +39,7 @@ final readonly class ForumTagRuleValidator
      */
     public function validate(?ForumCategory $category, Collection $appliedTags): void
     {
-        if ($category === null) {
+        if (! $category instanceof ForumCategory) {
             return;
         }
 
@@ -95,7 +95,7 @@ final readonly class ForumTagRuleValidator
     /**
      * @throws ValidationException
      */
-    private function fail(string $message): void
+    private function fail(string $message): never
     {
         throw ValidationException::withMessages(['tags' => $message]);
     }

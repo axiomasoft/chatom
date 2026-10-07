@@ -16,6 +16,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Storage\Contracts\AddressableStorageDriver;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
 /**
@@ -74,7 +75,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
 
             $staged = $model->newQuery()
                 ->whereKey($attachment->url)
-                ->tap(static fn ($query) => $query->getQuery()->lockForUpdate())
+                ->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())
                 ->first();
 
             if (! $staged instanceof Attachment
@@ -86,7 +87,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
                 || ! is_string($staged->storage_key)
                 || $staged->storage_key === ''
                 || ($staged->state !== MediaState::Validated
-                    && ! ($staged->state === MediaState::Finalized && $staged->message_id === $messageId))) {
+                    && ($staged->state !== MediaState::Finalized || $staged->message_id !== $messageId))) {
                 throw new MessageRejectedException(reason: 'attachment_not_validated');
             }
 
@@ -104,7 +105,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
 
         $model->newQuery()
             ->where('message_id', $messageId)
-            ->tap(static fn ($query) => $query->getQuery()->whereNotIn($model->getKeyName(), $kept))
+            ->tap(static fn (Builder $query) => $query->getQuery()->whereNotIn($model->getKeyName(), $kept))
             ->delete();
     }
 
@@ -121,8 +122,8 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
             return $key;
         }
 
-        $name = ($staged->storage_driver !== null && $staged->storage_driver !== '' && $staged->storage_driver !== '0' ? $staged->storage_driver : null) ?? $this->spaces->get(SpaceId::from($space ?? 'default'))->driverOverride('storage');
-        $driver = app(ChatManager::class)->storageDriver($name);
+        $name = (! in_array($staged->storage_driver, [null, '', '0'], true) ? $staged->storage_driver : null) ?? $this->spaces->get(SpaceId::from($space ?? 'default'))->driverOverride('storage');
+        $driver = resolve(ChatManager::class)->storageDriver($name);
 
         return $driver instanceof AddressableStorageDriver ? $driver->locator($key) : $key;
     }
@@ -152,7 +153,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
         /** @var class-string<Attachment> $class */
         $class = $resolved->model('attachment');
         $attachment = new $class;
-        app(SpaceTransactions::class)->assertSame(space: $spaceId, model: $attachment);
+        resolve(SpaceTransactions::class)->assertSame(space: $spaceId, model: $attachment);
 
         return $attachment;
     }

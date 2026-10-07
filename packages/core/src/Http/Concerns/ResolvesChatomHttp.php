@@ -47,7 +47,7 @@ trait ResolvesChatomHttp
             return null;
         }
 
-        app(ScopeResolver::class)->requireSpace($space);
+        resolve(ScopeResolver::class)->requireSpace($space);
 
         return $space;
     }

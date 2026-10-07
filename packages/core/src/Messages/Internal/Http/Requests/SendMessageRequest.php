@@ -36,7 +36,7 @@ final class SendMessageRequest extends ChatomFormRequest
     {
         $keys = [];
         $contributed = [];
-        foreach (app(PluginContributions::class)->messageContributors() as $contribution) {
+        foreach (resolve(PluginContributions::class)->messageContributors() as $contribution) {
             $keys[] = $contribution->contentKey();
             $contributed = array_merge($contributed, $contribution->sendRules());
         }
@@ -113,7 +113,7 @@ final class SendMessageRequest extends ChatomFormRequest
     public function contributionPayloads(): array
     {
         $payloads = [];
-        foreach (app(PluginContributions::class)->messageContributors() as $contribution) {
+        foreach (resolve(PluginContributions::class)->messageContributors() as $contribution) {
             $payloads[$contribution->key()] = $contribution->fromValidated($this->validated());
         }
 

@@ -8,6 +8,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 
 /**
  * Write side of the forum vote store: the race-safe single-ballot upsert/clear and
@@ -35,7 +36,7 @@ final readonly class ForumVoteStoreRepository
      */
     public function setVote(string $messageId, ActorRef $memberId, int $value): void
     {
-        $now = Carbon::now();
+        $now = Date::now();
 
         ForumMessageVote::query()->upsert(
             values: [

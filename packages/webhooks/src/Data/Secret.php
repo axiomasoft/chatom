@@ -12,7 +12,8 @@ use SensitiveParameter;
 use SensitiveParameterValue;
 use Stringable;
 
-/** An opaque signing key. Plaintext is deliberately absent from its properties. */
+/** An opaque signing key. Plaintext is deliberately absent from its properties.
+ */
 #[Api(since: '1.0')]
 final readonly class Secret implements JsonSerializable, Stringable
 {

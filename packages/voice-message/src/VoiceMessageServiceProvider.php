@@ -16,9 +16,9 @@ final class VoiceMessageServiceProvider extends ServiceProvider
     /**
      * The registry slug this package owns.
      */
-    public const SLUG = VoiceMessagePlugin::ID;
+    public const string SLUG = VoiceMessagePlugin::ID;
 
-    public const CONFIG_SECTIONS = VoiceMessagePlugin::CONFIG_SECTIONS;
+    public const array CONFIG_SECTIONS = VoiceMessagePlugin::CONFIG_SECTIONS;
 
     public function register(): void
     {

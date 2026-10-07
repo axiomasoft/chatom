@@ -27,8 +27,8 @@ final class SchemaFixtures
     public function migrate(Space $space): void
     {
         [$compiled, $target] = $this->compile($space);
-        $runner = new SchemaStepRunner($compiled, app('db'));
-        $connection = app('db')->connection($target->connection);
+        $runner = new SchemaStepRunner($compiled, resolve('db'));
+        $connection = resolve('db')->connection($target->connection);
         foreach ($compiled->plan($target->id) as $step) {
             $tables = $runner->createdBy($target, $step, $connection);
 
@@ -42,8 +42,8 @@ final class SchemaFixtures
     public function table(Space $space, string $entity): void
     {
         [$compiled, $target] = $this->compile($space);
-        $runner = new SchemaStepRunner($compiled, app('db'));
-        $connection = app('db')->connection($target->connection);
+        $runner = new SchemaStepRunner($compiled, resolve('db'));
+        $connection = resolve('db')->connection($target->connection);
 
         if ($entity !== 'space_state' && ! $connection->getSchemaBuilder()->hasTable($target->table('space_state'))) {
             $first = $compiled->plan($target->id)[0];
@@ -63,7 +63,7 @@ final class SchemaFixtures
     public function rollback(Space $space): void
     {
         [$compiled, $target] = $this->compile($space);
-        $runner = new SchemaStepRunner($compiled, app('db'));
+        $runner = new SchemaStepRunner($compiled, resolve('db'));
         foreach (array_reverse($compiled->plan($target->id)) as $step) {
             $runner->down($step->space, $step->component, $step->step);
         }
@@ -72,11 +72,11 @@ final class SchemaFixtures
     /** @return array{CompiledSchema, SchemaSpace} */
     private function compile(Space $space): array
     {
-        $database = app('db');
-        $storage = app(StorageSettings::class);
-        $space = $space->materialize($storage->tables, $storage->models, app(IdStrategySettings::class)->default->value, $database->getDefaultConnection());
+        $database = resolve('db');
+        $storage = resolve(StorageSettings::class);
+        $space = $space->materialize($storage->tables, $storage->models, resolve(IdStrategySettings::class)->default->value, $database->getDefaultConnection());
         // The space transaction port fails closed on an undeclared connection (UnknownSpaceConnectionException).
-        $connection = app(SpaceTransactions::class)->connection($space->spaceId());
+        $connection = resolve(SpaceTransactions::class)->connection($space->spaceId());
 
         $name = $connection->getName();
 
@@ -100,7 +100,7 @@ final class SchemaFixtures
         $prefix = $space->tablePrefixValue();
         $prefix ??= str_ends_with($space->table('channels'), '_channels') ? substr($space->table('channels'), 0, -9) : 'chatom';
         $target = new SchemaSpace($space->getId(), $space->getId() === 'default', $name, $connection->getTablePrefix(), IdStrategy::from($space->idStrategyKey()), $prefix, $space->tableOverrides());
-        $baseline = app(CompiledSchema::class);
+        $baseline = resolve(CompiledSchema::class);
         $ids = $baseline->applicable[$target->id] ?? array_values(array_diff(array_keys($baseline->components), ['audit', 'forum']));
         $components = [];
         foreach ($ids as $id) {

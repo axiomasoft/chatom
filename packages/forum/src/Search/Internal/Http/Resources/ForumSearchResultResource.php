@@ -29,7 +29,7 @@ final class ForumSearchResultResource extends JsonResource
      * The maximum snippet length — a bounded excerpt of the matched body so the list
      * payload stays small; the client opens the topic for the full post.
      */
-    private const SNIPPET_LENGTH = 200;
+    private const int SNIPPET_LENGTH = 200;
 
     /**
      * @return array<string, mixed>

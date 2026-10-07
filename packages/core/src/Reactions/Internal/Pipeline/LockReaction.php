@@ -18,6 +18,6 @@ final readonly class LockReaction implements Stage
     {
         $input = $context->command();
         assert($input instanceof ReactionInput);
-        $context->put(new LockedReaction($this->reactions->lockReactionTransition(channelId: $input->channelId, messageId: $input->messageId, userId: app(ActorDirectory::class)->refOf($input->actor), emoji: $input->emoji, space: $input->space)));
+        $context->put(new LockedReaction($this->reactions->lockReactionTransition(channelId: $input->channelId, messageId: $input->messageId, userId: resolve(ActorDirectory::class)->refOf($input->actor), emoji: $input->emoji, space: $input->space)));
     }
 }

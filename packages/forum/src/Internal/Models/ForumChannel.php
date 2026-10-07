@@ -30,6 +30,6 @@ final class ForumChannel extends Channel
      */
     protected function chatomSpaceName(): string
     {
-        return app(ForumSettings::class)->space;
+        return resolve(ForumSettings::class)->space;
     }
 }

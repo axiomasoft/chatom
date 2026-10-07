@@ -54,7 +54,7 @@ final readonly class PersistRestorePost implements Stage
             space: $context->space()->value,
         );
 
-        if ($locked->message === null) {
+        if (! $locked->message instanceof Message) {
             throw MessageTransitionException::fromOutcome(
                 outcome: ErrorCode::InvalidIntent->value,
                 message: "Restore for message [{$messageId}] has no live target.",
@@ -78,7 +78,7 @@ final readonly class PersistRestorePost implements Stage
             expectedRevision: $command->expectedRevision,
         );
 
-        if ($result->code !== 'created' || $result->message === null) {
+        if ($result->code !== 'created' || ! $result->message instanceof Message) {
             throw MessageTransitionException::fromOutcome(
                 outcome: $result->code,
                 message: "Restore for message [{$messageId}] was rejected [{$result->code}].",

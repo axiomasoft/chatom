@@ -23,15 +23,15 @@ final class ForumServiceProvider extends ServiceProvider
     /**
      * The channel-type name this package owns.
      */
-    public const TYPE = ForumPlugin::TYPE;
+    public const string TYPE = ForumPlugin::TYPE;
 
-    public const CONFIG_SECTIONS = ForumPlugin::CONFIG_SECTIONS;
+    public const array CONFIG_SECTIONS = ForumPlugin::CONFIG_SECTIONS;
 
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/chatom-forum.php', 'chatom-forum');
         // The schema component is built from the compiled sections (definitions compile before any container service).
-        $this->app->bind(ForumSchemaComponent::class, static function (Application $app, array $parameters): ForumSchemaComponent {
+        $this->app->bind(static function (Application $app, array $parameters): ForumSchemaComponent {
             $sections = $parameters['sections'] ?? null;
 
             if (! $sections instanceof SettingsLookup) {

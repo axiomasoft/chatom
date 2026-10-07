@@ -36,7 +36,7 @@ use Illuminate\Redis\Connections\Connection;
  */
 final readonly class RedisPresenceStore implements PresenceStore
 {
-    private const PREFIX = 'chatom:presence:';
+    private const string PREFIX = 'chatom:presence:';
 
     public function __construct(
         private RedisFactory $redis,

@@ -31,7 +31,7 @@ final readonly class ExtensionRaceHoldHandler implements ExtensionHandler, Proje
         );
 
         /** @var array<string, mixed> $payload */
-        $payload = app('extension-race-payload');
+        $payload = resolve('extension-race-payload');
 
         if (($payload['inspect_document'] ?? false) === true) {
             $message = $instance->getRelation('message');

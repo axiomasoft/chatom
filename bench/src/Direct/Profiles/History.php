@@ -41,7 +41,7 @@ final class History extends Profile
 
     public function boot(int $worker, Stage $stage): void
     {
-        $this->messages = app(Messages::class);
+        $this->messages = resolve(Messages::class);
         $this->channel = ChannelId::from($this->layout->channelId(Names::HOT_CHANNEL));
         $middle = intdiv($this->tier->hotMessages, 2);
         $cursor = new Cursor(['position' => $middle, 'id' => $this->layout->messageId(Names::HOT_CHANNEL, $middle)], true);

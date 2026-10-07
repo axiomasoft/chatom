@@ -1,0 +1,20 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D34",
+  "title": "P12.2 exact PHPDoc mixed boundaries after AST audit",
+  "date": "2026-10-07",
+  "status": "accepted",
+  "question": "Как принять все обнаруженные вложенные PHPDoc mixed-границы, не ослабляя проверку публичных контрактов?",
+  "context": "D29 requires broad detection of unbounded mixed, exact member-key exceptions with a test, and rejection of stale entries. P12.2 AST negative control proved the current detector missed array<string, mixed>; the source audit found additional concrete generic boundaries beyond the seven originally described. Fixed output shapes were tightened where the API has a stable result shape.",
+  "decision": "Расширить D29 для P12.2 точным каталогом подтвержденных PHPDoc generic boundaries; широкая проверка, точные ключи и тест для каждого исключения.",
+  "rationale": "Owner confirmed the scope matches and instructed to fix the blocker. This is required to meet D29 nested-mixed detection while preserving public generic input contracts.",
+  "applies_to": [
+    "P12.2"
+  ],
+  "actor": {
+    "provider": "codex",
+    "model": "gpt-6.1-sol",
+    "effort": "high"
+  },
+  "answered_by": "owner"
+}

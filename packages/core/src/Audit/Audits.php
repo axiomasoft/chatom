@@ -23,7 +23,7 @@ final readonly class Audits
     ) {}
 
     /**
-     * @param  array<string, mixed>  $target
+     * @param  array<string, bool|int|float|string|null>  $target
      */
     public function record(
         AuditAction $action,

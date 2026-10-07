@@ -141,7 +141,7 @@ final class MessageController extends Controller
             actor: $this->actor($request),
         );
 
-        $edited->loadMissing(app(PluginContributions::class)->messageEagerLoads(app(SpaceRegistry::class)->get($this->space($request) ?? 'default')));
+        $edited->loadMissing(resolve(PluginContributions::class)->messageEagerLoads(resolve(SpaceRegistry::class)->get($this->space($request) ?? 'default')));
 
         return MessageResource::make($this->views->map($edited, $this->scopes->space($this->space($request))));
     }

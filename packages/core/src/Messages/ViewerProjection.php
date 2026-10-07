@@ -84,7 +84,7 @@ final readonly class ViewerProjection
             return [];
         }
 
-        $viewerId = app(ActorDirectory::class)->refOf($viewer);
+        $viewerId = resolve(ActorDirectory::class)->refOf($viewer);
         $messageIds = array_keys($messages);
 
         $ownReactions = $this->reactions()->ownReactionsForViewer(

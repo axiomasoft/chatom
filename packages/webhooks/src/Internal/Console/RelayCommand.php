@@ -14,6 +14,7 @@ use Chatom\Webhooks\Internal\Services\WebhookStorage;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Bus;
 
 /**
@@ -69,18 +70,18 @@ final class RelayCommand extends Command
      */
     private function redispatchDueRetries(Space $space): int
     {
-        $connection = app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
+        $connection = resolve(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
 
         if (! $connection->getSchemaBuilder()->hasTable($space->table('webhook_deliveries'))) {
             return 0;
         }
 
         $due = WebhookStorage::delivery($space)->newQuery()
-            ->where(function ($query): void {
-                $query->where(function ($ready): void {
-                    $ready->tap(static fn ($query) => $query->getQuery()->whereIn('status', ['pending', 'retryable', 'failed']))
+            ->where(function (Builder $query): void {
+                $query->where(function (Builder $ready): void {
+                    $ready->tap(static fn (Builder $query) => $query->getQuery()->whereIn('status', ['pending', 'retryable', 'failed']))
                         ->where('next_retry_at', '<=', now());
-                })->orWhere(function ($expired): void {
+                })->orWhere(function (Builder $expired): void {
                     $expired->where('status', 'leased')
                         ->where('lease_expires_at', '<=', now());
                 });

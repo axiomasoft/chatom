@@ -42,13 +42,13 @@ final readonly class ForumTopicAuthorization
      * The channel type the forum owns; the grant matrix is read from its
      * definition.
      */
-    private const TYPE = 'forum_topic';
+    private const string TYPE = 'forum_topic';
 
     public function __construct(
         private ChannelTypeRegistry $types,
         private Authorizer $authorization,
         private ActorDirectory $actors,
-        private readonly ForumSettings $forumSettings,
+        private ForumSettings $forumSettings,
     ) {}
 
     /**
@@ -106,9 +106,7 @@ final readonly class ForumTopicAuthorization
      */
     private function spaceOf(Channel $channel): string
     {
-        $space = $channel->chatomSpaceId();
-
-        return $space;
+        return $channel->chatomSpaceId();
     }
 
     /**

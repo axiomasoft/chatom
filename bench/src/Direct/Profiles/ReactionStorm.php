@@ -48,7 +48,7 @@ final class ReactionStorm extends Profile
 
     public function boot(int $worker, Stage $stage): void
     {
-        $this->reactions = app(Reactions::class);
+        $this->reactions = resolve(Reactions::class);
         $this->message = MessageId::from($this->layout->stormMessageId());
     }
 

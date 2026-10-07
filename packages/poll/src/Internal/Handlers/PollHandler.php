@@ -52,9 +52,9 @@ use Stringable;
  */
 final readonly class PollHandler implements ExtensionHandler, ProjectsActionState, ProvidesViewerProjection
 {
-    public const ACTION_VOTE = 'vote';
+    public const string ACTION_VOTE = 'vote';
 
-    public const ACTION_CLOSE = 'close';
+    public const string ACTION_CLOSE = 'close';
 
     /**
      * @return array<string, mixed> the actor's projected state after the action
@@ -148,7 +148,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
             return [];
         }
 
-        $space = app(SchemaSpaceResolver::class)->resolve($instances[0]['space']);
+        $space = resolve(SchemaSpaceResolver::class)->resolve($instances[0]['space']);
         $votes = PollVote::forSpace($space);
         $votesTable = $votes->getTable();
         $instancesTable = PollExtension::forSpace($space)->getTable();
@@ -268,7 +268,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      */
     private function writeVotes(Model $instance, Actor $actor, array $chosen, bool $allowMultiselect): void
     {
-        $userId = app(ActorDirectory::class)->refOf($actor);
+        $userId = resolve(ActorDirectory::class)->refOf($actor);
 
         if (! $allowMultiselect) {
             $this->writeSingleSelect(instance: $instance, userId: $userId, optionId: $chosen[0]);
@@ -394,8 +394,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
         /** @var array<int, string> $own The option_id column is a string. */
         $own = $this->votes($instance)->newQuery()->toBase()
             ->where('poll_instance_id', $this->instanceKey($instance))
-            ->where('user_type', app(ActorDirectory::class)->refOf($actor)->type)->where('user_id', (string) $actor->getChatomId())
-            ->orderBy('created_at')
+            ->where('user_type', resolve(ActorDirectory::class)->refOf($actor)->type)->where('user_id', (string) $actor->getChatomId())->oldest()
             ->pluck('option_id')
             ->all();
 
@@ -438,7 +437,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
     private function normalizeChosen(mixed $value, PollData $config): array
     {
         $chosen = is_array($value)
-            ? array_values(array_map(fn (mixed $id): string => $this->optionId($id), $value))
+            ? array_values(array_map($this->optionId(...), $value))
             : [$this->optionId($value)];
 
         $chosen = array_values(array_unique(array_filter(

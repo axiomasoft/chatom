@@ -10,6 +10,7 @@ use Chatom\Forum\Votes\Internal\Data\ForumVoteTally;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 
 /**
  * Read side of the forum vote store: the in-transaction recompute of a post's up/down
@@ -144,7 +145,7 @@ final readonly class ForumVoteReadRepository
         }
 
         if (is_string($value) && $value !== '') {
-            return Carbon::parse($value);
+            return Date::parse($value);
         }
 
         return null;

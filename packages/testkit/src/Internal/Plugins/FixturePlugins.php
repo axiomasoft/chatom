@@ -82,7 +82,7 @@ PLUGIN, ['{{namespace}}' => $namespace, '{{class}}' => $short, '{{id}}' => $id, 
         $binding = $container->getBindings()[RuntimeDefinitions::class];
         $container->offsetUnset(RuntimeDefinitions::class);
 
-        if (! is_array($binding) || ! ($binding['concrete'] instanceof Closure || is_string($binding['concrete'])) || ! is_bool($binding['shared'])) {
+        if (! is_array($binding) || ! $binding['concrete'] instanceof Closure && ! is_string($binding['concrete']) || ! is_bool($binding['shared'])) {
             throw new LogicException('Invalid runtime definitions binding.');
         }
         $container->bind(RuntimeDefinitions::class, $binding['concrete'], $binding['shared']);
@@ -97,7 +97,7 @@ PLUGIN, ['{{namespace}}' => $namespace, '{{class}}' => $short, '{{id}}' => $id, 
      */
     public static function namespaceOf(string &$class): string
     {
-        $namespace = (new ReflectionClass($class))->getNamespaceName();
+        $namespace = new ReflectionClass($class)->getNamespaceName();
 
         if ($namespace !== '') {
             return $namespace;

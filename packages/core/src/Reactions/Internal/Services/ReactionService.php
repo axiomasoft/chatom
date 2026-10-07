@@ -93,7 +93,7 @@ readonly class ReactionService
 
         $mine = $for instanceof Actor
             ? $this->reactions->forMessage(messageId: $messageId, space: $space)
-                ->where('user_type', app(ActorDirectory::class)->refOf($for)->type)->where('user_id', $for->getChatomId())
+                ->where('user_type', resolve(ActorDirectory::class)->refOf($for)->type)->where('user_id', $for->getChatomId())
                 ->pluck('emoji')
                 ->all()
             : [];

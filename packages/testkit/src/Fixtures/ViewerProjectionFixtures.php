@@ -12,8 +12,10 @@ use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Poll\PollServiceProvider;
 use Chatom\Testkit\Internal\Support\StoredValue;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -87,7 +89,7 @@ function vpChannel(array $memberIds): Channel
 
 function vpService(): MessageService
 {
-    return app(MessageService::class);
+    return resolve(MessageService::class);
 }
 
 /**
@@ -122,7 +124,6 @@ function vpPollMessage(
         channelId: StoredValue::string($channel->getKey()),
         sender: $sender,
         body: '',
-        space: $space,
         content: MessageDocument::fromArray([
             'type' => 'doc',
             'content' => [[
@@ -140,6 +141,7 @@ function vpPollMessage(
                 ],
             ]],
         ]),
+        space: $space,
     ));
 }
 
@@ -195,12 +197,12 @@ function vpSetCursor(Channel $channel, string $userId, ?Carbon $readAt): void
     $cursorMessageId = null;
     $cursorPosition = null;
 
-    if ($readAt !== null) {
+    if ($readAt instanceof Carbon) {
         $cursor = Message::query()
             ->where('channel_id', $channel->getKey())
             ->where('created_at', '<=', $readAt)
-            ->tap(static fn ($query) => $query->getQuery()->orderByDesc('position'))
-            ->tap(static fn ($query) => $query->getQuery()->orderByDesc($query->getModel()->getKeyName()))
+            ->tap(static fn (Builder $query) => $query->getQuery()->orderByDesc('position'))
+            ->tap(static fn (Builder $query) => $query->getQuery()->orderByDesc($query->getModel()->getKeyName()))
             ->first();
 
         if ($cursor instanceof Message) {
@@ -222,11 +224,11 @@ function vpSetCursor(Channel $channel, string $userId, ?Carbon $readAt): void
  */
 function vpMessageAt(Channel $channel, Actor $sender, Carbon $at, string $body = 'post'): Message
 {
-    Carbon::setTestNow($at);
+    Date::setTestNow($at);
 
     $message = vpPlainMessage($channel, $sender, body: $body);
 
-    Carbon::setTestNow();
+    Date::setTestNow();
 
     return $message;
 }

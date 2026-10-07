@@ -15,11 +15,11 @@ trait AccessesSpace
 {
     private function db(): Connection
     {
-        return app(SpaceTransactions::class)->connection(SpaceId::from(Names::SPACE_A));
+        return resolve(SpaceTransactions::class)->connection(SpaceId::from(Names::SPACE_A));
     }
 
     private function table(string $entity): string
     {
-        return app(SpaceDefinitions::class)->get(SpaceId::from(Names::SPACE_A))->table($entity);
+        return resolve(SpaceDefinitions::class)->get(SpaceId::from(Names::SPACE_A))->table($entity);
     }
 }

@@ -12,6 +12,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
 use Throwable;
 
 /** Reclaim blobs left by uploads interrupted before validation completed. */
@@ -54,7 +55,7 @@ final class SweepAttachmentsCommand extends Command
             }
 
             $visited[$location] = true;
-            $connection = app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
+            $connection = resolve(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
 
             if (! $connection->getSchemaBuilder()->hasTable($space->table('attachments'))) {
                 continue;
@@ -64,15 +65,15 @@ final class SweepAttachmentsCommand extends Command
             $class = $space->model('attachment');
 
             foreach ($class::query()
-                ->tap(static fn ($query) => $query->getQuery()->whereNull('message_id'))
-                ->where(function ($query) use ($cutoff, $validatedCutoff): void {
-                    $query->where(function ($unfinished) use ($cutoff): void {
-                        $unfinished->tap(static fn ($query) => $query->getQuery()->whereIn('state', [MediaState::Staging->value, MediaState::Failed->value]))
+                ->tap(static fn (Builder $query) => $query->getQuery()->whereNull('message_id'))
+                ->where(function (Builder $query) use ($cutoff, $validatedCutoff): void {
+                    $query->where(function (Builder $unfinished) use ($cutoff): void {
+                        $unfinished->tap(static fn (Builder $query) => $query->getQuery()->whereIn('state', [MediaState::Staging->value, MediaState::Failed->value]))
                             ->where('created_at', '<=', $cutoff);
                     });
 
                     if ($validatedCutoff !== null) {
-                        $query->orWhere(function ($validated) use ($validatedCutoff): void {
+                        $query->orWhere(function (Builder $validated) use ($validatedCutoff): void {
                             $validated->where('state', MediaState::Validated->value)
                                 ->where('created_at', '<=', $validatedCutoff);
                         });
@@ -80,8 +81,8 @@ final class SweepAttachmentsCommand extends Command
                 })
                 ->get() as $row) {
                 try {
-                    $outcome = app(SpaceTransactions::class)->run(SpaceId::from(($space)->getId()), function () use ($class, $row, $space, $manager, $drivers, $cutoff, $validatedCutoff): string {
-                        $locked = $class::query()->whereKey($row->getKey())->tap(static fn ($query) => $query->getQuery()->lockForUpdate())->first();
+                    $outcome = resolve(SpaceTransactions::class)->run(SpaceId::from(($space)->getId()), function () use ($class, $row, $space, $manager, $drivers, $cutoff, $validatedCutoff): string {
+                        $locked = $class::query()->whereKey($row->getKey())->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->first();
 
                         if (! $locked instanceof Attachment
                             || $locked->message_id !== null
@@ -99,7 +100,7 @@ final class SweepAttachmentsCommand extends Command
                             return 'skipped';
                         }
 
-                        $name = ($locked->storage_driver !== null && $locked->storage_driver !== '' && $locked->storage_driver !== '0' ? $locked->storage_driver : null) ?? ($space->driverOverride('storage') ?? $drivers->storage);
+                        $name = (! in_array($locked->storage_driver, [null, '', '0'], true) ? $locked->storage_driver : null) ?? ($space->driverOverride('storage') ?? $drivers->storage);
                         $driver = $manager->storageDriver($name);
 
                         if ($locked->storage_key !== null && ! $driver->delete($locked->storage_key)) {

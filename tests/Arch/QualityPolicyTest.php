@@ -6,7 +6,7 @@ use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
 
 /** @param Closure(string): void $change */
-function runQualityFixture(Closure $change, bool $final = false): Process
+function runQualityFixture(Closure $change, bool $final = false, string $mode = 'strict'): Process
 {
     $root = sys_get_temp_dir().'/chatom-quality-'.bin2hex(random_bytes(8));
     $repository = dirname(__DIR__, 2);
@@ -21,7 +21,11 @@ function runQualityFixture(Closure $change, bool $final = false): Process
         }
         mkdir($root.'/bench/src', 0777, true);
         mkdir($root.'/config');
+        mkdir($root.'/tests/Arch/Support', 0777, true);
         symlink($repository.'/vendor', $root.'/vendor');
+        symlink($repository.'/tests/Arch/Support/ApiSurface.php', $root.'/tests/Arch/Support/ApiSurface.php');
+        file_put_contents($root.'/tests/Arch/quality-policy.json', '{"members":{}}');
+        file_put_contents($root.'/tests/Arch/fixture-test.php', '<?php');
         file_put_contents($root.'/config/rules.neon', str_replace('vendor/', '../vendor/', file_get_contents($repository.'/phpstan.rules.neon')));
         file_put_contents($root.'/phpstan.strict.neon', <<<'NEON'
 includes:
@@ -35,7 +39,12 @@ NEON);
         file_put_contents($root.'/phpstan-baseline.neon', "parameters:\n    ignoreErrors: []\n");
         file_put_contents($root.'/phpstan.neon', "includes:\n    - phpstan.strict.neon\n    - phpstan-baseline.neon\n");
         $change($root);
-        $arguments = [PHP_BINARY, $repository.'/scripts/quality-policy.php', '--mode=strict', '--root='.$root];
+        $arguments = [PHP_BINARY];
+
+        if ($mode === 'public-types') {
+            $arguments = [...$arguments, '-d', 'auto_prepend_file='.$root.'/packages/core/src/PublicSurface.php'];
+        }
+        $arguments = [...$arguments, $repository.'/scripts/quality-policy.php', '--mode='.$mode, '--root='.$root];
 
         if ($final) {
             $arguments[] = '--final';
@@ -139,3 +148,64 @@ test('final policy verifies the config used by composer analyse', function (stri
     }, true);
     expect($process->getExitCode())->toBe(1)->and($process->getErrorOutput())->toContain($code);
 })->with([['level', 'POLICY_LEVEL'], ['source', 'POLICY_SOURCE_ROOT'], ['ignore', 'POLICY_IGNORE']]);
+
+test('public type policy rejects untyped trait members and unbounded mixed PHPDoc', function (string $source, string $code): void {
+    $process = runQualityFixture(static function (string $root) use ($source): void {
+        file_put_contents($root.'/packages/core/src/PublicSurface.php', $source);
+    }, mode: 'public-types');
+    expect($process->getExitCode())->toBe(1)->and($process->getErrorOutput())->toContain($code);
+})->with([
+    [<<<'PHP'
+<?php
+namespace Chatom\Fixture;
+#[\Chatom\Attributes\Spi(kind: \Chatom\Attributes\Spi::IMPLEMENT, since: '1.0')]
+trait PublicSurface
+{
+    public function apply(\Chatom\Spaces\Data\SpaceId $id, $value): void {}
+}
+PHP, 'POLICY_TYPE Chatom\Fixture\PublicSurface::apply#param:value'],
+    [<<<'PHP'
+<?php
+namespace Chatom\Fixture;
+#[\Chatom\Attributes\Api(since: '1.0')]
+final class PublicSurface
+{
+    /** @return mixed */
+    public function payload(): mixed { return []; }
+}
+PHP, 'POLICY_MIXED Chatom\Fixture\PublicSurface::payload#return'],
+    [<<<'PHP'
+<?php
+namespace Chatom\Fixture;
+#[\Chatom\Attributes\Api(since: '1.0')]
+final class PublicSurface
+{
+    /** @return array<string, mixed> */
+    public function payload(): array { return []; }
+}
+PHP, 'POLICY_MIXED Chatom\Fixture\PublicSurface::payload#return'],
+]);
+
+test('public type policy accepts exact interop members and rejects stale entries', function (bool $stale): void {
+    $process = runQualityFixture(static function (string $root) use ($stale): void {
+        file_put_contents($root.'/packages/core/src/PublicSurface.php', <<<'PHP'
+<?php
+namespace Chatom\Fixture;
+#[\Chatom\Attributes\Api(since: '1.0')]
+final class PublicSurface
+{
+    public function accept(mixed $value): void {}
+}
+PHP);
+        $key = 'Chatom\\Fixture\\PublicSurface::accept#param:value';
+        $members = $stale
+            ? ['Chatom\\Fixture\\PublicSurface::removed#return' => ['reason' => 'fixture', 'test' => 'tests/Arch/fixture-test.php']]
+            : [$key => ['reason' => 'interop fixture', 'test' => 'tests/Arch/fixture-test.php']];
+        file_put_contents($root.'/tests/Arch/quality-policy.json', json_encode(['members' => $members], JSON_THROW_ON_ERROR));
+    }, mode: 'public-types');
+    expect($process->getExitCode())->toBe($stale ? 1 : 0);
+
+    if ($stale) {
+        expect($process->getErrorOutput())->toContain('stale exception');
+    }
+})->with([false, true]);

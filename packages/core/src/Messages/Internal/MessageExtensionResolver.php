@@ -218,7 +218,7 @@ final readonly class MessageExtensionResolver
      */
     private function loadRowsFor(string $modelClass, array $messageIds, array $idToKey, ?string $space): array
     {
-        $query = Values::model(method_exists($modelClass, 'forSpace') ? $modelClass::forSpace(app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($space ?? 'default')->aliasOfId() ?? $space ?? 'default')) : new $modelClass)->newQuery()->whereIn('message_id', $messageIds);
+        $query = Values::model(method_exists($modelClass, 'forSpace') ? $modelClass::forSpace(resolve(CompiledSchema::class)->space(resolve(SpaceRegistry::class)->get($space ?? 'default')->aliasOfId() ?? $space ?? 'default')) : new $modelClass)->newQuery()->whereIn('message_id', $messageIds);
 
         $rows = [];
 

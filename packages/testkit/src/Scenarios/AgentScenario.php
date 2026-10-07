@@ -68,7 +68,7 @@ abstract class AgentScenario extends PackageTestCase
         Queue::swap($queue);
         foreach ($jobs as $job) {
             self::assertInstanceOf(RunAgentHandler::class, $job);
-            $this->application()->call([$job, 'handle']);
+            $this->application()->call($job->handle(...));
         }
         self::assertSame(3, Message::query()->toBase()->count());
         $replies = Message::query()->where('sender_type', $first->type)->get();
@@ -78,7 +78,7 @@ abstract class AgentScenario extends PackageTestCase
         }
         foreach ($jobs as $job) {
             self::assertInstanceOf(RunAgentHandler::class, $job);
-            $this->application()->call([$job, 'handle']);
+            $this->application()->call($job->handle(...));
         }
         self::assertSame(3, Message::query()->toBase()->count());
         self::assertSame($sent->message->id->value, ($jobs[0] instanceof RunAgentHandler ? $jobs[0]->trigger->message->id->value : null));
@@ -113,7 +113,7 @@ abstract class AgentScenario extends PackageTestCase
     public function an_unmentioned_bot_stays_silent_and_typed_ids_do_not_prefix_match(): void
     {
         [$human, $bot] = $this->createActors();
-        $fake = Queue::fake();
+        Queue::fake();
         $channel = $this->channel([$human, $bot]);
         foreach (['hello', '@user:1', '@bot:10', '@bot:1-other'] as $body) {
             $this->application()->make(Messages::class)->send(SendMessage::text($channel, $human, $body));
@@ -134,7 +134,7 @@ abstract class AgentScenario extends PackageTestCase
         ChannelMember::query()->where('user_type', $bot->type)->where('user_id', $bot->id)->delete();
 
         try {
-            $this->application()->call([$job, 'handle']);
+            $this->application()->call($job->handle(...));
             self::fail('Removed agent must not send.');
         } catch (NotAMemberException) {
             self::assertSame(1, Message::query()->toBase()->count());
@@ -145,7 +145,7 @@ abstract class AgentScenario extends PackageTestCase
     public function a_rollback_does_not_enqueue_and_a_commit_does(): void
     {
         [$human, $bot] = $this->createActors();
-        $fake = Queue::fake();
+        Queue::fake();
         $channel = $this->channel([$human, $bot]);
         DB::beginTransaction();
         $this->application()->make(Messages::class)->send(SendMessage::text($channel, $human, '@'.$bot));
@@ -184,11 +184,11 @@ abstract class AgentScenario extends PackageTestCase
                 $reply->send('second');
             }
         });
-        $this->application()->call([$job, 'handle']);
+        $this->application()->call($job->handle(...));
         $draft = Message::query()->where('body', 'finished')->firstOrFail();
         self::assertSame(2, $draft->revision);
         self::assertSame(1, $draft->extra_data['chatom.agent.depth'] ?? null);
-        $this->application()->call([$job, 'handle']);
+        $this->application()->call($job->handle(...));
         self::assertSame(3, Message::query()->toBase()->count());
         self::assertSame(2, $draft->refresh()->revision);
     }
@@ -234,11 +234,11 @@ abstract class AgentScenario extends PackageTestCase
         $job = $fake->pushed(RunAgentHandler::class)->first();
         self::assertInstanceOf(RunAgentHandler::class, $job);
         $trigger = $job->trigger;
-        self::assertTrue((new ChannelTypeTrigger('messaging'))->shouldTrigger($trigger));
-        self::assertFalse((new ChannelTypeTrigger('direct'))->shouldTrigger($trigger));
+        self::assertTrue(new ChannelTypeTrigger('messaging')->shouldTrigger($trigger));
+        self::assertFalse(new ChannelTypeTrigger('direct')->shouldTrigger($trigger));
         foreach (['/echo' => true, '/echo hello' => true, '/echoes' => false, 'x /echo' => false] as $body => $expected) {
             $message = $this->application()->make(Messages::class)->send(SendMessage::text($channel, $human, $body))->message;
-            self::assertSame($expected, (new CommandTrigger('/echo'))->shouldTrigger(new AgentTrigger($trigger->space, $channel, $message, $bot)));
+            self::assertSame($expected, new CommandTrigger('/echo')->shouldTrigger(new AgentTrigger($trigger->space, $channel, $message, $bot)));
         }
     }
 
@@ -276,8 +276,8 @@ abstract class AgentScenario extends PackageTestCase
         self::assertInstanceOf(RunAgentHandler::class, $restored);
         self::assertSame($original->uniqueId(), $restored->uniqueId());
         self::assertTrue($restored->afterCommit);
-        $this->application()->call([$restored, 'handle']);
-        $this->application()->call([$restored, 'handle']);
+        $this->application()->call($restored->handle(...));
+        $this->application()->call($restored->handle(...));
         self::assertSame(2, Message::query()->toBase()->count());
     }
 }

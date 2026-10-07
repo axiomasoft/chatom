@@ -10,6 +10,7 @@ use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
+use Chatom\Channels\Models\Channel;
 use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ProjectsActionState;
 use Chatom\Members\Exceptions\NotAMemberException;
@@ -122,11 +123,11 @@ final readonly class CounterHandler implements ExtensionHandler, ProjectsActionS
 
         $channel = $this->channels->find(id: $channelId, space: $space);
 
-        if ($channel === null) {
+        if (! $channel instanceof Channel) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$channelId}].");
         }
 
-        $member = $this->authorization->memberOf(channelId: $channelId, userId: app(ActorDirectory::class)->refOf($actor), space: $space);
+        $member = $this->authorization->memberOf(channelId: $channelId, userId: resolve(ActorDirectory::class)->refOf($actor), space: $space);
 
         if (! $member instanceof ChannelMember) {
             throw NotAMemberException::forMessage("Actor [{$actor->getChatomId()}] is not a member of channel [{$channelId}].");

@@ -85,7 +85,7 @@ final readonly class DoctorReportBuilder
             $findings = [...$findings, ...$sliceFindings];
             $slices[$code] = $payload;
         }
-        foreach (app(PluginContributions::class)->healthChecks() as $contributor) {
+        foreach (resolve(PluginContributions::class)->healthChecks() as $contributor) {
             $code = $contributor->code();
 
             if ($connectionFailed && $code !== 'DOC-WORKER') {
@@ -345,7 +345,7 @@ final readonly class DoctorReportBuilder
         $scheduled = [];
 
         if (app()->bound(Schedule::class)) {
-            foreach (app(Schedule::class)->events() as $event) {
+            foreach (resolve(Schedule::class)->events() as $event) {
                 $command = $event->command ?? $event->description ?? '';
 
                 if (str_contains($command, 'chatom:relay') || str_contains($command, 'chatom:prune')) {

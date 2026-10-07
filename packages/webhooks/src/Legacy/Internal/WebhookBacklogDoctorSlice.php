@@ -23,7 +23,7 @@ final readonly class WebhookBacklogDoctorSlice implements HealthCheck
 
     public function slice(Space $space): array
     {
-        $connection = app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
+        $connection = resolve(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
         $schema = $connection->getSchemaBuilder();
         $deliveries = $space->table('webhook_deliveries');
         $outbox = $space->table('outbox');

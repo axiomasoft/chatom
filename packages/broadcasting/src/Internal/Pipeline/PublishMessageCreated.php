@@ -28,7 +28,7 @@ final readonly class PublishMessageCreated implements Stage
         $key = $message->getKey();
         $messageId = (string) $key;
         $channelId = (string) $message->channel_id;
-        $senderId = $context->actor()->id;
+        $context->actor();
         $position = $message->getAttribute('position');
 
         $this->manager->broadcastDriver($space->driverOverride('broadcast'))->toChannel(

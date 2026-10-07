@@ -11,7 +11,7 @@ use Chatom\Documents\Enums\ReferencePolicy;
 use Chatom\Support\Internal\Values;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 
 /**
@@ -231,7 +231,7 @@ final class MakeExtensionCommand extends Command
 
         $this->files->ensureDirectoryExists($path);
 
-        $file = $path.DIRECTORY_SEPARATOR.Carbon::now()->format('Y_m_d_His')."_{$name}.php";
+        $file = $path.DIRECTORY_SEPARATOR.Date::now()->format('Y_m_d_His')."_{$name}.php";
 
         $this->files->put($file, $this->render(stub: 'extension-migration', tokens: [
             ...$tokens,

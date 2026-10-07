@@ -90,7 +90,7 @@ trait HasChatomSpace
      */
     protected function chatomSpace(): Space
     {
-        return app(SpaceRegistry::class)->get($this->chatomSpaceName());
+        return resolve(SpaceRegistry::class)->get($this->chatomSpaceName());
     }
 
     /**

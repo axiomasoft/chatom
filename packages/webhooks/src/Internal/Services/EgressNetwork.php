@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Services;
 
+use Illuminate\Support\Str;
+
 /** Shared binary address policy for config compilation, delivery and diagnostics. */
 final class EgressNetwork
 {
@@ -55,8 +57,8 @@ final class EgressNetwork
         }
 
         if (strlen($packed) === 16 && (
-            substr($packed, 0, 12) === str_repeat("\0", 10)."\xff\xff"
-            || (substr($packed, 0, 12) === str_repeat("\0", 12)
+            Str::startsWith($packed, str_repeat("\0", 10)."\xff\xff")
+            || (Str::startsWith($packed, str_repeat("\0", 12))
                 && substr($packed, 12) !== str_repeat("\0", 4)
                 && substr($packed, 12) !== "\0\0\0\x01")
         )) {
@@ -149,13 +151,7 @@ final class EgressNetwork
             return true;
         }
 
-        foreach (self::ALWAYS_DENY_CIDRS as $cidr) {
-            if (self::contains($cidr, $ip)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(self::ALWAYS_DENY_CIDRS, fn (string $cidr): bool => self::contains($cidr, $ip));
     }
 
     public static function publicAddress(string $ip): bool

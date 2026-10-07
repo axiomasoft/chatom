@@ -48,7 +48,7 @@ final readonly class ContentLimitsStage implements Stage
         $threshold = $this->limits->belowTrustLevel;
 
         return ! $this->trust->isAtLeast(
-            memberId: app(ActorDirectory::class)->refOf($data->sender()),
+            memberId: resolve(ActorDirectory::class)->refOf($data->sender()),
             threshold: $threshold,
         );
     }

@@ -63,7 +63,7 @@ final class CompileJournal
             return true;
         }
 
-        return array_any($this->consumed, fn (true $unused, $consumed): bool => str_starts_with($path, $consumed.'.'));
+        return array_any($this->consumed, fn (true $unused, string $consumed): bool => str_starts_with($path, $consumed.'.'));
     }
 
     /** @return list<string> "<path>: <message>", sorted by path */

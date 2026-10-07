@@ -54,7 +54,7 @@ final readonly class RecoveryService
         $read = $this->reader->read(
             spaceId: $context->spaceId,
             channelId: $request->channelId,
-            actorId: app(ActorDirectory::class)->refOf($context->actor),
+            actorId: resolve(ActorDirectory::class)->refOf($context->actor),
             messageLimit: $request->messageLimit,
         );
 

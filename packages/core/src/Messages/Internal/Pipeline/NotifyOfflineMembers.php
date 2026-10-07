@@ -58,7 +58,7 @@ final readonly class NotifyOfflineMembers implements Stage
     {
         return $this->channels->notifiableMemberIds(
             channelId: $data->channelId,
-            exceptUserId: app(ActorDirectory::class)->refOf($data->sender),
+            exceptUserId: resolve(ActorDirectory::class)->refOf($data->sender),
             space: $data->space,
         )
             ->reject(fn (string|int $userId): bool => $this->isOnline((string) $userId))

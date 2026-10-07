@@ -50,7 +50,7 @@ final class ForumSubscriptionController extends HttpController
     public function index(Request $request): JsonResponse
     {
         $subscriptions = $this->subscriptions->forMember(
-            app(ActorDirectory::class)->refOf($this->actor($request)),
+            resolve(ActorDirectory::class)->refOf($this->actor($request)),
         );
 
         return ForumSubscriptionResource::collection($subscriptions)->response();
@@ -66,10 +66,10 @@ final class ForumSubscriptionController extends HttpController
     public function store(SetSubscriptionRequest $request): JsonResponse
     {
         $existed = $this->subscriptions->findForTarget(
-            memberId: app(ActorDirectory::class)->refOf($this->actor($request)),
+            memberId: resolve(ActorDirectory::class)->refOf($this->actor($request)),
             targetType: $request->targetType(),
             targetId: $request->targetId(),
-        ) !== null;
+        ) instanceof ForumSubscription;
 
         $subscriber = $this->actor($request);
 

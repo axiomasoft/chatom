@@ -64,7 +64,7 @@ final readonly class AuthorizeCreateTopic implements Stage
 
         $category = $this->categories->findBySlug($slug);
 
-        if ($category === null) {
+        if (! $category instanceof ForumCategory) {
             throw ValidationException::withMessages(['category' => "Unknown forum category [{$slug}]."]);
         }
 
@@ -109,7 +109,7 @@ final readonly class AuthorizeCreateTopic implements Stage
      */
     private function guardRestrictedTags(Collection $tags): void
     {
-        if (! $tags->contains(static fn (ForumTag $tag): bool => $tag->is_restricted)) {
+        if ($tags->doesntContain(static fn (ForumTag $tag): bool => $tag->is_restricted)) {
             return;
         }
 

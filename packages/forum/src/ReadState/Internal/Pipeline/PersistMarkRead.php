@@ -11,7 +11,7 @@ use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateReadRepository;
 use Chatom\Forum\ReadState\Internal\Persistence\ForumReadStateStoreRepository;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -38,7 +38,7 @@ final readonly class PersistMarkRead implements Stage
             memberId: $this->actors->refOf($command->reader),
             channelId: $channelId,
             postNumber: $this->resolvePostNumber(command: $command, channelId: $channelId),
-            readAt: Carbon::now(),
+            readAt: Date::now(),
         ));
     }
 

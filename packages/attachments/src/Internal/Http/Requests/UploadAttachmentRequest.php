@@ -44,7 +44,7 @@ final class UploadAttachmentRequest extends ChatomFormRequest
      */
     private function maxKilobytes(): ?int
     {
-        $defaultBytes = app(AttachmentSettings::class)->maxSizeFor(null, 'default');
+        $defaultBytes = resolve(AttachmentSettings::class)->maxSizeFor(null, 'default');
 
         return $defaultBytes === null ? null : (int) ceil($defaultBytes / 1024);
     }

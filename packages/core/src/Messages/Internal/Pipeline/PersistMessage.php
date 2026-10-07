@@ -62,7 +62,7 @@ final readonly class PersistMessage implements Stage
         return $this->messages->create(
             attributes: [
                 'channel_id' => $data->channelId,
-                'sender_type' => app(ActorDirectory::class)->refOf($data->sender)->type,
+                'sender_type' => resolve(ActorDirectory::class)->refOf($data->sender)->type,
                 'sender_id' => $data->sender->getChatomId(),
                 'type' => $data->type,
                 'content' => $data->content?->toArray(),

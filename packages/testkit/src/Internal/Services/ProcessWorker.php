@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Testkit\Internal\Support\StoredValue;
+use Illuminate\Support\Sleep;
 use JsonException;
 use Symfony\Component\Process\Process;
 
@@ -75,12 +76,12 @@ final class ProcessWorker
 
     public function isRunning(): bool
     {
-        return $this->process !== null && $this->process->isRunning();
+        return $this->process instanceof Process && $this->process->isRunning();
     }
 
     public function wait(float $timeoutSeconds): ActorOutcome
     {
-        if ($this->process === null) {
+        if (! $this->process instanceof Process) {
             return $this->failedOutcome('worker was never started');
         }
 
@@ -89,7 +90,7 @@ final class ProcessWorker
         $deadline = microtime(true) + $timeoutSeconds;
         while ($process->isRunning() && microtime(true) < $deadline) {
             $this->ingestOutput();
-            usleep(20_000);
+            Sleep::usleep(20_000);
         }
 
         if ($process->isRunning()) {
@@ -125,7 +126,7 @@ final class ProcessWorker
 
     public function kill(): void
     {
-        if ($this->process === null) {
+        if (! $this->process instanceof Process) {
             return;
         }
 
@@ -133,7 +134,7 @@ final class ProcessWorker
         $process->stop(0.0, SIGKILL);
         $deadline = microtime(true) + 2;
         while ($process->isRunning() && microtime(true) < $deadline) {
-            usleep(20_000);
+            Sleep::usleep(20_000);
         }
     }
 
@@ -149,7 +150,7 @@ final class ProcessWorker
 
     private function ingestOutput(): void
     {
-        if ($this->process === null) {
+        if (! $this->process instanceof Process) {
             return;
         }
 
@@ -212,7 +213,7 @@ final class ProcessWorker
             }
         }
 
-        if ($this->process !== null && ! $this->process->isSuccessful() && $status === 'failed') {
+        if ($this->process instanceof Process && ! $this->process->isSuccessful() && $status === 'failed') {
             $message = trim($this->process->getErrorOutput().' '.$message);
         }
 

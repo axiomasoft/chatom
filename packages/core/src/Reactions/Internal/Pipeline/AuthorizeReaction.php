@@ -33,7 +33,7 @@ final readonly class AuthorizeReaction implements Stage
         $channel = $locked->channel ?? $this->channels->find(id: $input->channelId, space: $input->space)
             ?? throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$input->channelId}].");
         $message = $locked === null ? $this->messages->findWithTrashed(id: $input->messageId, space: $input->space) : $locked->message;
-        $member = $locked === null ? $this->authorization->memberOf(channelId: $input->channelId, userId: app(ActorDirectory::class)->refOf($input->actor), space: $input->space) : $locked->member;
+        $member = $locked === null ? $this->authorization->memberOf(channelId: $input->channelId, userId: resolve(ActorDirectory::class)->refOf($input->actor), space: $input->space) : $locked->member;
 
         if ($message instanceof Message && Values::string($message->getAttribute('channel_id')) === Values::string($channel->getKey())
             && $member instanceof ChannelMember && $member->left_at === null

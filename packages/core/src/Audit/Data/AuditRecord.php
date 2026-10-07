@@ -18,7 +18,7 @@ use DateTimeImmutable;
 final readonly class AuditRecord
 {
     /**
-     * @param  array<string, mixed>  $target
+     * @param  array<string, bool|int|float|string|null>  $target
      */
     public function __construct(
         public AuditAction $action,
@@ -31,7 +31,7 @@ final readonly class AuditRecord
     ) {}
 
     /**
-     * @param  array<string, mixed>  $target
+     * @param  array<string, bool|int|float|string|null>  $target
      */
     public static function forActor(
         AuditAction $action,
@@ -40,7 +40,7 @@ final readonly class AuditRecord
         string $outcome,
         ?string $correlationId = null,
     ): self {
-        $identity = app(ActorDirectory::class)->refOf($actor);
+        $identity = resolve(ActorDirectory::class)->refOf($actor);
 
         return new self(
             action: $action,
@@ -53,7 +53,7 @@ final readonly class AuditRecord
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{id: string|null, action: string, actor_type: string, actor_id: string, target: array<string, bool|int|float|string|null>, outcome: string, correlation_id: string|null, occurred_at: string}
      */
     public function toArray(): array
     {

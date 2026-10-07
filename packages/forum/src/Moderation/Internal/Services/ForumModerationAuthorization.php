@@ -11,6 +11,7 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Internal\Support\StoredValue;
+use Chatom\Members\Data\MemberView;
 use Chatom\Spaces\Data\SpaceId;
 
 /**
@@ -50,7 +51,7 @@ final readonly class ForumModerationAuthorization
             ChannelId::from(StoredValue::string($channel->getKey())),
             $this->actors->refOf($actor),
             $this->spaceId($channel),
-        ) !== null;
+        ) instanceof MemberView;
     }
 
     /**
@@ -83,8 +84,6 @@ final readonly class ForumModerationAuthorization
      */
     private function spaceOf(Channel $channel): string
     {
-        $space = $channel->chatomSpaceId();
-
-        return $space;
+        return $channel->chatomSpaceId();
     }
 }

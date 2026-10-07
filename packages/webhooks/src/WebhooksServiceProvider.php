@@ -15,7 +15,7 @@ use Illuminate\Support\ServiceProvider;
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final class WebhooksServiceProvider extends ServiceProvider
 {
-    public const CONFIG_SECTIONS = WebhooksPlugin::CONFIG_SECTIONS;
+    public const array CONFIG_SECTIONS = WebhooksPlugin::CONFIG_SECTIONS;
 
     public function register(): void
     {

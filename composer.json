@@ -37,7 +37,9 @@
         "phpstan/phpdoc-parser": "^2.3",
         "standard-webhooks/standard-webhooks": "^1.0.2",
         "phpstan/phpstan-strict-rules": "~2.0.12",
-        "phpstan/phpstan-deprecation-rules": "^2.0.5"
+        "phpstan/phpstan-deprecation-rules": "^2.0.5",
+        "tomasvotruba/type-coverage": "^2.3",
+        "driftingly/rector-laravel": "^2.6.2"
     },
     "autoload-dev": {
         "psr-4": {
@@ -103,7 +105,7 @@
         "test:performance": "@php -d memory_limit=1G vendor/bin/pest --testsuite=Performance",
         "test:contract-fixtures": "vendor/bin/pest tests/Integration/ContractFixtureParityTest.php",
         "test:regression-baseline": "bash scripts/test-regression-baseline.sh",
-        "test:types": "vendor/bin/pest --type-coverage --min=98",
+        "test:types": "bash scripts/test-type-coverage.sh",
         "lint": "vendor/bin/pint",
         "lint:check": "vendor/bin/pint --test",
         "analyse": "vendor/bin/phpstan analyse --memory-limit=1G",

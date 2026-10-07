@@ -37,7 +37,7 @@ final readonly class PollOption
     }
 
     /**
-     * @return array<string, string>
+     * @return array{id: string, label: string}
      */
     public function toArray(): array
     {

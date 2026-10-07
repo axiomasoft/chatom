@@ -12,6 +12,7 @@ use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStarts;
 use Chatom\Operations\Internal\Pipeline\ReceiptVerdict;
+use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use InvalidArgumentException;
@@ -31,7 +32,7 @@ final readonly class PipelineOperations implements Operations
 
     public function run(string $operation, SpaceId $space, ActorRef $actor, object $command): OperationResult
     {
-        $definition = array_find($this->definitions->plugins->operations, fn ($candidate): bool => $candidate->id === $operation);
+        $definition = array_find($this->definitions->plugins->operations, fn (OperationDefinition $candidate): bool => $candidate->id === $operation);
 
         if ($definition === null) {
             throw new InvalidArgumentException("[{$operation}] is not an operation of an enabled plugin.");

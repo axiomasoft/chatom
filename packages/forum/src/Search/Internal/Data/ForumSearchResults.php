@@ -44,6 +44,6 @@ final readonly class ForumSearchResults
 
     public function isPaginated(): bool
     {
-        return $this->page !== null;
+        return $this->page instanceof CursorPaginator;
     }
 }

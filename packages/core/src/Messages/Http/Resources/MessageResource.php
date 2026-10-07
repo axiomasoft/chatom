@@ -12,7 +12,8 @@ use Chatom\Messages\Data\MessageView;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** Serializes an immutable message projection; performs no reads. */
+/** Serializes an immutable message projection; performs no reads.
+ */
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final class MessageResource extends JsonResource
 {

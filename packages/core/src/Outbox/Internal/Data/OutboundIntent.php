@@ -30,6 +30,6 @@ final class OutboundIntent
             $payload['__channel_position'] = $channelPosition;
         }
 
-        app(OutboundEventSink::class)->dispatch($event, $payload, $space->getId());
+        resolve(OutboundEventSink::class)->dispatch($event, $payload, $space->getId());
     }
 }

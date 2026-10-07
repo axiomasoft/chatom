@@ -61,12 +61,12 @@ final class Relay extends Profile
 
     public function boot(int $worker, Stage $stage): void
     {
-        $this->relay = app(OutboxRelay::class);
+        $this->relay = resolve(OutboxRelay::class);
     }
 
     public function iteration(int $worker): ?string
     {
-        return ($this->relay ?? app(OutboxRelay::class))->process(self::BATCH) > 0 ? 'relay_claim' : null;
+        return ($this->relay ?? resolve(OutboxRelay::class))->process(self::BATCH) > 0 ? 'relay_claim' : null;
     }
 
     public function params(): array

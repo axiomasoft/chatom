@@ -22,7 +22,7 @@ final readonly class WilsonScore
      * The z-score for the 80% one-sided confidence interval. A class constant (not a
      * typed const — target PHP ^8.2) so the magic number lives in exactly one place.
      */
-    public const Z = 1.281551565545;
+    public const float Z = 1.281551565545;
 
     /**
      * The Wilson 80% lower bound for $up positive of ($up + $down) total ballots.

@@ -12,8 +12,11 @@ use Chatom\Configuration\Internal\Settings\WireSettings;
 use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventKind;
 use Chatom\Events\Exceptions\UnknownEventException;
+use stdClass;
 
-/** CloudEvents 1.0 structured JSON. Actor identity and origin share one trusted ActorRef. */
+/**
+ * CloudEvents 1.0 structured JSON. Actor identity and origin share one trusted ActorRef.
+ */
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final class EventEnvelope
 {
@@ -36,7 +39,7 @@ final class EventEnvelope
 
     /**
      * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
+     * @return array<string, mixed|stdClass>
      */
     public static function wrap(
         EventFamily|string $wireKey,
@@ -50,7 +53,7 @@ final class EventEnvelope
         ?int $position = null,
         bool $shared = true,
     ): array {
-        $family = $wireKey instanceof EventFamily ? $wireKey : app(EventFamilyRegistry::class)->requireWire($wireKey);
+        $family = $wireKey instanceof EventFamily ? $wireKey : resolve(EventFamilyRegistry::class)->requireWire($wireKey);
 
         if ($shared && ! $family->webhook && $family->kind !== EventKind::Ephemeral && $family->audience !== EventAudience::Viewer) {
             throw UnknownEventException::forWireKey($family->wireKey);
@@ -62,7 +65,7 @@ final class EventEnvelope
         return [
             'specversion' => '1.0',
             'id' => $id,
-            'source' => 'chatom://'.app(WireSettings::class)->appId.'/spaces/'.rawurlencode($space),
+            'source' => 'chatom://'.resolve(WireSettings::class)->appId.'/spaces/'.rawurlencode($space),
             'type' => $family->type(),
             'time' => CarbonImmutable::parse($time ?? 'now', 'UTC')->utc()->format('Y-m-d\\TH:i:s.v\\Z'),
             'datacontenttype' => 'application/json',
@@ -70,7 +73,7 @@ final class EventEnvelope
             ...($subject === null ? [] : ['subject' => $subject]),
             'chatomspace' => $space,
             ...($actor instanceof ActorRef ? ['chatomactor' => (string) $actor] : []),
-            'chatomorigin' => $actor instanceof ActorRef ? app(ActorDirectory::class)->kindOf($actor)->value : 'system',
+            'chatomorigin' => $actor instanceof ActorRef ? resolve(ActorDirectory::class)->kindOf($actor)->value : 'system',
             ...($revision === null ? [] : ['chatomrevision' => $revision]),
             ...($position === null ? [] : ['chatomposition' => $position]),
             'data' => $payload === [] ? (object) [] : $payload,

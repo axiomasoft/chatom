@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Testkit\Exceptions\UnsafeTestDatabaseException;
+use Illuminate\Support\Env;
 use PDO;
 use Stringable;
 
@@ -17,17 +18,17 @@ use Stringable;
  */
 final class TestDatabaseGuard
 {
-    public const OPT_IN_ENV = 'CHATOM_TEST_DESTRUCTIVE_OPT_IN';
+    public const string OPT_IN_ENV = 'CHATOM_TEST_DESTRUCTIVE_OPT_IN';
 
-    public const SQLITE_SKIP_REASON = 'PostgreSQL concurrency proof requires DB_CONNECTION=pgsql with independent backend sessions; SQLite cannot provide that proof.';
+    public const string SQLITE_SKIP_REASON = 'PostgreSQL concurrency proof requires DB_CONNECTION=pgsql with independent backend sessions; SQLite cannot provide that proof.';
 
-    public const PGSQL_ONLY_REASON = 'PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.';
-
-    /** @var list<string> */
-    private const SYSTEM_DATABASES = ['postgres', 'template0', 'template1', 'mysql', 'information_schema', 'performance_schema', 'sys'];
+    public const string PGSQL_ONLY_REASON = 'PostgreSQL-only proof (independent backend sessions / pg-specific SQL); not applicable on this driver.';
 
     /** @var list<string> */
-    private const ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '::1', 'pgsql', 'postgres', 'mysql'];
+    private const array SYSTEM_DATABASES = ['postgres', 'template0', 'template1', 'mysql', 'information_schema', 'performance_schema', 'sys'];
+
+    /** @var list<string> */
+    private const array ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '::1', 'pgsql', 'postgres', 'mysql'];
 
     public static function isPostgresProfile(): bool
     {
@@ -211,7 +212,7 @@ final class TestDatabaseGuard
 
     public static function envValue(string $key): string
     {
-        $value = $_SERVER[$key] ?? $_ENV[$key] ?? getenv($key);
+        $value = $_SERVER[$key] ?? Env::get($key, getenv($key));
 
         return is_string($value) ? $value : '';
     }

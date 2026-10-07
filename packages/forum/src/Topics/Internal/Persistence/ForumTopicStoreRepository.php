@@ -6,7 +6,7 @@ namespace Chatom\Forum\Topics\Internal\Persistence;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 
 /**
  * Write side of the forum topic store. Persists the topic row and applies partial
@@ -54,7 +54,7 @@ final readonly class ForumTopicStoreRepository
     {
         return $this->update($topic, [
             'accepted_message_id' => $messageId,
-            'accepted_at' => Carbon::now(),
+            'accepted_at' => Date::now(),
             'accepted_by_member_type' => $acceptorId->type, 'accepted_by_member_id' => $acceptorId->id,
             'needs_rerank' => true,
         ]);

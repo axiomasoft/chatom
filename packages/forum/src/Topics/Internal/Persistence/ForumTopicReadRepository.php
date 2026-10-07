@@ -27,7 +27,7 @@ final readonly class ForumTopicReadRepository
      * simply matching zero rows. list() intercepts it and applies an always-false
      * predicate instead of comparing the column to this string.
      */
-    public const NO_MATCH = '__chatom_forum_topics_no_match__';
+    public const string NO_MATCH = '__chatom_forum_topics_no_match__';
 
     /**
      * The topic for a public slug, or null when absent. The canonical read key

@@ -97,7 +97,7 @@ final class Environment
         }
 
         try {
-            $info = app('redis')->connection()->command('info', ['server']);
+            $info = resolve('redis')->connection()->command('info', ['server']);
             $info = is_array($info) ? ($info['Server'] ?? $info) : [];
             $info = is_array($info) ? $info : [];
 

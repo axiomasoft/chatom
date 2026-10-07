@@ -27,7 +27,7 @@ final class EventContractFiles
             return self::directory().'/'.$name->schema.'.json';
         }
 
-        $packages = app(PluginContributions::class)->graph()->packages;
+        $packages = resolve(PluginContributions::class)->graph()->packages;
         $package = $packages[$name->owner] ?? throw new RuntimeException('Unknown event schema owner: '.$name->owner);
         $path = InstalledVersions::getInstallPath($package);
 

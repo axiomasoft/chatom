@@ -51,7 +51,7 @@ final readonly class FlysystemStorageDriver implements AddressableStorageDriver
     {
         $stored = $this->disk()->putFileAs(dirname($key), $file, basename($key));
 
-        if ($stored === false || $stored === '' || $stored === '0') {
+        if (in_array($stored, [false, '', '0'], true)) {
             throw new RuntimeException('Unable to persist the attachment blob.');
         }
     }

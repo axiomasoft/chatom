@@ -50,24 +50,24 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
         private readonly VoiceWaveformSettings $waveform,
     ) {}
 
-    private const MAX_PROBE_OUTPUT_BYTES = 65536;
+    private const int MAX_PROBE_OUTPUT_BYTES = 65536;
 
     /**
      * The bump this waveform format carries in meta, so a future re-encode of the
      * envelope shape stays distinguishable on read-back.
      */
-    private const WAVEFORM_VERSION = 1;
+    private const int WAVEFORM_VERSION = 1;
 
     /**
      * The mono PCM sample rate we decode at — modest on purpose: peak envelopes are
      * coarse, so 8 kHz is plenty and keeps the decode cheap.
      */
-    private const WAVEFORM_SAMPLE_RATE = 8000;
+    private const int WAVEFORM_SAMPLE_RATE = 8000;
 
     /**
      * The full-scale amplitude of signed 16-bit PCM, used to normalize peaks 0..100.
      */
-    private const PCM_S16_MAX = 32768;
+    private const int PCM_S16_MAX = 32768;
 
     /**
      * @param  array<string, mixed>  $meta
@@ -115,7 +115,7 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
         if (! $within) {
             throw MediaProbeUnavailableException::inputRejected('probe_path_outside_temp');
         }
-        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($real);
+        $mime = new finfo(FILEINFO_MIME_TYPE)->file($real);
 
         if (! is_string($mime) || ! str_starts_with($mime, 'audio/')) {
             throw MediaProbeUnavailableException::inputRejected('probe_mime_mismatch');

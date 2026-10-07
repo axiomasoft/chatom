@@ -26,7 +26,7 @@ final readonly class ForumVoteRebuilder implements ProjectionRebuilder
         private ForumVoteReadRepository $reads,
         private ForumVoteStoreRepository $store,
         private WilsonScore $wilson,
-        private readonly ForumSettings $forumSettings,
+        private ForumSettings $forumSettings,
     ) {}
 
     public function projection(): ProjectionCode

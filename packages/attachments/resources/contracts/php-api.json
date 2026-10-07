@@ -197,14 +197,14 @@
                 "chatomSpaceId": "chatomSpaceId(): string",
                 "concreteModelClass": "protected static concreteModelClass(): string",
                 "configuredModelClass": "protected static configuredModelClass(): string",
-                "destroy": "static destroy($ids)",
+                "destroy": "static destroy(mixed $ids): int",
                 "getConnectionName": "getConnectionName(): ?string",
                 "getTable": "getTable(): string",
                 "initializeHasChatomKey": "initializeHasChatomKey(): void",
                 "message": "message(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
                 "newChatomKey": "protected newChatomKey(): string",
-                "on": "static on($connection = null)",
-                "query": "static query()",
+                "on": "static on(mixed $connection = null): \\Illuminate\\Database\\Eloquent\\Builder",
+                "query": "static query(): \\Illuminate\\Database\\Eloquent\\Builder",
                 "usesGeneratedStringKey": "protected usesGeneratedStringKey(): bool"
             }
         }

@@ -65,7 +65,7 @@ final readonly class TriggerAgents implements Stage
                 $policy = Values::makeAs($this->container, $definition->trigger, TriggerPolicy::class);
 
                 if ($policy->shouldTrigger($trigger)) {
-                    RunAgentHandler::dispatch($trigger);
+                    dispatch(new RunAgentHandler($trigger));
                 }
             }
             $cursor = $members->nextCursor()?->encode();

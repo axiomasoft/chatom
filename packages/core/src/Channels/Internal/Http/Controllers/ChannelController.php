@@ -78,7 +78,7 @@ final class ChannelController extends Controller
     {
         $channel = $this->channels->create(new CreateChannelInput(
             type: Values::string($request->validated('type')),
-            createdBy: app(ActorDirectory::class)->refOf($this->actor($request)),
+            createdBy: resolve(ActorDirectory::class)->refOf($this->actor($request)),
             space: $this->space($request),
             name: is_string($request->validated('name')) ? $request->validated('name') : null,
             memberIds: array_map(static fn (string|int $id): ActorRef => ActorRef::of('user', $id), array_values($request->memberIds())),

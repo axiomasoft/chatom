@@ -68,14 +68,14 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder
     public function recorded(): array
     {
         return array_values($this->connection->table($this->table)
-            ->orderBy('occurred_at')
+            ->oldest('occurred_at')
             ->get()
             ->map(fn (object $row): AuditRecord => new AuditRecord(
                 action: AuditAction::from(Values::string($row->action)),
                 actor: ActorRef::of(Values::string($row->actor_type), Values::string($row->actor_id)),
-                target: Values::record(is_string($row->target)
+                target: self::target(Values::record(is_string($row->target)
                     ? json_decode($row->target, true, 512, JSON_THROW_ON_ERROR)
-                    : (array) $row->target),
+                    : (array) $row->target)),
                 outcome: Values::string($row->outcome),
                 occurredAt: new DateTimeImmutable(Values::string($row->occurred_at)),
                 correlationId: $row->correlation_id !== null ? Values::string($row->correlation_id) : null,

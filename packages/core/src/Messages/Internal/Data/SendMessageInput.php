@@ -59,7 +59,7 @@ final readonly class SendMessageInput implements MessagePipeData, OperationComma
 
     public function hasContributions(): bool
     {
-        return array_any($this->contributions, fn ($items): bool => $items !== []);
+        return array_any($this->contributions, fn (array $items): bool => $items !== []);
     }
 
     public function channelId(): string

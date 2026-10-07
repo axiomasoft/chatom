@@ -18,7 +18,8 @@ use Chatom\Support\Internal\Values;
 use Illuminate\Support\Str;
 use RuntimeException;
 
-/** Stages and consumes events atomically on the space connection. */
+/** Stages and consumes events atomically on the space connection.
+ */
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final readonly class OutboxWriter implements OutboundEventSink
 {
@@ -88,7 +89,7 @@ final readonly class OutboxWriter implements OutboundEventSink
         $record = new OutboxRecord($eventId, Values::string($row->event), is_array($stored) ? Values::record($stored) : [], $row->topic === null ? null : Values::string($row->topic));
         $worked = [];
 
-        foreach (app(PluginContributions::class)->outboxConsumers() as $consumer) {
+        foreach (resolve(PluginContributions::class)->outboxConsumers() as $consumer) {
             if ($consumer->consume($space, $record)) {
                 $worked[] = $consumer->key();
             }

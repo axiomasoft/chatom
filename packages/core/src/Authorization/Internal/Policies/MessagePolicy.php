@@ -63,7 +63,7 @@ readonly class MessagePolicy
 
     private function owns(Actor $actor, Message $message): bool
     {
-        return ActorRef::of($message->sender_type, $message->sender_id)->equals(app(ActorDirectory::class)->refOf($actor));
+        return ActorRef::of($message->sender_type, $message->sender_id)->equals(resolve(ActorDirectory::class)->refOf($actor));
     }
 
     /**
@@ -82,7 +82,7 @@ readonly class MessagePolicy
 
         $member = $this->authorization->memberOf(
             channelId: $channelId,
-            userId: app(ActorDirectory::class)->refOf($actor),
+            userId: resolve(ActorDirectory::class)->refOf($actor),
             space: $space,
         );
 

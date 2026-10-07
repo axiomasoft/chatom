@@ -21,7 +21,7 @@ final readonly class WebhookStorage
 
     public function table(string $key): string
     {
-        return app(SpaceDefinitions::class)->get(SpaceId::from('default'))->table($key);
+        return resolve(SpaceDefinitions::class)->get(SpaceId::from('default'))->table($key);
     }
 
     /** @return class-string<Model> */

@@ -22,7 +22,7 @@ final readonly class ValidateAttachments implements Stage
     public function __construct(
         private SpaceDefinitions $spaces,
         private Capabilities $capabilities,
-        private readonly AttachmentSettings $settings,
+        private AttachmentSettings $settings,
     ) {}
 
     public function handle(OperationContext $context): void

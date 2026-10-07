@@ -40,7 +40,7 @@ final readonly class CompileContext
         return $this->environment === 'production';
     }
 
-    /** @return array<string, mixed> */
+    /** @return array{environment: string, defaultConnection: string, connections: list<string>, userModelFallback: string|null, allowUnsafe: bool, stages: list<StageDefinition>, unsafePipelineReplacements: array<string, class-string<Stage>>, connectionIdentities: array<string, string>, connectionPrefixes: array<string, string>, appName: string} */
     public function toArray(): array
     {
         return [

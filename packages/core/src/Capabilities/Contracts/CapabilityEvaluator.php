@@ -8,7 +8,8 @@ use Chatom\Attributes\Spi;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Spaces\Space;
 
-/** Computes the state of a plugin capability for one space at compile time (pure: no I/O). */
+/** Computes the state of a plugin capability for one space at compile time (pure: no I/O).
+ */
 #[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 interface CapabilityEvaluator
 {

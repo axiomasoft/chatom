@@ -71,7 +71,7 @@ final readonly class ReadReceiptService
      */
     public function unreadCount(Channel $channel, Actor $actor): int
     {
-        return $this->unreadCountForActorId($channel, app(ActorDirectory::class)->refOf($actor));
+        return $this->unreadCountForActorId($channel, resolve(ActorDirectory::class)->refOf($actor));
     }
 
     public function unreadCountForActorId(Channel $channel, ActorRef $actorId): int
@@ -103,7 +103,7 @@ final readonly class ReadReceiptService
      */
     public function totalUnread(Actor $actor, ?string $space = null): int
     {
-        return $this->totalUnreadForActorId(app(ActorDirectory::class)->refOf($actor), $space);
+        return $this->totalUnreadForActorId(resolve(ActorDirectory::class)->refOf($actor), $space);
     }
 
     public function totalUnreadForActorId(ActorRef $actorId, ?string $space = null): int

@@ -28,7 +28,7 @@ final class Space
      * @param  array<string, string>  $tableMap  base entity key => physical table name
      * @param  array<string, class-string>  $modelMap  entity key => model class
      * @param  array<string, bool>  $features  feature flag overrides
-     * @param  array<string, mixed>  $settings  per-space setting overrides (scalars/arrays only)
+     * @param  array<string, scalar|array<array-key, mixed>|null>  $settings  per-space setting overrides
      * @param  array<string, class-string>  $policyMap  entity key (channel|message) => policy class
      * @param  array<string, string>  $driverMap  driver kind (broadcast|push) => driver name
      * @param  array<int, string>|null  $allowedChannelTypes  channel-type keys this space allows, or null for all
@@ -271,6 +271,7 @@ final class Space
         ), $this->stages);
     }
 
+    /** @param scalar|array<array-key, mixed>|null $value */
     public function setting(string $key, mixed $value): self
     {
         $this->assertMutable();
@@ -280,7 +281,7 @@ final class Space
     }
 
     /**
-     * @param  array<string, mixed>  $values
+     * @param  array<string, scalar|array<array-key, mixed>|null>  $values
      */
     public function settings(array $values): self
     {
@@ -596,6 +597,7 @@ final class Space
      * Resolve a per-space setting by dotted key (without the "chatom." prefix):
      * a space override wins, else the global chatom config, else the default.
      */
+    /** @return scalar|array<array-key, mixed>|null */
     public function settingValue(string $key): mixed
     {
         return $this->settings[$key] ?? null;

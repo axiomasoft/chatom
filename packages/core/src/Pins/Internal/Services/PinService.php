@@ -161,7 +161,7 @@ final readonly class PinService
         if ($result->code === PinTransitionCode::Unauthorized) {
             $member = $this->authorization->memberOf(
                 channelId: Values::string($channel->getKey()),
-                userId: app(ActorDirectory::class)->refOf($actor),
+                userId: resolve(ActorDirectory::class)->refOf($actor),
                 space: $this->spaceOf($channel),
             );
 

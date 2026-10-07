@@ -40,7 +40,7 @@ final class Boot extends Profile
 
     public function prepare(Stage $stage): void
     {
-        $loader = app(DefinitionsLoader::class);
+        $loader = resolve(DefinitionsLoader::class);
 
         if ($stage->suffix === 'cached') {
             $loader->optimize();
@@ -53,7 +53,7 @@ final class Boot extends Profile
 
     public function boot(int $worker, Stage $stage): void
     {
-        $this->loader = app(DefinitionsLoader::class);
+        $this->loader = resolve(DefinitionsLoader::class);
         $this->n = 0;
     }
 
@@ -63,7 +63,7 @@ final class Boot extends Profile
             return null;
         }
 
-        ($this->loader ?? app(DefinitionsLoader::class))->load();
+        ($this->loader ?? resolve(DefinitionsLoader::class))->load();
 
         return 'load';
     }

@@ -8,7 +8,8 @@ use Chatom\Attributes\Spi;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Spaces\Space;
 
-/** A plugin health check: one `chatom:doctor` slice of findings and facts for a space. */
+/** A plugin health check: one `chatom:doctor` slice of findings and facts for a space.
+ */
 #[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 interface HealthCheck
 {

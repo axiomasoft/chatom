@@ -19,7 +19,7 @@ use UnexpectedValueException;
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final class AttachmentsServiceProvider extends ServiceProvider
 {
-    public const CONFIG_SECTIONS = AttachmentsPlugin::CONFIG_SECTIONS;
+    public const array CONFIG_SECTIONS = AttachmentsPlugin::CONFIG_SECTIONS;
 
     public function register(): void
     {

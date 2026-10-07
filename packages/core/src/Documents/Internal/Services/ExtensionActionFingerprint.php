@@ -27,7 +27,7 @@ final readonly class ExtensionActionFingerprint
         string $actionId,
         mixed $value,
     ): OperationFingerprint {
-        $identity = app(ActorDirectory::class)->refOf($actor);
+        $identity = resolve(ActorDirectory::class)->refOf($actor);
 
         return OperationFingerprint::version1([
             'action' => $actionId,

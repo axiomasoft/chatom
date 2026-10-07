@@ -14,7 +14,7 @@ use Illuminate\Database\Schema\Blueprint;
  */
 final class CreateTopics implements SchemaStep
 {
-    private const ZERO_RANK_KEY = '100000000000.00000000';
+    private const string ZERO_RANK_KEY = '100000000000.00000000';
 
     public function up(SpaceSchema $schema): void
     {

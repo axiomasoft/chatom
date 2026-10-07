@@ -39,7 +39,7 @@ final readonly class MentionService
         ?string $space = null,
     ): CursorPaginator {
         return $this->mentions->forUser(
-            userId: app(ActorDirectory::class)->refOf($actor),
+            userId: resolve(ActorDirectory::class)->refOf($actor),
             cursor: $cursor,
             limit: $limit ?? $this->pagination->defaultLimit,
             space: $space,

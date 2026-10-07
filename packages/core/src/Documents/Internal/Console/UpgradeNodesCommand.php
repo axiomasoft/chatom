@@ -18,6 +18,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Validator;
 use Throwable;
@@ -131,7 +132,7 @@ final class UpgradeNodesCommand extends Command
         $transactions->assertSame(space: $space->spaceId(), model: $model);
         $versioning = new NodeVersioning($nodes);
 
-        $model->newQuery()->chunkById($chunk, function ($messages) use ($model, $nodes, $validator, $versioning, $definition, $dryRun, &$counts): void {
+        $model->newQuery()->chunkById($chunk, function (Collection $messages) use ($model, $nodes, $validator, $versioning, $definition, $dryRun, &$counts): void {
             foreach ($messages as $message) {
                 $content = $message->getAttribute('content');
 

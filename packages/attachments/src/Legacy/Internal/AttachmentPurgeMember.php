@@ -26,7 +26,7 @@ final class AttachmentPurgeMember implements MessagePurgeMember
 
     public function purge(Space $space, Message $message): void
     {
-        $connection = app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
+        $connection = resolve(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
         $table = $space->table('attachments');
 
         if (! $connection->getSchemaBuilder()->hasTable($table)) {
@@ -52,11 +52,11 @@ final class AttachmentPurgeMember implements MessagePurgeMember
         $items = $message->getRelation('attachments');
         foreach ($items as $attachment) {
             if ($attachment->state !== MediaState::Deleted) {
-                $locator = ($attachment->storage_key !== null && $attachment->storage_key !== '' && $attachment->storage_key !== '0' ? $attachment->storage_key : null) ?? $attachment->url;
+                $locator = (! in_array($attachment->storage_key, [null, '', '0'], true) ? $attachment->storage_key : null) ?? $attachment->url;
 
                 if ($locator !== '') {
-                    $name = ($attachment->storage_driver !== null && $attachment->storage_driver !== '' && $attachment->storage_driver !== '0' ? $attachment->storage_driver : null) ?? $space->driverOverride('storage');
-                    $driver = app(ChatManager::class)->storageDriver($name);
+                    $name = (! in_array($attachment->storage_driver, [null, '', '0'], true) ? $attachment->storage_driver : null) ?? $space->driverOverride('storage');
+                    $driver = resolve(ChatManager::class)->storageDriver($name);
 
                     if (! $driver->delete($locator)) {
                         throw new MessageRejectedException(reason: 'attachment_delete_failed');

@@ -30,6 +30,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\Cursor;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Date;
 
 /**
  * Eloquent-backed channel store/read plus the membership lookups the send
@@ -173,9 +174,9 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $query = $channel->newQuery();
         $this->restrictToMemberChannels(query: $query, userId: $userId, space: $space);
         $query
-            ->when($type !== null, fn ($q) => $q->where('type', $type))
-            ->when(! $includeArchived, fn ($q) => $q->whereNull('archived_at'))
-            ->orderByDesc('last_message_at')
+            ->when($type !== null, fn (Builder $q) => $q->where('type', $type))
+            ->unless($includeArchived, fn (Builder $q) => $q->whereNull('archived_at'))
+            ->latest('last_message_at')
             ->orderByDesc($channel->getKeyName());
 
         return $query->cursorPaginate(
@@ -245,7 +246,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $this->restrictToMemberChannels(query: $query, userId: $userId, space: $space);
 
         return $query
-            ->orderByDesc('last_message_at')
+            ->latest('last_message_at')
             ->get();
     }
 
@@ -531,7 +532,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             return MembershipTransitionResult::rejected(MembershipTransitionCode::InvalidIntent);
         }
 
-        $normalized = $until instanceof DateTimeInterface ? Carbon::instance($until) : null;
+        $normalized = $until instanceof DateTimeInterface ? Date::instance($until) : null;
 
         if ($member->muted_until === null ? ! $normalized instanceof Carbon : ($normalized instanceof Carbon && $member->muted_until->equalTo($normalized))) {
             return MembershipTransitionResult::unchanged($member);

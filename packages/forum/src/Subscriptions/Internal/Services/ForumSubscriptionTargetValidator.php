@@ -9,9 +9,13 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
+use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
+use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
+use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
+use Chatom\Members\Data\MemberView;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Validation\ValidationException;
 use TypeError;
@@ -52,8 +56,8 @@ final readonly class ForumSubscriptionTargetValidator
     ): void {
         match ($targetType) {
             ForumSubscriptionTarget::Topic => $this->assertTopic(subscriber: $subscriber, channelId: $targetId, space: $space),
-            ForumSubscriptionTarget::Category => $this->assertExists(exists: $this->categories->findById($targetId) !== null),
-            ForumSubscriptionTarget::Tag => $this->assertExists(exists: $this->tags->findById($targetId) !== null),
+            ForumSubscriptionTarget::Category => $this->assertExists(exists: $this->categories->findById($targetId) instanceof ForumCategory),
+            ForumSubscriptionTarget::Tag => $this->assertExists(exists: $this->tags->findById($targetId) instanceof ForumTag),
         };
     }
 
@@ -67,7 +71,7 @@ final readonly class ForumSubscriptionTargetValidator
     {
         $topic = $this->topics->findByChannelId($channelId);
 
-        $this->assertExists(exists: $topic !== null);
+        $this->assertExists(exists: $topic instanceof ForumTopic);
 
         $member = $this->authorization->memberOf(
             ChannelId::from($channelId),
@@ -75,7 +79,7 @@ final readonly class ForumSubscriptionTargetValidator
             SpaceId::from($space ?? throw new TypeError('A topic subscription requires an explicit space.')),
         );
 
-        if ($member === null) {
+        if (! $member instanceof MemberView) {
             throw ValidationException::withMessages([
                 'target_id' => ['You must be a member of the topic to subscribe to it.'],
             ]);

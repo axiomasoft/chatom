@@ -18,7 +18,7 @@ final class PollServiceProvider extends ServiceProvider
     /**
      * The registry slug this package owns.
      */
-    public const SLUG = PollNode::SLUG;
+    public const string SLUG = PollNode::SLUG;
 
     public function register(): void
     {

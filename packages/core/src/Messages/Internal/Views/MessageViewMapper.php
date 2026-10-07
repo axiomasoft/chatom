@@ -36,7 +36,7 @@ final readonly class MessageViewMapper
     public function map(Message $message, Space $space, ?array $resolvedNodes = null, bool $loadContributions = true): MessageView
     {
         if ($loadContributions) {
-            $message->loadMissing(app(PluginContributions::class)->messageEagerLoads($space));
+            $message->loadMissing(resolve(PluginContributions::class)->messageEagerLoads($space));
         }
         $content = $message->content;
         $summary = $this->reactionSummary($message->reaction_summary);
@@ -85,7 +85,7 @@ final readonly class MessageViewMapper
      */
     public function mapMany(array $messages, Space $space, bool $loadContributions = true): array
     {
-        $relations = app(PluginContributions::class)->messageEagerLoads($space);
+        $relations = resolve(PluginContributions::class)->messageEagerLoads($space);
 
         if ($loadContributions && $relations !== [] && $messages !== []) {
             new Collection($messages)->loadMissing($relations);
@@ -154,7 +154,7 @@ final readonly class MessageViewMapper
     {
         $fields = [];
 
-        foreach (app(PluginContributions::class)->messageContributors() as $contribution) {
+        foreach (resolve(PluginContributions::class)->messageContributors() as $contribution) {
             $fields = array_merge($fields, $contribution->viewFields($message));
         }
 

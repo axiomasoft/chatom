@@ -27,7 +27,7 @@ trait ResolvesConfiguredModel
     abstract protected static function configuredModelClass(): string;
 
     /** @return Builder<static> */
-    public static function query()
+    public static function query(): Builder
     {
         $class = static::concreteModelClass();
 
@@ -35,7 +35,7 @@ trait ResolvesConfiguredModel
     }
 
     /** @return Builder<static> */
-    public static function on($connection = null)
+    public static function on(mixed $connection = null): Builder
     {
         $class = static::concreteModelClass();
 
@@ -44,9 +44,8 @@ trait ResolvesConfiguredModel
 
     /**
      * @param  array<mixed, mixed>|object|int|string  $ids  Eloquent collection objects and ID forms, including extra positional IDs.
-     * @return int
      */
-    public static function destroy($ids)
+    public static function destroy(mixed $ids): int
     {
         $class = static::concreteModelClass();
         $arguments = func_get_args();

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Presence\Internal\Http\Controllers;
 
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Contracts\ChannelPolicies;
 use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Data\ChannelId;
@@ -61,7 +62,7 @@ final class PresenceController extends HttpController
         return new JsonResponse([
             'channel_id' => (string) $channelId,
             'online' => array_map(
-                static fn ($actor): array => ['type' => $actor->type, 'id' => $actor->id],
+                static fn (ActorRef $actor): array => ['type' => $actor->type, 'id' => $actor->id],
                 $this->realtime->online(new OnlineIn(
                     ChannelId::from($channelId),
                     $space === null ? null : SpaceId::from($space),

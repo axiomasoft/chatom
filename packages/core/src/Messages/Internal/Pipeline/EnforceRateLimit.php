@@ -72,7 +72,7 @@ final readonly class EnforceRateLimit implements Stage
             channelId: $data->channelId,
             clientMessageId: $data->clientMessageId,
             space: $data->space,
-            senderId: app(ActorDirectory::class)->refOf($data->sender),
+            senderId: resolve(ActorDirectory::class)->refOf($data->sender),
         ) instanceof Message;
     }
 

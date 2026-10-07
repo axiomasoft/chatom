@@ -30,10 +30,10 @@ final readonly class PersistDirectChannel implements Stage
 
             return;
         }
-        $channel = $this->channels->create(attributes: ['id' => $id, 'type' => 'direct', 'created_by_type' => app(ActorDirectory::class)->refOf($input->first)->type, 'created_by_id' => $input->first->getChatomId(), 'frozen' => true], space: $input->space);
+        $channel = $this->channels->create(attributes: ['id' => $id, 'type' => 'direct', 'created_by_type' => resolve(ActorDirectory::class)->refOf($input->first)->type, 'created_by_id' => $input->first->getChatomId(), 'frozen' => true], space: $input->space);
         $seated = [
-            $this->creation->seat(channel: $channel, userId: app(ActorDirectory::class)->refOf($input->first), role: MemberRole::Member, space: $input->space),
-            $this->creation->seat(channel: $channel, userId: app(ActorDirectory::class)->refOf($input->second), role: MemberRole::Member, space: $input->space),
+            $this->creation->seat(channel: $channel, userId: resolve(ActorDirectory::class)->refOf($input->first), role: MemberRole::Member, space: $input->space),
+            $this->creation->seat(channel: $channel, userId: resolve(ActorDirectory::class)->refOf($input->second), role: MemberRole::Member, space: $input->space),
         ];
         $context->put(new TransitionOutcome($channel));
         $this->creation->record(context: $context, channel: $channel, seated: $seated, outbox: false);

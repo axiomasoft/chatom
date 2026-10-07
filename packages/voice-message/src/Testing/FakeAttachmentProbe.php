@@ -26,12 +26,12 @@ class FakeAttachmentProbe implements AttachmentProbe
     /**
      * The canned duration a faked Voice probe reports, in milliseconds.
      */
-    public const DURATION_MS = 18342;
+    public const int DURATION_MS = 18342;
 
     /**
      * The canned waveform format version, mirroring the real probe.
      */
-    public const WAVEFORM_VERSION = 1;
+    public const int WAVEFORM_VERSION = 1;
 
     /**
      * The canned peak envelope a faked Voice probe reports: exactly 64 ints in the
@@ -40,7 +40,7 @@ class FakeAttachmentProbe implements AttachmentProbe
      *
      * @var list<int>
      */
-    public const WAVEFORM_PEAKS = [
+    public const array WAVEFORM_PEAKS = [
         3, 12, 27, 41, 58, 66, 72, 80, 88, 95, 91, 84, 77, 69, 60, 52,
         44, 38, 31, 25, 20, 16, 22, 29, 37, 46, 55, 63, 71, 79, 86, 93,
         97, 90, 82, 74, 65, 57, 49, 42, 35, 28, 23, 18, 14, 10, 17, 24,

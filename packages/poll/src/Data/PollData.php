@@ -30,14 +30,14 @@ readonly class PollData implements MessageNodePayload
      * The smallest and largest number of options a poll may carry — a two-way
      * choice up to a ten-way one, the same bound rules() advertises.
      */
-    public const MIN_OPTIONS = 2;
+    public const int MIN_OPTIONS = 2;
 
-    public const MAX_OPTIONS = 10;
+    public const int MAX_OPTIONS = 10;
 
     /**
      * The hard cap on the question length, mirrored in rules().
      */
-    public const MAX_QUESTION_LENGTH = 255;
+    public const int MAX_QUESTION_LENGTH = 255;
 
     /**
      * @param  array<int, PollOption>  $options
@@ -77,7 +77,7 @@ readonly class PollData implements MessageNodePayload
      * The payload as a plain decoded array, ready to freeze into the document node
      * attrs. The exact wire shape the renderer reads.
      *
-     * @return array<string, mixed>
+     * @return array{question: string, options: array<int, array{id: string, label: string}>, allowMultiselect: bool}
      */
     public function toArray(): array
     {
@@ -125,7 +125,7 @@ readonly class PollData implements MessageNodePayload
      * express cross-element distinctness) so two options can never share an id —
      * the tally keys would collide.
      *
-     * @return array<string, mixed>
+     * @return array<string, list<string|callable>>
      */
     public function rules(): array
     {

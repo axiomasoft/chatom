@@ -6,6 +6,7 @@ namespace Chatom\Bench\Direct;
 
 use Closure;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Sleep;
 use RuntimeException;
 use Throwable;
 
@@ -60,7 +61,7 @@ final class Runner
         }
 
         while (hrtime(true) < $measureStart) {
-            usleep(10_000);
+            Sleep::usleep(10_000);
         }
 
         if ($onMeasureStart instanceof Closure) {
@@ -81,7 +82,7 @@ final class Runner
                 break;
             }
 
-            usleep(self::TICK_US);
+            Sleep::usleep(self::TICK_US);
         }
 
         $windowEnd = hrtime(true);
@@ -165,7 +166,7 @@ final class Runner
                 $pause = $profile->pace($worker, $ms);
 
                 if ($pause > 0) {
-                    usleep($pause);
+                    Sleep::usleep($pause);
                 }
             }
 
@@ -206,7 +207,7 @@ final class Runner
         }
 
         if (app()->bound('redis')) {
-            app('redis')->purge();
+            resolve('redis')->purge();
         }
     }
 }

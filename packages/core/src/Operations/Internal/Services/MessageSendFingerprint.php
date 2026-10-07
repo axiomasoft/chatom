@@ -22,7 +22,7 @@ final readonly class MessageSendFingerprint
 {
     public static function version1(SendMessageInput $data, string $spaceId): OperationFingerprint
     {
-        $actor = app(ActorDirectory::class)->refOf($data->sender);
+        $actor = resolve(ActorDirectory::class)->refOf($data->sender);
         $intent = [
             'actor_id' => $actor->id,
             'actor_type' => $actor->type,

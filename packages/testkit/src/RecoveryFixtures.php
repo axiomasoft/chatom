@@ -61,7 +61,7 @@ function recoveryChannel(array $memberIds): Channel
  */
 function recoveryContext(Actor $actor, string $channelId, array $capabilities = []): OperationSnapshot
 {
-    $connection = app(SpaceRegistry::class)->get('default')->connectionName();
+    $connection = resolve(SpaceRegistry::class)->get('default')->connectionName();
 
     return new OperationSnapshot(
         operationId: 'recovery.snapshot',

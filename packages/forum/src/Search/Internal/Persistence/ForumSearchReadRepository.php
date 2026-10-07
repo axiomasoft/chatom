@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Search\Internal\Persistence;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Search\Internal\Data\ForumSearchQuery;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
@@ -51,11 +52,11 @@ final readonly class ForumSearchReadRepository
      * returns a single bounded page of the best-ranked posts. Recent-sort pagination is
      * unbounded via the cursor.
      */
-    private const RELEVANCE_LIMIT = 50;
+    private const int RELEVANCE_LIMIT = 50;
 
     public function __construct(
         private SpaceDefinitions $spaces,
-        private readonly ForumSettings $forumSettings,
+        private ForumSettings $forumSettings,
     ) {}
 
     /**
@@ -245,7 +246,7 @@ final readonly class ForumSearchReadRepository
             $builder->whereIn("{$document}.category_id", [$query->categoryId]);
         }
 
-        if ($query->authorId !== null) {
+        if ($query->authorId instanceof ActorRef) {
             $builder->whereIn("{$document}.author_type", [$query->authorId->type])->whereIn("{$document}.author_id", [$query->authorId->id]);
         }
 

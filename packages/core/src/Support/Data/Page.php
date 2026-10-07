@@ -6,7 +6,9 @@ namespace Chatom\Support\Data;
 
 use Chatom\Attributes\Api;
 
-/** @template-covariant T of object */
+/**
+ * @template-covariant T of object
+ */
 #[Api(since: '1.0')]
 final readonly class Page
 {

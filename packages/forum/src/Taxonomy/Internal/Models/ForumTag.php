@@ -66,7 +66,7 @@ final class ForumTag extends Model
     protected static function booted(): void
     {
         self::saving(function (self $tag): void {
-            app(ForumTaxonomyGraph::class)->assertParent(
+            resolve(ForumTaxonomyGraph::class)->assertParent(
                 table: $tag->getTable(),
                 id: $tag->getKey() !== null ? StoredValue::string($tag->getKey()) : null,
                 parentId: $tag->parent_id !== null ? (string) $tag->parent_id : null,

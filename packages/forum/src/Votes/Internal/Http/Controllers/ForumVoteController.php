@@ -72,7 +72,7 @@ final class ForumVoteController extends HttpController
     {
         $message = $this->messages->find(id: $id, space: $this->space($request));
 
-        if ($message === null) {
+        if (! $message instanceof Message) {
             throw MessageNotFoundException::forMessage("Unknown chatom message [{$id}].");
         }
 
@@ -87,7 +87,7 @@ final class ForumVoteController extends HttpController
     {
         $channel = $this->channels->find(id: $id, space: $this->space($request));
 
-        if ($channel === null) {
+        if (! $channel instanceof Channel) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$id}].");
         }
 

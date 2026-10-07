@@ -18,6 +18,6 @@ final readonly class LockReader implements Stage
     {
         $input = $context->command();
         assert($input instanceof MarkReadInput);
-        $context->put(new LockedReader($this->channels->lockMemberForReadMark(channelId: $input->channelId, userId: app(ActorDirectory::class)->refOf($input->reader), space: $input->space)));
+        $context->put(new LockedReader($this->channels->lockMemberForReadMark(channelId: $input->channelId, userId: resolve(ActorDirectory::class)->refOf($input->reader), space: $input->space)));
     }
 }

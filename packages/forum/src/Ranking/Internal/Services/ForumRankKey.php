@@ -12,13 +12,13 @@ namespace Chatom\Forum\Ranking\Internal\Services;
  */
 final class ForumRankKey
 {
-    public const SCALE = 8;
+    public const int SCALE = 8;
 
     /**
      * Shift every finite score into a positive fixed-width field. Ranking scores
      * stay far inside this range; the bias is not a product limit.
      */
-    private const BIAS = 100_000_000_000;
+    private const int BIAS = 100_000_000_000;
 
     public static function zero(): string
     {

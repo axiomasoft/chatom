@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Schema;
  */
 final class CounterExtensionFixture
 {
-    public const SLUG = 'test.counter';
+    public const string SLUG = 'test.counter';
 
     /**
      * Register the kind into the bound registry AND create its child table, so a
@@ -52,7 +52,7 @@ final class CounterExtensionFixture
      */
     public static function register(): void
     {
-        app()->instance(NodeRegistry::class, app(NodeRegistry::class)->with(self::definition()));
+        app()->instance(NodeRegistry::class, resolve(NodeRegistry::class)->with(self::definition()));
     }
 
     public static function migrate(?Space $space = null, ?string $tableName = null): void
@@ -93,6 +93,6 @@ final class CounterExtensionFixture
 
     private static function space(): Space
     {
-        return app(SpaceDefinitions::class)->default();
+        return resolve(SpaceDefinitions::class)->default();
     }
 }

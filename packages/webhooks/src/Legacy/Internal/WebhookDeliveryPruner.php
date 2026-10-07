@@ -41,7 +41,7 @@ final class WebhookDeliveryPruner implements RetentionPruner
 
     private function pruneDeliveries(Space $space, CarbonInterface $cutoff): int
     {
-        $connection = app(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
+        $connection = resolve(SpaceTransactions::class)->connection(SpaceId::from(($space)->getId()));
         $table = $space->table('webhook_deliveries');
 
         if (! $connection->getSchemaBuilder()->hasTable($table)) {

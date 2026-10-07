@@ -41,7 +41,7 @@ final class ForumMemberTrust extends Model
 
     protected string $forumTable = 'member_trust';
 
-    protected function setKeysForSaveQuery($query)
+    protected function setKeysForSaveQuery($query): Builder
     {
         return $query->where('member_type', $this->getRawOriginal('member_type') ?? $this->getAttribute('member_type'))
             ->where('member_id', $this->getRawOriginal('member_id') ?? $this->getAttribute('member_id'));

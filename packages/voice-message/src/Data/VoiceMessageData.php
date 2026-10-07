@@ -38,7 +38,7 @@ readonly class VoiceMessageData implements MessageNodePayload
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{attachmentIndex: int}
      */
     public function toArray(): array
     {
@@ -52,7 +52,7 @@ readonly class VoiceMessageData implements MessageNodePayload
      * index is bound-checked against the actual attachments[] at attach time (the
      * same check chatom.image relies on) — here it is only shape-validated.
      *
-     * @return array<string, mixed>
+     * @return array{attachmentIndex: list<string>}
      */
     public function rules(): array
     {

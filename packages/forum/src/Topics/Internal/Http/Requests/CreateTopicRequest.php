@@ -128,13 +128,13 @@ final class CreateTopicRequest extends FormRequest
     private function allowedModes(): array
     {
         /** @var array<int, string> $modes */
-        $modes = app(ForumSettings::class)->forumModes;
+        $modes = resolve(ForumSettings::class)->forumModes;
 
         return $modes;
     }
 
     private function defaultMode(): string
     {
-        return app(ForumSettings::class)->forumMode;
+        return resolve(ForumSettings::class)->forumMode;
     }
 }

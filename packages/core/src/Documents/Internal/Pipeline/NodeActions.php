@@ -123,7 +123,7 @@ final readonly class NodeActions
         /** @var class-string<Model> $class */
         $class = $definition->stateModel;
 
-        $model = Values::model(method_exists($class, 'forSpace') ? $class::forSpace(app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space)) : new $class);
+        $model = Values::model(method_exists($class, 'forSpace') ? $class::forSpace(resolve(CompiledSchema::class)->space(resolve(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space)) : new $class);
         $query = $model->newQuery();
         $query->getQuery()->where('message_id', $messageId)->where('instance_id', $instanceId);
         $instance = $query->first();

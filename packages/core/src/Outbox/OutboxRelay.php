@@ -54,7 +54,7 @@ final readonly class OutboxRelay
             $query = $connection->table($table)
                 ->whereIn('status', ['pending', 'open'])
                 ->where('available_at', '<=', now())
-                ->orderBy('available_at')
+                ->oldest('available_at')
                 ->limit($limit);
 
             if ($connection->getDriverName() === 'pgsql') {

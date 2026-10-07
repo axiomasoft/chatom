@@ -20,7 +20,7 @@ use Chatom\Telemetry\Enums\ProjectionCode;
  */
 final readonly class ForumRankRebuilder implements ProjectionRebuilder
 {
-    public function __construct(private readonly ForumSettings $forumSettings) {}
+    public function __construct(private ForumSettings $forumSettings) {}
 
     public function projection(): ProjectionCode
     {

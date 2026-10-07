@@ -10,6 +10,7 @@ use Chatom\Channels\Data\CreateChannel;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Pipeline\Facts\ResolvedTaxonomy;
+use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
 use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTopicTagStoreRepository;
 use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
@@ -41,7 +42,7 @@ final readonly class PersistCreateTopic implements Stage
      * Bound on slug re-derivation when a concurrent create grabs the same slug between our availability probe and
      * our INSERT, so a non-slug unique failure cannot loop forever.
      */
-    private const MAX_SLUG_ATTEMPTS = 5;
+    private const int MAX_SLUG_ATTEMPTS = 5;
 
     public function __construct(
         private Channels $channels,
@@ -101,7 +102,7 @@ final readonly class PersistCreateTopic implements Stage
                 'channel_id' => $channel->id->value,
                 'slug' => $slug,
                 'forum_mode' => $command->forumMode,
-                'category_id' => $taxonomy->category !== null ? (string) $taxonomy->category->id : null,
+                'category_id' => $taxonomy->category instanceof ForumCategory ? (string) $taxonomy->category->id : null,
             ]);
 
             $this->topicTags->sync(

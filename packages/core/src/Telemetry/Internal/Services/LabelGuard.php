@@ -55,7 +55,7 @@ final class LabelGuard
         return match ($key) {
             'operation' => MetricOperation::fromOperation($raw)->value,
             'outcome' => self::outcome(signal: $signal, raw: $raw),
-            'failure_class' => in_array($raw, app(PluginContributions::class)->telemetryLabels('failure_class'), true) ? $raw : null,
+            'failure_class' => in_array($raw, resolve(PluginContributions::class)->telemetryLabels('failure_class'), true) ? $raw : null,
             'projection' => ProjectionCode::tryFrom($raw)?->value,
             default => null,
         };

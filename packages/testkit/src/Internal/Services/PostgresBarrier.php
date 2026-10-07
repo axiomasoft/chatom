@@ -6,6 +6,7 @@ namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Testkit\Exceptions\BarrierTimeoutException;
 use Chatom\Testkit\Internal\Support\StoredValue;
+use Illuminate\Support\Sleep;
 use PDO;
 use PDOException;
 
@@ -73,7 +74,7 @@ final class PostgresBarrier
                 return $arrived;
             }
 
-            usleep(20_000);
+            Sleep::usleep(20_000);
         }
 
         throw new BarrierTimeoutException(

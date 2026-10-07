@@ -142,7 +142,7 @@ final readonly class ChannelService
     public function query(Actor $actor, QueryChannelsInput $criteria): CursorPaginator
     {
         return $this->channels->paginateForUser(
-            userId: app(ActorDirectory::class)->refOf($actor),
+            userId: resolve(ActorDirectory::class)->refOf($actor),
             type: $criteria->type,
             includeArchived: $criteria->includeArchived,
             cursor: $criteria->cursor,

@@ -30,7 +30,7 @@ final readonly class NodeActionReceipts implements ReceiptStrategy
             return null;
         }
         $node = $context->get(LockedMessageChannel::class)->node;
-        $actor = app(ActorDirectory::class)->refOf($input->actor);
+        $actor = resolve(ActorDirectory::class)->refOf($input->actor);
 
         return new ReceiptIntent(actor: $actor, operation: 'extension.act', targetKey: 'message:'.$input->messageId.':instance:'.$input->instanceId.':type:'.$node->definition->slug.':v:'.$node->version, clientKey: $input->idempotencyKey, fingerprint: ExtensionActionFingerprint::version1(spaceId: $input->space, actor: $input->actor, messageId: $input->messageId, instanceId: $input->instanceId, extension: $node->definition->slug, version: $node->version, actionId: $input->actionId, value: $input->value));
     }

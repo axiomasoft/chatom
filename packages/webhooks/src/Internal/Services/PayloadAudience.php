@@ -11,7 +11,7 @@ namespace Chatom\Webhooks\Internal\Services;
 final class PayloadAudience
 {
     /** @var list<string> */
-    private const PRIVATE_KEYS = [
+    private const array PRIVATE_KEYS = [
         'last_read_position',
         'last_read_at',
         'unread_count',

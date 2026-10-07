@@ -43,11 +43,11 @@ final class ForumModerationAction extends Model
 
     protected string $forumTable = 'moderation';
 
-    public const ACTION_HIDE = 'hide';
+    public const string ACTION_HIDE = 'hide';
 
-    public const ACTION_RESTORE = 'restore';
+    public const string ACTION_RESTORE = 'restore';
 
-    public const ACTION_RESOLVE_FLAG = 'resolve_flag';
+    public const string ACTION_RESOLVE_FLAG = 'resolve_flag';
 
     /**
      * Append-only: the audit row keeps only created_at, never updated_at.

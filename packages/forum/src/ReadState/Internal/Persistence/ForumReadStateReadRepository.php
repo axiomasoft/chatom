@@ -33,7 +33,7 @@ use Illuminate\Database\Query\Builder;
  */
 final readonly class ForumReadStateReadRepository
 {
-    public function __construct(private readonly ForumSettings $forumSettings) {}
+    public function __construct(private ForumSettings $forumSettings) {}
 
     /**
      * The 1-based ordinal of a message within its topic channel, or null when the
@@ -201,13 +201,13 @@ final readonly class ForumReadStateReadRepository
      */
     private function spaceTable(string $entity): string
     {
-        return app(SpaceDefinitions::class)
+        return resolve(SpaceDefinitions::class)
             ->get(SpaceId::from($this->forumSettings->space))
             ->table($entity);
     }
 
     private function spaceConnection(): Connection
     {
-        return app(SpaceTransactions::class)->connection(SpaceId::from((app(SpaceDefinitions::class)->get(SpaceId::from($this->forumSettings->space)))->getId()));
+        return resolve(SpaceTransactions::class)->connection(SpaceId::from((resolve(SpaceDefinitions::class)->get(SpaceId::from($this->forumSettings->space)))->getId()));
     }
 }

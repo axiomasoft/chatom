@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Testkit\Exceptions\BarrierTimeoutException;
+use Illuminate\Support\Sleep;
 use PDO;
 use Throwable;
 
@@ -150,7 +151,7 @@ final class ConcurrencyScenario
         if (! $release) {
             $waitUntil = microtime(true) + ($this->deadlineMs / 1000);
             while (microtime(true) < $waitUntil) {
-                usleep(20_000);
+                Sleep::usleep(20_000);
             }
 
             $this->failClosed('Barrier [ready] was not released within the scenario deadline.');
@@ -270,7 +271,7 @@ final class ConcurrencyScenario
             }
         }
 
-        $this->barrier->terminateBackends(array_values(array_filter($backendPids, fn ($pid) => is_int($pid) && $pid > 0)));
+        $this->barrier->terminateBackends(array_values(array_filter($backendPids, fn (?int $pid): bool => is_int($pid) && $pid > 0)));
         $this->barrier->cleanup();
         $this->removePayloadDirectory();
     }

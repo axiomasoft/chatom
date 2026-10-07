@@ -29,6 +29,6 @@ final class ForumMessage extends Message
      */
     protected function chatomSpaceName(): string
     {
-        return app(ForumSettings::class)->space;
+        return resolve(ForumSettings::class)->space;
     }
 }

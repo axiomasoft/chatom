@@ -177,7 +177,7 @@ final readonly class RealtimePublisher
         $space = $this->spaces->get($context->space());
         $this->manager->broadcastDriver($space->driverOverride('broadcast'))->toChannel(
             channelId: $channelId,
-            event: app(EventFamilyRegistry::class)->requireWire($event)->type(),
+            event: resolve(EventFamilyRegistry::class)->requireWire($event)->type(),
             payload: EventEnvelope::wrap(wireKey: $event, id: $eventId, data: $data, space: $space->getId(), actor: $actor, subject: isset($data['channel_id']) ? 'channels/'.$data['channel_id'] : null, revision: $revision, position: $position),
         );
     }
@@ -188,7 +188,7 @@ final readonly class RealtimePublisher
         $space = $this->spaces->get($context->space());
         $this->manager->broadcastDriver($space->driverOverride('broadcast'))->toUser(
             userId: (string) $actor,
-            event: app(EventFamilyRegistry::class)->requireWire($event)->type(),
+            event: resolve(EventFamilyRegistry::class)->requireWire($event)->type(),
             payload: EventEnvelope::wrap(wireKey: $event, id: $eventId, data: $data, space: $space->getId(), actor: $actor, subject: isset($data['channel_id']) ? 'channels/'.$data['channel_id'] : null, revision: $revision, shared: false),
         );
     }

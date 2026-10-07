@@ -37,9 +37,7 @@ final readonly class EventFamily
         return 'urn:chatom:event:'.$this->type().':'.$this->schemaVersion;
     }
 
-    /**
-     * @return array<string, mixed>
-     */
+    /** @return array<string, bool|int|string> */
     public function toArray(): array
     {
         return [

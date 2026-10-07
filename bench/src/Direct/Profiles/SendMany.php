@@ -38,7 +38,7 @@ final class SendMany extends Profile
 
     public function boot(int $worker, Stage $stage): void
     {
-        $this->messages = app(Messages::class);
+        $this->messages = resolve(Messages::class);
         $this->nonce = dechex(getmypid() === false ? 0 : getmypid()).'-'.dechex(time()).'-'.$worker;
     }
 

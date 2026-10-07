@@ -29,6 +29,6 @@ trait ResolvesForumSpace
      */
     protected function space(Request $request): ?string
     {
-        return app(ForumSettings::class)->space;
+        return resolve(ForumSettings::class)->space;
     }
 }

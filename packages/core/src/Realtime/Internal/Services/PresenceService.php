@@ -128,7 +128,7 @@ final readonly class PresenceService
                 $channelId = Values::string($channel->getKey());
                 $broadcast->toPresence(
                     channelId: $channelId,
-                    event: app(EventFamilyRegistry::class)->requireWire('presence.changed')->type(),
+                    event: resolve(EventFamilyRegistry::class)->requireWire('presence.changed')->type(),
                     payload: EventEnvelope::wrap('presence.changed', 'presence.changed:'.Str::uuid7(), [
                         'actor' => get_object_vars($ref), 'online' => $online,
                         'last_seen_at' => $lastSeen?->format(DATE_ATOM),
@@ -140,6 +140,6 @@ final readonly class PresenceService
 
     private function key(Actor $actor): string
     {
-        return 'online:'.app(ActorDirectory::class)->refOf($actor);
+        return 'online:'.resolve(ActorDirectory::class)->refOf($actor);
     }
 }

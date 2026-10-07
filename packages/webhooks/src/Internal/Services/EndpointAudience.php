@@ -21,6 +21,7 @@ use Chatom\Webhooks\Internal\Support\StoredValue;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use DateTimeImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
 use SensitiveParameter;
@@ -64,7 +65,7 @@ final class EndpointAudience
         );
         $this->assertUrl(url: $url, profile: EgressProfile::public());
 
-        $storageSpace = app(SpaceDefinitions::class)->get(SpaceId::from($space ?? 'default'));
+        $storageSpace = resolve(SpaceDefinitions::class)->get(SpaceId::from($space ?? 'default'));
 
         $endpoint = WebhookStorage::endpoint($storageSpace)->newQuery()->make([
             'url' => $url,
@@ -80,7 +81,7 @@ final class EndpointAudience
             'allow_cross_scope' => $scope === DeliveryScope::TrustedGlobal,
             'egress_profile' => null,
         ]);
-        app(EncryptedColumnSecretStore::class)->initialize($endpoint, $secret);
+        resolve(EncryptedColumnSecretStore::class)->initialize($endpoint, $secret);
         $endpoint->save();
         $this->auditEndpoint($endpoint, 'created');
 
@@ -156,7 +157,7 @@ final class EndpointAudience
 
         return $this->transactions->run($space, function () use ($endpoint, $profile, $by, $operator): WebhookEndpoint {
             /** @var WebhookEndpoint $current */
-            $current = $endpoint->newQuery()->tap(static fn ($query) => $query->getQuery()->lockForUpdate())->findOrFail($endpoint->getKey());
+            $current = $endpoint->newQuery()->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->findOrFail($endpoint->getKey());
 
             if (! $operator && ! Gate::allows('chatom.webhooks.manage-egress', [$current, $profile])) {
                 throw new AuthorizationException('egress_profile_assignment_denied');
@@ -190,7 +191,7 @@ final class EndpointAudience
 
     private function storageSpace(WebhookEndpoint $endpoint): SpaceId
     {
-        foreach (app(SpaceDefinitions::class)->all() as $space) {
+        foreach (resolve(SpaceDefinitions::class)->all() as $space) {
             if ($space->connectionName() === $endpoint->getConnection()->getName()
                 && $space->table('webhook_endpoints') === $endpoint->getTable()) {
                 return $space->spaceId();
@@ -227,7 +228,7 @@ final class EndpointAudience
         Secret::fromString($secret, 1);
 
         return $this->transactions->run($this->storageSpace($endpoint), function () use ($endpoint, $secret): WebhookEndpoint {
-            $version = app(WebhookSecretStore::class)->rotate(
+            $version = resolve(WebhookSecretStore::class)->rotate(
                 endpointId: StoredValue::string($endpoint->getKey()),
                 next: Secret::fromString($secret, $endpoint->secret_version + 1),
                 graceUntil: now()->addSeconds($this->policy->rotationWindowSeconds)->toDateTimeImmutable(),

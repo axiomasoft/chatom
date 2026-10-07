@@ -91,7 +91,7 @@ final class WebhookEgress
             return EgressDecision::deny(SuppressionReason::UrlAmbiguous->value);
         }
 
-        $port = isset($parts['port']) ? $parts['port'] : 443;
+        $port = $parts['port'] ?? 443;
 
         if ($port !== 443) {
             return EgressDecision::deny(SuppressionReason::PortDenied->value);
@@ -148,12 +148,6 @@ final class WebhookEgress
             return false;
         }
 
-        foreach ($profile->cidrs as $cidr) {
-            if (EgressNetwork::contains($cidr, $ip)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($profile->cidrs, fn (string $cidr): bool => EgressNetwork::contains($cidr, $ip));
     }
 }

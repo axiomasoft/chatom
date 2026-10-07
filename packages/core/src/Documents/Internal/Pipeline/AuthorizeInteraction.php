@@ -29,7 +29,7 @@ final readonly class AuthorizeInteraction implements Stage
         if (! $channel instanceof Channel) {
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$input->channelId}].");
         }
-        $member = $this->authorization->memberOf(channelId: $input->channelId, userId: app(ActorDirectory::class)->refOf($input->actor), space: $input->space);
+        $member = $this->authorization->memberOf(channelId: $input->channelId, userId: resolve(ActorDirectory::class)->refOf($input->actor), space: $input->space);
 
         if (! $member instanceof ChannelMember || ! $this->authorization->canInteract(member: $member, channelType: Values::string($channel->getAttribute('type')))) {
             throw ActionNotAllowedException::forMessage("Actor [{$input->actor->getChatomId()}] may not interact with nodes in channel [{$input->channelId}].");

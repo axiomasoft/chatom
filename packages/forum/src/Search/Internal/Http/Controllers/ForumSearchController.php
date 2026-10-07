@@ -11,10 +11,13 @@ use Chatom\Forum\Search\Internal\Data\ForumSearchResults;
 use Chatom\Forum\Search\Internal\Http\Requests\SearchRequest;
 use Chatom\Forum\Search\Internal\Http\Resources\ForumSearchResultResource;
 use Chatom\Forum\Search\Internal\Services\ForumSearchService;
+use Chatom\Forum\Taxonomy\Internal\Models\ForumCategory;
+use Chatom\Forum\Taxonomy\Internal\Models\ForumTag;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumCategoryReadRepository;
 use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Routing\Controller as HttpController;
 
 /**
@@ -83,7 +86,7 @@ final class ForumSearchController extends HttpController
      */
     private function respond(ForumSearchResults $results, SearchRequest $request): JsonResponse
     {
-        if ($results->isPaginated() && $results->page !== null) {
+        if ($results->isPaginated() && $results->page instanceof CursorPaginator) {
             return ForumSearchResultResource::collection($results->page)->response($request);
         }
 
@@ -105,7 +108,7 @@ final class ForumSearchController extends HttpController
 
         $category = $this->categories->findBySlug($slug);
 
-        return $category !== null ? (string) $category->id : ForumSearchQuery::noMatch();
+        return $category instanceof ForumCategory ? (string) $category->id : ForumSearchQuery::noMatch();
     }
 
     /**
@@ -122,6 +125,6 @@ final class ForumSearchController extends HttpController
 
         $tag = $this->tags->findBySlug($slug);
 
-        return $tag !== null ? (string) $tag->id : ForumSearchQuery::noMatch();
+        return $tag instanceof ForumTag ? (string) $tag->id : ForumSearchQuery::noMatch();
     }
 }

@@ -6,6 +6,7 @@ namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Webhooks\Enums\Internal\DeliveryScope;
 use Chatom\Webhooks\Enums\Internal\SuppressionReason;
+use Chatom\Webhooks\Internal\Settings\EgressProfile;
 use Chatom\Webhooks\Internal\Settings\EgressProfiles;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
@@ -87,7 +88,7 @@ final class DeliveryGate
     {
         $profile = $this->policy->profile($endpoint->egress_profile);
 
-        if ($profile === null) {
+        if (! $profile instanceof EgressProfile) {
             return EgressDecision::deny(SuppressionReason::EgressProfileUnknown->value);
         }
 

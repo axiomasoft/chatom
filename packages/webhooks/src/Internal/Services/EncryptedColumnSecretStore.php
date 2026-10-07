@@ -12,6 +12,7 @@ use Chatom\Webhooks\Data\Secret;
 use Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use DateTimeImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use SensitiveParameter;
 
 final class EncryptedColumnSecretStore implements WebhookSecretStore
@@ -46,7 +47,7 @@ final class EncryptedColumnSecretStore implements WebhookSecretStore
 
         return $this->transactions->run($space, function () use ($endpoint, $next, $graceUntil): int {
             /** @var WebhookEndpoint $current */
-            $current = $endpoint->newQuery()->tap(static fn ($query) => $query->getQuery()->lockForUpdate())->findOrFail($endpoint->getKey());
+            $current = $endpoint->newQuery()->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->findOrFail($endpoint->getKey());
             $version = ($current->secret_version ?? 1);
             $current->forceFill([
                 'previous_signing_secret' => $current->signing_secret,
