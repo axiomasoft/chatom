@@ -8,16 +8,21 @@ use Chatom\Bench\Metrics\LockSampler;
 use Chatom\Bench\Metrics\PgSnapshot;
 use Illuminate\Database\Connection;
 
-/** Assembles a result of format v1 from repetitions, database deltas and lock samples; shared by both drivers. */
+/**
+ * Assemble a result from measurements.
+ *
+ * @phpstan-import-type Rep from ResultFile
+ * @phpstan-import-type Result from ResultFile
+ */
 final class ResultAssembler
 {
     /**
-     * @param  array<string, mixed>  $profile  `id`, `driver` and `params` of the profile
-     * @param  list<array<string, mixed>>  $reps  output of {@see ResultBuilder::rep()}
-     * @param  list<array{statements: array<string, array<string, int|float|string>>, wal_bytes: int, blks_hit: int, blks_read: int, deadlocks: int, xact_rollback: int}>  $deltas
+     * @param  array{id: string, driver: string, params: array<string, mixed>}  $profile  `id`, `driver` and `params` of the profile
+     * @param  list<Rep>  $reps  output of {@see ResultBuilder::rep()}
+     * @param  list<array{statements: array<string, array{calls: int, total_exec_time: float, rows: int, shared_blks_hit: int, shared_blks_read: int, wal_bytes: int, query: string}>, wal_bytes: int, blks_hit: int, blks_read: int, deadlocks: int, xact_rollback: int}>  $deltas
      * @param  list<int>  $lockSamples
      * @param  array{lag_p95_ms: float, retries: int, dlq: int}|null  $queue
-     * @return array<string, mixed>
+     * @return Result
      */
     public static function assemble(
         Connection $db,
@@ -53,7 +58,7 @@ final class ResultAssembler
             'commit' => $meta['commit'],
             'dirty' => $meta['dirty'],
             'started_at' => $startedAt,
-            'profile' => [...$profile, 'params' => [...(array) ($profile['params'] ?? []), 'primary_op' => $primaryOp]],
+            'profile' => array_replace($profile, ['params' => [...$profile['params'], 'primary_op' => $primaryOp]]),
             'dataset' => ['tier' => $tier, 'seed' => $seed, 'manifest_sha256' => $manifestSha256],
             'environment' => $environment,
             'timing' => ['warmup_s' => $warmupS, 'duration_s' => $durationS, 'reps' => count($reps)],

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Http\Resources\Concerns;
 
 use Chatom\Attributes\Spi;
+use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -34,6 +35,6 @@ trait FormatsTimestamps
 
         $value = $model->getAttribute($key);
 
-        return $value === null || $value === '' ? null : (string) $value;
+        return $value === null || $value === '' ? null : Values::string($value);
     }
 }

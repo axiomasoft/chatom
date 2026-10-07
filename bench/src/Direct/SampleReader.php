@@ -34,7 +34,7 @@ final class SampleReader
 
                 /** @var array{op: string, ms: float|int, ok: bool} $sample */
                 $sample = json_decode($line, true, 8, JSON_THROW_ON_ERROR);
-                $samples[] = ['op' => $sample['op'], 'ms' => (float) $sample['ms'], 'ok' => (bool) $sample['ok']];
+                $samples[] = ['op' => $sample['op'], 'ms' => (float) $sample['ms'], 'ok' => $sample['ok']];
             }
 
             fclose($handle);
@@ -59,7 +59,7 @@ final class SampleReader
     private static function files(string $directory, bool $recursive = false): array
     {
         if (! $recursive) {
-            $files = glob(rtrim($directory, '/').'/w*.ndjson') ?: [];
+            $files = (($matches = glob(rtrim($directory, '/').'/w*.ndjson')) !== false ? $matches : []);
             sort($files);
 
             return $files;

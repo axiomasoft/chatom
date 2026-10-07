@@ -24,8 +24,8 @@ final readonly class RestoreRehearsal
         $tables = [];
 
         foreach ($connection->getSchemaBuilder()->getTableListing() as $table) {
-            $name = (string) $table;
-            $tables[] = str_contains($name, '.') ? substr($name, strrpos($name, '.') + 1) : $name;
+            $name = $table;
+            $tables[] = str_contains($name, '.') ? substr($name, (($offset = strrpos($name, '.')) === false ? 0 : $offset) + 1) : $name;
         }
 
         sort($tables);

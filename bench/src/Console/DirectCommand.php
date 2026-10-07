@@ -10,6 +10,7 @@ use Chatom\Bench\Direct\ProfileCatalog;
 use Chatom\Bench\Direct\ProfileRun;
 use Chatom\Bench\Metrics\Collector;
 use Chatom\Bench\Results\ResultFile;
+use Chatom\Bench\Results\Values;
 use Illuminate\Console\Command;
 use Throwable;
 
@@ -34,8 +35,8 @@ final class DirectCommand extends Command
         try {
             $tier = $this->tier();
             $seed = $this->seedOf($tier);
-            $profile = ProfileCatalog::load()->make((string) $this->argument('profile'), $tier, new Layout($tier, $seed));
-            $raw = $this->resultsDir().'/'.$this->option('out').'/raw/'.gmdate('Ymd-His').'-'.$profile->id().'-'.$tier->name;
+            $profile = ProfileCatalog::load()->make(Values::string($this->argument('profile')), $tier, new Layout($tier, $seed));
+            $raw = $this->resultsDir().'/'.Values::string($this->option('out')).'/raw/'.gmdate('Ymd-His').'-'.$profile->id().'-'.$tier->name;
             $run = new ProfileRun(Collector::connection());
             $result = $run->execute($profile, $tier, $this->manifestSha($tier), $raw, $seed, [
                 'reps' => (int) $this->option('reps'),
@@ -43,7 +44,7 @@ final class DirectCommand extends Command
                 'warmup' => $this->option('warmup') === null ? null : (float) $this->option('warmup'),
                 'duration' => $this->option('duration') === null ? null : (float) $this->option('duration'),
             ]);
-            $path = ResultFile::write($this->resultsDir().'/'.$this->option('out'), $profile->id().'.json', $result);
+            $path = ResultFile::write($this->resultsDir().'/'.Values::string($this->option('out')), $profile->id().'.json', $result);
         } catch (Throwable $e) {
             $this->components->error($e->getMessage());
 

@@ -12,6 +12,7 @@ use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Pins\Data\PinView;
 use Chatom\Pins\Models\Pin;
 use Chatom\Spaces\Internal\ScopeResolver;
+use Chatom\Support\Internal\Values;
 use DateTimeImmutable;
 use DateTimeInterface;
 
@@ -27,10 +28,10 @@ final readonly class PinViewMapper
         $pinnedAt = $pin->getAttribute('pinned_at');
 
         return new PinView(
-            id: (string) $pin->getKey(),
-            channel: ChannelId::from($pin->getAttribute('channel_id')),
-            message: MessageId::from($pin->getAttribute('message_id')),
-            pinnedBy: ActorRef::of($pin->getAttribute('pinned_by_type'), $pin->getAttribute('pinned_by_id')),
+            id: Values::string($pin->getKey()),
+            channel: ChannelId::from($pin->channel_id),
+            message: MessageId::from($pin->message_id),
+            pinnedBy: ActorRef::of($pin->pinned_by_type, $pin->pinned_by_id),
             pinnedAt: $pinnedAt instanceof DateTimeInterface
                 ? DateTimeImmutable::createFromInterface($pinnedAt)
                 : new DateTimeImmutable('@0'),
@@ -40,7 +41,7 @@ final readonly class PinViewMapper
         );
     }
 
-    /** @param list<Pin> $rows
+    /** @param array<int, Pin> $rows
      * @return list<PinView>
      */
     public function mapMany(array $rows): array
@@ -49,7 +50,7 @@ final readonly class PinViewMapper
         foreach ($rows as $row) {
             if ($row->relationLoaded('message') && $row->message !== null) {
                 $space = $this->scopes->spaceIdFromModel($row->message);
-                $groups[$space][(string) $row->message->getKey()] = $row->message;
+                $groups[$space][Values::string($row->message->getKey())] = $row->message;
             }
         }
         $messages = [];
@@ -59,10 +60,10 @@ final readonly class PinViewMapper
 
         return array_map(function (Pin $row) use ($messages): PinView {
             $view = $row->relationLoaded('message') && $row->message !== null
-                ? $messages[$this->scopes->spaceIdFromModel($row->message)][(string) $row->message->getKey()] ?? null
+                ? $messages[$this->scopes->spaceIdFromModel($row->message)][Values::string($row->message->getKey())] ?? null
                 : null;
 
             return $this->map($row, $view);
-        }, $rows);
+        }, array_values($rows));
     }
 }

@@ -10,6 +10,7 @@ use Chatom\Bench\Console\ExplainCommand;
 use Chatom\Bench\Console\SeedCommand;
 use Chatom\Bench\Console\SnapshotCommand;
 use Chatom\Bench\Console\SummarizeCommand;
+use Illuminate\Contracts\Config\Repository;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -34,9 +35,9 @@ final class BenchServiceProvider extends ServiceProvider
         }
 
         $spaces = config('chatom.spaces', []);
-        $this->app['config']->set([
+        $this->app->make(Repository::class)->set([
             // The Docker-free direct mode keeps one space: the second one would need migration files on disk.
-            'chatom.spaces' => self::$direct ? (is_array($spaces) ? $spaces : []) : [...is_array($spaces) ? $spaces : [], BenchSpaceBProvider::class],
+            'chatom.spaces' => self::$direct ? (is_array($spaces) ? $spaces : []) : [...(is_array($spaces) ? $spaces : []), BenchSpaceBProvider::class],
             'chatom.actors.providers' => [BenchActorProvider::class],
             'chatom.drivers.broadcast' => 'null',
             'chatom.drivers.storage' => self::$direct ? 'null' : 'flysystem',

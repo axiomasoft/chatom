@@ -1,34 +1,6 @@
 includes:
-    - vendor/larastan/larastan/extension.neon
+    - phpstan.strict.neon
     - phpstan-baseline.neon
 
 parameters:
-    paths:
-        - packages/attachments/src
-        - packages/core/src
-        - packages/webhooks/src
-        - packages/broadcasting/src
-        - packages/forum/src
-        - packages/poll/src
-        - packages/presence/src
-        - packages/search/src
-        - packages/voice-message/src
-        - packages/testkit/src/Contracts
-        - packages/testkit/src/Internal/Contracts
-        - bench/src
-
-    excludePaths:
-        - tests/Arch/fixtures/api
-        - tests/Arch/fixtures/config
-        - tests/Arch/fixtures/savepoint
-        - tests/Arch/fixtures/schema-json
-
-    level: 6
-
-    checkModelProperties: true
-    checkPhpDocMissingReturn: true
-
-    # Stale baseline entries must be removed as their underlying errors disappear.
-    reportUnmatchedIgnoredErrors: true
-
     ignoreErrors: []

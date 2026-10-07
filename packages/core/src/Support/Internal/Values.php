@@ -12,6 +12,17 @@ use UnexpectedValueException;
 /** Validates untyped framework values before they enter typed core data. */
 final class Values
 {
+    /** @return array<string, int> */
+    public static function integers(mixed $value): array
+    {
+        $result = [];
+        foreach (self::record($value) as $key => $count) {
+            $result[$key] = self::integer($count);
+        }
+
+        return $result;
+    }
+
     public static function string(mixed $value): string
     {
         if ($value === null || is_scalar($value) || $value instanceof Stringable) {
@@ -63,7 +74,6 @@ final class Values
     /**
      * @template T of object
      *
-     * @param  class-string  $class
      * @param  class-string<T>  $contract
      * @param  array<string, mixed>  $parameters
      * @return T

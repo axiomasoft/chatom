@@ -11,10 +11,12 @@ use Chatom\Bench\Direct\Profile;
 use Chatom\Bench\Direct\Stage;
 use Chatom\Bench\Direct\Timing;
 use Chatom\Bench\Metrics\QueueLag;
+use Chatom\Bench\Results\Values;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\SendMessage;
 use Illuminate\Support\Facades\Artisan;
+use LogicException;
 use Throwable;
 
 /**
@@ -28,9 +30,9 @@ final class WebhookFanout extends Profile
 
     private const array MODES = ['fast', 'slow', 'fail'];
 
-    private const int INTERVAL_US = 100_000;
+    private const int INTERVAL_US = 100000;
 
-    private Messages $messages;
+    private ?Messages $messages = null;
 
     private string $nonce = '';
 
@@ -62,31 +64,25 @@ final class WebhookFanout extends Profile
 
     public function prepare(Stage $stage): void
     {
-        $base = rtrim((string) (getenv('BENCH_SINK_URL') ?: 'http://sink:8080'), '/');
+        $base = rtrim(Values::environment('BENCH_SINK_URL', 'http://sink:8080'), '/');
         $db = $this->db();
         $table = $this->table('webhook_endpoints');
-
         for ($n = 0; $n < $this->tier->webhookEndpoints; $n++) {
-            $db->table($table)->where('id', DeterministicId::uuid7($this->layout->seed, 'webhook', $n))
-                ->update(['is_active' => true, 'url' => $base.'/hook/'.$n.'?mode='.$stage->suffix]);
+            $db->table($table)->where('id', DeterministicId::uuid7($this->layout->seed, 'webhook', $n))->update(['is_active' => true, 'url' => $base.'/hook/'.$n.'?mode='.$stage->suffix]);
         }
-
         $this->since = gmdate('Y-m-d H:i:s');
     }
 
     public function boot(int $worker, Stage $stage): void
     {
         $this->messages = app(Messages::class);
-        $this->nonce = dechex(getmypid()).'-'.dechex(time()).'-'.$stage->suffix;
+        $this->nonce = dechex(getmypid() === false ? 0 : getmypid()).'-'.dechex(time()).'-'.$stage->suffix;
     }
 
     public function iteration(int $worker): string
     {
-        $channel = 2 + ($this->n % ($this->tier->channels - 2));
-        $this->messages->send(
-            SendMessage::text(ChannelId::from($this->layout->channelId($channel)), ActorRef::of('user', $this->layout->userId($this->layout->memberOf($channel))), 'bench fanout '.$this->n)
-                ->withClientMessageId($this->nonce.'-'.$this->n++),
-        );
+        $channel = 2 + $this->n % ($this->tier->channels - 2);
+        ($this->messages ?? throw new LogicException('Bench profile must be prepared and booted before use.'))->send(SendMessage::text(ChannelId::from($this->layout->channelId($channel)), ActorRef::of('user', $this->layout->userId($this->layout->memberOf($channel))), 'bench fanout '.$this->n)->withClientMessageId($this->nonce.'-'.$this->n++));
 
         return 'send';
     }

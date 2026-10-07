@@ -7,10 +7,14 @@ namespace Chatom\Bench\Results;
 use Illuminate\Database\Connection;
 use Throwable;
 
-/** The `environment`, `commit` and `dirty` fields of a result: what a number was measured on. */
+/**
+ * The measurement environment.
+ *
+ * @phpstan-import-type ResultEnvironment from ResultFile
+ */
 final class Environment
 {
-    /** @return array<string, mixed> */
+    /** @return ResultEnvironment */
     public static function collect(Connection $db, int $workers): array
     {
         $environment = [
@@ -67,7 +71,7 @@ final class Environment
     {
         try {
             return $db->getDriverName() === 'pgsql'
-                ? (string) $db->scalar("SELECT current_setting('server_version')")
+                ? Values::string($db->scalar("SELECT current_setting('server_version')"))
                 : $db->getDriverName().' '.$db->getServerVersion();
         } catch (Throwable) {
             return 'unknown';
@@ -95,8 +99,9 @@ final class Environment
         try {
             $info = app('redis')->connection()->command('info', ['server']);
             $info = is_array($info) ? ($info['Server'] ?? $info) : [];
+            $info = is_array($info) ? $info : [];
 
-            return isset($info['valkey_version']) ? (string) $info['valkey_version'] : (isset($info['redis_version']) ? (string) $info['redis_version'] : null);
+            return isset($info['valkey_version']) ? Values::string($info['valkey_version']) : (isset($info['redis_version']) ? Values::string($info['redis_version']) : null);
         } catch (Throwable) {
             return null;
         }

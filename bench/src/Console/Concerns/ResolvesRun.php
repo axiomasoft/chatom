@@ -7,6 +7,7 @@ namespace Chatom\Bench\Console\Concerns;
 use Chatom\Bench\Dataset\Layout;
 use Chatom\Bench\Dataset\SeedManifest;
 use Chatom\Bench\Dataset\Tier;
+use Chatom\Bench\Results\Values;
 use RuntimeException;
 
 /** Paths and dataset facts shared by the measurement commands. */
@@ -19,7 +20,7 @@ trait ResolvesRun
 
     private function tier(): Tier
     {
-        return Tier::from((string) $this->option('tier'));
+        return Tier::from(Values::string($this->option('tier')));
     }
 
     private function seedOf(Tier $tier): int

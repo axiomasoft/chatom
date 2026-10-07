@@ -22,7 +22,7 @@ final readonly class PushNotificationData
     ) {}
 
     /**
-     * @param  array<string, mixed>  $attributes
+     * @param  array{title: string, body: string, data?: array<string, mixed>|null, ...<string, mixed>}  $attributes
      */
     public static function from(array $attributes): self
     {

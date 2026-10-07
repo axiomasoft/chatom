@@ -28,7 +28,7 @@ final class RepairCommand extends Command
 
     public function handle(RepairService $repair): int
     {
-        $code = ProjectionCode::tryFrom((string) $this->argument('projection'));
+        $code = ProjectionCode::tryFrom($this->argument('projection'));
 
         if (! $code instanceof ProjectionCode) {
             $this->components->error('Unknown projection.');
@@ -37,7 +37,7 @@ final class RepairCommand extends Command
         }
 
         $ids = array_values(array_filter(
-            array_map(static fn (mixed $id): string => (string) $id, (array) $this->option('id')),
+            array_map(static fn (mixed $id): string => (string) $id, $this->option('id')),
             static fn (string $id): bool => $id !== '',
         ));
         $from = $this->option('from');

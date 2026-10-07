@@ -28,7 +28,7 @@ final class SweepEvidence
                 throw new RuntimeException('Missing or incomplete original staging blob inventory.');
             }
             foreach ($keys as $key) {
-                if (! is_string($key) || ! str_starts_with($key, 'chatom/bench-staging/') || str_contains($key, '..') || str_contains($key, '\\')) {
+                if (! str_starts_with($key, 'chatom/bench-staging/') || str_contains($key, '..') || str_contains($key, '\\')) {
                     throw new RuntimeException('Unsafe staging inventory key.');
                 }
 

@@ -170,7 +170,7 @@ final readonly class RepairService
                 'space' => $manifest->spaceId,
                 'range_digest' => $manifest->digest,
                 'checkpoint' => $manifest->checkpoint ?? '',
-                'reason_code' => (string) ($manifest->reason ?? $outcome->value),
+                'reason_code' => $manifest->reason ?? $outcome->value,
                 'count' => (string) $manifest->count,
             ],
             outcome: $outcome->value,

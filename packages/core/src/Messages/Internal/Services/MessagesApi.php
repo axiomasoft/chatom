@@ -28,6 +28,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Chatom\Support\Data\Page;
+use Chatom\Support\Internal\Values;
 use Chatom\Support\Internal\Views\PageMapper;
 
 final readonly class MessagesApi implements Messages
@@ -111,7 +112,7 @@ final readonly class MessagesApi implements Messages
         $page = $this->messages->history($channel, $query->cursor, $query->limit);
         $views = $this->views->mapMany($page->items(), $space);
 
-        return PageMapper::fromCursor($page, fn (Message $message): MessageView => $views[(string) $message->getKey()]);
+        return PageMapper::fromCursor($page, fn (Message $message): MessageView => $views[Values::string($message->getKey())]);
     }
 
     public function findMany(FindMessages $query): array

@@ -26,7 +26,7 @@ final class BaselineCommand extends Command
         $failed = 0;
 
         foreach (ProfileCatalog::load()->all('direct') as $entry) {
-            if (($entry['stops'] ?? []) !== []) {
+            if ($entry['stops'] !== []) {
                 $this->components->warn($entry['id'].' skipped (stops '.implode(',', $entry['stops']).'): use make direct');
 
                 continue;

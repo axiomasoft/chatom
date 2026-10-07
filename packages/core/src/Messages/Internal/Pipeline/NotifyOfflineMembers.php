@@ -14,6 +14,7 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\Values;
 
 final readonly class NotifyOfflineMembers implements Stage
 {
@@ -84,7 +85,7 @@ final readonly class NotifyOfflineMembers implements Stage
             body: (string) $message->body,
             data: [
                 'channel_id' => $data->channelId,
-                'message_id' => (string) $message->getKey(),
+                'message_id' => Values::string($message->getKey()),
             ],
         );
     }

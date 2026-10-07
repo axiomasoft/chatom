@@ -19,6 +19,7 @@ use Chatom\Reactions\Internal\Data\ReactionInput;
 use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Reactions\Pipeline\ReactionMutation;
+use Chatom\Support\Internal\Values;
 
 final readonly class PersistReactionAdd implements Stage
 {
@@ -47,8 +48,8 @@ final readonly class PersistReactionAdd implements Stage
 
             return;
         }
-        PendingProjections::of($context)->add(fn (): ReactionMutation => new ReactionMutation($input->channelId, $input->messageId, (string) $input->actor->getChatomId(), $input->emoji, (string) $result->reaction->getKey()));
-        OutboxIntents::of($context)->add(event: OutboxEvent::ReactionAdded, eventId: 'reaction.added:'.$result->reaction->getKey(), payload: ['message_id' => $input->messageId, 'channel_id' => $input->channelId, 'emoji' => $input->emoji, 'reactor' => get_object_vars($context->actor())], topic: $input->channelId);
-        PendingEvents::of($context)->add(fn (): ReactionAdded => new ReactionAdded(space: $context->space(), channel: ChannelId::from($input->channelId), message: MessageId::from($input->messageId), actor: $context->actor(), emoji: $input->emoji, reactionId: (string) $result->reaction->getKey()));
+        PendingProjections::of($context)->add(fn (): ReactionMutation => new ReactionMutation($input->channelId, $input->messageId, Values::string($input->actor->getChatomId()), $input->emoji, Values::string($result->reaction->getKey())));
+        OutboxIntents::of($context)->add(event: OutboxEvent::ReactionAdded, eventId: 'reaction.added:'.Values::string($result->reaction->getKey()), payload: ['message_id' => $input->messageId, 'channel_id' => $input->channelId, 'emoji' => $input->emoji, 'reactor' => get_object_vars($context->actor())], topic: $input->channelId);
+        PendingEvents::of($context)->add(fn (): ReactionAdded => new ReactionAdded(space: $context->space(), channel: ChannelId::from($input->channelId), message: MessageId::from($input->messageId), actor: $context->actor(), emoji: $input->emoji, reactionId: Values::string($result->reaction->getKey())));
     }
 }

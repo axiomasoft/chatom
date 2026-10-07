@@ -10,6 +10,7 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\Values;
 
 final readonly class ValidateLength implements Stage
 {
@@ -24,7 +25,7 @@ final readonly class ValidateLength implements Stage
         assert($data instanceof SendMessageInput);
         $space = $this->spaces->get($data->space ?? 'default');
 
-        $max = (int) ($space->settingValue('messages.max_length') ?? $this->limits->maxLength);
+        $max = Values::integer($space->settingValue('messages.max_length') ?? $this->limits->maxLength);
 
         if (! $this->limits->unbounded && mb_strlen($data->body) > $max) {
             throw new MessageRejectedException(reason: 'message_too_long');

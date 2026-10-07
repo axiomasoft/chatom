@@ -21,6 +21,7 @@ use Chatom\Operations\Pipeline\Stage;
 use Chatom\Pins\Internal\Data\PinInput;
 use Chatom\Pins\Internal\Data\PinTransitionResult;
 use Chatom\Pins\Internal\Enums\PinTransitionCode;
+use Chatom\Support\Internal\Values;
 
 final readonly class AuthorizePin implements Stage
 {
@@ -36,9 +37,9 @@ final readonly class AuthorizePin implements Stage
         $message = $locked === null ? $this->messages->findWithTrashed(id: $input->messageId, space: $input->space) : $locked->message;
         $member = $locked === null ? $this->authorization->memberOf(channelId: $input->channelId, userId: app(ActorDirectory::class)->refOf($input->actor), space: $input->space) : $locked->member;
 
-        if ($message instanceof Message && (string) $message->getAttribute('channel_id') === (string) $channel->getKey()
+        if ($message instanceof Message && Values::string($message->getAttribute('channel_id')) === Values::string($channel->getKey())
             && $member instanceof ChannelMember && $member->left_at === null
-            && $this->authorization->allows(member: $member, action: ChannelAction::PinMessage, channelType: (string) $channel->getAttribute('type'))) {
+            && $this->authorization->allows(member: $member, action: ChannelAction::PinMessage, channelType: Values::string($channel->getAttribute('type')))) {
             return;
         }
 

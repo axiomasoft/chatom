@@ -16,6 +16,7 @@ use Chatom\Schema\Internal\Services\SchemaDoctor;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use Chatom\Telemetry\Signals;
 use DateTimeImmutable;
@@ -306,9 +307,9 @@ final readonly class DoctorReportBuilder
         $drifted = 0;
 
         foreach ($connection->table($channels)->select(['id', 'member_count'])->get() as $row) {
-            $actual = (int) ($seats[$row->id] ?? 0);
+            $actual = Values::integer($seats[$row->id] ?? 0);
 
-            if ((int) $row->member_count !== $actual) {
+            if (Values::integer($row->member_count) !== $actual) {
                 $drifted++;
             }
         }
@@ -345,7 +346,7 @@ final readonly class DoctorReportBuilder
 
         if (app()->bound(Schedule::class)) {
             foreach (app(Schedule::class)->events() as $event) {
-                $command = (string) ($event->command ?? $event->description ?? '');
+                $command = $event->command ?? $event->description ?? '';
 
                 if (str_contains($command, 'chatom:relay') || str_contains($command, 'chatom:prune')) {
                     $scheduled[] = str_contains($command, 'chatom:relay') ? 'chatom:relay' : 'chatom:prune';

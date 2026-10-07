@@ -23,7 +23,7 @@ final class ComposeLimits
         $service = null;
         $inServices = false;
 
-        foreach (file($path, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+        foreach ((($lines = file($path, FILE_IGNORE_NEW_LINES)) !== false ? $lines : []) as $line) {
             if (preg_match('/^services:\s*$/', $line) === 1) {
                 $inServices = true;
 

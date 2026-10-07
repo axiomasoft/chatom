@@ -13,6 +13,11 @@ use Chatom\Bench\Results\ResultBuilder;
 use Illuminate\Database\Connection;
 
 /**
+ * @phpstan-import-type Rep from \Chatom\Bench\Results\ResultFile
+ * @phpstan-import-type Result from \Chatom\Bench\Results\ResultFile
+ * @phpstan-import-type Snapshot from PgSnapshot
+ * @phpstan-import-type Delta from PgSnapshot
+ *
  * Runs one direct profile: the repetitions, the PostgreSQL snapshots around every measured window, the lock sampler,
  * and the assembly of a result in format v1. A profile whose p95 is not stable after the usual three repetitions gets
  * up to two more; if it still varies more than 10% the result says `"stable": false` and is never published as a number.
@@ -25,13 +30,13 @@ final readonly class ProfileRun
 
     /**
      * @param  array{reps?: int, warmup?: float|null, duration?: float|null, workers?: int|null}  $options
-     * @return array<string, mixed> a result that validates against `bench/schema/result.v1.json`
+     * @return Result a result that validates against `bench/schema/result.v1.json`
      */
     public function execute(Profile $profile, Tier $tier, string $manifestSha256, string $rawRoot, int $seed, array $options = []): array
     {
-        $reps = max(1, (int) ($options['reps'] ?? 3));
+        $reps = max(1, $options['reps'] ?? 3);
         $stages = array_map(
-            static fn (Stage $stage): Stage => ($options['workers'] ?? null) !== null ? $stage->withWorkers((int) $options['workers']) : $stage,
+            static fn (Stage $stage): Stage => ($options['workers'] ?? null) !== null ? $stage->withWorkers($options['workers']) : $stage,
             $profile->stages(),
         );
         $stages = array_map(static fn (Stage $stage): Stage => $stage->withTiming($options['warmup'] ?? null, $options['duration'] ?? null), $stages);
@@ -71,7 +76,7 @@ final readonly class ProfileRun
             seed: $seed,
             manifestSha256: $manifestSha256,
             startedAt: $startedAt,
-            workers: max(array_map(static fn (Stage $stage): int => $stage->workers, $stages)),
+            workers: max([0, ...array_map(static fn (Stage $stage): int => $stage->workers, $stages)]),
             warmupS: $first->warmupS,
             durationS: $first->durationS ?? 1.0,
             reps: $results,
@@ -85,7 +90,7 @@ final readonly class ProfileRun
 
     /**
      * @param  list<Stage>  $stages
-     * @return array{0: array<string, mixed>, 1: list<array<string, mixed>>, 2: list<int>}
+     * @return array{0: Rep, 1: list<Delta>, 2: list<int>}
      */
     private function repetition(Profile $profile, array $stages, string $directory): array
     {
@@ -102,7 +107,7 @@ final readonly class ProfileRun
             $sampler = new LockSampler($this->collector);
             $this->collector->disconnect();
             $window = $this->collector;
-            /** @var ArrayObject<string, array<string, mixed>> $marks */
+            /** @var ArrayObject<string, Snapshot|Delta> $marks */
             $marks = new ArrayObject;
             $run = $this->runner->run(
                 $profile,
@@ -113,7 +118,7 @@ final readonly class ProfileRun
                 },
                 onTick: $sampler->sample(...),
                 onMeasureEnd: function () use ($marks, $window): void {
-                    $marks['delta'] = PgSnapshot::delta($marks['begin'] ?? PgSnapshot::capture($window), PgSnapshot::capture($window));
+                    $marks['delta'] = PgSnapshot::delta(PgSnapshot::readSnapshot($marks['begin'] ?? PgSnapshot::capture($window)), PgSnapshot::capture($window));
                 },
             );
             $profile->finish($stage);
@@ -130,7 +135,7 @@ final readonly class ProfileRun
             }
 
             $seconds += $run['window_s'];
-            $deltas[] = $marks['delta'] ?? null;
+            $deltas[] = isset($marks['delta']) ? PgSnapshot::readDelta($marks['delta']) : null;
             $locks = [...$locks, ...$sampler->samples()];
         }
 
@@ -140,11 +145,11 @@ final readonly class ProfileRun
             $result['outcome'] = $profile->outcome();
         }
 
-        return [$result, array_values(array_filter($deltas)), $locks];
+        return [$result, array_values(array_filter($deltas, static fn (?array $delta): bool => $delta !== null)), $locks];
     }
 
     /**
-     * @param  list<array<string, mixed>>  $results
+     * @param  list<Rep>  $results
      */
     private function unstable(array $results, string $primary): bool
     {

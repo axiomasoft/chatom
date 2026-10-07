@@ -78,6 +78,6 @@ final readonly class SeedManifest
         /** @var array{tier: string, seed: int, counts: array<string, array<string, int>>, id_digests: array<string, array<string, string>>, seconds?: float} $data */
         $data = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
 
-        return new self($data['tier'], $data['seed'], $data['counts'], $data['id_digests'], (float) ($data['seconds'] ?? 0.0));
+        return new self($data['tier'], $data['seed'], $data['counts'], $data['id_digests'], $data['seconds'] ?? 0.0);
     }
 }

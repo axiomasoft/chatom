@@ -12,6 +12,7 @@ use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Internal\Enums\PositionSource;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Support\Internal\Models\Concerns\HasExtraData;
+use Chatom\Support\Internal\Values;
 use Chatom\Support\Models\Concerns\HasChatomKey;
 use Chatom\Support\Models\Concerns\ResolvesConfiguredModel;
 use Illuminate\Database\Eloquent\Model;
@@ -39,6 +40,10 @@ use Illuminate\Support\Carbon;
  * @property string|null $client_message_id
  * @property array<string, mixed>|null $reaction_summary
  * @property Carbon|null $edited_at
+ * @property Carbon|null $deleted_at
+ * @property Carbon|null $updated_at
+ * @property int|string|null $reply_to_id
+ * @property int|string|null $parent_id
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */
@@ -84,9 +89,9 @@ abstract class Message extends Model
                 return;
             }
 
-            $next = (int) static::query()
+            $next = Values::integer(static::query()
                 ->where('channel_id', $channelId)
-                ->max('position') + 1;
+                ->max('position')) + 1;
 
             $message->setAttribute('position', max(1, $next));
             $message->setAttribute('position_source', $message->getAttribute('position_source') ?? PositionSource::Commit);

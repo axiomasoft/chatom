@@ -6,8 +6,11 @@ namespace Chatom\Bench\Direct;
 
 use Chatom\Bench\Guard\DisposableDatabase;
 use Chatom\Bench\Http\BenchServiceProvider;
+use Chatom\Bench\Results\Values;
+use Illuminate\Contracts\Config\Repository;
 use Illuminate\Foundation\Application;
 use Orchestra\Testbench\Foundation\Application as Testbench;
+use RuntimeException;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -30,31 +33,39 @@ final class DirectApplication
                 DisposableDatabase::assertSafe($connection);
                 // Testbench resolves this callback before configuration exists; configure before providers boot.
                 $app->booting(static function (Application $app) use ($connection): void {
-                    $app['config']->set('database.default', 'bench');
-                    $app['config']->set('database.connections.bench', $connection);
-                    $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('b', 32)));
+                    $app->make(Repository::class)->set('database.default', 'bench');
+                    $app->make(Repository::class)->set('database.connections.bench', $connection);
+                    $app->make(Repository::class)->set('app.key', 'base64:'.base64_encode(str_repeat('b', 32)));
                 });
             },
-            options: ['extra' => ['providers' => [...array_map(static fn (string $provider): string => str_replace('\\\\', '\\', $provider), $config['providers']), BenchServiceProvider::class]]],
+            options: ['extra' => ['providers' => [...array_map(static function (string $provider): string {
+                $provider = str_replace('\\\\', '\\', $provider);
+
+                if (! class_exists($provider)) {
+                    throw new RuntimeException('Missing bench provider '.$provider);
+                }
+
+                return $provider;
+            }, $config['providers']), BenchServiceProvider::class]]],
         );
     }
 
     /** @return array<string, mixed> */
     public static function connection(): array
     {
-        $driver = getenv('DB_CONNECTION') ?: 'sqlite';
+        $driver = Values::environment('DB_CONNECTION', 'sqlite');
 
         if ($driver === 'sqlite') {
-            return ['driver' => 'sqlite', 'database' => getenv('DB_DATABASE') ?: ':memory:', 'prefix' => '', 'foreign_key_constraints' => true];
+            return ['driver' => 'sqlite', 'database' => Values::environment('DB_DATABASE', ':memory:'), 'prefix' => '', 'foreign_key_constraints' => true];
         }
 
         return [
             'driver' => $driver,
-            'host' => getenv('DB_HOST') ?: '127.0.0.1',
-            'port' => getenv('DB_PORT') ?: ($driver === 'pgsql' ? '5432' : '3306'),
-            'database' => getenv('DB_DATABASE') ?: 'chatom_bench',
-            'username' => getenv('DB_USERNAME') ?: 'bench',
-            'password' => getenv('DB_PASSWORD') ?: 'bench',
+            'host' => Values::environment('DB_HOST', '127.0.0.1'),
+            'port' => Values::environment('DB_PORT', $driver === 'pgsql' ? '5432' : '3306'),
+            'database' => Values::environment('DB_DATABASE', 'chatom_bench'),
+            'username' => Values::environment('DB_USERNAME', 'bench'),
+            'password' => Values::environment('DB_PASSWORD', 'bench'),
             'charset' => $driver === 'pgsql' ? 'utf8' : 'utf8mb4',
             'prefix' => '',
             'schema' => 'public',

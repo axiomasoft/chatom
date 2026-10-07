@@ -18,6 +18,7 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Outbox\Enums\OutboxEvent;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Support\Internal\Values;
 
 final readonly class PersistMessage implements Stage
 {
@@ -33,19 +34,19 @@ final readonly class PersistMessage implements Stage
         assert($data instanceof SendMessageInput);
         $message = $this->store(data: $data);
         $context->put(new SentMessage($message));
-        $eventId = 'message.created:'.$message->getKey();
+        $eventId = 'message.created:'.Values::string($message->getKey());
         OutboxIntents::of($context)->add(
             event: OutboxEvent::MessageCreated,
             eventId: $eventId,
             payload: [
-                'id' => (string) $message->getKey(),
+                'id' => Values::string($message->getKey()),
                 'channel_id' => $data->channelId,
                 'sender' => get_object_vars($context->actor()),
                 'type' => $message->type->value,
                 'body' => $message->body,
                 'client_message_id' => $message->client_message_id,
-                '__resource_revision' => (int) $message->getAttribute('revision'),
-                '__channel_position' => (int) $message->getAttribute('position'),
+                '__resource_revision' => Values::integer($message->revision),
+                '__channel_position' => Values::integer($message->position),
             ],
         );
         PendingEvents::of($context)->add(fn (): MessageSent => new MessageSent(

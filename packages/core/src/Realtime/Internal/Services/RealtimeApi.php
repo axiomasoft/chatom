@@ -40,10 +40,10 @@ final readonly class RealtimeApi implements Realtime
 
     public function typing(TypingIn $query): array
     {
-        return $this->typingService->typingIn($this->channel($query->channel->value, $query->space?->value))
-            ->map(fn (string|int $id): ActorRef => ActorRef::parse((string) $id))
+        return array_values($this->typingService->typingIn($this->channel($query->channel->value, $query->space?->value))
+            ->map(fn (string|int $id): ActorRef => ActorRef::parse($id))
             ->values()
-            ->all();
+            ->values()->all());
     }
 
     public function heartbeat(Heartbeat $command): void
@@ -68,10 +68,10 @@ final readonly class RealtimeApi implements Realtime
 
     public function online(OnlineIn $query): array
     {
-        return $this->presenceService->onlineInChannel($this->channel($query->channel->value, $query->space?->value))
-            ->map(fn (string|int $id): ActorRef => ActorRef::parse((string) $id))
+        return array_values($this->presenceService->onlineInChannel($this->channel($query->channel->value, $query->space?->value))
+            ->map(fn (string|int $id): ActorRef => ActorRef::parse($id))
             ->values()
-            ->all();
+            ->values()->all());
     }
 
     private function channel(string $id, ?string $space): Channel

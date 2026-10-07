@@ -14,6 +14,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\Values;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -29,7 +30,7 @@ final readonly class OutboxWriter implements OutboundEventSink
     {
         $eventId = is_string($payload['event_id'] ?? null) && $payload['event_id'] !== ''
             ? $payload['event_id'] : (string) Str::uuid7();
-        $topic = isset($payload['channel_id']) ? (string) $payload['channel_id'] : null;
+        $topic = isset($payload['channel_id']) ? Values::string($payload['channel_id']) : null;
         $this->stage($this->spaces->get(SpaceId::from($space ?? 'default')), $event->value, $eventId, $payload, $topic);
     }
 
@@ -49,8 +50,8 @@ final readonly class OutboxWriter implements OutboundEventSink
         $payload = is_string($stored) ? json_decode($stored, true, flags: JSON_THROW_ON_ERROR) : $stored;
 
         return $this->expand(
-            $space, (string) $row['event'], (string) $row['event_id'],
-            is_array($payload) ? $payload : [], isset($row['topic']) ? (string) $row['topic'] : null,
+            $space, Values::string($row['event']), Values::string($row['event_id']),
+            is_array($payload) ? Values::record($payload) : [], isset($row['topic']) ? Values::string($row['topic']) : null,
         );
     }
 
@@ -80,11 +81,11 @@ final readonly class OutboxWriter implements OutboundEventSink
             throw new RuntimeException('Outbox intent was not recorded.');
         }
 
-        if (! in_array((string) $row->status, ['open', 'pending'], true)) {
-            return new OutboxStageResult($eventId, (string) $row->status, true, []);
+        if (! in_array(Values::string($row->status), ['open', 'pending'], true)) {
+            return new OutboxStageResult($eventId, Values::string($row->status), true, []);
         }
-        $stored = json_decode((string) $row->payload, true, flags: JSON_THROW_ON_ERROR);
-        $record = new OutboxRecord($eventId, (string) $row->event, is_array($stored) ? $stored : [], $row->topic === null ? null : (string) $row->topic);
+        $stored = json_decode(Values::string($row->payload), true, flags: JSON_THROW_ON_ERROR);
+        $record = new OutboxRecord($eventId, Values::string($row->event), is_array($stored) ? Values::record($stored) : [], $row->topic === null ? null : Values::string($row->topic));
         $worked = [];
 
         foreach (app(PluginContributions::class)->outboxConsumers() as $consumer) {

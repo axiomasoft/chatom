@@ -18,6 +18,7 @@ use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Internal\Contracts\ReactionRepository;
+use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -172,13 +173,13 @@ final readonly class ViewerProjection
             return [];
         }
 
-        $boundaryPosition = $member->getAttribute('last_read_position');
-        $boundaryPosition = $boundaryPosition === null ? null : (int) $boundaryPosition;
+        $boundaryPosition = $member->last_read_position;
+        $boundaryPosition = $boundaryPosition === null ? null : Values::integer($boundaryPosition);
 
         $readState = [];
 
         foreach ($messages as $messageId => $message) {
-            if (ActorRef::of((string) $message->getAttribute('sender_type'), (string) $message->getAttribute('sender_id'))->equals($viewerId)) {
+            if (ActorRef::of(Values::string($message->sender_type), Values::string($message->sender_id))->equals($viewerId)) {
                 continue;
             }
 
@@ -197,7 +198,7 @@ final readonly class ViewerProjection
 
             $readState[$messageId] = $boundaryPosition !== null
                 && $position !== null
-                && (int) $position <= $boundaryPosition;
+                && Values::integer($position) <= $boundaryPosition;
         }
 
         return $readState;
@@ -249,12 +250,12 @@ final readonly class ViewerProjection
             return [];
         }
 
-        $channelType = (string) $channel->getAttribute('type');
+        $channelType = Values::string($channel->getAttribute('type'));
 
         $capabilities = [];
 
         foreach ($messages as $messageId => $message) {
-            $owns = ActorRef::of((string) $message->getAttribute('sender_type'), (string) $message->getAttribute('sender_id'))->equals($viewerId);
+            $owns = ActorRef::of(Values::string($message->sender_type), Values::string($message->sender_id))->equals($viewerId);
 
             // Mirrors MessagePolicy::update(): edit requires ownership AND the
             // EditOwnMessage grant for the member's role.
@@ -340,7 +341,7 @@ final readonly class ViewerProjection
                 }
 
                 $nodesByMessage[$messageId][] = ['slug' => $slug, 'instanceId' => $instanceId];
-                $pairsByKind[$slug][] = ['messageId' => (string) $messageId, 'instanceId' => $instanceId, 'space' => $message->chatomSpaceId()];
+                $pairsByKind[$slug][] = ['messageId' => $messageId, 'instanceId' => $instanceId, 'space' => $message->chatomSpaceId()];
             }
         }
 
@@ -475,7 +476,7 @@ final readonly class ViewerProjection
         $indexed = [];
 
         foreach ($messages as $message) {
-            $indexed[(string) $message->getKey()] = $message;
+            $indexed[Values::string($message->getKey())] = $message;
         }
 
         return $indexed;
@@ -483,7 +484,7 @@ final readonly class ViewerProjection
 
     private function document(Message $message): ?MessageDocument
     {
-        $content = $message->getAttribute('content');
+        $content = $message->content;
 
         if (! is_array($content)) {
             return null;

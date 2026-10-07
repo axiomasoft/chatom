@@ -21,6 +21,7 @@ use Chatom\ReadState\Events\MessagesRead;
 use Chatom\ReadState\Internal\Data\MarkReadInput;
 use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
 use Chatom\ReadState\Pipeline\ReadMutation;
+use Chatom\Support\Internal\Values;
 
 final readonly class AdvanceReadWatermark implements Stage
 {
@@ -38,8 +39,8 @@ final readonly class AdvanceReadWatermark implements Stage
             : null;
         $result = $member instanceof ChannelMember && $target instanceof Message
             && ! $target->trashed() && ! $target->status->isHiddenFromStream()
-            && (string) $target->getAttribute('channel_id') === $input->channelId
-            ? $this->channels->advanceReadWatermark(member: $member, targetPosition: (int) $target->getAttribute('position'), lastReadMessageId: (string) $target->getKey(), readAt: now(), space: $input->space)
+            && Values::string($target->getAttribute('channel_id')) === $input->channelId
+            ? $this->channels->advanceReadWatermark(member: $member, targetPosition: Values::integer($target->getAttribute('position')), lastReadMessageId: Values::string($target->getKey()), readAt: now(), space: $input->space)
             : ReadWatermarkAdvanceResult::rejected();
         $context->put(new TransitionOutcome($result));
 

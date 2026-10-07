@@ -17,6 +17,9 @@ use Illuminate\Support\Carbon;
  * A record that an actor was mentioned in a message.
  *
  * @property Carbon|null $created_at
+ * @property int|string $message_id
+ * @property string $user_type
+ * @property int|string $user_id
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */

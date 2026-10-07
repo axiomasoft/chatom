@@ -16,6 +16,7 @@ use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStarts;
 use Chatom\ReadState\Internal\Data\MarkReadInput;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\Values;
 use Illuminate\Support\Collection;
 
 /**
@@ -49,7 +50,7 @@ final readonly class ReadReceiptService
         ?string $requestedMessageId = null,
     ): void {
         $space = $this->spaceOf($channel);
-        $channelId = (string) $channel->getKey();
+        $channelId = Values::string($channel->getKey());
 
         if ($requestedMessageId !== null && ! $upTo instanceof Message) {
             return;
@@ -58,7 +59,7 @@ final readonly class ReadReceiptService
         $target = $this->spaces->get($space);
         $this->runner->run($this->starts->for(
             operation: 'read.mark', space: $target, actor: $reader,
-            command: new MarkReadInput(channelId: $channelId, space: $target->getId(), reader: $reader, upToMessageId: $upTo instanceof Message ? (string) $upTo->getKey() : null),
+            command: new MarkReadInput(channelId: $channelId, space: $target->getId(), reader: $reader, upToMessageId: $upTo instanceof Message ? Values::string($upTo->getKey()) : null),
             channelType: $channel->type,
         ));
     }
@@ -76,7 +77,7 @@ final readonly class ReadReceiptService
     public function unreadCountForActorId(Channel $channel, ActorRef $actorId): int
     {
         $space = $this->spaceOf($channel);
-        $channelId = (string) $channel->getKey();
+        $channelId = Values::string($channel->getKey());
 
         $member = $this->channels->memberOf(
             channelId: $channelId,
@@ -122,16 +123,16 @@ final readonly class ReadReceiptService
     public function readBy(Message $message): Collection
     {
         if ($message->trashed() || $message->status->isHiddenFromStream()) {
-            return collect();
+            return new Collection([]);
         }
 
-        $channelId = (string) $message->getAttribute('channel_id');
+        $channelId = Values::string($message->channel_id);
         $space = $message->chatomSpaceId();
-        $messagePosition = (int) $message->getAttribute('position');
-        $senderId = ActorRef::of($message->getAttribute('sender_type'), $message->getAttribute('sender_id'));
+        $messagePosition = Values::integer($message->position);
+        $senderId = ActorRef::of($message->sender_type, $message->sender_id);
 
         return $this->channels->activeMembers(channelId: $channelId, space: $space)
-            ->reject(fn (ChannelMember $member): bool => ActorRef::of($member->getAttribute('user_type'), $member->getAttribute('user_id'))->equals($senderId))
+            ->reject(fn (ChannelMember $member): bool => ActorRef::of($member->user_type, $member->user_id)->equals($senderId))
             ->filter(function (ChannelMember $member) use ($messagePosition): bool {
                 $position = $this->cursorPosition($member);
 
@@ -142,9 +143,9 @@ final readonly class ReadReceiptService
 
     private function cursorPosition(ChannelMember $member): ?int
     {
-        $position = $member->getAttribute('last_read_position');
+        $position = $member->last_read_position;
 
-        return $position === null ? null : (int) $position;
+        return $position === null ? null : Values::integer($position);
     }
 
     private function spaceOf(Channel $channel): string

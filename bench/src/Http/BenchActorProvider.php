@@ -29,7 +29,7 @@ final class BenchActorProvider implements ActorProvider
         $actors = [];
 
         foreach ($ids as $id) {
-            $actors[(string) $id] = new BenchActor((string) $id);
+            $actors[$id] = new BenchActor($id);
         }
 
         return $actors;

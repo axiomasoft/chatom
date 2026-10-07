@@ -10,6 +10,7 @@ use Chatom\Bench\Metrics\LockSampler;
 use Chatom\Bench\Metrics\PgSnapshot;
 use Chatom\Bench\Results\K6PointReader;
 use Chatom\Bench\Results\ResultBuilder;
+use Chatom\Bench\Results\Values;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -36,7 +37,7 @@ final class SnapshotCommand extends Command
     public function handle(): int
     {
         try {
-            return match ((string) $this->argument('action')) {
+            return match (Values::string($this->argument('action'))) {
                 'begin' => $this->begin(),
                 'end' => $this->end(),
                 default => throw new RuntimeException('Action must be begin or end.'),
@@ -56,7 +57,7 @@ final class SnapshotCommand extends Command
             mkdir($directory, 0777, true);
         }
 
-        return $directory.'/'.$this->argument('profile').'-'.$this->option('tier').'-rep'.(int) $this->option('rep');
+        return $directory.'/'.Values::string($this->argument('profile')).'-'.Values::string($this->option('tier')).'-rep'.(int) $this->option('rep');
     }
 
     private function begin(): int
@@ -65,7 +66,8 @@ final class SnapshotCommand extends Command
 
         if ((int) $this->option('rep') === 1) {
             // A new run of this profile starts: forget the chunks of the previous one.
-            foreach (glob(dirname($prefix).'/'.$this->argument('profile').'-'.$this->option('tier').'-rep*') ?: [] as $stale) {
+            $staleFiles = glob(dirname($prefix).'/'.Values::string($this->argument('profile')).'-'.Values::string($this->option('tier')).'-rep*');
+            foreach ($staleFiles === false ? [] : $staleFiles as $stale) {
                 unlink($stale);
             }
         }
@@ -110,7 +112,7 @@ final class SnapshotCommand extends Command
     private function end(): int
     {
         $prefix = $this->prefix();
-        $k6 = (string) $this->option('k6');
+        $k6 = Values::string($this->option('k6'));
 
         if (! is_file($prefix.'.begin.json')) {
             throw new RuntimeException('No begin snapshot for this repetition.');
@@ -124,7 +126,7 @@ final class SnapshotCommand extends Command
 
         /** @var array{snapshot: array<string, mixed>, since: string} $begin */
         $begin = json_decode((string) file_get_contents($prefix.'.begin.json'), true, 512, JSON_THROW_ON_ERROR);
-        $delta = PgSnapshot::delta($begin['snapshot'], PgSnapshot::capture(Collector::connection()));
+        $delta = PgSnapshot::delta(PgSnapshot::readSnapshot($begin['snapshot']), PgSnapshot::capture(Collector::connection()));
         $points = K6PointReader::read($k6);
         $rep = ResultBuilder::rep($points['latencies'], $points['errors'], $points['windows'], $points['window_s']);
         $rep['dropped'] = $points['dropped'];

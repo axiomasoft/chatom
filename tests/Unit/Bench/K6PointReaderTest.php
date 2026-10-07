@@ -49,3 +49,15 @@ it('turns measure-phase points into per-operation latencies', function (bool $gz
 it('fails on a missing file', function (): void {
     K6PointReader::read('/nonexistent/k6.ndjson');
 })->throws(RuntimeException::class);
+
+it('rejects duration samples without a measurement timestamp', function (): void {
+    $point = k6Point('http_req_duration', 5, '2026-10-07T10:00:01Z', ['op' => 'send', 'phase' => 'measure']);
+    unset($point['data']['time']);
+    $path = k6Fixture([$point]);
+
+    try {
+        expect(fn () => K6PointReader::read($path))->toThrow(ValueError::class);
+    } finally {
+        unlink($path);
+    }
+});

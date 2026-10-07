@@ -6,6 +6,7 @@ namespace Chatom\Bench\Results;
 
 use DateTimeImmutable;
 use RuntimeException;
+use ValueError;
 
 /**
  * Reads the NDJSON written by `k6 run --out json=<file>` (plain or `.gz`) and returns raw latencies per operation.
@@ -56,7 +57,7 @@ final class K6PointReader
             $op = $tags['op'];
 
             if ($metric === 'http_req_duration') {
-                $latencies[$op][] = (float) $data['value'];
+                $latencies[$op][] = (float) ($data['value'] ?? 0);
                 $first[$op] ??= $data['time'] ?? null;
                 $last[$op] = $data['time'] ?? null;
             } elseif ($metric === 'http_req_failed' && (int) ($data['value'] ?? 0) === 1) {
@@ -71,8 +72,14 @@ final class K6PointReader
             $windows[$op] = max(1.0, self::seconds($first[$op] ?? null, $last[$op] ?? null));
         }
 
-        $start = $first === [] ? null : min(array_filter($first));
-        $end = $last === [] ? null : max(array_filter($last));
+        $first = array_filter($first, static fn (?string $value): bool => (bool) $value);
+        $last = array_filter($last, static fn (?string $value): bool => (bool) $value);
+
+        if ($latencies !== [] && ($first === [] || $last === [])) {
+            throw new ValueError('Measurement duration samples require timestamps.');
+        }
+        $start = $first === [] ? null : min($first);
+        $end = $last === [] ? null : max($last);
 
         return ['latencies' => $latencies, 'errors' => $errors, 'dropped' => $dropped, 'window_s' => max(1.0, self::seconds($start, $end)), 'windows' => $windows];
     }

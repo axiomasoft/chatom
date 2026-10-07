@@ -11,6 +11,7 @@ use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
@@ -44,8 +45,8 @@ final readonly class MemberCountRebuilder implements ProjectionRebuilder
         $drifted = 0;
 
         foreach ($ids as $id) {
-            $stored = (int) $connection->table($channels)->where('id', $id)->value('member_count');
-            $actual = (int) $connection->table($members)
+            $stored = Values::integer($connection->table($channels)->where('id', $id)->value('member_count'));
+            $actual = $connection->table($members)
                 ->where('channel_id', $id)
                 ->whereNull('left_at')
                 ->count();
@@ -78,7 +79,7 @@ final readonly class MemberCountRebuilder implements ProjectionRebuilder
             throw RepairRefusedException::forMessage('unknown_id');
         }
 
-        $actual = (int) $connection->table($members)
+        $actual = $connection->table($members)
             ->where('channel_id', $id)
             ->whereNull('left_at')
             ->count();

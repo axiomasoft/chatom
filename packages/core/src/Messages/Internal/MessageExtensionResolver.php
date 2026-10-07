@@ -13,6 +13,7 @@ use Chatom\Documents\Internal\Services\NodeVersioning;
 use Chatom\Messages\Models\Message;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -45,7 +46,7 @@ final readonly class MessageExtensionResolver
     /**
      * Resolve the nodes[] for a single message (a one-message batch).
      *
-     * @return array<int, ResolvedExtension>
+     * @return list<ResolvedExtension>
      */
     public function resolve(Message $message, ?string $space = null): array
     {
@@ -57,7 +58,7 @@ final readonly class MessageExtensionResolver
      * stateful kind's child rows to avoid N+1.
      *
      * @param  iterable<int, Message>  $messages
-     * @return array<string, array<int, ResolvedExtension>> message key => resolved nodes
+     * @return array<string, list<ResolvedExtension>> message key => resolved nodes
      */
     public function resolveMany(iterable $messages, ?string $space = null): array
     {
@@ -80,7 +81,7 @@ final readonly class MessageExtensionResolver
 
     /**
      * @param  array<string, array<string, array<string, mixed>>>  $state  childModel => "{messageKey}\0{instanceId}" => data
-     * @return array<int, ResolvedExtension>
+     * @return list<ResolvedExtension>
      */
     private function resolveOne(Message $message, string $key, array $state): array
     {
@@ -211,20 +212,20 @@ final readonly class MessageExtensionResolver
 
     /**
      * @param  class-string<Model>  $modelClass
-     * @param  array<int, string>  $messageIds
+     * @param  array<int, int|string>  $messageIds
      * @param  array<string, string>  $idToKey  message id => message key
      * @return array<string, array<string, mixed>> "{messageKey}\0{instanceId}" => data
      */
     private function loadRowsFor(string $modelClass, array $messageIds, array $idToKey, ?string $space): array
     {
-        $query = (method_exists($modelClass, 'forSpace') ? $modelClass::forSpace(app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($space ?? 'default')->aliasOfId() ?? $space ?? 'default')) : new $modelClass)->newQuery()->whereIn('message_id', $messageIds);
+        $query = Values::model(method_exists($modelClass, 'forSpace') ? $modelClass::forSpace(app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($space ?? 'default')->aliasOfId() ?? $space ?? 'default')) : new $modelClass)->newQuery()->whereIn('message_id', $messageIds);
 
         $rows = [];
 
         foreach ($query->get() as $row) {
             /** @var Model $row */
-            $messageId = (string) $row->getAttribute('message_id');
-            $instanceId = (string) $row->getAttribute('instance_id');
+            $messageId = Values::string($row->getAttribute('message_id'));
+            $instanceId = Values::string($row->getAttribute('instance_id'));
             $key = $idToKey[$messageId] ?? null;
 
             if ($key === null) {
@@ -232,7 +233,7 @@ final readonly class MessageExtensionResolver
             }
 
             $data = $row->getAttribute('data');
-            $rows[$this->stateKey(messageKey: $key, instanceId: $instanceId)] = is_array($data) ? $data : [];
+            $rows[$this->stateKey(messageKey: $key, instanceId: $instanceId)] = is_array($data) ? Values::record($data) : [];
         }
 
         return $rows;
@@ -270,7 +271,7 @@ final readonly class MessageExtensionResolver
         $map = [];
 
         foreach ($messages as $key => $message) {
-            $map[(string) $message->getKey()] = $key;
+            $map[Values::string($message->getKey())] = $key;
         }
 
         return $map;
@@ -293,7 +294,7 @@ final readonly class MessageExtensionResolver
 
     private function document(Message $message): ?MessageDocument
     {
-        $content = $message->getAttribute('content');
+        $content = $message->content;
 
         if (! is_array($content)) {
             return null;
@@ -304,7 +305,7 @@ final readonly class MessageExtensionResolver
 
     private function key(Message $message): string
     {
-        return (string) $message->getKey();
+        return Values::string($message->getKey());
     }
 
     private function stateKey(string $messageKey, string $instanceId): string

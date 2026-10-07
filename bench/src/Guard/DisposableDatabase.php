@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Bench\Guard;
 
+use Chatom\Bench\Results\Values;
 use RuntimeException;
 
 /** Refuses destructive bench work against a database that is not disposable. */
@@ -14,8 +15,8 @@ final class DisposableDatabase
     /** @param array<string, mixed> $config */
     public static function assertSafe(array $config): void
     {
-        $driver = (string) ($config['driver'] ?? '');
-        $database = (string) ($config['database'] ?? '');
+        $driver = Values::string($config['driver'] ?? '');
+        $database = Values::string($config['database'] ?? '');
 
         if ($driver === 'sqlite' && ($database === ':memory:' || str_ends_with($database, '_bench.sqlite'))) {
             return;
@@ -25,7 +26,7 @@ final class DisposableDatabase
             throw new RuntimeException("Bench refuses database [{$database}]: name must end with _bench or _test.");
         }
 
-        if (! in_array((string) ($config['host'] ?? ''), self::ALLOWED_HOSTS, true)) {
+        if (! in_array(Values::string($config['host'] ?? ''), self::ALLOWED_HOSTS, true)) {
             throw new RuntimeException('Bench refuses a non-local database host.');
         }
     }

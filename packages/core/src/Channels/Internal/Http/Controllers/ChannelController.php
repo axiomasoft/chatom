@@ -27,6 +27,7 @@ use Chatom\Members\Internal\Http\Requests\AddMemberRequest;
 use Chatom\Members\Internal\Http\Resources\MemberResource;
 use Chatom\Members\Internal\Views\MemberViewMapper;
 use Chatom\Spaces\Internal\ScopeResolver;
+use Chatom\Support\Internal\Values;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -76,11 +77,11 @@ final class ChannelController extends Controller
     public function store(CreateChannelRequest $request): JsonResponse
     {
         $channel = $this->channels->create(new CreateChannelInput(
-            type: (string) $request->validated('type'),
+            type: Values::string($request->validated('type')),
             createdBy: app(ActorDirectory::class)->refOf($this->actor($request)),
             space: $this->space($request),
             name: is_string($request->validated('name')) ? $request->validated('name') : null,
-            memberIds: array_map(static fn (string|int $id): ActorRef => ActorRef::of('user', $id), $request->memberIds()),
+            memberIds: array_map(static fn (string|int $id): ActorRef => ActorRef::of('user', $id), array_values($request->memberIds())),
             extraData: $request->extraDataPayload(),
             settings: $request->settingsPayload(),
         ));

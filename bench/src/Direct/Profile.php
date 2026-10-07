@@ -63,7 +63,7 @@ abstract class Profile
         return [];
     }
 
-    /** @return array<string, mixed>|null operation outcome, separate from workload inputs */
+    /** @return array{command_exit: int|null, pending: int, cleanup_status: string, staging_keys?: list<string>, remaining_keys?: list<string>}|null operation outcome, separate from workload inputs */
     public function outcome(): ?array
     {
         return null;

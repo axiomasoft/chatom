@@ -18,6 +18,7 @@ use Chatom\Operations\Internal\Data\MessageTransitionResult;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Pagination\Cursor;
 
@@ -39,14 +40,14 @@ final readonly class EloquentMessageRepository implements MessageRepository
 
     public function create(array $attributes, ?string $space = null): Message
     {
-        $channelId = (string) ($attributes['channel_id'] ?? '');
+        $channelId = Values::string($attributes['channel_id'] ?? '');
 
         if ($channelId === '') {
             throw ChannelNotFoundException::forMessage('Message create requires channel_id.');
         }
 
         $channel = $this->channels->lockChannelForSend(channelId: $channelId, space: $space);
-        $next = (int) $channel->getAttribute('next_message_position') + 1;
+        $next = Values::integer($channel->getAttribute('next_message_position')) + 1;
 
         $message = $this->query(space: $space);
         $message->fill([
@@ -82,7 +83,11 @@ final readonly class EloquentMessageRepository implements MessageRepository
         return $this->query(space: $space)->newQuery()
             ->where('channel_id', $channelId)
             ->where('client_message_id', $clientMessageId)
-            ->when($senderId instanceof ActorRef, fn ($query) => $query->where('sender_type', $senderId->type)->where('sender_id', $senderId->id))
+            ->when($senderId instanceof ActorRef, function ($query) use ($senderId): void {
+                if ($senderId instanceof ActorRef) {
+                    $query->where('sender_type', $senderId->type)->where('sender_id', $senderId->id);
+                }
+            })
             ->first();
     }
 
@@ -130,7 +135,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
             return MessageTransitionResult::rejected(MessageTransitionCode::InvalidIntent);
         }
 
-        if ((int) $message->revision !== $expectedRevision) {
+        if ($message->revision !== $expectedRevision) {
             return MessageTransitionResult::rejected(MessageTransitionCode::StaleRevision);
         }
 
@@ -144,7 +149,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
         ]);
 
         $updated = $message->newQuery()
-            ->whereKey($message->getKey())
+            ->whereKey(Values::string($message->getKey()))
             ->where('revision', $expectedRevision)
             ->update($message->getAttributes());
 
@@ -167,12 +172,12 @@ final readonly class EloquentMessageRepository implements MessageRepository
             return MessageTransitionResult::unchanged($message);
         }
 
-        if ((int) $message->revision !== $expectedRevision) {
+        if ($message->revision !== $expectedRevision) {
             return MessageTransitionResult::rejected(MessageTransitionCode::StaleRevision);
         }
 
         $updated = $message->newQuery()
-            ->whereKey($message->getKey())
+            ->whereKey(Values::string($message->getKey()))
             ->where('revision', $expectedRevision)
             ->whereNull('deleted_at')
             ->update([
@@ -187,7 +192,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
             return MessageTransitionResult::rejected(MessageTransitionCode::StaleRevision);
         }
 
-        return MessageTransitionResult::created($message->newQuery()->withTrashed()->find($message->getKey()) ?? $message);
+        return MessageTransitionResult::created($message->newQuery()->withTrashed()->find(Values::string($message->getKey())) ?? $message);
     }
 
     public function getHistory(string $channelId, ?string $cursor = null, int $limit = 50, ?string $space = null): CursorPaginator
@@ -236,7 +241,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
             ->where(fn ($query) => $query->where('sender_type', '!=', $readerId->type)->orWhere('sender_id', '!=', $readerId->id))
             ->where('silent', false)
             ->whereNotIn('status', [MessageStatus::Pending->value, MessageStatus::Hidden->value])
-            ->where('position_source', PositionSource::Commit->value)
+            ->toBase()->where('position_source', PositionSource::Commit->value)
             ->when($afterPosition !== null, function ($query) use ($afterPosition): void {
                 $query->where('position', '>', $afterPosition);
             })
@@ -252,14 +257,14 @@ final readonly class EloquentMessageRepository implements MessageRepository
             $current = $message->getAttribute($key);
 
             if (is_array($value) && is_array($current)) {
-                if ($value != $current) {
+                if (($value <=> $current) !== 0) {
                     return false;
                 }
 
                 continue;
             }
 
-            if ($current != $value) {
+            if (($current <=> $value) !== 0) {
                 return false;
             }
         }

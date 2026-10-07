@@ -37,7 +37,7 @@ abstract class ChatomException extends RuntimeException
             throw new InvalidArgumentException("Error code [{$errorCode}] must be snake_case, optionally \"<package>.<code>\".");
         }
         foreach ($context as $key => $value) {
-            if (preg_match(self::SECRET_KEY, (string) $key) === 1 || ! $this->isSafeDiagnosticValue($value)) {
+            if (preg_match(self::SECRET_KEY, $key) === 1 || ! $this->isSafeDiagnosticValue($value)) {
                 throw new InvalidArgumentException("Error context key [{$key}] is not a safe scalar diagnostic.");
             }
         }

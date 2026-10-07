@@ -17,6 +17,7 @@ use Chatom\Pins\Internal\Http\Resources\PinResource;
 use Chatom\Pins\Internal\Services\PinService;
 use Chatom\Pins\Internal\Views\PinViewMapper;
 use Chatom\Pins\Models\Pin;
+use Chatom\Support\Internal\Values;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -85,7 +86,7 @@ final class PinController extends Controller
 
         $pins = $this->pins->pinsFor(
             channel: $model,
-            cursor: $this->cursor($request, $this->listScope($request, 'pins', (string) $model->getKey())),
+            cursor: $this->cursor($request, $this->listScope($request, 'pins', Values::string($model->getKey()))),
             limit: $this->paginationLimit($request),
         );
 

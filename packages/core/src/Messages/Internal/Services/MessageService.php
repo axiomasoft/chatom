@@ -30,6 +30,7 @@ use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Signals;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Throwable;
@@ -117,7 +118,7 @@ final readonly class MessageService
         $operation = $this->runner->run($this->starts->for(
             operation: 'message.edit', space: $space, actor: $actor,
             command: $data->forOperation($message, $actor, $space->getId()),
-            channelType: $this->channels->find(id: (string) $message->getAttribute('channel_id'), space: $space->getId())?->type,
+            channelType: $this->channels->find(id: Values::string($message->channel_id), space: $space->getId())?->type,
         ));
         $result = $operation->get(TransitionOutcome::class)->result;
         assert($result instanceof MessageTransitionResult);
@@ -134,8 +135,8 @@ final readonly class MessageService
         $space = $this->spaces->get($this->spaceOf($message));
         $operation = $this->runner->run($this->starts->for(
             operation: 'message.delete', space: $space, actor: $actor,
-            command: new DeleteMessageInput(messageId: (string) $message->getKey(), channelId: (string) $message->getAttribute('channel_id'), space: $space->getId(), actor: $actor, scope: $scope, expectedRevision: $expectedRevision),
-            channelType: $this->channels->find(id: (string) $message->getAttribute('channel_id'), space: $space->getId())?->type,
+            command: new DeleteMessageInput(messageId: Values::string($message->getKey()), channelId: Values::string($message->channel_id), space: $space->getId(), actor: $actor, scope: $scope, expectedRevision: $expectedRevision),
+            channelType: $this->channels->find(id: Values::string($message->channel_id), space: $space->getId())?->type,
         ));
         $result = $operation->get(TransitionOutcome::class)->result;
         assert($result instanceof MessageTransitionResult);
@@ -151,7 +152,7 @@ final readonly class MessageService
     {
         $space = $this->spaces->get($this->spaceOf($message));
 
-        $messageId = (string) $message->getKey();
+        $messageId = Values::string($message->getKey());
 
         $this->transactions->run($space->spaceId(), function () use ($message, $space, $messageId): void {
             $members = app(PluginContributions::class)->purgeMembers();
@@ -185,7 +186,7 @@ final readonly class MessageService
     public function history(Channel $channel, ?string $cursor = null, ?int $limit = null): CursorPaginator
     {
         return $this->messages->getHistory(
-            channelId: (string) $channel->getKey(),
+            channelId: Values::string($channel->getKey()),
             cursor: $cursor,
             limit: $limit ?? $this->pagination->defaultLimit,
             space: $channel->chatomSpaceId(),
@@ -208,14 +209,14 @@ final readonly class MessageService
             || $result->code === MessageTransitionCode::InvalidIntent) {
             throw MessageTransitionException::fromOutcome(
                 outcome: $result->code->value,
-                message: "Message [{$message->getKey()}] transition was rejected [{$result->code->value}].",
+                message: 'Message ['.Values::string($message->getKey())."] transition was rejected [{$result->code->value}].",
             );
         }
 
         if (! $result->message instanceof Message) {
             throw MessageTransitionException::fromOutcome(
                 outcome: MessageTransitionCode::InvalidIntent->value,
-                message: "Message [{$message->getKey()}] transition finished without a row.",
+                message: 'Message ['.Values::string($message->getKey()).'] transition finished without a row.',
             );
         }
 

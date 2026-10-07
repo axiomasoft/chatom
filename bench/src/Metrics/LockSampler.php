@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Bench\Metrics;
 
 use Chatom\Bench\Results\Percentiles;
+use Chatom\Bench\Results\Values;
 use Illuminate\Database\Connection;
 
 /** Counts sessions waiting for a lock; sampled by the parent every 250 ms on its own connection. */
@@ -20,7 +21,7 @@ final class LockSampler
     public function sample(): void
     {
         $this->samples[] = $this->db->getDriverName() === 'pgsql'
-            ? (int) $this->db->scalar('SELECT count(*) FILTER (WHERE NOT granted) FROM pg_locks WHERE database = (SELECT oid FROM pg_database WHERE datname = current_database())')
+            ? Values::integer($this->db->scalar('SELECT count(*) FILTER (WHERE NOT granted) FROM pg_locks WHERE database = (SELECT oid FROM pg_database WHERE datname = current_database())'))
             : 0;
     }
 

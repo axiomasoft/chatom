@@ -11,7 +11,10 @@ use Illuminate\Support\Collection;
 /**
  * Preserve source cursor coordinates when its rows become immutable views.
  *
- * @extends CursorPaginator<int, mixed>
+ * @template TKey of array-key
+ * @template T
+ *
+ * @extends CursorPaginator<TKey, T>
  */
 final class ProjectedCursorPaginator extends CursorPaginator
 {
@@ -20,8 +23,8 @@ final class ProjectedCursorPaginator extends CursorPaginator
     private readonly ?Cursor $previous;
 
     /**
-     * @param  CursorPaginator<int, *>  $source
-     * @param  Collection<int, mixed>  $items
+     * @param  CursorPaginator<*, *>  $source
+     * @param  Collection<TKey, T>  $items
      */
     public function __construct(CursorPaginator $source, Collection $items)
     {

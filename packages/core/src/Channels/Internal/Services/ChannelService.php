@@ -34,6 +34,7 @@ use Chatom\Operations\Internal\Pipeline\OperationRunner;
 use Chatom\Operations\Internal\Pipeline\OperationStarts;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\Values;
 use Closure;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -196,7 +197,7 @@ final readonly class ChannelService
     public function removeMember(Channel $channel, Actor $actor, ?Actor $caller = null): void
     {
         $caller ??= $actor;
-        $channelId = (string) $channel->getKey();
+        $channelId = Values::string($channel->getKey());
         $userId = $actor->getChatomId();
 
         $result = $this->runMembershipMutation($channel, 'member.remove', $actor, $caller);
@@ -231,7 +232,7 @@ final readonly class ChannelService
         ?Actor $caller = null,
     ): ChannelMember {
         $caller ??= $actor;
-        $channelId = (string) $channel->getKey();
+        $channelId = Values::string($channel->getKey());
         $userId = $actor->getChatomId();
 
         $result = $this->runMembershipMutation($channel, 'member.change-role', $actor, $caller, role: $role, expectedRevision: $expectedRevision);
@@ -317,7 +318,7 @@ final readonly class ChannelService
             action: AuditAction::Remove,
             actor: $this->actors->refOf($actor),
             target: [
-                'channel_id' => (string) $channel->getKey(),
+                'channel_id' => Values::string($channel->getKey()),
                 'action' => 'delete',
             ],
             outcome: $result->code->value,
@@ -330,7 +331,7 @@ final readonly class ChannelService
     private function channelMutation(Channel $channel, Actor $actor, int $expectedRevision, string $operation, array $attributes = []): ChannelTransitionResult
     {
         $space = $this->space($this->spaceOf($channel));
-        $run = $this->runner->run($this->starts->for(operation: 'channel.'.$operation, space: $space, actor: $actor, command: new ChannelTransitionInput(channelId: (string) $channel->getKey(), space: $space->getId(), actor: $actor, expectedRevision: $expectedRevision, attributes: $attributes), channelType: $channel->type));
+        $run = $this->runner->run($this->starts->for(operation: 'channel.'.$operation, space: $space, actor: $actor, command: new ChannelTransitionInput(channelId: Values::string($channel->getKey()), space: $space->getId(), actor: $actor, expectedRevision: $expectedRevision, attributes: $attributes), channelType: $channel->type));
         $result = $run->get(TransitionOutcome::class)->result;
         assert($result instanceof ChannelTransitionResult);
 
@@ -342,7 +343,7 @@ final readonly class ChannelService
         $space = $this->space($this->spaceOf($channel));
 
         try {
-            $run = $this->runner->run($this->starts->for(operation: $operation, space: $space, actor: $caller, command: new MembershipInput(channelId: (string) $channel->getKey(), space: $space->getId(), member: $member, caller: $caller, role: $role, until: $until, expectedRevision: $expectedRevision), channelType: $channel->type));
+            $run = $this->runner->run($this->starts->for(operation: $operation, space: $space, actor: $caller, command: new MembershipInput(channelId: Values::string($channel->getKey()), space: $space->getId(), member: $member, caller: $caller, role: $role, until: $until, expectedRevision: $expectedRevision), channelType: $channel->type));
         } catch (ActionNotAllowedException) {
             // Preserve the rejected outcome for the service's audit and existing finisher.
             return MembershipTransitionResult::rejected(MembershipTransitionCode::Unauthorized);
@@ -358,11 +359,11 @@ final readonly class ChannelService
         if ($result->code === ChannelTransitionCode::StaleRevision || $result->code === ChannelTransitionCode::InvalidIntent) {
             throw ChannelTransitionException::fromOutcome(
                 outcome: $result->code->value,
-                message: "Channel [{$channel->getKey()}] transition was rejected [{$result->code->value}].",
+                message: 'Channel ['.Values::string($channel->getKey())."] transition was rejected [{$result->code->value}].",
             );
         }
 
-        return $result->channel ?? throw new RuntimeException("Channel [{$channel->getKey()}] transition finished without a row.");
+        return $result->channel ?? throw new RuntimeException('Channel ['.Values::string($channel->getKey()).'] transition finished without a row.');
     }
 
     /**
@@ -375,20 +376,20 @@ final readonly class ChannelService
     ): ChannelMember {
         if ($result->code === MembershipTransitionCode::Unauthorized) {
             throw ActionNotAllowedException::forMessage(
-                "Actor may not change membership on channel [{$channel->getKey()}].",
+                'Actor may not change membership on channel ['.Values::string($channel->getKey()).'].',
             );
         }
 
         if (in_array($result->code, [MembershipTransitionCode::InvalidIntent, MembershipTransitionCode::Frozen, MembershipTransitionCode::StaleRevision], true)) {
             throw MembershipTransitionException::fromOutcome(
                 outcome: $result->code->value,
-                message: "Membership transition on channel [{$channel->getKey()}] was rejected [{$result->code->value}].",
+                message: 'Membership transition on channel ['.Values::string($channel->getKey())."] was rejected [{$result->code->value}].",
             );
         }
 
         if (! $result->member instanceof ChannelMember) {
             throw new RuntimeException(
-                "Membership transition on channel [{$channel->getKey()}] finished without a member row.",
+                'Membership transition on channel ['.Values::string($channel->getKey()).'] finished without a member row.',
             );
         }
 

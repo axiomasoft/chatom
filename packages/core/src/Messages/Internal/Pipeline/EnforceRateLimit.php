@@ -17,6 +17,7 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\Values;
 use Illuminate\Support\Facades\RateLimiter;
 
 final readonly class EnforceRateLimit implements Stage
@@ -40,7 +41,7 @@ final readonly class EnforceRateLimit implements Stage
         $channel = $this->channels->find(id: $data->channelId, space: $data->space);
         $channelType = $channel instanceof Channel ? $channel->type : 'messaging';
         $space = $this->scopes->space($data->space);
-        $slowMode = (int) ($space->settingValue('slow_mode') ?? $this->definition($channelType)->slowModeSeconds);
+        $slowMode = Values::integer($space->settingValue('slow_mode') ?? $this->definition($channelType)->slowModeSeconds);
 
         if ($slowMode <= 0) {
             return;

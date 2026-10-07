@@ -19,6 +19,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Reactions\Internal\Views\ReactionViewMapper;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\Values;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Collection;
@@ -37,25 +38,25 @@ final readonly class MessageViewMapper
         if ($loadContributions) {
             $message->loadMissing(app(PluginContributions::class)->messageEagerLoads($space));
         }
-        $content = $message->getAttribute('content');
-        $summary = $message->getAttribute('reaction_summary');
-        $sender = ActorRef::of($message->getAttribute('sender_type'), $message->getAttribute('sender_id'));
+        $content = $message->content;
+        $summary = $this->reactionSummary($message->reaction_summary);
+        $sender = ActorRef::of($message->sender_type, $message->sender_id);
 
         return new MessageView(
-            id: MessageId::from($message->getKey()),
-            channel: ChannelId::from($message->getAttribute('channel_id')),
+            id: MessageId::from(Values::string($message->getKey())),
+            channel: ChannelId::from($message->channel_id),
             sender: $sender,
             type: $message->type,
             status: $message->status,
             content: MessageDocument::fromArray(is_array($content) ? $content : ['type' => 'doc', 'content' => []]),
-            body: (string) $message->getAttribute('body'),
+            body: Values::string($message->body),
             silent: (bool) $message->getAttribute('silent'),
-            replyTo: $this->id($message->getAttribute('reply_to_id')),
-            parent: $this->id($message->getAttribute('parent_id')),
+            replyTo: $this->id($message->reply_to_id),
+            parent: $this->id($message->parent_id),
             reactions: $this->reactions->summary(is_array($summary) ? $summary : []),
             clientMessageId: $this->nullableString($message->getAttribute('client_message_id')),
-            position: (int) $message->getAttribute('position'),
-            revision: (int) $message->getAttribute('revision'),
+            position: Values::integer($message->position),
+            revision: Values::integer($message->revision),
             extraData: $this->array($message->getAttribute('extra_data')),
             nodes: $resolvedNodes ?? $this->nodes->resolve(message: $message, space: $space->getId()),
             contributions: $this->contributions($message),
@@ -79,7 +80,7 @@ final readonly class MessageViewMapper
     }
 
     /**
-     * @param  list<Message>  $messages
+     * @param  array<int, Message>  $messages
      * @return array<string, MessageView>
      */
     public function mapMany(array $messages, Space $space, bool $loadContributions = true): array
@@ -92,7 +93,7 @@ final readonly class MessageViewMapper
         $nodes = $this->nodes->resolveMany(messages: $messages, space: $space->getId());
         $views = [];
         foreach ($messages as $message) {
-            $id = (string) $message->getKey();
+            $id = Values::string($message->getKey());
             $views[$id] = $this->map($message, $space, $nodes[$id] ?? [], $loadContributions);
         }
 
@@ -109,10 +110,38 @@ final readonly class MessageViewMapper
         return $value instanceof DateTimeInterface ? DateTimeImmutable::createFromInterface($value) : null;
     }
 
+    /** @return array<string, int|array{count?: int, me?: bool}>|null */
+    private function reactionSummary(mixed $value): ?array
+    {
+        if (! is_array($value)) {
+            return null;
+        }
+        $summary = [];
+        foreach ($value as $key => $entry) {
+            if (! is_array($entry)) {
+                $summary[(string) $key] = Values::integer($entry);
+
+                continue;
+            }
+            $count = [];
+
+            if (array_key_exists('count', $entry)) {
+                $count['count'] = Values::integer($entry['count']);
+            }
+
+            if (array_key_exists('me', $entry)) {
+                $count['me'] = (bool) $entry['me'];
+            }
+            $summary[(string) $key] = $count;
+        }
+
+        return $summary;
+    }
+
     /** @return array<string, mixed>|null */
     private function array(mixed $value): ?array
     {
-        return $value instanceof ArrayObject ? $value->getArrayCopy() : (is_array($value) ? $value : null);
+        return $value instanceof ArrayObject ? Values::record($value->getArrayCopy()) : (is_array($value) ? Values::record($value) : null);
     }
 
     private function nullableString(mixed $value): ?string

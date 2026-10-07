@@ -19,6 +19,7 @@ use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Realtime\Events\PresenceChanged;
 use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -98,8 +99,8 @@ final readonly class PresenceService
     {
         $space = $channel->chatomSpaceId();
 
-        return $this->channels->activeMembers(channelId: (string) $channel->getKey(), space: $space)
-            ->map(fn (ChannelMember $member): string => (string) ActorRef::of($member->getAttribute('user_type'), $member->getAttribute('user_id')))
+        return $this->channels->activeMembers(channelId: Values::string($channel->getKey()), space: $space)
+            ->map(fn (ChannelMember $member): string => (string) ActorRef::of($member->user_type, $member->user_id))
             ->filter(fn (string $userId): bool => $this->presence->exists("online:{$userId}"))
             ->values();
     }
@@ -124,7 +125,7 @@ final readonly class PresenceService
                 continue;
             }
             foreach ($this->channels->getForUser($ref, $space->getId()) as $channel) {
-                $channelId = (string) $channel->getKey();
+                $channelId = Values::string($channel->getKey());
                 $broadcast->toPresence(
                     channelId: $channelId,
                     event: app(EventFamilyRegistry::class)->requireWire('presence.changed')->type(),

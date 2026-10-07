@@ -33,6 +33,7 @@ parameters:
         - bench/src
 NEON);
         file_put_contents($root.'/phpstan-baseline.neon', "parameters:\n    ignoreErrors: []\n");
+        file_put_contents($root.'/phpstan.neon', "includes:\n    - phpstan.strict.neon\n    - phpstan-baseline.neon\n");
         $change($root);
         $arguments = [PHP_BINARY, $repository.'/scripts/quality-policy.php', '--mode=strict', '--root='.$root];
 
@@ -124,3 +125,17 @@ test('quality runner rejects unavailable packages before installation', function
     expect($process->getExitCode())->toBe(2)->and($process->getErrorOutput())->toContain('Unknown package: delivery')
         ->and($process->getOutput())->not->toContain('[packages]');
 });
+
+test('final policy verifies the config used by composer analyse', function (string $mutation, string $code): void {
+    $process = runQualityFixture(static function (string $root) use ($mutation): void {
+        if ($mutation === 'level') {
+            file_put_contents($root.'/phpstan.neon', "parameters:\n    level: 6\n");
+        } elseif ($mutation === 'source') {
+            $file = $root.'/phpstan.strict.neon';
+            file_put_contents($file, str_replace('        - packages/testkit/src', '', file_get_contents($file)));
+        } else {
+            file_put_contents($root.'/phpstan.neon', "\nparameters:\n    ignoreErrors: ['#.*#']\n", FILE_APPEND);
+        }
+    }, true);
+    expect($process->getExitCode())->toBe(1)->and($process->getErrorOutput())->toContain($code);
+})->with([['level', 'POLICY_LEVEL'], ['source', 'POLICY_SOURCE_ROOT'], ['ignore', 'POLICY_IGNORE']]);

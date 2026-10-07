@@ -18,6 +18,10 @@ use Illuminate\Support\Carbon;
  * A pin within a channel.
  *
  * @property Carbon $pinned_at
+ * @property int|string $message_id
+ * @property int|string $channel_id
+ * @property string $pinned_by_type
+ * @property int|string $pinned_by_id
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */

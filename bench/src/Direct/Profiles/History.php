@@ -11,13 +11,14 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\MessageHistory;
 use Illuminate\Pagination\Cursor;
+use LogicException;
 
 /** D-HISTORY: first page and a page from the middle of the hot channel; a keyset cursor makes their cost equal. */
 final class History extends Profile
 {
-    private Messages $messages;
+    private ?Messages $messages = null;
 
-    private ChannelId $channel;
+    private ?ChannelId $channel = null;
 
     private string $deep = '';
 
@@ -50,7 +51,7 @@ final class History extends Profile
     public function iteration(int $worker): string
     {
         $deep = $this->n++ % 2 === 1;
-        $this->messages->history(new MessageHistory(channel: $this->channel, cursor: $deep ? $this->deep : null, limit: 50));
+        ($this->messages ?? throw new LogicException('Bench profile must be prepared and booted before use.'))->history(new MessageHistory(channel: $this->channel ?? throw new LogicException('Bench profile must be prepared and booted before use.'), cursor: $deep ? $this->deep : null, limit: 50));
 
         return $deep ? 'history_deep' : 'history_first';
     }

@@ -17,7 +17,7 @@ use Illuminate\Support\Collection;
 final class CursorResourceCollection extends AnonymousResourceCollection
 {
     /**
-     * @param  Collection<int, mixed>|CursorPaginator<int, mixed>|array<int, mixed>|null  $resource
+     * @param  Collection<*, *>|CursorPaginator<*, *>|array<array-key, mixed>|null  $resource
      * @param  class-string<JsonResource>  $collects
      */
     public function __construct($resource, $collects)
@@ -37,7 +37,7 @@ final class CursorResourceCollection extends AnonymousResourceCollection
     /**
      * @param  CursorPaginator<int, *>  $source
      * @param  class-string<JsonResource>  $collects
-     * @param  list<object>  $views
+     * @param  array<int, object>  $views
      */
     public static function project(CursorPaginator $source, string $collects, array $views): self
     {

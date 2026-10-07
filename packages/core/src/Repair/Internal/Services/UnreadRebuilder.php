@@ -13,6 +13,7 @@ use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
@@ -56,12 +57,12 @@ final readonly class UnreadRebuilder implements ProjectionRebuilder
             foreach ($rows as $row) {
                 $expected = $this->messages->countUnread(
                     channelId: $channelId,
-                    readerId: ActorRef::of($row->user_type, $row->user_id),
-                    afterPosition: $row->last_read_position === null ? null : (int) $row->last_read_position,
+                    readerId: ActorRef::of(Values::string($row->user_type), Values::string($row->user_id)),
+                    afterPosition: $row->last_read_position === null ? null : Values::integer($row->last_read_position),
                     space: $space->getId(),
                 );
 
-                if ((int) $row->unread_count !== $expected) {
+                if (Values::integer($row->unread_count) !== $expected) {
                     $drifted++;
                 }
             }
@@ -98,8 +99,8 @@ final readonly class UnreadRebuilder implements ProjectionRebuilder
             $mark = $row->last_read_position;
             $expected = $this->messages->countUnread(
                 channelId: $id,
-                readerId: ActorRef::of($row->user_type, $row->user_id),
-                afterPosition: $mark === null ? null : (int) $mark,
+                readerId: ActorRef::of(Values::string($row->user_type), Values::string($row->user_id)),
+                afterPosition: $mark === null ? null : Values::integer($mark),
                 space: $space->getId(),
             );
 

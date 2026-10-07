@@ -19,6 +19,7 @@ use Chatom\Reactions\Internal\Data\ReactionTransitionResult;
 use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\Values;
 use Closure;
 use Illuminate\Support\Collection;
 
@@ -86,7 +87,7 @@ readonly class ReactionService
     public function summary(Message $message, ?Actor $for = null): Collection
     {
         $space = $this->spaceOf($message);
-        $messageId = (string) $message->getKey();
+        $messageId = Values::string($message->getKey());
 
         $counts = $this->reactions->summaryFor(messageId: $messageId, space: $space);
 
@@ -121,7 +122,7 @@ readonly class ReactionService
         if (! $result->reaction instanceof Reaction) {
             throw ReactionTransitionException::fromOutcome(
                 outcome: ReactionTransitionCode::InvalidIntent->value,
-                message: "Reaction transition on message [{$message->getKey()}] finished without a reaction row.",
+                message: 'Reaction transition on message ['.Values::string($message->getKey()).'] finished without a reaction row.',
             );
         }
 
@@ -151,14 +152,14 @@ readonly class ReactionService
     ): void {
         if ($result->code === ReactionTransitionCode::Unauthorized) {
             throw ReactionNotAllowedException::forMessage(
-                "Actor [{$actor->getChatomId()}] may not react on message [{$message->getKey()}].",
+                "Actor [{$actor->getChatomId()}] may not react on message [".Values::string($message->getKey()).'].',
             );
         }
 
         if ($result->code === ReactionTransitionCode::InvalidIntent) {
             throw ReactionTransitionException::fromOutcome(
                 outcome: $result->code->value,
-                message: "Reaction transition on message [{$message->getKey()}] was rejected [{$result->code->value}].",
+                message: 'Reaction transition on message ['.Values::string($message->getKey())."] was rejected [{$result->code->value}].",
             );
         }
     }
@@ -166,10 +167,10 @@ readonly class ReactionService
     private function runReaction(string $operation, Message $message, Actor $actor, string $emoji): ReactionTransitionResult
     {
         $space = $this->spaces->get($this->spaceOf($message));
-        $channelId = (string) $message->getAttribute('channel_id');
+        $channelId = Values::string($message->channel_id);
         $run = $this->runner->run($this->starts->for(
             operation: $operation, space: $space, actor: $actor,
-            command: new ReactionInput(messageId: (string) $message->getKey(), channelId: $channelId, space: $space->getId(), actor: $actor, emoji: $emoji),
+            command: new ReactionInput(messageId: Values::string($message->getKey()), channelId: $channelId, space: $space->getId(), actor: $actor, emoji: $emoji),
             channelType: $this->channels->find(id: $channelId, space: $space->getId())?->type,
         ));
         $result = $run->get(TransitionOutcome::class)->result;

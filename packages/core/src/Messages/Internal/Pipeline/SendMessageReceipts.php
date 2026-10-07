@@ -18,6 +18,7 @@ use Chatom\Operations\Internal\Services\MessageReplayGuard;
 use Chatom\Operations\Internal\Services\MessageSendFingerprint;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
+use Chatom\Support\Internal\Values;
 
 final readonly class SendMessageReceipts implements ReceiptStrategy
 {
@@ -50,7 +51,7 @@ final readonly class SendMessageReceipts implements ReceiptStrategy
 
     public function completion(OperationContext $context): ReceiptCompletion
     {
-        $id = (string) $context->get(SentMessage::class)->message->getKey();
+        $id = Values::string($context->get(SentMessage::class)->message->getKey());
 
         return new ReceiptCompletion(
             outcome: ReceiptCode::Created,

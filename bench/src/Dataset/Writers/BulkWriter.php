@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Bench\Dataset\Writers;
 
+use Chatom\Bench\Results\Values;
 use Illuminate\Database\Connection;
 use Pdo\Pgsql;
 use RuntimeException;
@@ -98,7 +99,7 @@ final class BulkWriter
         return match (true) {
             $value === null => '\\N',
             is_bool($value) => $value ? 't' : 'f',
-            default => strtr((string) $value, ['\\' => '\\\\', "\t" => '\\t', "\n" => '\\n', "\r" => '\\r']),
+            default => strtr(Values::string($value), ['\\' => '\\\\', "\t" => '\\t', "\n" => '\\n', "\r" => '\\r']),
         };
     }
 }

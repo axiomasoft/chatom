@@ -8,9 +8,11 @@ use Chatom\Bench\Console\Concerns\ResolvesRun;
 use Chatom\Bench\Direct\ProfileCatalog;
 use Chatom\Bench\Direct\Timing;
 use Chatom\Bench\Metrics\Collector;
+use Chatom\Bench\Metrics\PgSnapshot;
 use Chatom\Bench\Results\ResultAssembler;
 use Chatom\Bench\Results\ResultBuilder;
 use Chatom\Bench\Results\ResultFile;
+use Chatom\Bench\Results\Values;
 use Illuminate\Console\Command;
 use RuntimeException;
 use Throwable;
@@ -36,44 +38,44 @@ final class SummarizeCommand extends Command
     {
         try {
             $tier = $this->tier();
-            $entry = ProfileCatalog::load()->entry((string) $this->argument('profile'));
-            $files = glob($this->resultsDir().'/runs/'.$entry['id'].'-'.$tier->name.'-rep*.chunk.json') ?: [];
+            $entry = ProfileCatalog::load()->entry(Values::string($this->argument('profile')));
+            $files = (($matches = glob($this->resultsDir().'/runs/'.$entry['id'].'-'.$tier->name.'-rep*.chunk.json')) !== false ? $matches : []);
             natsort($files);
 
             if ($files === []) {
                 throw new RuntimeException('No repetition chunks: run `make run` first.');
             }
 
-            $chunks = array_map(static fn (string $file): array => json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR), array_values($files));
-            $reps = array_column($chunks, 'rep');
-            $primary = (string) $entry['primary_op'];
+            $chunks = array_map(static fn (string $file): array => Values::record(json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR)), array_values($files));
+            $reps = array_map(static fn (array $chunk): array => ResultBuilder::readRep($chunk['rep']), $chunks);
+            $primary = Values::string($entry['primary_op']);
             $locks = [];
 
             foreach ($chunks as $chunk) {
-                $locks = [...$locks, ...$chunk['locks']];
+                $locks = [...$locks, ...array_values(Values::integers($chunk['locks']))];
             }
 
             [$warmup, $duration] = Timing::for($tier);
             $lock = json_decode((string) file_get_contents(dirname(__DIR__, 2).'/versions.lock.json'), true, 8, JSON_THROW_ON_ERROR);
             $result = ResultAssembler::assemble(
                 db: Collector::connection(),
-                profile: ['id' => $entry['id'], 'driver' => 'http', 'params' => ['script' => $entry['script'], 'model' => 'k6', 'rate_scale' => (float) (getenv('RATE_SCALE') ?: 1)]],
+                profile: ['id' => $entry['id'], 'driver' => 'http', 'params' => ['script' => Values::string($entry['script'] ?? throw new RuntimeException('HTTP profile requires a script.')), 'model' => 'k6', 'rate_scale' => (float) (Values::environment('RATE_SCALE', 1))]],
                 primaryOp: $primary,
                 tier: $tier->name,
                 seed: $this->seedOf($tier),
                 manifestSha256: $this->manifestSha($tier),
-                startedAt: gmdate('Y-m-d\TH:i:s\Z', (int) strtotime($chunks[0]['since'].' UTC')),
+                startedAt: gmdate('Y-m-d\TH:i:s\Z', (int) strtotime(Values::string($chunks[0]['since']).' UTC')),
                 workers: 0,
-                warmupS: (float) (getenv('WARMUP') ?: $warmup),
-                durationS: (float) (getenv('DURATION') ?: $duration),
+                warmupS: (float) (Values::environment('WARMUP', $warmup)),
+                durationS: (float) (Values::environment('DURATION', $duration)),
                 reps: $reps,
-                deltas: array_column($chunks, 'delta'),
+                deltas: array_map(static fn (array $chunk): array => PgSnapshot::readDelta($chunk['delta']), $chunks),
                 lockSamples: $locks,
-                rawPath: implode(',', array_column(array_column($chunks, 'raw'), 'path')),
-                rawSha256: hash('sha256', implode('', array_column(array_column($chunks, 'raw'), 'sha256'))),
-                k6: substr((string) strrchr((string) $lock['images']['k6']['ref'], ':'), 1),
+                rawPath: implode(',', array_map(static fn (array $chunk): string => Values::string(Values::record($chunk['raw'])['path']), $chunks)),
+                rawSha256: hash('sha256', implode('', array_map(static fn (array $chunk): string => Values::string(Values::record($chunk['raw'])['sha256']), $chunks))),
+                k6: substr(Values::string(strrchr(Values::string(Values::record(Values::record(Values::record($lock)['images'])['k6'])['ref']), ':')), 1),
             );
-            $path = ResultFile::write($this->resultsDir().'/'.$this->option('out'), $entry['id'].'.json', $result);
+            $path = ResultFile::write($this->resultsDir().'/'.Values::string($this->option('out')), $entry['id'].'.json', $result);
         } catch (Throwable $e) {
             $this->components->error($e->getMessage());
 

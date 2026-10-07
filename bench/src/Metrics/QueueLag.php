@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Bench\Metrics;
 
 use Chatom\Bench\Results\Percentiles;
+use Chatom\Bench\Results\Values;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Carbon;
 
@@ -22,7 +23,7 @@ final class QueueLag
         $lags = [];
 
         foreach ($rows as $row) {
-            $lags[] = max(0.0, (Carbon::parse($row->dispatched_at)->getPreciseTimestamp(3) - Carbon::parse($row->available_at)->getPreciseTimestamp(3)));
+            $lags[] = max(0.0, (Carbon::parse(Values::string($row->dispatched_at))->getPreciseTimestamp(3) - Carbon::parse(Values::string($row->available_at))->getPreciseTimestamp(3)));
         }
 
         return ['lag_p95_ms' => $lags === [] ? 0.0 : Percentiles::of($lags, 95), 'retries' => 0, 'dlq' => 0];
@@ -37,8 +38,8 @@ final class QueueLag
         $dead = 0;
 
         foreach ($rows as $row) {
-            $lags[] = max(0.0, Carbon::parse($row->updated_at)->getPreciseTimestamp(3) - Carbon::parse($row->created_at)->getPreciseTimestamp(3));
-            $retries += max(0, (int) $row->attempts - 1);
+            $lags[] = max(0.0, Carbon::parse(Values::string($row->updated_at))->getPreciseTimestamp(3) - Carbon::parse(Values::string($row->created_at))->getPreciseTimestamp(3));
+            $retries += max(0, Values::integer($row->attempts) - 1);
             $dead += $row->status === 'dead' ? 1 : 0;
         }
 

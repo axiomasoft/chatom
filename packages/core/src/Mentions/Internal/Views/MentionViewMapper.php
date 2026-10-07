@@ -12,8 +12,10 @@ use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Spaces\Internal\ScopeResolver;
+use Chatom\Support\Internal\Values;
 use DateTimeImmutable;
 use DateTimeInterface;
+use LogicException;
 
 final readonly class MentionViewMapper
 {
@@ -25,24 +27,24 @@ final readonly class MentionViewMapper
     public function map(Mention $mention, ?MessageView $messageView = null): MentionView
     {
         $messageLoaded = $mention->relationLoaded('message');
-        $message = $messageLoaded ? $mention->message : $mention->message()->firstOrFail();
+        $message = $messageLoaded ? $mention->message : $mention->message()->getQuery()->firstOrFail();
         $createdAt = $mention->getAttribute('created_at');
 
         return new MentionView(
-            id: (string) $mention->getKey(),
-            message: MessageId::from($mention->getAttribute('message_id')),
-            channel: ChannelId::from($message->getAttribute('channel_id')),
-            mentioned: ActorRef::of($mention->getAttribute('user_type'), $mention->getAttribute('user_id')),
+            id: Values::string($mention->getKey()),
+            message: MessageId::from($mention->message_id),
+            channel: ChannelId::from($message->channel_id ?? throw new LogicException('Mention has no message.')),
+            mentioned: ActorRef::of($mention->user_type, $mention->user_id),
             createdAt: $createdAt instanceof DateTimeInterface
                 ? DateTimeImmutable::createFromInterface($createdAt)
                 : new DateTimeImmutable('@0'),
-            messageView: $messageLoaded && $message !== null
-                ? $messageView ?? $this->messages->map($mention->message, $this->scopes->spaceFromModel($mention->message), loadContributions: false)
+            messageView: $messageLoaded
+                ? $messageView ?? $this->messages->map($message, $this->scopes->spaceFromModel($message), loadContributions: false)
                 : null,
         );
     }
 
-    /** @param list<Mention> $rows
+    /** @param array<int, Mention> $rows
      * @return list<MentionView>
      */
     public function mapMany(array $rows): array
@@ -51,7 +53,7 @@ final readonly class MentionViewMapper
         foreach ($rows as $row) {
             if ($row->relationLoaded('message') && $row->message !== null) {
                 $space = $this->scopes->spaceIdFromModel($row->message);
-                $groups[$space][(string) $row->message->getKey()] = $row->message;
+                $groups[$space][Values::string($row->message->getKey())] = $row->message;
             }
         }
         $messages = [];
@@ -61,10 +63,10 @@ final readonly class MentionViewMapper
 
         return array_map(function (Mention $row) use ($messages): MentionView {
             $view = $row->relationLoaded('message') && $row->message !== null
-                ? $messages[$this->scopes->spaceIdFromModel($row->message)][(string) $row->message->getKey()] ?? null
+                ? $messages[$this->scopes->spaceIdFromModel($row->message)][Values::string($row->message->getKey())] ?? null
                 : null;
 
             return $this->map($row, $view);
-        }, $rows);
+        }, array_values($rows));
     }
 }

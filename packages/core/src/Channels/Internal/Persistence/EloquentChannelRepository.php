@@ -23,6 +23,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\Values;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -93,7 +94,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             return ChannelTransitionResult::rejected(ChannelTransitionCode::InvalidIntent);
         }
 
-        if ((int) $channel->revision !== $expectedRevision) {
+        if ($channel->revision !== $expectedRevision) {
             return ChannelTransitionResult::rejected(ChannelTransitionCode::StaleRevision);
         }
 
@@ -104,7 +105,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         }
 
         $updated = $channel->newQuery()
-            ->whereKey($channel->getKey())
+            ->whereKey(Values::string($channel->getKey()))
             ->where('revision', $expectedRevision)
             ->whereNull('deleted_at')
             ->toBase()->update([
@@ -126,12 +127,12 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             return ChannelTransitionResult::unchanged($channel);
         }
 
-        if ((int) $channel->revision !== $expectedRevision) {
+        if ($channel->revision !== $expectedRevision) {
             return ChannelTransitionResult::rejected(ChannelTransitionCode::StaleRevision);
         }
 
         $updated = $channel->newQuery()
-            ->whereKey($channel->getKey())
+            ->whereKey(Values::string($channel->getKey()))
             ->where('revision', $expectedRevision)
             ->whereNull('deleted_at')
             ->update([
@@ -144,7 +145,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             return ChannelTransitionResult::rejected(ChannelTransitionCode::StaleRevision);
         }
 
-        return ChannelTransitionResult::created($channel->newQuery()->withTrashed()->find($channel->getKey()) ?? $channel);
+        return ChannelTransitionResult::created($channel->newQuery()->withTrashed()->find(Values::string($channel->getKey())) ?? $channel);
     }
 
     public function find(string $id, ?string $space = null): ?Channel
@@ -210,17 +211,16 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $messagesTable = $message->getTable();
 
         $connection = $message->getConnection();
-        $grammar = $connection->getQueryGrammar();
         // A correlated range count seeks from each membership's watermark. A join with an OR-null
         // predicate can scan the complete channel history before applying that watermark.
         $unread = $connection->table($messagesTable)
             ->whereColumn("{$messagesTable}.channel_id", "{$membersTable}.channel_id")
-            ->where(fn ($query) => $query->where("{$messagesTable}.sender_type", '!=', $userId->type)->orWhere("{$messagesTable}.sender_id", '!=', $userId->id))
+            ->where(fn (\Illuminate\Database\Query\Builder $query) => $query->where("{$messagesTable}.sender_type", '!=', $userId->type)->orWhere("{$messagesTable}.sender_id", '!=', $userId->id))
             ->where("{$messagesTable}.silent", false)
             ->whereNotIn("{$messagesTable}.status", [MessageStatus::Pending->value, MessageStatus::Hidden->value])
             ->where("{$messagesTable}.position_source", PositionSource::Commit->value)
             ->whereNull("{$messagesTable}.deleted_at")
-            ->whereRaw($grammar->wrap("{$messagesTable}.position").' > COALESCE('.$grammar->wrap("{$membersTable}.last_read_position").', 0)')
+            ->whereRaw(new UnreadRangeExpression($messagesTable, $membersTable))
             ->selectRaw('count(*)');
         $counts = $member->newQuery()
             ->where('user_type', $userId->type)->where('user_id', $userId->id)
@@ -313,15 +313,15 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         DateTimeInterface $readAt,
         ?string $space = null,
     ): ReadWatermarkAdvanceResult {
-        $stored = $member->getAttribute('last_read_position');
-        $storedPosition = $stored === null ? null : (int) $stored;
+        $stored = $member->last_read_position;
+        $storedPosition = $stored === null ? null : Values::integer($stored);
 
         if ($storedPosition !== null && $targetPosition <= $storedPosition) {
             return ReadWatermarkAdvanceResult::unchanged($member);
         }
 
         $updated = $this->member(space: $space)->newQuery()
-            ->whereKey($member->getKey())
+            ->whereKey(Values::string($member->getKey()))
             ->whereNull('left_at')
             ->where(function ($query) use ($targetPosition): void {
                 $query->whereNull('last_read_position')
@@ -390,10 +390,10 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
     public function projectLastMessageIfNewer(Channel $channel, Message $message): void
     {
-        $position = (int) $message->getAttribute('position');
+        $position = Values::integer($message->position);
         $space = $channel->chatomSpaceId();
         $spaceId = $space;
-        $lastId = $channel->getAttribute('last_message_id');
+        $lastId = $channel->last_message_id;
 
         if ($lastId !== null) {
             $resolved = $this->spaces->get($spaceId);
@@ -401,13 +401,13 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             $class = $resolved->model('message');
             $last = (new $class)->newQuery()->find($lastId);
 
-            if ($last !== null && (int) $last->getAttribute('position') >= $position) {
+            if ($last !== null && Values::integer($last->position) >= $position) {
                 return;
             }
         }
 
         $channel->forceFill([
-            'last_message_id' => $message->getKey(),
+            'last_message_id' => Values::string($message->getKey()),
             'last_message_at' => $message->getAttribute('created_at') ?? now(),
         ])->save();
     }
@@ -422,7 +422,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         }
 
         $member = $context->member;
-        $channelId = (string) $context->channel->getKey();
+        $channelId = Values::string($context->channel->getKey());
 
         if (! $member instanceof ChannelMember) {
             $member = $this->member(space: $context->space)->newQuery()->create([
@@ -494,7 +494,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             return MembershipTransitionResult::rejected(MembershipTransitionCode::InvalidIntent);
         }
 
-        if ((int) $member->revision !== $expectedRevision) {
+        if ($member->revision !== $expectedRevision) {
             return MembershipTransitionResult::rejected(MembershipTransitionCode::StaleRevision);
         }
 
@@ -533,7 +533,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
         $normalized = $until instanceof DateTimeInterface ? Carbon::instance($until) : null;
 
-        if ($member->muted_until == $normalized) {
+        if ($member->muted_until === null ? ! $normalized instanceof Carbon : ($normalized instanceof Carbon && $member->muted_until->equalTo($normalized))) {
             return MembershipTransitionResult::unchanged($member);
         }
 
@@ -583,7 +583,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
      */
     private function projectMemberCount(MembershipTransitionContext $context): void
     {
-        $channelId = (string) $context->channel->getKey();
+        $channelId = Values::string($context->channel->getKey());
         $active = $this->member(space: $context->space)->newQuery()
             ->where('channel_id', $channelId)
             ->whereNull('left_at')
@@ -595,7 +595,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     private function activeOwnerCount(MembershipTransitionContext $context): int
     {
         return $this->member(space: $context->space)->newQuery()
-            ->where('channel_id', $context->channel->getKey())
+            ->where('channel_id', Values::string($context->channel->getKey()))
             ->whereNull('left_at')
             ->where('channel_role', MemberRole::Owner)
             ->count();
@@ -622,7 +622,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $result = $this->transitionMembershipRole(
             context: $context,
             role: $role,
-            expectedRevision: (int) $context->member->revision,
+            expectedRevision: $context->member->revision,
         );
 
         if (! $result->member instanceof ChannelMember) {
@@ -672,8 +672,8 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->where('channel_id', $channelId)
             ->whereNull('left_at')
             ->where('notifications', true)
-            ->where(fn ($query) => $query->where('user_type', '!=', $exceptUserId->type)->orWhere('user_id', '!=', $exceptUserId->id))
-            ->pluck('user_id');
+            ->where(fn (Builder $query) => $query->where('user_type', '!=', $exceptUserId->type)->orWhere('user_id', '!=', $exceptUserId->id))
+            ->get()->map(static fn (ChannelMember $member): int|string => $member->user_id)->values();
     }
 
     /**
@@ -690,7 +690,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $membersTable = $member->getTable();
         $key = $channel->getKeyName();
 
-        $query->whereExists(function ($sub) use ($channelsTable, $membersTable, $key, $userId): void {
+        $query->whereExists(function (\Illuminate\Database\Query\Builder $sub) use ($channelsTable, $membersTable, $key, $userId): void {
             $sub->selectRaw('1')
                 ->from($membersTable)
                 ->whereColumn("{$membersTable}.channel_id", "{$channelsTable}.{$key}")

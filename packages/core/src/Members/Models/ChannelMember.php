@@ -31,6 +31,9 @@ use Illuminate\Support\Carbon;
  * @property int|null $last_read_position
  * @property int $unread_count
  * @property bool $notifications
+ * @property int|string|null $last_read_message_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */

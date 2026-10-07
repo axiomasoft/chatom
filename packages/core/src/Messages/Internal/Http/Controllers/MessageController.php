@@ -27,6 +27,7 @@ use Chatom\Messages\ViewerProjection;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\Values;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -65,7 +66,7 @@ final class MessageController extends Controller
         /** @var CursorPaginator<int, Message> $history */
         $history = $this->messageService->history(
             channel: $model,
-            cursor: $this->cursor($request, $this->listScope($request, 'messages', (string) $model->getKey())),
+            cursor: $this->cursor($request, $this->listScope($request, 'messages', Values::string($model->getKey()))),
             limit: $this->paginationLimit($request),
         );
 
@@ -80,12 +81,12 @@ final class MessageController extends Controller
             messages: $history->items(),
             viewer: $actor,
             space: $space,
-            channelId: (string) $model->getKey(),
+            channelId: Values::string($model->getKey()),
         );
 
         return CursorResourceCollection::project($history, MessageResource::class, array_map(
-            fn (Message $message): MessageResource => MessageResource::make($views[(string) $message->getKey()])
-                ->withViewerState($viewerState[(string) $message->getKey()] ?? []),
+            fn (Message $message): MessageResource => MessageResource::make($views[Values::string($message->getKey())])
+                ->withViewerState($viewerState[Values::string($message->getKey())] ?? []),
             $history->items(),
         ));
     }
@@ -102,9 +103,9 @@ final class MessageController extends Controller
         $this->authorizeOrFail($this->policies->forChannel($model)->view($this->actor($request), $model));
 
         $message = $this->messageService->send(new SendMessageInput(
-            channelId: (string) $model->getKey(),
+            channelId: Values::string($model->getKey()),
             sender: $this->actor($request),
-            body: (string) ($request->validated('body') ?? ''),
+            body: Values::string($request->validated('body') ?? ''),
             content: $request->contentDocument(),
             type: $this->messageType($request),
             space: $this->space($request),

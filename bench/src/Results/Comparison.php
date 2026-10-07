@@ -52,11 +52,11 @@ final class Comparison
         foreach ($result['reps'] as $rep) {
             $value = $rep['latency_ms'][$op]['p95'] ?? null;
 
-            if (! is_numeric($value) || $value <= 0 || ! is_finite((float) $value) || ($rep['ops'] ?? 0) <= 0) {
+            if (! is_numeric($value) || $value <= 0 || ! is_finite((float) $value) || $rep['ops'] <= 0) {
                 throw new RuntimeException("Missing successful samples or positive p95 for [{$op}].");
             }
 
-            if (! $ceiling && (($rep['errors'] ?? 0) / ($rep['ops'] + ($rep['errors'] ?? 0)) > 0.01 || ($rep['dropped'] ?? 0) > 0)) {
+            if (! $ceiling && ($rep['errors'] / ($rep['ops'] + $rep['errors']) > 0.01 || $rep['dropped'] > 0)) {
                 throw new RuntimeException('Errors or dropped iterations invalidate a gating measurement.');
             }
             $values[] = (float) $value;
@@ -72,7 +72,11 @@ final class Comparison
     public static function compatible(array $base, array $head, ?HostProfile $host = null): void
     {
         $base = ResultFile::normalize($base);
+        $base['environment'] = Values::record($base['environment']);
+        $base['timing'] = Values::record($base['timing']);
         $head = ResultFile::normalize($head);
+        $head['environment'] = Values::record($head['environment']);
+        $head['timing'] = Values::record($head['timing']);
         foreach (['profile', 'dataset'] as $key) {
             if ($base[$key] !== $head[$key]) {
                 throw new RuntimeException("Incompatible {$key}: compare the same profile, inputs and dataset.");

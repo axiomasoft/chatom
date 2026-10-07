@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Messages\Internal\Services;
 
 use Chatom\Messages\Internal\Data\RecoveryNotice;
+use Chatom\Support\Internal\Values;
 
 /**
  * Applies a snapshot, then only notices whose revision or position is newer
@@ -21,30 +22,30 @@ final class RecoveryConvergence
     {
         $messages = [];
 
-        foreach ($snapshot['messages'] ?? [] as $row) {
+        foreach (is_array($snapshot['messages'] ?? null) ? $snapshot['messages'] : [] as $row) {
             if (is_array($row) && isset($row['id'])) {
-                $messages[(string) $row['id']] = $row;
+                $messages[Values::string($row['id'])] = Values::record($row);
             }
         }
 
         $members = [];
 
-        foreach ($snapshot['members'] ?? [] as $row) {
+        foreach (is_array($snapshot['members'] ?? null) ? $snapshot['members'] : [] as $row) {
             if (is_array($row) && isset($row['user_id'])) {
-                $members[(string) $row['user_id']] = $row;
+                $members[Values::string($row['user_id'])] = Values::record($row);
             }
         }
 
-        $removed = array_fill_keys($snapshot['removed_member_ids'] ?? [], true);
+        $removed = array_fill_keys(Values::strings($snapshot['removed_member_ids'] ?? []), true);
         $reactions = [];
 
-        foreach ($snapshot['reactions'] ?? [] as $row) {
+        foreach (is_array($snapshot['reactions'] ?? null) ? $snapshot['reactions'] : [] as $row) {
             if (is_array($row) && isset($row['message_id'], $row['user_id'], $row['emoji'])) {
-                $reactions[$row['message_id'].'|'.$row['user_id'].'|'.$row['emoji']] = $row;
+                $reactions[Values::string($row['message_id']).'|'.Values::string($row['user_id']).'|'.Values::string($row['emoji'])] = Values::record($row);
             }
         }
 
-        $high = (int) ($snapshot['high_position'] ?? 0);
+        $high = Values::integer($snapshot['high_position'] ?? 0);
 
         foreach ($notices as $notice) {
             if (str_starts_with($notice->family, 'presence.') || str_starts_with($notice->family, 'typing.')) {
@@ -64,16 +65,16 @@ final class RecoveryConvergence
             }
 
             if ($notice->family === 'reaction.added' && $this->newerThanSnapshot($notice, $messages)) {
-                $key = $notice->entityId.'|'.($notice->fields['user_id'] ?? '').'|'.($notice->fields['emoji'] ?? '');
+                $key = $notice->entityId.'|'.Values::string($notice->fields['user_id'] ?? '').'|'.Values::string($notice->fields['emoji'] ?? '');
                 $reactions[$key] = [
                     'message_id' => $notice->entityId,
-                    'user_id' => (string) ($notice->fields['user_id'] ?? ''),
-                    'emoji' => (string) ($notice->fields['emoji'] ?? ''),
+                    'user_id' => Values::string(Values::string($notice->fields['user_id'] ?? '')),
+                    'emoji' => Values::string(Values::string($notice->fields['emoji'] ?? '')),
                 ];
             }
 
             if ($notice->family === 'reaction.removed' && $this->newerThanSnapshot($notice, $messages)) {
-                $key = $notice->entityId.'|'.($notice->fields['user_id'] ?? '').'|'.($notice->fields['emoji'] ?? '');
+                $key = $notice->entityId.'|'.Values::string($notice->fields['user_id'] ?? '').'|'.Values::string($notice->fields['emoji'] ?? '');
                 unset($reactions[$key]);
             }
         }
@@ -92,7 +93,7 @@ final class RecoveryConvergence
     private function applyMessage(array &$messages, RecoveryNotice $notice, int $high): void
     {
         $current = $messages[$notice->entityId] ?? null;
-        $currentRevision = is_array($current) ? (int) ($current['revision'] ?? 0) : 0;
+        $currentRevision = is_array($current) ? Values::integer($current['revision'] ?? 0) : 0;
 
         if ($notice->revision !== null && $notice->revision <= $currentRevision) {
             return;
@@ -147,7 +148,7 @@ final class RecoveryConvergence
      */
     private function applyMember(array &$members, array &$removed, RecoveryNotice $notice): void
     {
-        $currentRevision = (int) ($members[$notice->entityId]['revision'] ?? 0);
+        $currentRevision = Values::integer($members[$notice->entityId]['revision'] ?? 0);
 
         if ($notice->revision !== null && $notice->revision <= $currentRevision) {
             return;
@@ -174,6 +175,6 @@ final class RecoveryConvergence
             return true;
         }
 
-        return $notice->revision > (int) ($message['revision'] ?? 0);
+        return $notice->revision > Values::integer($message['revision'] ?? 0);
     }
 }

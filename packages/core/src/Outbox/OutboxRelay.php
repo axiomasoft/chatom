@@ -8,6 +8,7 @@ use Chatom\Attributes\Spi;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\Values;
 
 /**
  * Wakes delivery rows that the domain transaction already fanned out, and
@@ -66,9 +67,9 @@ final readonly class OutboxRelay
             $jobs = [];
 
             foreach ($rows as $row) {
-                $jobs[(string) $row->event_id] = $this->writer->completeLocked(
+                $jobs[Values::string($row->event_id)] = $this->writer->completeLocked(
                     space: $space,
-                    row: (array) $row,
+                    row: Values::record((array) $row),
                 );
             }
 

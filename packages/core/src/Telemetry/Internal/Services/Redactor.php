@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Chatom\Telemetry\Internal\Services;
 
+use Chatom\Support\Internal\Values;
+
 /**
  * Strips bodies, secrets, tokens, URLs, fingerprints, and private viewer
  * projections from nested log/trace/exception context.
@@ -43,7 +45,7 @@ final class Redactor
      */
     public static function fields(array $fields): array
     {
-        return self::walk($fields);
+        return Values::record(self::walk($fields));
     }
 
     /**

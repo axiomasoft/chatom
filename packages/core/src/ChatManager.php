@@ -18,6 +18,7 @@ use Chatom\Realtime\Internal\Drivers\NullBroadcastDriver;
 use Chatom\Storage\Contracts\DriverFactory;
 use Chatom\Storage\Contracts\StorageDriver;
 use Chatom\Storage\Internal\Drivers\NullStorageDriver;
+use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;
 
@@ -103,6 +104,11 @@ final class ChatManager
         return $store;
     }
 
+    private function matchesContract(object $driver, string $contract): bool
+    {
+        return $driver instanceof $contract;
+    }
+
     private function resolve(string $type, ?string $name): object
     {
         $name ??= $this->configuredName(type: $type);
@@ -114,10 +120,10 @@ final class ChatManager
         $plugin = $this->pluginFactory(type: $type, name: $name);
 
         if ($plugin !== null) {
-            $driver = $this->container->make($plugin)->make($this->container, $name);
+            $driver = Values::makeAs($this->container, $plugin, DriverFactory::class)->make($this->container, $name);
             $contract = self::TYPE_CONTRACTS[$type];
 
-            if (! $driver instanceof $contract) {
+            if (! $this->matchesContract($driver, $contract)) {
                 throw new InvalidArgumentException("Chatom [{$type}] driver [{$name}] from {$plugin} does not implement {$contract}.");
             }
 

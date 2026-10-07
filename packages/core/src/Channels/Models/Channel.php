@@ -36,6 +36,10 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $archived_at
  * @property Carbon|null $locked_at
  * @property Carbon|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property int|string|null $last_message_id
+ * @property array<string, mixed>|null $extra_data
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */

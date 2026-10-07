@@ -18,8 +18,8 @@ final class ReactionViewMapper
         foreach ($summary as $emoji => $entry) {
             $views[] = new ReactionView(
                 emoji: $emoji,
-                count: is_array($entry) ? (int) ($entry['count'] ?? 0) : (int) $entry,
-                reactedByViewer: is_array($entry) && (bool) ($entry['me'] ?? false),
+                count: is_array($entry) ? $entry['count'] ?? 0 : $entry,
+                reactedByViewer: is_array($entry) && ($entry['me'] ?? false),
             );
         }
 

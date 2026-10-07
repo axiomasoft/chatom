@@ -12,6 +12,7 @@ use Chatom\Http\Internal\Controllers\Controller;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
 use Chatom\ReadState\Internal\Http\Requests\MarkReadRequest;
 use Chatom\ReadState\Internal\Services\ReadReceiptService;
+use Chatom\Support\Internal\Values;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -54,7 +55,7 @@ final class ReadReceiptController extends Controller
         );
 
         return new JsonResponse([
-            'channel_id' => (string) $model->getKey(),
+            'channel_id' => Values::string($model->getKey()),
             'unread_count' => $this->readState->unreadCount(channel: $model, actor: $actor),
         ]);
     }
@@ -71,7 +72,7 @@ final class ReadReceiptController extends Controller
         $this->authorizeOrFail($this->policies->forChannel($model)->view($actor, $model));
 
         return new JsonResponse([
-            'channel_id' => (string) $model->getKey(),
+            'channel_id' => Values::string($model->getKey()),
             'unread_count' => $this->readState->unreadCount(channel: $model, actor: $actor),
         ]);
     }

@@ -117,6 +117,7 @@ use Chatom\ReadState\Internal\Services\ReadStateApi;
 use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Realtime\Contracts\Realtime;
 use Chatom\Realtime\Internal\Services\RealtimeApi;
+use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Repair\Internal\Console\RepairCommand;
 use Chatom\Repair\Internal\Console\RestoreRehearseCommand;
 use Chatom\Repair\Internal\Services\ActivityRebuilder;
@@ -145,6 +146,7 @@ use Chatom\Spaces\Internal\Services\ConnectionSpaceTransactions;
 use Chatom\Spaces\Internal\Services\RegistrySpaceDefinitions;
 use Chatom\Spaces\Internal\Services\SpacesApi;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use Chatom\Telemetry\Signals;
@@ -159,9 +161,11 @@ use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
+use Illuminate\Routing\RouteRegistrar;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\ValidationException;
+use LogicException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -314,6 +318,7 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->bind(PluginContributions::class, static fn (Application $app): PluginContributions => new PluginContributions($app));
         // One registry per definitions snapshot, like every settings object: resetting the snapshot resets it.
         $this->app->bind(NodeRegistry::class, static function (Application $app): NodeRegistry {
+            /** @var WeakMap<RuntimeDefinitions, NodeRegistry> $registries */
             static $registries = new WeakMap;
             $definitions = $app->make(RuntimeDefinitions::class);
 
@@ -348,7 +353,7 @@ final class ChatomServiceProvider extends ServiceProvider
             static function (Application $app): SignalRecorder {
                 $class = $app->make(OperationRecorders::class)->signalRecorder;
 
-                return $app->make($class);
+                return Values::makeAs($app, $class, SignalRecorder::class);
             },
         );
         $this->app->singleton(
@@ -356,14 +361,14 @@ final class ChatomServiceProvider extends ServiceProvider
             static function (Application $app): AuditRecorder {
                 $class = $app->make(OperationRecorders::class)->auditRecorder;
 
-                return $app->make($class);
+                return Values::makeAs($app, $class, AuditRecorder::class);
             },
         );
         $this->app->when(DatabaseAuditRecorder::class)
             ->needs(ConnectionInterface::class)
-            ->give(static fn (Application $app) => $app->make('db')->connection($app->make(CompiledSchema::class)->space('default')->connection));
+            ->give(static fn (Application $app) => $app->make('db')->connection(($app->make(CompiledSchema::class)->space('default') ?? throw new LogicException('Missing default schema space.'))->connection));
         $this->app->when(DatabaseAuditRecorder::class)->needs('$table')
-            ->give(static fn (Application $app): string => $app->make(CompiledSchema::class)->space('default')->table('audit_records'));
+            ->give(static fn (Application $app): string => ($app->make(CompiledSchema::class)->space('default') ?? throw new LogicException('Missing default schema space.'))->table('audit_records'));
         $this->app->singleton(Signals::class);
         $this->app->singleton(Audits::class);
 
@@ -464,10 +469,26 @@ final class ChatomServiceProvider extends ServiceProvider
         $this->app->singleton(
             ProjectionRepairRegistry::class,
             static fn (Application $app): ProjectionRepairRegistry => new ProjectionRepairRegistry([
-                ...$app->tagged('chatom.repair.rebuilders'),
+                ...self::projectionRebuilders($app->tagged('chatom.repair.rebuilders')),
                 ...$app->make(PluginContributions::class)->rebuilders(),
             ]),
         );
+    }
+
+    /** @param iterable<mixed> $rebuilders
+     * @return list<ProjectionRebuilder>
+     */
+    private static function projectionRebuilders(iterable $rebuilders): array
+    {
+        $result = [];
+        foreach ($rebuilders as $rebuilder) {
+            if (! $rebuilder instanceof ProjectionRebuilder) {
+                throw new LogicException('Invalid tagged projection rebuilder.');
+            }
+            $result[] = $rebuilder;
+        }
+
+        return $result;
     }
 
     /**
@@ -485,9 +506,9 @@ final class ChatomServiceProvider extends ServiceProvider
 
         $routes = $this->app->make(RuntimeDefinitions::class)->plugins->routes;
 
-        if ($routes !== [] && ! $this->app->routesAreCached()) {
+        if ($routes !== [] && ! call_user_func([$this->app, 'routesAreCached'])) {
             $settings = $this->app->make(RouteSettings::class);
-            $router->prefix($settings->prefix)
+            new RouteRegistrar($router)->prefix($settings->prefix)
                 ->middleware([...$settings->middleware, 'chatom.user'])
                 ->name('chatom.')
                 ->group(static function (Router $router) use ($routes): void {
@@ -511,6 +532,19 @@ final class ChatomServiceProvider extends ServiceProvider
         Gate::policy(Message::class, MessagePolicy::class);
     }
 
+    /** @param array<array-key, mixed> $errors
+     * @return array<string, list<string>>
+     */
+    private static function validationErrors(array $errors): array
+    {
+        $result = [];
+        foreach ($errors as $key => $messages) {
+            $result[(string) $key] = Values::strings($messages);
+        }
+
+        return $result;
+    }
+
     /**
      * Map the domain exceptions to their HTTP status codes (Appendix C). The
      * exceptions stay status-agnostic; the mapping lives here as RFC 9457
@@ -520,12 +554,12 @@ final class ChatomServiceProvider extends ServiceProvider
     {
         $this->app->afterResolving(
             ExceptionHandler::class,
-            static function (ExceptionHandler $handler): void {
-                if (! method_exists($handler, 'renderable')) {
+            static function (object $handler): void {
+                if (! is_callable([$handler, 'renderable'])) {
                     return;
                 }
 
-                $handler->renderable(static function (Throwable $exception, Request $request): ?Response {
+                call_user_func([$handler, 'renderable'], static function (Throwable $exception, Request $request): ?Response {
                     if (! self::isChatomHttp($request)) {
                         return null;
                     }
@@ -554,8 +588,8 @@ final class ChatomServiceProvider extends ServiceProvider
                         },
                         default => ErrorCode::InternalError,
                     };
-                    $extra = $exception instanceof ValidationException ? ['errors' => Problem::errors($exception->errors())] : [];
-                    $headers = $exception instanceof HttpExceptionInterface ? $exception->getHeaders() : [];
+                    $extra = $exception instanceof ValidationException ? ['errors' => Problem::errors(self::validationErrors($exception->errors()))] : [];
+                    $headers = $exception instanceof HttpExceptionInterface ? self::responseHeaders($exception->getHeaders()) : [];
 
                     $status = $exception instanceof HttpExceptionInterface ? $exception->getStatusCode() : ErrorStatus::http($code->category());
 
@@ -574,6 +608,20 @@ final class ChatomServiceProvider extends ServiceProvider
                 });
             },
         );
+    }
+
+    /**
+     * @param  array<mixed>  $headers
+     * @return array<string, string|list<string>>
+     */
+    private static function responseHeaders(array $headers): array
+    {
+        $result = [];
+        foreach (Values::record($headers) as $name => $value) {
+            $result[$name] = is_array($value) ? Values::strings($value) : Values::string($value);
+        }
+
+        return $result;
     }
 
     /**

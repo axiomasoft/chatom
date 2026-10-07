@@ -74,7 +74,7 @@ final readonly class MembershipMutations
             'member' => get_object_vars(app(ActorDirectory::class)->refOf($input->member)),
             ...($verb === 'remove' ? [] : ['role' => ($input->role ?? MemberRole::Member)->value]),
             ...($verb === 'change-role' ? ['previous_role' => ($result->previousRole ?? MemberRole::Member)->value] : []),
-        ], topic: $input->channelId, resourceRevision: $member instanceof ChannelMember ? (int) $member->revision : null);
+        ], topic: $input->channelId, resourceRevision: $member instanceof ChannelMember ? $member->revision : null);
 
         if ($verb === 'remove') {
             PendingEvents::of($context)->add(fn (): MemberRemoved => new MemberRemoved(space: $context->space(), channel: ChannelId::from($input->channelId), member: app(ActorDirectory::class)->refOf($input->member)));

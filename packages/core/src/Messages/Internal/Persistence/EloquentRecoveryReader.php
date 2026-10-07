@@ -21,12 +21,15 @@ use Chatom\Reactions\Models\Reaction;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\Values;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use LogicException;
 
 /**
+ * @phpstan-import-type RecoveryRead from RecoveryReader
+ *
  * Authoritative current projection for one channel. Soft-deleted messages stay
  * as tombstones without body. Hidden moderation rows omit content. The history
  * continuation is the oldest included position, not a read mark or checkpoint.
@@ -50,7 +53,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
         );
     }
 
-    /** @return array<string, mixed> */
+    /** @return RecoveryRead */
     private function readSpace(Space $space, string $channelId, ActorRef $actorId, int $messageLimit): array
     {
         $spaceId = $space->getId();
@@ -71,7 +74,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
         $channelRow = $connection->table($space->table('channels'))->where('id', $channelId)->first();
 
         /** @var Channel|null $channel */
-        $channel = $channelRow === null ? null : $channelModel->newFromBuilder((array) $channelRow, $space->connectionName());
+        $channel = $channelRow === null ? null : $channelModel->newFromBuilder(Values::record((array) $channelRow), $space->connectionName());
 
         if ($channel === null || $channel->trashed()) {
             return $empty;
@@ -79,15 +82,17 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
 
         $members = $space->featureEnabled('members')
             ? $connection->table($space->table('members'))->where('channel_id', $channelId)->get()->map(
-                fn (object $row): ChannelMember => $memberModel->newFromBuilder((array) $row, $space->connectionName()),
+                fn (object $row): ChannelMember => $memberModel->newFromBuilder(Values::record((array) $row), $space->connectionName()),
             )
             : new Collection;
         $actor = $members->first(
-            fn (ChannelMember $member): bool => ActorRef::of((string) $member->getAttribute('user_type'), (string) $member->getAttribute('user_id'))->equals($actorId) && $member->left_at === null,
+            fn (ChannelMember $member): bool => ActorRef::of(Values::string($member->user_type), Values::string($member->user_id))->equals($actorId) && $member->left_at === null,
         );
 
         if ($actor === null) {
-            return [...$empty, 'found' => true];
+            $empty['found'] = true;
+
+            return $empty;
         }
 
         $limit = max(1, min($messageLimit, $this->pagination->maxLimit));
@@ -96,7 +101,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
             ->orderByDesc('position')
             ->limit($limit + 1)
             ->get()->map(
-                fn (object $row): Message => $messageModel->newFromBuilder((array) $row, $space->connectionName()),
+                fn (object $row): Message => $messageModel->newFromBuilder(Values::record((array) $row), $space->connectionName()),
             );
 
         $continuation = null;
@@ -111,12 +116,12 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
         $high = 0;
 
         foreach ($messages as $message) {
-            $high = max($high, (int) $message->position);
+            $high = max($high, $message->position);
             $row = $this->messageRow($message);
             $projectedMessages[] = $row;
 
             if ($row['visible'] === true) {
-                $visibleIds[] = (string) $message->getKey();
+                $visibleIds[] = Values::string($message->getKey());
             }
         }
 
@@ -124,18 +129,18 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
             ? []
             : $connection->table($space->table('reactions'))->whereIn('message_id', $visibleIds)->get()->map(
                 fn (object $row): array => [
-                    'id' => (string) $row->id,
-                    'message_id' => (string) $row->message_id,
-                    'reactor' => ['type' => (string) $row->user_type, 'id' => (string) $row->user_id],
-                    'emoji' => (string) $row->emoji,
+                    'id' => Values::string($row->id),
+                    'message_id' => Values::string($row->message_id),
+                    'reactor' => ['type' => Values::string($row->user_type), 'id' => Values::string($row->user_id)],
+                    'emoji' => Values::string($row->emoji),
                 ],
             )->values()->all();
 
         $pins = $space->featureEnabled('pins')
             ? $connection->table($space->table('pins'))->where('channel_id', $channelId)->get()->map(
                 fn (object $row): array => [
-                    'id' => (string) $row->id,
-                    'message_id' => (string) $row->message_id,
+                    'id' => Values::string($row->id),
+                    'message_id' => Values::string($row->message_id),
                 ],
             )->values()->all()
             : [];
@@ -159,7 +164,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
 
         foreach ($members as $member) {
             if ($member->left_at !== null) {
-                $removed[] = ['type' => (string) $member->getAttribute('user_type'), 'id' => (string) $member->getAttribute('user_id')];
+                $removed[] = ['type' => Values::string($member->user_type), 'id' => Values::string($member->user_id)];
 
                 continue;
             }
@@ -168,15 +173,15 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
 
             $active[] = [
                 'channel_id' => $channelId,
-                'member' => ['type' => (string) $member->getAttribute('user_type'), 'id' => (string) $member->getAttribute('user_id')],
-                'role' => $role instanceof MemberRole ? $role->value : (string) $role,
-                'revision' => (int) $member->revision,
-                'notifications' => (bool) $member->notifications,
+                'member' => ['type' => Values::string($member->user_type), 'id' => Values::string($member->user_id)],
+                'role' => $role instanceof MemberRole ? $role->value : Values::string($role),
+                'revision' => $member->revision,
+                'notifications' => $member->notifications,
                 'joined_at' => $member->joined_at->toIso8601String(),
                 'left_at' => null,
                 'muted_until' => $member->muted_until?->toIso8601String(),
                 'last_read_at' => $member->last_read_at?->toIso8601String(),
-                'last_read_message_id' => $member->getAttribute('last_read_message_id') !== null ? (string) $member->getAttribute('last_read_message_id') : null,
+                'last_read_message_id' => $member->last_read_message_id !== null ? Values::string($member->last_read_message_id) : null,
             ];
         }
 
@@ -185,12 +190,12 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
             'space' => $spaceId,
             'active_member' => true,
             'channel' => [
-                'id' => (string) $channel->getKey(),
-                'type' => (string) $channel->type,
+                'id' => Values::string($channel->getKey()),
+                'type' => $channel->type,
                 'name' => $channel->name,
-                'revision' => (int) $channel->revision,
-                'frozen' => (bool) $channel->frozen,
-                'member_count' => (int) $channel->member_count,
+                'revision' => $channel->revision,
+                'frozen' => $channel->frozen,
+                'member_count' => $channel->member_count,
                 'settings' => $channel->settings,
                 'extra_data' => $channel->getAttribute('extra_data'),
                 'last_message_at' => $channel->last_message_at?->toIso8601String(),
@@ -202,10 +207,10 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
             'removed_members' => $removed,
             'messages' => $projectedMessages,
             'history_continuation' => $continuation,
-            'reactions' => $reactions,
-            'pins' => $pins,
+            'reactions' => array_values($reactions),
+            'pins' => array_values($pins),
             'nodes' => $nodes,
-            'viewer_read_position' => $actor->last_read_position !== null ? (int) $actor->last_read_position : null,
+            'viewer_read_position' => $actor->last_read_position ?? null,
             'high_position' => $high,
         ];
     }
@@ -213,7 +218,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
     private function model(Space $space, string $entity, string $table): Model
     {
         $class = $space->model($entity);
-        $model = new $class;
+        $model = Values::model(new $class);
         $model->setConnection($space->connectionName());
         $model->setTable($space->table($table));
 
@@ -227,28 +232,28 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
     {
         $deleted = $message->trashed();
         $rawStatus = $message->getAttribute('status');
-        $status = $rawStatus instanceof MessageStatus ? $rawStatus : MessageStatus::tryFrom((string) $rawStatus);
+        $status = $rawStatus instanceof MessageStatus ? $rawStatus : MessageStatus::tryFrom(Values::string($rawStatus));
         $hidden = $status instanceof MessageStatus && $status->isHiddenFromStream();
         $visible = ! $deleted && ! $hidden;
-        $sender = ActorRef::of((string) $message->getAttribute('sender_type'), (string) $message->getAttribute('sender_id'));
+        $sender = ActorRef::of(Values::string($message->sender_type), Values::string($message->sender_id));
 
         return [
-            'id' => (string) $message->getKey(),
-            'channel_id' => (string) $message->getAttribute('channel_id'),
+            'id' => Values::string($message->getKey()),
+            'channel_id' => Values::string($message->channel_id),
             'sender' => ['type' => $sender->type, 'id' => $sender->id],
             'sender_kind' => $this->senderKind($sender)?->value,
-            'type' => $message->getAttribute('type') instanceof BackedEnum ? $message->getAttribute('type')->value : (string) $message->getAttribute('type'),
-            'status' => $status->value,
+            'type' => $message->getAttribute('type') instanceof BackedEnum ? $message->getAttribute('type')->value : Values::string($message->getAttribute('type')),
+            'status' => $status?->value,
             'created_at' => $this->timestamp($message, 'created_at'),
             'updated_at' => $this->timestamp($message, 'updated_at'),
             'edited_at' => $message->edited_at?->toIso8601String(),
-            'silent' => (bool) $message->silent,
-            'reply_to_id' => $message->getAttribute('reply_to_id') !== null ? (string) $message->getAttribute('reply_to_id') : null,
-            'parent_id' => $message->getAttribute('parent_id') !== null ? (string) $message->getAttribute('parent_id') : null,
+            'silent' => $message->silent,
+            'reply_to_id' => $message->reply_to_id !== null ? Values::string($message->reply_to_id) : null,
+            'parent_id' => $message->parent_id !== null ? Values::string($message->parent_id) : null,
             'client_message_id' => $message->client_message_id,
             'extra_data' => $message->getAttribute('extra_data'),
-            'position' => (int) $message->position,
-            'revision' => (int) $message->revision,
+            'position' => $message->position,
+            'revision' => $message->revision,
             'visible' => $visible,
             'deleted' => $deleted,
             'body' => $visible ? $message->body : null,
@@ -273,7 +278,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
     }
 
     /**
-     * @return array<string, mixed>
+     * @return RecoveryRead
      */
     private function emptyRead(string $spaceId): array
     {

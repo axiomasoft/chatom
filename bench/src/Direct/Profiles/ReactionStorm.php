@@ -12,6 +12,7 @@ use Chatom\Messages\Data\MessageId;
 use Chatom\Reactions\Contracts\Reactions;
 use Chatom\Reactions\Data\AddReaction;
 use Chatom\Reactions\Data\RemoveReaction;
+use LogicException;
 
 /**
  * D-REACTION-STORM: many users toggle reactions on one message. Every seeded (user, emoji) pair exists, so an even
@@ -19,9 +20,9 @@ use Chatom\Reactions\Data\RemoveReaction;
  */
 final class ReactionStorm extends Profile
 {
-    private Reactions $reactions;
+    private ?Reactions $reactions = null;
 
-    private MessageId $message;
+    private ?MessageId $message = null;
 
     private int $n = 0;
 
@@ -58,12 +59,11 @@ final class ReactionStorm extends Profile
         $emoji = Names::EMOJIS[$pair % count(Names::EMOJIS)];
 
         if ($this->n++ % 2 === 0) {
-            $this->reactions->remove(new RemoveReaction(message: $this->message, actor: $user, emoji: $emoji));
+            ($this->reactions ?? throw new LogicException('Bench profile must be prepared and booted before use.'))->remove(new RemoveReaction(message: $this->message ?? throw new LogicException('Bench profile must be prepared and booted before use.'), actor: $user, emoji: $emoji));
 
             return 'reaction_remove';
         }
-
-        $this->reactions->add(new AddReaction(message: $this->message, actor: $user, emoji: $emoji));
+        ($this->reactions ?? throw new LogicException('Bench profile must be prepared and booted before use.'))->add(new AddReaction(message: $this->message ?? throw new LogicException('Bench profile must be prepared and booted before use.'), actor: $user, emoji: $emoji));
 
         return 'reaction_add';
     }

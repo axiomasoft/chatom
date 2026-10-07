@@ -163,8 +163,21 @@ function qualityReadConfig(string $file, string $root, array $roots, array $stac
 
 function qualityStrictPolicy(string $root, bool $final): void
 {
+    if ($final) {
+        $baseline = $root.'/phpstan-baseline.neon';
+
+        if (! is_file($baseline)) {
+            throw new RuntimeException('POLICY_BASELINE '.$baseline.': missing baseline');
+        }
+        $data = Neon::decode(file_get_contents($baseline));
+
+        if (($data['parameters']['ignoreErrors'] ?? null) !== []) {
+            throw new RuntimeException('POLICY_BASELINE '.$baseline.': expected empty ignoreErrors');
+        }
+    }
+
     $roots = qualitySourceRoots($root);
-    $file = $root.'/phpstan.strict.neon';
+    $file = $root.($final ? '/phpstan.neon' : '/phpstan.strict.neon');
     $config = qualityReadConfig($file, $root, $roots);
     foreach (['level', 'checkModelProperties', 'checkPhpDocMissingReturn', 'checkUninitializedProperties', 'reportUnmatchedIgnoredErrors'] as $key) {
         if (($config['parameters'][$key] ?? null) !== ($key === 'level' ? 'max' : true)) {
@@ -195,18 +208,6 @@ function qualityStrictPolicy(string $root, bool $final): void
         }
     }
 
-    if ($final) {
-        $baseline = $root.'/phpstan-baseline.neon';
-
-        if (! is_file($baseline)) {
-            throw new RuntimeException('POLICY_BASELINE '.$baseline.': missing baseline');
-        }
-        $data = Neon::decode(file_get_contents($baseline));
-
-        if (($data['parameters']['ignoreErrors'] ?? null) !== []) {
-            throw new RuntimeException('POLICY_BASELINE '.$baseline.': expected empty ignoreErrors');
-        }
-    }
 }
 
 try {

@@ -89,7 +89,7 @@ final class ConfigurationDiagnostics
             Capability::Reactions->value => 'CAP-REA-010',
             Capability::Pins->value => 'CAP-PIN-010',
             Capability::ExtensionChildStorage->value => 'CAP-EXT-010',
-            default => $plugin?->diagnosticCode !== null ? preg_replace('/-001$/', '-010', $plugin->diagnosticCode) : 'CAP-UNK-010',
+            default => $plugin?->diagnosticCode !== null ? (preg_replace('/-001$/', '-010', $plugin->diagnosticCode) ?? $plugin->diagnosticCode) : 'CAP-UNK-010',
         };
     }
 

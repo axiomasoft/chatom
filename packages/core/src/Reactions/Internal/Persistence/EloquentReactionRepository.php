@@ -15,6 +15,7 @@ use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\Values;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 
@@ -90,7 +91,7 @@ readonly class EloquentReactionRepository implements ReactionRepository
 
         $reaction = $this->query(space: $context->space);
         $reaction->fill([
-            'message_id' => (string) $context->message->getKey(),
+            'message_id' => Values::string($context->message->getKey()),
             'user_type' => $context->userId->type, 'user_id' => $context->userId->id,
             'emoji' => $context->emoji,
             'created_at' => now(),
@@ -104,7 +105,7 @@ readonly class EloquentReactionRepository implements ReactionRepository
             }
 
             $existing = $this->query(space: $context->space)->newQuery()
-                ->where('message_id', (string) $context->message->getKey())
+                ->where('message_id', Values::string($context->message->getKey()))
                 ->where('user_type', $context->userId->type)->where('user_id', $context->userId->id)
                 ->where('emoji', $context->emoji)
                 ->first();
@@ -138,8 +139,8 @@ readonly class EloquentReactionRepository implements ReactionRepository
 
         // Only a created transition reaches this projection. The message is already locked;
         // additions had no reaction, removals carry the deleted reaction from the lock context.
-        $summary = $context->message->getAttribute('reaction_summary') ?? [];
-        $count = ($summary[$context->emoji] ?? 0) + ($context->reaction instanceof Reaction ? -1 : 1);
+        $summary = $context->message->reaction_summary ?? [];
+        $count = Values::integer($summary[$context->emoji] ?? 0) + ($context->reaction instanceof Reaction ? -1 : 1);
 
         if ($count > 0) {
             $summary[$context->emoji] = $count;
@@ -187,13 +188,12 @@ readonly class EloquentReactionRepository implements ReactionRepository
 
     public function summaryFor(string $messageId, ?string $space = null): array
     {
-        return $this->query(space: $space)->newQuery()
+        return Values::integers($this->query(space: $space)->newQuery()
             ->where('message_id', $messageId)
-            ->selectRaw('emoji, count(*) as aggregate')
+            ->toBase()->selectRaw('emoji, count(*) as aggregate')
             ->groupBy('emoji')
             ->pluck('aggregate', 'emoji')
-            ->map(fn (int|string $count): int => (int) $count)
-            ->all();
+            ->all());
     }
 
     public function ownReactionsForViewer(array $messageIds, ActorRef $userId, ?string $space = null): array
@@ -216,7 +216,7 @@ readonly class EloquentReactionRepository implements ReactionRepository
 
         foreach ($rows as $row) {
             /** @var Reaction $row */
-            $own[(string) $row->getAttribute('message_id')][] = (string) $row->getAttribute('emoji');
+            $own[Values::string($row->message_id)][] = Values::string($row->emoji);
         }
 
         return $own;

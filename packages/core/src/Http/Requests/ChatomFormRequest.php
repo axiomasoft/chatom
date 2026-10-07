@@ -20,8 +20,8 @@ abstract class ChatomFormRequest extends FormRequest
     protected function failedValidation(Validator $validator): void
     {
         HttpError::validation(
-            errors: $validator->errors()->toArray(),
-            message: $validator->errors()->first() ?: 'The given data was invalid.',
+            errors: array_map(array_values(...), $validator->errors()->toArray()),
+            message: (bool) ($message = $validator->errors()->first()) ? $message : 'The given data was invalid.',
         );
     }
 

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Http\Internal\Contract;
 
+use Chatom\Support\Internal\Values;
+use Illuminate\Container\Container;
+use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Pagination\Cursor;
-use Illuminate\Support\Facades\App;
 use JsonException;
 
 /**
@@ -74,7 +76,7 @@ final class HistoryCursor
 
     private static function secret(): string
     {
-        return 'base64:'.base64_encode(App::make('encrypter')->getKey());
+        return 'base64:'.base64_encode(Values::string(Values::makeAs(Container::getInstance(), 'encrypter', Encrypter::class)->getKey()));
     }
 
     private static function b64(string $value): string

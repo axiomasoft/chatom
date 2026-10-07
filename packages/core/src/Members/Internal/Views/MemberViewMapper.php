@@ -16,11 +16,11 @@ final readonly class MemberViewMapper
 {
     public function map(ChannelMember $member): MemberView
     {
-        $lastRead = $member->getAttribute('last_read_message_id');
+        $lastRead = $member->last_read_message_id;
 
         return new MemberView(
-            channel: ChannelId::from($member->getAttribute('channel_id')),
-            actor: ActorRef::of($member->getAttribute('user_type'), $member->getAttribute('user_id')),
+            channel: ChannelId::from($member->channel_id),
+            actor: ActorRef::of($member->user_type, $member->user_id),
             role: $member->channel_role,
             notifications: (bool) $member->getAttribute('notifications') ? 'all' : 'none',
             joinedAt: $this->date($member->getAttribute('joined_at')) ?? new DateTimeImmutable('@0'),

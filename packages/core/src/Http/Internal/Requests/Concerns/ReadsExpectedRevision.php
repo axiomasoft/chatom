@@ -7,6 +7,7 @@ namespace Chatom\Http\Internal\Requests\Concerns;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Http\Internal\Contract\EntityTag;
 use Chatom\Http\Internal\Contract\HttpError;
+use Chatom\Support\Internal\Values;
 
 /**
  * Merge `If-Match` into the body `revision` field so HTTP and the domain share
@@ -25,7 +26,7 @@ trait ReadsExpectedRevision
 
     public function expectedRevision(): int
     {
-        $body = (int) $this->validated('revision');
+        $body = Values::integer($this->validated('revision'));
         $fromHeader = EntityTag::revisionFromIfMatch($this->headers->get('If-Match'));
 
         if ($fromHeader !== null && $fromHeader !== $body) {

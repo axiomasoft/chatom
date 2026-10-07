@@ -24,6 +24,7 @@ use Chatom\Pins\Internal\Data\PinTransitionResult;
 use Chatom\Pins\Internal\Enums\PinTransitionCode;
 use Chatom\Pins\Models\Pin;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\Values;
 use Closure;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 
@@ -61,7 +62,7 @@ final readonly class PinService
     public function pin(Message $message, Actor $actor): Pin
     {
         $space = $this->spaceOf($message);
-        $channelId = (string) $message->getAttribute('channel_id');
+        $channelId = Values::string($message->channel_id);
         $result = $this->runPin('pin.add', $message, $actor);
         $channel = $this->channels->find(id: $channelId, space: $space);
 
@@ -85,7 +86,7 @@ final readonly class PinService
     public function unpin(Message $message, Actor $actor): void
     {
         $space = $this->spaceOf($message);
-        $channelId = (string) $message->getAttribute('channel_id');
+        $channelId = Values::string($message->channel_id);
         $result = $this->runPin('pin.remove', $message, $actor);
         $channel = $this->channels->find(id: $channelId, space: $space)
             ?? throw ActionNotAllowedException::forMessage("Unknown channel [{$channelId}].");
@@ -101,7 +102,7 @@ final readonly class PinService
     public function pinsFor(Channel $channel, ?string $cursor = null, ?int $limit = null): CursorPaginator
     {
         return $this->pins->paginateForChannel(
-            channelId: (string) $channel->getKey(),
+            channelId: Values::string($channel->getKey()),
             cursor: $cursor,
             limit: $limit ?? $this->pagination->defaultLimit,
             space: $this->spaceOf($channel),
@@ -127,7 +128,7 @@ final readonly class PinService
         if (! $result->pin instanceof Pin) {
             throw PinTransitionException::fromOutcome(
                 outcome: PinTransitionCode::InvalidIntent->value,
-                message: "Pin transition on channel [{$channel->getKey()}] finished without a pin row.",
+                message: 'Pin transition on channel ['.Values::string($channel->getKey()).'] finished without a pin row.',
             );
         }
 
@@ -159,26 +160,26 @@ final readonly class PinService
     ): void {
         if ($result->code === PinTransitionCode::Unauthorized) {
             $member = $this->authorization->memberOf(
-                channelId: (string) $channel->getKey(),
+                channelId: Values::string($channel->getKey()),
                 userId: app(ActorDirectory::class)->refOf($actor),
                 space: $this->spaceOf($channel),
             );
 
             if (! $member instanceof ChannelMember) {
                 throw NotAMemberException::forMessage(
-                    "Actor [{$actor->getChatomId()}] is not a member of channel [{$channel->getKey()}].",
+                    "Actor [{$actor->getChatomId()}] is not a member of channel [".Values::string($channel->getKey()).'].',
                 );
             }
 
             throw ActionNotAllowedException::forMessage(
-                "Actor [{$actor->getChatomId()}] may not pin messages in channel [{$channel->getKey()}].",
+                "Actor [{$actor->getChatomId()}] may not pin messages in channel [".Values::string($channel->getKey()).'].',
             );
         }
 
         if ($result->code === PinTransitionCode::InvalidIntent) {
             throw PinTransitionException::fromOutcome(
                 outcome: $result->code->value,
-                message: "Pin transition on message [{$message->getKey()}] was rejected [{$result->code->value}].",
+                message: 'Pin transition on message ['.Values::string($message->getKey())."] was rejected [{$result->code->value}].",
             );
         }
     }
@@ -186,10 +187,10 @@ final readonly class PinService
     private function runPin(string $operation, Message $message, Actor $actor): PinTransitionResult
     {
         $space = $this->spaces->get($this->spaceOf($message));
-        $channelId = (string) $message->getAttribute('channel_id');
+        $channelId = Values::string($message->channel_id);
         $run = $this->runner->run($this->starts->for(
             operation: $operation, space: $space, actor: $actor,
-            command: new PinInput(messageId: (string) $message->getKey(), channelId: $channelId, space: $space->getId(), actor: $actor),
+            command: new PinInput(messageId: Values::string($message->getKey()), channelId: $channelId, space: $space->getId(), actor: $actor),
             channelType: $this->channels->find(id: $channelId, space: $space->getId())?->type,
         ));
         $result = $run->get(TransitionOutcome::class)->result;

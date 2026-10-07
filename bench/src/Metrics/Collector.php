@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Bench\Metrics;
 
+use Chatom\Bench\Results\Values;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
 
@@ -14,7 +15,7 @@ final class Collector
 
     public static function connection(): Connection
     {
-        $default = (string) config('database.default');
+        $default = Values::string(config('database.default'));
         config(['database.connections.'.self::NAME => config("database.connections.{$default}")]);
 
         return DB::connection(self::NAME);

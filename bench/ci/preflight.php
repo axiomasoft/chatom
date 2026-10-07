@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 // Fresh CI validates before Composer exists. Load only the repository-owned policy dependencies.
-foreach (['Direct/ProfileCatalog', 'Results/Comparison', 'Results/PairedPolicy', 'Results/ResultFile', 'Results/Environment'] as $class) {
+foreach (['Results/Values', 'Direct/ProfileCatalog', 'Results/Comparison', 'Results/PairedPolicy', 'Results/ResultFile', 'Results/Environment'] as $class) {
     require_once __DIR__.'/../src/'.$class.'.php';
 }
 

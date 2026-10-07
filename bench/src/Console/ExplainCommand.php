@@ -7,10 +7,12 @@ namespace Chatom\Bench\Console;
 use Chatom\Bench\Console\Concerns\ResolvesRun;
 use Chatom\Bench\Dataset\Layout;
 use Chatom\Bench\Dataset\Names;
+use Chatom\Bench\Results\Values;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Console\Command;
+use RuntimeException;
 use Symfony\Component\Process\Process;
 use Throwable;
 
@@ -25,8 +27,8 @@ final class ExplainCommand extends Command
 
     public function handle(SpaceDefinitions $spaces, SpaceTransactions $transactions): int
     {
-        if ($this->option('catalog')) {
-            if ((string) $this->option('tier') !== 'ci' || getenv('DB_CONNECTION') !== 'pgsql' || ! str_ends_with(getenv('DB_DATABASE') ?: '', '_test')) {
+        if ((bool) $this->option('catalog')) {
+            if (Values::string($this->option('tier')) !== 'ci' || getenv('DB_CONNECTION') !== 'pgsql' || ! str_ends_with(Values::environment('DB_DATABASE', ''), '_test')) {
                 $this->components->error('The nightly owner catalog requires tier=ci and an isolated PostgreSQL *_test database.');
 
                 return self::FAILURE;
@@ -67,7 +69,18 @@ final class ExplainCommand extends Command
         foreach ($queries as $name => [$sql, $bindings]) {
             try {
                 /** @var array<string, mixed> $plan */
-                $plan = json_decode((string) $db->selectOne('explain (format json) '.$sql, $bindings)->{'QUERY PLAN'}, true, 64, JSON_THROW_ON_ERROR)[0]['Plan'];
+                $row = $db->selectOne('explain (format json) '.$sql, $bindings);
+
+                if (! is_object($row)) {
+                    throw new RuntimeException('Missing PostgreSQL EXPLAIN row.');
+                }
+                $decoded = json_decode(Values::string(get_object_vars($row)['QUERY PLAN']), true, 64, JSON_THROW_ON_ERROR);
+
+                if (! is_array($decoded)) {
+                    throw new RuntimeException('Invalid PostgreSQL EXPLAIN JSON.');
+                }
+                $first = Values::record($decoded[0]);
+                $plan = Values::record($first['Plan']);
                 $indexes = $this->indexes($plan);
                 $report[$name] = ['nodes' => $this->nodes($plan), 'indexes' => $indexes];
                 $this->line(sprintf('%-24s %s', $name, $indexes === [] ? 'NO INDEX ('.implode(' > ', $report[$name]['nodes']).')' : implode(', ', $indexes)));
@@ -88,10 +101,10 @@ final class ExplainCommand extends Command
      */
     private function indexes(array $plan): array
     {
-        $found = isset($plan['Index Name']) ? [(string) $plan['Index Name']] : [];
+        $found = isset($plan['Index Name']) ? [Values::string($plan['Index Name'])] : [];
 
         foreach ((array) ($plan['Plans'] ?? []) as $child) {
-            $found = [...$found, ...$this->indexes($child)];
+            $found = [...$found, ...$this->indexes(Values::record($child))];
         }
 
         return array_values(array_unique($found));
@@ -103,10 +116,10 @@ final class ExplainCommand extends Command
      */
     private function nodes(array $plan): array
     {
-        $nodes = [(string) $plan['Node Type']];
+        $nodes = [Values::string($plan['Node Type'])];
 
         foreach ((array) ($plan['Plans'] ?? []) as $child) {
-            $nodes = [...$nodes, ...$this->nodes($child)];
+            $nodes = [...$nodes, ...$this->nodes(Values::record($child))];
         }
 
         return $nodes;

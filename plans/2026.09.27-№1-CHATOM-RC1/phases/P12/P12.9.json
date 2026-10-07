@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P12.9",
   "title": "PHPStan max+strict: messaging core, bench и включение общего max",
-  "status": "in_progress",
+  "status": "done",
   "summary": "Весь core, bench/src и десять PHP src trees проходят общий composer analyse на max+strict; baseline и config ignores пусты.",
   "why": "Messaging146, Channels68 и bench262 ещё используют широкие projection/result arrays; unchecked scalar casts могут менять REST, cursors и benchmark evidence.",
   "scope": {
@@ -260,13 +260,42 @@
   },
   "result": {
     "started_at": "2026-10-07T17:35:16Z",
+    "finished_at": "2026-10-07T18:18:01Z",
     "executor": {
       "provider": "codex",
       "model": "gpt-6.1-sol",
       "effort": "high",
       "session": "01a1176e-0e4c-71a0-affd-34d2237b9607"
-    }
+    },
+    "notes": "PHPStan max+strict complete root coverage 1104 source files, 800 initial diagnostics to 0; no suppressions. Scoped core 508 passed/27 conditional skips; benchmark parser/contract tests and owning repairs green; API manifests frozen, clean Testbench wrapper; perf envelope/docs claims, scoped Pint/Rector green. Final native Grok4.7 high whole-scope GREEN, session cbcc704e-6046-466a-90ce-2187115afdef, no context parameter; three false-positive language findings withdrawn after actual PHP8.4.26 probes. validation.md has actual commands/exits/exception inventory. Heavy final matrix deferred P15 per D31 and owner; no timed benchmarks. Owner ModelEntryPointsTest preserved.",
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-07T18:18:01Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-07T18:18:01Z"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-07T18:18:01Z"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-07T18:18:01Z"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-07T18:18:01Z"
+      }
+    ]
   },
-  "updated_at": "2026-10-07T17:35:16Z",
+  "updated_at": "2026-10-07T18:18:01Z",
   "sections": []
 }

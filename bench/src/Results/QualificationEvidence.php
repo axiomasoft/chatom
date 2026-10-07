@@ -9,6 +9,23 @@ use RuntimeException;
 /** Recompute the deferred P14.6 verdict and bind it to the real comparator exit and selected revisions. */
 final class QualificationEvidence
 {
+    /** @return list<float> */
+    private static function samples(mixed $value): array
+    {
+        if (! is_array($value)) {
+            throw new RuntimeException('Qualification samples must be an array.');
+        }
+        $samples = [];
+        foreach ($value as $sample) {
+            if (! is_numeric($sample)) {
+                throw new RuntimeException('Qualification samples must be numeric.');
+            }
+            $samples[] = (float) $sample;
+        }
+
+        return $samples;
+    }
+
     public const array PROFILES = ['D-UNREAD', 'D-REACTION-STORM', 'D-SEND-MANY', 'D-HISTORY'];
 
     /** @param array<string, mixed> $evidence */
@@ -17,8 +34,9 @@ final class QualificationEvidence
         $threshold = PairedPolicy::threshold($policy);
         $expected = self::PROFILES;
         sort($expected);
-        $selected = $evidence['selected_profiles'] ?? [];
-        $found = array_keys($evidence['profiles'] ?? []);
+        $selected = is_array($evidence['selected_profiles'] ?? null) ? $evidence['selected_profiles'] : [];
+        $profiles = is_array($evidence['profiles'] ?? null) ? $evidence['profiles'] : [];
+        $found = array_keys($profiles);
         sort($selected);
         sort($found);
 
@@ -28,27 +46,32 @@ final class QualificationEvidence
             throw new RuntimeException('Qualification identity/policy/threshold/profiles mismatch.');
         }
         $exit = 0;
-        foreach ($evidence['profiles'] as $id => $report) {
+        foreach ($profiles as $id => $report) {
+            $report = Values::record($report);
+            $id = (string) $id;
+
             if (($report['commits'] ?? null) !== [$base, $head]) {
                 throw new RuntimeException($id.': qualification revisions mismatch.');
             }
-            $computed = Comparison::paired($report['base_p95_ms'], $report['head_p95_ms'], $threshold, $policy);
+            $computed = Comparison::paired(self::samples($report['base_p95_ms'] ?? null), self::samples($report['head_p95_ms'] ?? null), $threshold, $policy);
             foreach (['ratio', 'delta_ms', 'spread'] as $field) {
                 if (! isset($report[$field]) || ! is_numeric($report[$field]) || ! is_finite((float) $report[$field])
-                    || abs($computed[$field] - $report[$field]) > 1e-9) {
+                    || abs($computed[$field] - (float) $report[$field]) > 1e-9) {
                     throw new RuntimeException($id.': inconsistent '.$field);
                 }
             }
 
-            if (count($report['outcomes'] ?? []) !== 7) {
+            if (count(is_array($report['outcomes'] ?? null) ? $report['outcomes'] : []) !== 7) {
                 throw new RuntimeException($id.': seven outcome pairs required.');
             }
-            foreach ($report['outcomes'] as $pair) {
+            foreach (is_array($report['outcomes'] ?? null) ? $report['outcomes'] : [] as $pair) {
+                $pair = Values::record($pair);
+
                 if (array_keys($pair) !== ['base', 'head']) {
                     throw new RuntimeException($id.': incomplete outcome pair.');
                 }
 
-                if (($pair['base']['cleanup_status'] ?? 'healthy') !== 'healthy' || ($pair['head']['cleanup_status'] ?? 'healthy') !== 'healthy') {
+                if ((is_array($pair['base']) ? ($pair['base']['cleanup_status'] ?? 'healthy') : 'healthy') !== 'healthy' || (is_array($pair['head']) ? ($pair['head']['cleanup_status'] ?? 'healthy') : 'healthy') !== 'healthy') {
                     $computed['status'] = 'FAIL';
                     $computed['exit'] = 1;
                 }

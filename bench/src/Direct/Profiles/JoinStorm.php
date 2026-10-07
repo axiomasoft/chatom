@@ -12,15 +12,16 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Members\Contracts\Members;
 use Chatom\Members\Data\AddMember;
 use Chatom\Members\Data\RemoveMember;
+use LogicException;
 
 /** D-JOIN-STORM: users from outside the roster join and leave the roster channel; each transition recounts the roster (H2). */
 final class JoinStorm extends Profile
 {
-    private Members $members;
+    private ?Members $members = null;
 
-    private ChannelId $channel;
+    private ?ChannelId $channel = null;
 
-    private ActorRef $owner;
+    private ?ActorRef $owner = null;
 
     private int $n = 0;
 
@@ -49,15 +50,14 @@ final class JoinStorm extends Profile
     public function iteration(int $worker): string
     {
         // Pool users sit past the roster (indexes >= rosterMembers); every worker owns a slice of 10 000 of them.
-        $user = ActorRef::of('user', $this->layout->userId($this->tier->rosterMembers + $worker * 10_000 + (($this->n >> 1) % 10_000)));
+        $user = ActorRef::of('user', $this->layout->userId($this->tier->rosterMembers + $worker * 10000 + ($this->n >> 1) % 10000));
 
         if ($this->n++ % 2 === 0) {
-            $this->members->add(new AddMember(channel: $this->channel, member: $user, actor: $this->owner));
+            ($this->members ?? throw new LogicException('Bench profile must be prepared and booted before use.'))->add(new AddMember(channel: $this->channel ?? throw new LogicException('Bench profile must be prepared and booted before use.'), member: $user, actor: $this->owner ?? throw new LogicException('Bench profile must be prepared and booted before use.')));
 
             return 'member_add';
         }
-
-        $this->members->remove(new RemoveMember(channel: $this->channel, member: $user, actor: $this->owner));
+        ($this->members ?? throw new LogicException('Bench profile must be prepared and booted before use.'))->remove(new RemoveMember(channel: $this->channel ?? throw new LogicException('Bench profile must be prepared and booted before use.'), member: $user, actor: $this->owner ?? throw new LogicException('Bench profile must be prepared and booted before use.')));
 
         return 'member_remove';
     }

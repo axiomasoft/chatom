@@ -10,6 +10,7 @@ use Chatom\Channels\Data\ChannelView;
 use Chatom\Channels\Models\Channel;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\Values;
 use DateTimeImmutable;
 use DateTimeInterface;
 
@@ -18,14 +19,14 @@ final class ChannelViewMapper
     public function map(Channel $channel, Space $space): ChannelView
     {
         return new ChannelView(
-            id: ChannelId::from($channel->getKey()),
+            id: ChannelId::from(Values::string($channel->getKey())),
             space: SpaceId::from($space->getId()),
-            type: (string) $channel->getAttribute('type'),
+            type: Values::string($channel->getAttribute('type')),
             name: $this->nullableString($channel->getAttribute('name')),
             title: $this->nullableString($channel->getAttribute('title')),
             frozen: (bool) $channel->getAttribute('frozen'),
-            revision: (int) $channel->getAttribute('revision'),
-            memberCount: (int) $channel->getAttribute('member_count'),
+            revision: Values::integer($channel->revision),
+            memberCount: Values::integer($channel->getAttribute('member_count')),
             settings: $this->array($channel->getAttribute('settings')),
             extraData: $this->array($channel->getAttribute('extra_data')),
             lastMessageAt: $this->date($channel->getAttribute('last_message_at')),
@@ -44,7 +45,7 @@ final class ChannelViewMapper
     /** @return array<string, mixed>|null */
     private function array(mixed $value): ?array
     {
-        return $value instanceof ArrayObject ? $value->getArrayCopy() : (is_array($value) ? $value : null);
+        return $value instanceof ArrayObject ? Values::record($value->getArrayCopy()) : (is_array($value) ? Values::record($value) : null);
     }
 
     private function nullableString(mixed $value): ?string

@@ -43,7 +43,7 @@ final readonly class PublicReadRebuilder implements ProjectionRebuilder
         $marks = 0;
 
         foreach ($ids as $channelId) {
-            $marks += (int) $connection->table($members)
+            $marks += $connection->table($members)
                 ->where('channel_id', $channelId)
                 ->whereNotNull('last_read_position')
                 ->count();

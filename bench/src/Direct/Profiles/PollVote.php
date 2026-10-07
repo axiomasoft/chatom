@@ -11,13 +11,14 @@ use Chatom\Bench\Direct\Stage;
 use Chatom\Documents\Contracts\Documents;
 use Chatom\Documents\Data\ActOnNode;
 use Chatom\Messages\Data\MessageId;
+use LogicException;
 
 /** D-POLL-VOTE: voters of the seeded poll switch to another option, which deletes and inserts a ballot and rewrites the tally. */
 final class PollVote extends Profile
 {
-    private Documents $documents;
+    private ?Documents $documents = null;
 
-    private MessageId $message;
+    private ?MessageId $message = null;
 
     private int $n = 0;
 
@@ -52,15 +53,9 @@ final class PollVote extends Profile
         $voter = ($worker * 997 + $this->n) % $this->tier->pollVotes;
         $options = $this->tier->pollOptions;
         // Seeded voter `v` holds option `v mod options`; the cycle below always picks a different one.
-        $option = ($voter + 1 + ($this->n % ($options - 1))) % $options;
+        $option = ($voter + 1 + $this->n % ($options - 1)) % $options;
         $this->n++;
-        $this->documents->act(new ActOnNode(
-            message: $this->message,
-            instanceId: Names::POLL_INSTANCE,
-            actionId: 'vote',
-            value: 'o'.$option,
-            actor: ActorRef::of('user', $this->layout->userId($voter)),
-        ));
+        ($this->documents ?? throw new LogicException('Bench profile must be prepared and booted before use.'))->act(new ActOnNode(message: $this->message ?? throw new LogicException('Bench profile must be prepared and booted before use.'), instanceId: Names::POLL_INSTANCE, actionId: 'vote', value: 'o'.$option, actor: ActorRef::of('user', $this->layout->userId($voter))));
 
         return 'vote';
     }

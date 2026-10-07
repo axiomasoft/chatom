@@ -17,6 +17,7 @@ use Chatom\Realtime\Events\TypingStarted;
 use Chatom\Realtime\Events\TypingStopped;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\ScopeResolver;
+use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -52,7 +53,7 @@ final readonly class TypingService
             ttlSeconds: $this->settings->typingTtl,
         );
 
-        $this->events->dispatch(new TypingStarted(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: ChannelId::from($channel->getKey()), actor: $this->actors->refOf($actor)));
+        $this->events->dispatch(new TypingStarted(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: ChannelId::from(Values::string($channel->getKey())), actor: $this->actors->refOf($actor)));
 
         $this->broadcast(channel: $channel, actor: $actor, event: 'typing.started');
     }
@@ -65,7 +66,7 @@ final readonly class TypingService
     {
         $this->presence->forget(key: $this->key(channel: $channel, actor: $actor));
 
-        $this->events->dispatch(new TypingStopped(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: ChannelId::from($channel->getKey()), actor: $this->actors->refOf($actor)));
+        $this->events->dispatch(new TypingStopped(space: SpaceId::from($this->scopes->spaceIdFromModel($channel)), channel: ChannelId::from(Values::string($channel->getKey())), actor: $this->actors->refOf($actor)));
 
         $this->broadcast(channel: $channel, actor: $actor, event: 'typing.stopped');
     }
@@ -93,7 +94,7 @@ final readonly class TypingService
     {
         $space = $this->scopes->spaceFromModel($channel);
 
-        $channelId = (string) $channel->getKey();
+        $channelId = Values::string($channel->getKey());
         $data = [
             'channel_id' => $channelId,
             'actor' => get_object_vars($this->actors->refOf($actor)),
@@ -126,6 +127,6 @@ final readonly class TypingService
     {
         $spaceId = $this->scopes->spaceIdFromModel($channel);
 
-        return "typing:{$this->scopes->digest()}:{$spaceId}:{$channel->getKey()}:";
+        return "typing:{$this->scopes->digest()}:{$spaceId}:".Values::string($channel->getKey()).':';
     }
 }

@@ -11,6 +11,7 @@ use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Enums\ProjectionCode;
 use Illuminate\Support\Facades\DB;
 
@@ -48,7 +49,7 @@ final readonly class ReactionRebuilder implements ProjectionRebuilder
             $expected = $this->summary($space, $id);
             $storedList = $this->decode($stored);
 
-            if ($storedList != $expected) {
+            if (($storedList <=> $expected) !== 0) {
                 $drifted++;
             }
         }
@@ -88,14 +89,13 @@ final readonly class ReactionRebuilder implements ProjectionRebuilder
     {
         $reactions = $space->table('reactions');
 
-        return $this->transactions->connection($space->spaceId())
+        return Values::integers($this->transactions->connection($space->spaceId())
             ->table($reactions)
             ->where('message_id', $messageId)
             ->select('emoji', DB::raw('count(*) as aggregate'))
             ->groupBy('emoji')
             ->pluck('aggregate', 'emoji')
-            ->map(fn (mixed $count): int => (int) $count)
-            ->all();
+            ->all());
     }
 
     /**
@@ -108,7 +108,7 @@ final readonly class ReactionRebuilder implements ProjectionRebuilder
         }
 
         if (is_array($stored)) {
-            return array_map(static fn (mixed $count): int => (int) $count, $stored);
+            return Values::integers($stored);
         }
 
         if (! is_string($stored)) {
@@ -118,7 +118,7 @@ final readonly class ReactionRebuilder implements ProjectionRebuilder
         $decoded = json_decode($stored, true);
 
         return is_array($decoded)
-            ? array_map(static fn (mixed $count): int => (int) $count, $decoded)
+            ? Values::integers($decoded)
             : [];
     }
 }

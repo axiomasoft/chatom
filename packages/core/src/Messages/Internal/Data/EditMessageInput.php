@@ -8,6 +8,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
+use Chatom\Support\Internal\Values;
 
 /**
  * Command describing an edit to an existing message.
@@ -49,11 +50,11 @@ final readonly class EditMessageInput implements OperationCommand
 
     public function forOperation(Message $message, Actor $actor, string $space): self
     {
-        $stored = $message->getAttribute('content');
+        $stored = $message->content;
 
         return new self(
             body: $this->body, content: $this->content, extraData: $this->extraData, expectedRevision: $this->expectedRevision,
-            messageId: (string) $message->getKey(), channelId: (string) $message->getAttribute('channel_id'), space: $space, actor: $actor,
+            messageId: Values::string($message->getKey()), channelId: Values::string($message->channel_id), space: $space, actor: $actor,
             stored: is_array($stored) && ($stored['type'] ?? null) === 'doc' ? MessageDocument::fromArray($stored) : null,
         );
     }
@@ -81,12 +82,12 @@ final readonly class EditMessageInput implements OperationCommand
             body: $body,
             content: $content,
             extraData: $extraData,
-            expectedRevision: (int) $message->fresh()->revision,
+            expectedRevision: ($message->fresh() ?? $message)->revision,
         );
     }
 
     /**
-     * @param  array<string, mixed>  $attributes
+     * @param  array{body: string, extra_data?: array<string, mixed>|null, extraData?: array<string, mixed>|null, ...<string, mixed>}  $attributes
      */
     public static function from(array $attributes): self
     {

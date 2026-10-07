@@ -10,6 +10,7 @@ use Chatom\Configuration\Internal\Services\DefinitionsReset;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Schema\Exceptions\SchemaStateException;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
+use Chatom\Support\Internal\Values;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 
@@ -36,7 +37,7 @@ final class InstallCommand extends Command
     {
         $this->components->info('Installing chatom.');
 
-        $force = (bool) $this->option('force');
+        $force = $this->option('force');
 
         $this->publishTag(tag: 'chatom-config', force: $force);
 
@@ -88,8 +89,8 @@ final class InstallCommand extends Command
     {
         $this->callSilently('vendor:publish', array_filter([
             '--tag' => $tag,
-            '--force' => $force ?: null,
-        ]));
+            '--force' => $force ? true : null,
+        ], static fn (mixed $value): bool => (bool) $value));
 
         $this->components->task("Published [{$tag}]");
     }
@@ -118,7 +119,7 @@ final class InstallCommand extends Command
      */
     private function persistIdStrategy(string $strategy): void
     {
-        $path = $this->laravel->environmentFilePath();
+        $path = Values::string(call_user_func([$this->laravel, 'environmentFilePath']));
 
         if (! $this->files->exists($path)) {
             $this->line("Set <info>CHATOM_ID_STRATEGY={$strategy}</info> in your .env to lock the choice.");

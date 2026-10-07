@@ -13,6 +13,7 @@ use Chatom\Storage\Contracts\AddressableStorageDriver;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
+use LogicException;
 
 /** D-SWEEP: one run of `chatom:attachments:sweep` over the seeded staging uploads; the operation is the whole command. */
 final class Sweep extends Profile
@@ -23,12 +24,12 @@ final class Sweep extends Profile
 
     private int $pending = 0;
 
-    private string $exitPath;
+    private ?string $exitPath = null;
 
     /** @var list<string> */
     private array $keys = [];
 
-    /** @var array<string, mixed>|null */
+    /** @var array{command_exit: int|null, pending: int, cleanup_status: string, staging_keys?: list<string>, remaining_keys?: list<string>}|null */
     private ?array $cleanup = null;
 
     public function id(): string
@@ -57,13 +58,11 @@ final class Sweep extends Profile
         $this->keys = [];
         $this->cleanup = null;
         $this->db()->table($this->table('attachments'))->where('name', 'like', 'staging-%')->update(['state' => 'staging']);
-
         // Give every staging row a real blob, so the sweep deletes something through the storage driver.
         $driver = app(ChatManager::class)->storageDriver();
         $path = tempnam(sys_get_temp_dir(), 'bench-blob');
         file_put_contents($path, 'bench');
         $file = new UploadedFile($path, 'staging.bin', 'application/octet-stream', null, true);
-
         foreach ($this->db()->table($this->table('attachments'))->where('name', 'like', 'staging-%')->pluck('name', 'id') as $id => $_) {
             // Upload's identity: the disk-relative key chosen up front, written with storeAt().
             if ($driver instanceof AddressableStorageDriver) {
@@ -72,11 +71,9 @@ final class Sweep extends Profile
             } else {
                 $key = $driver->store($file, 'chatom/bench-staging');
             }
-
             $this->keys[] = $key;
             $this->db()->table($this->table('attachments'))->where('id', $id)->update(['storage_key' => $key]);
         }
-
         unlink($path);
     }
 
@@ -90,25 +87,22 @@ final class Sweep extends Profile
         if ($this->n++ > 0) {
             return null;
         }
-
         $exit = Artisan::call('chatom:attachments:sweep', ['--minutes' => 60]);
-        file_put_contents($this->exitPath, (string) $exit);
-        // Command latency remains an observation; the separately recorded outcome determines cleanup success.
+        file_put_contents($this->exitPath ?? throw new LogicException('Bench profile must be prepared and booted before use.'), (string) $exit);
 
+        // Command latency remains an observation; the separately recorded outcome determines cleanup success.
         return 'sweep';
     }
 
     public function finish(Stage $stage): void
     {
-        $saved = (string) file_get_contents($this->exitPath);
+        $saved = (string) file_get_contents($this->exitPath ?? throw new LogicException('Bench profile must be prepared and booted before use.'));
         $exit = $saved === '' ? null : (int) $saved;
-        unlink($this->exitPath);
+        unlink($this->exitPath ?? throw new LogicException('Bench profile must be prepared and booted before use.'));
         $disk = Storage::disk(app(AttachmentSettings::class)->disk);
         $remaining = array_values(array_filter($this->keys, $disk->exists(...)));
         $this->pending = $this->db()->table($this->table('attachments'))->where('name', 'like', 'staging-%')->where('state', 'staging')->count();
-        $this->cleanup = ['command_exit' => $exit, 'pending' => $this->pending,
-            'cleanup_status' => $exit === 0 && $this->pending === 0 && $remaining === [] ? 'healthy' : 'failed',
-            'staging_keys' => $this->keys, 'remaining_keys' => $remaining];
+        $this->cleanup = ['command_exit' => $exit, 'pending' => $this->pending, 'cleanup_status' => $exit === 0 && $this->pending === 0 && $remaining === [] ? 'healthy' : 'failed', 'staging_keys' => $this->keys, 'remaining_keys' => $remaining];
     }
 
     public function outcome(): ?array

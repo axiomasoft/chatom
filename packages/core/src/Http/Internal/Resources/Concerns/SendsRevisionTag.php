@@ -15,7 +15,7 @@ trait SendsRevisionTag
 {
     public function withResponse(Request $request, Response $response): void
     {
-        $revision = $this->resource->revision;
+        $revision = is_object($this->resource) && isset($this->resource->revision) ? $this->resource->revision : null;
 
         if (is_numeric($revision)) {
             $response->headers->set('ETag', EntityTag::format((int) $revision));

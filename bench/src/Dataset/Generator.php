@@ -6,6 +6,7 @@ namespace Chatom\Bench\Dataset;
 
 use Chatom\Bench\Dataset\Writers\BulkWriter;
 use Chatom\Bench\Guard\DisposableDatabase;
+use Chatom\Bench\Results\Values;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
@@ -102,7 +103,7 @@ final class Generator
         }
 
         $connection = $this->transactions->connection($space->spaceId());
-        DisposableDatabase::assertSafe($connection->getConfig() ?? []);
+        DisposableDatabase::assertSafe(Values::record($connection->getConfig() ?? []));
 
         return $connection;
     }

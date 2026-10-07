@@ -13,6 +13,7 @@ use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
@@ -47,10 +48,10 @@ final readonly class ActivityRebuilder implements ProjectionRebuilder
         foreach ($ids as $id) {
             $row = $connection->table($channels)->where('id', $id)->first();
             $latest = $this->latest($space, $id);
-            $expectedId = $latest?->id;
+            $expectedId = ($latest === null ? null : (get_object_vars($latest)['id'] ?? null));
             $stored = $row === null ? null : $row->last_message_id;
 
-            if ((string) $stored !== (string) $expectedId) {
+            if (Values::string($stored) !== Values::string($expectedId)) {
                 $drifted++;
             }
         }
@@ -79,8 +80,8 @@ final readonly class ActivityRebuilder implements ProjectionRebuilder
         $latest = $this->latest($space, $id);
 
         $connection->table($channels)->where('id', $id)->update([
-            'last_message_id' => $latest?->id,
-            'last_message_at' => $latest?->created_at,
+            'last_message_id' => ($latest === null ? null : (get_object_vars($latest)['id'] ?? null)),
+            'last_message_at' => ($latest === null ? null : (get_object_vars($latest)['created_at'] ?? null)),
         ]);
     }
 

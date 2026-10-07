@@ -19,6 +19,7 @@ use Chatom\Reactions\Exceptions\ReactionNotAllowedException;
 use Chatom\Reactions\Internal\Data\ReactionInput;
 use Chatom\Reactions\Internal\Data\ReactionTransitionResult;
 use Chatom\Reactions\Internal\Enums\ReactionTransitionCode;
+use Chatom\Support\Internal\Values;
 
 final readonly class AuthorizeReaction implements Stage
 {
@@ -34,9 +35,9 @@ final readonly class AuthorizeReaction implements Stage
         $message = $locked === null ? $this->messages->findWithTrashed(id: $input->messageId, space: $input->space) : $locked->message;
         $member = $locked === null ? $this->authorization->memberOf(channelId: $input->channelId, userId: app(ActorDirectory::class)->refOf($input->actor), space: $input->space) : $locked->member;
 
-        if ($message instanceof Message && (string) $message->getAttribute('channel_id') === (string) $channel->getKey()
+        if ($message instanceof Message && Values::string($message->getAttribute('channel_id')) === Values::string($channel->getKey())
             && $member instanceof ChannelMember && $member->left_at === null
-            && $this->authorization->canReact(member: $member, channelType: (string) $channel->getAttribute('type'))) {
+            && $this->authorization->canReact(member: $member, channelType: Values::string($channel->getAttribute('type')))) {
             return;
         }
 

@@ -12,13 +12,14 @@ use Chatom\Bench\Direct\Timing;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\SendMessage;
+use LogicException;
 
 /** D-HOT-SEND: every worker sends into the hot channel; stages of 8, 32 and 64 workers find the throughput ceiling (H1). */
 final class HotSend extends Profile
 {
     private const array LEVELS = [8, 32, 64];
 
-    private Messages $messages;
+    private ?Messages $messages = null;
 
     private string $nonce = '';
 
@@ -52,16 +53,13 @@ final class HotSend extends Profile
     {
         $this->messages = app(Messages::class);
         $this->channel = $this->layout->channelId(Names::HOT_CHANNEL);
-        $this->nonce = dechex(getmypid()).'-'.dechex(time()).'-'.$stage->suffix.'-'.$worker;
+        $this->nonce = dechex(getmypid() === false ? 0 : getmypid()).'-'.dechex(time()).'-'.$stage->suffix.'-'.$worker;
     }
 
     public function iteration(int $worker): string
     {
         $sender = $this->layout->userId(($worker * 7919 + $this->n) % $this->tier->hotMembers());
-        $this->messages->send(
-            SendMessage::text(ChannelId::from($this->channel), ActorRef::of('user', $sender), 'bench hot '.$this->n)
-                ->withClientMessageId($this->nonce.'-'.$this->n++),
-        );
+        ($this->messages ?? throw new LogicException('Bench profile must be prepared and booted before use.'))->send(SendMessage::text(ChannelId::from($this->channel), ActorRef::of('user', $sender), 'bench hot '.$this->n)->withClientMessageId($this->nonce.'-'.$this->n++));
 
         return 'send';
     }

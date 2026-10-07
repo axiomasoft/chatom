@@ -8,6 +8,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Reactions\Data\ReactionEntryView;
 use Chatom\Reactions\Models\Reaction;
+use Chatom\Support\Internal\Values;
 use DateTimeImmutable;
 use DateTimeInterface;
 
@@ -18,10 +19,10 @@ final readonly class ReactionEntryViewMapper
         $createdAt = $reaction->getAttribute('created_at');
 
         return new ReactionEntryView(
-            id: (string) $reaction->getKey(),
-            message: MessageId::from($reaction->getAttribute('message_id')),
-            actor: ActorRef::of($reaction->getAttribute('user_type'), $reaction->getAttribute('user_id')),
-            emoji: (string) $reaction->getAttribute('emoji'),
+            id: Values::string($reaction->getKey()),
+            message: MessageId::from($reaction->message_id),
+            actor: ActorRef::of($reaction->user_type, $reaction->user_id),
+            emoji: Values::string($reaction->emoji),
             createdAt: $createdAt instanceof DateTimeInterface ? DateTimeImmutable::createFromInterface($createdAt) : null,
         );
     }

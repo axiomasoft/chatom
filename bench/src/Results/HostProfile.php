@@ -7,12 +7,16 @@ namespace Chatom\Bench\Results;
 use JsonException;
 use RuntimeException;
 
-/** Machine-local identity and validation policy for baselines that must never be compared across hosts. */
+/**
+ * Machine-local identity and validation policy.
+ *
+ * @phpstan-type HostData array{schema: string, id: string, label: string, host: array{cpu_model: string, cpus: int, mem_gib: float|int, ...<string, mixed>}, profiles: array<string, array{mode: string, ...<string, mixed>}>, ...<string, mixed>}
+ */
 final class HostProfile
 {
     public const string SCHEMA = 'urn:chatom:bench:host-profile:1';
 
-    /** @param array<string, mixed> $data */
+    /** @param HostData $data */
     private function __construct(private array $data) {}
 
     public static function current(string $id, ?string $label = null): self
@@ -42,7 +46,7 @@ final class HostProfile
             throw new RuntimeException("Host profile [{$path}] must be a JSON object.");
         }
 
-        return self::fromArray($data);
+        return self::fromArray(Values::record($data));
     }
 
     /** @param array<string, mixed> $data */
@@ -54,7 +58,30 @@ final class HostProfile
             throw new RuntimeException("Invalid host profile:\n".implode("\n", $violations));
         }
 
-        return new self($data);
+        $host = Values::record($data['host']);
+        $memory = $host['mem_gib'];
+
+        if (! is_int($memory) && ! is_float($memory)) {
+            throw new RuntimeException('Invalid host memory.');
+        }
+        $profiles = [];
+        foreach (Values::record($data['profiles']) as $id => $policy) {
+            $policy = Values::record($policy);
+            $entry = ['mode' => Values::string($policy['mode'])];
+
+            if (is_string($policy['reason'] ?? null)) {
+                $entry['reason'] = $policy['reason'];
+            }
+            $profiles[$id] = array_replace($policy, $entry);
+        }
+
+        return new self(array_replace($data, [
+            'schema' => self::SCHEMA,
+            'id' => Values::string($data['id']),
+            'label' => Values::string($data['label']),
+            'host' => array_replace($host, ['cpu_model' => Values::string($host['cpu_model']), 'cpus' => Values::integer($host['cpus']), 'mem_gib' => $memory]),
+            'profiles' => $profiles,
+        ]));
     }
 
     public static function fromEnvironment(): ?self
@@ -70,15 +97,15 @@ final class HostProfile
 
     public function id(): string
     {
-        return (string) $this->data['id'];
+        return Values::string($this->data['id']);
     }
 
     public function label(): string
     {
-        return (string) $this->data['label'];
+        return Values::string($this->data['label']);
     }
 
-    /** @return array{cpu_model: string, cpus: int, mem_gib: float|int} */
+    /** @return array{cpu_model: string, cpus: int, mem_gib: float|int, ...<string, mixed>} */
     public function host(): array
     {
         return $this->data['host'];
@@ -86,7 +113,7 @@ final class HostProfile
 
     public function mode(string $profile): string
     {
-        return (string) ($this->data['profiles'][$profile]['mode'] ?? 'gate');
+        return Values::string($this->data['profiles'][$profile]['mode'] ?? 'gate');
     }
 
     public function reason(string $profile): ?string
@@ -110,7 +137,7 @@ final class HostProfile
      */
     public function resultViolations(array $result): array
     {
-        $actual = $result['environment']['host'] ?? null;
+        $actual = is_array($result['environment'] ?? null) ? ($result['environment']['host'] ?? null) : null;
 
         if ($actual === $this->host()) {
             return [];

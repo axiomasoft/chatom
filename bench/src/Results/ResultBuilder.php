@@ -4,9 +4,50 @@ declare(strict_types=1);
 
 namespace Chatom\Bench\Results;
 
-/** Turns per-repetition measurements into the fields of result format v1. */
+use UnexpectedValueException;
+
+/**
+ * Turns per-repetition measurements into the fields of result format v1.
+ *
+ * @phpstan-import-type Rep from ResultFile
+ * @phpstan-import-type Summary from ResultFile
+ */
 final class ResultBuilder
 {
+    /** @return Rep */
+    public static function readRep(mixed $value): array
+    {
+        $rep = Values::record($value);
+        $latency = [];
+        foreach (Values::record($rep['latency_ms']) as $op => $values) {
+            $values = Values::record($values);
+            $latency[$op] = ['p50' => self::number($values['p50']), 'p95' => self::number($values['p95']), 'p99' => self::number($values['p99']), 'max' => self::number($values['max'])];
+        }
+        $throughput = [];
+        foreach (Values::record($rep['op_throughput_per_s'] ?? []) as $op => $rate) {
+            $throughput[$op] = self::number($rate);
+        }
+
+        return [
+            'latency_ms' => $latency,
+            'throughput_per_s' => self::number($rep['throughput_per_s']),
+            'op_throughput_per_s' => $throughput,
+            'ops' => Values::integer($rep['ops']),
+            'errors' => Values::integer($rep['errors']),
+            'dropped' => Values::integer($rep['dropped']),
+            'retries' => Values::integer($rep['retries']),
+        ];
+    }
+
+    private static function number(mixed $value): int|float
+    {
+        if (! is_int($value) && ! is_float($value)) {
+            throw new UnexpectedValueException('Expected a captured numeric metric.');
+        }
+
+        return $value;
+    }
+
     /** A profile whose p95 varies more than this between repetitions is reported as unstable. */
     public const float STABLE_CV = 0.10;
 
@@ -16,7 +57,7 @@ final class ResultBuilder
      * @param  array<string, list<float>>  $latencies  qualified operation → latencies of the successful calls (ms)
      * @param  array<string, float>  $windows  qualified operation → seconds of the measured window it ran in
      * @param  float  $seconds  total measured seconds of the repetition (the sum of its stage windows)
-     * @return array<string, mixed>
+     * @return Rep
      */
     public static function rep(array $latencies, int $errors, array $windows, float $seconds, int $retries = 0): array
     {
@@ -54,8 +95,8 @@ final class ResultBuilder
     /**
      * Median of the repetitions per operation, with the coefficient of variation of the p95.
      *
-     * @param  list<array<string, mixed>>  $reps
-     * @return array<string, array<string, float|int>>
+     * @param  list<Rep>  $reps
+     * @return Summary
      */
     public static function summary(array $reps): array
     {
@@ -110,7 +151,7 @@ final class ResultBuilder
 
         $mean = array_sum($values) / $count;
 
-        if ($mean == 0.0) {
+        if ($mean === 0.0) {
             return 0.0;
         }
 
