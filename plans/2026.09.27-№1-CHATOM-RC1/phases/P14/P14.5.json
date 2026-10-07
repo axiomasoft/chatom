@@ -6,9 +6,14 @@
   "summary": "[OWNER-GATE] Публикация (manual, вне обычного исполнения). Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P14`; исход описан в `@plan/phases/P14/phase.json` §Planned Outcomes.",
   "why": "Pending phase design.",
   "scope": {
-    "include": [],
+    "include": [
+      "perf-smoke → required check (D30, D26 §6): только владельцем после пяти `workflow_dispatch aa=true` на GitHub-hosted runner класса `ubuntu-latest`, ни одного FAIL и не более одного INCONCLUSIVE; иначе порог max(20%, 3 × max A/A deviation) и повтор калибровки. До этого perf-smoke остаётся advisory."
+    ],
     "exclude": []
   },
+  "decisions": [
+    "D30"
+  ],
   "reads": [
     {
       "path": "@plan/phases/P14/phase.json",
@@ -52,7 +57,7 @@
     "need": "none",
     "status": "not_needed"
   },
-  "updated_at": "2026-10-05T14:29:45Z",
+  "updated_at": "2026-10-07T08:32:08Z",
   "sections": [
     {
       "id": "S1",

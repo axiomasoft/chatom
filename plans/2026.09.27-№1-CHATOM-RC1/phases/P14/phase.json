@@ -19,14 +19,15 @@
     "exclude": []
   },
   "depends_on": [
-    "P13"
+    "P15"
   ],
   "items": [
     "P14.1",
     "P14.2",
     "P14.3",
     "P14.4",
-    "P14.5"
+    "P14.5",
+    "P14.6"
   ],
   "batches": [
     {
@@ -35,6 +36,13 @@
         "P14.1",
         "P14.2",
         "P14.3"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B14-BENCH",
+      "items": [
+        "P14.6"
       ],
       "mode": "recommended"
     },

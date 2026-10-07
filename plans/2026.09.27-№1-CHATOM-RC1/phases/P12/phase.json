@@ -12,7 +12,8 @@
       "Infection по пакетам и зонам: security95/95, consistency90/90, general75/90; changed-file PR и full nightly.",
       "Гигиена комментариев, strict_types, обоснованные final/readonly и named args, доказанное удаление private dead code.",
       "Шесть JS packages: принятый строгий ESLint, public types без any, Knip и runtime coverage по owning package.",
-      "Изолированный Roave per-package preparation, CI negative controls и передача качества в P13."
+      "Изолированный Roave per-package preparation, CI negative controls и передача качества в P13.",
+      "D31: полный mutation (бывшие P12.10–P12.12), `--packages=all`, полный `composer test` и BC prepare всех пакетов выполняются в P15 на стабилизированном коде; здесь — инструменты, конфигурация и быстрые affected-проверки."
     ],
     "exclude": [
       "Новые product features, runtime changes ради метрик, слепые изменения Api/Spi и снижение порогов.",

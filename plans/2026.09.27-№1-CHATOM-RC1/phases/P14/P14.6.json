@@ -1,0 +1,176 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P14.6",
+  "title": "Bench-квалификация кандидата: S3 sweep, D26 §7 для H3/H4, регрессия против P11, локальный ref",
+  "status": "todo",
+  "summary": "Все замеры bench-стенда — один раз на замороженном кандидате: S3 sweep удаляет все staging blobs (аудит F1), D26 §7 для H3/H4 доказан парным прогоном фиксированных коммитов (F3), кандидат не регрессирует против конца P11 на smoke-профилях, Xeon ref приведён к локальному baseline D27 (F4).",
+  "why": "Владелец 2026-10-07: «bench стенд пока не трогаем … вынести в конец плана, потому что код меняется и потом снова приходится все дорабатывать». Решение D30 (аудит P11 F1/F3/F4). Код меняется в P11.6–P13; замер имеет смысл только на кандидате P14.1. Риски: длинные прогоны (~25–30 мин каждый парный), нестабильное железо (на i7 были Machine check), откат H3/H4 по D26 §7 после freeze инвалидирует кандидата (P14.1).",
+  "scope": {
+    "include": [
+      "- Предусловия: кандидат заморожен (P14.1, `HEAD` = SHA кандидата из его manifest), `journalctl -k --since -1d | grep -ci 'machine check'` = 0, рабочее дерево чистое кроме ignored.",
+      "- F4: `bench/host.local.json` (`make -C bench host-init`; `H-HOT-SEND`, `H-HISTORY` → `{\"mode\":\"ceiling\",\"reason\":\"D27: Xeon ceiling finding recorded in P11.2 (closed-model timeouts at ref)\"}`); перенос `bench/baselines/ref/*` в `$(php bench/bin/host-profile.php baseline-dir bench/host.local.json ref)`; `BENCH_HOST_CONFIG=bench/host.local.json php bench/bin/baseline-manifest.php <dir>`. Пробно проверено 2026-10-07 на копии: verify OK.",
+      "- F1 стенд: `make -C bench up` (пересборка приложения из кандидата), `seed TIER=ci`, `direct PROFILE=D-SWEEP` → `pending_after_last_rep = 0` (было 1000 в `bench/baselines/ci/D-SWEEP.json`); затем `make -C bench down`.",
+      "- F3: один парный прогон `perf-smoke.sh pr` base `be3ca2c3` → head `9278991e`, профили `D-UNREAD D-REACTION-STORM D-SEND-MANY D-HISTORY`, порог 0.05 (D26 §7). Фиксированные коммиты: результат не зависит от последующих изменений.",
+      "- Регрессия кандидата: один парный прогон base `2fe9b154` (конец P11) → head кандидат, те же профили, порог D26 §6 (0.20).",
+      "- Отчёт `@plan/artifacts/P14.6/bench-qualification.md`: хост, команды, длительности, вердикты; follow-up строки H3/H4 (append-only) в `@plan/artifacts/P11.4/verdicts.md`."
+    ],
+    "exclude": [
+      "новые baselines ci/ref в git (D27), A/A-калибровка и перевод perf-smoke в required (P14.5 owner-gate), HTTP/k6 каталог, оптимизации; исправления по FAIL выполняются отдельным item по решению владельца."
+    ]
+  },
+  "depends_on": [
+    "P14.1"
+  ],
+  "decisions": [
+    "D30",
+    "D26",
+    "D27"
+  ],
+  "reads": [
+    {
+      "path": "@plan/decisions/D30.json",
+      "why": "Критерии F1/F3/F4 и размещение в конце плана",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/audit-p11-2026-10-07.json",
+      "section": "findings",
+      "why": "F1, F3, F4",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/research-p11-audit-2026-10-07.json",
+      "section": "r2",
+      "why": "paired A/B, inconclusive ≠ pass, без rerun",
+      "required": true
+    },
+    {
+      "path": "@plan/decisions/D26.json",
+      "why": "§6 порог PR, §7 критерий исправлений",
+      "required": true
+    },
+    {
+      "path": "@plan/decisions/D27.json",
+      "why": "per-host baselines, ceiling",
+      "required": true
+    },
+    {
+      "path": "@plan/phases/P11/P11.4.json",
+      "why": "H3/H4 и их коммиты (681445b5, 8ce1953f)",
+      "required": true
+    },
+    {
+      "path": "@plan/phases/P11/P11.6.json",
+      "why": "исправление F1, ожидание стенда",
+      "required": true
+    },
+    {
+      "path": "bench/README.md",
+      "why": "подъём стенда, Docker-доступ",
+      "required": true
+    },
+    {
+      "path": "bench/Makefile",
+      "why": "up/seed/direct/down/host-init/verify-local",
+      "required": true
+    },
+    {
+      "path": "bench/ci/perf-smoke.sh",
+      "why": "режим pr, BENCH_SMOKE_PROFILES (P11.7)",
+      "required": true
+    },
+    {
+      "path": "bench/bin/compare.php",
+      "why": "формат comparison.json",
+      "required": true
+    },
+    {
+      "path": "bench/bin/host-profile.php",
+      "why": "init/baseline-dir",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P14.6/**",
+      "change": "create"
+    },
+    {
+      "path": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11.4/verdicts.md",
+      "change": "modify",
+      "note": "append-only D26 §7 follow-up"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "@plan/artifacts/P14.6/bench-qualification.md",
+      "role": "output"
+    },
+    {
+      "path": "@plan/artifacts/P14.6/d26-s7-comparison.json",
+      "role": "output"
+    },
+    {
+      "path": "@plan/artifacts/P14.6/candidate-comparison.json",
+      "role": "output"
+    }
+  ],
+  "rules": [
+    "- Порядок: F4 → стенд (F1) → `make -C bench down` → F3 → регрессия кандидата. Парные прогоны — только при остановленном стенде.",
+    "- Каждый прогон ровно один раз; INCONCLUSIVE не перезапускается; exit 1 = FAIL фиксируется, evidence копируется.",
+    "- F3 FAIL или INCONCLUSIVE с ratio ≥ 1.05 → вердикт `confirmed-not-fixed` по D26 §7, item `blocked`, решение владельца об откате (`681445b5` H3 / `8ce1953f` H4) и инвалидации кандидата P14.1.",
+    "- Регрессия кандидата FAIL → item `blocked` с профилем и отношением; порог не ослабляется.",
+    "- Ignored-файлы (`bench/host.local.json`, `bench/baselines/local/**`) не коммитятся.",
+    "- PHP 8.4 через shim `var/bin/php`; Docker при недоступном сокете — `sg docker -c '<cmd>'` с `DOCKER_CONFIG=$(mktemp -d)` и `DOCKER_CONTEXT=default`."
+  ],
+  "guidance": "Команда F3:\n```bash\nbash -c 'set -euo pipefail; mkdir -p var/bin; ln -sf \"$(command -v php8.4)\" var/bin/php; export PATH=\"$PWD/var/bin:$PATH\"; name=chatom-p146-pg-$$; docker run -d --rm --name \"$name\" -e POSTGRES_USER=bench -e POSTGRES_PASSWORD=bench -e POSTGRES_DB=postgres -p 127.0.0.1:55432:5432 postgres:17 >/dev/null; trap \"docker stop $name >/dev/null\" EXIT; for i in $(seq 1 90); do docker exec \"$name\" psql -U bench -d postgres -Atc \"select 1\" >/dev/null 2>&1 && break; sleep 2; done; mkdir -p plans/2026.09.27-№1-CHATOM-RC1/artifacts/P14.6; rc=0; DB_HOST=127.0.0.1 DB_PORT=55432 DB_USERNAME=bench DB_PASSWORD=bench BENCH_PR_THRESHOLD=0.05 BENCH_SMOKE_PROFILES=\"D-UNREAD D-REACTION-STORM D-SEND-MANY D-HISTORY\" BENCH_RECEIPT_PATH=plans/2026.09.27-№1-CHATOM-RC1/artifacts/P14.6/d26-s7.path bash bench/ci/perf-smoke.sh be3ca2c3 9278991e pr || rc=$?; cp \"$(cat plans/2026.09.27-№1-CHATOM-RC1/artifacts/P14.6/d26-s7.path)/comparison.json\" plans/2026.09.27-№1-CHATOM-RC1/artifacts/P14.6/d26-s7-comparison.json; exit $rc'\n```\nКоманда регрессии кандидата:\n```bash\nbash -c 'set -euo pipefail; mkdir -p var/bin; ln -sf \"$(command -v php8.4)\" var/bin/php; export PATH=\"$PWD/var/bin:$PATH\"; name=chatom-p146-pg-$$; docker run -d --rm --name \"$name\" -e POSTGRES_USER=bench -e POSTGRES_PASSWORD=bench -e POSTGRES_DB=postgres -p 127.0.0.1:55432:5432 postgres:17 >/dev/null; trap \"docker stop $name >/dev/null\" EXIT; for i in $(seq 1 90); do docker exec \"$name\" psql -U bench -d postgres -Atc \"select 1\" >/dev/null 2>&1 && break; sleep 2; done; mkdir -p plans/2026.09.27-№1-CHATOM-RC1/artifacts/P14.6; rc=0; DB_HOST=127.0.0.1 DB_PORT=55432 DB_USERNAME=bench DB_PASSWORD=bench BENCH_PR_THRESHOLD=0.20 BENCH_SMOKE_PROFILES=\"D-UNREAD D-REACTION-STORM D-SEND-MANY D-HISTORY\" BENCH_RECEIPT_PATH=plans/2026.09.27-№1-CHATOM-RC1/artifacts/P14.6/candidate.path bash bench/ci/perf-smoke.sh 2fe9b154 HEAD pr || rc=$?; cp \"$(cat plans/2026.09.27-№1-CHATOM-RC1/artifacts/P14.6/candidate.path)/comparison.json\" plans/2026.09.27-№1-CHATOM-RC1/artifacts/P14.6/candidate-comparison.json; exit $rc'\n```\nВыбор профилей: H3 → `totalUnreadForUser` (D-UNREAD), H4 → `projectReactionSummary` (D-REACTION-STORM), DropReplyCount → строка `messages` (D-SEND-MANY, D-HISTORY); подтвердить `git diff --stat be3ca2c3 9278991e -- packages` в отчёте. Если base-дерево несовместимо с текущим bench-кодом — стоп, difficulty, base не подменять.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "bash -c 'set -e; mkdir -p var/bin; ln -sf \"$(command -v php8.4)\" var/bin/php; export PATH=\"$PWD/var/bin:$PATH\"; test ! -e bench/baselines/ref; make -C bench host-check; make -C bench verify-local TIER=ref; test -z \"$(git status --porcelain -- bench/baselines)\"'",
+      "expect": "exit 0: Xeon ref в ignored local, verify с профилем хоста OK, bench/baselines чистое",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "bash -c 'set -e; make -C bench up; make -C bench seed TIER=ci; make -C bench direct PROFILE=D-SWEEP TIER=ci REPS=1 OUT=p14-6-sweep; php8.4 -r \"\\$r=json_decode(file_get_contents(\\\"bench/results/p14-6-sweep/D-SWEEP.json\\\"),true); echo \\$r[\\\"profile\\\"][\\\"params\\\"][\\\"pending_after_last_rep\\\"],PHP_EOL; exit(\\$r[\\\"profile\\\"][\\\"params\\\"][\\\"pending_after_last_rep\\\"]===0?0:1);\"; make -C bench down'",
+      "expect": "exit 0: sweep на SeaweedFS-стенде удаляет все 1000 staging blobs кандидата; стенд остановлен",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); need={\"D-HISTORY\", \"D-REACTION-STORM\", \"D-SEND-MANY\", \"D-UNREAD\"}; p=d[\"profiles\"]; bad=[k for k,r in p.items() if r[\"status\"]==\"FAIL\" or (r[\"status\"]==\"INCONCLUSIVE\" and r[\"ratio\"]>=1.05)]; miss=sorted(need-set(p)); print(\"bad\",bad,\"missing\",miss,\"threshold\",d[\"threshold\"]); sys.exit(1 if bad or miss or d[\"threshold\"]!=0.05 else 0)' plans/2026.09.27-№1-CHATOM-RC1/artifacts/P14.6/d26-s7-comparison.json",
+      "expect": "exit 0: D26 §7 — ни один затронутый профиль не хуже > 5% (INCONCLUSIVE только с ratio < 1.05)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); need={\"D-HISTORY\", \"D-REACTION-STORM\", \"D-SEND-MANY\", \"D-UNREAD\"}; p=d[\"profiles\"]; bad=[k for k,r in p.items() if r[\"status\"]==\"FAIL\" or False]; miss=sorted(need-set(p)); print(\"bad\",bad,\"missing\",miss,\"threshold\",d[\"threshold\"]); sys.exit(1 if bad or miss or d[\"threshold\"]!=0.2 else 0)' plans/2026.09.27-№1-CHATOM-RC1/artifacts/P14.6/candidate-comparison.json",
+      "expect": "exit 0: кандидат без FAIL против конца P11 по порогу D26 §6; INCONCLUSIVE записан как warning",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "`@plan/artifacts/P14.6/bench-qualification.md`, два `*-comparison.json`, follow-up H3/H4 в verdicts.md, ignored local Xeon ref; вход вердикта готовности P14.4."
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "required",
+    "status": "complete",
+    "notes": "Perplexity capture 2026-10-07 (R2); re-check actions/runner facts only if bench.yml changes.",
+    "captures": [
+      "@plan/artifacts/P11-audit-rag/README.md"
+    ]
+  },
+  "result": null,
+  "updated_at": "2026-10-07T08:43:43Z"
+}

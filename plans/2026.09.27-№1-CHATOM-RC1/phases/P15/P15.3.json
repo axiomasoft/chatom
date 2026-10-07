@@ -1,0 +1,149 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P15.3",
+  "title": "Mutation: security и consistency зоны feature-пакетов и testkit (из P12.11)",
+  "status": "todo",
+  "summary": "Feature/testkit security и consistency зоны достигают целевых MSI; egress/secret/probe/owned writes действительно защищены assertions.",
+  "why": "Перенесено из P12.11 решением D31 (тяжёлые прогоны — на стабилизированном коде). Signing/secret/egress failures и attachment/forum lifecycle mutations обходят высокое covered MSI при невалидном coverage scope.",
+  "scope": {
+    "include": [
+      "Feature/testkit security и consistency зоны достигают целевых MSI; egress/secret/probe/owned writes действительно защищены assertions."
+    ],
+    "exclude": [
+      "Новые возможности продукта, release publishing, самостоятельное независимое ревью; scope другого пакета без доказанного affected dependency."
+    ]
+  },
+  "depends_on": [
+    "P15.2"
+  ],
+  "decisions": [
+    "D29",
+    "D31"
+  ],
+  "reads": [
+    {
+      "path": "@plan/knowledge/research-P12-design.json",
+      "section": "RUN-P12.11",
+      "why": "Точный runbook, входы, решения и failure playbook этого item.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/research-P12-design.json",
+      "section": "S7",
+      "why": "Реакции на несовпадение diagnostics и scoped validation.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/examples-P12-design.json",
+      "section": "EX-P12.11",
+      "why": "Скелеты новых файлов и negative/positive worked examples.",
+      "required": true
+    },
+    {
+      "path": "@plan/decisions/D29.json",
+      "section": "decision",
+      "why": "Зафиксированные инструменты, пороги, ограничения public types и review policy.",
+      "required": true
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/Security/SecretStoreTest.php",
+      "section": "tests",
+      "why": "Secret no-leak/rotation behavior",
+      "required": true
+    },
+    {
+      "path": "packages/webhooks/tests/Feature/StandardWebhooksConformanceTest.php",
+      "section": "tests",
+      "why": "Signing headers/bytes parity",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/research-P12-design.json",
+      "section": "S4",
+      "required": true,
+      "why": "Общий invariant/algorithm и выбранные параметры, необходимые для самостоятельного исполнения item."
+    }
+  ],
+  "task_files": [
+    {
+      "path": "packages/*/tests/**/*.php",
+      "change": "modify"
+    },
+    {
+      "path": "tests/Feature/Testkit/**/*.php",
+      "change": "modify"
+    },
+    {
+      "path": "packages/*/src/**/*.php",
+      "change": "modify"
+    },
+    {
+      "path": "tests/Arch/mutation-equivalents.json",
+      "change": "any",
+      "note": "Файл создаётся предыдущим item этой фазы; здесь последующая доработка после depends_on."
+    }
+  ],
+  "rules": [
+    "Изменять source только owning package; core не импортирует companions, чужие таблицы/manifest не становятся обходом typing. Public Api/Spi/wire/dependency surfaces сохраняются, явный найденный дефект отдельно с тестом и manifest evidence.",
+    "Не снижать пороги и не добавлять baseline/blanket ignores, unsafe casts или исключение runtime source ради зелёного гейта. Вырезанные public symbols не доказываются отсутствием внутренних вызовов.",
+    "Применять affected checks, фиксировать реальные failures; успешные неизменённые evidence не повторять для ceremony. Review mode none, публикация/remote/tags/push не входит в scope."
+  ],
+  "guidance": "1. Пакетный порядок attachments→voice-message→webhooks→forum→poll→broadcasting→presence→search→testkit, только zones security/consistency. Classifier yields explicit no-mutant declarations for actual pure contract zone, missing executable source fails.\n2. Запускать каждый owning original suite/coverage; inspect uncovered/escaped. Дополнить assertions авторизации upload/action, Egress blocked/pinned targets and secret rotation/no-leak, signature bytes, idempotent fanout/forum writes, Testkit unsafe DB refusal. Не использовать networklive provider и не отправлять webhook outside fixtures.\n3. Source defects corrected only owningpackage; crossdependency tests for forum/voice→attachments. Source hash changes invalidate matching coverage. Ledger эквивалентности exact/justified remains minimal, no broad ignore-all.\n4. Сохранить all package-zone counts + scores и skipped декларативные N/A scopes с доказательством. Once passed reuse reports unless owning source/test/config changed.",
+  "examples": [
+    {
+      "path": "@plan/knowledge/examples-P12-design.json",
+      "section": "EX-P12.11"
+    }
+  ],
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "php8.4 scripts/mutation.php --package=features --zone=security --mode=full",
+      "expect": "exit0; every nonempty feature/testkit security zone>=95/95",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "php8.4 scripts/mutation.php --package=features --zone=consistency --mode=full",
+      "expect": "exit0; every nonempty feature/testkit consistency zone>=90/90",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "composer analyse && composer refactor:check && php8.4 vendor/bin/pint --test packages",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "composer test:api-manifest && composer test:ownership",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Feature/testkit security и consistency зоны достигают целевых MSI; egress/secret/probe/owned writes действительно защищены assertions.",
+    "@plan/artifacts/P12.11/validation.md: actual commands, exit codes, source revision and any defect/exception inventory."
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "required",
+    "status": "complete",
+    "notes": "Primary design evidence in S2; check installed tool/API at execution, capture refresh if changed.",
+    "captures": [
+      "@plan/artifacts/P12-design-rag/README.md"
+    ]
+  },
+  "result": null,
+  "updated_at": "2026-10-07T08:56:00Z",
+  "sections": []
+}

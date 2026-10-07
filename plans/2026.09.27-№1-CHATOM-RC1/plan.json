@@ -5,7 +5,7 @@
   "title": "Plan №1 — Chatom 1.0.0-rc.1",
   "status": "active",
   "created": "2026-09-27",
-  "updated_at": "2026-10-05T14:29:45Z",
+  "updated_at": "2026-10-07T08:55:17Z",
   "repository": "chatom",
   "owner": "repository owner",
   "authoring": {
@@ -40,6 +40,7 @@
     "P11",
     "P12",
     "P13",
+    "P15",
     "P14"
   ],
   "links": {

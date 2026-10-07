@@ -140,10 +140,11 @@ RC1 successor to PLAN2. P08–P10 completed; P11–P14 await phase design. Migra
 | P08 | Плагинная модель, lifecycle расширений, testkit | detailed | 9/9 | 🟢 Done |
 | P09 | Security hardening | detailed | 6/6 | 🟢 Done |
 | P10 | Wire-контракты и TS-клиенты | detailed | 7/7 | 🟢 Done |
-| P11 | Performance envelope | detailed | 5/5 | 🟠 Done with deviations |
-| P12 | Quality convergence: строгие анализаторы, типы, mutation и CI | detailed | 0/14 | ⬜ Not started |
+| P11 | Performance envelope | detailed | 5/7 | 🟡 In progress |
+| P12 | Quality convergence: строгие анализаторы, типы, mutation и CI | detailed | 3/14 | 🟡 In progress |
 | P13 | Документация и DX | skeleton | 0/5 | ⬜ Skeleton |
-| P14 | Релизная квалификация 1.0.0-rc.1 | skeleton | 0/5 | ⬜ Skeleton |
+| P15 | Тяжёлая верификация стабильной кодовой базы | detailed | 0/5 | ⬜ Not started |
+| P14 | Релизная квалификация 1.0.0-rc.1 | skeleton | 0/6 | ⬜ Skeleton |
 
 ## Decisions
 
@@ -178,3 +179,5 @@ RC1 successor to PLAN2. P08–P10 completed; P11–P14 await phase design. Migra
 | D27 | Per-host benchmark baselines replace the universal reference host | accepted | 2026-10-06 |
 | D28 | P11.4: remove stale member/message wire counters before RC | accepted | 2026-10-07 |
 | D29 | P12 design: strict typing, risk-zoned mutation, client coverage и isolated package BC | accepted | 2026-10-07 |
+| D30 | Решения по аудиту P11: ключ хранения вложений, доказательство D26 §7, advisory perf-smoke, локальные ref-baselines | accepted | 2026-10-07 |
+| D31 | Тяжёлые прогоны — в конец плана: P15 heavy verification, быстрые affected-проверки на каждом item | accepted | 2026-10-07 |

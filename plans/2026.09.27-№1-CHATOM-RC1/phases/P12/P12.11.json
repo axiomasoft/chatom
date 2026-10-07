@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P12.11",
   "title": "Mutation: security и consistency зоны feature-пакетов и testkit",
-  "status": "todo",
+  "status": "skipped",
   "summary": "Feature/testkit security и consistency зоны достигают целевых MSI; egress/secret/probe/owned writes действительно защищены assertions.",
   "why": "Signing/secret/egress failures и attachment/forum lifecycle mutations обходят высокое covered MSI при невалидном coverage scope.",
   "scope": {
@@ -149,7 +149,11 @@
       "@plan/artifacts/P12-design-rag/README.md"
     ]
   },
-  "result": null,
-  "updated_at": "2026-10-07T08:57:41Z",
+  "result": {
+    "finished_at": "2026-10-07T08:56:37Z",
+    "notes": "D31: перенесено в P15 (P15.2–P15.4) — тяжёлый полный mutation на стабилизированном коде",
+    "decision": "D31"
+  },
+  "updated_at": "2026-10-07T08:56:37Z",
   "sections": []
 }

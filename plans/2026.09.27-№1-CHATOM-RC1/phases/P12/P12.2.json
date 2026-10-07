@@ -24,7 +24,8 @@
     }
   ],
   "decisions": [
-    "D29"
+    "D29",
+    "D31"
   ],
   "reads": [
     {
@@ -123,7 +124,8 @@
   "rules": [
     "Изменять source только owning package; core не импортирует companions, чужие таблицы/manifest не становятся обходом typing. Public Api/Spi/wire/dependency surfaces сохраняются, явный найденный дефект отдельно с тестом и manifest evidence.",
     "Не снижать пороги и не добавлять baseline/blanket ignores, unsafe casts или исключение runtime source ради зелёного гейта. Вырезанные public symbols не доказываются отсутствием внутренних вызовов.",
-    "Применять affected checks, фиксировать реальные failures; успешные неизменённые evidence не повторять для ceremony. Review mode none, публикация/remote/tags/push не входит в scope."
+    "Применять affected checks, фиксировать реальные failures; успешные неизменённые evidence не повторять для ceremony. Review mode none, публикация/remote/tags/push не входит в scope.",
+    "- D31: полный прогон всех пакетов не выполняется здесь (P15.1); если изменение меняет поведение (не только типы/форматирование), дополнительно `bash scripts/test-quality-packages.sh --packages=<пакеты с изменённым поведением>`."
   ],
   "guidance": "1. Добавить direct dev tomasvotruba/type-coverage ^2.3 и driftingly/rector-laravel ^2.6.2. phpstan.public.neon.php берёт ApiSurface/manifest owning file list (traits включены) + testkit Contracts, extension-only strict profile, thresholds параметров/returns/properties100; paths не merge со всеми dirs.\n2. AST completeness/public-types mode проверяет все required public file members и typed shapes/templates; deny unbounded native/PHPDoc mixed. Семь native methods из exact inventory классифицируются по D29; document interop keys в tests/Arch/quality-policy.json с reason/test, reject unknown/stale/broad entries.\n3. phpunit.xml source расширить на десять src trees для runtime/type aggregate. composer test:types wrapper последовательно direct public PHPStan check, public AST scan и Pest --type-coverage --min=99.5; никакой округлённый aggregate не заменяет100public.\n4. Rector config withPhpSets(php84:true), public-safe prepared sets для всех src + bench; Laravel UP_TO_LARAVEL_120/codeQuality/collection. privatization/naming ограничены отдельным Internal path profile, любые public rewrite flags forbidden. Apply Rector как инструмент только после preview; automatic generated changes >=20files → scratch copy smoke и diff карта, прежде чем переносить результат.\n5. Расширить PhpDoc shapes/generics/nullable types, сохранить typed public signatures and readonly extension constraints. Для source преобразований запустить style/analysis/affected tests, проверить manifest. Config/public completeness negative fixtures required.",
   "examples": [
@@ -153,8 +155,8 @@
     },
     {
       "id": "V4",
-      "cmd": "bash scripts/test-quality-packages.sh --packages=all",
-      "expect": "exit0; existing owning suites/deps; full metapackage explicitly no source",
+      "cmd": "php8.4 vendor/bin/pest tests/Unit tests/Arch",
+      "expect": "exit 0 (быстрая проверка D31; полный `--packages=all` — P15.1)",
       "kind": "acceptance"
     }
   ],
@@ -180,6 +182,6 @@
       "@plan/artifacts/P12-design-rag/README.md"
     ]
   },
-  "updated_at": "2026-10-07T08:57:41Z",
+  "updated_at": "2026-10-07T08:56:28Z",
   "sections": []
 }

@@ -24,7 +24,8 @@
     }
   ],
   "decisions": [
-    "D29"
+    "D29",
+    "D31"
   ],
   "reads": [
     {
@@ -122,7 +123,8 @@
   "rules": [
     "Изменять source только owning package; core не импортирует companions, чужие таблицы/manifest не становятся обходом typing. Public Api/Spi/wire/dependency surfaces сохраняются, явный найденный дефект отдельно с тестом и manifest evidence.",
     "Не снижать пороги и не добавлять baseline/blanket ignores, unsafe casts или исключение runtime source ради зелёного гейта. Вырезанные public symbols не доказываются отсутствием внутренних вызовов.",
-    "Применять affected checks, фиксировать реальные failures; успешные неизменённые evidence не повторять для ceremony. Review mode none, публикация/remote/tags/push не входит в scope."
+    "Применять affected checks, фиксировать реальные failures; успешные неизменённые evidence не повторять для ceremony. Review mode none, публикация/remote/tags/push не входит в scope.",
+    "- D31: mutation-отчёты, полный `composer test`, все пакеты и quality-sensitivity проверяются в P15; здесь — конфигурация CI и лёгкие гейты."
   ],
   "guidance": "1. Подключить strict/public typing/hygiene, JS public types/Knip/coverage и mutation к fail-on-error CI. Source PR мутирует изменённые AM-файлы; test/harness changes — полный affected package; nightly — полный scope. BC enforcement активируется только с явным release baseline в P14.\n2. Обновить affected planner и sensitivity controls. Текущий isolated-package CI matrix содержит удалённый delivery: заменить его на актуальную owning source matrix, добавить broadcasting/webhooks/testkit; testkit проверяется root harness через общий wrapper, а не отсутствующий composer test. Не менять поддерживаемую PHP/Laravel/DB матрицу.\n3. Документировать команды, scope, пороги и public mixed/template semantics в docs/development/quality.md. Negative controls выполняются в disposable copies и сохраняют существующие worktree changes.\n4. Выполнить aggregate PHP/JS quality и full owning/product tests один раз после финальных source/config изменений. Использовать verified isolated DB profile; не повторять timed P11 experiments. Matching full mutation reports переиспользовать, заново запускать только устаревшие зоны.\n5. Сохранить quality-reconciliation.md: outcome→item→check/evidence/source fingerprint, defect/exception ledger, реальные incomplete/skip outcomes. Передать P13 команды и evidence вместе с неизменёнными P11 deviations. Lifecycle закрытие производится только при исполнении, не в этой design-сессии.",
   "examples": [
@@ -140,8 +142,8 @@
     },
     {
       "id": "V2",
-      "cmd": "composer test && bash scripts/test-quality-packages.sh --packages=all && composer test:api-manifest && composer test:api-classification && composer test:contracts && composer test:ownership",
-      "expect": "exit0; full affected-package/product correctness, explicit database skips recorded",
+      "cmd": "composer test:api-manifest && composer test:api-classification && composer test:contracts && composer test:ownership",
+      "expect": "exit 0 (D31: полный `composer test` и все пакеты — P15.1/P15.5)",
       "kind": "acceptance"
     },
     {
@@ -152,14 +154,14 @@
     },
     {
       "id": "V4",
-      "cmd": "php8.4 scripts/mutation.php --package=all --config-check && php8.4 scripts/mutation.php --package=all --check-reports",
-      "expect": "exit0; currentfullzonefingerprints andallthresholds; rerunonlyinvalidatedzone",
+      "cmd": "php8.4 scripts/mutation.php --package=all --config-check",
+      "expect": "exit 0 (D31: `--check-reports` — P15.5)",
       "kind": "acceptance"
     },
     {
       "id": "V5",
-      "cmd": "bash scripts/test-quality-sensitivity.sh && actionlint .github/workflows/quality.yml .github/workflows/ci.yml",
-      "expect": "exit0; everynewgate fails intendednegativecontrol, no advisoryjobs",
+      "cmd": "actionlint .github/workflows/quality.yml .github/workflows/ci.yml",
+      "expect": "exit 0 (D31: `test-quality-sensitivity.sh` — P15.5)",
       "kind": "acceptance"
     },
     {
@@ -192,6 +194,6 @@
     ]
   },
   "result": null,
-  "updated_at": "2026-10-07T08:57:41Z",
+  "updated_at": "2026-10-07T08:56:35Z",
   "sections": []
 }

@@ -24,7 +24,8 @@
     }
   ],
   "decisions": [
-    "D29"
+    "D29",
+    "D31"
   ],
   "reads": [
     {
@@ -102,7 +103,8 @@
   "rules": [
     "Изменять source только owning package; core не импортирует companions, чужие таблицы/manifest не становятся обходом typing. Public Api/Spi/wire/dependency surfaces сохраняются, явный найденный дефект отдельно с тестом и manifest evidence.",
     "Не снижать пороги и не добавлять baseline/blanket ignores, unsafe casts или исключение runtime source ради зелёного гейта. Вырезанные public symbols не доказываются отсутствием внутренних вызовов.",
-    "Применять affected checks, фиксировать реальные failures; успешные неизменённые evidence не повторять для ceremony. Review mode none, публикация/remote/tags/push не входит в scope."
+    "Применять affected checks, фиксировать реальные failures; успешные неизменённые evidence не повторять для ceremony. Review mode none, публикация/remote/tags/push не входит в scope.",
+    "- D31: полный прогон всех пакетов не выполняется здесь (P15.1); если изменение меняет поведение (не только типы/форматирование), дополнительно `bash scripts/test-quality-packages.sh --packages=<пакеты с изменённым поведением>`."
   ],
   "guidance": "1. Построить token/AST comment scan по source (не строковым literals): Slice/Part/TODO(slice/Pxx.n/unqualifiedD history-only text удалять; rationale, generics, throws и qualified decision explanation сохранять. Story inventory160 — path/line seeds; восстановить anchors после Rector.\n2. Strict_types first declare для каждого PHPsrc. final правило — конкретные class без declared SPI implementation/subclass consumers и framework inheritance requirements; шесть текущих nonfinal public concrete classes из inventory: ChannelPolicy/ForumSpaceProvider/PollData/VoiceMessageData/FakeAttachmentProbe сохраняют SPI-implement extension, InvalidConfigurationException проверить declared subclasses и сохранить base behavior. Любые другие live descendants обозначаются exact base entries, не wildcard.\n3. DTO readonly только когда immutable constructor-initialized state и compatible parent; mutate builders/models/providers не readonly. Named args в затронутых non-obvious2+args вызовах, проверять declaration names across PHP/Laravel12/13, dynamic Eloquent passthrough не называть выдуманными names.\n4. Удалять private unreachable/dead methods/locals только после PHPStan/Rector + поиск name/FQCN/registration roots; public/API/SPi symbols являются roots даже без локальных references. Deletions ledger path/symbol/evidence/affected check; config/routes/stubs/translations проверять generated manifest/claim consumption. Отсутствие доказательства означает сохранить символ, не отключить detector.\n5. Quality-policy hygiene mode: exact exceptions with reason/consumer tests, no unexplained history comments/no missingstrict/no invalid readonly, reject injected literal false positive and actual comment/finality mutation. Проверить full analyzer/refactor style + selected affected suites, contracts/golden только при соответствующем output change.",
   "examples": [
@@ -132,8 +134,8 @@
     },
     {
       "id": "V4",
-      "cmd": "bash scripts/test-quality-packages.sh --packages=all",
-      "expect": "exit0; changed deletion/extension roots keep existing package checks green",
+      "cmd": "php8.4 vendor/bin/pest tests/Unit tests/Arch",
+      "expect": "exit 0 (быстрая проверка D31; полный `--packages=all` — P15.1)",
       "kind": "acceptance"
     }
   ],
@@ -159,6 +161,6 @@
       "@plan/artifacts/P12-design-rag/README.md"
     ]
   },
-  "updated_at": "2026-10-07T08:57:41Z",
+  "updated_at": "2026-10-07T08:56:30Z",
   "sections": []
 }

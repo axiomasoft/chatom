@@ -20,9 +20,10 @@ PLAN3 · layout v4 · 🟡 Active. JSON files are the source of truth; the Markd
 - [P08](phases/P08/phase.md) — Плагинная модель, lifecycle расширений, testkit · 🟢 Done
 - [P09](phases/P09/phase.md) — Security hardening · 🟢 Done
 - [P10](phases/P10/phase.md) — Wire-контракты и TS-клиенты · 🟢 Done
-- [P11](phases/P11/phase.md) — Performance envelope · 🟠 Done with deviations
-- [P12](phases/P12/phase.md) — Quality convergence: строгие анализаторы, типы, mutation и CI · ⬜ Not started
+- [P11](phases/P11/phase.md) — Performance envelope · 🟡 In progress
+- [P12](phases/P12/phase.md) — Quality convergence: строгие анализаторы, типы, mutation и CI · 🟡 In progress
 - [P13](phases/P13/phase.md) — Документация и DX · ⬜ Skeleton
+- [P15](phases/P15/phase.md) — Тяжёлая верификация стабильной кодовой базы · ⬜ Not started
 - [P14](phases/P14/phase.md) — Релизная квалификация 1.0.0-rc.1 · ⬜ Skeleton
 
 ## Change the plan

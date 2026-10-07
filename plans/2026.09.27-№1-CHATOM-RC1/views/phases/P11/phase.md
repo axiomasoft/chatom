@@ -48,7 +48,9 @@ detailed
     "2. **P11.2 Профили и baseline:** direct (PHP) и HTTP (k6) драйверы, каталог D26 §5, коллектор PG/lock/queue, baselines `ci`/`ref` с CV и воспроизводимостью.",
     "3. **P11.3 Plan-регресс:** usability-тесты PG, natural choice MySQL, parity docs↔каталог, drop-index негативный контроль; замена `PostgresPlanTest`.",
     "4. **P11.4 Hotspots:** вердикты H1–H7, F-P11-01…05 с данными и Excimer; исправления только по критериям D26 §7.",
-    "5. **P11.5 CI и публикация:** `bench.yml` (perf-smoke paired A/B, nightly), A/A-калибровка, негативные контроли, `performance.md` с генерируемым envelope, scale-contract/README."
+    "5. **P11.5 CI и публикация:** `bench.yml` (perf-smoke paired A/B, nightly), A/A-калибровка, негативные контроли, `performance.md` с генерируемым envelope, scale-contract/README.",
+    "6. **P11.6 Аудит F1:** вложения хранят disk-relative ключ, S3 sweep/purge удаляют blobs без `url('')` (D30).",
+    "7. **P11.7 Аудит F2–F6:** парное доказательство D26 §7 для H3/H4, бюджет и advisory-статус perf-smoke, локальный Xeon ref, docblocks и TS-пример (D30)."
   ],
   "exclude": [
     "Партиционирование, шардинг, замена БД, L3-стенд, нагрузка на Reverb/WebSocket-транспорт, публикация чисел как гарантий."
@@ -68,6 +70,8 @@ detailed
 - P11.3
 - P11.4
 - P11.5
+- P11.6
+- P11.7
 
 ## Batches
 
@@ -95,18 +99,22 @@ detailed
       "P11.5"
     ],
     "mode": "recommended"
+  },
+  {
+    "id": "B11-D",
+    "items": [
+      "P11.6"
+    ],
+    "mode": "recommended"
+  },
+  {
+    "id": "B11-E",
+    "items": [
+      "P11.7"
+    ],
+    "mode": "recommended"
   }
 ]
-```
-
-## Closed
-
-```json
-{
-  "at": "2026-10-07T08:14:58Z",
-  "result": "done_with_deviations",
-  "summary": "5 item(s): 5 done_with_deviations"
-}
 ```
 
 ## Phase Context

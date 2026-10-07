@@ -14,7 +14,7 @@
     ]
   },
   "depends_on": [
-    "P12.12"
+    "P12.4"
   ],
   "related": [
     {
@@ -24,7 +24,8 @@
     }
   ],
   "decisions": [
-    "D29"
+    "D29",
+    "D31"
   ],
   "reads": [
     {
@@ -180,6 +181,6 @@
       "@plan/artifacts/P12-design-rag/README.md"
     ]
   },
-  "updated_at": "2026-10-07T08:59:10Z",
+  "updated_at": "2026-10-07T08:56:32Z",
   "sections": []
 }

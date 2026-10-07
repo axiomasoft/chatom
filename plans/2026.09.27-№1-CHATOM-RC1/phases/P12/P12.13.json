@@ -14,7 +14,7 @@
     ]
   },
   "depends_on": [
-    "P12.12",
+    "P12.3",
     "P12.5"
   ],
   "related": [
@@ -25,7 +25,8 @@
     }
   ],
   "decisions": [
-    "D29"
+    "D29",
+    "D31"
   ],
   "reads": [
     {
@@ -128,14 +129,14 @@
     },
     {
       "id": "V3",
-      "cmd": "php8.4 scripts/bc-check.php --mode=prepare --package=all --from=HEAD --to=HEAD",
-      "expect": "exit0; real owningautoload allsourcepackages compared, same-revision0",
+      "cmd": "php8.4 scripts/bc-check.php --mode=prepare --package=core --from=HEAD --to=HEAD",
+      "expect": "exit0; real owningautoload allsourcepackages compared, same-revision0 (D31: на core; все пакеты — P15.5)",
       "kind": "acceptance"
     },
     {
       "id": "V4",
-      "cmd": "php8.4 scripts/bc-check.php --mode=prepare --package=all --from=HEAD^ --to=HEAD",
-      "expect": "exit0wrapper only when child0/3 captured+labelled preparation; any toolerror fails",
+      "cmd": "php8.4 scripts/bc-check.php --mode=prepare --package=core --from=HEAD^ --to=HEAD",
+      "expect": "exit0wrapper only when child0/3 captured+labelled preparation; any toolerror fails (D31: на core; все пакеты — P15.5)",
       "kind": "acceptance"
     },
     {
@@ -168,6 +169,6 @@
     ]
   },
   "result": null,
-  "updated_at": "2026-10-07T08:57:41Z",
+  "updated_at": "2026-10-07T08:56:33Z",
   "sections": []
 }

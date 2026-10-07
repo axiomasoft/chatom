@@ -72,7 +72,9 @@ skeleton
     "6. DX: сообщения об ошибках компиляции (config/pipeline/plugins/schema) — единый формат с\n   подсказкой исправления и ссылкой на docs-якорь (проверить все, тесты на тексты ключевых).\n   `php artisan chatom:about` (версии пакетов, плагины, spaces, capabilities, кэш-статус) —\n   интеграция с `php artisan about` (`AboutCommand::add` [VERIFY]).",
     "- **Аудит G-03** (`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md`): query contracts и owned indexes каждого пакета — в docs (из PLAN2.P07)."
   ],
-  "exclude": []
+  "exclude": [
+    "Тяжёлые прогоны (D31): полный mutation, `composer check`/`composer test` целиком, все пакеты, полные PG/MySQL, reference consumers, бенчмарки — P15/P14.6; items P13 проверяют только затронутое."
+  ]
 }
 ```
 
