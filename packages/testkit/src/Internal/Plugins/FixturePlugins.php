@@ -92,6 +92,7 @@ PLUGIN, ['{{namespace}}' => $namespace, '{{class}}' => $short, '{{id}}' => $id, 
      * Namespace of a fixture contribution; global fixtures get an alias in a test-only namespace.
      *
      * @template T of object
+     *
      * @param  class-string<T>  $class
      */
     public static function namespaceOf(string &$class): string

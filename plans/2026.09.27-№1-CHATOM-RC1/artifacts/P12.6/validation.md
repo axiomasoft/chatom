@@ -14,7 +14,7 @@ The strict profile analyzes all 37 attachments, 46 webhooks and 53 testkit sourc
 | V2 attachments | `bash scripts/test-quality-packages.sh --packages=attachments,webhooks`: attachments component passed (245 tests, 808 assertions; one PostgreSQL-only skip), including old, exact-cutoff, fresh and null timestamp cases; package dependency check passed. The subsequent webhook audit failure was repaired separately. | 0 for retained attachments component | `V2-packages-final.log` |
 | V2 webhooks | `bash scripts/test-quality-packages.sh --packages=webhooks`: 186 passed, 654 assertions; two PostgreSQL-only skips; package dependency check passed. | 0 | `V2-webhooks-final.log` |
 | V2 testkit | `php8.4 vendor/bin/pest tests/Feature/Testkit`: 21 passed, 82 assertions. | 0 | `V2-testkit.log` |
-| V3 | `php8.4 vendor/bin/pint --test packages/attachments/src packages/webhooks/src packages/testkit/src`; final subsequently changed files checked separately. | 0 | `V3-final.log`, `V3-last-files.log` |
+| V3 | `php8.4 vendor/bin/pint --test packages/attachments/src packages/webhooks/src packages/testkit/src`; a final PHPDoc formatting regression was detected by remote CI and corrected. | 0 | `V3-final.log`, `V3-corrected.log` |
 | V4 | `php8.4 scripts/with-clean-testbench.php vendor/bin/pest tests/Arch/ApiManifestTest.php tests/Arch/ApiClassificationTest.php`: 5 passed, 25 assertions. The launcher executes the prescribed Pest command with clean Testbench framework configuration. | 0 | `V4-final.log` |
 | Existing analysis | `composer analyse`: 1054 files, no errors. | 0 | `analyse-default.log` |
 | Existing refactor | `composer refactor:check` | 0 | `refactor.log` |
@@ -23,6 +23,8 @@ The strict profile analyzes all 37 attachments, 46 webhooks and 53 testkit sourc
 | Database guards | `php8.4 vendor/bin/pest packages/core/tests/Feature/Evidence/ConcurrencyHarnessTest.php`: 6 passed, 12 assertions; 5 PostgreSQL-only skips. | 0 | `guard.log` |
 | Affected integration | Clean-launcher run of agent, two viewer projection, route/event/actor schema, HTTP schema and contract fixture suites: 80 other tests passed; eight agent assertions exposed incorrect count forwarding and were repaired. | 1 initial | `affected-integration.log.gz` |
 | Repaired agent scenarios | `php8.4 scripts/with-clean-testbench.php vendor/bin/pest tests/Feature/Agents/EchoBotScenarioTest.php`: all 10 passed, 51 assertions. | 0 | `agents-final.log` |
+
+The post-edit `V3-last-files.log` reported a formatting failure; that initial report is retained and superseded by the explicitly inspected passing `V3-corrected.log`. Remote CI caught this after the earlier source scope was green. The correction only adds PHPDoc separation whitespace.
 
 Successful unchanged checks were retained; only checks affected by a correction were repeated. No independent review or broad mutation/benchmark runs were performed.
 

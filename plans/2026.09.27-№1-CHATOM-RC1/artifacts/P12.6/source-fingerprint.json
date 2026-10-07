@@ -86,7 +86,7 @@
     "packages/testkit/src/Internal/Contracts/DatabaseEffects.php": "a4fcc722ca0532146ac2034ed369b39983946d62de0f4d40db861e396788f11d",
     "packages/testkit/src/Internal/Plugins/BroadcastFixtureFactory.php": "c2bfb702df14e52b4ac1e55f32650b2568b52820ed93600cb93a7d95105574c1",
     "packages/testkit/src/Internal/Plugins/FixtureDriverFactory.php": "cb30ef771740296a4619ddbd5e1748beb80d2b0ee76439e9dcf3b111e69885b6",
-    "packages/testkit/src/Internal/Plugins/FixturePlugins.php": "5db0cbea0f790a4aae57d5e493e6a421d0309ae5b5aaba200c41e1ff35e71785",
+    "packages/testkit/src/Internal/Plugins/FixturePlugins.php": "a6959a8d9e0e432accf33adefb5b759360f7f432c2383ceca9ce49de8a97cece",
     "packages/testkit/src/Internal/Plugins/PresenceFixtureFactory.php": "d9bf45e5eef0db07a3bcae442b711ba9f7d2fade251036f4a8dcc1b5ad078e18",
     "packages/testkit/src/Internal/Plugins/PushFixtureFactory.php": "ffefbd2580a2484310537806d4e8947a834f2e087a00a27ce8f199a2f65f7cd7",
     "packages/testkit/src/Internal/Plugins/SearchFixtureFactory.php": "42d33505968bf2961926b30c5d331cbc465da398c8503448d6de62a960976819",
