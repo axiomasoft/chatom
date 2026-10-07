@@ -36,7 +36,7 @@ it('rechecks a locked staging row before deleting its blob', function (): void {
         'size_bytes' => 4,
         'state' => MediaState::Staging,
         'storage_driver' => 'flysystem',
-        'storage_key' => $disk->url($key),
+        'storage_key' => $key,
     ]);
 
     config()->set('database.connections.sweep_competitor', config('database.connections.testing'));

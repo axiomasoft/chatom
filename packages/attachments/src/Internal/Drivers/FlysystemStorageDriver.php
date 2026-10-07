@@ -13,13 +13,18 @@ use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use RuntimeException;
 
 /**
  * Filesystem-backed StorageDriver over Laravel's Storage (Flysystem). Writes the
- * uploaded binary to the configured attachments disk and returns its public url
- * as the persisted locator; {@see delete()}/{@see temporaryUrl()} reverse the
- * url back to a disk-relative path before operating on it.
+ * uploaded binary to the configured attachments disk. The persisted locator is
+ * the disk-relative key (`chatom/…`) passed to {@see storeAt()}, or the public
+ * url returned by {@see store()}; {@see delete()}/{@see temporaryUrl()} accept
+ * either. A key is used as is; a url is accepted only when it round-trips, i.e.
+ * the key taken from its `chatom/…` path suffix yields that same url on this
+ * disk. The disk's base url is never probed with an empty key, which S3 disks
+ * without a configured `url` reject.
  *
  * The disk is config-driven (chatom.attachments.disk), so the same code targets
  * local, S3, or any Flysystem adapter — the application decides where bytes live.
@@ -52,7 +57,7 @@ final class FlysystemStorageDriver implements AddressableStorageDriver
 
     public function delete(string $url): bool
     {
-        $path = $this->pathFromUrl($url);
+        $path = $this->pathFromLocator($url);
 
         return $path !== null && $this->disk()->delete($path);
     }
@@ -60,14 +65,14 @@ final class FlysystemStorageDriver implements AddressableStorageDriver
     public function temporaryUrl(string $url, int $ttlSeconds = 3600): string
     {
         $disk = $this->disk();
-        $path = $this->pathFromUrl($url);
+        $path = $this->pathFromLocator($url);
 
         if ($path === null) {
             throw new MessageRejectedException(reason: 'attachment_locator_invalid');
         }
 
         if (! $disk->providesTemporaryUrls()) {
-            return $url;
+            return $disk->url($path);
         }
 
         return $disk->temporaryUrl(
@@ -97,16 +102,39 @@ final class FlysystemStorageDriver implements AddressableStorageDriver
     }
 
     /**
-     * Reverse the public url back to a disk-relative path. Strips this disk's url
-     * base when the locator is one of its urls; otherwise treats the locator as a
-     * raw path (so an already-relative locator still resolves).
+     * Resolve a persisted locator to a disk-relative key. A `chatom/…` locator is
+     * the key itself; anything else must be a url this disk produces for a key.
      */
-    private function pathFromUrl(string $url): ?string
+    private function pathFromLocator(string $locator): ?string
     {
-        $base = rtrim($this->disk()->url(''), '/');
-        $path = $base !== '' && str_starts_with($url, $base.'/') ? substr($url, strlen($base) + 1) : $url;
-        $path = rawurldecode($path);
+        if (str_starts_with($locator, 'chatom/')) {
+            return $this->safeKey(rawurldecode($locator));
+        }
 
+        $path = parse_url($locator, PHP_URL_PATH);
+        $scheme = parse_url($locator, PHP_URL_SCHEME);
+
+        if (! is_string($path) || ($scheme !== null && ! in_array(strtolower((string) $scheme), ['http', 'https'], true))) {
+            return null;
+        }
+
+        $path = rawurldecode($path);
+        $offset = strpos($path, '/chatom/');
+        $key = $offset === false ? null : $this->safeKey(substr($path, $offset + 1));
+
+        if ($key === null) {
+            return null;
+        }
+
+        try {
+            return $this->disk()->url($key) === $locator ? $key : null;
+        } catch (RuntimeException|InvalidArgumentException) {
+            return null;
+        }
+    }
+
+    private function safeKey(string $path): ?string
+    {
         if (str_contains($path, '..') || str_contains($path, '\\') || preg_match('/[\x00-\x1f\x7f]/', $path) === 1
             || str_starts_with($path, '/') || ! str_starts_with($path, 'chatom/')) {
             return null;

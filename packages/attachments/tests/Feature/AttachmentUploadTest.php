@@ -5,8 +5,10 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Attachments\Contracts\AttachmentProbe;
+use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attachments\Enums\MediaState;
+use Chatom\Attachments\Internal\Persistence\EloquentAttachmentStoreRepository;
 use Chatom\Attachments\Internal\Services\AttachmentService;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
@@ -18,6 +20,8 @@ use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
@@ -32,7 +36,6 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 /**
  * Drives the chatom Attachments upload slice (Unit F3) end-to-end against the real
@@ -210,9 +213,9 @@ it('lets a member upload an image: 201 with the AttachmentResource shape', funct
         ->and($payload['size_bytes'])->toBeInt()->toBeGreaterThan(0);
 
     $stored = Attachment::query()->findOrFail($payload['id']);
-    $path = Str::after($stored->storage_key, rtrim($this->disk->url(''), '/').'/');
-    $this->disk->assertExists($path);
-    expect(Message::query()->count())->toBe(0);
+    $this->disk->assertExists($stored->storage_key);
+    expect($stored->storage_key)->toBe("chatom/default/{$stored->channel_id}/{$stored->getKey()}")
+        ->and(Message::query()->count())->toBe(0);
 });
 
 it('stores the binary under a space- and channel-namespaced prefix', function (): void {
@@ -225,7 +228,7 @@ it('stores the binary under a space- and channel-namespaced prefix', function ()
     )->json('data.id');
 
     $stored = Attachment::query()->findOrFail($id);
-    $path = Str::after((string) $stored->storage_key, rtrim($this->disk->url(''), '/').'/');
+    $path = (string) $stored->storage_key;
 
     // pathFor(): chatom/{space}/{channel}/{uuid.ext} — default space, this channel.
     expect($path)->toStartWith("chatom/default/{$channel->getKey()}/");
@@ -255,9 +258,8 @@ it('keeps hostile filenames out of storage paths and never overwrites another up
             actor: attachmentActor($actorId),
         );
 
-        $prefix = rtrim($this->disk->url(''), '/').'/';
-        $firstPath = Str::after((string) $first->storage_key, $prefix);
-        $secondPath = Str::after((string) $second->storage_key, $prefix);
+        $firstPath = (string) $first->storage_key;
+        $secondPath = (string) $second->storage_key;
 
         expect($first->name)->toBe('same.txt')
             ->and($second->name)->toBe('same.txt')
@@ -532,7 +534,7 @@ it('sweeps a blob left after a process stops between storage and validation', fu
         'storage_driver' => 'flysystem',
     ]);
     $key = "chatom/default/{$channel->getKey()}/{$row->getKey()}";
-    $row->fill(['url' => (string) $row->getKey(), 'storage_key' => $this->disk->url($key)]);
+    $row->fill(['url' => (string) $row->getKey(), 'storage_key' => $key]);
     $row->save();
     $this->disk->put($key, 'blob');
     $this->disk->assertExists($key);
@@ -553,7 +555,7 @@ it('reclaims unused validated uploads only when an expiry policy is supplied', f
         'url' => 'unused-token',
         'size_bytes' => 4,
         'state' => MediaState::Validated,
-        'storage_key' => $this->disk->url($key),
+        'storage_key' => $key,
         'storage_driver' => 'flysystem',
     ]);
 
@@ -689,8 +691,8 @@ it('never sweeps finalized rows and retains locators outside the attachment name
     $this->disk->put($finalKey, 'final');
     $this->disk->put('system/keep', 'private');
     $base = ['channel_id' => $channel->getKey(), 'type' => AttachmentType::Image, 'url' => 'token', 'size_bytes' => 5, 'storage_driver' => 'flysystem', 'created_at' => now()->subHours(2)];
-    $final = Attachment::query()->create([...$base, 'state' => MediaState::Finalized, 'storage_key' => $this->disk->url($finalKey)]);
-    $invalid = Attachment::query()->create([...$base, 'state' => MediaState::Staging, 'storage_key' => $this->disk->url('system/keep')]);
+    $final = Attachment::query()->create([...$base, 'state' => MediaState::Finalized, 'storage_key' => $finalKey]);
+    $invalid = Attachment::query()->create([...$base, 'state' => MediaState::Staging, 'storage_key' => 'system/keep']);
     $final->forceFill(['created_at' => now()->subHours(2)])->save();
     $invalid->forceFill(['created_at' => now()->subHours(2)])->save();
     expect(Artisan::call('chatom:attachments:sweep', ['--minutes' => 1, '--validated-minutes' => 1]))->toBe(1)
@@ -698,4 +700,76 @@ it('never sweeps finalized rows and retains locators outside the attachment name
         ->and($invalid->fresh()->state)->toBe(MediaState::Staging);
     $this->disk->assertExists($finalKey);
     $this->disk->assertExists('system/keep');
+});
+
+it('stores the disk-relative key and finalizes to the public url on an S3-like disk', function (): void {
+    $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = attachmentChannelWithMember($actorId);
+    ChatomConfig::set('chatom-attachments.disk', 's3-like-test');
+    $disk = S3LikeDisk::fake('s3-like-test');
+
+    $id = $this->postJson(
+        attachmentUrl('channels.attachments', ['channel' => $channel->getKey()]),
+        ['file' => UploadedFile::fake()->image('p.jpg')],
+        attachmentHeaders($actorId),
+    )->assertCreated()->json('data.id');
+
+    $key = "chatom/default/{$channel->getKey()}/{$id}";
+    $stored = Attachment::query()->findOrFail($id);
+    $disk->assertExists($key);
+    expect($stored->storage_key)->toBe($key);
+
+    $message = Message::query()->create([
+        'channel_id' => $channel->getKey(),
+        'position' => 1,
+        'position_source' => 'backfill',
+        'revision' => 1,
+        'sender_type' => 'user', 'sender_id' => $actorId,
+        'type' => MessageType::Regular,
+        'status' => MessageStatus::Sent,
+        'body' => 'with attachment',
+    ]);
+    app(EloquentAttachmentStoreRepository::class)->finalizeForMessage(
+        (string) $message->getKey(),
+        [new AttachmentData(type: AttachmentType::Image, url: $id, sizeBytes: (int) $stored->size_bytes, name: 'p.jpg')],
+        attachmentActor($actorId),
+        (string) $channel->getKey(),
+    );
+
+    $final = $stored->fresh();
+    expect($final->state)->toBe(MediaState::Finalized)
+        ->and($final->url)->toBe($disk->url($key))
+        ->and($final->storage_key)->toBe($key);
+});
+
+it('sweeps abandoned staging blobs on an S3-like disk', function (): void {
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    ChatomConfig::set('chatom-attachments.disk', 's3-like-test');
+    $disk = S3LikeDisk::fake('s3-like-test');
+    $keys = [];
+
+    foreach (range(1, 3) as $n) {
+        $row = Attachment::query()->create([
+            'message_id' => null,
+            'channel_id' => (string) $channel->getKey(),
+            'type' => AttachmentType::Image,
+            'url' => 'staging',
+            'size_bytes' => 4,
+            'state' => MediaState::Staging,
+            'storage_driver' => 'flysystem',
+        ]);
+        $keys[] = $key = "chatom/default/{$channel->getKey()}/{$row->getKey()}";
+        $row->fill(['url' => (string) $row->getKey(), 'storage_key' => $key]);
+        $row->save();
+        $disk->put($key, 'blob');
+    }
+
+    expect(Artisan::call('chatom:attachments:sweep', ['--minutes' => 0]))->toBe(0)
+        ->and(Attachment::query()->where('state', MediaState::Staging)->count())->toBe(0)
+        ->and(Attachment::query()->where('state', MediaState::Deleted)->count())->toBe(3);
+
+    foreach ($keys as $key) {
+        $disk->assertMissing($key);
+    }
+    expect($disk->allFiles())->toBe([]);
 });

@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Correct the unread scale contract: exact counts scan the eligible unread range.
 - Make forum substring search escaping portable across SQLite and MySQL SQL modes.
 
+### Fixed
+
+- Attachments: delete and signing no longer fail on S3 disks without a configured `url`; the sweeper and message purge now remove the blobs they previously left behind. `chatom_attachments.storage_key` stores the disk-relative key (`chatom/<space>/<channel>/<id>`) instead of the public url; the wire `url` of a finalized attachment is unchanged. The disk driver accepts a url locator only when it round-trips to a key on its own disk.
+
 ## [0.5.0] — 2026-09-25
 
 Pre-1.0 candidate qualified on git tag `v0.5.0`. Rebuild the local freeze with `scripts/freeze-p12-candidate.sh` into `dist/p12.1` (archives are gitignored). This tag is not a Packagist/npm publication and does not mark `1.0.0` or general availability (`plans/archive/2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION/findings/P12/release-readiness.md`).

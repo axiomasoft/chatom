@@ -113,3 +113,52 @@ it('reports unsigned attachment disks as a doctor warning', function (): void {
         ->slice(app(SpaceDefinitions::class)->get(SpaceId::from('default')));
     expect($facts)->toBe(['signed_urls' => true])->and($findings)->toBe([]);
 });
+
+describe('on an S3-like disk whose url("") fails', function (): void {
+    beforeEach(function (): void {
+        ChatomConfig::set('chatom-attachments.disk', 's3-like-test');
+
+        $this->s3 = S3LikeDisk::fake('s3-like-test');
+        $this->key = 'chatom/default/c1/a1';
+        $this->s3->put($this->key, 'blob');
+    });
+
+    it('deletes a blob by its disk-relative key', function (): void {
+        expect(app(FlysystemStorageDriver::class)->delete($this->key))->toBeTrue();
+
+        $this->s3->assertMissing($this->key);
+    });
+
+    it('deletes a blob by its own url locator after a round trip check', function (): void {
+        $driver = app(FlysystemStorageDriver::class);
+
+        expect($driver->delete($driver->locator($this->key)))->toBeTrue();
+
+        $this->s3->assertMissing($this->key);
+    });
+
+    it('signs a temporary url for a key without probing url("")', function (): void {
+        $url = app(FlysystemStorageDriver::class)->temporaryUrl($this->key, 120);
+
+        expect($url)->toBe(S3LikeDisk::BASE.'/'.$this->key.'?X-Amz-Signature=test');
+    });
+
+    it('refuses locators that do not round-trip to this disk', function (string $locator): void {
+        $this->s3->put('system/keep', 'private');
+        $driver = app(FlysystemStorageDriver::class);
+
+        expect($driver->delete($locator))->toBeFalse()
+            ->and(fn () => $driver->temporaryUrl($locator))->toThrow(MessageRejectedException::class, 'attachment_locator_invalid');
+
+        $this->s3->assertExists($this->key);
+        $this->s3->assertExists('system/keep');
+    })->with([
+        'foreign origin' => 'https://evil.test/chatom/default/c1/a1',
+        'other prefix' => S3LikeDisk::BASE.'/system/keep',
+        'dot segments' => S3LikeDisk::BASE.'/chatom/../system/keep',
+        'encoded dot segments' => S3LikeDisk::BASE.'/chatom/%2e%2e/system/keep',
+        'empty path' => S3LikeDisk::BASE,
+        'bare origin slash' => S3LikeDisk::BASE.'/',
+        'relative traversal' => 'chatom/../system/keep',
+    ]);
+});

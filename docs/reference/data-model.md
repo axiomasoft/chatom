@@ -18,6 +18,10 @@ A table is named `<table prefix>_<table>`. The default space uses `chatom`, the 
 
 The primary key of a space follows its id strategy: `uuid7` (a `uuid` column), `ulid` (`char(26)`) or `bigint` (an auto-increment `bigint`). Columns that point at a row of the same space use the same type.
 
+## Attachment storage identity
+
+An attachment's blob is identified by `(storage_driver, storage_key)`. `storage_key` is the disk-relative key `chatom/<space>/<channel>/<attachment id>`, not a url. The public `url` column of a finalized attachment is the storage driver's address of that key, derived when the attachment is finalized; the wire `url` does not change.
+
 ## JSON columns
 
 JSON columns hold opaque application data that is read as a whole. They are never an order, filter, unique, authorization or retention key. `tests/Arch/SchemaJsonColumnsTest.php` fails when a step adds a JSON column that is not in this list:

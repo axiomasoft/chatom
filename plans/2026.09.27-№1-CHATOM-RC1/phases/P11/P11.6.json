@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P11.6",
   "title": "Аудит P11 F1: ключ хранения вложений и удаление S3 blobs",
-  "status": "todo",
+  "status": "done_with_deviations",
   "summary": "Вложения хранят disk-relative ключ в `storage_key`; `FlysystemStorageDriver` удаляет и подписывает по ключу без `url('')`, URL-локаторы принимает только по round-trip проверке; доказано тестами на S3-подобном диске. Замер на bench-стенде (`pending_after_last_rep = 0`) — в P14.6.",
   "why": "Аудит P11 F1 (`@plan/knowledge/audit-p11-2026-10-07.json`), решение D30. Доказательство дефекта: committed `bench/baselines/ci/D-SWEEP.json` → `profile.params.pending_after_last_rep = 1000` из 1000; `pathFromUrl()` вызывает `$disk->url('')`, который на S3 без `url` в конфиге бросает `Key expected length >= 1` (P11.2 log note). На S3 sweep и purge вложений никогда не удаляют bytes — утечка хранилища и бесконечные retry. Риски: путь безопасности (`..`, control chars, префикс `chatom/`) не ослабляется; wire `url` финализированного вложения не меняется; SPI-сигнатуры не меняются.",
   "scope": {
@@ -202,6 +202,44 @@
       "@plan/artifacts/P11-audit-rag/README.md"
     ]
   },
-  "result": null,
-  "updated_at": "2026-10-07T08:42:42Z"
+  "result": {
+    "started_at": "2026-10-07T09:23:42Z",
+    "finished_at": "2026-10-07T10:37:26Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "session": "d1ccb4d6-89b1-4783-a430-c07d975baeb3"
+    },
+    "notes": "F1 fixed: storage_key holds disk-relative key; FlysystemStorageDriver round-trip, no url(''); S3-like disk tests red→green; Sweep profile on keys; UPGRADING/CHANGELOG/data-model.",
+    "deviations": [
+      "Finalization keeps a storage_key already containing :// as wire url (legacy/testkit rows). V2 run split and time-boxed: pgsql failure of AuthorizationMatrixSensitivityTest is a pre-existing MatrixFixture bug (orderBy id on chatom_receipts); full AuthorizationMatrixTest not completed."
+    ],
+    "pending": [
+      "Fix MatrixFixture snapshot ordering for pgsql and run the full AuthorizationMatrixTest once (slow); bench D-SWEEP 1000→0 in P14.6"
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-07T10:37:26Z"
+      },
+      {
+        "id": "V2",
+        "exit": 1,
+        "at": "2026-10-07T10:37:26Z"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-07T10:37:26Z"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-07T10:37:26Z"
+      }
+    ]
+  },
+  "updated_at": "2026-10-07T10:37:26Z"
 }

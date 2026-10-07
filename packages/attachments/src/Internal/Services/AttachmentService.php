@@ -120,7 +120,7 @@ final readonly class AttachmentService
 
         $token = (string) $row->getKey();
         $key = $prefix.'/'.$token;
-        $row->fill(['url' => $token, 'storage_key' => $driver->locator($key)]);
+        $row->fill(['url' => $token, 'storage_key' => $key]);
         $row->save();
 
         try {

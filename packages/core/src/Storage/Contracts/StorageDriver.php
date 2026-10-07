@@ -10,6 +10,10 @@ use Illuminate\Http\UploadedFile;
 /**
  * Stores stored binaries behind an abstraction (Flysystem, S3, Null). Only
  * the returned url/locator is persisted by the domain; the bytes stay here.
+ *
+ * {@see delete()} and {@see temporaryUrl()} receive the persisted locator: the
+ * key given to {@see AddressableStorageDriver::storeAt()}, or the value returned
+ * by {@see store()}. An implementation must accept the locator it persisted.
  */
 #[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 interface StorageDriver

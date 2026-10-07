@@ -9,10 +9,12 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Attachments\Contracts\Internal\FinalizesValidatedAttachments;
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
+use Chatom\ChatManager;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Storage\Contracts\AddressableStorageDriver;
 use Illuminate\Support\Str;
 
 /**
@@ -91,7 +93,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
                 $staged->fill([
                     'message_id' => $messageId,
                     'state' => MediaState::Finalized,
-                    'url' => $staged->storage_key,
+                    'url' => $this->publicLocator($staged, $space),
                 ]);
                 $staged->save();
             }
@@ -103,6 +105,25 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
             ->where('message_id', $messageId)
             ->whereNotIn($model->getKeyName(), $kept)
             ->delete();
+    }
+
+    /**
+     * The public wire url of a finalized attachment: the driver's address for the
+     * stored key, or the stored value itself when the driver cannot derive one or
+     * the row still holds a url locator (written before keys were stored).
+     */
+    private function publicLocator(Attachment $staged, ?string $space): string
+    {
+        $key = (string) $staged->storage_key;
+
+        if (str_contains($key, '://')) {
+            return $key;
+        }
+
+        $name = $staged->storage_driver ?: $this->spaces->get(SpaceId::from($space ?? 'default'))->driverOverride('storage');
+        $driver = app(ChatManager::class)->storageDriver($name);
+
+        return $driver instanceof AddressableStorageDriver ? $driver->locator($key) : $key;
     }
 
     private function validToken(string $token, string $strategy): bool

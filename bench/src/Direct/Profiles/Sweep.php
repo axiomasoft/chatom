@@ -8,6 +8,7 @@ use Chatom\Bench\Direct\Concerns\AccessesSpace;
 use Chatom\Bench\Direct\Profile;
 use Chatom\Bench\Direct\Stage;
 use Chatom\ChatManager;
+use Chatom\Storage\Contracts\AddressableStorageDriver;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 
@@ -51,7 +52,15 @@ final class Sweep extends Profile
         $file = new UploadedFile($path, 'staging.bin', 'application/octet-stream', null, true);
 
         foreach ($this->db()->table($this->table('attachments'))->where('name', 'like', 'staging-%')->pluck('name', 'id') as $id => $_) {
-            $this->db()->table($this->table('attachments'))->where('id', $id)->update(['storage_key' => $driver->store($file, 'chatom/bench-staging')]);
+            // Upload's identity: the disk-relative key chosen up front, written with storeAt().
+            if ($driver instanceof AddressableStorageDriver) {
+                $key = 'chatom/bench-staging/'.$id;
+                $driver->storeAt($file, $key);
+            } else {
+                $key = $driver->store($file, 'chatom/bench-staging');
+            }
+
+            $this->db()->table($this->table('attachments'))->where('id', $id)->update(['storage_key' => $key]);
         }
 
         unlink($path);
