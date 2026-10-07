@@ -1,0 +1,197 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P12.14",
+  "title": "Quality CI, проверка новых гейтов и передача в P13",
+  "status": "todo",
+  "summary": "CI блокирует нарушения целевой PHP/JS/mutation строгости; новые gates имеют негативные controls, evidence P12 полно и P13 получает конкретный quality handoff.",
+  "why": "Гейты могут оставаться локальными или advisory; отсутствие отрицательных controls/missing reports даёт ложную readiness. Повторение полной perf/review qualification здесь не оправдано.",
+  "scope": {
+    "include": [
+      "CI блокирует нарушения целевой PHP/JS/mutation строгости; новые gates имеют негативные controls, evidence P12 полно и P13 получает конкретный quality handoff."
+    ],
+    "exclude": [
+      "Новые возможности продукта, release publishing, самостоятельное независимое ревью; scope другого пакета без доказанного affected dependency."
+    ]
+  },
+  "depends_on": [
+    "P12.13"
+  ],
+  "related": [
+    {
+      "ref": "P11.5",
+      "relation": "consumes",
+      "note": "Фактическое дерево после P11; performance deviations не скрываются."
+    }
+  ],
+  "decisions": [
+    "D29"
+  ],
+  "reads": [
+    {
+      "path": "@plan/knowledge/research-P12-design.json",
+      "section": "RUN-P12.14",
+      "why": "Точный runbook, входы, решения и failure playbook этого item.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/research-P12-design.json",
+      "section": "S7",
+      "why": "Реакции на несовпадение diagnostics и scoped validation.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/examples-P12-design.json",
+      "section": "EX-P12.14",
+      "why": "Скелеты новых файлов и negative/positive worked examples.",
+      "required": true
+    },
+    {
+      "path": "@plan/decisions/D29.json",
+      "section": "decision",
+      "why": "Зафиксированные инструменты, пороги, ограничения public types и review policy.",
+      "required": true
+    },
+    {
+      "path": "scripts/check-affected-plan.php",
+      "section": "planned commands",
+      "why": "Existingowner-awareclosure",
+      "required": true
+    },
+    {
+      "path": "scripts/test-quality-sensitivity.sh",
+      "section": "GATE-PHPSTAN-BASELINE",
+      "why": "Existingcontrolsneedindependentsyntheticfixture",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/research-P12-design.json",
+      "section": "S4",
+      "required": true,
+      "why": "Общий invariant/algorithm и выбранные параметры, необходимые для самостоятельного исполнения item."
+    },
+    {
+      "path": "@plan/knowledge/research-P12-design.json",
+      "section": "S5",
+      "required": true,
+      "why": "Общий invariant/algorithm и выбранные параметры, необходимые для самостоятельного исполнения item."
+    },
+    {
+      "path": "@plan/knowledge/research-P12-design.json",
+      "section": "S6",
+      "required": true,
+      "why": "Общий invariant/algorithm и выбранные параметры, необходимые для самостоятельного исполнения item."
+    },
+    {
+      "path": "@plan/knowledge/research-P12-design.json",
+      "section": "S8",
+      "required": true,
+      "why": "Общий invariant/algorithm и выбранные параметры, необходимые для самостоятельного исполнения item."
+    }
+  ],
+  "task_files": [
+    {
+      "path": ".github/workflows/quality.yml",
+      "change": "any",
+      "note": "Файл создаётся предыдущим item этой фазы; здесь последующая доработка после depends_on."
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "change": "modify"
+    },
+    {
+      "path": "scripts/check-affected-plan.php",
+      "change": "modify"
+    },
+    {
+      "path": "scripts/test-quality-sensitivity.sh",
+      "change": "modify"
+    },
+    {
+      "path": "composer.json",
+      "change": "modify"
+    },
+    {
+      "path": "package.json",
+      "change": "modify"
+    },
+    {
+      "path": "docs/development/quality.md",
+      "change": "create"
+    }
+  ],
+  "rules": [
+    "Изменять source только owning package; core не импортирует companions, чужие таблицы/manifest не становятся обходом typing. Public Api/Spi/wire/dependency surfaces сохраняются, явный найденный дефект отдельно с тестом и manifest evidence.",
+    "Не снижать пороги и не добавлять baseline/blanket ignores, unsafe casts или исключение runtime source ради зелёного гейта. Вырезанные public symbols не доказываются отсутствием внутренних вызовов.",
+    "Применять affected checks, фиксировать реальные failures; успешные неизменённые evidence не повторять для ceremony. Review mode none, публикация/remote/tags/push не входит в scope."
+  ],
+  "guidance": "1. Подключить strict/public typing/hygiene, JS public types/Knip/coverage и mutation к fail-on-error CI. Source PR мутирует изменённые AM-файлы; test/harness changes — полный affected package; nightly — полный scope. BC enforcement активируется только с явным release baseline в P14.\n2. Обновить affected planner и sensitivity controls. Текущий isolated-package CI matrix содержит удалённый delivery: заменить его на актуальную owning source matrix, добавить broadcasting/webhooks/testkit; testkit проверяется root harness через общий wrapper, а не отсутствующий composer test. Не менять поддерживаемую PHP/Laravel/DB матрицу.\n3. Документировать команды, scope, пороги и public mixed/template semantics в docs/development/quality.md. Negative controls выполняются в disposable copies и сохраняют существующие worktree changes.\n4. Выполнить aggregate PHP/JS quality и full owning/product tests один раз после финальных source/config изменений. Использовать verified isolated DB profile; не повторять timed P11 experiments. Matching full mutation reports переиспользовать, заново запускать только устаревшие зоны.\n5. Сохранить quality-reconciliation.md: outcome→item→check/evidence/source fingerprint, defect/exception ledger, реальные incomplete/skip outcomes. Передать P13 команды и evidence вместе с неизменёнными P11 deviations. Lifecycle закрытие производится только при исполнении, не в этой design-сессии.",
+  "examples": [
+    {
+      "path": "@plan/knowledge/examples-P12-design.json",
+      "section": "EX-P12.14"
+    }
+  ],
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "composer lint:check && composer analyse && composer refactor:check && composer test:types && php8.4 scripts/quality-policy.php --mode=all --final",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "composer test && bash scripts/test-quality-packages.sh --packages=all && composer test:api-manifest && composer test:api-classification && composer test:contracts && composer test:ownership",
+      "expect": "exit0; full affected-package/product correctness, explicit database skips recorded",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "pnpm lint && pnpm typecheck && pnpm build && pnpm lint:packages && pnpm exec knip --config knip.config.ts && node scripts/js-quality.mjs public-types && node scripts/js-quality.mjs coverage",
+      "expect": "exit0; existingandnewclientgates",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "php8.4 scripts/mutation.php --package=all --config-check && php8.4 scripts/mutation.php --package=all --check-reports",
+      "expect": "exit0; currentfullzonefingerprints andallthresholds; rerunonlyinvalidatedzone",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "bash scripts/test-quality-sensitivity.sh && actionlint .github/workflows/quality.yml .github/workflows/ci.yml",
+      "expect": "exit0; everynewgate fails intendednegativecontrol, no advisoryjobs",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "cmd": "composer test:docs-claims && php8.4 scripts/bc-check.php --mode=self-test",
+      "expect": "exit0; qualitydocs claims true and BCcontrols consistent",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "CI блокирует нарушения целевой PHP/JS/mutation строгости; новые gates имеют негативные controls, evidence P12 полно и P13 получает конкретный quality handoff.",
+    "@plan/artifacts/P12.14/validation.md: actual commands, exit codes, source revision and any defect/exception inventory."
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "medium"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "required",
+    "status": "complete",
+    "notes": "Primary design evidence in S2; check installed tool/API at execution, capture refresh if changed.",
+    "captures": [
+      "@plan/artifacts/P12-design-rag/README.md"
+    ]
+  },
+  "result": null,
+  "updated_at": "2026-10-07T08:57:41Z",
+  "sections": []
+}

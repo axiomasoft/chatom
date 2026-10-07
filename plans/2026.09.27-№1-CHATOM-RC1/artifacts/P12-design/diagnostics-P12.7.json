@@ -1,0 +1,969 @@
+{
+  "command": "php8.4 vendor/bin/phpstan analyse --level=max --no-progress --error-format=json",
+  "scope": "source errors before strict extensions, no acceptance claim",
+  "files": [
+    {
+      "path": "packages/forum/src/ForumPlugin.php",
+      "errors": 2,
+      "messages": [
+        {
+          "message": "Parameter #1 $handler of method Chatom\\Operations\\Pipeline\\StageDefinition::handledBy() expects class-string<Chatom\\Operations\\Pipeline\\Stage>, string given.",
+          "line": 198,
+          "ignorable": true,
+          "identifier": "argument.type"
+        },
+        {
+          "message": "Parameter #1 $handler of method Chatom\\Operations\\Pipeline\\StageDefinition::handledBy() expects class-string<Chatom\\Operations\\Pipeline\\Stage>, string given.",
+          "line": 203,
+          "ignorable": true,
+          "identifier": "argument.type"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/ForumServiceProvider.php",
+      "errors": 3,
+      "messages": [
+        {
+          "message": "Cannot access property $space on mixed.",
+          "line": 32,
+          "ignorable": true,
+          "identifier": "property.nonObject"
+        },
+        {
+          "message": "Cannot call method get() on mixed.",
+          "line": 32,
+          "ignorable": true,
+          "identifier": "method.nonObject"
+        },
+        {
+          "message": "Parameter #1 $forumSpace of class Chatom\\Forum\\Internal\\Schema\\ForumSchemaComponent constructor expects string, mixed given.",
+          "line": 32,
+          "ignorable": true,
+          "identifier": "argument.type"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Internal/Pipeline/MarkTopicNeedsRerank.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 24,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Internal/Pipeline/ProjectSearchDocument.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Parameter #1 $value of static method Chatom\\Messages\\Data\\MessageId::from() expects int|string, mixed given.",
+          "line": 41,
+          "ignorable": true,
+          "identifier": "argument.type"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Internal/Repair/ForumSearchRebuilder.php",
+      "errors": 2,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 83,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Parameter #1 $value of static method Chatom\\Messages\\Data\\MessageId::from() expects int|string, mixed given.",
+          "line": 115,
+          "ignorable": true,
+          "identifier": "argument.type"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Http/Controllers/ForumModerationController.php",
+      "errors": 9,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 80,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 104,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Parameter #1 $value of static method Chatom\\Messages\\Data\\MessageId::from() expects int|string, mixed given.",
+          "line": 117,
+          "ignorable": true,
+          "identifier": "argument.type"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 127,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Parameter #1 $value of static method Chatom\\Messages\\Data\\MessageId::from() expects int|string, mixed given.",
+          "line": 138,
+          "ignorable": true,
+          "identifier": "argument.type"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 159,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 160,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 176,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 177,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Http/Requests/FlagPostRequest.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 36,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Http/Requests/HidePostRequest.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to int.",
+          "line": 39,
+          "ignorable": true,
+          "identifier": "cast.int"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Http/Requests/RestorePostRequest.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to int.",
+          "line": 26,
+          "ignorable": true,
+          "identifier": "cast.int"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Http/Resources/ForumFlagResource.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot call method getAttribute() on mixed.",
+          "line": 36,
+          "ignorable": true,
+          "identifier": "method.nonObject"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Persistence/ForumFlagReadRepository.php",
+      "errors": 3,
+      "messages": [
+        {
+          "message": "Parameter #1 $sql of method Illuminate\\Database\\Eloquent\\Builder<Chatom\\Forum\\Moderation\\Internal\\Models\\ForumFlag>::whereRaw() expects Illuminate\\Contracts\\Database\\Query\\Expression|literal-string, non-falsy-string given.",
+          "line": 73,
+          "ignorable": true,
+          "identifier": "argument.type"
+        },
+        {
+          "message": "Method Chatom\\Forum\\Moderation\\Internal\\Persistence\\ForumFlagReadRepository::openMessageIds() should return array<int, string> but returns array<string>.",
+          "line": 110,
+          "ignorable": true,
+          "identifier": "return.type"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 115,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Persistence/ForumFlagStoreRepository.php",
+      "errors": 3,
+      "messages": [
+        {
+          "message": "Parameter $values of method Illuminate\\Database\\Eloquent\\Builder<Chatom\\Forum\\Moderation\\Internal\\Models\\ForumFlag>::updateOrCreate() expects array<model property of Chatom\\Forum\\Moderation\\Internal\\Models\\ForumFlag, mixed>|Closure, array{reason: string, resolved_at: null, resolved_by_member_type: null, resolved_by_member_id: null} given.",
+          "line": 36,
+          "ignorable": true,
+          "tip": "Type #1 from the union: The given string should be a property of Chatom\\Forum\\Moderation\\Internal\\Models\\ForumFlag, resolved_by_member_type given.",
+          "identifier": "argument.type"
+        },
+        {
+          "message": "Parameter #1 $values of method Illuminate\\Database\\Eloquent\\Builder<Chatom\\Forum\\Moderation\\Internal\\Models\\ForumFlag>::update() expects array<model property of Chatom\\Forum\\Moderation\\Internal\\Models\\ForumFlag, mixed>, array<string, Illuminate\\Support\\Carbon|string> given.",
+          "line": 55,
+          "ignorable": true,
+          "tip": "The given string should be a property of Chatom\\Forum\\Moderation\\Internal\\Models\\ForumFlag, resolved_by_member_type given.",
+          "identifier": "argument.type"
+        },
+        {
+          "message": "Parameter #1 $values of method Illuminate\\Database\\Eloquent\\Builder<Chatom\\Forum\\Moderation\\Internal\\Models\\ForumFlag>::update() expects array<model property of Chatom\\Forum\\Moderation\\Internal\\Models\\ForumFlag, mixed>, array<string, Illuminate\\Support\\Carbon|string> given.",
+          "line": 71,
+          "ignorable": true,
+          "tip": "The given string should be a property of Chatom\\Forum\\Moderation\\Internal\\Models\\ForumFlag, resolved_by_member_type given.",
+          "identifier": "argument.type"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Persistence/ForumPostReadRepository.php",
+      "errors": 2,
+      "messages": [
+        {
+          "message": "Parameter #1 $column of method Illuminate\\Database\\Eloquent\\Builder<Chatom\\Messages\\Models\\Message>::where() expects array<int|model property of Chatom\\Messages\\Models\\Message, mixed>|(Closure(Illuminate\\Database\\Query\\Builder): mixed)|Illuminate\\Contracts\\Database\\Query\\Expression|model property of Chatom\\Messages\\Models\\Message, 'channel_id' given.",
+          "line": 62,
+          "ignorable": true,
+          "tip": "Type #4 from the union: The given string should be a property of Chatom\\Messages\\Models\\Message, channel_id given.",
+          "identifier": "argument.type"
+        },
+        {
+          "message": "Parameter #1 $column of method Illuminate\\Database\\Eloquent\\Builder<Chatom\\Messages\\Models\\Message>::latest() expects Illuminate\\Contracts\\Database\\Query\\Expression|model property of Chatom\\Messages\\Models\\Message|null, string given.",
+          "line": 67,
+          "ignorable": true,
+          "tip": "Type #2 from the union: The given string should be a property of Chatom\\Messages\\Models\\Message, created_at given.",
+          "identifier": "argument.type"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Pipeline/PersistFlagPost.php",
+      "errors": 2,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 32,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 39,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Pipeline/PersistHidePost.php",
+      "errors": 2,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 58,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 59,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Pipeline/PersistResolveFlag.php",
+      "errors": 2,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 37,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 49,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Pipeline/PersistRestorePost.php",
+      "errors": 2,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 46,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 47,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Services/ForumModerationAuthorization.php",
+      "errors": 2,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 49,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 66,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php",
+      "errors": 4,
+      "messages": [
+        {
+          "message": "Parameter #1 $expression of method Illuminate\\Database\\Eloquent\\Builder<Chatom\\Forum\\Votes\\Internal\\Models\\ForumMessageVoteStat>::selectRaw() expects literal-string, non-falsy-string given.",
+          "line": 126,
+          "ignorable": true,
+          "identifier": "argument.type"
+        },
+        {
+          "message": "Parameter #1 $column of method Illuminate\\Database\\Eloquent\\Builder<Chatom\\Forum\\Votes\\Internal\\Models\\ForumMessageVoteStat>::pluck() expects Illuminate\\Contracts\\Database\\Query\\Expression|model property of Chatom\\Forum\\Votes\\Internal\\Models\\ForumMessageVoteStat, string given.",
+          "line": 127,
+          "ignorable": true,
+          "tip": "Type #2 from the union: The given string should be a property of Chatom\\Forum\\Votes\\Internal\\Models\\ForumMessageVoteStat, vote_score given.",
+          "identifier": "argument.type"
+        },
+        {
+          "message": "Cannot cast mixed to int.",
+          "line": 132,
+          "ignorable": true,
+          "identifier": "cast.int"
+        },
+        {
+          "message": "Cannot cast mixed to int.",
+          "line": 157,
+          "ignorable": true,
+          "identifier": "cast.int"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Ranking/Internal/Services/RecomputeTopicScoresService.php",
+      "errors": 2,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 54,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 62,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/ReadState/Internal/Http/Requests/MarkTopicReadRequest.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to int.",
+          "line": 42,
+          "ignorable": true,
+          "identifier": "cast.int"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/ReadState/Internal/Http/Resources/ForumTopicReadStateResource.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot call method getAttribute() on mixed.",
+          "line": 29,
+          "ignorable": true,
+          "identifier": "method.nonObject"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php",
+      "errors": 8,
+      "messages": [
+        {
+          "message": "Cannot call method where() on mixed.",
+          "line": 62,
+          "ignorable": true,
+          "identifier": "method.nonObject"
+        },
+        {
+          "message": "Cannot call method orWhere() on mixed.",
+          "line": 63,
+          "ignorable": true,
+          "identifier": "method.nonObject"
+        },
+        {
+          "message": "Cannot call method where() on mixed.",
+          "line": 64,
+          "ignorable": true,
+          "identifier": "method.nonObject"
+        },
+        {
+          "message": "Cannot call method where() on mixed.",
+          "line": 65,
+          "ignorable": true,
+          "identifier": "method.nonObject"
+        },
+        {
+          "message": "Cannot cast mixed to int.",
+          "line": 111,
+          "ignorable": true,
+          "identifier": "cast.int"
+        },
+        {
+          "message": "Cannot cast mixed to int.",
+          "line": 142,
+          "ignorable": true,
+          "identifier": "cast.int"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 142,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 175,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/ReadState/Internal/Pipeline/PersistMarkRead.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 34,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/ReadState/Internal/Services/ForumReadStateAuthorization.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 43,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Search/Internal/Http/Resources/ForumSearchResultResource.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 64,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php",
+      "errors": 4,
+      "messages": [
+        {
+          "message": "Parameter #1 $sql of method Illuminate\\Database\\Eloquent\\Builder<Chatom\\Forum\\Search\\Internal\\Models\\ForumSearchDocument>::whereRaw() expects Illuminate\\Contracts\\Database\\Query\\Expression|literal-string, non-falsy-string given.",
+          "line": 214,
+          "ignorable": true,
+          "identifier": "argument.type"
+        },
+        {
+          "message": "Cannot call method from() on mixed.",
+          "line": 272,
+          "ignorable": true,
+          "identifier": "method.nonObject"
+        },
+        {
+          "message": "Cannot call method whereColumn() on mixed.",
+          "line": 273,
+          "ignorable": true,
+          "identifier": "method.nonObject"
+        },
+        {
+          "message": "Cannot call method where() on mixed.",
+          "line": 274,
+          "ignorable": true,
+          "identifier": "method.nonObject"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Subscriptions/Internal/Http/Requests/DeleteSubscriptionRequest.php",
+      "errors": 2,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 37,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 42,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Subscriptions/Internal/Http/Requests/SetSubscriptionRequest.php",
+      "errors": 3,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 40,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 45,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 50,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Subscriptions/Internal/Http/Resources/ForumSubscriptionResource.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot call method getAttribute() on mixed.",
+          "line": 31,
+          "ignorable": true,
+          "identifier": "method.nonObject"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Subscriptions/Internal/Services/ForumSubscriptionTargetValidator.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Parameter #1 $value of static method Chatom\\Spaces\\Data\\SpaceId::from() expects string, string|null given.",
+          "line": 74,
+          "ignorable": true,
+          "identifier": "argument.type"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Taxonomy/Internal/Models/ForumCategory.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 69,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Taxonomy/Internal/Models/ForumTag.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 70,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Taxonomy/Internal/Services/ForumTaxonomyGraph.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 48,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Topics/Internal/Http/Controllers/ForumTopicController.php",
+      "errors": 14,
+      "messages": [
+        {
+          "message": "Parameter #1 $value of static method Chatom\\Messages\\Data\\MessageId::from() expects int|string, mixed given.",
+          "line": 207,
+          "ignorable": true,
+          "identifier": "argument.type"
+        },
+        {
+          "message": "Parameter $messages of class Chatom\\Messages\\Data\\FindMessages constructor expects list<Chatom\\Messages\\Data\\MessageId>, array<int, Chatom\\Messages\\Data\\MessageId> given.",
+          "line": 207,
+          "ignorable": true,
+          "tip": "array<int, Chatom\\Messages\\Data\\MessageId> might not be a list.",
+          "identifier": "argument.type"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 224,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 240,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 241,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 258,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 261,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 262,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 269,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 273,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 277,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Parameter #1 $source of static method Chatom\\Messages\\Http\\Resources\\MessageResource::collectionFromPage() expects Illuminate\\Pagination\\CursorPaginator<int, mixed>, Illuminate\\Pagination\\CursorPaginator<int, Chatom\\Messages\\Models\\Message> given.",
+          "line": 285,
+          "ignorable": true,
+          "tip": "Template type TValue on class Illuminate\\Pagination\\CursorPaginator is not covariant. Learn more: https://phpstan.org/blog/whats-up-with-template-covariant",
+          "identifier": "argument.type"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 327,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 329,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Topics/Internal/Http/Requests/AcceptAnswerRequest.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 36,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Topics/Internal/Http/Requests/CreateTopicRequest.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 80,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Topics/Internal/Http/Resources/ForumTopicResource.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot call method getAttribute() on mixed.",
+          "line": 72,
+          "ignorable": true,
+          "identifier": "method.nonObject"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Topics/Internal/Pipeline/CreateTopicReceipts.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 55,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php",
+      "errors": 10,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 75,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 82,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 83,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 84,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 99,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 100,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 121,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 121,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 122,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 122,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Topics/Internal/Services/ForumTopicAuthorization.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 96,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Votes/Internal/Http/Controllers/ForumVoteController.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 52,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Votes/Internal/Http/Requests/CastVoteRequest.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to int.",
+          "line": 36,
+          "ignorable": true,
+          "identifier": "cast.int"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Votes/Internal/Persistence/ForumVoteReadRepository.php",
+      "errors": 6,
+      "messages": [
+        {
+          "message": "Parameter #1 $column of method Illuminate\\Database\\Eloquent\\Builder<Chatom\\Forum\\Votes\\Internal\\Models\\ForumMessageVote>::pluck() expects Illuminate\\Contracts\\Database\\Query\\Expression|model property of Chatom\\Forum\\Votes\\Internal\\Models\\ForumMessageVote, string given.",
+          "line": 37,
+          "ignorable": true,
+          "tip": "Type #2 from the union: The given string should be a property of Chatom\\Forum\\Votes\\Internal\\Models\\ForumMessageVote, aggregate given.",
+          "identifier": "argument.type"
+        },
+        {
+          "message": "Cannot cast mixed to int.",
+          "line": 39,
+          "ignorable": true,
+          "identifier": "cast.int"
+        },
+        {
+          "message": "Cannot cast mixed to int.",
+          "line": 40,
+          "ignorable": true,
+          "identifier": "cast.int"
+        },
+        {
+          "message": "Cannot cast mixed to int.",
+          "line": 63,
+          "ignorable": true,
+          "identifier": "cast.int"
+        },
+        {
+          "message": "Cannot cast mixed to int.",
+          "line": 94,
+          "ignorable": true,
+          "identifier": "cast.int"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 94,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Votes/Internal/Pipeline/PersistCastVote.php",
+      "errors": 2,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 56,
+          "ignorable": true,
+          "identifier": "cast.string"
+        },
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 58,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    },
+    {
+      "path": "packages/forum/src/Votes/Internal/Services/ForumVoteAuthorization.php",
+      "errors": 1,
+      "messages": [
+        {
+          "message": "Cannot cast mixed to string.",
+          "line": 50,
+          "ignorable": true,
+          "identifier": "cast.string"
+        }
+      ]
+    }
+  ]
+}

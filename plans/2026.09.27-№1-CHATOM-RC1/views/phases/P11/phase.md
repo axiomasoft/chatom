@@ -99,6 +99,16 @@ detailed
 ]
 ```
 
+## Closed
+
+```json
+{
+  "at": "2026-10-07T08:14:58Z",
+  "result": "done_with_deviations",
+  "summary": "5 item(s): 5 done_with_deviations"
+}
+```
+
 ## Phase Context
 
 Измерить и опубликовать воспроизводимую границу нагрузки chatom, проверить hotspot-гипотезы данными и поставить регресс-гейты. Оптимизации — только по доказательству (D26 §7). Решения фазы — `@plan/decisions/D26.json`; досье — `@plan/knowledge/research-P11-design.json`; примеры — `@plan/knowledge/examples-P11-design.json`; внешний ресёрч — `@plan/artifacts/P11-design-rag/`.

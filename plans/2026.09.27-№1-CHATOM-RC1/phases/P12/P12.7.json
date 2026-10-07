@@ -1,0 +1,152 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P12.7",
+  "title": "PHPStan max+strict: forum",
+  "status": "todo",
+  "summary": "Forum source целиком проходит max+strict; 113 исходных diagnostics и новые strict-ошибки исправлены с сохранением named-space поведения.",
+  "why": "170 forum files связывают пространство, comments/thread projection и attachments; слишком широкие nullable/mixed fixes могут подменить projection и named DB connection.",
+  "scope": {
+    "include": [
+      "Forum source целиком проходит max+strict; 113 исходных diagnostics и новые strict-ошибки исправлены с сохранением named-space поведения."
+    ],
+    "exclude": [
+      "Новые возможности продукта, release publishing, самостоятельное независимое ревью; scope другого пакета без доказанного affected dependency."
+    ]
+  },
+  "depends_on": [
+    "P12.6"
+  ],
+  "related": [
+    {
+      "ref": "P11.5",
+      "relation": "consumes",
+      "note": "Фактическое дерево после P11; performance deviations не скрываются."
+    }
+  ],
+  "decisions": [
+    "D29"
+  ],
+  "reads": [
+    {
+      "path": "@plan/knowledge/research-P12-design.json",
+      "section": "RUN-P12.7",
+      "why": "Точный runbook, входы, решения и failure playbook этого item.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/research-P12-design.json",
+      "section": "S7",
+      "why": "Реакции на несовпадение diagnostics и scoped validation.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/examples-P12-design.json",
+      "section": "EX-P12.7",
+      "why": "Скелеты новых файлов и negative/positive worked examples.",
+      "required": true
+    },
+    {
+      "path": "@plan/decisions/D29.json",
+      "section": "decision",
+      "why": "Зафиксированные инструменты, пороги, ограничения public types и review policy.",
+      "required": true
+    },
+    {
+      "path": "docs/architecture/layering-rules.md",
+      "section": "The invariants",
+      "why": "Owning tables and declared core contracts",
+      "required": true
+    },
+    {
+      "path": "@plan/artifacts/P12-design/phpstan-max-summary.json",
+      "section": "file_counts",
+      "why": "Exact affected forum files/identifiers",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/research-P12-design.json",
+      "section": "S3",
+      "required": true,
+      "why": "Общий invariant/algorithm и выбранные параметры, необходимые для самостоятельного исполнения item."
+    },
+    {
+      "path": "@plan/artifacts/P12-design/diagnostics-P12.7.json",
+      "section": "files/messages",
+      "required": true,
+      "why": "Точные исходные source paths, строки, error identifiers и сообщения только для этого item; strict diagnostics дополняются при исполнении."
+    }
+  ],
+  "task_files": [
+    {
+      "path": "packages/forum/src/**/*.php",
+      "change": "modify"
+    },
+    {
+      "path": "packages/forum/tests/**/*.php",
+      "change": "modify"
+    }
+  ],
+  "rules": [
+    "Изменять source только owning package; core не импортирует companions, чужие таблицы/manifest не становятся обходом typing. Public Api/Spi/wire/dependency surfaces сохраняются, явный найденный дефект отдельно с тестом и manifest evidence.",
+    "Не снижать пороги и не добавлять baseline/blanket ignores, unsafe casts или исключение runtime source ради зелёного гейта. Вырезанные public symbols не доказываются отсутствием внутренних вызовов.",
+    "Применять affected checks, фиксировать реальные failures; успешные неизменённые evidence не повторять для ceremony. Review mode none, публикация/remote/tags/push не входит в scope."
+  ],
+  "guidance": "1. Группировать 113 max diagnostics по файлам из summary, не по механической строковой замене. Сначала typed settings/schema/compiler DTO, затем query projection/repositories, затем operation/UI-contract serializers.\n2. Исправлять generic Collection<TKey,TModel>, precise resource shapes и nullable guards; сохранять ограничения current forum→attachments/core graph. Native Api/Spi hierarchy не final-изировать в этой строке.\n3. Проверить forum isolated tests, shared contract fixtures и manifest/classification. Изменение connectionName query path запускает существующий ForumNamedPostgresTest через disposable verified *_test env; такое действие не допускается без db preflight.",
+  "examples": [
+    {
+      "path": "@plan/knowledge/examples-P12-design.json",
+      "section": "EX-P12.7"
+    }
+  ],
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "php8.4 vendor/bin/phpstan analyse -c phpstan.strict.neon --no-progress --memory-limit=2G packages/forum/src",
+      "expect": "exit0; 0 errors for complete source",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "bash scripts/test-quality-packages.sh --packages=forum",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "php8.4 vendor/bin/pint --test packages/forum/src && php8.4 vendor/bin/pest tests/Arch/ApiManifestTest.php tests/Arch/ApiClassificationTest.php",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "composer test:contract-fixtures",
+      "expect": "exit0; shared fixture semantics preserved",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Forum source целиком проходит max+strict; 113 исходных diagnostics и новые strict-ошибки исправлены с сохранением named-space поведения.",
+    "@plan/artifacts/P12.7/validation.md: actual commands, exit codes, source revision and any defect/exception inventory."
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "required",
+    "status": "complete",
+    "notes": "Primary design evidence in S2; check installed tool/API at execution, capture refresh if changed.",
+    "captures": [
+      "@plan/artifacts/P12-design-rag/README.md"
+    ]
+  },
+  "result": null,
+  "updated_at": "2026-10-07T08:57:41Z",
+  "sections": []
+}

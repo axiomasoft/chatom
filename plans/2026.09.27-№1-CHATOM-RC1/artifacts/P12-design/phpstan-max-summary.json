@@ -1,0 +1,2168 @@
+{
+  "command": "php8.4 -d memory_limit=2G vendor/bin/phpstan analyse --level=max --no-progress --error-format=json",
+  "totals": {
+    "errors": 0,
+    "file_errors": 1388
+  },
+  "errors": [],
+  "by_package": {
+    "bench": 262,
+    "attachments": 25,
+    "broadcasting": 5,
+    "core": 853,
+    "forum": 113,
+    "poll": 34,
+    "presence": 5,
+    "search": 8,
+    "testkit": 29,
+    "voice-message": 1,
+    "webhooks": 53
+  },
+  "by_identifier": {
+    "binaryOp.invalid": 52,
+    "argument.type": 449,
+    "cast.string": 345,
+    "foreach.nonIterable": 14,
+    "offsetAccess.nonOffsetAccessible": 111,
+    "property.nonObject": 65,
+    "return.type": 128,
+    "arrayUnpacking.nonIterable": 2,
+    "method.nonObject": 59,
+    "cast.int": 76,
+    "cast.double": 1,
+    "assignOp.invalid": 1,
+    "encapsedStringPart.nonString": 32,
+    "offsetAccess.notFound": 4,
+    "method.notFound": 4,
+    "offsetAccess.nonArray": 9,
+    "property.notFound": 4,
+    "offsetAccess.invalidOffset": 32
+  },
+  "strict_extensions_installed": false,
+  "core_by_module": {
+    "Agents": 5,
+    "Audit": 11,
+    "Authorization": 7,
+    "Capabilities": 2,
+    "Channels": 68,
+    "ChatManager.php": 1,
+    "ChatomServiceProvider.php": 9,
+    "Configuration": 38,
+    "Diagnostics": 3,
+    "Documents": 31,
+    "Http": 21,
+    "Members": 3,
+    "Mentions": 16,
+    "Messages": 146,
+    "Notifications": 3,
+    "Operations": 16,
+    "Outbox": 13,
+    "Pins": 42,
+    "Plugins": 44,
+    "Reactions": 48,
+    "ReadState": 19,
+    "Realtime": 10,
+    "Repair": 19,
+    "Schema": 206,
+    "Spaces": 1,
+    "Support": 70,
+    "Telemetry": 1
+  },
+  "file_counts": [
+    {
+      "path": "bench/src/Console/BaselineCommand.php",
+      "errors": 3,
+      "identifiers": {
+        "binaryOp.invalid": 1,
+        "argument.type": 2
+      }
+    },
+    {
+      "path": "bench/src/Console/Concerns/ResolvesRun.php (in context of class Chatom\\Bench\\Console\\DirectCommand)",
+      "errors": 2,
+      "identifiers": {
+        "cast.string": 1,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "bench/src/Console/Concerns/ResolvesRun.php (in context of class Chatom\\Bench\\Console\\ExplainCommand)",
+      "errors": 2,
+      "identifiers": {
+        "cast.string": 1,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "bench/src/Console/Concerns/ResolvesRun.php (in context of class Chatom\\Bench\\Console\\SnapshotCommand)",
+      "errors": 2,
+      "identifiers": {
+        "cast.string": 1,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "bench/src/Console/Concerns/ResolvesRun.php (in context of class Chatom\\Bench\\Console\\SummarizeCommand)",
+      "errors": 2,
+      "identifiers": {
+        "cast.string": 1,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "bench/src/Console/DirectCommand.php",
+      "errors": 18,
+      "identifiers": {
+        "cast.string": 1,
+        "argument.type": 8,
+        "binaryOp.invalid": 3,
+        "foreach.nonIterable": 1,
+        "offsetAccess.nonOffsetAccessible": 5
+      }
+    },
+    {
+      "path": "bench/src/Console/ExplainCommand.php",
+      "errors": 9,
+      "identifiers": {
+        "cast.string": 4,
+        "offsetAccess.nonOffsetAccessible": 2,
+        "property.nonObject": 1,
+        "argument.type": 2
+      }
+    },
+    {
+      "path": "bench/src/Console/SeedCommand.php",
+      "errors": 8,
+      "identifiers": {
+        "cast.string": 3,
+        "argument.type": 5
+      }
+    },
+    {
+      "path": "bench/src/Console/SnapshotCommand.php",
+      "errors": 15,
+      "identifiers": {
+        "cast.string": 2,
+        "binaryOp.invalid": 8,
+        "argument.type": 5
+      }
+    },
+    {
+      "path": "bench/src/Console/SummarizeCommand.php",
+      "errors": 33,
+      "identifiers": {
+        "cast.string": 3,
+        "argument.type": 13,
+        "binaryOp.invalid": 4,
+        "return.type": 1,
+        "arrayUnpacking.nonIterable": 1,
+        "offsetAccess.nonOffsetAccessible": 10,
+        "foreach.nonIterable": 1
+      }
+    },
+    {
+      "path": "bench/src/Dataset/Generator.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "bench/src/Dataset/Writers/BulkWriter.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "bench/src/Direct/DirectApplication.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "bench/src/Direct/ProfileRun.php",
+      "errors": 6,
+      "identifiers": {
+        "argument.type": 4,
+        "offsetAccess.nonOffsetAccessible": 2
+      }
+    },
+    {
+      "path": "bench/src/Direct/Profiles/HotSend.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "bench/src/Direct/Profiles/SendMany.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "bench/src/Direct/Profiles/WebhookFanout.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "bench/src/Guard/DisposableDatabase.php",
+      "errors": 3,
+      "identifiers": {
+        "cast.string": 3
+      }
+    },
+    {
+      "path": "bench/src/Http/BenchServiceProvider.php",
+      "errors": 2,
+      "identifiers": {
+        "offsetAccess.nonOffsetAccessible": 1,
+        "method.nonObject": 1
+      }
+    },
+    {
+      "path": "bench/src/Metrics/Collector.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "bench/src/Metrics/LockSampler.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.int": 1
+      }
+    },
+    {
+      "path": "bench/src/Metrics/PgSnapshot.php",
+      "errors": 25,
+      "identifiers": {
+        "property.nonObject": 13,
+        "cast.string": 2,
+        "cast.int": 7,
+        "cast.double": 1,
+        "assignOp.invalid": 1,
+        "return.type": 1
+      }
+    },
+    {
+      "path": "bench/src/Metrics/QueueLag.php",
+      "errors": 5,
+      "identifiers": {
+        "argument.type": 4,
+        "cast.int": 1
+      }
+    },
+    {
+      "path": "bench/src/Results/Comparison.php",
+      "errors": 17,
+      "identifiers": {
+        "offsetAccess.nonOffsetAccessible": 14,
+        "foreach.nonIterable": 1,
+        "binaryOp.invalid": 2
+      }
+    },
+    {
+      "path": "bench/src/Results/Envelope.php",
+      "errors": 67,
+      "identifiers": {
+        "binaryOp.invalid": 13,
+        "offsetAccess.nonOffsetAccessible": 22,
+        "argument.type": 26,
+        "encapsedStringPart.nonString": 3,
+        "foreach.nonIterable": 2,
+        "return.type": 1
+      }
+    },
+    {
+      "path": "bench/src/Results/Environment.php",
+      "errors": 5,
+      "identifiers": {
+        "cast.string": 3,
+        "offsetAccess.nonOffsetAccessible": 2
+      }
+    },
+    {
+      "path": "bench/src/Results/HostProfile.php",
+      "errors": 10,
+      "identifiers": {
+        "argument.type": 1,
+        "cast.string": 3,
+        "return.type": 1,
+        "offsetAccess.nonOffsetAccessible": 5
+      }
+    },
+    {
+      "path": "bench/src/Results/K6PointReader.php",
+      "errors": 3,
+      "identifiers": {
+        "offsetAccess.notFound": 1,
+        "argument.type": 2
+      }
+    },
+    {
+      "path": "bench/src/Results/ResultAssembler.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "bench/src/Results/ResultBuilder.php",
+      "errors": 12,
+      "identifiers": {
+        "argument.type": 6,
+        "offsetAccess.nonOffsetAccessible": 5,
+        "return.type": 1
+      }
+    },
+    {
+      "path": "bench/src/Results/ResultFile.php",
+      "errors": 4,
+      "identifiers": {
+        "argument.type": 2,
+        "binaryOp.invalid": 1,
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/attachments/src/AttachmentsServiceProvider.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/attachments/src/Data/AttachmentData.php",
+      "errors": 5,
+      "identifiers": {
+        "argument.type": 5
+      }
+    },
+    {
+      "path": "packages/attachments/src/Internal/Console/SweepAttachmentsCommand.php",
+      "errors": 3,
+      "identifiers": {
+        "argument.type": 1,
+        "method.nonObject": 2
+      }
+    },
+    {
+      "path": "packages/attachments/src/Internal/Http/Controllers/AttachmentController.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/attachments/src/Internal/Persistence/EloquentAttachmentStoreRepository.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/attachments/src/Internal/Pipeline/PersistAttachments.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/attachments/src/Internal/Services/AttachmentService.php",
+      "errors": 4,
+      "identifiers": {
+        "cast.string": 4
+      }
+    },
+    {
+      "path": "packages/attachments/src/Internal/Settings/AttachmentSettings.php",
+      "errors": 1,
+      "identifiers": {
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/attachments/src/Internal/Views/AttachmentViewMapper.php",
+      "errors": 2,
+      "identifiers": {
+        "cast.string": 2
+      }
+    },
+    {
+      "path": "packages/attachments/src/Legacy/Internal/AttachmentMessageContribution.php",
+      "errors": 5,
+      "identifiers": {
+        "argument.type": 2,
+        "method.nonObject": 3
+      }
+    },
+    {
+      "path": "packages/attachments/src/Legacy/Internal/AttachmentPurgeMember.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/broadcasting/src/Internal/Pipeline/PublishMessageCreated.php",
+      "errors": 3,
+      "identifiers": {
+        "cast.string": 2,
+        "cast.int": 1
+      }
+    },
+    {
+      "path": "packages/broadcasting/src/Internal/Services/RealtimePublisher.php",
+      "errors": 2,
+      "identifiers": {
+        "binaryOp.invalid": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Agents/Internal/Jobs/RunAgentHandler.php",
+      "errors": 2,
+      "identifiers": {
+        "method.nonObject": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Agents/Internal/Pipeline/TriggerAgents.php",
+      "errors": 3,
+      "identifiers": {
+        "cast.string": 2,
+        "method.nonObject": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Audit/Audits.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Audit/Data/AuditRecord.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Audit/Internal/DatabaseAuditRecorder.php",
+      "errors": 9,
+      "identifiers": {
+        "return.type": 1,
+        "cast.string": 7,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Authorization/Internal/Policies/MessagePolicy.php",
+      "errors": 4,
+      "identifiers": {
+        "argument.type": 2,
+        "cast.string": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Authorization/Internal/Services/MemberAuthorizer.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Authorization/Policies/ChannelPolicy.php",
+      "errors": 2,
+      "identifiers": {
+        "cast.string": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Capabilities/Internal/Services/CapabilityCompiler.php",
+      "errors": 2,
+      "identifiers": {
+        "method.nonObject": 1,
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Channels/Internal/Http/Controllers/ChannelController.php",
+      "errors": 4,
+      "identifiers": {
+        "argument.type": 3,
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Channels/Internal/Persistence/EloquentChannelRepository.php",
+      "errors": 41,
+      "identifiers": {
+        "argument.type": 26,
+        "method.nonObject": 8,
+        "cast.int": 3,
+        "method.notFound": 1,
+        "cast.string": 2,
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Channels/Internal/Pipeline/ChannelCreation.php",
+      "errors": 8,
+      "identifiers": {
+        "cast.string": 3,
+        "binaryOp.invalid": 2,
+        "argument.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Channels/Internal/Services/ChannelService.php",
+      "errors": 10,
+      "identifiers": {
+        "cast.string": 5,
+        "encapsedStringPart.nonString": 5
+      }
+    },
+    {
+      "path": "packages/core/src/Channels/Internal/Views/ChannelViewMapper.php",
+      "errors": 5,
+      "identifiers": {
+        "argument.type": 1,
+        "cast.string": 1,
+        "cast.int": 2,
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/ChatManager.php",
+      "errors": 1,
+      "identifiers": {
+        "method.nonObject": 1
+      }
+    },
+    {
+      "path": "packages/core/src/ChatomServiceProvider.php",
+      "errors": 9,
+      "identifiers": {
+        "return.type": 3,
+        "offsetAccess.nonOffsetAccessible": 1,
+        "property.nonObject": 1,
+        "method.nonObject": 1,
+        "argument.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Configuration/Data/CompileContext.php",
+      "errors": 1,
+      "identifiers": {
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Sections/ActorsSection.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Sections/StorageSection.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/DefinitionsCache.php",
+      "errors": 4,
+      "identifiers": {
+        "offsetAccess.nonOffsetAccessible": 3,
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/DefinitionsCodec.php",
+      "errors": 3,
+      "identifiers": {
+        "argument.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/DefinitionsLoader.php",
+      "errors": 10,
+      "identifiers": {
+        "argument.type": 5,
+        "return.type": 2,
+        "cast.string": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/JournalingConfigReader.php",
+      "errors": 15,
+      "identifiers": {
+        "return.type": 8,
+        "cast.int": 7
+      }
+    },
+    {
+      "path": "packages/core/src/Configuration/Internal/Services/SectionRegistrar.php",
+      "errors": 2,
+      "identifiers": {
+        "offsetAccess.nonOffsetAccessible": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Diagnostics/Internal/Services/ConfigurationDiagnostics.php",
+      "errors": 1,
+      "identifiers": {
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Diagnostics/Internal/Services/DoctorReportBuilder.php",
+      "errors": 2,
+      "identifiers": {
+        "cast.int": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Documents/Internal/Console/MakeExtensionCommand.php",
+      "errors": 3,
+      "identifiers": {
+        "argument.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Documents/Internal/Console/UpgradeNodesCommand.php",
+      "errors": 2,
+      "identifiers": {
+        "argument.type": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Documents/Internal/Pipeline/AuthorizeInteraction.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Documents/Internal/Pipeline/NodeActions.php",
+      "errors": 8,
+      "identifiers": {
+        "argument.type": 1,
+        "encapsedStringPart.nonString": 1,
+        "method.nonObject": 4,
+        "return.type": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Documents/Internal/Services/DocumentValidator.php",
+      "errors": 4,
+      "identifiers": {
+        "cast.string": 2,
+        "argument.type": 1,
+        "cast.int": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Documents/Internal/Services/ExtensionActionService.php",
+      "errors": 2,
+      "identifiers": {
+        "cast.string": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Documents/Internal/Services/ExtensionChildWriter.php",
+      "errors": 7,
+      "identifiers": {
+        "method.nonObject": 4,
+        "argument.type": 1,
+        "return.type": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Documents/Internal/Services/NodeVersioning.php",
+      "errors": 2,
+      "identifiers": {
+        "argument.type": 1,
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Documents/NodeDefinition.php",
+      "errors": 2,
+      "identifiers": {
+        "argument.type": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Http/Internal/Contract/HistoryCursor.php",
+      "errors": 2,
+      "identifiers": {
+        "method.nonObject": 1,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Http/Internal/Requests/Concerns/ReadsExpectedRevision.php (in context of class Chatom\\Channels\\Internal\\Http\\Requests\\ChannelRevisionRequest)",
+      "errors": 1,
+      "identifiers": {
+        "cast.int": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Http/Internal/Requests/Concerns/ReadsExpectedRevision.php (in context of class Chatom\\Channels\\Internal\\Http\\Requests\\UpdateChannelRequest)",
+      "errors": 1,
+      "identifiers": {
+        "cast.int": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Http/Internal/Requests/Concerns/ReadsExpectedRevision.php (in context of class Chatom\\Messages\\Internal\\Http\\Requests\\DeleteMessageRequest)",
+      "errors": 1,
+      "identifiers": {
+        "cast.int": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Http/Internal/Requests/Concerns/ReadsExpectedRevision.php (in context of class Chatom\\Messages\\Internal\\Http\\Requests\\EditMessageRequest)",
+      "errors": 1,
+      "identifiers": {
+        "cast.int": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Http/Internal/Resources/Concerns/CollectsCursorPages.php (in context of class Chatom\\Channels\\Internal\\Http\\Resources\\ChannelResource)",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Http/Internal/Resources/Concerns/CollectsCursorPages.php (in context of class Chatom\\Members\\Internal\\Http\\Resources\\MemberResource)",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Http/Internal/Resources/Concerns/CollectsCursorPages.php (in context of class Chatom\\Mentions\\Internal\\Http\\Resources\\MentionResource)",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Http/Internal/Resources/Concerns/CollectsCursorPages.php (in context of class Chatom\\Messages\\Http\\Resources\\MessageResource)",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Http/Internal/Resources/Concerns/CollectsCursorPages.php (in context of class Chatom\\Pins\\Internal\\Http\\Resources\\PinResource)",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Http/Internal/Resources/Concerns/SendsRevisionTag.php (in context of class Chatom\\Channels\\Internal\\Http\\Resources\\ChannelResource)",
+      "errors": 1,
+      "identifiers": {
+        "property.nonObject": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Http/Internal/Resources/Concerns/SendsRevisionTag.php (in context of class Chatom\\Messages\\Http\\Resources\\MessageResource)",
+      "errors": 1,
+      "identifiers": {
+        "property.nonObject": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Http/Requests/ChatomFormRequest.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Http/Resources/Concerns/FormatsTimestamps.php (in context of class Chatom\\Forum\\Moderation\\Internal\\Http\\Resources\\ForumFlagResource)",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Http/Resources/Concerns/FormatsTimestamps.php (in context of class Chatom\\Forum\\Subscriptions\\Internal\\Http\\Resources\\ForumSubscriptionResource)",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Http/Resources/Concerns/FormatsTimestamps.php (in context of class Chatom\\Forum\\Taxonomy\\Internal\\Http\\Resources\\ForumCategoryResource)",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Http/Resources/Concerns/FormatsTimestamps.php (in context of class Chatom\\Forum\\Taxonomy\\Internal\\Http\\Resources\\ForumTagResource)",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Http/Resources/Concerns/FormatsTimestamps.php (in context of class Chatom\\Forum\\Topics\\Internal\\Http\\Resources\\ForumTopicResource)",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Http/Resources/CursorResourceCollection.php",
+      "errors": 2,
+      "identifiers": {
+        "argument.type": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Members/Internal/Views/MemberViewMapper.php",
+      "errors": 3,
+      "identifiers": {
+        "argument.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Mentions/Internal/Http/Controllers/MentionController.php",
+      "errors": 2,
+      "identifiers": {
+        "argument.type": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Mentions/Internal/Persistence/EloquentMentionRepository.php",
+      "errors": 3,
+      "identifiers": {
+        "argument.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Mentions/Internal/Services/MentionsApi.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Mentions/Internal/Views/MentionViewMapper.php",
+      "errors": 10,
+      "identifiers": {
+        "cast.string": 3,
+        "argument.type": 6,
+        "method.nonObject": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Data/EditMessageInput.php",
+      "errors": 6,
+      "identifiers": {
+        "cast.string": 2,
+        "argument.type": 3,
+        "property.nonObject": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Http/Controllers/MessageController.php",
+      "errors": 9,
+      "identifiers": {
+        "cast.string": 6,
+        "argument.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/MessageExtensionResolver.php",
+      "errors": 10,
+      "identifiers": {
+        "method.nonObject": 3,
+        "foreach.nonIterable": 1,
+        "cast.string": 4,
+        "return.type": 1,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php",
+      "errors": 16,
+      "identifiers": {
+        "cast.string": 1,
+        "cast.int": 1,
+        "argument.type": 12,
+        "property.nonObject": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Persistence/EloquentRecoveryReader.php",
+      "errors": 34,
+      "identifiers": {
+        "return.type": 3,
+        "argument.type": 3,
+        "cast.string": 25,
+        "method.notFound": 2,
+        "property.nonObject": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Persistence/MessageBatchReader.php",
+      "errors": 1,
+      "identifiers": {
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Pipeline/AttachNodes.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Pipeline/EnforceRateLimit.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.int": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Pipeline/NotifyOfflineMembers.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Pipeline/PersistMentions.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Pipeline/PersistMessage.php",
+      "errors": 4,
+      "identifiers": {
+        "binaryOp.invalid": 1,
+        "cast.string": 1,
+        "cast.int": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Pipeline/PersistMessageDelete.php",
+      "errors": 1,
+      "identifiers": {
+        "property.nonObject": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Pipeline/SendMessageReceipts.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Pipeline/ValidateLength.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.int": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Services/MessageService.php",
+      "errors": 8,
+      "identifiers": {
+        "cast.string": 6,
+        "encapsedStringPart.nonString": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Services/MessagesApi.php",
+      "errors": 2,
+      "identifiers": {
+        "argument.type": 1,
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Services/RecoveryConvergence.php",
+      "errors": 24,
+      "identifiers": {
+        "foreach.nonIterable": 3,
+        "cast.string": 4,
+        "argument.type": 6,
+        "binaryOp.invalid": 7,
+        "cast.int": 4
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/Internal/Views/MessageViewMapper.php",
+      "errors": 14,
+      "identifiers": {
+        "argument.type": 9,
+        "cast.string": 2,
+        "cast.int": 2,
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/Models/Message.php",
+      "errors": 2,
+      "identifiers": {
+        "cast.int": 1,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Messages/ViewerProjection.php",
+      "errors": 9,
+      "identifiers": {
+        "cast.int": 2,
+        "cast.string": 6,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Notifications/Data/PushNotificationData.php",
+      "errors": 3,
+      "identifiers": {
+        "argument.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Operations/Exceptions/ReceiptContentionException.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Operations/Internal/Persistence/ConnectionIdempotencyReceiptStore.php",
+      "errors": 7,
+      "identifiers": {
+        "return.type": 1,
+        "cast.int": 2,
+        "cast.string": 4
+      }
+    },
+    {
+      "path": "packages/core/src/Operations/Internal/Pipeline/ContainerStageResolver.php",
+      "errors": 1,
+      "identifiers": {
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Operations/Internal/Pipeline/OperationChain.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Operations/Internal/Pipeline/PipelineCompiler.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Operations/Internal/Services/MessageReplayGuard.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Operations/Pipeline/StageDefinition.php",
+      "errors": 4,
+      "identifiers": {
+        "argument.type": 4
+      }
+    },
+    {
+      "path": "packages/core/src/Outbox/OutboxRelay.php",
+      "errors": 2,
+      "identifiers": {
+        "cast.string": 1,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Outbox/OutboxWriter.php",
+      "errors": 11,
+      "identifiers": {
+        "cast.string": 9,
+        "argument.type": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Pins/Internal/Http/Controllers/PinController.php",
+      "errors": 3,
+      "identifiers": {
+        "cast.string": 1,
+        "argument.type": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Pins/Internal/Persistence/EloquentPinRepository.php",
+      "errors": 17,
+      "identifiers": {
+        "argument.type": 13,
+        "cast.string": 4
+      }
+    },
+    {
+      "path": "packages/core/src/Pins/Internal/Pipeline/AuthorizePin.php",
+      "errors": 3,
+      "identifiers": {
+        "cast.string": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Pins/Internal/Pipeline/PersistPin.php",
+      "errors": 1,
+      "identifiers": {
+        "binaryOp.invalid": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Pins/Internal/Services/PinService.php",
+      "errors": 10,
+      "identifiers": {
+        "cast.string": 6,
+        "encapsedStringPart.nonString": 4
+      }
+    },
+    {
+      "path": "packages/core/src/Pins/Internal/Services/PinsApi.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Pins/Internal/Views/PinViewMapper.php",
+      "errors": 7,
+      "identifiers": {
+        "cast.string": 3,
+        "argument.type": 4
+      }
+    },
+    {
+      "path": "packages/core/src/Plugins/Internal/PluginGraphCompiler.php",
+      "errors": 43,
+      "identifiers": {
+        "offsetAccess.nonArray": 9,
+        "cast.string": 13,
+        "encapsedStringPart.nonString": 4,
+        "arrayUnpacking.nonIterable": 1,
+        "argument.type": 16
+      }
+    },
+    {
+      "path": "packages/core/src/Plugins/Plugins.php",
+      "errors": 1,
+      "identifiers": {
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Reactions/Internal/Persistence/EloquentReactionRepository.php",
+      "errors": 31,
+      "identifiers": {
+        "argument.type": 22,
+        "cast.string": 4,
+        "binaryOp.invalid": 1,
+        "offsetAccess.nonOffsetAccessible": 3,
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Reactions/Internal/Pipeline/AuthorizeReaction.php",
+      "errors": 3,
+      "identifiers": {
+        "cast.string": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Reactions/Internal/Pipeline/PersistReactionAdd.php",
+      "errors": 3,
+      "identifiers": {
+        "cast.string": 2,
+        "binaryOp.invalid": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Reactions/Internal/Services/ReactionService.php",
+      "errors": 6,
+      "identifiers": {
+        "cast.string": 3,
+        "encapsedStringPart.nonString": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Reactions/Internal/Views/ReactionEntryViewMapper.php",
+      "errors": 5,
+      "identifiers": {
+        "cast.string": 2,
+        "argument.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/ReadState/Internal/Http/Controllers/ReadReceiptController.php",
+      "errors": 2,
+      "identifiers": {
+        "cast.string": 2
+      }
+    },
+    {
+      "path": "packages/core/src/ReadState/Internal/Pipeline/AdvanceReadWatermark.php",
+      "errors": 3,
+      "identifiers": {
+        "cast.string": 2,
+        "cast.int": 1
+      }
+    },
+    {
+      "path": "packages/core/src/ReadState/Internal/Services/ReadReceiptService.php",
+      "errors": 11,
+      "identifiers": {
+        "cast.string": 4,
+        "return.type": 1,
+        "cast.int": 2,
+        "argument.type": 4
+      }
+    },
+    {
+      "path": "packages/core/src/ReadState/Internal/Services/ReadStateApi.php",
+      "errors": 3,
+      "identifiers": {
+        "return.type": 1,
+        "argument.type": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Realtime/Internal/Services/PresenceService.php",
+      "errors": 4,
+      "identifiers": {
+        "cast.string": 2,
+        "argument.type": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Realtime/Internal/Services/RealtimeApi.php",
+      "errors": 2,
+      "identifiers": {
+        "return.type": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Realtime/Internal/Services/TypingService.php",
+      "errors": 4,
+      "identifiers": {
+        "argument.type": 2,
+        "cast.string": 1,
+        "encapsedStringPart.nonString": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Repair/Internal/Services/ActivityRebuilder.php",
+      "errors": 5,
+      "identifiers": {
+        "property.notFound": 3,
+        "cast.string": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Repair/Internal/Services/MemberCountRebuilder.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.int": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Repair/Internal/Services/ReactionRebuilder.php",
+      "errors": 6,
+      "identifiers": {
+        "return.type": 3,
+        "cast.int": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Repair/Internal/Services/UnreadRebuilder.php",
+      "errors": 7,
+      "identifiers": {
+        "argument.type": 4,
+        "cast.int": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Schema/Internal/Services/CatalogObjectDefinition.php",
+      "errors": 1,
+      "identifiers": {
+        "offsetAccess.nonOffsetAccessible": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Schema/Internal/Services/ColumnShape.php",
+      "errors": 11,
+      "identifiers": {
+        "argument.type": 2,
+        "encapsedStringPart.nonString": 4,
+        "binaryOp.invalid": 2,
+        "offsetAccess.invalidOffset": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Schema/Internal/Services/ConnectionIdentity.php",
+      "errors": 10,
+      "identifiers": {
+        "cast.string": 9,
+        "offsetAccess.nonOffsetAccessible": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Schema/Internal/Services/RecordingSchemaWriter.php",
+      "errors": 17,
+      "identifiers": {
+        "offsetAccess.invalidOffset": 6,
+        "encapsedStringPart.nonString": 2,
+        "cast.string": 5,
+        "binaryOp.invalid": 1,
+        "argument.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Schema/Internal/Services/SchemaComparator.php",
+      "errors": 98,
+      "identifiers": {
+        "cast.string": 5,
+        "foreach.nonIterable": 4,
+        "offsetAccess.invalidOffset": 14,
+        "argument.type": 48,
+        "offsetAccess.nonOffsetAccessible": 26,
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Schema/Internal/Services/SchemaInspector.php",
+      "errors": 64,
+      "identifiers": {
+        "property.nonObject": 42,
+        "argument.type": 10,
+        "offsetAccess.invalidOffset": 8,
+        "cast.int": 2,
+        "cast.string": 1,
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Schema/SpaceSchema.php",
+      "errors": 5,
+      "identifiers": {
+        "encapsedStringPart.nonString": 3,
+        "offsetAccess.invalidOffset": 1,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Spaces/Internal/Console/MakeSpaceCommand.php",
+      "errors": 1,
+      "identifiers": {
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Attachments\\Models\\Attachment)",
+      "errors": 3,
+      "identifiers": {
+        "return.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Channels\\Models\\Channel)",
+      "errors": 3,
+      "identifiers": {
+        "return.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Forum\\Moderation\\Internal\\Models\\ForumFlag)",
+      "errors": 1,
+      "identifiers": {
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Forum\\Moderation\\Internal\\Models\\ForumModerationAction)",
+      "errors": 1,
+      "identifiers": {
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Forum\\Subscriptions\\Internal\\Models\\ForumSubscription)",
+      "errors": 1,
+      "identifiers": {
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Forum\\Taxonomy\\Internal\\Models\\ForumCategory)",
+      "errors": 1,
+      "identifiers": {
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Forum\\Taxonomy\\Internal\\Models\\ForumCategoryTagRule)",
+      "errors": 1,
+      "identifiers": {
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Forum\\Taxonomy\\Internal\\Models\\ForumTag)",
+      "errors": 1,
+      "identifiers": {
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Forum\\Taxonomy\\Internal\\Models\\ForumTagGroup)",
+      "errors": 1,
+      "identifiers": {
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Forum\\Topics\\Internal\\Models\\ForumTopic)",
+      "errors": 1,
+      "identifiers": {
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Members\\Models\\ChannelMember)",
+      "errors": 3,
+      "identifiers": {
+        "return.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Mentions\\Models\\Mention)",
+      "errors": 3,
+      "identifiers": {
+        "return.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Messages\\Models\\Message)",
+      "errors": 3,
+      "identifiers": {
+        "return.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Outbox\\Internal\\Models\\OutboxMessage)",
+      "errors": 3,
+      "identifiers": {
+        "return.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Pins\\Models\\Pin)",
+      "errors": 3,
+      "identifiers": {
+        "return.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Poll\\Internal\\Models\\PollVote)",
+      "errors": 2,
+      "identifiers": {
+        "return.type": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Poll\\Models\\Internal\\PollExtension)",
+      "errors": 2,
+      "identifiers": {
+        "return.type": 2
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Reactions\\Models\\Reaction)",
+      "errors": 3,
+      "identifiers": {
+        "return.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Webhooks\\Models\\Internal\\WebhookDelivery)",
+      "errors": 3,
+      "identifiers": {
+        "return.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php (in context of class Chatom\\Webhooks\\Models\\Internal\\WebhookEndpoint)",
+      "errors": 3,
+      "identifiers": {
+        "return.type": 3
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/ResolvesConfiguredModel.php (in context of class Chatom\\Attachments\\Models\\Attachment)",
+      "errors": 4,
+      "identifiers": {
+        "return.type": 3,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/ResolvesConfiguredModel.php (in context of class Chatom\\Channels\\Models\\Channel)",
+      "errors": 4,
+      "identifiers": {
+        "return.type": 3,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/ResolvesConfiguredModel.php (in context of class Chatom\\Members\\Models\\ChannelMember)",
+      "errors": 4,
+      "identifiers": {
+        "return.type": 3,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/ResolvesConfiguredModel.php (in context of class Chatom\\Mentions\\Models\\Mention)",
+      "errors": 4,
+      "identifiers": {
+        "return.type": 3,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/ResolvesConfiguredModel.php (in context of class Chatom\\Messages\\Models\\Message)",
+      "errors": 4,
+      "identifiers": {
+        "return.type": 3,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/ResolvesConfiguredModel.php (in context of class Chatom\\Pins\\Models\\Pin)",
+      "errors": 4,
+      "identifiers": {
+        "return.type": 3,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Support/Models/Concerns/ResolvesConfiguredModel.php (in context of class Chatom\\Reactions\\Models\\Reaction)",
+      "errors": 4,
+      "identifiers": {
+        "return.type": 3,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/core/src/Telemetry/Internal/Services/Redactor.php",
+      "errors": 1,
+      "identifiers": {
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/ForumPlugin.php",
+      "errors": 2,
+      "identifiers": {
+        "argument.type": 2
+      }
+    },
+    {
+      "path": "packages/forum/src/ForumServiceProvider.php",
+      "errors": 3,
+      "identifiers": {
+        "property.nonObject": 1,
+        "method.nonObject": 1,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Internal/Pipeline/MarkTopicNeedsRerank.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Internal/Pipeline/ProjectSearchDocument.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Internal/Repair/ForumSearchRebuilder.php",
+      "errors": 2,
+      "identifiers": {
+        "cast.string": 1,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Http/Controllers/ForumModerationController.php",
+      "errors": 9,
+      "identifiers": {
+        "cast.string": 7,
+        "argument.type": 2
+      }
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Http/Requests/FlagPostRequest.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Http/Requests/HidePostRequest.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.int": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Http/Requests/RestorePostRequest.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.int": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Http/Resources/ForumFlagResource.php",
+      "errors": 1,
+      "identifiers": {
+        "method.nonObject": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Persistence/ForumFlagReadRepository.php",
+      "errors": 3,
+      "identifiers": {
+        "argument.type": 1,
+        "return.type": 1,
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Persistence/ForumFlagStoreRepository.php",
+      "errors": 3,
+      "identifiers": {
+        "argument.type": 3
+      }
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Persistence/ForumPostReadRepository.php",
+      "errors": 2,
+      "identifiers": {
+        "argument.type": 2
+      }
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Pipeline/PersistFlagPost.php",
+      "errors": 2,
+      "identifiers": {
+        "cast.string": 2
+      }
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Pipeline/PersistHidePost.php",
+      "errors": 2,
+      "identifiers": {
+        "cast.string": 2
+      }
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Pipeline/PersistResolveFlag.php",
+      "errors": 2,
+      "identifiers": {
+        "cast.string": 2
+      }
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Pipeline/PersistRestorePost.php",
+      "errors": 2,
+      "identifiers": {
+        "cast.string": 2
+      }
+    },
+    {
+      "path": "packages/forum/src/Moderation/Internal/Services/ForumModerationAuthorization.php",
+      "errors": 2,
+      "identifiers": {
+        "cast.string": 2
+      }
+    },
+    {
+      "path": "packages/forum/src/Ranking/Internal/Persistence/ForumRankingReadRepository.php",
+      "errors": 4,
+      "identifiers": {
+        "argument.type": 2,
+        "cast.int": 2
+      }
+    },
+    {
+      "path": "packages/forum/src/Ranking/Internal/Services/RecomputeTopicScoresService.php",
+      "errors": 2,
+      "identifiers": {
+        "cast.string": 2
+      }
+    },
+    {
+      "path": "packages/forum/src/ReadState/Internal/Http/Requests/MarkTopicReadRequest.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.int": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/ReadState/Internal/Http/Resources/ForumTopicReadStateResource.php",
+      "errors": 1,
+      "identifiers": {
+        "method.nonObject": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/ReadState/Internal/Persistence/ForumReadStateReadRepository.php",
+      "errors": 8,
+      "identifiers": {
+        "method.nonObject": 4,
+        "cast.int": 2,
+        "cast.string": 2
+      }
+    },
+    {
+      "path": "packages/forum/src/ReadState/Internal/Pipeline/PersistMarkRead.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/ReadState/Internal/Services/ForumReadStateAuthorization.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Search/Internal/Http/Resources/ForumSearchResultResource.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Search/Internal/Persistence/ForumSearchReadRepository.php",
+      "errors": 4,
+      "identifiers": {
+        "argument.type": 1,
+        "method.nonObject": 3
+      }
+    },
+    {
+      "path": "packages/forum/src/Subscriptions/Internal/Http/Requests/DeleteSubscriptionRequest.php",
+      "errors": 2,
+      "identifiers": {
+        "cast.string": 2
+      }
+    },
+    {
+      "path": "packages/forum/src/Subscriptions/Internal/Http/Requests/SetSubscriptionRequest.php",
+      "errors": 3,
+      "identifiers": {
+        "cast.string": 3
+      }
+    },
+    {
+      "path": "packages/forum/src/Subscriptions/Internal/Http/Resources/ForumSubscriptionResource.php",
+      "errors": 1,
+      "identifiers": {
+        "method.nonObject": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Subscriptions/Internal/Services/ForumSubscriptionTargetValidator.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Taxonomy/Internal/Models/ForumCategory.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Taxonomy/Internal/Models/ForumTag.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Taxonomy/Internal/Services/ForumTaxonomyGraph.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Topics/Internal/Http/Controllers/ForumTopicController.php",
+      "errors": 14,
+      "identifiers": {
+        "argument.type": 3,
+        "cast.string": 11
+      }
+    },
+    {
+      "path": "packages/forum/src/Topics/Internal/Http/Requests/AcceptAnswerRequest.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Topics/Internal/Http/Requests/CreateTopicRequest.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Topics/Internal/Http/Resources/ForumTopicResource.php",
+      "errors": 1,
+      "identifiers": {
+        "method.nonObject": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Topics/Internal/Pipeline/CreateTopicReceipts.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php",
+      "errors": 10,
+      "identifiers": {
+        "cast.string": 10
+      }
+    },
+    {
+      "path": "packages/forum/src/Topics/Internal/Services/ForumTopicAuthorization.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Votes/Internal/Http/Controllers/ForumVoteController.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Votes/Internal/Http/Requests/CastVoteRequest.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.int": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Votes/Internal/Persistence/ForumVoteReadRepository.php",
+      "errors": 6,
+      "identifiers": {
+        "argument.type": 1,
+        "cast.int": 4,
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/forum/src/Votes/Internal/Pipeline/PersistCastVote.php",
+      "errors": 2,
+      "identifiers": {
+        "cast.string": 2
+      }
+    },
+    {
+      "path": "packages/forum/src/Votes/Internal/Services/ForumVoteAuthorization.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/poll/src/Data/PollData.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/poll/src/Internal/Handlers/PollHandler.php",
+      "errors": 25,
+      "identifiers": {
+        "return.type": 3,
+        "cast.string": 13,
+        "argument.type": 8,
+        "cast.int": 1
+      }
+    },
+    {
+      "path": "packages/poll/src/Internal/Models/PollVote.php",
+      "errors": 2,
+      "identifiers": {
+        "return.type": 2
+      }
+    },
+    {
+      "path": "packages/poll/src/Internal/Repair/PollTallyRebuilder.php",
+      "errors": 4,
+      "identifiers": {
+        "cast.int": 2,
+        "cast.string": 1,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/poll/src/Models/Internal/PollExtension.php",
+      "errors": 2,
+      "identifiers": {
+        "return.type": 2
+      }
+    },
+    {
+      "path": "packages/presence/src/Internal/Drivers/RedisPresenceStore.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.int": 1
+      }
+    },
+    {
+      "path": "packages/presence/src/Internal/Http/Controllers/PresenceController.php",
+      "errors": 2,
+      "identifiers": {
+        "cast.string": 1,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/presence/src/Internal/Http/Controllers/TypingController.php",
+      "errors": 2,
+      "identifiers": {
+        "argument.type": 2
+      }
+    },
+    {
+      "path": "packages/search/src/Internal/Drivers/DatabaseSearchDriver.php",
+      "errors": 3,
+      "identifiers": {
+        "argument.type": 2,
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/search/src/Internal/Http/Controllers/SearchController.php",
+      "errors": 4,
+      "identifiers": {
+        "argument.type": 2,
+        "cast.string": 2
+      }
+    },
+    {
+      "path": "packages/search/src/Internal/Services/SearchService.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/testkit/src/Contracts/NodeContractTestCase.php",
+      "errors": 6,
+      "identifiers": {
+        "method.nonObject": 2,
+        "argument.type": 1,
+        "offsetAccess.nonOffsetAccessible": 3
+      }
+    },
+    {
+      "path": "packages/testkit/src/Contracts/PluginContractTestCase.php",
+      "errors": 21,
+      "identifiers": {
+        "argument.type": 6,
+        "method.nonObject": 11,
+        "offsetAccess.notFound": 3,
+        "method.notFound": 1
+      }
+    },
+    {
+      "path": "packages/testkit/src/Contracts/StageContractTestCase.php",
+      "errors": 1,
+      "identifiers": {
+        "method.nonObject": 1
+      }
+    },
+    {
+      "path": "packages/testkit/src/Internal/Contracts/DatabaseEffects.php",
+      "errors": 1,
+      "identifiers": {
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/voice-message/src/Internal/Probes/FfprobeAttachmentProbe.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/webhooks/src/Data/Secret.php",
+      "errors": 1,
+      "identifiers": {
+        "return.type": 1
+      }
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Console/RedriveCommand.php",
+      "errors": 4,
+      "identifiers": {
+        "foreach.nonIterable": 1,
+        "offsetAccess.nonOffsetAccessible": 3
+      }
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Console/RelayCommand.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Jobs/DeliverWebhook.php",
+      "errors": 7,
+      "identifiers": {
+        "cast.int": 2,
+        "argument.type": 2,
+        "binaryOp.invalid": 1,
+        "cast.string": 2
+      }
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Sections/WebhooksSection.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Services/DeliveryGate.php",
+      "errors": 1,
+      "identifiers": {
+        "binaryOp.invalid": 1
+      }
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Services/EgressNetwork.php",
+      "errors": 13,
+      "identifiers": {
+        "argument.type": 11,
+        "return.type": 2
+      }
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Services/EndpointAudience.php",
+      "errors": 8,
+      "identifiers": {
+        "cast.string": 6,
+        "argument.type": 2
+      }
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Services/WebhookDeliveryAttempt.php",
+      "errors": 2,
+      "identifiers": {
+        "argument.type": 1,
+        "cast.string": 1
+      }
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Services/WebhookDispatcher.php",
+      "errors": 3,
+      "identifiers": {
+        "cast.string": 2,
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Services/WebhookFanout.php",
+      "errors": 10,
+      "identifiers": {
+        "property.notFound": 1,
+        "cast.int": 1,
+        "cast.string": 8
+      }
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Services/WebhookSignature.php",
+      "errors": 1,
+      "identifiers": {
+        "argument.type": 1
+      }
+    },
+    {
+      "path": "packages/webhooks/src/Legacy/Internal/WebhookPurgeGuard.php",
+      "errors": 1,
+      "identifiers": {
+        "cast.string": 1
+      }
+    }
+  ]
+}

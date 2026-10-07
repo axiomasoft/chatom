@@ -1,0 +1,7 @@
+{
+  "url": "https://raw.githubusercontent.com/Roave/BackwardCompatibilityCheck/8.23.0/Resources/schema.xsd",
+  "date": "2026-10-07",
+  "status": 200,
+  "error": null,
+  "response": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xs:schema xmlns:xs=\"http://www.w3.org/2001/XMLSchema\">\n    <xs:annotation>\n        <xs:appinfo source=\"https://github.com/Roave/BackwardCompatibilityCheck\"/>\n\n        <xs:documentation source=\"https://github.com/Roave/BackwardCompatibilityCheck\">\n            This schema file defines the structure for the XML configuration file of roave/backward-compatibility-check.\n        </xs:documentation>\n    </xs:annotation>\n\n    <xs:element name=\"roave-bc-check\" type=\"bcCheckType\" />\n\n    <xs:complexType name=\"bcCheckType\">\n        <xs:sequence>\n            <xs:element name=\"baseline\" type=\"baselineType\" minOccurs=\"0\" />\n        </xs:sequence>\n    </xs:complexType>\n\n    <xs:complexType name=\"baselineType\">\n        <xs:sequence>\n            <xs:element name=\"ignored-regex\" minOccurs=\"0\" maxOccurs=\"unbounded\" type=\"ignore-pattern\"  />\n        </xs:sequence>\n    </xs:complexType>\n\n    <xs:simpleType name=\"ignore-pattern\">\n        <xs:restriction base=\"xs:string\">\n            <xs:pattern value=\"#.+#\" />\n        </xs:restriction>\n    </xs:simpleType>\n</xs:schema>\n"
+}

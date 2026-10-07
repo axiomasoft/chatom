@@ -1,0 +1,802 @@
+[
+  {
+    "path": "packages/attachments/src/Data/ImageData.php",
+    "line": 52,
+    "text": "* at attach time (Slice 4) — here it is only shape-validated."
+  },
+  {
+    "path": "packages/attachments/src/Models/Attachment.php",
+    "line": 58,
+    "text": "* Base entity key for per-space subclasses (D13). Unused on the default"
+  },
+  {
+    "path": "packages/attachments/src/Enums/MediaState.php",
+    "line": 10,
+    "text": "* Attachment blob lifecycle (D23 MEDIA-STATE). A message-visible reference"
+  },
+  {
+    "path": "packages/attachments/src/Internal/Persistence/EloquentAttachmentStoreRepository.php",
+    "line": 19,
+    "text": "* Eloquent-backed attachment store, resolved space-aware (D3/D13). The model class"
+  },
+  {
+    "path": "packages/attachments/src/Internal/Persistence/EloquentAttachmentStoreRepository.php",
+    "line": 123,
+    "text": "* operation honour the per-space table/model map (D3/D13)."
+  },
+  {
+    "path": "packages/attachments/src/Contracts/Internal/AttachmentStoreRepository.php",
+    "line": 10,
+    "text": "* Store access to a message's attachment rows, resolved space-aware (D3/D13): the"
+  },
+  {
+    "path": "packages/testkit/src/Internal/Services/CounterExtensionFixture.php",
+    "line": 18,
+    "text": "* Turnkey wiring for the in-tests stateful `test.counter` extension (Slice 4)."
+  },
+  {
+    "path": "packages/testkit/src/Internal/Services/CounterData.php",
+    "line": 11,
+    "text": "* (Slice 4). It proves the generic stateful tier end-to-end WITHOUT shipping a"
+  },
+  {
+    "path": "packages/testkit/src/Internal/Services/CounterData.php",
+    "line": 12,
+    "text": "* stateful built-in in core (poll is Slice 7's package): a tiny `{label, count}`"
+  },
+  {
+    "path": "packages/testkit/src/Internal/Services/CounterData.php",
+    "line": 14,
+    "text": "* Slice 6. Hand-rolled final readonly DTO like LinkCardData — illuminate/* only."
+  },
+  {
+    "path": "packages/testkit/src/Internal/Services/CounterExtension.php",
+    "line": 20,
+    "text": "* advance its `data.count` in Slice 6 — TODO(slice-6)."
+  },
+  {
+    "path": "packages/testkit/src/Internal/Services/CounterExtension.php",
+    "line": 22,
+    "text": "* A real stateful kind (chatom.poll, Slice 7) ships exactly this shape in its own"
+  },
+  {
+    "path": "packages/testkit/src/Internal/Services/CounterHandler.php",
+    "line": 20,
+    "text": "* The interactive handler for the in-tests `test.counter` kind (Slice 6a). It makes"
+  },
+  {
+    "path": "packages/testkit/src/Internal/Services/CounterHandler.php",
+    "line": 23,
+    "text": "* in core src (poll is Slice 7)."
+  },
+  {
+    "path": "packages/testkit/src/Internal/Services/IsolatedSpaceResources.php",
+    "line": 12,
+    "text": "* Named connections for P03.3 isolation proof. SQLite uses disposable files"
+  },
+  {
+    "path": "packages/poll/src/Data/PollData.php",
+    "line": 13,
+    "text": "* node-level contract the Vue renderer (Slice 7c-vue) consumes verbatim:"
+  },
+  {
+    "path": "packages/search/src/Internal/Drivers/DatabaseSearchDriver.php",
+    "line": 94,
+    "text": "* query lands in the right table/schema (D3/D13)."
+  },
+  {
+    "path": "packages/core/src/ChatomServiceProvider.php",
+    "line": 440,
+    "text": "* Companions not yet moved to a Plugin still append to the tag in register() (until PLAN3.P08.4)."
+  },
+  {
+    "path": "packages/core/src/Plugins/PluginManifest.php",
+    "line": 11,
+    "text": "* Identity and dependencies of a plugin. Versions are not declared here: Composer is the version authority (D03)."
+  },
+  {
+    "path": "packages/core/src/Spaces/Space.php",
+    "line": 21,
+    "text": "* table/model/id-strategy getters no longer read live config (D05)."
+  },
+  {
+    "path": "packages/core/src/Spaces/Space.php",
+    "line": 126,
+    "text": "* boundary (D06). Implicit sharing of tables is rejected at compile time."
+  },
+  {
+    "path": "packages/core/src/Spaces/Space.php",
+    "line": 481,
+    "text": "* Physical storage identity used to detect implicit shared tables (D06)."
+  },
+  {
+    "path": "packages/core/src/Spaces/Space.php",
+    "line": 526,
+    "text": "// default receipt table when the global map gains `receipts` (D19)."
+  },
+  {
+    "path": "packages/core/src/Schema/SpaceSchema.php",
+    "line": 151,
+    "text": "* actor types keep their own ids (PLAN2.D31)."
+  },
+  {
+    "path": "packages/core/src/Schema/SpaceSchema.php",
+    "line": 203,
+    "text": "/** Named CHECK constraint (PostgreSQL, MySQL). SQLite is a development database without it (PLAN2.D19). */"
+  },
+  {
+    "path": "packages/core/src/Members/Exceptions/MembershipTransitionException.php",
+    "line": 13,
+    "text": "* Raised when a membership command is rejected under lock (P05.2)."
+  },
+  {
+    "path": "packages/core/src/Members/Models/ChannelMember.php",
+    "line": 42,
+    "text": "* Base entity key for per-space subclasses (D13). Unused on the default"
+  },
+  {
+    "path": "packages/core/src/Members/Internal/Data/MembershipTransitionResult.php",
+    "line": 12,
+    "text": "* Typed outcome of one membership command after locks are held (P05.2)."
+  },
+  {
+    "path": "packages/core/src/Members/Internal/Enums/MembershipTransitionCode.php",
+    "line": 8,
+    "text": "* Domain outcome of one membership transition (P05.2 / transition-contract)."
+  },
+  {
+    "path": "packages/core/src/Authorization/Internal/SenderAuthorization.php",
+    "line": 74,
+    "text": "* interaction rule is not duplicated per kind (Slice 6a). Unlike reactions there"
+  },
+  {
+    "path": "packages/core/src/Authorization/Internal/Policies/SpacePolicyResolver.php",
+    "line": 19,
+    "text": "* discriminator selects the space; an unknown name fails closed (P03.4)."
+  },
+  {
+    "path": "packages/core/src/Authorization/Internal/Policies/SpacePolicyResolver.php",
+    "line": 75,
+    "text": "* never fall back to `default` (P03.4)."
+  },
+  {
+    "path": "packages/core/src/Authorization/Internal/Jobs/ReauthorizeScopedWork.php",
+    "line": 19,
+    "text": "* channel at execution (P03.4 / D07). The payload is scalar IDs plus the"
+  },
+  {
+    "path": "packages/core/src/Configuration/Internal/Sections/MessagesSection.php",
+    "line": 11,
+    "text": "/** Template for every P05.2/P05.3 section: one reader call per key, ranges from research/P05-design.md §3.4. */"
+  },
+  {
+    "path": "packages/core/src/Configuration/Internal/Services/ConfigurationCompiler.php",
+    "line": 40,
+    "text": "* Pure config → RuntimeDefinitions compiler (D05/D06). No database, no network,"
+  },
+  {
+    "path": "packages/core/src/ReadState/Internal/Data/ReadWatermarkAdvanceResult.php",
+    "line": 11,
+    "text": "* Typed outcome of advancing a membership read watermark (P05.5)."
+  },
+  {
+    "path": "packages/core/src/ReadState/Internal/Enums/ReadMarkTransitionCode.php",
+    "line": 8,
+    "text": "* Domain outcome of one read.mark transition (P05.5 / transition-contract)."
+  },
+  {
+    "path": "packages/core/src/ReadState/Internal/Services/ReadReceiptService.php",
+    "line": 25,
+    "text": "* resets the counter. Unread and readBy compare commit positions (D20), never"
+  },
+  {
+    "path": "packages/core/src/Operations/Pipeline/OperationSnapshot.php",
+    "line": 11,
+    "text": "* Immutable facts for one mutating operation (D07). Nested sends get a new"
+  },
+  {
+    "path": "packages/core/src/Operations/Data/ReceiptRequest.php",
+    "line": 12,
+    "text": "* client key); the intent is hashed (canonical JSON, D19 version 1) so a retry with another intent conflicts."
+  },
+  {
+    "path": "packages/core/src/Operations/Enums/ReceiptCode.php",
+    "line": 10,
+    "text": "* Product codes for one receipt attempt (D19). These are stable strings, not"
+  },
+  {
+    "path": "packages/core/src/Operations/Internal/Pipeline/PluginReceiptStrategy.php",
+    "line": 19,
+    "text": "* Adapts a plugin's public ReceiptPolicy (D06, D-P08-X1) to the receipt gate: the intent is hashed with the"
+  },
+  {
+    "path": "packages/core/src/Operations/Internal/Pipeline/PluginReceiptStrategy.php",
+    "line": 20,
+    "text": "* D19 version 1 fingerprint over the operation id and the plugin's intent; the outcome follows changed()."
+  },
+  {
+    "path": "packages/core/src/Operations/Internal/Data/MessageTransitionResult.php",
+    "line": 11,
+    "text": "* Typed outcome of one message command after locks are held (P05.3)."
+  },
+  {
+    "path": "packages/core/src/Operations/Internal/Models/IdempotencyReceipt.php",
+    "line": 12,
+    "text": "* One durable receipt row on the space connection (D19). Identity is the"
+  },
+  {
+    "path": "packages/core/src/Operations/Internal/Services/OperationFingerprint.php",
+    "line": 10,
+    "text": "* Versioned SHA-256 of a canonical JSON intent (D19 version 1)."
+  },
+  {
+    "path": "packages/core/src/Operations/Internal/Services/FingerprintVersions.php",
+    "line": 10,
+    "text": "* Fingerprint algorithms this deployment can read (D19 version 1)."
+  },
+  {
+    "path": "packages/core/src/Operations/Internal/Services/MessageReplayGuard.php",
+    "line": 18,
+    "text": "* Current visibility for a committed message.send replay (D09)."
+  },
+  {
+    "path": "packages/core/src/Operations/Internal/Services/ReceiptRetention.php",
+    "line": 12,
+    "text": "* Moves committed receipt rows between D19 retention states."
+  },
+  {
+    "path": "packages/core/src/Operations/Internal/Services/MessageSendFingerprint.php",
+    "line": 13,
+    "text": "* Version 1 of the normalized message.send intent (D19)."
+  },
+  {
+    "path": "packages/core/src/Operations/Internal/Contracts/IdempotencyReceiptStore.php",
+    "line": 15,
+    "text": "* Connection-bound claim, finalize and replay for one D19 receipt."
+  },
+  {
+    "path": "packages/core/src/Audit/Enums/AuditAction.php",
+    "line": 10,
+    "text": "* Closed A24 actions (D25 AUD-*)."
+  },
+  {
+    "path": "packages/core/src/Audit/Contracts/AuditRecorder.php",
+    "line": 11,
+    "text": "* Durable A24 trail (D25 E-AUDIT). Records who/what/when/correlation, never"
+  },
+  {
+    "path": "packages/core/src/Repair/Enums/RepairOutcome.php",
+    "line": 10,
+    "text": "* A24 outcomes for AUD-REPAIR / AUD-REDRIVE (D25)."
+  },
+  {
+    "path": "packages/core/src/Repair/Internal/Services/VerifyOnlyRebuilder.php",
+    "line": 16,
+    "text": "* PRJ-* rows that doctor may checksum but apply must refuse (D25)."
+  },
+  {
+    "path": "packages/core/src/Diagnostics/Data/CapabilityDiagnostic.php",
+    "line": 10,
+    "text": "* Stable, config-cache-safe diagnostic row for P10 doctor (P03.5 / CH-301)."
+  },
+  {
+    "path": "packages/core/src/Diagnostics/Data/DoctorFinding.php",
+    "line": 10,
+    "text": "* One doctor finding (D25 E-DOCTOR). Severity is closed: error|warning|info."
+  },
+  {
+    "path": "packages/core/src/Diagnostics/Internal/Console/DoctorCommand.php",
+    "line": 12,
+    "text": "* Read-only operator doctor (D25 DOC-*). Never mutates storage and never prints"
+  },
+  {
+    "path": "packages/core/src/Diagnostics/Internal/Services/ConfigurationDiagnostics.php",
+    "line": 14,
+    "text": "* No-I/O configuration/readiness diagnostics from the compiled snapshot (P03.5)."
+  },
+  {
+    "path": "packages/core/src/Diagnostics/Internal/Services/DoctorReportBuilder.php",
+    "line": 29,
+    "text": "* Read-only operator doctor (D25 E-DOCTOR). Zero writes. Secrets stay out of"
+  },
+  {
+    "path": "packages/core/src/Diagnostics/Internal/Services/DoctorReportBuilder.php",
+    "line": 326,
+    "text": "remediation: 'Run a dry-run repair for PRJ-MEMBER-COUNT in P10.4; do not rewrite source rows.',"
+  },
+  {
+    "path": "packages/core/src/Diagnostics/Internal/Services/ReceiptDiagnostics.php",
+    "line": 10,
+    "text": "* Privacy-safe receipt diagnostics (D19)."
+  },
+  {
+    "path": "packages/core/src/Channels/Exceptions/DirectChannelsUnsupportedException.php",
+    "line": 13,
+    "text": "* uuid family (D15). Deterministic DM ids are a UUIDv5 over the sorted member"
+  },
+  {
+    "path": "packages/core/src/Channels/Models/Channel.php",
+    "line": 51,
+    "text": "* Base entity key for per-space subclasses (D13). Unused on the default"
+  },
+  {
+    "path": "packages/core/src/Channels/Internal/Pipeline/DirectChannels.php",
+    "line": 12,
+    "text": "/** The deterministic direct-channel identity and its storage constraint (D15). */"
+  },
+  {
+    "path": "packages/core/src/Channels/Internal/Persistence/EloquentChannelRepository.php",
+    "line": 35,
+    "text": "* pipeline relies on (AuthorizeSender). Resolved space-aware (D3/D13): channel"
+  },
+  {
+    "path": "packages/core/src/Channels/Internal/Services/ChannelService.php",
+    "line": 45,
+    "text": "* persistence runs through the space-aware ChannelRepository (D3/D13); this"
+  },
+  {
+    "path": "packages/core/src/Channels/Internal/Services/ChannelService.php",
+    "line": 50,
+    "text": "* Direct (1:1) channels are deterministic (D15): the channel id is a stable hash"
+  },
+  {
+    "path": "packages/core/src/Channels/Internal/Services/ChannelService.php",
+    "line": 85,
+    "text": "* deterministic from the sorted member pair (D15), so concurrent or"
+  },
+  {
+    "path": "packages/core/src/Channels/Internal/Services/ChannelService.php",
+    "line": 88,
+    "text": "* D15 constraint — uuid-only: the deterministic id is a UUIDv5 hash, which"
+  },
+  {
+    "path": "packages/core/src/Channels/Internal/Contracts/ChannelRepository.php",
+    "line": 22,
+    "text": "* needs, resolved space-aware (D3/D13): models and physical tables come from the"
+  },
+  {
+    "path": "packages/core/src/Channels/Internal/Contracts/ChannelRepository.php",
+    "line": 122,
+    "text": "* caller's space transaction before the D19 receipt savepoint work."
+  },
+  {
+    "path": "packages/core/src/Channels/Internal/Contracts/ChannelRepository.php",
+    "line": 127,
+    "text": "* Advance last_message_id/at when the candidate has a greater position (D20)."
+  },
+  {
+    "path": "packages/core/src/Channels/Internal/Contracts/ChannelRepository.php",
+    "line": 148,
+    "text": "* Change role when the expected membership revision matches (D14)."
+  },
+  {
+    "path": "packages/core/src/Channels/Internal/Contracts/ChannelRepository.php",
+    "line": 206,
+    "text": "* null (D15: a deterministic id keeps one channel per pair)."
+  },
+  {
+    "path": "packages/core/src/Messages/Exceptions/MessageTransitionException.php",
+    "line": 13,
+    "text": "* Raised when a message command is rejected under lock (P05.3, D14)."
+  },
+  {
+    "path": "packages/core/src/Messages/Models/Message.php",
+    "line": 51,
+    "text": "* Base entity key for per-space subclasses (D13). Unused on the default"
+  },
+  {
+    "path": "packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php",
+    "line": 25,
+    "text": "* Eloquent-backed message store/read, resolved space-aware (D3/D13). The model"
+  },
+  {
+    "path": "packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php",
+    "line": 273,
+    "text": "* every operation honour the per-space table/model map (D3/D13)."
+  },
+  {
+    "path": "packages/core/src/Messages/Internal/Enums/MessageTransitionCode.php",
+    "line": 8,
+    "text": "* Domain outcome of one message mutation under lock (P05.3, D14)."
+  },
+  {
+    "path": "packages/core/src/Messages/Internal/Enums/PositionSource.php",
+    "line": 8,
+    "text": "* How a message row received its channel position (D20)."
+  },
+  {
+    "path": "packages/core/src/Messages/Internal/Services/MessageService.php",
+    "line": 148,
+    "text": "* another message. Replay is not_found (D09); the body is not returned."
+  },
+  {
+    "path": "packages/core/src/Messages/Internal/Contracts/MessageRepository.php",
+    "line": 14,
+    "text": "* Read/store access to messages, resolved space-aware (D3/D13): the concrete"
+  },
+  {
+    "path": "packages/core/src/Messages/Internal/Contracts/MessageRepository.php",
+    "line": 28,
+    "text": "* position under the channel lock (D20). Implementations stay inside the"
+  },
+  {
+    "path": "packages/core/src/Messages/Internal/Contracts/MessageRepository.php",
+    "line": 69,
+    "text": "* Lock the channel and message rows for an intent-changing mutation (D20)."
+  },
+  {
+    "path": "packages/core/src/Messages/Internal/Contracts/MessageRepository.php",
+    "line": 78,
+    "text": "* Apply a guarded update when the expected revision matches (D14)."
+  },
+  {
+    "path": "packages/core/src/Spaces/Internal/ScopeResolver.php",
+    "line": 16,
+    "text": "* One space-resolution path for HTTP and PHP (P03.4). Unknown space ids never"
+  },
+  {
+    "path": "packages/core/src/Spaces/Internal/DefaultSpaceProvider.php",
+    "line": 14,
+    "text": "* box (D12)."
+  },
+  {
+    "path": "packages/core/src/Spaces/Exceptions/StaleScopeException.php",
+    "line": 14,
+    "text": "* space or actor from ambient request/container state (P03.4)."
+  },
+  {
+    "path": "packages/core/src/Spaces/Exceptions/UnknownSpaceConnectionException.php",
+    "line": 13,
+    "text": "* `database.connections`. Fail closed before any atomic write (D06 / CH-005)."
+  },
+  {
+    "path": "packages/core/src/Spaces/Exceptions/SharedStorageException.php",
+    "line": 13,
+    "text": "* explicit alias. Shared isolation is unsupported (D06); name the second id as"
+  },
+  {
+    "path": "packages/core/src/Spaces/Internal/Data/RestoredScope.php",
+    "line": 12,
+    "text": "* worker (P03.4). Never holds Request, Container, or the original live models."
+  },
+  {
+    "path": "packages/core/src/Spaces/Internal/Data/ScopeIdentity.php",
+    "line": 10,
+    "text": "* Serializable space/actor/operation scope (P03.4). Jobs and queued listeners"
+  },
+  {
+    "path": "packages/core/src/Spaces/Internal/Console/MakeSpaceCommand.php",
+    "line": 20,
+    "text": "* Scaffolds a chat space (D2/D3/D13): a consumer-owned ChatSpaceProvider class"
+  },
+  {
+    "path": "packages/core/src/Spaces/Internal/Services/SpaceStorage.php",
+    "line": 8,
+    "text": "* Compiled physical storage identity for one space (D06). Connection plus the"
+  },
+  {
+    "path": "packages/core/src/Spaces/Internal/Services/ScopeRehydrator.php",
+    "line": 19,
+    "text": "* or leftover container bindings (P03.4)."
+  },
+  {
+    "path": "packages/core/src/Spaces/Models/Concerns/HasChatomSpace.php",
+    "line": 13,
+    "text": "* Makes a concrete per-space model space-aware (D13)."
+  },
+  {
+    "path": "packages/core/src/Spaces/Models/Concerns/HasChatomSpace.php",
+    "line": 74,
+    "text": "* Resolve the key strategy from the declared space (D6/D13) so the per-space"
+  },
+  {
+    "path": "packages/core/src/Internal/Console/PruneCommand.php",
+    "line": 75,
+    "text": "* D19 has no measured retry horizon, so no receipt row is eligible."
+  },
+  {
+    "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php",
+    "line": 19,
+    "text": "* Deliberately NOT `use HasUuids` (D13 footgun): a static framework trait would"
+  },
+  {
+    "path": "packages/core/src/Support/Models/Concerns/HasChatomKey.php",
+    "line": 98,
+    "text": "* overrides this to read the per-space strategy (D13). Kept as a seam so the"
+  },
+  {
+    "path": "packages/core/src/Realtime/Internal/Services/TypingService.php",
+    "line": 31,
+    "text": "* channel ids on two spaces never share a live typing key (P03.4)."
+  },
+  {
+    "path": "packages/core/src/Schema/Internal/Console/MigrationJournal.php",
+    "line": 10,
+    "text": "/** The Laravel migrations journal and the migration files the migrator sees — the only execution truth (PLAN2.D25). */"
+  },
+  {
+    "path": "packages/core/src/Schema/Internal/Services/TypeMap.php",
+    "line": 10,
+    "text": "* unlisted type is a doctor finding, never a silent match. PostgreSQL/MySQL rows are VERIFY-AT-EXEC (P07.6 CI jobs)."
+  },
+  {
+    "path": "packages/core/src/Schema/Internal/Services/SchemaComparator.php",
+    "line": 14,
+    "text": "* Default values are not compared here (driver-specific rendering); fresh≡upgraded dumps cover them (P07.6)."
+  },
+  {
+    "path": "packages/core/src/Http/Requests/ChatomFormRequest.php",
+    "line": 15,
+    "text": "* 422 is never a second envelope (D13 / D22)."
+  },
+  {
+    "path": "packages/core/src/Http/Internal/Contract/EntityTag.php",
+    "line": 10,
+    "text": "* Strong ETag spelling of the domain expected revision (D14 / RFC 9110)."
+  },
+  {
+    "path": "packages/core/src/Http/Internal/Requests/Concerns/ReadsExpectedRevision.php",
+    "line": 13,
+    "text": "* one expected-revision clock (D14)."
+  },
+  {
+    "path": "packages/core/src/Mentions/Models/Mention.php",
+    "line": 34,
+    "text": "* Base entity key for per-space subclasses (D13). Unused on the default"
+  },
+  {
+    "path": "packages/core/src/Mentions/Internal/Persistence/EloquentMentionRepository.php",
+    "line": 17,
+    "text": "* Eloquent-backed mention read/store, resolved space-aware (D3/D13). The model"
+  },
+  {
+    "path": "packages/core/src/Mentions/Internal/Persistence/EloquentMentionRepository.php",
+    "line": 71,
+    "text": "* every operation honour the per-space table/model map (D3/D13)."
+  },
+  {
+    "path": "packages/core/src/Mentions/Internal/Contracts/MentionRepository.php",
+    "line": 13,
+    "text": "* space-aware (D3/D13): the concrete model and physical table come from the"
+  },
+  {
+    "path": "packages/core/src/Documents/Exceptions/ExtensionInstanceNotFoundException.php",
+    "line": 12,
+    "text": "* Raised by the action round-trip (Slice 6a) when the targeted instance"
+  },
+  {
+    "path": "packages/core/src/Documents/Exceptions/ExtensionNotInteractiveException.php",
+    "line": 12,
+    "text": "* Raised by the action round-trip (Slice 6a) when an action is posted to"
+  },
+  {
+    "path": "packages/core/src/Documents/Contracts/ExtensionHandler.php",
+    "line": 13,
+    "text": "* (poll vote, button press, …). DEFINED here; concrete handlers land in Slice 6"
+  },
+  {
+    "path": "packages/core/src/Documents/Contracts/ExtensionHandler.php",
+    "line": 25,
+    "text": "* A handler mutates its OWN child row (Slice 4 storage) inside a transaction and"
+  },
+  {
+    "path": "packages/core/src/Documents/Internal/Services/ExtensionActionFingerprint.php",
+    "line": 12,
+    "text": "* Version 1 of the normalized extension.act intent (D19)."
+  },
+  {
+    "path": "packages/core/src/Documents/Internal/Services/ExtensionActionService.php",
+    "line": 79,
+    "text": "* the message discriminator. Unknown names never fall back to default (P03.4)."
+  },
+  {
+    "path": "packages/core/src/Documents/Internal/Http/Requests/ExtensionActionRequest.php",
+    "line": 10,
+    "text": "* Validates an action payload (Slice 6a). The actor and the target come"
+  },
+  {
+    "path": "packages/core/src/Documents/Internal/Http/Controllers/ExtensionActionController.php",
+    "line": 17,
+    "text": "* Thin HTTP entry for the interactive-action round-trip (Slice 6a),"
+  },
+  {
+    "path": "packages/core/src/Telemetry/Internal/NullSignalRecorder.php",
+    "line": 11,
+    "text": "* Core default: zero exporter, zero cardinality, zero I/O (D25)."
+  },
+  {
+    "path": "packages/core/src/Telemetry/Enums/ProjectionCode.php",
+    "line": 10,
+    "text": "* Closed projection ids for SIG-PROJ-DRIFT (D25 PRJ-*)."
+  },
+  {
+    "path": "packages/core/src/Telemetry/Enums/SignalName.php",
+    "line": 10,
+    "text": "* Closed signal catalog (D25 SIG-*). Metric labels are the allow list per case."
+  },
+  {
+    "path": "packages/core/src/Telemetry/Contracts/SignalRecorder.php",
+    "line": 11,
+    "text": "* Transport-neutral optional telemetry (D25 E-SIGNAL). The default is no-op."
+  },
+  {
+    "path": "packages/core/src/Capabilities/Internal/CapabilityRegistry.php",
+    "line": 13,
+    "text": "* Compiled capability posture for every space in the current generation (D05)."
+  },
+  {
+    "path": "packages/core/src/Capabilities/Exceptions/CapabilityAbsentException.php",
+    "line": 15,
+    "text": "* Distinct from a query failure or a missing PHP class (P03.5 / P07.2)."
+  },
+  {
+    "path": "packages/core/src/Capabilities/Enums/CapabilityState.php",
+    "line": 10,
+    "text": "* Compiled capability posture for one space (P03.5). Derived from the D05 snapshot"
+  },
+  {
+    "path": "packages/core/src/Capabilities/Enums/Capability.php",
+    "line": 10,
+    "text": "* Optional product capabilities whose read/write paths must stay absent-safe (P03.5)."
+  },
+  {
+    "path": "packages/core/src/Capabilities/Internal/Services/CapabilityCompiler.php",
+    "line": 18,
+    "text": "* Pure compile-time capability map (P03.5). No database or network."
+  },
+  {
+    "path": "packages/core/src/Pins/Exceptions/PinTransitionException.php",
+    "line": 13,
+    "text": "* Raised when a pin command is rejected under lock (P05.4)."
+  },
+  {
+    "path": "packages/core/src/Pins/Models/Pin.php",
+    "line": 37,
+    "text": "* Base entity key for per-space subclasses (D13). Unused on the default"
+  },
+  {
+    "path": "packages/core/src/Pins/Internal/Persistence/EloquentPinRepository.php",
+    "line": 24,
+    "text": "* Eloquent-backed pin store/read, resolved space-aware (D3/D13). The model class"
+  },
+  {
+    "path": "packages/core/src/Pins/Internal/Persistence/EloquentPinRepository.php",
+    "line": 212,
+    "text": "* operation honour the per-space table/model map (D3/D13)."
+  },
+  {
+    "path": "packages/core/src/Pins/Internal/Data/PinTransitionResult.php",
+    "line": 11,
+    "text": "* Typed outcome of one pin command after locks are held (P05.4)."
+  },
+  {
+    "path": "packages/core/src/Pins/Internal/Enums/PinTransitionCode.php",
+    "line": 8,
+    "text": "* Domain outcome of one pin transition (P05.4 / transition-contract)."
+  },
+  {
+    "path": "packages/core/src/Pins/Internal/Contracts/PinRepository.php",
+    "line": 14,
+    "text": "* Read/store access to channel pins, resolved space-aware (D3/D13): the concrete"
+  },
+  {
+    "path": "packages/core/src/Pins/Internal/Contracts/PinRepository.php",
+    "line": 21,
+    "text": "* Lock channel, membership, message and the pin key in D20 order (P05.4)."
+  },
+  {
+    "path": "packages/core/src/Reactions/Exceptions/ReactionTransitionException.php",
+    "line": 13,
+    "text": "* Raised when a reaction command is rejected under lock (P05.4)."
+  },
+  {
+    "path": "packages/core/src/Reactions/Models/Reaction.php",
+    "line": 37,
+    "text": "* Base entity key for per-space subclasses (D13). Unused on the default"
+  },
+  {
+    "path": "packages/core/src/Reactions/Internal/Persistence/EloquentReactionRepository.php",
+    "line": 22,
+    "text": "* Eloquent-backed reaction store/read, resolved space-aware (D3/D13). The model"
+  },
+  {
+    "path": "packages/core/src/Reactions/Internal/Persistence/EloquentReactionRepository.php",
+    "line": 266,
+    "text": "* every operation honour the per-space table/model map (D3/D13)."
+  },
+  {
+    "path": "packages/core/src/Reactions/Internal/Data/ReactionTransitionResult.php",
+    "line": 11,
+    "text": "* Typed outcome of one reaction command after locks are held (P05.4)."
+  },
+  {
+    "path": "packages/core/src/Reactions/Internal/Enums/ReactionTransitionCode.php",
+    "line": 8,
+    "text": "* Domain outcome of one reaction transition (P05.4 / transition-contract)."
+  },
+  {
+    "path": "packages/core/src/Reactions/Internal/Services/ReactionService.php",
+    "line": 32,
+    "text": "* P09.4 feature-first home; caller-public FQCN is the Services\\\\Reactions bridge (ADR-0003)."
+  },
+  {
+    "path": "packages/core/src/Reactions/Internal/Contracts/ReactionRepository.php",
+    "line": 14,
+    "text": "* Read/store access to message reactions, resolved space-aware (D3/D13): the"
+  },
+  {
+    "path": "packages/core/src/Reactions/Internal/Contracts/ReactionRepository.php",
+    "line": 21,
+    "text": "* Lock channel, membership, message and the reaction key in D20 order (P05.4)."
+  },
+  {
+    "path": "packages/forum/src/ForumPlugin.php",
+    "line": 64,
+    "text": "* forum space stores post attachments in its own table through the attachments model (D04)."
+  },
+  {
+    "path": "packages/forum/src/ForumSpaceProvider.php",
+    "line": 21,
+    "text": "* The forum's OWN chatom space (D12 per-space opt-in). The forum is a distinct,"
+  },
+  {
+    "path": "packages/forum/src/ForumSpaceProvider.php",
+    "line": 31,
+    "text": "*  - a CONCRETE model map (D13) of thin per-space models under Models/Space/ —"
+  },
+  {
+    "path": "packages/forum/src/Topics/Internal/Pipeline/PersistAcceptAnswer.php",
+    "line": 111,
+    "text": "* (D23 DATA-ACTOR)."
+  },
+  {
+    "path": "packages/forum/src/Internal/Models/ForumReaction.php",
+    "line": 12,
+    "text": "* Per-space reaction model for the forum space (D13)."
+  },
+  {
+    "path": "packages/forum/src/Internal/Models/ForumAttachment.php",
+    "line": 12,
+    "text": "* Per-space attachment model for the forum space (D13)."
+  },
+  {
+    "path": "packages/forum/src/Internal/Models/ForumMember.php",
+    "line": 12,
+    "text": "* Per-space member model for the forum space (D13)."
+  },
+  {
+    "path": "packages/forum/src/Internal/Models/ForumMention.php",
+    "line": 12,
+    "text": "* Per-space mention model for the forum space (D13)."
+  },
+  {
+    "path": "packages/forum/src/Internal/Models/ForumMessage.php",
+    "line": 12,
+    "text": "* Per-space message model for the forum space (D13)."
+  },
+  {
+    "path": "packages/forum/src/Internal/Models/ForumChannel.php",
+    "line": 12,
+    "text": "* Per-space channel model for the forum space (D13)."
+  },
+  {
+    "path": "packages/forum/src/Internal/Services/ForumCompanionContext.php",
+    "line": 17,
+    "text": "* configured forum space (D23 DATA-SPACE). A second dedicated space that claims"
+  },
+  {
+    "path": "packages/forum/src/Ranking/Internal/Services/ForumRankKey.php",
+    "line": 9,
+    "text": "* keyset boundary (D23 DATA-RANK). The stored key is a fixed-width decimal of"
+  },
+  {
+    "path": "packages/webhooks/src/Legacy/Internal/WebhookBacklogDoctorSlice.php",
+    "line": 76,
+    "text": "remediation: 'Inspect SIG-DLQ and use P10.4 redrive; do not auto-replay.',"
+  },
+  {
+    "path": "packages/voice-message/src/Internal/Probes/FfprobeAttachmentProbe.php",
+    "line": 40,
+    "text": "* read seam (so a queued job can re-read the stored file). Slice 2a stays sync to"
+  }
+]
