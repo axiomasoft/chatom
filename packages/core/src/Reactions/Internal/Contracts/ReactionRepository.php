@@ -39,8 +39,9 @@ interface ReactionRepository
     public function transitionReactionRemove(ReactionTransitionContext $context): ReactionTransitionResult;
 
     /**
-     * Recompute and persist `messages.reaction_summary` from reaction rows. The
-     * message row must already be locked on the context.
+     * Applies the created transition as a delta to the locked message's reaction_summary;
+     * never re-aggregates rows. `chatom:repair` (PRJ-REACTION) rebuilds drift. The message
+     * row must already be locked on the context.
      */
     public function projectReactionSummary(ReactionTransitionContext $context): void;
 

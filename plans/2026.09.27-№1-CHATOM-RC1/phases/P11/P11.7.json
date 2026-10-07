@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P11.7",
   "title": "Аудит P11 F2, F5–F7: бюджет и advisory perf-smoke, docblocks, TS-пример, красный ApiManifestTest",
-  "status": "todo",
+  "status": "done",
   "summary": "Закрыты находки аудита P11 F2, F5, F6 без bench-стенда: perf-smoke получил выбор профилей, многоуровневый бюджет времени и явный advisory-статус в docs; устаревшие docblocks реакций и `reply_count` в TS-примере исправлены. F3 (D26 §7) и F4 (локальный Xeon ref) — в P14.6.",
   "why": "Аудит P11 (`@plan/knowledge/audit-p11-2026-10-07.json`) F2, F5, F6, решение D30. F2: `perf-smoke` (`.github/workflows/bench.yml:29`, 30 мин) содержит ~17.5 мин фиксированного замера плюс две установки и два засева на 4 vCPU — риск ложных таймаутов; калибровки нет, порог 0.20 по умолчанию. F5/F6: документация расходится с кодом после H4 и F-P11-02. Выбор профилей `BENCH_SMOKE_PROFILES` нужен P14.6 для доказательства D26 §7. Замеры здесь не выполняются: код ещё меняется в P12–P13 (owner 2026-10-07).",
   "scope": {
@@ -189,6 +189,38 @@
       "@plan/artifacts/P11-audit-rag/README.md"
     ]
   },
-  "result": null,
-  "updated_at": "2026-10-07T08:57:21Z"
+  "result": {
+    "started_at": "2026-10-07T10:41:48Z",
+    "finished_at": "2026-10-07T10:47:34Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "session": "090a7923-ca68-44e0-bd78-5d4cbf5eb27b"
+    },
+    "notes": "F7: php-api.json config section stale since 01194485 (defaults moved to compiled settings); regenerated via scripts/generate-api-manifest.php, tests/Unit tests/Arch green (378). F5/F6 docblocks and TS example fixed. F2: BENCH_SMOKE_PROFILES validated (exit 2 before side effects), job 45/step 32 min, Composer cache, advisory docs + CHANGELOG. SC2016 shellcheck directive added. No bench runs.",
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-07T10:47:34Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-07T10:47:34Z"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-07T10:47:34Z"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-07T10:47:34Z"
+      }
+    ]
+  },
+  "updated_at": "2026-10-07T10:47:34Z"
 }

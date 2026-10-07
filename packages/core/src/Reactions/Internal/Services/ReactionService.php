@@ -26,8 +26,10 @@ use Illuminate\Support\Collection;
  * Reactions with a denormalised summary on the message. Authorization is NOT
  * re-implemented here: it delegates to SenderAuthorization::canReact, which
  * enforces BOTH the channel-type reactions flag AND the role's AddReaction grant
- * (F4). Adding/removing a reaction recomputes the message's reaction_summary
- * (emoji => count) so reads never need to aggregate the rows.
+ * (F4). Adding/removing a reaction applies an incremental delta to the message's
+ * reaction_summary (emoji => count) under the message lock, only on a real
+ * transition, so reads never need to aggregate the rows; `chatom:repair`
+ * (PRJ-REACTION) rebuilds drift.
  *
  * P09.4 feature-first home; caller-public FQCN is the Services\\Reactions bridge (ADR-0003).
  */

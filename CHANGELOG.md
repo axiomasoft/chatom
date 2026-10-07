@@ -91,6 +91,7 @@ No upgrade path from `0.x` databases or code; see [UPGRADING](UPGRADING.md).
 
 ### Changed
 
+- The PR performance smoke is advisory (not a required check) until its threshold is calibrated on the target runner; its job has a 45-minute budget with a 32-minute measuring step, restores the Composer cache, and `BENCH_SMOKE_PROFILES` selects the compared direct profiles.
 - The upper bound of `illuminate/*` is `^13.0` (Laravel 13) in every publishable
   package; the CI matrix includes Laravel `13.*` / Testbench `11.*`.
 

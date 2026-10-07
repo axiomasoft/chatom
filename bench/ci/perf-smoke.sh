@@ -7,6 +7,16 @@ base_ref="${1:?base revision required}"
 head_ref="${2:?head revision required}"
 mode="${3:?pr or aa required}"
 [[ "$mode" == pr || "$mode" == aa ]] || exit 2
+# Profile ids are validated before any database, worktree or composer side effect.
+read -r -a profiles <<< "${BENCH_SMOKE_PROFILES:-D-SEND-MANY D-HISTORY D-REACTION-STORM}"
+[[ "${#profiles[@]}" -gt 0 ]] || { echo 'BENCH_SMOKE_PROFILES is empty' >&2; exit 2; }
+# shellcheck disable=SC2016 # PHP source, not shell expansion.
+"$php_bin" -r '
+$catalog = json_decode((string) file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR)["profiles"];
+$direct = array_column(array_filter($catalog, static fn (array $p): bool => ($p["driver"] ?? null) === "direct"), "id");
+$unknown = array_diff(array_slice($argv, 2), $direct);
+if ($unknown !== []) { fwrite(STDERR, "Unknown or non-direct bench profile: ".implode(", ", $unknown)."\n"); exit(2); }
+' "$root/bench/profiles.json" "${profiles[@]}" || exit 2
 run="$(date -u +%Y%m%d%H%M%S)_$$_${RANDOM}"
 out="$root/var/bench/$mode-$run"
 mkdir -p "$out/pairs"
@@ -64,7 +74,7 @@ for pair in {1..7}; do
   # AB/BA/BA/AB/AB/BA/BA is fixed before measurement.
   sides=(base head)
   if [[ "$pair" == 2 || "$pair" == 3 || "$pair" == 6 || "$pair" == 7 ]]; then sides=(head base); fi
-  for profile in D-SEND-MANY D-HISTORY D-REACTION-STORM; do
+  for profile in "${profiles[@]}"; do
     for side in "${sides[@]}"; do
       tree="$base_tree"; db="$base_db"
       if [[ "$side" == head ]]; then tree="$head_tree"; db="$head_db"; fi

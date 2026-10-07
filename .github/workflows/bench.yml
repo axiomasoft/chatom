@@ -26,7 +26,7 @@ jobs:
   perf-smoke:
     if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.aa)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     services:
       postgres:
         image: postgres:17
@@ -58,7 +58,13 @@ jobs:
       - name: Check fork support
         run: |
           php -r 'exit(extension_loaded("pcntl") && extension_loaded("posix") ? 0 : 1);'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.json', 'packages/*/composer.json') }}
+          restore-keys: composer-${{ runner.os }}-
       - name: Paired same-host smoke
+        timeout-minutes: 32
         env:
           BASE_REVISION: ${{ github.event.pull_request.base.sha || github.sha }}
           HEAD_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}

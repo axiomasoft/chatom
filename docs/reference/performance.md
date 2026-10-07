@@ -122,6 +122,8 @@ These derived historical budgets illustrate the nightly rule; they are neither a
 
 PR smoke compares seven paired runs of the direct send, history and reaction profiles in a fixed balanced order. It fails when the median paired p95 ratio reaches the configured relative threshold **and** the absolute increase reaches the configured floor. Excess ratio dispersion returns INCONCLUSIVE as a warning, without a retry. Operators choose the relative threshold for their runner with `BENCH_PR_THRESHOLD` or a matching ignored local calibration policy. `bench/ci/calibrate.sh` provides an optional five-experiment A/A procedure; its data and qualification apply only to that host, and completing it is not a release prerequisite. Nightly uses the full catalog, reports unstable series as inconclusive and retains natural-choice owner query plans.
 
+The PR smoke is advisory, not a required check, until five A/A experiments on the target runner class qualify its threshold (D26 §6); the default relative threshold is not calibrated, and an INCONCLUSIVE result is a warning without a retry. `BENCH_SMOKE_PROFILES` selects the direct profiles it compares (unknown or non-direct ids exit with status 2 before any side effect). The job is budgeted at 45 minutes, the measuring step at 32, and the Composer cache is restored before the run. Making the check required is an owner decision taken with the release gate.
+
 The exact gate constants and worked examples are executable in `bench/bin/compare.php` and `tests/Unit/Bench/CompareGateTest.php`. `composer test:perf-envelope` checks these generated tables against their saved evidence; `composer check` includes this gate. Repository owners decide whether the smoke check becomes required.
 
 ## Known ceilings
