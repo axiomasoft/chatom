@@ -24,8 +24,10 @@ final readonly class PublishMessageCreated implements Stage
         }
 
         $space = $this->spaces->get($context->space());
-        $messageId = (string) $message->getKey();
-        $channelId = (string) $message->getAttribute('channel_id');
+        /** @var int|string $key Persisted message primary key. */
+        $key = $message->getKey();
+        $messageId = (string) $key;
+        $channelId = (string) $message->channel_id;
         $senderId = $context->actor()->id;
         $position = $message->getAttribute('position');
 
@@ -46,7 +48,7 @@ final readonly class PublishMessageCreated implements Stage
                 space: $space->getId(),
                 actor: $context->actor(),
                 subject: 'channels/'.$channelId,
-                revision: (int) $message->getAttribute('revision'),
+                revision: $message->revision,
                 position: is_numeric($position) ? (int) $position : null,
             ),
         );

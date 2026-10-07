@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Internal\Models;
 
+use BackedEnum;
 use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Messages\Models\Message;
 use Chatom\Poll\Models\Internal\PollExtension;
@@ -13,6 +14,7 @@ use Chatom\Support\Models\Concerns\HasChatomKey;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use UnitEnum;
 
 /**
  * One ballot in a poll: a single (poll instance, voter, option) row in
@@ -26,6 +28,7 @@ use Illuminate\Support\Carbon;
  * off (multiselect) or is a no-op (single-select) — the transition-or-noop seam.
  *
  * @property string $poll_instance_id
+ * @property string $user_type
  * @property string $user_id
  * @property string $option_id
  * @property Carbon|null $created_at
@@ -76,13 +79,22 @@ final class PollVote extends Model
 
     public function getConnectionName(): string
     {
-        return $this->connection ?? ($this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve())->connection;
+        return match (true) {
+            $this->connection instanceof BackedEnum => (string) $this->connection->value,
+            $this->connection instanceof UnitEnum => $this->connection->name,
+            default => $this->connection,
+        } ?? ($this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve())->connection;
     }
 
     protected function newRelatedInstance($class)
     {
+        $requestedClass = $class;
+
         if ($class === PollVote::class || $class === PollExtension::class) {
-            return $class::forSpace($this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve());
+            $model = $class::forSpace($this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve());
+            assert($model instanceof $requestedClass);
+
+            return $model;
         }
         $model = parent::newRelatedInstance($class);
 

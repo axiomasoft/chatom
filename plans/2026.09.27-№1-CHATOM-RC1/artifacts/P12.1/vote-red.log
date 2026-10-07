@@ -1,0 +1,30 @@
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Unit\PollInputTest[39m
+  [32;1m✓[39;22m[90m [39m[90mvote normalization preserves scalar identifiers with (0, ['0'])[39m[90m     [39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mvote normalization preserves scalar identifiers with (true, ['1'])[39m[90m  [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mvote normalization preserves scalar identifiers with (1, ['1'])[39m[90m     [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mvote normalization preserves scalar identifiers with ([0, '1', 0],[39m[90m… [39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mnested vote values are rejected without coercing arrays into option[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mempty scalar votes retain validation refusal with ('')[39m[90m              [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mempty scalar votes retain validation refusal with (null)[39m[90m            [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mempty scalar votes retain validation refusal with (false)[39m[90m           [39m [90m0.02s[39m  
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\PollInputTest[22m [90m>[39m nested vote values are rejected withou…   
+[39;1m  Failed asserting that an instance of class ErrorException is an instance of class Illuminate\Validation\ValidationException.[39;22m
+
+  at [32mtests/Unit/PollInputTest.php[39m:[32m27[39m
+     23▕ 
+     24▕ test('nested vote values are rejected without coercing arrays into option names', function (): void {
+     25▕     $config = new PollData('Q', [new PollOption('Array', 'Array')]);
+     26▕     $normalize = new ReflectionMethod(PollHandler::class, 'normalizeChosen');
+  ➜  27▕     expect(fn () => $normalize->invoke(new PollHandler, [['a']], $config))->toThrow(ValidationException::class);
+     28▕ });
+     29▕
+
+  [33m1   [39m[39;1mtests/Unit/PollInputTest.php[39;22m:[39;1m27[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m,[39m[39m [39m[32;1m7 passed[39;22m[90m (8 assertions)[39m
+  [90mDuration:[39m [39m0.47s[39m
+  [90mRandom Order Seed:[39m [39m1791382718[39m
+

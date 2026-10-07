@@ -60,7 +60,10 @@ final readonly class RedisPresenceStore implements PresenceStore
 
     public function exists(string $key): bool
     {
-        return (int) $this->connection()->command('exists', [$this->namespaced(key: $key)]) > 0;
+        /** @var int|bool $exists Redis clients return a count or a boolean. */
+        $exists = $this->connection()->command('exists', [$this->namespaced(key: $key)]);
+
+        return (int) $exists > 0;
     }
 
     public function keys(string $pattern): array

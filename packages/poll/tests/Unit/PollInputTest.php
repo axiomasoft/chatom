@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Chatom\Poll\Tests\Unit;
+
+use Chatom\Poll\Data\PollData;
+use Chatom\Poll\Data\PollOption;
+use Chatom\Poll\Internal\Handlers\PollHandler;
+use Chatom\Poll\Internal\Models\PollVote;
+use Chatom\Poll\Models\Internal\PollExtension;
+use Chatom\Poll\Tests\TestCase;
+use Illuminate\Validation\ValidationException;
+use ReflectionMethod;
+use UnitEnum;
+
+uses(TestCase::class);
+
+enum PollTestConnection: string
+{
+    case Testing = 'testing';
+}
+
+enum PollTestUnitConnection
+{
+    case testing;
+}
+
+test('poll models normalize Laravel enum connections', function (string $modelClass, UnitEnum $connection): void {
+    $model = new $modelClass;
+    $model->setConnection($connection);
+    expect($model->getConnectionName())->toBe('testing');
+})->with([
+    [PollVote::class, PollTestConnection::Testing],
+    [PollExtension::class, PollTestConnection::Testing],
+    [PollVote::class, PollTestUnitConnection::testing],
+    [PollExtension::class, PollTestUnitConnection::testing],
+]);
+
+test('vote normalization preserves scalar identifiers', function (mixed $value, array $expected): void {
+    $config = new PollData('Q', [new PollOption('0', 'Zero'), new PollOption('1', 'One')], true);
+    $normalize = new ReflectionMethod(PollHandler::class, 'normalizeChosen');
+    expect($normalize->invoke(new PollHandler, $value, $config))->toBe($expected);
+})->with([[0, ['0']], [1, ['1']], [true, ['1']], [[0, '1', 0], ['0', '1']]]);
+
+test('empty scalar votes retain validation refusal', function (mixed $value): void {
+    $config = new PollData('Q', [new PollOption('0', 'Zero')]);
+    $normalize = new ReflectionMethod(PollHandler::class, 'normalizeChosen');
+    expect(fn () => $normalize->invoke(new PollHandler, $value, $config))->toThrow(ValidationException::class);
+})->with([false, null, '']);
+
+test('nested vote values are rejected without coercing arrays into option names', function (): void {
+    $config = new PollData('Q', [new PollOption('Array', 'Array')]);
+    $normalize = new ReflectionMethod(PollHandler::class, 'normalizeChosen');
+    expect(fn () => $normalize->invoke(new PollHandler, [['a']], $config))->toThrow(ValidationException::class);
+});

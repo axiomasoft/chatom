@@ -1,0 +1,16 @@
+includes:
+    - phpstan.rules.neon
+
+parameters:
+    paths:
+        - packages/attachments/src
+        - packages/core/src
+        - packages/webhooks/src
+        - packages/broadcasting/src
+        - packages/forum/src
+        - packages/poll/src
+        - packages/presence/src
+        - packages/search/src
+        - packages/voice-message/src
+        - packages/testkit/src
+        - bench/src

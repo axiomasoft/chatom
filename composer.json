@@ -35,7 +35,9 @@
         "axiomasoft/chatom-testkit": "1.0.0-rc.1",
         "nikic/php-parser": "^5.4",
         "phpstan/phpdoc-parser": "^2.3",
-        "standard-webhooks/standard-webhooks": "^1.0.2"
+        "standard-webhooks/standard-webhooks": "^1.0.2",
+        "phpstan/phpstan-strict-rules": "~2.0.12",
+        "phpstan/phpstan-deprecation-rules": "^2.0.5"
     },
     "autoload-dev": {
         "psr-4": {

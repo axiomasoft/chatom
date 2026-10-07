@@ -171,7 +171,7 @@ final readonly class RealtimePublisher
         ]);
     }
 
-    /** @param array<string, mixed> $data */
+    /** @param array{channel_id?: string, ...<string, mixed>} $data */
     private function fanOut(OperationContext $context, string $channelId, string $event, string $eventId, ActorRef $actor, array $data, ?int $revision = null, ?int $position = null): void
     {
         $space = $this->spaces->get($context->space());
@@ -182,7 +182,7 @@ final readonly class RealtimePublisher
         );
     }
 
-    /** @param array<string, mixed> $data */
+    /** @param array{channel_id?: string, ...<string, mixed>} $data */
     private function fanOutToViewer(OperationContext $context, string $event, string $eventId, ActorRef $actor, array $data, ?int $revision = null): void
     {
         $space = $this->spaces->get($context->space());

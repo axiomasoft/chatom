@@ -42,6 +42,8 @@ final class TypingController extends HttpController
     public function start(Request $request, string $channel): Response
     {
         $model = $this->resolveChannel($request, $channel);
+        /** @var int|string $channelId Persisted channel primary key. */
+        $channelId = $model->getKey();
 
         $actor = $this->actor($request);
         $space = $this->space($request);
@@ -49,7 +51,7 @@ final class TypingController extends HttpController
         $this->authorizeOrFail($this->policies->forChannel($model)->view($actor, $model));
 
         $this->realtime->startTyping(new StartTyping(
-            channel: ChannelId::from($model->getKey()),
+            channel: ChannelId::from($channelId),
             actor: $this->actors->refOf($actor),
             space: $space === null ? null : SpaceId::from($space),
         ));
@@ -63,6 +65,8 @@ final class TypingController extends HttpController
     public function stop(Request $request, string $channel): Response
     {
         $model = $this->resolveChannel($request, $channel);
+        /** @var int|string $channelId Persisted channel primary key. */
+        $channelId = $model->getKey();
 
         $actor = $this->actor($request);
         $space = $this->space($request);
@@ -70,7 +74,7 @@ final class TypingController extends HttpController
         $this->authorizeOrFail($this->policies->forChannel($model)->view($actor, $model));
 
         $this->realtime->stopTyping(new StopTyping(
-            channel: ChannelId::from($model->getKey()),
+            channel: ChannelId::from($channelId),
             actor: $this->actors->refOf($actor),
             space: $space === null ? null : SpaceId::from($space),
         ));

@@ -47,8 +47,10 @@ final readonly class SearchService
 
         $driver = $this->spaces->get(SpaceId::from($space))->driverOverride('search');
 
+        /** @var int|string $channelId Persisted channel primary key. */
+        $channelId = $channel->getKey();
         $results = $this->manager->searchDriver($driver)->search(
-            channelId: (string) $channel->getKey(),
+            channelId: (string) $channelId,
             query: $query,
             limit: $this->limit($limit),
         );

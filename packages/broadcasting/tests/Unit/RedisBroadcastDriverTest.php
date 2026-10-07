@@ -18,9 +18,9 @@ use Illuminate\Contracts\Redis\Factory as RedisFactory;
 function fakeRedis(?string $expectedConnection, string $expectedChannel, string $expectedJson): void
 {
     $connection = Mockery::mock();
-    $connection->shouldReceive('publish')
+    $connection->shouldReceive('command')
         ->once()
-        ->with($expectedChannel, $expectedJson);
+        ->with('publish', [$expectedChannel, $expectedJson]);
 
     $factory = Mockery::mock(RedisFactory::class);
     $factory->shouldReceive('connection')

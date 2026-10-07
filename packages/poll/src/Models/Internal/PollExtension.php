@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Models\Internal;
 
+use BackedEnum;
 use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Messages\Models\Message;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use UnitEnum;
 
 /**
  * The poll INSTANCE child row (`chatom_poll_extensions`), keyed by the document
@@ -92,13 +94,22 @@ final class PollExtension extends Model
 
     public function getConnectionName(): string
     {
-        return $this->connection ?? ($this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve())->connection;
+        return match (true) {
+            $this->connection instanceof BackedEnum => (string) $this->connection->value,
+            $this->connection instanceof UnitEnum => $this->connection->name,
+            default => $this->connection,
+        } ?? ($this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve())->connection;
     }
 
     protected function newRelatedInstance($class)
     {
+        $requestedClass = $class;
+
         if ($class === PollVote::class || $class === PollExtension::class) {
-            return $class::forSpace($this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve());
+            $model = $class::forSpace($this->schemaSpace ?? app(SchemaSpaceResolver::class)->resolve());
+            assert($model instanceof $requestedClass);
+
+            return $model;
         }
         $model = parent::newRelatedInstance($class);
 

@@ -6,9 +6,31 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 COMPOSER_ROOT_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["extra"]["chatom"]["release-version"];' "$ROOT/composer.json")"
 export COMPOSER_ROOT_VERSION
 
+selection="${CHATOM_TEST_PACKAGES-all}"
+if [ "$selection" != all ]; then
+    if [[ ! "$selection" =~ ^[a-z][a-z-]*(,[a-z][a-z-]*)*$ ]]; then
+        printf 'Invalid package selection: %s\n' "$selection" >&2
+        exit 2
+    fi
+    IFS=',' read -r -a selected <<< "$selection"
+    for package in "${selected[@]}"; do
+        if [ ! -f "$ROOT/packages/$package/composer.json" ]; then
+            printf 'Unknown package: %s\n' "$package" >&2
+            exit 2
+        fi
+    done
+fi
+
 for dir in "$ROOT"/packages/*/; do
-    [ -d "$dir/src" ] || continue
-    printf '[packages] %s\n' "$(basename "$dir")"
+    package="$(basename "$dir")"
+    if [ "$selection" != all ] && [[ ",$selection," != *",$package,"* ]]; then
+        continue
+    fi
+    if [ ! -d "$dir/src" ]; then
+        printf '[packages] %s: N/A (no source)\n' "$package"
+        continue
+    fi
+    printf '[packages] %s\n' "$package"
     (
         cd "$dir"
         composer install --no-interaction --no-progress -q
@@ -18,6 +40,11 @@ for dir in "$ROOT"/packages/*/; do
             elif [ -d "tests/$CHATOM_TEST_SUITE" ]; then
                 composer test -- --testsuite="$CHATOM_TEST_SUITE"
             fi
+        elif [ "$package" = testkit ]; then
+            (cd "$ROOT" && php -d memory_limit=1G vendor/bin/pest tests/Feature/Testkit)
+        else
+            printf 'Source package has no test suite: %s\n' "$package" >&2
+            exit 1
         fi
         composer deps
     )

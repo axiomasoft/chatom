@@ -1,0 +1,23 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Arch\QualityPolicyTest[39m
+  [32;1m✓[39;22m[90m [39m[90minline suppression detection reads PHP comments and preserves liter[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90minline suppression detection reads PHP comments and preserves liter[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mstrict policy accepts all source owners and trusted extension defau[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mstrict policy rejects weakened or incomplete configurations with ('[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mstrict policy rejects weakened or incomplete configurations with ('[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mstrict policy rejects weakened or incomplete configurations with ('[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mstrict policy rejects weakened or incomplete configurations with ('[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mstrict policy rejects weakened or incomplete configurations with ('[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mstrict policy rejects weakened or incomplete configurations with ('[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mstrict policy rejects weakened or incomplete configurations with ('[39m[90m…[39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mstrict policy rejects weakened or incomplete configurations with ('[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mstrict policy rejects weakened or incomplete configurations with ('[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mbaseline emptiness is enforced only on final policy checks with (fa[39m[90m…[39m [90m0.03s[39m  
+  [32;1m✓[39;22m[90m [39m[90mbaseline emptiness is enforced only on final policy checks with (tr[39m[90m…[39m [90m0.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mquality runner rejects unavailable packages before installation[39m[90m     [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mfinal policy accepts an empty baseline[39m[90m                              [39m [90m0.03s[39m  
+
+  [90mTests:[39m    [32;1m16 passed[39;22m[90m (40 assertions)[39m
+  [90mDuration:[39m [39m0.50s[39m
+  [90mRandom Order Seed:[39m [39m1791383059[39m
+

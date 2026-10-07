@@ -14,6 +14,7 @@ use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\FindMessages;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Http\Resources\MessageResource;
+use Chatom\Messages\Models\Message;
 use Chatom\Search\Internal\Services\SearchService;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Http\Request;
@@ -54,15 +55,25 @@ final class SearchController extends HttpController
             limit: $this->paginationLimit($request),
         );
 
+        /** @var list<MessageId> $messageIds */
+        $messageIds = $results->map(fn (Message $message): MessageId => $this->messageId($message))->values()->all();
         $views = [];
         foreach ($this->messageViews->findMany(new FindMessages(
-            messages: array_map(static fn ($message): MessageId => MessageId::from($message->getKey()), $results->all()),
+            messages: $messageIds,
             space: SpaceId::from($this->space($request) ?? 'default'),
         )) as $view) {
             $views[$view->id->value] = $view;
         }
 
-        return MessageResource::collection($results->filter(fn ($message): bool => isset($views[(string) $message->getKey()]))->map(fn ($message) => $views[(string) $message->getKey()]));
+        return MessageResource::collection($results->filter(fn ($message): bool => isset($views[$this->messageId($message)->value]))->map(fn ($message) => $views[$this->messageId($message)->value]));
+    }
+
+    private function messageId(Message $message): MessageId
+    {
+        /** @var int|string $key Persisted search result primary key. */
+        $key = $message->getKey();
+
+        return MessageId::from($key);
     }
 
     /**

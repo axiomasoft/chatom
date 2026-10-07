@@ -50,9 +50,9 @@ final readonly class RedisBroadcastDriver implements BroadcastDriver
      */
     private function publish(string $channel, string $event, array $payload): void
     {
-        Redis::connection($this->connection)->publish(
+        Redis::connection($this->connection)->command('publish', [
             $channel,
             (string) json_encode(['event' => $event, 'data' => $payload]),
-        );
+        ]);
     }
 }

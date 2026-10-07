@@ -53,7 +53,7 @@ readonly class PollData implements MessageNodePayload
      * a malformed option degrades to an empty-id/empty-label PollOption and rules()
      * does the rejecting, so fromArray() never throws on shape.
      *
-     * @param  array<string, mixed>  $data
+     * @param  array<array-key, mixed>  $data
      */
     public static function fromArray(array $data): self
     {

@@ -16,7 +16,10 @@ use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Poll\Models\Internal\PollExtension;
 use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
+use stdClass;
+use Stringable;
 
 /**
  * The server-authoritative vote round-trip for the `chatom.poll` extension — the
@@ -112,9 +115,12 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
         }
 
         if (count($groups) > 1) {
+            /** @var array<string, array<string, array<string, mixed>>> $result */
             $result = [];
             foreach ($groups as $pairs) {
-                $result = array_replace_recursive($result, $this->projectForViewer($viewerId, $pairs));
+                $merged = array_replace_recursive($result, $this->projectForViewer($viewerId, $pairs));
+                /** @var array<string, array<string, array<string, mixed>>> $merged */
+                $result = $merged;
             }
 
             return $result;
@@ -126,8 +132,8 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
         $instanceIds = [];
 
         foreach ($instances as $instance) {
-            $messageId = (string) $instance['messageId'];
-            $instanceId = (string) $instance['instanceId'];
+            $messageId = $instance['messageId'];
+            $instanceId = $instance['instanceId'];
 
             if ($messageId === '' || $instanceId === '') {
                 continue;
@@ -167,15 +173,16 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
         /** @var array<string, array<string, array<int, string>>> $optionIds */
         $optionIds = [];
 
+        /** @var Collection<int, object{message_id: int|string, node_instance_id: string, option_id: string}&stdClass> $rows */
         foreach ($rows as $row) {
             $messageId = (string) $row->message_id;
-            $instanceId = (string) $row->node_instance_id;
+            $instanceId = $row->node_instance_id;
 
             if (! isset($wanted["{$messageId}\0{$instanceId}"])) {
                 continue;
             }
 
-            $optionIds[$messageId][$instanceId][] = (string) $row->option_id;
+            $optionIds[$messageId][$instanceId][] = $row->option_id;
         }
 
         $projection = [];
@@ -200,7 +207,9 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      */
     private function lockInstance(Model $instance): Model
     {
-        $locked = $instance->newQuery()->whereKey($instance->getKey())->lockForUpdate()->first();
+        $query = $instance->newQuery()->whereKey($instance->getKey());
+        $query->getQuery()->lockForUpdate();
+        $locked = $query->first();
 
         if ($locked instanceof Model) {
             $instance->setAttribute('data', $locked->getAttribute('data'));
@@ -259,7 +268,6 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      */
     private function writeVotes(Model $instance, Actor $actor, array $chosen, bool $allowMultiselect): void
     {
-        $instanceId = (string) $instance->getKey();
         $userId = app(ActorDirectory::class)->refOf($actor);
 
         if (! $allowMultiselect) {
@@ -282,13 +290,13 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
     private function writeSingleSelect(Model $instance, ActorRef $userId, string $optionId): void
     {
         $this->votes($instance)->newQuery()
-            ->where('poll_instance_id', (string) $instance->getKey())
+            ->where('poll_instance_id', $this->instanceKey($instance))
             ->where('user_type', $userId->type)->where('user_id', $userId->id)
             ->where('option_id', '!=', $optionId)
             ->delete();
 
         $this->votes($instance)->newQuery()->firstOrCreate([
-            'poll_instance_id' => (string) $instance->getKey(),
+            'poll_instance_id' => $this->instanceKey($instance),
             'user_type' => $userId->type, 'user_id' => $userId->id,
             'option_id' => $optionId,
         ]);
@@ -301,7 +309,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
     private function toggleVote(Model $instance, ActorRef $userId, string $optionId): void
     {
         $key = [
-            'poll_instance_id' => (string) $instance->getKey(),
+            'poll_instance_id' => $this->instanceKey($instance),
             'user_type' => $userId->type, 'user_id' => $userId->id,
             'option_id' => $optionId,
         ];
@@ -348,8 +356,9 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      */
     private function computeAggregate(Model $instance, PollData $config): array
     {
-        $counts = $this->votes($instance)->newQuery()
-            ->where('poll_instance_id', (string) $instance->getKey())
+        /** @var Collection<string, int|numeric-string> $counts SQL COUNT result. */
+        $counts = $this->votes($instance)->newQuery()->toBase()
+            ->where('poll_instance_id', $this->instanceKey($instance))
             ->selectRaw('option_id, COUNT(*) as aggregate')
             ->groupBy('option_id')
             ->pluck('aggregate', 'option_id');
@@ -382,15 +391,16 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
         $config = $this->config(instance: $instance);
         $aggregate = $this->computeAggregate(instance: $instance, config: $config);
 
-        $own = $this->votes($instance)->newQuery()
-            ->where('poll_instance_id', (string) $instance->getKey())
+        /** @var array<int, string> $own The option_id column is a string. */
+        $own = $this->votes($instance)->newQuery()->toBase()
+            ->where('poll_instance_id', $this->instanceKey($instance))
             ->where('user_type', app(ActorDirectory::class)->refOf($actor)->type)->where('user_id', (string) $actor->getChatomId())
             ->orderBy('created_at')
             ->pluck('option_id')
             ->all();
 
         return [
-            'instanceId' => (string) $instance->getAttribute('instance_id'),
+            'instanceId' => $this->nodeInstanceId($instance),
             'tallies' => $aggregate['tallies'],
             'totalVotes' => $aggregate['totalVotes'],
             'closed' => ($this->data(instance: $instance)['closed'] ?? false) === true,
@@ -412,10 +422,10 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
         }
 
         if ($allowMultiselect) {
-            return array_values(array_map(static fn (mixed $id): string => (string) $id, $own));
+            return array_values($own);
         }
 
-        return (string) $own[0];
+        return $own[0];
     }
 
     /**
@@ -428,8 +438,8 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
     private function normalizeChosen(mixed $value, PollData $config): array
     {
         $chosen = is_array($value)
-            ? array_values(array_map(static fn (mixed $id): string => (string) $id, $value))
-            : [(string) $value];
+            ? array_values(array_map(fn (mixed $id): string => $this->optionId($id), $value))
+            : [$this->optionId($value)];
 
         $chosen = array_values(array_unique(array_filter(
             $chosen,
@@ -471,10 +481,12 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
         // the concrete PollExtension — the durable source of the frozen poll config.
         $message = $instance->getAttribute('message');
         $content = $message instanceof Model ? $message->getAttribute('content') : null;
-        $instanceId = (string) $instance->getAttribute('instance_id');
+        $instanceId = $this->nodeInstanceId($instance);
 
         if (is_array($content)) {
-            foreach (MessageDocument::fromArray($content)->extensionNodes() as $attrs) {
+            /** @var array<string, mixed> $document Validated message document. */
+            $document = $content;
+            foreach (MessageDocument::fromArray($document)->extensionNodes() as $attrs) {
                 if (($attrs['instanceId'] ?? null) === $instanceId) {
                     return PollData::fromArray($this->nodeData(attrs: $attrs));
                 }
@@ -484,11 +496,34 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
         return PollData::fromArray([]);
     }
 
+    private function instanceKey(Model $instance): string
+    {
+        /** @var int|string|null $key Eloquent primary key, including a not-yet-persisted model. */
+        $key = $instance->getKey();
+
+        return (string) $key;
+    }
+
+    private function nodeInstanceId(Model $instance): string
+    {
+        /** @var string|null $id The poll_extensions instance_id column. */
+        $id = $instance->getAttribute('instance_id');
+
+        return (string) $id;
+    }
+
+    private function optionId(mixed $value): string
+    {
+        if (is_scalar($value) || $value === null || $value instanceof Stringable) {
+            return (string) $value;
+        }
+
+        throw ValidationException::withMessages(['value' => ['A vote must name scalar poll option ids.']]);
+    }
+
     /**
-     * The node's `data` payload (the PollData config) out of the document node attrs.
-     *
      * @param  array<string, mixed>  $attrs
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     private function nodeData(array $attrs): array
     {
@@ -496,7 +531,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     private function data(Model $instance): array
     {

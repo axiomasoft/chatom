@@ -174,7 +174,7 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
 
         if (! $process->isSuccessful()) {
             throw MediaProbeUnavailableException::probeFailed(
-                reason: $this->failureReason($process->getErrorOutput() ?: 'non-zero exit', $path),
+                reason: $this->failureReason($process->getErrorOutput() !== '' ? $process->getErrorOutput() : 'non-zero exit', $path),
             );
         }
 
@@ -323,7 +323,7 @@ final class FfprobeAttachmentProbe implements AttachmentProbe
         $samples = array_values($samples);
         $sampleCount = count($samples);
         $bucketCount = min($bucketCount, $sampleCount);
-        $bucketSize = (int) ceil($sampleCount / $bucketCount);
+        $bucketSize = max(1, (int) ceil($sampleCount / $bucketCount));
 
         $peaks = [];
 

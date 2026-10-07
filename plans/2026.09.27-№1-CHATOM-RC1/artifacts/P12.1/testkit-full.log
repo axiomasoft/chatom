@@ -1,0 +1,36 @@
+[packages] full: N/A (no source)
+[packages] testkit
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Testkit\ContractSensitivityTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "unauthorize[39m[90m…[39m [90m0.33s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "unauthorize[39m[90m…[39m [90m0.24s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "child table[39m[90m…[39m [90m0.27s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "namespace b[39m[90m…[39m [90m0.24s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "round-trip"[39m[90m [39m [90m0.24s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "config cach[39m[90m…[39m [90m0.27s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "upgrade cha[39m[90m…[39m [90m0.24s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "stage fact"[39m[90m [39m [90m0.25s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "viewer proj[39m[90m…[39m [90m0.24s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "invalid rej[39m[90m…[39m [90m0.24s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "idempotent[39m[90m… [39m [90m0.24s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "compile"[39m[90m    [39m [90m0.24s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Chatom\Tests\Feature\Testkit\StageContractSmokeTest[39m
+  [32;1m✓[39;22m[90m [39m[90mstage handles context[39m[90m                                               [39m [90m0.01s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Chatom\Tests\Feature\Testkit\NodeContractSmokeTest[39m
+  [32;1m✓[39;22m[90m [39m[90mround trip[39m[90m                                                          [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90minvalid rejected[39m[90m                                                    [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90munknown safe[39m
+  [32;1m✓[39;22m[90m [39m[90mupgrade chain[39m
+
+  [90mTests:[39m    [32;1m17 passed[39;22m[90m (46 assertions)[39m
+  [90mDuration:[39m [39m3.13s[39m
+  [90mRandom Order Seed:[39m [39m1791383180[39m
+
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/testkit/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 51 files in 0.006 s)
+

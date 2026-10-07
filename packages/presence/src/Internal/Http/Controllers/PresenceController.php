@@ -52,16 +52,18 @@ final class PresenceController extends HttpController
     public function online(Request $request, string $channel): JsonResponse
     {
         $model = $this->resolveChannel($request, $channel);
+        /** @var int|string $channelId Persisted channel primary key. */
+        $channelId = $model->getKey();
         $space = $this->space($request);
 
         $this->authorizeOrFail($this->policies->forChannel($model)->view($this->actor($request), $model));
 
         return new JsonResponse([
-            'channel_id' => (string) $model->getKey(),
+            'channel_id' => (string) $channelId,
             'online' => array_map(
                 static fn ($actor): array => ['type' => $actor->type, 'id' => $actor->id],
                 $this->realtime->online(new OnlineIn(
-                    ChannelId::from($model->getKey()),
+                    ChannelId::from($channelId),
                     $space === null ? null : SpaceId::from($space),
                 )),
             ),

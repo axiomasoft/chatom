@@ -26,7 +26,7 @@ final readonly class PollOption
      * Build an option from a decoded `{id, label}` array, leniently — an absent or
      * non-string field degrades to an empty string and PollData::rules() rejects it.
      *
-     * @param  array<string, mixed>  $data
+     * @param  array<array-key, mixed>  $data
      */
     public static function fromArray(array $data): self
     {

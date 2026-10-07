@@ -50,6 +50,7 @@ final readonly class DatabaseSearchDriver implements SearchDriver
         // hard-delete) through Eloquent; there is no separate index to prune.
     }
 
+    /** @return Collection<int, Message> */
     public function search(string $channelId, string $query, int $limit = 20): Collection
     {
         $trimmed = trim($query);
@@ -61,8 +62,8 @@ final readonly class DatabaseSearchDriver implements SearchDriver
         $model = $this->message();
         $pattern = '%'.$this->escapeLike(value: $trimmed).'%';
 
-        $query = $model->newQuery()
-            ->where('channel_id', $channelId)
+        $query = $model->newQuery()->where('channel_id', $channelId);
+        $query->getQuery()
             ->whereNotNull('body')
             // An explicit ESCAPE clause is mandatory: without it SQLite and
             // PostgreSQL have no default LIKE escape character, so the `\`

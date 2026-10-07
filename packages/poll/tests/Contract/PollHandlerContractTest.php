@@ -72,6 +72,21 @@ final class PollHandlerContractTest extends HandlerContractTestCase
         self::assertSame(2, $this->app['db']->table('chatom_outbox')->where('event', 'extension.updated')->count());
     }
 
+    public function test_nested_vote_values_return_422_without_vote_or_outbox_writes(): void
+    {
+        $this->prepareAction();
+        $before = $this->effects();
+        $this->postJson(route('chatom.nodes.actions', [
+            'message' => $this->message->getKey(), 'instance' => '01304e6b-54eb-7f0b-a318-97fcb5d783a1',
+        ]), ['action_id' => 'vote', 'value' => [['a']], 'idempotency_key' => 'nested'],
+            ['X-Contract-Actor' => '136304e6-b54e-b7f0-ba31-897fcb5d783a'])->assertStatus(422);
+        $after = $this->effects();
+        self::assertSame('rolled_back', $after['chatom_receipts'][0]['state']);
+        self::assertNull($after['chatom_receipts'][0]['delivery_intent_id']);
+        unset($before['chatom_receipts'], $after['chatom_receipts']);
+        self::assertSame($before, $after);
+    }
+
     protected function effects(): array
     {
         return DatabaseEffects::snapshot($this->app['db']->connection());

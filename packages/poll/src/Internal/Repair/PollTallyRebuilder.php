@@ -13,6 +13,7 @@ use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Enums\ProjectionCode;
+use Illuminate\Support\Collection;
 
 /**
  * PRJ-POLL-TALLY: recompute instance data from ballots. Does not persist viewer votes.
@@ -66,8 +67,7 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
             $expected = $this->aggregate($instance);
             $current = is_array($instance->data) ? $instance->data : [];
 
-            if (($current['tallies'] ?? null) != $expected['tallies']
-                || (int) ($current['totalVotes'] ?? -1) !== $expected['totalVotes']) {
+            if (! $this->matchesAggregate($current, $expected)) {
                 $drifted++;
             }
         }
@@ -89,7 +89,9 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
             throw RepairRefusedException::forMessage('wrong_space');
         }
 
-        $instance = PollExtension::query()->whereKey($id)->lockForUpdate()->first();
+        $query = PollExtension::query()->whereKey($id);
+        $query->getQuery()->lockForUpdate();
+        $instance = $query->first();
 
         if (! $instance instanceof PollExtension) {
             throw RepairRefusedException::forMessage('unknown_id');
@@ -106,12 +108,48 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
     }
 
     /**
+     * @param  array<string, mixed>  $current
+     * @param  array{tallies: array<string, int>, totalVotes: int}  $expected
+     */
+    private function matchesAggregate(array $current, array $expected): bool
+    {
+        $tallies = $current['tallies'] ?? null;
+        $total = $current['totalVotes'] ?? -1;
+
+        if (! is_array($tallies) || count($tallies) !== count($expected['tallies'])
+            || ! is_scalar($total) || (int) $total !== $expected['totalVotes']) {
+            return false;
+        }
+        foreach ($expected['tallies'] as $option => $count) {
+            if (! array_key_exists($option, $tallies)) {
+                return false;
+            }
+            $value = $tallies[$option];
+            $matches = match (true) {
+                is_bool($value) => $value === ($count !== 0),
+                $value === null => $count === 0,
+                is_numeric($value) => ($value + 0) === $count || ($value + 0) === (float) $count,
+                default => false,
+            };
+
+            if (! $matches) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * @return array{tallies: array<string, int>, totalVotes: int}
      */
     private function aggregate(PollExtension $instance): array
     {
-        $counts = PollVote::query()
-            ->where('poll_instance_id', (string) $instance->getKey())
+        /** @var int|string|null $key Eloquent primary key. */
+        $key = $instance->getKey();
+        /** @var Collection<string, int|numeric-string> $counts SQL COUNT result. */
+        $counts = PollVote::query()->toBase()
+            ->where('poll_instance_id', (string) $key)
             ->selectRaw('option_id, COUNT(*) as aggregate')
             ->groupBy('option_id')
             ->pluck('aggregate', 'option_id');
