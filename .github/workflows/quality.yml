@@ -1,0 +1,175 @@
+name: Mutation quality
+
+on:
+  pull_request:
+  schedule:
+    - cron: '30 0 * * *'
+  workflow_dispatch:
+    inputs:
+      infrastructure_only:
+        description: Verify the runner and planner with real fixtures; defer full scores
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  infrastructure:
+    name: Runner sensitivity and configuration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_sqlite, sqlite3
+          coverage: pcov
+          tools: composer:v2
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Verify planner and score refusal controls
+        run: php vendor/bin/pest tests/Unit/Quality/MutationPlanTest.php tests/Unit/Quality/MutationReportTest.php
+      - run: php scripts/mutation.php --config-check --package=all
+      - name: Prove real killed, escaped, uncovered and failed-suite behavior
+        run: php scripts/mutation.php --self-test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mutation-composer-lock
+          path: composer.lock
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutation-infrastructure
+          path: var/mutation/
+          if-no-files-found: error
+
+  planner:
+    needs: infrastructure
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      zones: ${{ steps.plan.outputs.zones }}
+      packages: ${{ steps.plan.outputs.packages }}
+      has_scope: ${{ steps.plan.outputs.has_scope }}
+      mode: ${{ steps.plan.outputs.mode }}
+      base: ${{ steps.plan.outputs.base }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: pcov
+          tools: composer:v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: mutation-composer-lock
+          path: .
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DIFF_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p var/mutation
+          if [ "$EVENT_NAME" = pull_request ]; then
+            php scripts/mutation.php --plan --mode=pr --base="$DIFF_BASE" > var/mutation/plan.json
+            echo 'mode=pr' >> "$GITHUB_OUTPUT"
+            echo "base=$DIFF_BASE" >> "$GITHUB_OUTPUT"
+          else
+            php scripts/mutation.php --plan --mode=full > var/mutation/plan.json
+            echo 'mode=full' >> "$GITHUB_OUTPUT"
+            echo 'base=' >> "$GITHUB_OUTPUT"
+          fi
+          php scripts/quality/mutation-matrix.php var/mutation/plan.json >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mutation-plan
+          path: var/mutation/plan.json
+          if-no-files-found: error
+
+  coverage:
+    needs: planner
+    if: needs.planner.outputs.has_scope == 'true' && !inputs.infrastructure_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.planner.outputs.packages) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_sqlite, sqlite3
+          coverage: pcov
+          tools: composer:v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: mutation-composer-lock
+          path: .
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Collect original root and owning suites
+        env:
+          PACKAGE: ${{ matrix.package }}
+          MODE: ${{ needs.planner.outputs.mode }}
+          BASE: ${{ needs.planner.outputs.base }}
+        run: php scripts/mutation.php --coverage-only --package="$PACKAGE" --mode="$MODE" --base="$BASE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutation-coverage-${{ matrix.package }}
+          path: var/mutation/${{ matrix.package }}/coverage/
+          if-no-files-found: error
+
+  mutation:
+    needs: [planner, coverage]
+    if: needs.planner.outputs.has_scope == 'true' && !inputs.infrastructure_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.planner.outputs.zones) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_sqlite, sqlite3
+          coverage: pcov
+          tools: composer:v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: mutation-composer-lock
+          path: .
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - uses: actions/download-artifact@v4
+        with:
+          name: mutation-coverage-${{ matrix.package }}
+          path: var/mutation/${{ matrix.package }}/coverage/
+      - name: Run the exact owning zone with its score floors
+        env:
+          PACKAGE: ${{ matrix.package }}
+          ZONE: ${{ matrix.zone }}
+          MODE: ${{ needs.planner.outputs.mode }}
+          BASE: ${{ needs.planner.outputs.base }}
+        run: php scripts/mutation.php --package="$PACKAGE" --zone="$ZONE" --mode="$MODE" --base="$BASE" --threads=2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutation-${{ matrix.package }}-${{ matrix.zone }}
+          path: var/mutation/${{ matrix.package }}/
+          if-no-files-found: error

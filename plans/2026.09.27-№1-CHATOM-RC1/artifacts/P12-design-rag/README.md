@@ -32,3 +32,4 @@
 | [web-03-options.md](web-03-options.md) | web.run capture | Exact query/response in capture |
 | [web-04-pest-adapter.md](web-04-pest-adapter.md) | web.run capture | Exact query/response in capture |
 | [web-05-P12.8-traits-and-types.md](web-05-P12.8-traits-and-types.md) | web.run execution capture, 2026-10-07 | PHPStan official trait analysis and PHPDoc types; real consumer scope correction |
+| [P12.3 primary-research.json](../P12.3/primary-research.json) | web.run execution capture, 2026-10-07 | Infection official CLI coverage layout and exact 0.35.6 configuration schema; installed adapter and code-coverage APIs checked in execution |

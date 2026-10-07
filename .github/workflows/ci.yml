@@ -486,30 +486,6 @@ jobs:
       - name: Run benchmark sensitivity controls
         run: bash scripts/test-bench-sensitivity.sh
 
-  quality-mutation:
-    name: Targeted mutation (scheduled / manual)
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.4'
-          extensions: dom, mbstring, pdo_sqlite, sqlite3, pcov
-          coverage: pcov
-          tools: composer:v2
-
-      - name: Install monorepo test dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress
-
-      - name: Run targeted Pest mutation on high-risk core paths
-        run: >-
-          php -d memory_limit=2G vendor/bin/pest --mutate --parallel --processes=2 --covered-only --min=0
-          --class='Chatom\Services\ChannelTypes,Chatom\Pipeline\Pipes,Chatom\Http\Resources,Chatom\Services\Extensions'
-
   packages:
     name: Isolated package · ${{ matrix.package }}
     runs-on: ubuntu-latest

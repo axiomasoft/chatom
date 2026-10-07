@@ -1,0 +1,14 @@
+{
+  "reviewer": "grok/grok-4.7/high",
+  "session_id": "0c5249e9-3e1d-4bfb-843a-91218689dc81",
+  "read_only_tools": [
+    "read_file",
+    "grep",
+    "list_dir"
+  ],
+  "candidate_sha256": "2628e4c00caf2ed8db63d7be99ffab94ae5131dd5c57a66044fc79bad4b11d5f",
+  "completed_rounds": 2,
+  "owning_corrections": 1,
+  "final_verdict": "GREEN",
+  "final_candidate_sha256": "37e5db877c24ff0332be1d491ff6063871c0d972213935f970411a8e53bc8b02"
+}

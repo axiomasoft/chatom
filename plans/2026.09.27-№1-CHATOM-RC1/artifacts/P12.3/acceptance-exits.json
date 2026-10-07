@@ -1,0 +1,40 @@
+[
+  {
+    "id": "V1",
+    "command": [
+      "php8.4",
+      "vendor/bin/pest",
+      "tests/Unit/Quality/MutationPlanTest.php",
+      "tests/Unit/Quality/MutationReportTest.php"
+    ],
+    "exit_code": 0
+  },
+  {
+    "id": "V2",
+    "command": [
+      "php8.4",
+      "scripts/mutation.php",
+      "--config-check",
+      "--package=all"
+    ],
+    "exit_code": 0
+  },
+  {
+    "id": "V3",
+    "command": [
+      "php8.4",
+      "scripts/mutation.php",
+      "--self-test"
+    ],
+    "exit_code": 0
+  },
+  {
+    "id": "V4",
+    "command": [
+      "actionlint",
+      ".github/workflows/quality.yml",
+      ".github/workflows/ci.yml"
+    ],
+    "exit_code": 0
+  }
+]

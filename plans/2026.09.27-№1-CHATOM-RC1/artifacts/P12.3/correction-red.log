@@ -1,0 +1,96 @@
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Unit\Quality\MutationPlanTest[39m
+  [31;1m⨯[39;22m[90m [39m[90mit propagates source changes to dependent packages and full scopes[39m[90m… [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit allows declarations only when they have no callable bodies[39m[90m       [39m [90m0.01s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit includes root integration tests reached through dynamic helpers[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses unknown package zone mode and unavailable base[39m[90m           [39m [90m0.09s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit gives security precedence over consistency and classifies new source[39m
+  [31;1m⨯[39;22m[90m [39m[90mit binds fingerprints to test source framework config and selected files[39m
+  [32;1m✓[39;22m[90m [39m[90mit parses NUL status records without splitting spaces or shell characters[39m
+  [32;1m✓[39;22m[90m [39m[90mit classifies every live source once and explicitly marks the metap[39m[90m…[39m [90m0.33s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit uses the merge base and produces an explicit empty docs-only PR[39m[90m… [39m [90m0.02s[39m  
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Unit\Quality\MutationReportTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses zero mutants malformed totals score drift and denominato[39m[90m…[39m [90m0.02s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit binds nested coverage XML as well as the index and JUnit[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not round a below-floor value into acceptance[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts real security thresholds and counts errors timeouts using Infection semantics[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps total MSI distinct from covered MSI and refuses below-floor general[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses missing stale modified and failed-run reports[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses missing coverage reports even with an otherwise current identity[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses wildcard and stale equivalent ledger entries[39m
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\Quality\MutationPlanTest[22m [90m>[39m it propagates source change…   
+[39;1m  Failed asserting that false is true.[39;22m
+
+  at [32mtests/Unit/Quality/MutationPlanTest.php[39m:[32m47[39m
+     43▕     expect($source['presence']['full'])->toBeFalse()->and($source['presence']['files'])->toHaveCount(1);
+     44▕     $core = $plan->affected(['packages/core/src/ChatomServiceProvider.php']);
+     45▕     expect($core['attachments']['full'])->toBeTrue()->and($core['testkit']['full'])->toBeTrue();
+     46▕     $mixed = $plan->affected(['packages/core/src/ChatomServiceProvider.php', 'packages/forum/src/ForumServiceProvider.php']);
+  ➜  47▕     expect($mixed['forum']['full'])->toBeTrue();
+     48▕     $tests = $plan->affected(['packages/core/tests/Unit/A.php']);
+     49▕     expect($tests['core']['full'])->toBeTrue()->and($tests['webhooks']['full'])->toBeTrue();
+     50▕     expect($plan->affected(['tests/Unit/A.php']))->toHaveCount(count($plan->packages()))
+     51▕         ->and($plan->affected(['scripts/quality/pest-infection.php']))->toHaveCount(count($plan->packages()))
+
+  [33m1   [39m[39;1mtests/Unit/Quality/MutationPlanTest.php[39;22m:[39;1m47[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\Quality\MutationPlanTest[22m [90m>[39m it includ… [41;1m RuntimeException [49;22m  
+[39;1m  Missing owning tests: sample[39;22m
+
+  at [32mscripts/quality/MutationCoverage.php[39m:[32m91[39m
+     87▕             $suites[] = ['tests' => [$own], 'testDirectory' => $own];
+     88▕         }
+     89▕ 
+     90▕         if ($suites === []) {
+  ➜  91▕             throw new RuntimeException('Missing owning tests: '.$package);
+     92▕         }
+     93▕ 
+     94▕         return $suites;
+     95▕     }
+
+  [33m1   [39m[39;1mscripts/quality/MutationCoverage.php[39;22m:[39;1m91[39;22m
+  [33m2   [39m[39;1mtests/Unit/Quality/MutationPlanTest.php[39;22m:[39;1m99[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\Quality\MutationPlanTest[22m [90m>[39m it binds fingerprints to te…   
+[39;1m  Expecting '008ef4880de044249788ae02fe43f…97f25f' not to be '008ef4880de044249788ae02fe43f7c75efe4c7ce6984928f4b5b4da9097f25f'.[39;22m
+
+  at [32mtests/Unit/Quality/MutationPlanTest.php[39m:[32m89[39m
+     85▕         ->and($plan->fingerprint('sample', ['a']))->not->toBe($second)
+     86▕         ->and($plan->fingerprint('sample', ['b']))->not->toBe($plan->fingerprint('sample', ['a']));
+     87▕     $before = $plan->fingerprint('sample');
+     88▕     file_put_contents($root.'/tests/input.json', '{"case":1}');
+  ➜  89▕     expect($plan->fingerprint('sample'))->not->toBe($before);
+     90▕ });
+     91▕ 
+     92▕ it('includes root integration tests reached through dynamic helpers', function (): void {
+     93▕     $root = dirname(__DIR__, 3).'/var/mutation-suite-test-'.bin2hex(random_bytes(5));
+
+  [33m1   [39m[39;1mtests/Unit/Quality/MutationPlanTest.php[39;22m:[39;1m89[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Unit\Quality\MutationReportTest[22m [90m>[39m it bind… [41;1m RuntimeException [49;22m  
+[39;1m  Missing/stale coverage fingerprint or reports[39;22m
+
+  at [32mscripts/quality/MutationCoverage.php[39m:[32m246[39m
+    242▕     {
+    243▕         $identity = MutationPlan::json($directory.'/identity.json');
+    244▕ 
+    245▕         if (($identity['fingerprint'] ?? '') !== $fingerprint || ($identity['initialSuiteExit'] ?? null) !== 0 || ! is_file($directory.'/coverage-xml/index.xml') || ! is_file($directory.'/junit.xml') || ($identity['reports'] ?? []) !== $this->hashes($directory)) {
+  ➜ 246▕             throw new RuntimeException('Missing/stale coverage fingerprint or reports');
+    247▕         }
+    248▕     }
+    249▕ }
+    250▕
+
+  [33m1   [39m[39;1mscripts/quality/MutationCoverage.php[39;22m:[39;1m246[39;22m
+  [33m2   [39m[39;1mtests/Unit/Quality/MutationReportTest.php[39;22m:[39;1m96[39;22m
+
+
+  [90mTests:[39m    [31;1m4 failed[39;22m[90m,[39m[39m [39m[32;1m13 passed[39;22m[90m (56 assertions)[39m
+  [90mDuration:[39m [39m0.54s[39m
+  [90mRandom Order Seed:[39m [39m1791409297[39m
+

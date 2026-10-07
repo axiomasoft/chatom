@@ -1,0 +1,84 @@
+Runner sensitivity and configuration	Verify planner and score refusal controls	﻿2026-10-07T20:11:47.1738907Z ##[group]Run php vendor/bin/pest tests/Unit/Quality/MutationPlanTest.php tests/Unit/Quality/MutationReportTest.php
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.1739725Z [36;1mphp vendor/bin/pest tests/Unit/Quality/MutationPlanTest.php tests/Unit/Quality/MutationReportTest.php[0m
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.1780501Z shell: /usr/bin/bash -e {0}
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.1780821Z env:
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.1781040Z   COMPOSER_PROCESS_TIMEOUT: 0
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.1781299Z   COMPOSER_NO_INTERACTION: 1
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.1781551Z   COMPOSER_NO_AUDIT: 1
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.1781767Z ##[endgroup]
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2619987Z PHP Warning:  require_once(/home/runner/work/chatom-mirror/chatom-mirror/packages/core/tests/Support/ConfigurationFixtures.php): Failed to open stream: No such file or directory in /home/runner/work/chatom-mirror/chatom-mirror/tests/Pest.php on line 7
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2633624Z 
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2634748Z   [41;1m Error [49;22m
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2635050Z 
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2642613Z [39;1m  Failed opening required '/home/runner/work/chatom-mirror/chatom-mirror/packages/core/tests/Support/ConfigurationFixtures.php' (include_path='.:/usr/share/php')[39;22m
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2644018Z 
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2644524Z   at [32mtests/Pest.php[39m:[32m7[39m
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2645309Z       3▕ declare(strict_types=1);
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2645926Z       4▕ 
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2646464Z       5▕ use Chatom\Tests\TestCase;
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2647057Z       6▕ 
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2647988Z   ➜   7▕ require_once dirname(__DIR__).'/packages/core/tests/Support/ConfigurationFixtures.php';
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2648946Z       8▕ 
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2657092Z       9▕ uses(TestCase::class)->in('Integration', 'Regression', 'Performance', 'Golden');
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2658570Z      10▕ uses(TestCase::class)->in('Feature');
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2659273Z      11▕
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2659619Z 
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2659779Z 
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2659932Z 
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2706267Z PHP Fatal error:  Uncaught Exception: A dependency with the name [Pest\Plugins\Tia\Contracts\State] cannot be resolved. in /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest/src/Exceptions/ShouldNotHappen.php:31
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2708236Z Stack trace:
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2709474Z #0 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest/src/Support/Container.php(91): Pest\Exceptions\ShouldNotHappen::fromMessage()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2711514Z #1 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest/src/Support/Container.php(36): Pest\Support\Container->build()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2713239Z #2 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest/src/Support/Container.php(80): Pest\Support\Container->get()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2715065Z #3 [internal function]: Pest\Support\Container->{closure:Pest\Support\Container::build():67}()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2716225Z #4 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest/src/Support/Container.php(66): array_map()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2717619Z #5 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest/src/Support/Container.php(36): Pest\Support\Container->build()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2719294Z #6 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest-plugin/src/Loader.php(98): Pest\Support\Container->get()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2721112Z #7 [internal function]: Pest\Plugin\Loader::{closure:Pest\Plugin\Loader::getPluginInstances():96}()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2722453Z #8 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest-plugin/src/Loader.php(95): array_map()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2724320Z #9 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest-plugin/src/Loader.php(39): Pest\Plugin\Loader::getPluginInstances()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2726073Z #10 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest/src/Plugins/Actions/CallsTerminable.php(17): Pest\Plugin\Loader::getPlugins()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2727859Z #11 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest/src/Kernel.php(135): Pest\Plugins\Actions\CallsTerminable::execute()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2729649Z #12 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest/src/Kernel.php(140): Pest\Kernel->terminate()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2730808Z #13 [internal function]: Pest\Kernel->shutdown()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2731373Z #14 {main}
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2731667Z 
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2732558Z Next Pest\Exceptions\ShouldNotHappen: This should not have happened. Please report it here: https://github.com/pestphp/pest/issues
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2733629Z 
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2734133Z   Issue: A dependency with the name [Pest\Plugins\Tia\Contracts\State] cannot be resolved.
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2734957Z   PHP version: 8.4.26
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2736163Z   Operating system: Linux in /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest/src/Exceptions/ShouldNotHappen.php:31
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2737299Z Stack trace:
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2738479Z #0 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest/src/Support/Container.php(91): Pest\Exceptions\ShouldNotHappen::fromMessage()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2740487Z #1 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest/src/Support/Container.php(36): Pest\Support\Container->build()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2742368Z #2 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest/src/Support/Container.php(80): Pest\Support\Container->get()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2744013Z #3 [internal function]: Pest\Support\Container->{closure:Pest\Support\Container::build():67}()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2745622Z #4 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest/src/Support/Container.php(66): array_map()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2747376Z #5 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest/src/Support/Container.php(36): Pest\Support\Container->build()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2749219Z #6 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest-plugin/src/Loader.php(98): Pest\Support\Container->get()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2751025Z #7 [internal function]: Pest\Plugin\Loader::{closure:Pest\Plugin\Loader::getPluginInstances():96}()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2752521Z #8 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest-plugin/src/Loader.php(95): array_map()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2754249Z #9 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest-plugin/src/Loader.php(39): Pest\Plugin\Loader::getPluginInstances()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2756289Z #10 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest/src/Plugins/Actions/CallsTerminable.php(17): Pest\Plugin\Loader::getPlugins()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2758040Z #11 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest/src/Kernel.php(135): Pest\Plugins\Actions\CallsTerminable::execute()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2759767Z #12 /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest/src/Kernel.php(140): Pest\Kernel->terminate()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2761030Z #13 [internal function]: Pest\Kernel->shutdown()
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2761712Z #14 {main}
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2762769Z   thrown in /home/runner/work/chatom-mirror/chatom-mirror/vendor/pestphp/pest/src/Exceptions/ShouldNotHappen.php on line 31
+Runner sensitivity and configuration	Verify planner and score refusal controls	2026-10-07T20:11:47.2808412Z ##[error]Process completed with exit code 255.
+Runner sensitivity and configuration	Run actions/upload-artifact@v4	﻿2026-10-07T20:11:47.2900884Z ##[group]Run actions/upload-artifact@v4
+Runner sensitivity and configuration	Run actions/upload-artifact@v4	2026-10-07T20:11:47.2901187Z with:
+Runner sensitivity and configuration	Run actions/upload-artifact@v4	2026-10-07T20:11:47.2901399Z   name: mutation-infrastructure
+Runner sensitivity and configuration	Run actions/upload-artifact@v4	2026-10-07T20:11:47.2901652Z   path: var/mutation/
+Runner sensitivity and configuration	Run actions/upload-artifact@v4	2026-10-07T20:11:47.2901880Z   if-no-files-found: error
+Runner sensitivity and configuration	Run actions/upload-artifact@v4	2026-10-07T20:11:47.2902114Z   compression-level: 6
+Runner sensitivity and configuration	Run actions/upload-artifact@v4	2026-10-07T20:11:47.2902439Z   overwrite: false
+Runner sensitivity and configuration	Run actions/upload-artifact@v4	2026-10-07T20:11:47.2902652Z   include-hidden-files: false
+Runner sensitivity and configuration	Run actions/upload-artifact@v4	2026-10-07T20:11:47.2902881Z env:
+Runner sensitivity and configuration	Run actions/upload-artifact@v4	2026-10-07T20:11:47.2903070Z   COMPOSER_PROCESS_TIMEOUT: 0
+Runner sensitivity and configuration	Run actions/upload-artifact@v4	2026-10-07T20:11:47.2903313Z   COMPOSER_NO_INTERACTION: 1
+Runner sensitivity and configuration	Run actions/upload-artifact@v4	2026-10-07T20:11:47.2903586Z   COMPOSER_NO_AUDIT: 1
+Runner sensitivity and configuration	Run actions/upload-artifact@v4	2026-10-07T20:11:47.2903799Z ##[endgroup]
+Runner sensitivity and configuration	Run actions/upload-artifact@v4	2026-10-07T20:11:47.4727800Z (node:2952) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Runner sensitivity and configuration	Run actions/upload-artifact@v4	2026-10-07T20:11:47.4729212Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Runner sensitivity and configuration	Run actions/upload-artifact@v4	2026-10-07T20:11:47.4781297Z ##[error]No files were found with the provided path: var/mutation/. No artifacts will be uploaded.

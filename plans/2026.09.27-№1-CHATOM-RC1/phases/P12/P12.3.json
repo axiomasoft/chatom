@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P12.3",
   "title": "Infection runner, per-package/zonal configs и CI selection",
-  "status": "todo",
+  "status": "done",
   "summary": "Mutation infrastructure описывает все десять PHPsrc, собирает корректный XML+JUnit coverage и выбирает зоны/affected packages; original suite failures, пустые ложные scope и missing reports обнаруживаются.",
   "why": "Pest-only obsolete filter/covered-only/min0 CI не доказывает качество. Неправильный adapter/source/config path или reuse несовпадающего coverage может дать ложный высокий MSI.",
   "scope": {
@@ -126,6 +126,38 @@
     {
       "path": "scripts/quality/pest-infection.php",
       "change": "create"
+    },
+    {
+      "path": "scripts/quality/MutationReport.php",
+      "change": "create"
+    },
+    {
+      "path": "scripts/quality/MutationCoverage.php",
+      "change": "create"
+    },
+    {
+      "path": "scripts/quality/MutationRunner.php",
+      "change": "create"
+    },
+    {
+      "path": "scripts/quality/MutationSelfTest.php",
+      "change": "create"
+    },
+    {
+      "path": "scripts/quality/mutation-bootstrap.php",
+      "change": "create"
+    },
+    {
+      "path": "scripts/quality/mutation-matrix.php",
+      "change": "create"
+    },
+    {
+      "path": "scripts/quality/mutation-autoload.php",
+      "change": "create"
+    },
+    {
+      "path": "packages/testkit/tests/Unit/StoredValueTest.php",
+      "change": "create"
     }
   ],
   "rules": [
@@ -188,6 +220,39 @@
       "@plan/artifacts/P12-design-rag/README.md"
     ]
   },
-  "updated_at": "2026-10-07T08:57:41Z",
+  "result": {
+    "started_at": "2026-10-07T20:36:05Z",
+    "finished_at": "2026-10-07T21:50:08Z",
+    "executor": {
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "session": "01a11811-bd9b-7b01-b754-ad8c62387957"
+    },
+    "notes": "Infection infrastructure complete: ten package configs/1041 source files; exact security/consistency/general policy; root+owning coverage merge and checksums; test/source/config/PHP fingerprints; bridge; affected PR/dependency and nightly CI selection; zero/missing/stale/broken-suite refusal controls. Final 17 tests/66 assertions and V1-V4 exit0; scoped Pint/Rector and Composer analyse green. Mirror CI 37684437623 GREEN. Owner-selected native grok/grok-4.7/high re-review GREEN after one owning correction (2 rounds). Heavy production suite/MSI deferred to P15 by D31. Evidence artifacts/P12.3/validation.md.",
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-07T21:50:08Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-07T21:50:08Z"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-07T21:50:08Z"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-07T21:50:08Z"
+      }
+    ]
+  },
+  "updated_at": "2026-10-07T21:50:08Z",
   "sections": []
 }

@@ -1,0 +1,27 @@
+{
+  "text": "I'll review P12.3 read-only against the plan, validation notes, and the candidate file list. No edits, tests, shell, or unrelated dirty changes.The review stays in this session on the candidate and its design constraints. Next I’ll read the runner, report, coverage, and workflow code against those constraints.**FINDINGS.** One important defect in dependent PR selection.\n\n**Major.** Confidence: high. `scripts/quality/MutationPlan.php:234`\n\nTrigger: a pull request changes source in a package and in one of its dependencies. For example, an existing `packages/forum/src/*.php` file together with `packages/core/src/*.php`. Forum requires `axiomasoft/chatom`.\n\nThe closure adds a downstream package only when `!isset($affected[$package])`. Forum is already stored as file scope, so it stays `{full: false}`. `plan()` then keeps only that changed file (`scripts/quality/MutationPlan.php:264`). Untouched dependents of core, such as attachments, webhooks, and testkit, still become full-package scopes.\n\nConsequence: the changed dependent’s other zone files are omitted. A single well-tested file can meet that zone’s floor (security 95/95, consistency 90/90, general 75/90) while the rest of the dependent zone is not mutated for the dependency change. The workflow stays green because those zones never enter the matrix.\n\nOwning correction: if a required package is affected, set the dependent’s `full` flag to true even when that dependent already has a file-level selection.",
+  "stopReason": "end_turn",
+  "sessionId": "0c5249e9-3e1d-4bfb-843a-91218689dc81",
+  "requestId": "b65eea39-cbeb-4ca5-a37c-f6f56ad5bbfa",
+  "usage": {
+    "input_tokens": 222977,
+    "cache_read_input_tokens": 4004992,
+    "cache_creation_input_tokens": 0,
+    "output_tokens": 67022,
+    "reasoning_tokens": 62217,
+    "total_tokens": 4294991
+  },
+  "num_turns": 40,
+  "total_cost_usd": 0.96919788,
+  "total_cost_usd_ticks": 9691978800,
+  "modelUsage": {
+    "grok-4.7-build": {
+      "inputTokens": 222977,
+      "outputTokens": 67022,
+      "cacheReadInputTokens": 4004992,
+      "cacheCreationInputTokens": 0,
+      "modelCalls": 40,
+      "costUSD": 0.96919788
+    }
+  }
+}

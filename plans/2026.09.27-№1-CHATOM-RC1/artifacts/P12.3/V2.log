@@ -1,0 +1,16 @@
+{
+    "files": 1041,
+    "packages": {
+        "attachments": 37,
+        "broadcasting": 9,
+        "core": 684,
+        "forum": 171,
+        "full": "N/A: metapackage has no PHP source",
+        "poll": 13,
+        "presence": 8,
+        "search": 6,
+        "testkit": 53,
+        "voice-message": 14,
+        "webhooks": 46
+    }
+}

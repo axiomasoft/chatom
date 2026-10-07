@@ -39,7 +39,8 @@
         "phpstan/phpstan-strict-rules": "~2.0.12",
         "phpstan/phpstan-deprecation-rules": "^2.0.5",
         "tomasvotruba/type-coverage": "^2.3",
-        "driftingly/rector-laravel": "^2.6.2"
+        "driftingly/rector-laravel": "^2.6.2",
+        "infection/infection": "^0.35.6"
     },
     "autoload-dev": {
         "psr-4": {
@@ -84,7 +85,8 @@
     "prefer-stable": true,
     "config": {
         "allow-plugins": {
-            "pestphp/pest-plugin": true
+            "pestphp/pest-plugin": true,
+            "infection/extension-installer": true
         }
     },
     "scripts": {
@@ -151,7 +153,8 @@
         ],
         "generate:error-codes": "@php scripts/generate-error-codes.php",
         "test:error-codes": "@php scripts/generate-error-codes.php --check",
-        "test:perf-envelope": "@php bench/bin/render-envelope.php --check"
+        "test:perf-envelope": "@php bench/bin/render-envelope.php --check",
+        "test:mutation": "@php scripts/mutation.php"
     },
     "scripts-descriptions": {
         "check": "Run every CI gate locally: code style, static analysis, refactor dry-run and tests.",

@@ -1,0 +1,256 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ChatomTooling\Quality;
+
+use Composer\Autoload\ClassLoader;
+use DOMDocument;
+use DOMElement;
+use DOMXPath;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use RuntimeException;
+use SebastianBergmann\CodeCoverage\CodeCoverage;
+use SebastianBergmann\CodeCoverage\Report\Xml\Facade;
+use SebastianBergmann\CodeCoverage\Serialization\Merger;
+use Symfony\Component\Process\Process;
+
+final class MutationCoverage
+{
+    public function __construct(private readonly string $root) {}
+
+    /** @param list<string> $tests
+     * @param  list<string>  $sources
+     */
+    public function config(string $directory, array $tests, array $sources, ?string $bootstrap = null): string
+    {
+        $document = new DOMDocument('1.0', 'UTF-8');
+        $document->formatOutput = true;
+        $phpunit = $document->appendChild($document->createElement('phpunit'));
+        foreach (['bootstrap' => $bootstrap ?? $this->root.'/scripts/quality/mutation-bootstrap.php', 'failOnEmptyTestSuite' => 'true', 'failOnWarning' => 'true', 'failOnRisky' => 'true', 'cacheDirectory' => $directory.'/cache'] as $key => $value) {
+            $phpunit->setAttribute($key, $value);
+        }
+        $suite = $phpunit->appendChild($document->createElement('testsuites'))->appendChild($document->createElement('testsuite'));
+        $suite->setAttribute('name', 'Mutation');
+        foreach ($tests as $test) {
+            $suite->appendChild($document->createElement(is_dir($test) ? 'directory' : 'file'))->appendChild($document->createTextNode($test));
+        }
+        $include = $phpunit->appendChild($document->createElement('source'))->appendChild($document->createElement('include'));
+        foreach ($sources as $source) {
+            $include->appendChild($document->createElement(is_dir($source) ? 'directory' : 'file'))->appendChild($document->createTextNode($source));
+        }
+        $coverage = $phpunit->appendChild($document->createElement('coverage'));
+        $coverage->setAttribute('includeUncoveredFiles', 'true');
+        $php = $phpunit->appendChild($document->createElement('php'));
+        foreach (['APP_ENV' => 'testing', 'CACHE_STORE' => 'array', 'QUEUE_CONNECTION' => 'sync', 'CHATOM_TEST_DESTRUCTIVE_OPT_IN' => '1', 'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => ':memory:'] as $key => $value) {
+            $env = $php->appendChild($document->createElement('env'));
+            $env->setAttribute('name', $key);
+            $env->setAttribute('value', $value);
+            $env->setAttribute('force', 'true');
+        }
+        $this->directory($directory);
+        $path = $directory.'/phpunit.xml';
+        $document->save($path);
+
+        return $path;
+    }
+
+    public function directory(string $path): void
+    {
+        if (! is_dir($path) && ! mkdir($path, 0777, true) && ! is_dir($path)) {
+            throw new RuntimeException('Cannot create '.$path);
+        }
+    }
+
+    /** @return list<array{tests: list<string>, testDirectory: string}> */
+    public function suites(string $package): array
+    {
+        $plan = new MutationPlan($this->root);
+
+        if (! isset($plan->packages()[$package])) {
+            throw new RuntimeException('Unknown owning package: '.$package);
+        }
+        $tests = [];
+        foreach (['Unit', 'Feature', 'Integration'] as $suite) {
+            foreach (MutationPlan::phpFiles($this->root.'/tests/'.$suite) as $file) {
+                if (! str_ends_with($file, 'Test.php')) {
+                    continue;
+                }
+                // Container-resolved drivers and shared fixtures need not name the owner in the test.
+                $tests[] = $file;
+            }
+        }
+        $suites = $tests === [] ? [] : [['tests' => $tests, 'testDirectory' => $this->root.'/tests']];
+        $own = $this->root.'/packages/'.$package.'/tests';
+
+        if (MutationPlan::phpFiles($own) !== []) {
+            $suites[] = ['tests' => [$own], 'testDirectory' => $own];
+        }
+
+        if ($suites === []) {
+            throw new RuntimeException('Missing owning tests: '.$package);
+        }
+
+        return $suites;
+    }
+
+    public function collect(string $package, string $directory, string $fingerprint): void
+    {
+        $sources = [$this->root.'/packages/'.$package.'/src'];
+        $parts = [];
+        foreach ($this->suites($package) as $index => $suite) {
+            $part = $directory.'/suite-'.$index;
+            $config = $this->config($part, $suite['tests'], $sources);
+            $this->runSuite($config, $suite['testDirectory'], $part);
+            $parts[] = $part;
+        }
+        $this->merge($parts, $directory, $sources, $fingerprint);
+    }
+
+    public function runSuite(string $config, string $testDirectory, string $directory): void
+    {
+        $process = new Process([PHP_BINARY, '-d', 'memory_limit=2G', '-d', 'pcov.enabled=1', '-d', 'pcov.directory='.$this->root, $this->root.'/scripts/quality/pest-infection.php', '--configuration='.$config, '--coverage-php='.$directory.'/coverage.php', '--log-junit='.$directory.'/junit.xml', '--colors=never'], $this->root, ['CHATOM_MUTATION_TEST_DIRECTORY' => $testDirectory, 'XDEBUG_MODE' => 'off'], timeout: null);
+        $process->run();
+        file_put_contents($directory.'/original-suite.log', $process->getOutput().$process->getErrorOutput());
+
+        if (! $process->isSuccessful()) {
+            throw new RuntimeException('Original suite failed ('.$process->getExitCode().'): '.$directory.'/original-suite.log');
+        }
+    }
+
+    /** @param list<string> $parts
+     * @param  list<string>  $sources
+     */
+    public function merge(array $parts, string $directory, array $sources, string $fingerprint): void
+    {
+        require_once $this->root.'/scripts/quality/mutation-autoload.php';
+        $this->directory($directory);
+        $merged = null;
+        $junit = new DOMDocument('1.0', 'UTF-8');
+        $root = $junit->appendChild($junit->createElement('testsuites'));
+        $testCount = 0;
+        foreach ($parts as $part) {
+            if (! is_file($part.'/coverage.php') || ! is_file($part.'/junit.xml')) {
+                throw new RuntimeException('Missing serialized coverage/JUnit: '.$part);
+            }
+            // Only load reports generated in this private run after a successful original suite.
+            $coverage = require $part.'/coverage.php';
+
+            if (is_array($coverage) && isset($coverage['codeCoverage'], $coverage['basePath'])) {
+                $merged ??= (new Merger)->merge(array_map(static fn ($path): string => $path.'/coverage.php', $parts));
+            } elseif (! $coverage instanceof CodeCoverage) {
+                throw new RuntimeException('Invalid CodeCoverage object');
+            } else {
+                $coverage->getData();
+
+                if ($merged === null) {
+                    $merged = $coverage;
+                } else {
+                    $merged->merge($coverage);
+                }
+            }
+            $input = new DOMDocument;
+
+            if (! $input->load($part.'/junit.xml', LIBXML_NONET)) {
+                throw new RuntimeException('Malformed JUnit');
+            }
+            $xpath = new DOMXPath($input);
+            $testIds = is_array($coverage) ? array_keys($coverage['testResults']) : array_keys($coverage->getTests());
+            $classes = [];
+            foreach ($testIds as $testId) {
+                $class = explode('::', $testId, 2)[0];
+                $classes[str_starts_with($class, 'P\\') ? substr($class, 2) : $class] = $class;
+            }
+            foreach ($xpath->query('//testsuite[@file] | //testcase[@file]') as $node) {
+                $attribute = $node->tagName === 'testsuite' ? 'name' : 'class';
+                $name = $node->getAttribute($attribute);
+                $path = explode('::', $node->getAttribute('file'), 2)[0];
+                $path = str_starts_with($path, '/') ? $path : $this->root.'/'.$path;
+
+                if (! is_file($path) && isset($classes[$name])) {
+                    foreach (ClassLoader::getRegisteredLoaders() as $loader) {
+                        $candidate = $loader->findFile($classes[$name]);
+
+                        if (is_string($candidate) && is_file($candidate)) {
+                            $path = $candidate;
+
+                            break;
+                        }
+                    }
+                }
+
+                if (! is_file($path)) {
+                    throw new RuntimeException('JUnit test file is missing: '.$path);
+                }
+                $node->setAttribute('file', $path);
+
+                // Pest prints friendly names; restore only names proven by the coverage test IDs.
+                if (isset($classes[$name])) {
+                    $node->setAttribute($attribute, $classes[$name]);
+                }
+            }
+            foreach ($xpath->query('//testcase') as $case) {
+                if (! $case instanceof DOMElement || ! $case->hasAttribute('file') || $case->getAttribute('file') === '' || $xpath->query('./failure|./error', $case)->length !== 0) {
+                    throw new RuntimeException('Failed/unmapped original JUnit testcase');
+                }
+                $testCount++;
+            }
+            foreach ($input->documentElement->childNodes as $child) {
+                if ($child instanceof DOMElement) {
+                    $root->appendChild($junit->importNode($child, true));
+                }
+            }
+        }
+
+        if ($merged === null || $testCount === 0) {
+            throw new RuntimeException('Empty original coverage suite');
+        }
+        $coveredFiles = is_array($merged)
+            ? array_map(static fn (string $path): string => $merged['basePath'].'/'.$path, array_keys($merged['codeCoverage']->lineCoverage()))
+            : array_keys($merged->getData()->lineCoverage());
+        foreach ($sources as $source) {
+            foreach (is_dir($source) ? MutationPlan::phpFiles($source) : [$source] as $file) {
+                if (! in_array(realpath($file), $coveredFiles, true) && ! MutationPlan::declarative(file_get_contents($file))) {
+                    throw new RuntimeException('Missing executable source coverage: '.$file);
+                }
+            }
+        }
+
+        if (is_array($merged)) {
+            \SebastianBergmann\CodeCoverage\Report\Facade::fromSerializedData($merged)->renderXml($directory.'/coverage-xml');
+        } else {
+            (new Facade)->process($directory.'/coverage-xml', $merged->getReport(), $merged->getTests());
+        }
+        $junit->save($directory.'/junit.xml');
+        $identity = ['fingerprint' => $fingerprint, 'initialSuiteExit' => 0, 'tests' => $testCount, 'parts' => count($parts), 'reports' => $this->hashes($directory)];
+        file_put_contents($directory.'/identity.json', json_encode($identity, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
+    }
+
+    /** @return array<string, string> */
+    private function hashes(string $directory): array
+    {
+        $hashes = [];
+        $files = [$directory.'/junit.xml'];
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory.'/coverage-xml')) as $file) {
+            if ($file->isFile() && $file->getExtension() === 'xml') {
+                $files[] = $file->getPathname();
+            }
+        }
+        foreach ($files as $file) {
+            $hashes[substr($file, strlen($directory) + 1)] = hash_file('sha256', $file);
+        }
+        ksort($hashes);
+
+        return $hashes;
+    }
+
+    public function verify(string $directory, string $fingerprint): void
+    {
+        $identity = MutationPlan::json($directory.'/identity.json');
+
+        if (($identity['fingerprint'] ?? '') !== $fingerprint || ($identity['initialSuiteExit'] ?? null) !== 0 || ! is_file($directory.'/coverage-xml/index.xml') || ! is_file($directory.'/junit.xml') || ($identity['reports'] ?? []) !== $this->hashes($directory)) {
+            throw new RuntimeException('Missing/stale coverage fingerprint or reports');
+        }
+    }
+}

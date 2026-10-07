@@ -1,0 +1,15 @@
+{
+  "info": {
+    "id": "0c5249e9-3e1d-4bfb-843a-91218689dc81",
+    "cwd": "/home/vostrikov/projects/packages/chatom"
+  },
+  "agent_id": "ag1.d991169565ae41b69a2201c003d41bfc",
+  "attempt_id": "at1.b13c9c123110497ca4684717d5bf3796",
+  "current_model_id": "grok-4.7",
+  "reasoning_effort": "high",
+  "created_at": "2026-10-07T21:20:45.291821679Z",
+  "session_kind": "headless",
+  "head_commit": "714555047c6cafdbac545f4e06927b4fadc3cde3",
+  "head_branch": "main",
+  "sandbox_profile": "off"
+}
