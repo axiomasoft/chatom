@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P12.2",
   "title": "100% public type coverage и безопасный Rector для всех пакетов",
-  "status": "in_progress",
+  "status": "done_with_deviations",
   "summary": "Public parameters/returns/properties полностью типизированы, включая traits; общий coverage>=99.5 по всем src. Rector PHP8.4/Laravel12 floor проверяет весь product source без изменения public conventions.",
   "why": "Pest current source core-only и trait skip даёт ложное подтверждение whole-public coverage; Laravel13-driven Rector может поднять support floor незаметно.",
   "scope": {
@@ -192,13 +192,48 @@
   },
   "result": {
     "started_at": "2026-10-07T18:55:37Z",
+    "finished_at": "2026-10-07T20:12:27Z",
     "executor": {
       "provider": "codex",
       "model": "gpt-6",
-      "effort": "high",
-      "session": "01a117b8-e9bd-7fd2-ba18-4ee78cd13622"
-    }
+      "effort": "high"
+    },
+    "registered_by": {
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "effort": "high"
+    },
+    "attempt_id": "p122-resumed-after-reboot-20261007",
+    "notes": "V1–V4 green. Broad AST detection and exact mixed-boundary catalog added under accepted D34; API manifests synchronized. Initial negative control and V4 failures were corrected; details are in the validation artifact.",
+    "deviations": [
+      "D29’s original seven native mixed cases were retained, and D34 accepted an exact, test-backed catalog for the additional nested PHPDoc generic boundaries found by the broad source audit; no wildcard, baseline, suppression, or runtime signature narrowing was used."
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-07T20:12:27Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-07T20:12:27Z"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-07T20:12:27Z"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-07T20:12:27Z"
+      }
+    ],
+    "commits": [
+      "30ec5bd8bbcbdea09dbfe92e735f1e63a8b923a5"
+    ]
   },
-  "updated_at": "2026-10-07T20:10:19Z",
+  "updated_at": "2026-10-07T20:12:27Z",
   "sections": []
 }
