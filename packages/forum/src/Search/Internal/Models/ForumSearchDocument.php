@@ -22,11 +22,12 @@ use Illuminate\Support\Carbon;
  * "solved"/accepted state is NOT stored here; it is a query-time LEFT JOIN to
  * chatom_forum_topics in the read repository, so it never goes stale.
  *
- * @property string $message_id
- * @property string $channel_id
- * @property string|null $category_id
+ * @property int|string $message_id
+ * @property int|string $channel_id
+ * @property int|string|null $category_id
  * @property string $author_type
  * @property string $author_id
+ * @property int|string|null $topic_accepted_message_id
  * @property string $body_text
  * @property Carbon|null $created_at
  *

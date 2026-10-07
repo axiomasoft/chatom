@@ -11,8 +11,8 @@ use Illuminate\Database\Eloquent\Model;
  * Membership pivot binding a tag to a tag-group, with composite PK
  * (tag_group_id, tag_id). A plain pivot row — no surrogate key, no timestamps.
  *
- * @property string $tag_group_id
- * @property string $tag_id
+ * @property int|string $tag_group_id
+ * @property int|string $tag_id
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */

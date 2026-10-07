@@ -10,6 +10,7 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Internal\Services\ForumOperations;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
 use Chatom\Forum\Votes\Internal\Data\ForumVoteProjection;
 use Chatom\Forum\Votes\Internal\Http\Requests\CastVoteRequest;
@@ -49,7 +50,7 @@ final class ForumVoteController extends HttpController
     public function store(CastVoteRequest $request, string $id): JsonResponse
     {
         $message = $this->resolveMessage($request, $id);
-        $channel = $this->resolveChannel($request, (string) $message->getAttribute('channel_id'));
+        $channel = $this->resolveChannel($request, StoredValue::string($message->getAttribute('channel_id')));
 
         $voter = $this->actor($request);
 

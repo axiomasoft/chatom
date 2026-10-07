@@ -1,0 +1,21 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\ForumOperationsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit forum.set-subscription subscribes a member and writes nothing fo[39m[90m…[39m [90m0.51s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit registers the ten forum operations, each with an Authorize and e[39m[90m…[39m [90m0.36s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit forum.create-topic writes nothing for an unknown category and ro[39m[90m…[39m [90m0.36s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit forum.cast-vote writes the ballot for a member and nothing for a[39m[90m…[39m [90m0.43s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit forum.mark-read advances the watermark of a member and writes no[39m[90m…[39m [90m0.41s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit forum.create-topic replays a retry with the same idempotency key[39m[90m…[39m [90m0.44s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit forum.flag-post records a flag for a member and nothing for an o[39m[90m…[39m [90m0.42s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit forum.accept-answer stamps the pointer for a member and writes n[39m[90m…[39m [90m0.43s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit forum.hide-post and forum.restore-post move the post and record[39m[90m… [39m [90m0.45s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit forum.cast-vote refuses a command that names another voter than[39m[90m… [39m [90m0.42s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit forum.resolve-flag resolves an open flag for a moderator and wri[39m[90m…[39m [90m0.44s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit forum.delete-subscription removes the actor's own row and nothin[39m[90m…[39m [90m0.42s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit retains refusal of a topic subscription without an explicit spac[39m[90m…[39m [90m0.41s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit forum.create-topic opens the topic, its channel and its first po[39m[90m…[39m [90m0.44s[39m  
+
+  [90mTests:[39m    [32;1m14 passed[39;22m[90m (86 assertions)[39m
+  [90mDuration:[39m [39m6.01s[39m
+  [90mRandom Order Seed:[39m [39m1791387961[39m
+

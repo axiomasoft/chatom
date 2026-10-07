@@ -19,9 +19,9 @@ use Illuminate\Validation\ValidationException;
  * placed in the category are validated against the full rule set on create/update —
  * a violation is a 422, never a silent drop.
  *
- * @property string $id
- * @property string $category_id
- * @property string $tag_group_id
+ * @property int|string $id
+ * @property int|string $category_id
+ * @property int|string $tag_group_id
  * @property bool $required
  * @property int|null $min_count
  * @property int|null $max_count

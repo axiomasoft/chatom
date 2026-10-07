@@ -22,12 +22,13 @@ use Illuminate\Support\Carbon;
  * (chatom_forum_moderation) records the moderator ACTION separately — a flag is the
  * community signal, the audit row is the moderator decision.
  *
- * @property string $id
- * @property string $message_id
+ * @property int|string $id
+ * @property int|string $message_id
  * @property string $flagger_member_type
  * @property string $flagger_member_id
  * @property string $reason
  * @property Carbon|null $resolved_at
+ * @property string|null $resolved_by_member_type
  * @property string|null $resolved_by_member_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at

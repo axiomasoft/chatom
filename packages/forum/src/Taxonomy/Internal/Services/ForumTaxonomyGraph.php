@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Taxonomy\Internal\Services;
 
 use Chatom\Forum\Internal\Services\ForumCompanionContext;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Validation\ValidationException;
@@ -45,7 +46,7 @@ final class ForumTaxonomyGraph
             $seen[$current] = true;
             $next = app(SpaceTransactions::class)->connection(SpaceId::from((app(ForumCompanionContext::class)->space())->getId()))
                 ->table($table)->where('id', $current)->value('parent_id');
-            $current = $next === null ? null : (string) $next;
+            $current = $next === null ? null : StoredValue::string($next);
         }
     }
 }

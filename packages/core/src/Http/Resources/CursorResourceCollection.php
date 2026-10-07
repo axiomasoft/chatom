@@ -35,7 +35,7 @@ final class CursorResourceCollection extends AnonymousResourceCollection
     }
 
     /**
-     * @param  CursorPaginator<int, mixed>  $source
+     * @param  CursorPaginator<int, *>  $source
      * @param  class-string<JsonResource>  $collects
      * @param  list<object>  $views
      */

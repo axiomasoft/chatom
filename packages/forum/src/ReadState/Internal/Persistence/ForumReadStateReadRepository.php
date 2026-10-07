@@ -6,6 +6,7 @@ namespace Chatom\Forum\ReadState\Internal\Persistence;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Forum\Internal\Settings\ForumSettings;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
@@ -14,6 +15,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 
 /**
  * Read side of the forum read-state store: resolving a post's ordinal within a topic,
@@ -58,9 +60,9 @@ final readonly class ForumReadStateReadRepository
         $ordinal = $this->spaceConnection()->table($messages)
             ->where('channel_id', $channelId)
             ->whereNull('deleted_at')
-            ->where(function ($query) use ($target): void {
+            ->where(function (Builder $query) use ($target): void {
                 $query->where('created_at', '<', $target->created_at)
-                    ->orWhere(function ($tie) use ($target): void {
+                    ->orWhere(function (Builder $tie) use ($target): void {
                         $tie->where('created_at', '=', $target->created_at)
                             ->where('id', '<=', $target->id);
                     });
@@ -108,7 +110,7 @@ final readonly class ForumReadStateReadRepository
         $counts = [];
 
         foreach ($rows as $channelId => $postCount) {
-            $counts[(string) $channelId] = (int) $postCount;
+            $counts[(string) $channelId] = StoredValue::integer($postCount);
         }
 
         return $counts;
@@ -139,7 +141,7 @@ final readonly class ForumReadStateReadRepository
         $watermarks = [];
 
         foreach ($rows as $row) {
-            $watermarks[(string) $row->getAttribute('channel_id')] = (int) $row->getAttribute('last_seen_post_number');
+            $watermarks[StoredValue::string($row->getAttribute('channel_id'))] = StoredValue::integer($row->getAttribute('last_seen_post_number'));
         }
 
         return $watermarks;
@@ -172,7 +174,7 @@ final readonly class ForumReadStateReadRepository
         $muted = [];
 
         foreach ($rows as $channelId) {
-            $muted[(string) $channelId] = true;
+            $muted[StoredValue::string($channelId)] = true;
         }
 
         return $muted;

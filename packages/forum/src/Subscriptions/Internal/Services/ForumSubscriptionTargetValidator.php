@@ -14,6 +14,7 @@ use Chatom\Forum\Taxonomy\Internal\Persistence\ForumTagReadRepository;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Validation\ValidationException;
+use TypeError;
 
 /**
  * Read-only evaluator that validates a subscription TARGET before the row is written:
@@ -71,7 +72,7 @@ final readonly class ForumSubscriptionTargetValidator
         $member = $this->authorization->memberOf(
             ChannelId::from($channelId),
             $this->actors->refOf($subscriber),
-            SpaceId::from($space),
+            SpaceId::from($space ?? throw new TypeError('A topic subscription requires an explicit space.')),
         );
 
         if ($member === null) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Subscriptions\Internal\Http\Requests;
 
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Illuminate\Foundation\Http\FormRequest;
@@ -37,17 +38,17 @@ final class SetSubscriptionRequest extends FormRequest
 
     public function targetType(): ForumSubscriptionTarget
     {
-        return ForumSubscriptionTarget::from((string) $this->validated('target_type'));
+        return ForumSubscriptionTarget::from(StoredValue::string($this->validated('target_type')));
     }
 
     public function targetId(): string
     {
-        return (string) $this->validated('target_id');
+        return StoredValue::string($this->validated('target_id'));
     }
 
     public function level(): ForumSubscriptionLevel
     {
-        return ForumSubscriptionLevel::from((string) $this->validated('level'));
+        return ForumSubscriptionLevel::from(StoredValue::string($this->validated('level')));
     }
 
     /**

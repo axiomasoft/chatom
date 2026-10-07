@@ -28,7 +28,7 @@ final class ForumSubscriptionResource extends JsonResource
     {
         return [
             'id' => (string) $this->id,
-            'member' => ['type' => $this->resource->getAttribute('member_type'), 'id' => (string) $this->member_id],
+            'member' => ['type' => $this->member_type, 'id' => $this->member_id],
             'target_type' => $this->target_type->value,
             'target_id' => (string) $this->target_id,
             'level' => $this->level->value,

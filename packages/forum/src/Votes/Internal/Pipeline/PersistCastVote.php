@@ -6,6 +6,7 @@ namespace Chatom\Forum\Votes\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingStoreRepository;
 use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
 use Chatom\Forum\Votes\Internal\Data\ForumVoteProjection;
@@ -53,9 +54,9 @@ final readonly class PersistCastVote implements Stage
 
         $this->transactions->assertSame($context->space(), $command->message);
         $value = $this->normalizeValue($command->value);
-        $messageId = (string) $command->message->getKey();
+        $messageId = StoredValue::string($command->message->getKey());
         $memberId = $this->actors->refOf($command->voter);
-        $channelId = (string) $command->message->getAttribute('channel_id');
+        $channelId = StoredValue::string($command->message->getAttribute('channel_id'));
 
         ForumMessageVoteStat::query()->firstOrCreate(['message_id' => $messageId]);
         ForumMessageVoteStat::query()->whereKey($messageId)->lockForUpdate()->first();

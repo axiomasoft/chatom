@@ -33,9 +33,9 @@ final class ForumPostVote
 
         return [
             'vote' => [
-                'score' => $stat !== null ? (int) $stat->score : 0,
-                'up_count' => $stat !== null ? (int) $stat->up_count : 0,
-                'down_count' => $stat !== null ? (int) $stat->down_count : 0,
+                'score' => $stat !== null ? $stat->score : 0,
+                'up_count' => $stat !== null ? $stat->up_count : 0,
+                'down_count' => $stat !== null ? $stat->down_count : 0,
             ],
         ];
     }

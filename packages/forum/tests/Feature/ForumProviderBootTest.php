@@ -9,6 +9,7 @@ use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\ForumServiceProvider;
+use Chatom\Forum\Internal\Schema\ForumSchemaComponent;
 use Chatom\Members\Enums\MemberRole;
 
 /**
@@ -87,3 +88,13 @@ it('lets a host app pre-declaring forum_topic win over the plugin default', func
         ->and($definition->threads)->toBeFalse()
         ->and($definition->typingEvents)->toBeFalse();
 });
+
+it('refuses schema construction without compiled settings', function (array $parameters): void {
+    expect(fn () => app()->makeWith(
+        ForumSchemaComponent::class,
+        $parameters,
+    ))->toThrow(UnexpectedValueException::class, 'Forum schema requires compiled settings.');
+})->with([
+    'missing lookup' => [[]],
+    'untyped lookup' => [['sections' => new stdClass]],
+]);

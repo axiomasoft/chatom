@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Ranking\Internal\Persistence;
 
 use Chatom\Forum\Internal\Settings\ForumSettings;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Ranking\Internal\Data\TopicSignal;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
@@ -123,13 +124,15 @@ final readonly class ForumRankingReadRepository
             ->join($messages, "{$messages}.id", '=', "{$stats}.message_id")
             ->whereIn("{$messages}.channel_id", $channelIds)
             ->groupBy("{$messages}.channel_id")
-            ->selectRaw("{$messages}.channel_id as channel_id, SUM({$stats}.score) as vote_score")
+            ->toBase()
+            ->select("{$messages}.channel_id as channel_id")
+            ->selectRaw('SUM(score) as vote_score')
             ->pluck('vote_score', 'channel_id');
 
         $scores = [];
 
         foreach ($rows as $channelId => $voteScore) {
-            $scores[(string) $channelId] = (int) $voteScore;
+            $scores[(string) $channelId] = StoredValue::integer($voteScore);
         }
 
         return $scores;
@@ -154,7 +157,7 @@ final readonly class ForumRankingReadRepository
         $counts = [];
 
         foreach ($rows as $channelId => $postCount) {
-            $counts[(string) $channelId] = max((int) $postCount - 1, 0);
+            $counts[(string) $channelId] = max(StoredValue::integer($postCount) - 1, 0);
         }
 
         return $counts;

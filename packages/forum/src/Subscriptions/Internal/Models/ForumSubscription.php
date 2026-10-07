@@ -26,11 +26,11 @@ use Illuminate\Support\Carbon;
  * push) is DEFERRED to the later notifications slice — no writer here dispatches or
  * enqueues anything.
  *
- * @property string $id
+ * @property int|string $id
  * @property string $member_type
  * @property string $member_id
  * @property ForumSubscriptionTarget $target_type
- * @property string $target_id
+ * @property int|string $target_id
  * @property ForumSubscriptionLevel $level
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at

@@ -9,6 +9,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Pipeline\Facts\ForumAuditEntry;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicStoreRepository;
@@ -72,16 +73,16 @@ final readonly class PersistAcceptAnswer implements Stage
 
         $context->put($this->store->acceptAnswer(
             topic: $topic,
-            messageId: (string) $message->getKey(),
+            messageId: StoredValue::string($message->getKey()),
             acceptorId: $acceptor,
         ));
         $context->put(new ForumAuditEntry(
             action: AuditAction::Moderate,
             actor: $command->acceptor,
             target: [
-                'channel_id' => (string) $command->topic->getKey(),
-                'topic_id' => (string) $command->topic->getKey(),
-                'message_id' => (string) $message->getKey(),
+                'channel_id' => StoredValue::string($command->topic->getKey()),
+                'topic_id' => StoredValue::string($command->topic->getKey()),
+                'message_id' => StoredValue::string($message->getKey()),
                 'action' => 'accept',
             ],
         ));
@@ -96,8 +97,8 @@ final readonly class PersistAcceptAnswer implements Stage
      */
     private function assertBelongsToTopic(ForumTopic $topic, Message $message): void
     {
-        $topicChannelId = (string) $topic->getKey();
-        $messageChannelId = (string) $message->getAttribute('channel_id');
+        $topicChannelId = StoredValue::string($topic->getKey());
+        $messageChannelId = StoredValue::string($message->getAttribute('channel_id'));
 
         if ($messageChannelId !== $topicChannelId) {
             throw ValidationException::withMessages([
@@ -118,8 +119,8 @@ final readonly class PersistAcceptAnswer implements Stage
             return;
         }
 
-        if ((string) $member->getAttribute('channel_id') === (string) $topic->getKey()
-            && ! ActorRef::of((string) $member->getAttribute('user_type'), (string) $member->getAttribute('user_id'))->equals($acceptorId)) {
+        if (StoredValue::string($member->getAttribute('channel_id')) === StoredValue::string($topic->getKey())
+            && ! ActorRef::of(StoredValue::string($member->getAttribute('user_type')), StoredValue::string($member->getAttribute('user_id')))->equals($acceptorId)) {
             throw ValidationException::withMessages([
                 'accepted_by_member_id' => ['The acceptor must be an actor key, not a membership row id.'],
             ]);

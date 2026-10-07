@@ -58,7 +58,7 @@ final readonly class ForumVoteRebuilder implements ProjectionRebuilder
             $stat = ForumMessageVoteStat::query()->whereKey($messageId)->first();
             $expectedScore = $tally->score();
 
-            if (! $stat instanceof ForumMessageVoteStat || (int) $stat->score !== $expectedScore) {
+            if (! $stat instanceof ForumMessageVoteStat || $stat->score !== $expectedScore) {
                 $drifted++;
             }
         }

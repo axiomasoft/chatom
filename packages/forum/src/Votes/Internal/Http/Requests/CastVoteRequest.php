@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Votes\Internal\Http\Requests;
 
+use Chatom\Forum\Internal\Support\StoredValue;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -33,6 +34,6 @@ final class CastVoteRequest extends FormRequest
      */
     public function value(): int
     {
-        return (int) $this->validated('value');
+        return StoredValue::integer($this->validated('value'));
     }
 }

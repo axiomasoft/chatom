@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Data\ResolveFlagCommand;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
@@ -34,7 +35,7 @@ final readonly class PersistResolveFlag implements Stage
         $resolverId = $this->actors->refOf($command->resolver);
 
         $resolved = $this->store->resolve(
-            flagId: (string) $command->flag->getKey(),
+            flagId: StoredValue::string($command->flag->getKey()),
             resolverMemberId: $resolverId,
             resolvedAt: Carbon::now(),
         );
@@ -46,7 +47,7 @@ final readonly class PersistResolveFlag implements Stage
         }
 
         $this->audit->record(
-            messageId: (string) $command->flag->getAttribute('message_id'),
+            messageId: StoredValue::string($command->flag->getAttribute('message_id')),
             action: ForumModerationAction::ACTION_RESOLVE_FLAG,
             actorId: $resolverId,
         );

@@ -30,7 +30,7 @@ final class ForumCategoryResource extends JsonResource
             'parent_id' => $this->parent_id !== null ? (string) $this->parent_id : null,
             'slug' => $this->slug,
             'title' => $this->title,
-            'position' => (int) $this->position,
+            'position' => $this->position,
             'config' => $this->config,
             'created_at' => $this->isoAttribute('created_at'),
             'updated_at' => $this->isoAttribute('updated_at'),

@@ -211,7 +211,7 @@ final readonly class ForumSearchReadRepository
         $pattern = '%'.$this->escapeLike($trimmed).'%';
 
         $builder->whereRaw(
-            'LOWER('.(new ForumSearchDocument)->getTable().".body_text) LIKE LOWER(?) ESCAPE '!'",
+            "LOWER(body_text) LIKE LOWER(?) ESCAPE '!'",
             [$pattern],
         );
     }
@@ -268,7 +268,7 @@ final readonly class ForumSearchReadRepository
             $tagId = $query->tagId;
             $pivot = (new ForumTopicTag)->getTable();
 
-            $builder->whereExists(function ($sub) use ($pivot, $document, $tagId): void {
+            $builder->whereExists(function (\Illuminate\Database\Query\Builder $sub) use ($pivot, $document, $tagId): void {
                 $sub->from($pivot)
                     ->whereColumn("{$pivot}.channel_id", "{$document}.channel_id")
                     ->where("{$pivot}.tag_id", $tagId);

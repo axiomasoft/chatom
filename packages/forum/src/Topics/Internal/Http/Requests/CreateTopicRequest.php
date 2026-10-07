@@ -6,6 +6,7 @@ namespace Chatom\Forum\Topics\Internal\Http\Requests;
 
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Forum\Internal\Settings\ForumSettings;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -77,7 +78,7 @@ final class CreateTopicRequest extends FormRequest
 
     public function title(): string
     {
-        return (string) $this->validated('title');
+        return StoredValue::string($this->validated('title'));
     }
 
     public function body(): string

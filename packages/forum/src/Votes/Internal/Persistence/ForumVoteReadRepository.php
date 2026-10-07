@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Votes\Internal\Persistence;
 
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Votes\Internal\Data\ForumVoteTally;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVote;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
@@ -32,12 +33,13 @@ final readonly class ForumVoteReadRepository
     {
         $counts = ForumMessageVote::query()
             ->forMessage($messageId)
+            ->toBase()
             ->selectRaw('vote, COUNT(*) as aggregate')
             ->groupBy('vote')
             ->pluck('aggregate', 'vote');
 
-        $up = (int) $counts->get(ForumMessageVote::UP, 0);
-        $down = (int) $counts->get(ForumMessageVote::DOWN, 0);
+        $up = StoredValue::integer($counts->get(ForumMessageVote::UP, 0));
+        $down = StoredValue::integer($counts->get(ForumMessageVote::DOWN, 0));
 
         $lastVoteAt = ForumMessageVote::query()
             ->forMessage($messageId)
@@ -60,7 +62,7 @@ final readonly class ForumVoteReadRepository
             ->forBallot($messageId, $memberId)
             ->value('vote');
 
-        return $vote === null ? ForumMessageVote::CLEAR : (int) $vote;
+        return $vote === null ? ForumMessageVote::CLEAR : StoredValue::integer($vote);
     }
 
     /**
@@ -91,7 +93,7 @@ final readonly class ForumVoteReadRepository
             ->get(['message_id', 'vote']);
 
         foreach ($rows as $row) {
-            $own[(string) $row->getAttribute('message_id')] = (int) $row->getAttribute('vote');
+            $own[StoredValue::string($row->getAttribute('message_id'))] = StoredValue::integer($row->getAttribute('vote'));
         }
 
         return $own;

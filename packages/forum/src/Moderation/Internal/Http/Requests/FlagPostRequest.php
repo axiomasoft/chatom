@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Http\Requests;
 
+use Chatom\Forum\Internal\Support\StoredValue;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -33,6 +34,6 @@ final class FlagPostRequest extends FormRequest
      */
     public function reason(): string
     {
-        return (string) $this->validated('reason');
+        return StoredValue::string($this->validated('reason'));
     }
 }

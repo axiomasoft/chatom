@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Ranking\Internal\Services;
 
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Ranking\Internal\Data\TopicSignal;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingReadRepository;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingStoreRepository;
@@ -51,7 +52,7 @@ final readonly class RecomputeTopicScoresService
         $scoredAt ??= Carbon::now();
 
         $channelIds = $topics
-            ->map(static fn (ForumTopic $topic): string => (string) $topic->getKey())
+            ->map(static fn (ForumTopic $topic): string => StoredValue::string($topic->getKey()))
             ->all();
 
         $signals = $this->reads->signalsFor(channelIds: $channelIds);
@@ -59,7 +60,7 @@ final readonly class RecomputeTopicScoresService
         $rescored = 0;
 
         foreach ($topics as $topic) {
-            $channelId = (string) $topic->getKey();
+            $channelId = StoredValue::string($topic->getKey());
 
             // Every batched channel has a signal (signalsFor fills a key per id); a
             // channel with no posts/votes defaults to zero signal, so the topic still

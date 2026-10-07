@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
@@ -29,14 +30,14 @@ final readonly class PersistFlagPost implements Stage
         $command = $context->command();
         assert($command instanceof FlagPostCommand);
 
-        if ($this->topics->findByChannelId((string) $command->message->getAttribute('channel_id')) === null) {
+        if ($this->topics->findByChannelId(StoredValue::string($command->message->getAttribute('channel_id'))) === null) {
             throw ValidationException::withMessages([
                 'message_id' => ['The post does not belong to a forum topic.'],
             ]);
         }
 
         $context->put($this->store->flag(
-            messageId: (string) $command->message->getKey(),
+            messageId: StoredValue::string($command->message->getKey()),
             flaggerMemberId: $this->actors->refOf($command->flagger),
             reason: $command->reason,
         ));

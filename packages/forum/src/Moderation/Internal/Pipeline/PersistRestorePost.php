@@ -10,6 +10,7 @@ use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Forum\Internal\Pipeline\Facts\ForumAuditEntry;
 use Chatom\Forum\Internal\Pipeline\Facts\ModeratedPost;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Data\RestorePostCommand;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumModerationReadRepository;
@@ -43,8 +44,8 @@ final readonly class PersistRestorePost implements Stage
         $command = $context->command();
         assert($command instanceof RestorePostCommand);
 
-        $messageId = (string) $command->message->getKey();
-        $channelId = (string) $command->message->getAttribute('channel_id');
+        $messageId = StoredValue::string($command->message->getKey());
+        $channelId = StoredValue::string($command->message->getAttribute('channel_id'));
         $actorId = $this->actors->refOf($command->actor);
 
         $locked = $this->messages->lock(

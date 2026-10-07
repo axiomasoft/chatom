@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  * one tag from the 'topic type' group is required". `parent_tag_id` optionally roots
  * the group under a parent tag (a facet tree's node).
  *
- * @property string $id
+ * @property int|string $id
  * @property string $name
  * @property string|null $parent_tag_id
  * @property Carbon|null $created_at

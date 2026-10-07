@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Internal\Pipeline;
 
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
@@ -52,7 +53,7 @@ final readonly class CreateTopicReceipts implements ReceiptPolicy
 
     public function completion(OperationContext $context): ReceiptResource
     {
-        return new ReceiptResource(self::RESOURCE, (string) $context->get(ForumTopic::class)->getKey());
+        return new ReceiptResource(self::RESOURCE, StoredValue::string($context->get(ForumTopic::class)->getKey()));
     }
 
     public function replay(OperationContext $context, ReceiptReplay $replay): void

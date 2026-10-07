@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Moderation\Internal\Http\Requests;
 
+use Chatom\Forum\Internal\Support\StoredValue;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class RestorePostRequest extends FormRequest
@@ -23,6 +24,6 @@ final class RestorePostRequest extends FormRequest
 
     public function expectedRevision(): int
     {
-        return (int) $this->validated('revision');
+        return StoredValue::integer($this->validated('revision'));
     }
 }

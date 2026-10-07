@@ -10,6 +10,7 @@ use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Spaces\Data\SpaceId;
 
 /**
@@ -47,7 +48,7 @@ final readonly class ForumVoteAuthorization
         return $this->authorization->can(
             $this->actors->refOf($actor),
             ChannelAction::InteractWithExtension,
-            ChannelId::from((string) $channel->getKey()),
+            ChannelId::from(StoredValue::string($channel->getKey())),
             $this->spaceId($channel),
         );
     }

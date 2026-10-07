@@ -21,8 +21,8 @@ use Illuminate\Support\Carbon;
  * new=<the visible value it is restored to>. The community FLAG (chatom_forum_flags)
  * is a separate signal — this table is the moderator DECISION log.
  *
- * @property string $id
- * @property string $message_id
+ * @property int|string $id
+ * @property int|string $message_id
  * @property string $action
  * @property string|null $reason_code
  * @property string|null $note

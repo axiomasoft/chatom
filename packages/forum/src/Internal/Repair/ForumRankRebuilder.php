@@ -55,10 +55,10 @@ final readonly class ForumRankRebuilder implements ProjectionRebuilder
                 continue;
             }
 
-            $hot = ForumRankKey::fromFloat((float) $topic->hot_score);
-            $top = ForumRankKey::fromFloat((float) $topic->top_score);
+            $hot = ForumRankKey::fromFloat($topic->hot_score);
+            $top = ForumRankKey::fromFloat($topic->top_score);
 
-            if ((string) $topic->hot_rank_key !== $hot || (string) $topic->top_rank_key !== $top) {
+            if ($topic->hot_rank_key !== $hot || $topic->top_rank_key !== $top) {
                 $drifted++;
             }
         }
@@ -87,8 +87,8 @@ final readonly class ForumRankRebuilder implements ProjectionRebuilder
         }
 
         $topic->forceFill([
-            'hot_rank_key' => ForumRankKey::fromFloat((float) $topic->hot_score),
-            'top_rank_key' => ForumRankKey::fromFloat((float) $topic->top_score),
+            'hot_rank_key' => ForumRankKey::fromFloat($topic->hot_score),
+            'top_rank_key' => ForumRankKey::fromFloat($topic->top_score),
         ])->save();
     }
 

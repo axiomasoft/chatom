@@ -17,8 +17,8 @@ use Illuminate\Database\Eloquent\Model;
  * Applying a row is gated by ManageTags only when the tag is_restricted; it NEVER
  * affects who may SEE the topic.
  *
- * @property string $channel_id
- * @property string $tag_id
+ * @property int|string $channel_id
+ * @property int|string $tag_id
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */

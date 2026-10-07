@@ -10,6 +10,7 @@ use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Spaces\Data\SpaceId;
 
 /**
@@ -46,7 +47,7 @@ final readonly class ForumModerationAuthorization
     public function canFlag(Channel $channel, Actor $actor): bool
     {
         return $this->authorization->memberOf(
-            ChannelId::from((string) $channel->getKey()),
+            ChannelId::from(StoredValue::string($channel->getKey())),
             $this->actors->refOf($actor),
             $this->spaceId($channel),
         ) !== null;
@@ -63,7 +64,7 @@ final readonly class ForumModerationAuthorization
         return $this->authorization->can(
             $this->actors->refOf($actor),
             ChannelAction::DeleteAnyMessage,
-            ChannelId::from((string) $channel->getKey()),
+            ChannelId::from(StoredValue::string($channel->getKey())),
             $this->spaceId($channel),
         );
     }

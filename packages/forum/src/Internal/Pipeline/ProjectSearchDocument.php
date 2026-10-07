@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Internal\Pipeline;
 
 use Chatom\Forum\Internal\Settings\ForumSettings;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Search\Internal\Persistence\ForumSearchStoreRepository;
 use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Messages\Contracts\Messages;
@@ -38,7 +39,7 @@ final readonly class ProjectSearchDocument implements Stage
         }
 
         $message = $context->operation() === 'message.send'
-            ? $this->messages->find(new FindMessage(MessageId::from($context->get(SentMessage::class)->message->getKey()), $context->space()))
+            ? $this->messages->find(new FindMessage(MessageId::from(StoredValue::key($context->get(SentMessage::class)->message->getKey())), $context->space()))
             : $context->get(MessageMutation::class)->message;
 
         $this->projectMessage($message);

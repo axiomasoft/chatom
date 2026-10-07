@@ -1,0 +1,8 @@
+{
+  "larastan/larastan": "v3.12.2",
+  "laravel/pint": "v1.32.1",
+  "phpstan/phpstan": "2.2.16",
+  "phpstan/phpstan-deprecation-rules": "2.0.5",
+  "phpstan/phpstan-strict-rules": "2.0.12",
+  "rector/rector": "2.6.7"
+}

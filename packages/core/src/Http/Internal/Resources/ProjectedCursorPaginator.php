@@ -20,7 +20,7 @@ final class ProjectedCursorPaginator extends CursorPaginator
     private readonly ?Cursor $previous;
 
     /**
-     * @param  CursorPaginator<int, mixed>  $source
+     * @param  CursorPaginator<int, *>  $source
      * @param  Collection<int, mixed>  $items
      */
     public function __construct(CursorPaginator $source, Collection $items)

@@ -9,6 +9,7 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Spaces\Data\SpaceId;
 
 /**
@@ -40,7 +41,7 @@ final readonly class ForumReadStateAuthorization
         $space = $this->spaceOf($channel);
 
         return $this->authorization->memberOf(
-            ChannelId::from((string) $channel->getKey()),
+            ChannelId::from(StoredValue::string($channel->getKey())),
             $this->actors->refOf($actor),
             SpaceId::from($space),
         ) !== null;

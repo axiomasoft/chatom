@@ -12,6 +12,7 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Internal\Settings\ForumSettings;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Spaces\Data\SpaceId;
 
@@ -93,7 +94,7 @@ final readonly class ForumTopicAuthorization
         return $this->authorization->can(
             $this->actors->refOf($actor),
             ChannelAction::AcceptAnswer,
-            ChannelId::from((string) $channel->getKey()),
+            ChannelId::from(StoredValue::string($channel->getKey())),
             SpaceId::from($space),
         );
     }

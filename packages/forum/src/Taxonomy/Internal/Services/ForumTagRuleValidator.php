@@ -57,10 +57,10 @@ final readonly class ForumTagRuleValidator
 
             $matched = count(array_intersect($appliedIds, $groupTagIds));
 
-            $this->assertRequired(rule: $rule, matched: $matched, groupName: (string) $group->name);
-            $this->assertMin(rule: $rule, matched: $matched, groupName: (string) $group->name);
-            $this->assertMax(rule: $rule, matched: $matched, groupName: (string) $group->name);
-            $this->assertExclusive(rule: $rule, matched: $matched, groupName: (string) $group->name);
+            $this->assertRequired(rule: $rule, matched: $matched, groupName: $group->name);
+            $this->assertMin(rule: $rule, matched: $matched, groupName: $group->name);
+            $this->assertMax(rule: $rule, matched: $matched, groupName: $group->name);
+            $this->assertExclusive(rule: $rule, matched: $matched, groupName: $group->name);
         }
     }
 

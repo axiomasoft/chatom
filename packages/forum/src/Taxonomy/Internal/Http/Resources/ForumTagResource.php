@@ -32,7 +32,7 @@ final class ForumTagResource extends JsonResource
             'slug' => $this->slug,
             'title' => $this->title,
             'type' => $this->type->value,
-            'is_restricted' => (bool) $this->is_restricted,
+            'is_restricted' => $this->is_restricted,
             'created_at' => $this->isoAttribute('created_at'),
             'updated_at' => $this->isoAttribute('updated_at'),
         ];

@@ -53,6 +53,7 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\Phase;
+use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\PluginManifest;
@@ -193,11 +194,13 @@ final class ForumPlugin implements Plugin
                 ->effects(Effects::External)->handledBy(RecordForumAudit::class));
     }
 
+    /** @param class-string<Stage> $handler */
     private static function authorize(string $id, string $handler, string ...$operations): StageDefinition
     {
         return StageDefinition::make($id)->for(...$operations)->in(Phase::Authorize)->handledBy($handler);
     }
 
+    /** @param class-string<Stage> $handler */
     private static function persist(string $id, string $handler, string $operation): StageDefinition
     {
         return StageDefinition::make($id)->for($operation)->in(Phase::Persist)->effects(Effects::Db)->handledBy($handler);

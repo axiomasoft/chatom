@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Topics\Internal\Http\Requests;
 
+use Chatom\Forum\Internal\Support\StoredValue;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -33,6 +34,6 @@ final class AcceptAnswerRequest extends FormRequest
      */
     public function messageId(): string
     {
-        return (string) $this->validated('message_id');
+        return StoredValue::string($this->validated('message_id'));
     }
 }

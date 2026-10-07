@@ -1,0 +1,14 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\ForumProviderBootTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit boots the ForumServiceProvider in the test app[39m[90m                   [39m [90m0.48s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lets a host app pre-declaring forum_topic win over the plugin de[39m[90m…[39m [90m0.41s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit resolves the forum_topic channel type from the registry[39m[90m          [39m [90m0.39s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses schema construction without compiled settings with datas[39m[90m…[39m [90m0.39s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses schema construction without compiled settings with datas[39m[90m…[39m [90m0.39s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit contributes forum_topic through the plugin graph without clobber[39m[90m…[39m [90m0.39s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit encodes a moderation-leaning grant matrix on forum_topic[39m[90m         [39m [90m0.40s[39m  
+
+  [90mTests:[39m    [32;1m7 passed[39;22m[90m (28 assertions)[39m
+  [90mDuration:[39m [39m2.90s[39m
+  [90mRandom Order Seed:[39m [39m1791388171[39m
+

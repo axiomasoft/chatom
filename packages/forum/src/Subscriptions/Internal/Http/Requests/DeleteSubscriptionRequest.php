@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Subscriptions\Internal\Http\Requests;
 
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -34,12 +35,12 @@ final class DeleteSubscriptionRequest extends FormRequest
 
     public function targetType(): ForumSubscriptionTarget
     {
-        return ForumSubscriptionTarget::from((string) $this->validated('target_type'));
+        return ForumSubscriptionTarget::from(StoredValue::string($this->validated('target_type')));
     }
 
     public function targetId(): string
     {
-        return (string) $this->validated('target_id');
+        return StoredValue::string($this->validated('target_id'));
     }
 
     /**

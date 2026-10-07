@@ -26,18 +26,19 @@ use Illuminate\Support\Carbon;
  * post pointer, the accepted-answer pointer, ranking scores and moderation
  * timestamps.
  *
- * @property string $channel_id
+ * @property int|string $channel_id
  * @property string $slug
- * @property string|null $first_message_id
- * @property string|null $accepted_message_id
+ * @property int|string|null $first_message_id
+ * @property int|string|null $accepted_message_id
  * @property Carbon|null $accepted_at
+ * @property string|null $accepted_by_member_type
  * @property string|null $accepted_by_member_id
  * @property string $forum_mode
  * @property string|null $sort_mode
  * @property int $view_count
  * @property Carbon|null $pinned_at
  * @property Carbon|null $closed_at
- * @property string|null $category_id
+ * @property int|string|null $category_id
  * @property float $hot_score
  * @property float $top_score
  * @property string $hot_rank_key

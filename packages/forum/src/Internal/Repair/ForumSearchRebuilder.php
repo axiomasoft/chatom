@@ -7,6 +7,7 @@ namespace Chatom\Forum\Internal\Repair;
 use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Internal\Pipeline\ProjectSearchDocument;
 use Chatom\Forum\Internal\Settings\ForumSettings;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Chatom\Forum\Search\Internal\Persistence\ForumSearchStoreRepository;
 use Chatom\Messages\Contracts\Messages;
@@ -80,9 +81,9 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
                 continue;
             }
 
-            $body = (string) ($message->getAttribute('body') ?? '');
+            $body = StoredValue::string($message->getAttribute('body') ?? '');
 
-            if (! $doc instanceof ForumSearchDocument || (string) $doc->body_text !== $body) {
+            if (! $doc instanceof ForumSearchDocument || $doc->body_text !== $body) {
                 $drifted++;
             }
         }
@@ -112,6 +113,6 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
             return;
         }
 
-        $this->projector->projectMessage($this->messages->find(new FindMessage(message: MessageId::from($message->getKey()), space: SpaceId::from($space->getId()))));
+        $this->projector->projectMessage($this->messages->find(new FindMessage(message: MessageId::from(StoredValue::key($message->getKey())), space: SpaceId::from($space->getId()))));
     }
 }

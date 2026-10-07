@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Search\Internal\Http\Resources;
 
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -41,7 +42,7 @@ final class ForumSearchResultResource extends JsonResource
             'category_id' => $this->resource->category_id !== null
                 ? (string) $this->resource->category_id
                 : null,
-            'author' => ['type' => $this->resource->author_type, 'id' => (string) $this->resource->author_id],
+            'author' => ['type' => $this->resource->author_type, 'id' => $this->resource->author_id],
             'is_accepted' => $this->isAccepted(),
             'snippet' => $this->snippet(),
             'created_at' => $this->resource->created_at?->toIso8601String(),
@@ -61,7 +62,7 @@ final class ForumSearchResultResource extends JsonResource
         $accepted = $this->resource->getAttribute('topic_accepted_message_id');
 
         return $accepted !== null
-            && (string) $this->resource->message_id === (string) $accepted;
+            && StoredValue::string((string) $this->resource->message_id) === StoredValue::string($accepted);
     }
 
     /**

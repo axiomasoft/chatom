@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
  * sort key (?sort=best). `needs_rerank` is raised on every vote so a queued reranker
  * can pick dirty rows in a later ranking slice; this slice only sets the flag.
  *
- * @property string $message_id
+ * @property int|string $message_id
  * @property int $up_count
  * @property int $down_count
  * @property int $score

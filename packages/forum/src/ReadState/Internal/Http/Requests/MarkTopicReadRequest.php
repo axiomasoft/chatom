@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\ReadState\Internal\Http\Requests;
 
+use Chatom\Forum\Internal\Support\StoredValue;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -39,7 +40,7 @@ final class MarkTopicReadRequest extends FormRequest
     {
         $value = $this->validated('post_number');
 
-        return $value === null ? null : (int) $value;
+        return $value === null ? null : StoredValue::integer($value);
     }
 
     /**

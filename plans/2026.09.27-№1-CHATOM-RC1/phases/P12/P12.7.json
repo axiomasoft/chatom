@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P12.7",
   "title": "PHPStan max+strict: forum",
-  "status": "todo",
+  "status": "done",
   "summary": "Forum source целиком проходит max+strict; 113 исходных diagnostics и новые strict-ошибки исправлены с сохранением named-space поведения.",
   "why": "170 forum files связывают пространство, comments/thread projection и attachments; слишком широкие nullable/mixed fixes могут подменить projection и named DB connection.",
   "scope": {
@@ -146,7 +146,39 @@
       "@plan/artifacts/P12-design-rag/README.md"
     ]
   },
-  "result": null,
-  "updated_at": "2026-10-07T08:57:41Z",
+  "result": {
+    "started_at": "2026-10-07T15:29:44Z",
+    "finished_at": "2026-10-07T15:52:16Z",
+    "executor": {
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "session": "01a116fa-bb2c-7893-a15a-5f152d1e5535"
+    },
+    "notes": "171 forum src files pass max+strict (281 initial diagnostics); scalar/bigint/null semantics, operation and search tests green. Proven affected core cursor PHPDocs and Larastan source patch with install delivery plus negative controls. Native public/wire/schema/package-dependency snapshots unchanged. V3 uses existing clean Testbench launcher. Two backend-only skips; unchanged Rector debt remains P12.2. Evidence: artifacts/P12.7/validation.md.",
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-07T15:52:16Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-07T15:52:16Z"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-07T15:52:16Z"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-07T15:52:16Z"
+      }
+    ]
+  },
+  "updated_at": "2026-10-07T15:52:16Z",
   "sections": []
 }

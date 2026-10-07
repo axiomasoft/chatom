@@ -26,6 +26,7 @@ use Chatom\Forum\Subscriptions\Internal\Data\SetSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Subscriptions\Internal\Models\ForumSubscription;
+use Chatom\Forum\Subscriptions\Internal\Services\ForumSubscriptionTargetValidator;
 use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
 use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
@@ -336,4 +337,17 @@ it('forum.mark-read advances the watermark of a member and writes nothing for an
 
     expect((int) $state->getAttribute('last_seen_post_number'))->toBe(1)
         ->and(forumOpsRows()['read_state'])->toBe($before['read_state'] + 1);
+});
+
+it('retains refusal of a topic subscription without an explicit space', function (): void {
+    $fixture = forumOpsFixture();
+    $validator = app(ForumSubscriptionTargetValidator::class);
+
+    expect(fn () => $validator->assertValid(
+        $fixture['member'],
+        ForumSubscriptionTarget::Topic,
+        (string) $fixture['topic']->channel_id,
+        null,
+    ))->toThrow(TypeError::class)
+        ->and(ForumSubscription::query()->count())->toBe(0);
 });

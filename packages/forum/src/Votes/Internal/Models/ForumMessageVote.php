@@ -25,7 +25,7 @@ use Illuminate\Support\Carbon;
  * The model owns no surrogate key (composite PK), so it disables incrementing and
  * declares no single keyType.
  *
- * @property string $message_id
+ * @property int|string $message_id
  * @property string $member_type
  * @property string $member_id
  * @property int $vote

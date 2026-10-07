@@ -21,7 +21,7 @@ trait CollectsCursorPages
     }
 
     /**
-     * @param  CursorPaginator<int, mixed>  $source
+     * @param  CursorPaginator<int, *>  $source
      * @param  list<object>  $views
      */
     public static function collectionFromPage(CursorPaginator $source, array $views): CursorResourceCollection

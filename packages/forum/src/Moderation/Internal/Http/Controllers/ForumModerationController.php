@@ -12,6 +12,7 @@ use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Internal\Pipeline\Facts\ModeratedPost;
 use Chatom\Forum\Internal\Services\ForumOperations;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
 use Chatom\Forum\Moderation\Internal\Data\HidePostCommand;
 use Chatom\Forum\Moderation\Internal\Data\ResolveFlagCommand;
@@ -77,7 +78,7 @@ final class ForumModerationController extends HttpController
     public function flag(FlagPostRequest $request, string $id): JsonResponse
     {
         $message = $this->resolveMessage($request, $id);
-        $channel = $this->resolveChannel($request, (string) $message->getAttribute('channel_id'));
+        $channel = $this->resolveChannel($request, StoredValue::string($message->getAttribute('channel_id')));
 
         $flagger = $this->actor($request);
 
@@ -101,7 +102,7 @@ final class ForumModerationController extends HttpController
     public function hide(HidePostRequest $request, string $id): JsonResponse
     {
         $message = $this->resolveMessage($request, $id);
-        $channel = $this->resolveChannel($request, (string) $message->getAttribute('channel_id'));
+        $channel = $this->resolveChannel($request, StoredValue::string($message->getAttribute('channel_id')));
 
         $actor = $this->actor($request);
 
@@ -114,7 +115,7 @@ final class ForumModerationController extends HttpController
             note: $request->note(),
         ))->message;
 
-        return MessageResource::make($this->messageViews->find(new FindMessage(message: MessageId::from($hidden->getKey()), space: SpaceId::from($this->space($request) ?? 'default'), includeContributions: false)))->response();
+        return MessageResource::make($this->messageViews->find(new FindMessage(message: MessageId::from(StoredValue::key($hidden->getKey())), space: SpaceId::from($this->space($request) ?? 'default'), includeContributions: false)))->response();
     }
 
     /**
@@ -124,7 +125,7 @@ final class ForumModerationController extends HttpController
     public function restore(RestorePostRequest $request, string $id): JsonResponse
     {
         $message = $this->resolveMessage($request, $id);
-        $channel = $this->resolveChannel($request, (string) $message->getAttribute('channel_id'));
+        $channel = $this->resolveChannel($request, StoredValue::string($message->getAttribute('channel_id')));
 
         $actor = $this->actor($request);
 
@@ -135,7 +136,7 @@ final class ForumModerationController extends HttpController
             expectedRevision: $request->expectedRevision(),
         ))->message;
 
-        return MessageResource::make($this->messageViews->find(new FindMessage(message: MessageId::from($restored->getKey()), space: SpaceId::from($this->space($request) ?? 'default'), includeContributions: false)))->response();
+        return MessageResource::make($this->messageViews->find(new FindMessage(message: MessageId::from(StoredValue::key($restored->getKey())), space: SpaceId::from($this->space($request) ?? 'default'), includeContributions: false)))->response();
     }
 
     /**
@@ -156,8 +157,8 @@ final class ForumModerationController extends HttpController
         );
 
         $flags = $this->flags->openQueue(
-            channelId: (string) $channel->getKey(),
-            cursor: $this->cursor($request, $this->listScope($request, 'forum-flags', (string) $channel->getKey())),
+            channelId: StoredValue::string($channel->getKey()),
+            cursor: $this->cursor($request, $this->listScope($request, 'forum-flags', StoredValue::string($channel->getKey()))),
             limit: $this->paginationLimit($request) ?? 50,
         );
 
@@ -173,8 +174,8 @@ final class ForumModerationController extends HttpController
     public function resolve(Request $request, string $id): JsonResponse
     {
         $flag = $this->resolveFlagRow($id);
-        $message = $this->resolveMessage($request, (string) $flag->getAttribute('message_id'));
-        $channel = $this->resolveChannel($request, (string) $message->getAttribute('channel_id'));
+        $message = $this->resolveMessage($request, StoredValue::string($flag->getAttribute('message_id')));
+        $channel = $this->resolveChannel($request, StoredValue::string($message->getAttribute('channel_id')));
 
         $actor = $this->actor($request);
 

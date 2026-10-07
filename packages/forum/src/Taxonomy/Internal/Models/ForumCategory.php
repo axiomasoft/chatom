@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Taxonomy\Internal\Models;
 
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Chatom\Forum\Taxonomy\Internal\Services\ForumTaxonomyGraph;
 use Chatom\Support\Models\Concerns\HasChatomKey;
@@ -22,8 +23,8 @@ use Illuminate\Support\Carbon;
  * escape hatch for per-category tunables (e.g. the category ACL role map resolved
  * by ForumCategoryAccess) without a column-per-knob explosion.
  *
- * @property string $id
- * @property string|null $parent_id
+ * @property int|string $id
+ * @property int|string|null $parent_id
  * @property string $slug
  * @property string $title
  * @property int $position
@@ -66,7 +67,7 @@ final class ForumCategory extends Model
         self::saving(function (self $category): void {
             app(ForumTaxonomyGraph::class)->assertParent(
                 table: $category->getTable(),
-                id: $category->getKey() !== null ? (string) $category->getKey() : null,
+                id: $category->getKey() !== null ? StoredValue::string($category->getKey()) : null,
                 parentId: $category->parent_id !== null ? (string) $category->parent_id : null,
             );
         });

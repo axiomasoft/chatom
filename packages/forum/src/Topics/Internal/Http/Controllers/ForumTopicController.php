@@ -12,6 +12,7 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
 use Chatom\Forum\Internal\Services\ForumOperations;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumPostReadRepository;
 use Chatom\Forum\Moderation\Internal\Services\ForumModerationAuthorization;
 use Chatom\Forum\Ranking\Internal\Enums\ForumFeedSort;
@@ -204,7 +205,7 @@ final class ForumTopicController extends HttpController
 
         $views = [];
         foreach ($this->messageViews->findMany(new FindMessages(
-            messages: array_map(static fn (Message $message): MessageId => MessageId::from($message->getKey()), $posts->items()),
+            messages: array_map(static fn (Message $message): MessageId => MessageId::from(StoredValue::key($message->getKey())), array_values($posts->items())),
             space: SpaceId::from($space ?? 'default'),
             includeContributions: false,
         )) as $view) {
@@ -221,7 +222,7 @@ final class ForumTopicController extends HttpController
             messages: $posts->items(),
             viewer: $actor,
             space: $space,
-            channelId: (string) $channel->getKey(),
+            channelId: StoredValue::string($channel->getKey()),
         );
 
         // can_accept is a FORUM concern (core's ViewerProjection knows nothing about
@@ -237,8 +238,8 @@ final class ForumTopicController extends HttpController
         // N+1). The per-viewer myVote is merged under viewer_state.vote (correct per
         // distinct viewer); the shared score/up/down rides on the post resource.
         $messageIds = array_map(
-            static fn (Message $message): string => (string) $message->getKey(),
-            array_values(array_filter($posts->items(), fn (Message $message): bool => isset($views[(string) $message->getKey()]))),
+            static fn (Message $message): string => StoredValue::string($message->getKey()),
+            array_values(array_filter($posts->items(), fn (Message $message): bool => isset($views[StoredValue::string($message->getKey())]))),
         );
 
         $ownVotes = $this->votes->ownVotesForViewer(
@@ -255,26 +256,26 @@ final class ForumTopicController extends HttpController
             : null;
 
         $postsResources = array_map(
-            fn (Message $message): MessageResource => MessageResource::make($views[(string) $message->getKey()])
+            fn (Message $message): MessageResource => MessageResource::make($views[StoredValue::string($message->getKey())])
                 ->withViewerState($this->mergeCanAccept(
                     state: $this->mergeVoteState(
-                        state: $viewerState[(string) $message->getKey()] ?? [],
-                        messageId: (string) $message->getKey(),
+                        state: $viewerState[StoredValue::string($message->getKey())] ?? [],
+                        messageId: StoredValue::string($message->getKey()),
                         ownVotes: $ownVotes,
                     ),
                     canAccept: $canAccept,
                 ))
                 ->withSpaceExtras([
                     ...ForumPostVote::extra(
-                        messageId: (string) $message->getKey(),
+                        messageId: StoredValue::string($message->getKey()),
                         voteStats: $voteStats,
                     ),
                     ...ForumPostAccepted::extra(
-                        messageId: (string) $message->getKey(),
+                        messageId: StoredValue::string($message->getKey()),
                         acceptedMessageId: $acceptedMessageId,
                     ),
                 ]),
-            array_values(array_filter($posts->items(), fn (Message $message): bool => isset($views[(string) $message->getKey()]))),
+            array_values(array_filter($posts->items(), fn (Message $message): bool => isset($views[StoredValue::string($message->getKey())]))),
         );
 
         // Nest the FULL paginated posts envelope (data + cursor meta/links) under
@@ -324,9 +325,9 @@ final class ForumTopicController extends HttpController
     private function resolvePosts(Request $request, Channel $channel, bool $includeHidden): CursorPaginator
     {
         return $this->posts->history(
-            channelId: (string) $channel->getKey(),
+            channelId: StoredValue::string($channel->getKey()),
             includeHidden: $includeHidden,
-            cursor: $this->cursor($request, $this->listScope($request, 'forum-posts', (string) $channel->getKey())),
+            cursor: $this->cursor($request, $this->listScope($request, 'forum-posts', StoredValue::string($channel->getKey()))),
             limit: $this->paginationLimit($request) ?? 50,
             space: $this->space($request),
         );

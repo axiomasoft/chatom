@@ -1,0 +1,9 @@
+{
+  "larastan_version": "v3.12.2",
+  "patch_sha256": "8ad416a8a942b01bcd93850ac59261aed0b044ade02fd71cb18043efc52ad36b",
+  "installed_files": {
+    "vendor/larastan/larastan/src/Reflection/EloquentBuilderMethodReflection.php": "780bc61d2c879706262fd803e37531be6bcb57e6bc8c5dc8abe331036f6899f1",
+    "vendor/larastan/larastan/src/Methods/EloquentBuilderForwardsCallsExtension.php": "d61cbda813685d5bf465742e386fb34b05575d220f19a877f8a9cc2d56f1b163",
+    "vendor/larastan/larastan/src/Methods/ModelForwardsCallsExtension.php": "aff7e156f09bf306b201be066ee1246a0534e0382c7265d5c31b23c0c9b6de8a"
+  }
+}

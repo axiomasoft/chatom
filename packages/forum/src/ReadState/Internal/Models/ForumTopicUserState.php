@@ -29,7 +29,7 @@ use Illuminate\Support\Carbon;
  *
  * @property string $member_type
  * @property string $member_id
- * @property string $channel_id
+ * @property int|string $channel_id
  * @property int $last_seen_post_number
  * @property Carbon|null $last_read_at
  * @property string $notification_level

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Persistence;
 
 use Chatom\Forum\Internal\Settings\ForumSettings;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
@@ -70,7 +71,7 @@ final readonly class ForumFlagReadRepository
                     '=',
                     "{$flagsTable}.message_id",
                 )
-                ->whereRaw("{$messagesTable}.channel_id = ?", [$channelId]);
+                ->getQuery()->where("{$messagesTable}.channel_id", $channelId);
         }
 
         return $query
@@ -112,7 +113,8 @@ final readonly class ForumFlagReadRepository
             ->forMessages($messageIds)
             ->distinct()
             ->pluck('message_id')
-            ->map(static fn (mixed $id): string => (string) $id)
+            ->map(static fn (mixed $id): string => StoredValue::string($id))
+            ->values()
             ->all();
     }
 

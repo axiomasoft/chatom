@@ -86,6 +86,8 @@
         }
     },
     "scripts": {
+        "post-install-cmd": "bash scripts/patch-analysis.sh",
+        "post-update-cmd": "bash scripts/patch-analysis.sh",
         "test": [
             "Composer\\Config::disableProcessTimeout",
             "@php -d memory_limit=1G vendor/bin/pest"

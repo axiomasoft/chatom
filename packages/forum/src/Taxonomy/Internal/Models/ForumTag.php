@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Taxonomy\Internal\Models;
 
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Models\UsesForumSpace;
 use Chatom\Forum\Taxonomy\Internal\Enums\ForumTagType;
 use Chatom\Forum\Taxonomy\Internal\Services\ForumTaxonomyGraph;
@@ -23,8 +24,8 @@ use Illuminate\Support\Carbon;
  * Tags form a tree via the nullable self-FK parent_id; `type` classifies the tag
  * (facet/topic_type/pseudo_category/workflow/audience) for UI and rule grouping.
  *
- * @property string $id
- * @property string|null $parent_id
+ * @property int|string $id
+ * @property int|string|null $parent_id
  * @property string $slug
  * @property string $title
  * @property ForumTagType $type
@@ -67,7 +68,7 @@ final class ForumTag extends Model
         self::saving(function (self $tag): void {
             app(ForumTaxonomyGraph::class)->assertParent(
                 table: $tag->getTable(),
-                id: $tag->getKey() !== null ? (string) $tag->getKey() : null,
+                id: $tag->getKey() !== null ? StoredValue::string($tag->getKey()) : null,
                 parentId: $tag->parent_id !== null ? (string) $tag->parent_id : null,
             );
         });

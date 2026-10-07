@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Internal\Pipeline;
 
 use Chatom\Forum\Internal\Settings\ForumSettings;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingStoreRepository;
 use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Operations\Pipeline\OperationContext;
@@ -21,6 +22,6 @@ final readonly class MarkTopicNeedsRerank implements Stage
         }
 
         $message = $context->get(SentMessage::class)->message;
-        $this->ranking->markDirtyByChannel((string) $message->getAttribute('channel_id'));
+        $this->ranking->markDirtyByChannel(StoredValue::string($message->getAttribute('channel_id')));
     }
 }
