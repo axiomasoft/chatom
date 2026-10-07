@@ -1,0 +1,209 @@
+{
+    "schema": "urn:chatom:bench:baseline:1",
+    "tier": "ref",
+    "commit": "6a95240ca05c707c2a78742065a5af18f893667f",
+    "commits": [
+        "c078839f56cb5ed83fc049d170f6175a06607e6c",
+        "6a95240ca05c707c2a78742065a5af18f893667f"
+    ],
+    "seed": 20261006,
+    "host": {
+        "cpu_model": "Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz",
+        "cpus": 32,
+        "mem_gib": 31.2
+    },
+    "limits": {
+        "pg": {
+            "cpus": 4,
+            "mem": "8g"
+        },
+        "valkey": {
+            "cpus": 1,
+            "mem": "1g"
+        },
+        "s3": {
+            "cpus": 1,
+            "mem": "1g"
+        },
+        "app": {
+            "cpus": 4,
+            "mem": "4g"
+        },
+        "worker": {
+            "cpus": 1,
+            "mem": "512m"
+        },
+        "relay": {
+            "cpus": 1,
+            "mem": "512m"
+        },
+        "sink": {
+            "cpus": 1,
+            "mem": "256m"
+        },
+        "k6": {
+            "cpus": 4,
+            "mem": "2g"
+        }
+    },
+    "versions_lock_sha256": "7f1e5476321311b85e785b9e651debbba825d5d4ecf2e9d5085005734dadb553",
+    "dataset_manifests": [
+        "40703e3c0f33e9b5bfdb9d92553ea6052732c6856eed27742639f1291d2edb74"
+    ],
+    "profiles": {
+        "D-SEND-MANY": {
+            "driver": "direct",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": null
+        },
+        "D-HOT-SEND": {
+            "driver": "direct",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": null
+        },
+        "D-HISTORY": {
+            "driver": "direct",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": null
+        },
+        "D-UNREAD": {
+            "driver": "direct",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": null
+        },
+        "D-REACTION-STORM": {
+            "driver": "direct",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": null
+        },
+        "D-POLL-VOTE": {
+            "driver": "direct",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": null
+        },
+        "D-JOIN-STORM": {
+            "driver": "direct",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": null
+        },
+        "D-RELAY": {
+            "driver": "direct",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": null
+        },
+        "D-WEBHOOK-FANOUT": {
+            "driver": "direct",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": null
+        },
+        "D-BOOT": {
+            "driver": "direct",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": null
+        },
+        "D-SWEEP": {
+            "driver": "direct",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": null
+        },
+        "H-SEND-MANY": {
+            "driver": "http",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": 0.1
+        },
+        "H-HOT-SEND": {
+            "driver": "http",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": 0.1
+        },
+        "H-HISTORY": {
+            "driver": "http",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": 0.1
+        },
+        "H-CHANNEL-LIST": {
+            "driver": "http",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": 0.1
+        },
+        "H-REACTION-STORM": {
+            "driver": "http",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": 0.1
+        },
+        "H-POLL-VOTE": {
+            "driver": "http",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": 0.1
+        },
+        "H-PRESENCE-HEARTBEAT": {
+            "driver": "http",
+            "stable": false,
+            "dirty": false,
+            "reps": 5,
+            "rate_scale": 0.1
+        },
+        "H-MIXED": {
+            "driver": "http",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": 0.1
+        },
+        "H-NOISY-NEIGHBOUR": {
+            "driver": "http",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": 0.1
+        },
+        "H-LARGE-DOC": {
+            "driver": "http",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": 0.1
+        },
+        "H-ATTACHMENT-UPLOAD": {
+            "driver": "http",
+            "stable": true,
+            "dirty": false,
+            "reps": 3,
+            "rate_scale": 0.1
+        }
+    }
+}

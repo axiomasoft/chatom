@@ -1,0 +1,415 @@
+{
+    "schema": "urn:chatom:bench:result:1",
+    "run_id": "20261006-c078839-D-RELAY-ref",
+    "commit": "c078839f56cb5ed83fc049d170f6175a06607e6c",
+    "dirty": false,
+    "started_at": "2026-10-06T13:41:47Z",
+    "profile": {
+        "id": "D-RELAY",
+        "driver": "direct",
+        "params": {
+            "backlog": 50000,
+            "batch": 500,
+            "model": "drain",
+            "stages": [
+                {
+                    "suffix": "p1",
+                    "workers": 1,
+                    "warmup_s": 0,
+                    "duration_s": null
+                },
+                {
+                    "suffix": "p2",
+                    "workers": 2,
+                    "warmup_s": 0,
+                    "duration_s": null
+                },
+                {
+                    "suffix": "p4",
+                    "workers": 4,
+                    "warmup_s": 0,
+                    "duration_s": null
+                }
+            ],
+            "primary_op": "relay_claim:p2"
+        }
+    },
+    "dataset": {
+        "tier": "ref",
+        "seed": 20261006,
+        "manifest_sha256": "40703e3c0f33e9b5bfdb9d92553ea6052732c6856eed27742639f1291d2edb74"
+    },
+    "environment": {
+        "php": "8.4.25",
+        "laravel": "13.34.0",
+        "postgres": "17.11 (Debian 17.11-1.pgdg13+2)",
+        "host": {
+            "cpu_model": "Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz",
+            "cpus": 32,
+            "mem_gib": 31.2
+        },
+        "limits": {
+            "pg": {
+                "cpus": 4,
+                "mem": "8g"
+            },
+            "valkey": {
+                "cpus": 1,
+                "mem": "1g"
+            },
+            "s3": {
+                "cpus": 1,
+                "mem": "1g"
+            },
+            "app": {
+                "cpus": 4,
+                "mem": "4g"
+            },
+            "worker": {
+                "cpus": 1,
+                "mem": "512m"
+            },
+            "relay": {
+                "cpus": 1,
+                "mem": "512m"
+            },
+            "sink": {
+                "cpus": 1,
+                "mem": "256m"
+            },
+            "k6": {
+                "cpus": 4,
+                "mem": "2g"
+            }
+        },
+        "workers": 4,
+        "opcache": true,
+        "profiler": null,
+        "fpm_max_children": 32,
+        "valkey": "8.1.10"
+    },
+    "timing": {
+        "warmup_s": 0,
+        "duration_s": 1,
+        "reps": 3
+    },
+    "reps": [
+        {
+            "latency_ms": {
+                "relay_claim:p1": {
+                    "p50": 2302.969,
+                    "p95": 2407.747,
+                    "p99": 2437.177,
+                    "max": 2467.734
+                },
+                "relay_claim:p2": {
+                    "p50": 2292.996,
+                    "p95": 2406.663,
+                    "p99": 2427.611,
+                    "max": 2432.595
+                },
+                "relay_claim:p4": {
+                    "p50": 2256.105,
+                    "p95": 2339.062,
+                    "p99": 2367.114,
+                    "max": 2399.956
+                }
+            },
+            "throughput_per_s": 0.75,
+            "op_throughput_per_s": {
+                "relay_claim:p1": 0.43,
+                "relay_claim:p2": 0.87,
+                "relay_claim:p4": 1.77
+            },
+            "ops": 300,
+            "errors": 0,
+            "dropped": 0,
+            "retries": 0
+        },
+        {
+            "latency_ms": {
+                "relay_claim:p1": {
+                    "p50": 2300.11,
+                    "p95": 2380.28,
+                    "p99": 2404.539,
+                    "max": 2405.927
+                },
+                "relay_claim:p2": {
+                    "p50": 2290.249,
+                    "p95": 2383.937,
+                    "p99": 2409.548,
+                    "max": 2424.497
+                },
+                "relay_claim:p4": {
+                    "p50": 2277.368,
+                    "p95": 2370.829,
+                    "p99": 2398.537,
+                    "max": 2407.61
+                }
+            },
+            "throughput_per_s": 0.75,
+            "op_throughput_per_s": {
+                "relay_claim:p1": 0.43,
+                "relay_claim:p2": 0.87,
+                "relay_claim:p4": 1.75
+            },
+            "ops": 300,
+            "errors": 0,
+            "dropped": 0,
+            "retries": 0
+        },
+        {
+            "latency_ms": {
+                "relay_claim:p1": {
+                    "p50": 2315.649,
+                    "p95": 2388.348,
+                    "p99": 2417.79,
+                    "max": 2421.933
+                },
+                "relay_claim:p2": {
+                    "p50": 2295.675,
+                    "p95": 2374.37,
+                    "p99": 2413.041,
+                    "max": 2437.225
+                },
+                "relay_claim:p4": {
+                    "p50": 2283.441,
+                    "p95": 2377.822,
+                    "p99": 2397.923,
+                    "max": 2421.615
+                }
+            },
+            "throughput_per_s": 0.74,
+            "op_throughput_per_s": {
+                "relay_claim:p1": 0.43,
+                "relay_claim:p2": 0.87,
+                "relay_claim:p4": 1.73
+            },
+            "ops": 300,
+            "errors": 0,
+            "dropped": 0,
+            "retries": 0
+        }
+    ],
+    "summary": {
+        "relay_claim:p1": {
+            "p50": 2302.969,
+            "p95": 2388.348,
+            "p99": 2417.79,
+            "cv_p95": 0.0048,
+            "throughput_median": 0.43
+        },
+        "relay_claim:p2": {
+            "p50": 2292.996,
+            "p95": 2383.937,
+            "p99": 2413.041,
+            "cv_p95": 0.0057,
+            "throughput_median": 0.87
+        },
+        "relay_claim:p4": {
+            "p50": 2277.368,
+            "p95": 2370.829,
+            "p99": 2397.923,
+            "cv_p95": 0.0071,
+            "throughput_median": 1.75
+        }
+    },
+    "db": {
+        "statements_top": [
+            {
+                "queryid": "-4478615657206567908",
+                "calls": 450000,
+                "total_ms": 76254.438,
+                "mean_ms": 0.1695,
+                "rows": 0,
+                "shared_hit": 16200000,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select * from \"chatom_webhook_endpoints\" where \"is_active\" = $1"
+            },
+            {
+                "queryid": "3406440827195897846",
+                "calls": 450000,
+                "total_ms": 57197.853,
+                "mean_ms": 0.1271,
+                "rows": 450000,
+                "shared_hit": 7932587,
+                "shared_read": 0,
+                "wal_bytes": 274305587,
+                "query": "update \"chatom_outbox\" set \"status\" = $1, \"dispatched_at\" = $2, \"updated_at\" = $3 where \"event_id\" = $4"
+            },
+            {
+                "queryid": "9012208860864867334",
+                "calls": 921,
+                "total_ms": 33546.353,
+                "mean_ms": 36.4238,
+                "rows": 450000,
+                "shared_hit": 2967391,
+                "shared_read": 0,
+                "wal_bytes": 44002414,
+                "query": "select * from \"chatom_outbox\" where \"status\" in ($1, $2) and \"available_at\" <= $3 order by \"available_at\" asc limit $4 FOR UPDATE SKIP LOCKED"
+            },
+            {
+                "queryid": "-4544082937173996506",
+                "calls": 450000,
+                "total_ms": 28692.326,
+                "mean_ms": 0.0638,
+                "rows": 0,
+                "shared_hit": 3150517,
+                "shared_read": 0,
+                "wal_bytes": 1106,
+                "query": "insert into \"chatom_outbox\" (\"id\", \"event_id\", \"space\", \"topic\", \"event\", \"payload\", \"available_at\", \"status\", \"attempts\", \"created_at\", \"updated_at\") values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) on conflict do nothing"
+            },
+            {
+                "queryid": "-6642161295746489129",
+                "calls": 450000,
+                "total_ms": 23702.193,
+                "mean_ms": 0.0527,
+                "rows": 450000,
+                "shared_hit": 2260194,
+                "shared_read": 0,
+                "wal_bytes": 78,
+                "query": "select * from \"chatom_outbox\" where \"event_id\" = $1 limit $2 for update"
+            },
+            {
+                "queryid": "8482053081020301314",
+                "calls": 1806717,
+                "total_ms": 4838.478,
+                "mean_ms": 0.0027,
+                "rows": 0,
+                "shared_hit": 0,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "DEALLOCATE $1"
+            },
+            {
+                "queryid": "4405650812188125105",
+                "calls": 4806,
+                "total_ms": 1850.379,
+                "mean_ms": 0.385,
+                "rows": 4806,
+                "shared_hit": 4806,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT count(*) FILTER (WHERE NOT granted) FROM pg_locks WHERE database = (SELECT oid FROM pg_database WHERE datname = current_database())"
+            },
+            {
+                "queryid": "-2040854071174609252",
+                "calls": 9,
+                "total_ms": 43.666,
+                "mean_ms": 4.8518,
+                "rows": 6903,
+                "shared_hit": 9,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT queryid::text AS queryid, calls, total_exec_time, rows, shared_blks_hit, shared_blks_read, wal_bytes, left(query, $1) AS query FROM pg_stat_statements WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database())"
+            },
+            {
+                "queryid": "6204351172395266848",
+                "calls": 922,
+                "total_ms": 38.367,
+                "mean_ms": 0.0416,
+                "rows": 922,
+                "shared_hit": 3688,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select exists (select $1 from pg_class c, pg_namespace n where n.nspname = current_schema() and c.relname = $2 and c.relkind in ($3, $4) and n.oid = c.relnamespace)"
+            },
+            {
+                "queryid": "8517686426042175529",
+                "calls": 9,
+                "total_ms": 24.144,
+                "mean_ms": 2.6826,
+                "rows": 9,
+                "shared_hit": 0,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT $1 FROM pg_stat_statements LIMIT $2"
+            },
+            {
+                "queryid": "-2835399305386018931",
+                "calls": 942,
+                "total_ms": 1.582,
+                "mean_ms": 0.0017,
+                "rows": 0,
+                "shared_hit": 0,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "COMMIT"
+            },
+            {
+                "queryid": "11701968915743190",
+                "calls": 927,
+                "total_ms": 1.17,
+                "mean_ms": 0.0013,
+                "rows": 0,
+                "shared_hit": 0,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "BEGIN"
+            },
+            {
+                "queryid": "-5988310588044821965",
+                "calls": 21,
+                "total_ms": 0.432,
+                "mean_ms": 0.0206,
+                "rows": 0,
+                "shared_hit": 42,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "select * from \"chatom_benchb_outbox\" where \"status\" in ($1, $2) and \"available_at\" <= $3 order by \"available_at\" asc limit $4 FOR UPDATE SKIP LOCKED"
+            },
+            {
+                "queryid": "6477271352880829836",
+                "calls": 9,
+                "total_ms": 0.205,
+                "mean_ms": 0.0228,
+                "rows": 9,
+                "shared_hit": 9,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT count(*) FROM pg_extension WHERE extname = $1"
+            },
+            {
+                "queryid": "5052754503734227082",
+                "calls": 9,
+                "total_ms": 0.183,
+                "mean_ms": 0.0203,
+                "rows": 9,
+                "shared_hit": 9,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT blks_hit, blks_read, deadlocks, xact_commit, xact_rollback FROM pg_stat_database WHERE datname = current_database()"
+            },
+            {
+                "queryid": "8715342081929730474",
+                "calls": 9,
+                "total_ms": 0.13,
+                "mean_ms": 0.0145,
+                "rows": 9,
+                "shared_hit": 0,
+                "shared_read": 0,
+                "wal_bytes": 0,
+                "query": "SELECT wal_bytes::bigint FROM pg_stat_wal"
+            }
+        ],
+        "wal_bytes": 341062320,
+        "blks_hit_ratio": 0.99992,
+        "deadlocks": 0,
+        "xact_rollback": 0,
+        "lock_wait": {
+            "samples": 4806,
+            "max_waiting": 0,
+            "p95_waiting": 0
+        }
+    },
+    "raw": {
+        "path": "/repo/bench/results/raw/20261006-134147-D-RELAY-ref/",
+        "sha256": "27220d6ba99cc75de000ea278307ff019d81c05729cde47525ecdfdb2579ae88"
+    },
+    "queue": {
+        "lag_p95_ms": 58000,
+        "retries": 0,
+        "dlq": 0
+    }
+}
