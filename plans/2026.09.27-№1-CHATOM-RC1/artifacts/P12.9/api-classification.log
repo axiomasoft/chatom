@@ -1,0 +1,33 @@
+> vendor/bin/pest tests/Arch/ApiClassificationTest.php
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Arch\ApiClassificationTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit reports every rule on the negative fixtures[39m[90m                      [39m [90m0.03s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit classifies every public type and leaks nothing across layers or[39m[90m… [39m [90m1.39s[39m  
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Arch\ApiClassificationTest[22m [90m>[39m it classifies every public typ…   
+[39;1m  Failed asserting that two arrays are identical.
+  [39;22m[31m-Array &0 [][39m[39;1m
+  [39;22m[32m+Array &0 [[39m[39;1m
+  [39;22m[32m+    0 => 'R5 Chatom\Messages\Models\Message doc -> Chatom\Messages\Internal\Enums\PositionSource (internal)',[39m[39;1m
+  [39;22m[32m+][39m[39;1m
+  [39;22m
+
+  at [32mtests/Arch/ApiClassificationTest.php[39m:[32m8[39m
+      4▕ 
+      5▕ use Chatom\Tests\Arch\Support\ApiSurface;
+      6▕ 
+      7▕ it('classifies every public type and leaks nothing across layers or packages', function (): void {
+  ➜   8▕     expect(ApiSurface::fromRoot(dirname(__DIR__, 2))->violations())->toBe([]);
+      9▕ });
+     10▕ 
+     11▕ it('reports every rule on the negative fixtures', function (): void {
+     12▕     $root = __DIR__.'/fixtures/api';
+
+  [33m1   [39m[39;1mtests/Arch/ApiClassificationTest.php[39;22m:[39;1m8[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m,[39m[39m [39m[32;1m1 passed[39;22m[90m (2 assertions)[39m
+  [90mDuration:[39m [39m1.46s[39m
+  [90mRandom Order Seed:[39m [39m1791395311[39m
+
+Script vendor/bin/pest tests/Arch/ApiClassificationTest.php handling the test:api-classification event returned with error code 1

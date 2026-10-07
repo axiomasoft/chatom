@@ -1,0 +1,111 @@
+
+  [31;1m⨯[39;22m[31;1m⨯[39;22m
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\HttpErrorBoundaryTest[22m [90m>[39m it preserves repeated excep…   
+[39;1m  Expected response status code [401] but received 500.
+Failed asserting that 500 is identical to 401.
+
+The following exception occurred during the last request:
+
+UnexpectedValueException: Expected a scalar or stringable value, got array. in /home/vostrikov/projects/packages/chatom/packages/core/src/Support/Internal/Values.php:32
+Stack trace:
+#0 [internal function]: Chatom\Support\Internal\Values::string()
+#1 /home/vostrikov/projects/packages/chatom/packages/core/src/ChatomServiceProvider.php(592): array_map()
+#2 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Foundation/Exceptions/Handler.php(823): Chatom\ChatomServiceProvider::{closure:{closure:Chatom\ChatomServiceProvider::registerExceptionRendering():557}:562}()
+#3 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Foundation/Exceptions/Handler.php(723): Illuminate\Foundation\Exceptions\Handler->renderViaCallbacks()
+#4 /home/vostrikov/projects/packages/chatom/packages/core/vendor/orchestra/testbench-core/src/Exceptions/Handler.php(24): Illuminate\Foundation\Exceptions\Handler->render()
+#5 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Routing/Pipeline.php(51): Orchestra\Testbench\Exceptions\Handler->render()
+#6 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(182): Illuminate\Routing\Pipeline->handleException()
+#7 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate\Pipeline\Pipeline->{closure:Illuminate\Pipeline\Pipeline::prepareDestination():178}()
+#8 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Routing/Router.php(821): Illuminate\Pipeline\Pipeline->then()
+#9 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Routing/Router.php(800): Illuminate\Routing\Router->runRouteWithinStack()
+#10 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Routing/Router.php(764): Illuminate\Routing\Router->runRoute()
+#11 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Routing/Router.php(753): Illuminate\Routing\Router->dispatchToRoute()
+#12 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(200): Illuminate\Routing\Router->dispatch()
+#13 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(180): Illuminate\Foundation\Http\Kernel->{closure:Illuminate\Foundation\Http\Kernel::dispatchToRouter():197}()
+#14 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->{closure:Illuminate\Pipeline\Pipeline::prepareDestination():178}()
+#15 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/ConvertEmptyStringsToNull.php(31): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle()
+#16 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull->handle()
+#17 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TransformsRequest.php(21): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}()
+#18 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/TrimStrings.php(51): Illuminate\Foundation\Http\Middleware\TransformsRequest->handle()
+#19 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\TrimStrings->handle()
+#20 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePostSize.php(27): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}()
+#21 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\ValidatePostSize->handle()
+#22 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/PreventRequestsDuringMaintenance.php(110): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}()
+#23 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance->handle()
+#24 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Http/Middleware/HandleCors.php(61): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}()
+#25 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\HandleCors->handle()
+#26 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Http/Middleware/TrustProxies.php(58): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}()
+#27 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\TrustProxies->handle()
+#28 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Foundation/Http/Middleware/InvokeDeferredCallbacks.php(22): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}()
+#29 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Foundation\Http\Middleware\InvokeDeferredCallbacks->handle()
+#30 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Http/Middleware/ValidatePathEncoding.php(28): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}()
+#31 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(219): Illuminate\Http\Middleware\ValidatePathEncoding->handle()
+#32 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Pipeline/Pipeline.php(137): Illuminate\Pipeline\Pipeline->{closure:{closure:Illuminate\Pipeline\Pipeline::carry():194}:195}()
+#33 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(175): Illuminate\Pipeline\Pipeline->then()
+#34 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Foundation/Http/Kernel.php(144): Illuminate\Foundation\Http\Kernel->sendRequestThroughRouter()
+#35 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(638): Illuminate\Foundation\Http\Kernel->handle()
+#36 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(604): Orchestra\Testbench\TestCase->call()
+#37 /home/vostrikov/projects/packages/chatom/packages/core/vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/MakesHttpRequests.php(381): Orchestra\Testbench\TestCase->json()
+#38 /home/vostrikov/projects/packages/chatom/packages/core/tests/Feature/HttpErrorBoundaryTest.php(16): Orchestra\Testbench\TestCase->getJson()
+#39 /home/vostrikov/projects/packages/chatom/packages/core/vendor/pestphp/pest/src/Factories/TestCaseMethodFactory.php(135): P\Tests\Feature\HttpErrorBoundaryTest->{closure:/home/vostrikov/projects/packages/chatom/packages/core/tests/Feature/HttpErrorBoundaryTest.php:11}()
+#40 [internal function]: P\Tests\Feature\HttpErrorBoundaryTest->{closure:Pest\Factories\TestCaseMethodFactory::getClosure():125}()
+#41 /home/vostrikov/projects/packages/chatom/packages/core/vendor/pestphp/pest/src/Concerns/Testable.php(508): call_user_func_array()
+#42 /home/vostrikov/projects/packages/chatom/packages/core/vendor/pestphp/pest/src/Support/ExceptionTrace.php(24): P\Tests\Feature\HttpErrorBoundaryTest->{closure:Pest\Concerns\Testable::__callClosure():508}()
+#43 /home/vostrikov/projects/packages/chatom/packages/core/vendor/pestphp/pest/src/Concerns/Testable.php(508): Pest\Support\ExceptionTrace::ensure()
+#44 /home/vostrikov/projects/packages/chatom/packages/core/vendor/pestphp/pest/src/Concerns/Testable.php(322): P\Tests\Feature\HttpErrorBoundaryTest->__callClosure()
+#45 /home/vostrikov/projects/packages/chatom/packages/core/vendor/pestphp/pest/src/Factories/TestCaseFactory.php(170) : eval()'d code(22): P\Tests\Feature\HttpErrorBoundaryTest->__runTest()
+#46 /home/vostrikov/projects/packages/chatom/packages/core/vendor/phpunit/phpunit/src/Framework/TestCase.php(1461): P\Tests\Feature\HttpErrorBoundaryTest->__pest_evaluable_it_preserves_repeated_exception_response_headers()
+#47 /home/vostrikov/projects/packages/chatom/packages/core/vendor/phpunit/phpunit/src/Framework/TestCase.php(1475): PHPUnit\Framework\TestCase->invokeTestMethod()
+#48 /home/vostrikov/projects/packages/chatom/packages/core/vendor/phpunit/phpunit/src/Framework/TestCase.php(496): PHPUnit\Framework\TestCase->runTest()
+#49 /home/vostrikov/projects/packages/chatom/packages/core/vendor/phpunit/phpunit/src/Framework/TestRunner/TestRunner.php(126): PHPUnit\Framework\TestCase->runBare()
+#50 /home/vostrikov/projects/packages/chatom/packages/core/vendor/phpunit/phpunit/src/Framework/TestCase.php(328): PHPUnit\Framework\TestRunner\TestRunner->run()
+#51 /home/vostrikov/projects/packages/chatom/packages/core/vendor/phpunit/phpunit/src/Framework/TestSuite.php(627): PHPUnit\Framework\TestCase->run()
+#52 /home/vostrikov/projects/packages/chatom/packages/core/vendor/phpunit/phpunit/src/Framework/TestSuite.php(420): PHPUnit\Framework\TestSuite->runTests()
+#53 /home/vostrikov/projects/packages/chatom/packages/core/vendor/phpunit/phpunit/src/TextUI/TestRunner.php(64): PHPUnit\Framework\TestSuite->run()
+#54 /home/vostrikov/projects/packages/chatom/packages/core/vendor/phpunit/phpunit/src/TextUI/Application.php(255): PHPUnit\TextUI\TestRunner->run()
+#55 /home/vostrikov/projects/packages/chatom/packages/core/vendor/pestphp/pest/src/Kernel.php(100): PHPUnit\TextUI\Application->run()
+#56 /home/vostrikov/projects/packages/chatom/packages/core/vendor/pestphp/pest/bin/pest(207): Pest\Kernel->handle()
+#57 /home/vostrikov/projects/packages/chatom/packages/core/vendor/pestphp/pest/bin/pest(215): {closure:/home/vostrikov/projects/packages/chatom/packages/core/vendor/pestphp/pest/bin/pest:21}()
+#58 /home/vostrikov/projects/packages/chatom/packages/core/vendor/bin/pest(119): include('...')
+#59 {main}
+
+----------------------------------------------------------------------------------
+
+Expected a scalar or stringable value, got array.[39;22m
+
+  at [32mtests/Feature/HttpErrorBoundaryTest.php[39m:[32m18[39m
+     14▕     })->name('chatom.header-boundary');
+     15▕ 
+     16▕     $response = $this->getJson('/chatom-header-boundary');
+     17▕ 
+  ➜  18▕     $response->assertStatus(401);
+     19▕     expect($response->headers->all('WWW-Authenticate'))->toBe(['Bearer', 'Basic']);
+     20▕ });
+     21▕ 
+     22▕ it('preserves the default detail for a falsy validation message', function (): void {
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\HttpErrorBoundaryTest[22m [90m>[39m it preserves the default de…   
+[39;1m  Failed asserting that two strings are identical.
+  [39;22m[31m-'The given data was invalid.'[39m[39;1m
+  [39;22m[32m+'0'[39m[39;1m
+  [39;22m
+
+  at [32mtests/Feature/HttpErrorBoundaryTest.php[39m:[32m36[39m
+     32▕         $request->reject();
+     33▕         test()->fail('Expected a validation response.');
+     34▕     } catch (HttpResponseException $exception) {
+     35▕         $body = json_decode($exception->getResponse()->getContent(), true);
+  ➜  36▕         expect($body['detail'])->toBe('The given data was invalid.');
+     37▕     }
+     38▕ });
+     39▕
+
+  [33m1   [39m[39;1mtests/Feature/HttpErrorBoundaryTest.php[39;22m:[39;1m36[39;22m
+
+
+  [90mTests:[39m    [31;1m2 failed[39;22m[90m (2 assertions)[39m
+  [90mDuration:[39m [39m0.19s[39m
+  [90mRandom Order Seed:[39m [39m1791396810[39m
+

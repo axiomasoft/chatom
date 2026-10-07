@@ -1,0 +1,98 @@
+{
+    "totals": {
+        "changed_files": 6,
+        "errors": 0
+    },
+    "file_diffs": [
+        {
+            "file": "bench/src/Console/SeedCommand.php",
+            "diff": "--- Original\n+++ New\n@@ -33,7 +33,7 @@\n \n     protected $description = 'Rebuild the bench schema and seed the deterministic dataset';\n \n-    private static function storageClient(object $disk): object\n+    private function storageClient(object $disk): object\n     {\n         if (! is_callable([$disk, 'getClient'])) {\n             throw new RuntimeException('Storage disk has no client.');\n@@ -106,7 +106,7 @@\n \n             // The AWS SDK lives only in the bench app image, hence the indirect calls.\n \n-            $client = self::storageClient($disk);\n+            $client = $this->storageClient($disk);\n \n             if (is_callable([$client, 'doesBucketExistV2']) && ! (bool) call_user_func([$client, 'doesBucketExistV2'], $bucket)) {\n                 if (is_callable([$client, 'createBucket'])) {\n",
+            "applied_rectors": [
+                "Rector\\CodeQuality\\Rector\\ClassMethod\\LocallyCalledStaticMethodToNonStaticRector"
+            ],
+            "changes": [
+                {
+                    "rector": "Rector\\CodeQuality\\Rector\\ClassMethod\\LocallyCalledStaticMethodToNonStaticRector",
+                    "line": 26
+                }
+            ]
+        },
+        {
+            "file": "packages/core/src/Channels/Internal/Persistence/EloquentChannelRepository.php",
+            "diff": "--- Original\n+++ New\n@@ -533,7 +533,7 @@\n \n         $normalized = $until instanceof DateTimeInterface ? Carbon::instance($until) : null;\n \n-        if ($member->muted_until === null ? $normalized === null : ($normalized !== null && $member->muted_until->equalTo($normalized))) {\n+        if ($member->muted_until === null ? !$normalized instanceof \\Illuminate\\Support\\Carbon : ($normalized instanceof \\Illuminate\\Support\\Carbon && $member->muted_until->equalTo($normalized))) {\n             return MembershipTransitionResult::unchanged($member);\n         }\n \n",
+            "applied_rectors": [
+                "Rector\\CodeQuality\\Rector\\Identical\\FlipTypeControlToUseExclusiveTypeRector"
+            ],
+            "changes": [
+                {
+                    "rector": "Rector\\CodeQuality\\Rector\\Identical\\FlipTypeControlToUseExclusiveTypeRector",
+                    "line": 536
+                },
+                {
+                    "rector": "Rector\\CodeQuality\\Rector\\Identical\\FlipTypeControlToUseExclusiveTypeRector",
+                    "line": 536
+                }
+            ]
+        },
+        {
+            "file": "packages/core/src/ChatManager.php",
+            "diff": "--- Original\n+++ New\n@@ -104,7 +104,7 @@\n         return $store;\n     }\n \n-    private static function matchesContract(object $driver, string $contract): bool\n+    private function matchesContract(object $driver, string $contract): bool\n     {\n         return $driver instanceof $contract;\n     }\n@@ -123,7 +123,7 @@\n             $driver = Values::makeAs($this->container, $plugin, DriverFactory::class)->make($this->container, $name);\n             $contract = self::TYPE_CONTRACTS[$type];\n \n-            if (! self::matchesContract($driver, $contract)) {\n+            if (! $this->matchesContract($driver, $contract)) {\n                 throw new InvalidArgumentException(\"Chatom [{$type}] driver [{$name}] from {$plugin} does not implement {$contract}.\");\n             }\n \n",
+            "applied_rectors": [
+                "Rector\\CodeQuality\\Rector\\ClassMethod\\LocallyCalledStaticMethodToNonStaticRector"
+            ],
+            "changes": [
+                {
+                    "rector": "Rector\\CodeQuality\\Rector\\ClassMethod\\LocallyCalledStaticMethodToNonStaticRector",
+                    "line": 36
+                }
+            ]
+        },
+        {
+            "file": "packages/core/src/ChatomServiceProvider.php",
+            "diff": "--- Original\n+++ New\n@@ -501,7 +501,7 @@\n \n         if ($routes !== [] && ! call_user_func([$this->app, 'routesAreCached'])) {\n             $settings = $this->app->make(RouteSettings::class);\n-            (new RouteRegistrar($router))->prefix($settings->prefix)\n+            new RouteRegistrar($router)->prefix($settings->prefix)\n                 ->middleware([...$settings->middleware, 'chatom.user'])\n                 ->name('chatom.')\n                 ->group(static function (Router $router) use ($routes): void {\n",
+            "applied_rectors": [
+                "Rector\\Php84\\Rector\\MethodCall\\NewMethodCallWithoutParenthesesRector"
+            ],
+            "changes": [
+                {
+                    "rector": "Rector\\Php84\\Rector\\MethodCall\\NewMethodCallWithoutParenthesesRector",
+                    "line": 504
+                }
+            ]
+        },
+        {
+            "file": "packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php",
+            "diff": "--- Original\n+++ New\n@@ -84,7 +84,7 @@\n             ->where('channel_id', $channelId)\n             ->where('client_message_id', $clientMessageId)\n             ->when($senderId instanceof ActorRef, function ($query) use ($senderId): void {\n-                if ($senderId !== null) {\n+                if ($senderId instanceof \\Chatom\\Actors\\Data\\ActorRef) {\n                     $query->where('sender_type', $senderId->type)->where('sender_id', $senderId->id);\n                 }\n             })\n",
+            "applied_rectors": [
+                "Rector\\CodeQuality\\Rector\\Identical\\FlipTypeControlToUseExclusiveTypeRector"
+            ],
+            "changes": [
+                {
+                    "rector": "Rector\\CodeQuality\\Rector\\Identical\\FlipTypeControlToUseExclusiveTypeRector",
+                    "line": 87
+                }
+            ]
+        },
+        {
+            "file": "packages/core/src/Messages/Internal/Persistence/EloquentRecoveryReader.php",
+            "diff": "--- Original\n+++ New\n@@ -210,7 +210,7 @@\n             'reactions' => array_values($reactions),\n             'pins' => array_values($pins),\n             'nodes' => $nodes,\n-            'viewer_read_position' => $actor->last_read_position !== null ? $actor->last_read_position : null,\n+            'viewer_read_position' => $actor->last_read_position ?? null,\n             'high_position' => $high,\n         ];\n     }\n",
+            "applied_rectors": [
+                "Rector\\Php70\\Rector\\Ternary\\TernaryToNullCoalescingRector"
+            ],
+            "changes": [
+                {
+                    "rector": "Rector\\Php70\\Rector\\Ternary\\TernaryToNullCoalescingRector",
+                    "line": 213
+                }
+            ]
+        }
+    ],
+    "changed_files": [
+        "bench/src/Console/SeedCommand.php",
+        "packages/core/src/Channels/Internal/Persistence/EloquentChannelRepository.php",
+        "packages/core/src/ChatManager.php",
+        "packages/core/src/ChatomServiceProvider.php",
+        "packages/core/src/Messages/Internal/Persistence/EloquentMessageRepository.php",
+        "packages/core/src/Messages/Internal/Persistence/EloquentRecoveryReader.php"
+    ]
+}

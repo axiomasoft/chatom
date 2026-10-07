@@ -1,0 +1,206 @@
+--- prior reviewed diff
++++ final candidate diff
+@@ -1781,10 +1781,18 @@
+          if ($actual === $this->host()) {
+              return [];
+ diff --git a/bench/src/Results/K6PointReader.php b/bench/src/Results/K6PointReader.php
+-index 3255f94d..967ae277 100644
++index 3255f94d..af036bf4 100644
+ --- a/bench/src/Results/K6PointReader.php
+ +++ b/bench/src/Results/K6PointReader.php
+-@@ -56,7 +56,7 @@ final class K6PointReader
++@@ -6,6 +6,7 @@ namespace Chatom\Bench\Results;
++ 
++ use DateTimeImmutable;
++ use RuntimeException;
+++use ValueError;
++ 
++ /**
++  * Reads the NDJSON written by `k6 run --out json=<file>` (plain or `.gz`) and returns raw latencies per operation.
++@@ -56,7 +57,7 @@ final class K6PointReader
+              $op = $tags['op'];
+  
+              if ($metric === 'http_req_duration') {
+@@ -1793,7 +1801,7 @@
+                  $first[$op] ??= $data['time'] ?? null;
+                  $last[$op] = $data['time'] ?? null;
+              } elseif ($metric === 'http_req_failed' && (int) ($data['value'] ?? 0) === 1) {
+-@@ -71,8 +71,10 @@ final class K6PointReader
++@@ -71,8 +72,14 @@ final class K6PointReader
+              $windows[$op] = max(1.0, self::seconds($first[$op] ?? null, $last[$op] ?? null));
+          }
+  
+@@ -1801,6 +1809,10 @@
+ -        $end = $last === [] ? null : max(array_filter($last));
+ +        $first = array_filter($first, static fn (?string $value): bool => (bool) $value);
+ +        $last = array_filter($last, static fn (?string $value): bool => (bool) $value);
+++
+++        if ($latencies !== [] && ($first === [] || $last === [])) {
+++            throw new ValueError('Measurement duration samples require timestamps.');
+++        }
+ +        $start = $first === [] ? null : min($first);
+ +        $end = $last === [] ? null : max($last);
+  
+@@ -2587,7 +2599,7 @@
+              }
+  
+ diff --git a/packages/core/src/ChatomServiceProvider.php b/packages/core/src/ChatomServiceProvider.php
+-index e7322be0..d4c525f0 100644
++index e7322be0..c06583bd 100644
+ --- a/packages/core/src/ChatomServiceProvider.php
+ +++ b/packages/core/src/ChatomServiceProvider.php
+ @@ -117,6 +117,7 @@ use Chatom\ReadState\Internal\Services\ReadStateApi;
+@@ -2738,10 +2750,31 @@
+ -                    $extra = $exception instanceof ValidationException ? ['errors' => Problem::errors($exception->errors())] : [];
+ -                    $headers = $exception instanceof HttpExceptionInterface ? $exception->getHeaders() : [];
+ +                    $extra = $exception instanceof ValidationException ? ['errors' => Problem::errors(self::validationErrors($exception->errors()))] : [];
+-+                    $headers = $exception instanceof HttpExceptionInterface ? array_map(Values::string(...), Values::record($exception->getHeaders())) : [];
+++                    $headers = $exception instanceof HttpExceptionInterface ? self::responseHeaders($exception->getHeaders()) : [];
+  
+                      $status = $exception instanceof HttpExceptionInterface ? $exception->getStatusCode() : ErrorStatus::http($code->category());
+  
++@@ -576,6 +610,20 @@ final class ChatomServiceProvider extends ServiceProvider
++         );
++     }
++ 
+++    /**
+++     * @param  array<mixed>  $headers
+++     * @return array<string, string|list<string>>
+++     */
+++    private static function responseHeaders(array $headers): array
+++    {
+++        $result = [];
+++        foreach (Values::record($headers) as $name => $value) {
+++            $result[$name] = is_array($value) ? Values::strings($value) : Values::string($value);
+++        }
+++
+++        return $result;
+++    }
+++
++     /**
++      * Package routes own package errors regardless of mount prefix or Accept
++      * variant. Foreign Laravel routes are never intercepted.
+ diff --git a/packages/core/src/Diagnostics/Internal/Services/ConfigurationDiagnostics.php b/packages/core/src/Diagnostics/Internal/Services/ConfigurationDiagnostics.php
+ index 521ecf80..1f04e68f 100644
+ --- a/packages/core/src/Diagnostics/Internal/Services/ConfigurationDiagnostics.php
+@@ -2827,7 +2860,7 @@
+  
+      private static function b64(string $value): string
+ diff --git a/packages/core/src/Http/Internal/Contract/Problem.php b/packages/core/src/Http/Internal/Contract/Problem.php
+-index 856de80a..8024caff 100644
++index 856de80a..8cdae194 100644
+ --- a/packages/core/src/Http/Internal/Contract/Problem.php
+ +++ b/packages/core/src/Http/Internal/Contract/Problem.php
+ @@ -4,6 +4,7 @@ declare(strict_types=1);
+@@ -2838,6 +2871,15 @@
+  use Illuminate\Http\JsonResponse;
+  use Illuminate\Http\Request;
+  use Symfony\Component\HttpFoundation\Response;
++@@ -12,7 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
++ final class Problem
++ {
++     /** @param array<string, mixed> $extra
++-     * @param  array<string, string>  $headers
+++     * @param  array<string, string|list<string>>  $headers
++      */
++     public static function json(string $code, int $status, string $detail, array $extra = [], ?Request $request = null, array $headers = []): JsonResponse
++     {
+ @@ -36,7 +37,7 @@ final class Problem
+      {
+          $result = [];
+@@ -2933,7 +2975,7 @@
+      public function __construct(CursorPaginator $source, Collection $items)
+      {
+ diff --git a/packages/core/src/Http/Requests/ChatomFormRequest.php b/packages/core/src/Http/Requests/ChatomFormRequest.php
+-index 701572cb..c33377c7 100644
++index 701572cb..47d500fa 100644
+ --- a/packages/core/src/Http/Requests/ChatomFormRequest.php
+ +++ b/packages/core/src/Http/Requests/ChatomFormRequest.php
+ @@ -20,8 +20,8 @@ abstract class ChatomFormRequest extends FormRequest
+@@ -2943,7 +2985,7 @@
+ -            errors: $validator->errors()->toArray(),
+ -            message: $validator->errors()->first() ?: 'The given data was invalid.',
+ +            errors: array_map(array_values(...), $validator->errors()->toArray()),
+-+            message: ($message = $validator->errors()->first()) !== '' ? $message : 'The given data was invalid.',
+++            message: (bool) ($message = $validator->errors()->first()) ? $message : 'The given data was invalid.',
+          );
+      }
+  
+@@ -5450,18 +5492,51 @@
+ -
+      ignoreErrors: []
+ diff --git a/scripts/quality-policy.php b/scripts/quality-policy.php
+-index 7a514d19..ae163165 100644
++index 7a514d19..b2c99cc3 100644
+ --- a/scripts/quality-policy.php
+ +++ b/scripts/quality-policy.php
+-@@ -164,7 +164,7 @@ function qualityReadConfig(string $file, string $root, array $roots, array $stac
++@@ -163,8 +163,21 @@ function qualityReadConfig(string $file, string $root, array $roots, array $stac
++ 
+  function qualityStrictPolicy(string $root, bool $final): void
+  {
+++    if ($final) {
+++        $baseline = $root.'/phpstan-baseline.neon';
+++
+++        if (! is_file($baseline)) {
+++            throw new RuntimeException('POLICY_BASELINE '.$baseline.': missing baseline');
+++        }
+++        $data = Neon::decode(file_get_contents($baseline));
+++
+++        if (($data['parameters']['ignoreErrors'] ?? null) !== []) {
+++            throw new RuntimeException('POLICY_BASELINE '.$baseline.': expected empty ignoreErrors');
+++        }
+++    }
+++
+      $roots = qualitySourceRoots($root);
+ -    $file = $root.'/phpstan.strict.neon';
+ +    $file = $root.($final ? '/phpstan.neon' : '/phpstan.strict.neon');
+      $config = qualityReadConfig($file, $root, $roots);
+      foreach (['level', 'checkModelProperties', 'checkPhpDocMissingReturn', 'checkUninitializedProperties', 'reportUnmatchedIgnoredErrors'] as $key) {
+          if (($config['parameters'][$key] ?? null) !== ($key === 'level' ? 'max' : true)) {
++@@ -195,18 +208,6 @@ function qualityStrictPolicy(string $root, bool $final): void
++         }
++     }
++ 
++-    if ($final) {
++-        $baseline = $root.'/phpstan-baseline.neon';
++-
++-        if (! is_file($baseline)) {
++-            throw new RuntimeException('POLICY_BASELINE '.$baseline.': missing baseline');
++-        }
++-        $data = Neon::decode(file_get_contents($baseline));
++-
++-        if (($data['parameters']['ignoreErrors'] ?? null) !== []) {
++-            throw new RuntimeException('POLICY_BASELINE '.$baseline.': expected empty ignoreErrors');
++-        }
++-    }
++ }
++ 
++ try {
+ diff --git a/tests/Arch/QualityPolicyTest.php b/tests/Arch/QualityPolicyTest.php
+ index 87a8d812..3458b58d 100644
+ --- a/tests/Arch/QualityPolicyTest.php
+@@ -5492,3 +5567,23 @@
+ +    }, true);
+ +    expect($process->getExitCode())->toBe(1)->and($process->getErrorOutput())->toContain($code);
+ +})->with([['level', 'POLICY_LEVEL'], ['source', 'POLICY_SOURCE_ROOT'], ['ignore', 'POLICY_IGNORE']]);
++diff --git a/tests/Unit/Bench/K6PointReaderTest.php b/tests/Unit/Bench/K6PointReaderTest.php
++index 0455ee01..793899e1 100644
++--- a/tests/Unit/Bench/K6PointReaderTest.php
+++++ b/tests/Unit/Bench/K6PointReaderTest.php
++@@ -49,3 +49,15 @@ it('turns measure-phase points into per-operation latencies', function (bool $gz
++ it('fails on a missing file', function (): void {
++     K6PointReader::read('/nonexistent/k6.ndjson');
++ })->throws(RuntimeException::class);
+++
+++it('rejects duration samples without a measurement timestamp', function (): void {
+++    $point = k6Point('http_req_duration', 5, '2026-10-07T10:00:01Z', ['op' => 'send', 'phase' => 'measure']);
+++    unset($point['data']['time']);
+++    $path = k6Fixture([$point]);
+++
+++    try {
+++        expect(fn () => K6PointReader::read($path))->toThrow(ValueError::class);
+++    } finally {
+++        unlink($path);
+++    }
+++});

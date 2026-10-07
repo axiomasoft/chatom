@@ -1,0 +1,3 @@
+php8.4 scripts/quality-policy.php --mode=strict --final: exit 0, OK
+php8.4 vendor/bin/pest tests/Arch/QualityPolicyTest.php tests/Unit/Bench/K6PointReaderTest.php --compact: exit 0, 23 passed, 64 assertions
+Captured functions.exec result after correction (no repeated run).

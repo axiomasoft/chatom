@@ -1,0 +1,31 @@
+{
+  "info": {
+    "id": "cbcc704e-6046-466a-90ce-2187115afdef",
+    "cwd": "/home/vostrikov/projects/packages/chatom"
+  },
+  "agent_id": "ag1.4e6a0bc456ac4301bab87a0bf99d5610",
+  "attempt_id": "at1.f0754a7df04b4749a339f6ef3e870640",
+  "session_summary": "P12.9 PHPStan-max read-only review",
+  "created_at": "2026-10-07T17:56:38.048365463Z",
+  "updated_at": "2026-10-07T18:17:30.198688955Z",
+  "num_messages": 397,
+  "num_chat_messages": 162,
+  "current_model_id": "grok-4.7",
+  "next_trace_turn": 3,
+  "chat_format_version": 1,
+  "session_kind": "headless",
+  "git_root_dir": "/home/vostrikov/projects/packages/chatom/",
+  "git_remotes": [
+    "https://github.com/ax1oma/chatom-mirror.git",
+    "https://github.com/axiomasoft/chatom.git"
+  ],
+  "head_commit": "7d74bdc417831f734939754471fe191c1ae427ed",
+  "head_branch": "main",
+  "request_id": "26913329-0b71-4858-8cfb-139dd88b532f",
+  "grok_home": "/home/vostrikov/.grok",
+  "last_active_at": "2026-10-07T18:17:30.198688955Z",
+  "generated_title": "P12.9 PHPStan-max read-only review",
+  "agent_name": "grok-build-plan",
+  "sandbox_profile": "off",
+  "reasoning_effort": "high"
+}

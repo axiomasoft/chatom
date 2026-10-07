@@ -1,0 +1,28 @@
+OK quality policy mode=strict final
+
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Arch\QualityPolicyTest[22m [90m>[39m baseline emptiness is enforced onl…   
+[39;1m  Expected: [39;22m[31mPOLICY_IGNORE /tmp/chatom-quality-9a41d1b5a2e94555/phpstan-baseline.neon: user ignoreErrors\n[39m[39;1m
+  [39;22m[39;1m
+
+  To contain: [39;22m[32mPOLICY_BASELINE[39m
+
+  at [32mtests/Arch/QualityPolicyTest.php[39m:[32m114[39m
+    110▕     }, $final);
+    111▕     expect($process->getExitCode())->toBe($final ? 1 : 0);
+    112▕ 
+    113▕     if ($final) {
+  ➜ 114▕         expect($process->getErrorOutput())->toContain('POLICY_BASELINE');
+    115▕     }
+    116▕ })->with([false, true]);
+    117▕ 
+    118▕ test('final policy accepts an empty baseline', function (): void {
+
+  [33m1   [39m[39;1mtests/Arch/QualityPolicyTest.php[39;22m:[39;1m114[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m,[39m[39m [39m[32;1m18 passed[39;22m[90m (46 assertions)[39m
+  [90mDuration:[39m [39m0.56s[39m
+  [90mRandom Order Seed:[39m [39m1791395860[39m
+

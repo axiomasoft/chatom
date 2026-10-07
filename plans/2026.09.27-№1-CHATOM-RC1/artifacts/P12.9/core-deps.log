@@ -1,0 +1,6 @@
+> vendor/bin/composer-dependency-analyser --config=composer-dependency-analyser.php
+Using config /home/vostrikov/projects/packages/chatom/packages/core/composer-dependency-analyser.php
+
+No composer issues found
+(scanned 780 files in 0.057 s)
+

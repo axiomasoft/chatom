@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P12.9",
   "title": "PHPStan max+strict: messaging core, bench и включение общего max",
-  "status": "todo",
+  "status": "in_progress",
   "summary": "Весь core, bench/src и десять PHP src trees проходят общий composer analyse на max+strict; baseline и config ignores пусты.",
   "why": "Messaging146, Channels68 и bench262 ещё используют широкие projection/result arrays; unchecked scalar casts могут менять REST, cursors и benchmark evidence.",
   "scope": {
@@ -258,7 +258,15 @@
       "@plan/artifacts/P12-design-rag/README.md"
     ]
   },
-  "result": null,
-  "updated_at": "2026-10-07T08:57:41Z",
+  "result": {
+    "started_at": "2026-10-07T17:35:16Z",
+    "executor": {
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "session": "01a1176e-0e4c-71a0-affd-34d2237b9607"
+    }
+  },
+  "updated_at": "2026-10-07T17:35:16Z",
   "sections": []
 }
