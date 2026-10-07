@@ -40,3 +40,13 @@ it('fails the plan assertion once the index that serves history is dropped', fun
         DB::rollBack();
     }
 })->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);
+
+it('restores competing indexes after a failing usability assertion', function (): void {
+    $row = collect(PlanCatalog::rows())->firstWhere('index', 'channel_sender_client_unique');
+    $select = PlanCatalog::select($row, $this->dataset);
+    $indexes = static fn (): array => DB::select('select indexname, indexdef from pg_indexes where schemaname = current_schema() order by tablename, indexname');
+    $before = $indexes();
+    expect(fn () => PlanAssert::pgUsable($select['sql'], $select['bindings'], PlanCatalog::tables(), PlanCatalog::physicalIndex($row), 'filter', 'unrelated_column'))
+        ->toThrow(ExpectationFailedException::class, 'Expected filter access');
+    expect($indexes())->toEqual($before);
+})->skip(! TestDatabaseGuard::isPostgresProfile(), TestDatabaseGuard::PGSQL_ONLY_REASON);

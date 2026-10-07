@@ -140,7 +140,7 @@ RC1 successor to PLAN2. P08–P10 completed; P11–P14 await phase design. Migra
 | P08 | Плагинная модель, lifecycle расширений, testkit | detailed | 9/9 | 🟢 Done |
 | P09 | Security hardening | detailed | 6/6 | 🟢 Done |
 | P10 | Wire-контракты и TS-клиенты | detailed | 7/7 | 🟢 Done |
-| P11 | Performance envelope | detailed | 7/7 | 🟠 Done with deviations |
+| P11 | Performance envelope | detailed | 13/13 | 🟠 Done with deviations |
 | P12 | Quality convergence: строгие анализаторы, типы, mutation и CI | detailed | 3/14 | 🟡 In progress |
 | P13 | Документация и DX | skeleton | 0/5 | ⬜ Skeleton |
 | P15 | Тяжёлая верификация стабильной кодовой базы | detailed | 0/5 | ⬜ Not started |
@@ -181,3 +181,5 @@ RC1 successor to PLAN2. P08–P10 completed; P11–P14 await phase design. Migra
 | D29 | P12 design: strict typing, risk-zoned mutation, client coverage и isolated package BC | accepted | 2026-10-07 |
 | D30 | Решения по аудиту P11: ключ хранения вложений, доказательство D26 §7, advisory perf-smoke, локальные ref-baselines | accepted | 2026-10-07 |
 | D31 | Тяжёлые прогоны — в конец плана: P15 heavy verification, быстрые affected-проверки на каждом item | accepted | 2026-10-07 |
+| D32 | P11 repeat-audit correction before P12; distinct qualification and honest cleanup evidence | accepted | 2026-10-07 |
+| D33 | Deferred qualification choices: artifact boundaries, deterministic evidence and decisive release gates | accepted | 2026-10-07 |

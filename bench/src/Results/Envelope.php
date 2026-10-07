@@ -47,13 +47,15 @@ final class Envelope
             // A profile is only publishable when every operation is stable; a stable primary cannot hide another noisy operation.
             $cv = max(array_column($result['summary'], 'cv_p95'));
             $unstable = ($result['stable'] ?? true) === false || $cv > 0.10;
-            $observation = $unstable ? 'unstable' : ($error ? 'ceiling / errors or dropped work' : 'measured');
+            $cleanup = ResultFile::cleanup($result);
+            $failedCleanup = $cleanup !== null && $cleanup['cleanup_status'] !== 'healthy';
+            $observation = $failedCleanup ? 'failed cleanup / pending '.($cleanup['pending'] ?? 'unknown') : ($unstable ? 'unstable' : ($error ? 'ceiling / errors or dropped work' : 'measured'));
             $values = $unstable ? ['—', '—', '—', '—', '—'] : [
                 self::number($summary['p50']), self::number($summary['p95']), self::number($summary['p99']),
                 self::number($summary['throughput_median']), self::number($cv * 100).'%',
             ];
             $envelope .= '| '.$id.' / '.$primary.' | '.implode(' | ', $values).' | '.$observation." |\n";
-            $budgets .= '| '.$id.' / '.$primary.' | '.($unstable || $error ? $observation : self::number($summary['p95'] * 1.25))." |\n";
+            $budgets .= '| '.$id.' / '.$primary.' | '.($unstable || $error || $failedCleanup ? $observation : self::number($summary['p95'] * 1.25))." |\n";
             $methods .= sprintf('| %s | %s | `%s` | %s | %d | %s | %s | %d | %s |'."\n",
                 $id, $result['started_at'], $result['commit'], $result['dirty'] ? 'yes' : 'no', count($result['reps']),
                 self::number($result['timing']['warmup_s']), self::number($result['timing']['duration_s']), $result['environment']['workers'],

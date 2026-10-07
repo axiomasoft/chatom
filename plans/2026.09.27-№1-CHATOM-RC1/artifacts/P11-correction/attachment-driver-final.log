@@ -1,0 +1,53 @@
+
+   PASS  Tests\Feature\FlysystemStorageDriverTest
+  ✓ it returns an addressable temporary url without throwing on a local… 0.08s  
+  ✓ it deletes a stored file by its url locator                          0.02s  
+  ✓ it does not throw when deleting an unknown locator                   0.02s  
+  ✓ on an S3-like disk whose url("") fails → it refuses locators that d… 0.02s  
+  ✓ on an S3-like disk whose url("") fails → it refuses locators that d… 0.02s  
+  ✓ on an S3-like disk whose url("") fails → it refuses locators that d… 0.02s  
+  ✓ on an S3-like disk whose url("") fails → it refuses locators that d… 0.02s  
+  ✓ on an S3-like disk whose url("") fails → it refuses locators that d… 0.02s  
+  ✓ on an S3-like disk whose url("") fails → it refuses locators that d… 0.02s  
+  ✓ on an S3-like disk whose url("") fails → it refuses locators that d… 0.02s  
+  ✓ it refuses an ambiguous URL when distinct safe suffix keys round-tr… 0.02s  
+  ✓ it round-trips keys and legacy URLs when local CDN or S3 bases cont… 0.02s  
+  ✓ it round-trips keys and legacy URLs when local CDN or S3 bases cont… 0.02s  
+  ✓ it round-trips keys and legacy URLs when local CDN or S3 bases cont… 0.02s  
+  ✓ it round-trips keys and legacy URLs when local CDN or S3 bases cont… 0.02s  
+  ✓ it round-trips keys and legacy URLs when local CDN or S3 bases cont… 0.02s  
+  ✓ it round-trips keys and legacy URLs when local CDN or S3 bases cont… 0.03s  
+  ✓ it round-trips keys and legacy URLs when local CDN or S3 bases cont… 0.03s  
+  ✓ it round-trips keys and legacy URLs when local CDN or S3 bases cont… 0.03s  
+  ✓ it uses an opaque stored name independent of the uploaded filename   0.03s  
+  ✓ on an S3-like disk whose url("") fails → it deletes a blob by its d… 0.03s  
+  ✓ on an S3-like disk whose url("") fails → it deletes a blob by its o… 0.03s  
+  ✓ it refuses hostile locators for deletion and URL generation with ('… 0.02s  
+  ✓ it refuses hostile locators for deletion and URL generation with ('… 0.03s  
+  ✓ it refuses hostile locators for deletion and URL generation with ('… 0.03s  
+  ✓ it refuses hostile locators for deletion and URL generation with ('… 0.03s  
+  ✓ it refuses hostile locators for deletion and URL generation with ('… 0.03s  
+  ✓ it refuses hostile locators for deletion and URL generation with (B… 0.03s  
+  ✓ it refuses hostile locators for deletion and URL generation with ('… 0.03s  
+  ✓ it refuses hostile locators for deletion and URL generation with ('… 0.03s  
+  ✓ it refuses hostile locators for deletion and URL generation with ('… 0.03s  
+  ✓ it stores an uploaded file on the configured disk and returns its u… 0.03s  
+  ✓ it reads the disk to write to from the chatom attachments config     0.03s  
+  ✓ it reports unsigned attachment disks as a doctor warning             0.03s  
+  ✓ it preserves every blob on hostile nested-base locators with ('{bas… 0.03s  
+  ✓ it preserves every blob on hostile nested-base locators with ('http… 0.03s  
+  ✓ it preserves every blob on hostile nested-base locators with ('{bas… 0.03s  
+  ✓ it preserves every blob on hostile nested-base locators with ('{bas… 0.03s  
+  ✓ it preserves every blob on hostile nested-base locators with ('chat… 0.03s  
+  ✓ it preserves every blob on hostile nested-base locators with ('{bas… 0.03s  
+  ✓ it preserves every blob on hostile nested-base locators with ('{bas… 0.03s  
+  ✓ it preserves every blob on hostile nested-base locators with ('{bas… 0.03s  
+  ✓ it preserves every blob on hostile nested-base locators with ('{bas… 0.03s  
+  ✓ it preserves every blob on hostile nested-base locators with ('{bas… 0.03s  
+  ✓ it preserves every blob on hostile nested-base locators with ('{bas… 0.03s  
+  ✓ on an S3-like disk whose url("") fails → it signs a temporary url f… 0.03s  
+
+  Tests:    46 passed (185 assertions)
+  Duration: 1.31s
+  Random Order Seed: 1791378020
+

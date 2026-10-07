@@ -42,3 +42,11 @@ it('rejects missing or duplicate generated markers', function (string $document)
     Envelope::render($document, dirname(__DIR__, 3).'/bench/baselines/ci');
 })->with(['missing' => ['# no markers'], 'duplicate' => ['<!-- generated:performance-metadata --><!-- generated:performance-metadata --><!-- /generated:performance-metadata -->']])
     ->throws(RuntimeException::class, 'generated markers');
+
+it('preserves failed historical sweep timing without publishing a successful budget', function (): void {
+    $blocks = Envelope::blocks(dirname(__DIR__, 3).'/bench/baselines/ci');
+    preg_match('/^\| D-SWEEP .*$/m', $blocks['performance'], $row);
+    preg_match('/^\| D-SWEEP .*$/m', $blocks['performance-budgets'], $budget);
+    expect($row[0])->toContain('4445.757', 'failed cleanup / pending 1000')
+        ->and($budget[0])->toContain('failed cleanup / pending 1000')->not->toContain('5557.196');
+});

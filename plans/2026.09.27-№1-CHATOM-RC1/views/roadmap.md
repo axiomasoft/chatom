@@ -26,29 +26,35 @@ Execution sheet: run the batches in order. Route is the maximum class/effort of 
 | 19 | P11 | B11-C | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P11.5` | implementation/high | done |
 | 20 | P11 | B11-D | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P11.6` | implementation/high | done |
 | 21 | P11 | B11-E | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P11.7` | implementation/high | done |
-| 22 | P12 | B12-01 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.1` | implementation/high | ready |
-| 23 | P12 | B12-02 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.6` | implementation/high | waiting: B12-01 |
-| 24 | P12 | B12-03 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.7` | implementation/high | waiting: B12-01 |
-| 25 | P12 | B12-04 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.8` | implementation/high | waiting: B12-01 |
-| 26 | P12 | B12-05 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.9` | implementation/high | waiting: B12-01 |
-| 27 | P12 | B12-06 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.2` | economy/high | waiting: B12-01 |
-| 28 | P12 | B12-07 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.4` | implementation/high | waiting: B12-01 |
-| 29 | P12 | B12-08 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.3` | implementation/high | waiting: B12-01 |
-| 30 | P12 | B12-09 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.10` | implementation/high | done |
-| 31 | P12 | B12-10 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.11` | implementation/high | done |
-| 32 | P12 | B12-11 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.12` | implementation/high | done |
-| 33 | P12 | B12-12 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.5` | implementation/high | waiting: B12-01 |
-| 34 | P12 | B12-13 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.13` | implementation/high | waiting: B12-01 |
-| 35 | P12 | B12-14 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.14` | implementation/medium | waiting: B12-01 |
-| 36 | P13 | B13-A | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P13.1 P13.2 P13.3` | implementation/high | design-required |
-| 37 | P13 | BP13-4 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P13.4` | economy/high | design-required |
-| 38 | P13 | BP13-5 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P13.5` | implementation/medium | design-required |
-| 39 | P15 | B15-01 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P15.1` | implementation/high | waiting: P13 |
-| 40 | P15 | B15-02 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P15.2` | implementation/high | waiting: P13 |
-| 41 | P15 | B15-03 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P15.3` | implementation/high | waiting: P13 |
-| 42 | P15 | B15-04 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P15.4` | implementation/high | waiting: P13 |
-| 43 | P15 | B15-05 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P15.5` | implementation/high | waiting: P13 |
-| 44 | P14 | B14-A | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P14.1 P14.2 P14.3` | implementation/high | design-required |
-| 45 | P14 | B14-BENCH | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P14.6` | implementation/high | design-required |
-| 46 | P14 | BP14-4 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P14.4` | frontier/high | design-required |
-| 47 | P14 | BP14-5 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P14.5` | frontier/high | design-required |
+| 22 | P11 | BP11-8 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P11.8` | implementation/high | done |
+| 23 | P11 | BP11-9 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P11.9` | implementation/high | done |
+| 24 | P11 | BP11-10 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P11.10` | implementation/high | done |
+| 25 | P11 | BP11-11 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P11.11` | implementation/high | done |
+| 26 | P11 | BP11-12 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P11.12` | implementation/high | done |
+| 27 | P11 | BP11-13 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P11.13` | implementation/high | done |
+| 28 | P12 | B12-01 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.1` | implementation/high | ready |
+| 29 | P12 | B12-02 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.6` | implementation/high | waiting: B12-01 |
+| 30 | P12 | B12-03 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.7` | implementation/high | waiting: B12-01 |
+| 31 | P12 | B12-04 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.8` | implementation/high | waiting: B12-01 |
+| 32 | P12 | B12-05 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.9` | implementation/high | waiting: B12-01 |
+| 33 | P12 | B12-06 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.2` | economy/high | waiting: B12-01 |
+| 34 | P12 | B12-07 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.4` | implementation/high | waiting: B12-01 |
+| 35 | P12 | B12-08 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.3` | implementation/high | waiting: B12-01 |
+| 36 | P12 | B12-09 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.10` | implementation/high | done |
+| 37 | P12 | B12-10 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.11` | implementation/high | done |
+| 38 | P12 | B12-11 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.12` | implementation/high | done |
+| 39 | P12 | B12-12 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.5` | implementation/high | waiting: B12-01 |
+| 40 | P12 | B12-13 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.13` | implementation/high | waiting: B12-01 |
+| 41 | P12 | B12-14 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P12.14` | implementation/medium | waiting: B12-01 |
+| 42 | P13 | B13-A | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P13.1 P13.2 P13.3` | implementation/high | design-required |
+| 43 | P13 | BP13-4 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P13.4` | economy/high | design-required |
+| 44 | P13 | BP13-5 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P13.5` | implementation/medium | design-required |
+| 45 | P15 | B15-01 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P15.1` | implementation/high | waiting: P13 |
+| 46 | P15 | B15-02 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P15.2` | implementation/high | waiting: P13 |
+| 47 | P15 | B15-03 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P15.3` | implementation/high | waiting: P13 |
+| 48 | P15 | B15-04 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P15.4` | implementation/high | waiting: P13 |
+| 49 | P15 | B15-05 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P15.5` | implementation/high | waiting: P13 |
+| 50 | P14 | B14-A | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P14.1 P14.2 P14.3` | implementation/high | design-required |
+| 51 | P14 | B14-BENCH | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P14.6` | implementation/high | design-required |
+| 52 | P14 | BP14-4 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P14.4` | frontier/high | design-required |
+| 53 | P14 | BP14-5 | `task:plan-run 2026.09.27-№1-CHATOM-RC1 P14.5` | frontier/high | design-required |

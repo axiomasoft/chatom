@@ -62,6 +62,9 @@ it('keeps every docs row covered by the catalog and every catalog row documented
 
 it('requires a callable owner for every catalog entry', function (): void {
     foreach (PlanCatalog::rows() as $row) {
+        if ($row['kind'] === 'filter') {
+            expect($row['leading_column'] ?? null)->toBeString()->not->toBeEmpty();
+        }
         expect(is_callable($row['probe']))->toBeTrue($row['row']);
     }
 });

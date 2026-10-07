@@ -9,6 +9,7 @@ use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -108,7 +109,7 @@ it('reports unsigned attachment disks as a doctor warning', function (): void {
     [$findings, $facts] = app(AttachmentsSignedUrlCheck::class)
         ->slice(app(SpaceDefinitions::class)->get(SpaceId::from('default')));
     expect($facts)->toBe(['signed_urls' => false])->and($findings[0]->severity)->toBe('warning');
-    $disk->buildTemporaryUrlsUsing(static fn () => 'https://signed.test/path');
+    $disk->buildTemporaryUrlsUsing(static fn (): string => 'https://signed.test/path');
     [$findings, $facts] = app(AttachmentsSignedUrlCheck::class)
         ->slice(app(SpaceDefinitions::class)->get(SpaceId::from('default')));
     expect($facts)->toBe(['signed_urls' => true])->and($findings)->toBe([]);
@@ -161,4 +162,68 @@ describe('on an S3-like disk whose url("") fails', function (): void {
         'bare origin slash' => S3LikeDisk::BASE.'/',
         'relative traversal' => 'chatom/../system/keep',
     ]);
+});
+
+it('round-trips keys and legacy URLs when local CDN or S3 bases contain chatom segments', function (string $base, bool $signed, string $kind): void {
+    $disk = $signed ? S3LikeDisk::fake('attachments-test', $base)
+        : Storage::build(['driver' => 'local', 'root' => storage_path('framework/testing/disks/attachments-test'), 'url' => $base, 'serve' => false]);
+    Storage::set('attachments-test', $disk);
+    $driver = app(FlysystemStorageDriver::class);
+    $key = 'chatom/default/c1/a1';
+    $foreign = 'chatom/storage/'.$key;
+    $disk->put($key, 'owned');
+    $disk->put($foreign, 'foreign');
+    $locator = $kind === 'key' ? $key : $driver->locator($key);
+    expect($driver->temporaryUrl($locator))->toBe($base.'/'.$key.($signed ? '?X-Amz-Signature=test' : ''))
+        ->and($driver->delete($locator))->toBeTrue();
+    expect($disk->exists($key))->toBeFalse()->and($disk->get($foreign))->toBe('foreign');
+})->with([
+    ['https://example.test/chatom/storage', false, 'url'],
+    ['https://example.test/chatom/storage/chatom/assets', false, 'url'],
+    ['https://cdn.test/bucket/chatom/chatom/storage', false, 'url'],
+    ['https://bucket.s3.example.test/chatom/storage', true, 'url'],
+    ['https://bucket.s3.example.test/chatom/storage/chatom/assets', true, 'url'],
+    ['https://example.test/storage', false, 'url'],
+    ['https://example.test/chatom/storage', false, 'key'],
+    ['https://bucket.s3.example.test/chatom/chatom', true, 'key'],
+]);
+
+it('preserves every blob on hostile nested-base locators', function (string $suffix): void {
+    $base = 'https://cdn.test/chatom/storage/chatom/assets';
+    $disk = S3LikeDisk::fake('attachments-test', $base);
+    $key = 'chatom/default/c1/a1';
+    $disk->put($key, 'owned');
+    $disk->put('system/keep', 'foreign');
+    $locator = str_replace('{base}', $base, $suffix);
+    $driver = app(FlysystemStorageDriver::class);
+    expect($driver->delete($locator))->toBeFalse()
+        ->and(fn () => $driver->temporaryUrl($locator))->toThrow(MessageRejectedException::class, 'attachment_locator_invalid')
+        ->and($disk->get($key))->toBe('owned')->and($disk->get('system/keep'))->toBe('foreign');
+})->with([
+    'https://hostile.test/chatom/storage/chatom/assets/chatom/default/c1/a1',
+    '{base}/chatom/../system/keep', '{base}/chatom/%2e%2e/system/keep',
+    '{base}/chatom/%252e%252e/system/keep', '{base}/%63hatom/default/c1/a1',
+    '{base}/chatom/default%2fc1/a1', '{base}/chatom/default%5cc1/a1',
+    '{base}/chatom/default%00/c1/a1', "{base}/chatom/default\n/c1/a1",
+    '{base}/chatom/default\\c1/a1', 'chatom/%64efault/c1/a1',
+]);
+
+it('refuses an ambiguous URL when distinct safe suffix keys round-trip to it', function (): void {
+    $local = Storage::fake('attachments-test');
+    $disk = new class($local->getDriver(), $local->getAdapter(), $local->getConfig()) extends FilesystemAdapter
+    {
+        public function url($path): string
+        {
+            return 'https://cdn.test/chatom/base/chatom/default/c1/a1';
+        }
+    };
+    Storage::set('attachments-test', $disk);
+    $disk->put('chatom/default/c1/a1', 'owned');
+    $disk->put('chatom/base/chatom/default/c1/a1', 'foreign');
+    $driver = app(FlysystemStorageDriver::class);
+    $locator = $disk->url('chatom/default/c1/a1');
+    expect($driver->delete($locator))->toBeFalse()
+        ->and(fn () => $driver->temporaryUrl($locator))->toThrow(MessageRejectedException::class, 'attachment_locator_invalid')
+        ->and($disk->get('chatom/default/c1/a1'))->toBe('owned')
+        ->and($disk->get('chatom/base/chatom/default/c1/a1'))->toBe('foreign');
 });

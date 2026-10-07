@@ -12,7 +12,8 @@
     "exclude": []
   },
   "decisions": [
-    "D30"
+    "D30",
+    "D33"
   ],
   "reads": [
     {
@@ -34,11 +35,24 @@
       "path": "plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md",
       "why": "Source item input; complete detail preserved in sections.",
       "required": false
+    },
+    {
+      "path": "@plan/decisions/D33.json",
+      "required": true,
+      "why": "Accepted deferred qualification alternatives and architecture boundaries"
+    },
+    {
+      "path": "@plan/knowledge/deferred-qualification-options-2026-10-07.json",
+      "required": true,
+      "why": "Per-item alternatives, primary-source facts, limitations and external owner gates"
     }
   ],
   "task_files": [],
-  "rules": [],
-  "guidance": "Pending phase design.",
+  "rules": [
+    "Publication remains explicit [OWNER-GATE:PUBLISH-1.0-RC], separate from push/workflow_dispatch/required settings authorization. Recommended protected environment records authorization but does not replace explicit owner decision.",
+    "Publish only exact artifacts whose manifest digests passed P14.2/P14.3/P14.6/readiness. Verify digests strictly before publishing; a download warning is insufficient. No rebuild after qualification. Source/dependency/build-input change invalidates frozen candidate."
+  ],
+  "guidance": "Pending phase design.\n\nD33 normative follow-up: Prepare concrete reviewable manifest/notes/dry-run and immutable artifacts before asking owner publication gate. Do not register scope/vendor, push/tag, dispatch or publish now; no new independent review loop.",
   "validation": [],
   "deliverables": [],
   "route": {
@@ -57,7 +71,7 @@
     "need": "none",
     "status": "not_needed"
   },
-  "updated_at": "2026-10-07T08:32:08Z",
+  "updated_at": "2026-10-07T13:34:46Z",
   "sections": [
     {
       "id": "S1",

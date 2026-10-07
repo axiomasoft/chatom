@@ -87,6 +87,46 @@ final class ResultFile
             throw new RuntimeException("[{$path}] is not a JSON object.");
         }
 
+        return self::normalize($result);
+    }
+
+    /** Normalize the single known legacy outcome field in memory; historical files stay byte-for-byte intact.
+     * @param  array<string, mixed>  $result
+     * @return array<string, mixed>
+     */
+    public static function normalize(array $result): array
+    {
+        if (($result['profile']['id'] ?? null) === 'D-SWEEP' && array_key_exists('pending_after_last_rep', $result['profile']['params'])) {
+            $pending = $result['profile']['params']['pending_after_last_rep'];
+            $result['outcome'] ??= ['command_exit' => null, 'pending' => $pending, 'cleanup_status' => $pending > 0 ? 'failed' : 'unknown'];
+            unset($result['profile']['params']['pending_after_last_rep']);
+        }
+
         return $result;
+    }
+
+    /** @param array<string, mixed> $result
+     * @return array<string, mixed>|null
+     */
+    public static function cleanup(array $result): ?array
+    {
+        $result = self::normalize($result);
+        $outcomes = array_column($result['reps'] ?? [], 'outcome');
+
+        if (isset($result['outcome'])) {
+            $outcomes[] = $result['outcome'];
+        }
+        foreach ($outcomes as $outcome) {
+            if (($outcome['command_exit'] ?? null) !== 0 || ($outcome['pending'] ?? -1) !== 0
+                || ($outcome['cleanup_status'] ?? '') !== 'healthy' || ($outcome['remaining_keys'] ?? []) !== []) {
+                return [...$outcome, 'cleanup_status' => 'failed'];
+            }
+        }
+
+        if (($result['profile']['id'] ?? null) === 'D-SWEEP' && count($outcomes) !== count($result['reps'] ?? [])) {
+            return ['command_exit' => null, 'pending' => null, 'cleanup_status' => 'unknown'];
+        }
+
+        return $outcomes === [] ? null : end($outcomes);
     }
 }

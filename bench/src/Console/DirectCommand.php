@@ -56,6 +56,6 @@ final class DirectCommand extends Command
 
         $this->components->info(($result['stable'] ?? true ? '' : 'UNSTABLE (cv p95 > 10%) ').$path);
 
-        return self::SUCCESS;
+        return (ResultFile::cleanup($result)['cleanup_status'] ?? 'healthy') === 'healthy' ? self::SUCCESS : self::FAILURE;
     }
 }

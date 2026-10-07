@@ -99,4 +99,62 @@ the same database and seats 64 users in every channel.
 digest, environment (versions, host, service limits), timing, per-repetition latencies (nearest-rank percentiles,
 `Results\Percentiles`), summary with the p95 coefficient of variation, PostgreSQL deltas and optional queue lag.
 `Results\ResultFile` validates before it writes. Raw samples and machine-local baselines stay out of Git. The committed
-`bench/baselines/<tier>/` tree is historical/CI-owned evidence and is never treated as a universal hardware baseline.
+`bench/baselines/ci/` tree is historical/CI-owned evidence and is never treated as a universal hardware baseline.
+
+
+## Paired policies and deferred qualification
+
+`perf-smoke.sh base head pr` uses `BENCH_POLICY=pr` by default: exactly seven pairs of each of
+`D-SEND-MANY D-HISTORY D-REACTION-STORM`, median ratio >=1.20 **and** delta >=5 ms.
+A runner calibration may raise the relative threshold. MAD >0.10 gives INCONCLUSIVE; FAIL takes precedence.
+`BENCH_SMOKE_PROFILES` supplies a distinct explicit list of direct profiles, forwarded to compare as `--profiles`.
+Policy, threshold, profiles, duplicate ids, revisions and harness compatibility are validated before setup.
+`BENCH_PREFLIGHT_ONLY=1` runs these read-only checks without measuring.
+Preflight needs PHP and Git only, and works before Composer installation on a fresh checkout.
+
+`BENCH_POLICY=qualification BENCH_PR_THRESHOLD=0.05` requires the same seven pairs per selected profile,
+but ratio >=1.05 fails regardless of absolute delta. Noise can give INCONCLUSIVE only below this threshold.
+This policy does not change the default PR gate. `compare.php --gate=pr --policy=qualification` exposes it directly.
+The launcher saves the comparator's actual exit in `comparison-exit.txt`; PR warnings may exit 0 at the launcher.
+
+P14.6 runs **after freeze and before readiness**, with a stable Docker host and a ready disposable PostgreSQL service.
+Stop the stand before paired comparisons. Use `bash bench/ci/qualify-candidate.sh <full-frozen-SHA> <new-evidence-dir>`:
+first `be3ca2c3 -> 9278991e` with qualification 5%, then `2fe9b154 -> frozen candidate` with PR 20% +5ms;
+both select `D-UNREAD D-REACTION-STORM D-SEND-MANY D-HISTORY`. It retains logs, real exits and comparison receipts;
+`check-qualification.php` recomputes verdicts and checks exact profiles/commits/policy/threshold/exit consistency.
+A failed series stops qualification; retain it and resolve the finding. Never repeat completed measurements for a green result.
+Any source change after freeze invalidates that candidate.
+Record host/CPU/image, runtime, resolved dependencies, dataset and raw-pair fingerprints against the frozen
+manifest. Use a controlled host without competing load. Seven pairs and MAD are the project's operational
+policy; they do not establish the absence of regressions for other workloads.
+
+Before freeze, original Xeon ref files were archived byte-for-byte under ignored
+`baselines/local/vostrikov-home/`, with `ref-inventory.json` naming the archive and SHA-256 of every file.
+Run `python3 scripts/verify-legacy-ref.py` from the repository root to verify preservation.
+P14.6 only verifies this prepared evidence: no moves, manifest regeneration or tracked deletions after freeze.
+Its Xeon identity is historical; do not create a profile of another host and assign these results to it.
+Committed historical `ci` remains the documentation source; legacy `baselines/ref/` is ignored.
+
+For SeaweedFS cleanup, capture `D-SWEEP` once on the frozen candidate. Before stopping the stand, run
+`docker compose -f bench/compose.yaml exec -T app php /repo/bench/bin/check-sweep.php /repo/bench/results/p14-6-sweep/D-SWEEP.json`.
+The checker requires command exit 0, pending 0, healthy cleanup and absence of **every original staging key** in the saved inventory.
+Save the actual direct-command and checker exits; a nonzero setup/command/checker/cleanup exit cannot qualify.
+Verify that the test bucket is not versioned. Permission, service and timeout errors fail the absence proof.
+For a versioned bucket, current-object absence alone cannot prove deletion of prior versions.
+
+Perf-smoke remains advisory. Future required-check promotion needs separate owner authorization and five
+distinct A/A jobs on the target runner class, with seven pairs each and actual image/CPU/runtime metadata.
+The local `bench/ci/calibrate.sh` loop does not substitute for those target-runner jobs. A future required
+aggregate must report non-success for FAIL, INCONCLUSIVE and missing/skipped/cancelled/invalid producer evidence;
+the current warning job must not be designated required. Publication requires its own owner gate and verifies
+the exact qualified artifact digests without rebuilding.
+
+## Additive cleanup outcome metadata
+
+Result v1 now allows `outcome` at the run level (legacy normalization) and per repetition.
+D-SWEEP inputs remain in `profile.params`; outcomes contain `command_exit`, `pending`, `cleanup_status`,
+`staging_keys` and `remaining_keys`. The forked command exit is transferred to the parent through a unique local receipt.
+The command duration is an observation even if cleanup fails. The direct CLI and comparison report failure separately.
+The old D-SWEEP `profile.params.pending_after_last_rep` is normalized **only on read**, never rewritten;
+its command exit is unknown and pending rows mean failed cleanup. An unknown exit cannot prove healthy cleanup.
+Valid historical evidence is distinct from a successful operation; failed cleanup never yields a successful budget or healthy PASS.

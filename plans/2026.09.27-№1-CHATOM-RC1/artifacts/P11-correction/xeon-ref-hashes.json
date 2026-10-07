@@ -1,0 +1,120 @@
+{
+  "source_head": "71fa2806b400764ea923ff1fc3c2891a9377efc6",
+  "files": [
+    {
+      "source_path": "bench/baselines/ref/D-BOOT.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/D-BOOT.json",
+      "sha256": "023ed8d1d8ba7713ca6fc3eb2199dfa5df7e80730ff034547d0ccd8a01f2688b"
+    },
+    {
+      "source_path": "bench/baselines/ref/D-HISTORY.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/D-HISTORY.json",
+      "sha256": "e9e5388feb0f311a2536d6ddbec0ecfbf390850a76aa8f346340505d15810f77"
+    },
+    {
+      "source_path": "bench/baselines/ref/D-HOT-SEND.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/D-HOT-SEND.json",
+      "sha256": "dba7fe03096c9c0c63dd48fd70e78f5ca834f55605e3ce600c2de32fcb5bee30"
+    },
+    {
+      "source_path": "bench/baselines/ref/D-JOIN-STORM.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/D-JOIN-STORM.json",
+      "sha256": "bd59c2bb19f96caab1c9976c4723fd689d9c4935ec94f63b6c6d2d11f4e5b64f"
+    },
+    {
+      "source_path": "bench/baselines/ref/D-POLL-VOTE.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/D-POLL-VOTE.json",
+      "sha256": "ae9cbda0147c62ff3f002fbceab689252d564e789b84823422d9481108d5f3e9"
+    },
+    {
+      "source_path": "bench/baselines/ref/D-REACTION-STORM.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/D-REACTION-STORM.json",
+      "sha256": "528e4aed4633c8b3528f5975238806860511634c6f7604574424160963146b9d"
+    },
+    {
+      "source_path": "bench/baselines/ref/D-RELAY.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/D-RELAY.json",
+      "sha256": "d4198a942915bcbc1cf3ed5c3fc7ee5ff6a547fa2f889c5767b2c36df7b89e84"
+    },
+    {
+      "source_path": "bench/baselines/ref/D-SEND-MANY.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/D-SEND-MANY.json",
+      "sha256": "4dd687b2439c0fa319454a59583e6a8243792b595af44a63292aefcbb60d16fe"
+    },
+    {
+      "source_path": "bench/baselines/ref/D-SWEEP.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/D-SWEEP.json",
+      "sha256": "5f658022774f06d30c569a0fd644ddf6a37c728a3372d07f1af5173db06e80b1"
+    },
+    {
+      "source_path": "bench/baselines/ref/D-UNREAD.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/D-UNREAD.json",
+      "sha256": "293bbcd7640c0aced22e30f3c1bc9500d78eb8c2571e2e5fe68c54ca8be675d9"
+    },
+    {
+      "source_path": "bench/baselines/ref/D-WEBHOOK-FANOUT.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/D-WEBHOOK-FANOUT.json",
+      "sha256": "71de602c9cde6d1f171350e82e828752f23ce7daa287e5de08d5e49435715d56"
+    },
+    {
+      "source_path": "bench/baselines/ref/H-ATTACHMENT-UPLOAD.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/H-ATTACHMENT-UPLOAD.json",
+      "sha256": "7656717febd16dba59ff42d7fa7c737e0fdc3c3107ae8ec9905af40a539773b5"
+    },
+    {
+      "source_path": "bench/baselines/ref/H-CHANNEL-LIST.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/H-CHANNEL-LIST.json",
+      "sha256": "d61ae43ac6e9cdd7a9e3e5d2592a54f0b56317713ac51a2393de2e1d961d6290"
+    },
+    {
+      "source_path": "bench/baselines/ref/H-HISTORY.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/H-HISTORY.json",
+      "sha256": "ac902966b9baf8df395c03dabccd20918d69cf036a0ca3f414a89786120c7d38"
+    },
+    {
+      "source_path": "bench/baselines/ref/H-HOT-SEND.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/H-HOT-SEND.json",
+      "sha256": "248a6d2bb12daa42548dcd4f4ed4dc923e9af7676e06366f5976f0563b6fb72a"
+    },
+    {
+      "source_path": "bench/baselines/ref/H-LARGE-DOC.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/H-LARGE-DOC.json",
+      "sha256": "9ab81ebf44bce1e9d6fda93816b1a58dd58c52aa3e56e56bf7a440d09ee37bd6"
+    },
+    {
+      "source_path": "bench/baselines/ref/H-MIXED.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/H-MIXED.json",
+      "sha256": "946d24c88b5db6907d4de96a340a0a01ffcd0e0b303a86abbb1ccba4bd65d16d"
+    },
+    {
+      "source_path": "bench/baselines/ref/H-NOISY-NEIGHBOUR.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/H-NOISY-NEIGHBOUR.json",
+      "sha256": "aceb2b2384fca593e809cb58185cb816dedc0e0a7ee3c46a8cd6b9d7591873ff"
+    },
+    {
+      "source_path": "bench/baselines/ref/H-POLL-VOTE.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/H-POLL-VOTE.json",
+      "sha256": "09956469a4dcbeb5e59bcf42c61fbb8992c551189b6154d9231a10158b59c15d"
+    },
+    {
+      "source_path": "bench/baselines/ref/H-PRESENCE-HEARTBEAT.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/H-PRESENCE-HEARTBEAT.json",
+      "sha256": "72f4095dd583b1d19443d58af5356f33e9a580f0864b99d2185793b568b069e1"
+    },
+    {
+      "source_path": "bench/baselines/ref/H-REACTION-STORM.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/H-REACTION-STORM.json",
+      "sha256": "e2a2aabbf250dacac038b82cdc37e7121a483b7abe11d3e0a398d94953fe223c"
+    },
+    {
+      "source_path": "bench/baselines/ref/H-SEND-MANY.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/H-SEND-MANY.json",
+      "sha256": "96ce258c31b67adbc9097d74296d4e1f517284009364d02b2109617aef8ae155"
+    },
+    {
+      "source_path": "bench/baselines/ref/manifest.json",
+      "local_path": "bench/baselines/local/vostrikov-home/ref/manifest.json",
+      "sha256": "2c1e9ef0f4eec9f55e34a8f779a79200a2d08ce6a23962e336d0b15666586378"
+    }
+  ]
+}

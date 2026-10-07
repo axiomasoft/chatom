@@ -134,7 +134,13 @@ final readonly class ProfileRun
             $locks = [...$locks, ...$sampler->samples()];
         }
 
-        return [ResultBuilder::rep($latencies, $errors, $windows, $seconds, $retries), array_values(array_filter($deltas)), $locks];
+        $result = ResultBuilder::rep($latencies, $errors, $windows, $seconds, $retries);
+
+        if ($profile->outcome() !== null) {
+            $result['outcome'] = $profile->outcome();
+        }
+
+        return [$result, array_values(array_filter($deltas)), $locks];
     }
 
     /**

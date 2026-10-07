@@ -1,0 +1,52 @@
+
+   PASS  Tests\Unit\Bench\SweepEvidenceTest
+  ✓ it normalizes only the legacy sweep outcome in memory without rewri… 0.02s  
+  ✓ it does not treat a sweep with missing outcome as proven healthy
+  ✓ it keeps identical workload inputs compatible while exposing different cleanup outcomes
+  ✓ it never reports a failed historical cleanup as healthy PASS         0.05s  
+  ✓ it checks the original blob inventory even when rows and reported c… 0.02s  
+
+   PASS  Tests\Unit\Bench\CompareGateTest
+  ✓ it qualifies four selected profiles and rejects a 40 to 44 ms regre… 0.85s  
+  ✓ it fails nightly on a regressed catalog profile and rejects a missi… 0.56s  
+  ✓ it uses the calibrated threshold without weakening the absolute floor
+  ✓ it rejects incomplete and mismatched paired evidence instead of goi… 0.32s  
+  ✓ it rejects incomplete and mismatched paired evidence instead of goi… 0.31s  
+  ✓ it rejects incomplete and mismatched paired evidence instead of goi… 0.32s  
+  ✓ it rejects incomplete and mismatched paired evidence instead of goi… 0.32s  
+  ✓ it rejects incomplete and mismatched paired evidence instead of goi… 0.32s  
+  ✓ it rejects incomplete and mismatched paired evidence instead of goi… 0.30s  
+  ✓ it rejects incomplete and mismatched paired evidence instead of goi… 0.30s  
+  ✓ it refuses cross-host repro evidence even without a host configurat… 0.04s  
+  ✓ it implements the three PR worked examples including CLI exit codes… 0.46s  
+  ✓ it implements the three PR worked examples including CLI exit codes… 0.44s  
+  ✓ it implements the three PR worked examples including CLI exit codes… 0.44s  
+  ✓ it keeps qualification FAIL above noise and permits INCONCLUSIVE only below its strict threshold
+  ✓ it fails a demonstrable regression even when its ratios are noisy
+  ✓ it rejects invalid paired CLI policy thresholds and profiles withou… 0.02s  
+  ✓ it rejects invalid paired CLI policy thresholds and profiles withou… 0.02s  
+  ✓ it rejects invalid paired CLI policy thresholds and profiles withou… 0.02s  
+  ✓ it rejects invalid paired CLI policy thresholds and profiles withou… 0.03s  
+  ✓ it rejects invalid paired CLI policy thresholds and profiles withou… 0.02s  
+  ✓ it rejects invalid paired CLI policy thresholds and profiles withou… 0.03s  
+  ✓ it rejects invalid paired CLI policy thresholds and profiles withou… 0.02s  
+  ✓ it rejects invalid paired CLI policy thresholds and profiles withou… 0.02s  
+  ✓ it rejects invalid paired CLI policy thresholds and profiles withou… 0.02s  
+  ✓ it validates launcher inputs and revisions before any setup with ([… 0.03s  
+  ✓ it validates launcher inputs and revisions before any setup with ([… 0.03s  
+  ✓ it validates launcher inputs and revisions before any setup with ([… 0.04s  
+  ✓ it validates launcher inputs and revisions before any setup with ([… 0.03s  
+  ✓ it validates launcher inputs and revisions before any setup with ([… 0.04s  
+  ✓ it validates launcher inputs and revisions before any setup with ([… 0.03s  
+  ✓ it validates launcher inputs and revisions before any setup with ([… 0.03s  
+  ✓ it validates launcher inputs and revisions before any setup with ([… 0.03s  
+  ✓ it validates launcher inputs and revisions before any setup with ([… 0.03s  
+  ✓ it validates launcher inputs and revisions before any setup with ([… 0.03s  
+  ✓ it validates launcher inputs and revisions before any setup with ([… 0.03s  
+  ✓ it validates launcher inputs and revisions before any setup with ([… 0.03s  
+  ✓ it validates launcher inputs and revisions before any setup with ([… 0.03s  
+
+  Tests:    43 passed (93 assertions)
+  Duration: 5.73s
+  Random Order Seed: 1791378019
+

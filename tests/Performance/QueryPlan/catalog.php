@@ -15,6 +15,7 @@ use Chatom\Pins\Internal\Contracts\PinRepository;
 use Chatom\Reactions\Internal\Contracts\ReactionRepository;
 use Chatom\Tests\Fixtures\Performance\PerformanceDataset;
 use Chatom\Tests\Performance\QueryPlan\PlanCatalog;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 
@@ -31,32 +32,32 @@ use Illuminate\Support\Facades\DB;
 return [
     [
         'row' => 'Channel history by position', 'table' => 'messages', 'index' => 'channel_position_unique', 'kind' => 'order', 'mysql' => 'natural',
-        'probe' => fn (PerformanceDataset $d) => $d->messages()->getHistory(channelId: (string) $d->hotChannel->getKey(), limit: PerformanceDataset::PAGE),
+        'probe' => fn (PerformanceDataset $d): CursorPaginator => $d->messages()->getHistory(channelId: (string) $d->hotChannel->getKey(), limit: PerformanceDataset::PAGE),
     ],
     [
-        'row' => 'Send idempotency', 'table' => 'messages', 'index' => 'channel_sender_client_unique', 'kind' => 'filter', 'mysql' => 'natural',
+        'row' => 'Send idempotency', 'table' => 'messages', 'index' => 'channel_sender_client_unique', 'kind' => 'filter', 'leading_column' => 'channel_id', 'mysql' => 'natural',
         // MySQL resolves a unique lookup without a match at optimization time ("no matching row in const table"): give it a match.
         'seed' => fn (PerformanceDataset $d) => Message::query()->whereKey(fakeId('perf-msg-5'))->update(['client_message_id' => 'perf-client-id', 'sender_id' => PerformanceDataset::ACTOR]),
-        'probe' => fn (PerformanceDataset $d) => $d->messages()->findByClientMessageId(
+        'probe' => fn (PerformanceDataset $d): ?\Chatom\Messages\Models\Message => $d->messages()->findByClientMessageId(
             channelId: (string) $d->hotChannel->getKey(),
             clientMessageId: 'perf-client-id',
             senderId: ActorRef::of('user', PerformanceDataset::ACTOR),
         ),
     ],
     [
-        'row' => 'Channels of a user', 'table' => 'members', 'index' => 'user_left_at_idx', 'kind' => 'filter', 'mysql' => 'natural',
-        'probe' => fn (PerformanceDataset $d) => $d->channels()->paginateForUser(userId: ActorRef::of('user', PerformanceDataset::ACTOR), limit: PerformanceDataset::PAGE),
+        'row' => 'Channels of a user', 'table' => 'members', 'index' => 'user_left_at_idx', 'kind' => 'filter', 'leading_column' => 'user_type', 'mysql' => 'natural',
+        'probe' => fn (PerformanceDataset $d): CursorPaginator => $d->channels()->paginateForUser(userId: ActorRef::of('user', PerformanceDataset::ACTOR), limit: PerformanceDataset::PAGE),
     ],
     [
         'row' => 'Channel roster', 'table' => 'members', 'index' => 'roster_idx', 'kind' => 'order', 'mysql' => 'skip-small: the roster channel is 80 rows of 160, MySQL prefers the table scan below a few hundred rows',
-        'probe' => fn (PerformanceDataset $d) => $d->channels()->paginateMembers(channelId: (string) $d->rosterChannel->getKey(), limit: PerformanceDataset::PAGE),
+        'probe' => fn (PerformanceDataset $d): CursorPaginator => $d->channels()->paginateMembers(channelId: (string) $d->rosterChannel->getKey(), limit: PerformanceDataset::PAGE),
     ],
     [
-        'row' => 'Channel roster', 'table' => 'members', 'index' => 'channel_user_unique', 'kind' => 'filter', 'mysql' => 'natural',
-        'probe' => fn (PerformanceDataset $d) => $d->channels()->memberOf((string) $d->rosterChannel->getKey(), ActorRef::of('user', PerformanceDataset::ACTOR)),
+        'row' => 'Channel roster', 'table' => 'members', 'index' => 'channel_user_unique', 'kind' => 'filter', 'leading_column' => 'channel_id', 'mysql' => 'natural',
+        'probe' => fn (PerformanceDataset $d): ?\Chatom\Members\Models\ChannelMember => $d->channels()->memberOf((string) $d->rosterChannel->getKey(), ActorRef::of('user', PerformanceDataset::ACTOR)),
     ],
     [
-        'row' => 'Reactions of a message', 'table' => 'reactions', 'index' => 'message_user_emoji_unique', 'kind' => 'filter', 'mysql' => 'natural',
+        'row' => 'Reactions of a message', 'table' => 'reactions', 'index' => 'message_user_emoji_unique', 'kind' => 'filter', 'leading_column' => 'message_id', 'mysql' => 'natural',
         // The dataset holds one reaction; on a one-row table MySQL scans the covering index. Give the table some weight.
         'seed' => function (PerformanceDataset $d): void {
             $rows = [];
@@ -73,28 +74,28 @@ return [
         ),
     ],
     [
-        'row' => 'Pins of a channel', 'table' => 'pins', 'index' => 'channel_message_unique', 'kind' => 'filter', 'mysql' => 'natural',
+        'row' => 'Pins of a channel', 'table' => 'pins', 'index' => 'channel_message_unique', 'kind' => 'filter', 'leading_column' => 'channel_id', 'mysql' => 'natural',
         'probe' => fn (PerformanceDataset $d) => app(PinRepository::class)->paginateForChannel(channelId: (string) $d->hotChannel->getKey(), limit: PerformanceDataset::PAGE),
     ],
     [
-        'row' => 'Mentions of a user', 'table' => 'mentions', 'index' => 'user_idx', 'kind' => 'filter', 'mysql' => 'natural',
+        'row' => 'Mentions of a user', 'table' => 'mentions', 'index' => 'user_idx', 'kind' => 'filter', 'leading_column' => 'user_type', 'mysql' => 'natural',
         'probe' => fn (PerformanceDataset $d) => app(MentionRepository::class)->forUser(userId: ActorRef::of('user', PerformanceDataset::ACTOR), limit: PerformanceDataset::PAGE),
     ],
     [
-        'row' => 'Outbox rows due', 'table' => 'outbox', 'index' => 'status_available_at_idx', 'kind' => 'filter', 'mysql' => 'natural',
-        'probe' => fn () => PlanCatalog::rolledBack(fn () => app(OutboxRelay::class)->process(limit: PerformanceDataset::PAGE)),
+        'row' => 'Outbox rows due', 'table' => 'outbox', 'index' => 'status_available_at_idx', 'kind' => 'filter', 'leading_column' => 'status', 'mysql' => 'natural',
+        'probe' => fn (): mixed => PlanCatalog::rolledBack(fn () => app(OutboxRelay::class)->process(limit: PerformanceDataset::PAGE)),
     ],
     [
-        'row' => 'Deliveries to retry or lease', 'table' => 'webhook_deliveries', 'index' => 'status_next_retry_idx', 'kind' => 'filter', 'mysql' => 'natural',
-        'probe' => fn () => PlanCatalog::rolledBack(fn () => Artisan::call('chatom:relay', ['--limit' => 1])),
+        'row' => 'Deliveries to retry or lease', 'table' => 'webhook_deliveries', 'index' => 'status_next_retry_idx', 'kind' => 'filter', 'leading_column' => 'status', 'mysql' => 'natural',
+        'probe' => fn (): mixed => PlanCatalog::rolledBack(fn () => Artisan::call('chatom:relay', ['--limit' => 1])),
     ],
     [
-        'row' => 'Deliveries to retry or lease', 'table' => 'webhook_deliveries', 'index' => 'status_lease_idx', 'kind' => 'filter', 'mysql' => 'natural',
-        'probe' => fn () => PlanCatalog::rolledBack(fn () => Artisan::call('chatom:relay', ['--limit' => 1])),
+        'row' => 'Deliveries to retry or lease', 'table' => 'webhook_deliveries', 'index' => 'status_lease_idx', 'kind' => 'filter', 'leading_column' => 'status', 'mysql' => 'natural',
+        'probe' => fn (): mixed => PlanCatalog::rolledBack(fn () => Artisan::call('chatom:relay', ['--limit' => 1])),
     ],
     [
-        'row' => 'Attachment staging cleanup', 'table' => 'attachments', 'index' => 'state_created_at_idx', 'kind' => 'filter', 'mysql' => 'natural',
-        'probe' => fn () => PlanCatalog::rolledBack(fn () => Artisan::call('chatom:attachments:sweep', ['--minutes' => 60])),
+        'row' => 'Attachment staging cleanup', 'table' => 'attachments', 'index' => 'state_created_at_idx', 'kind' => 'filter', 'leading_column' => 'state', 'mysql' => 'natural',
+        'probe' => fn (): mixed => PlanCatalog::rolledBack(fn () => Artisan::call('chatom:attachments:sweep', ['--minutes' => 60])),
     ],
     [
         'row' => 'Forum hot and top feed', 'table' => 'topics', 'index' => 'hot_key_idx', 'kind' => 'order', 'mysql' => 'skip-small: 40 topics, MySQL sorts them without the index',
@@ -105,7 +106,7 @@ return [
         'probe' => fn () => app(ForumTopicReadRepository::class)->list(sort: ForumFeedSort::Top, limit: PerformanceDataset::PAGE),
     ],
     [
-        'row' => 'Forum search within a channel', 'table' => 'search_document', 'index' => 'recent_idx', 'kind' => 'filter', 'mysql' => 'natural',
+        'row' => 'Forum search within a channel', 'table' => 'search_document', 'index' => 'recent_idx', 'kind' => 'filter', 'leading_column' => 'channel_id', 'mysql' => 'natural',
         'probe' => fn () => app(ForumSearchReadRepository::class)->paginate(
             query: new ForumSearchQuery(term: 'needle', categoryId: null, tagId: null, authorId: null, solved: null, sort: ForumSearchSort::Recent, includeHidden: false, channelIds: [fakeId('perf-forum-ch-0')]),
             cursor: null,
@@ -114,7 +115,7 @@ return [
     ],
     [
         // Not a docs row: the unread total of a user, previously checked by PostgresPlanTest (QRY-UNREAD, hotspot H3).
-        'row' => 'QRY-UNREAD total unread', 'table' => 'messages', 'index' => 'channel_position_unique', 'kind' => 'filter', 'mysql' => 'natural', 'docs' => false,
-        'probe' => fn (PerformanceDataset $d) => $d->channels()->totalUnreadForUser(userId: ActorRef::of('user', PerformanceDataset::ACTOR)),
+        'row' => 'QRY-UNREAD total unread', 'table' => 'messages', 'index' => 'channel_position_unique', 'kind' => 'filter', 'leading_column' => 'channel_id', 'mysql' => 'natural', 'docs' => false,
+        'probe' => fn (PerformanceDataset $d): int => $d->channels()->totalUnreadForUser(userId: ActorRef::of('user', PerformanceDataset::ACTOR)),
     ],
 ];

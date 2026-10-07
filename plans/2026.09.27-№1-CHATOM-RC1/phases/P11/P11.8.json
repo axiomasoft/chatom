@@ -1,0 +1,92 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P11.8",
+  "title": "Attachment own-URL suffix resolver",
+  "status": "done",
+  "summary": "Resolver + local/CDN/S3-like regressions, hostile locators preserve foreign blob; UPGRADING/CHANGELOG.",
+  "why": "D32 repeat-audit correction before P12",
+  "scope": {
+    "include": [
+      "to be designed"
+    ],
+    "exclude": []
+  },
+  "depends_on": [],
+  "decisions": [
+    "D32",
+    "D30",
+    "D31"
+  ],
+  "reads": [
+    {
+      "path": "@plan/decisions/D32.json",
+      "why": "Accepted owning correction contract, superseding execution details only; old decisions unchanged",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/audit-p11-repeat-2026-10-07.json",
+      "why": "Repeated audit evidence",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "packages/attachments/**",
+      "change": "any"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "@plan/artifacts/P11-correction/validation.json",
+      "role": "output"
+    }
+  ],
+  "rules": [
+    "No bench/timed profiles/full suites/mutation/consumers now. Preserve old results and unrelated work."
+  ],
+  "guidance": "Unique safe suffix resolver, preserved SPI/wire, UPGRADING/CHANGELOG and actual affected-test evidence. PHP8.4; clean Testbench via scripts/with-clean-testbench.php and refreshed owning fixture autoload. No timed profiles/bench/full suites/mutation/consumers; real PG/MySQL proof only if ready isolated environment and <=300s. Preserve original results; record lifecycle including corrected failed attempts.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "cd packages/attachments && php8.4 ../../scripts/with-clean-testbench.php vendor/bin/pest tests/Feature/FlysystemStorageDriverTest.php",
+      "expect": "exit0: 46 tests incl unique/ambiguous round-trip and hostile foreign-blob controls",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Unique safe suffix resolver, preserved SPI/wire, UPGRADING/CHANGELOG and actual affected-test evidence",
+    "@plan/artifacts/P11-correction/validation.json (real commands, exits, log digests; no invented checks)"
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "complete",
+    "notes": "Repository-grounded correction; existing audit research retained."
+  },
+  "result": {
+    "started_at": "2026-10-07T12:40:41Z",
+    "finished_at": "2026-10-07T13:11:49Z",
+    "executor": {
+      "provider": "openai",
+      "model": "gpt-6"
+    },
+    "notes": "D32 findings1 fixed: unique safe suffix round-trip, direct keys preserved, ambiguity/hostile origin/traversal/encoding/control negatives and foreign blob preservation. 46 owning attachments tests pass with clean framework defaults/fresh fixture autoload; signatures/wire/golden unchanged; UPGRADING/CHANGELOG updated. Actual lifecycle/log hashes: @plan/artifacts/P11-correction/validation.json.",
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-07T13:11:49Z"
+      }
+    ]
+  },
+  "updated_at": "2026-10-07T13:11:49Z"
+}

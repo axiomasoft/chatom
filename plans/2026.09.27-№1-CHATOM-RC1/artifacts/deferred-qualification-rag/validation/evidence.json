@@ -1,0 +1,154 @@
+{
+  "at": "2026-10-07T13:38:55.020715+00:00",
+  "source_head": "71fa2806b400764ea923ff1fc3c2891a9377efc6",
+  "decision": "D33",
+  "checks": [
+    {
+      "id": "launcher-fresh-checkout",
+      "exit": 0,
+      "note": "14 tests36 assertions, 0.72s",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/preflight-tests.log",
+      "sha256": "9ec632517d589d6c16b7510ecc058e40817387105f5d833c10c52c32a1030be7"
+    },
+    {
+      "id": "rector-initial",
+      "exit": null,
+      "note": "Dry-run suggested formatting correction; individual exit not captured, not counted passed",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/rector.log",
+      "sha256": "fe42ab9f644288d71c3b640a6759a2f2f7e60b44b35aa227fedd2bc25d6f338d"
+    },
+    {
+      "id": "pint-initial",
+      "exit": 1,
+      "note": "Formatting correction needed; not passed",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/pint.log",
+      "sha256": "39a90509589a3739749ae553991161a6920387b94c2ab7c205a237c5e542596f"
+    },
+    {
+      "id": "phpstan-expanded-outside-scope",
+      "exit": 1,
+      "note": "Manual expansion to Pest tests outside adopted paths:32 property/helper typing errors; not counted passing",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/phpstan.log",
+      "sha256": "5f2aca1f48b8b79e5a0e0f6e186900f983ad29deef70fe5b3f437678a33942dc"
+    },
+    {
+      "id": "phpstan-source",
+      "exit": 0,
+      "note": "Affected production preflight source",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/phpstan-source.log",
+      "sha256": "7f7525cd1d749fb982962ca8393f320d278ff6d2ee802dfb5f38a7f4b6f58568"
+    },
+    {
+      "id": "rector-final",
+      "exit": 0,
+      "note": "Affected preflight/test",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/rector-final.log",
+      "sha256": "98029139679fe607129980a302da92fb5e3461fa97a43f54ca9d7cd9a15dd998"
+    },
+    {
+      "id": "pint-final",
+      "exit": 0,
+      "note": "Affected preflight/test",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/pint-final.log",
+      "sha256": "cd1a94fc2cf6a965b86e1a4809d6c7fb9148b1ee374e1010ed2ac96ff4876ec2"
+    },
+    {
+      "id": "sweep-lookup-negative",
+      "exit": 0,
+      "note": "1 test6 assertions, 0.07s;403/503/timeout",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/sweep-lookup-negative.log",
+      "sha256": "3c20cf36bbc743ba3831f4c5d2e31c2808ecc13e0d6f9de8489c3593af8270af"
+    },
+    {
+      "id": "pint-sweep",
+      "exit": 0,
+      "note": "New sweep negative",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/pint-sweep.log",
+      "sha256": "cd1a94fc2cf6a965b86e1a4809d6c7fb9148b1ee374e1010ed2ac96ff4876ec2"
+    },
+    {
+      "id": "rector-sweep",
+      "exit": 0,
+      "note": "New sweep negative",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/rector-sweep.log",
+      "sha256": "98029139679fe607129980a302da92fb5e3461fa97a43f54ca9d7cd9a15dd998"
+    },
+    {
+      "id": "plan-initial",
+      "exit": 1,
+      "note": "Document applies_to erroneously included decision; fixed to phase/item only",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/plan-check.log",
+      "sha256": "b6f7351c89d184ada14972fb0ac9b661ad31a64a00dafd2395426d7f43b4cdb5"
+    },
+    {
+      "id": "plan-final-before-lifecycle",
+      "exit": 0,
+      "note": "0 errors0 warnings",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/plan-check-final.log",
+      "sha256": "d7208f9f009f437d4af48bfdc29c67bbc0cf9663f9cea8c5ad46655a054e44e8"
+    },
+    {
+      "id": "diff-final",
+      "exit": 0,
+      "note": "Whitespace",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/diff-check-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "plan-closed",
+      "exit": 0,
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/plan-closed.log",
+      "sha256": "d7208f9f009f437d4af48bfdc29c67bbc0cf9663f9cea8c5ad46655a054e44e8"
+    },
+    {
+      "id": "diff-closed",
+      "exit": 0,
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/diff-closed.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "reconcile-status-assumption-failed",
+      "exit": 1,
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/reconcile-status-assumption-failed.log",
+      "sha256": "b958ed27b6ca1d754b9471ef3078776e0f108f3c39f5fb58a9db482c9da45dd7"
+    },
+    {
+      "id": "reconcile-final",
+      "exit": 0,
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/reconcile-final.log",
+      "sha256": "2e8085db32f93ef7c0550e340336fbf6d20d2234c22b1780d1c66fdb9743147f"
+    },
+    {
+      "id": "actionlint-native",
+      "cmd": "var/tools/actionlint/1.7.7/actionlint -shellcheck var/tools/shellcheck/extracted/usr/bin/shellcheck .github/workflows/bench.yml",
+      "exit": 0,
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/actionlint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "note": "Pinned GitHub release1.7.7 archive sha256 verified023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757; native binary, no Docker/container cleanup or hook bypass; original Docker denial retained."
+    },
+    {
+      "id": "plan-supplement-final.log",
+      "exit": 0,
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/plan-supplement-final.log",
+      "sha256": "d7208f9f009f437d4af48bfdc29c67bbc0cf9663f9cea8c5ad46655a054e44e8"
+    },
+    {
+      "id": "diff-supplement-final.log",
+      "exit": 0,
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/deferred-qualification-rag/validation/diff-supplement-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "policy": "No full suites/mutation/consumer/PG/MySQL/bench/timed measurement/remote actions. Preserve original P11-correction evidence; fresh-checkout test synthetic temporary Git metadata only.",
+  "limitations": [
+    "PHPStan pass applies production source; ad hoc Pest expansion explicitly failed and is outside adopted paths.",
+    "PG/MySQL ready owned environment absent; proof P15.1, not passed.",
+    "Perplexity01 incomplete and02 brief retained; primary facts verified separately.",
+    "D33 actual script path clarification and non-versioned assumption recorded in knowledge; accepted decision not rewritten."
+  ],
+  "final_reconciliation": "P11 closed done_with_deviations; all correction items done; P12 not started; old decisions/historical ci/public PHP/REST unchanged; logs hash-verified; all deferred contracts reference D33.",
+  "lifecycle_notes": [
+    "First final reconciliation attempt checked nonexistent phase.result and failed KeyError; corrected to actual phase.closed schema. Second checker attempt assumed every correction must be done and failed on correctly recorded P11.10 done_with_deviations (only real DB proof pending). Checker now accepts honest authorized proof deviations; no source defect or failed verification hidden.",
+    "Attempt to append supplemental check via apply to lifecycle-owned item result was rejected FIELD_OWNED. No lifecycle result changed; supplemental native Actionlint evidence recorded in artifact/knowledge instead."
+  ]
+}

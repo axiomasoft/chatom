@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Attachments: resolve own URLs correctly when local, CDN or S3 bases contain `chatom/` segments; delete and temporary URL generation accept only a unique safe round-trip key. Public storage signatures and finalized attachment URLs are unchanged.
+- Benchmark tooling: separate strict hotspot qualification from the PR policy, validate launcher inputs before setup, record cleanup outcomes apart from workload inputs, and publish failed historical sweep timing without a successful budget. Historical JSON remains unchanged.
+
 - Attachments: delete and signing no longer fail on S3 disks without a configured `url`; the sweeper and message purge now remove the blobs they previously left behind. `chatom_attachments.storage_key` stores the disk-relative key (`chatom/<space>/<channel>/<id>`) instead of the public url; the wire `url` of a finalized attachment is unchanged. The disk driver accepts a url locator only when it round-trips to a key on its own disk.
 
 ## [0.5.0] — 2026-09-25

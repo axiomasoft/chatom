@@ -3,20 +3,24 @@
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 php_bin="${BENCH_PHP:-php}"
-base_ref="${1:?base revision required}"
-head_ref="${2:?head revision required}"
-mode="${3:?pr or aa required}"
-[[ "$mode" == pr || "$mode" == aa ]] || exit 2
-# Profile ids are validated before any database, worktree or composer side effect.
-read -r -a profiles <<< "${BENCH_SMOKE_PROFILES:-D-SEND-MANY D-HISTORY D-REACTION-STORM}"
-[[ "${#profiles[@]}" -gt 0 ]] || { echo 'BENCH_SMOKE_PROFILES is empty' >&2; exit 2; }
-# shellcheck disable=SC2016 # PHP source, not shell expansion.
-"$php_bin" -r '
-$catalog = json_decode((string) file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR)["profiles"];
-$direct = array_column(array_filter($catalog, static fn (array $p): bool => ($p["driver"] ?? null) === "direct"), "id");
-$unknown = array_diff(array_slice($argv, 2), $direct);
-if ($unknown !== []) { fwrite(STDERR, "Unknown or non-direct bench profile: ".implode(", ", $unknown)."\n"); exit(2); }
-' "$root/bench/profiles.json" "${profiles[@]}" || exit 2
+base_ref="${1:-}"
+head_ref="${2:-}"
+mode="${3:-}"
+policy="${BENCH_POLICY:-pr}"
+read -r -a profiles <<< "${BENCH_SMOKE_PROFILES-D-SEND-MANY D-HISTORY D-REACTION-STORM}"
+profiles_csv="$(IFS=,; echo "${profiles[*]}")"
+# This read-only preflight precedes directories, cleanup traps, DBs, worktrees, dependencies and measurement.
+calibration="${BENCH_CALIBRATION_POLICY:-}"
+if [[ -z "$calibration" && "$policy" == pr && -f "$root/var/bench/calibration-policy.local.json" ]]; then
+  calibration="$root/var/bench/calibration-policy.local.json"
+fi
+preflight="$(BENCH_CALIBRATION_POLICY="$calibration" "$php_bin" "$root/bench/ci/preflight.php" "$base_ref" "$head_ref" "$mode" "$policy" "${BENCH_PR_THRESHOLD:-}" "$profiles_csv")" || exit 2
+mapfile -t validated <<< "$preflight"
+base_ref="${validated[0]}"
+head_ref="${validated[1]}"
+threshold="${validated[2]}"
+profiles_csv="${validated[3]}"
+[[ "${BENCH_PREFLIGHT_ONLY:-0}" != 1 ]] || exit 0
 run="$(date -u +%Y%m%d%H%M%S)_$$_${RANDOM}"
 out="$root/var/bench/$mode-$run"
 mkdir -p "$out/pairs"
@@ -24,7 +28,7 @@ ledger="$out/databases.txt"
 base_tree="$root"
 head_tree="$root"
 worktrees=()
-# shellcheck disable=SC2329 # Invoked by the EXIT trap.
+# shellcheck disable=SC2317,SC2329 # Invoked indirectly by the EXIT trap.
 cleanup() {
   local code=$?
   "$php_bin" "$root/bench/ci/databases.php" drop "$ledger" || code=1
@@ -36,7 +40,6 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 if [[ "$mode" == pr ]]; then
-  base_ref="$(git -C "$root" merge-base "$base_ref" "$head_ref")"
   base_tree="$out/base-tree"
   head_tree="$out/head-tree"
   git -C "$root" worktree add --detach "$base_tree" "$base_ref"
@@ -90,16 +93,11 @@ for pair in {1..7}; do
 done
 printf '%s\n' "$((SECONDS-start))" > "$out/measurement-seconds.txt"
 code=0
-threshold_args=()
-if [[ -n "${BENCH_PR_THRESHOLD:-}" ]]; then
-  threshold_args+=("--threshold=$BENCH_PR_THRESHOLD")
-elif [[ -f "$root/var/bench/calibration-policy.local.json" ]]; then
-  threshold_args+=("--calibration-policy=$root/var/bench/calibration-policy.local.json")
-fi
-"$php_bin" "$root/bench/bin/compare.php" --gate=pr --pairs="$out/pairs" --host-config="$out/host.local.json" "${threshold_args[@]}" --out="$out/comparison.json" || code=$?
+"$php_bin" "$root/bench/bin/compare.php" --gate=pr --policy="$policy" --profiles="$profiles_csv" --threshold="$threshold" --pairs="$out/pairs" --host-config="$out/host.local.json" --out="$out/comparison.json" || code=$?
+printf '%s\n' "$code" > "$out/comparison-exit.txt"
 if [[ "$code" == 78 ]]; then
   echo '::warning::Performance comparison is INCONCLUSIVE; evidence retained, no retry.'
-  code=0
+  if [[ "$policy" == pr ]]; then code=0; fi
 fi
 echo "[perf-smoke] evidence=$out"
 if [[ -n "${BENCH_RECEIPT_PATH:-}" ]]; then printf '%s\n' "$out" > "$BENCH_RECEIPT_PATH"; fi

@@ -100,3 +100,7 @@ detailed
 - `composer.lock` игнорируется: фиксировать версии vendor в отчёте каждого прогона.
 - Каждый тяжёлый прогон — один раз на неизменённом входе; после исправления перезапускается только затронутое, финальный полный — в P15.5.
 - PHP 8.4 через shim `var/bin/php`; Docker при недоступном сокете — `sg docker -c '<cmd>'`.
+
+## Accepted deferred qualification choices (D33)
+
+D33 and knowledge/deferred-qualification-options-2026-10-07.json are normative refinements: explicit per-item alternatives, isolated owned environments, evidence fingerprints, source-vs-artifact consumer boundaries, honest mutation/BC/scientific limits and separated owner gates. No heavy runs now; P12 not started. Original phase design state and earlier decisions preserved.

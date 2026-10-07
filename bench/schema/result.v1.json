@@ -244,6 +244,48 @@
                             "type": "number",
                             "minimum": 0
                         }
+                    },
+                    "outcome": {
+                        "type": "object",
+                        "required": [
+                            "command_exit",
+                            "pending",
+                            "cleanup_status"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                            "command_exit": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "pending": {
+                                "type": "integer",
+                                "minimum": 0
+                            },
+                            "cleanup_status": {
+                                "enum": [
+                                    "healthy",
+                                    "failed",
+                                    "unknown"
+                                ]
+                            },
+                            "staging_keys": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "uniqueItems": true
+                            },
+                            "remaining_keys": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "uniqueItems": true
+                            }
+                        }
                     }
                 }
             }
@@ -442,6 +484,48 @@
             "type": "boolean",
             "default": true,
             "description": "false when the p95 of the primary operation varied more than 10% between repetitions"
+        },
+        "outcome": {
+            "type": "object",
+            "required": [
+                "command_exit",
+                "pending",
+                "cleanup_status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "command_exit": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "pending": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "cleanup_status": {
+                    "enum": [
+                        "healthy",
+                        "failed",
+                        "unknown"
+                    ]
+                },
+                "staging_keys": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "uniqueItems": true
+                },
+                "remaining_keys": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "uniqueItems": true
+                }
+            }
         }
     },
     "$defs": {

@@ -1,0 +1,258 @@
+{
+  "source_head": "71fa2806b400764ea923ff1fc3c2891a9377efc6",
+  "starting_worktree": "main, clean verified",
+  "decision": "D32",
+  "checks": [
+    {
+      "id": "attachment-driver-final",
+      "command": "cd packages/attachments && php8.4 ../../scripts/with-clean-testbench.php vendor/bin/pest tests/Feature/FlysystemStorageDriverTest.php",
+      "exit": 0,
+      "summary": "46 passed",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/attachment-driver-final.log",
+      "sha256": "f13591a2f75b3082184ac5560752aaeb135e1d7cdd9d6f375f4e1c19c7f44f00",
+      "finished_at": "2026-10-07T13:00:21.851272+00:00"
+    },
+    {
+      "id": "compare-outcome-final",
+      "command": "php8.4 scripts/with-clean-testbench.php vendor/bin/pest tests/Unit/Bench/CompareGateTest.php tests/Unit/Bench/SweepEvidenceTest.php",
+      "exit": 0,
+      "summary": "43 passed; no measurements, read-only launcher preflight",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/compare-outcome-final.log",
+      "sha256": "8aaccbb5d3327edc87101c883f3868e387b4cf9b9426b7ab7db1039ce40323ec",
+      "finished_at": "2026-10-07T13:00:25.066272+00:00"
+    },
+    {
+      "id": "qualification-final",
+      "command": "php8.4 scripts/with-clean-testbench.php vendor/bin/pest tests/Unit/Bench/QualificationEvidenceTest.php",
+      "exit": 0,
+      "summary": "15 passed incl real exit/revisions CLI and numerically consistent false PASS",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/qualification-final.log",
+      "sha256": "3ef438817d04474e430a65f90eb7dab1ba267a9f17ba1d7be653f7fbb97db07d",
+      "finished_at": "2026-10-07T13:03:57.252287+00:00"
+    },
+    {
+      "id": "bench-plan-tests",
+      "command": "php8.4 scripts/with-clean-testbench.php vendor/bin/pest tests/Unit/Bench/SweepEvidenceTest.php tests/Unit/Bench/QualificationEvidenceTest.php tests/Unit/Bench/RenderEnvelopeTest.php tests/Unit/Bench/ResultSchemaTest.php tests/Unit/PlanAssertTest.php tests/Performance/QueryPlan",
+      "exit": 0,
+      "summary": "50 passed/31 skipped PG/MySQL; newer targeted checks supersede changed tests",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/bench-plan-tests.log",
+      "sha256": "643b44ba35e465a706b2612eb67990277b35a11b898cece6d0cda3053e441720",
+      "finished_at": "2026-10-07T12:51:22.642236+00:00"
+    },
+    {
+      "id": "sweep-natural-tests",
+      "command": "php8.4 scripts/with-clean-testbench.php vendor/bin/pest tests/Unit/PlanAssertTest.php tests/Integration/Bench/SweepOutcomeTest.php",
+      "exit": 1,
+      "summary": "10 PlanAssert tests passed; sweep failed invalid enum test fixture",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/sweep-natural-tests.log",
+      "sha256": "64252bdc3774fe58bb15934b2c77ec486ab490aeb12d198c2d775a7b18b7b257",
+      "finished_at": "2026-10-07T12:52:28.588240+00:00"
+    },
+    {
+      "id": "sweep-outcome-fixed",
+      "command": "php8.4 scripts/with-clean-testbench.php vendor/bin/pest tests/Integration/Bench/SweepOutcomeTest.php",
+      "exit": 1,
+      "summary": "Final Testbench kernel mock failed; fixture corrected to Kernel contract",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/sweep-outcome-fixed.log",
+      "sha256": "f027e600f18b38838f31f710d199452321e5d9a31ff01061dd7dd139c9872537",
+      "finished_at": "2026-10-07T12:54:12.183247+00:00"
+    },
+    {
+      "id": "sweep-snapshot-tests",
+      "command": "php8.4 scripts/with-clean-testbench.php vendor/bin/pest tests/Integration/Bench/SweepOutcomeTest.php tests/Integration/Security/MatrixSnapshotTest.php",
+      "exit": 0,
+      "summary": "2 passed; real sweep lifecycle without timed runner, receipts full-row negative",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/sweep-snapshot-tests.log",
+      "sha256": "7cba41939f1502def256913bf20ba577149d46d1650088ce39a9efb4bf1d0abc",
+      "finished_at": "2026-10-07T12:55:14.157251+00:00"
+    },
+    {
+      "id": "security-sensitivity-sqlite",
+      "command": "php8.4 scripts/with-clean-testbench.php vendor/bin/pest tests/Integration/Security/AuthorizationMatrixSensitivityTest.php",
+      "exit": 1,
+      "summary": "20 passed/11 failed: old CACHE_DRIVER did not configure framework-default database cache; corrected CACHE_STORE=array",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/security-sensitivity-sqlite.log",
+      "sha256": "217c47e9a3e40d62071301e8fa3d97f95bbd1fa46868b418c72f996e5a1101e3",
+      "finished_at": "2026-10-07T12:51:59.880238+00:00"
+    },
+    {
+      "id": "security-sensitivity-sqlite-fixed",
+      "command": "php8.4 scripts/with-clean-testbench.php vendor/bin/pest tests/Integration/Security/AuthorizationMatrixSensitivityTest.php",
+      "exit": 0,
+      "summary": "31 passed/204 assertions; SQLite :memory:; PG not run",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/security-sensitivity-sqlite-fixed.log",
+      "sha256": "9e06a95dd925410f49f7f9484aee36076eb9fea765394e964e7f07b6d39c0c6b",
+      "finished_at": "2026-10-07T12:54:44.576249+00:00"
+    },
+    {
+      "id": "manifest-clean",
+      "command": "php8.4 scripts/with-clean-testbench.php vendor/bin/pest tests/Arch/ApiManifestTest.php",
+      "exit": 0,
+      "summary": "3 passed; clean source framework defaults; no manifest regenerated",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/manifest-clean.log",
+      "sha256": "cd324f0d7c3846a82153eecee0e0dd62c71969c39ac99dcbc871fe9b3c356bde",
+      "finished_at": "2026-10-07T13:02:38.064281+00:00"
+    },
+    {
+      "id": "phpstan",
+      "command": "php8.4 vendor/bin/phpstan analyse -c var/quality/p11-correction/phpstan.neon --memory-limit=1G --debug --no-progress bench/src packages/attachments/src/Internal/Drivers/FlysystemStorageDriver.php",
+      "exit": 1,
+      "summary": "1 always-false empty-list guard, removed redundant branch",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/phpstan.log",
+      "sha256": "b0d47ee79b0ca34f76f5a8a3eba3e5a71b34fd085f1239804c8bb88bb77b2312",
+      "finished_at": "2026-10-07T13:00:23.639272+00:00"
+    },
+    {
+      "id": "phpstan-final",
+      "command": "php8.4 vendor/bin/phpstan analyse -c var/quality/p11-correction/phpstan.neon --memory-limit=1G --debug --no-progress bench/src packages/attachments/src/Internal/Drivers/FlysystemStorageDriver.php",
+      "exit": 0,
+      "summary": "No errors; only unmatched unrelated baseline entries disabled for scope, level/rules unchanged",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/phpstan-final.log",
+      "sha256": "273a51ebf646c92f960c8eed753dfef6d47a7b46bcb25e50fce552a581656817",
+      "finished_at": "2026-10-07T13:02:36.208281+00:00"
+    },
+    {
+      "id": "rector-final",
+      "command": "xargs -d '\\n' php8.4 vendor/bin/rector process --dry-run < var/quality/p11-correction/php-scope.txt",
+      "exit": 0,
+      "summary": "Affected PHP no proposed changes",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/rector-final.log",
+      "sha256": "98029139679fe607129980a302da92fb5e3461fa97a43f54ca9d7cd9a15dd998",
+      "finished_at": "2026-10-07T13:02:40.938938+00:00"
+    },
+    {
+      "id": "pint-final",
+      "command": "xargs -d '\\n' php8.4 vendor/bin/pint --test < var/quality/p11-correction/php-scope.txt",
+      "exit": 0,
+      "summary": "Affected PHP passed",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/pint-final.log",
+      "sha256": "cd1a94fc2cf6a965b86e1a4809d6c7fb9148b1ee374e1010ed2ac96ff4876ec2",
+      "finished_at": "2026-10-07T13:02:45.195282+00:00"
+    },
+    {
+      "id": "ref-final",
+      "command": "python3 scripts/verify-legacy-ref.py",
+      "exit": 0,
+      "summary": "23 originals match Git-source SHA-256; original Xeon identity/ignored archive; legacy ref absent",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/ref-final.log",
+      "sha256": "6ec7932f2ba7ce9813b23c3a63bfa30a6c36e2d9223f5805e1f362a15372e3bd",
+      "finished_at": "2026-10-07T13:01:43.296278+00:00"
+    },
+    {
+      "id": "envelope-final",
+      "command": "php8.4 bench/bin/render-envelope.php --check",
+      "exit": 0,
+      "summary": "Failed historical sweep timing retained without successful budget",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/envelope-final.log",
+      "sha256": "a6664d6e0354857dfa4dd57475c2a284e6e28b431c37f3c616aefd205631f466",
+      "finished_at": "2026-10-07T13:01:43.506278+00:00"
+    },
+    {
+      "id": "docs-claims",
+      "command": "php8.4 scripts/docs-claim-gate.php",
+      "exit": 0,
+      "summary": "ok:true/errors:[]",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/docs-claims.log",
+      "sha256": "735562b704d7089be9df06ed246641f96c6982d71f043838f12d93d364139346",
+      "finished_at": "2026-10-07T13:01:43.661278+00:00"
+    },
+    {
+      "id": "contracts",
+      "command": "php8.4 scripts/build-contracts.php --check",
+      "exit": 0,
+      "summary": "Contracts unchanged",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/contracts.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "finished_at": "2026-10-07T13:01:43.666278+00:00"
+    },
+    {
+      "id": "verify-ci",
+      "command": "php8.4 bench/bin/verify-results.php bench/baselines/ci",
+      "exit": 0,
+      "summary": "Historical evidence valid; cleanup success separate",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/verify-ci.log",
+      "sha256": "6bdef47abe3d70689c7c265f974fe6770a37946446eb9dfb1deabf0f2b56cdfd",
+      "finished_at": "2026-10-07T13:01:43.983278+00:00"
+    },
+    {
+      "id": "bash-syntax",
+      "command": "bash -n bench/ci/perf-smoke.sh bench/ci/qualify-candidate.sh",
+      "exit": 0,
+      "summary": "Syntax passed",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/bash-syntax.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "finished_at": "2026-10-07T13:01:43.986278+00:00"
+    },
+    {
+      "id": "shellcheck",
+      "command": "var/tools/shellcheck/extracted/usr/bin/shellcheck bench/ci/perf-smoke.sh bench/ci/qualify-candidate.sh",
+      "exit": 1,
+      "summary": "Indirect EXIT trap false-positive / unquoted pr literal; corrected",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/shellcheck.log",
+      "sha256": "a79e60aaae074fa22836ce8312400806e11a3980f0294cf9b7986fd0c106fda3",
+      "finished_at": "2026-10-07T13:04:07.116607+00:00"
+    },
+    {
+      "id": "shellcheck-final",
+      "command": "var/tools/shellcheck/extracted/usr/bin/shellcheck bench/ci/perf-smoke.sh bench/ci/qualify-candidate.sh",
+      "exit": 0,
+      "summary": "Local ShellCheck0.9.0 extracted from Ubuntu package; no Docker/global install",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/shellcheck-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "finished_at": "2026-10-07T13:04:36.620289+00:00"
+    },
+    {
+      "id": "reconciliation-final",
+      "command": "python3 plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/reconcile.py",
+      "exit": 0,
+      "summary": "Actual final affected/lifecycle reconciliation; no suites or measurements",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/reconciliation-final.log",
+      "sha256": "f030074b7c9529215157ebb1ed21367facb022e79d9dd5e70747aa4708dcbb69",
+      "finished_at": "2026-10-07T13:11:51.166318+00:00"
+    },
+    {
+      "id": "plan-check-final",
+      "command": "python3 /home/vostrikov/projects/packages/swissknifeman/packages/task/scripts/plan.py check PLAN3",
+      "exit": 0,
+      "summary": "Actual final affected/lifecycle reconciliation; no suites or measurements",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/plan-check-final.log",
+      "sha256": "d7208f9f009f437d4af48bfdc29c67bbc0cf9663f9cea8c5ad46655a054e44e8",
+      "finished_at": "2026-10-07T13:11:51.378318+00:00"
+    },
+    {
+      "id": "rector-qualification-final",
+      "command": "php8.4 vendor/bin/rector process --dry-run tests/Unit/Bench/QualificationEvidenceTest.php",
+      "exit": 0,
+      "summary": "Actual final affected/lifecycle reconciliation; no suites or measurements",
+      "log": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P11-correction/rector-qualification-final.log",
+      "sha256": "98029139679fe607129980a302da92fb5e3461fa97a43f54ca9d7cd9a15dd998",
+      "finished_at": "2026-10-07T13:11:52.340318+00:00"
+    }
+  ],
+  "closures": {
+    "1": "Unique safe URL suffix resolver; local/CDN/S3-like+hostile+ambiguity tests; wire/SPI unchanged; docs updated",
+    "2": "Separate PR20%AND5ms and qualification5%; exactly7 pairs, explicit profiles, early validation before setup, meaningful negatives",
+    "3": "Additive result v1 outcomes separate workload, real exit/pending/status/inventory; known legacy field normalized only on read; failed/unknown cleanup never healthy PASS",
+    "4": "Historical ci JSON unchanged; failed pending1000 observation retains4445.757ms and removes successful5557.196ms budget via generator",
+    "5": "Natural MySQL SQL without forcing; PG expected leading-column predicate; rollback-restored DDL isolated actual test DB; parity and real drop-index/DDL restoration controls; mandatory real DB proof P15.1",
+    "6": "23 originals preserved hashes/identity in ignored archive; tracked legacy ref deleted before freeze and path ignored; no existing different copies overwritten",
+    "7": "Composite receipts sorted, full rows retained;31 SQLite sensitivity negatives and deterministic row-update control; PG proof remains P15.1",
+    "8": "P14.6 exact historical/candidate commits, four profiles/policies/exits/verdict validators, actual original SeaweedFS blob absence; mandatory before P14.4; no moves afterfreeze"
+  },
+  "deferred_expensive_only": {
+    "P15.1": "Full PHP/package/PG/MySQL/JS suites/reference consumers per D31; full AuthorizationMatrixTest; scoped PG sensitivity/snapshot and query-plan usability/leading-column/DDL restoration/drop-index negatives/MySQL natural choice (no ready isolated Chatom test DB, never passed).",
+    "P15.2-P15.4": "Full mutation zones, unchanged D29 thresholds.",
+    "P15.5": "All-package BC prepare, consolidated mutation reports, final composer check/quality sensitivity.",
+    "P14.6": "Stable Docker host after freeze; SeaweedFS original staging inventory cleanup; single7-pair historical be3ca2c3→9278991e strict5%; single7-pair2fe9b154→frozenSHA PR20%AND5ms; four profiles each/no repeat-until-green."
+  },
+  "separate_owner_gates": "GitHub push/workflow_dispatch, five A/A targetrunner and required-check decision; publication P14.5.",
+  "not_run": "No full suites/mutation/consumers/benchstand/timed profiles/fullPG-MySQL/push/tag/publish/P12. Docker ps read-only only.",
+  "lifecycle": "Initial failures preserved and corrected; original P11/D26/D27/D28/D30/D31 history unchanged. No public manifest regeneration or gate disabled.",
+  "approval_history": "Previous Docker linters rejected safe-dirs, not rerun/claimed pass. Here config deletion/recursive ref deletion rejected; copy/hash succeeded, then permitted exact-file patches. ShellCheck checked locally; workflows unchanged so no new Actionlint claim.",
+  "check_count": 25,
+  "historical_snapshots": [
+    "previous-P11.7.json",
+    "previous-P11-phase.json"
+  ],
+  "original_head": "71fa2806b400764ea923ff1fc3c2891a9377efc6"
+}

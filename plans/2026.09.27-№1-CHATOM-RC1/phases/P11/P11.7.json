@@ -3,7 +3,7 @@
   "id": "P11.7",
   "title": "Аудит P11 F2, F5–F7: бюджет и advisory perf-smoke, docblocks, TS-пример, красный ApiManifestTest",
   "status": "done",
-  "summary": "Закрыты находки аудита P11 F2, F5, F6 без bench-стенда: perf-smoke получил выбор профилей, многоуровневый бюджет времени и явный advisory-статус в docs; устаревшие docblocks реакций и `reply_count` в TS-примере исправлены. F3 (D26 §7) и F4 (локальный Xeon ref) — в P14.6.",
+  "summary": "Historical F2/F5/F6/F7 результаты сохранены; повторный аудит D32 закрывается после corrections P11.8–P11.11. Xeon ref подготовлен до freeze в P11.11; только дорогое bench proof остаётся в P14.6.",
   "why": "Аудит P11 (`@plan/knowledge/audit-p11-2026-10-07.json`) F2, F5, F6, решение D30. F2: `perf-smoke` (`.github/workflows/bench.yml:29`, 30 мин) содержит ~17.5 мин фиксированного замера плюс две установки и два засева на 4 vCPU — риск ложных таймаутов; калибровки нет, порог 0.20 по умолчанию. F5/F6: документация расходится с кодом после H4 и F-P11-02. Выбор профилей `BENCH_SMOKE_PROFILES` нужен P14.6 для доказательства D26 §7. Замеры здесь не выполняются: код ещё меняется в P12–P13 (owner 2026-10-07).",
   "scope": {
     "include": [
@@ -18,13 +18,15 @@
     ]
   },
   "depends_on": [
-    "P11.6"
+    "P11.8",
+    "P11.9",
+    "P11.10",
+    "P11.11"
   ],
   "decisions": [
-    "D26",
-    "D27",
     "D30",
-    "D31"
+    "D31",
+    "D32"
   ],
   "reads": [
     {
@@ -135,36 +137,16 @@
   ],
   "artifacts": [],
   "rules": [
-    "- Порядок: F5/F6 → F2.",
-    "- Bench-стенд не запускается и не останавливается, `perf-smoke.sh` не выполняет замеров (кроме отказа exit 2 в V2 до любых побочных эффектов).",
-    "- Генерируемый блок `performance.md` правится только `render-envelope.php`; ручной текст без чисел латентности/throughput.",
-    "- PHP-команды — PHP 8.4 через shim `var/bin/php`; Docker (actionlint/shellcheck) при недоступном сокете — `sg docker -c '<cmd>'` с `DOCKER_CONFIG=$(mktemp -d)` и `DOCKER_CONTEXT=default`.",
-    "- F7 выполняется первым: зелёный `tests/Unit tests/Arch` — базовая быстрая проверка D31 для P12."
+    "No bench/timed profiles/full suites/mutation/consumers now. D32 supersedes execution details of the earlier guidance; prior results are historical, not new proof.",
+    "No manifest regeneration from vendor package config; clean Testbench source framework defaults and owning autoload.",
+    "Heavy proof only D30/D31 at P15/P14.6. P12 not started."
   ],
-  "guidance": "F5: формулировка docblock — «Applies the created transition as a delta to the locked message's reaction_summary; never re-aggregates rows. `chatom:repair` (PRJ-REACTION) rebuilds drift.» F6: удалить ключ в `serverMessage()` и в `recovery().messages`. F2: проверка профилей в `perf-smoke.sh` — сразу после разбора аргументов, через `php -r` чтение `bench/profiles.json` (без vendor), до `trap cleanup`; job/step таймауты и `actions/cache@v4` — по D30; раздел CI `performance.md` — 3–5 предложений: advisory до пяти A/A на целевом раннере (D26 §6, owner-gate P14.5), порог по умолчанию не откалиброван, INCONCLUSIVE — warning без retry. F7: начать с `git stash`-свободной диагностики: сравнить вывод генератора манифеста на чистом `composer install` в отдельном worktree (scratch) с текущим vendor; записать причину в CHANGELOG только если меняется контракт.",
+  "guidance": "D32 amendment: initial implementation and its reported result are preserved in artifacts/P11-correction/previous-P11.7.json and journal. F5/F6/F7 are not reimplemented. Close this reopened item after P11.8–P11.11 results and correction reconciliation, without rerunning completed original suites. Canonical correction record: knowledge/p11-repeat-correction-2026-10-07.json; actual logs/lifecycle artifacts/P11-correction/validation.json.",
   "validation": [
     {
       "id": "V1",
-      "cmd": "bash -c 'set -e; ! grep -n reply_count examples/typescript-chat/scenarios.mjs || exit 1; ! grep -n \"Recompute and persist\" packages/core/src/Reactions/Internal/Contracts/ReactionRepository.php || exit 1; node --check examples/typescript-chat/scenarios.mjs'",
-      "expect": "exit 0: TS-пример без удалённого поля и синтаксически валиден; docblock не утверждает пересчёт (reference consumer — P15.1 V6, D31)",
-      "kind": "acceptance"
-    },
-    {
-      "id": "V2",
-      "cmd": "bash -c 'set -e; mkdir -p var/bin; ln -sf \"$(command -v php8.4)\" var/bin/php; export PATH=\"$PWD/var/bin:$PATH\"; docker run --rm -v \"$PWD:/repo\" -w /repo rhysd/actionlint:latest .github/workflows/bench.yml .github/workflows/ci.yml; docker run --rm -v \"$PWD:/mnt\" -w /mnt koalaman/shellcheck:stable bench/ci/perf-smoke.sh; php8.4 -r \"\\$y=file_get_contents(\\\".github/workflows/bench.yml\\\"); exit(str_contains(\\$y, \\\"timeout-minutes: 45\\\") && str_contains(\\$y, \\\"timeout-minutes: 32\\\") && str_contains(\\$y, \\\"actions/cache@v4\\\") ? 0 : 1);\"; BENCH_SMOKE_PROFILES=NOPE bash bench/ci/perf-smoke.sh HEAD HEAD aa && exit 1 || test $? -eq 2'",
-      "expect": "exit 0: workflow и скрипт чистые, бюджет 45/32 и Composer cache на месте, неизвестный профиль отвергается exit 2 до любого замера",
-      "kind": "acceptance"
-    },
-    {
-      "id": "V3",
-      "cmd": "bash -c 'set -e; php8.4 bench/bin/render-envelope.php --check; php8.4 scripts/docs-claim-gate.php; php8.4 vendor/bin/pint --test packages/core/src/Reactions; php8.4 vendor/bin/pest tests/Unit/Bench'",
-      "expect": "exit 0: envelope и docs-claims согласованы, затронутые файлы отформатированы, bench unit-тесты зелёные",
-      "kind": "acceptance"
-    },
-    {
-      "id": "V4",
-      "cmd": "php8.4 vendor/bin/pest tests/Unit tests/Arch",
-      "expect": "exit 0 (F7: ApiManifestTest зелёный; это быстрая базовая проверка D31 для всех следующих items, ~90 s)",
+      "cmd": "python3 /home/vostrikov/projects/packages/swissknifeman/packages/task/scripts/plan.py check PLAN3",
+      "expect": "exit0 and correction evidence P11.8–P11.11 complete; original F5/F6/F7 checks retained in result history; P12 not started",
       "kind": "acceptance"
     }
   ],
@@ -190,37 +172,20 @@
     ]
   },
   "result": {
-    "started_at": "2026-10-07T10:41:48Z",
-    "finished_at": "2026-10-07T10:47:34Z",
+    "started_at": "2026-10-07T13:11:50Z",
+    "finished_at": "2026-10-07T13:11:50Z",
     "executor": {
-      "provider": "anthropic",
-      "model": "claude-sonnet-5-5",
-      "effort": "high",
-      "session": "090a7923-ca68-44e0-bd78-5d4cbf5eb27b"
+      "provider": "openai",
+      "model": "gpt-6"
     },
-    "notes": "F7: php-api.json config section stale since 01194485 (defaults moved to compiled settings); regenerated via scripts/generate-api-manifest.php, tests/Unit tests/Arch green (378). F5/F6 docblocks and TS example fixed. F2: BENCH_SMOKE_PROFILES validated (exit 2 before side effects), job 45/step 32 min, Composer cache, advisory docs + CHANGELOG. SC2016 shellcheck directive added. No bench runs.",
+    "notes": "D32 amendment reconciled after P11.8–P11.11. Original F2/F5/F6/F7 implementation/results preserved in journal and original HEAD snapshots. No unchanged successful suites repeated. Current manifests clean gate3 tests passed without regeneration. All eight correction records saved; only authorized P15/P14.6 proof remains. P12 not started.",
     "checks": [
       {
         "id": "V1",
         "exit": 0,
-        "at": "2026-10-07T10:47:34Z"
-      },
-      {
-        "id": "V2",
-        "exit": 0,
-        "at": "2026-10-07T10:47:34Z"
-      },
-      {
-        "id": "V3",
-        "exit": 0,
-        "at": "2026-10-07T10:47:34Z"
-      },
-      {
-        "id": "V4",
-        "exit": 0,
-        "at": "2026-10-07T10:47:34Z"
+        "at": "2026-10-07T13:11:50Z"
       }
     ]
   },
-  "updated_at": "2026-10-07T10:47:34Z"
+  "updated_at": "2026-10-07T13:11:50Z"
 }

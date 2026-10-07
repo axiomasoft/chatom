@@ -67,6 +67,11 @@
       "id": "S1",
       "title": "Pitfalls",
       "text": "- Composer-скрипты с долгими тестами — с `COMPOSER_PROCESS_TIMEOUT=0` (P11.5).\n- `composer.lock` игнорируется: фиксировать версии vendor в отчёте каждого прогона.\n- Каждый тяжёлый прогон — один раз на неизменённом входе; после исправления перезапускается только затронутое, финальный полный — в P15.5.\n- PHP 8.4 через shim `var/bin/php`; Docker при недоступном сокете — `sg docker -c '<cmd>'`."
+    },
+    {
+      "id": "D33-contract",
+      "title": "Accepted deferred qualification choices (D33)",
+      "text": "D33 and knowledge/deferred-qualification-options-2026-10-07.json are normative refinements: explicit per-item alternatives, isolated owned environments, evidence fingerprints, source-vs-artifact consumer boundaries, honest mutation/BC/scientific limits and separated owner gates. No heavy runs now; P12 not started. Original phase design state and earlier decisions preserved."
     }
   ]
 }

@@ -4,6 +4,8 @@
 /bench/k6/out/
 /bench/host*.local.json
 /bench/baselines/local/
+# D27/D32: legacy machine-local reference evidence must never be re-added.
+/bench/baselines/ref/
 /vendor/
 composer.lock
 .phpunit.result.cache

@@ -39,6 +39,8 @@ detailed
 > Audit Intent: direct-close-eligible
 > Rationale: измерения обратимы; исправления hotspots проходят критерии D26 §7 и полный PG-suite; review — только по запросу владельца.
 
+D32 repeat-audit correction: P11.8–P11.12 close all code/check defects before P12. New paired qualification policy and cleanup outcomes amend bench metadata only. Xeon ref archived before freeze; expensive proof is mandatory P15.1/P14.6. Historical results and decisions retained.
+
 ## Scope
 
 ```json
@@ -50,10 +52,12 @@ detailed
     "4. **P11.4 Hotspots:** вердикты H1–H7, F-P11-01…05 с данными и Excimer; исправления только по критериям D26 §7.",
     "5. **P11.5 CI и публикация:** `bench.yml` (perf-smoke paired A/B, nightly), A/A-калибровка, негативные контроли, `performance.md` с генерируемым envelope, scale-contract/README.",
     "6. **P11.6 Аудит F1:** вложения хранят disk-relative ключ, S3 sweep/purge удаляют blobs без `url('')` (D30).",
-    "7. **P11.7 Аудит F2–F6:** парное доказательство D26 §7 для H3/H4, бюджет и advisory-статус perf-smoke, локальный Xeon ref, docblocks и TS-пример (D30)."
+    "7. **P11.7 Аудит F2–F6:** парное доказательство D26 §7 для H3/H4, бюджет и advisory-статус perf-smoke, локальный Xeon ref, docblocks и TS-пример (D30).",
+    "8. D32 correction: unique own-URL suffix resolver, PR/qualification policies and early validation, sweep outcomes/failed historical publication, honest query-plan assertions, composite receipts, before-freeze Xeon preservation, executable P14.6 validators/runbook, final reconciliation."
   ],
   "exclude": [
-    "Партиционирование, шардинг, замена БД, L3-стенд, нагрузка на Reverb/WebSocket-транспорт, публикация чисел как гарантий."
+    "Партиционирование, шардинг, замена БД, L3-стенд, нагрузка на Reverb/WebSocket-транспорт, публикация чисел как гарантий.",
+    "During D32 correction: no full suites/mutation/reference consumers/bench stand/timed profiles/full PG-MySQL. P12 not started."
   ]
 }
 ```
@@ -72,6 +76,12 @@ detailed
 - P11.5
 - P11.6
 - P11.7
+- P11.8
+- P11.9
+- P11.10
+- P11.11
+- P11.12
+- P11.13
 
 ## Batches
 
@@ -113,6 +123,48 @@ detailed
       "P11.7"
     ],
     "mode": "recommended"
+  },
+  {
+    "id": "BP11-8",
+    "items": [
+      "P11.8"
+    ],
+    "mode": "recommended"
+  },
+  {
+    "id": "BP11-9",
+    "items": [
+      "P11.9"
+    ],
+    "mode": "recommended"
+  },
+  {
+    "id": "BP11-10",
+    "items": [
+      "P11.10"
+    ],
+    "mode": "recommended"
+  },
+  {
+    "id": "BP11-11",
+    "items": [
+      "P11.11"
+    ],
+    "mode": "recommended"
+  },
+  {
+    "id": "BP11-12",
+    "items": [
+      "P11.12"
+    ],
+    "mode": "recommended"
+  },
+  {
+    "id": "BP11-13",
+    "items": [
+      "P11.13"
+    ],
+    "mode": "recommended"
   }
 ]
 ```
@@ -121,9 +173,9 @@ detailed
 
 ```json
 {
-  "at": "2026-10-07T10:47:34Z",
+  "at": "2026-10-07T13:38:55Z",
   "result": "done_with_deviations",
-  "summary": "7 item(s): 1 done, 6 done_with_deviations"
+  "summary": "13 item(s): 6 done, 7 done_with_deviations"
 }
 ```
 

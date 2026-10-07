@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Bench\Direct\Profiles;
 
+use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Bench\Direct\Concerns\AccessesSpace;
 use Chatom\Bench\Direct\Profile;
 use Chatom\Bench\Direct\Stage;
@@ -11,6 +12,7 @@ use Chatom\ChatManager;
 use Chatom\Storage\Contracts\AddressableStorageDriver;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Storage;
 
 /** D-SWEEP: one run of `chatom:attachments:sweep` over the seeded staging uploads; the operation is the whole command. */
 final class Sweep extends Profile
@@ -20,6 +22,14 @@ final class Sweep extends Profile
     private int $n = 0;
 
     private int $pending = 0;
+
+    private string $exitPath;
+
+    /** @var list<string> */
+    private array $keys = [];
+
+    /** @var array<string, mixed>|null */
+    private ?array $cleanup = null;
 
     public function id(): string
     {
@@ -43,6 +53,9 @@ final class Sweep extends Profile
 
     public function prepare(Stage $stage): void
     {
+        $this->exitPath = tempnam(sys_get_temp_dir(), 'bench-sweep-exit-');
+        $this->keys = [];
+        $this->cleanup = null;
         $this->db()->table($this->table('attachments'))->where('name', 'like', 'staging-%')->update(['state' => 'staging']);
 
         // Give every staging row a real blob, so the sweep deletes something through the storage driver.
@@ -60,6 +73,7 @@ final class Sweep extends Profile
                 $key = $driver->store($file, 'chatom/bench-staging');
             }
 
+            $this->keys[] = $key;
             $this->db()->table($this->table('attachments'))->where('id', $id)->update(['storage_key' => $key]);
         }
 
@@ -77,19 +91,33 @@ final class Sweep extends Profile
             return null;
         }
 
-        // Exit 1 means "rows left pending retry": a real outcome of the command (see `pending_after_last_rep`), not a failed measurement.
-        Artisan::call('chatom:attachments:sweep', ['--minutes' => 60]);
+        $exit = Artisan::call('chatom:attachments:sweep', ['--minutes' => 60]);
+        file_put_contents($this->exitPath, (string) $exit);
+        // Command latency remains an observation; the separately recorded outcome determines cleanup success.
 
         return 'sweep';
     }
 
     public function finish(Stage $stage): void
     {
+        $saved = (string) file_get_contents($this->exitPath);
+        $exit = $saved === '' ? null : (int) $saved;
+        unlink($this->exitPath);
+        $disk = Storage::disk(app(AttachmentSettings::class)->disk);
+        $remaining = array_values(array_filter($this->keys, $disk->exists(...)));
         $this->pending = $this->db()->table($this->table('attachments'))->where('name', 'like', 'staging-%')->where('state', 'staging')->count();
+        $this->cleanup = ['command_exit' => $exit, 'pending' => $this->pending,
+            'cleanup_status' => $exit === 0 && $this->pending === 0 && $remaining === [] ? 'healthy' : 'failed',
+            'staging_keys' => $this->keys, 'remaining_keys' => $remaining];
+    }
+
+    public function outcome(): ?array
+    {
+        return $this->cleanup;
     }
 
     public function params(): array
     {
-        return ['staging_rows' => $this->tier->stagingAttachments, 'minutes' => 60, 'pending_after_last_rep' => $this->pending, 'model' => 'single'];
+        return ['staging_rows' => $this->tier->stagingAttachments, 'minutes' => 60, 'model' => 'single'];
     }
 }

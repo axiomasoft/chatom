@@ -1,0 +1,24 @@
+
+1 file with changes
+===================
+
+1) tests/Unit/Bench/CompareGateTest.php:193
+
+    ---------- begin diff ----------
+@@ Line 193 @@
+     $files->copy($root.'/packages/core/composer.json', $checkout.'/packages/core/composer.json');
+     foreach ([['init', '-q'], ['add', 'bench', 'composer.json', 'packages/core/composer.json'],
+         ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'Fresh checkout fixture']] as $args) {
+-        (new Process(['git', '-C', $checkout, ...$args]))->mustRun();
++        new Process(['git', '-C', $checkout, ...$args])->mustRun();
+     }
+     expect(file_exists($checkout.'/vendor'))->toBeFalse();
+     $env = ['BENCH_PHP' => PHP_BINARY, 'BENCH_PREFLIGHT_ONLY' => '1', 'BENCH_POLICY' => 'qualification',
+    ----------- end diff -----------
+
+Applied rules:
+ * NewMethodCallWithoutParenthesesRector
+
+
+ [OK] 1 file would have been changed (dry-run) by Rector                        
+

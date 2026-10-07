@@ -1,0 +1,22 @@
+
+   PASS  Tests\Unit\Bench\QualificationEvidenceTest
+  ✓ it accepts consistent four-profile evidence and PR absolute-floor policy
+  ✓ it checks actual comparator exit and Git revisions through the defe… 0.14s  
+  ✓ it rejects forged deferred qualification evidence with ('gate')
+  ✓ it rejects forged deferred qualification evidence with ('policy')
+  ✓ it rejects forged deferred qualification evidence with ('ratio')
+  ✓ it rejects forged deferred qualification evidence with ('pass-above-threshold')
+  ✓ it rejects forged deferred qualification evidence with ('exit')
+  ✓ it rejects forged deferred qualification evidence with ('commits')
+  ✓ it rejects forged deferred qualification evidence with ('pairs')
+  ✓ it rejects forged deferred qualification evidence with ('threshold')
+  ✓ it rejects forged deferred qualification evidence with ('outcomes')
+  ✓ it rejects forged deferred qualification evidence with ('extra')
+  ✓ it rejects forged deferred qualification evidence with ('missing')
+  ✓ it rejects forged deferred qualification evidence with ('status')
+  ✓ it rejects numerically consistent PASS at the qualification threshold
+
+  Tests:    15 passed (21 assertions)
+  Duration: 0.21s
+  Random Order Seed: 1791378237
+

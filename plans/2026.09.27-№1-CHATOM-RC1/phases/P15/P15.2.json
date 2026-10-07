@@ -18,7 +18,8 @@
   ],
   "decisions": [
     "D29",
-    "D31"
+    "D31",
+    "D33"
   ],
   "reads": [
     {
@@ -62,6 +63,16 @@
       "section": "S4",
       "required": true,
       "why": "Общий invariant/algorithm и выбранные параметры, необходимые для самостоятельного исполнения item."
+    },
+    {
+      "path": "@plan/decisions/D33.json",
+      "required": true,
+      "why": "Accepted deferred qualification alternatives and architecture boundaries"
+    },
+    {
+      "path": "@plan/knowledge/deferred-qualification-options-2026-10-07.json",
+      "required": true,
+      "why": "Per-item alternatives, primary-source facts, limitations and external owner gates"
     }
   ],
   "task_files": [
@@ -94,9 +105,12 @@
   "rules": [
     "Изменять source только owning package; core не импортирует companions, чужие таблицы/manifest не становятся обходом typing. Public Api/Spi/wire/dependency surfaces сохраняются, явный найденный дефект отдельно с тестом и manifest evidence.",
     "Не снижать пороги и не добавлять baseline/blanket ignores, unsafe casts или исключение runtime source ради зелёного гейта. Вырезанные public symbols не доказываются отсутствием внутренних вызовов.",
-    "Применять affected checks, фиксировать реальные failures; успешные неизменённые evidence не повторять для ceremony. Review mode none, публикация/remote/tags/push не входит в scope."
+    "Применять affected checks, фиксировать реальные failures; успешные неизменённые evidence не повторять для ceremony. Review mode none, публикация/remote/tags/push не входит в scope.",
+    "Full executable source including uncovered code is the denominator; covered-only/diff runs cannot close full-zone gates. Verify installed pinned Infection supports --with-uncovered and --with-timeouts, and saved effective configuration counts timeouts as escaped rather than proven kills.",
+    "D29 unchanged: security total/covered>=95/95; consistency>=90/90; general>=75/90. Missing/stale/zero-mutant report for executable zone or infrastructure errors fails. Exact equivalence exception requires observable proof and parent fingerprint; critical behavioral survivors block. Thresholds are project risk policy, not scientific correctness proof.",
+    "Evidence records source/tests/bootstrap/config/resolved dependency lock+graph/runtime/dataset fingerprints, exact commits/commands/actual exits and reports. Reuse only matching evidence; changes invalidate affected dependency closure. Do not repeat completed successful unchanged-input runs for ceremony."
   ],
-  "guidance": "1. Запустить core coverage original suite и source fingerprint через runner; затем full security и consistency без covered-only. Source scope priority map не менять ради отсутствующих тестов.\n2. Uncovered branches покрыть valid/forbidden transition, escaped mutants kill through authorization outcome, idempotent repeated result, rollback/non-duplicate outbox, compiler cycle/missing dependency and schema constraints. Inspect actual report before changing test.\n3. Эквивалентный мутант — exact entry с observable proof и parent fingerprint; infrastructure errors не прятать в scoring. Product defect source change допускается отдельно с regression+defects entry; rerun только changed zone coverage/score.\n4. Сохранить JSON/text/summary, per-zone counts, MSI/covered MSI, no drop denominator. Не делать лишних независимых reviews.",
+  "guidance": "1. Запустить core coverage original suite и source fingerprint через runner; затем full security и consistency без covered-only. Source scope priority map не менять ради отсутствующих тестов.\n2. Uncovered branches покрыть valid/forbidden transition, escaped mutants kill through authorization outcome, idempotent repeated result, rollback/non-duplicate outbox, compiler cycle/missing dependency and schema constraints. Inspect actual report before changing test.\n3. Эквивалентный мутант — exact entry с observable proof и parent fingerprint; infrastructure errors не прятать в scoring. Product defect source change допускается отдельно с regression+defects entry; rerun только changed zone coverage/score.\n4. Сохранить JSON/text/summary, per-zone counts, MSI/covered MSI, no drop denominator. Не делать лишних независимых reviews.\n\nD33 normative follow-up: RAG verified Infection 0.35.6 RunCommand source exposes with-uncovered/with-timeouts; P12 owning runner must verify installed CLI/config and meaningful negative score controls before adopting them. Reuse valid original-suite coverage with matching full input fingerprint. Mutants in transport/security/consistency boundaries must be killed by assertions in owning package, not exclusions or consumer shims.",
   "examples": [
     {
       "path": "@plan/knowledge/examples-P12-design.json",
@@ -152,6 +166,6 @@
     ]
   },
   "result": null,
-  "updated_at": "2026-10-07T08:56:00Z",
+  "updated_at": "2026-10-07T13:34:46Z",
   "sections": []
 }

@@ -16,10 +16,12 @@ final class Comparison
      * @param  list<float>  $head
      * @return array{status: string, exit: int, ratio: float, delta_ms: float, spread: float}
      */
-    public static function paired(array $base, array $head, float $threshold = 0.20): array
+    public static function paired(array $base, array $head, float $threshold = 0.20, string $policy = 'pr'): array
     {
-        if (count($base) !== 7 || count($head) !== 7 || $threshold < 0.20 || ! is_finite($threshold)) {
-            throw new RuntimeException('PR gate requires exactly seven pairs and a finite threshold >= 0.20.');
+        PairedPolicy::threshold($policy, $threshold);
+
+        if (count($base) !== 7 || count($head) !== 7) {
+            throw new RuntimeException('Paired gate requires exactly seven pairs.');
         }
         $ratios = [];
         foreach ($base as $i => $value) {
@@ -32,7 +34,7 @@ final class Comparison
         $delta = Percentiles::median($head) - Percentiles::median($base);
         $spread = Percentiles::median(array_map(static fn (float $r): float => abs($r - $ratio), $ratios));
         // The documented regression predicate takes precedence over noisy dispersion.
-        $status = $ratio >= 1 + $threshold && $delta >= 5 ? 'FAIL' : ($spread > 0.10 ? 'INCONCLUSIVE' : 'PASS');
+        $status = $ratio >= 1 + $threshold && ($policy === 'qualification' || $delta >= 5) ? 'FAIL' : ($spread > 0.10 ? 'INCONCLUSIVE' : 'PASS');
 
         return ['status' => $status, 'exit' => $status === 'FAIL' ? 1 : ($status === 'INCONCLUSIVE' ? 78 : 0), 'ratio' => $ratio, 'delta_ms' => $delta, 'spread' => $spread];
     }
@@ -69,6 +71,8 @@ final class Comparison
      */
     public static function compatible(array $base, array $head, ?HostProfile $host = null): void
     {
+        $base = ResultFile::normalize($base);
+        $head = ResultFile::normalize($head);
         foreach (['profile', 'dataset'] as $key) {
             if ($base[$key] !== $head[$key]) {
                 throw new RuntimeException("Incompatible {$key}: compare the same profile, inputs and dataset.");

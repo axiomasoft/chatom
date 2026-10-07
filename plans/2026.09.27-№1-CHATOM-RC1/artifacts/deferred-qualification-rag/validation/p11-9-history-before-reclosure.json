@@ -1,0 +1,78 @@
+[
+  {
+    "v": 1,
+    "ts": "2026-10-07T12:40:41Z",
+    "type": "start",
+    "item": "P11.9",
+    "phase": "P11",
+    "actor": {
+      "provider": "openai",
+      "model": "gpt-6"
+    },
+    "summary": "start P11.9 (batch BP11-9)",
+    "data": {
+      "requested": [
+        "P11.8",
+        "P11.9",
+        "P11.10",
+        "P11.11"
+      ],
+      "route": "ROUTE_MODEL_UNKNOWN"
+    }
+  },
+  {
+    "v": 1,
+    "ts": "2026-10-07T13:11:50Z",
+    "type": "finish",
+    "item": "P11.9",
+    "phase": "P11",
+    "actor": {
+      "provider": "openai",
+      "model": "gpt-6"
+    },
+    "summary": "P11.9 done",
+    "data": {
+      "status": "done",
+      "checks": {
+        "V1": 0
+      }
+    },
+    "executed_by": {
+      "provider": "openai",
+      "model": "gpt-6"
+    }
+  },
+  {
+    "v": 1,
+    "ts": "2026-10-07T13:26:43Z",
+    "type": "note",
+    "item": "P11.9",
+    "phase": "P11",
+    "actor": {
+      "provider": "openai",
+      "model": "gpt-6"
+    },
+    "summary": "reopen P11.9: D33 new fresh-checkout evidence: root vendor absent before composer, preflight must be dependency-free; fix now with meaningful fresh-checkout negatives. Prior results retained.",
+    "data": {
+      "reopened_from": "done"
+    }
+  },
+  {
+    "v": 1,
+    "ts": "2026-10-07T13:36:45Z",
+    "type": "start",
+    "item": "P11.9",
+    "phase": "P11",
+    "actor": {
+      "provider": "openai",
+      "model": "gpt-6"
+    },
+    "summary": "start P11.9 (batch BP11-9)",
+    "data": {
+      "requested": [
+        "P11.9"
+      ],
+      "route": "ROUTE_MODEL_UNKNOWN"
+    }
+  }
+]

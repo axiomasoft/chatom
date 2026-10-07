@@ -7,7 +7,9 @@
 not the public url. The `url` of a finalized attachment is still the driver's public
 address, so the REST and client wire format does not change. The built-in Flysystem
 driver still accepts a url locator, but only when it round-trips: the key taken from
-the url's `chatom/…` path suffix must produce that same url on the configured disk.
+exactly one safe `chatom/…` suffix must produce that same url on the configured disk.
+Bases containing one or more `chatom/` segments are supported; the resolver checks
+all segment boundaries and refuses foreign, unsafe or ambiguous locators.
 
 Custom `StorageDriver` implementations must accept the persisted key in `delete()` and
 `temporaryUrl()` (the value given to `storeAt()`, or the value returned by `store()`),

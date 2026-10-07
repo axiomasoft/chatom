@@ -116,3 +116,96 @@ it('refuses cross-host repro evidence even without a host configuration', functi
     ResultFile::write($this->directory, 'head.json', $b);
     expect(comparisonCli(['--gate=repro', '--base='.$this->directory.'/base.json', '--head='.$this->directory.'/head.json'])->getExitCode())->toBe(2);
 });
+
+it('qualifies four selected profiles and rejects a 40 to 44 ms regression below the PR absolute floor', function (): void {
+    pairedFixtures($this->directory, array_fill(0, 7, 40.0), array_fill(0, 7, 44.0));
+    (new Filesystem)->copyDirectory($this->directory.'/D-HISTORY', $this->directory.'/D-UNREAD');
+    foreach (glob($this->directory.'/D-UNREAD/*/*.json') as $path) {
+        $r = ResultFile::read($path);
+        $r['profile']['id'] = 'D-UNREAD';
+        file_put_contents($path, json_encode($r));
+    }
+    $profiles = 'D-UNREAD,D-REACTION-STORM,D-SEND-MANY,D-HISTORY';
+    $qualification = comparisonCli(['--gate=pr', '--policy=qualification', '--threshold=0.05', '--profiles='.$profiles, '--pairs='.$this->directory]);
+    expect($qualification->getExitCode())->toBe(1, $qualification->getErrorOutput());
+    $report = json_decode($qualification->getOutput(), true);
+    expect($report['profiles']['D-UNREAD']['delta_ms'])->toBe(4)
+        ->and($report['profiles']['D-UNREAD']['status'])->toBe('FAIL');
+    expect(comparisonCli(['--gate=pr', '--profiles='.$profiles, '--pairs='.$this->directory])->getExitCode())->toBe(0);
+});
+
+it('rejects invalid paired CLI policy thresholds and profiles without writing output', function (array $arguments): void {
+    $process = comparisonCli([...$arguments, '--out='.$this->directory.'/output.json']);
+    expect($process->getExitCode())->toBe(2)->and(file_exists($this->directory.'/output.json'))->toBeFalse();
+})->with([
+    [['--gate=pr', '--policy=unknown']], [['--gate=pr', '--threshold=0.05']],
+    [['--gate=pr', '--threshold=garbage']], [['--gate=pr', '--threshold=INF']],
+    [['--gate=pr', '--policy=qualification', '--threshold=0.20']],
+    [['--gate=pr', '--profiles=D-HISTORY,D-HISTORY']], [['--gate=pr', '--profiles=']],
+    [['--gate=pr', '--profiles=H-HISTORY']], [['--gate=pr', '--profiles=NOPE']],
+]);
+
+it('validates launcher inputs and revisions before any setup', function (array $env, array $refs, int $exit): void {
+    $root = dirname(__DIR__, 3);
+    $before = glob($root.'/var/bench/*') ?: [];
+    $process = new Process(['bash', $root.'/bench/ci/perf-smoke.sh', ...$refs], env: [
+        'BENCH_PHP' => PHP_BINARY, 'BENCH_PREFLIGHT_ONLY' => '1', 'BENCH_POLICY' => 'pr',
+        'BENCH_PR_THRESHOLD' => '0.20', 'BENCH_SMOKE_PROFILES' => 'D-SEND-MANY D-HISTORY D-REACTION-STORM',
+        'BENCH_CALIBRATION_POLICY' => false, ...$env,
+    ]);
+    $process->run();
+    expect($process->getExitCode())->toBe($exit, $process->getErrorOutput())
+        ->and(glob($root.'/var/bench/*') ?: [])->toBe($before);
+})->with([
+    [[], ['HEAD', 'HEAD', 'aa'], 0],
+    [['BENCH_POLICY' => 'qualification', 'BENCH_PR_THRESHOLD' => '0.05', 'BENCH_SMOKE_PROFILES' => 'D-UNREAD D-REACTION-STORM D-SEND-MANY D-HISTORY'], ['be3ca2c3', '9278991e', 'pr'], 0],
+    [['BENCH_POLICY' => 'wat'], ['HEAD', 'HEAD', 'pr'], 2],
+    [['BENCH_PR_THRESHOLD' => '0.05'], ['HEAD', 'HEAD', 'pr'], 2],
+    [['BENCH_PR_THRESHOLD' => 'nan'], ['HEAD', 'HEAD', 'pr'], 2],
+    [['BENCH_SMOKE_PROFILES' => 'D-HISTORY D-HISTORY'], ['HEAD', 'HEAD', 'pr'], 2],
+    [['BENCH_SMOKE_PROFILES' => ''], ['HEAD', 'HEAD', 'pr'], 2],
+    [['BENCH_SMOKE_PROFILES' => 'H-HISTORY'], ['HEAD', 'HEAD', 'pr'], 2],
+    [[], ['no-such-revision', 'HEAD', 'pr'], 2],
+    [[], ['HEAD', 'HEAD', 'unknown'], 2],
+    [[], ['2fe9b154', 'HEAD', 'aa'], 2],
+    [[], ['HEAD~1000', 'HEAD', 'pr'], 2],
+    [[], ['be32fe4e', 'HEAD', 'pr'], 2],
+]);
+
+it('keeps qualification FAIL above noise and permits INCONCLUSIVE only below its strict threshold', function (): void {
+    $base = array_fill(0, 7, 40.0);
+    expect(Comparison::paired($base, [40.0, 44.0, 48.0, 52.0, 56.0, 60.0, 64.0], 0.05, 'qualification')['status'])->toBe('FAIL')
+        ->and(Comparison::paired($base, [28.0, 30.0, 32.0, 41.0, 50.0, 55.0, 60.0], 0.05, 'qualification')['status'])->toBe('INCONCLUSIVE');
+});
+
+it('validates a fresh checkout without vendor before any Composer setup', function (): void {
+    $root = dirname(__DIR__, 3);
+    $checkout = $this->directory.'/fresh';
+    mkdir($checkout);
+    $files = new Filesystem;
+    $files->copyDirectory($root.'/bench/src', $checkout.'/bench/src');
+    $files->copyDirectory($root.'/bench/ci', $checkout.'/bench/ci');
+    $files->copy($root.'/bench/profiles.json', $checkout.'/bench/profiles.json');
+    $files->copy($root.'/composer.json', $checkout.'/composer.json');
+    $files->ensureDirectoryExists($checkout.'/bench/bin');
+    $files->ensureDirectoryExists($checkout.'/packages/core');
+    $files->copy($root.'/bench/bin/direct.php', $checkout.'/bench/bin/direct.php');
+    $files->copy($root.'/packages/core/composer.json', $checkout.'/packages/core/composer.json');
+    foreach ([['init', '-q'], ['add', 'bench', 'composer.json', 'packages/core/composer.json'],
+        ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'Fresh checkout fixture']] as $args) {
+        new Process(['git', '-C', $checkout, ...$args])->mustRun();
+    }
+    expect(file_exists($checkout.'/vendor'))->toBeFalse();
+    $env = ['BENCH_PHP' => PHP_BINARY, 'BENCH_PREFLIGHT_ONLY' => '1', 'BENCH_POLICY' => 'qualification',
+        'BENCH_PR_THRESHOLD' => '0.05', 'BENCH_SMOKE_PROFILES' => 'D-UNREAD D-REACTION-STORM D-SEND-MANY D-HISTORY',
+        'BENCH_CALIBRATION_POLICY' => false];
+    $process = new Process(['bash', $checkout.'/bench/ci/perf-smoke.sh', 'HEAD', 'HEAD', 'pr'], env: $env);
+    $process->run();
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+        ->and(file_exists($checkout.'/vendor'))->toBeFalse()->and(file_exists($checkout.'/var'))->toBeFalse();
+    foreach ([['BENCH_POLICY' => 'unknown'], ['BENCH_PR_THRESHOLD' => '0.20'], ['BENCH_SMOKE_PROFILES' => 'D-HISTORY D-HISTORY']] as $invalid) {
+        $process = new Process(['bash', $checkout.'/bench/ci/perf-smoke.sh', 'HEAD', 'HEAD', 'pr'], env: [...$env, ...$invalid]);
+        $process->run();
+        expect($process->getExitCode())->toBe(2)->and(file_exists($checkout.'/var'))->toBeFalse();
+    }
+});

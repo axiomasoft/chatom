@@ -1,0 +1,247 @@
+
+   FAIL  Tests\Integration\Security\AuthorizationMatrixSensitivityTest
+  ⨯ it AuthorizationMatrix detects a permissive public Authorizer at it… 1.10s  
+  ✓ it AuthorizationMatrix detects a permissive public Authorizer at it… 1.03s  
+  ✓ it AuthorizationMatrix detects a permissive public Authorizer at it… 1.01s  
+  ✓ it AuthorizationMatrix sensitivity declares a deny case for every c… 0.97s  
+  ⨯ it AuthorizationMatrix detects authorization removed from each gate… 0.99s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 1.00s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 1.04s  
+  ⨯ it AuthorizationMatrix detects authorization removed from each gate… 0.98s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 1.02s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 1.02s  
+  ⨯ it AuthorizationMatrix detects authorization removed from each gate… 0.99s  
+  ⨯ it AuthorizationMatrix detects authorization removed from each gate… 0.99s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 1.02s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 1.02s  
+  ⨯ it AuthorizationMatrix detects authorization removed from each gate… 0.99s  
+  ⨯ it AuthorizationMatrix detects authorization removed from each gate… 0.99s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 1.02s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 1.01s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 1.02s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 1.03s  
+  ⨯ it AuthorizationMatrix detects authorization removed from each gate… 0.99s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 1.03s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 1.01s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 1.01s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 1.02s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 1.01s  
+  ⨯ it AuthorizationMatrix detects authorization removed from each gate… 0.99s  
+  ⨯ it AuthorizationMatrix detects authorization removed from each gate… 0.99s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 1.02s  
+  ✓ it AuthorizationMatrix detects authorization removed from each gate… 1.01s  
+  ⨯ it AuthorizationMatrix detects authorization removed from each gate… 0.99s  
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Integration\Security\AuthorizationMatrixSen…  QueryException   
+  SQLSTATE[HY000]: General error: 1 no such table: cache (Connection: testing, Database: :memory:, SQL: select * from "cache" where "key" in (laravel-cache-chatom:slowmode:ffe0b0da4018bb6115788fb716ed2b210d7bc411a5e36c7eabbe32dda73f160c:forum:01a1166b-3e02-7342-9d1c-e3fdf214a72a:01970524-0000-7000-8000-000000000001))
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:435
+    431▕             // For select statements, we'll simply execute the query and return an array
+    432▕             // of the database result set. Each element in the array will be a single
+    433▕             // row from the database table, and will either be an array or objects.
+    434▕             $statement = $this->prepared(
+  ➜ 435▕                 $this->getPdoForSelect($useReadPdo)->prepare($query)
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕
+
+      +14 vendor frames 
+  15  packages/core/src/Messages/Internal/Pipeline/EnforceRateLimit.php:51
+  16  packages/core/src/Operations/Internal/Pipeline/OperationRunner.php:137
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Integration\Security\AuthorizationMatrixSen…  QueryException   
+  SQLSTATE[HY000]: General error: 1 no such table: cache (Connection: testing, Database: :memory:, SQL: select * from "cache" where "key" in (laravel-cache-chatom:slowmode:ffe0b0da4018bb6115788fb716ed2b210d7bc411a5e36c7eabbe32dda73f160c:forum:01a1166b-4da6-7206-adda-2f89d2cc8681:01970524-0000-7000-8000-000000000001))
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:435
+    431▕             // For select statements, we'll simply execute the query and return an array
+    432▕             // of the database result set. Each element in the array will be a single
+    433▕             // row from the database table, and will either be an array or objects.
+    434▕             $statement = $this->prepared(
+  ➜ 435▕                 $this->getPdoForSelect($useReadPdo)->prepare($query)
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕
+
+      +14 vendor frames 
+  15  packages/core/src/Messages/Internal/Pipeline/EnforceRateLimit.php:51
+  16  packages/core/src/Operations/Internal/Pipeline/OperationRunner.php:137
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Integration\Security\AuthorizationMatrixSen…  QueryException   
+  SQLSTATE[HY000]: General error: 1 no such table: cache (Connection: testing, Database: :memory:, SQL: select * from "cache" where "key" in (laravel-cache-chatom:slowmode:ffe0b0da4018bb6115788fb716ed2b210d7bc411a5e36c7eabbe32dda73f160c:forum:01a1166b-5973-712f-b48b-d88a196bdf88:01970524-0000-7000-8000-000000000001))
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:435
+    431▕             // For select statements, we'll simply execute the query and return an array
+    432▕             // of the database result set. Each element in the array will be a single
+    433▕             // row from the database table, and will either be an array or objects.
+    434▕             $statement = $this->prepared(
+  ➜ 435▕                 $this->getPdoForSelect($useReadPdo)->prepare($query)
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕
+
+      +14 vendor frames 
+  15  packages/core/src/Messages/Internal/Pipeline/EnforceRateLimit.php:51
+  16  packages/core/src/Operations/Internal/Pipeline/OperationRunner.php:137
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Integration\Security\AuthorizationMatrixSen…  QueryException   
+  SQLSTATE[HY000]: General error: 1 no such table: cache (Connection: testing, Database: :memory:, SQL: select * from "cache" where "key" in (laravel-cache-chatom:slowmode:ffe0b0da4018bb6115788fb716ed2b210d7bc411a5e36c7eabbe32dda73f160c:forum:01a1166b-6549-71a7-bfcc-3211b11f2e53:01970524-0000-7000-8000-000000000001))
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:435
+    431▕             // For select statements, we'll simply execute the query and return an array
+    432▕             // of the database result set. Each element in the array will be a single
+    433▕             // row from the database table, and will either be an array or objects.
+    434▕             $statement = $this->prepared(
+  ➜ 435▕                 $this->getPdoForSelect($useReadPdo)->prepare($query)
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕
+
+      +14 vendor frames 
+  15  packages/core/src/Messages/Internal/Pipeline/EnforceRateLimit.php:51
+  16  packages/core/src/Operations/Internal/Pipeline/OperationRunner.php:137
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Integration\Security\AuthorizationMatrixSen…  QueryException   
+  SQLSTATE[HY000]: General error: 1 no such table: cache (Connection: testing, Database: :memory:, SQL: select * from "cache" where "key" in (laravel-cache-chatom:slowmode:ffe0b0da4018bb6115788fb716ed2b210d7bc411a5e36c7eabbe32dda73f160c:forum:01a1166b-6928-7093-9d52-f9010262374b:01970524-0000-7000-8000-000000000001))
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:435
+    431▕             // For select statements, we'll simply execute the query and return an array
+    432▕             // of the database result set. Each element in the array will be a single
+    433▕             // row from the database table, and will either be an array or objects.
+    434▕             $statement = $this->prepared(
+  ➜ 435▕                 $this->getPdoForSelect($useReadPdo)->prepare($query)
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕
+
+      +14 vendor frames 
+  15  packages/core/src/Messages/Internal/Pipeline/EnforceRateLimit.php:51
+  16  packages/core/src/Operations/Internal/Pipeline/OperationRunner.php:137
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Integration\Security\AuthorizationMatrixSen…  QueryException   
+  SQLSTATE[HY000]: General error: 1 no such table: cache (Connection: testing, Database: :memory:, SQL: select * from "cache" where "key" in (laravel-cache-chatom:slowmode:ffe0b0da4018bb6115788fb716ed2b210d7bc411a5e36c7eabbe32dda73f160c:forum:01a1166b-74f8-704a-8567-6878997886dc:01970524-0000-7000-8000-000000000001))
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:435
+    431▕             // For select statements, we'll simply execute the query and return an array
+    432▕             // of the database result set. Each element in the array will be a single
+    433▕             // row from the database table, and will either be an array or objects.
+    434▕             $statement = $this->prepared(
+  ➜ 435▕                 $this->getPdoForSelect($useReadPdo)->prepare($query)
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕
+
+      +14 vendor frames 
+  15  packages/core/src/Messages/Internal/Pipeline/EnforceRateLimit.php:51
+  16  packages/core/src/Operations/Internal/Pipeline/OperationRunner.php:137
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Integration\Security\AuthorizationMatrixSen…  QueryException   
+  SQLSTATE[HY000]: General error: 1 no such table: cache (Connection: testing, Database: :memory:, SQL: select * from "cache" where "key" in (laravel-cache-chatom:slowmode:ffe0b0da4018bb6115788fb716ed2b210d7bc411a5e36c7eabbe32dda73f160c:forum:01a1166b-78d3-738e-915a-3e200bf1f982:01970524-0000-7000-8000-000000000001))
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:435
+    431▕             // For select statements, we'll simply execute the query and return an array
+    432▕             // of the database result set. Each element in the array will be a single
+    433▕             // row from the database table, and will either be an array or objects.
+    434▕             $statement = $this->prepared(
+  ➜ 435▕                 $this->getPdoForSelect($useReadPdo)->prepare($query)
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕
+
+      +14 vendor frames 
+  15  packages/core/src/Messages/Internal/Pipeline/EnforceRateLimit.php:51
+  16  packages/core/src/Operations/Internal/Pipeline/OperationRunner.php:137
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Integration\Security\AuthorizationMatrixSen…  QueryException   
+  SQLSTATE[HY000]: General error: 1 no such table: cache (Connection: testing, Database: :memory:, SQL: select * from "cache" where "key" in (laravel-cache-chatom:slowmode:ffe0b0da4018bb6115788fb716ed2b210d7bc411a5e36c7eabbe32dda73f160c:forum:01a1166b-8c98-7096-ba4b-9ebe70240248:01970524-0000-7000-8000-000000000001))
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:435
+    431▕             // For select statements, we'll simply execute the query and return an array
+    432▕             // of the database result set. Each element in the array will be a single
+    433▕             // row from the database table, and will either be an array or objects.
+    434▕             $statement = $this->prepared(
+  ➜ 435▕                 $this->getPdoForSelect($useReadPdo)->prepare($query)
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕
+
+      +14 vendor frames 
+  15  packages/core/src/Messages/Internal/Pipeline/EnforceRateLimit.php:51
+  16  packages/core/src/Operations/Internal/Pipeline/OperationRunner.php:137
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Integration\Security\AuthorizationMatrixSen…  QueryException   
+  SQLSTATE[HY000]: General error: 1 no such table: cache (Connection: testing, Database: :memory:, SQL: select * from "cache" where "key" in (laravel-cache-chatom:slowmode:ffe0b0da4018bb6115788fb716ed2b210d7bc411a5e36c7eabbe32dda73f160c:forum:01a1166b-a457-7377-af08-a4c2ced40a36:01970524-0000-7000-8000-000000000001))
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:435
+    431▕             // For select statements, we'll simply execute the query and return an array
+    432▕             // of the database result set. Each element in the array will be a single
+    433▕             // row from the database table, and will either be an array or objects.
+    434▕             $statement = $this->prepared(
+  ➜ 435▕                 $this->getPdoForSelect($useReadPdo)->prepare($query)
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕
+
+      +14 vendor frames 
+  15  packages/core/src/Messages/Internal/Pipeline/EnforceRateLimit.php:51
+  16  packages/core/src/Operations/Internal/Pipeline/OperationRunner.php:137
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Integration\Security\AuthorizationMatrixSen…  QueryException   
+  SQLSTATE[HY000]: General error: 1 no such table: cache (Connection: testing, Database: :memory:, SQL: select * from "cache" where "key" in (laravel-cache-chatom:slowmode:ffe0b0da4018bb6115788fb716ed2b210d7bc411a5e36c7eabbe32dda73f160c:forum:01a1166b-a836-70a1-bcee-fc30b951d3f1:01970524-0000-7000-8000-000000000001))
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:435
+    431▕             // For select statements, we'll simply execute the query and return an array
+    432▕             // of the database result set. Each element in the array will be a single
+    433▕             // row from the database table, and will either be an array or objects.
+    434▕             $statement = $this->prepared(
+  ➜ 435▕                 $this->getPdoForSelect($useReadPdo)->prepare($query)
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕
+
+      +14 vendor frames 
+  15  packages/core/src/Messages/Internal/Pipeline/EnforceRateLimit.php:51
+  16  packages/core/src/Operations/Internal/Pipeline/OperationRunner.php:137
+
+  ────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Integration\Security\AuthorizationMatrixSen…  QueryException   
+  SQLSTATE[HY000]: General error: 1 no such table: cache (Connection: testing, Database: :memory:, SQL: select * from "cache" where "key" in (laravel-cache-chatom:slowmode:ffe0b0da4018bb6115788fb716ed2b210d7bc411a5e36c7eabbe32dda73f160c:forum:01a1166b-b407-73e7-943e-4c415e5e7925:01970524-0000-7000-8000-000000000001))
+
+  at vendor/laravel/framework/src/Illuminate/Database/Connection.php:435
+    431▕             // For select statements, we'll simply execute the query and return an array
+    432▕             // of the database result set. Each element in the array will be a single
+    433▕             // row from the database table, and will either be an array or objects.
+    434▕             $statement = $this->prepared(
+  ➜ 435▕                 $this->getPdoForSelect($useReadPdo)->prepare($query)
+    436▕             );
+    437▕ 
+    438▕             $this->bindValues($statement, $this->prepareBindings($bindings));
+    439▕
+
+      +14 vendor frames 
+  15  packages/core/src/Messages/Internal/Pipeline/EnforceRateLimit.php:51
+  16  packages/core/src/Operations/Internal/Pipeline/OperationRunner.php:137
+
+
+  Tests:    11 failed, 20 passed (139 assertions)
+  Duration: 31.36s
+  Random Order Seed: 1791377488
+

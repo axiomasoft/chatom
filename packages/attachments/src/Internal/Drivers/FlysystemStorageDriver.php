@@ -31,9 +31,9 @@ use RuntimeException;
  * temporaryUrl() degrades to the plain url on disks that cannot sign one (e.g.
  * the local driver), so callers always get an addressable string.
  */
-final class FlysystemStorageDriver implements AddressableStorageDriver
+final readonly class FlysystemStorageDriver implements AddressableStorageDriver
 {
-    public function __construct(private readonly AttachmentSettings $settings) {}
+    public function __construct(private AttachmentSettings $settings) {}
 
     public function store(UploadedFile $file, string $path): string
     {
@@ -108,7 +108,11 @@ final class FlysystemStorageDriver implements AddressableStorageDriver
     private function pathFromLocator(string $locator): ?string
     {
         if (str_starts_with($locator, 'chatom/')) {
-            return $this->safeKey(rawurldecode($locator));
+            return $this->safeKey($locator);
+        }
+
+        if (preg_match('/[\\\\\x00-\x1f\x7f]/', $locator) === 1) {
+            return null;
         }
 
         $path = parse_url($locator, PHP_URL_PATH);
@@ -119,28 +123,42 @@ final class FlysystemStorageDriver implements AddressableStorageDriver
         }
 
         $path = rawurldecode($path);
-        $offset = strpos($path, '/chatom/');
-        $key = $offset === false ? null : $this->safeKey(substr($path, $offset + 1));
 
-        if ($key === null) {
+        if (str_contains($path, '..') || preg_match('/[%\\\\\x00-\x1f\x7f]/', $path) === 1) {
             return null;
         }
+        $matches = [];
+        $offset = 0;
+        while (($offset = strpos($path, '/chatom/', $offset)) !== false) {
+            $key = $this->safeKey(substr($path, ++$offset));
 
-        try {
-            return $this->disk()->url($key) === $locator ? $key : null;
-        } catch (RuntimeException|InvalidArgumentException) {
-            return null;
+            if ($key === null) {
+                continue;
+            }
+
+            try {
+                if ($this->disk()->url($key) === $locator) {
+                    $matches[$key] = true;
+                }
+            } catch (RuntimeException|InvalidArgumentException) {
+                // This suffix may belong to the URL base rather than a disk key.
+            }
         }
+
+        return count($matches) === 1 ? array_key_first($matches) : null;
     }
 
     private function safeKey(string $path): ?string
     {
-        if (str_contains($path, '..') || str_contains($path, '\\') || preg_match('/[\x00-\x1f\x7f]/', $path) === 1
+        if (str_contains($path, '..') || str_contains($path, '\\') || str_contains($path, '%') || preg_match('/[\x00-\x1f\x7f]/', $path) === 1
             || str_starts_with($path, '/') || ! str_starts_with($path, 'chatom/')) {
             return null;
         }
-        $segments = array_values(array_filter(explode('/', $path), static fn (string $part): bool => $part !== '' && $part !== '.'));
 
-        return implode('/', $segments);
+        if (array_any(explode('/', $path), static fn (string $part): bool => $part === '' || $part === '.')) {
+            return null;
+        }
+
+        return $path;
     }
 }

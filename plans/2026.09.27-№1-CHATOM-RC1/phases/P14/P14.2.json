@@ -9,6 +9,9 @@
     "include": [],
     "exclude": []
   },
+  "decisions": [
+    "D33"
+  ],
   "reads": [
     {
       "path": "@plan/phases/P14/phase.json",
@@ -29,11 +32,24 @@
       "path": "plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/01-repo-baseline.md",
       "why": "Source item input; complete detail preserved in sections.",
       "required": false
+    },
+    {
+      "path": "@plan/decisions/D33.json",
+      "required": true,
+      "why": "Accepted deferred qualification alternatives and architecture boundaries"
+    },
+    {
+      "path": "@plan/knowledge/deferred-qualification-options-2026-10-07.json",
+      "required": true,
+      "why": "Per-item alternatives, primary-source facts, limitations and external owner gates"
     }
   ],
   "task_files": [],
-  "rules": [],
-  "guidance": "Pending phase design.",
+  "rules": [
+    "Install candidate Composer dist/npm tarballs from P14.1 manifest into clean standalone applications. No source path repository/symlink/root vendor or dev-autoload leak. Core alone and every declared package combination/version/DB/JS boundary must pass.",
+    "Verify archive hashes before installation; record consumer resolved locks/runtime and actual commands/exits. Fix package boundary defects in owning package; no consumer compatibility shim."
+  ],
+  "guidance": "Pending phase design.\n\nD33 normative follow-up: P15 consumers prove source integration; this item proves exact published packaging. Validate declared matrix from phase contract, including migrations/upgrade/rollback/plugin lifecycle and JS exported imports from tarballs. Archive mismatch invalidates evidence, never rebuild silently.",
   "validation": [],
   "deliverables": [],
   "route": {
@@ -50,7 +66,7 @@
     "need": "none",
     "status": "not_needed"
   },
-  "updated_at": "2026-10-05T14:29:45Z",
+  "updated_at": "2026-10-07T13:34:46Z",
   "sections": [
     {
       "id": "S1",

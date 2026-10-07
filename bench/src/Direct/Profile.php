@@ -63,6 +63,12 @@ abstract class Profile
         return [];
     }
 
+    /** @return array<string, mixed>|null operation outcome, separate from workload inputs */
+    public function outcome(): ?array
+    {
+        return null;
+    }
+
     /**
      * Queue/outbox lag of the last stage, when the profile has one.
      *

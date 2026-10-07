@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Chatom\Tests\Support\Performance;
 
+use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Generator;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Assert;
+use RuntimeException;
 
 /**
  * Plan assertions over SQL captured from a real owner call. PostgreSQL asks whether the named index *can* serve the
@@ -18,16 +20,13 @@ final class PlanAssert
     private const array PG_INDEX_NODES = ['Index Scan', 'Index Only Scan', 'Bitmap Index Scan'];
 
     /**
-     * The named index must be able to serve the query. First with sequential scans merely discouraged; when the planner
-     * still prefers a sibling index (the performance dataset is tiny, so costs are close), once more with every other
-     * index of that table switched off for the duration of the transaction — "can this index serve the query", not "does
-     * it win at 160 rows". An index that only orders a join (no Index Cond) or that the query cannot use at all fails both.
+     * Usability, not natural choice: discourage scans, then transactionally remove competing indexes if necessary.
+     * DDL is restricted to an isolated *_test database and always restored by rollback, including assertion failures.
      *
      * @param  list<mixed>  $bindings
-     * @param  list<string>  $tables  physical tables to ANALYZE first
-     * @param  'filter'|'order'  $kind  a filter row must show an Index Cond; an order row only the index
+     * @param  list<string>  $tables
      */
-    public static function pgUsable(string $sql, array $bindings, array $tables, string $index, string $kind): void
+    public static function pgUsable(string $sql, array $bindings, array $tables, string $index, string $kind, ?string $leadingColumn = null): void
     {
         DB::beginTransaction();
 
@@ -39,22 +38,38 @@ final class PlanAssert
             DB::statement('SET LOCAL enable_seqscan = off');
             $json = (string) DB::selectOne('EXPLAIN (FORMAT JSON) '.$sql, $bindings)->{'QUERY PLAN'};
 
-            if (! self::pgServes($json, $index, $kind)) {
-                $owner = DB::selectOne('select i.indrelid as rel from pg_index i join pg_class c on c.oid = i.indexrelid where c.relname = ?', [$index]);
+            if (! self::pgServes($json, $index, $kind, $leadingColumn)) {
+                TestDatabaseGuard::assertSafeForDestructiveWork(DB::connection()->getConfig());
+                $actual = (string) DB::selectOne('select current_database() as name')->name;
 
-                if ($owner !== null) {
-                    DB::update('update pg_index set indisvalid = false where indrelid = ? and indexrelid <> (select oid from pg_class where relname = ?)', [$owner->rel, $index]);
-                    $json = (string) DB::selectOne('EXPLAIN (FORMAT JSON) '.$sql, $bindings)->{'QUERY PLAN'};
+                if (! str_ends_with($actual, '_test') || $actual !== DB::connection()->getDatabaseName()) {
+                    throw new RuntimeException('Index usability DDL requires the actual isolated *_test database.');
                 }
+                $siblings = DB::select('select ns.nspname as schema_name, t.relname as table_name, c.relname as index_name, con.conname as constraint_name
+                    from pg_index i join pg_class c on c.oid = i.indexrelid join pg_class t on t.oid = i.indrelid
+                    join pg_namespace ns on ns.oid = t.relnamespace
+                    left join pg_constraint con on con.conindid = i.indexrelid and con.conrelid = i.indrelid
+                    where i.indrelid = (select indrelid from pg_index join pg_class on pg_class.oid = indexrelid
+                        where pg_class.oid = to_regclass(?)) and c.oid <> to_regclass(?)', [$index, $index]);
+                $quote = static fn (string $name): string => '"'.str_replace('"', '""', $name).'"';
+                foreach ($siblings as $sibling) {
+                    if ($sibling->constraint_name !== null) {
+                        DB::statement('ALTER TABLE '.$quote($sibling->schema_name).'.'.$quote($sibling->table_name)
+                            .' DROP CONSTRAINT '.$quote($sibling->constraint_name).' CASCADE');
+                    } else {
+                        DB::statement('DROP INDEX '.$quote($sibling->schema_name).'.'.$quote($sibling->index_name));
+                    }
+                }
+                $json = (string) DB::selectOne('EXPLAIN (FORMAT JSON) '.$sql, $bindings)->{'QUERY PLAN'};
             }
         } finally {
             DB::rollBack();
         }
 
-        Assert::assertTrue(self::pgServes($json, $index, $kind), "Expected {$kind} access via {$index}.\nSQL: {$sql}\nPlan: {$json}");
+        Assert::assertTrue(self::pgServes($json, $index, $kind, $leadingColumn), "Expected {$kind} access via {$index}.\nSQL: {$sql}\nPlan: {$json}");
     }
 
-    private static function pgServes(string $json, string $index, string $kind): bool
+    public static function pgServes(string $json, string $index, string $kind, ?string $leadingColumn = null): bool
     {
         /** @var array<string, mixed> $plan */
         $plan = json_decode($json, true, 512, JSON_THROW_ON_ERROR)[0]['Plan'];
@@ -66,21 +81,13 @@ final class PlanAssert
             return false;
         }
 
-        foreach ($nodes as $node) {
-            if (in_array($node['Node Type'] ?? '', self::PG_INDEX_NODES, true)
-                && ($node['Index Name'] ?? '') === $index
-                && ($kind === 'order' || ($node['Index Cond'] ?? '') !== '')) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($nodes, fn (array $node): bool => in_array($node['Node Type'] ?? '', self::PG_INDEX_NODES, true)
+            && ($node['Index Name'] ?? '') === $index
+            && ($kind === 'order' || ($leadingColumn !== null && preg_match('/(?<![a-zA-Z0-9_\'\"])\"?'.preg_quote($leadingColumn, '/').'\"?(?![a-zA-Z0-9_])\s*(?:=|<>|<=|>=|<|>|\bIS\b)/i', (string) ($node['Index Cond'] ?? '')) === 1)));
     }
 
     /**
-     * MySQL: the optimizer's natural choice first; when it prefers a scan (the performance dataset is tiny), the same query
-     * once more with FORCE INDEX on the named index — "can this index serve the query", as for PostgreSQL. An index the
-     * query cannot use falls back to a full scan even when forced, and fails.
+     * Natural choice explains the original owner SQL exactly once, without hints or forcing.
      *
      * @param  list<mixed>  $bindings
      * @param  'filter'|'order'  $kind
@@ -91,15 +98,10 @@ final class PlanAssert
         DB::statement('SET SESSION explain_json_format_version = 1');
         $json = (string) DB::selectOne('EXPLAIN FORMAT=JSON '.$sql, $bindings)->EXPLAIN;
 
-        if (! self::mysqlServes($json, $table, $index)) {
-            $forced = preg_replace('/\bfrom `'.preg_quote($table, '/').'`/', 'from `'.$table.'` force index (`'.$index.'`)', $sql, 1) ?? $sql;
-            $json = (string) DB::selectOne('EXPLAIN FORMAT=JSON '.$forced, $bindings)->EXPLAIN;
-        }
-
-        Assert::assertTrue(self::mysqlServes($json, $table, $index), "Expected {$index} to serve the {$kind} access (natural choice or forced).\nSQL: {$sql}\nPlan: {$json}");
+        Assert::assertTrue(self::mysqlServes($json, $table, $index), "Expected {$index} to be the natural choice for {$kind} access.\nSQL: {$sql}\nPlan: {$json}");
     }
 
-    private static function mysqlServes(string $json, string $table, string $index): bool
+    public static function mysqlServes(string $json, string $table, string $index): bool
     {
         /** @var array<string, mixed> $plan */
         $plan = json_decode($json, true, 512, JSON_THROW_ON_ERROR);

@@ -172,7 +172,7 @@ P14 замораживает кандидата `1.0.0-rc.1` всей экоси
 
 ## Dependencies
 
-P13 закрыт.
+P15 closed after P12/P13 stabilization; P14.1 freeze precedes P14.6 and P14.4 readiness.
 
 ## Planned Outcomes (top-layer detail; normative after phase design)
 
@@ -184,10 +184,13 @@ P13 закрыт.
 
 ## Validation (phase-level)
 
-Все комбинации зелёные на артефактах (не на рабочем дереве); manifest digests совпадают при
-повторной сборке; dry-run workflows успешны; readiness чек-лист закрыт доказательствами.
+All declared package combinations qualify exact manifest-bound artifacts. Any reproducibility comparison occurs before final candidate qualification; publication verifies hashes of the tested immutable bytes without rebuild. Mandatory P14.6 follows freeze and precedes readiness. Dry-run workflows and readiness evidence agree.
 
 ## Deliverables
 
 `dist/1.0.0-rc.1/**`, `.github/workflows/{split,release-npm}.yml`, release notes,
 `findings/P14/readiness.md`.
+
+## Accepted deferred qualification choices (D33)
+
+D33 and knowledge/deferred-qualification-options-2026-10-07.json are normative refinements: explicit per-item alternatives, isolated owned environments, evidence fingerprints, source-vs-artifact consumer boundaries, honest mutation/BC/scientific limits and separated owner gates. No heavy runs now; P12 not started. Original phase design state and earlier decisions preserved.

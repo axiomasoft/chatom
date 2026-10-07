@@ -14,12 +14,12 @@ final class S3LikeDisk extends FilesystemAdapter
 {
     public const string BASE = 'https://bucket.s3.example.test';
 
-    public static function fake(string $name): self
+    public static function fake(string $name, string $base = self::BASE): self
     {
         $local = Storage::fake($name);
-        $disk = new self($local->getDriver(), $local->getAdapter(), $local->getConfig());
+        $disk = new self($local->getDriver(), $local->getAdapter(), [...$local->getConfig(), 'url' => $base]);
         $disk->buildTemporaryUrlsUsing(
-            fn (string $path): string => self::BASE.'/'.$path.'?X-Amz-Signature=test',
+            fn (string $path): string => $base.'/'.$path.'?X-Amz-Signature=test',
         );
         Storage::set($name, $disk);
 
@@ -32,6 +32,6 @@ final class S3LikeDisk extends FilesystemAdapter
             throw new InvalidArgumentException('Key expected length >= 1');
         }
 
-        return self::BASE.'/'.ltrim($path, '/');
+        return $this->getConfig()['url'].'/'.ltrim($path, '/');
     }
 }

@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/vostrikov/projects/packages/chatom/var/quality/deferred-decisions/reconcile.py", line 17, in <module>
+    for ref in ['P11.8','P11.9','P11.10','P11.11','P11.12','P11.13']: assert json.loads((p/'phases/P11'/(ref+'.json')).read_text())['status']=='done',ref
+                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: P11.10

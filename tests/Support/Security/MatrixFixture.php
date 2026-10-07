@@ -72,13 +72,13 @@ use Illuminate\Support\Facades\Storage;
 
 final class MatrixFixture
 {
-    public const OWNER = '01970524-0000-7000-8000-000000000001';
+    public const string OWNER = '01970524-0000-7000-8000-000000000001';
 
-    public const ACTOR = '01970524-0000-7000-8000-000000000002';
+    public const string ACTOR = '01970524-0000-7000-8000-000000000002';
 
-    public const TARGET = '01970524-0000-7000-8000-000000000003';
+    public const string TARGET = '01970524-0000-7000-8000-000000000003';
 
-    public const CHANNEL = '01970524-0000-7000-8000-000000000004';
+    public const string CHANNEL = '01970524-0000-7000-8000-000000000004';
 
     public Channel $channel;
 
@@ -164,7 +164,7 @@ final class MatrixFixture
             }
         }
 
-        if ($row['op'] === 'worker.scope' && $this->scopeJob === null) {
+        if ($row['op'] === 'worker.scope' && ! $this->scopeJob instanceof ReauthorizeScopedWork) {
             $this->prepareScope();
         }
 
@@ -241,7 +241,12 @@ final class MatrixFixture
             $db = DB::connection($space->connectionName());
             foreach (['channels', 'members', 'messages', 'outbox', 'receipts', 'reactions', 'pins', 'attachments', 'webhook_endpoints', 'webhook_deliveries'] as $table) {
                 // Compare data as well as counts: an unauthorized update/delete must be visible.
-                $result[$name.'.'.$table] = $db->table($space->table($table))->orderBy('id')->get()->toJson();
+                $query = $db->table($space->table($table));
+                $identity = $table === 'receipts' ? ['actor_type', 'actor_id', 'operation', 'target_key', 'client_key'] : ['id'];
+                foreach ($identity as $column) {
+                    $query->orderBy($column);
+                }
+                $result[$name.'.'.$table] = $query->get()->toJson();
             }
         }
         foreach ([ForumTopic::class, ForumFlag::class, ForumModerationAction::class, ForumSubscription::class, ForumTopicUserState::class, ForumMessageVote::class, PollVote::class, PollExtension::class] as $class) {
@@ -251,7 +256,7 @@ final class MatrixFixture
 
         if (in_array($this->row['op'], ['typing.start', 'typing.stop', 'presence.online', 'presence.heartbeat'], true)) {
             $realtime = app(Realtime::class);
-            $result['typing'] = array_map(static fn ($actor) => (string) $actor, $realtime->typing(new TypingIn(ChannelId::from($this->channel->getKey()), $this->space)));
+            $result['typing'] = array_map(static fn (ActorRef $actor): string => (string) $actor, $realtime->typing(new TypingIn(ChannelId::from($this->channel->getKey()), $this->space)));
             $result['online'] = $realtime->isOnline(new PresenceOf($this->ref));
             $result['last_seen'] = $realtime->lastSeen(new PresenceOf($this->ref))?->format('c');
         }
@@ -312,7 +317,7 @@ final class MatrixFixture
 
     private function egress(): void
     {
-        Gate::define('chatom.webhooks.manage-egress', fn (?object $user, $endpoint, $profile) => $this->role === 'owner');
+        Gate::define('chatom.webhooks.manage-egress', fn (?object $user, $endpoint, $profile): bool => $this->role === 'owner');
         $audience = app(EndpointAudience::class);
         $audience->assignEgressProfile($this->endpoint, null, $this->ref);
     }

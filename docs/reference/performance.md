@@ -6,7 +6,7 @@ outline: [2, 3]
 
 # Measured performance
 
-These observations are **measured, not guaranteed**. Deployment hardware, database settings, package selection and traffic shape determine your capacity. Each machine is its own reference: local configuration and accepted baselines remain outside Git. The historical evidence below describes its named host and revision; it is not a capacity claim for the current release.
+These observations are **measured, not guaranteed**. Deployment hardware, database settings, package selection and traffic shape determine your capacity. Each machine is its own reference: local configuration and accepted baselines remain outside Git. Failed cleanup rows retain command timing as an observation and have no successful cleanup budget. The historical evidence below describes its named host and revision; it is not a capacity claim for the current release.
 
 ## Method
 
@@ -75,7 +75,7 @@ The table shows the primary operation of each profile. If any operation remains 
 | D-RELAY / relay_claim:p2 | 2116.129 | 2206.787 | 2251.465 | 0.950 | 0.700% | measured |
 | D-WEBHOOK-FANOUT / send:fast | 111.594 | 130.057 | 135.023 | 8.840 | 2.520% | measured |
 | D-BOOT / load:cached | 7.904 | 8.717 | 9.680 | 120.450 | 8.570% | measured |
-| D-SWEEP / sweep | 4445.757 | 4445.757 | 4445.757 | 0.220 | 4.180% | measured |
+| D-SWEEP / sweep | 4445.757 | 4445.757 | 4445.757 | 0.220 | 4.180% | failed cleanup / pending 1000 |
 | H-SEND-MANY / send | 144.838 | 167.270 | 177.410 | 20.040 | 0.610% | measured |
 | H-HOT-SEND / send:v500 | — | — | — | — | — | unstable |
 | H-HISTORY / history_deep | 134.410 | 157.688 | 165.008 | 15.030 | 1.010% | measured |
@@ -106,7 +106,7 @@ These derived historical budgets illustrate the nightly rule; they are neither a
 | D-RELAY / relay_claim:p2 | 2758.484 |
 | D-WEBHOOK-FANOUT / send:fast | 162.571 |
 | D-BOOT / load:cached | 10.896 |
-| D-SWEEP / sweep | 5557.196 |
+| D-SWEEP / sweep | failed cleanup / pending 1000 |
 | H-SEND-MANY / send | 209.088 |
 | H-HOT-SEND / send:v500 | unstable |
 | H-HISTORY / history_deep | 197.110 |
@@ -120,7 +120,7 @@ These derived historical budgets illustrate the nightly rule; they are neither a
 | H-ATTACHMENT-UPLOAD / upload | 225.615 |
 <!-- /generated:performance-budgets -->
 
-PR smoke compares seven paired runs of the direct send, history and reaction profiles in a fixed balanced order. It fails when the median paired p95 ratio reaches the configured relative threshold **and** the absolute increase reaches the configured floor. Excess ratio dispersion returns INCONCLUSIVE as a warning, without a retry. Operators choose the relative threshold for their runner with `BENCH_PR_THRESHOLD` or a matching ignored local calibration policy. `bench/ci/calibrate.sh` provides an optional five-experiment A/A procedure; its data and qualification apply only to that host, and completing it is not a release prerequisite. Nightly uses the full catalog, reports unstable series as inconclusive and retains natural-choice owner query plans.
+PR smoke compares seven paired runs of the direct send, history and reaction profiles in a fixed balanced order. It fails when the median paired p95 ratio reaches the configured relative threshold **and** the absolute increase reaches the configured floor. Excess ratio dispersion returns INCONCLUSIVE as a warning, without a retry. The dedicated hotspot qualification policy rejects the strict relative limit regardless of the absolute floor; it uses the same paired series and gives FAIL priority over noise. Operators choose the PR relative threshold for their runner with `BENCH_PR_THRESHOLD` or a matching ignored local calibration policy. `bench/ci/calibrate.sh` provides an optional five-experiment A/A procedure; its data and qualification apply only to that host, and completing it is not a release prerequisite. Nightly uses the full catalog, reports unstable series as inconclusive and retains natural-choice owner query plans.
 
 The PR smoke is advisory, not a required check, until five A/A experiments on the target runner class qualify its threshold (D26 §6); the default relative threshold is not calibrated, and an INCONCLUSIVE result is a warning without a retry. `BENCH_SMOKE_PROFILES` selects the direct profiles it compares (unknown or non-direct ids exit with status 2 before any side effect). The job is budgeted at 45 minutes, the measuring step at 32, and the Composer cache is restored before the run. Making the check required is an owner decision taken with the release gate.
 
