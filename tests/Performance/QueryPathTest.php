@@ -114,7 +114,7 @@ it('computes QRY-UNREAD in one statement regardless of membership count', functi
     ));
 
     expect($trace->count())->toBe(1)
-        ->and($trace->sqlBlob())->toContain('join');
+        ->and($trace->sqlBlob())->toContain('count(*)', 'coalesce', 'last_read_position');
 });
 
 it('pages QRY-MEMBERSHIP without loading the whole roster (CH-107)', function (): void {

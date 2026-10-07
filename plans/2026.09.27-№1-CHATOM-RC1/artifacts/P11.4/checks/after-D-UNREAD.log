@@ -1,0 +1,13 @@
+unread:R0                    p50     0.659  p95     1.244  p99     1.414  cv 0.046     2617.0/s
+total_unread:R0              p50     0.619  p95     1.051  p99     1.164  cv 0.054     2617.2/s
+total_unread:R1K             p50     0.767  p95     1.270  p99     1.395  cv 0.040     2208.4/s
+unread:R1K                   p50     0.792  p95     1.454  p99     1.628  cv 0.043     2208.6/s
+total_unread:R100K           p50     1.467  p95     2.310  p99     2.580  cv 0.038     1209.5/s
+unread:R100K                 p50     1.529  p95     2.488  p99     2.751  cv 0.039     1209.2/s
+total_unread:R1M             p50     4.044  p95     6.190  p99     7.351  cv 0.106      457.4/s
+unread:R1M                   p50     4.036  p95     6.476  p99     7.256  cv 0.070      457.0/s
+total_unread:RALL            p50    10.188  p95    17.179  p99    19.288  cv 0.151      177.5/s
+unread:RALL                  p50    10.291  p95    16.928  p99    19.638  cv 0.126      177.5/s
+
+   INFO  UNSTABLE (cv p95 > 10%) /repo/bench/results/P11.4-after/D-UNREAD.json.  
+

@@ -209,22 +209,25 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $membersTable = $member->getTable();
         $messagesTable = $message->getTable();
 
-        return (int) $message->getConnection()->table($messagesTable)
-            ->join($membersTable, function ($join) use ($membersTable, $messagesTable, $userId): void {
-                $join->on("{$membersTable}.channel_id", '=', "{$messagesTable}.channel_id")
-                    ->where("{$membersTable}.user_type", '=', $userId->type)->where("{$membersTable}.user_id", '=', $userId->id)
-                    ->whereNull("{$membersTable}.left_at");
-            })
+        $connection = $message->getConnection();
+        $grammar = $connection->getQueryGrammar();
+        // A correlated range count seeks from each membership's watermark. A join with an OR-null
+        // predicate can scan the complete channel history before applying that watermark.
+        $unread = $connection->table($messagesTable)
+            ->whereColumn("{$messagesTable}.channel_id", "{$membersTable}.channel_id")
             ->where(fn ($query) => $query->where("{$messagesTable}.sender_type", '!=', $userId->type)->orWhere("{$messagesTable}.sender_id", '!=', $userId->id))
             ->where("{$messagesTable}.silent", false)
             ->whereNotIn("{$messagesTable}.status", [MessageStatus::Pending->value, MessageStatus::Hidden->value])
             ->where("{$messagesTable}.position_source", PositionSource::Commit->value)
             ->whereNull("{$messagesTable}.deleted_at")
-            ->where(function ($query) use ($membersTable, $messagesTable): void {
-                $query->whereNull("{$membersTable}.last_read_position")
-                    ->orWhereColumn("{$messagesTable}.position", '>', "{$membersTable}.last_read_position");
-            })
-            ->count();
+            ->whereRaw($grammar->wrap("{$messagesTable}.position").' > COALESCE('.$grammar->wrap("{$membersTable}.last_read_position").', 0)')
+            ->selectRaw('count(*)');
+        $counts = $member->newQuery()
+            ->where('user_type', $userId->type)->where('user_id', $userId->id)
+            ->whereNull('left_at')
+            ->selectSub($unread, 'unread');
+
+        return (int) $connection->query()->fromSub($counts, 'member_unread')->sum('unread');
     }
 
     public function findDirectChannel(string $channelId, ?string $space = null): ?Channel
