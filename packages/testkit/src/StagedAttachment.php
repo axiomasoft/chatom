@@ -11,6 +11,7 @@ use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Channels\Models\Channel;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Testkit\Internal\Support\StoredValue;
 
 /** Test fixture for send semantics; no bytes are written by this fixture. */
 final class StagedAttachment
@@ -24,7 +25,7 @@ final class StagedAttachment
 
         $row = $class::query()->create([
             'message_id' => null,
-            'channel_id' => (string) $channel->getKey(),
+            'channel_id' => StoredValue::string($channel->getKey()),
             'actor_type' => $identity->type,
             'actor_id' => $identity->id,
             'state' => MediaState::Validated,
@@ -35,12 +36,12 @@ final class StagedAttachment
             'name' => $data->name,
             'meta' => $data->meta === [] ? null : $data->meta,
         ]);
-        $row->url = (string) $row->getKey();
+        $row->url = StoredValue::string($row->getKey());
         $row->save();
 
         return new AttachmentData(
             type: $data->type,
-            url: (string) $row->getKey(),
+            url: StoredValue::string($row->getKey()),
             sizeBytes: $data->sizeBytes,
             name: $data->name,
             meta: $data->meta,

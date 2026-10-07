@@ -196,7 +196,7 @@ final class ConcurrencyScenario
         $this->cleanup(array_values(array_filter(array_map(
             fn (ActorOutcome $outcome): ?int => $outcome->backendPid,
             $outcomes,
-        ))));
+        ), static fn (?int $pid): bool => $pid !== null && $pid !== 0)));
 
         return $outcomes;
     }
@@ -215,7 +215,7 @@ final class ConcurrencyScenario
         $this->cleanup(array_values(array_filter(array_map(
             fn (ActorOutcome $outcome): ?int => $outcome->backendPid,
             $outcomes,
-        ))));
+        ), static fn (?int $pid): bool => $pid !== null && $pid !== 0)));
 
         return $outcomes;
     }
@@ -281,7 +281,8 @@ final class ConcurrencyScenario
             return;
         }
 
-        foreach (glob($this->payloadDirectory.'/*') ?: [] as $file) {
+        $files = glob($this->payloadDirectory.'/*');
+        foreach ($files === false ? [] : $files as $file) {
             @unlink($file);
         }
         @rmdir($this->payloadDirectory);
@@ -304,6 +305,7 @@ final class ConcurrencyScenario
         return $table;
     }
 
+    /** @return list<array<string, mixed>> */
     public function leftoverHarnessBackends(): array
     {
         return $this->barrier->leftoverHarnessBackends();

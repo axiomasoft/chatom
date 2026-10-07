@@ -7,6 +7,7 @@ namespace Chatom\Webhooks\Internal\Services;
 use Chatom\Webhooks\Enums\Internal\DeliveryScope;
 use Chatom\Webhooks\Enums\Internal\SuppressionReason;
 use Chatom\Webhooks\Internal\Settings\EgressProfiles;
+use Chatom\Webhooks\Internal\Support\StoredValue;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 
@@ -32,7 +33,7 @@ final class DeliveryGate
         }
 
         $snapshot = $delivery->destination_revision;
-        $current = $endpoint->getKey().':'.(int) ($endpoint->revision ?? 1);
+        $current = StoredValue::string($endpoint->getKey()).':'.($endpoint->revision ?? 1);
 
         if (is_string($snapshot) && $snapshot !== '' && $snapshot !== $current) {
             return SuppressionReason::DestinationRevised->value;
@@ -51,13 +52,13 @@ final class DeliveryGate
 
     public function scopeAllows(WebhookEndpoint $endpoint): bool
     {
-        $scope = (string) ($endpoint->delivery_scope ?? DeliveryScope::Storage->value);
+        $scope = ($endpoint->delivery_scope ?? DeliveryScope::Storage->value);
 
         if ($scope === DeliveryScope::TrustedGlobal->value) {
             return $this->finiteAllowlist($endpoint->scope_allowlist) !== [];
         }
 
-        return ! (bool) $endpoint->allow_cross_scope;
+        return ! $endpoint->allow_cross_scope;
     }
 
     /**
@@ -90,11 +91,11 @@ final class DeliveryGate
             return EgressDecision::deny(SuppressionReason::EgressProfileUnknown->value);
         }
 
-        if ($profile->name !== 'public' && ((string) $endpoint->delivery_scope !== DeliveryScope::TrustedGlobal->value
+        if ($profile->name !== 'public' && (StoredValue::string($endpoint->delivery_scope) !== DeliveryScope::TrustedGlobal->value
             || $this->finiteAllowlist($endpoint->scope_allowlist) === [])) {
             return EgressDecision::deny(SuppressionReason::ScopeDenied->value);
         }
 
-        return $this->egress->inspect(url: $url ?? (string) $endpoint->url, profile: $profile);
+        return $this->egress->inspect(url: $url ?? $endpoint->url, profile: $profile);
     }
 }

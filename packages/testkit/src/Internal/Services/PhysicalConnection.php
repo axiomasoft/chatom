@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Testkit\Exceptions\SharedConnectionDetectedException;
+use Chatom\Testkit\Internal\Support\StoredValue;
 use PDO;
 
 /**
@@ -31,7 +32,7 @@ final class PhysicalConnection
 
     public function backendPid(): int
     {
-        return (int) $this->pdo->query('select pg_backend_pid()')->fetchColumn();
+        return StoredValue::integer(PdoQuery::run($this->pdo, 'select pg_backend_pid()')->fetchColumn());
     }
 
     public static function assertIndependentBackendPids(int ...$pids): void

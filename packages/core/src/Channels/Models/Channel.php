@@ -22,6 +22,8 @@ use Illuminate\Support\Carbon;
  * denormalised last-message pointer used for list ordering. Soft-deleted (a
  * deleted_at tombstone) so delete() is reversible and consistent with messages.
  *
+ * @property string $created_by_type
+ * @property int|string $created_by_id
  * @property string $type
  * @property string|null $name
  * @property string|null $title

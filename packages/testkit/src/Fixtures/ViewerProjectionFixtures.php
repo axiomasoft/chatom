@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
-use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -12,10 +11,31 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Poll\PollServiceProvider;
+use Chatom\Testkit\Internal\Support\StoredValue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
+
+/** @param list<mixed> $arguments
+ * @return TestResponse<Response>
+ */
+function vpRequest(string $method, array $arguments): TestResponse
+{
+    $call = [test(), $method];
+
+    if (! is_callable($call)) {
+        throw new LogicException('Viewer fixtures require a Laravel test case.');
+    }
+    $response = $call(...$arguments);
+
+    if (! $response instanceof TestResponse) {
+        throw new UnexpectedValueException('Viewer fixture request did not return a test response.');
+    }
+
+    return $response;
+}
 
 function vpActor(string|int $id): Actor
 {
@@ -76,7 +96,7 @@ function vpService(): MessageService
 function vpPlainMessage(Channel $channel, Actor $sender, string $body = 'plain post'): Message
 {
     return vpService()->send(new SendMessageInput(
-        channelId: (string) $channel->getKey(),
+        channelId: StoredValue::string($channel->getKey()),
         sender: $sender,
         body: $body,
     ));
@@ -99,7 +119,7 @@ function vpPollMessage(
     ?string $space = null,
 ): Message {
     return vpService()->send(new SendMessageInput(
-        channelId: (string) $channel->getKey(),
+        channelId: StoredValue::string($channel->getKey()),
         sender: $sender,
         body: '',
         space: $space,
@@ -128,6 +148,7 @@ function vpPollMessage(
  * endpoint (the only write path; viewer_state must then surface on READ).
  *
  * @param  string|array<int, string>  $value
+ * @return TestResponse<Response>
  */
 function vpVote(Message $message, string $instanceId, string|array $value, string $actor, string $key, ?string $space = null): TestResponse
 {
@@ -137,22 +158,24 @@ function vpVote(Message $message, string $instanceId, string|array $value, strin
         $payload['space'] = $space;
     }
 
-    return test()->postJson(
+    return vpRequest('postJson', [
         route('chatom.nodes.actions', ['message' => $message->getKey(), 'instance' => $instanceId]),
         $payload,
         ['X-Chatom-Actor' => $actor],
-    );
+    ]);
 }
 
 /**
  * GET channel history as a viewer.
+ *
+ * @return TestResponse<Response>
  */
 function vpHistory(Channel $channel, string $actor, string $query = ''): TestResponse
 {
-    return test()->getJson(
+    return vpRequest('getJson', [
         route('chatom.messages.index', ['channel' => $channel->getKey()]).$query,
         ['X-Chatom-Actor' => $actor],
-    );
+    ]);
 }
 
 /**
@@ -176,13 +199,13 @@ function vpSetCursor(Channel $channel, string $userId, ?Carbon $readAt): void
         $cursor = Message::query()
             ->where('channel_id', $channel->getKey())
             ->where('created_at', '<=', $readAt)
-            ->orderByDesc('position')
-            ->orderByDesc((new (app(StorageSettings::class)->model('message')))->getKeyName())
+            ->tap(static fn ($query) => $query->getQuery()->orderByDesc('position'))
+            ->tap(static fn ($query) => $query->getQuery()->orderByDesc($query->getModel()->getKeyName()))
             ->first();
 
         if ($cursor instanceof Message) {
             $cursorMessageId = $cursor->getKey();
-            $cursorPosition = (int) $cursor->getAttribute('position');
+            $cursorPosition = $cursor->position;
         }
     }
 
@@ -211,12 +234,20 @@ function vpMessageAt(Channel $channel, Actor $sender, Carbon $at, string $body =
 /**
  * The history `data` entry for a message id.
  *
+ * @param  TestResponse<Response>  $response
  * @return array<string, mixed>|null
  */
 function vpEntry(TestResponse $response, string $messageId): ?array
 {
-    foreach ((array) $response->json('data') as $entry) {
-        if ((string) ($entry['id'] ?? '') === $messageId) {
+    $data = $response->json('data');
+
+    if (! is_array($data)) {
+        throw new UnexpectedValueException('History data must be an array.');
+    }
+    foreach ($data as $value) {
+        $entry = StoredValue::map($value);
+
+        if (StoredValue::string($entry['id'] ?? '') === $messageId) {
             return $entry;
         }
     }

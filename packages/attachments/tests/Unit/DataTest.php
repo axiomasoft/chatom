@@ -261,3 +261,15 @@ it('keeps every explicit value passed to QueryChannelsInput', function (): void 
         ->and($data->cursor)->toBe('eyJpZCI6MX0')
         ->and($data->limit)->toBe(25);
 });
+
+it('rejects malformed attachment metadata before constructing the data value', function (array $changes): void {
+    $attributes = ['type' => 'image', 'url' => 'token', 'size_bytes' => 0, 'name' => null, 'meta' => []];
+    expect(fn () => AttachmentData::from(array_replace($attributes, $changes)))->toThrow(TypeError::class);
+})->with([
+    'compound type' => [['type' => []]],
+    'compound url' => [['url' => []]],
+    'noninteger size' => [['size_bytes' => '4']],
+    'compound name' => [['name' => []]],
+    'nonarray metadata' => [['meta' => false]],
+    'numeric metadata keys' => [['meta' => ['width']]],
+]);

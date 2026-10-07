@@ -9,11 +9,23 @@ use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\SchemaPaths;
 use Chatom\Schema\Internal\Services\SchemaMigrationFiles;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
+use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Foundation\Application;
+use LogicException;
 use Orchestra\Testbench\TestCase as Orchestra;
 
 abstract class PackageTestCase extends Orchestra
 {
+    protected function application(): Application
+    {
+        if ($this->app === null) {
+            throw new LogicException('The test application has not been initialized.');
+        }
+
+        return $this->app;
+    }
+
     /** @return list<class-string> */
     abstract protected function chatomProviders(): array;
 
@@ -36,22 +48,22 @@ abstract class PackageTestCase extends Orchestra
 
     protected function defineDatabaseMigrations(): void
     {
-        $compiled = $this->app->make(CompiledSchema::class);
+        $compiled = $this->application()->make(CompiledSchema::class);
         $directory = sys_get_temp_dir().'/chatom-package-schema-'.getmypid();
         $files = new Filesystem;
         $files->deleteDirectory($directory);
-        $this->app->instance(SchemaPaths::class, new SchemaPaths($directory));
+        $this->application()->instance(SchemaPaths::class, new SchemaPaths($directory));
         (new SchemaMigrationFiles($files))->sync(
-            $compiled, $directory, $this->app->make(MigrationJournal::class)->files(), dryRun: false,
+            $compiled, $directory, $this->application()->make(MigrationJournal::class)->files(), dryRun: false,
         );
 
         if (is_dir($directory)) {
-            $this->app['migrator']->path($directory);
+            $this->application()->make(Migrator::class)->path($directory);
             // Testbench immediately migrates these paths for suites without RefreshDatabase.
             // Include provider migrations so external default-space steps follow their core dependencies.
             $this->loadMigrationsFrom(static::usesRefreshDatabaseTestingConcern()
                 ? $directory
-                : ['--path' => $this->app['migrator']->paths(), '--realpath' => true]);
+                : ['--path' => $this->application()->make(Migrator::class)->paths(), '--realpath' => true]);
         }
     }
 

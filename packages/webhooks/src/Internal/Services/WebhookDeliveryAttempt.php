@@ -7,6 +7,7 @@ namespace Chatom\Webhooks\Internal\Services;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
+use Chatom\Webhooks\Internal\Support\StoredValue;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Illuminate\Support\Str;
 
@@ -29,7 +30,7 @@ final class WebhookDeliveryAttempt
             ->whereKey($delivery->getKey())
             ->where(function ($query): void {
                 $query->where(function ($due): void {
-                    $due->whereIn('status', ['pending', 'retryable', 'failed'])
+                    $due->tap(static fn ($query) => $query->getQuery()->whereIn('status', ['pending', 'retryable', 'failed']))
                         ->where('next_retry_at', '<=', now());
                 })->orWhere(function ($expired): void {
                     $expired->where('status', 'leased')
@@ -115,7 +116,7 @@ final class WebhookDeliveryAttempt
 
         if ($ok) {
             $failureClass = $values['failure_class'] ?? null;
-            $labels = ['outcome' => (string) $values['status']];
+            $labels = ['outcome' => StoredValue::string($values['status'])];
 
             if (is_string($failureClass) && $failureClass !== '') {
                 $labels['failure_class'] = $failureClass;

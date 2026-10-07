@@ -13,6 +13,7 @@ use Opis\JsonSchema\Validator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RuntimeException;
+use SplFileInfo;
 use stdClass;
 
 final class ContractSchema
@@ -35,7 +36,7 @@ final class ContractSchema
             $document = clone $document;
             $id = 'urn:chatom:testkit:openapi:'.hash('sha256', json_encode($document, JSON_THROW_ON_ERROR));
             $document->{'$id'} = $id;
-            $validator->loader()->resolver()->registerRaw($document);
+            ($validator->loader()->resolver() ?? throw new RuntimeException('Schema resolver is missing.'))->registerRaw($document);
             $rewrite = function (mixed $value) use (&$rewrite, $id): mixed {
                 if ($value instanceof stdClass) {
                     $value = clone $value;
@@ -51,6 +52,10 @@ final class ContractSchema
             };
             $schema = $rewrite($schema);
         }
+
+        if (! is_bool($schema) && ! is_object($schema) && ! is_string($schema)) {
+            throw new RuntimeException($label.': invalid schema definition');
+        }
         $data = json_decode(json_encode($payload, JSON_THROW_ON_ERROR), false);
         $result = $validator->validate($data, $schema);
 
@@ -58,7 +63,7 @@ final class ContractSchema
             return;
         }
 
-        throw new RuntimeException($label.': '.json_encode((new ErrorFormatter)->format($result->error()), JSON_THROW_ON_ERROR));
+        throw new RuntimeException($label.': '.json_encode((new ErrorFormatter)->format($result->error() ?? throw new RuntimeException('Schema validation failed without an error.')), JSON_THROW_ON_ERROR));
     }
 
     /** Published schemas stay open; producers must only emit declared object fields. */
@@ -67,8 +72,12 @@ final class ContractSchema
         $validator = self::validator();
         $definition = json_decode((string) file_get_contents($schema), false, flags: JSON_THROW_ON_ERROR);
         $data = json_decode(json_encode($payload, JSON_THROW_ON_ERROR), false);
+
+        if (! $definition instanceof stdClass) {
+            throw new RuntimeException('Producer schema must be an object.');
+        }
         $validator->loader()->loadObjectSchema($definition);
-        self::walk($validator, $definition, $data, '$', $definition->{'$id'} ?? 'urn:chatom:test:producer');
+        self::walk($validator, $definition, $data, '$', is_string($definition->{'$id'} ?? null) ? $definition->{'$id'} : 'urn:chatom:test:producer');
     }
 
     private static function validator(): Validator
@@ -92,7 +101,7 @@ final class ContractSchema
                 }
                 $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory.'/'.$group, FilesystemIterator::SKIP_DOTS));
                 foreach ($iterator as $file) {
-                    if ($file->getExtension() === 'json') {
+                    if ($file instanceof SplFileInfo && $file->getExtension() === 'json') {
                         $files[] = $file->getPathname();
                     }
                 }
@@ -101,7 +110,7 @@ final class ContractSchema
                 $schema = json_decode((string) file_get_contents($file), false, flags: JSON_THROW_ON_ERROR);
 
                 if ($schema instanceof stdClass && isset($schema->{'$id'})) {
-                    $validator->loader()->resolver()->registerRaw($schema);
+                    ($validator->loader()->resolver() ?? throw new RuntimeException('Schema resolver is missing.'))->registerRaw($schema);
                 }
             }
         }
@@ -115,22 +124,48 @@ final class ContractSchema
             return;
         }
 
-        $base = isset($schema->{'$id'}) ? (string) Uri::merge($schema->{'$id'}, $base, true) : $base;
+        $id = $schema->{'$id'} ?? null;
+
+        if ($id !== null) {
+            if (! is_string($id)) {
+                throw new RuntimeException('Schema id must be a string.');
+            }
+            $base = (string) (Uri::merge($id, $base, true) ?? throw new RuntimeException('Invalid schema id.'));
+        }
 
         if (isset($schema->{'$ref'})) {
-            $uri = Uri::merge($schema->{'$ref'}, $base, true);
+            $reference = $schema->{'$ref'};
+
+            if (! is_string($reference)) {
+                throw new RuntimeException('Schema reference must be a string.');
+            }
+            $uri = Uri::merge($reference, $base, true) ?? throw new RuntimeException('Invalid schema reference.');
             $resolved = $validator->loader()->loadSchemaById($uri);
 
             if ($resolved === null) {
-                throw new RuntimeException('Unresolved producer schema: '.$schema->{'$ref'});
+                throw new RuntimeException('Unresolved producer schema: '.$reference);
             }
             self::walk($validator, $resolved->info()->data(), $data, $path, (string) $uri);
         }
-        foreach ($schema->allOf ?? [] as $branch) {
+        $all = $schema->allOf ?? [];
+
+        if (! is_array($all)) {
+            throw new RuntimeException('Schema allOf must be an array.');
+        }
+        foreach ($all as $branch) {
             self::walk($validator, $branch, $data, $path, $base);
         }
         foreach (['anyOf', 'oneOf'] as $union) {
-            foreach ($schema->{$union} ?? [] as $branch) {
+            $branches = $schema->{$union} ?? [];
+
+            if (! is_array($branches)) {
+                throw new RuntimeException('Schema union must be an array.');
+            }
+            foreach ($branches as $branch) {
+                if (! is_bool($branch) && ! is_object($branch) && ! is_string($branch)) {
+                    throw new RuntimeException('Invalid schema branch.');
+                }
+
                 if ($validator->validate($data, $branch)->isValid()) {
                     self::walk($validator, $branch, $data, $path, $base);
 
@@ -139,12 +174,17 @@ final class ContractSchema
             }
         }
 
-        if ($data instanceof stdClass && isset($schema->properties)) {
+        $properties = $schema->properties ?? null;
+
+        if ($data instanceof stdClass && $properties !== null) {
+            if (! $properties instanceof stdClass) {
+                throw new RuntimeException('Schema properties must be an object.');
+            }
             foreach (get_object_vars($data) as $key => $value) {
-                if (! property_exists($schema->properties, $key)) {
+                if (! property_exists($properties, $key)) {
                     throw new RuntimeException('Undeclared producer field '.$path.'.'.$key);
                 }
-                self::walk($validator, $schema->properties->{$key}, $value, $path.'.'.$key, $base);
+                self::walk($validator, $properties->{$key}, $value, $path.'.'.$key, $base);
             }
         }
 

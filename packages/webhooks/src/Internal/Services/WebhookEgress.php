@@ -78,26 +78,26 @@ final class WebhookEgress
             return EgressDecision::deny(SuppressionReason::UserinfoDenied->value);
         }
 
-        $scheme = isset($parts['scheme']) ? strtolower((string) $parts['scheme']) : '';
+        $scheme = isset($parts['scheme']) ? strtolower($parts['scheme']) : '';
 
         if ($scheme !== 'https') {
             return EgressDecision::deny(SuppressionReason::SchemeDenied->value);
         }
 
-        $host = isset($parts['host']) ? strtolower((string) $parts['host']) : '';
+        $host = isset($parts['host']) ? strtolower($parts['host']) : '';
         $host = trim($host, '[]');
 
         if ($host === '' || str_ends_with($host, '.') || preg_match('/^\d+$/', $host) === 1 || preg_match('/(^|\.)0\d/', $host) === 1) {
             return EgressDecision::deny(SuppressionReason::UrlAmbiguous->value);
         }
 
-        $port = isset($parts['port']) ? (int) $parts['port'] : 443;
+        $port = isset($parts['port']) ? $parts['port'] : 443;
 
         if ($port !== 443) {
             return EgressDecision::deny(SuppressionReason::PortDenied->value);
         }
 
-        $path = (string) ($parts['path'] ?? '/');
+        $path = ($parts['path'] ?? '/');
 
         if (isset($parts['query']) && $parts['query'] !== '') {
             $path .= '?'.$parts['query'];

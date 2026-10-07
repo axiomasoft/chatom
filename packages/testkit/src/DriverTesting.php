@@ -10,6 +10,7 @@ use Chatom\Testkit\Internal\Plugins\FixturePlugins;
 use Closure;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
+use LogicException;
 
 /** Install a test driver factory through the plugin graph; runtime resolution still checks its contract. */
 final class DriverTesting
@@ -20,6 +21,15 @@ final class DriverTesting
         $factoryClass = FixtureDriverFactory::forType($type);
         FixturePlugins::add($app, __NAMESPACE__, [['driver', [$type, $name, $factoryClass]]], 'driver');
         $app->instance($factoryClass.':'.$name, $factory);
-        $app->forgetInstance(ChatManager::class);
+
+        if (! $app instanceof \Illuminate\Container\Container) {
+            throw new LogicException('Driver fixtures require a Laravel container.');
+        }
+        self::forgetManager($app);
+    }
+
+    private static function forgetManager(\Illuminate\Container\Container $container): void
+    {
+        $container->forgetInstance(ChatManager::class);
     }
 }

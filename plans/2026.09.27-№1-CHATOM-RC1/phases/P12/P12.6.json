@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P12.6",
   "title": "PHPStan max+strict: attachments, webhooks и весь testkit",
-  "status": "todo",
+  "status": "done",
   "summary": "Attachments, webhooks и все 51 PHP-файл testkit проходят max+strict без ignores.",
   "why": "Подавленная timestamp property и частично исключённый testkit скрывают реальные границы очистки, секретов и тестового окружения.",
   "scope": {
@@ -176,7 +176,39 @@
       "@plan/artifacts/P12-design-rag/README.md"
     ]
   },
-  "result": null,
-  "updated_at": "2026-10-07T08:57:41Z",
+  "result": {
+    "started_at": "2026-10-07T14:38:59Z",
+    "finished_at": "2026-10-07T15:01:35Z",
+    "executor": {
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "session": "01a116cc-90b2-7332-8e8d-66a322dc5e00"
+    },
+    "notes": "All owning src max+strict green; timestamp baseline empty. 245 attachments, 186 webhooks, 21 Testkit and 10 agent scenarios pass; retained 80 affected integration passes. V4 green with existing clean Testbench launcher, manifests unchanged. Affected core edits are truthful PHPDoc only. Full evidence and initial failures: artifacts/P12.6/validation.md. Owner-requested mirror CI follows the scoped commit.",
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-07T15:01:35Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-07T15:01:35Z"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-07T15:01:35Z"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-07T15:01:35Z"
+      }
+    ]
+  },
+  "updated_at": "2026-10-07T15:01:35Z",
   "sections": []
 }

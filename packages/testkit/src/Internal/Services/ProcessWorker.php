@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Services;
 
+use Chatom\Testkit\Internal\Support\StoredValue;
 use JsonException;
 use Symfony\Component\Process\Process;
 
@@ -39,7 +40,7 @@ final class ProcessWorker
             'actor' => $this->actor,
             'connection' => [
                 'host' => $this->config['host'],
-                'port' => (int) $this->config['port'],
+                'port' => StoredValue::integer($this->config['port']),
                 'database' => $this->config['database'],
                 'username' => $this->config['username'],
                 'password' => $this->config['password'],
@@ -51,9 +52,10 @@ final class ProcessWorker
         ];
         file_put_contents($payloadPath, json_encode($payload, JSON_THROW_ON_ERROR));
 
+        $cwd = getcwd();
         $this->process = new Process(
             command: [PHP_BINARY, $this->actorScript(), $payloadPath],
-            cwd: getcwd(),
+            cwd: $cwd === false ? null : $cwd,
             timeout: null,
         );
         $this->process->start();
@@ -82,14 +84,15 @@ final class ProcessWorker
             return $this->failedOutcome('worker was never started');
         }
 
-        $startedPid = $this->process->getPid();
+        $process = $this->process;
+        $startedPid = $process->getPid();
         $deadline = microtime(true) + $timeoutSeconds;
-        while ($this->process->isRunning() && microtime(true) < $deadline) {
+        while ($process->isRunning() && microtime(true) < $deadline) {
             $this->ingestOutput();
             usleep(20_000);
         }
 
-        if ($this->process->isRunning()) {
+        if ($process->isRunning()) {
             $this->kill();
 
             return new ActorOutcome(
@@ -126,9 +129,10 @@ final class ProcessWorker
             return;
         }
 
-        $this->process->stop(0.0, SIGKILL);
+        $process = $this->process;
+        $process->stop(0.0, SIGKILL);
         $deadline = microtime(true) + 2;
-        while ($this->process->isRunning() && microtime(true) < $deadline) {
+        while ($process->isRunning() && microtime(true) < $deadline) {
             usleep(20_000);
         }
     }
@@ -150,7 +154,8 @@ final class ProcessWorker
         }
 
         $chunk = $this->process->getIncrementalOutput().$this->process->getIncrementalErrorOutput();
-        foreach (preg_split("/\r\n|\n|\r/", $chunk) ?: [] as $line) {
+        $lines = preg_split("/\r\n|\n|\r/", $chunk);
+        foreach ($lines === false ? [] : $lines as $line) {
             $line = trim($line);
 
             if (! str_starts_with($line, 'HARNESS ')) {
@@ -168,7 +173,7 @@ final class ProcessWorker
             }
 
             if (isset($event['backend_pid'])) {
-                $this->backendPid = (int) $event['backend_pid'];
+                $this->backendPid = StoredValue::integer($event['backend_pid']);
             }
         }
     }
@@ -180,7 +185,8 @@ final class ProcessWorker
         $sqlstate = null;
         $message = 'worker exited without a result event';
 
-        foreach (preg_split("/\r\n|\n|\r/", $output) ?: [] as $line) {
+        $lines = preg_split("/\r\n|\n|\r/", $output);
+        foreach ($lines === false ? [] : $lines as $line) {
             $line = trim($line);
 
             if (! str_starts_with($line, 'HARNESS ')) {
@@ -197,12 +203,12 @@ final class ProcessWorker
                 continue;
             }
 
-            $status = (string) ($event['status'] ?? 'failed');
-            $sqlstate = isset($event['sqlstate']) ? (string) $event['sqlstate'] : null;
-            $message = isset($event['message']) ? (string) $event['message'] : null;
+            $status = StoredValue::string($event['status'] ?? 'failed');
+            $sqlstate = isset($event['sqlstate']) ? StoredValue::string($event['sqlstate']) : null;
+            $message = isset($event['message']) ? StoredValue::string($event['message']) : null;
 
             if (isset($event['backend_pid'])) {
-                $this->backendPid = (int) $event['backend_pid'];
+                $this->backendPid = StoredValue::integer($event['backend_pid']);
             }
         }
 

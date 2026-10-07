@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Contracts;
 
+use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Plugins\Contracts\Plugin;
@@ -22,11 +23,14 @@ use Chatom\Schema\Internal\Services\SchemaInspector;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Config\Repository;
+use Illuminate\Database\DatabaseManager;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Facade;
+use Illuminate\Testing\PendingCommand;
 use Orchestra\Testbench\Foundation\Application;
-use PHPUnit\Framework\AssertionFailedError;
+use PHPUnit\Exception;
 use ReflectionClass;
 use Throwable;
 
@@ -39,7 +43,7 @@ abstract class PluginContractTestCase extends PackageTestCase
     protected function graph(): CompiledPluginGraph
     {
         try {
-            return (new PluginGraphCompiler)->compile(array_values(array_unique([...Plugins::registered($this->app), $this->plugin()])));
+            return (new PluginGraphCompiler)->compile(array_values(array_unique([...Plugins::registered($this->application()), $this->plugin()])));
         } catch (InvalidPluginGraphException $exception) {
             self::fail($exception->getMessage());
         }
@@ -63,41 +67,50 @@ abstract class PluginContractTestCase extends PackageTestCase
     public function test_config_cache_round_trip(): void
     {
         $directory = sys_get_temp_dir().'/chatom-contract-cache-'.bin2hex(random_bytes(8));
-        $bootstrap = $this->app->bootstrapPath();
+        $bootstrap = $this->application()->bootstrapPath();
         $files = new Filesystem;
         $files->makeDirectory($directory.'/cache', 0755, true);
-        $skeleton = dirname(new ReflectionClass(Application::class)->getFileName(), 3).'/laravel/bootstrap/app.php';
-        $input = $this->app['config']->all();
+        $source = new ReflectionClass(Application::class)->getFileName();
+        self::assertIsString($source);
+        $skeleton = dirname($source, 3).'/laravel/bootstrap/app.php';
+        $input = $this->application()->make(Repository::class)->all();
         $files->put($directory.'/input.php', '<?php return '.var_export($input, true).';');
         $files->put($directory.'/app.php', '<?php $app = require '.var_export($skeleton, true).'; $app["config"]->set(require '.var_export($directory.'/input.php', true).'); return $app;');
-        $this->app->useBootstrapPath($directory);
-        $before = $this->app->make(RuntimeDefinitions::class)->plugins;
+        $this->application()->useBootstrapPath($directory);
+        $before = $this->application()->make(RuntimeDefinitions::class)->plugins;
 
         try {
-            $this->artisan('config:cache')->assertExitCode(0);
-            Container::setInstance($this->app);
-            Facade::setFacadeApplication($this->app);
-            $config = require $this->app->getCachedConfigPath();
+            $pending = $this->artisan('config:cache');
+            self::assertInstanceOf(PendingCommand::class, $pending);
+            self::assertSame(0, $pending->run());
+            Container::setInstance($this->application());
+            Facade::setFacadeApplication($this->application());
+            $config = require $this->application()->getCachedConfigPath();
             self::assertIsArray($config);
             foreach ($before->sections as $section) {
-                $key = (new $section)->key();
+                $instance = new $section;
+                self::assertInstanceOf(ConfigSection::class, $instance);
+                $key = $instance->key();
                 self::assertEquals(Arr::get($input, $key), Arr::get($config, $key));
             }
-            $this->app['config']->set($config);
-            $this->artisan('chatom:optimize')->assertExitCode(0);
-            $loader = $this->app->make(DefinitionsLoader::class);
+            $this->application()->make(Repository::class)->set($config);
+            $pending = $this->artisan('chatom:optimize');
+            self::assertInstanceOf(PendingCommand::class, $pending);
+            self::assertSame(0, $pending->run());
+            $loader = $this->application()->make(DefinitionsLoader::class);
             self::assertFileExists($loader->cache()->path());
             $after = $loader->load()->plugins;
             self::assertEquals($before, $after);
             self::assertContains((new ($this->plugin()))->manifest()->id, $after->order);
-        } catch (AssertionFailedError $exception) {
-            throw $exception;
         } catch (Throwable $exception) {
+            if ($exception instanceof Exception) {
+                throw $exception;
+            }
             self::fail('Config cache round trip failed: '.$exception->getMessage());
         } finally {
-            Container::setInstance($this->app);
-            Facade::setFacadeApplication($this->app);
-            $this->app->useBootstrapPath($bootstrap);
+            Container::setInstance($this->application());
+            Facade::setFacadeApplication($this->application());
+            $this->application()->useBootstrapPath($bootstrap);
             $files->deleteDirectory($directory);
         }
     }
@@ -113,7 +126,7 @@ abstract class PluginContractTestCase extends PackageTestCase
 
     public function test_schema_two_spaces_up_down_doctor_clean(): void
     {
-        $baseline = $this->app->make(CompiledSchema::class);
+        $baseline = $this->application()->make(CompiledSchema::class);
         $source = $baseline->spaces[$this->schemaSpaceId()];
         $components = $baseline->applicable[$source->id];
         $spaces = [];
@@ -123,7 +136,7 @@ abstract class PluginContractTestCase extends PackageTestCase
             $spaces[$id] = new SchemaSpace($id, false, $source->connection, $source->connectionPrefix, $strategy, 'ct_'.bin2hex(random_bytes(5)));
         }
         $compiled = new CompiledSchema($baseline->components, $spaces, array_fill_keys(array_keys($spaces), $components));
-        $runner = new SchemaStepRunner($compiled, $this->app['db']);
+        $runner = new SchemaStepRunner($compiled, $this->application()->make(DatabaseManager::class));
         $doctor = new SchemaDoctor($compiled, $runner, new SchemaInspector, new SchemaComparator);
         $applied = [];
 

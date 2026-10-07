@@ -10,6 +10,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
+use Chatom\Webhooks\Internal\Support\StoredValue;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Bus;
@@ -34,7 +35,7 @@ final class WebhookFanout implements OutboxConsumer
         foreach ($eligible as $endpoint) {
             $id = $this->insertDelivery(
                 space: $space, eventId: $record->eventId, event: $record->event, payload: $record->payload,
-                endpointId: (string) $endpoint->id, revision: (int) ($endpoint->revision ?? 1),
+                endpointId: $endpoint['id'], revision: $endpoint['revision'],
             );
 
             if ($id !== null) {
@@ -52,7 +53,7 @@ final class WebhookFanout implements OutboxConsumer
     }
 
     /**
-     * @return list<object>
+     * @return list<array{id: string, revision: int}>
      */
     private function eligibleEndpoints(Space $space, string $event): array
     {
@@ -64,25 +65,25 @@ final class WebhookFanout implements OutboxConsumer
         $eligible = [];
 
         foreach ($rows as $row) {
-            $events = json_decode((string) $row->events, true);
+            $events = json_decode(StoredValue::string($row->events), true);
             $subscribed = is_array($events) && in_array($event, $events, true);
-            $sameSpace = ! isset($row->space) || (string) $row->space === '' || (string) $row->space === $space->getId();
-            $storage = isset($row->storage_connection) ? (string) $row->storage_connection : '';
+            $sameSpace = ! isset($row->space) || StoredValue::string($row->space) === '' || StoredValue::string($row->space) === $space->getId();
+            $storage = isset($row->storage_connection) ? StoredValue::string($row->storage_connection) : '';
             $sameStorage = $storage === '' || $storage === $space->connectionName();
-            $scope = isset($row->delivery_scope) ? (string) $row->delivery_scope : 'storage';
+            $scope = isset($row->delivery_scope) ? StoredValue::string($row->delivery_scope) : 'storage';
 
             if (! $subscribed) {
                 continue;
             }
 
             if ($scope === 'trusted_global' && $this->trustedForSpace(row: $row, spaceId: $space->getId())) {
-                $eligible[] = $row;
+                $eligible[] = ['id' => StoredValue::string($row->id), 'revision' => StoredValue::integer($row->revision ?? 1)];
 
                 continue;
             }
 
             if ($scope !== 'trusted_global' && $sameSpace && $sameStorage && ! (bool) ($row->allow_cross_scope ?? false)) {
-                $eligible[] = $row;
+                $eligible[] = ['id' => StoredValue::string($row->id), 'revision' => StoredValue::integer($row->revision ?? 1)];
             }
         }
 
@@ -127,7 +128,7 @@ final class WebhookFanout implements OutboxConsumer
             ->value('id');
 
         if ($existing !== null) {
-            return (string) $existing;
+            return StoredValue::string($existing);
         }
 
         $id = (string) Str::uuid7();
@@ -152,7 +153,7 @@ final class WebhookFanout implements OutboxConsumer
                 ->where('destination_revision', $destination)
                 ->value('id');
 
-            return $id === null ? null : (string) $id;
+            return $id === null ? null : StoredValue::string($id);
         } catch (QueryException $exception) {
             if (! $this->isUniqueViolation($exception)) {
                 throw $exception;

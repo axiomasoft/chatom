@@ -8,7 +8,6 @@ use Carbon\CarbonImmutable;
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Storage\Contracts\AddressableStorageDriver;
-use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -50,7 +49,9 @@ final readonly class FlysystemStorageDriver implements AddressableStorageDriver
 
     public function storeAt(UploadedFile $file, string $key): void
     {
-        if (! $this->disk()->putFileAs(dirname($key), $file, basename($key))) {
+        $stored = $this->disk()->putFileAs(dirname($key), $file, basename($key));
+
+        if ($stored === false || $stored === '' || $stored === '0') {
             throw new RuntimeException('Unable to persist the attachment blob.');
         }
     }
@@ -83,13 +84,7 @@ final readonly class FlysystemStorageDriver implements AddressableStorageDriver
 
     private function disk(): FilesystemAdapter
     {
-        /** @var Filesystem $disk */
-        $disk = Storage::disk($this->settings->disk);
-
-        // FilesystemAdapter carries url/temporaryUrl/providesTemporaryUrls; the
-        // base Filesystem contract does not. Every standard disk resolves to it.
-        /** @var FilesystemAdapter $disk */
-        return $disk;
+        return Storage::disk($this->settings->disk);
     }
 
     /**

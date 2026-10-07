@@ -12,6 +12,7 @@ use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Exceptions\AttachmentTooLargeException;
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
+use Chatom\Attachments\Internal\Support\StoredValue;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Data\ChannelId;
@@ -72,7 +73,7 @@ final readonly class AttachmentService
             throw AttachmentsDisabledException::forSpace($resolved->getId());
         }
 
-        $this->authorization->authorize($this->actors->refOf($actor), ChannelAction::SendMessage, ChannelId::from((string) $channel->getKey()), $spaceId);
+        $this->authorization->authorize($this->actors->refOf($actor), ChannelAction::SendMessage, ChannelId::from(StoredValue::string($channel->getKey())), $spaceId);
         $prefix = $this->pathFor(channel: $channel, space: $resolved);
         $serverMime = $this->serverMime(file: $file);
         $this->assertNotSpoofed(file: $file, serverMime: $serverMime);
@@ -111,21 +112,21 @@ final readonly class AttachmentService
             'name' => $this->displayName(file: $file),
             'meta' => null,
             'state' => MediaState::Staging,
-            'channel_id' => (string) $channel->getKey(),
+            'channel_id' => StoredValue::string($channel->getKey()),
             'storage_driver' => $driverName,
             'actor_type' => $identity->type,
             'actor_id' => $identity->id,
         ]);
         $row->save();
 
-        $token = (string) $row->getKey();
+        $token = StoredValue::string($row->getKey());
         $key = $prefix.'/'.$token;
         $row->fill(['url' => $token, 'storage_key' => $key]);
         $row->save();
 
         try {
             return app(SpaceTransactions::class)->run($spaceId, function () use ($row, $driver, $file, $key, $type): Attachment {
-                $locked = $row->newQuery()->whereKey($row->getKey())->lockForUpdate()->firstOrFail();
+                $locked = $row->newQuery()->whereKey($row->getKey())->tap(static fn ($query) => $query->getQuery()->lockForUpdate())->firstOrFail();
 
                 if ($locked->state !== MediaState::Staging) {
                     throw new MessageRejectedException(reason: 'attachment_upload_expired');
@@ -150,7 +151,7 @@ final readonly class AttachmentService
         } catch (Throwable $exception) {
             try {
                 app(SpaceTransactions::class)->run($spaceId, function () use ($row, $driver): void {
-                    $locked = $row->newQuery()->whereKey($row->getKey())->lockForUpdate()->first();
+                    $locked = $row->newQuery()->whereKey($row->getKey())->tap(static fn ($query) => $query->getQuery()->lockForUpdate())->first();
 
                     if (! $locked instanceof Attachment || $locked->state !== MediaState::Staging) {
                         return;
@@ -191,7 +192,7 @@ final readonly class AttachmentService
 
     private function assertNotSpoofed(UploadedFile $file, string $serverMime): void
     {
-        $client = strtolower((string) $file->getClientMimeType());
+        $client = strtolower($file->getClientMimeType());
 
         if (str_starts_with($client, 'image/') && ! str_starts_with($serverMime, 'image/')) {
             throw new MessageRejectedException(reason: 'attachment_mime_spoofed');
@@ -249,8 +250,9 @@ final readonly class AttachmentService
      */
     private function pathFor(Channel $channel, Space $space): string
     {
-        $segment = Str::slug($space->getId()) ?: 'default';
-        $channelId = (string) $channel->getKey();
+        $slug = Str::slug($space->getId());
+        $segment = $slug !== '' && $slug !== '0' ? $slug : 'default';
+        $channelId = StoredValue::string($channel->getKey());
         foreach ([$segment, $channelId] as $key) {
             if (preg_match('/^[A-Za-z0-9_-]{1,128}$/D', $key) !== 1) {
                 throw new MessageRejectedException(reason: 'attachment_storage_key_invalid');

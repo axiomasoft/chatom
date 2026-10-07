@@ -14,6 +14,8 @@ use Illuminate\Support\Carbon;
  * A single delivery attempt of an event to a webhook endpoint, with retry
  * bookkeeping.
  *
+ * @property string|null $lease_token
+ * @property Carbon|null $lease_expires_at
  * @property string $endpoint_id
  * @property string|null $event_id
  * @property string|null $destination_revision

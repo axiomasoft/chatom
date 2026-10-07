@@ -1,0 +1,5 @@
+[gate-sensitivity] commit=bd19e9075496f2a3e355653244b9293c46db1205
+[gate-sensitivity] GATE-PHPSTAN-BASELINE rejects grown baseline
+[gate-sensitivity] GATE-PHPSTAN-BASELINE rejects new baseline
+[gate-sensitivity] GATE-PHPSTAN-BASELINE accepts reduced count
+[gate-sensitivity] GATE-PHPSTAN-BASELINE accepts the repository baseline

@@ -7,6 +7,7 @@ namespace Chatom\Attachments\Internal\Pipeline;
 use Chatom\Attachments\Contracts\Internal\AttachmentStoreRepository;
 use Chatom\Attachments\Contracts\Internal\FinalizesValidatedAttachments;
 use Chatom\Attachments\Data\AttachmentData;
+use Chatom\Attachments\Internal\Support\StoredValue;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Pipeline\SentMessage;
@@ -41,7 +42,7 @@ final readonly class PersistAttachments implements Stage
             }
 
             $this->attachments->finalizeForMessage(
-                messageId: (string) $message->getKey(),
+                messageId: StoredValue::string($message->getKey()),
                 attachments: $items,
                 actor: $data->sender(),
                 channelId: $data->channelId(),

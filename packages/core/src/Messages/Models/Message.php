@@ -24,6 +24,9 @@ use Illuminate\Support\Carbon;
  * A message posted to a channel: its kind, body, acceptance status and the
  * threading / reply pointers.
  *
+ * @property array<string, mixed>|null $extra_data
+ * @property string $sender_type
+ * @property int|string $sender_id
  * @property int|string $channel_id
  * @property Carbon|null $created_at
  * @property MessageType $type

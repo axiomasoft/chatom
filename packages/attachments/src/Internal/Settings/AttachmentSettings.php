@@ -29,10 +29,15 @@ final readonly class AttachmentSettings
         if (! is_array($sizes) || ($sizes !== [] && array_is_list($sizes))) {
             throw InvalidConfigurationException::fromProblems(["{$path}: must be a map of integers"]);
         }
+        $validated = [];
         $allowed = ['default', ...array_column(AttachmentType::cases(), 'value')];
         foreach ($sizes as $key => $value) {
             if (! in_array($key, $allowed, true)) {
                 $problems[] = "{$path}.{$key}: unknown attachment type";
+            }
+
+            if (is_string($key) && is_int($value)) {
+                $validated[$key] = $value;
             }
 
             if (! is_int($value)) {
@@ -46,7 +51,7 @@ final readonly class AttachmentSettings
             throw InvalidConfigurationException::fromProblems($problems);
         }
 
-        return $this->unbounded ? null : ($sizes[$type] ?? $sizes['default'] ?? $this->maxSize['default']);
+        return $this->unbounded ? null : ($validated[$type] ?? $validated['default'] ?? $this->maxSize['default']);
     }
 
     /** @return list<string> */
@@ -60,9 +65,12 @@ final readonly class AttachmentSettings
         }
         $allowed = array_column(AttachmentType::cases(), 'value');
         $problems = [];
+        $validated = [];
         foreach ($types as $index => $type) {
             if (! is_string($type) || ! in_array($type, $allowed, true)) {
                 $problems[] = "{$path}.{$index}: must be one of ".implode(', ', $allowed);
+            } else {
+                $validated[] = $type;
             }
         }
 
@@ -70,7 +78,6 @@ final readonly class AttachmentSettings
             throw InvalidConfigurationException::fromProblems($problems);
         }
 
-        /** @var list<string> $types */
-        return $types;
+        return $validated;
     }
 }

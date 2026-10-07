@@ -6,6 +6,7 @@ namespace Chatom\Attachments\Data;
 
 use Chatom\Attachments\Enums\AttachmentType;
 use Chatom\Attributes\Spi;
+use TypeError;
 
 /**
  * Metadata of a single attachment. The binary lives behind StorageDriver; only
@@ -30,14 +31,31 @@ final readonly class AttachmentData
      */
     public static function from(array $attributes): self
     {
+        $type = $attributes['type'];
+        $url = $attributes['url'];
+        $size = $attributes['size_bytes'] ?? $attributes['sizeBytes'];
+        $name = $attributes['name'] ?? null;
+        $meta = $attributes['meta'] ?? [];
+
+        if ((! $type instanceof AttachmentType && ! is_string($type) && ! is_int($type))
+            || ! is_string($url) || ! is_int($size)
+            || ($name !== null && ! is_string($name)) || ! is_array($meta)) {
+            throw new TypeError('Invalid attachment metadata types.');
+        }
+        $metadata = [];
+        foreach ($meta as $key => $value) {
+            if (! is_string($key)) {
+                throw new TypeError('Attachment metadata keys must be strings.');
+            }
+            $metadata[$key] = $value;
+        }
+
         return new self(
-            type: $attributes['type'] instanceof AttachmentType
-                ? $attributes['type']
-                : AttachmentType::from($attributes['type']),
-            url: $attributes['url'],
-            sizeBytes: $attributes['size_bytes'] ?? $attributes['sizeBytes'],
-            name: $attributes['name'] ?? null,
-            meta: $attributes['meta'] ?? [],
+            type: $type instanceof AttachmentType ? $type : AttachmentType::from($type),
+            url: $url,
+            sizeBytes: $size,
+            name: $name,
+            meta: $metadata,
         );
     }
 }

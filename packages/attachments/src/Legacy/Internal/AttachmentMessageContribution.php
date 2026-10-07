@@ -7,13 +7,16 @@ namespace Chatom\Attachments\Legacy\Internal;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Internal\Http\Resources\AttachmentResource;
 use Chatom\Attachments\Internal\Views\AttachmentViewMapper;
+use Chatom\Attachments\Models\Attachment;
 use Chatom\Capabilities\Contracts\Capabilities;
 use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\MissingValue;
+use TypeError;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
 final readonly class AttachmentMessageContribution implements MessageContributor
@@ -47,7 +50,27 @@ final readonly class AttachmentMessageContribution implements MessageContributor
      */
     public function fromValidated(array $validated): array
     {
-        return array_map(AttachmentData::from(...), array_values($validated['attachments'] ?? []));
+        $raw = $validated['attachments'] ?? [];
+
+        if (! is_array($raw)) {
+            throw new TypeError('Attachments must be an array.');
+        }
+        $items = [];
+        foreach ($raw as $attributes) {
+            if (! is_array($attributes)) {
+                throw new TypeError('Attachment metadata must be an array.');
+            }
+            $fields = [];
+            foreach ($attributes as $key => $value) {
+                if (! is_string($key)) {
+                    throw new TypeError('Attachment fields must have string keys.');
+                }
+                $fields[$key] = $value;
+            }
+            $items[] = AttachmentData::from($fields);
+        }
+
+        return $items;
     }
 
     public function eagerLoads(Space $space): array
@@ -66,8 +89,20 @@ final readonly class AttachmentMessageContribution implements MessageContributor
             return [];
         }
 
-        return ['attachments' => $message->getRelation('attachments')
-            ->map(AttachmentViewMapper::map(...))
+        $attachments = $message->getRelation('attachments');
+
+        if (! $attachments instanceof Collection) {
+            throw new TypeError('Attachments relation must be an Eloquent collection.');
+        }
+
+        return ['attachments' => $attachments
+            ->map(static function ($attachment): array {
+                if (! $attachment instanceof Attachment) {
+                    throw new TypeError('Invalid attachment relation member.');
+                }
+
+                return AttachmentViewMapper::map($attachment);
+            })
             ->values()
             ->all()];
     }

@@ -12,6 +12,7 @@ use Chatom\Documents\Internal\Services\DocumentValidator;
 use Chatom\Documents\Internal\Services\NodeVersioning;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Testkit\Internal\Support\StoredValue;
 use Chatom\Testkit\PackageTestCase;
 use Generator;
 
@@ -58,7 +59,7 @@ abstract class NodeContractTestCase extends PackageTestCase
             yield from static::invalidPayloads();
         })());
         self::assertNotEmpty($cases, 'Supply at least one invalid payload.');
-        $validator = new DocumentValidator($this->app->make(MessageLimits::class), new NodeRegistry([$this->definition()->slug => $this->definition()]));
+        $validator = new DocumentValidator($this->application()->make(MessageLimits::class), new NodeRegistry([$this->definition()->slug => $this->definition()]));
 
         foreach ($cases as [$data, $reason]) {
             try {
@@ -98,13 +99,16 @@ abstract class NodeContractTestCase extends PackageTestCase
         $document = $this->document($data);
         // A non-empty registry models an installed core with this plugin disabled.
         $registry = new NodeRegistry(['test.other' => NodeDefinition::make('test.other')]);
-        $validator = new DocumentValidator($this->app->make(MessageLimits::class), $registry);
+        $validator = new DocumentValidator($this->application()->make(MessageLimits::class), $registry);
         self::assertEquals($document->toArray(), MessageDocument::fromArray($document->toArray())->toArray());
-        $standing = new NodeVersioning($registry)->standing($document->content[0]['attrs']);
+        $standing = new NodeVersioning($registry)->standing(StoredValue::map($document->content[0]['attrs']));
         self::assertSame('unknown', $standing->status);
         self::assertEquals($data, $standing->data);
         self::assertSame($document, $validator->validateEdit($document, $document));
         $changed = $document->toArray();
+        self::assertIsArray($changed['content']);
+        self::assertIsArray($changed['content'][0]);
+        self::assertIsArray($changed['content'][0]['attrs']);
         $changed['content'][0]['attrs']['fallbackText'] = 'modified';
         $this->expectException(MessageRejectedException::class);
         $validator->validateEdit(MessageDocument::fromArray($changed), $document);

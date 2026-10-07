@@ -6,6 +6,7 @@ namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Testkit\Exceptions\UnsafeTestDatabaseException;
 use PDO;
+use Stringable;
 
 /**
  * Fail-closed identification of a disposable PostgreSQL or MySQL test database.
@@ -41,10 +42,10 @@ final class TestDatabaseGuard
         if (self::envValue('DB_CONNECTION') === 'mysql') {
             return [
                 'driver' => 'mysql',
-                'host' => self::envValue('DB_HOST') ?: '127.0.0.1',
-                'port' => (int) (self::envValue('DB_PORT') ?: '3306'),
-                'database' => self::envValue('DB_DATABASE') ?: 'chatom_test',
-                'username' => self::envValue('DB_USERNAME') ?: 'root',
+                'host' => (self::envValue('DB_HOST') !== '' && self::envValue('DB_HOST') !== '0' ? self::envValue('DB_HOST') : '127.0.0.1'),
+                'port' => (int) ((self::envValue('DB_PORT') !== '' && self::envValue('DB_PORT') !== '0' ? self::envValue('DB_PORT') : '3306')),
+                'database' => (self::envValue('DB_DATABASE') !== '' && self::envValue('DB_DATABASE') !== '0' ? self::envValue('DB_DATABASE') : 'chatom_test'),
+                'username' => (self::envValue('DB_USERNAME') !== '' && self::envValue('DB_USERNAME') !== '0' ? self::envValue('DB_USERNAME') : 'root'),
                 'password' => self::envValue('DB_PASSWORD'),
                 'charset' => 'utf8mb4',
                 'collation' => 'utf8mb4_unicode_ci',
@@ -84,7 +85,7 @@ final class TestDatabaseGuard
         self::assertTestingEnvironment();
         self::assertOptIn();
 
-        $driver = (string) ($config['driver'] ?? '');
+        $driver = self::configurationString($config['driver'] ?? '');
 
         if (! in_array($driver, ['pgsql', 'mysql'], true)) {
             throw new UnsafeTestDatabaseException(
@@ -92,8 +93,8 @@ final class TestDatabaseGuard
             );
         }
 
-        $database = (string) ($config['database'] ?? '');
-        $host = (string) ($config['host'] ?? '');
+        $database = self::configurationString($config['database'] ?? '');
+        $host = self::configurationString($config['host'] ?? '');
 
         if ($database === '' || in_array($database, self::SYSTEM_DATABASES, true)) {
             throw new UnsafeTestDatabaseException(
@@ -134,14 +135,14 @@ final class TestDatabaseGuard
         $pdo = self::connect($config);
 
         try {
-            $current = (string) $pdo->query($mysql ? 'select database()' : 'select current_database()')->fetchColumn();
-            $version = (string) $pdo->query($mysql ? 'select version()' : 'show server_version')->fetchColumn();
-            $pid = (int) $pdo->query($mysql ? 'select connection_id()' : 'select pg_backend_pid()')->fetchColumn();
+            $current = self::configurationString(PdoQuery::run($pdo, $mysql ? 'select database()' : 'select current_database()')->fetchColumn());
+            $version = self::configurationString(PdoQuery::run($pdo, $mysql ? 'select version()' : 'show server_version')->fetchColumn());
+            $pid = self::configurationInteger(PdoQuery::run($pdo, $mysql ? 'select connection_id()' : 'select pg_backend_pid()')->fetchColumn());
         } finally {
             $pdo = null;
         }
 
-        $database = (string) $config['database'];
+        $database = self::configurationString($config['database']);
 
         if ($current !== $database) {
             throw new UnsafeTestDatabaseException(
@@ -157,8 +158,8 @@ final class TestDatabaseGuard
 
         return new TestDatabaseIdentity(
             driver: $mysql ? 'mysql' : 'pgsql',
-            host: (string) $config['host'],
-            port: (int) $config['port'],
+            host: self::configurationString($config['host']),
+            port: self::configurationInteger($config['port']),
             database: $database,
             currentDatabase: $current,
             serverVersion: $version,
@@ -173,16 +174,34 @@ final class TestDatabaseGuard
     {
         $dsn = sprintf(
             $config['driver'] === 'mysql' ? 'mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4' : 'pgsql:host=%s;port=%d;dbname=%s',
-            (string) $config['host'],
-            (int) $config['port'],
-            (string) $config['database'],
+            self::configurationString($config['host']),
+            self::configurationInteger($config['port']),
+            self::configurationString($config['database']),
         );
 
-        return new PDO($dsn, (string) $config['username'], (string) $config['password'], [
+        return new PDO($dsn, self::configurationString($config['username']), self::configurationString($config['password']), [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_PERSISTENT => false,
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
+    }
+
+    private static function configurationString(mixed $value): string
+    {
+        if ($value === null || is_scalar($value) || $value instanceof Stringable) {
+            return (string) $value;
+        }
+
+        throw new UnsafeTestDatabaseException('Refusing destructive work: invalid database configuration value.');
+    }
+
+    private static function configurationInteger(mixed $value): int
+    {
+        if ($value === null || is_scalar($value)) {
+            return (int) $value;
+        }
+
+        throw new UnsafeTestDatabaseException('Refusing destructive work: invalid database configuration value.');
     }
 
     public static function isTestDatabaseName(string $name): bool

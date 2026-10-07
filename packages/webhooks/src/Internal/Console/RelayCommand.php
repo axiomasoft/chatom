@@ -11,6 +11,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Internal\Services\WebhookStorage;
+use Chatom\Webhooks\Internal\Support\StoredValue;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Bus;
@@ -77,7 +78,7 @@ final class RelayCommand extends Command
         $due = WebhookStorage::delivery($space)->newQuery()
             ->where(function ($query): void {
                 $query->where(function ($ready): void {
-                    $ready->whereIn('status', ['pending', 'retryable', 'failed'])
+                    $ready->tap(static fn ($query) => $query->getQuery()->whereIn('status', ['pending', 'retryable', 'failed']))
                         ->where('next_retry_at', '<=', now());
                 })->orWhere(function ($expired): void {
                     $expired->where('status', 'leased')
@@ -88,7 +89,7 @@ final class RelayCommand extends Command
 
         $spaceId = $space->getId();
         $due->each(static function (WebhookDelivery $delivery) use ($spaceId): void {
-            Bus::dispatch(new DeliverWebhook(deliveryId: (string) $delivery->getKey(), spaceId: $spaceId));
+            Bus::dispatch(new DeliverWebhook(deliveryId: StoredValue::string($delivery->getKey()), spaceId: $spaceId));
         });
 
         return $due->count();

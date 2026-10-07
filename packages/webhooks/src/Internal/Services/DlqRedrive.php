@@ -26,7 +26,7 @@ final class DlqRedrive
 
     /**
      * @param  list<string>  $identities  event_id|destination_revision
-     * @return array<string, mixed>
+     * @return array{schema: string, count: int, rows: list<array{identity: string, status: string|null, eligible: bool}>, outcome: string}
      */
     public function dryRun(array $identities, ActorRef $actor): array
     {
@@ -54,7 +54,7 @@ final class DlqRedrive
 
     /**
      * @param  list<string>  $identities
-     * @return array<string, mixed>
+     * @return array{schema: string, count: int, rows: list<array{identity: string, outcome: string, reason?: string}>}
      */
     public function apply(array $identities, ActorRef $actor): array
     {
@@ -72,7 +72,7 @@ final class DlqRedrive
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{identity: string, outcome: string, reason?: string}
      */
     private function applyOne(string $identity, ActorRef $actor): array
     {

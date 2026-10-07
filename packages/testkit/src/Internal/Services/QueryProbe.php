@@ -31,8 +31,8 @@ final class QueryProbe
 
         foreach ($log as $row) {
             $queries[] = [
-                'sql' => (string) ($row['query'] ?? ''),
-                'bindings' => array_values($row['bindings'] ?? []),
+                'sql' => $row['query'],
+                'bindings' => array_values($row['bindings']),
                 'time_ms' => (float) ($row['time'] ?? 0),
             ];
         }

@@ -47,7 +47,7 @@ final class CounterExtension extends Model
 
     public function getTable(): string
     {
-        return $this->table;
+        return $this->table ?? 'chatom_test_counter_extensions';
     }
 
     /**

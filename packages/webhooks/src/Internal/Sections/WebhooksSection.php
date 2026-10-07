@@ -7,6 +7,7 @@ namespace Chatom\Webhooks\Internal\Sections;
 use Chatom\Configuration\Contracts\ConfigReader;
 use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
+use LogicException;
 
 final class WebhooksSection implements ConfigSection
 {
@@ -29,12 +30,20 @@ final class WebhooksSection implements ConfigSection
             $config->fail('lease_seconds', 'must be greater than timeout');
         }
 
+        $backoff = $config->intList('backoff', [10, 30, 60, 300], 1, 86_400, doc: 'Retry delays in seconds by failed attempt; the last entry repeats.');
+
+        if ($backoff === []) {
+            $config->fail('backoff', 'must be a nonempty list');
+
+            throw new LogicException('Invalid webhook retry backoff.');
+        }
+
         return new WebhookDeliveryPolicy(
             enabled: $config->bool('enabled', true, doc: 'Fan outbox events out to webhook endpoints.'),
             timeout: $timeout,
             leaseSeconds: $lease,
             maxAttempts: $config->int('max_attempts', 5, 1, 100, doc: 'Delivery attempts before a delivery is marked dead.'),
-            backoff: $config->intList('backoff', [10, 30, 60, 300], 1, 86_400, doc: 'Retry delays in seconds by failed attempt; the last entry repeats.'),
+            backoff: $backoff,
             disableAfterFailures: $config->int('disable_after_failures', 10, 1, 1000, doc: 'Consecutive endpoint failures that deactivate the endpoint.'),
             retentionDays: $config->int('retention_days', 30, 1, 3650, doc: 'Days before dispatched outbox rows and terminal deliveries are pruned.'),
             replayWindowSeconds: $config->int('replay_window_seconds', 300, 1, 3600, doc: 'Accepted signature timestamp skew in seconds.'),

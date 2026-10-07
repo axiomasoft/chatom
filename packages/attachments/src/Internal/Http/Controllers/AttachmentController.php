@@ -9,6 +9,7 @@ use Chatom\Attachments\Exceptions\AttachmentsDisabledException;
 use Chatom\Attachments\Internal\Http\Requests\UploadAttachmentRequest;
 use Chatom\Attachments\Internal\Http\Resources\AttachmentResource;
 use Chatom\Attachments\Internal\Services\AttachmentService;
+use Chatom\Attachments\Internal\Support\StoredValue;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\Contracts\ChannelLookup;
 use Chatom\Channels\Data\ChannelId;
@@ -54,7 +55,7 @@ final class AttachmentController extends HttpController
 
         $this->authorization->authorize(
             $this->actors->refOf($this->actor($request)), ChannelAction::SendMessage,
-            ChannelId::from((string) $model->getKey()), SpaceId::from($this->space($request) ?? 'default'),
+            ChannelId::from(StoredValue::string($model->getKey())), SpaceId::from($this->space($request) ?? 'default'),
         );
 
         $this->assertAttachmentsEnabled($request);

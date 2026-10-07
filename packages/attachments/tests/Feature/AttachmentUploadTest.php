@@ -773,3 +773,31 @@ it('sweeps abandoned staging blobs on an S3-like disk', function (): void {
     }
     expect($disk->allFiles())->toBe([]);
 });
+
+it('sweeps only uploads with a known timestamp at or before the cutoff', function (?int $age, bool $deleted): void {
+    $this->freezeTime();
+    $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $key = 'chatom/default/timestamp/blob';
+    $this->disk->put($key, 'blob');
+    $row = Attachment::query()->create([
+        'channel_id' => (string) $channel->getKey(),
+        'type' => AttachmentType::Image,
+        'url' => 'staging',
+        'size_bytes' => 4,
+        'state' => MediaState::Staging,
+        'storage_key' => $key,
+        'storage_driver' => 'flysystem',
+    ]);
+    $row->getConnection()->table($row->getTable())->where('id', $row->getKey())->update([
+        'created_at' => $age === null ? null : now()->subMinutes($age),
+    ]);
+
+    expect(Artisan::call('chatom:attachments:sweep', ['--minutes' => 60]))->toBe(0)
+        ->and($row->refresh()->state)->toBe($deleted ? MediaState::Deleted : MediaState::Staging)
+        ->and($this->disk->exists($key))->toBe(! $deleted);
+})->with([
+    'old' => [61, true],
+    'cutoff' => [60, true],
+    'fresh' => [59, false],
+    'missing timestamp' => [null, false],
+]);

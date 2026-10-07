@@ -18,6 +18,10 @@ use Illuminate\Support\Carbon;
  * Participation of an actor in a channel: their role, watermark and the
  * denormalised unread counter.
  *
+ * @property int|string $channel_id
+ * @property string $user_type
+ * @property int|string $user_id
+ * @property Carbon|null $joined_at
  * @property MemberRole $channel_role
  * @property int $revision
  * @property Carbon $joined_at

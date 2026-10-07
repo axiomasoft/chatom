@@ -8,6 +8,7 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Attachments\Contracts\Internal\FinalizesValidatedAttachments;
 use Chatom\Attachments\Enums\MediaState;
+use Chatom\Attachments\Internal\Support\StoredValue;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\ChatManager;
 use Chatom\Messages\Exceptions\MessageRejectedException;
@@ -73,7 +74,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
 
             $staged = $model->newQuery()
                 ->whereKey($attachment->url)
-                ->lockForUpdate()
+                ->tap(static fn ($query) => $query->getQuery()->lockForUpdate())
                 ->first();
 
             if (! $staged instanceof Attachment
@@ -98,12 +99,12 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
                 $staged->save();
             }
 
-            $kept[] = (string) $staged->getKey();
+            $kept[] = StoredValue::string($staged->getKey());
         }
 
         $model->newQuery()
             ->where('message_id', $messageId)
-            ->whereNotIn($model->getKeyName(), $kept)
+            ->tap(static fn ($query) => $query->getQuery()->whereNotIn($model->getKeyName(), $kept))
             ->delete();
     }
 
@@ -120,7 +121,7 @@ final readonly class EloquentAttachmentStoreRepository implements FinalizesValid
             return $key;
         }
 
-        $name = $staged->storage_driver ?: $this->spaces->get(SpaceId::from($space ?? 'default'))->driverOverride('storage');
+        $name = ($staged->storage_driver !== null && $staged->storage_driver !== '' && $staged->storage_driver !== '0' ? $staged->storage_driver : null) ?? $this->spaces->get(SpaceId::from($space ?? 'default'))->driverOverride('storage');
         $driver = app(ChatManager::class)->storageDriver($name);
 
         return $driver instanceof AddressableStorageDriver ? $driver->locator($key) : $key;

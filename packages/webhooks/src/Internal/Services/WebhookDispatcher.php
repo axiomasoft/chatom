@@ -9,6 +9,7 @@ use Chatom\Outbox\OutboxWriter;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Webhooks\Internal\Support\StoredValue;
 use Illuminate\Support\Str;
 use SensitiveParameter;
 
@@ -37,7 +38,7 @@ final class WebhookDispatcher
         $eventId = $this->eventId(event: $event, payload: $payload);
         $spaceId = SpaceId::from($space ?? 'default');
         $resolved = app(SpaceDefinitions::class)->get($spaceId);
-        $topic = isset($payload['channel_id']) ? (string) $payload['channel_id'] : null;
+        $topic = isset($payload['channel_id']) ? StoredValue::string($payload['channel_id']) : null;
 
         $result = app(OutboxWriter::class)->stage(
             space: $resolved,
@@ -47,11 +48,11 @@ final class WebhookDispatcher
             topic: $topic,
         );
         $ids = app(SpaceTransactions::class)->connection($spaceId)->table($resolved->table('webhook_deliveries'))
-            ->where('event_id', $eventId)->pluck('id')->map(static fn ($id): string => (string) $id)->all();
+            ->where('event_id', $eventId)->pluck('id')->map(static fn ($id): string => StoredValue::string($id))->values()->all();
 
         return new FanoutOutcome(
             eventId: $eventId, status: $result->status, eligibleCount: count($ids),
-            replayed: $result->replayed, deliveryIds: $result->replayed ? [] : $ids,
+            replayed: $result->replayed, deliveryIds: $result->replayed ? [] : array_values($ids),
         );
     }
 

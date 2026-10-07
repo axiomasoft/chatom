@@ -50,6 +50,10 @@ final class EgressNetwork
 
         $packed = inet_pton($ip);
 
+        if ($packed === false) {
+            return null;
+        }
+
         if (strlen($packed) === 16 && (
             substr($packed, 0, 12) === str_repeat("\0", 10)."\xff\xff"
             || (substr($packed, 0, 12) === str_repeat("\0", 12)
@@ -59,7 +63,9 @@ final class EgressNetwork
             $packed = substr($packed, 12);
         }
 
-        return inet_ntop($packed);
+        $normalized = inet_ntop($packed);
+
+        return $normalized === false ? null : $normalized;
     }
 
     /** @return array{string, int}|null packed network and prefix length */
@@ -73,13 +79,22 @@ final class EgressNetwork
         }
 
         $packed = inet_pton($parts[0]);
+
+        if ($packed === false) {
+            return null;
+        }
         $bits = (int) $parts[1];
 
         if ($bits > strlen($packed) * 8) {
             return null;
         }
 
-        $normalized = inet_pton((string) self::normalize($parts[0]));
+        $address = self::normalize($parts[0]);
+        $normalized = $address === null ? false : inet_pton($address);
+
+        if ($normalized === false) {
+            return null;
+        }
 
         if (strlen($normalized) !== strlen($packed)) {
             if ($bits < 96) {
@@ -103,8 +118,10 @@ final class EgressNetwork
         $network = self::network($cidr);
         $normalized = self::normalize($ip);
 
-        return $network !== null && $normalized !== null
-            && self::samePrefix(inet_pton($normalized), $network[0], $network[1]);
+        $packed = $normalized === null ? false : inet_pton($normalized);
+
+        return $network !== null && $packed !== false
+            && self::samePrefix($packed, $network[0], $network[1]);
     }
 
     public static function overlapsDeny(string $cidr): bool

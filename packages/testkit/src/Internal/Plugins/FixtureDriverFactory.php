@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Plugins;
 
+use Chatom\Messages\Contracts\SearchDriver;
+use Chatom\Notifications\Contracts\PushDriver;
+use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\Realtime\Contracts\PresenceStore;
 use Chatom\Storage\Contracts\DriverFactory;
+use Chatom\Storage\Contracts\StorageDriver;
 use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;
 
@@ -26,6 +31,21 @@ abstract class FixtureDriverFactory implements DriverFactory
 
     public function make(Container $container, string $name): object
     {
-        return ($container->make(static::class.':'.$name))($container);
+        $factory = $container->make(static::class.':'.$name);
+
+        if (! is_callable($factory)) {
+            throw new InvalidArgumentException('Fixture driver factory must be callable.');
+        }
+        $driver = $factory($container);
+
+        if (! $driver instanceof StorageDriver
+            && ! $driver instanceof SearchDriver
+            && ! $driver instanceof PushDriver
+            && ! $driver instanceof BroadcastDriver
+            && ! $driver instanceof PresenceStore) {
+            throw new InvalidArgumentException('Fixture factory returned an invalid driver.');
+        }
+
+        return $driver;
     }
 }

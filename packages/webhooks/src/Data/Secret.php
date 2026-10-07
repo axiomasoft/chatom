@@ -20,7 +20,7 @@ final readonly class Secret implements JsonSerializable, Stringable
 
     public static function fromString(#[SensitiveParameter] string $value, int $version): self
     {
-        if (! preg_match('/^whsec_[A-Za-z0-9+\/]+={0,2}$/D', $value)) {
+        if (preg_match('/^whsec_[A-Za-z0-9+\/]+={0,2}$/D', $value) !== 1) {
             throw new InvalidArgumentException('secret_format');
         }
 
@@ -35,7 +35,13 @@ final readonly class Secret implements JsonSerializable, Stringable
 
     public function reveal(): string
     {
-        return $this->value->getValue();
+        $value = $this->value->getValue();
+
+        if (! is_string($value)) {
+            throw new LogicException('secret_format');
+        }
+
+        return $value;
     }
 
     public function version(): int

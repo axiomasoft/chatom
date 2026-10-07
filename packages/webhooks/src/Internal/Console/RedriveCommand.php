@@ -23,7 +23,7 @@ final class RedriveCommand extends Command
     public function handle(DlqRedrive $redrive): int
     {
         $identities = array_values(array_filter(
-            array_map(static fn (mixed $id): string => (string) $id, (array) $this->option('identity')),
+            array_map(static fn (mixed $id): string => (string) $id, $this->option('identity')),
             static fn (string $id): bool => $id !== '',
         ));
         $actor = ActorRef::of(type: 'operator', id: (string) $this->option('actor'));
@@ -35,7 +35,7 @@ final class RedriveCommand extends Command
 
         $refused = false;
 
-        foreach ($payload['rows'] ?? [] as $row) {
+        foreach ($payload['rows'] as $row) {
             if (($row['outcome'] ?? null) === 'refused' || ($row['eligible'] ?? true) === false) {
                 $refused = isset($row['outcome']);
             }

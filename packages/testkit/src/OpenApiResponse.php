@@ -45,19 +45,34 @@ final class OpenApiResponse
     {
         self::load();
         $entry = self::$operations[$operationId] ?? throw new RuntimeException('Undocumented operation: '.$operationId);
-        $status = $response->getStatusCode();
-        $definition = $entry['operation']->responses->{(string) $status} ?? throw new RuntimeException("{$operationId}: undocumented status {$status}");
+        $status = $response->baseResponse->getStatusCode();
+        $responses = $entry['operation']->responses ?? null;
+
+        if (! $responses instanceof stdClass) {
+            throw new RuntimeException('Invalid OpenAPI responses: '.$operationId);
+        }
+        $definition = $responses->{(string) $status} ?? throw new RuntimeException("{$operationId}: undocumented status {$status}");
+
+        if (! $definition instanceof stdClass) {
+            throw new RuntimeException('Invalid response definition: '.$operationId);
+        }
         $definition = self::resolve($definition, $entry['document']);
         $label = $operationId.' '.$status;
 
         if (! isset($definition->content)) {
-            if (! in_array($status, [204, 304], true) || $response->getContent() !== '') {
+            if (! in_array($status, [204, 304], true) || $response->baseResponse->getContent() !== '') {
                 throw new RuntimeException($label.': missing response schema or unexpected body');
             }
         } else {
             $mediaType = strtolower(trim(explode(';', (string) $response->headers->get('Content-Type'), 2)[0]));
-            $schema = $definition->content->{$mediaType}->schema ?? throw new RuntimeException($label.': undocumented content type '.$mediaType);
-            $payload = json_decode((string) $response->getContent(), false, flags: JSON_THROW_ON_ERROR);
+            $content = $definition->content;
+
+            if (! $content instanceof stdClass || ! ($content->{$mediaType} ?? null) instanceof stdClass) {
+                throw new RuntimeException($label.': undocumented content type '.$mediaType);
+            }
+            $media = $content->{$mediaType};
+            $schema = $media->schema ?? throw new RuntimeException($label.': undocumented content type '.$mediaType);
+            $payload = json_decode((string) $response->baseResponse->getContent(), false, flags: JSON_THROW_ON_ERROR);
 
             if ($mediaType === 'application/problem+json' && (! $payload instanceof stdClass || ($payload->status ?? null) !== $status)) {
                 throw new RuntimeException($label.': problem status differs from HTTP status');
@@ -99,10 +114,21 @@ final class OpenApiResponse
     private static function addDocument(string $path): void
     {
         $document = json_decode((string) file_get_contents($path), false, flags: JSON_THROW_ON_ERROR);
-        foreach ($document->paths as $methods) {
-            foreach ($methods as $operation) {
+
+        if (! $document instanceof stdClass || ! ($document->paths ?? null) instanceof stdClass) {
+            throw new RuntimeException('Invalid OpenAPI document.');
+        }
+        foreach (get_object_vars($document->paths) as $methods) {
+            if (! $methods instanceof stdClass) {
+                throw new RuntimeException('Invalid OpenAPI path.');
+            }
+            foreach (get_object_vars($methods) as $operation) {
                 if ($operation instanceof stdClass && isset($operation->operationId)) {
                     $id = $operation->operationId;
+
+                    if (! is_string($id)) {
+                        throw new RuntimeException('Invalid operationId.');
+                    }
 
                     if (isset(self::$operations[$id])) {
                         throw new RuntimeException('Duplicate operationId: '.$id);
@@ -116,8 +142,16 @@ final class OpenApiResponse
     private static function resolve(stdClass $value, stdClass $document): stdClass
     {
         $visited = [];
-        while (isset($value->{'$ref'}) && str_starts_with($value->{'$ref'}, '#/')) {
+        while (isset($value->{'$ref'})) {
             $reference = $value->{'$ref'};
+
+            if (! is_string($reference)) {
+                throw new RuntimeException('Invalid response reference.');
+            }
+
+            if (! str_starts_with($reference, '#/')) {
+                break;
+            }
 
             if (isset($visited[$reference])) {
                 throw new RuntimeException('Circular response reference: '.$reference);
@@ -126,7 +160,12 @@ final class OpenApiResponse
             $value = $document;
             foreach (explode('/', substr($reference, 2)) as $part) {
                 $key = str_replace(['~1', '~0'], ['/', '~'], $part);
-                $value = $value->{$key} ?? throw new RuntimeException('Unresolved response reference: '.$reference);
+                $next = $value->{$key} ?? null;
+
+                if (! $next instanceof stdClass) {
+                    throw new RuntimeException('Unresolved response reference: '.$reference);
+                }
+                $value = $next;
             }
         }
 

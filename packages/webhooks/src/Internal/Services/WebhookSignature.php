@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Webhooks\Data\Secret;
+use InvalidArgumentException;
 use SensitiveParameter;
 
 /** Standard Webhooks v1 over the exact transmitted body bytes. */
@@ -12,9 +13,15 @@ final class WebhookSignature
 {
     public function sign(#[SensitiveParameter] Secret $secret, string $id, int $timestamp, string $body): string
     {
+        $key = base64_decode(substr($secret->reveal(), 6), true);
+
+        if ($key === false) {
+            throw new InvalidArgumentException('secret_format');
+        }
+
         return 'v1,'.base64_encode(hash_hmac(
             'sha256', $id.'.'.$timestamp.'.'.$body,
-            base64_decode(substr($secret->reveal(), 6), true), true,
+            $key, true,
         ));
     }
 

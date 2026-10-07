@@ -8,6 +8,8 @@ use Chatom\Configuration\Internal\Services\DefinitionsCodec;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\Plugins;
+use Closure;
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
 use LogicException;
 use ReflectionClass;
@@ -65,16 +67,33 @@ PLUGIN, ['{{namespace}}' => $namespace, '{{class}}' => $short, '{{id}}' => $id, 
         }
 
         // Tests may deliberately change declarations after Testbench has booted.
-        $binding = $app->getBindings()[RuntimeDefinitions::class];
-        $app->offsetUnset(RuntimeDefinitions::class);
-        $app->bind(RuntimeDefinitions::class, $binding['concrete'], $binding['shared']);
+        if (! $app instanceof Container) {
+            throw new LogicException('Fixture plugins require a Laravel container.');
+        }
+        self::invalidate($app);
         Plugins::add($app, $class);
 
         /** @var class-string<Plugin> $class */
         return $class;
     }
 
-    /** Namespace of a fixture contribution; global fixtures get an alias in a test-only namespace. */
+    private static function invalidate(Container $container): void
+    {
+        $binding = $container->getBindings()[RuntimeDefinitions::class];
+        $container->offsetUnset(RuntimeDefinitions::class);
+
+        if (! is_array($binding) || ! ($binding['concrete'] instanceof Closure || is_string($binding['concrete'])) || ! is_bool($binding['shared'])) {
+            throw new LogicException('Invalid runtime definitions binding.');
+        }
+        $container->bind(RuntimeDefinitions::class, $binding['concrete'], $binding['shared']);
+    }
+
+    /**
+     * Namespace of a fixture contribution; global fixtures get an alias in a test-only namespace.
+     *
+     * @template T of object
+     * @param  class-string<T>  $class
+     */
     public static function namespaceOf(string &$class): string
     {
         $namespace = (new ReflectionClass($class))->getNamespaceName();
@@ -86,6 +105,10 @@ PLUGIN, ['{{namespace}}' => $namespace, '{{class}}' => $short, '{{id}}' => $id, 
 
         if (! class_exists($alias, false)) {
             class_alias($class, $alias);
+        }
+
+        if (! is_a($alias, $class, true)) {
+            throw new LogicException('Invalid fixture alias.');
         }
         $class = $alias;
 

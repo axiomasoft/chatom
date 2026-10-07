@@ -7,6 +7,7 @@ namespace Chatom\Testkit\Internal\Services;
 use Chatom\Messages\Contracts\MessagePipeData;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Chatom\Testkit\Internal\Support\StoredValue;
 use PDO;
 use RuntimeException;
 
@@ -40,7 +41,7 @@ final class MessageRaceHoldStage implements Stage
         $pdo = self::pdo($connection);
         $pdo->exec('insert into message_race_gate (id) values (1)');
         $statement = $pdo->prepare('select pg_advisory_lock(?)');
-        $statement->execute([(int) $payload['lock_key']]);
+        $statement->execute([StoredValue::integer($payload['lock_key'])]);
         $statement->fetch();
     }
 
@@ -49,7 +50,7 @@ final class MessageRaceHoldStage implements Stage
         $deadline = microtime(true) + 15;
 
         while (microtime(true) < $deadline) {
-            $found = $pdo->query('select id from message_race_gate')->fetchColumn();
+            $found = PdoQuery::run($pdo, 'select id from message_race_gate')->fetchColumn();
 
             if ($found !== false) {
                 return;
@@ -67,9 +68,9 @@ final class MessageRaceHoldStage implements Stage
     public static function pdo(array $connection): PDO
     {
         $pdo = new PDO(
-            sprintf('pgsql:host=%s;port=%d;dbname=%s', $connection['host'], (int) $connection['port'], $connection['database']),
-            (string) $connection['username'],
-            (string) $connection['password'],
+            sprintf('pgsql:host=%s;port=%d;dbname=%s', StoredValue::string($connection['host']), StoredValue::integer($connection['port']), StoredValue::string($connection['database'])),
+            StoredValue::string($connection['username']),
+            StoredValue::string($connection['password']),
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
         );
         $searchPath = $connection['search_path'] ?? null;

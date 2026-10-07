@@ -17,6 +17,7 @@ use Chatom\Webhooks\Enums\Internal\DeliveryScope;
 use Chatom\Webhooks\Internal\Settings\EgressProfile;
 use Chatom\Webhooks\Internal\Settings\EgressProfiles;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
+use Chatom\Webhooks\Internal\Support\StoredValue;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use DateTimeImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -92,10 +93,10 @@ final class EndpointAudience
     public function update(WebhookEndpoint $endpoint, array $changes): WebhookEndpoint
     {
         $scope = isset($changes['delivery_scope'])
-            ? DeliveryScope::from((string) $changes['delivery_scope'])
-            : DeliveryScope::from((string) ($endpoint->delivery_scope ?? DeliveryScope::Storage->value));
+            ? DeliveryScope::from(StoredValue::string($changes['delivery_scope']))
+            : DeliveryScope::from(($endpoint->delivery_scope ?? DeliveryScope::Storage->value));
         $events = $changes['events'] ?? $endpoint->events;
-        $url = isset($changes['url']) ? (string) $changes['url'] : (string) $endpoint->url;
+        $url = isset($changes['url']) ? StoredValue::string($changes['url']) : $endpoint->url;
         $scopeAllowlist = array_key_exists('scope_allowlist', $changes)
             ? $changes['scope_allowlist']
             : $endpoint->scope_allowlist;
@@ -104,7 +105,14 @@ final class EndpointAudience
             throw new InvalidArgumentException('event_allowlist_required');
         }
 
-        /** @var list<string> $events */
+        $validatedEvents = [];
+        foreach ($events as $event) {
+            if (! is_string($event)) {
+                throw new InvalidArgumentException('event_allowlist_required');
+            }
+            $validatedEvents[] = $event;
+        }
+        $events = $validatedEvents;
         $this->assertEvents($events);
         $allowlist = $this->assertScope(
             scope: $scope,
@@ -133,7 +141,7 @@ final class EndpointAudience
                 ? $changes['storage_connection']
                 : $endpoint->storage_connection,
             'space' => array_key_exists('space', $changes) ? $changes['space'] : $endpoint->space,
-            'revision' => ((int) $endpoint->revision) + 1,
+            'revision' => ($endpoint->revision) + 1,
         ])->save();
 
         $updated = $endpoint->refresh();
@@ -148,7 +156,7 @@ final class EndpointAudience
 
         return $this->transactions->run($space, function () use ($endpoint, $profile, $by, $operator): WebhookEndpoint {
             /** @var WebhookEndpoint $current */
-            $current = $endpoint->newQuery()->lockForUpdate()->findOrFail($endpoint->getKey());
+            $current = $endpoint->newQuery()->tap(static fn ($query) => $query->getQuery()->lockForUpdate())->findOrFail($endpoint->getKey());
 
             if (! $operator && ! Gate::allows('chatom.webhooks.manage-egress', [$current, $profile])) {
                 throw new AuthorizationException('egress_profile_assignment_denied');
@@ -156,17 +164,17 @@ final class EndpointAudience
 
             $resolved = $this->profile($profile);
 
-            if ($resolved->name !== 'public' && ((string) $current->delivery_scope !== DeliveryScope::TrustedGlobal->value
+            if ($resolved->name !== 'public' && (StoredValue::string($current->delivery_scope) !== DeliveryScope::TrustedGlobal->value
                 || $this->gate->finiteAllowlist($current->scope_allowlist) === [])) {
                 throw new InvalidArgumentException('private_egress_requires_trusted_global');
             }
 
             $from = $current->egress_profile;
-            $current->forceFill(['egress_profile' => $profile, 'revision' => ((int) $current->revision) + 1])->save();
+            $current->forceFill(['egress_profile' => $profile, 'revision' => ($current->revision) + 1])->save();
             $this->audits->record(new AuditRecord(
                 action: AuditAction::Endpoint,
                 actor: $by,
-                target: ['endpoint_id' => (string) $current->getKey(), 'from' => $from, 'to' => $profile],
+                target: ['endpoint_id' => StoredValue::string($current->getKey()), 'from' => $from, 'to' => $profile],
                 outcome: 'egress_profile_changed',
                 occurredAt: new DateTimeImmutable,
             ));
@@ -220,14 +228,14 @@ final class EndpointAudience
 
         return $this->transactions->run($this->storageSpace($endpoint), function () use ($endpoint, $secret): WebhookEndpoint {
             $version = app(WebhookSecretStore::class)->rotate(
-                endpointId: (string) $endpoint->getKey(),
-                next: Secret::fromString($secret, (int) $endpoint->secret_version + 1),
+                endpointId: StoredValue::string($endpoint->getKey()),
+                next: Secret::fromString($secret, $endpoint->secret_version + 1),
                 graceUntil: now()->addSeconds($this->policy->rotationWindowSeconds)->toDateTimeImmutable(),
             );
             $this->audits->record(new AuditRecord(
                 action: AuditAction::Endpoint,
                 actor: ActorRef::of('system', 'endpoint'),
-                target: ['endpoint_id' => (string) $endpoint->getKey(), 'version' => (string) $version],
+                target: ['endpoint_id' => StoredValue::string($endpoint->getKey()), 'version' => (string) $version],
                 outcome: 'secret_rotated',
                 occurredAt: new DateTimeImmutable,
             ));
@@ -242,7 +250,7 @@ final class EndpointAudience
             action: AuditAction::Endpoint,
             actor: ActorRef::of('system', 'endpoint'),
             target: [
-                'endpoint_id' => (string) $endpoint->getKey(),
+                'endpoint_id' => StoredValue::string($endpoint->getKey()),
                 'action' => $outcome,
             ],
             outcome: $outcome,
@@ -267,10 +275,9 @@ final class EndpointAudience
     }
 
     /**
-     * @param  list<string>|null  $scopeAllowlist
      * @return list<string>|null
      */
-    private function assertScope(DeliveryScope $scope, ?array $scopeAllowlist): ?array
+    private function assertScope(DeliveryScope $scope, mixed $scopeAllowlist): ?array
     {
         if ($scope !== DeliveryScope::TrustedGlobal) {
             return null;
@@ -290,7 +297,7 @@ final class EndpointAudience
         $decision = $this->egress->inspect(url: $url, profile: $profile);
 
         if (! $decision->allowed) {
-            throw new InvalidArgumentException((string) $decision->reason);
+            throw new InvalidArgumentException(StoredValue::string($decision->reason));
         }
     }
 }

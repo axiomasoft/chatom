@@ -14,7 +14,10 @@ use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ProjectsActionState;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Models\Message;
+use Chatom\Testkit\Internal\Support\StoredValue;
 use Illuminate\Database\Eloquent\Model;
+use UnexpectedValueException;
 
 /**
  * The interactive handler for the in-tests `test.counter` kind (Slice 6a). It makes
@@ -97,7 +100,7 @@ final readonly class CounterHandler implements ExtensionHandler, ProjectsActionS
         $voters = $this->voters(data: $data);
 
         return [
-            'instanceId' => (string) $instance->getAttribute('instance_id'),
+            'instanceId' => StoredValue::string($instance->getAttribute('instance_id')),
             'count' => count($voters),
             'voted' => in_array((string) $actor->getChatomId(), $voters, strict: true),
         ];
@@ -109,8 +112,12 @@ final readonly class CounterHandler implements ExtensionHandler, ProjectsActionS
      */
     private function authorize(Model $instance, Actor $actor): void
     {
-        $message = $instance->getAttribute('message') ?? $instance->message;
-        $channelId = (string) $message->getAttribute('channel_id');
+        $message = $instance->getAttribute('message') ?? $instance->getRelationValue('message');
+
+        if (! $message instanceof Message) {
+            throw new UnexpectedValueException('Counter instance has no message.');
+        }
+        $channelId = StoredValue::string($message->getAttribute('channel_id'));
         $space = $this->spaceOf(instance: $instance);
 
         $channel = $this->channels->find(id: $channelId, space: $space);
@@ -125,7 +132,7 @@ final readonly class CounterHandler implements ExtensionHandler, ProjectsActionS
             throw NotAMemberException::forMessage("Actor [{$actor->getChatomId()}] is not a member of channel [{$channelId}].");
         }
 
-        if (! $this->authorization->canInteract(member: $member, channelType: (string) $channel->getAttribute('type'))) {
+        if (! $this->authorization->canInteract(member: $member, channelType: StoredValue::string($channel->getAttribute('type')))) {
             throw ActionNotAllowedException::forMessage("Actor [{$actor->getChatomId()}] may not interact with nodes in channel [{$channelId}].");
         }
     }
@@ -137,7 +144,7 @@ final readonly class CounterHandler implements ExtensionHandler, ProjectsActionS
     {
         $data = $instance->getAttribute('data');
 
-        return is_array($data) ? $data : [];
+        return is_array($data) ? StoredValue::map($data) : [];
     }
 
     /**
@@ -152,11 +159,14 @@ final readonly class CounterHandler implements ExtensionHandler, ProjectsActionS
             return [];
         }
 
-        return array_values(array_map(static fn (mixed $id): string => (string) $id, $voters));
+        return array_values(array_map(StoredValue::string(...), $voters));
     }
 
     private function spaceOf(Model $instance): ?string
     {
+        if (! method_exists($instance, 'chatomSpaceId')) {
+            throw new UnexpectedValueException('Counter model must resolve its Chatom space.');
+        }
         $space = $instance->chatomSpaceId();
 
         return is_string($space) && $space !== '' ? $space : null;

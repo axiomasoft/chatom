@@ -25,7 +25,7 @@ final class EncryptedColumnSecretStore implements WebhookSecretStore
     {
         [$endpoint] = $this->endpoint($endpointId);
 
-        return Secret::fromString($endpoint->signing_secret, (int) ($endpoint->secret_version ?? 1));
+        return Secret::fromString($endpoint->signing_secret, ($endpoint->secret_version ?? 1));
     }
 
     public function previous(string $endpointId, DateTimeImmutable $at): ?Secret
@@ -46,15 +46,15 @@ final class EncryptedColumnSecretStore implements WebhookSecretStore
 
         return $this->transactions->run($space, function () use ($endpoint, $next, $graceUntil): int {
             /** @var WebhookEndpoint $current */
-            $current = $endpoint->newQuery()->lockForUpdate()->findOrFail($endpoint->getKey());
-            $version = (int) ($current->secret_version ?? 1);
+            $current = $endpoint->newQuery()->tap(static fn ($query) => $query->getQuery()->lockForUpdate())->findOrFail($endpoint->getKey());
+            $version = ($current->secret_version ?? 1);
             $current->forceFill([
                 'previous_signing_secret' => $current->signing_secret,
                 'previous_secret_version' => $version,
                 'previous_secret_expires_at' => $graceUntil,
                 'signing_secret' => $next->reveal(),
                 'secret_version' => $version + 1,
-                'revision' => ((int) $current->revision) + 1,
+                'revision' => ($current->revision) + 1,
             ])->save();
 
             return $version + 1;

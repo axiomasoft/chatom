@@ -10,6 +10,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
+use Chatom\Webhooks\Internal\Support\StoredValue;
 
 /** @internal Temporary seam; replaced by the plugin registrar. */
 final class WebhookPurgeGuard implements MessagePurgeMember
@@ -44,7 +45,7 @@ final class WebhookPurgeGuard implements MessagePurgeMember
 
     public function purge(Space $space, Message $message): void
     {
-        if ($this->blocksPurge($space, (string) $message->getKey())) {
+        if ($this->blocksPurge($space, StoredValue::string($message->getKey()))) {
             throw new MessageRejectedException(reason: 'attachment_purge_blocked');
         }
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Testkit\Internal\Services;
 
 use Chatom\Testkit\Exceptions\BarrierTimeoutException;
+use Chatom\Testkit\Internal\Support\StoredValue;
 use PDO;
 use PDOException;
 
@@ -96,8 +97,9 @@ final class PostgresBarrier
         ]);
 
         $rows = [];
-        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
-            $rows[(string) $row['actor']] = (int) $row['backend_pid'];
+        foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $raw) {
+            $row = StoredValue::map($raw);
+            $rows[StoredValue::string($row['actor'])] = StoredValue::integer($row['backend_pid']);
         }
 
         return $rows;
@@ -111,9 +113,9 @@ final class PostgresBarrier
         $locks = [];
 
         try {
-            $locks = $this->coordinator->query(
+            $locks = PdoQuery::run($this->coordinator,
                 'select pid, locktype, mode, granted from pg_locks where pid in (select backend_pid from chatom_harness_barriers where run_id = '.$this->coordinator->quote($this->runId).')',
-            )->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            )->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException) {
             $locks = [];
         }
@@ -125,7 +127,7 @@ final class PostgresBarrier
                 'select pid, application_name, state, wait_event_type, wait_event from pg_stat_activity where application_name like :prefix',
             );
             $statement->execute(['prefix' => 'chatom-harness-'.$this->runId.'%']);
-            $activity = $statement->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            $activity = $statement->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException) {
             $activity = [];
         }
@@ -145,8 +147,8 @@ final class PostgresBarrier
     public function terminateBackends(array $backendPids): void
     {
         $statement = $this->coordinator->prepare('select pg_terminate_backend(:pid)');
-        foreach (array_unique(array_filter($backendPids)) as $pid) {
-            if ($pid === (int) $this->coordinator->query('select pg_backend_pid()')->fetchColumn()) {
+        foreach (array_unique(array_filter($backendPids, static fn (int $pid): bool => $pid !== 0)) as $pid) {
+            if ($pid === StoredValue::integer(PdoQuery::run($this->coordinator, 'select pg_backend_pid()')->fetchColumn())) {
                 continue;
             }
 
@@ -159,6 +161,7 @@ final class PostgresBarrier
         }
     }
 
+    /** @return list<array<string, mixed>> */
     public function leftoverHarnessBackends(): array
     {
         $statement = $this->coordinator->prepare(
@@ -169,7 +172,7 @@ final class PostgresBarrier
         );
         $statement->execute(['prefix' => 'chatom-harness-'.$this->runId.'%']);
 
-        return $statement->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        return array_values(array_map(StoredValue::map(...), $statement->fetchAll(PDO::FETCH_ASSOC)));
     }
 
     public function cleanup(): void

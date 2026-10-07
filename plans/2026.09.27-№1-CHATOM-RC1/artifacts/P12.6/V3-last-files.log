@@ -1,0 +1,1 @@
+{"tool":"pint","result":"fail","files":[{"path":"packages\/testkit\/src\/Internal\/Plugins\/FixturePlugins.php","fixers":["unary_operator_spaces","phpdoc_separation","not_operator_with_successor_space"]}]}

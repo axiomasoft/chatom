@@ -64,10 +64,10 @@ final class SweepAttachmentsCommand extends Command
             $class = $space->model('attachment');
 
             foreach ($class::query()
-                ->whereNull('message_id')
+                ->tap(static fn ($query) => $query->getQuery()->whereNull('message_id'))
                 ->where(function ($query) use ($cutoff, $validatedCutoff): void {
                     $query->where(function ($unfinished) use ($cutoff): void {
-                        $unfinished->whereIn('state', [MediaState::Staging->value, MediaState::Failed->value])
+                        $unfinished->tap(static fn ($query) => $query->getQuery()->whereIn('state', [MediaState::Staging->value, MediaState::Failed->value]))
                             ->where('created_at', '<=', $cutoff);
                     });
 
@@ -81,7 +81,7 @@ final class SweepAttachmentsCommand extends Command
                 ->get() as $row) {
                 try {
                     $outcome = app(SpaceTransactions::class)->run(SpaceId::from(($space)->getId()), function () use ($class, $row, $space, $manager, $drivers, $cutoff, $validatedCutoff): string {
-                        $locked = $class::query()->whereKey($row->getKey())->lockForUpdate()->first();
+                        $locked = $class::query()->whereKey($row->getKey())->tap(static fn ($query) => $query->getQuery()->lockForUpdate())->first();
 
                         if (! $locked instanceof Attachment
                             || $locked->message_id !== null
@@ -99,7 +99,7 @@ final class SweepAttachmentsCommand extends Command
                             return 'skipped';
                         }
 
-                        $name = $locked->storage_driver ?: ($space->driverOverride('storage') ?? $drivers->storage);
+                        $name = ($locked->storage_driver !== null && $locked->storage_driver !== '' && $locked->storage_driver !== '0' ? $locked->storage_driver : null) ?? ($space->driverOverride('storage') ?? $drivers->storage);
                         $driver = $manager->storageDriver($name);
 
                         if ($locked->storage_key !== null && ! $driver->delete($locked->storage_key)) {

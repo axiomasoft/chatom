@@ -17,6 +17,7 @@ use Chatom\Webhooks\Internal\Services\WebhookDispatcher;
 use Chatom\Webhooks\Internal\Services\WebhookSignature;
 use Chatom\Webhooks\Internal\Services\WebhookStorage;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
+use Chatom\Webhooks\Internal\Support\StoredValue;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Bus\Queueable;
@@ -26,6 +27,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
 use Throwable;
+use TypeError;
 
 /**
  * Delivers one WebhookDelivery after a current-policy recheck. Policy refusal
@@ -150,21 +152,31 @@ final class DeliverWebhook implements ShouldQueue
     private function body(WebhookDelivery $delivery, WebhookEndpoint $endpoint): string
     {
         $payload = $delivery->payload;
-        $resourceRevision = isset($payload['__resource_revision']) ? (int) $payload['__resource_revision'] : null;
-        $channelPosition = isset($payload['__channel_position']) ? (int) $payload['__channel_position'] : null;
+        $resourceRevision = isset($payload['__resource_revision']) ? StoredValue::integer($payload['__resource_revision']) : null;
+        $channelPosition = isset($payload['__channel_position']) ? StoredValue::integer($payload['__channel_position']) : null;
         $actorData = $payload['__actor'] ?? null;
-        $actor = is_array($actorData) ? ActorRef::of($actorData['type'], $actorData['id']) : null;
+        $actor = null;
+
+        if (is_array($actorData)) {
+            $type = $actorData['type'] ?? null;
+            $id = $actorData['id'] ?? null;
+
+            if (! is_string($type) || (! is_string($id) && ! is_int($id))) {
+                throw new TypeError('Invalid stored webhook actor.');
+            }
+            $actor = ActorRef::of($type, $id);
+        }
         $time = is_string($payload['__time'] ?? null) ? $payload['__time'] : $delivery->created_at?->toISOString();
-        $subject = isset($payload['channel_id']) ? 'channels/'.$payload['channel_id'] : null;
+        $subject = isset($payload['channel_id']) ? 'channels/'.StoredValue::string($payload['channel_id']) : null;
         unset($payload['__resource_revision'], $payload['__channel_position'], $payload['__actor'], $payload['__time'], $payload['event_id']);
         $projected = app(PayloadAudience::class)->project(
             payload: $payload,
             allowlist: is_array($endpoint->data_allowlist) ? $endpoint->data_allowlist : null,
         );
 
-        return (string) json_encode(EventEnvelope::wrap(
+        return json_encode(EventEnvelope::wrap(
             wireKey: $delivery->event,
-            id: (string) ($delivery->event_id ?? ''),
+            id: ($delivery->event_id ?? ''),
             data: $projected,
             space: $this->spaceId,
             actor: $actor,
@@ -181,29 +193,29 @@ final class DeliverWebhook implements ShouldQueue
         string $body,
         EgressDecision $decision,
     ): Response|EgressDecision {
-        $url = (string) $decision->url;
-        $host = (string) $decision->host;
+        $url = StoredValue::string($decision->url);
+        $host = StoredValue::string($decision->host);
         $port = (int) $decision->port;
-        $pin = (string) $decision->pin;
+        $pin = StoredValue::string($decision->pin);
         $redirects = 0;
         $limit = app(WebhookDeliveryPolicy::class)->maxRedirects;
         $gate = app(DeliveryGate::class);
         $at = now()->toDateTimeImmutable();
-        $endpointId = (string) $endpoint->getKey();
+        $endpointId = StoredValue::string($endpoint->getKey());
         $store = app(WebhookSecretStore::class);
         $current = $store->current($endpointId);
         $headers = [
-            'webhook-id' => (string) $delivery->event_id,
+            'webhook-id' => StoredValue::string($delivery->event_id),
             'webhook-timestamp' => (string) $at->getTimestamp(),
             'webhook-signature' => app(WebhookSignature::class)->header(
                 current: $current,
                 previous: $store->previous($endpointId, $at),
-                id: (string) $delivery->event_id,
+                id: StoredValue::string($delivery->event_id),
                 timestamp: $at->getTimestamp(),
                 body: $body,
             ),
-            'chatom-delivery-id' => (string) $delivery->getKey(),
-            'chatom-endpoint-revision' => (string) ($delivery->destination_revision ?? ($endpointId.':'.$endpoint->revision)),
+            'chatom-delivery-id' => StoredValue::string($delivery->getKey()),
+            'chatom-endpoint-revision' => ($delivery->destination_revision ?? ($endpointId.':'.$endpoint->revision)),
             'chatom-key-version' => (string) $current->version(),
         ];
 
@@ -241,9 +253,9 @@ final class DeliverWebhook implements ShouldQueue
             }
 
             $url = $hop->url;
-            $host = (string) $hop->host;
+            $host = StoredValue::string($hop->host);
             $port = (int) $hop->port;
-            $pin = (string) $hop->pin;
+            $pin = StoredValue::string($hop->pin);
         }
     }
 

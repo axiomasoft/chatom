@@ -18,7 +18,7 @@ use DateTimeImmutable;
 final readonly class AuditRecord
 {
     /**
-     * @param  array<string, string>  $target
+     * @param  array<string, string|null>  $target
      */
     public function __construct(
         public AuditAction $action,

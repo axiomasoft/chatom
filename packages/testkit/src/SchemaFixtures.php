@@ -7,6 +7,7 @@ namespace Chatom\Testkit;
 use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Schema\Contracts\SchemaComponent;
+use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Schema\Internal\Data\CompiledSchema;
@@ -17,6 +18,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
+use Chatom\Testkit\Internal\Support\StoredValue;
 use LogicException;
 
 /** Applies the real baseline to an isolated, ad hoc test space. */
@@ -76,22 +78,35 @@ final class SchemaFixtures
         // The space transaction port fails closed on an undeclared connection (UnknownSpaceConnectionException).
         $connection = app(SpaceTransactions::class)->connection($space->spaceId());
 
+        $name = $connection->getName();
+
+        if ($name === null) {
+            throw new LogicException('Schema fixtures require a named test connection.');
+        }
+        $configuration = $connection->getConfig();
+
+        if (! is_array($configuration)) {
+            throw new LogicException('Schema fixtures require a connection configuration.');
+        }
+        $configuration = StoredValue::map($configuration);
+
         if ($connection->getDriverName() === 'sqlite') {
-            if ($connection->getConfig('database') !== ':memory:' && ! IsolatedSpaceDatabase::ownsSqlite($connection->getName())) {
+            if ($connection->getConfig('database') !== ':memory:' && ! IsolatedSpaceDatabase::ownsSqlite($name)) {
                 throw new LogicException('Schema fixtures require an owned SQLite test connection.');
             }
         } else {
-            TestDatabaseGuard::assertSafeForDestructiveWork($connection->getConfig());
+            TestDatabaseGuard::assertSafeForDestructiveWork($configuration);
         }
         $prefix = $space->tablePrefixValue();
         $prefix ??= str_ends_with($space->table('channels'), '_channels') ? substr($space->table('channels'), 0, -9) : 'chatom';
-        $target = new SchemaSpace($space->getId(), $space->getId() === 'default', $connection->getName(), $connection->getTablePrefix(), IdStrategy::from($space->idStrategyKey()), $prefix, $space->tableOverrides());
+        $target = new SchemaSpace($space->getId(), $space->getId() === 'default', $name, $connection->getTablePrefix(), IdStrategy::from($space->idStrategyKey()), $prefix, $space->tableOverrides());
         $baseline = app(CompiledSchema::class);
         $ids = $baseline->applicable[$target->id] ?? array_values(array_diff(array_keys($baseline->components), ['audit', 'forum']));
         $components = [];
         foreach ($ids as $id) {
             $components[] = new class($id, $baseline->components[$id]) implements SchemaComponent
             {
+                /** @param array{tables: list<string>, depends_on: list<string>, steps: array<string, class-string<SchemaStep>>} $definition */
                 public function __construct(private string $name, private array $definition) {}
 
                 public function id(): string
@@ -120,7 +135,7 @@ final class SchemaFixtures
                 }
             };
         }
-        $compiled = (new SchemaCompiler)->compile($components, [$target], [$target->connection => ConnectionIdentity::of($target->connection, $connection->getConfig())]);
+        $compiled = (new SchemaCompiler)->compile($components, [$target], [$target->connection => ConnectionIdentity::of($target->connection, $configuration)]);
 
         app()->instance(CompiledSchema::class, new CompiledSchema(
             $baseline->components,

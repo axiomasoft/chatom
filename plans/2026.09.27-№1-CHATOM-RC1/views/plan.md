@@ -141,7 +141,7 @@ RC1 successor to PLAN2. P08–P10 completed; P11–P14 await phase design. Migra
 | P09 | Security hardening | detailed | 6/6 | 🟢 Done |
 | P10 | Wire-контракты и TS-клиенты | detailed | 7/7 | 🟢 Done |
 | P11 | Performance envelope | detailed | 13/13 | 🟠 Done with deviations |
-| P12 | Quality convergence: строгие анализаторы, типы, mutation и CI | detailed | 4/14 | 🟡 In progress |
+| P12 | Quality convergence: строгие анализаторы, типы, mutation и CI | detailed | 5/14 | 🟡 In progress |
 | P13 | Документация и DX | skeleton | 0/5 | ⬜ Skeleton |
 | P15 | Тяжёлая верификация стабильной кодовой базы | detailed | 0/5 | ⬜ Not started |
 | P14 | Релизная квалификация 1.0.0-rc.1 | skeleton | 0/6 | ⬜ Skeleton |

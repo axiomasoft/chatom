@@ -22,7 +22,15 @@ log "commit=$(git -C "$ROOT" rev-parse HEAD)"
 # GATE-PHPSTAN-BASELINE — reject higher counts and new keys, accept reductions
 copy="$TMP/phpstan-baseline"
 mkdir -p "$copy"
-cp "$ROOT/phpstan-baseline.neon" "$copy/base.neon"
+cat > "$copy/base.neon" <<'NEON'
+parameters:
+    ignoreErrors:
+        -
+            message: '#^Synthetic baseline fixture$#'
+            identifier: guard.fixture
+            count: 1
+            path: packages/core/src/BaselineFixture.php
+NEON
 php -r '
 require $argv[1]."/vendor/autoload.php";
 $baseline = Nette\Neon\Neon::decode(file_get_contents($argv[2]."/base.neon"));
@@ -49,6 +57,9 @@ for mutation in grown new; do
 done
 php "$ROOT/scripts/phpstan-baseline-guard.php" --baseline="$copy/shrunk.neon" --baseline-base-file="$copy/base.neon" >/dev/null
 log "GATE-PHPSTAN-BASELINE accepts reduced count"
+php "$ROOT/scripts/phpstan-baseline-guard.php" --baseline="$ROOT/phpstan-baseline.neon" --base=HEAD >/dev/null
+log "GATE-PHPSTAN-BASELINE accepts the repository baseline"
+if [[ "${1:-}" == --baseline-only ]]; then exit 0; fi
 
 # GATE-OWNERSHIP — strict negative fixtures, with no baseline mode
 copy="$TMP/ownership"

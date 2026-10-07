@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Attachments\Legacy\Internal;
 
 use Chatom\Attachments\Enums\MediaState;
+use Chatom\Attachments\Internal\Support\StoredValue;
 use Chatom\Attachments\Models\Attachment;
 use Chatom\ChatManager;
 use Chatom\Messages\Contracts\MessagePurgeMember;
@@ -38,7 +39,7 @@ final class AttachmentPurgeMember implements MessagePurgeMember
             // A core-only install has no attachment model or storage driver. A
             // leftover attachment table from an earlier install must retain its
             // rows and bytes until the owning package is available to purge them.
-            if ($connection->table($table)->where('message_id', (string) $message->getKey())->exists()) {
+            if ($connection->table($table)->where('message_id', StoredValue::string($message->getKey()))->exists()) {
                 throw new MessageRejectedException(reason: 'attachment_purge_blocked');
             }
 
@@ -51,10 +52,10 @@ final class AttachmentPurgeMember implements MessagePurgeMember
         $items = $message->getRelation('attachments');
         foreach ($items as $attachment) {
             if ($attachment->state !== MediaState::Deleted) {
-                $locator = $attachment->storage_key ?: $attachment->url;
+                $locator = ($attachment->storage_key !== null && $attachment->storage_key !== '' && $attachment->storage_key !== '0' ? $attachment->storage_key : null) ?? $attachment->url;
 
                 if ($locator !== '') {
-                    $name = $attachment->storage_driver ?: $space->driverOverride('storage');
+                    $name = ($attachment->storage_driver !== null && $attachment->storage_driver !== '' && $attachment->storage_driver !== '0' ? $attachment->storage_driver : null) ?? $space->driverOverride('storage');
                     $driver = app(ChatManager::class)->storageDriver($name);
 
                     if (! $driver->delete($locator)) {

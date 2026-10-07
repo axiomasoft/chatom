@@ -23,7 +23,7 @@ abstract class StageContractTestCase extends PackageTestCase
         $definition = $this->stage();
         self::assertEquals($definition, unserialize(serialize($definition)));
         self::assertNotNull($definition->handler);
-        $handler = $this->app->make($definition->handler);
+        $handler = $this->application()->make($definition->handler);
         self::assertInstanceOf(Stage::class, $handler);
         $context = $this->context();
         $handler->handle($context);

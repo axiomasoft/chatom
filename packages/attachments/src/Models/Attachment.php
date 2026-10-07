@@ -13,11 +13,14 @@ use Chatom\Support\Models\Concerns\HasChatomKey;
 use Chatom\Support\Models\Concerns\ResolvesConfiguredModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Stored-file metadata attached to a message; the binary lives behind the
  * StorageDriver, only this row is persisted.
  *
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property AttachmentType $type
  * @property string $url
  * @property int $size_bytes
