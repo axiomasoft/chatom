@@ -169,7 +169,7 @@ final class SchemaExpression
             $token = $this->tokens[$this->position++] ?? '';
 
             if (str_starts_with($token, 'n:')) {
-                $result = ['kind' => 'integer', 'sql' => ltrim(substr($token, 2), '0') ?: '0'];
+                $result = ['kind' => 'integer', 'sql' => (ltrim(substr($token, 2), '0') !== '' ? ltrim(substr($token, 2), '0') : '0')];
             } elseif (str_starts_with($token, 's:')) {
                 $value = substr($token, 2);
 
@@ -210,7 +210,7 @@ final class SchemaExpression
                 $type = 'varchar';
             }
 
-            if ($result['kind'] === 'string' && in_array($type, ['integer', 'bigint', 'smallint'], true) && preg_match("/^'(-?[0-9]+)'$/D", $result['sql'], $m)) {
+            if ($result['kind'] === 'string' && in_array($type, ['integer', 'bigint', 'smallint'], true) && preg_match("/^'(-?[0-9]+)'$/D", $result['sql'], $m) === 1) {
                 $result = ['kind' => 'integer', 'sql' => $m[1]];
             } elseif (($result['kind'] === 'string' && in_array($type, ['text', 'varchar'], true)) || ($type === 'text' && $result['kind'] === 'column' && in_array($this->columns[$result['sql']]['type'] ?? null, ['string', 'text'], true))) {
                 // Only literal text and varchar/text columns have this proven coercion.

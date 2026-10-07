@@ -16,6 +16,7 @@ use Chatom\Members\Data\MemberView;
 use Chatom\Members\Internal\Views\MemberViewMapper;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
 
 final readonly class MemberAuthorizer implements Authorizer
@@ -58,7 +59,7 @@ final readonly class MemberAuthorizer implements Authorizer
         return $this->authorization->allows(
             member: $member,
             action: $action,
-            channelType: (string) $model->getAttribute('type'),
+            channelType: Values::string($model->getAttribute('type')),
         );
     }
 

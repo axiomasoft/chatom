@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Capabilities\Internal\Services;
 
+use Chatom\Capabilities\Contracts\CapabilityEvaluator;
 use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
@@ -12,6 +13,7 @@ use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -94,7 +96,7 @@ final class CapabilityCompiler
         $id = $capability instanceof Capability ? $capability->value : $capability;
 
         if ($definition?->evaluator !== null) {
-            $evaluator = app($definition->evaluator);
+            $evaluator = Values::makeAs(app(), $definition->evaluator, CapabilityEvaluator::class);
 
             return $evaluator->state($space, $config);
         }

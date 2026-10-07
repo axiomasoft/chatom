@@ -8,6 +8,7 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Exceptions\NodePayloadException;
 use Chatom\Documents\Internal\Data\NodeStanding;
 use Chatom\Documents\Internal\NodeRegistry;
+use Chatom\Support\Internal\Values;
 
 /**
  * The version policy of stored extension nodes (§Ex-7): a node of an older version is upgraded lazily through its
@@ -59,8 +60,8 @@ final readonly class NodeVersioning
      * stored attrs. A node that cannot be upgraded is left as stored and its slug reported, so the caller decides
      * (the edit path rejects, the eager command skips the message).
      *
-     * @return array{0: MessageDocument, 1: list<string>, 2: list<array<mixed>>} the document (the same instance
-     *                                                                           when nothing changed), the failed slugs and the upgraded attrs
+     * @return array{0: MessageDocument, 1: list<string>, 2: list<array<string, mixed>>} the document (the same instance
+     *                                                                                   when nothing changed), the failed slugs and the upgraded attrs
      */
     public function upgradeDocument(MessageDocument $document, ?string $only = null): array
     {
@@ -74,22 +75,22 @@ final readonly class NodeVersioning
     /**
      * @param  array<int, array<string, mixed>>  $nodes
      * @param  list<string>  $failed
-     * @param  list<array<mixed>>  $upgraded
+     * @param  list<array<string, mixed>>  $upgraded
      * @return array<int, array<string, mixed>>
      */
     private function walk(array $nodes, ?string $only, bool &$changed, array &$failed, array &$upgraded): array
     {
         foreach ($nodes as $index => $node) {
             if (($node['type'] ?? null) === 'extension' && is_array($node['attrs'] ?? null) && ($only === null || ($node['attrs']['ext'] ?? null) === $only)) {
-                $standing = $this->standing($node['attrs']);
+                $standing = $this->standing(Values::record($node['attrs']));
 
                 if ($standing->upgraded) {
-                    $attrs = [...$node['attrs'], 'version' => $standing->version, 'data' => $standing->data];
+                    $attrs = [...Values::record($node['attrs']), 'version' => $standing->version, 'data' => $standing->data];
                     $nodes[$index]['attrs'] = $attrs;
                     $upgraded[] = $attrs;
                     $changed = true;
                 } elseif ($standing->reason === 'upgrade_failed') {
-                    $failed[] = (string) $node['attrs']['ext'];
+                    $failed[] = Values::string($node['attrs']['ext']);
                 }
             }
 

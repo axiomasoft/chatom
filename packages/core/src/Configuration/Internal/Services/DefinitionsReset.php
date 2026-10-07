@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Configuration\Internal\Services;
 
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Facade;
+use LogicException;
 
 /**
  * Forgets every resolved chatom instance so the next resolution recompiles from the current config.
@@ -15,11 +17,20 @@ final readonly class DefinitionsReset
 {
     public function __construct(private Application $app) {}
 
+    private function container(): Container
+    {
+        if (! $this->app instanceof Container) {
+            throw new LogicException('Definitions reset requires the Laravel container.');
+        }
+
+        return $this->app;
+    }
+
     public function reset(): void
     {
-        foreach (array_keys($this->app->getBindings()) as $abstract) {
+        foreach (array_keys($this->container()->getBindings()) as $abstract) {
             if (str_starts_with($abstract, 'Chatom\\') || $abstract === 'chatom') {
-                $this->app->forgetInstance($abstract);
+                $this->container()->forgetInstance($abstract);
             }
         }
         Facade::clearResolvedInstance('chatom');

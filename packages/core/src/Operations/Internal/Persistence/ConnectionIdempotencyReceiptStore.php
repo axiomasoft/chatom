@@ -18,6 +18,7 @@ use Chatom\Operations\Internal\Services\FingerprintVersions;
 use Chatom\Schema\Internal\Services\SchemaNames;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\Values;
 use Closure;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
@@ -75,11 +76,9 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
             $existing = $this->readWinner(connection: $connection, space: $space, intent: $intent);
 
             if ($existing instanceof stdClass) {
-                return $this->classifyWinner(
-                    connection: $connection,
-                    space: $space,
-                    intent: $intent,
-                    winner: $existing,
+                return new ReceiptResult(
+                    code: ReceiptCode::FingerprintVersion,
+                    receipt: $this->hydrate(space: $space, row: $existing),
                 );
             }
 
@@ -255,9 +254,9 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
                 message: 'Receipt winner changed while this attempt was classifying it.',
             );
         }
-        $version = (int) $winner->fingerprint_version;
-        $digest = (string) $winner->fingerprint;
-        $state = (string) $winner->state;
+        $version = Values::integer($winner->fingerprint_version);
+        $digest = Values::string($winner->fingerprint);
+        $state = Values::string($winner->state);
 
         if (! FingerprintVersions::supports($version) || $version !== $intent->fingerprint->version) {
             return new ReceiptResult(
@@ -274,7 +273,7 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
         }
 
         if ($state === 'committed') {
-            $outcome = (string) $winner->outcome;
+            $outcome = Values::string($winner->outcome);
 
             return new ReceiptResult(
                 code: $outcome === ReceiptCode::Unchanged->value ? ReceiptCode::Unchanged : ReceiptCode::Replayed,
@@ -293,7 +292,7 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
             throw ReceiptIntentException::forMessage("Receipt row is in an unknown state [{$state}].");
         }
 
-        $nextAttempt = ((int) $winner->attempt) + 1;
+        $nextAttempt = (Values::integer($winner->attempt)) + 1;
         $updated = $this->keyQuery(connection: $connection, space: $space, intent: $intent)
             ->where('state', 'rolled_back')
             ->where('fingerprint_version', $intent->fingerprint->version)
@@ -564,7 +563,7 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
 
     private function isContention(QueryException $exception): bool
     {
-        $sqlstate = (string) ($exception->errorInfo[0] ?? $exception->getCode());
+        $sqlstate = Values::string($exception->errorInfo[0] ?? $exception->getCode());
 
         if (in_array($sqlstate, self::CONTENTION_SQLSTATES, true)) {
             return true;

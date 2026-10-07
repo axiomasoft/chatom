@@ -31,3 +31,4 @@
 | [web-02-primary-docs.md](web-02-primary-docs.md) | web.run capture | Exact query/response in capture |
 | [web-03-options.md](web-03-options.md) | web.run capture | Exact query/response in capture |
 | [web-04-pest-adapter.md](web-04-pest-adapter.md) | web.run capture | Exact query/response in capture |
+| [web-05-P12.8-traits-and-types.md](web-05-P12.8-traits-and-types.md) | web.run execution capture, 2026-10-07 | PHPStan official trait analysis and PHPDoc types; real consumer scope correction |

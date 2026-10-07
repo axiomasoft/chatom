@@ -57,7 +57,7 @@ final class SqlTokens
             if (in_array($value, ['-', '/'], true) && ($sql[$i + 1] ?? '') === ($value === '-' ? '-' : '*')) {
                 return null;
             }
-            $tokens[] = preg_match('/^[0-9]+$/', $value) === 1 ? 'n:'.$value : (preg_match('/^[A-Za-z_]/', $value) ? 'w:'.strtolower($value) : $value);
+            $tokens[] = preg_match('/^[0-9]+$/', $value) === 1 ? 'n:'.$value : (preg_match('/^[A-Za-z_]/', $value) === 1 ? 'w:'.strtolower($value) : $value);
             $i += strlen($value);
         }
 

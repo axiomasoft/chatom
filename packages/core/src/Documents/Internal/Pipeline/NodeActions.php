@@ -20,6 +20,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Operations\Exceptions\ReceiptIntentException;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 
@@ -71,7 +72,7 @@ final readonly class NodeActions
         $content = $message->getAttribute('content');
 
         if (is_array($content)) {
-            foreach (MessageDocument::fromArray($content)->extensionNodes() as $attrs) {
+            foreach (MessageDocument::fromArray(Values::record($content))->extensionNodes() as $attrs) {
                 if (($attrs['instanceId'] ?? null) === $instanceId) {
                     return $attrs;
                 }
@@ -79,7 +80,7 @@ final readonly class NodeActions
         }
 
         throw ExtensionInstanceNotFoundException::forMessage(
-            "Message [{$message->getKey()}] carries no extension instance [{$instanceId}].",
+            'Message ['.Values::string($message->getKey())."] carries no extension instance [{$instanceId}].",
         );
     }
 
@@ -122,10 +123,10 @@ final readonly class NodeActions
         /** @var class-string<Model> $class */
         $class = $definition->stateModel;
 
-        $instance = (method_exists($class, 'forSpace') ? $class::forSpace(app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space)) : new $class)->newQuery()
-            ->where('message_id', $messageId)
-            ->where('instance_id', $instanceId)
-            ->first();
+        $model = Values::model(method_exists($class, 'forSpace') ? $class::forSpace(app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space)) : new $class);
+        $query = $model->newQuery();
+        $query->getQuery()->where('message_id', $messageId)->where('instance_id', $instanceId);
+        $instance = $query->first();
 
         if (! $instance instanceof Model) {
             throw ExtensionInstanceNotFoundException::forMessage(
@@ -146,7 +147,7 @@ final readonly class NodeActions
         /** @var class-string<ExtensionHandler> $class */
         $class = $definition->handler;
 
-        return $this->container->make($class);
+        return Values::makeAs($this->container, $class, ExtensionHandler::class);
     }
 
     /**
@@ -193,7 +194,7 @@ final readonly class NodeActions
     {
         $data = $instance->getAttribute('data');
 
-        return is_array($data) ? $data : [];
+        return is_array($data) ? Values::record($data) : [];
     }
 
     /**

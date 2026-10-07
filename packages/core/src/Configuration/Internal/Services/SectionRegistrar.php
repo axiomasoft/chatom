@@ -26,6 +26,10 @@ final class SectionRegistrar
     {
         $registered = $app->bound(self::REGISTERED) ? $app->make(self::REGISTERED) : [];
 
+        if (! is_array($registered)) {
+            throw new InvalidArgumentException('Invalid registered config sections.');
+        }
+
         foreach ($sections as $class) {
             if (isset($registered[$class])) {
                 continue;

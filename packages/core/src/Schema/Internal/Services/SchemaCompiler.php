@@ -188,7 +188,7 @@ final class SchemaCompiler
         }
 
         foreach ($steps as $stepId => $class) {
-            if (preg_match(SchemaNames::STEP_ID, (string) $stepId, $m) !== 1) {
+            if (preg_match(SchemaNames::STEP_ID, $stepId, $m) !== 1) {
                 $problems[] = "component [{$component}]: step id [{$stepId}] must be YYYY_MM_DD_HHMMSS_<snake_name>";
 
                 continue;
@@ -241,7 +241,7 @@ final class SchemaCompiler
     /**
      * Kahn's algorithm; among ready components the smallest id goes first.
      *
-     * @param  array<string, array{depends_on: list<string>}>  $components
+     * @param  array<string, array{depends_on: list<string>, ...}>  $components
      * @return array{0: list<string>, 1: list<string>} [order, components left in a cycle]
      */
     private function order(array $components): array

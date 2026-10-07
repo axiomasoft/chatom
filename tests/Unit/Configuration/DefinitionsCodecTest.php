@@ -44,3 +44,13 @@ it('round trips the compiled schema output', function (): void {
 
     expect($codec->decode($codec->encode($compiled)))->toEqual($compiled);
 });
+
+it('rejects malformed cache envelopes so callers can recompile rather than hydrate invalid data', function (array $encoded): void {
+    expect(fn () => (new DefinitionsCodec)->decode($encoded))->toThrow(LogicException::class);
+})->with([
+    'unknown enum' => [['@e' => 'MissingEnum', 'v' => 'flat']],
+    'structured backing value' => [['@e' => P051CodecMode::class, 'v' => []]],
+    'non-array payload' => [['@a' => false]],
+    'unknown object' => [['@c' => 'MissingObject', 'a' => []]],
+    'non-array arguments' => [['@c' => P051CodecValue::class, 'a' => null]],
+]);

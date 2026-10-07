@@ -40,7 +40,7 @@ final class SchemaUninstallCommand extends Command
             return self::SUCCESS;
         }
 
-        $forced = (bool) $this->option('force');
+        $forced = $this->option('force');
 
         if (! $forced && ($this->laravel->environment('production') || ! $this->input->isInteractive())) {
             $this->components->error('Uninstall destroys data: pass --force.');

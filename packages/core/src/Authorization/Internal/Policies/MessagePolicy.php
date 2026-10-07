@@ -13,6 +13,7 @@ use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Models\Message;
+use Chatom\Support\Internal\Values;
 
 /**
  * Message-level authorization for the HTTP access layer: edit own, delete own vs
@@ -62,7 +63,7 @@ readonly class MessagePolicy
 
     private function owns(Actor $actor, Message $message): bool
     {
-        return ActorRef::of($message->getAttribute('sender_type'), $message->getAttribute('sender_id'))->equals(app(ActorDirectory::class)->refOf($actor));
+        return ActorRef::of($message->sender_type, $message->sender_id)->equals(app(ActorDirectory::class)->refOf($actor));
     }
 
     /**
@@ -71,7 +72,7 @@ readonly class MessagePolicy
     private function grantHolds(Actor $actor, Message $message, ChannelAction $action): bool
     {
         $space = $this->spaceOf($message);
-        $channelId = (string) $message->getAttribute('channel_id');
+        $channelId = Values::string($message->getAttribute('channel_id'));
 
         $channel = $this->channels->find(id: $channelId, space: $space);
 
@@ -92,7 +93,7 @@ readonly class MessagePolicy
         return $this->authorization->allows(
             member: $member,
             action: $action,
-            channelType: (string) $channel->getAttribute('type'),
+            channelType: Values::string($channel->getAttribute('type')),
         );
     }
 

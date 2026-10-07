@@ -61,8 +61,8 @@ final readonly class ActorRegistry implements ActorDirectory
         foreach ($grouped as $type => $typedRefs) {
             $provider = $this->provider($type);
             foreach ($provider->resolveMany(array_keys($typedRefs)) as $id => $actor) {
-                if (isset($typedRefs[(string) $id])) {
-                    $resolved[(string) $typedRefs[(string) $id]] = $actor;
+                if (isset($typedRefs[$id])) {
+                    $resolved[(string) $typedRefs[$id]] = $actor;
                 }
             }
         }

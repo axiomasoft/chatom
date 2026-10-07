@@ -10,7 +10,7 @@ final class CatalogObjectDefinition
     /** @return array<string, mixed>|null */
     public static function function(string $sql): ?array
     {
-        if (! preg_match('/^\s*CREATE\s+FUNCTION\s+"?([a-z_][a-z0-9_]*)"?\s*\(\s*\)\s+RETURNS\s+trigger\s+AS\s+(\$[a-z_]*\$)(.*?)\2\s+LANGUAGE\s+plpgsql\s*;?\s*$/isD', $sql, $m)) {
+        if (preg_match('/^\s*CREATE\s+FUNCTION\s+"?([a-z_][a-z0-9_]*)"?\s*\(\s*\)\s+RETURNS\s+trigger\s+AS\s+(\$[a-z_]*\$)(.*?)\2\s+LANGUAGE\s+plpgsql\s*;?\s*$/isD', $sql, $m) !== 1) {
             return null;
         }
         $body = SqlTokens::read($m[3]);
@@ -28,7 +28,7 @@ final class CatalogObjectDefinition
         $identifier = '(?:"[a-z_][a-z0-9_]*"|[a-z_][a-z0-9_]*)';
         $qualified = $identifier.'(?:\s*\.\s*'.$identifier.')?';
 
-        if (! preg_match('/^\s*CREATE\s+TRIGGER\s+('.$identifier.')\s+(BEFORE|AFTER)\s+(INSERT|DELETE|UPDATE(?:\s+OF\s+'.$identifier.'(?:\s*,\s*'.$identifier.')*)?)(?:\s+OR\s+(INSERT|DELETE|UPDATE(?:\s+OF\s+'.$identifier.'(?:\s*,\s*'.$identifier.')*)?))?\s+ON\s+('.$qualified.')\s+FOR\s+EACH\s+ROW\s+EXECUTE\s+FUNCTION\s+('.$qualified.')\s*\(\s*\)\s*;?\s*$/iD', $sql, $m)) {
+        if (preg_match('/^\s*CREATE\s+TRIGGER\s+('.$identifier.')\s+(BEFORE|AFTER)\s+(INSERT|DELETE|UPDATE(?:\s+OF\s+'.$identifier.'(?:\s*,\s*'.$identifier.')*)?)(?:\s+OR\s+(INSERT|DELETE|UPDATE(?:\s+OF\s+'.$identifier.'(?:\s*,\s*'.$identifier.')*)?))?\s+ON\s+('.$qualified.')\s+FOR\s+EACH\s+ROW\s+EXECUTE\s+FUNCTION\s+('.$qualified.')\s*\(\s*\)\s*;?\s*$/iD', $sql, $m) !== 1) {
             return null;
         }
         $table = self::qualified($m[5], $schema);
@@ -39,8 +39,12 @@ final class CatalogObjectDefinition
         }
         $events = [];
         $columns = [];
-        foreach (array_filter([$m[3], $m[4]]) as $event) {
+        foreach (array_filter([$m[3], $m[4]], static fn (string $event): bool => $event !== '' && $event !== '0') as $event) {
             $parts = preg_split('/\s+OF\s+/i', $event);
+
+            if ($parts === false) {
+                return null;
+            }
             $events[] = strtolower($parts[0]);
 
             if (isset($parts[1])) {

@@ -7,11 +7,14 @@ namespace Chatom\Plugins\Internal;
 use Chatom\Agents\Data\AgentDefinition;
 use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Channels\Data\ChannelTypeDefinition;
+use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Events\EventFamily;
 use Chatom\Operations\Pipeline\OperationDefinition;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Spaces\ChatSpaceProvider;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * The compiled plugin graph: the merged contributions of the enabled plugins in topological order (ties by id).
@@ -27,8 +30,8 @@ final readonly class CompiledPluginGraph
      * @param  array<string, string>  $packages  enabled plugin id => Composer package
      * @param  array<string, list<string>>  $databases  enabled plugin id => supported database drivers (empty = all)
      * @param  list<string>  $disabled
-     * @param  list<class-string>  $sections
-     * @param  list<class-string>  $schemaComponents  core and audit components first
+     * @param  list<class-string<ConfigSection>>  $sections
+     * @param  list<class-string<SchemaComponent>>  $schemaComponents  core and audit components first
      * @param  list<StageDefinition>  $stages
      * @param  array<string, string>  $stageOwners  stage id => plugin id
      * @param  list<OperationDefinition>  $operations
@@ -46,8 +49,8 @@ final readonly class CompiledPluginGraph
      * @param  list<class-string>  $purgeMembers
      * @param  list<class-string>  $outboxConsumers
      * @param  list<class-string>  $messageContributors
-     * @param  array<string, array{0: string, 1: class-string}>  $spaceEntities  key => [table suffix, model] (chatom:make-space)
-     * @param  array<string, class-string>  $models  default `chatom.models` of plugin space entities (host config wins)
+     * @param  array<string, array{0: string, 1: class-string<Model>}>  $spaceEntities  key => [table suffix, model] (chatom:make-space)
+     * @param  array<string, class-string<Model>>  $models  default `chatom.models` of plugin space entities (host config wins)
      * @param  list<EventFamily>  $eventFamilies
      * @param  array<string, list<string>>  $telemetryLabels
      * @param  array<string, NodeDefinition>  $nodes  slug => definition, core nodes first

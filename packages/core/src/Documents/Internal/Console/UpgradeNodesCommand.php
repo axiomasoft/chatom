@@ -16,6 +16,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\Values;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Validator;
@@ -52,7 +53,7 @@ final class UpgradeNodesCommand extends Command
         if ($targets === null || $scope === null) {
             return self::FAILURE;
         }
-        $dryRun = (bool) $this->option('dry-run');
+        $dryRun = $this->option('dry-run');
         $failed = false;
 
         foreach ($targets as $definition) {
@@ -97,7 +98,7 @@ final class UpgradeNodesCommand extends Command
     private function spaces(SpaceDefinitions $spaces): ?array
     {
         /** @var list<string> $ids */
-        $ids = array_values(array_filter((array) $this->option('space'), is_string(...)));
+        $ids = array_values(array_filter($this->option('space'), is_string(...)));
 
         if ($ids === []) {
             return $spaces->all();
@@ -137,7 +138,7 @@ final class UpgradeNodesCommand extends Command
                 if (! is_array($content) || ($content['type'] ?? null) !== 'doc') {
                     continue;
                 }
-                $document = MessageDocument::fromArray($content);
+                $document = MessageDocument::fromArray(Values::record($content));
                 [$upgraded, $failed, $changed] = $versioning->upgradeDocument($document, $definition->slug);
 
                 if ($changed === [] && $failed === []) {

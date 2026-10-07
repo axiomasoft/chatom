@@ -70,8 +70,8 @@ final class MakeSpaceCommand extends Command
         $studly = Str::studly($id);
 
         $prefix = $this->resolvePrefix(id: $id);
-        $withMembers = ! (bool) $this->option('no-members');
-        $force = (bool) $this->option('force');
+        $withMembers = ! $this->option('no-members');
+        $force = $this->option('force');
 
         $entities = $this->entitiesFor(withMembers: $withMembers);
 
@@ -140,7 +140,7 @@ final class MakeSpaceCommand extends Command
      * the provider, or null when a file exists and --force was not passed.
      *
      * @param  array<int, string>  $entities
-     * @return array<string, class-string>|null
+     * @return array<string, string>|null
      */
     private function writeModels(string $studly, string $id, array $entities, bool $force): ?array
     {
@@ -150,7 +150,7 @@ final class MakeSpaceCommand extends Command
 
         $stub = $this->files->get($this->stubPath('space-model'));
 
-        /** @var array<string, class-string> $map */
+        /** @var array<string, string> $map */
         $map = [];
 
         foreach ($entities as $entity) {
@@ -182,7 +182,7 @@ final class MakeSpaceCommand extends Command
     }
 
     /**
-     * @param  array<string, class-string>  $modelMap
+     * @param  array<string, string>  $modelMap
      */
     private function writeProvider(
         string $studly,
@@ -235,7 +235,7 @@ final class MakeSpaceCommand extends Command
     }
 
     /**
-     * @param  array<string, class-string>  $modelMap
+     * @param  array<string, string>  $modelMap
      */
     private function renderProvider(
         string $namespace,
@@ -249,7 +249,7 @@ final class MakeSpaceCommand extends Command
 
         $idStrategy = $this->resolveIdStrategy();
         $host = $this->option('host') !== null && $this->option('host') !== ''
-            ? PHP_EOL.'            ->host(\\'.ltrim((string) $this->option('host'), '\\').'::class)'
+            ? PHP_EOL.'            ->host(\\'.ltrim($this->option('host'), '\\').'::class)'
             : '';
         $members = $withMembers ? '' : PHP_EOL.'            ->withoutMembers()';
 
@@ -261,7 +261,7 @@ final class MakeSpaceCommand extends Command
     }
 
     /**
-     * @param  array<string, class-string>  $map
+     * @param  array<string, string>  $map
      */
     private function renderModelMap(array $map): string
     {

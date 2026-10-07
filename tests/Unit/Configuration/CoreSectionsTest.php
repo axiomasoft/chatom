@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use Chatom\ChatomServiceProvider;
 use Chatom\Configuration\Data\CompileContext;
+use Chatom\Configuration\Exceptions\InvalidConfigurationException;
+use Chatom\Configuration\Internal\Sections\ActorsSection;
 use Chatom\Configuration\Internal\Services\SectionCompiler;
 use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Illuminate\Foundation\Auth\User;
@@ -15,3 +17,12 @@ it('compiles all seventeen core sections with bounded message defaults', functio
         new CompileContext('testing', 'sqlite', ['sqlite'], User::class, false));
     expect($compiled->get(MessageLimits::class)->maxLength)->toBe(4000);
 });
+
+it('rejects a non-model authentication fallback while compiling actor settings', function (string $fallback): void {
+    (new SectionCompiler)->compile(
+        [new ActorsSection],
+        ['chatom' => ['actors' => []]],
+        new CompileContext('testing', 'sqlite', ['sqlite'], $fallback, false),
+    );
+})->with([stdClass::class, 'MissingAuthenticationModel'])
+    ->throws(InvalidConfigurationException::class, 'chatom.actors.user_model: must name a model class');

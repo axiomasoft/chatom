@@ -82,3 +82,20 @@ it('rejects contributed database effects before receipt work while preserving co
     expect(compile([])->get('message.send')->phase(Phase::Lock)[0]->id)->toBe('core.lock-channel')
         ->and(fn () => compile([$stage]))->toThrow(InvalidPipelineException::class, 'phase [lock] reserves database effects for core locks');
 });
+
+it('aggregates missing core handlers instead of failing during typed stage assembly', function (): void {
+    $chains = [
+        new OperationChain('message.send', [StageDefinition::make('core.send-persist')->in(Phase::Persist)]),
+        new OperationChain('message.edit', [StageDefinition::make('core.edit-persist')->in(Phase::Persist)]),
+    ];
+
+    try {
+        (new PipelineCompiler)->compile($chains, [], []);
+        test()->fail('Expected invalid pipeline');
+    } catch (InvalidPipelineException $exception) {
+        expect($exception->problems())->toBe([
+            'core.edit-persist: has no handler (handledBy())',
+            'core.send-persist: has no handler (handledBy())',
+        ]);
+    }
+});

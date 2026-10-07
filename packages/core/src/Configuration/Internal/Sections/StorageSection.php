@@ -40,12 +40,15 @@ final class StorageSection implements ConfigSection
                 $config->fail("table_names.{$key}", "table_names.{$key} [{$name}] is not a valid SQL identifier (letters, digits, underscore; max 63).");
             }
         }
+        $validModels = [];
         foreach ($models as $key => $class) {
             if (! class_exists($class) || ! is_a($class, Model::class, true)) {
                 $config->fail("models.{$key}", "models.{$key} names unknown or non-model class [{$class}].");
+            } else {
+                $validModels[$key] = $class;
             }
         }
 
-        return new StorageSettings($tables, $models);
+        return new StorageSettings($tables, $validModels);
     }
 }

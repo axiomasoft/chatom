@@ -36,7 +36,7 @@ final readonly class ScopeIdentity
     }
 
     /**
-     * @param  array{space?: mixed, actor_id?: mixed, definition_digest?: mixed, channel_id?: mixed, object_id?: mixed}  $payload
+     * @param  array<string, mixed>  $payload
      */
     public static function fromArray(array $payload): self
     {

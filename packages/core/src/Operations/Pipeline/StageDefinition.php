@@ -94,6 +94,7 @@ final readonly class StageDefinition
     }
 
     /**
+     * @param  class-string<Stage>|null  $handler
      * @param  list<string>|null  $operations
      * @param  list<string>|null  $after
      * @param  list<string>|null  $before
@@ -127,7 +128,7 @@ final readonly class StageDefinition
 
     /**
      * @param  list<string>  $current
-     * @param  array<int, string>  $added
+     * @param  array<array-key, string>  $added
      * @return list<string>
      */
     private function merge(array $current, array $added): array

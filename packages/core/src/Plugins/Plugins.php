@@ -55,6 +55,19 @@ final class Plugins
      */
     public static function registered(Application $app): array
     {
-        return $app->bound(self::KEY) ? $app->make(self::KEY) : [];
+        $registered = $app->bound(self::KEY) ? $app->make(self::KEY) : [];
+
+        if (! is_array($registered)) {
+            throw new LogicException('Invalid registered plugins.');
+        }
+        $plugins = [];
+        foreach ($registered as $plugin) {
+            if (! is_string($plugin) || ! is_a($plugin, Plugin::class, true)) {
+                throw new LogicException('Invalid registered plugin class.');
+            }
+            $plugins[] = $plugin;
+        }
+
+        return $plugins;
     }
 }

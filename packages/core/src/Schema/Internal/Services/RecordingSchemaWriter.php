@@ -7,6 +7,7 @@ namespace Chatom\Schema\Internal\Services;
 use Chatom\Schema\Internal\Contracts\SchemaWriter;
 use Chatom\Schema\Internal\Data\ExpectedSchema;
 use Chatom\Schema\Internal\Data\SchemaObject;
+use Chatom\Support\Internal\Values;
 use Closure;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Schema\Blueprint;
@@ -86,22 +87,24 @@ final readonly class RecordingSchemaWriter implements SchemaWriter
         $table = &$this->schema->tables[$name];
 
         foreach ($blueprint->getColumns() as $column) {
-            if (($column->change ?? false) !== true && isset($table['columns'][$column->get('name')])) {
-                throw new LogicException("Recorded table [{$name}] already has column [{$column->get('name')}].");
+            $columnName = Values::string($column->get('name'));
+
+            if ($column->get('change', false) !== true && isset($table['columns'][$columnName])) {
+                throw new LogicException("Recorded table [{$name}] already has column [{$columnName}].");
             }
 
-            $table['columns'][$column->get('name')] = [...$column->getAttributes(), 'type' => (string) $column->get('type'), 'nullable' => ($column->nullable ?? false) === true];
+            $table['columns'][$columnName] = [...Values::record($column->getAttributes()), 'type' => Values::string($column->get('type')), 'nullable' => $column->get('nullable', false) === true];
 
             if (in_array($column->get('type'), ['string', 'char', 'text'], true) || ($column->get('type') === 'uuid' && $this->connection->getDriverName() === 'mysql')) {
                 // Explicit PG collations need a schema-qualified proof; unsupported ones are refused below.
-                $table['columns'][$column->get('name')]['effectiveCollation'] = $this->connection->getDriverName() === 'pgsql'
+                $table['columns'][$columnName]['effectiveCollation'] = $this->connection->getDriverName() === 'pgsql'
                     ? ($column->get('collation') === null ? 'pg_catalog.default' : null)
-                    : ($column->get('collation') ?? ($blueprint->collation ?: $this->connection->getConfig('collation')));
+                    : ($column->get('collation') ?? ((bool) $blueprint->collation ? $blueprint->collation : $this->connection->getConfig('collation')));
             }
 
-            if (($column->autoIncrement ?? false) === true) {
-                $table['primary'] = [$column->get('name')];
-                $table['primary_definition'] = ['name' => 'primary', 'columns' => [$column->get('name')], 'index' => null];
+            if ($column->get('autoIncrement', false) === true) {
+                $table['primary'] = [$columnName];
+                $table['primary_definition'] = ['name' => 'primary', 'columns' => [$columnName], 'index' => null];
             }
         }
 
@@ -110,40 +113,46 @@ final readonly class RecordingSchemaWriter implements SchemaWriter
                 continue;
             }
 
-            $columns = array_values((array) $command->get('columns'));
+            $columns = Values::strings($command->get('columns'));
+            $indexName = Values::string($command->get('index'));
+            $commandName = Values::string($command->get('name'));
 
-            if (in_array($command->get('name'), ['primary', 'unique', 'index'], true)) {
+            if (in_array($commandName, ['primary', 'unique', 'index'], true)) {
                 // Retain definition attrs even where this narrow proof cannot establish equivalence.
-                $table['index_definitions'][$command->get('index')] = $command->getAttributes();
+                $table['index_definitions'][$indexName] = Values::record($command->getAttributes());
 
-                if ($command->get('name') === 'primary') {
-                    $table['primary_definition'] = $command->getAttributes();
+                if ($commandName === 'primary') {
+                    $table['primary_definition'] = Values::record($command->getAttributes());
                 }
             }
 
-            match ($command->get('name')) {
+            match ($commandName) {
                 'create' => null,
                 'primary' => $table['primary'] = $columns,
-                'index', 'unique' => $table['indexes'][$command->get('index')] = ['columns' => $columns, 'unique' => $command->get('name') === 'unique'],
-                'foreign' => $table['foreign'][$command->get('index')] = [
+                'index', 'unique' => $table['indexes'][$indexName] = ['columns' => $columns, 'unique' => $commandName === 'unique'],
+                'foreign' => $table['foreign'][$indexName] = [
                     'columns' => $columns,
-                    'on' => $this->connection->getTablePrefix().$command->get('on'),
-                    'references' => array_values((array) $command->get('references')),
-                    'on_delete' => strtolower((string) ($command->get('onDelete', 'no action'))),
-                    'on_update' => strtolower((string) ($command->get('onUpdate', 'no action'))),
+                    'on' => $this->connection->getTablePrefix().Values::string($command->get('on')),
+                    'references' => Values::strings($command->get('references')),
+                    'on_delete' => strtolower(Values::string($command->get('onDelete', 'no action'))),
+                    'on_update' => strtolower(Values::string($command->get('onUpdate', 'no action'))),
                     // Preserve ALL definition attributes; unknown modifiers may never disappear in proof.
-                    'definition' => $command->getAttributes(),
+                    'definition' => Values::record($command->getAttributes()),
                 ],
                 'dropColumn' => $table['columns'] = array_diff_key($table['columns'], array_flip($columns)),
-                'dropIndex', 'dropUnique' => $this->forget($table['indexes'], (string) $command->get('index'), $name),
-                'dropForeign' => $this->forget($table['foreign'], (string) $command->get('index'), $name),
+                'dropIndex', 'dropUnique' => $this->forget($table['indexes'], $indexName, $name),
+                'dropForeign' => $this->forget($table['foreign'], $indexName, $name),
                 'dropPrimary' => $table['primary'] = [],
-                default => throw new LogicException("Recording does not model the [{$command->get('name')}] command (table [{$name}]); extend RecordingSchemaWriter together with the step."),
+                default => throw new LogicException("Recording does not model the [{$commandName}] command (table [{$name}]); extend RecordingSchemaWriter together with the step."),
             };
         }
     }
 
-    /** @param  array<string, mixed>  $list */
+    /**
+     * @template T
+     *
+     * @param  array<string, T>  $list
+     */
     private function forget(array &$list, string $key, string $table): void
     {
         if (! array_key_exists($key, $list)) {

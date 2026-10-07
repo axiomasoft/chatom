@@ -7,10 +7,12 @@ namespace Chatom\Agents\Internal\Jobs;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Enums\ActorKind;
 use Chatom\Agents\Contracts\Agent;
+use Chatom\Agents\Contracts\AgentHandler;
 use Chatom\Agents\Contracts\AgentTrigger;
 use Chatom\Agents\Internal\Services\MessageAgentReply;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Plugins\Internal\PluginContributions;
+use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Contracts\SignalRecorder;
 use Chatom\Telemetry\Enums\SignalName;
 use Illuminate\Bus\Queueable;
@@ -50,7 +52,7 @@ final class RunAgentHandler implements ShouldBeUnique, ShouldQueue
             return;
         }
         $actor = $actors->resolve($this->trigger->agent);
-        $handler = $container->make($definition->handler);
+        $handler = Values::makeAs($container, $definition->handler, AgentHandler::class);
 
         if (! $actor instanceof Agent || $actor->handlerKey() !== $handler->key()) {
             return;

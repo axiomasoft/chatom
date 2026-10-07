@@ -43,6 +43,13 @@ final readonly class CompileContext
     /** @return array<string, mixed> */
     public function toArray(): array
     {
-        return get_object_vars($this);
+        return [
+            'environment' => $this->environment, 'defaultConnection' => $this->defaultConnection,
+            'connections' => $this->connections, 'userModelFallback' => $this->userModelFallback,
+            'allowUnsafe' => $this->allowUnsafe, 'stages' => $this->stages,
+            'unsafePipelineReplacements' => $this->unsafePipelineReplacements,
+            'connectionIdentities' => $this->connectionIdentities, 'connectionPrefixes' => $this->connectionPrefixes,
+            'appName' => $this->appName,
+        ];
     }
 }

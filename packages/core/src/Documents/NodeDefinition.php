@@ -116,6 +116,8 @@ final readonly class NodeDefinition
     }
 
     /**
+     * @param  class-string<NodeCodec>|null  $codec
+     * @param  class-string<ExtensionHandler>|null  $handler
      * @param  list<class-string<NodeUpgrader>>|null  $upgraders
      */
     private function with(

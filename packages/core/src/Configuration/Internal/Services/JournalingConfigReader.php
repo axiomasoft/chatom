@@ -193,16 +193,19 @@ final readonly class JournalingConfigReader implements ConfigReader
 
                 continue;
             }
+            $validItems = [];
             $valid = true;
             foreach ($items as $index => $item) {
                 if (! is_string($item) || $item === '' || ($allowedValues !== null && ! in_array($item, $allowedValues, true))) {
                     $this->fail($key.'.'.$name.'.'.$index, 'must be a non-empty allowed string');
                     $valid = false;
+                } else {
+                    $validItems[] = $item;
                 }
             }
 
             if ($valid) {
-                $out[$name] = $items;
+                $out[$name] = $validItems;
             }
         }
 
@@ -302,13 +305,17 @@ final readonly class JournalingConfigReader implements ConfigReader
         if (! is_array($value) || ! array_is_list($value)) {
             return $this->wrong($key, 'must be a list of class names', $value, $default);
         }
+        $classes = [];
         foreach ($value as $i => $class) {
-            if ($this->checkClass("{$key}.{$i}", $class, $parent, null) === null) {
+            $checked = $this->checkClass("{$key}.{$i}", $class, $parent, null);
+
+            if ($checked === null) {
                 return $default;
             }
+            $classes[] = $checked;
         }
 
-        return $value;
+        return $classes;
     }
 
     public function each(string $key, callable $compile, string $doc = ''): array
@@ -380,6 +387,12 @@ final readonly class JournalingConfigReader implements ConfigReader
         return $this->values[$key] ?? null;
     }
 
+    /**
+     * @template D of int|null
+     *
+     * @param  D  $default
+     * @return int|D
+     */
     private function checkInt(string $key, mixed $value, int $min, int $max, ?int $default): ?int
     {
         if (! $this->isIntLike($value)) {
@@ -404,6 +417,14 @@ final readonly class JournalingConfigReader implements ConfigReader
         };
     }
 
+    /**
+     * @template T of object
+     * @template D of string|null
+     *
+     * @param  class-string<T>  $parent
+     * @param  D  $default
+     * @return class-string<T>|D
+     */
     private function checkClass(string $key, mixed $value, string $parent, ?string $default): ?string
     {
         if (! is_string($value) || $value === '') {
@@ -421,6 +442,7 @@ final readonly class JournalingConfigReader implements ConfigReader
         return $value;
     }
 
+    /** @phpstan-assert-if-true int|numeric-string $value */
     private function isIntLike(mixed $value): bool
     {
         return is_int($value) || (is_string($value) && preg_match('/^-?\d+$/', $value) === 1);

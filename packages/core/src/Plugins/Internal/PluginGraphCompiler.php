@@ -6,12 +6,9 @@ namespace Chatom\Plugins\Internal;
 
 use Chatom\Agents\Contracts\AgentHandler;
 use Chatom\Agents\Contracts\TriggerPolicy;
-use Chatom\Agents\Data\AgentDefinition;
 use Chatom\Attributes\Spi;
 use Chatom\Capabilities\Contracts\CapabilityEvaluator;
-use Chatom\Capabilities\Data\CapabilityDefinition;
 use Chatom\Capabilities\Enums\Capability;
-use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
 use Chatom\Diagnostics\Contracts\HealthCheck;
@@ -20,13 +17,10 @@ use Chatom\Documents\Contracts\NodeCodec;
 use Chatom\Documents\Contracts\NodeUpgrader;
 use Chatom\Documents\Internal\LinkCardCodec;
 use Chatom\Documents\NodeDefinition;
-use Chatom\Events\EventFamily;
 use Chatom\Events\EventFamilyRegistry;
 use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Contracts\MessagePurgeMember;
 use Chatom\Operations\Contracts\ReceiptPolicy;
-use Chatom\Operations\Pipeline\OperationDefinition;
-use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Outbox\Contracts\OutboxConsumer;
 use Chatom\Plugins\Contracts\Plugin;
 use Chatom\Plugins\Exceptions\InvalidPluginException;
@@ -56,6 +50,8 @@ use ReflectionClass;
  *
  * No container or config access; checks schema files in installed package roots.
  * The registration order never matters.
+ *
+ * @phpstan-import-type Declarations from PluginRegistrar
  */
 final class PluginGraphCompiler
 {
@@ -200,7 +196,7 @@ final class PluginGraphCompiler
 
     /**
      * @param  list<class-string>  $plugins
-     * @return array<string, array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}>
+     * @return array<string, array{class: string, manifest: PluginManifest, declarations: Declarations}>
      */
     private function nodes(array $plugins): array
     {
@@ -270,8 +266,8 @@ final class PluginGraphCompiler
     /**
      * Edges of the enabled plugins: requires (must be registered and enabled) ∪ optional present and enabled.
      *
-     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}>  $nodes
-     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}>  $enabled
+     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: Declarations}>  $nodes
+     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: Declarations}>  $enabled
      * @param  list<string>  $disabled
      * @return array<string, list<string>> plugin id => ids it depends on
      */
@@ -365,7 +361,7 @@ final class PluginGraphCompiler
         }
     }
 
-    /** @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}  $node */
+    /** @param  array{class: string, manifest: PluginManifest, declarations: Declarations}  $node */
     private function checkContributions(string $id, array $node): void
     {
         $declarations = $node['declarations'];
@@ -377,23 +373,12 @@ final class PluginGraphCompiler
         }
 
         foreach ($declarations['stages'] ?? [] as $stage) {
-            if (! $stage instanceof StageDefinition) {
-                $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} stage";
-
-                continue;
-            }
-
             if ($stage->handler !== null) {
                 $this->checkNamespace($id, $node, 'stage', $stage->handler);
             }
         }
 
         foreach ($declarations['operations'] ?? [] as $operation) {
-            if (! $operation instanceof OperationDefinition) {
-                $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} operation";
-
-                continue;
-            }
             $segment = self::operationSegment($id);
 
             if (! str_starts_with($operation->id, $segment.'.')) {
@@ -413,12 +398,6 @@ final class PluginGraphCompiler
 
         $agents = [];
         foreach ($declarations['agents'] ?? [] as $definition) {
-            if (! $definition instanceof AgentDefinition) {
-                $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} agent";
-
-                continue;
-            }
-
             if (isset($agents[$definition->actorType])) {
                 $this->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION agent {$definition->actorType} ({$id}, {$id})";
             }
@@ -443,12 +422,6 @@ final class PluginGraphCompiler
 
         $slugs = [];
         foreach ($declarations['nodes'] ?? [] as $definition) {
-            if (! $definition instanceof NodeDefinition) {
-                $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} node";
-
-                continue;
-            }
-
             if (isset($slugs[$definition->slug])) {
                 $this->problems[] = "PLUGIN_DUPLICATE_CONTRIBUTION node {$definition->slug} ({$id}, {$id})";
             }
@@ -457,7 +430,7 @@ final class PluginGraphCompiler
         }
 
         foreach ($declarations['capabilities'] ?? [] as $capability) {
-            if (! $capability instanceof CapabilityDefinition || preg_match('/^[a-z][a-z0-9_]*$/', $capability->id) !== 1) {
+            if (preg_match('/^[a-z][a-z0-9_]*$/', $capability->id) !== 1) {
                 $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} capability";
 
                 continue;
@@ -469,7 +442,7 @@ final class PluginGraphCompiler
         }
 
         foreach ($declarations['drivers'] ?? [] as [$type, $name, $factory]) {
-            if (! in_array($type, self::DRIVER_TYPES, true) || preg_match('/^[a-z][a-z0-9_-]*$/', (string) $name) !== 1) {
+            if (! in_array($type, self::DRIVER_TYPES, true) || preg_match('/^[a-z][a-z0-9_-]*$/', $name) !== 1) {
                 $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} driver {$type}:{$name}";
 
                 continue;
@@ -482,7 +455,7 @@ final class PluginGraphCompiler
         }
 
         foreach ($declarations['models'] ?? [] as [$key, $model]) {
-            if (preg_match('/^[a-z][a-z0-9_]*$/', (string) $key) !== 1) {
+            if (preg_match('/^[a-z][a-z0-9_]*$/', $key) !== 1) {
                 $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} model {$key}";
 
                 continue;
@@ -491,24 +464,18 @@ final class PluginGraphCompiler
         }
 
         foreach ($declarations['routes'] ?? [] as $file) {
-            if (! is_string($file) || preg_match('#^(?:/|[A-Za-z]:[\\\\/]|\\\\\\\\)#', $file) !== 1 || ! is_file($file)) {
-                $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} routes ".(is_string($file) ? $file : get_debug_type($file)).' is not an absolute path to a file';
+            if (preg_match('#^(?:/|[A-Za-z]:[\\\\/]|\\\\\\\\)#', $file) !== 1 || ! is_file($file)) {
+                $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} routes ".$file.' is not an absolute path to a file';
             }
         }
 
         foreach ($declarations['channelTypes'] ?? [] as [$key, $type]) {
-            if (! $type instanceof ChannelTypeDefinition || preg_match('/^[a-z][a-z0-9_]*$/', (string) $key) !== 1) {
+            if (preg_match('/^[a-z][a-z0-9_]*$/', $key) !== 1) {
                 $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} channelType {$key}";
             }
         }
 
         foreach ($declarations['eventFamilies'] ?? [] as $family) {
-            if (! $family instanceof EventFamily) {
-                $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} eventFamily";
-
-                continue;
-            }
-
             if ($family->owner !== $id || preg_match('/^'.preg_quote($id, '/').'\.[a-z][a-z0-9_-]*(?:\.[a-z][a-z0-9_-]*)*$/', $family->wireKey) !== 1 || $family->schema !== $family->wireKey || $family->schemaVersion < 1) {
                 $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} eventFamily must use its owner, prefix and wire-key schema filename";
 
@@ -528,7 +495,7 @@ final class PluginGraphCompiler
      * One node definition: slug and version, codec, upgrade chain (NODE_UPGRADE_CHAIN), child state
      * (NODE_CHILD_STATE) and handler (NODE_HANDLER).
      *
-     * @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}  $node
+     * @param  array{class: string, manifest: PluginManifest, declarations: Declarations}  $node
      */
     private function checkNode(string $id, array $node, NodeDefinition $definition): void
     {
@@ -558,7 +525,7 @@ final class PluginGraphCompiler
      * and upgraders, which are created with `new` — instantiable without arguments. Takes mixed because a plugin may
      * pass anything at runtime. Returns whether the class is usable.
      *
-     * @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}  $node
+     * @param  array{class: string, manifest: PluginManifest, declarations: Declarations}  $node
      * @param  class-string  $parent
      */
     private function checkNodeClass(string $id, array $node, string $code, string $label, string $kind, mixed $class, string $parent, bool $instantiable): bool
@@ -582,7 +549,7 @@ final class PluginGraphCompiler
     /**
      * NODE_UPGRADE_CHAIN: the upgraders cover exactly 1 … version-1, one step each, in order.
      *
-     * @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}  $node
+     * @param  array{class: string, manifest: PluginManifest, declarations: Declarations}  $node
      */
     private function checkUpgraders(string $id, array $node, NodeDefinition $definition): void
     {
@@ -610,7 +577,7 @@ final class PluginGraphCompiler
      * proves the id exists once the components are built) and stays at version 1, because an upgrade chain rewrites the
      * node data only, never the child rows; no other storage may declare either.
      *
-     * @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}  $node
+     * @param  array{class: string, manifest: PluginManifest, declarations: Declarations}  $node
      */
     private function checkChildState(string $id, array $node, NodeDefinition $definition): void
     {
@@ -649,7 +616,7 @@ final class PluginGraphCompiler
         return $reflection->isInstantiable() && ($reflection->getConstructor()?->getNumberOfRequiredParameters() ?? 0) === 0;
     }
 
-    /** @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}  $node */
+    /** @param  array{class: string, manifest: PluginManifest, declarations: Declarations}  $node */
     private function checkClass(string $id, array $node, string $kind, mixed $class, string $parent): void
     {
         if (! is_string($class) || ! is_a($class, $parent, true)) {
@@ -665,7 +632,7 @@ final class PluginGraphCompiler
      * D-P08-07: a contributed class lives under the plugin's namespace root (its first two segments) or is a core
      * #[Spi] class.
      *
-     * @param  array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}  $node
+     * @param  array{class: string, manifest: PluginManifest, declarations: Declarations}  $node
      */
     private function checkNamespace(string $id, array $node, string $kind, string $class): void
     {
@@ -686,7 +653,7 @@ final class PluginGraphCompiler
 
     /**
      * @param  list<string>  $order
-     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: array<string, list<mixed>>}>  $enabled
+     * @param  array<string, array{class: string, manifest: PluginManifest, declarations: Declarations}>  $enabled
      * @param  list<string>  $disabled
      */
     private function merge(string $key, array $order, array $enabled, array $disabled): CompiledPluginGraph
@@ -714,8 +681,10 @@ final class PluginGraphCompiler
 
             return $existing === null;
         };
-        $lists = array_fill_keys(['sections', 'spaces', 'commands', 'rebuilders', 'healthChecks', 'pruners', 'purgeMembers', 'outboxConsumers', 'messageContributors', 'routes'], []);
-        $listKinds = ['config' => 'sections', 'spaces' => 'spaces', 'commands' => 'commands', 'rebuilders' => 'rebuilders', 'healthChecks' => 'healthChecks', 'pruners' => 'pruners', 'purgeMembers' => 'purgeMembers', 'outboxConsumers' => 'outboxConsumers', 'messageContributors' => 'messageContributors', 'routes' => 'routes'];
+        /** @var array<string, list<class-string>> $lists */
+        $lists = array_fill_keys(['sections', 'spaces', 'commands', 'rebuilders', 'healthChecks', 'pruners', 'purgeMembers', 'outboxConsumers', 'messageContributors'], []);
+        $routes = [];
+        $listKinds = ['config' => 'sections', 'spaces' => 'spaces', 'commands' => 'commands', 'rebuilders' => 'rebuilders', 'healthChecks' => 'healthChecks', 'pruners' => 'pruners', 'purgeMembers' => 'purgeMembers', 'outboxConsumers' => 'outboxConsumers', 'messageContributors' => 'messageContributors'];
         $unique = ['config' => 'config section', 'commands' => 'command'];
         $schema = self::CORE_SCHEMA_COMPONENTS;
         $stages = $stageOwners = $operations = $operationOwners = $channelTypes = $capabilities = [];
@@ -736,57 +705,60 @@ final class PluginGraphCompiler
 
             foreach ($listKinds as $kind => $field) {
                 foreach ($declarations[$kind] ?? [] as $value) {
-                    if (! is_string($value) || in_array($value, $lists[$field], true) && ! isset($unique[$kind])) {
+                    if (in_array($value, $lists[$field], true) && ! isset($unique[$kind])) {
                         continue;
                     }
 
                     if (isset($unique[$kind]) && ! $claim($unique[$kind], $value, $id)) {
                         continue;
                     }
-                    $lists[$field][] = $value;
+
+                    if (class_exists($value)) {
+                        $lists[$field][] = $value;
+                    }
+                }
+            }
+
+            foreach ($declarations['routes'] ?? [] as $route) {
+                if (! in_array($route, $routes, true)) {
+                    $routes[] = $route;
                 }
             }
 
             foreach ($declarations['schema'] ?? [] as $component) {
-                if (is_string($component) && $claim('schema component', $component, $id) && ! in_array($component, $schema, true)) {
+                if ($claim('schema component', $component, $id) && ! in_array($component, $schema, true) && class_exists($component)) {
                     $schema[] = $component;
                     $schemaOwners[$component] = $id;
                 }
             }
 
             foreach ($declarations['stages'] ?? [] as $stage) {
-                if ($stage instanceof StageDefinition) {
-                    $claim('stage', $stage->id, $id);
-                    $stages[] = $stage;
-                    $stageOwners[$stage->id] ??= $id;
-                }
+                $claim('stage', $stage->id, $id);
+                $stages[] = $stage;
+                $stageOwners[$stage->id] ??= $id;
             }
 
             foreach ($declarations['operations'] ?? [] as $operation) {
-                if ($operation instanceof OperationDefinition && $claim('operation', $operation->id, $id)) {
+                if ($claim('operation', $operation->id, $id)) {
                     $operations[] = $operation;
                     $operationOwners[$operation->id] = $id;
                 }
             }
 
             foreach ($declarations['channelTypes'] ?? [] as [$type, $definition]) {
-                if ($definition instanceof ChannelTypeDefinition && $claim('channel type', (string) $type, $id)) {
-                    $channelTypes[(string) $type] = $definition;
+                if ($claim('channel type', $type, $id)) {
+                    $channelTypes[$type] = $definition;
                 }
             }
 
             foreach ($declarations['capabilities'] ?? [] as $capability) {
-                if ($capability instanceof CapabilityDefinition && $claim('capability', $capability->id, $id)) {
+                if ($claim('capability', $capability->id, $id)) {
                     $capabilities[] = $capability;
                 }
             }
 
             foreach ($declarations['drivers'] ?? [] as [$type, $name, $factory, $default]) {
-                if (! is_string($type) || ! is_string($name) || ! is_string($factory)) {
-                    continue;
-                }
-
-                if ($claim('driver', "{$type}:{$name}", $id)) {
+                if ($claim('driver', "{$type}:{$name}", $id) && class_exists($factory)) {
                     $drivers[$type][$name] = $factory;
                 }
 
@@ -796,41 +768,41 @@ final class PluginGraphCompiler
             }
 
             foreach ($declarations['spaceEntities'] ?? [] as [$entity, $suffix, $model]) {
-                if ($claim('space entity', (string) $entity, $id)) {
-                    $spaceEntities[(string) $entity] = [(string) $suffix, $model];
+                if ($claim('space entity', $entity, $id)) {
+                    $spaceEntities[$entity] = [$suffix, $model];
 
-                    $models[(string) $entity] = $model;
+                    $models[$entity] = $model;
                 }
             }
 
             foreach ($declarations['models'] ?? [] as [$entity, $model]) {
-                if ($claim('model', (string) $entity, $id)) {
-                    $models[(string) $entity] = $model;
+                if ($claim('model', $entity, $id)) {
+                    $models[$entity] = $model;
                 }
             }
 
             foreach ($declarations['agents'] ?? [] as $definition) {
-                if ($definition instanceof AgentDefinition && $claim('agent', $definition->actorType, $id)) {
+                if ($claim('agent', $definition->actorType, $id)) {
                     $agents[$definition->actorType] = $definition;
                 }
             }
 
             foreach ($declarations['nodes'] ?? [] as $definition) {
-                if ($definition instanceof NodeDefinition && $claim('node', $definition->slug, $id)) {
+                if ($claim('node', $definition->slug, $id)) {
                     $nodes[$definition->slug] = $definition;
                     $nodeOwners[$definition->slug] = $id;
                 }
             }
 
             foreach ($declarations['eventFamilies'] ?? [] as $family) {
-                if ($family instanceof EventFamily && $claim('event family', $family->family, $id)) {
+                if ($claim('event family', $family->family, $id)) {
                     $claim('event wire key', $family->wireKey, $id);
                     $eventFamilies[] = $family;
                 }
             }
 
             foreach ($declarations['telemetryLabels'] ?? [] as [$label, $values]) {
-                $telemetry[(string) $label] = array_values(array_unique([...($telemetry[(string) $label] ?? []), ...$values]));
+                $telemetry[$label] = array_values(array_unique([...($telemetry[$label] ?? []), ...$values]));
             }
         }
 
@@ -845,18 +817,18 @@ final class PluginGraphCompiler
             packages: $packages,
             databases: $databases,
             disabled: $disabled,
-            sections: $lists['sections'],
+            sections: array_values(array_filter($lists['sections'], static fn (string $class): bool => is_a($class, ConfigSection::class, true))),
             schemaComponents: $schema,
             stages: $stages,
             stageOwners: $stageOwners,
             operations: $operations,
             operationOwners: $operationOwners,
             channelTypes: $channelTypes,
-            spaces: $lists['spaces'],
+            spaces: array_values(array_filter($lists['spaces'], static fn (string $class): bool => is_a($class, ChatSpaceProvider::class, true))),
             capabilities: $capabilities,
             drivers: $drivers,
             driverDefaults: $driverDefaults,
-            routes: $lists['routes'],
+            routes: $routes,
             commands: $lists['commands'],
             rebuilders: $lists['rebuilders'],
             healthChecks: $lists['healthChecks'],

@@ -13,6 +13,7 @@ use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Models\Message;
 use Chatom\Operations\Internal\Models\IdempotencyReceipt;
 use Chatom\Spaces\Space;
+use Chatom\Support\Internal\Values;
 
 /**
  * Current visibility for a committed message.send replay (D09).
@@ -51,7 +52,7 @@ final readonly class MessageReplayGuard
             throw MessageNotFoundException::forMessage('Message is not available.');
         }
 
-        if ((string) $message->getAttribute('channel_id') !== $channelId) {
+        if (Values::string($message->getAttribute('channel_id')) !== $channelId) {
             throw MessageNotFoundException::forMessage('Message is not available.');
         }
 

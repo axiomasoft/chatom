@@ -8,6 +8,7 @@ use Chatom\Attributes\Spi;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Illuminate\Database\Eloquent\Model;
+use UnexpectedValueException;
 
 /**
  * Makes a concrete per-space model space-aware (D13).
@@ -98,7 +99,7 @@ trait HasChatomSpace
      */
     protected function chatomSpaceName(): string
     {
-        return property_exists($this, 'chatomSpace') ? $this->chatomSpace : '';
+        return self::declaredSpaceName($this);
     }
 
     /**
@@ -107,6 +108,34 @@ trait HasChatomSpace
      */
     protected function chatomEntityKey(): string
     {
-        return property_exists($this, 'chatomEntity') ? $this->chatomEntity : '';
+        return self::declaredEntityKey($this);
+    }
+
+    private static function declaredSpaceName(object $model): string
+    {
+        if (! property_exists($model, 'chatomSpace')) {
+            return '';
+        }
+        $value = $model->chatomSpace;
+
+        if (! is_string($value)) {
+            throw new UnexpectedValueException('Declared chatom model property must be a string.');
+        }
+
+        return $value;
+    }
+
+    private static function declaredEntityKey(object $model): string
+    {
+        if (! property_exists($model, 'chatomEntity')) {
+            return '';
+        }
+        $value = $model->chatomEntity;
+
+        if (! is_string($value)) {
+            throw new UnexpectedValueException('Declared chatom model property must be a string.');
+        }
+
+        return $value;
     }
 }

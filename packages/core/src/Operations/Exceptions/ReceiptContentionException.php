@@ -7,6 +7,7 @@ namespace Chatom\Operations\Exceptions;
 use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
+use Chatom\Support\Internal\Values;
 use Illuminate\Database\QueryException;
 use Throwable;
 
@@ -27,7 +28,7 @@ final class ReceiptContentionException extends ChatomException
 
     public static function fromQuery(Throwable $exception): self
     {
-        $sqlstate = (string) ($exception instanceof QueryException ? ($exception->errorInfo[0] ?? $exception->getCode()) : $exception->getCode());
+        $sqlstate = Values::string($exception instanceof QueryException ? ($exception->errorInfo[0] ?? $exception->getCode()) : $exception->getCode());
 
         return new self(
             sqlstate: $sqlstate !== '' ? $sqlstate : 'unknown',

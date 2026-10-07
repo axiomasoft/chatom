@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Support\Models\Concerns;
 
 use Chatom\Attributes\Spi;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use LogicException;
@@ -25,22 +26,24 @@ trait ResolvesConfiguredModel
      */
     abstract protected static function configuredModelClass(): string;
 
+    /** @return Builder<static> */
     public static function query()
     {
         $class = static::concreteModelClass();
 
-        return $class === static::class ? parent::query() : $class::query();
+        return $class === static::class ? (new $class)->newQuery() : $class::query();
     }
 
+    /** @return Builder<static> */
     public static function on($connection = null)
     {
         $class = static::concreteModelClass();
 
-        return $class === static::class ? parent::on($connection) : $class::on($connection);
+        return $class === static::class ? (new $class)->setConnection($connection)->newQuery() : $class::on($connection);
     }
 
     /**
-     * @param  Collection<array-key, mixed>|array<array-key, mixed>|int|string  $ids
+     * @param  array<mixed, mixed>|object|int|string  $ids  Eloquent collection objects and ID forms, including extra positional IDs.
      * @return int
      */
     public static function destroy($ids)
@@ -48,23 +51,43 @@ trait ResolvesConfiguredModel
         $class = static::concreteModelClass();
         $arguments = func_get_args();
 
-        return $class === static::class ? parent::destroy(...$arguments) : $class::destroy(...$arguments);
+        $count = $class === static::class
+            ? parent::destroy(is_array($ids) || $ids instanceof Collection ? $ids : $arguments)
+            : forward_static_call_array([$class, 'destroy'], $arguments);
+
+        if (! is_int($count)) {
+            throw new LogicException('Model destroy() must return a count.');
+        }
+
+        return $count;
     }
 
-    /**
-     * @param  array<int, mixed>  $parameters
-     */
+    /** @param array<mixed, mixed> $parameters */
     public static function __callStatic($method, $parameters)
     {
         $class = static::concreteModelClass();
 
         return $class === static::class
             ? parent::__callStatic($method, $parameters)
-            : $class::$method(...$parameters);
+            : self::forwardConfiguredCall($class, $method, $parameters);
+    }
+
+    /** @param class-string $class
+     * @param  array<mixed, mixed>  $parameters
+     */
+    private static function forwardConfiguredCall(string $class, string $method, array $parameters): mixed
+    {
+        $callable = [$class, $method];
+
+        if (! is_callable($callable)) {
+            throw new LogicException('Configured model method is not callable.');
+        }
+
+        return forward_static_call_array($callable, $parameters);
     }
 
     /**
-     * @return class-string
+     * @return class-string<static>
      */
     protected static function concreteModelClass(): string
     {
@@ -74,10 +97,20 @@ trait ResolvesConfiguredModel
 
         $class = static::configuredModelClass();
 
+        self::assertConfiguredModel($class);
+
+        return $class;
+    }
+
+    /**
+     * @param  class-string  $class
+     *
+     * @phpstan-assert class-string<static> $class
+     */
+    private static function assertConfiguredModel(string $class): void
+    {
         if (! is_a($class, static::class, true) || $class === static::class) {
             throw new LogicException(static::class.' is abstract; configure a concrete subclass.');
         }
-
-        return $class;
     }
 }

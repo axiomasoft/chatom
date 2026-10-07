@@ -17,6 +17,7 @@ use Chatom\Plugins\Plugins;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Internal\Services\ConnectionIdentity;
 use Chatom\Schema\Internal\Services\SchemaComponentInputs;
+use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConfigurationUrlParser;
 use Illuminate\Support\Arr;
@@ -93,6 +94,7 @@ final readonly class DefinitionsLoader
         foreach ($overrides as $path => $value) {
             Arr::set($roots, $path, $value);
         }
+        $roots = Values::record($roots);
         $compiled = ConfigurationCompiler::withPluginContributions($this->sections->compile($sections, $roots, $context), $graph);
         $actorKinds = [];
 
@@ -106,8 +108,7 @@ final readonly class DefinitionsLoader
                         $parameters[$parameter->getName()] = $compiled->settings[$type->getName()];
                     }
                 }
-                $provider = $this->app->makeWith($class, $parameters);
-                assert($provider instanceof ActorProvider);
+                $provider = Values::makeAs($this->app, $class, ActorProvider::class, $parameters);
                 $actorKinds[$provider->type()] = $provider->kind();
             }
             $problems = [];
@@ -130,14 +131,11 @@ final readonly class DefinitionsLoader
         $components = [];
         foreach ($graph->schemaComponents as $class) {
             // The component factory only receives the compiled sections; its result is codec-safe pure data.
-            $component = $this->app->makeWith($class, ['sections' => $compiled]);
+            $component = Values::makeAs($this->app, $class, SchemaComponent::class, ['sections' => $compiled]);
 
-            if (! $component instanceof SchemaComponent) {
-                throw new LogicException('Invalid schema component '.$class);
-            }
             $copy = $codec->decode($codec->encode($component, 'schema-components.'.$class));
 
-            if ($copy != $component) {
+            if (! $copy instanceof SchemaComponent || $codec->encode($copy, 'schema-components.'.$class) !== $codec->encode($component, 'schema-components.'.$class)) {
                 throw new LogicException('Schema component does not round-trip: '.$class);
             }
             $components[] = $copy;
@@ -192,13 +190,13 @@ final readonly class DefinitionsLoader
         $connections = $config->get('database.connections', []);
         $identities = $prefixes = [];
         foreach (is_array($connections) ? $connections : [] as $name => $connection) {
-            $connection = (new ConfigurationUrlParser)->parseConfiguration($connection);
+            $connection = (new ConfigurationUrlParser)->parseConfiguration(is_array($connection) ? Values::record($connection) : Values::string($connection));
             $identities[(string) $name] = ConnectionIdentity::of((string) $name, $connection);
-            $prefixes[(string) $name] = (string) ($connection['prefix'] ?? '');
+            $prefixes[(string) $name] = Values::string($connection['prefix'] ?? '');
         }
         $context = new CompileContext(
-            environment: (string) $this->app->environment(),
-            defaultConnection: (string) $config->get('database.default', ''),
+            environment: $this->app->environment(),
+            defaultConnection: Values::string($config->get('database.default', '')),
             connections: is_array($connections) ? array_map(strval(...), array_keys($connections)) : [],
             userModelFallback: is_string($model = $config->get('auth.providers.users.model')) ? $model : null,
             allowUnsafe: filter_var($config->get('chatom.unsafe.allow_in_production', false), FILTER_VALIDATE_BOOL),
@@ -206,7 +204,7 @@ final readonly class DefinitionsLoader
             unsafePipelineReplacements: $this->app->bound(UnsafePipelineOverrides::class) ? $this->app->make(UnsafePipelineOverrides::class)->replacements() : [],
             connectionIdentities: $identities,
             connectionPrefixes: $prefixes,
-            appName: (string) $config->get('app.name', 'Laravel'),
+            appName: Values::string($config->get('app.name', 'Laravel')),
         );
 
         return [$sections, $roots, $context];

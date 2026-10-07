@@ -16,6 +16,7 @@ use Chatom\Operations\Internal\Pipeline\OperationStarts;
 use Chatom\Operations\Internal\Pipeline\ReceiptVerdict;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Signals;
 
 /** The node-action entry point; authorization, locking, receipts and facts run as stages. */
@@ -23,7 +24,10 @@ final readonly class ExtensionActionService
 {
     public function __construct(private OperationRunner $runner, private OperationStarts $starts, private SpaceRegistry $spaces, private ScopeResolver $scopes, private Signals $signals) {}
 
-    /** @return array<string, mixed> */
+    /**
+     * @param  scalar|array<array-key, mixed>|null  $value
+     * @return array<string, mixed>
+     */
     public function act(
         Message $message,
         string $instanceId,
@@ -44,6 +48,7 @@ final readonly class ExtensionActionService
         )->viewerState;
     }
 
+    /** @param scalar|array<array-key, mixed>|null $value */
     public function actWithReceipt(
         Message $message,
         string $instanceId,
@@ -54,7 +59,7 @@ final readonly class ExtensionActionService
         ?string $space = null,
     ): ExtensionActionResult {
         $target = $this->spaces->get($this->spaceOf(message: $message, space: $space));
-        $input = new NodeActionInput(messageId: (string) $message->getKey(), channelId: (string) $message->getAttribute('channel_id'), space: $target->getId(), instanceId: $instanceId, actionId: $actionId, value: $value, actor: $actor, idempotencyKey: $idempotencyKey === '' ? null : $idempotencyKey);
+        $input = new NodeActionInput(messageId: Values::string($message->getKey()), channelId: Values::string($message->getAttribute('channel_id')), space: $target->getId(), instanceId: $instanceId, actionId: $actionId, value: $value, actor: $actor, idempotencyKey: $idempotencyKey === '' ? null : $idempotencyKey);
 
         try {
             $run = $this->runner->run($this->starts->for(operation: 'node.act', space: $target, actor: $actor, command: $input));

@@ -6,17 +6,22 @@ namespace Chatom\Schema\Internal\Services;
 
 use Chatom\Schema\Internal\Data\ExpectedSchema;
 use Chatom\Schema\Internal\Data\SchemaFinding;
+use Chatom\Support\Internal\Values;
 
 /**
  * Expected (recorded steps) vs actual (introspection) for one space. Pure; the input `actual` is what SchemaInspector
  * collected. Compares tables, columns (full type via ColumnShape, nullability, collation), primary key, indexes and uniques by name,
  * foreign keys by name (by columns + referenced table on SQLite, which reports no FK names), and object definitions. Unsupported equivalence is a finding and always refuses repair.
  * Default values are not compared here (driver-specific rendering); fresh≡upgraded dumps cover them (P07.6).
+ *
+ * @phpstan-import-type Table from ExpectedSchema
+ * @phpstan-import-type ActualTable from SchemaInspector
+ * @phpstan-import-type ForeignKey from SchemaInspector
  */
 final class SchemaComparator
 {
     /**
-     * @param  array<string, array{columns: list<array<string, mixed>>, indexes: list<array<string, mixed>>, foreign_keys: list<array<string, mixed>>, objects: array<string, array{kind: string, definition: string, enforced?: bool, modifiers_verified?: bool, catalog?: array<string, mixed>|null, schema?: string}>}>  $actual  by database table name
+     * @param  array<string, ActualTable>  $actual  by database table name
      * @param  list<string>  $candidates  existing tables that belong to this space by name but are not expected
      * @return list<SchemaFinding>
      */
@@ -46,8 +51,8 @@ final class SchemaComparator
     }
 
     /**
-     * @param  array<string, mixed>  $want
-     * @param  array{columns: list<array<string, mixed>>, indexes: list<array<string, mixed>>, foreign_keys: list<array<string, mixed>>, objects: array<string, array{kind: string, definition: string, enforced?: bool, modifiers_verified?: bool, catalog?: array<string, mixed>|null, schema?: string}>}  $have
+     * @param  Table  $want
+     * @param  ActualTable  $have
      * @return list<SchemaFinding>
      */
     private function table(string $table, array $want, array $have, string $driver): array
@@ -56,7 +61,7 @@ final class SchemaComparator
         $columns = [];
 
         foreach ($have['columns'] as $column) {
-            $columns[(string) $column['name']] = $column;
+            $columns[$column['name']] = $column;
         }
 
         foreach ($want['columns'] as $name => $column) {
@@ -106,17 +111,17 @@ final class SchemaComparator
                 if ($column['effectiveCollation'] === null || $collation === null) {
                     $findings[] = new SchemaFinding($table, 'column-definition-unverified', $name);
                 } elseif ($column['effectiveCollation'] !== $collation) {
-                    $findings[] = new SchemaFinding($table, 'column-collation', $name, $column['effectiveCollation'], $collation);
+                    $findings[] = new SchemaFinding($table, 'column-collation', $name, Values::string($column['effectiveCollation']), $collation);
                 }
             }
 
-            if ($column['nullable'] !== (bool) $columns[$name]['nullable']) {
+            if ($column['nullable'] !== $columns[$name]['nullable']) {
                 $findings[] = new SchemaFinding($table, 'column-nullable', $name, $column['nullable'] ? 'null' : 'not null', $columns[$name]['nullable'] ? 'null' : 'not null');
             }
         }
 
         foreach (array_diff_key($columns, $want['columns']) as $name => $unused) {
-            $findings[] = new SchemaFinding($table, 'unexpected-column', (string) $name);
+            $findings[] = new SchemaFinding($table, 'unexpected-column', $name);
         }
 
         $primary = [];
@@ -137,16 +142,16 @@ final class SchemaComparator
 
         foreach ($have['indexes'] as $index) {
             if (($index['definition_verified'] ?? false) !== true || ! is_string($index['algorithm'] ?? null)) {
-                $findings[] = new SchemaFinding($table, 'index-definition-unverified', (string) $index['name']);
+                $findings[] = new SchemaFinding($table, 'index-definition-unverified', $index['name']);
             }
 
-            if (($index['primary'] ?? false) === true) {
-                $primary = array_values($index['columns']);
+            if ($index['primary'] === true) {
+                $primary = $index['columns'];
 
                 continue;
             }
 
-            $indexes[(string) $index['name']] = ['columns' => array_values($index['columns']), 'unique' => (bool) $index['unique'], 'algorithm' => $index['algorithm'] ?? null];
+            $indexes[$index['name']] = ['columns' => $index['columns'], 'unique' => $index['unique'], 'algorithm' => $index['algorithm'] ?? null];
         }
 
         if ($primary !== $want['primary']) {
@@ -154,7 +159,7 @@ final class SchemaComparator
         }
 
         foreach ($want['indexes'] as $name => $index) {
-            $index['algorithm'] = $want['index_definitions'][$name]['algorithm'] ?? 'btree';
+            $index['algorithm'] = Values::string($want['index_definitions'][$name]['algorithm'] ?? 'btree');
 
             if (! isset($want['index_definitions'][$name])) {
                 $findings[] = new SchemaFinding($table, 'index-definition-unverified', $name);
@@ -169,7 +174,7 @@ final class SchemaComparator
         }
 
         foreach (array_diff_key($indexes, $want['indexes']) as $name => $index) {
-            $findings[] = new SchemaFinding($table, 'unexpected-index', (string) $name, '', $this->index($index));
+            $findings[] = new SchemaFinding($table, 'unexpected-index', $name, '', $this->index($index));
         }
 
         $findings = [...$findings, ...$this->foreignKeys($table, $want['foreign'], $have['foreign_keys'], $driver)];
@@ -198,15 +203,15 @@ final class SchemaComparator
         }
 
         foreach (array_diff_key($have['objects'], $want['objects']) as $name => $object) {
-            $findings[] = new SchemaFinding($table, 'unexpected-object', (string) $name, '', $object['kind']);
+            $findings[] = new SchemaFinding($table, 'unexpected-object', $name, '', $object['kind']);
         }
 
         return $findings;
     }
 
     /**
-     * @param  array<string, array{columns: list<string>, on: string, references: list<string>, on_delete: string, on_update: string}>  $want
-     * @param  list<array<string, mixed>>  $have
+     * @param  array<string, array{columns: list<string>, on: string, references: list<string>, on_delete: string, on_update: string, definition?: array<string, mixed>}>  $want
+     * @param  list<ForeignKey>  $have
      * @return list<SchemaFinding>
      */
     private function foreignKeys(string $table, array $want, array $have, string $driver): array
@@ -216,15 +221,15 @@ final class SchemaComparator
 
         foreach ($have as $key) {
             $shape = [
-                'columns' => array_values($key['columns']),
-                'on' => (string) $key['foreign_table'],
-                'references' => array_values($key['foreign_columns']),
-                'on_delete' => $this->action($key['on_delete'] ?? null, $driver),
-                'on_update' => $this->action($key['on_update'] ?? null, $driver),
+                'columns' => $key['columns'],
+                'on' => $key['foreign_table'],
+                'references' => $key['foreign_columns'],
+                'on_delete' => $this->action($key['on_delete'], $driver),
+                'on_update' => $this->action($key['on_update'], $driver),
                 'verified' => ($key['definition_verified'] ?? false) === true,
             ];
             // SQLite reports no constraint names: match by columns and referenced table instead.
-            $actual[$driver === 'sqlite' ? $this->signature($shape) : (string) $key['name']] = $shape;
+            $actual[$driver === 'sqlite' ? $this->signature($shape) : Values::string($key['name'])] = $shape;
         }
 
         $matched = [];
@@ -251,7 +256,7 @@ final class SchemaComparator
         }
 
         foreach (array_diff_key($actual, $matched) as $key => $shape) {
-            $findings[] = new SchemaFinding($table, 'unexpected-foreign-key', (string) $key, '', $this->foreign($shape));
+            $findings[] = new SchemaFinding($table, 'unexpected-foreign-key', $key, '', $this->foreign($shape));
         }
 
         return $findings;
@@ -281,7 +286,7 @@ final class SchemaComparator
     }
 
     /**
-     * @param  array<string, mixed>  $shape
+     * @param  array{columns: list<string>, on: string, references: list<string>, on_delete: string, on_update: string, definition?: array<string, mixed>}  $shape
      * @return array{columns: list<string>, on: string, references: list<string>, on_delete: string, on_update: string}|null
      */
     private function expectedForeign(array $shape, string $driver): ?array
@@ -304,8 +309,8 @@ final class SchemaComparator
         if (($definition['name'] ?? null) !== 'foreign') {
             return null;
         }
-        $delete = $this->action($shape['on_delete'] ?? null, $driver);
-        $update = $this->action($shape['on_update'] ?? null, $driver);
+        $delete = $this->action($shape['on_delete'], $driver);
+        $update = $this->action($shape['on_update'], $driver);
 
         if ($delete === null || $update === null) {
             return null;
@@ -314,13 +319,13 @@ final class SchemaComparator
         return ['columns' => $shape['columns'], 'on' => $shape['on'], 'references' => $shape['references'], 'on_delete' => $delete, 'on_update' => $update];
     }
 
-    /** @param  array{columns: list<string>, on: string, references: list<string>, on_delete: string, on_update: string}  $shape */
+    /** @param  array{columns: list<string>, on: string, references: list<string>, on_delete: string|null, on_update: string|null, ...}  $shape */
     private function signature(array $shape): string
     {
         return implode(',', $shape['columns']).'->'.$shape['on'];
     }
 
-    /** @param  array{columns: list<string>, on: string, references: list<string>, on_delete: string, on_update: string}  $shape */
+    /** @param  array{columns: list<string>, on: string, references: list<string>, on_delete: string|null, on_update: string|null, ...}  $shape */
     private function foreign(array $shape): string
     {
         return '('.implode(',', $shape['columns']).') -> '.$shape['on'].'('.implode(',', $shape['references']).') on delete '.$shape['on_delete'].' on update '.$shape['on_update'];

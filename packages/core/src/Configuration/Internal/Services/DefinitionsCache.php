@@ -6,6 +6,7 @@ namespace Chatom\Configuration\Internal\Services;
 
 use Chatom\Configuration\Data\CompileContext;
 use Chatom\Plugins\Internal\CompiledPluginGraph;
+use Chatom\Support\Internal\Values;
 use Composer\InstalledVersions;
 use JsonException;
 use LogicException;
@@ -80,9 +81,12 @@ final readonly class DefinitionsCache
      */
     public function graph(string $key): ?CompiledPluginGraph
     {
-        $encoded = $this->data()['definitions']['a']['plugins'] ?? null;
+        $data = $this->data();
+        $definitions = $data['definitions'] ?? null;
+        $args = is_array($definitions) ? ($definitions['a'] ?? null) : null;
+        $encoded = is_array($args) ? ($args['plugins'] ?? null) : null;
 
-        if (! is_array($encoded) || ($encoded['a']['key'] ?? null) !== $key) {
+        if (! is_array($encoded) || ! is_array($encoded['a'] ?? null) || ($encoded['a']['key'] ?? null) !== $key) {
             return null;
         }
 
@@ -103,7 +107,7 @@ final readonly class DefinitionsCache
         }
         $data = require $this->path;
 
-        return is_array($data) && ($data['format'] ?? null) === self::FORMAT ? $data : null;
+        return is_array($data) && ($data['format'] ?? null) === self::FORMAT ? Values::record($data) : null;
     }
 
     /** Encode, prove the round trip, then replace the file atomically. */
@@ -111,7 +115,7 @@ final readonly class DefinitionsCache
     {
         $encoded = $this->codec->encode($definitions);
 
-        if ($this->codec->decode($encoded) != $definitions) {
+        if ($this->codec->encode($this->codec->decode($encoded)) !== $encoded) {
             throw new LogicException('Compiled chatom definitions do not survive the cache round trip; refusing to write '.$this->path.'.');
         }
         $php = '<?php return '.var_export(['format' => self::FORMAT, 'fingerprint' => $fingerprint, 'definitions' => $encoded], true).';'.PHP_EOL;

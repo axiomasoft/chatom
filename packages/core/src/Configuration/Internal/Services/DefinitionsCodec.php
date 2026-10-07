@@ -66,17 +66,30 @@ final class DefinitionsCodec
         }
 
         if (array_key_exists(self::ENUM, $value)) {
-            /** @var class-string<BackedEnum> $enum */
             $enum = $value[self::ENUM];
+            $backing = $value['v'] ?? null;
 
-            return $enum::from($value['v']);
+            if (! is_string($enum) || ! is_a($enum, BackedEnum::class, true) || (! is_string($backing) && ! is_int($backing))) {
+                throw new LogicException('Invalid cached enum envelope.');
+            }
+
+            return $enum::from($backing);
         }
 
         if (array_key_exists(self::ARRAY, $value)) {
+            if (! is_array($value[self::ARRAY])) {
+                throw new LogicException('Invalid cached array envelope.');
+            }
+
             return array_map($this->decode(...), $value[self::ARRAY]);
         }
-        $class = $value[self::OBJECT];
-        $args = array_map($this->decode(...), $value['a']);
+        $class = $value[self::OBJECT] ?? null;
+        $encodedArgs = $value['a'] ?? null;
+
+        if (! is_string($class) || ! class_exists($class) || ! is_array($encodedArgs)) {
+            throw new LogicException('Invalid cached object envelope.');
+        }
+        $args = array_map($this->decode(...), $encodedArgs);
 
         return new $class(...$args);
     }

@@ -13,6 +13,7 @@ use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Data\MemberView;
 use Chatom\Spaces\Data\SpaceId;
+use Chatom\Support\Internal\Values;
 
 /**
  * Channel-level authorization for the HTTP access layer. The decision reuses the
@@ -120,7 +121,7 @@ readonly class ChannelPolicy
         return $this->authorization->can(
             $this->actors->refOf($actor),
             $action,
-            ChannelId::from((string) $channel->getKey()),
+            ChannelId::from(Values::string($channel->getKey())),
             $this->spaceId($channel),
         );
     }
@@ -128,7 +129,7 @@ readonly class ChannelPolicy
     private function isMember(Actor $actor, Channel $channel): bool
     {
         return $this->authorization->memberOf(
-            ChannelId::from((string) $channel->getKey()),
+            ChannelId::from(Values::string($channel->getKey())),
             $this->actors->refOf($actor),
             $this->spaceId($channel),
         ) instanceof MemberView;

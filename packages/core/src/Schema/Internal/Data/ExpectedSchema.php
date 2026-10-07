@@ -8,8 +8,9 @@ namespace Chatom\Schema\Internal\Data;
  * The schema the recorded steps would produce, keyed by database table name (connection prefix included).
  * Column types are Blueprint types ('uuid', 'string', 'unsignedBigInteger' …); TypeMap maps them per driver.
  *
+ * @phpstan-type Column array{type: string, nullable: bool, ...<string, mixed>}
  * @phpstan-type Table array{
- *     columns: array<string, array<string, mixed>>,
+ *     columns: array<string, Column>,
  *     primary: list<string>,
  *     primary_definition?: array<string, mixed>,
  *     index_definitions?: array<string, array<string, mixed>>,

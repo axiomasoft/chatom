@@ -10,6 +10,7 @@ use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Schema\Internal\Contracts\SchemaWriter;
 use Chatom\Schema\Internal\Data\SchemaObject;
 use Chatom\Schema\Internal\Services\SchemaNames;
+use Chatom\Support\Internal\Values;
 use Closure;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Schema\Blueprint;
@@ -261,9 +262,10 @@ final class SpaceSchema
         $define($table);
 
         foreach ($table->getColumns() as $column) {
+            $columnName = Values::string($column->get('name'));
             foreach (['index', 'unique', 'primary', 'fulltext', 'spatialIndex'] as $fluent) {
-                if (($column->{$fluent} ?? null) !== null && $column->{$fluent} !== false) {
-                    throw new LogicException("Column [{$table->getTable()}.{$column->get('name')}] uses fluent ->{$fluent}(); declare it through SpaceSchema.");
+                if ($column->get($fluent) !== null && $column->get($fluent) !== false) {
+                    throw new LogicException("Column [{$table->getTable()}.{$columnName}] uses fluent ->{$fluent}(); declare it through SpaceSchema.");
                 }
             }
         }
@@ -271,29 +273,37 @@ final class SpaceSchema
         $covered = [];
 
         foreach ($table->getColumns() as $column) {
-            if (($column->autoIncrement ?? false) === true) {
-                $covered[] = [$column->get('name')];
+            $columnName = Values::string($column->get('name'));
+
+            if ($column->get('autoIncrement', false) === true) {
+                $covered[] = [$columnName];
             }
         }
 
         $commands = array_filter($table->getCommands(), static fn (object $command): bool => ! $command instanceof ColumnDefinition);
 
         foreach ($commands as $command) {
-            if (in_array($command->get('name'), ['index', 'unique', 'foreign'], true) && ! isset($this->named[$command->get('index')])) {
-                throw new LogicException("[{$table->getTable()}] {$command->get('name')} [{$command->get('index')}] must be declared through SpaceSchema::{$command->get('name')}().");
+            $commandName = Values::string($command->get('name'));
+            $indexName = Values::string($command->get('index'));
+
+            if (in_array($commandName, ['index', 'unique', 'foreign'], true) && ! isset($this->named[$indexName])) {
+                throw new LogicException("[{$table->getTable()}] {$commandName} [{$indexName}] must be declared through SpaceSchema::{$commandName}().");
             }
 
-            if (in_array($command->get('name'), ['index', 'unique', 'primary'], true)) {
-                $covered[] = (array) $command->get('columns');
+            if (in_array($commandName, ['index', 'unique', 'primary'], true)) {
+                $covered[] = Values::strings($command->get('columns'));
             }
         }
 
         foreach ($commands as $command) {
-            if ($command->get('name') !== 'foreign') {
+            $commandName = Values::string($command->get('name'));
+            $indexName = Values::string($command->get('index'));
+
+            if ($commandName !== 'foreign') {
                 continue;
             }
 
-            $columns = (array) $command->get('columns');
+            $columns = Values::strings($command->get('columns'));
             $isCovered = false;
 
             foreach ($covered as $indexColumns) {
@@ -303,7 +313,7 @@ final class SpaceSchema
             }
 
             if (! $isCovered) {
-                throw new LogicException("[{$table->getTable()}] foreign key [{$command->get('index')}] columns (".implode(', ', $columns).') lead no index.');
+                throw new LogicException("[{$table->getTable()}] foreign key [{$indexName}] columns (".implode(', ', $columns).') lead no index.');
             }
         }
     }

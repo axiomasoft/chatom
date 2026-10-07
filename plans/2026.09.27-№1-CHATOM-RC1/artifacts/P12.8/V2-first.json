@@ -1,0 +1,10 @@
+{
+  "id": "V2",
+  "command": "php8.4 vendor/bin/pest tests/Unit/Configuration tests/Unit/Schema tests/Unit/Operations tests/Feature/Operations tests/Feature/Plugins tests/Feature/Agents tests/Unit/Spaces tests/Unit/Support tests/Feature/Spaces/ModelEntryPointsTest.php",
+  "exit_code": 0,
+  "started_at": "2026-10-07T16:24:49.070023+00:00",
+  "finished_at": "2026-10-07T16:25:48.193636+00:00",
+  "base_revision": "dafe638b0a8a1b560c5f8c89ac222074fefedb2f",
+  "log": "V2.log",
+  "log_sha256": "179d871b129c57a8ccb824a912f52efbaeb962122df8d9dc3b5714d4fb06183e"
+}

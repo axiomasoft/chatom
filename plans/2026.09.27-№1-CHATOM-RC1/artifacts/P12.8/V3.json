@@ -1,0 +1,10 @@
+{
+  "id": "V3",
+  "command": "bash scripts/test-quality-packages.sh --packages=core && composer test:security",
+  "exit_code": 0,
+  "started_at": "2026-10-07T16:24:49.076962+00:00",
+  "finished_at": "2026-10-07T16:29:46.939176+00:00",
+  "base_revision": "dafe638b0a8a1b560c5f8c89ac222074fefedb2f",
+  "log": "V3.log",
+  "log_sha256": "5b34d81accc52171c5055217d2f922e14eb5701a4bbbd62822509699925dc5b8"
+}

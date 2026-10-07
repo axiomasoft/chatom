@@ -34,6 +34,7 @@ interface ExtensionHandler
      * $actor, authorizing inside the handler, and return the actor's projected
      * state after the transition.
      *
+     * @param  scalar|array<array-key, mixed>|null  $value  Decoded JSON; the handler validates its action-specific shape.
      * @return array<string, mixed> the actor's projected state after the action
      */
     public function handle(string $actionId, mixed $value, Model $instance, Actor $actor): array;

@@ -8,6 +8,7 @@ use Chatom\Configuration\Internal\Settings\MigrationSettings;
 use Chatom\Documents\Enums\NodeKind;
 use Chatom\Documents\Enums\NodeStorage;
 use Chatom\Documents\Enums\ReferencePolicy;
+use Chatom\Support\Internal\Values;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Carbon;
@@ -74,8 +75,8 @@ final class MakeExtensionCommand extends Command
             return self::FAILURE;
         }
 
-        $interactive = (bool) $this->option('interactive');
-        $renderOnly = (bool) $this->option('render-only');
+        $interactive = $this->option('interactive');
+        $renderOnly = $this->option('render-only');
 
         if ($interactive && $renderOnly) {
             $this->components->error('--interactive and --render-only are mutually exclusive: an inline render-only kind has no action round-trip.');
@@ -83,7 +84,7 @@ final class MakeExtensionCommand extends Command
             return self::FAILURE;
         }
 
-        $force = (bool) $this->option('force');
+        $force = $this->option('force');
         $stateful = ! $renderOnly;
 
         [$vendor, $kind] = explode('.', $slug, 2);
@@ -430,7 +431,9 @@ final class MakeExtensionCommand extends Command
 
     private function migrationExists(string $name, string $path): bool
     {
-        foreach ($this->files->glob($path.DIRECTORY_SEPARATOR.'*.php') as $existing) {
+        foreach ($this->files->glob($path.DIRECTORY_SEPARATOR.'*.php') as $file) {
+            $existing = Values::string($file);
+
             if (str_ends_with(basename($existing, '.php'), "_{$name}")) {
                 return true;
             }
@@ -447,7 +450,9 @@ final class MakeExtensionCommand extends Command
      */
     private function pruneMigration(string $name, string $path): void
     {
-        foreach ($this->files->glob($path.DIRECTORY_SEPARATOR.'*.php') as $existing) {
+        foreach ($this->files->glob($path.DIRECTORY_SEPARATOR.'*.php') as $file) {
+            $existing = Values::string($file);
+
             if (str_ends_with(basename($existing, '.php'), "_{$name}")) {
                 $this->files->delete($existing);
             }

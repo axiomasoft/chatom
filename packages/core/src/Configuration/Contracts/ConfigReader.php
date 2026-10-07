@@ -82,28 +82,31 @@ interface ConfigReader
 
     /**
      * @template T of object
+     * @template D of object
      *
-     * @param  class-string  $default
+     * @param  class-string<D>  $default
      * @param  class-string<T>  $parent
-     * @return class-string<T>
+     * @return class-string<T|D>
      */
     public function className(string $key, string $default, string $parent, string $doc = ''): string;
 
     /**
      * @template T of object
+     * @template D of object
      *
-     * @param  class-string|null  $default
+     * @param  class-string<D>|null  $default
      * @param  class-string<T>  $parent
-     * @return class-string<T>|null
+     * @return class-string<T|D>|null
      */
     public function nullableClassName(string $key, ?string $default, string $parent, string $doc = ''): ?string;
 
     /**
      * @template T of object
+     * @template D of object = T
      *
-     * @param  list<class-string>  $default
+     * @param  list<class-string<D>>  $default
      * @param  class-string<T>  $parent
-     * @return list<class-string<T>>
+     * @return list<class-string<T|D>>
      */
     public function classList(string $key, array $default, string $parent, string $doc = ''): array;
 

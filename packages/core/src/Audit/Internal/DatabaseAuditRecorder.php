@@ -8,6 +8,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Audit\Enums\AuditAction;
+use Chatom\Support\Internal\Values;
 use Chatom\Telemetry\Internal\Services\Redactor;
 use DateTimeImmutable;
 use Illuminate\Database\ConnectionInterface;
@@ -66,21 +67,21 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder
 
     public function recorded(): array
     {
-        return $this->connection->table($this->table)
+        return array_values($this->connection->table($this->table)
             ->orderBy('occurred_at')
             ->get()
             ->map(fn (object $row): AuditRecord => new AuditRecord(
-                action: AuditAction::from((string) $row->action),
-                actor: ActorRef::of((string) $row->actor_type, (string) $row->actor_id),
-                target: is_string($row->target)
-                    ? (array) json_decode($row->target, true, 512, JSON_THROW_ON_ERROR)
-                    : (array) $row->target,
-                outcome: (string) $row->outcome,
-                occurredAt: new DateTimeImmutable((string) $row->occurred_at),
-                correlationId: $row->correlation_id !== null ? (string) $row->correlation_id : null,
-                id: (string) $row->id,
+                action: AuditAction::from(Values::string($row->action)),
+                actor: ActorRef::of(Values::string($row->actor_type), Values::string($row->actor_id)),
+                target: Values::record(is_string($row->target)
+                    ? json_decode($row->target, true, 512, JSON_THROW_ON_ERROR)
+                    : (array) $row->target),
+                outcome: Values::string($row->outcome),
+                occurredAt: new DateTimeImmutable(Values::string($row->occurred_at)),
+                correlationId: $row->correlation_id !== null ? Values::string($row->correlation_id) : null,
+                id: Values::string($row->id),
             ))
-            ->all();
+            ->all());
     }
 
     /**
@@ -124,7 +125,7 @@ final readonly class DatabaseAuditRecorder implements AuditRecorder
 
         foreach ($redacted as $key => $value) {
             if ((is_string($value) && $value !== '[redacted]') || ($value === null && in_array($key, ['from', 'to'], true))) {
-                $out[(string) $key] = $value;
+                $out[$key] = $value;
             }
         }
 

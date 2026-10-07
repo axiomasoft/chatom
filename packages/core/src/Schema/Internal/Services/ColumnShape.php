@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Internal\Services;
 
+use Chatom\Support\Internal\Values;
+
 /** Full physical type, with a deliberately finite mapping. Unknown parameters never prove repair safe. */
 final class ColumnShape
 {
     /** @param  array<string, mixed>  $column */
     public static function expected(string $driver, array $column): ?string
     {
-        $type = $column['type'];
-        $length = $column['length'] ?? 255;
+        $type = Values::string($column['type']);
+        $length = Values::string($column['length'] ?? 255);
         $precision = $column['precision'] ?? null;
         $integer = ['bigInteger' => 'bigint', 'integer' => 'integer', 'smallInteger' => 'smallint', 'tinyInteger' => 'smallint'];
 
@@ -27,10 +29,10 @@ final class ColumnShape
             'string' => "varchar({$length})",
             'char' => "char({$length})",
             'uuid' => $driver === 'pgsql' ? 'uuid' : 'char(36)',
-            'decimal' => ($driver === 'pgsql' ? 'numeric' : 'decimal').'('.($column['total'] ?? 8).','.($column['places'] ?? 2).')',
+            'decimal' => ($driver === 'pgsql' ? 'numeric' : 'decimal').'('.Values::string($column['total'] ?? 8).','.Values::string($column['places'] ?? 2).')',
             'dateTime', 'dateTimeTz', 'timestamp', 'timestampTz' => $driver === 'pgsql'
-                ? 'timestamp'.($precision === null || $precision === 6 ? '' : "({$precision})").(str_ends_with($type, 'Tz') ? ' with time zone' : ' without time zone')
-                : (str_starts_with($type, 'dateTime') ? 'datetime' : 'timestamp').($precision ? "({$precision})" : ''),
+                ? 'timestamp'.($precision === null || $precision === 6 ? '' : '('.Values::string($precision).')').(str_ends_with($type, 'Tz') ? ' with time zone' : ' without time zone')
+                : (str_starts_with($type, 'dateTime') ? 'datetime' : 'timestamp').((bool) $precision ? '('.Values::string($precision).')' : ''),
             'boolean' => $driver === 'pgsql' ? 'boolean' : 'tinyint(1)',
             'double' => $driver === 'pgsql' ? 'double precision' : 'double',
             'text', 'json', 'jsonb', 'date', 'tsvector' => $type,
@@ -44,7 +46,7 @@ final class ColumnShape
 
         }
 
-        if ($driver === 'mysql' && ($column['unsigned'] ?? false)) {
+        if ($driver === 'mysql' && (bool) ($column['unsigned'] ?? false)) {
             if (! isset($integer[$type]) && ! in_array($type, ['decimal', 'double', 'boolean'], true)) {
                 return null;
             }
@@ -61,7 +63,7 @@ final class ColumnShape
         if (! isset($column['type'])) {
             return null;
         }
-        $type = strtolower(trim($column['type']));
+        $type = strtolower(trim(Values::string($column['type'])));
 
         if ($driver === 'pgsql') {
             return str_replace(['character varying', 'character('], ['varchar', 'char('], $type);

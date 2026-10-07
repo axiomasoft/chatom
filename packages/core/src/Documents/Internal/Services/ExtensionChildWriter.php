@@ -10,6 +10,7 @@ use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -86,8 +87,8 @@ final readonly class ExtensionChildWriter
         $survivors = $this->persist(document: $document, messageId: $messageId, space: $space);
 
         foreach ($this->statefulModels() as $modelClass) {
-            $query = (method_exists($modelClass, 'forSpace') ? $modelClass::forSpace(app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space)) : new $modelClass)->newQuery()
-                ->where('message_id', $messageId);
+            $query = Values::model(method_exists($modelClass, 'forSpace') ? $modelClass::forSpace(app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space)) : new $modelClass)->newQuery();
+            $query->getQuery()->where('message_id', $messageId);
 
             if ($survivors !== []) {
                 $query->whereNotIn('instance_id', $survivors);
@@ -143,10 +144,9 @@ final readonly class ExtensionChildWriter
             'instance_id' => $instanceId,
         ];
 
-        $existing = $this->childModel(definition: $definition, space: $space)
-            ->newQuery()
-            ->where($key)
-            ->first();
+        $query = $this->childModel(definition: $definition, space: $space)->newQuery();
+        $query->getQuery()->where($key);
+        $existing = $query->first();
 
         if ($existing instanceof Model) {
             // UPDATE: keep the accumulated `data`, refresh metadata only.
@@ -188,7 +188,7 @@ final readonly class ExtensionChildWriter
             return [];
         }
 
-        return is_array($attrs['data'] ?? null) ? $attrs['data'] : [];
+        return is_array($attrs['data'] ?? null) ? Values::record($attrs['data']) : [];
     }
 
     /**
@@ -272,6 +272,6 @@ final readonly class ExtensionChildWriter
         /** @var class-string<Model> $class */
         $class = $definition->stateModel;
 
-        return method_exists($class, 'forSpace') ? $class::forSpace(app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space)) : new $class;
+        return Values::model(method_exists($class, 'forSpace') ? $class::forSpace(app(CompiledSchema::class)->space(app(SpaceRegistry::class)->get($space)->aliasOfId() ?? $space)) : new $class);
     }
 }

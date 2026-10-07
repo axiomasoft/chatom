@@ -41,3 +41,9 @@ it('rejects two spaces whose connection URLs target the same tables', function (
         components: [new CoreSchemaComponent], spaces: $spaces, identities: $identities,
     ))->toThrow(InvalidSchemaException::class, 'is claimed by');
 });
+
+it('preserves scalar search-path fallback semantics', function (mixed $path): void {
+    expect(ConnectionIdentity::of('app', [
+        'driver' => 'pgsql', 'database' => 'chatom', 'search_path' => $path,
+    ]))->toEndWith('?schema=public');
+})->with(['empty' => [''], 'string zero' => ['0'], 'zero' => [0], 'false' => [false], 'null' => [null]]);

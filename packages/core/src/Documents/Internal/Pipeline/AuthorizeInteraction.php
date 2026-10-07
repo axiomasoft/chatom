@@ -14,6 +14,7 @@ use Chatom\Documents\Internal\Data\NodeActionInput;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Chatom\Support\Internal\Values;
 
 final readonly class AuthorizeInteraction implements Stage
 {
@@ -30,7 +31,7 @@ final readonly class AuthorizeInteraction implements Stage
         }
         $member = $this->authorization->memberOf(channelId: $input->channelId, userId: app(ActorDirectory::class)->refOf($input->actor), space: $input->space);
 
-        if (! $member instanceof ChannelMember || ! $this->authorization->canInteract(member: $member, channelType: (string) $channel->getAttribute('type'))) {
+        if (! $member instanceof ChannelMember || ! $this->authorization->canInteract(member: $member, channelType: Values::string($channel->getAttribute('type')))) {
             throw ActionNotAllowedException::forMessage("Actor [{$input->actor->getChatomId()}] may not interact with nodes in channel [{$input->channelId}].");
         }
     }

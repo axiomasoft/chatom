@@ -10,6 +10,7 @@ use Chatom\Documents\Exceptions\NodePayloadException;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Support\Internal\Values;
 use Illuminate\Support\Facades\Validator;
 use Throwable;
 
@@ -163,8 +164,8 @@ final class DocumentValidator
             $this->enforceByteBound(document: $upgraded);
 
             foreach ($nodes as $attrs) {
-                $slug = (string) $attrs['ext'];
-                $this->validatePayload(definition: $this->nodes->get($slug), slug: $slug, attrs: $attrs);
+                $slug = Values::string($attrs['ext']);
+                $this->validatePayload(definition: $this->nodes->get($slug), slug: $slug, attrs: Values::record($attrs));
             }
         }
 
@@ -493,7 +494,7 @@ final class DocumentValidator
             $this->reject(detail: 'extension_invalid_source', message: 'An extension node attrs.source must be an object.');
         }
 
-        $this->validateAgainstRegistry(slug: $ext, attrs: $attrs);
+        $this->validateAgainstRegistry(slug: $ext, attrs: Values::record($attrs));
     }
 
     /**
@@ -534,14 +535,14 @@ final class DocumentValidator
         }
 
         if (! $this->nodes->has($slug)) {
-            $this->validateUnknown(slug: $slug, attrs: $attrs);
+            $this->validateUnknown(slug: $slug, attrs: Values::record($attrs));
 
             return;
         }
 
         // has() proved the slug is registered, so get() cannot throw here.
         $definition = $this->nodes->get($slug);
-        $version = (int) $attrs['version'];
+        $version = Values::integer($attrs['version']);
 
         if ($version < 1 || $version > $definition->version) {
             $this->reject(
@@ -566,7 +567,7 @@ final class DocumentValidator
             return;
         }
 
-        $this->validatePayload(definition: $definition, slug: $slug, attrs: $attrs);
+        $this->validatePayload(definition: $definition, slug: $slug, attrs: Values::record($attrs));
     }
 
     /**
@@ -583,7 +584,7 @@ final class DocumentValidator
                 message: "Extension [{$slug}] is not registered.",
             );
         }
-        $stored = $this->storedNodes[(string) $attrs['instanceId']] ?? null;
+        $stored = $this->storedNodes[Values::string($attrs['instanceId'])] ?? null;
 
         if ($stored === null || $this->canonical($stored) !== $this->canonical($attrs)) {
             $this->reject(

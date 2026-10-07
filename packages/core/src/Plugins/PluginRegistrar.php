@@ -28,11 +28,24 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * Collects one plugin's declarations. Every argument is a class-string, a scalar or a readonly value object, so the
  * compiled graph survives the definitions cache round trip. The graph compiler validates everything at once.
+ *
+ * @phpstan-type Declarations array{
+ * config?: list<class-string<ConfigSection>>, schema?: list<class-string<SchemaComponent>>,
+ * stages?: list<StageDefinition>, operations?: list<OperationDefinition>,
+ * channelTypes?: list<array{string, ChannelTypeDefinition}>, spaces?: list<class-string<ChatSpaceProvider>>,
+ * capabilities?: list<CapabilityDefinition>, drivers?: list<array{string, string, class-string<DriverFactory>, bool}>,
+ * routes?: list<string>, commands?: list<class-string<Command>>, rebuilders?: list<class-string<ProjectionRebuilder>>,
+ * healthChecks?: list<class-string<HealthCheck>>, pruners?: list<class-string<RetentionPruner>>,
+ * purgeMembers?: list<class-string<MessagePurgeMember>>, outboxConsumers?: list<class-string<OutboxConsumer>>,
+ * messageContributors?: list<class-string<MessageContributor>>, spaceEntities?: list<array{string, string, class-string<Model>}>,
+ * models?: list<array{string, class-string<Model>}>, agents?: list<AgentDefinition>, nodes?: list<NodeDefinition>,
+ * eventFamilies?: list<EventFamily>, telemetryLabels?: list<array{string, list<string>}>
+ * }
  */
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final class PluginRegistrar
 {
-    /** @var array<string, list<mixed>> */
+    /** @var Declarations */
     private array $declarations = [];
 
     public function __construct(public readonly string $plugin) {}
@@ -40,40 +53,56 @@ final class PluginRegistrar
     /** @param class-string<ConfigSection> ...$sections */
     public function config(string ...$sections): self
     {
-        return $this->add('config', ...$sections);
+        foreach ($sections as $value) {
+            $this->declarations['config'][] = $value;
+        }
+
+        return $this;
     }
 
     /** @param class-string<SchemaComponent> $component  built with the compiled config sections (`sections` argument) */
     public function schema(string $component): self
     {
-        return $this->add('schema', $component);
+        $this->declarations['schema'][] = $component;
+
+        return $this;
     }
 
     public function stage(StageDefinition $stage): self
     {
-        return $this->add('stages', $stage);
+        $this->declarations['stages'][] = $stage;
+
+        return $this;
     }
 
     public function operation(OperationDefinition $operation): self
     {
-        return $this->add('operations', $operation);
+        $this->declarations['operations'][] = $operation;
+
+        return $this;
     }
 
     /** A channel type the host may still override under `chatom.channel_types.<key>`. */
     public function channelType(string $key, ChannelTypeDefinition $type): self
     {
-        return $this->add('channelTypes', [$key, $type]);
+        $this->declarations['channelTypes'][] = [$key, $type];
+
+        return $this;
     }
 
     /** @param class-string<ChatSpaceProvider> $provider */
     public function space(string $provider): self
     {
-        return $this->add('spaces', $provider);
+        $this->declarations['spaces'][] = $provider;
+
+        return $this;
     }
 
     public function capability(CapabilityDefinition $capability): self
     {
-        return $this->add('capabilities', $capability);
+        $this->declarations['capabilities'][] = $capability;
+
+        return $this;
     }
 
     /**
@@ -83,55 +112,75 @@ final class PluginRegistrar
      */
     public function driver(string $type, string $name, string $factory, bool $default = false): self
     {
-        return $this->add('drivers', [$type, $name, $factory, $default]);
+        $this->declarations['drivers'][] = [$type, $name, $factory, $default];
+
+        return $this;
     }
 
     /** Absolute path to a routes file; core loads it inside its API route group (RouteSettings). */
     public function routes(string $file): self
     {
-        return $this->add('routes', $file);
+        $this->declarations['routes'][] = $file;
+
+        return $this;
     }
 
     /** @param class-string<Command> ...$commands */
     public function commands(string ...$commands): self
     {
-        return $this->add('commands', ...$commands);
+        foreach ($commands as $value) {
+            $this->declarations['commands'][] = $value;
+        }
+
+        return $this;
     }
 
     /** @param class-string<ProjectionRebuilder> $rebuilder */
     public function rebuilder(string $rebuilder): self
     {
-        return $this->add('rebuilders', $rebuilder);
+        $this->declarations['rebuilders'][] = $rebuilder;
+
+        return $this;
     }
 
     /** @param class-string<HealthCheck> $check */
     public function healthCheck(string $check): self
     {
-        return $this->add('healthChecks', $check);
+        $this->declarations['healthChecks'][] = $check;
+
+        return $this;
     }
 
     /** @param class-string<RetentionPruner> $pruner */
     public function pruner(string $pruner): self
     {
-        return $this->add('pruners', $pruner);
+        $this->declarations['pruners'][] = $pruner;
+
+        return $this;
     }
 
     /** @param class-string<MessagePurgeMember> $member */
     public function purgeMember(string $member): self
     {
-        return $this->add('purgeMembers', $member);
+        $this->declarations['purgeMembers'][] = $member;
+
+        return $this;
     }
 
     /** @param class-string<OutboxConsumer> $consumer */
     public function outboxConsumer(string $consumer): self
     {
-        return $this->add('outboxConsumers', $consumer);
+        $this->declarations['outboxConsumers'][] = $consumer;
+
+        return $this;
     }
 
     /** @param class-string<MessageContributor> $contributor */
     public function messageContributor(string $contributor): self
     {
-        return $this->add('messageContributors', $contributor);
+        $this->declarations['messageContributors'][] = $contributor;
+
+        return $this;
     }
 
     /**
@@ -142,7 +191,9 @@ final class PluginRegistrar
      */
     public function spaceEntity(string $key, string $tableSuffix, string $model): self
     {
-        return $this->add('spaceEntities', [$key, $tableSuffix, $model]);
+        $this->declarations['spaceEntities'][] = [$key, $tableSuffix, $model];
+
+        return $this;
     }
 
     /**
@@ -153,47 +204,50 @@ final class PluginRegistrar
      */
     public function model(string $key, string $model): self
     {
-        return $this->add('models', [$key, $model]);
+        $this->declarations['models'][] = [$key, $model];
+
+        return $this;
     }
 
     /** A versioned document node: its codec, upgrade chain and interaction policy (PLUGIN_DUPLICATE_CONTRIBUTION on a taken slug). */
     public function agent(AgentDefinition $agent): self
     {
-        return $this->add('agents', $agent);
+        $this->declarations['agents'][] = $agent;
+
+        return $this;
     }
 
     public function node(NodeDefinition $node): self
     {
-        return $this->add('nodes', $node);
+        $this->declarations['nodes'][] = $node;
+
+        return $this;
     }
 
     public function eventFamily(EventFamily $family): self
     {
-        return $this->add('eventFamilies', $family);
+        $this->declarations['eventFamilies'][] = $family;
+
+        return $this;
     }
 
     /** Telemetry label allowlist extension, e.g. ('failure_class', 'endpoint_disabled', …). */
     public function telemetryLabels(string $label, string ...$values): self
     {
-        return $this->add('telemetryLabels', [$label, array_values($values)]);
+        $this->declarations['telemetryLabels'][] = [$label, array_values($values)];
+
+        return $this;
     }
 
     /**
      * @internal Read by the plugin graph compiler.
      *
      * @return array<string, list<mixed>>
+     *
+     * @phpstan-return Declarations
      */
     public function declarations(): array
     {
         return $this->declarations;
-    }
-
-    private function add(string $kind, mixed ...$values): self
-    {
-        foreach ($values as $value) {
-            $this->declarations[$kind][] = $value;
-        }
-
-        return $this;
     }
 }

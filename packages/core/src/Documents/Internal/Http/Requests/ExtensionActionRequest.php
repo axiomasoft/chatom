@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Documents\Internal\Http\Requests;
 
 use Chatom\Http\Requests\ChatomFormRequest;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Validates an action payload (Slice 6a). The actor and the target come
@@ -41,9 +42,16 @@ final class ExtensionActionRequest extends ChatomFormRequest
         return $actionId;
     }
 
+    /** @return scalar|array<array-key, mixed>|null */
     public function value(): mixed
     {
-        return $this->validated('value');
+        $value = $this->validated('value');
+
+        if ($value === null || is_scalar($value) || is_array($value)) {
+            return $value;
+        }
+
+        throw ValidationException::withMessages(['value' => 'The value must be decoded JSON.']);
     }
 
     public function idempotencyKey(): string

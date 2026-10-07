@@ -60,10 +60,14 @@ final class PipelineCompiler
                 ));
 
                 foreach ($this->order($operation->id, $phase, $chain, $added, $core[$operation->id], $plugins, $operation->terminal) as $definition) {
+                    if ($definition->handler === null) {
+                        // checkShape() recorded the problem; report the complete invalid graph below.
+                        continue;
+                    }
                     $stages[] = new CompiledStage(
                         id: $definition->id,
                         phase: $phase,
-                        handler: (string) $definition->handler,
+                        handler: $definition->handler,
                         effects: $definition->effects,
                         requires: $definition->requires,
                         channelTypes: $definition->channelTypes,

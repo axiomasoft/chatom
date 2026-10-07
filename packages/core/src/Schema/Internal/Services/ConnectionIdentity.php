@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Internal\Services;
 
+use Chatom\Support\Internal\Values;
 use Illuminate\Database\ConfigurationUrlParser;
 
 /**
@@ -16,12 +17,12 @@ final class ConnectionIdentity
     public static function of(string $name, array $config): string
     {
         $config = (new ConfigurationUrlParser)->parseConfiguration($config);
-        $driver = (string) ($config['driver'] ?? '');
+        $driver = Values::string(($config['driver'] ?? ''));
 
         return match ($driver) {
-            'sqlite' => self::sqlite($name, (string) ($config['database'] ?? '')),
-            'pgsql' => sprintf('pgsql://%s:%s/%s?schema=%s', self::host($config), (string) ($config['port'] ?? '5432'), (string) ($config['database'] ?? ''), self::searchPath($config)),
-            'mysql' => sprintf('mysql://%s:%s/%s', self::host($config), (string) ($config['port'] ?? '3306'), (string) ($config['database'] ?? '')),
+            'sqlite' => self::sqlite($name, Values::string(($config['database'] ?? ''))),
+            'pgsql' => sprintf('pgsql://%s:%s/%s?schema=%s', self::host($config), Values::string(($config['port'] ?? '5432')), Values::string(($config['database'] ?? '')), self::searchPath($config)),
+            'mysql' => sprintf('mysql://%s:%s/%s', self::host($config), Values::string(($config['port'] ?? '3306')), Values::string(($config['database'] ?? ''))),
             default => "unsupported:{$driver}@{$name}",
         };
     }
@@ -46,21 +47,24 @@ final class ConnectionIdentity
     /** @param  array<string, mixed>  $config */
     private static function host(array $config): string
     {
-        $host = $config['write']['host'] ?? $config['host'] ?? 'localhost';
+        $write = $config['write'] ?? null;
+        $host = (is_array($write) ? ($write['host'] ?? null) : null) ?? $config['host'] ?? 'localhost';
 
         if (is_array($host)) {
             $host = $host[0] ?? 'localhost';
         }
 
-        return strtolower((string) $host);
+        return strtolower(Values::string($host));
     }
 
     /** @param  array<string, mixed>  $config */
     private static function searchPath(array $config): string
     {
         $path = $config['search_path'] ?? $config['schema'] ?? 'public';
-        $first = is_array($path) ? (string) ($path[0] ?? 'public') : trim(explode(',', (string) $path)[0]);
+        $first = is_array($path) ? Values::string(($path[0] ?? 'public')) : trim(explode(',', Values::string($path))[0]);
 
-        return trim($first, "\"' ") ?: 'public';
+        $schema = trim($first, "\"' ");
+
+        return (bool) $schema ? $schema : 'public';
     }
 }

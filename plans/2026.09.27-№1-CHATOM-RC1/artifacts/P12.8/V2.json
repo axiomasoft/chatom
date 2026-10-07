@@ -1,0 +1,10 @@
+{
+  "id": "V2",
+  "command": "php8.4 vendor/bin/pest tests/Unit/Configuration tests/Unit/Schema tests/Unit/Operations tests/Feature/Operations tests/Feature/Plugins tests/Feature/Agents tests/Unit/Spaces tests/Unit/Support tests/Feature/Spaces/ModelEntryPointsTest.php tests/Feature/Documents/ExtensionActionRequestTest.php tests/Feature/Documents/NodeActionVersionTest.php",
+  "exit_code": 0,
+  "started_at": "2026-10-07T16:34:29.982438+00:00",
+  "finished_at": "2026-10-07T16:35:32.419602+00:00",
+  "base_revision": "dafe638b0a8a1b560c5f8c89ac222074fefedb2f",
+  "log": "V2.log",
+  "log_sha256": "956bb3d23bf5abc704d44a192ceb487cd02e4f38cae6a39fcb1eeedf5f217633"
+}

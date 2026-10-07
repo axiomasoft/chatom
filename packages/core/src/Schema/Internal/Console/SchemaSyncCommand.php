@@ -20,7 +20,7 @@ final class SchemaSyncCommand extends Command
     public function handle(CompiledSchema $schema, SchemaMigrationFiles $files, MigrationJournal $journal, SchemaPaths $paths, Migrator $migrator): int
     {
         $space = $this->option('space');
-        $report = $files->sync($schema, $paths->spaceMigrations, $journal->files(), (bool) $this->option('check'), is_string($space) ? $space : null);
+        $report = $files->sync($schema, $paths->spaceMigrations, $journal->files(), $this->option('check'), is_string($space) ? $space : null);
         $failed = false;
 
         foreach ($report as $row) {

@@ -1,0 +1,6 @@
+{
+  "command": "php8.4 vendor/bin/pest tests/Unit/Operations/Pipeline/PipelineCompilerTest.php tests/Unit/Schema tests/Feature/Documents/ExtensionActionRequestTest.php tests/Integration/ExtensionActionRoundTripTest.php",
+  "exit_code": 0,
+  "result": "100 passed, 237 assertions",
+  "source_sha256": "bb1eadc63888f28be1852eaf06692ed74bee8325fd115a8e917acd92b44251e7"
+}

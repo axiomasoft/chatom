@@ -13,6 +13,7 @@ use Chatom\Spaces\Data\SpaceId;
 #[Api(since: '1.0')]
 final readonly class ActOnNode
 {
+    /** @param scalar|array<array-key, mixed>|null $value Decoded JSON action value; nested values are validated by the handler. */
     public function __construct(
         public MessageId $message,
         public string $instanceId,

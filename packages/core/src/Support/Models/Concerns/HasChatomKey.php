@@ -9,6 +9,7 @@ use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\Values;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -35,7 +36,7 @@ trait HasChatomKey
      */
     protected static function chatomSettings(string $class): object
     {
-        return Container::getInstance()->make($class);
+        return Values::make(Container::getInstance(), $class);
     }
 
     /**
@@ -63,7 +64,7 @@ trait HasChatomKey
 
             $key = $model->getKeyName();
 
-            if (! empty($model->getAttribute($key))) {
+            if ((bool) $model->getAttribute($key)) {
                 return;
             }
 
@@ -111,7 +112,7 @@ trait HasChatomKey
     public function getConnectionName(): ?string
     {
         if ($this->connection !== null) {
-            return $this->connection;
+            return parent::getConnectionName();
         }
 
         if (! $this->usesSpaceConnection()) {
@@ -135,17 +136,19 @@ trait HasChatomKey
 
     private function usesSpaceConnection(): bool
     {
-        if (property_exists($this, 'chatomSpace')) {
-            $declared = $this->chatomSpace;
+        return self::declaredConnectionProperty($this, 'chatomSpace') !== ''
+            || self::declaredConnectionProperty($this, 'chatomEntity') !== '';
+    }
 
-            if (is_string($declared) && $declared !== '') {
-                return true;
-            }
+    private static function declaredConnectionProperty(object $model, string $property): string
+    {
+        if ($property === 'chatomSpace') {
+            $value = property_exists($model, 'chatomSpace') ? $model->chatomSpace : null;
+        } else {
+            $value = property_exists($model, 'chatomEntity') ? $model->chatomEntity : null;
         }
 
-        return property_exists($this, 'chatomEntity')
-            && is_string($this->chatomEntity)
-            && $this->chatomEntity !== '';
+        return is_string($value) ? $value : '';
     }
 
     public function chatomSpaceId(): string
@@ -161,16 +164,18 @@ trait HasChatomKey
 
     private function chatomConnectionSpaceId(): string
     {
-        if (method_exists($this, 'chatomSpaceName') && $this->chatomSpaceName() !== '') {
-            return $this->chatomSpaceName();
+        if (method_exists($this, 'chatomSpaceName')) {
+            $name = $this->chatomSpaceName();
+
+            if (is_string($name) && $name !== '') {
+                return $name;
+            }
         }
 
-        if (property_exists($this, 'chatomSpace')) {
-            $declared = $this->chatomSpace;
+        $declared = self::declaredConnectionProperty($this, 'chatomSpace');
 
-            if (is_string($declared) && $declared !== '') {
-                return $declared;
-            }
+        if ($declared !== '') {
+            return $declared;
         }
 
         return 'default';
