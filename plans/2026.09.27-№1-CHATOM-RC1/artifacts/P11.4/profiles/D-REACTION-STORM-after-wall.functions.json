@@ -1,0 +1,2878 @@
+{
+    "\/tmp\/p11-profile.php": {
+        "file": "\/tmp\/p11-profile.php",
+        "line": 63,
+        "self": 0,
+        "inclusive": 376
+    },
+    "Chatom\\Bench\\Direct\\Profiles\\ReactionStorm::iteration": {
+        "file": "\/repo\/bench\/src\/Direct\/Profiles\/ReactionStorm.php",
+        "line": 61,
+        "class": "Chatom\\Bench\\Direct\\Profiles\\ReactionStorm",
+        "function": "iteration",
+        "self": 0,
+        "inclusive": 376
+    },
+    "Chatom\\Reactions\\Internal\\Services\\ReactionService::runReaction": {
+        "file": "\/repo\/packages\/core\/src\/Reactions\/Internal\/Services\/ReactionService.php",
+        "line": 171,
+        "class": "Chatom\\Reactions\\Internal\\Services\\ReactionService",
+        "function": "runReaction",
+        "self": 0,
+        "inclusive": 342
+    },
+    "Chatom\\Operations\\Internal\\Pipeline\\OperationRunner::run": {
+        "file": "\/repo\/packages\/core\/src\/Operations\/Internal\/Pipeline\/OperationRunner.php",
+        "line": 45,
+        "class": "Chatom\\Operations\\Internal\\Pipeline\\OperationRunner",
+        "function": "run",
+        "self": 0,
+        "inclusive": 321
+    },
+    "Chatom\\Operations\\Internal\\Pipeline\\OperationRunner::runPhase": {
+        "file": "\/repo\/packages\/core\/src\/Operations\/Internal\/Pipeline\/OperationRunner.php",
+        "line": 103,
+        "class": "Chatom\\Operations\\Internal\\Pipeline\\OperationRunner",
+        "function": "runPhase",
+        "self": 0,
+        "inclusive": 316
+    },
+    "Chatom\\Operations\\Internal\\Pipeline\\OperationRunner::executeStage": {
+        "file": "\/repo\/packages\/core\/src\/Operations\/Internal\/Pipeline\/OperationRunner.php",
+        "line": 137,
+        "class": "Chatom\\Operations\\Internal\\Pipeline\\OperationRunner",
+        "function": "executeStage",
+        "self": 0,
+        "inclusive": 315
+    },
+    "Illuminate\\Database\\Connection::transaction": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Concerns\/ManagesTransactions.php",
+        "line": 35,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "transaction",
+        "self": 0,
+        "inclusive": 239
+    },
+    "Chatom\\Spaces\\Internal\\Services\\ConnectionSpaceTransactions::transaction": {
+        "file": "\/repo\/packages\/core\/src\/Spaces\/Internal\/Services\/ConnectionSpaceTransactions.php",
+        "line": 82,
+        "class": "Chatom\\Spaces\\Internal\\Services\\ConnectionSpaceTransactions",
+        "function": "transaction",
+        "self": 0,
+        "inclusive": 239
+    },
+    "{closure:\/repo\/packages\/core\/src\/Operations\/Internal\/Pipeline\/OperationRunner.php(56)}": {
+        "file": "\/repo\/packages\/core\/src\/Operations\/Internal\/Pipeline\/OperationRunner.php",
+        "line": 57,
+        "class": "Chatom\\Operations\\Internal\\Pipeline\\OperationRunner",
+        "function": "{closure:Chatom\\Operations\\Internal\\Pipeline\\OperationRunner::run():56}",
+        "closure_line": 56,
+        "self": 0,
+        "inclusive": 235
+    },
+    "Illuminate\\Database\\Connection::run": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 813,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "run",
+        "self": 25,
+        "inclusive": 209
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::first": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Concerns\/BuildsQueries.php",
+        "line": 423,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "first",
+        "self": 0,
+        "inclusive": 202
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::get": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 925,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "get",
+        "self": 0,
+        "inclusive": 201
+    },
+    "Chatom\\Reactions\\Internal\\Services\\ReactionsApi::remove": {
+        "file": "\/repo\/packages\/core\/src\/Reactions\/Internal\/Services\/ReactionsApi.php",
+        "line": 39,
+        "class": "Chatom\\Reactions\\Internal\\Services\\ReactionsApi",
+        "function": "remove",
+        "self": 0,
+        "inclusive": 195
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::getModels": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 943,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "getModels",
+        "self": 0,
+        "inclusive": 192
+    },
+    "Chatom\\Reactions\\Internal\\Services\\ReactionsApi::add": {
+        "file": "\/repo\/packages\/core\/src\/Reactions\/Internal\/Services\/ReactionsApi.php",
+        "line": 29,
+        "class": "Chatom\\Reactions\\Internal\\Services\\ReactionsApi",
+        "function": "add",
+        "self": 0,
+        "inclusive": 181
+    },
+    "Chatom\\Reactions\\Internal\\Services\\ReactionService::remove": {
+        "file": "\/repo\/packages\/core\/src\/Reactions\/Internal\/Services\/ReactionService.php",
+        "line": 73,
+        "class": "Chatom\\Reactions\\Internal\\Services\\ReactionService",
+        "function": "remove",
+        "self": 0,
+        "inclusive": 178
+    },
+    "Illuminate\\Database\\Query\\Builder::get": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Builder.php",
+        "line": 3624,
+        "class": "Illuminate\\Database\\Query\\Builder",
+        "function": "get",
+        "self": 0,
+        "inclusive": 178
+    },
+    "Illuminate\\Database\\Connection::runQueryCallback": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 846,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "runQueryCallback",
+        "self": 0,
+        "inclusive": 177
+    },
+    "Illuminate\\Database\\Query\\Builder::runSelect": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Builder.php",
+        "line": 3640,
+        "class": "Illuminate\\Database\\Query\\Builder",
+        "function": "runSelect",
+        "self": 1,
+        "inclusive": 175
+    },
+    "Chatom\\Reactions\\Internal\\Services\\ReactionService::add": {
+        "file": "\/repo\/packages\/core\/src\/Reactions\/Internal\/Services\/ReactionService.php",
+        "line": 58,
+        "class": "Chatom\\Reactions\\Internal\\Services\\ReactionService",
+        "function": "add",
+        "self": 0,
+        "inclusive": 164
+    },
+    "Illuminate\\Database\\Connection::select": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 426,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "select",
+        "self": 0,
+        "inclusive": 160
+    },
+    "{closure:\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php(426)}": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 440,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "{closure:Illuminate\\Database\\Connection::select():426}",
+        "closure_line": 426,
+        "self": 131,
+        "inclusive": 136
+    },
+    "{closure:\/repo\/packages\/core\/src\/Operations\/Internal\/Pipeline\/OperationRunner.php(58)}": {
+        "file": "\/repo\/packages\/core\/src\/Operations\/Internal\/Pipeline\/OperationRunner.php",
+        "line": 60,
+        "class": "Chatom\\Operations\\Internal\\Pipeline\\OperationRunner",
+        "function": "{closure:{closure:Chatom\\Operations\\Internal\\Pipeline\\OperationRunner::run():56}:58}",
+        "closure_line": 58,
+        "self": 0,
+        "inclusive": 131
+    },
+    "Chatom\\Reactions\\Internal\\Persistence\\EloquentReactionRepository::lockReactionTransition": {
+        "file": "\/repo\/packages\/core\/src\/Reactions\/Internal\/Persistence\/EloquentReactionRepository.php",
+        "line": 53,
+        "class": "Chatom\\Reactions\\Internal\\Persistence\\EloquentReactionRepository",
+        "function": "lockReactionTransition",
+        "self": 0,
+        "inclusive": 99
+    },
+    "Chatom\\Reactions\\Internal\\Pipeline\\LockReaction::handle": {
+        "file": "\/repo\/packages\/core\/src\/Reactions\/Internal\/Pipeline\/LockReaction.php",
+        "line": 21,
+        "class": "Chatom\\Reactions\\Internal\\Pipeline\\LockReaction",
+        "function": "handle",
+        "self": 0,
+        "inclusive": 99
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::find": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 605,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "find",
+        "self": 0,
+        "inclusive": 91
+    },
+    "Chatom\\Reactions\\Internal\\Pipeline\\AuthorizeReaction::handle": {
+        "file": "\/repo\/packages\/core\/src\/Reactions\/Internal\/Pipeline\/AuthorizeReaction.php",
+        "line": 35,
+        "class": "Chatom\\Reactions\\Internal\\Pipeline\\AuthorizeReaction",
+        "function": "handle",
+        "self": 0,
+        "inclusive": 76
+    },
+    "Chatom\\Operations\\Internal\\Pipeline\\Stages\\RecordOutboxIntents::handle": {
+        "file": "\/repo\/packages\/core\/src\/Operations\/Internal\/Pipeline\/Stages\/RecordOutboxIntents.php",
+        "line": 35,
+        "class": "Chatom\\Operations\\Internal\\Pipeline\\Stages\\RecordOutboxIntents",
+        "function": "handle",
+        "self": 1,
+        "inclusive": 66
+    },
+    "Chatom\\Outbox\\Internal\\Data\\OutboundIntent::stage": {
+        "file": "\/repo\/packages\/core\/src\/Outbox\/Internal\/Data\/OutboundIntent.php",
+        "line": 33,
+        "class": "Chatom\\Outbox\\Internal\\Data\\OutboundIntent",
+        "function": "stage",
+        "self": 0,
+        "inclusive": 63
+    },
+    "Chatom\\Outbox\\OutboxWriter::dispatch": {
+        "file": "\/repo\/packages\/core\/src\/Outbox\/OutboxWriter.php",
+        "line": 33,
+        "class": "Chatom\\Outbox\\OutboxWriter",
+        "function": "dispatch",
+        "self": 0,
+        "inclusive": 61
+    },
+    "Chatom\\Outbox\\OutboxWriter::stage": {
+        "file": "\/repo\/packages\/core\/src\/Outbox\/OutboxWriter.php",
+        "line": 42,
+        "class": "Chatom\\Outbox\\OutboxWriter",
+        "function": "stage",
+        "self": 0,
+        "inclusive": 61
+    },
+    "Chatom\\Outbox\\OutboxWriter::expand": {
+        "file": "\/repo\/packages\/core\/src\/Outbox\/OutboxWriter.php",
+        "line": 64,
+        "class": "Chatom\\Outbox\\OutboxWriter",
+        "function": "expand",
+        "self": 2,
+        "inclusive": 59
+    },
+    "{closure:\/repo\/packages\/core\/src\/Outbox\/OutboxWriter.php(40)}": {
+        "file": "\/repo\/packages\/core\/src\/Outbox\/OutboxWriter.php",
+        "line": 40,
+        "class": "Chatom\\Outbox\\OutboxWriter",
+        "function": "{closure:Chatom\\Outbox\\OutboxWriter::stage():40}",
+        "closure_line": 40,
+        "self": 0,
+        "inclusive": 59
+    },
+    "Illuminate\\Foundation\\Application::make": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Foundation\/Application.php",
+        "line": 1062,
+        "class": "Illuminate\\Foundation\\Application",
+        "function": "make",
+        "self": 3,
+        "inclusive": 43
+    },
+    "Illuminate\\Database\\Connection::affectingStatement": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 614,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "affectingStatement",
+        "self": 0,
+        "inclusive": 41
+    },
+    "Illuminate\\Database\\Eloquent\\Model::save": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 1428,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "save",
+        "self": 0,
+        "inclusive": 41
+    },
+    "Illuminate\\Database\\Eloquent\\Model::__call": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 2913,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "__call",
+        "self": 0,
+        "inclusive": 38
+    },
+    "Chatom\\Channels\\Internal\\Persistence\\EloquentChannelRepository::find": {
+        "file": "\/repo\/packages\/core\/src\/Channels\/Internal\/Persistence\/EloquentChannelRepository.php",
+        "line": 152,
+        "class": "Chatom\\Channels\\Internal\\Persistence\\EloquentChannelRepository",
+        "function": "find",
+        "self": 0,
+        "inclusive": 38
+    },
+    "Illuminate\\Container\\Container::make": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 867,
+        "class": "Illuminate\\Container\\Container",
+        "function": "make",
+        "self": 2,
+        "inclusive": 37
+    },
+    "Illuminate\\Container\\Container::resolve": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 939,
+        "class": "Illuminate\\Container\\Container",
+        "function": "resolve",
+        "self": 6,
+        "inclusive": 36
+    },
+    "Illuminate\\Foundation\\Application::resolve": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Foundation\/Application.php",
+        "line": 1086,
+        "class": "Illuminate\\Foundation\\Application",
+        "function": "resolve",
+        "self": 0,
+        "inclusive": 36
+    },
+    "{closure:\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php(614)}": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 626,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "{closure:Illuminate\\Database\\Connection::affectingStatement():614}",
+        "closure_line": 614,
+        "self": 35,
+        "inclusive": 35
+    },
+    "Chatom\\Reactions\\Internal\\Persistence\\EloquentReactionRepository::projectReactionSummary": {
+        "file": "\/repo\/packages\/core\/src\/Reactions\/Internal\/Persistence\/EloquentReactionRepository.php",
+        "line": 153,
+        "class": "Chatom\\Reactions\\Internal\\Persistence\\EloquentReactionRepository",
+        "function": "projectReactionSummary",
+        "self": 0,
+        "inclusive": 34
+    },
+    "Illuminate\\Database\\Eloquent\\Model::forwardCallTo": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Support\/Traits\/ForwardsCalls.php",
+        "line": 23,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "forwardCallTo",
+        "self": 0,
+        "inclusive": 33
+    },
+    "Chatom\\Reactions\\Internal\\Services\\ReactionsApi::message": {
+        "file": "\/repo\/packages\/core\/src\/Reactions\/Internal\/Services\/ReactionsApi.php",
+        "line": 55,
+        "class": "Chatom\\Reactions\\Internal\\Services\\ReactionsApi",
+        "function": "message",
+        "self": 0,
+        "inclusive": 33
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::hydrate": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 506,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "hydrate",
+        "self": 0,
+        "inclusive": 33
+    },
+    "Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::find": {
+        "file": "\/repo\/packages\/core\/src\/Messages\/Internal\/Persistence\/EloquentMessageRepository.php",
+        "line": 68,
+        "class": "Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository",
+        "function": "find",
+        "self": 0,
+        "inclusive": 33
+    },
+    "Illuminate\\Database\\Query\\Builder::update": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Builder.php",
+        "line": 4386,
+        "class": "Illuminate\\Database\\Query\\Builder",
+        "function": "update",
+        "self": 0,
+        "inclusive": 32
+    },
+    "Chatom\\Reactions\\Internal\\Pipeline\\PersistReactionAdd::handle": {
+        "file": "\/repo\/packages\/core\/src\/Reactions\/Internal\/Pipeline\/PersistReactionAdd.php",
+        "line": 38,
+        "class": "Chatom\\Reactions\\Internal\\Pipeline\\PersistReactionAdd",
+        "function": "handle",
+        "self": 0,
+        "inclusive": 31
+    },
+    "Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::findWithTrashed": {
+        "file": "\/repo\/packages\/core\/src\/Messages\/Internal\/Persistence\/EloquentMessageRepository.php",
+        "line": 73,
+        "class": "Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository",
+        "function": "findWithTrashed",
+        "self": 0,
+        "inclusive": 29
+    },
+    "Illuminate\\Database\\Eloquent\\Model::newInstance": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 787,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "newInstance",
+        "self": 0,
+        "inclusive": 27
+    },
+    "Illuminate\\Database\\Eloquent\\Model::performUpdate": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 1539,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "performUpdate",
+        "self": 0,
+        "inclusive": 27
+    },
+    "Illuminate\\Database\\Connection::update": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 566,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "update",
+        "self": 0,
+        "inclusive": 25
+    },
+    "Chatom\\Reactions\\Internal\\Pipeline\\PersistReactionRemove::handle": {
+        "file": "\/repo\/packages\/core\/src\/Reactions\/Internal\/Pipeline\/PersistReactionRemove.php",
+        "line": 37,
+        "class": "Chatom\\Reactions\\Internal\\Pipeline\\PersistReactionRemove",
+        "function": "handle",
+        "self": 0,
+        "inclusive": 25
+    },
+    "Chatom\\Channels\\Internal\\Persistence\\EloquentChannelRepository::lockChannelForSend": {
+        "file": "\/repo\/packages\/core\/src\/Channels\/Internal\/Persistence\/EloquentChannelRepository.php",
+        "line": 382,
+        "class": "Chatom\\Channels\\Internal\\Persistence\\EloquentChannelRepository",
+        "function": "lockChannelForSend",
+        "self": 0,
+        "inclusive": 24
+    },
+    "Chatom\\Authorization\\Internal\\SenderAuthorization::memberOf": {
+        "file": "\/repo\/packages\/core\/src\/Authorization\/Internal\/SenderAuthorization.php",
+        "line": 40,
+        "class": "Chatom\\Authorization\\Internal\\SenderAuthorization",
+        "function": "memberOf",
+        "self": 0,
+        "inclusive": 23
+    },
+    "Chatom\\Channels\\Internal\\Persistence\\EloquentChannelRepository::memberOf": {
+        "file": "\/repo\/packages\/core\/src\/Channels\/Internal\/Persistence\/EloquentChannelRepository.php",
+        "line": 263,
+        "class": "Chatom\\Channels\\Internal\\Persistence\\EloquentChannelRepository",
+        "function": "memberOf",
+        "self": 0,
+        "inclusive": 23
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::update": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 1317,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "update",
+        "self": 0,
+        "inclusive": 22
+    },
+    "Illuminate\\Container\\Container::build": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 1159,
+        "class": "Illuminate\\Container\\Container",
+        "function": "build",
+        "self": 2,
+        "inclusive": 21
+    },
+    "Illuminate\\Database\\Eloquent\\Model::__construct": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 325,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "__construct",
+        "self": 1,
+        "inclusive": 21
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::newModelInstance": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 1828,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "newModelInstance",
+        "self": 0,
+        "inclusive": 20
+    },
+    "Chatom\\Operations\\Internal\\Pipeline\\ContainerStageResolver::make": {
+        "file": "\/repo\/packages\/core\/src\/Operations\/Internal\/Pipeline\/ContainerStageResolver.php",
+        "line": 16,
+        "class": "Chatom\\Operations\\Internal\\Pipeline\\ContainerStageResolver",
+        "function": "make",
+        "self": 1,
+        "inclusive": 18
+    },
+    "Chatom\\Operations\\Internal\\Pipeline\\OperationRunner::stage": {
+        "file": "\/repo\/packages\/core\/src\/Operations\/Internal\/Pipeline\/OperationRunner.php",
+        "line": 167,
+        "class": "Chatom\\Operations\\Internal\\Pipeline\\OperationRunner",
+        "function": "stage",
+        "self": 0,
+        "inclusive": 18
+    },
+    "Illuminate\\Container\\Container::resolveClass": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 1363,
+        "class": "Illuminate\\Container\\Container",
+        "function": "resolveClass",
+        "self": 0,
+        "inclusive": 17
+    },
+    "Illuminate\\Container\\Container::resolveDependencies": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 1264,
+        "class": "Illuminate\\Container\\Container",
+        "function": "resolveDependencies",
+        "self": 1,
+        "inclusive": 17
+    },
+    "Chatom\\Webhooks\\Internal\\Services\\WebhookFanout::consume": {
+        "file": "\/repo\/packages\/webhooks\/src\/Internal\/Services\/WebhookFanout.php",
+        "line": 32,
+        "class": "Chatom\\Webhooks\\Internal\\Services\\WebhookFanout",
+        "function": "consume",
+        "self": 0,
+        "inclusive": 15
+    },
+    "Chatom\\Webhooks\\Internal\\Services\\WebhookFanout::eligibleEndpoints": {
+        "file": "\/repo\/packages\/webhooks\/src\/Internal\/Services\/WebhookFanout.php",
+        "line": 62,
+        "class": "Chatom\\Webhooks\\Internal\\Services\\WebhookFanout",
+        "function": "eligibleEndpoints",
+        "self": 0,
+        "inclusive": 15
+    },
+    "Illuminate\\Database\\Query\\Builder::insertOrIgnore": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Builder.php",
+        "line": 4260,
+        "class": "Illuminate\\Database\\Query\\Builder",
+        "function": "insertOrIgnore",
+        "self": 0,
+        "inclusive": 14
+    },
+    "Illuminate\\Database\\Eloquent\\Model::newQuery": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 1897,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "newQuery",
+        "self": 0,
+        "inclusive": 13
+    },
+    "Chatom\\Reactions\\Internal\\Persistence\\EloquentReactionRepository::transitionReactionAdd": {
+        "file": "\/repo\/packages\/core\/src\/Reactions\/Internal\/Persistence\/EloquentReactionRepository.php",
+        "line": 100,
+        "class": "Chatom\\Reactions\\Internal\\Persistence\\EloquentReactionRepository",
+        "function": "transitionReactionAdd",
+        "self": 0,
+        "inclusive": 13
+    },
+    "Illuminate\\Database\\Eloquent\\Model::initializeTraits": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 436,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "initializeTraits",
+        "self": 2,
+        "inclusive": 13
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::__call": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 2350,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "__call",
+        "self": 0,
+        "inclusive": 12
+    },
+    "Illuminate\\Database\\Query\\Grammars\\Grammar::compileComponents": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Grammars\/Grammar.php",
+        "line": 115,
+        "class": "Illuminate\\Database\\Query\\Grammars\\Grammar",
+        "function": "compileComponents",
+        "self": 2,
+        "inclusive": 12
+    },
+    "Illuminate\\Database\\Query\\Grammars\\Grammar::compileSelect": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Grammars\/Grammar.php",
+        "line": 89,
+        "class": "Illuminate\\Database\\Query\\Grammars\\Grammar",
+        "function": "compileSelect",
+        "self": 0,
+        "inclusive": 12
+    },
+    "Illuminate\\Database\\Query\\Builder::toSql": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Builder.php",
+        "line": 3518,
+        "class": "Illuminate\\Database\\Query\\Builder",
+        "function": "toSql",
+        "self": 0,
+        "inclusive": 12
+    },
+    "Illuminate\\Support\\Collection::map": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Collection.php",
+        "line": 834,
+        "class": "Illuminate\\Support\\Collection",
+        "function": "map",
+        "self": 0,
+        "inclusive": 11
+    },
+    "Illuminate\\Database\\Eloquent\\Model::newQueryWithoutScopes": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 1944,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "newQueryWithoutScopes",
+        "self": 0,
+        "inclusive": 11
+    },
+    "Illuminate\\Database\\Query\\Builder::first": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Concerns\/BuildsQueries.php",
+        "line": 423,
+        "class": "Illuminate\\Database\\Query\\Builder",
+        "function": "first",
+        "self": 0,
+        "inclusive": 11
+    },
+    "Illuminate\\Database\\Eloquent\\Model::performInsert": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 1637,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "performInsert",
+        "self": 0,
+        "inclusive": 10
+    },
+    "{closure:\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php(506)}": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 506,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "{closure:Illuminate\\Database\\Eloquent\\Builder::hydrate():506}",
+        "closure_line": 506,
+        "self": 1,
+        "inclusive": 10
+    },
+    "Chatom\\Messages\\Models\\Message::chatomSettings": {
+        "file": "\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php",
+        "line": 38,
+        "class": "Chatom\\Messages\\Models\\Message",
+        "function": "chatomSettings",
+        "self": 1,
+        "inclusive": 10
+    },
+    "Illuminate\\Support\\Arr::map": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Arr.php",
+        "line": 858,
+        "class": "Illuminate\\Support\\Arr",
+        "function": "map",
+        "self": 1,
+        "inclusive": 10
+    },
+    "Illuminate\\Database\\Query\\Builder::insert": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Builder.php",
+        "line": 4231,
+        "class": "Illuminate\\Database\\Query\\Builder",
+        "function": "insert",
+        "self": 1,
+        "inclusive": 9
+    },
+    "Illuminate\\Database\\Eloquent\\Model::newModelQuery": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 1908,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "newModelQuery",
+        "self": 0,
+        "inclusive": 9
+    },
+    "Chatom\\Messages\\Models\\Message::getTable": {
+        "file": "\/repo\/packages\/core\/src\/Messages\/Models\/Message.php",
+        "line": 67,
+        "class": "Chatom\\Messages\\Models\\Message",
+        "function": "getTable",
+        "self": 0,
+        "inclusive": 9
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::callScope": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 1686,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "callScope",
+        "self": 0,
+        "inclusive": 9
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::applyScopes": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 1643,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "applyScopes",
+        "self": 0,
+        "inclusive": 9
+    },
+    "{closure:\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php(406)}": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 411,
+        "class": "Illuminate\\Container\\Container",
+        "function": "{closure:Illuminate\\Container\\Container::getClosure():406}",
+        "closure_line": 406,
+        "self": 0,
+        "inclusive": 9
+    },
+    "Illuminate\\Database\\Eloquent\\Model::newFromBuilder": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 813,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "newFromBuilder",
+        "self": 0,
+        "inclusive": 9
+    },
+    "Illuminate\\Database\\Connection::statement": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 590,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "statement",
+        "self": 0,
+        "inclusive": 8
+    },
+    "Illuminate\\Database\\Connection::insert": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 554,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "insert",
+        "self": 0,
+        "inclusive": 8
+    },
+    "Illuminate\\Database\\Eloquent\\Model::delete": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 1805,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "delete",
+        "self": 0,
+        "inclusive": 7
+    },
+    "Chatom\\Reactions\\Internal\\Persistence\\EloquentReactionRepository::transitionReactionRemove": {
+        "file": "\/repo\/packages\/core\/src\/Reactions\/Internal\/Persistence\/EloquentReactionRepository.php",
+        "line": 128,
+        "class": "Chatom\\Reactions\\Internal\\Persistence\\EloquentReactionRepository",
+        "function": "transitionReactionRemove",
+        "self": 0,
+        "inclusive": 7
+    },
+    "Illuminate\\Database\\Eloquent\\Model::getDirty": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 2342,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "getDirty",
+        "self": 0,
+        "inclusive": 7
+    },
+    "Illuminate\\Database\\Eloquent\\Model::originalIsEquivalent": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 2393,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "originalIsEquivalent",
+        "self": 1,
+        "inclusive": 7
+    },
+    "Illuminate\\Database\\Connection::logQuery": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 913,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "logQuery",
+        "self": 0,
+        "inclusive": 7
+    },
+    "app": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Foundation\/helpers.php",
+        "line": 138,
+        "function": "app",
+        "self": 1,
+        "inclusive": 7
+    },
+    "Chatom\\Channels\\Models\\Channel::chatomSettings": {
+        "file": "\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php",
+        "line": 38,
+        "class": "Chatom\\Channels\\Models\\Channel",
+        "function": "chatomSettings",
+        "self": 0,
+        "inclusive": 6
+    },
+    "Illuminate\\Database\\Eloquent\\Model::getAttribute": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 495,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "getAttribute",
+        "self": 1,
+        "inclusive": 6
+    },
+    "{closure:\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php(590)}": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 601,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "{closure:Illuminate\\Database\\Connection::statement():590}",
+        "closure_line": 590,
+        "self": 6,
+        "inclusive": 6
+    },
+    "Illuminate\\Database\\Grammar::wrapSegments": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Grammar.php",
+        "line": 145,
+        "class": "Illuminate\\Database\\Grammar",
+        "function": "wrapSegments",
+        "self": 1,
+        "inclusive": 5
+    },
+    "Illuminate\\Database\\Query\\Grammars\\PostgresGrammar::compileColumns": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Grammars\/PostgresGrammar.php",
+        "line": 273,
+        "class": "Illuminate\\Database\\Query\\Grammars\\PostgresGrammar",
+        "function": "compileColumns",
+        "self": 1,
+        "inclusive": 5
+    },
+    "Illuminate\\Database\\Eloquent\\SoftDeletingScope::apply": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/SoftDeletingScope.php",
+        "line": 28,
+        "class": "Illuminate\\Database\\Eloquent\\SoftDeletingScope",
+        "function": "apply",
+        "self": 0,
+        "inclusive": 5
+    },
+    "{closure:\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php(1643)}": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 1655,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "{closure:Illuminate\\Database\\Eloquent\\Builder::applyScopes():1643}",
+        "closure_line": 1643,
+        "self": 0,
+        "inclusive": 5
+    },
+    "Illuminate\\Events\\Dispatcher::dispatch": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Events\/Dispatcher.php",
+        "line": 306,
+        "class": "Illuminate\\Events\\Dispatcher",
+        "function": "dispatch",
+        "self": 2,
+        "inclusive": 5
+    },
+    "Illuminate\\Container\\Container::getContextualConcrete": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 1079,
+        "class": "Illuminate\\Container\\Container",
+        "function": "getContextualConcrete",
+        "self": 3,
+        "inclusive": 5
+    },
+    "Illuminate\\Support\\Str::uuid7": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Support\/Str.php",
+        "line": 2128,
+        "class": "Illuminate\\Support\\Str",
+        "function": "uuid7",
+        "self": 0,
+        "inclusive": 5
+    },
+    "Illuminate\\Database\\Events\\QueryExecuted::__construct": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Events\/QueryExecuted.php",
+        "line": 64,
+        "class": "Illuminate\\Database\\Events\\QueryExecuted",
+        "function": "__construct",
+        "self": 1,
+        "inclusive": 5
+    },
+    "Ramsey\\Uuid\\Uuid::uuid7": {
+        "file": "\/var\/www\/html\/vendor\/ramsey\/uuid\/src\/Uuid.php",
+        "line": 688,
+        "class": "Ramsey\\Uuid\\Uuid",
+        "function": "uuid7",
+        "self": 0,
+        "inclusive": 5
+    },
+    "Composer\\Autoload\\ClassLoader::loadClass": {
+        "file": "\/var\/www\/html\/vendor\/composer\/ClassLoader.php",
+        "line": 427,
+        "class": "Composer\\Autoload\\ClassLoader",
+        "function": "loadClass",
+        "self": 0,
+        "inclusive": 4
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::setModel": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 2188,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "setModel",
+        "self": 0,
+        "inclusive": 4
+    },
+    "Illuminate\\Database\\Eloquent\\Model::initializeHasAttributes": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 209,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "initializeHasAttributes",
+        "self": 0,
+        "inclusive": 4
+    },
+    "Illuminate\\Support\\Arr::get": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Arr.php",
+        "line": 497,
+        "class": "Illuminate\\Support\\Arr",
+        "function": "get",
+        "self": 0,
+        "inclusive": 4
+    },
+    "Illuminate\\Database\\Grammar::columnize": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Grammar.php",
+        "line": 199,
+        "class": "Illuminate\\Database\\Grammar",
+        "function": "columnize",
+        "self": 0,
+        "inclusive": 4
+    },
+    "Illuminate\\Support\\Facades\\Facade::__callStatic": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Support\/Facades\/Facade.php",
+        "line": 364,
+        "class": "Illuminate\\Support\\Facades\\Facade",
+        "function": "__callStatic",
+        "self": 0,
+        "inclusive": 4
+    },
+    "Illuminate\\Database\\Connection::getName": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 1482,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "getName",
+        "self": 2,
+        "inclusive": 4
+    },
+    "{closure:\/var\/www\/html\/vendor\/composer\/ClassLoader.php(575)}": {
+        "file": "\/var\/www\/html\/vendor\/composer\/ClassLoader.php",
+        "line": 576,
+        "function": "{closure:Composer\\Autoload\\ClassLoader::initializeIncludeClosure():575}",
+        "closure_line": 575,
+        "self": 0,
+        "inclusive": 4
+    },
+    "Illuminate\\Database\\Eloquent\\Model::ensureCastsAreStringValues": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 820,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "ensureCastsAreStringValues",
+        "self": 4,
+        "inclusive": 4
+    },
+    "Chatom\\Operations\\Internal\\Pipeline\\OperationStarts::for": {
+        "file": "\/repo\/packages\/core\/src\/Operations\/Internal\/Pipeline\/OperationStarts.php",
+        "line": 27,
+        "class": "Chatom\\Operations\\Internal\\Pipeline\\OperationStarts",
+        "function": "for",
+        "self": 0,
+        "inclusive": 4
+    },
+    "Illuminate\\Database\\Eloquent\\Model::withoutRecursion": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/PreventsCircularRecursion.php",
+        "line": 29,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "withoutRecursion",
+        "self": 0,
+        "inclusive": 4
+    },
+    "{closure:\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Grammar.php(85)}": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Grammar.php",
+        "line": 105,
+        "class": "Illuminate\\Database\\Grammar",
+        "function": "wrap",
+        "closure_line": 85,
+        "self": 1,
+        "inclusive": 4
+    },
+    "Chatom\\Messages\\Models\\Message::getConnectionName": {
+        "file": "\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php",
+        "line": 113,
+        "class": "Chatom\\Messages\\Models\\Message",
+        "function": "getConnectionName",
+        "self": 1,
+        "inclusive": 4
+    },
+    "Illuminate\\Database\\Eloquent\\Model::isDirty": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 2261,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "isDirty",
+        "self": 0,
+        "inclusive": 4
+    },
+    "Illuminate\\Database\\Eloquent\\Model::qualifyColumn": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 759,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "qualifyColumn",
+        "self": 0,
+        "inclusive": 4
+    },
+    "Illuminate\\Database\\Eloquent\\Model::performDeleteOnModel": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 1875,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "performDeleteOnModel",
+        "self": 0,
+        "inclusive": 4
+    },
+    "{closure:\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/SectionRegistrar.php(39)}": {
+        "file": "\/repo\/packages\/core\/src\/Configuration\/Internal\/Services\/SectionRegistrar.php",
+        "line": 39,
+        "class": "Chatom\\Configuration\\Internal\\Services\\SectionRegistrar",
+        "function": "{closure:Chatom\\Configuration\\Internal\\Services\\SectionRegistrar::register():39}",
+        "closure_line": 39,
+        "self": 0,
+        "inclusive": 4
+    },
+    "Illuminate\\Support\\DateFactory::__call": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Support\/DateFactory.php",
+        "line": 234,
+        "class": "Illuminate\\Support\\DateFactory",
+        "function": "__call",
+        "self": 1,
+        "inclusive": 4
+    },
+    "Illuminate\\Container\\Container::fireResolvingCallbacks": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 1567,
+        "class": "Illuminate\\Container\\Container",
+        "function": "fireResolvingCallbacks",
+        "self": 0,
+        "inclusive": 4
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::addNewWheresWithinGroup": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 1722,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "addNewWheresWithinGroup",
+        "self": 1,
+        "inclusive": 4
+    },
+    "Illuminate\\Database\\Eloquent\\Model::transformModelValue": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 2470,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "transformModelValue",
+        "self": 0,
+        "inclusive": 4
+    },
+    "Illuminate\\Foundation\\Application::loadDeferredProviderIfNeeded": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Foundation\/Application.php",
+        "line": 1097,
+        "class": "Illuminate\\Foundation\\Application",
+        "function": "loadDeferredProviderIfNeeded",
+        "self": 3,
+        "inclusive": 4
+    },
+    "Illuminate\\Database\\Eloquent\\Model::getAttributeValue": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 543,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "getAttributeValue",
+        "self": 0,
+        "inclusive": 4
+    },
+    "Illuminate\\Database\\Eloquent\\Model::touchOwners": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasRelationships.php",
+        "line": 1002,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "touchOwners",
+        "self": 0,
+        "inclusive": 4
+    },
+    "Illuminate\\Database\\Connection::beginTransaction": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Concerns\/ManagesTransactions.php",
+        "line": 130,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "beginTransaction",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Support\\Arr::exists": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Arr.php",
+        "line": 274,
+        "class": "Illuminate\\Support\\Arr",
+        "function": "exists",
+        "self": 3,
+        "inclusive": 3
+    },
+    "Illuminate\\Database\\Connection::createTransaction": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Concerns\/ManagesTransactions.php",
+        "line": 159,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "createTransaction",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Database\\Query\\Grammars\\Grammar::compileFrom": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Grammars\/Grammar.php",
+        "line": 177,
+        "class": "Illuminate\\Database\\Query\\Grammars\\Grammar",
+        "function": "compileFrom",
+        "self": 2,
+        "inclusive": 3
+    },
+    "Illuminate\\Container\\Container::fireBeforeResolvingCallbacks": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 1535,
+        "class": "Illuminate\\Container\\Container",
+        "function": "fireBeforeResolvingCallbacks",
+        "self": 3,
+        "inclusive": 3
+    },
+    "Illuminate\\Database\\Eloquent\\Model::fill": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 701,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "fill",
+        "self": 1,
+        "inclusive": 3
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::delete": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 1559,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "delete",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::groupWhereSliceForScope": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 1745,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "groupWhereSliceForScope",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Carbon\\CarbonTimeZone::instance": {
+        "file": "\/var\/www\/html\/vendor\/nesbot\/carbon\/src\/Carbon\/CarbonTimeZone.php",
+        "line": 113,
+        "class": "Carbon\\CarbonTimeZone",
+        "function": "instance",
+        "self": 3,
+        "inclusive": 3
+    },
+    "Carbon\\Carbon::safeCreateDateTimeZone": {
+        "file": "\/var\/www\/html\/vendor\/nesbot\/carbon\/src\/Carbon\/Traits\/Date.php",
+        "line": 960,
+        "class": "Carbon\\Carbon",
+        "function": "safeCreateDateTimeZone",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Database\\Connection::delete": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 578,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "delete",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Database\\Query\\Builder::delete": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Builder.php",
+        "line": 4587,
+        "class": "Illuminate\\Database\\Query\\Builder",
+        "function": "delete",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Database\\Connection::createSavepoint": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Concerns\/ManagesTransactions.php",
+        "line": 172,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "createSavepoint",
+        "self": 3,
+        "inclusive": 3
+    },
+    "Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository::query": {
+        "file": "\/repo\/packages\/core\/src\/Messages\/Internal\/Persistence\/EloquentMessageRepository.php",
+        "line": 281,
+        "class": "Chatom\\Messages\\Internal\\Persistence\\EloquentMessageRepository",
+        "function": "query",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Database\\Eloquent\\Model::newBaseQueryBuilder": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 2005,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "newBaseQueryBuilder",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Database\\Eloquent\\Model::resolveClassAttribute": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 2755,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "resolveClassAttribute",
+        "self": 3,
+        "inclusive": 3
+    },
+    "Carbon\\Carbon::now": {
+        "file": "\/var\/www\/html\/vendor\/nesbot\/carbon\/src\/Carbon\/Traits\/Creator.php",
+        "line": 249,
+        "class": "Carbon\\Carbon",
+        "function": "now",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Database\\Eloquent\\Model::newCollection": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/HasCollection.php",
+        "line": 30,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "newCollection",
+        "self": 1,
+        "inclusive": 3
+    },
+    "Ramsey\\Uuid\\Uuid::getFactory": {
+        "file": "\/var\/www\/html\/vendor\/ramsey\/uuid\/src\/Uuid.php",
+        "line": 422,
+        "class": "Ramsey\\Uuid\\Uuid",
+        "function": "getFactory",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Container\\Container::isShared": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 289,
+        "class": "Illuminate\\Container\\Container",
+        "function": "isShared",
+        "self": 1,
+        "inclusive": 3
+    },
+    "Chatom\\Messages\\Models\\Message::getQualifiedDeletedAtColumn": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/SoftDeletes.php",
+        "line": 292,
+        "class": "Chatom\\Messages\\Models\\Message",
+        "function": "getQualifiedDeletedAtColumn",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Database\\Eloquent\\Model::finishSave": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 1505,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "finishSave",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Container\\Container::getLastParameterOverride": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 1309,
+        "class": "Illuminate\\Container\\Container",
+        "function": "getLastParameterOverride",
+        "self": 1,
+        "inclusive": 3
+    },
+    "{closure:\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Grammars\/PostgresGrammar.php(467)}": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Grammars\/PostgresGrammar.php",
+        "line": 468,
+        "class": "Illuminate\\Database\\Query\\Grammars\\PostgresGrammar",
+        "function": "{closure:Illuminate\\Database\\Query\\Grammars\\PostgresGrammar::compileUpdateColumns():467}",
+        "closure_line": 467,
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Database\\Query\\Grammars\\PostgresGrammar::compileUpdateColumns": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Grammars\/PostgresGrammar.php",
+        "line": 467,
+        "class": "Illuminate\\Database\\Query\\Grammars\\PostgresGrammar",
+        "function": "compileUpdateColumns",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Database\\Query\\Grammars\\Grammar::compileUpdate": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Grammars\/Grammar.php",
+        "line": 1389,
+        "class": "Illuminate\\Database\\Query\\Grammars\\Grammar",
+        "function": "compileUpdate",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Database\\Query\\Grammars\\PostgresGrammar::compileUpdate": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Grammars\/PostgresGrammar.php",
+        "line": 455,
+        "class": "Illuminate\\Database\\Query\\Grammars\\PostgresGrammar",
+        "function": "compileUpdate",
+        "self": 0,
+        "inclusive": 3
+    },
+    "now": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Foundation\/helpers.php",
+        "line": 623,
+        "function": "now",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Chatom\\Channels\\Models\\Channel::getTable": {
+        "file": "\/repo\/packages\/core\/src\/Channels\/Models\/Channel.php",
+        "line": 66,
+        "class": "Chatom\\Channels\\Models\\Channel",
+        "function": "getTable",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Database\\Connection::event": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 1146,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "event",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Chatom\\Channels\\Models\\Channel::chatomIdStrategyKey": {
+        "file": "\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php",
+        "line": 103,
+        "class": "Chatom\\Channels\\Models\\Channel",
+        "function": "chatomIdStrategyKey",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Events\\Dispatcher::invokeListeners": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Events\/Dispatcher.php",
+        "line": 325,
+        "class": "Illuminate\\Events\\Dispatcher",
+        "function": "invokeListeners",
+        "self": 1,
+        "inclusive": 3
+    },
+    "Chatom\\Channels\\Models\\Channel::usesGeneratedStringKey": {
+        "file": "\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php",
+        "line": 91,
+        "class": "Chatom\\Channels\\Models\\Channel",
+        "function": "usesGeneratedStringKey",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Carbon\\Carbon::__construct": {
+        "file": "\/var\/www\/html\/vendor\/nesbot\/carbon\/src\/Carbon\/Traits\/Creator.php",
+        "line": 86,
+        "class": "Carbon\\Carbon",
+        "function": "__construct",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Support\\Collection::__construct": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Collection.php",
+        "line": 45,
+        "class": "Illuminate\\Support\\Collection",
+        "function": "__construct",
+        "self": 1,
+        "inclusive": 3
+    },
+    "Illuminate\\Container\\Container::getExtenders": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 1704,
+        "class": "Illuminate\\Container\\Container",
+        "function": "getExtenders",
+        "self": 3,
+        "inclusive": 3
+    },
+    "Chatom\\Channels\\Models\\Channel::initializeHasChatomKey": {
+        "file": "\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php",
+        "line": 47,
+        "class": "Chatom\\Channels\\Models\\Channel",
+        "function": "initializeHasChatomKey",
+        "self": 0,
+        "inclusive": 3
+    },
+    "Illuminate\\Database\\Eloquent\\Model::initializeGuardsAttributes": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/GuardsAttributes.php",
+        "line": 51,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "initializeGuardsAttributes",
+        "self": 2,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Model::bootIfNotBooted": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 369,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "bootIfNotBooted",
+        "self": 2,
+        "inclusive": 2
+    },
+    "Ramsey\\Uuid\\UuidFactory::uuid7": {
+        "file": "\/var\/www\/html\/vendor\/ramsey\/uuid\/src\/UuidFactory.php",
+        "line": 378,
+        "class": "Ramsey\\Uuid\\UuidFactory",
+        "function": "uuid7",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Model::fireModelEvent": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasEvents.php",
+        "line": 224,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "fireModelEvent",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Container\\Container::findInContextualBindings": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 1105,
+        "class": "Illuminate\\Container\\Container",
+        "function": "findInContextualBindings",
+        "self": 2,
+        "inclusive": 2
+    },
+    "Chatom\\Plugins\\Internal\\PluginContributions::make": {
+        "file": "\/repo\/packages\/core\/src\/Plugins\/Internal\/PluginContributions.php",
+        "line": 101,
+        "class": "Chatom\\Plugins\\Internal\\PluginContributions",
+        "function": "make",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Chatom\\Plugins\\Internal\\PluginContributions::outboxConsumers": {
+        "file": "\/repo\/packages\/core\/src\/Plugins\/Internal\/PluginContributions.php",
+        "line": 57,
+        "class": "Chatom\\Plugins\\Internal\\PluginContributions",
+        "function": "outboxConsumers",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Model::initializeModelAttributes": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 447,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "initializeModelAttributes",
+        "self": 1,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Connection::getPdoForSelect": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 542,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "getPdoForSelect",
+        "self": 1,
+        "inclusive": 2
+    },
+    "Chatom\\Spaces\\Internal\\Services\\ConnectionSpaceTransactions::assertSame": {
+        "file": "\/repo\/packages\/core\/src\/Spaces\/Internal\/Services\/ConnectionSpaceTransactions.php",
+        "line": 60,
+        "class": "Chatom\\Spaces\\Internal\\Services\\ConnectionSpaceTransactions",
+        "function": "assertSame",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Container\\Container::getScopedTyped": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 308,
+        "class": "Illuminate\\Container\\Container",
+        "function": "getScopedTyped",
+        "self": 2,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Model::syncOriginal": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 2204,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "syncOriginal",
+        "self": 2,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Query\\Processors\\Processor::processSelect": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Processors\/Processor.php",
+        "line": 16,
+        "class": "Illuminate\\Database\\Query\\Processors\\Processor",
+        "function": "processSelect",
+        "self": 2,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Model::__get": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 2796,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "__get",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Chatom\\Spaces\\Internal\\Services\\ConnectionSpaceTransactions::connection": {
+        "file": "\/repo\/packages\/core\/src\/Spaces\/Internal\/Services\/ConnectionSpaceTransactions.php",
+        "line": 50,
+        "class": "Chatom\\Spaces\\Internal\\Services\\ConnectionSpaceTransactions",
+        "function": "connection",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Chatom\\Spaces\\Internal\\Services\\ConnectionSpaceTransactions::connectionName": {
+        "file": "\/repo\/packages\/core\/src\/Spaces\/Internal\/Services\/ConnectionSpaceTransactions.php",
+        "line": 107,
+        "class": "Chatom\\Spaces\\Internal\\Services\\ConnectionSpaceTransactions",
+        "function": "connectionName",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Chatom\\Spaces\\Internal\\Services\\ConnectionSpaceTransactions::assertSameConnection": {
+        "file": "\/repo\/packages\/core\/src\/Spaces\/Internal\/Services\/ConnectionSpaceTransactions.php",
+        "line": 66,
+        "class": "Chatom\\Spaces\\Internal\\Services\\ConnectionSpaceTransactions",
+        "function": "assertSameConnection",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Model::registerGlobalScopes": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 1931,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "registerGlobalScopes",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Chatom\\Channels\\Internal\\Persistence\\EloquentChannelRepository::channel": {
+        "file": "\/repo\/packages\/core\/src\/Channels\/Internal\/Persistence\/EloquentChannelRepository.php",
+        "line": 708,
+        "class": "Chatom\\Channels\\Internal\\Persistence\\EloquentChannelRepository",
+        "function": "channel",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Model::mergeDefaultAttributes": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 1749,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "mergeDefaultAttributes",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Model::mergeCasts": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 803,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "mergeCasts",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::forwardCallTo": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Support\/Traits\/ForwardsCalls.php",
+        "line": 23,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "forwardCallTo",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Model::newEloquentBuilder": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 1985,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "newEloquentBuilder",
+        "self": 2,
+        "inclusive": 2
+    },
+    "Chatom\\Spaces\\Internal\\Services\\RegistrySpaceDefinitions::get": {
+        "file": "\/repo\/packages\/core\/src\/Spaces\/Internal\/Services\/RegistrySpaceDefinitions.php",
+        "line": 19,
+        "class": "Chatom\\Spaces\\Internal\\Services\\RegistrySpaceDefinitions",
+        "function": "get",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Container\\Container::getCallbacksForType": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 1629,
+        "class": "Illuminate\\Container\\Container",
+        "function": "getCallbacksForType",
+        "self": 2,
+        "inclusive": 2
+    },
+    "{closure:\/repo\/packages\/core\/src\/ChatomServiceProvider.php(273)}": {
+        "file": "\/repo\/packages\/core\/src\/ChatomServiceProvider.php",
+        "line": 274,
+        "class": "Chatom\\ChatomServiceProvider",
+        "function": "{closure:Chatom\\ChatomServiceProvider::register():273}",
+        "closure_line": 273,
+        "self": 0,
+        "inclusive": 2
+    },
+    "Symfony\\Polyfill\\Php85\\Php85::array_last": {
+        "file": "\/var\/www\/html\/vendor\/symfony\/polyfill-php85\/Php85.php",
+        "line": 49,
+        "class": "Symfony\\Polyfill\\Php85\\Php85",
+        "function": "array_last",
+        "self": 2,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Model::getDirtyForUpdate": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 2357,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "getDirtyForUpdate",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Container\\Container::fireAfterResolvingCallbacks": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 1585,
+        "class": "Illuminate\\Container\\Container",
+        "function": "fireAfterResolvingCallbacks",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Support\\Collection::all": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Collection.php",
+        "line": 79,
+        "class": "Illuminate\\Support\\Collection",
+        "function": "all",
+        "self": 2,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Model::fromJson": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 1447,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "fromJson",
+        "self": 0,
+        "inclusive": 2
+    },
+    "class_uses_recursive": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Support\/helpers.php",
+        "line": 113,
+        "function": "class_uses_recursive",
+        "self": 2,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Casts\\Json::decode": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Casts\/Json.php",
+        "line": 38,
+        "class": "Illuminate\\Database\\Eloquent\\Casts\\Json",
+        "function": "decode",
+        "self": 2,
+        "inclusive": 2
+    },
+    "array_last": {
+        "file": "\/var\/www\/html\/vendor\/symfony\/polyfill-php85\/bootstrap.php",
+        "line": 31,
+        "function": "array_last",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Chatom\\Channels\\Models\\Channel::getConnectionName": {
+        "file": "\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php",
+        "line": 123,
+        "class": "Chatom\\Channels\\Models\\Channel",
+        "function": "getConnectionName",
+        "self": 1,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Model::setRecursiveCallValue": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/PreventsCircularRecursion.php",
+        "line": 100,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "setRecursiveCallValue",
+        "self": 2,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Model::castAttribute": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 891,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "castAttribute",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Grammar::wrap": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Grammar.php",
+        "line": 105,
+        "class": "Illuminate\\Database\\Grammar",
+        "function": "wrap",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Chatom\\Reactions\\Internal\\Persistence\\EloquentReactionRepository::query": {
+        "file": "\/repo\/packages\/core\/src\/Reactions\/Internal\/Persistence\/EloquentReactionRepository.php",
+        "line": 274,
+        "class": "Chatom\\Reactions\\Internal\\Persistence\\EloquentReactionRepository",
+        "function": "query",
+        "self": 0,
+        "inclusive": 2
+    },
+    "data_get": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/helpers.php",
+        "line": 76,
+        "function": "data_get",
+        "self": 2,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Query\\Builder::getBindings": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Builder.php",
+        "line": 4694,
+        "class": "Illuminate\\Database\\Query\\Builder",
+        "function": "getBindings",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Support\\Arr::flatten": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Arr.php",
+        "line": 370,
+        "class": "Illuminate\\Support\\Arr",
+        "function": "flatten",
+        "self": 2,
+        "inclusive": 2
+    },
+    "Ramsey\\Uuid\\FeatureSet::__construct": {
+        "file": "\/var\/www\/html\/vendor\/ramsey\/uuid\/src\/FeatureSet.php",
+        "line": 96,
+        "class": "Ramsey\\Uuid\\FeatureSet",
+        "function": "__construct",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Support\\Collection::pluck": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Collection.php",
+        "line": 821,
+        "class": "Illuminate\\Support\\Collection",
+        "function": "pluck",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Support\\Arr::pluck": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Arr.php",
+        "line": 807,
+        "class": "Illuminate\\Support\\Arr",
+        "function": "pluck",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Ramsey\\Uuid\\UuidFactory::__construct": {
+        "file": "\/var\/www\/html\/vendor\/ramsey\/uuid\/src\/UuidFactory.php",
+        "line": 73,
+        "class": "Ramsey\\Uuid\\UuidFactory",
+        "function": "__construct",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Laravel\\SerializableClosure\\Support\\ReflectionClosure::__construct": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/serializable-closure\/src\/Support\/ReflectionClosure.php",
+        "line": 32,
+        "class": "Laravel\\SerializableClosure\\Support\\ReflectionClosure",
+        "function": "__construct",
+        "self": 2,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Query\\Grammars\\Grammar::compileWheresToArray": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Grammars\/Grammar.php",
+        "line": 268,
+        "class": "Illuminate\\Database\\Query\\Grammars\\Grammar",
+        "function": "compileWheresToArray",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Model::getDates": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 1675,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "getDates",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Support\\Onceable::hashFromTrace": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Support\/Onceable.php",
+        "line": 76,
+        "class": "Illuminate\\Support\\Onceable",
+        "function": "hashFromTrace",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Support\\Onceable::tryFromTrace": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Support\/Onceable.php",
+        "line": 34,
+        "class": "Illuminate\\Support\\Onceable",
+        "function": "tryFromTrace",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Support\\Collection::getArrayableItems": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Traits\/EnumeratesValues.php",
+        "line": 1127,
+        "class": "Illuminate\\Support\\Collection",
+        "function": "getArrayableItems",
+        "self": 1,
+        "inclusive": 2
+    },
+    "Illuminate\\Container\\Container::isBuildable": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 1117,
+        "class": "Illuminate\\Container\\Container",
+        "function": "isBuildable",
+        "self": 2,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Model::getConnection": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 2270,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "getConnection",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\DatabaseManager::connection": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/DatabaseManager.php",
+        "line": 96,
+        "class": "Illuminate\\Database\\DatabaseManager",
+        "function": "connection",
+        "self": 2,
+        "inclusive": 2
+    },
+    "{closure:\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Grammars\/Grammar.php(268)}": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Grammars\/Grammar.php",
+        "line": 268,
+        "class": "Illuminate\\Database\\Query\\Grammars\\Grammar",
+        "function": "{closure:Illuminate\\Database\\Query\\Grammars\\Grammar::compileWheresToArray():268}",
+        "closure_line": 268,
+        "self": 1,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Model::updateTimestamps": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasTimestamps.php",
+        "line": 93,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "updateTimestamps",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Container\\Container::fireCallbackArray": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 1644,
+        "class": "Illuminate\\Container\\Container",
+        "function": "fireCallbackArray",
+        "self": 2,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Query\\Grammars\\Grammar::compileWheres": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Grammars\/Grammar.php",
+        "line": 252,
+        "class": "Illuminate\\Database\\Query\\Grammars\\Grammar",
+        "function": "compileWheres",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Connection::getConfig": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 1509,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "getConfig",
+        "self": 0,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Model::setAttribute": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 1102,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "setAttribute",
+        "self": 1,
+        "inclusive": 2
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::withAggregate": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/QueriesRelationships.php",
+        "line": 858,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "withAggregate",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Members\\Models\\ChannelMember::getConnectionName": {
+        "file": "\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php",
+        "line": 127,
+        "class": "Chatom\\Members\\Models\\ChannelMember",
+        "function": "getConnectionName",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Support\\Collection::merge": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Collection.php",
+        "line": 895,
+        "class": "Illuminate\\Support\\Collection",
+        "function": "merge",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::getKeyName": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 2368,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "getKeyName",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\DatabaseTransactionsManager::stageTransactions": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/DatabaseTransactionsManager.php",
+        "line": 108,
+        "class": "Illuminate\\Database\\DatabaseTransactionsManager",
+        "function": "stageTransactions",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::hasNamedScope": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 1593,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "hasNamedScope",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::hasNamedScope": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 2033,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "hasNamedScope",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::isScopeMethodWithAttribute": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 2058,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "isScopeMethodWithAttribute",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::with": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 1777,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "with",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::getKeyForSaveQuery": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 1594,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "getKeyForSaveQuery",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::hasAttributeGetMutator": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 705,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "hasAttributeGetMutator",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::withCount": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/QueriesRelationships.php",
+        "line": 973,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "withCount",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::isDateCastableWithCustomFormat": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 1775,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "isDateCastableWithCustomFormat",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::syncChanges": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 2246,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "syncChanges",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Actors\\Internal\\Services\\ActorRegistry::resolve": {
+        "file": "\/repo\/packages\/core\/src\/Actors\/Internal\/Services\/ActorRegistry.php",
+        "line": 46,
+        "class": "Chatom\\Actors\\Internal\\Services\\ActorRegistry",
+        "function": "resolve",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::setKeysForSaveQuery": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 1582,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "setKeysForSaveQuery",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Operations\\Internal\\Pipeline\\ReceiptOutcome::ran": {
+        "file": "\/repo\/packages\/core\/src\/Operations\/Internal\/Pipeline\/ReceiptOutcome.php",
+        "line": 22,
+        "class": "Chatom\\Operations\\Internal\\Pipeline\\ReceiptOutcome",
+        "function": "ran",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\DatabaseTransactionsManager::commit": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/DatabaseTransactionsManager.php",
+        "line": 69,
+        "class": "Illuminate\\Database\\DatabaseTransactionsManager",
+        "function": "commit",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Carbon\\Carbon::hasTestNow": {
+        "file": "\/var\/www\/html\/vendor\/nesbot\/carbon\/src\/Carbon\/Traits\/Test.php",
+        "line": 117,
+        "class": "Carbon\\Carbon",
+        "function": "hasTestNow",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Support\\Str::startsWith": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Support\/Str.php",
+        "line": 1800,
+        "class": "Illuminate\\Support\\Str",
+        "function": "startsWith",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Carbon\\Factory::hasTestNow": {
+        "file": "\/var\/www\/html\/vendor\/nesbot\/carbon\/src\/Carbon\/Factory.php",
+        "line": 723,
+        "class": "Carbon\\Factory",
+        "function": "hasTestNow",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Carbon\\Factory::getTestNow": {
+        "file": "\/var\/www\/html\/vendor\/nesbot\/carbon\/src\/Carbon\/Factory.php",
+        "line": 670,
+        "class": "Carbon\\Factory",
+        "function": "getTestNow",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Operations\\Internal\\Pipeline\\Facts\\OutboxIntents::of": {
+        "file": "\/repo\/packages\/core\/src\/Operations\/Internal\/Pipeline\/Facts\/OutboxIntents.php",
+        "line": 17,
+        "class": "Chatom\\Operations\\Internal\\Pipeline\\Facts\\OutboxIntents",
+        "function": "of",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Outbox\\Data\\OutboxStageResult::__construct": {
+        "file": "\/repo\/packages\/core\/src\/Outbox\/Data\/OutboxStageResult.php",
+        "line": 13,
+        "class": "Chatom\\Outbox\\Data\\OutboxStageResult",
+        "function": "__construct",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::withGlobalScope": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 207,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "withGlobalScope",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\SoftDeletingScope::extend": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/SoftDeletingScope.php",
+        "line": 40,
+        "class": "Illuminate\\Database\\Eloquent\\SoftDeletingScope",
+        "function": "extend",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\SoftDeletingScope::addWithTrashed": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/SoftDeletingScope.php",
+        "line": 124,
+        "class": "Illuminate\\Database\\Eloquent\\SoftDeletingScope",
+        "function": "addWithTrashed",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::macro": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 0,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "macro",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Ramsey\\Uuid\\Generator\\UnixTimeGenerator::generate": {
+        "file": "\/var\/www\/html\/vendor\/ramsey\/uuid\/src\/Generator\/UnixTimeGenerator.php",
+        "line": 84,
+        "class": "Ramsey\\Uuid\\Generator\\UnixTimeGenerator",
+        "function": "generate",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Ramsey\\Uuid\\Lazy\\LazyUuidFromString::fromBytes": {
+        "file": "\/var\/www\/html\/vendor\/ramsey\/uuid\/src\/Lazy\/LazyUuidFromString.php",
+        "line": 68,
+        "class": "Ramsey\\Uuid\\Lazy\\LazyUuidFromString",
+        "function": "fromBytes",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Ramsey\\Uuid\\Lazy\\LazyUuidFromString::__construct": {
+        "file": "\/var\/www\/html\/vendor\/ramsey\/uuid\/src\/Lazy\/LazyUuidFromString.php",
+        "line": 60,
+        "class": "Ramsey\\Uuid\\Lazy\\LazyUuidFromString",
+        "function": "__construct",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Ramsey\\Uuid\\Rfc4122\\UuidBuilder::__construct": {
+        "file": "\/var\/www\/html\/vendor\/ramsey\/uuid\/src\/Rfc4122\/UuidBuilder.php",
+        "line": 53,
+        "class": "Ramsey\\Uuid\\Rfc4122\\UuidBuilder",
+        "function": "__construct",
+        "self": 0,
+        "inclusive": 1
+    },
+    "\/var\/www\/html\/vendor\/ramsey\/uuid\/src\/UuidFactory.php": {
+        "file": "\/var\/www\/html\/vendor\/ramsey\/uuid\/src\/UuidFactory.php",
+        "line": 47,
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Spaces\\Internal\\Services\\RegistrySpaceDefinitions::registry": {
+        "file": "\/repo\/packages\/core\/src\/Spaces\/Internal\/Services\/RegistrySpaceDefinitions.php",
+        "line": 39,
+        "class": "Chatom\\Spaces\\Internal\\Services\\RegistrySpaceDefinitions",
+        "function": "registry",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Grammar::wrapTable": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Grammar.php",
+        "line": 56,
+        "class": "Illuminate\\Database\\Grammar",
+        "function": "wrapTable",
+        "self": 1,
+        "inclusive": 1
+    },
+    "{closure:\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Builder.php(4372)}": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Builder.php",
+        "line": 4373,
+        "class": "Illuminate\\Database\\Query\\Builder",
+        "function": "{closure:Illuminate\\Database\\Query\\Builder::update():4372}",
+        "closure_line": 4372,
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Support\\Arr::wrap": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Arr.php",
+        "line": 1328,
+        "class": "Illuminate\\Support\\Arr",
+        "function": "wrap",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Reactions\\Internal\\Persistence\\EloquentReactionRepository::message": {
+        "file": "\/repo\/packages\/core\/src\/Reactions\/Internal\/Persistence\/EloquentReactionRepository.php",
+        "line": 299,
+        "class": "Chatom\\Reactions\\Internal\\Persistence\\EloquentReactionRepository",
+        "function": "message",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Authorization\\Internal\\SenderAuthorization::canReact": {
+        "file": "\/repo\/packages\/core\/src\/Authorization\/Internal\/SenderAuthorization.php",
+        "line": 67,
+        "class": "Chatom\\Authorization\\Internal\\SenderAuthorization",
+        "function": "canReact",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Authorization\\Internal\\SenderAuthorization::allows": {
+        "file": "\/repo\/packages\/core\/src\/Authorization\/Internal\/SenderAuthorization.php",
+        "line": 54,
+        "class": "Chatom\\Authorization\\Internal\\SenderAuthorization",
+        "function": "allows",
+        "self": 0,
+        "inclusive": 1
+    },
+    "\/var\/www\/html\/vendor\/ramsey\/uuid\/src\/Converter\/Time\/UnixTimeConverter.php": {
+        "file": "\/var\/www\/html\/vendor\/ramsey\/uuid\/src\/Converter\/Time\/UnixTimeConverter.php",
+        "line": 35,
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::hasGetMutator": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 670,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "hasGetMutator",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::usesTimestamps": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasTimestamps.php",
+        "line": 159,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "usesTimestamps",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Messages\\Models\\Message::chatomConnectionSpaceId": {
+        "file": "\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php",
+        "line": 164,
+        "class": "Chatom\\Messages\\Models\\Message",
+        "function": "chatomConnectionSpaceId",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Ramsey\\Uuid\\FeatureSet::buildUuidBuilder": {
+        "file": "\/var\/www\/html\/vendor\/ramsey\/uuid\/src\/FeatureSet.php",
+        "line": 371,
+        "class": "Ramsey\\Uuid\\FeatureSet",
+        "function": "buildUuidBuilder",
+        "self": 0,
+        "inclusive": 1
+    },
+    "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Collection.php": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Collection.php",
+        "line": 19,
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Spaces\\Internal\\Services\\ConnectionSpaceTransactions::assertDeclared": {
+        "file": "\/repo\/packages\/core\/src\/Spaces\/Internal\/Services\/ConnectionSpaceTransactions.php",
+        "line": 120,
+        "class": "Chatom\\Spaces\\Internal\\Services\\ConnectionSpaceTransactions",
+        "function": "assertDeclared",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Query\\Builder::limit": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Builder.php",
+        "line": 3242,
+        "class": "Illuminate\\Database\\Query\\Builder",
+        "function": "limit",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Grammar::parameter": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Grammar.php",
+        "line": 221,
+        "class": "Illuminate\\Database\\Grammar",
+        "function": "parameter",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Actors\\Data\\ActorRef::__toString": {
+        "file": "\/repo\/packages\/core\/src\/Actors\/Data\/ActorRef.php",
+        "line": 51,
+        "class": "Chatom\\Actors\\Data\\ActorRef",
+        "function": "__toString",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Query\\Grammars\\PostgresGrammar::prepareBindingsForUpdate": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Grammars\/PostgresGrammar.php",
+        "line": 672,
+        "class": "Illuminate\\Database\\Query\\Grammars\\PostgresGrammar",
+        "function": "prepareBindingsForUpdate",
+        "self": 0,
+        "inclusive": 1
+    },
+    "\/var\/www\/html\/vendor\/ramsey\/uuid\/src\/Provider\/Dce\/SystemDceSecurityProvider.php": {
+        "file": "\/var\/www\/html\/vendor\/ramsey\/uuid\/src\/Provider\/Dce\/SystemDceSecurityProvider.php",
+        "line": 35,
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Operations\\Internal\\Pipeline\\OperationRunner::applies": {
+        "file": "\/repo\/packages\/core\/src\/Operations\/Internal\/Pipeline\/OperationRunner.php",
+        "line": 158,
+        "class": "Chatom\\Operations\\Internal\\Pipeline\\OperationRunner",
+        "function": "applies",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Events\\Dispatcher::until": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Events\/Dispatcher.php",
+        "line": 266,
+        "class": "Illuminate\\Events\\Dispatcher",
+        "function": "until",
+        "self": 0,
+        "inclusive": 1
+    },
+    "{closure:\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Events\/Dispatcher.php(491)}": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Events\/Dispatcher.php",
+        "line": 496,
+        "class": "Illuminate\\Events\\Dispatcher",
+        "function": "{closure:Illuminate\\Events\\Dispatcher::makeListener():491}",
+        "closure_line": 491,
+        "self": 0,
+        "inclusive": 1
+    },
+    "{closure:\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php(58)}": {
+        "file": "\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php",
+        "line": 70,
+        "class": "Chatom\\Reactions\\Models\\Reaction",
+        "function": "{closure:Chatom\\Support\\Models\\Concerns\\HasChatomKey::bootHasChatomKey():58}",
+        "closure_line": 58,
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Actors\\Internal\\Services\\ActorRegistry::resolveMany": {
+        "file": "\/repo\/packages\/core\/src\/Actors\/Internal\/Services\/ActorRegistry.php",
+        "line": 65,
+        "class": "Chatom\\Actors\\Internal\\Services\\ActorRegistry",
+        "function": "resolveMany",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Reactions\\Models\\Reaction::newChatomKey": {
+        "file": "\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php",
+        "line": 81,
+        "class": "Chatom\\Reactions\\Models\\Reaction",
+        "function": "newChatomKey",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Ramsey\\Uuid\\UuidFactory::uuidFromBytesAndVersion": {
+        "file": "\/var\/www\/html\/vendor\/ramsey\/uuid\/src\/UuidFactory.php",
+        "line": 471,
+        "class": "Ramsey\\Uuid\\UuidFactory",
+        "function": "uuidFromBytesAndVersion",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Query\\Builder::applyBeforeQueryCallbacks": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Builder.php",
+        "line": 3475,
+        "class": "Illuminate\\Database\\Query\\Builder",
+        "function": "applyBeforeQueryCallbacks",
+        "self": 1,
+        "inclusive": 1
+    },
+    "last": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/helpers.php",
+        "line": 249,
+        "function": "last",
+        "self": 1,
+        "inclusive": 1
+    },
+    "{closure:\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Grammars\/PostgresGrammar.php(672)}": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Grammars\/PostgresGrammar.php",
+        "line": 673,
+        "class": "Illuminate\\Database\\Query\\Grammars\\PostgresGrammar",
+        "function": "{closure:Illuminate\\Database\\Query\\Grammars\\PostgresGrammar::prepareBindingsForUpdate():672}",
+        "closure_line": 672,
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Operations\\Internal\\Pipeline\\Facts\\PendingProjections::of": {
+        "file": "\/repo\/packages\/core\/src\/Operations\/Internal\/Pipeline\/Facts\/PendingProjections.php",
+        "line": 18,
+        "class": "Chatom\\Operations\\Internal\\Pipeline\\Facts\\PendingProjections",
+        "function": "of",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Support\\Collection::contains": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Collection.php",
+        "line": 199,
+        "class": "Illuminate\\Support\\Collection",
+        "function": "contains",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Channels\\Models\\Channel::getQualifiedDeletedAtColumn": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/SoftDeletes.php",
+        "line": 292,
+        "class": "Chatom\\Channels\\Models\\Channel",
+        "function": "getQualifiedDeletedAtColumn",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Query\\Builder::whereNull": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Builder.php",
+        "line": 1627,
+        "class": "Illuminate\\Database\\Query\\Builder",
+        "function": "whereNull",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Support\\enum_value": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/functions.php",
+        "line": 18,
+        "function": "Illuminate\\Support\\enum_value",
+        "self": 1,
+        "inclusive": 1
+    },
+    "{closure:\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Builder.php(4770)}": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Builder.php",
+        "line": 4772,
+        "class": "Illuminate\\Database\\Query\\Builder",
+        "function": "castBinding",
+        "closure_line": 4770,
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Query\\Builder::cleanBindings": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Builder.php",
+        "line": 4800,
+        "class": "Illuminate\\Database\\Query\\Builder",
+        "function": "cleanBindings",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Query\\Grammars\\Grammar::whereBasic": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Grammars\/Grammar.php",
+        "line": 311,
+        "class": "Illuminate\\Database\\Query\\Grammars\\Grammar",
+        "function": "whereBasic",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::hasAttribute": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 472,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "hasAttribute",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Container\\Container::getConcrete": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Container.php",
+        "line": 987,
+        "class": "Illuminate\\Container\\Container",
+        "function": "getConcrete",
+        "self": 1,
+        "inclusive": 1
+    },
+    "{closure:\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Grammar.php(145)}": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Grammar.php",
+        "line": 146,
+        "class": "Illuminate\\Database\\Grammar",
+        "function": "{closure:Illuminate\\Database\\Grammar::wrapSegments():145}",
+        "closure_line": 145,
+        "self": 1,
+        "inclusive": 1
+    },
+    "Carbon\\Carbon::toISOString": {
+        "file": "\/var\/www\/html\/vendor\/nesbot\/carbon\/src\/Carbon\/Traits\/Converter.php",
+        "line": 450,
+        "class": "Carbon\\Carbon",
+        "function": "toISOString",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Carbon\\Carbon::utc": {
+        "file": "\/var\/www\/html\/vendor\/nesbot\/carbon\/src\/Carbon\/Traits\/Date.php",
+        "line": 1903,
+        "class": "Carbon\\Carbon",
+        "function": "utc",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Carbon\\Carbon::setTimezone": {
+        "file": "\/var\/www\/html\/vendor\/nesbot\/carbon\/src\/Carbon\/Traits\/Date.php",
+        "line": 1883,
+        "class": "Carbon\\Carbon",
+        "function": "setTimezone",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Query\\Grammars\\PostgresGrammar::whereBasic": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Grammars\/PostgresGrammar.php",
+        "line": 67,
+        "class": "Illuminate\\Database\\Query\\Grammars\\PostgresGrammar",
+        "function": "whereBasic",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Operations\\Internal\\Pipeline\\RunningOperation::put": {
+        "file": "\/repo\/packages\/core\/src\/Operations\/Internal\/Pipeline\/RunningOperation.php",
+        "line": 113,
+        "class": "Chatom\\Operations\\Internal\\Pipeline\\RunningOperation",
+        "function": "put",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::getKey": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 2447,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "getKey",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Connection::getReadPdo": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 1322,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "getReadPdo",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Connection::getPdo": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 1301,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "getPdo",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Support\\Arr::accessible": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Arr.php",
+        "line": 30,
+        "class": "Illuminate\\Support\\Arr",
+        "function": "accessible",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::addUpdatedAtColumn": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 1448,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "addUpdatedAtColumn",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::freshTimestampString": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasTimestamps.php",
+        "line": 149,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "freshTimestampString",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::fromDateTime": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 1637,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "fromDateTime",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::asDateTime": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 1578,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "asDateTime",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Reactions\\Models\\Reaction::chatomSettings": {
+        "file": "\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php",
+        "line": 38,
+        "class": "Chatom\\Reactions\\Models\\Reaction",
+        "function": "chatomSettings",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Reactions\\Models\\Reaction::chatomIdStrategyKey": {
+        "file": "\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php",
+        "line": 103,
+        "class": "Chatom\\Reactions\\Models\\Reaction",
+        "function": "chatomIdStrategyKey",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Members\\Models\\ChannelMember::getTable": {
+        "file": "\/repo\/packages\/core\/src\/Members\/Models\/ChannelMember.php",
+        "line": 57,
+        "class": "Chatom\\Members\\Models\\ChannelMember",
+        "function": "getTable",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Members\\Models\\ChannelMember::chatomSettings": {
+        "file": "\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php",
+        "line": 38,
+        "class": "Chatom\\Members\\Models\\ChannelMember",
+        "function": "chatomSettings",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Connection::bindValues": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 758,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "bindValues",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Reactions\\Models\\Reaction::usesGeneratedStringKey": {
+        "file": "\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php",
+        "line": 91,
+        "class": "Chatom\\Reactions\\Models\\Reaction",
+        "function": "usesGeneratedStringKey",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Reactions\\Models\\Reaction::initializeHasChatomKey": {
+        "file": "\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php",
+        "line": 47,
+        "class": "Chatom\\Reactions\\Models\\Reaction",
+        "function": "initializeHasChatomKey",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Support\\Collection::useAsCallable": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Traits\/EnumeratesValues.php",
+        "line": 1197,
+        "class": "Illuminate\\Support\\Collection",
+        "function": "useAsCallable",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Events\\Dispatcher::prepareListeners": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Events\/Dispatcher.php",
+        "line": 463,
+        "class": "Illuminate\\Events\\Dispatcher",
+        "function": "prepareListeners",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\PostgresConnection::prepareBindings": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/PostgresConnection.php",
+        "line": 31,
+        "class": "Illuminate\\Database\\PostgresConnection",
+        "function": "prepareBindings",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Messages\\Models\\Message::usesGeneratedStringKey": {
+        "file": "\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php",
+        "line": 91,
+        "class": "Chatom\\Messages\\Models\\Message",
+        "function": "usesGeneratedStringKey",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::forceFill": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 744,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "forceFill",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::unguarded": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/GuardsAttributes.php",
+        "line": 188,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "unguarded",
+        "self": 0,
+        "inclusive": 1
+    },
+    "{closure:\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php(744)}": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 744,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "{closure:Illuminate\\Database\\Eloquent\\Model::forceFill():744}",
+        "closure_line": 744,
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::castAttributeAsJson": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 1394,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "castAttributeAsJson",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::asJson": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 1431,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "asJson",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Casts\\Json::encode": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Casts\/Json.php",
+        "line": 28,
+        "class": "Illuminate\\Database\\Eloquent\\Casts\\Json",
+        "function": "encode",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::isAutomaticallyEagerLoadingRelationships": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 2696,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "isAutomaticallyEagerLoadingRelationships",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Connection::prepared": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 529,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "prepared",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::setTable": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 2356,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "setTable",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::resolveConnection": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Model.php",
+        "line": 2304,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "resolveConnection",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Foundation\\Application::isDeferredService": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Foundation\/Application.php",
+        "line": 1530,
+        "class": "Illuminate\\Foundation\\Application",
+        "function": "isDeferredService",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Query\\Builder::__construct": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Builder.php",
+        "line": 290,
+        "class": "Illuminate\\Database\\Query\\Builder",
+        "function": "__construct",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Spaces\\Internal\\SpaceRegistry::get": {
+        "file": "\/repo\/packages\/core\/src\/Spaces\/Internal\/SpaceRegistry.php",
+        "line": 27,
+        "class": "Chatom\\Spaces\\Internal\\SpaceRegistry",
+        "function": "get",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Messages\\Models\\Message::initializeHasChatomKey": {
+        "file": "\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php",
+        "line": 47,
+        "class": "Chatom\\Messages\\Models\\Message",
+        "function": "initializeHasChatomKey",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Chatom\\Messages\\Models\\Message::chatomIdStrategyKey": {
+        "file": "\/repo\/packages\/core\/src\/Support\/Models\/Concerns\/HasChatomKey.php",
+        "line": 103,
+        "class": "Chatom\\Messages\\Models\\Message",
+        "function": "chatomIdStrategyKey",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Events\\Dispatcher::getListeners": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Events\/Dispatcher.php",
+        "line": 409,
+        "class": "Illuminate\\Events\\Dispatcher",
+        "function": "getListeners",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::whereKey": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 302,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "whereKey",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Builder::where": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Builder.php",
+        "line": 392,
+        "class": "Illuminate\\Database\\Eloquent\\Builder",
+        "function": "where",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Query\\Builder::where": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Builder.php",
+        "line": 975,
+        "class": "Illuminate\\Database\\Query\\Builder",
+        "function": "where",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Query\\Builder::invalidOperator": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Query\/Builder.php",
+        "line": 1098,
+        "class": "Illuminate\\Database\\Query\\Builder",
+        "function": "invalidOperator",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Container\\Util::getContextualAttributeFromDependency": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Container\/Util.php",
+        "line": 85,
+        "class": "Illuminate\\Container\\Util",
+        "function": "getContextualAttributeFromDependency",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Connection::query": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Connection.php",
+        "line": 356,
+        "class": "Illuminate\\Database\\Connection",
+        "function": "query",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Support\\Arr::from": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Arr.php",
+        "line": 475,
+        "class": "Illuminate\\Support\\Arr",
+        "function": "from",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Support\\Collection::newInstance": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Collections\/Collection.php",
+        "line": 56,
+        "class": "Illuminate\\Support\\Collection",
+        "function": "newInstance",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::isEncryptedCastable": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 1797,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "isEncryptedCastable",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::hasCast": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 1712,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "hasCast",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::getCastType": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 981,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "getCastType",
+        "self": 0,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::getCasts": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasAttributes.php",
+        "line": 1725,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "getCasts",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Chatom\\Channels\\Internal\\Persistence\\EloquentChannelRepository::member": {
+        "file": "\/repo\/packages\/core\/src\/Channels\/Internal\/Persistence\/EloquentChannelRepository.php",
+        "line": 716,
+        "class": "Chatom\\Channels\\Internal\\Persistence\\EloquentChannelRepository",
+        "function": "member",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::getUpdatedAtColumn": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasTimestamps.php",
+        "line": 179,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "getUpdatedAtColumn",
+        "self": 1,
+        "inclusive": 1
+    },
+    "Illuminate\\Database\\Eloquent\\Model::getGlobalScopes": {
+        "file": "\/var\/www\/html\/vendor\/laravel\/framework\/src\/Illuminate\/Database\/Eloquent\/Concerns\/HasGlobalScopes.php",
+        "line": 151,
+        "class": "Illuminate\\Database\\Eloquent\\Model",
+        "function": "getGlobalScopes",
+        "self": 1,
+        "inclusive": 1
+    }
+}

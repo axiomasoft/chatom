@@ -136,8 +136,17 @@ readonly class EloquentReactionRepository implements ReactionRepository
             return;
         }
 
-        $messageId = (string) $context->message->getKey();
-        $summary = $this->summaryFor(messageId: $messageId, space: $context->space);
+        // Only a created transition reaches this projection. The message is already locked;
+        // additions had no reaction, removals carry the deleted reaction from the lock context.
+        $summary = $context->message->getAttribute('reaction_summary') ?? [];
+        $count = ($summary[$context->emoji] ?? 0) + ($context->reaction instanceof Reaction ? -1 : 1);
+
+        if ($count > 0) {
+            $summary[$context->emoji] = $count;
+        } else {
+            unset($summary[$context->emoji]);
+        }
+        ksort($summary);
 
         $context->message->forceFill([
             'reaction_summary' => $summary === [] ? null : $summary,

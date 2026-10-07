@@ -14,6 +14,7 @@ use Chatom\Reactions\Events\ReactionRemoved;
 use Chatom\Reactions\Exceptions\ReactionNotAllowedException;
 use Chatom\Reactions\Internal\Services\ReactionService;
 use Chatom\Reactions\Models\Reaction;
+use Chatom\Testkit\Internal\Services\QueryProbe;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
@@ -134,6 +135,24 @@ it('aggregates distinct emojis and counts in the message summary', function (): 
 
     // Exact emoji => count map (order of the group-by keys is not part of the contract).
     expect($message->fresh()->reaction_summary)->toEqualCanonicalizing(['👍' => 2, '🎉' => 1]);
+});
+
+it('projects real reaction transitions without recounting the entire reaction set', function (): void {
+    $id = '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c';
+    $channel = reactionChannel(memberIds: [$id]);
+    $message = reactionMessage($channel);
+    $actor = reactionActor($id);
+
+    $trace = QueryProbe::capture(function () use ($message, $actor): void {
+        reactionService()->add($message, $actor, '👍');
+        reactionService()->add($message, $actor, '👍');
+        reactionService()->add($message, $actor, '🎉');
+        reactionService()->remove($message, $actor, '👍');
+        reactionService()->remove($message, $actor, '👍');
+    });
+
+    expect($message->fresh()->reaction_summary)->toBe(['🎉' => 1])
+        ->and(strtolower($trace->sqlBlob()))->not->toContain('group by');
 });
 
 // ---------------------------------------------------------------------------
