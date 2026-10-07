@@ -1,0 +1,63 @@
+2026-10-07T14:04:30.4771538Z + size-limit 14.1.0
+2026-10-07T14:04:30.4772226Z + typescript 5.9.3
+2026-10-07T14:04:30.4772880Z + typescript-eslint 8.71.0
+2026-10-07T14:04:30.4796766Z + vue-eslint-parser 10.4.1
+2026-10-07T14:04:30.4810293Z 
+2026-10-07T14:04:30.4914534Z Done in 5.8s using pnpm v12.6.0
+2026-10-07T14:04:30.5388501Z $ node scripts/generate-wire-types.mjs --check
+2026-10-07T14:04:30.7370722Z PHP Warning:  require(/home/runner/work/chatom-mirror/chatom-mirror/scripts/../vendor/autoload.php): Failed to open stream: No such file or directory in /home/runner/work/chatom-mirror/chatom-mirror/scripts/build-contracts.php on line 12
+2026-10-07T14:04:30.7373049Z PHP Stack trace:
+2026-10-07T14:04:30.7374643Z PHP   1. {main}() /home/runner/work/chatom-mirror/chatom-mirror/scripts/build-contracts.php:0
+2026-10-07T14:04:30.7377924Z PHP Fatal error:  Uncaught Error: Failed opening required '/home/runner/work/chatom-mirror/chatom-mirror/scripts/../vendor/autoload.php' (include_path='.:/usr/share/php') in /home/runner/work/chatom-mirror/chatom-mirror/scripts/build-contracts.php:12
+2026-10-07T14:04:30.7380624Z Stack trace:
+2026-10-07T14:04:30.7381238Z #0 {main}
+2026-10-07T14:04:30.7382299Z   thrown in /home/runner/work/chatom-mirror/chatom-mirror/scripts/build-contracts.php on line 12
+2026-10-07T14:04:30.7436320Z node:internal/errors:986
+2026-10-07T14:04:30.7436882Z   const err = new Error(message);
+2026-10-07T14:04:30.7437351Z               ^
+2026-10-07T14:04:30.7437569Z 
+2026-10-07T14:04:30.7438410Z Error: Command failed: php /home/runner/work/chatom-mirror/chatom-mirror/scripts/build-contracts.php --families
+2026-10-07T14:04:30.7441399Z PHP Warning:  require(/home/runner/work/chatom-mirror/chatom-mirror/scripts/../vendor/autoload.php): Failed to open stream: No such file or directory in /home/runner/work/chatom-mirror/chatom-mirror/scripts/build-contracts.php on line 12
+2026-10-07T14:04:30.7442477Z PHP Stack trace:
+2026-10-07T14:04:30.7443007Z PHP   1. {main}() /home/runner/work/chatom-mirror/chatom-mirror/scripts/build-contracts.php:0
+2026-10-07T14:04:30.7444458Z PHP Fatal error:  Uncaught Error: Failed opening required '/home/runner/work/chatom-mirror/chatom-mirror/scripts/../vendor/autoload.php' (include_path='.:/usr/share/php') in /home/runner/work/chatom-mirror/chatom-mirror/scripts/build-contracts.php:12
+2026-10-07T14:04:30.7445465Z Stack trace:
+2026-10-07T14:04:30.7445679Z #0 {main}
+2026-10-07T14:04:30.7446140Z   thrown in /home/runner/work/chatom-mirror/chatom-mirror/scripts/build-contracts.php on line 12
+2026-10-07T14:04:30.7446535Z 
+2026-10-07T14:04:30.7446733Z     at genericNodeError (node:internal/errors:986:15)
+2026-10-07T14:04:30.7447124Z     at wrappedFn (node:internal/errors:540:14)
+2026-10-07T14:04:30.7447513Z     at checkExecSyncError (node:child_process:942:11)
+2026-10-07T14:04:30.7447899Z     at execFileSync (node:child_process:978:15)
+2026-10-07T14:04:30.7448671Z     at file:///home/runner/work/chatom-mirror/chatom-mirror/scripts/generate-wire-types.mjs:102:29
+2026-10-07T14:04:30.7449283Z     at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+2026-10-07T14:04:30.7451625Z     at async node:internal/modules/esm/loader:647:26
+2026-10-07T14:04:30.7452739Z     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+2026-10-07T14:04:30.7470500Z   status: 255,
+2026-10-07T14:04:30.7470912Z   signal: null,
+2026-10-07T14:04:30.7471322Z   output: [
+2026-10-07T14:04:30.7471692Z     null,
+2026-10-07T14:04:30.7472111Z     '',
+2026-10-07T14:04:30.7474134Z     'PHP Warning:  require(/home/runner/work/chatom-mirror/chatom-mirror/scripts/../vendor/autoload.php): Failed to open stream: No such file or directory in /home/runner/work/chatom-mirror/chatom-mirror/scripts/build-contracts.php on line 12\n' +
+2026-10-07T14:04:30.7476036Z       'PHP Stack trace:\n' +
+2026-10-07T14:04:30.7477031Z       'PHP   1. {main}() /home/runner/work/chatom-mirror/chatom-mirror/scripts/build-contracts.php:0\n' +
+2026-10-07T14:04:30.7479667Z       "PHP Fatal error:  Uncaught Error: Failed opening required '/home/runner/work/chatom-mirror/chatom-mirror/scripts/../vendor/autoload.php' (include_path='.:/usr/share/php') in /home/runner/work/chatom-mirror/chatom-mirror/scripts/build-contracts.php:12\n" +
+2026-10-07T14:04:30.7481958Z       'Stack trace:\n' +
+2026-10-07T14:04:30.7482490Z       '#0 {main}\n' +
+2026-10-07T14:04:30.7483441Z       '  thrown in /home/runner/work/chatom-mirror/chatom-mirror/scripts/build-contracts.php on line 12\n'
+2026-10-07T14:04:30.7484359Z   ],
+2026-10-07T14:04:30.7484746Z   pid: 2312,
+2026-10-07T14:04:30.7485136Z   stdout: '',
+2026-10-07T14:04:30.7487203Z   stderr: 'PHP Warning:  require(/home/runner/work/chatom-mirror/chatom-mirror/scripts/../vendor/autoload.php): Failed to open stream: No such file or directory in /home/runner/work/chatom-mirror/chatom-mirror/scripts/build-contracts.php on line 12\n' +
+2026-10-07T14:04:30.7489245Z     'PHP Stack trace:\n' +
+2026-10-07T14:04:30.7510590Z     'PHP   1. {main}() /home/runner/work/chatom-mirror/chatom-mirror/scripts/build-contracts.php:0\n' +
+2026-10-07T14:04:30.7513177Z     "PHP Fatal error:  Uncaught Error: Failed opening required '/home/runner/work/chatom-mirror/chatom-mirror/scripts/../vendor/autoload.php' (include_path='.:/usr/share/php') in /home/runner/work/chatom-mirror/chatom-mirror/scripts/build-contracts.php:12\n" +
+2026-10-07T14:04:30.7514977Z     'Stack trace:\n' +
+2026-10-07T14:04:30.7515360Z     '#0 {main}\n' +
+2026-10-07T14:04:30.7516204Z     '  thrown in /home/runner/work/chatom-mirror/chatom-mirror/scripts/build-contracts.php on line 12\n'
+2026-10-07T14:04:30.7517021Z }
+2026-10-07T14:04:30.7517204Z 
+2026-10-07T14:04:30.7517344Z Node.js v24.21.0
+2026-10-07T14:04:30.7537366Z [ELIFECYCLE] Command failed with exit code 1.
+2026-10-07T14:04:30.7573303Z ##[error]Process completed with exit code 1.
+2026-10-07T14:04:30.7676012Z Post job cleanup.

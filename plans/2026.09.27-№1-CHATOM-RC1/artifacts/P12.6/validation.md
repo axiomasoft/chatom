@@ -36,7 +36,7 @@ Successful unchanged checks were retained; only checks affected by a correction 
 - Affected core dependencies are limited to truthful PHPDoc attributes on Channel, ChannelMember and Message, and the AuditRecord target's existing nullable profile values. Existing webhook egress profile audit assertions prove null `from`/`to` behavior is preserved. No owning core runtime implementation was changed.
 - Nullable Testbench app state remains intact; a guarded accessor rejects use before initialization. Pending Artisan commands execute before reading generated files. Mutable fixture builders, driver factories, global-class aliases, nullable actor resolution and plugin registration remain available.
 - Direct V4 reproduces the stale local skeleton configuration failure already documented by P12.1 (`V4.log`). The existing clean launcher passes without any manifest regeneration. Initial command-order and audit regressions are retained in `V2-packages.log` and `V2-packages-final.log`; corrected checks are green.
-- Local PostgreSQL-dependent cases are explicit skips. The owner requested remote CI on the empty `ax1oma/chatom-mirror` repository; remote results will be recorded separately with run and source identifiers. No publication to the original repository is authorized or performed.
+- Local PostgreSQL-dependent cases are explicit skips. The owner requested remote CI on the empty `ax1oma/chatom-mirror` repository; remote results and pending runner state are recorded in `mirror-ci.md` and the matching JSON metadata. No publication to the original repository is authorized or performed.
 
 ## Primary-source refresh
 

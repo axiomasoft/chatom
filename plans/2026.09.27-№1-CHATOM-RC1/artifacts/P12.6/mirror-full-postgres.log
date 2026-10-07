@@ -1,0 +1,391 @@
+2026-10-07T14:08:08.5697645Z   [30;42;1m PASS [39;49;22m[39m Tests\Feature\MigrationTest[39m
+2026-10-07T14:08:08.5699432Z   [32;1m✓[39;22m[90m [39m[90mit runs the package migrations on a fresh database[39m[90m                  [39m [90m0.28s[39m  
+2026-10-07T14:08:08.5703929Z   [31m────────────────────────────────────────────────────────────────────────────[39m  
+2026-10-07T14:08:08.5707079Z   [41;1m FAILED [49;22m [1mChatom\Attachments\Tests\Contract\AttachmentsPluginContractTest[22m [90m>[39m…   
+2026-10-07T14:08:08.5735809Z [39;1m  Schema doctor found drift for contract_bigint
+2026-10-07T14:08:08.5736401Z Failed asserting that two arrays are identical.
+2026-10-07T14:08:08.5737137Z   [39;22m[31m-Array &0 [][39m[39;1m
+2026-10-07T14:08:08.5737597Z   [39;22m[32m+Array &0 [[39m[39;1m
+2026-10-07T14:08:08.5738411Z   [39;22m[32m+    0 => Chatom\Schema\Internal\Data\SchemaFinding Object #8544 ([39m[39;1m
+2026-10-07T14:08:08.5739381Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_attachments',[39m[39;1m
+2026-10-07T14:08:08.5740245Z   [39;22m[32m+        'kind' => 'foreign-key-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5740904Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_attachments_channel_id_fk',[39m[39;1m
+2026-10-07T14:08:08.5741879Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5742839Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5743545Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5746052Z   [39;22m[32m+    1 => Chatom\Schema\Internal\Data\SchemaFinding Object #8639 ([39m[39;1m
+2026-10-07T14:08:08.5746518Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_attachments',[39m[39;1m
+2026-10-07T14:08:08.5747180Z   [39;22m[32m+        'kind' => 'foreign-key-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5747684Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_attachments_message_id_fk',[39m[39;1m
+2026-10-07T14:08:08.5748114Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5748431Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5748724Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5749128Z   [39;22m[32m+    2 => Chatom\Schema\Internal\Data\SchemaFinding Object #8643 ([39m[39;1m
+2026-10-07T14:08:08.5749588Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_members',[39m[39;1m
+2026-10-07T14:08:08.5750333Z   [39;22m[32m+        'kind' => 'foreign-key-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5750812Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_members_channel_id_fk',[39m[39;1m
+2026-10-07T14:08:08.5751194Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5751632Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5751922Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5752330Z   [39;22m[32m+    3 => Chatom\Schema\Internal\Data\SchemaFinding Object #8661 ([39m[39;1m
+2026-10-07T14:08:08.5752784Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_mentions',[39m[39;1m
+2026-10-07T14:08:08.5753221Z   [39;22m[32m+        'kind' => 'foreign-key-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5753708Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_mentions_message_id_fk',[39m[39;1m
+2026-10-07T14:08:08.5754103Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5754412Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5754693Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5755086Z   [39;22m[32m+    4 => Chatom\Schema\Internal\Data\SchemaFinding Object #8583 ([39m[39;1m
+2026-10-07T14:08:08.5755540Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_messages',[39m[39;1m
+2026-10-07T14:08:08.5755959Z   [39;22m[32m+        'kind' => 'foreign-key-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5756427Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_messages_channel_id_fk',[39m[39;1m
+2026-10-07T14:08:08.5756816Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5757123Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5757398Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5757774Z   [39;22m[32m+    5 => Chatom\Schema\Internal\Data\SchemaFinding Object #8676 ([39m[39;1m
+2026-10-07T14:08:08.5758195Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_pins',[39m[39;1m
+2026-10-07T14:08:08.5758599Z   [39;22m[32m+        'kind' => 'foreign-key-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5759049Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_pins_channel_id_fk',[39m[39;1m
+2026-10-07T14:08:08.5759396Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5759694Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5759984Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5760350Z   [39;22m[32m+    6 => Chatom\Schema\Internal\Data\SchemaFinding Object #8640 ([39m[39;1m
+2026-10-07T14:08:08.5760919Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_pins',[39m[39;1m
+2026-10-07T14:08:08.5768149Z   [39;22m[32m+        'kind' => 'foreign-key-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5768731Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_pins_message_id_fk',[39m[39;1m
+2026-10-07T14:08:08.5769215Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5769599Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5769942Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5770440Z   [39;22m[32m+    7 => Chatom\Schema\Internal\Data\SchemaFinding Object #8680 ([39m[39;1m
+2026-10-07T14:08:08.5771021Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_reactions',[39m[39;1m
+2026-10-07T14:08:08.5772001Z   [39;22m[32m+        'kind' => 'foreign-key-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5772620Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_reactions_message_id_fk',[39m[39;1m
+2026-10-07T14:08:08.5773034Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5773371Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5773681Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5774203Z   [39;22m[32m+    8 => Chatom\Schema\Internal\Data\SchemaFinding Object #8705 ([39m[39;1m
+2026-10-07T14:08:08.5774815Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_attachments',[39m[39;1m
+2026-10-07T14:08:08.5775296Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5775883Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_attachments_channel_id_idx',[39m[39;1m
+2026-10-07T14:08:08.5776281Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5776654Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5776937Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5777371Z   [39;22m[32m+    9 => Chatom\Schema\Internal\Data\SchemaFinding Object #8595 ([39m[39;1m
+2026-10-07T14:08:08.5777980Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_attachments',[39m[39;1m
+2026-10-07T14:08:08.5778488Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5779060Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_attachments_message_id_idx',[39m[39;1m
+2026-10-07T14:08:08.5779498Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5779821Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5780119Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5780573Z   [39;22m[32m+    10 => Chatom\Schema\Internal\Data\SchemaFinding Object #8660 ([39m[39;1m
+2026-10-07T14:08:08.5781104Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_attachments',[39m[39;1m
+2026-10-07T14:08:08.5781671Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5782096Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_attachments_pkey',[39m[39;1m
+2026-10-07T14:08:08.5782510Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5782810Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5783120Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5783553Z   [39;22m[32m+    11 => Chatom\Schema\Internal\Data\SchemaFinding Object #8575 ([39m[39;1m
+2026-10-07T14:08:08.5784003Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_attachments',[39m[39;1m
+2026-10-07T14:08:08.5784397Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5784849Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_attachments_state_created_at_idx',[39m[39;1m
+2026-10-07T14:08:08.5785235Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5785519Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5785776Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5786134Z   [39;22m[32m+    12 => Chatom\Schema\Internal\Data\SchemaFinding Object #8580 ([39m[39;1m
+2026-10-07T14:08:08.5786749Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_audit_records',[39m[39;1m
+2026-10-07T14:08:08.5787151Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5787633Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_audit_records_action_occurred_at_idx',[39m[39;1m
+2026-10-07T14:08:08.5788085Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5788408Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5788667Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5789023Z   [39;22m[32m+    13 => Chatom\Schema\Internal\Data\SchemaFinding Object #8600 ([39m[39;1m
+2026-10-07T14:08:08.5789492Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_audit_records',[39m[39;1m
+2026-10-07T14:08:08.5790002Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5790438Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_audit_records_pkey',[39m[39;1m
+2026-10-07T14:08:08.5790823Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5791108Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5791550Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5792017Z   [39;22m[32m+    14 => Chatom\Schema\Internal\Data\SchemaFinding Object #8642 ([39m[39;1m
+2026-10-07T14:08:08.5792588Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_channels',[39m[39;1m
+2026-10-07T14:08:08.5793096Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5793680Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_channels_last_message_at_idx',[39m[39;1m
+2026-10-07T14:08:08.5794181Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5794573Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5794916Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5795406Z   [39;22m[32m+    15 => Chatom\Schema\Internal\Data\SchemaFinding Object #8700 ([39m[39;1m
+2026-10-07T14:08:08.5795983Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_channels',[39m[39;1m
+2026-10-07T14:08:08.5796486Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5797076Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_channels_last_message_id_idx',[39m[39;1m
+2026-10-07T14:08:08.5797581Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5797958Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5798305Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5798796Z   [39;22m[32m+    16 => Chatom\Schema\Internal\Data\SchemaFinding Object #8688 ([39m[39;1m
+2026-10-07T14:08:08.5799363Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_channels',[39m[39;1m
+2026-10-07T14:08:08.5799874Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5800410Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_channels_pkey',[39m[39;1m
+2026-10-07T14:08:08.5800875Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5801209Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5802086Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5802547Z   [39;22m[32m+    17 => Chatom\Schema\Internal\Data\SchemaFinding Object #8601 ([39m[39;1m
+2026-10-07T14:08:08.5803085Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_channels',[39m[39;1m
+2026-10-07T14:08:08.5803554Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5804051Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_channels_type_idx',[39m[39;1m
+2026-10-07T14:08:08.5804464Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5804790Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5805053Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5805416Z   [39;22m[32m+    18 => Chatom\Schema\Internal\Data\SchemaFinding Object #8681 ([39m[39;1m
+2026-10-07T14:08:08.5805974Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_members',[39m[39;1m
+2026-10-07T14:08:08.5806334Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5806779Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_members_channel_user_unique',[39m[39;1m
+2026-10-07T14:08:08.5807167Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5807446Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5807716Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5808100Z   [39;22m[32m+    19 => Chatom\Schema\Internal\Data\SchemaFinding Object #8606 ([39m[39;1m
+2026-10-07T14:08:08.5808529Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_members',[39m[39;1m
+2026-10-07T14:08:08.5809065Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5809581Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_members_last_read_message_id_idx',[39m[39;1m
+2026-10-07T14:08:08.5810046Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5810376Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5810672Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5811066Z   [39;22m[32m+    20 => Chatom\Schema\Internal\Data\SchemaFinding Object #8678 ([39m[39;1m
+2026-10-07T14:08:08.5811717Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_members',[39m[39;1m
+2026-10-07T14:08:08.5812094Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5812505Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_members_pkey',[39m[39;1m
+2026-10-07T14:08:08.5812859Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5813181Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5813445Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5813810Z   [39;22m[32m+    21 => Chatom\Schema\Internal\Data\SchemaFinding Object #8701 ([39m[39;1m
+2026-10-07T14:08:08.5814296Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_members',[39m[39;1m
+2026-10-07T14:08:08.5814769Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5815192Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_members_roster_idx',[39m[39;1m
+2026-10-07T14:08:08.5815553Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5815851Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5816112Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5816493Z   [39;22m[32m+    22 => Chatom\Schema\Internal\Data\SchemaFinding Object #8658 ([39m[39;1m
+2026-10-07T14:08:08.5816919Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_members',[39m[39;1m
+2026-10-07T14:08:08.5817305Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5817726Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_members_user_left_at_idx',[39m[39;1m
+2026-10-07T14:08:08.5818085Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5818375Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5818635Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5819062Z   [39;22m[32m+    23 => Chatom\Schema\Internal\Data\SchemaFinding Object #8610 ([39m[39;1m
+2026-10-07T14:08:08.5819502Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_mentions',[39m[39;1m
+2026-10-07T14:08:08.5819881Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5820312Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_mentions_message_user_unique',[39m[39;1m
+2026-10-07T14:08:08.5822740Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5823049Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5823313Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5823717Z   [39;22m[32m+    24 => Chatom\Schema\Internal\Data\SchemaFinding Object #8862 ([39m[39;1m
+2026-10-07T14:08:08.5824359Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_mentions',[39m[39;1m
+2026-10-07T14:08:08.5824803Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5825251Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_mentions_pkey',[39m[39;1m
+2026-10-07T14:08:08.5825601Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5825917Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5826198Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5826595Z   [39;22m[32m+    25 => Chatom\Schema\Internal\Data\SchemaFinding Object #8666 ([39m[39;1m
+2026-10-07T14:08:08.5827054Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_mentions',[39m[39;1m
+2026-10-07T14:08:08.5827598Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5828007Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_mentions_user_idx',[39m[39;1m
+2026-10-07T14:08:08.5828377Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5828684Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5828947Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5829321Z   [39;22m[32m+    26 => Chatom\Schema\Internal\Data\SchemaFinding Object #8594 ([39m[39;1m
+2026-10-07T14:08:08.5829765Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_messages',[39m[39;1m
+2026-10-07T14:08:08.5830150Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5830608Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_messages_channel_created_at_idx',[39m[39;1m
+2026-10-07T14:08:08.5831008Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5831438Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5831706Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5832089Z   [39;22m[32m+    27 => Chatom\Schema\Internal\Data\SchemaFinding Object #8593 ([39m[39;1m
+2026-10-07T14:08:08.5832535Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_messages',[39m[39;1m
+2026-10-07T14:08:08.5832928Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5833404Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_messages_channel_position_unique',[39m[39;1m
+2026-10-07T14:08:08.5833816Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5834111Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5834382Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5834758Z   [39;22m[32m+    28 => Chatom\Schema\Internal\Data\SchemaFinding Object #8652 ([39m[39;1m
+2026-10-07T14:08:08.5835208Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_messages',[39m[39;1m
+2026-10-07T14:08:08.5835596Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5836082Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_messages_channel_sender_client_unique',[39m[39;1m
+2026-10-07T14:08:08.5836499Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5836799Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5837074Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5837489Z   [39;22m[32m+    29 => Chatom\Schema\Internal\Data\SchemaFinding Object #8675 ([39m[39;1m
+2026-10-07T14:08:08.5837963Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_messages',[39m[39;1m
+2026-10-07T14:08:08.5838504Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5839141Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_messages_parent_id_idx',[39m[39;1m
+2026-10-07T14:08:08.5839605Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5840190Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5901969Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5902628Z   [39;22m[32m+    30 => Chatom\Schema\Internal\Data\SchemaFinding Object #8650 ([39m[39;1m
+2026-10-07T14:08:08.5903414Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_messages',[39m[39;1m
+2026-10-07T14:08:08.5903832Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5904290Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_messages_pkey',[39m[39;1m
+2026-10-07T14:08:08.5904685Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5905011Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5905301Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5905713Z   [39;22m[32m+    31 => Chatom\Schema\Internal\Data\SchemaFinding Object #8687 ([39m[39;1m
+2026-10-07T14:08:08.5906141Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_messages',[39m[39;1m
+2026-10-07T14:08:08.5906669Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5907138Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_messages_quoted_message_id_idx',[39m[39;1m
+2026-10-07T14:08:08.5907548Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5907858Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5908133Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5908500Z   [39;22m[32m+    32 => Chatom\Schema\Internal\Data\SchemaFinding Object #8664 ([39m[39;1m
+2026-10-07T14:08:08.5908927Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_messages',[39m[39;1m
+2026-10-07T14:08:08.5909328Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5909778Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_messages_reply_to_id_idx',[39m[39;1m
+2026-10-07T14:08:08.5910164Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5910467Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5910737Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5911105Z   [39;22m[32m+    33 => Chatom\Schema\Internal\Data\SchemaFinding Object #8856 ([39m[39;1m
+2026-10-07T14:08:08.5919989Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_messages',[39m[39;1m
+2026-10-07T14:08:08.5920448Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5920963Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_messages_thread_root_id_idx',[39m[39;1m
+2026-10-07T14:08:08.5921663Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5921986Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5922269Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5922669Z   [39;22m[32m+    34 => Chatom\Schema\Internal\Data\SchemaFinding Object #8647 ([39m[39;1m
+2026-10-07T14:08:08.5923153Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_outbox',[39m[39;1m
+2026-10-07T14:08:08.5923545Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5923965Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_outbox_event_id_unique',[39m[39;1m
+2026-10-07T14:08:08.5924331Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5924627Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5924895Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5925280Z   [39;22m[32m+    35 => Chatom\Schema\Internal\Data\SchemaFinding Object #8645 ([39m[39;1m
+2026-10-07T14:08:08.5925747Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_outbox',[39m[39;1m
+2026-10-07T14:08:08.5926125Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5926502Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_outbox_pkey',[39m[39;1m
+2026-10-07T14:08:08.5926842Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5927143Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5927378Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5927633Z   [39;22m[32m+    36 => Chatom\Schema\Internal\Data\SchemaFinding Object #8689 ([39m[39;1m
+2026-10-07T14:08:08.5927918Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_outbox',[39m[39;1m
+2026-10-07T14:08:08.5928336Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5928642Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_outbox_status_available_at_idx',[39m[39;1m
+2026-10-07T14:08:08.5928906Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5929110Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5929293Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5929548Z   [39;22m[32m+    37 => Chatom\Schema\Internal\Data\SchemaFinding Object #8591 ([39m[39;1m
+2026-10-07T14:08:08.5929836Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_pins',[39m[39;1m
+2026-10-07T14:08:08.5930187Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5930483Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_pins_channel_message_unique',[39m[39;1m
+2026-10-07T14:08:08.5930739Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5930945Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5931130Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5931860Z   [39;22m[32m+    38 => Chatom\Schema\Internal\Data\SchemaFinding Object #8648 ([39m[39;1m
+2026-10-07T14:08:08.5932260Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_pins',[39m[39;1m
+2026-10-07T14:08:08.5932516Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5932797Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_pins_message_id_idx',[39m[39;1m
+2026-10-07T14:08:08.5933042Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5933238Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5933426Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5933675Z   [39;22m[32m+    39 => Chatom\Schema\Internal\Data\SchemaFinding Object #8709 ([39m[39;1m
+2026-10-07T14:08:08.5933955Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_pins',[39m[39;1m
+2026-10-07T14:08:08.5934209Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5934470Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_pins_pkey',[39m[39;1m
+2026-10-07T14:08:08.5934705Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5934903Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5935084Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5935341Z   [39;22m[32m+    40 => Chatom\Schema\Internal\Data\SchemaFinding Object #8576 ([39m[39;1m
+2026-10-07T14:08:08.5935628Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_reactions',[39m[39;1m
+2026-10-07T14:08:08.5935885Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5936199Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_reactions_message_user_emoji_unique',[39m[39;1m
+2026-10-07T14:08:08.5936471Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5936667Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5936851Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5937097Z   [39;22m[32m+    41 => Chatom\Schema\Internal\Data\SchemaFinding Object #8665 ([39m[39;1m
+2026-10-07T14:08:08.5937381Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_reactions',[39m[39;1m
+2026-10-07T14:08:08.5937752Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5938138Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_reactions_pkey',[39m[39;1m
+2026-10-07T14:08:08.5938480Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5938762Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5939025Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5939391Z   [39;22m[32m+    42 => Chatom\Schema\Internal\Data\SchemaFinding Object #8649 ([39m[39;1m
+2026-10-07T14:08:08.5939821Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_receipts',[39m[39;1m
+2026-10-07T14:08:08.5940394Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5940807Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_receipts_receipt_key',[39m[39;1m
+2026-10-07T14:08:08.5941515Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5941799Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5942063Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5942426Z   [39;22m[32m+    43 => Chatom\Schema\Internal\Data\SchemaFinding Object #8656 ([39m[39;1m
+2026-10-07T14:08:08.5942860Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_space_state',[39m[39;1m
+2026-10-07T14:08:08.5943248Z   [39;22m[32m+        'kind' => 'index-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5943784Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_space_state_pkey',[39m[39;1m
+2026-10-07T14:08:08.5944178Z   [39;22m[32m+        'expected' => '',[39m[39;1m
+2026-10-07T14:08:08.5944483Z   [39;22m[32m+        'actual' => '',[39m[39;1m
+2026-10-07T14:08:08.5944758Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5945119Z   [39;22m[32m+    44 => Chatom\Schema\Internal\Data\SchemaFinding Object #8707 ([39m[39;1m
+2026-10-07T14:08:08.5945540Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_attachments',[39m[39;1m
+2026-10-07T14:08:08.5945918Z   [39;22m[32m+        'kind' => 'object-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5946373Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_attachments_state_check',[39m[39;1m
+2026-10-07T14:08:08.5946932Z   [39;22m[32m+        'expected' => 'state IN ('staging', 'validated', 'finalized', 'failed', 'deleted')',[39m[39;1m
+2026-10-07T14:08:08.5948235Z   [39;22m[32m+        'actual' => '((state)::text = ANY ((ARRAY['staging'::character varying, 'validated'::character varying, 'finalized'::character varying, 'failed'::character varying, 'deleted'::character varying])::text[]))',[39m[39;1m
+2026-10-07T14:08:08.5949076Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5949493Z   [39;22m[32m+    45 => Chatom\Schema\Internal\Data\SchemaFinding Object #8584 ([39m[39;1m
+2026-10-07T14:08:08.5949979Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_members',[39m[39;1m
+2026-10-07T14:08:08.5950404Z   [39;22m[32m+        'kind' => 'object-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5950912Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_members_channel_role_check',[39m[39;1m
+2026-10-07T14:08:08.5951650Z   [39;22m[32m+        'expected' => 'channel_role IN ('owner', 'moderator', 'member', 'guest')',[39m[39;1m
+2026-10-07T14:08:08.5952587Z   [39;22m[32m+        'actual' => '((channel_role)::text = ANY ((ARRAY['owner'::character varying, 'moderator'::character varying, 'member'::character varying, 'guest'::character varying])::text[]))',[39m[39;1m
+2026-10-07T14:08:08.5953219Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5953574Z   [39;22m[32m+    46 => Chatom\Schema\Internal\Data\SchemaFinding Object #8582 ([39m[39;1m
+2026-10-07T14:08:08.5953992Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_messages',[39m[39;1m
+2026-10-07T14:08:08.5954401Z   [39;22m[32m+        'kind' => 'object-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5954849Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_messages_position_source_check',[39m[39;1m
+2026-10-07T14:08:08.5955351Z   [39;22m[32m+        'expected' => 'position_source IN ('commit', 'backfill')',[39m[39;1m
+2026-10-07T14:08:08.5956096Z   [39;22m[32m+        'actual' => '((position_source)::text = ANY ((ARRAY['commit'::character varying, 'backfill'::character varying])::text[]))',[39m[39;1m
+2026-10-07T14:08:08.5956663Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5957083Z   [39;22m[32m+    47 => Chatom\Schema\Internal\Data\SchemaFinding Object #8662 ([39m[39;1m
+2026-10-07T14:08:08.5957587Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_messages',[39m[39;1m
+2026-10-07T14:08:08.5958007Z   [39;22m[32m+        'kind' => 'object-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5958629Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_messages_status_check',[39m[39;1m
+2026-10-07T14:08:08.5959181Z   [39;22m[32m+        'expected' => 'status IN ('sending', 'sent', 'delivered', 'read', 'pending', 'hidden')',[39m[39;1m
+2026-10-07T14:08:08.5960351Z   [39;22m[32m+        'actual' => '((status)::text = ANY ((ARRAY['sending'::character varying, 'sent'::character varying, 'delivered'::character varying, 'read'::character varying, 'pending'::character varying, 'hidden'::character varying])::text[]))',[39m[39;1m
+2026-10-07T14:08:08.5961204Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5961891Z   [39;22m[32m+    48 => Chatom\Schema\Internal\Data\SchemaFinding Object #8686 ([39m[39;1m
+2026-10-07T14:08:08.5962477Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_receipts',[39m[39;1m
+2026-10-07T14:08:08.5962887Z   [39;22m[32m+        'kind' => 'object-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5963360Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_receipts_outcome_check',[39m[39;1m
+2026-10-07T14:08:08.5963830Z   [39;22m[32m+        'expected' => 'outcome IN ('created', 'unchanged')',[39m[39;1m
+2026-10-07T14:08:08.5964578Z   [39;22m[32m+        'actual' => '((outcome)::text = ANY ((ARRAY['created'::character varying, 'unchanged'::character varying])::text[]))',[39m[39;1m
+2026-10-07T14:08:08.5965078Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5965462Z   [39;22m[32m+    49 => Chatom\Schema\Internal\Data\SchemaFinding Object #8671 ([39m[39;1m
+2026-10-07T14:08:08.5965919Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_receipts',[39m[39;1m
+2026-10-07T14:08:08.5966307Z   [39;22m[32m+        'kind' => 'object-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5966752Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_receipts_retention_check',[39m[39;1m
+2026-10-07T14:08:08.5967302Z   [39;22m[32m+        'expected' => 'retention IN ('active', 'resource_deleted', 'resource_purged')',[39m[39;1m
+2026-10-07T14:08:08.5968240Z   [39;22m[32m+        'actual' => '((retention)::text = ANY ((ARRAY['active'::character varying, 'resource_deleted'::character varying, 'resource_purged'::character varying])::text[]))',[39m[39;1m
+2026-10-07T14:08:08.5968890Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5969296Z   [39;22m[32m+    50 => Chatom\Schema\Internal\Data\SchemaFinding Object #8578 ([39m[39;1m
+2026-10-07T14:08:08.5969759Z   [39;22m[32m+        'table' => 'ct_adbf3a5951_receipts',[39m[39;1m
+2026-10-07T14:08:08.5970167Z   [39;22m[32m+        'kind' => 'object-definition-unverified',[39m[39;1m
+2026-10-07T14:08:08.5970602Z   [39;22m[32m+        'subject' => 'ct_adbf3a5951_receipts_state_check',[39m[39;1m
+2026-10-07T14:08:08.5971112Z   [39;22m[32m+        'expected' => 'state IN ('in_flight', 'committed', 'rolled_back')',[39m[39;1m
+2026-10-07T14:08:08.5972127Z   [39;22m[32m+        'actual' => '((state)::text = ANY ((ARRAY['in_flight'::character varying, 'committed'::character varying, 'rolled_back'::character varying])::text[]))',[39m[39;1m
+2026-10-07T14:08:08.5972733Z   [39;22m[32m+    ),[39m[39;1m
+2026-10-07T14:08:08.5972976Z   [39;22m[32m+][39m[39;1m
+2026-10-07T14:08:08.5973189Z   [39;22m
+2026-10-07T14:08:08.5973290Z 
+2026-10-07T14:08:08.5973732Z   at [32m/home/runner/work/chatom-mirror/chatom-mirror/packages/testkit/src/Contracts/PluginContractTestCase.php[39m:[32m159[39m
+2026-10-07T14:08:08.5974978Z Script @php -d memory_limit=1G vendor/bin/pest handling the test event returned with error code 1
+2026-10-07T14:08:08.5975617Z     155▕                 // SQLite still checks columns, keys, indexes, foreign keys and rollback.
+2026-10-07T14:08:08.5992194Z     156▕                 if ($runner->connection($space)->getDriverName() === 'sqlite') {
+2026-10-07T14:08:08.5994144Z     157▕                     $findings = array_values(array_filter($findings, static fn (SchemaFinding $finding): bool => ! in_array($finding->kind, ['column-definition-unverified', 'index-definition-unverified', 'foreign-key-definition-unverified', 'column-auto-increment'], true)));
+2026-10-07T14:08:08.5995625Z     158▕                 }
+2026-10-07T14:08:08.5997855Z   ➜ 159▕                 self::assertSame([], $findings, 'Schema doctor found drift for '.$space->id);
+2026-10-07T14:08:08.5998288Z     160▕             }
+2026-10-07T14:08:08.5998543Z     161▕         } finally {
+2026-10-07T14:08:08.5998872Z     162▕             foreach (array_reverse($applied) as $step) {
+2026-10-07T14:08:08.5999366Z     163▕                 $runner->down($step->space, $step->component, $step->step);
+2026-10-07T14:08:08.5999644Z 
+2026-10-07T14:08:08.6000213Z   [33m1   [39m[39;1m/home/runner/work/chatom-mirror/chatom-mirror/packages/testkit/src/Contracts/PluginContractTestCase.php[39;22m:[39;1m159[39;22m
+2026-10-07T14:08:08.6000856Z 
+2026-10-07T14:08:08.6000859Z 
+2026-10-07T14:08:08.6001410Z   [90mTests:[39m    [31;1m1 failed[39;22m[90m,[39m[39m [39m[33;1m1 skipped[39;22m[90m,[39m[39m [39m[32;1m244 passed[39;22m[90m (790 assertions)[39m
+2026-10-07T14:08:08.6001944Z   [90mDuration:[39m [39m17.33s[39m
+2026-10-07T14:08:08.6002266Z   [90mRandom Order Seed:[39m [39m1791382071[39m
+2026-10-07T14:08:08.6002462Z 
+2026-10-07T14:08:08.6048640Z Script bash scripts/test-packages.sh handling the test:packages event returned with error code 1
+2026-10-07T14:08:08.6144409Z ##[error]Process completed with exit code 1.
+2026-10-07T14:08:08.6231710Z Post job cleanup.
+2026-10-07T14:08:08.6869420Z [command]/usr/bin/git version
