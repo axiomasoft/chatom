@@ -224,6 +224,8 @@ final class BcSnapshots
         $symbols = self::declarations($destination);
         $inspect = self::command([PHP_BINARY, dirname(__DIR__, 2).'/tools/bc-check/inspect.php', $destination], $this->root);
         $exports = json_decode($inspect, true, flags: JSON_THROW_ON_ERROR);
+        // Anonymous classes inside function-only files are reflected by Roave but are not named declarations.
+        $exports['classes'] = array_values(array_filter($exports['classes'], static fn (string $class): bool => ! str_contains($class, '@anonymous')));
         $compared = array_merge($exports['classes'], $exports['functions']);
         $missing = array_diff(array_keys($symbols), $compared);
         $foreign = array_diff($compared, array_keys($symbols));

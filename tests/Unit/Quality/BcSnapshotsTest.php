@@ -127,3 +127,15 @@ it('uses exact escaped native XML patterns rather than substring waivers', funct
         ->and(preg_match($pattern, $line.' extra'))->toBe(0)
         ->and(preg_match($pattern, '[BC] CHANGED: Public signature changed to Fixture\\Internal\\Foo'))->toBe(0);
 });
+
+it('ignores anonymous classes declared inside function-only autoload files', function (): void {
+    bcFixture($this->scratch);
+    $composer = BcSnapshots::json($this->scratch.'/packages/testkit/composer.json');
+    $composer['autoload']['files'] = ['src/functions.php'];
+    BcSnapshots::writeJson($this->scratch.'/packages/testkit/composer.json', $composer);
+    file_put_contents($this->scratch.'/packages/testkit/src/functions.php', '<?php namespace FixtureTestkit; function support(): object { return new class {}; }');
+    $revision = BcSnapshots::commit($this->scratch, 'anonymous class in function file');
+    $report = new BcSnapshots($this->scratch)->snapshot('testkit', $revision, $this->scratch.'/snapshot', false);
+    expect($report['classes'])->toBe(['FixtureTestkit\\Foo'])
+        ->and($report['functions'])->toBe(['FixtureTestkit\\support']);
+});
