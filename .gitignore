@@ -101,3 +101,7 @@ Thumbs.db
 .grok/config.toml
 .grok/state/
 .agents/.swissknifeman-codex-links.json
+
+# Plan tooling output (regenerated locally; not versioned)
+plans/*/log.jsonl
+plans/*/views/
