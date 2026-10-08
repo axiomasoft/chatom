@@ -10,7 +10,7 @@
     {
       "path": "packages/core/src/Events/EventFamilyRegistry.php",
       "pattern": "~^(?:\\* Exactly one row per P06 family\\. Wire keys stay the live WebhookEvent names\\.|webhook\\: false,|webhook\\: true,)$~",
-      "max": 8,
+      "max": 7,
       "owner": "PLAN3.P10.1"
     },
     {

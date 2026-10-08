@@ -1,5 +1,5 @@
 /**
- * Widget barrel (U4c, plan §5) — the embeddable Shell-based widget.
+ * Widget barrel — the embeddable Shell-based widget.
  *
  * `ChatomWidget` is the one-stop component (launcher + shell + window). The
  * individual pieces (`ChatLauncher`, `ChatWindow`, the three Shells) and the two

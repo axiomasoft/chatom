@@ -2,7 +2,7 @@
  * A tiny framework-agnostic reactive primitive — the only "state engine" the
  * reactive layer (U2) needs, with zero runtime dependencies.
  *
- * Decision (plan §3.1.2 / OQ-UI-6): roll a minimal `subscribe`-based signal
+ * Design: roll a minimal `subscribe`-based signal
  * rather than pull in nanostores/zustand. The store holds one big normalized
  * value; framework adapters (Vue/React, U3) subscribe and map selectors onto
  * their own reactivity. A `subscribe(listener) => unsubscribe` surface is all
@@ -80,8 +80,7 @@ export function createSignal<T>(
  * Derive a read-only signal from a source by projecting + memoizing a slice. The
  * derived value only notifies when the projected slice changes (by `equals`), so
  * a selector like `selectMessages(channelId)` does not wake up on unrelated
- * channel mutations — the granular-subscription guard against re-render storm
- * (plan §3.1.2).
+ * channel mutations — the granular-subscription guard against re-render storm.
  */
 export function derive<T, U>(
   source: ReadableSignal<T>,

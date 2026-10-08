@@ -1,6 +1,5 @@
 /**
- * Widget configuration contract (U4c delivery, plan §5.2 — the Web Component
- * channel).
+ * Widget configuration contract for the Web Component.
  *
  * A `<chatom-widget>` is configured two ways that merge into one resolved
  * {@link WidgetConfig}:

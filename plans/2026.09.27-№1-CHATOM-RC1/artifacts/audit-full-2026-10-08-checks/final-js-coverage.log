@@ -1,0 +1,188 @@
+$ node scripts/js-quality.mjs coverage
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+      Coverage enabled with v8
+
+ ✓ js/core/__tests__/plugins.test.ts (1 test) 4ms
+ ✓ js/core/__tests__/store.test.ts (20 tests) 7ms
+ ✓ js/core/__tests__/contractFixtures.test.ts (7 tests) 3ms
+ ✓ js/core/__tests__/realtime.test.ts (26 tests) 17ms
+ ✓ js/core/__tests__/transport.test.ts (9 tests) 9ms
+ ✓ js/core/__tests__/widgetDemo.test.ts (1 test) 8ms
+ ✓ js/core/__tests__/extensionActions.test.ts (14 tests) 12ms
+ ✓ js/core/__tests__/optimistic.test.ts (11 tests) 21ms
+ ✓ js/core/__tests__/client.test.ts (28 tests) 23ms
+ ✓ js/core/__tests__/hydration.test.ts (13 tests) 32ms
+ ✓ js/core/__tests__/chat.test.ts (14 tests) 38ms
+ ✓ js/core/__tests__/recovery.contract.test.ts (9 tests) 60ms
+ ✓ js/core/__tests__/clientSurface.test.ts (1 test) 1705ms
+   ✓ every published client subpath export surface > matches exported names and kinds, including aliases and export-star declarations 1704ms
+
+ Test Files  13 passed (13)
+      Tests  154 passed (154)
+   Start at  16:42:17
+   Duration  3.20s (transform 683ms, setup 0ms, collect 2.43s, tests 1.94s, environment 2ms, prepare 1.11s)
+
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+      Coverage enabled with v8
+
+ ✓ js/vue/__tests__/reactivity.test.ts (3 tests) 3ms
+stderr | js/vue/__tests__/composables.test.ts > useChatom > throws a clear error when no chat is provided
+[Vue warn]: Component is missing template or render function:  { setup: [Function: setup], components: {} } 
+  at <Anonymous ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ js/vue/__tests__/adapter-behavior.test.ts (8 tests) 27ms
+ ✓ js/vue/__tests__/extensionAction.test.ts (3 tests) 14ms
+ ✓ js/vue/__tests__/nodes.test.ts (15 tests) 26ms
+ ✓ js/vue/__tests__/composables.test.ts (5 tests) 26ms
+ ✓ js/vue/__tests__/messageContext.test.ts (7 tests) 28ms
+ ✓ js/vue/__tests__/content.test.ts (26 tests) 93ms
+ ✓ js/vue/__tests__/components.test.ts (8 tests) 75ms
+ ✓ js/vue/__tests__/plugins.test.ts (5 tests) 32ms
+ ✓ js/vue/__tests__/u4b.test.ts (17 tests) 116ms
+ ✓ js/vue/__tests__/widget.test.ts (8 tests) 108ms
+ ✓ js/vue/__tests__/interaction-coverage.test.ts (8 tests) 119ms
+
+ Test Files  12 passed (12)
+      Tests  113 passed (113)
+   Start at  16:42:20
+   Duration  1.53s (transform 1.16s, setup 0ms, collect 4.97s, tests 668ms, environment 1.80s, prepare 1.05s)
+
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+      Coverage enabled with v8
+
+ ✓ js/react/__tests__/plugins.test.tsx (4 tests) 17ms
+ ✓ js/react/__tests__/ChatomContent.test.tsx (5 tests) 34ms
+ ✓ js/react/__tests__/react.test.tsx (13 tests) 119ms
+ ✓ js/react/__tests__/adapter-behavior.test.tsx (8 tests) 137ms
+
+ Test Files  4 passed (4)
+      Tests  30 passed (30)
+   Start at  16:42:22
+   Duration  1.39s (transform 269ms, setup 0ms, collect 886ms, tests 307ms, environment 386ms, prepare 256ms)
+
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+      Coverage enabled with v8
+
+ ✓ js/widget/__tests__/element.test.ts (15 tests) 62ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  16:42:24
+   Duration  1.69s (transform 690ms, setup 0ms, collect 861ms, tests 62ms, environment 94ms, prepare 62ms)
+
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/attachments
+      Coverage enabled with v8
+
+ ✓ js/vue/__tests__/plugins.test.ts (1 test) 2ms
+ ✓ js/vue/__tests__/ImageRenderer.test.ts (5 tests) 16ms
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  16:42:26
+   Duration  601ms (transform 225ms, setup 0ms, collect 435ms, tests 18ms, environment 195ms, prepare 132ms)
+
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/attachments
+      Coverage enabled with v8
+
+ ✓ js/react/__tests__/ImageRenderer.test.tsx (1 test) 13ms
+ ✓ js/react/__tests__/plugins.test.tsx (1 test) 13ms
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  16:42:27
+   Duration  625ms (transform 106ms, setup 0ms, collect 208ms, tests 27ms, environment 183ms, prepare 129ms)
+
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/voice-message
+      Coverage enabled with v8
+
+ ✓ js/vue/__tests__/plugins.test.ts (1 test) 3ms
+ ✓ js/vue/__tests__/VoiceMessageRenderer.test.ts (11 tests) 31ms
+ ✓ js/vue/__tests__/playback.test.ts (4 tests) 37ms
+
+ Test Files  3 passed (3)
+      Tests  16 passed (16)
+   Start at  16:42:28
+   Duration  604ms (transform 187ms, setup 0ms, collect 562ms, tests 70ms, environment 299ms, prepare 206ms)
+
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/voice-message
+      Coverage enabled with v8
+
+ ✓ js/react/__tests__/plugins.test.tsx (1 test) 13ms
+ ✓ js/react/__tests__/VoiceMessageRenderer.test.tsx (2 tests) 28ms
+ ✓ js/react/__tests__/playback.test.tsx (4 tests) 58ms
+
+ Test Files  3 passed (3)
+      Tests  7 passed (7)
+   Start at  16:42:29
+   Duration  682ms (transform 123ms, setup 0ms, collect 320ms, tests 99ms, environment 286ms, prepare 197ms)
+
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/poll
+      Coverage enabled with v8
+
+ ✓ js/vue/__tests__/plugins.test.ts (1 test) 2ms
+ ✓ js/vue/__tests__/PollRenderer.test.ts (10 tests) 46ms
+
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+   Start at  16:42:30
+   Duration  699ms (transform 248ms, setup 0ms, collect 530ms, tests 48ms, environment 211ms, prepare 135ms)
+
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/poll
+      Coverage enabled with v8
+
+ ✓ js/react/__tests__/plugins.test.tsx (1 test) 14ms
+ ✓ js/react/__tests__/PollRenderer.test.tsx (2 tests) 34ms
+ ✓ js/react/__tests__/voting.test.tsx (4 tests) 50ms
+
+ Test Files  3 passed (3)
+      Tests  7 passed (7)
+   Start at  16:42:31
+   Duration  682ms (transform 82ms, setup 0ms, collect 350ms, tests 98ms, environment 304ms, prepare 176ms)
+
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/forum
+      Coverage enabled with v8
+
+ ✓ js/core/__tests__/client.test.ts (32 tests) 9ms
+ ✓ js/vue/__tests__/plugins.test.ts (1 test) 2ms
+stderr | js/vue/__tests__/composables.test.ts > useCreateTopic + useForumTaxonomy > loads categories and tags
+[Vue warn]: onMounted is called when there is no active component instance to be associated with. Lifecycle injection APIs can only be used during execution of setup(). If you are using async setup(), make sure to register lifecycle hooks before the first await statement.
+
+ ✓ js/vue/__tests__/composables.test.ts (10 tests) 18ms
+ ✓ js/vue/__tests__/components.test.ts (7 tests) 51ms
+ ✓ js/vue/__tests__/search.test.ts (4 tests) 65ms
+
+ Test Files  5 passed (5)
+      Tests  54 passed (54)
+   Start at  16:42:32
+   Duration  815ms (transform 440ms, setup 0ms, collect 1.37s, tests 145ms, environment 554ms, prepare 388ms)
+
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/testkit
+      Coverage enabled with v8
+
+ ✓ js/__tests__/webhooks.test.ts (1 test) 6ms
+ ✓ js/__tests__/contracts.test.ts (6 tests) 79ms
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  16:42:34
+   Duration  603ms (transform 113ms, setup 0ms, collect 194ms, tests 85ms, environment 190ms, prepare 108ms)
+
+core: 104 runtime files; lines=95.35% statements=95.35% functions=96.74% branches=88.03% branchesTrue=Unknown%
+attachments: 4 runtime files; lines=99.05% statements=99.05% functions=100% branches=82.35% branchesTrue=Unknown%
+voice-message: 4 runtime files; lines=99.57% statements=99.57% functions=100% branches=96.4% branchesTrue=Unknown%
+poll: 4 runtime files; lines=96.96% statements=96.96% functions=100% branches=91.11% branchesTrue=Unknown%
+forum: 19 runtime files; lines=93.94% statements=93.94% functions=91.02% branches=76.76% branchesTrue=Unknown%
+testkit: 1 runtime files; lines=98.12% statements=98.12% functions=88.88% branches=89.65% branchesTrue=Unknown%

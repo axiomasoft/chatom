@@ -1,0 +1,23 @@
+
+  [31;1m⨯[39;22m
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Integration\Realtime\MessagePayloadBudgetTest[22m [90m>[39m it budgets…    
+[39;1m  Failed asserting that 12044 is equal to 8192 or is less than 8192.[39;22m
+
+  at [32mtests/Integration/Realtime/MessagePayloadBudgetTest.php[39m:[32m204[39m
+    200▕     $envelope = ['id' => 'unicode', 'data' => ['id' => '1', 'body' => str_repeat('я', 2000)]];
+    201▕ 
+    202▕     $fitted = app(PayloadBudget::class)->fit($envelope);
+    203▕ 
+  ➜ 204▕     expect(strlen(json_encode($fitted, JSON_THROW_ON_ERROR)))->toBeLessThanOrEqual(8192)
+    205▕         ->and($fitted['data']['partial'] ?? false)->toBeTrue();
+    206▕ });
+    207▕
+
+  [33m1   [39m[39;1mtests/Integration/Realtime/MessagePayloadBudgetTest.php[39;22m:[39;1m204[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m (2 assertions)[39m
+  [90mDuration:[39m [39m0.39s[39m
+  [90mRandom Order Seed:[39m [39m1791465697[39m
+

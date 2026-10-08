@@ -90,6 +90,23 @@ describe("realtime content + partial", () => {
     expect(store.messages("c")[0]?.content).toEqual(doc("full"));
   });
 
+  it("hydrates extension documents to obtain omitted companion resources", async () => {
+    const content: MessageDocument = { schemaVersion: 1, type: "doc", content: [{
+      type: "extension", attrs: {
+        ext: "chatom.voice-message", instanceId: "clip", version: 1,
+        status: "ok", reason: null, data: { attachmentIndex: 0 }, fallbackText: "audio preview",
+      },
+    }] };
+    const attachments = [{ type: "voice", url: "https://cdn.test/clip", size_bytes: 100, name: "clip", meta: {} }];
+    const { fake, emit, store } = setup([{ json: { data: serverMessage({ id: "m1", content, attachments }) } }]);
+
+    emit("message.created", created({ id: "m1", content }, 1));
+    await flush();
+
+    expect(fake.calls).toHaveLength(1);
+    expect(store.messages("c")[0]?.attachments).toEqual(attachments);
+  });
+
   it("coalesces several events of one message into one in-flight GET", async () => {
     const { fake, emit, store } = setup([
       { json: { data: serverMessage({ id: "m1", revision: 3, body: "third", content: doc("third") }) } },
@@ -154,6 +171,7 @@ describe("realtime content + partial", () => {
     await flush();
 
     expect(store.recovery("c")).toBe("current");
+    expect(store.messages("c")).toEqual([]);
   });
 
   it("falls back to recovery when the read fails", async () => {
@@ -178,6 +196,16 @@ describe("realtime content + partial", () => {
 });
 
 describe("MessageHydrator", () => {
+  it("ignores an in-flight response after disconnect", async () => {
+    const { chat, emit, store } = setup([{ json: { data: serverMessage({ id: "m1" }) } }]);
+
+    emit("message.created", created({ id: "m1", partial: true }, 1));
+    chat.disconnect();
+    await flush();
+
+    expect(store.messages("c")[0]?.content).toBeNull();
+  });
+
   it("stops attaching after teardown", () => {
     const store = new ChatomStore();
     const client = new ChatomClient({ baseUrl: BASE, fetch: makeFetch([]).fetch });

@@ -1,0 +1,25 @@
+> @php scripts/quality-policy.php --mode=public-types
+POLICY_MIXED Chatom\Http\Resources\Concerns\CollectsCursorPages::collection#param:resource: missing exact reason and regression test
+POLICY_MIXED Chatom\Testkit\ContractSchema::assert#param:payload: missing exact reason and regression test
+POLICY_MIXED Chatom\Testkit\ContractSchema::assertDefinition#param:payload: missing exact reason and regression test
+POLICY_MIXED Chatom\Testkit\ContractSchema::assertDefinition#param:schema: missing exact reason and regression test
+POLICY_MIXED Chatom\Testkit\ContractSchema::assertFile#param:payload: missing exact reason and regression test
+POLICY_MIXED Chatom\Testkit\ContractSchema::assertNoUndeclared#param:payload: missing exact reason and regression test
+POLICY_MIXED Chatom\Testkit\Contracts\HandlerContractTestCase::effects#return: missing exact reason and regression test
+POLICY_MIXED Chatom\Testkit\Contracts\NodeContractTestCase::document#param:data: missing exact reason and regression test
+POLICY_MIXED Chatom\Testkit\Contracts\NodeContractTestCase::invalidPayloads#return: missing exact reason and regression test
+POLICY_MIXED Chatom\Testkit\Contracts\NodeContractTestCase::upgradeCases#return: missing exact reason and regression test
+POLICY_MIXED Chatom\Testkit\Contracts\NodeContractTestCase::validPayloads#return: missing exact reason and regression test
+POLICY_MIXED Chatom\Testkit\Contracts\OperationContractTestCase::effects#return: missing exact reason and regression test
+POLICY_MIXED Chatom\Testkit\Contracts\ProjectionContractTestCase::expectedProjection#return: missing exact reason and regression test
+POLICY_MIXED Chatom\Testkit\Contracts\ProjectionContractTestCase::projection#return: missing exact reason and regression test
+POLICY_MIXED Chatom\Testkit\Exceptions\BarrierTimeoutException::__construct#param:diagnostics: missing exact reason and regression test
+POLICY_MIXED Chatom\Testkit\PackageTestCase::databaseConnection#return: missing exact reason and regression test
+POLICY_TYPE Chatom\Testkit\ContractSchema::assert#param:payload: native mixed requires a bounded PHPDoc parameter type
+POLICY_TYPE Chatom\Testkit\ContractSchema::assertDefinition#param:payload: native mixed requires a bounded PHPDoc parameter type
+POLICY_TYPE Chatom\Testkit\ContractSchema::assertDefinition#param:schema: native mixed requires a bounded PHPDoc parameter type
+POLICY_TYPE Chatom\Testkit\ContractSchema::assertFile#param:payload: native mixed requires a bounded PHPDoc parameter type
+POLICY_TYPE Chatom\Testkit\ContractSchema::assertNoUndeclared#param:payload: native mixed requires a bounded PHPDoc parameter type
+POLICY_TYPE Chatom\Testkit\PackageTestCase::defineEnvironment#param:app: missing native or PHPDoc parameter type
+POLICY_TYPE Chatom\Testkit\PackageTestCase::getPackageProviders#param:app: missing native or PHPDoc parameter type
+Script @php scripts/quality-policy.php --mode=public-types handling the quality:public-types event returned with error code 1

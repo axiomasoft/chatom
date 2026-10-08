@@ -8,13 +8,13 @@ use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Plugins\Plugins;
 use Chatom\Webhooks\Internal\Console\RedriveCommand;
 use Chatom\Webhooks\Internal\Console\RelayCommand;
+use Chatom\Webhooks\Internal\Plugin\WebhookBacklogDoctorSlice;
+use Chatom\Webhooks\Internal\Plugin\WebhookDeliveryPruner;
+use Chatom\Webhooks\Internal\Plugin\WebhookPurgeGuard;
+use Chatom\Webhooks\Internal\Plugin\WebhookWorkerDoctorSlice;
 use Chatom\Webhooks\Internal\Schema\WebhooksSchemaComponent;
 use Chatom\Webhooks\Internal\Sections\WebhookStorageSection;
 use Chatom\Webhooks\Internal\Services\WebhookFanout;
-use Chatom\Webhooks\Legacy\Internal\WebhookBacklogDoctorSlice;
-use Chatom\Webhooks\Legacy\Internal\WebhookDeliveryPruner;
-use Chatom\Webhooks\Legacy\Internal\WebhookPurgeGuard;
-use Chatom\Webhooks\Legacy\Internal\WebhookWorkerDoctorSlice;
 use Chatom\Webhooks\WebhooksPlugin;
 
 it('compiles webhook storage and lifecycle contributions into a cacheable plugin graph', function (): void {

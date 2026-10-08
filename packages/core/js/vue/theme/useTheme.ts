@@ -1,5 +1,5 @@
 /**
- * `useTheme` (U4a, plan §4.4) — a light runtime light/dark switch for the
+ * `useTheme` — a light runtime light/dark switch for the
  * `@axiomasoft/chatom/vue` token theme.
  *
  * The theme is driven entirely by a `data-chatom-theme` attribute that the dark

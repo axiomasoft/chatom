@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `MessageList` (U3, plan §3.3; styled in U4a, plan §4.4) — renders the channel's
+ * `MessageList` — renders the channel's
  * messages from `useMessages`, keyed by id. The store keeps messages
  * newest-first; we render oldest-at-top (chat convention) by reversing for
  * display only. A `loadMore` trigger pulls the next older page; the list

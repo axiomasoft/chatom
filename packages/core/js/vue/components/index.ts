@@ -16,7 +16,7 @@ export { default as MessageReactions } from "./MessageReactions.vue";
 export { default as MessageActions } from "./MessageActions.vue";
 export { default as ReactionPicker } from "./ReactionPicker.vue";
 
-// U4b — typed component-override registry (plan §4.1)
+// U4b — typed component-override registry
 export { default as ChatomComponents } from "./ChatomComponents.vue";
 export {
   provideComponents,

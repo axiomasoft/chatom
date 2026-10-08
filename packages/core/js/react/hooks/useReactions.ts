@@ -1,5 +1,5 @@
 /**
- * `useReactions` (U3 + U4b, plan §3.3 / §1) — reactions for one message.
+ * `useReactions` — reactions for one message.
  *
  * The reaction COUNTS live on the message (`reaction_summary`) and are updated
  * live by the realtime → store bridge off `reaction.added` / `reaction.removed`,

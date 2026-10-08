@@ -18,6 +18,7 @@ const MAX_READS = 3;
 interface Pending {
   needed: number;
   done: Promise<void>;
+  cancelled: boolean;
 }
 
 export class MessageHydrator {
@@ -36,6 +37,7 @@ export class MessageHydrator {
     });
     return () => {
       this.store.setMessageHydration(null);
+      for (const entry of this.pending.values()) entry.cancelled = true;
       this.pending.clear();
     };
   }
@@ -48,7 +50,7 @@ export class MessageHydrator {
       inFlight.needed = Math.max(inFlight.needed, revision ?? 0);
       return inFlight.done;
     }
-    const entry: Pending = { needed: revision ?? 0, done: Promise.resolve() };
+    const entry: Pending = { needed: revision ?? 0, done: Promise.resolve(), cancelled: false };
     entry.done = this.read(channelId, messageId, entry).finally(() => {
       if (this.pending.get(key) === entry) this.pending.delete(key);
     });
@@ -61,10 +63,15 @@ export class MessageHydrator {
       let message: Message;
       try {
         message = await this.client.messages.get(messageId, this.space === undefined ? {} : { space: this.space });
+        if (entry.cancelled) return;
         if (typeof message.id !== "string") throw new TypeError("Malformed message resource.");
       } catch (error) {
-        // Hidden, deleted or purged since the event: nothing to complete.
-        if (error instanceof ChatomApiError && error.status === 404) return;
+        if (entry.cancelled) return;
+        // An authoritative absence invalidates the placeholder left by the earlier notice.
+        if (error instanceof ChatomApiError && error.status === 404) {
+          this.store.removeMessage(channelId, messageId);
+          return;
+        }
         this.store.requireRecovery(channelId);
         return;
       }

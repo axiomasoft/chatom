@@ -176,6 +176,8 @@ mandatory. Receipt replay skips the projection and prevents a second award row.
 `badge.announce` runs after `core.dispatch-events` in `Phase::AfterCommit`, with `Effects::External`.
 It dispatches `BadgeAwarded` to Laravel listeners once per award. Its registered event family is
 `acme.badge.awarded`, `EventKind::InProcess`, `EventAudience::Process`, with `webhook: false`.
+The declaration sets `owner: 'acme.badge'` and `schema: BadgeAwarded::FAMILY`;
+its schema lives at `resources/contracts/events/acme.badge.awarded.json` in the plugin package.
 Registering a family describes its contract; it does not enqueue it or send it to clients. This
 example has no durable badge event delivery. For durable delivery, implement an explicitly supported
 outbox integration. A listener failure after commit cannot roll back the message or award.

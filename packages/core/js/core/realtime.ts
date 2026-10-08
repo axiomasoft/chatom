@@ -1,5 +1,5 @@
 /**
- * Realtime → store bridge (U2, plan §3.1 + §5).
+ * Realtime → store bridge.
  *
  * Subscribes a channel's broadcast events to {@link ChatomStore} mutations,
  * translating each wire event (verified against `docs/realtime/broadcasting.md`
@@ -198,7 +198,7 @@ function onMessageCreated(
   });
   // A degraded (`partial`) or document-less notice is completed from `GET /messages/{id}`,
   // unless the row already holds its document (for example from the send response).
-  if (payload.partial === true || (document === undefined && !store.hasMessageContent(payload.channel_id, payload.id))) {
+  if (payload.partial === true || (document !== undefined && needsProjection(document)) || (document === undefined && !store.hasMessageContent(payload.channel_id, payload.id))) {
     store.requestMessageHydration(payload.channel_id, payload.id, revision);
   }
 }
@@ -228,9 +228,24 @@ function onMessageUpdated(
     ...(revision !== undefined ? { revision } : {}),
   });
   // An edit changes the document, so a notice that lost it must be re-read.
-  if (payload.partial === true || document === undefined) {
+  if (payload.partial === true || document === undefined || needsProjection(document)) {
     store.requestMessageHydration(payload.channel_id, payload.id, revision);
   }
+}
+
+/** Extension renderers may need companion resources and viewer state absent from broadcast. */
+function needsProjection(document: { content: unknown[] }): boolean {
+  const pending: unknown[] = [...document.content];
+  while (pending.length > 0) {
+    const node = pending.pop();
+    if (!isRecord(node)) continue;
+    if (node.type === "extension") return true;
+    if (Array.isArray(node.content)) {
+      const children: unknown[] = node.content;
+      pending.push(...children);
+    }
+  }
+  return false;
 }
 
 function onMessageDeleted(

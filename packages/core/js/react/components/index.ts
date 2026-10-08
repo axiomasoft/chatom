@@ -13,7 +13,7 @@ export { TypingIndicator, type TypingIndicatorProps } from "./TypingIndicator.js
 export { ChannelList, type ChannelListProps } from "./ChannelList.js";
 export { ChannelView, type ChannelViewProps } from "./ChannelView.js";
 
-// U4b — typed component-override registry (plan §4.1)
+// U4b — typed component-override registry
 export {
   ChatomComponents,
   type ChatomComponentsProps,

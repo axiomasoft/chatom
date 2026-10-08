@@ -12,16 +12,16 @@ use Chatom\Webhooks\Enums\Internal\SuppressionReason;
 use Chatom\Webhooks\Internal\Console\EgressProfileCommand;
 use Chatom\Webhooks\Internal\Console\RedriveCommand;
 use Chatom\Webhooks\Internal\Console\RelayCommand;
+use Chatom\Webhooks\Internal\Plugin\WebhookBacklogDoctorSlice;
+use Chatom\Webhooks\Internal\Plugin\WebhookDeliveryPruner;
+use Chatom\Webhooks\Internal\Plugin\WebhookPurgeGuard;
+use Chatom\Webhooks\Internal\Plugin\WebhookWorkerDoctorSlice;
 use Chatom\Webhooks\Internal\Schema\WebhooksSchemaComponent;
 use Chatom\Webhooks\Internal\Sections\EgressProfilesSection;
 use Chatom\Webhooks\Internal\Sections\WebhooksSection;
 use Chatom\Webhooks\Internal\Sections\WebhookStorageSection;
 use Chatom\Webhooks\Internal\Services\EgressProfileDoctorSlice;
 use Chatom\Webhooks\Internal\Services\WebhookFanout;
-use Chatom\Webhooks\Legacy\Internal\WebhookBacklogDoctorSlice;
-use Chatom\Webhooks\Legacy\Internal\WebhookDeliveryPruner;
-use Chatom\Webhooks\Legacy\Internal\WebhookPurgeGuard;
-use Chatom\Webhooks\Legacy\Internal\WebhookWorkerDoctorSlice;
 
 /** Webhook schema, durable fanout, retention, diagnostics and bounded telemetry labels. */
 #[Spi(kind: Spi::CALL, since: '1.0')]

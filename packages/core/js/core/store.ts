@@ -1,5 +1,5 @@
 /**
- * The normalized, framework-agnostic store (U2, plan §3.1.2).
+ * The normalized, framework-agnostic store.
  *
  * One immutable {@link NormalizedState} value lives behind a {@link Signal}.
  * Every mutation produces a new top-level object (so identity comparison wakes

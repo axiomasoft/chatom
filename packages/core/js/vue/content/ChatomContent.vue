@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `ChatomContent` (Slice 2, plan §0.3 + §B) — the document walker.
+ * `ChatomContent` — the document walker.
  *
  * Renders a `MessageDocument` by walking its tree and dispatching each node's
  * `type` to a component from the node-renderer registry. This is the one

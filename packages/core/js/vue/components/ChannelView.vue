@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `ChannelView` (U3, plan §3.3; styled in U4a, plan §4.4) — the per-channel
+ * `ChannelView` — the per-channel
  * container. Composes the header + `MessageList` + `TypingIndicator` +
  * `MessageInput` for `channelId` and wires the failed-message `retry` through
  * `useSendMessage`. Typing start is driven off the composer's `typing` event.
@@ -9,7 +9,7 @@
  * display flags (`own`/`grouped`) through the `#message` slot, without changing
  * the override surface.
  *
- * Component-override (plan §4.1): every region is a named slot that receives the
+ * Component-override: every region is a named slot that receives the
  * data/handles it needs, so a consumer can replace the header, each message row
  * (`#message`), or the whole input without forking the container. Each slot
  * falls back to the default base component.
@@ -41,7 +41,7 @@ const { channel, members } = useChannel(() => props.channelId);
 const { retry } = useSendMessage(() => props.channelId);
 const { start: startTyping } = useTyping(() => props.channelId);
 
-// Registry-resolved sub-components (plan §4.1): a consumer can swap the composer,
+// Registry-resolved sub-components: a consumer can swap the composer,
 // the typing indicator or the avatar globally without touching this container.
 const registry = useComponents();
 const InputComponent = computed<Component>(() =>

@@ -31,11 +31,13 @@ abstract class PackageTestCase extends Orchestra
     /** @return list<class-string> */
     abstract protected function chatomProviders(): array;
 
+    /** @param Application $app */
     protected function getPackageProviders($app): array
     {
         return $this->chatomProviders();
     }
 
+    /** @param Application $app */
     protected function defineEnvironment($app): void
     {
         $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));

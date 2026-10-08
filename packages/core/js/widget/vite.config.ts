@@ -4,7 +4,7 @@ import vue from "@vitejs/plugin-vue";
 
 /**
  * Library build for `@axiomasoft/chatom/widget` — the self-contained, embeddable Web
- * Component (plan §5.2).
+ * Component.
  *
  * Unlike `@axiomasoft/chatom/vue` (which externalizes Vue + `@axiomasoft/chatom` as peers),
  * THIS bundle is for arbitrary websites with NO build tooling and NO Vue, so it

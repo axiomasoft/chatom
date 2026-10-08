@@ -1,5 +1,5 @@
 /**
- * Store → Vue reactivity bridge (U3, plan §3.3).
+ * Store → Vue reactivity bridge.
  *
  * `@axiomasoft/chatom` exposes its reactive state through its own tiny signal
  * primitive — `ReadableSignal<T>` with a `get()` snapshot and a

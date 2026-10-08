@@ -1,5 +1,5 @@
 /**
- * `useExtensionAction` (Slice 6b, plan §B) — the interactive action dispatcher
+ * `useExtensionAction` — the interactive action dispatcher
  * for one stateful extension instance.
  *
  * Thin wrapper over `ChannelHandle.extensionAction` (the optimistic apply, the

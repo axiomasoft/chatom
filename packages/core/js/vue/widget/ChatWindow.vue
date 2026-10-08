@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `ChatWindow` (U4c, plan §5.1/§5.3) — the window shared by every Shell.
+ * `ChatWindow` — the window shared by every Shell.
  *
  * It is the SAME content regardless of how it is framed (popup / drawer / page):
  * a two-mode screen that flips between the channel LIST (`ChannelList`) and a
@@ -8,7 +8,7 @@
  * supplies positioning, sizing and animation — the dialog semantics live here so
  * a11y behaviour does not fork per Shell.
  *
- * A11y (plan §5.3):
+ * A11y:
  *  - `role="dialog"` + `aria-modal="true"` + a labelled heading;
  *  - a self-contained focus trap (Tab cycles inside, focus enters on open and
  *    returns to the launcher on close) via {@link useFocusTrap};
@@ -87,7 +87,7 @@ const heading = computed(() => {
 });
 
 // A polite live region announces a freshly-arrived message without stealing
-// focus (plan §5.3 `aria-live="polite"`). We surface only the LATEST incoming
+// focus. We surface only the LATEST incoming
 // (not-own) message so a burst does not spam the buffer, and reset on channel
 // switch so the announcement always belongs to the open channel.
 const liveMessage = ref("");

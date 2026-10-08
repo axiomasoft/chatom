@@ -1,5 +1,5 @@
 /**
- * `useTyping` (U3, plan §3.3) — reactive "who is typing" + start/stop actions for
+ * `useTyping` — reactive "who is typing" + start/stop actions for
  * one channel. The typing set is an ephemeral store slice fed by the presence
  * channel's `typing.started` / `typing.stopped` events; `start`/`stop` just POST
  * to the core, which fans the event back out. Thin over `ChannelHandle`.

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * `WidgetRoot` — the Vue component that the custom element wraps via
- * `defineCustomElement` (plan §5.2, Web Component channel). It is the bridge
+ * `defineCustomElement`. It is the bridge
  * between the imperative element config and the existing `@axiomasoft/chatom/vue` widget:
  *
  *   resolved {@link WidgetConfig}  →  ChatomClient + ChatomChat  →  <ChatomWidget>

@@ -324,7 +324,7 @@ final readonly class DoctorReportBuilder
                 severity: 'warning',
                 slice: 'DOC-DRIFT',
                 message: 'PRJ-MEMBER-COUNT diverges from active seats.',
-                remediation: 'Run a dry-run repair for PRJ-MEMBER-COUNT in P10.4; do not rewrite source rows.',
+                remediation: 'Run chatom:repair PRJ-MEMBER-COUNT for the affected space and ids in dry-run mode; do not rewrite source rows.',
             )]
             : [];
 

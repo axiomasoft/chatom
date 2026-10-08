@@ -1,0 +1,2 @@
+> @php scripts/generate-data-model-doc.php --check
+data-model-doc: ok

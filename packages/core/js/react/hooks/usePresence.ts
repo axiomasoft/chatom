@@ -1,5 +1,5 @@
 /**
- * `usePresence` (U3, plan §3.3) — reactive online-presence ids for one channel.
+ * `usePresence` — reactive online-presence ids for one channel.
  * The set is an ephemeral store slice fed off the presence channel. Read-only
  * here; the heartbeat timer that keeps the acting user online is a connection
  * concern owned by the consumer/transport, not this hook.

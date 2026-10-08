@@ -1,5 +1,5 @@
 /**
- * `useMessageActions` (U4b, plan §3.3 / §4.1) — the action layer for one message.
+ * `useMessageActions` — the action layer for one message.
  *
  * A thin, reactive wrapper over `ChannelHandle` that the `MessageActions` menu
  * and edit-in-place mode drive: edit, delete (with scope), pin/unpin. Ownership

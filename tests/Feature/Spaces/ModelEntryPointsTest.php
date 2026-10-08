@@ -13,7 +13,7 @@ uses(RefreshDatabase::class);
 
 final class P128ConfiguredChannel extends Channel
 {
-    public static function destroy($ids)
+    public static function destroy(mixed $ids): int
     {
         return parent::destroy($ids);
     }

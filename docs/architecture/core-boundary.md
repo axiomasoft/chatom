@@ -8,7 +8,7 @@ outline: [2, 3]
 
 chatom's core is deliberately small. This page explains which modules live in the core package, which live in optional companion packages, and the reasoning that assigns each one — so that when you're deciding where a new class or a customization belongs, you can apply the same tests the package itself was built with.
 
-The engine package is `axiomasoft/chatom` in `packages/core`. Attachments, webhooks, broadcasting, presence and search are separate packages. Core owns the transactional outbox mechanism, its table and relay command. Webhooks owns endpoint and delivery tables and queue/HTTP delivery; broadcasting owns realtime listeners. The push package is retired; its contract and null driver remain in core.
+The engine package is `axiomasoft/chatom` in `packages/core`. Attachments, webhooks, broadcasting, presence and search are separate packages. Core owns the transactional outbox mechanism, its table and relay command. Webhooks owns endpoint and delivery tables and queue/HTTP delivery; broadcasting owns realtime publication stages. The push package is retired; its contract and null driver remain in core.
 
 ## The three possible addresses
 
@@ -22,7 +22,7 @@ Every module of the domain gets exactly one address:
 
 A contract stays in the core exactly when it is a declared **driver type** of the `ChatManager` registry — i.e. its name is a key under `chatom.drivers.*`. There are five such axes: `broadcast`, `storage`, `push`, `search`, `presence`. Along with the contract, the core keeps an implementation that requires **no external infrastructure** (a `Null*` driver for broadcast/storage/push/search, an in-memory store for presence), so that `chatom.drivers.*` resolves correctly with zero companion packages installed. Everything else that touches the same domain — services, models, tables, routes, resources, requests, events, commands, pipes — moves out.
 
-Domain-specific contracts such as the attachment probe and attachment store repository move out with their domain. Generic extension contracts, including the outbox consumer and the temporary contribution interfaces below, remain in core as mechanisms that companions implement.
+Domain-specific contracts such as the attachment probe and attachment store repository move out with their domain. Generic extension contracts, including the outbox consumer and the contribution interfaces below, remain in core as mechanisms that companions implement.
 
 ## Three tests for "does this belong in the core"
 
@@ -71,7 +71,7 @@ Core-only uses null broadcast/storage/push/search drivers and an in-memory prese
 | Presence | Presence and typing services, cache- and Redis-backed stores, presence/typing endpoints |
 | Search | Message search service, database-backed search driver, search endpoint |
 | Webhooks | Webhook endpoints/deliveries, fanout consumer, HTTP delivery and retry jobs |
-| Broadcasting | Broadcast event listeners and realtime driver |
+| Broadcasting | Broadcast publication stages and realtime driver |
 
 Webhooks provides at-least-once delivery; broadcasting provides realtime dispatch after commit. They are independently installable consumers of core events. The core outbox relay claims open intent on the space connection (using `SKIP LOCKED` on PostgreSQL) and completes registered fanout in the claim transaction. A core-only install settles intent with no delivery work.
 
@@ -101,9 +101,7 @@ Companions register their schema, stages, drivers, diagnostics and other contrib
 
 ## Residual core vocabulary
 
-`tests/Arch/core-companion-residue.json` records the exact remaining attachment and webhook lines, maximum match counts and removal owners. The gate rejects unlisted lines, count growth and entries with no remaining matches. Entries can only shrink; a new entry or higher limit requires a new decision.
-
-Attachment error cases belong to P04.3; the capability and feature flags to P08.3 (D-P08-05); extension storage kinds to P08.2; message guards and contributions to P08.3. The event-family webhook flag belongs to P10.1. These are temporary couplings tracked separately from namespace imports: the L1 gate already forbids core → companion imports.
+`tests/Arch/core-companion-residue.json` records the remaining event-family `webhook` flag and its envelope check. This flag declares delivery eligibility; it does not import a companion or own delivery persistence. The gate rejects unlisted vocabulary and count growth. The old attachment bridge and legacy registrar have been removed; companions use the public plugin contracts.
 
 ## See also
 

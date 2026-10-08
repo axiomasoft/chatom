@@ -1,6 +1,5 @@
 /**
- * `<chatom-widget>` — the embeddable chat as a framework-agnostic Custom Element
- * (plan §5.2, the Web Component delivery channel).
+ * `<chatom-widget>` — the embeddable chat as a framework-agnostic Custom Element.
  *
  * Pipeline:
  *

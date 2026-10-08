@@ -1,5 +1,5 @@
 /**
- * `@axiomasoft/chatom/widget` demo driver (plan §5.2). Pure DOM, no framework on the host.
+ * `@axiomasoft/chatom/widget` demo driver. Pure DOM, no framework on the host.
  *
  * It imports the widget entry (which registers `<chatom-widget>`) and configures
  * an element via the JS API against the in-memory mock — proving the Web

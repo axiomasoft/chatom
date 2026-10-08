@@ -1,5 +1,5 @@
 /**
- * `@axiomasoft/chatom/react` — the React 18/19 adapter for the chatom UI-SDK (U3, plan §3.3).
+ * `@axiomasoft/chatom/react` — the React 18/19 adapter for the chatom UI-SDK.
  *
  * A deliberately THIN layer over `@axiomasoft/chatom`: it bridges the headless
  * facade's signal-based store to React via `useSyncExternalStore` (see
@@ -64,7 +64,7 @@ export {
   type ChannelListProps,
   ChannelView,
   type ChannelViewProps,
-  // override registry (plan §4.1)
+  // override registry
   ChatomComponents,
   type ChatomComponentsProps,
   useComponents,

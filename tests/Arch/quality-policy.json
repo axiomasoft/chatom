@@ -415,6 +415,70 @@
     "Chatom\\Webhooks\\Data\\Secret::__unserialize#param:data": {
       "reason": "Сохраняет стандартный PHP serialization contract, передающий map свойств без ограничений типов.",
       "test": "packages/webhooks/tests/Unit/SecretTest.php"
+    },
+    "Chatom\\Http\\Resources\\Concerns\\CollectsCursorPages::collection#param:resource": {
+      "reason": "Laravel calls the resource collection hook with mixed input; the runtime guard accepts collections, cursor pages, arrays and null and rejects other values.",
+      "test": "tests/Integration/Http/HistoryCursorTest.php"
+    },
+    "Chatom\\Testkit\\ContractSchema::assert#param:payload": {
+      "reason": "The validator accepts arbitrary JSON-serializable values, including scalar and null payloads and deliberately invalid contract fixtures.",
+      "test": "tests/Integration/HttpSchemaContractTest.php"
+    },
+    "Chatom\\Testkit\\ContractSchema::assertFile#param:payload": {
+      "reason": "The validator accepts arbitrary JSON-serializable values, including scalar and null payloads and deliberately invalid contract fixtures.",
+      "test": "tests/Integration/Contracts/EmittedEventConformanceTest.php"
+    },
+    "Chatom\\Testkit\\ContractSchema::assertDefinition#param:payload": {
+      "reason": "The validator accepts arbitrary JSON-serializable values, including scalar and null payloads and deliberately invalid contract fixtures.",
+      "test": "tests/Unit/Testkit/ContractSchemaTest.php"
+    },
+    "Chatom\\Testkit\\ContractSchema::assertNoUndeclared#param:payload": {
+      "reason": "The validator accepts arbitrary JSON-serializable values, including scalar and null payloads and deliberately invalid contract fixtures.",
+      "test": "tests/Integration/Contracts/EmittedEventConformanceTest.php"
+    },
+    "Chatom\\Testkit\\ContractSchema::assertDefinition#param:schema": {
+      "reason": "Boolean schemas and decoded JSON objects share this entry point; malformed schema inputs are intentionally accepted for diagnostic assertions.",
+      "test": "tests/Unit/Testkit/ContractSchemaTest.php"
+    },
+    "Chatom\\Testkit\\Contracts\\HandlerContractTestCase::effects#return": {
+      "reason": "Plugin-owned fixture values and observable effects can contain nested application data; contract suites compare or validate them without constraining a plugin domain.",
+      "test": "tests/Feature/Testkit/ContractSensitivityTest.php"
+    },
+    "Chatom\\Testkit\\Contracts\\OperationContractTestCase::effects#return": {
+      "reason": "Plugin-owned fixture values and observable effects can contain nested application data; contract suites compare or validate them without constraining a plugin domain.",
+      "test": "tests/Feature/Testkit/ContractSensitivityTest.php"
+    },
+    "Chatom\\Testkit\\Contracts\\ProjectionContractTestCase::projection#return": {
+      "reason": "Plugin-owned fixture values and observable effects can contain nested application data; contract suites compare or validate them without constraining a plugin domain.",
+      "test": "tests/Feature/Testkit/ContractSensitivityTest.php"
+    },
+    "Chatom\\Testkit\\Contracts\\ProjectionContractTestCase::expectedProjection#return": {
+      "reason": "Plugin-owned fixture values and observable effects can contain nested application data; contract suites compare or validate them without constraining a plugin domain.",
+      "test": "tests/Feature/Testkit/ContractSensitivityTest.php"
+    },
+    "Chatom\\Testkit\\Contracts\\NodeContractTestCase::document#param:data": {
+      "reason": "Plugin-owned fixture values and observable effects can contain nested application data; contract suites compare or validate them without constraining a plugin domain.",
+      "test": "tests/Feature/Testkit/ContractSensitivityTest.php"
+    },
+    "Chatom\\Testkit\\Contracts\\NodeContractTestCase::invalidPayloads#return": {
+      "reason": "Plugin-owned fixture values and observable effects can contain nested application data; contract suites compare or validate them without constraining a plugin domain.",
+      "test": "tests/Feature/Testkit/ContractSensitivityTest.php"
+    },
+    "Chatom\\Testkit\\Contracts\\NodeContractTestCase::upgradeCases#return": {
+      "reason": "Plugin-owned fixture values and observable effects can contain nested application data; contract suites compare or validate them without constraining a plugin domain.",
+      "test": "tests/Feature/Testkit/ContractSensitivityTest.php"
+    },
+    "Chatom\\Testkit\\Contracts\\NodeContractTestCase::validPayloads#return": {
+      "reason": "Plugin-owned fixture values and observable effects can contain nested application data; contract suites compare or validate them without constraining a plugin domain.",
+      "test": "tests/Feature/Testkit/ContractSensitivityTest.php"
+    },
+    "Chatom\\Testkit\\Exceptions\\BarrierTimeoutException::__construct#param:diagnostics": {
+      "reason": "Barrier diagnostics preserve structured driver-specific evidence used by the concurrency harness.",
+      "test": "packages/core/tests/Feature/Evidence/ConcurrencyHarnessTest.php"
+    },
+    "Chatom\\Testkit\\PackageTestCase::databaseConnection#return": {
+      "reason": "Laravel connection configuration is a driver-specific open map, supplied by the isolated database resolver.",
+      "test": "packages/core/tests/Feature/Evidence/ConcurrencyHarnessTest.php"
     }
   },
   "nonfinal": {

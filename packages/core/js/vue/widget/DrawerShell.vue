@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `DrawerShell` (U4c, plan §5.1) — a side sheet Shell. It frames the SAME
+ * `DrawerShell` — a side sheet Shell. It frames the SAME
  * `ChatWindow` as `PopupShell`, but slides in from the screen edge and spans the
  * full viewport height, with a dimming backdrop. A click on the backdrop closes
  * the drawer (`close`); the backdrop is `aria-hidden` (the dialog inside owns the

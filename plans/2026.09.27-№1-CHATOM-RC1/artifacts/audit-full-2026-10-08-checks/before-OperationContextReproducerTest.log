@@ -1,0 +1,41 @@
+
+  [31;1m⨯[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[90;1m.[39;22m
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Regression\OperationContextRepro[22m… [41;1m FrozenDefinitionException [49;22m  
+[39;1m  Compiled space [reg_named] has no table for [channels].[39;22m
+
+  at [32mpackages/core/src/Configuration/Exceptions/FrozenDefinitionException.php[39m:[32m21[39m
+     17▕ {
+     18▕     /** @param array<string, scalar|null> $context */
+     19▕     public static function forMessage(string $message, array $context = []): self
+     20▕     {
+  ➜  21▕         return new self(ErrorCode::FrozenDefinition->value, ErrorCode::FrozenDefinition->category(), $message, $context);
+     22▕     }
+     23▕ }
+     24▕
+
+  [33m1   [39m[39;1mpackages/core/src/Configuration/Exceptions/FrozenDefinitionException.php[39;22m:[39;1m21[39;22m
+  [33m2   [39m[39;1mpackages/core/src/Spaces/Space.php[39;22m:[39;1m351[39;22m
+
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Regression\OperationContextReproducerTest[22m [90m>[39m it REG-CH-006:…    
+[39;1m  Failed asserting that an instance of class Chatom\Configuration\Exceptions\FrozenDefinitionException is an instance of class Chatom\Spaces\Exceptions\SharedStorageException.[39;22m
+
+  at [32mtests/Regression/OperationContextReproducerTest.php[39m:[32m204[39m
+    200▕ 
+    201▕     ChatomConfig::set('chatom', $config);
+    202▕ 
+    203▕     expect(fn () => app(RuntimeDefinitions::class))
+  ➜ 204▕         ->toThrow(SharedStorageException::class);
+    205▕ });
+    206▕ 
+    207▕ final class RegCh001NestedSendPipe implements Stage
+    208▕ {
+
+  [33m1   [39m[39;1mtests/Regression/OperationContextReproducerTest.php[39;22m:[39;1m204[39;22m
+
+
+  [90mTests:[39m    [31;1m2 failed[39;22m[90m,[39m[39m [39m[32;1m2 passed[39;22m[90m (9 assertions)[39m
+  [90mDuration:[39m [39m3.28s[39m
+  [90mRandom Order Seed:[39m [39m1791465425[39m
+

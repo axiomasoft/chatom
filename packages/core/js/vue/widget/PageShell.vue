@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `PageShell` (U4c, plan §5.1) — the thin full-page container Shell. For the
+ * `PageShell` — the thin full-page container Shell. For the
  * `/chat` route case: it just fills its parent and lets the SAME `ChatWindow`
  * render edge-to-edge, no popover/drawer chrome. Deliberately minimal (the plan
  * scopes Page to a "thin container") — it exists so the third Shell variant is

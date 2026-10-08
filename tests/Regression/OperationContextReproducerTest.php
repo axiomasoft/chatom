@@ -19,8 +19,8 @@ use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
+use Chatom\Schema\Exceptions\InvalidSchemaException;
 use Chatom\Spaces\ChatSpaceProvider;
-use Chatom\Spaces\Exceptions\SharedStorageException;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Models\Concerns\HasChatomSpace;
@@ -164,7 +164,7 @@ it('REG-CH-005: send transaction uses a named space connection', function (): vo
     IsolatedSpaceDatabase::register('reg_named');
 
     try {
-        $space = (new Space)->id('reg_named')->connection('reg_named')->channelType('messaging')->feature('attachments', false)
+        $space = (new Space)->id('reg_named')->connection('reg_named')->tablePrefix('chatom')->channelType('messaging')->feature('attachments', false)
             ->models(['channel' => RegNamedChannel::class, 'member' => RegNamedMember::class, 'message' => RegNamedMessage::class]);
         opctxRegister($space);
         $space = app(SpaceRegistry::class)->get('reg_named');
@@ -201,7 +201,7 @@ it('REG-CH-006: shared-table spaces fail closed instead of implying isolation', 
     ChatomConfig::set('chatom', $config);
 
     expect(fn () => app(RuntimeDefinitions::class))
-        ->toThrow(SharedStorageException::class);
+        ->toThrow(InvalidSchemaException::class, 'chatom_channels');
 });
 
 final class RegCh001NestedSendPipe implements Stage
@@ -243,7 +243,7 @@ final class RegCh006SharedSpaceProvider extends ChatSpaceProvider
 {
     public function space(Space $space): Space
     {
-        return $space->id('shared-crm')->channelType('messaging');
+        return $space->id('shared-crm')->tablePrefix('chatom')->channelType('messaging');
     }
 }
 

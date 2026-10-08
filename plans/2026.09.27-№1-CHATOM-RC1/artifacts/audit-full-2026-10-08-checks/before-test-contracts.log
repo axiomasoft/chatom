@@ -1,0 +1,3 @@
+> @php scripts/build-contracts.php --check
+> node scripts/validate-asyncapi.mjs docs/reference/contracts/asyncapi.json
+AsyncAPI: 0 errors

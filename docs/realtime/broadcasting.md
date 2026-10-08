@@ -158,7 +158,7 @@ A message sent with `silent: true` is persisted but **never broadcast** — usef
 
 ## Payload budget and partial delivery
 
-Hosted brokers reject large frames (Reverb `max_message_size` and `max_request_size` default to 10 000 bytes, Pusher Channels 10 KB, Ably 64 KiB, soketi follows its own `max_payload` setting), and a rejected broadcast fails in the queue instead of at the call site. Every channel envelope published by `RealtimePublisher` and `broadcasting.publish-message-created` is therefore measured as serialized JSON against `chatom-broadcasting.max_payload_bytes` (default `8192`, minimum `1024`, env `CHATOM_BROADCAST_MAX_PAYLOAD_BYTES`). The default leaves headroom below the 10 KB limits for the transport wrapper.
+Hosted brokers reject large frames (Reverb `max_message_size` and `max_request_size` default to 10 000 bytes, Pusher Channels 10 KB, Ably 64 KiB, soketi follows its own `max_payload` setting), and a rejected broadcast fails in the queue instead of at the call site. Every channel envelope published by `RealtimePublisher` and `broadcasting.publish-message-created` is therefore measured conservatively as JSON with Unicode and slash escaping against `chatom-broadcasting.max_payload_bytes` (default `8192`, minimum `1024`, env `CHATOM_BROADCAST_MAX_PAYLOAD_BYTES`). The default leaves headroom below the 10 KB limits for the transport wrapper.
 
 When `message.created` or `message.updated` exceeds the budget, the publisher degrades in a fixed order and sets `data.partial: true`:
 
@@ -169,7 +169,7 @@ Required fields (`id`, `channel_id`, `sender`, `type`) are never touched. If eve
 
 Raise the budget only together with your broker limit. For Reverb set `REVERB_APP_MAX_MESSAGE_SIZE` and `REVERB_MAX_REQUEST_SIZE` (both default to `10_000`); Pusher and Ably limits are fixed by plan. Publish the config with `php artisan vendor:publish --tag=chatom-broadcasting-config`.
 
-A client that receives `partial: true` (or an event without a document) completes the message with `GET /messages/{message}`; the SDK does this automatically and coalesces concurrent events for one message into a single read.
+A client that receives `partial: true` (or an event without a document) completes the message with `GET /messages/{message}`. The SDK also hydrates documents containing extension nodes: their renderers may need companion resources such as files or viewer state that channel events omit. Plain text documents need no extra read. Concurrent events for one message share a read; a 404 removes its placeholder, and disconnect prevents pending reads from changing the store.
 
 ## Mutation stages
 

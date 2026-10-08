@@ -1,0 +1,2 @@
+> @php scripts/quality-policy.php --mode=hygiene
+OK quality policy mode=hygiene

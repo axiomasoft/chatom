@@ -1,5 +1,5 @@
 /**
- * `@axiomasoft/chatom/widget` entry — the embeddable Web Component (plan §5.2).
+ * `@axiomasoft/chatom/widget` entry — the embeddable Web Component.
  *
  * Importing this module (or loading the built `chatom-widget.js` via a `<script>`
  * tag) has the SIDE EFFECT of registering `<chatom-widget>` with the browser, so

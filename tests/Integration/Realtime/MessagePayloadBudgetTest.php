@@ -195,3 +195,12 @@ it('keeps events without content or body untouched and only logs when over budge
     expect(app(PayloadBudget::class)->fit($envelope))->toBe($envelope);
     Log::shouldHaveReceived('warning')->once();
 });
+
+it('budgets the escaped JSON representation used by broadcasting transports', function (): void {
+    $envelope = ['id' => 'unicode', 'data' => ['id' => '1', 'body' => str_repeat('я', 2000)]];
+
+    $fitted = app(PayloadBudget::class)->fit($envelope);
+
+    expect(strlen(json_encode($fitted, JSON_THROW_ON_ERROR)))->toBeLessThanOrEqual(8192)
+        ->and($fitted['data']['partial'] ?? false)->toBeTrue();
+});

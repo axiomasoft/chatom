@@ -1,5 +1,5 @@
 /**
- * Typed component-override registry (U4b, plan §4.1) — the React analog of
+ * Typed component-override registry — the React analog of
  * `@axiomasoft/chatom/vue`'s `provideComponents` / `<ChatomComponents>`.
  *
  * The override registry is the headless seam that lets a consumer GLOBALLY swap
@@ -13,7 +13,7 @@
  *  - children override ONE instance at the call site;
  *  - the registry overrides a COMPONENT everywhere below the provider;
  *  - props pass DATA, the registry never does (an override reads its data from
- *    the same props the default does — a stable contract, plan §4.1).
+ *    the same props the default does — a stable contract, ).
  *
  * Registries nest: a nested `<ChatomComponents>` shallow-merges over the
  * parent's, so a thread pane can swap just its composer while inheriting the
@@ -37,7 +37,7 @@ import {
 type AnyComponent = JSXElementConstructor<never>;
 
 /**
- * The closed set of override-able base components (plan §4.1). Adding a key here
+ * The closed set of override-able base components. Adding a key here
  * is the documented way to widen the override surface — there is no "find it in
  * the code" guesswork (the GetStream anti-pattern the plan calls out).
  */

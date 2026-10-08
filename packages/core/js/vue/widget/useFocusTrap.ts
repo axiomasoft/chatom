@@ -1,5 +1,5 @@
 /**
- * `useFocusTrap` (U4c, plan §5.3) — a tiny, dependency-free focus trap for the
+ * `useFocusTrap` — a tiny, dependency-free focus trap for the
  * widget dialog. Keeps Tab/Shift+Tab cycling inside `container` while `active`
  * and moves focus into the window when it opens.
  *

@@ -1,5 +1,5 @@
 /**
- * `useMessages` (U3, plan §3.3) — the reactive message list for one channel.
+ * `useMessages` — the reactive message list for one channel.
  *
  * Bridges the channel's `messages` signal (newest-first, including optimistic
  * `pending`/`failed` rows) to React and, on mount, calls `handle.watch()` to

@@ -18,6 +18,44 @@ export const packages = {
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 
+/** Locate private-plan references in comments, without treating strings or JSX text as comments. */
+export function historyComments(source, filename = "source.ts") {
+  const sections = filename.endsWith(".vue")
+    ? [...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((match) => ({ text: match[1], offset: match.index + match[0].indexOf(">") + 1 }))
+    : [{ text: source, offset: 0 }];
+  const found = new Map();
+  const marker = /\bPLAN[23]\.|\bP\d{2}(?:\.\d+)?\b|(?:\bplan\s+)?§(?:\d|[A-Z])|\bresearch\/P\d|\breview finding\s*#?\d|\bFIX\s+\d|\bDEFER\s+#\d/;
+  for (const { text, offset } of sections) {
+    const ast = ts.createSourceFile(filename, text, ts.ScriptTarget.Latest, true, filename.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+    const collect = (ranges) => {
+      for (const range of ranges ?? []) {
+        if (marker.test(text.slice(range.pos, range.end))) found.set(offset + range.pos, { start: offset + range.pos, end: offset + range.end });
+      }
+    };
+    const visit = (node) => {
+      collect(ts.getLeadingCommentRanges(text, node.pos));
+      collect(ts.getTrailingCommentRanges(text, node.end));
+      ts.forEachChild(node, visit);
+    };
+    visit(ast);
+  }
+  return [...found.values()].sort((a, b) => a.start - b.start);
+}
+
+export function checkCommentHygiene(repo = root) {
+  const violations = [];
+  for (const owner of readdirSync(join(repo, "packages"))) {
+    const directory = join(repo, "packages", owner, "js");
+    if (!existsSync(directory)) continue;
+    for (const path of walk(directory)) {
+      if (!/\.(?:ts|tsx|vue)$/.test(path) || /\/(?:generated|__tests__|node_modules)\//.test(path)) continue;
+      const source = readFileSync(path, "utf8");
+      for (const range of historyComments(source, path)) violations.push(`${relative(repo, path)}:${source.slice(0, range.start).split("\n").length}: private-plan reference in comment`);
+    }
+  }
+  if (violations.length) throw new Error(violations.join("\n"));
+}
+
 function walk(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name);
@@ -164,7 +202,10 @@ export function collectCoverage(repo = root, selected = Object.keys(packages)) {
 }
 
 async function main(command) {
-  if (command === "public-types") {
+  if (command === "hygiene") {
+    checkCommentHygiene();
+    console.log("OK JS comment hygiene");
+  } else if (command === "public-types") {
     const { checkPublicTypes } = await import("./js-public-types.mjs");
     console.log(JSON.stringify(await checkPublicTypes(root), null, 2));
   } else if (command === "coverage" || command === "coverage-check") {
@@ -176,7 +217,7 @@ async function main(command) {
     const results = Object.keys(packages).map((name) => checkPackageCoverage(root, name));
     writeFileSync(resolve(root, "coverage", "packages.json"), JSON.stringify(results, null, 2) + "\n");
     for (const result of results) console.log(`${result.package}: ${result.files} runtime files; ${Object.entries(result.summary).map(([key, value]) => `${key}=${value.pct}%`).join(" ")}`);
-  } else throw new Error("Usage: node scripts/js-quality.mjs public-types|coverage|coverage-check");
+  } else throw new Error("Usage: node scripts/js-quality.mjs public-types|hygiene|coverage|coverage-check");
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

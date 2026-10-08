@@ -1,5 +1,5 @@
 /**
- * `useAttachments` (U4b, plan §3.3 / §2) — the composer's attachment staging
+ * `useAttachments` — the composer's attachment staging
  * area for one channel.
  *
  * Files chosen in the composer are uploaded immediately (`POST

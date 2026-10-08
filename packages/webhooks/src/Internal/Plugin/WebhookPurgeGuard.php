@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Webhooks\Legacy\Internal;
+namespace Chatom\Webhooks\Internal\Plugin;
 
 use Chatom\Messages\Contracts\MessagePurgeMember;
 use Chatom\Messages\Exceptions\MessageRejectedException;
@@ -12,7 +12,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Webhooks\Internal\Support\StoredValue;
 
-/** @internal Temporary seam; replaced by the plugin registrar. */
+/** Contribution registered through the plugin registrar. */
 final class WebhookPurgeGuard implements MessagePurgeMember
 {
     public function blocksPurge(Space $space, string $messageId): bool

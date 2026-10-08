@@ -322,7 +322,7 @@ describe("dispatchExtensionAction — optimistic + reconcile", () => {
   });
 });
 
-describe("extension action edge cases", () => {
+describe("action edge cases", () => {
   afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
   it("generates secure default keys and provides a usable fallback without crypto", () => {

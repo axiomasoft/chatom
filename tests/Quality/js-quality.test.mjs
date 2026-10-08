@@ -5,8 +5,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { after, test } from "node:test";
-import { checkFloors, checkPackageCoverage, inputFingerprint, mergeReports, packages, runtimeSources, sourceFingerprint } from "../../scripts/js-quality.mjs";
+import { checkFloors, checkPackageCoverage, historyComments, inputFingerprint, mergeReports, packages, runtimeSources, sourceFingerprint } from "../../scripts/js-quality.mjs";
 import "./js-public-types.test.mjs";
+
+test("comment hygiene covers TS, TSX and Vue while preserving literal values", () => {
+  assert.equal(historyComments('const x = "PLAN3.P12.18"; // plan §3.1\n').length, 1);
+  assert.equal(historyComments('const x = "PLAN3.P12.18";\n').length, 0);
+  assert.equal(historyComments('const x = <span>PLAN3.P12.18</span>; // P12.18\n', 'source.tsx').length, 1);
+  assert.equal(historyComments('<script setup lang="ts">\n// P12.18\nconst x = "PLAN3.P12.18";\n</script>', 'source.vue').length, 1);
+  assert.equal(historyComments('// Keep message revisions monotonic.\n').length, 0);
+});
 
 const scratch = mkdtempSync(join(tmpdir(), "chatom-js-quality-"));
 after(() => rmSync(scratch, { recursive: true, force: true }));

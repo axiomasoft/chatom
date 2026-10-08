@@ -15,7 +15,7 @@ The compiled `RuntimeDefinitions` and the event family registry belong to the ap
 
 `Chatom` holds realtime collaborators which capture `ChatManager` and `PresenceStore`. Sharing the public root as a singleton would keep those objects alive across jobs, even when the container forgets the scoped manager. The root therefore uses the same scope as its drivers. Container-resolving adapters use `bind` so that they do not pin an earlier container or its collaborators.
 
-Companions register driver factories through container resolving callbacks. Those callbacks apply to every new manager. Register custom factories in the same way if they must remain available after a scope reset; calling `extend()` on a resolved manager changes that scope only.
+Companions and applications register driver factories through `PluginRegistrar::driver()`. The compiled plugin graph supplies these declarations to every scoped manager, so registration survives a scope reset. See [Writing a plugin](/advanced/plugins).
 
 Package source has no static properties. The readonly `EventFamilyRegistry` indexes constructor-provided families; its stateless `withDefaults()` factory builds the standard table. The existing static `EventEnvelope::wrap()` interface resolves the immutable registry at the call boundary.
 

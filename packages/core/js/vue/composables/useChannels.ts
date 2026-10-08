@@ -1,5 +1,5 @@
 /**
- * `useChannels` (U3, plan §3.3) — a reactive view of the channel list.
+ * `useChannels` — a reactive view of the channel list.
  *
  * The store slice (`chat.channels.signal()`) drives the reactive `channels` ref
  * immediately, so a list already in the store renders on first paint. On mount

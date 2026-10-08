@@ -1,0 +1,2 @@
+PHP Warning:  file_get_contents(/tmp/chatom-audit-bc-20261008/tools/bc-check/composer.lock): Failed to open stream: No such file or directory in /tmp/chatom-audit-bc-20261008/scripts/quality/BcSnapshots.php on line 91
+BC_CHECK_ERROR: json_decode(): Argument #1 ($json) must be of type string, false given

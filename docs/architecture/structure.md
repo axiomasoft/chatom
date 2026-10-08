@@ -49,20 +49,22 @@ The forum → attachments edge is part of the plugin dependency rule ([core boun
 
 Each PHP package owns its `src/`, its applicable config, routes, migrations and resources, and its `tests/` suite. Package tests run through `scripts/test-packages.sh`; cross-package integration, architecture, consumer and golden tests stay under root `tests/`. `packages/testkit/src` supplies shared Testbench helpers and guards, and has no Laravel service provider. Other source packages declare their provider in `extra.laravel.providers`.
 
-TypeScript code is colocated under `packages/<name>/js`. Four packages publish npm artifacts:
+TypeScript code is colocated under `packages/<name>/js`. Six packages publish npm artifacts:
 
 | Directory | npm package | Entry points |
 | --- | --- | --- |
 | `packages/core/js` | `@axiomasoft/chatom` | `.`, `./vue`, `./react`, `./widget`, Vue CSS |
+| `packages/attachments/js` | `@axiomasoft/chatom-attachments` | `./vue`, `./react`, framework CSS |
 | `packages/forum/js` | `@axiomasoft/chatom-forum` | `.`, `./vue`, `./vue/style.css` |
-| `packages/poll/js` | `@axiomasoft/chatom-poll` | `./vue`, `./vue/style.css` |
-| `packages/voice-message/js` | `@axiomasoft/chatom-voice-message` | `./vue`, `./vue/style.css` |
+| `packages/poll/js` | `@axiomasoft/chatom-poll` | `./vue`, `./react`, framework CSS |
+| `packages/voice-message/js` | `@axiomasoft/chatom-voice-message` | `./vue`, `./react`, framework CSS |
+| `packages/testkit/js` | `@axiomasoft/chatom-testkit` | `.` |
 
 These packages build ESM and declarations into their package-local `dist/`. The root pnpm workspace also contains `apps/playground`, a private application. The VitePress documentation remains under `docs/`. Composer archives exclude JavaScript, package test harnesses and development metadata through each source package's `.gitattributes`; npm artifacts use their own `package.json` file lists.
 
 ### Feature modules
 
-Every package is split into feature modules (PLAN2.D21). The core's first namespace segment comes from a closed
+Every package is split into feature modules. The core's first namespace segment comes from a closed
 list — `Actors`, `Agents`, `Audit`, `Authorization`, `Capabilities`, `Channels`, `Configuration`, `Diagnostics`,
 `Documents`, `Errors`, `Events`, `Http`, `Members`, `Mentions`, `Messages`, `Notifications`, `Operations`, `Outbox`,
 `Pins`, `Plugins`, `Reactions`, `ReadState`, `Realtime`, `Repair`, `Schema`, `Spaces`, `Storage`, `Support`,
@@ -72,8 +74,8 @@ sub-modules such as `Chatom\Forum\Topics\`). Segments owned by companions are ne
 
 Inside a module, public types sit in `Contracts/`, `Data/`, `Enums/`, `Events/` and `Exceptions/`; the implementation
 sits in `Internal/` (`Models`, `Persistence`, `Services`, `Http`, `Console`, `Jobs`, `Policies`, `Pipeline`, …).
-A few implementation types that other packages or applications reference today (models, the base HTTP controller,
-send-pipeline pipes, id strategies) stay outside `Internal/` until the public API is classified. An architecture
+Types that other packages or applications reference (models, the base HTTP controller,
+send-pipeline pipes, id strategies) are classified with `#[Api]` or `#[Spi]`. An architecture
 test fails on a core file outside the declared modules, on a type declared twice, and on a companion importing
 anything under `\Internal\`.
 
@@ -85,9 +87,9 @@ Test namespaces mirror the code namespace with `Tests` after the package root: `
 
 Providers use `Illuminate\Support\ServiceProvider`. `register()` installs container bindings and merges the package's own configuration; `boot()` loads its routes and migrations and registers console resources. Companions contribute to core registries through the plugin SPI (`Chatom\Plugins\Plugins::add()` and `PluginRegistrar`); direct writes to `chatom.*` configuration are forbidden outside core. Registrations store class names and scalars for `config:cache` compatibility.
 
-Configuration files use package-owned roots: `chatom`, `chatom-attachments`, `chatom-webhooks`, `chatom-forum` and `chatom-voice-message`. Core owns the driver axes and presence TTL configuration. Packages with migrations load them without requiring publication, and no package publishes migrations; `chatom:schema:sync` writes the files of non-default spaces into the application.
+Configuration files use package-owned roots: `chatom`, `chatom-attachments`, `chatom-broadcasting`, `chatom-webhooks`, `chatom-forum` and `chatom-voice-message`. Core owns the driver axes and presence TTL configuration. Packages with migrations load them without requiring publication, and no package publishes migrations; `chatom:schema:sync` writes the files of non-default spaces into the application.
 
-The temporary bridge and its removal owners are recorded in [Core boundary](./core-boundary#временные-швы). Dependency and public-surface rules are in [Layer dependency rules](./layering-rules).
+Plugin mechanisms and remaining vocabulary are recorded in [Core boundary](./core-boundary#residual-core-vocabulary). Dependency and public-surface rules are in [Layer dependency rules](./layering-rules).
 
 ## See also
 

@@ -1,5 +1,5 @@
 /**
- * `ChatomProvider` / `useChatom` (U3, plan §3.3) — the root context pair that
+ * `ChatomProvider` / `useChatom` — the root context pair that
  * threads the headless {@link ChatomChat} facade through the component tree.
  * Every other hook resolves the chat via {@link useChatom}.
  *

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `TypingIndicator` (U3, plan §3.3) — renders who is currently typing in the
+ * `TypingIndicator` — renders who is currently typing in the
  * channel via `useTyping`. Renders nothing when no one is typing. Override the
  * text via the default slot (receives `{ userIds }`).
  */

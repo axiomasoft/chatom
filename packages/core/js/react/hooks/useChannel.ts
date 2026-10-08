@@ -1,5 +1,5 @@
 /**
- * `useChannel` (U3, plan §3.3) — a reactive wrapper around a {@link ChannelHandle}.
+ * `useChannel` — a reactive wrapper around a {@link ChannelHandle}.
  *
  * Exposes the channel record and its member roster as reactive values, plus the
  * handle itself for actions. The channel record is derived from the channels

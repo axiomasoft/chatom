@@ -1,5 +1,5 @@
 /**
- * Optimistic extension actions (Slice 6b, plan §B) — the interactive round-trip
+ * Optimistic extension actions — the interactive round-trip
  * for a stateful extension instance, the same reconcile discipline as the
  * optimistic message send.
  *

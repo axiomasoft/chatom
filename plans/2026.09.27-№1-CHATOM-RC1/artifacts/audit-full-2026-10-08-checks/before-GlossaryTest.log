@@ -1,0 +1,35 @@
+
+  [90;1m.[39;22m[31;1m⨯[39;22m
+  [31m────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Arch\GlossaryTest[22m [90m>[39m retired glossary names do not appear in…   
+[39;1m  Failed asserting that two arrays are identical.
+  [39;22m[31m-Array &0 [][39m[39;1m
+  [39;22m[32m+Array &0 [[39m[39;1m
+  [39;22m[32m+    0 => '.github/workflows/quality.yml:128 G06 extensions (use nodes)',[39m[39;1m
+  [39;22m[32m+    1 => '.github/workflows/quality.yml:164 G06 extensions (use nodes)',[39m[39;1m
+  [39;22m[32m+    2 => '.github/workflows/quality.yml:33 G06 extensions (use nodes)',[39m[39;1m
+  [39;22m[32m+    3 => 'packages/core/js/core/__tests__/extensionActions.test.ts:325 G19 extension action (use action)',[39m[39;1m
+  [39;22m[32m+    4 => 'packages/core/js/core/__tests__/plugins.test.ts:14 G09 voice (use voice-message)',[39m[39;1m
+  [39;22m[32m+    5 => 'packages/core/js/core/__tests__/plugins.test.ts:16 G09 voice (use voice-message)',[39m[39;1m
+  [39;22m[32m+    6 => 'packages/voice-message/js/react/__tests__/playback.test.tsx:13 G09 voice (use voice-message)',[39m[39;1m
+  [39;22m[32m+][39m[39;1m
+  [39;22m
+
+  at [32mtests/Arch/GlossaryTest.php[39m:[32m13[39m
+      9▕     return json_decode((string) file_get_contents(__DIR__.'/glossary-forbidden.json'), true, 512, JSON_THROW_ON_ERROR);
+     10▕ }
+     11▕ 
+     12▕ test('retired glossary names do not appear in code, contracts, clients or docs', function (): void {
+  ➜  13▕     expect(GlossaryScanner::scan(getenv('CHATOM_GLOSSARY_ROOT') ?: dirname(__DIR__, 2), glossaryGateData()))->toBe([]);
+     14▕ });
+     15▕ 
+     16▕ test('glossary mutation: retired names in a fixture are reported', function (): void {
+     17▕     expect(GlossaryScanner::scan(__DIR__.'/fixtures/glossary', glossaryGateData()))
+
+  [33m1   [39m[39;1mtests/Arch/GlossaryTest.php[39;22m:[39;1m13[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m,[39m[39m [39m[32;1m1 passed[39;22m[90m (8 assertions)[39m
+  [90mDuration:[39m [39m22.10s[39m
+  [90mRandom Order Seed:[39m [39m1791465403[39m
+

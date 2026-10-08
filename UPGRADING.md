@@ -1,19 +1,21 @@
 # Upgrading
 
-## Hybrid message delivery (1.0 RC)
+## 1.0.0-rc.1 (unreleased)
+
+### Hybrid message delivery
 
 - `message.created` and `message.updated` events may carry two new optional fields: `content` (the canonical message document) and `partial` (`true` when `content`, then `body`, were dropped to fit the byte budget). Existing consumers keep working because both fields are additive; consumers that validate payloads strictly must allow them.
-- New `GET /messages/{message}` (`chatom.messages.show`) returns the same resource and `viewer_state` as a history element, with the history read authorization (non-members get the `not_a_member` problem+json, pending, hidden and deleted messages are `404`). Clients that hand-write REST calls can use it to complete a `partial` event; `ChatomClient` gains `messages.get(messageId, options)` and `ChatomChat` hydrates automatically.
+- New `GET /messages/{message}` (`chatom.messages.show`) returns the same resource and `viewer_state` as a history element, with the history read authorization (non-members get the `not_a_member` problem+json, pending, hidden and deleted messages are `404`). Clients that hand-write REST calls can use it to complete a `partial` event; `ChatomClient` gains `messages.get(messageId, options)` and `ChatomChat` hydrates automatically. Extension documents are hydrated for companion resources and viewer projection; plain text documents are rendered without an extra read. Responses after disconnect are ignored, and an authoritative 404 removes the stale placeholder.
 - New config file `config/chatom-broadcasting.php` (`max_payload_bytes`, default `8192`, range `1024`–`1048576`, env `CHATOM_BROADCAST_MAX_PAYLOAD_BYTES`); publishing it is optional. Hosts that raised broker limits (Reverb `REVERB_APP_MAX_MESSAGE_SIZE` and `REVERB_MAX_REQUEST_SIZE`) can raise the budget with them. An envelope above the budget with nothing left to drop is still published and logged as `chatom.broadcasting.payload_over_budget`.
 - A custom SDK client that applies `message.created` without a document should request `GET /messages/{message}` for it, as `ChatomChat` now does.
 
-## History cursors are signed-only (1.0 RC)
+### History cursors are signed-only
 
 History endpoints (`cursor` query parameter) accept only the opaque value returned in `meta.next_cursor` / `meta.prev_cursor`. A raw Laravel cursor, a cursor issued for another list, or a tampered value now returns `422` `application/problem+json` with `errors[].pointer = "#/cursor"`; previously a raw cursor was accepted and could fail with a server error. Clients must echo the cursor strings from the previous response unchanged; the bundled TypeScript client already does.
 
 Forum topic, flag-queue and search feeds previously returned raw Laravel cursors; they now return the same signed, list-scoped cursor, so persisted forum `next_cursor` values from an older build stop working. Custom resources that serve a cursor-paginated list should `use Chatom\Http\Resources\Concerns\CollectsCursorPages` (moved from `Chatom\Http\Internal\Resources\Concerns`) so their collections are signed.
 
-## Attachment storage key (1.0 RC)
+### Attachment storage key
 
 `chatom_attachments.storage_key` now holds the disk-relative key
 (`chatom/<space>/<channel>/<id>`) that upload passes to `AddressableStorageDriver::storeAt()`,
@@ -29,7 +31,7 @@ Custom `StorageDriver` implementations must accept the persisted key in `delete(
 and `locator()` must stay the public address of a key. No data migration ships: rows
 written before this change keep working through the url round-trip check.
 
-## Attachment uploads and voice-message probing (1.0 RC)
+### Attachment uploads and voice-message probing
 
 Uploads now require `SendMessage` through the public Authorizer in both HTTP and
 direct PHP entry points. A view-only or muted member receives `action_not_allowed`
@@ -42,7 +44,7 @@ using permanent file paths must stage an upload in a permitted temporary directo
 Storage deletion and URL generation reject locators outside the `chatom/` namespace.
 Run `chatom:doctor` to check both media binaries and signed attachment URLs.
 
-## Webhook private egress profiles (1.0 RC)
+### Webhook private egress profiles
 
 Webhook egress denies the complete NAT64 prefixes `64:ff9b::/96` and
 `64:ff9b:1::/48`, and the 6to4 prefix `2002::/16`, even when the embedded IPv4
@@ -63,7 +65,7 @@ destination revision, suppressing deliveries queued under the old revision. The 
 `allowPrivateNetwork` argument and `allow_private_network` update key no longer grant
 private egress. See [Private egress profiles](docs/realtime/webhooks.md#private-egress-profiles).
 
-## 1.0 schema baseline V1 (from any 0.x install)
+### Schema baseline V1 (from any 0.x install)
 
 The 1.0 line replaces every earlier migration with the schema baseline V1. There is
 no in-place upgrade from `0.1.0` or `0.5.0` databases.
@@ -85,33 +87,7 @@ no in-place upgrade from `0.1.0` or `0.5.0` databases.
 6. After every package update, run `php artisan optimize` (or `chatom:optimize`). A
    cache written by other package versions is ignored and recompiled on each boot until you do.
 
-## 0.5.0 candidate (historical)
-
-Not tagged and not published. Superseded by the 1.0 baseline above; kept for the frozen
-`dist/p12.1` archives named in `findings/P12/candidate-manifest.md`.
-
-1. Install the same `0.5.0` generation for every package you enable. Mixed `0.5.0` engine with `0.1.0` forum is rejected.
-2. Run forward migrations. Do not use `migrate:down()` as a restore.
-3. Rehearse restore with `php artisan chatom:restore-rehearse --database=<disposable>`. The command refuses the space's live connection. It does not cut production over.
-4. `chatom:doctor` expects `chatom_attachments` only after `axiomasoft/chatom-attachments` is installed, or after the space sets `attachments` on. Core alone does not require that table.
-5. `chatom:redrive` is on the delivery package, not the engine zip. A core-only app will not register it.
-6. Rollback of the extraction is not established. Recovery is forward migrate plus a disposable restore inventory.
-
-## Earlier notes
-
-Version-anchored package extraction and naming retain live in the docs:
-
-- [P09 naming](docs/upgrade/p09-naming.md) — spellings that stay (`ChannelMember`,
-  `axiomasoft/chatom`, `axiomasoft/chatom-forum`).
-- Forum connection and attachment staging notes:
-  [p08-forum-connection](docs/upgrade/p08-forum-connection.md),
-  [p08-attachment-staging](docs/upgrade/p08-attachment-staging.md).
-
-These notes apply to 0.x only. `migrate:down()` is never a restore.
-
-Release notes and git tags are not this file.
-
-## P10 wire contracts and TypeScript clients (1.0 RC)
+### Wire contracts and TypeScript clients
 
 Realtime and webhook JSON bodies now use CloudEvents 1.0: `event` becomes
 `type` (`chatom.message.created`), `event_id` becomes `id`, `occurred_at` becomes
@@ -179,8 +155,34 @@ one must accompany the first v2 while retaining old publication through 1.x. See
 [Wire versioning](docs/reference/wire-versioning.md) and the generated
 [OpenAPI](docs/reference/contracts/openapi.json) / [AsyncAPI](docs/reference/contracts/asyncapi.json) contracts.
 
-## Pre-RC counter correction
+### Counter correction
 
 Member REST resources and recovery members no longer expose `unread_count`, and `MemberView` no longer takes `unreadCount`. Read exact unread through the reads endpoints or the viewer-specific `viewer.read` event. The SDK stores those values in `store.state.unreadCounts[channelId][actorKey]`; member roster data is not an unread source. A member read event only advances the watermark and never assumes that a partial read leaves zero unread.
 
 Message REST resources and recovery messages no longer expose `reply_count`, and `MessageView` no longer takes `replyCount`. The new `2026_10_07_000001_drop_reply_count` schema step removes the unmaintained message column in each space; run the normal schema sync/migrate workflow. Compute application thread counts explicitly when needed. Released V1 migrations remain unchanged. The internal member counter remains available to the existing unread repair projection.
+
+## 0.5.0 candidate (historical)
+
+Tagged as `v0.5.0`, without a Packagist/npm publication. Superseded by the 1.0 baseline above; kept for the frozen
+`dist/p12.1` archives named in `findings/P12/candidate-manifest.md`.
+
+1. Install the same `0.5.0` generation for every package you enable. Mixed `0.5.0` engine with `0.1.0` forum is rejected.
+2. Run forward migrations. Do not use `migrate:down()` as a restore.
+3. Rehearse restore with `php artisan chatom:restore-rehearse --database=<disposable>`. The command refuses the space's live connection. It does not cut production over.
+4. `chatom:doctor` expects `chatom_attachments` only after `axiomasoft/chatom-attachments` is installed, or after the space sets `attachments` on. Core alone does not require that table.
+5. `chatom:redrive` is on the delivery package, not the engine zip. A core-only app will not register it.
+6. Rollback of the extraction is not established. Recovery is forward migrate plus a disposable restore inventory.
+
+## Earlier notes
+
+Version-anchored package extraction and naming retain live in the docs:
+
+- [P09 naming](docs/upgrade/p09-naming.md) — spellings that stay (`ChannelMember`,
+  `axiomasoft/chatom`, `axiomasoft/chatom-forum`).
+- Forum connection and attachment staging notes:
+  [p08-forum-connection](docs/upgrade/p08-forum-connection.md),
+  [p08-attachment-staging](docs/upgrade/p08-attachment-staging.md).
+
+These notes apply to 0.x only. `migrate:down()` is never a restore.
+
+Release notes and git tags are not this file.

@@ -1,5 +1,5 @@
 /**
- * Extension-renderer registry + resolved-state lookup (Slice 5, plan §B).
+ * Extension-renderer registry + resolved-state lookup.
  *
  * An `extension` node in a chatom document (`{type:"extension", attrs:{ext,
  * instanceId, version, data, fallbackText}}`) draws through a per-SLUG renderer

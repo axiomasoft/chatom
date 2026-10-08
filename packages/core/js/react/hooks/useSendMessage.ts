@@ -1,5 +1,5 @@
 /**
- * `useSendMessage` (U3, plan §3.3) — the composer action layer for one channel.
+ * `useSendMessage` — the composer action layer for one channel.
  *
  * Thin wrapper over `ChannelHandle.send` / `.retry`: the optimistic placeholder,
  * dedup-by-`client_message_id` and failure marking all live in `@axiomasoft/chatom`.

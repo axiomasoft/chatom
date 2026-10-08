@@ -720,7 +720,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "084e99673c6c6f8987897742d3cbdd9dce7bd8c0b9645d7f952dfdce28c86646"
+            "sha256": "f3f8479ffefc6e1fb5beca18dad77357c9427659c517e5f7117914da345885e9"
         },
         {
             "path": "packages/core/src/Channels/Internal/Data/ChannelTransitionInput.php",
@@ -2799,7 +2799,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "fd5bcae66c08e393adb3161997d5dc5ebdb9a6755b72cac4dde1d709f3b16665"
+            "sha256": "954f40cbdaba6a880a917842ab9b28dbce9d8004a498aeab8ed3ea16db3f96df"
         },
         {
             "path": "packages/core/src/Pins/Internal/Data/PinInput.php",
@@ -2992,7 +2992,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "efea49062df323ddf299b8425d6989c48e5dcc336a43d5ce7d6a3e674d0467a7"
+            "sha256": "6a9e8189b29b730b725dad5d02b128faf4fa6c47d9f89144886154debf843fcf"
         },
         {
             "path": "packages/core/src/Reactions/Internal/Data/ReactionInput.php",
@@ -3389,7 +3389,7 @@
             "package": "core",
             "zone": "consistency",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "fbdaca28660bee79372a9b2c9f00a0a6afd553fba9ebc89e8e395617fe2d279b"
+            "sha256": "2f25cba11c67af94f7d481515d662cade44edc8248e06031a5d5a6b546bf6e5b"
         },
         {
             "path": "packages/core/src/Schema/Data/SchemaSpace.php",
@@ -4961,14 +4961,14 @@
             "package": "testkit",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "5b7cc1a1d3f85042609492d8e96de3eef6e5113423a78e9dd225ce4233725052"
+            "sha256": "3a97bd80d27f879ea0b32390add57a84dd4a0a3b22798c8c24c10fcd8d129652"
         },
         {
             "path": "packages/testkit/src/Exceptions/UnsafeTestDatabaseException.php",
             "package": "testkit",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "1cd669b81bdf759fd59a3f8d13814443b297930b7530d56be6f6d1d45f6faab1"
+            "sha256": "da8fb78932285ec650c8fd3a4e4febd7b65bed255e52f2a3c2db7fa1b2e8caf8"
         },
         {
             "path": "packages/testkit/src/Fixtures/ViewerProjectionFixtures.php",
@@ -5459,22 +5459,22 @@
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Legacy/Internal/WebhookBacklogDoctorSlice.php",
+            "path": "packages/webhooks/src/Internal/Plugin/WebhookBacklogDoctorSlice.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Legacy/Internal/WebhookDeliveryPruner.php",
+            "path": "packages/webhooks/src/Internal/Plugin/WebhookDeliveryPruner.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Legacy/Internal/WebhookPurgeGuard.php",
+            "path": "packages/webhooks/src/Internal/Plugin/WebhookPurgeGuard.php",
             "package": "webhooks",
             "zone": "general"
         },
         {
-            "path": "packages/webhooks/src/Legacy/Internal/WebhookWorkerDoctorSlice.php",
+            "path": "packages/webhooks/src/Internal/Plugin/WebhookWorkerDoctorSlice.php",
             "package": "webhooks",
             "zone": "general"
         },

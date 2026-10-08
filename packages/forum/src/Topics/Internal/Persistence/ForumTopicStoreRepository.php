@@ -27,7 +27,8 @@ final readonly class ForumTopicStoreRepository
         $topic->fill($attributes);
         $topic->save();
 
-        return $topic;
+        // Database defaults (counters and ranking state) are part of the creation response.
+        return $topic->refresh();
     }
 
     /**

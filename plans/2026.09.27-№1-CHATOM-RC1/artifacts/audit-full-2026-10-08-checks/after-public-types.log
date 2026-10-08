@@ -1,0 +1,2 @@
+> @php scripts/quality-policy.php --mode=public-types
+OK quality policy mode=public-types

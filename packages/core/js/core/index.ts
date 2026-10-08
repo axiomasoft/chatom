@@ -59,7 +59,7 @@ export type {
   MessageExtension,
   UnreadState,
   OnlineState,
-  // message message-document (plan §0.1)
+  // message message-document
   MessageDocument,
   ChatomNode,
   ChatomInlineNode,

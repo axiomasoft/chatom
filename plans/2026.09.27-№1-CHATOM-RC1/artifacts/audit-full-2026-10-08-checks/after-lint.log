@@ -1,0 +1,2 @@
+> vendor/bin/pint --test
+{"tool":"pint","result":"fail","files":[{"path":"packages\/webhooks\/src\/WebhooksPlugin.php","fixers":["ordered_imports"]},{"path":"packages\/webhooks\/tests\/Feature\/WebhooksPluginTest.php","fixers":["ordered_imports"]}]}Script vendor/bin/pint --test handling the lint:check event returned with error code 1

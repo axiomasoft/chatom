@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `ChatomComponents` (U4b, plan §4.1) — the component form of
+ * `ChatomComponents` — the component form of
  * {@link provideComponents}. Wrap a subtree and pass an `overrides` map to swap
  * base components everywhere below, scoped to this subtree (nested instances
  * shallow-merge over their ancestor's registry).

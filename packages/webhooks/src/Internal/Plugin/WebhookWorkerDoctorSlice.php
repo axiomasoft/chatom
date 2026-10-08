@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Webhooks\Legacy\Internal;
+namespace Chatom\Webhooks\Internal\Plugin;
 
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Spaces\Space;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 
-/** @internal Temporary seam; replaced by the plugin registrar. */
+/** Contribution registered through the plugin registrar. */
 final readonly class WebhookWorkerDoctorSlice implements HealthCheck
 {
     public function __construct(private WebhookDeliveryPolicy $policy) {}

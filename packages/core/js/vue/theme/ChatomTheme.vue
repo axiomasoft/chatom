@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `ChatomTheme` (U4a, plan §4.4) — an optional wrapper that applies the
+ * `ChatomTheme` — an optional wrapper that applies the
  * `chatom` class (so token defaults resolve) and a `data-chatom-theme` attribute
  * for runtime light/dark, scoped to its subtree. Pure styling — it owns no chat
  * state and is independent of `ChatProvider`.

@@ -1,5 +1,5 @@
 /**
- * Optimistic send + reconnect reconciliation (U2, plan §3.1.3 + §5.3).
+ * Optimistic send + reconnect reconciliation.
  *
  * Optimistic send flow:
  *   1. Generate a `client_message_id` (the core dedups on it).

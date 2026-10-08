@@ -1,5 +1,5 @@
 /**
- * `provideChatom` / `useChatom` (U3, plan §3.3) — the root provide/inject pair
+ * `provideChatom` / `useChatom` — the root provide/inject pair
  * that threads the headless {@link ChatomChat} facade through the component tree.
  * Every other composable resolves the chat via {@link useChatom}.
  */

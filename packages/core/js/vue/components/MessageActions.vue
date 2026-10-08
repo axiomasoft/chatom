@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `MessageActions` (U4b, plan §1) — the hover/context action menu on a message.
+ * `MessageActions` — the hover/context action menu on a message.
  *
  * Buttons: react (opens the `ReactionPicker`), reply/quote (emits `reply`), edit
  * (own only → emits `edit` so the row enters edit-in-place), pin/unpin, and

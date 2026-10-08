@@ -1,5 +1,5 @@
 /**
- * Typed `provide`/`inject` keys (U3, plan §3.3). Kept in one module so the
+ * Typed `provide`/`inject` keys. Kept in one module so the
  * provider components and the consuming composables agree on the exact symbol
  * and type without an import cycle.
  */

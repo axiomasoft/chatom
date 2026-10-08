@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `ChannelList` (U3, plan §3.3; styled in U4a, plan §4.4) — renders the reactive
+ * `ChannelList` — renders the reactive
  * channel list from `useChannels` and emits `select` when an item is activated.
  *
  * U4a enriches the default row with an avatar, the channel name, the

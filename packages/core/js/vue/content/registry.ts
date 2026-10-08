@@ -1,5 +1,5 @@
 /**
- * Node renderer registry (Slice 2, plan §0.3 + §B).
+ * Node renderer registry.
  *
  * The chatom message body is a canonical JSON document (`MessageDocument`). Each
  * engine renders it by walking the tree and dispatching `node.type → component`.

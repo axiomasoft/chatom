@@ -1,5 +1,5 @@
 /**
- * `ChatomPlugin` (U3, plan §3.3 / §5) — install a {@link ChatomChat} app-wide so
+ * `ChatomPlugin` — install a {@link ChatomChat} app-wide so
  * every component can `useChatom()` without a wrapping `<ChatProvider>`. Use the
  * component form instead when you want the chat scoped to a subtree.
  *

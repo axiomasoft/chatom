@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `ChatLauncher` (U4c, plan §5.1/§5.3) — the floating bubble that opens/closes
+ * `ChatLauncher` — the floating bubble that opens/closes
  * the widget window (the VK/Intercom/Crisp pattern).
  *
  * A11y: it is a real `<button aria-haspopup="dialog" aria-expanded>` so screen

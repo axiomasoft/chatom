@@ -1,5 +1,5 @@
 /**
- * Typed component-override registry (U4b, plan §4.1).
+ * Typed component-override registry.
  *
  * The override registry is the headless seam that lets a consumer GLOBALLY swap
  * a base component (Avatar, the message row, the composer, …) for their own,
@@ -12,7 +12,7 @@
  *  - slots override ONE instance at the call site (`#message` on a list);
  *  - the registry overrides a COMPONENT everywhere below the provider;
  *  - props pass DATA, the registry never does (an override reads its data from
- *    the same props the default does — a stable contract, plan §4.1).
+ *    the same props the default does — a stable contract, ).
  *
  * Registries nest: a nested `provideComponents` shallow-merges over the parent's,
  * so a thread pane can swap just its composer while inheriting the rest.
@@ -39,7 +39,7 @@ import {
 } from "vue";
 
 /**
- * The closed set of override-able base components (plan §4.1). Adding a key here
+ * The closed set of override-able base components. Adding a key here
  * is the documented way to widen the override surface — there is no "find it in
  * the code" guesswork (the GetStream anti-pattern the plan calls out).
  */

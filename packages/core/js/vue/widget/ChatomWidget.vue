@@ -1,13 +1,13 @@
 <script setup lang="ts">
 /**
- * `ChatomWidget` (U4c, plan §5.1) — the one component a consumer drops in to get
+ * `ChatomWidget` — the one component a consumer drops in to get
  * the embeddable chat: a floating `ChatLauncher` + the chosen Shell wrapping a
  * shared `ChatWindow`. It OWNS the widget's interaction state (open / active
  * channel) and the summary-unread wiring, and threads everything else through.
  *
  * Shell variants (`variant`): `popup` (default, anchored popover), `drawer`
  * (side sheet) and `page` (full-page container). The SAME `ChatWindow` renders
- * inside each — only the frame changes — which is the Shell pattern from §5.1.
+ * inside each — only the frame changes — which keeps framing separate from content.
  *
  * Context: it provides the chat (`provideChatom`) when given a `:chat`, so it is
  * self-contained; if a `<ChatProvider>` / `ChatomPlugin` already provides one, a

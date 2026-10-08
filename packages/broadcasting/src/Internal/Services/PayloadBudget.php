@@ -65,7 +65,8 @@ final readonly class PayloadBudget
     /** @param array<string, mixed> $envelope */
     private function size(array $envelope): int
     {
-        $json = json_encode($envelope, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR);
+        // Count the escaped representation too: a transport may use PHP's default JSON flags.
+        $json = json_encode($envelope, JSON_PARTIAL_OUTPUT_ON_ERROR);
 
         return $json === false ? 0 : strlen($json);
     }

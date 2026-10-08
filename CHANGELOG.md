@@ -1,9 +1,11 @@
 # Changelog
 
-All notable changes to `axioma-studio/chatom` are documented in this file.
+All notable changes to `axiomasoft/chatom` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased] — 1.0.0-rc.1
 
 ### Pre-RC corrections
 
@@ -15,41 +17,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- External plugin example: align the badge event owner and schema filename with the current registrar contract, including the v1 node upgrade fixture.
+- Workspace dependency audit: update `source-map-js` to 1.2.2, which rejects malicious indexed source-map offsets.
+- Realtime: hydrate extension documents for companion resources; remove absent messages after hydration returns 404, and ignore reads completed after disconnect. Count escaped JSON bytes in broadcast budgets.
+- Forum: include database defaults in newly created topic resources so counters and ranking fields satisfy the wire contract.
+- Quality: align configured model and space fixtures, classify testkit mixed boundaries explicitly, and check source comments in TypeScript and Vue.
+
 - Attachments: resolve own URLs correctly when local, CDN or S3 bases contain `chatom/` segments; delete and temporary URL generation accept only a unique safe round-trip key. Public storage signatures and finalized attachment URLs are unchanged.
 - Benchmark tooling: separate strict hotspot qualification from the PR policy, validate launcher inputs before setup, record cleanup outcomes apart from workload inputs, and publish failed historical sweep timing without a successful budget. Historical JSON remains unchanged.
 
 - Attachments: delete and signing no longer fail on S3 disks without a configured `url`; the sweeper and message purge now remove the blobs they previously left behind. `chatom_attachments.storage_key` stores the disk-relative key (`chatom/<space>/<channel>/<id>`) instead of the public url; the wire `url` of a finalized attachment is unchanged. The disk driver accepts a url locator only when it round-trips to a key on its own disk.
 
-## [0.5.0] — 2026-09-25
 
-Pre-1.0 candidate qualified on git tag `v0.5.0`. Rebuild the local freeze with `scripts/freeze-p12-candidate.sh` into `dist/p12.1` (archives are gitignored). This tag is not a Packagist/npm publication and does not mark `1.0.0` or general availability (`plans/archive/2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION/findings/P12/release-readiness.md`).
-
-### Breaking
-
-- Releasable packages are lockstep `0.5.0` with constraints `^0.5`. A `^0.1` consumer cannot resolve this candidate.
-- Engine zip no longer contains delivery, attachments, presence, search, or push implementations. `chatom:redrive` and `chatom:relay` ship in `axioma-studio/chatom-delivery`.
-- `@chatom/vue` export `./theme/*.css` is packed-missing (`files` is `dist` only).
-
-### Deprecated
-
-- None declared for `0.5.0`. Historical `0.1.0` / `0.0.0` receipts are evidence of those bytes only.
-
-### Security
-
-- Candidate-bound authorization, signing, redaction, and egress negatives passed on the engine bytes that match the `0.5.0` zip (`findings/P12/behavioral-gate-evidence.md`).
-- Concurrent membership transitions keep their domain codes. A removed seat yields `unauthorized` or `invalid_intent`, not a generic `failed`.
-
-### Migration
-
-- Forward migrate from the historical `0.1.0` engine archive to this candidate is the supported upgrade path (`findings/P12/upgrade-recovery-evidence.md`).
-- `migrate:down()` is not rollback. Restore rehearsal inventories a disposable connection and refuses the live panel connection.
-
-### Operational
-
-- `chatom:doctor` requires `chatom_attachments` only when the attachments feature is on. Core leaves it off; `chatom-attachments` turns it on. An explicit flag with a missing table is still `DOC-SCHEMA-001`.
-- `chatom:repair` and `chatom:redrive` dry-runs and disposable `chatom:restore-rehearse` matched their declared outcomes. No `--apply` in the qualification run.
-
-## [Unreleased]
 
 ### Performance evidence and CI
 
@@ -57,7 +36,7 @@ Pre-1.0 candidate qualified on git tag `v0.5.0`. Rebuild the local freeze with `
 - Add query-count and dropped-index negative controls to CI sensitivity checks.
 - Publish generated historical measurements with host, revision and capture metadata; verify documentation against saved results in `composer check`. Local machine profiles and accepted baselines remain ignored.
 
-### P10 wire contracts
+### Wire contracts
 
 - Realtime and webhook payloads use CloudEvents 1.0 with typed actor roles,
   server-derived `chatomorigin`, stable event identity and separate revision/position
@@ -100,7 +79,36 @@ No upgrade path from `0.x` databases or code; see [UPGRADING](UPGRADING.md).
 - The upper bound of `illuminate/*` is `^13.0` (Laravel 13) in every publishable
   package; the CI matrix includes Laravel `13.*` / Testbench `11.*`.
 
-### Initial release notes (historical, before 0.5.0)
+## [0.5.0] — 2026-09-25
+
+Pre-1.0 candidate qualified on git tag `v0.5.0`. Rebuild the local freeze with `scripts/freeze-p12-candidate.sh` into `dist/p12.1` (archives are gitignored). This tag is not a Packagist/npm publication and does not mark `1.0.0` or general availability (`plans/archive/2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION/findings/P12/release-readiness.md`).
+
+### Breaking
+
+- Releasable packages are lockstep `0.5.0` with constraints `^0.5`. A `^0.1` consumer cannot resolve this candidate.
+- Engine zip no longer contains delivery, attachments, presence, search, or push implementations. `chatom:redrive` and `chatom:relay` ship in `axioma-studio/chatom-delivery`.
+- `@chatom/vue` export `./theme/*.css` is packed-missing (`files` is `dist` only).
+
+### Deprecated
+
+- None declared for `0.5.0`. Historical `0.1.0` / `0.0.0` receipts are evidence of those bytes only.
+
+### Security
+
+- Candidate-bound authorization, signing, redaction, and egress negatives passed on the engine bytes that match the `0.5.0` zip (`findings/P12/behavioral-gate-evidence.md`).
+- Concurrent membership transitions keep their domain codes. A removed seat yields `unauthorized` or `invalid_intent`, not a generic `failed`.
+
+### Migration
+
+- Forward migrate from the historical `0.1.0` engine archive to this candidate is the supported upgrade path (`findings/P12/upgrade-recovery-evidence.md`).
+- `migrate:down()` is not rollback. Restore rehearsal inventories a disposable connection and refuses the live panel connection.
+
+### Operational
+
+- `chatom:doctor` requires `chatom_attachments` only when the attachments feature is on. Core leaves it off; `chatom-attachments` turns it on. An explicit flag with a missing table is still `DOC-SCHEMA-001`.
+- `chatom:repair` and `chatom:redrive` dry-runs and disposable `chatom:restore-rehearse` matched their declared outcomes. No `--apply` in the qualification run.
+
+## Before 0.5.0 (historical)
 
 First cut of the **chatom** chat-domain core — the MIT open-core of the academici
 messaging ecosystem. A lightweight, self-hosted Laravel package for embeddable

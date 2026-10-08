@@ -54,8 +54,8 @@ final class BadgePlugin implements Plugin
             ->eventFamily(new EventFamily(
                 family: BadgeAwarded::FAMILY, wireKey: BadgeAwarded::FAMILY,
                 kind: EventKind::InProcess, audience: EventAudience::Process, webhook: false,
-                schema: __DIR__.'/../resources/contracts/badge-awarded.schema.json',
-                revisionScope: 'message', recovery: 'none',
+                schema: BadgeAwarded::FAMILY,
+                revisionScope: 'message', recovery: 'none', owner: 'acme.badge',
             ))
             ->routes(__DIR__.'/../routes/api.php');
     }

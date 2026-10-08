@@ -1,5 +1,5 @@
 /**
- * `@axiomasoft/chatom/vue` base component styles (U4a, plan §4.4).
+ * `@axiomasoft/chatom/vue` base component styles.
  *
  * Layered into `chatom.base` + `chatom.components` so a consumer's own
  * (unlayered) styles always override ours, and so they can drop targeted
@@ -1009,7 +1009,7 @@
 }
 
 /* ========================================================================== *
- * Embeddable widget (U4c, plan §5) — launcher + popup/drawer/page shells.     *
+ * Embeddable widget — launcher + popup/drawer/page shells.     *
  * The window reuses the channel-list / channel-view styles above; only the    *
  * launcher bubble and the Shell frames are new here. All values are tokens.   *
  * ========================================================================== */

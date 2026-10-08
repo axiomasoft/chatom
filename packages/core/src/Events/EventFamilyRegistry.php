@@ -11,7 +11,7 @@ use Chatom\Events\Exceptions\UnknownEventException;
 use Chatom\Outbox\Enums\OutboxEvent;
 
 /**
- * Exactly one row per P06 family. Wire keys stay the live WebhookEvent names.
+ * One row per event family; wire keys remain stable across delivery transports.
  */
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final readonly class EventFamilyRegistry

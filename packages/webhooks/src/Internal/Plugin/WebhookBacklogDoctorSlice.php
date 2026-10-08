@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Webhooks\Legacy\Internal;
+namespace Chatom\Webhooks\Internal\Plugin;
 
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Diagnostics\Data\DoctorFinding;
@@ -11,7 +11,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Telemetry\Signals;
 
-/** @internal Temporary seam; replaced by the plugin registrar. */
+/** Contribution registered through the plugin registrar. */
 final readonly class WebhookBacklogDoctorSlice implements HealthCheck
 {
     public function __construct(private Signals $signals) {}
@@ -73,7 +73,7 @@ final readonly class WebhookBacklogDoctorSlice implements HealthCheck
                 severity: 'warning',
                 slice: 'DOC-BACKLOG',
                 message: 'Dead-letter deliveries are present.',
-                remediation: 'Inspect SIG-DLQ and use P10.4 redrive; do not auto-replay.',
+                remediation: 'Inspect SIG-DLQ and run chatom:redrive with explicit identities in dry-run mode before applying.',
             );
         }
 

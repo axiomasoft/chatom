@@ -127,6 +127,7 @@ it('validates successful live responses for every operation and finalizes covera
     $request('chatom.channels.members.store', $channelParameters, ['user_id' => $friend]);
     $sent = $request('chatom.messages.store', $channelParameters, ['body' => 'hello conformance', 'mentions' => [$friend]])->json('data');
     $messageParameters = ['message' => $sent['id']];
+    $request('chatom.messages.show', $messageParameters);
     $request('chatom.messages.index', $channelParameters);
     $request('chatom.channels.recovery', $channelParameters);
     $request('chatom.mentions.index', actor: $friend);

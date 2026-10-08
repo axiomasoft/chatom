@@ -1,5 +1,5 @@
 /**
- * `@axiomasoft/chatom/vue` — the Vue 3 adapter for the chatom UI-SDK (U3, plan §3.3).
+ * `@axiomasoft/chatom/vue` — the Vue 3 adapter for the chatom UI-SDK.
  *
  * A deliberately THIN layer over `@axiomasoft/chatom`: it bridges the headless
  * facade's signal-based store to Vue reactivity (see {@link useSignal}) and
@@ -63,7 +63,7 @@ export {
   MessageReactions,
   MessageActions,
   ReactionPicker,
-  // U4b — component-override registry (plan §4.1)
+  // U4b — component-override registry
   ChatomComponents,
   provideComponents,
   provideReactiveComponents,
@@ -113,7 +113,7 @@ export {
   LinkCardRenderer,
 } from "./content/index.js";
 
-// -- widget (U4c) — embeddable launcher + popup/drawer/page shells (plan §5) --
+// -- widget (U4c) — embeddable launcher + popup/drawer/page shells --
 export {
   ChatomWidget,
   ChatLauncher,

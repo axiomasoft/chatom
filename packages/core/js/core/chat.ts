@@ -1,5 +1,5 @@
 /**
- * `ChatomChat` — the headless reactive facade (U2, plan §3.1.4).
+ * `ChatomChat` — the headless reactive facade.
  *
  * Wires the three U2 pieces together over the U1 REST client:
  *   ChatomClient (REST) + ChatomStore (normalized signal) + ChatomTransport (WS).

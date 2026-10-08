@@ -158,7 +158,10 @@
         "test:bc": "@php scripts/bc-check.php",
         "quality:strict": "@php scripts/quality-policy.php --mode=strict --final",
         "quality:public-types": "@php scripts/quality-policy.php --mode=public-types",
-        "quality:hygiene": "@php scripts/quality-policy.php --mode=hygiene",
+        "quality:hygiene": [
+            "@php scripts/quality-policy.php --mode=hygiene",
+            "node scripts/js-quality.mjs hygiene"
+        ],
         "quality:php": [
             "@lint:check",
             "@analyse",
