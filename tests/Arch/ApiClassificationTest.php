@@ -28,3 +28,15 @@ it('reports every rule on the negative fixtures', function (): void {
 
     expect($surface->violations())->toBe(file($root.'/expected-violations.txt', FILE_IGNORE_NEW_LINES));
 });
+
+it('covers the testkit surface with marked types and a published manifest', function (): void {
+    $root = dirname(__DIR__, 2);
+    $types = array_filter(
+        ApiSurface::fromRoot($root)->types(),
+        static fn (array $owner, string $fqcn): bool => $owner['package'] === 'testkit' && ! ApiSurface::isInternal($fqcn),
+        ARRAY_FILTER_USE_BOTH,
+    );
+
+    expect($types)->not->toBe([])
+        ->and(is_file($root.'/packages/testkit/resources/contracts/php-api.json'))->toBeTrue();
+});

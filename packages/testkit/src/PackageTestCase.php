@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit;
 
+use Chatom\Attributes\Spi;
 use Chatom\Schema\Internal\Console\MigrationJournal;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\SchemaPaths;
@@ -15,6 +16,7 @@ use Illuminate\Foundation\Application;
 use LogicException;
 use Orchestra\Testbench\TestCase as Orchestra;
 
+#[Spi(kind: Spi::CALL, since: '1.0')]
 abstract class PackageTestCase extends Orchestra
 {
     protected function application(): Application

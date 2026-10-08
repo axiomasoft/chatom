@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Contracts;
 
+use Chatom\Attributes\Spi;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
 
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 abstract class OperationContractTestCase extends PackageTestCase
 {
     abstract protected function prepareOperation(): void;

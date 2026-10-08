@@ -470,7 +470,8 @@ renderer for its slug is installed. Both walkers escape text, reject unsafe link
 
 Install `axiomasoft/chatom-testkit` as a dev dependency. Its six abstract PHP contract suites extend
 `Chatom\Testkit\PackageTestCase` and run directly under PHPUnit or Pest. Supply providers through
-`chatomProviders()`; the testkit does not install feature packages for you.
+`chatomProviders()`; the testkit does not install feature packages for you. Its marked classes are SemVer
+surfaces; see the [testkit rules](/reference/semver-policy#testkit).
 
 ```php
 use Acme\ChatomBadge\BadgePlugin;

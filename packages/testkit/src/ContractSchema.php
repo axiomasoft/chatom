@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit;
 
+use Chatom\Attributes\Spi;
 use Chatom\Http\Internal\Contract\ContractFiles;
 use Composer\InstalledVersions;
 use FilesystemIterator;
@@ -17,6 +18,7 @@ use RuntimeException;
 use SplFileInfo;
 use stdClass;
 
+#[Spi(kind: Spi::CALL, since: '1.0')]
 final class ContractSchema
 {
     public static function assert(string $schemaName, mixed $payload): void

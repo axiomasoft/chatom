@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Contracts;
 
+use Chatom\Attributes\Spi;
 use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
@@ -35,6 +36,7 @@ use ReflectionClass;
 use Throwable;
 
 /** Reusable integration checks; providers and the plugin class belong to the consumer. */
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 abstract class PluginContractTestCase extends PackageTestCase
 {
     /** @return class-string<Plugin> */

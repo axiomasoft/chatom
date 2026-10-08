@@ -22,21 +22,33 @@ The compatibility promise starts at `1.0.0-rc.1`, including the release-candidat
 
 ## PHP compatibility by layer
 
-SemVer обязывает с `1.0.0-rc.1`. Before that boundary interim SPI may change without compatibility aliases; from that boundary the declared layer rules apply.
+SemVer applies from `1.0.0-rc.1`. Before that boundary interim SPI may change without compatibility aliases; from that boundary the declared layer rules apply.
 
 The [generated PHP public API](/reference/public-api) is the inventory of classified types and signatures. Applications call Application API interfaces; extension authors implement SPI implement contracts and call SPI call services.
 
-| Слой | Маркер | BREAKING (MAJOR) | MINOR |
+| Layer | Marker | BREAKING (MAJOR) | MINOR |
 |:--|:--|:--|:--|
-| Application API | `#[Api]` | удалить/переименовать тип, метод, параметр (имена параметров — API), сузить параметр, расширить return, убрать case enum, сменить код ошибки/категорию | новый тип, метод в `#[Api]`-интерфейсе (приложения их не реализуют), параметр с default в конце, case enum, код ошибки |
-| Extension SPI — implement | `#[Spi(kind: IMPLEMENT)]` | **любой** новый метод/абстрактный метод, новый параметр (даже с default), новый return type, сужение параметра | новый отдельный интерфейс (capability), новый опциональный интерфейс, который ядро проверяет `instanceof` |
-| Extension SPI — call | `#[Spi(kind: CALL)]` | как Api | как Api; отдельная секция changelog |
+| Application API | `#[Api]` | remove or rename a type, method or parameter (parameter names are API); narrow a parameter; widen a return; remove an enum case; change an error code or category | new type; new method on an `#[Api]` interface (applications do not implement them); trailing parameter with a default; enum case; error code |
+| Extension SPI — implement | `#[Spi(kind: IMPLEMENT)]` | **any** new method or abstract method, new parameter (even with a default), new return type, narrowed parameter | a new, separate interface (capability); a new optional interface the core checks with `instanceof` |
+| Extension SPI — implement (abstract class) | `#[Spi(kind: IMPLEMENT)]` on an `abstract class` | new abstract method; changed signature or visibility of a hook (`protected` method subclasses override or call); removed or renamed non-private member | new concrete method; new optional hook with a default body. Name collisions with subclass members are not protected: a subclass that already declares the same name may break, which is the subclass author's risk |
+| Extension SPI — call | `#[Spi(kind: CALL)]` | as Api | as Api; separate changelog section |
 | Wire | JSON Schema/OpenAPI | incompatible existing representations; see [wire versioning](/reference/wire-versioning) | optional fields, new event types, problem codes and operations |
-| Internal | `\Internal\` | нет обещания | — |
+| Internal | `\Internal\` | no promise | — |
 
 Parameter names are part of the PHP contract because callers may use named arguments. Adding a method to an Application API interface is MINOR; adding a method to SPI implement is MAJOR.
 
 Roave must exclude internal namespaces using `#\\Internal\\#` in its baseline. Release-check configuration is tracked separately. Internal symbols carry no compatibility promise and never enter the PHP manifest.
+
+## Testkit
+
+`axiomasoft/chatom-testkit` is a development-only package for plugin authors. Its marked classes are SemVer surfaces and appear in `packages/testkit/resources/contracts/php-api.json`:
+
+- **Lockstep version.** The testkit is released with the same version as the core (`self.version`); a testkit release never targets a different core line.
+- **Contract suites** (`Chatom\Testkit\Contracts\*ContractTestCase`) are `#[Spi(IMPLEMENT)]` abstract classes: plugin tests extend them, so the abstract-class row above applies.
+- **Helpers, fixtures, scenarios and exceptions** are `#[Spi(CALL)]`; classification is as for Api.
+- **Core Internal.** The testkit may depend on core `\Internal\` types because the two are versioned in lockstep. That is the testkit's own coupling, not a promise to plugin code: plugins must not call core Internal directly.
+- **Only marked classes are covered.** Unmarked and `\Internal\` testkit types carry no promise. The global helper functions in `functions.php`, `global.php`, `RecoveryFixtures.php` and `Fixtures/ViewerProjectionFixtures.php` cannot carry an attribute and are not in the manifest; they are test-only conveniences without a compatibility promise.
+- **New contract tests.** Adding an assertion to a contract suite is MINOR only when it enforces an already documented requirement (the release note links the documentation). A new obligation on plugins is MAJOR, or ships as a separate opt-in suite.
 
 ## Other compatibility surfaces
 

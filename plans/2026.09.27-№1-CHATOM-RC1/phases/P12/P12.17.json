@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P12.17",
   "title": "Аудит F3: testkit как SemVer-поверхность и правила абстрактных SPI-классов",
-  "status": "todo",
+  "status": "in_progress",
   "summary": "Публичные классы testkit помечены Spi IMPLEMENT/CALL, сгенерирован php-api.json, testkit в API-manifest и BC; semver-policy уточняет абстрактные SPI-классы и контрактные наборы.",
   "why": "D35 O2/F3: testkit документирован для авторов плагинов, но невидим для BC-инструментов; правило IMPLEMENT не различает интерфейсы и абстрактные классы.",
   "scope": {
@@ -139,6 +139,14 @@
     "status": "complete",
     "notes": "Решения D35 основаны на исследовании аудита 2026-10-08 (Perplexity + код)."
   },
-  "result": null,
-  "updated_at": "2026-10-08T05:34:06Z"
+  "result": {
+    "started_at": "2026-10-08T10:55:26Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "sonnet-5.5",
+      "effort": "medium",
+      "session": "fa74032e-046e-47fa-af7b-91626fb0636b"
+    }
+  },
+  "updated_at": "2026-10-08T10:55:26Z"
 }

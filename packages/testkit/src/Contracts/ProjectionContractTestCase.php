@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Contracts;
 
+use Chatom\Attributes\Spi;
 use Chatom\Testkit\PackageTestCase;
 
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 abstract class ProjectionContractTestCase extends PackageTestCase
 {
     /** Seed two viewers with distinct private state. */

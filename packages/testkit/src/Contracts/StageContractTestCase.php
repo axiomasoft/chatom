@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Contracts;
 
+use Chatom\Attributes\Spi;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Testkit\PackageTestCase;
 
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 abstract class StageContractTestCase extends PackageTestCase
 {
     abstract protected function stage(): StageDefinition;

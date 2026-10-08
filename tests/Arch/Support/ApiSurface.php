@@ -48,6 +48,11 @@ final class ApiSurface
     /** Extra external roots an #[Spi] signature may name: the framework it extends. */
     public const SPI_EXTERNAL = ['Illuminate\\', 'Symfony\\Component\\HttpFoundation\\'];
 
+    /** The development-only testkit extends the test framework and may use core Internal (lockstep with core). */
+    public const TESTKIT_PACKAGE = 'testkit';
+
+    public const TESTKIT_EXTERNAL = ['Orchestra\\', 'PHPUnit\\', 'Pest\\', 'Mockery\\'];
+
     private const PSEUDO_TYPES = ['int', 'integer', 'string', 'float', 'double', 'bool', 'boolean', 'true', 'false', 'null',
         'void', 'never', 'never-return', 'mixed', 'object', 'array', 'iterable', 'callable', 'resource', 'scalar', 'numeric',
         'self', 'static', '$this', 'parent', 'list', 'non-empty-list', 'non-empty-array', 'array-key', 'class-string',
@@ -87,8 +92,7 @@ final class ApiSurface
         foreach (glob($root.'/packages/*/composer.json') ?: [] as $manifest) {
             $dir = dirname($manifest);
 
-            // The development-only testkit is outside the nine product PHP surfaces.
-            if (basename($dir) !== 'testkit' && is_dir($dir.'/src')) {
+            if (is_dir($dir.'/src')) {
                 $src[basename($dir)] = $dir.'/src';
             }
         }
@@ -189,7 +193,7 @@ final class ApiSurface
                 $out[] = $line;
             }
             foreach ($this->referencedTypes($fqcn) as [$where, $name]) {
-                $problem = $this->leak($fqcn, $c['layer'], $name);
+                $problem = $this->leak($fqcn, $c['layer'], $name, $owner['package'] === self::TESTKIT_PACKAGE);
 
                 if ($problem !== null) {
                     $out[] = "R5 {$fqcn} {$where} -> {$name} ({$problem})";
@@ -197,6 +201,9 @@ final class ApiSurface
             }
         }
         foreach ($this->crossPackageReferences() as [$file, $package, $name, $owner]) {
+            if ($package === self::TESTKIT_PACKAGE) {
+                continue;
+            }
             $problem = $this->foreignUse($name);
 
             if ($problem !== null) {
@@ -315,7 +322,7 @@ final class ApiSurface
         return is_string($file) && str_starts_with($file, $this->root.'/packages/');
     }
 
-    private function leak(string $source, string $layer, string $name): ?string
+    private function leak(string $source, string $layer, string $name, bool $testkit = false): ?string
     {
         if ($source === 'Chatom\\Facades\\Chatom' && $name === 'Illuminate\\Support\\Facades\\Facade') {
             return null;
@@ -327,7 +334,7 @@ final class ApiSurface
             }
 
             if (self::isInternal($name)) {
-                return 'internal';
+                return $testkit ? null : 'internal';
             }
             $target = $this->classify($name)['layer'];
 
@@ -336,6 +343,11 @@ final class ApiSurface
 
         if ((class_exists($name) || interface_exists($name) || enum_exists($name)) && (new ReflectionClass($name))->isInternal()) {
             return null;
+        }
+        foreach ($testkit ? self::TESTKIT_EXTERNAL : [] as $prefix) {
+            if (str_starts_with($name, $prefix)) {
+                return null;
+            }
         }
         foreach ($layer === 'api' ? self::API_EXTERNAL : [...self::API_EXTERNAL, ...self::SPI_EXTERNAL] as $prefix) {
             if (str_starts_with($name, $prefix)) {

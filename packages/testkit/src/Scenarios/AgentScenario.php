@@ -14,6 +14,7 @@ use Chatom\Agents\Triggers\ChannelTypeTrigger;
 use Chatom\Agents\Triggers\CommandTrigger;
 use Chatom\Agents\Triggers\DirectChannelTrigger;
 use Chatom\Agents\Triggers\MentionTrigger;
+use Chatom\Attributes\Spi;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
@@ -36,6 +37,7 @@ use Illuminate\Testing\PendingCommand;
 use PHPUnit\Framework\Attributes\Test;
 
 /** The consumer fixture supplies actual users and bots tables with overlapping ids. */
+#[Spi(kind: Spi::CALL, since: '1.0')]
 abstract class AgentScenario extends PackageTestCase
 {
     /** @return array{ActorRef, ActorRef, ActorRef} human, first bot, second bot */

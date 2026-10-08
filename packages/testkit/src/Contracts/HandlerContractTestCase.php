@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Contracts;
 
+use Chatom\Attributes\Spi;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 /** Exercise a handler through its authorized action boundary, including receipts. */
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 abstract class HandlerContractTestCase extends PackageTestCase
 {
     abstract protected function prepareAction(): void;
