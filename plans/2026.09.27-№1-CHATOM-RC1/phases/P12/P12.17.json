@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P12.17",
   "title": "Аудит F3: testkit как SemVer-поверхность и правила абстрактных SPI-классов",
-  "status": "in_progress",
+  "status": "done_with_deviations",
   "summary": "Публичные классы testkit помечены Spi IMPLEMENT/CALL, сгенерирован php-api.json, testkit в API-manifest и BC; semver-policy уточняет абстрактные SPI-классы и контрактные наборы.",
   "why": "D35 O2/F3: testkit документирован для авторов плагинов, но невидим для BC-инструментов; правило IMPLEMENT не различает интерфейсы и абстрактные классы.",
   "scope": {
@@ -141,12 +141,39 @@
   },
   "result": {
     "started_at": "2026-10-08T10:55:26Z",
+    "finished_at": "2026-10-08T11:23:32Z",
     "executor": {
       "provider": "anthropic",
       "model": "sonnet-5.5",
       "effort": "medium",
       "session": "fa74032e-046e-47fa-af7b-91626fb0636b"
-    }
+    },
+    "notes": "Spi markers, testkit manifest, ApiSurface testkit allowances, semver-policy testkit section; grok review F1-F3 handled; see P12.17-validation.md",
+    "deviations": [
+      "V2 analyse (152) and V4 (composer test fatal ModelEntryPointsTest, GlossaryTest) fail pre-existing outside scope; BcSnapshots anonymous-class filter and PackageBoundary fixture added"
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-08T11:23:32Z"
+      },
+      {
+        "id": "V2",
+        "exit": 1,
+        "at": "2026-10-08T11:23:32Z"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-08T11:23:32Z"
+      },
+      {
+        "id": "V4",
+        "exit": 1,
+        "at": "2026-10-08T11:23:32Z"
+      }
+    ]
   },
-  "updated_at": "2026-10-08T10:55:26Z"
+  "updated_at": "2026-10-08T11:23:32Z"
 }
