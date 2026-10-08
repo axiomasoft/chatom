@@ -66,6 +66,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     collapsed: true,
     items: [
       { text: 'Writing a plugin', link: '/advanced/plugins' },
+      { text: 'Testing plugins', link: '/advanced/testing-plugins' },
       { text: 'Building a bot', link: '/advanced/agents' },
       { text: 'Extending chatom', link: '/advanced/extending' },
       { text: 'Operation pipelines', link: '/advanced/pipelines' },

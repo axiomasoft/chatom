@@ -1,31 +1,141 @@
 ---
 title: Building a bot
-description: Register typed bot actors, trigger queued handlers, and send progressive replies through Chatom.
+description: Build a bot with chatom — a typed bot actor, a plugin that registers its handler and trigger, queued replies, progressive output and loop limits — using the echo-bot example.
 ---
 
 # Building a bot
 
-A bot is an actor identified by `ActorRef::of('bot', '1')`. It may live in a table separate from users: `user:1` and `bot:1` are different actors. Implement `Agent` on the bot model and register an `ActorProvider` whose `type()` is `bot` and whose `kind()` is `ActorKind::Agent`. Add that provider to `chatom.actors.providers` alongside your human provider. The server derives operation origin from this provider; there is no origin argument on `SendMessage`.
+<!-- source: examples/echo-bot/, packages/core/src/Agents/ -->
 
-Declare the bot behavior in a plugin:
+A bot in chatom is an ordinary **actor** that belongs to a channel, plus a **handler** that runs when a trigger policy matches a message. chatom provides the plumbing: typed identity, triggers, queued execution, replies that go through the normal send path, and loop protection. It deliberately does not include an AI or HTTP client. The bridge to a language model, a search engine or another service is code you write inside a handler, so the core stays free of those dependencies.
+
+This page builds the bot of [`examples/echo-bot`](https://github.com/axiomasoft/chatom/tree/main/examples/echo-bot), which answers `echo: <text>` when a human mentions it. It is a plugin, so read [Writing a plugin](/advanced/plugins) first if you have not.
+
+## Concepts
+
+| Part | What it is |
+| --- | --- |
+| Agent actor | A model that implements `Chatom\Agents\Contracts\Agent`, identified by a type and an id, such as `bot:1`. It may live in a table of its own: `user:1` and `bot:1` are different actors. |
+| Actor provider | The `ActorProvider` for the bot type. Its `kind()` is `ActorKind::Agent`; the server derives the origin of an operation from it, so `SendMessage` has no origin argument. |
+| Handler | An `AgentHandler` with a `key()` that matches the actor's `handlerKey()`. It receives the trigger and a reply port. |
+| Trigger policy | A `TriggerPolicy` that decides whether a message wakes the bot. |
+| Definition | An `AgentDefinition` that ties the actor type, handler and policy together. A plugin registers it with `agent()`. |
+
+## Walkthrough: the echo bot
+
+### Step 1 — The plugin: `src/EchoBotPlugin.php`
 
 ```php
-use Chatom\Agents\Data\AgentDefinition;
-use Chatom\Agents\Triggers\MentionTrigger;
-use Chatom\Plugins\PluginRegistrar;
-
-public function register(PluginRegistrar $registrar): void
+final class EchoBotPlugin implements Plugin
 {
-    $registrar->agent(new AgentDefinition(
-        actorType: 'bot',
-        handler: EchoHandler::class,
-        trigger: MentionTrigger::class,
-        maxDepth: 3,
-    ));
+    public function manifest(): PluginManifest
+    {
+        return new PluginManifest('acme.echo-bot', 'acme/chatom-echo-bot');
+    }
+
+    public function register(PluginRegistrar $registrar): void
+    {
+        $registrar->schema(BotsSchema::class)->agent(new AgentDefinition('bot', EchoHandler::class, MentionTrigger::class));
+    }
 }
 ```
 
-The definitions compiler rejects duplicate agent actor types, absent or human actor providers, invalid handler or trigger classes, and invalid depth limits. Handlers and policies belong to your plugin namespace or are core SPI classes. Both are resolved from the Laravel container, so constructors may use application services. The actor's `handlerKey()` must match the registered handler's `key()`.
+The plugin owns two things: the `bots` schema and one agent definition. `EchoBotServiceProvider` registers the plugin with `Plugins::add()` before the definitions compile.
+
+The definitions compiler rejects duplicate agent actor types, absent or human actor providers, invalid handler or trigger classes and invalid depth limits. Handlers and policies belong to your plugin namespace or are core SPI classes. Both are resolved from the Laravel container, so constructors may use application services.
+
+### Step 2 — The bots table: `src/Schema/`
+
+`BotsSchema` is a schema component (`acme_bots`, logical table `bots`, no dependencies) and `V1_CreateBots` creates the table with an integer `id` and a `name`. It applies to the `default` space only. See [Schema lifecycle](/advanced/schema).
+
+### Step 3 — The bot model: `src/Bot.php`
+
+```php
+final class Bot extends Model implements Agent
+{
+    protected $table = 'bots';
+
+    public function getChatomId(): string|int
+    {
+        return (string) $this->getKey();
+    }
+
+    public function handlerKey(): string
+    {
+        return 'echo';
+    }
+}
+```
+
+An `Agent` is an `Actor` (id, name and avatar) with one more method, `handlerKey()`, which selects the handler.
+
+### Step 4 — The actor provider: `src/BotActorProvider.php`
+
+```php
+final readonly class BotActorProvider implements ActorProvider
+{
+    public function type(): string
+    {
+        return 'bot';
+    }
+
+    public function kind(): ActorKind
+    {
+        return ActorKind::Agent;
+    }
+
+    public function resolveMany(array $ids): array
+    {
+        $actors = [];
+        foreach (Bot::query()->whereKey($ids)->get() as $bot) {
+            $actors[(string) $bot->getKey()] = $bot;
+        }
+
+        return $actors;
+    }
+
+    public function recognizes(Actor $actor): bool
+    {
+        return $actor instanceof Bot;
+    }
+
+    public function fromRequest(Request $request): ?Actor
+    {
+        return null;
+    }
+}
+```
+
+`fromRequest()` returns `null` because a bot never authenticates over REST; it acts through the handler. Add the provider to `chatom.actors.providers` next to your human provider.
+
+### Step 5 — The handler: `src/EchoHandler.php`
+
+```php
+final readonly class EchoHandler implements AgentHandler
+{
+    public function key(): string
+    {
+        return 'echo';
+    }
+
+    public function handle(AgentTrigger $trigger, AgentReply $reply): void
+    {
+        $reply->send('echo: '.$trigger->message->body);
+    }
+}
+```
+
+The handler never touches message rows. It asks the reply port to send, and the port goes through `Messages::send`.
+
+### Step 6 — Wire it into the host
+
+The host adds `BotActorProvider` and its human provider to `chatom.actors.providers`, maps `chatom.table_names.bots` to `bots`, and adds the bot as a member of a channel. The example fixture (`tests/Support/EchoFixture.php`) creates `users.id=1` and `bots.id=1`; they resolve to different actor models. By default the schema prefix produces `chatom_bots`, so align your bot model's table with the mapping.
+
+When a human mentions two bots in one message, each sends one `echo: <text>` reply. Bot-origin echoes do not retrigger either bot, and a retried job replays the persisted replies instead of sending new ones.
+
+### Step 7 — Test it
+
+`examples/echo-bot/tests/EchoBotTest.php` is a single class that extends the testkit's `AgentScenario` and uses the fixture trait. [Testing plugins](/advanced/testing-plugins#testing-a-bot) lists what the scenario covers.
 
 ## Triggers and queued work
 
@@ -49,9 +159,9 @@ use Chatom\Agents\Contracts\AgentHandler;
 use Chatom\Agents\Contracts\AgentReply;
 use Chatom\Agents\Contracts\AgentTrigger;
 
-final readonly class EchoHandler implements AgentHandler
+final readonly class ProgressiveHandler implements AgentHandler
 {
-    public function key(): string { return 'echo'; }
+    public function key(): string { return 'progressive'; }
 
     public function handle(AgentTrigger $trigger, AgentReply $reply): void
     {
@@ -73,9 +183,7 @@ Agent-origin messages are ignored by default, even when they mention another bot
 
 An after-commit queue dispatch is not a durable inbox: a process crash between commit and dispatch can lose the trigger. Queue retries and unique jobs reduce duplicate execution, while send receipts prevent duplicate persisted replies. They do not promise exactly-once execution, automatic recovery of a lost trigger, or idempotency for HTTP calls made by a handler. There is no native streaming protocol here; the progressive reply port supports a separate integration. Core has no LLM or HTTP client dependency.
 
-## Runnable echo-bot example
-
-`examples/echo-bot` includes a `bots` schema component, bot model and provider, mention-based echo handler, and a host fixture backed by `users`. Its `AgentScenario` suite demonstrates overlapping ids, two bots without a loop, retry receipts, commit/rollback, membership denial, draft revisions and trigger policies.
+## Run the example
 
 From the repository:
 
@@ -85,4 +193,4 @@ COMPOSER_ROOT_VERSION=1.0.0-rc.1 composer install
 composer test
 ```
 
-The fixture maps the component's logical `bots` table to the physical `bots` table using `chatom.table_names.bots`. By default the schema prefix produces `chatom_bots`; align your bot model and host table mapping when using the component. The host owns authentication and its users table.
+Tests use SQLite in memory. With an asynchronous queue connection, run a Laravel queue worker and use a shared cache for uniqueness. The host owns authentication and its users table.

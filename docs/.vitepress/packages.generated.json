@@ -54,6 +54,16 @@
         ]
     },
     {
+        "text": "Testkit",
+        "collapsed": true,
+        "items": [
+            {
+                "text": "Testkit",
+                "link": "/packages/testkit/"
+            }
+        ]
+    },
+    {
         "text": "Voice messages",
         "collapsed": true,
         "items": [

@@ -28,5 +28,7 @@ In Vue, import `badge` from `@acme/chatom-badge/vue` and pass `badge()` to `crea
 The npm exports here point at source for workspace use. Compile JS/types and replace these exports
 before publishing a real package.
 
-Read the complete [Writing a plugin](../../docs/advanced/plugins.md) guide for the contracts,
-version policy, disable behavior and the checklist for reporting a missing SPI.
+The guide [Writing a plugin](../../docs/advanced/plugins.md#walkthrough-the-acme-badge-plugin) walks
+through this package file by file; [Testing plugins](../../docs/advanced/testing-plugins.md) explains
+the contract suites that its `tests/` and `js/badge.test.ts` use. The same guide holds the reference
+for the contracts, version policy, disable behavior and the checklist for reporting a missing SPI.

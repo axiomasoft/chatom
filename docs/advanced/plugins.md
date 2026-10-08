@@ -1,24 +1,52 @@
 ---
 title: Writing a plugin
+description: What a chatom plugin can contribute, a step-by-step walkthrough that builds the acme-badge example, and the reference for every registrar contribution, error code and compatibility rule.
 ---
 
 # Writing a plugin
 
-A plugin is the single extension point of chatom. It is a class that declares what it contributes — configuration
-sections, schema components, pipeline stages and operations, channel types, spaces, capabilities, drivers, routes,
-commands and maintenance hooks — and a service provider that registers the class. Core compiles every registered
-plugin into one deterministic plugin graph, which is part of the compiled definitions and of the `chatom:optimize`
-cache.
+<!-- source: examples/acme-badge/, packages/core/src/Plugins/, packages/core/src/Plugins/PluginRegistrar.php -->
 
-The unpublished [`examples/acme-badge`](https://github.com/axiomasoft/chatom/tree/main/examples/acme-badge)
-package is a complete external example. Its Composer name is `acme/chatom-badge`, its namespace is
-`Acme\ChatomBadge\`, and its npm name is `@acme/chatom-badge`. It adds an inline badge node, a v1→v2
-upgrade, a child award table, validation and projection stages, an in-process event, a protected read
-route and a Vue renderer. It depends on core and testkit, and is never included in `chatom-full`.
+A plugin is the single extension point of chatom. It is a class that declares what it contributes, plus a service provider that registers the class. Core compiles every registered plugin into one deterministic plugin graph, which is part of the compiled definitions and of the `chatom:optimize` cache. Feature packages such as polls or forums are plugins like any other, and so is your own code.
 
-## Start from the external example
+This page has three parts:
 
-In this checkout, run its PHP contract suites and renderer tests:
+1. [What a plugin can contribute](#what-a-plugin-can-contribute) — the concepts.
+2. [Walkthrough: the acme-badge plugin](#walkthrough-the-acme-badge-plugin) — build one step by step from a real example.
+3. [Reference](#reference) — every registrar method, the version policy, error codes and compatibility rules.
+
+For a bot, read [Building a bot](/advanced/agents) after this page. For tests, read [Testing plugins](/advanced/testing-plugins). To choose between a plugin, a space, a driver and plain configuration, read [Extending chatom](/advanced/extending).
+
+## What a plugin can contribute
+
+| You want to | Contribute | Registrar method |
+| --- | --- | --- |
+| Add a new kind of content to a message | A document node with a codec and upgraders | `node()` |
+| Store your own data per space | A schema component | `schema()` |
+| Change what happens when a message is sent, edited or reacted to | A pipeline stage | `stage()` |
+| Add a write that chatom does not have | An operation, with its own stages | `operation()` |
+| Announce something to listeners | An event family | `eventFamily()` |
+| Add an HTTP endpoint | A routes file | `routes()` |
+| Add settings | A config section | `config()` |
+| Plug in a storage, push, search, presence or broadcast backend | A driver factory | `driver()` |
+| Add a bot | An agent definition | `agent()` |
+| Add operator tooling | Commands, a health check, a pruner, a rebuilder | `commands()`, `healthCheck()`, `pruner()`, `rebuilder()` |
+
+Five rules hold for every plugin:
+
+- **Declarations only.** `manifest()` and `register()` are pure: no I/O, no container lookups, no closures. Every argument is a class name, a scalar or a readonly value object, so the graph survives the cache round trip.
+- **One direction.** A plugin depends on core. Core never depends on a plugin. A plugin does not write to a table another package owns.
+- **Public surface only.** Import `#[Api]` and `#[Spi]` types, never `Chatom\…\Internal\…`. The architecture gate scans the example's source with PHP name resolution, so aliases and fully qualified names cannot hide a dependency.
+- **Reserved ids.** Ids starting with `chatom.`, `core` or `legacy.` belong to classes in the `Chatom\` namespace.
+- **Disabling is safe.** A disabled plugin contributes nothing, and the data it wrote stays. See [Disabling plugins](#disabling-plugins).
+
+## Walkthrough: the acme-badge plugin
+
+[`examples/acme-badge`](https://github.com/axiomasoft/chatom/tree/main/examples/acme-badge) is an unpublished package outside the first-party set. Its Composer name is `acme/chatom-badge`, its namespace `Acme\ChatomBadge\` and its npm name `@acme/chatom-badge`. It adds an inline badge node, a v1→v2 upgrade, a table of awards, validation and projection stages, an in-process event, a protected read route and a Vue renderer. It depends on core and testkit, and is never part of `chatom-full`.
+
+Every step below names the real file and quotes the part that matters. Read the files in the checkout beside this page.
+
+### Step 0 — Run it first
 
 ```bash
 cd examples/acme-badge
@@ -27,31 +55,243 @@ composer test
 cd ../..
 pnpm install
 pnpm --filter @acme/chatom-badge test
-CONSUMER_ROW_ID=cell-php84-l13-sqlite-acme-badge bash scripts/test-consumer-install.sh
 ```
 
-The consumer row creates a disposable Laravel 13 application and installs both core and the example
-through Composer path repositories with `options.symlink: false`. Changes in the checkout cannot
-silently change the installed copy. It checks discovery and optimize/clear, synchronizes and migrates
-the external schema, sends and replays a v1 badge through a frozen v1 release fixture, then restores
-the v2 plugin in a new PHP process. It proves lazy read upgrades, eager `chatom:nodes:upgrade`,
-the authorized/denied route and preservation of opaque data after disable. SQLite doctor output
-retains catalog limitations as `unverified`; structural findings must be zero.
+The PHP suites pass and the renderer tests pass before you change anything. The consumer row `CONSUMER_ROW_ID=cell-php84-l13-sqlite-acme-badge bash scripts/test-consumer-install.sh` goes further: it creates a disposable Laravel 13 application, installs core and the example through Composer path repositories with `options.symlink: false`, checks discovery and optimize/clear, synchronizes and migrates the external schema, sends and replays a v1 badge through a frozen v1 fixture, then restores the v2 plugin in a new PHP process. It proves lazy read upgrades, eager `chatom:nodes:upgrade`, the authorized and denied route, and that opaque data survives a disable.
 
-For your own package, replace the example's names and declare `axiomasoft/chatom` in `require`,
-`axiomasoft/chatom-testkit` in `require-dev`, your PSR-4 namespace in `autoload` and your provider in
-`extra.laravel.providers`. Composer package versions and dependencies are SemVer surfaces. The
-example's local path repositories belong to development; root-only repository configuration must
-also be present in the consuming application when installing an unpublished plugin. Its private
-npm package exposes source files for this workspace; publish compiled JavaScript and declaration
-files with explicit exports when turning it into a real distributable package.
+### Step 1 — The package: `composer.json`
 
-Use `#[Api]` types for application contracts and `#[Spi]` types for extension points. Import no
-`Chatom\…\Internal\…` classes or unclassified core types. The architecture gate scans the example's
-source with PHP name resolution, so aliases and fully qualified references cannot hide a dependency.
-The PHP plugin has no dependency on its Vue renderer or a transport.
+```json
+{
+    "name": "acme/chatom-badge",
+    "require": { "php": "^8.4", "axiomasoft/chatom": "^1.0@RC" },
+    "require-dev": { "axiomasoft/chatom-testkit": "1.0.0-rc.1" },
+    "autoload": { "psr-4": { "Acme\\ChatomBadge\\": "src/" } },
+    "extra": { "laravel": { "providers": ["Acme\\ChatomBadge\\BadgeServiceProvider"] } }
+}
+```
 
-## SPI reference
+Declare `axiomasoft/chatom` in `require`, `axiomasoft/chatom-testkit` in `require-dev`, your PSR-4 namespace in `autoload` and your provider in `extra.laravel.providers`. Composer package versions and dependencies are SemVer surfaces. The example's local path repositories belong to development; an application that installs an unpublished plugin needs the same repository configuration in its own `composer.json`.
+
+### Step 2 — The provider: `src/BadgeServiceProvider.php`
+
+```php
+final class BadgeServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        Plugins::add($this->app, BadgePlugin::class);
+    }
+}
+```
+
+The provider does one thing: it hands the plugin class to `Chatom\Plugins\Plugins`. Registration must happen in `register()`, before the definitions are resolved, and `Plugins::add()` is idempotent per class.
+
+### Step 3 — The plugin and its manifest: `src/BadgePlugin.php`
+
+```php
+final class BadgePlugin implements Plugin
+{
+    public function manifest(): PluginManifest
+    {
+        return new PluginManifest(id: 'acme.badge', package: 'acme/chatom-badge');
+    }
+
+    public function register(PluginRegistrar $registrar): void
+    {
+        $registrar->node(self::node())
+            ->schema(BadgeSchemaComponent::class)
+            ->stage(self::validationStage())
+            ->stage(StageDefinition::make('badge.record')->for('message.send')->in(Phase::Project)
+                ->effects(Effects::Db)->handledBy(RecordBadges::class))
+            ->stage(StageDefinition::make('badge.announce')->for('message.send')->in(Phase::AfterCommit)
+                ->after('core.dispatch-events')->effects(Effects::External)->handledBy(AnnounceBadges::class))
+            ->eventFamily(/* … */)
+            ->routes(__DIR__.'/../routes/api.php');
+    }
+}
+```
+
+The manifest carries the plugin id and the Composer package name, and no version: Composer is the version authority. The id is dot-separated lowercase kebab-case. `register()` lists every contribution; the rest of the steps explain them in the order they appear.
+
+### Step 4 — The node and its codec: `src/BadgePlugin.php`, `src/Nodes/`
+
+```php
+public static function node(): NodeDefinition
+{
+    return NodeDefinition::make('acme.badge')->kind(NodeKind::Inline)
+        ->version(2)->codec(BadgeCodec::class)->upgraders(V1ToV2::class);
+}
+```
+
+The node is inline (`NodeKind::Inline`) and its payload stays in the message document (`NodeStorage::Inline`, the default). `src/Nodes/BadgePayload.php` is the typed payload; `src/Nodes/BadgeCodec.php` decodes and encodes it and throws `NodePayloadException` for anything it does not accept:
+
+```php
+public function decode(array $data): BadgePayload
+{
+    if (array_keys($data) !== ['title'] || ! is_string($data['title']) || mb_strlen($data['title']) > 80) {
+        throw new NodePayloadException(reason: 'badge_payload_invalid', path: 'title');
+    }
+
+    return BadgePayload::fromArray($data);
+}
+```
+
+`BadgePayload::rules()` returns the Laravel validation rules of the node's `data` (`['title' => ['present', 'string', 'max:80']]`). A codec is created with `new`, so it takes no constructor arguments and has no container.
+
+### Step 5 — Version the node: `src/Nodes/V1ToV2.php`
+
+Version 1 of the node stored `label`; version 2 stores `title`. The upgrader maps one to the other:
+
+```php
+final class V1ToV2 implements NodeUpgrader
+{
+    public function from(): int
+    {
+        return 1;
+    }
+
+    public function upgrade(array $data): array
+    {
+        if (array_keys($data) !== ['label'] || ! is_string($data['label'])) {
+            throw new NodePayloadException(reason: 'badge_payload_invalid', path: 'label');
+        }
+
+        return ['title' => $data['label']];
+    }
+}
+```
+
+Old data is upgraded lazily when it is read or edited, and eagerly by `chatom:nodes:upgrade`, so an upgrader must be pure and deterministic. The upgrade chain must cover every past version exactly once (`NODE_UPGRADE_CHAIN`). The whole version policy is in [Nodes](#nodes).
+
+### Step 6 — The schema: `src/Schema/`
+
+The plugin stores one row per award. `src/Schema/BadgeSchemaComponent.php` names the component, its logical table and its dependency on core; `src/Schema/Steps/V1_CreateBadgeAwards.php` creates the table:
+
+```php
+public function steps(): array
+{
+    return ['2026_10_02_000001_create_badge_awards' => V1_CreateBadgeAwards::class];
+}
+
+public function dependsOn(): array
+{
+    return ['core'];
+}
+```
+
+```php
+$schema->create('badge_awards', static function (Blueprint $table) use ($schema): void {
+    $schema->reference($table, 'message_id');
+    $table->string('instance_id', 64);
+    $table->string('title', 80);
+    $schema->time($table, 'awarded_at', nullable: false);
+    $table->primary(['message_id', 'instance_id']);
+    $schema->foreign($table, 'message_id', 'messages', 'message_id_fk');
+});
+```
+
+`SpaceSchema` helpers follow the space's id strategy, so the plugin never assumes that a message id is a UUID. The foreign key reads core's `messages` table; the plugin never writes a core table. Released steps are immutable: to change the schema, append a new step. Every space gets its own award table.
+
+```bash
+php artisan chatom:schema:sync
+php artisan migrate
+php artisan chatom:schema:doctor
+```
+
+### Step 7 — Stages on `message.send`
+
+A stage is a small class run by the operation pipeline. The example adds three, in three phases. Inspect the result with `php artisan chatom:pipelines message.send`.
+
+`badge.reject-empty` (`src/Stages/RejectEmptyBadge.php`) runs in `Phase::Validate`, after `core.validate-content`. It reads the document, upgrades a v1 node on the fly, rejects a blank title and puts a typed fact on the context:
+
+```php
+if (trim($title) === '') {
+    throw new MessageRejectedException(reason: 'badge_empty');
+}
+$titles[$attrs['instanceId']] = $title;
+// …
+$context->put(new ValidatedBadges($titles));
+```
+
+`badge.record` (`src/Stages/RecordBadges.php`) runs in `Phase::Project` with `Effects::Db`, inside the transaction. It resolves the table through `SpaceDefinitions` and writes on the operation's connection:
+
+```php
+$space = $this->spaces->get($context->space());
+$message = $context->get(SentMessage::class)->message;
+foreach ($context->get(ValidatedBadges::class)->titles as $instance => $title) {
+    $this->database->connection($context->connection())->table($space->table('badge_awards'))->insert([
+        'message_id' => $message->getKey(), 'instance_id' => $instance,
+        'title' => $title, 'awarded_at' => $message->getAttribute('created_at'),
+    ]);
+}
+```
+
+`badge.announce` (`src/Stages/AnnounceBadges.php`) runs in `Phase::AfterCommit` with `Effects::External`, after `core.dispatch-events`. It dispatches a Laravel event once per award. A failure here cannot roll back the message or the award, which are already committed.
+
+Facts on the context are typed and write-once. A stage definition stores class names and scalars; the resolved stage may receive dependencies through its constructor. Authorization, the transaction, receipts and persistence stay in core and cannot be removed. A receipt replay skips the projection, so a retried send never writes a second award.
+
+### Step 8 — The event family: `src/BadgePlugin.php`, `src/Events/BadgeAwarded.php`
+
+```php
+->eventFamily(new EventFamily(
+    family: BadgeAwarded::FAMILY, wireKey: BadgeAwarded::FAMILY,
+    kind: EventKind::InProcess, audience: EventAudience::Process, webhook: false,
+    schema: BadgeAwarded::FAMILY,
+    revisionScope: 'message', recovery: 'none', owner: 'acme.badge',
+))
+```
+
+The family is `acme.badge.awarded`, an in-process event with `webhook: false`. Its schema is `resources/contracts/events/acme.badge.awarded.json`. Registering a family describes its contract; it does not enqueue the event or send it to clients. The example has no durable delivery for badge events. If you need it, implement an explicitly supported outbox integration.
+
+### Step 9 — The route: `routes/api.php`, `src/Http/BadgeController.php`
+
+```php
+Route::get('badges/{id}', BadgeController::class)->name('badges.show');
+```
+
+`PluginRegistrar::routes()` loads the file inside the configured chatom API prefix with the base middleware and `chatom.user`. The controller authenticates through `ActorDirectory` and then checks membership of the message's channel before it returns the awards:
+
+```php
+$actor = $this->actors->authenticate($request);
+abort_if($actor === null, 401);
+// …
+abort_if($this->authorizer->memberOf($message->channel, $actor, $definition->spaceId()) === null, 403);
+```
+
+Authentication alone does not grant access to channel data, so the example tests an authenticated outsider as well as the allowed viewer. Every query goes through the selected space and its connection.
+
+### Step 10 — The client: `js/`
+
+The JavaScript side is a factory that declares the node, and a renderer:
+
+```ts
+export function badge(): ChatomPlugin<Component> {
+  return { ...declaration(), renderers: { "acme.badge": BadgeRenderer } };
+}
+```
+
+`js/index.ts` holds the headless declaration (`id`, node slugs and versions, no framework). `js/vue/index.ts` adds the Vue component `js/vue/BadgeRenderer.vue`. An application installs it with `createChatom({ chat, plugins: [badge()] })`; see [Frontend](#frontend). `resources/contracts/nodes.json` records the node version that the PHP definition and the JavaScript declaration must agree on, and a test compares the two.
+
+### Step 11 — Test it
+
+The tests extend the public contract suites of the testkit: `BadgePluginTest`, `BadgeNodeTest`, `BadgeStageTest` and `BadgeOperationTest` in `examples/acme-badge/tests/`, and `js/badge.test.ts` for the renderer. [Testing plugins](/advanced/testing-plugins) explains each suite and what it proves.
+
+### Step 12 — Check the installed result
+
+```bash
+php artisan chatom:pipelines message.send   # the three badge stages are listed
+php artisan chatom:schema:status            # the acme_badge component is applied
+php artisan chatom:doctor                   # no structural findings
+```
+
+To switch the plugin off, add `acme.badge` to `chatom.plugins.disabled` ([Disabling plugins](#disabling-plugins)).
+
+### Make it your own
+
+Replace the names, keep the structure: a Composer package, a provider that calls `Plugins::add()`, a plugin class, and one directory per kind of contribution. Publish compiled JavaScript and declaration files with explicit exports when you turn the private workspace package into a distributable one; its exports here point at source.
+
+## Reference
 
 ### Plugin and manifest
 
@@ -121,6 +361,7 @@ Every argument is a class name, a scalar or a readonly value object, so the grap
 | `space(string $provider)` | a `ChatSpaceProvider` |
 | `capability(CapabilityDefinition $capability)` | a capability id, its evaluator and its default for spaces that do not set the feature |
 | `driver(string $type, string $name, string $factory, bool $default = false)` | a `DriverFactory` for `storage`, `push`, `search`, `presence` or `broadcast` |
+| `agent(AgentDefinition $agent)` | a bot: an actor type, its handler and its trigger policy (see [Building a bot](/advanced/agents)) |
 | `routes(string $file)` | an absolute routes file, loaded inside the chatom API route group |
 | `commands(string ...$commands)` | console commands |
 | `rebuilder(string $rebuilder)` | a `ProjectionRebuilder` for `chatom:repair` |
@@ -470,90 +711,7 @@ renderer for its slug is installed. Both walkers escape text, reject unsafe link
 
 ## Testing your plugin
 
-Install `axiomasoft/chatom-testkit` as a dev dependency. Its six abstract PHP contract suites extend
-`Chatom\Testkit\PackageTestCase` and run directly under PHPUnit or Pest. Supply providers through
-`chatomProviders()`; the testkit does not install feature packages for you. Its marked classes are SemVer
-surfaces; see the [testkit rules](/reference/semver-policy#testkit).
-
-```php
-use Acme\ChatomBadge\BadgePlugin;
-use Acme\ChatomBadge\BadgeServiceProvider;
-use Chatom\ChatomServiceProvider;
-use Chatom\Testkit\Contracts\PluginContractTestCase;
-
-final class BadgePluginContractTest extends PluginContractTestCase
-{
-    protected function chatomProviders(): array
-    {
-        return [ChatomServiceProvider::class, BadgeServiceProvider::class];
-    }
-
-    protected function plugin(): string
-    {
-        return BadgePlugin::class;
-    }
-}
-```
-
-The plugin suite runs the production graph compiler, enforces its namespace rules and core SPI exemptions,
-executes `config:cache` plus `chatom:optimize`, and reloads the definitions cache. It also migrates and rolls
-back two independent prefixed spaces with bigint and UUIDv7 IDs. Override `schemaSpaceId()` if the plugin
-belongs to a space other than `default`; forum uses `forum`. PostgreSQL/MySQL require zero schema doctor
-findings. SQLite checks structure and rollback, while full column/index/FK definitions and the distinction
-between an integer primary key and an identity need a catalog-backed database run. The suite cleans up its
-own temporary cache and schema spaces, including on assertion failure.
-
-`NodeContractTestCase` needs `definition()`, nonempty `validPayloads()` (`[data]`) and
-`invalidPayloads()` (`[data, exact rejection reason]`). A version above 1 also needs `upgradeCases()`
-(`[$fromVersion, $oldData, $expectedCurrentData]`) covering every past version. It checks lossless codec
-round trips with `new` rather than container resolution, validation, upgrades, and preservation of opaque
-nodes when the plugin is disabled, including refusal to edit their contents.
-
-| Suite | Consumer hooks | Contract |
-| --- | --- | --- |
-| `StageContractTestCase` | `stage()`, `context()`, `expectedFact()` | Serializable definition; resolved stage produces the expected context fact |
-| `HandlerContractTestCase` | `prepareAction()`, `performAction($key, $authorized)`, `effects()` | Repeated action key returns the same result without more effects; denied action returns 403 without effects |
-| `OperationContractTestCase` | `prepareOperation()`, `performUnauthorizedOperation()`, `effects()` | Denied operation returns 403 without effects |
-| `ProjectionContractTestCase` | `prepareProjection()`, `viewers()`, `projection($viewer)`, `expectedProjection($viewer)` | Two viewers with different private states see only their own expected state |
-
-Use a real action/operation boundary and include receipts, outbox rows and external spy calls in `effects()`.
-For database fixtures, use an isolated test database and `RefreshDatabase`. The first-party contract tests
-in `packages/*/tests/Contract` show concrete providers, payloads, poll actions and viewer projections.
-`tests/Feature/Testkit/ContractSensitivityTest.php` runs intentionally broken fixtures in separate Pest
-processes and checks exit 1 for all ten audit categories; setup errors cannot count as detection.
-
-For JavaScript, install `@axiomasoft/chatom-testkit` and the chosen framework's test peer:
-`@vue/test-utils` for Vue or `@testing-library/react` with `@testing-library/dom` for React.
-The harness loads only the selected adapter.
-
-```ts
-import { nodeFixtures, nodeVersionMatches, renderNode, type NodesManifest } from "@axiomasoft/chatom-testkit";
-import { badge } from "@acme/chatom-badge/vue";
-import manifest from "../resources/contracts/nodes.json";
-
-const plugin = badge();
-expect(nodeVersionMatches(plugin, manifest as NodesManifest)).toEqual([]);
-const fixtures = nodeFixtures("acme.badge");
-fixtures.current.attrs.version = 2;
-fixtures.current.attrs.data = { title: "Gold" };
-const view = await renderNode(plugin, fixtures.current, { framework: "vue" });
-try {
-  expect(view.element.textContent).toContain("Gold");
-} finally {
-  view.unmount();
-}
-```
-
-`nodeFixtures(slug)` returns fresh `current` (v1), `future` and `unknown` wire envelopes; set the current
-version and payload for your plugin. `renderNode` returns `{ element, unmount }`, uses the normal content
-walker and supplies opaque standing for future/missing node definitions. Pass `nodes` for actual
-server upgrade/projection fixtures, and `attachments`, message/channel IDs or a fake `chat` for interaction
-checks. Its default chat refuses network calls. `unmount()` is idempotent and releases the harness DOM.
-
-`composer generate:node-manifest` boots all first-party providers and regenerates each owner's
-`resources/contracts/nodes.json`. `composer check` runs the generator with `--check`; edit PHP definitions
-and regenerate instead of changing manifests by hand. `nodeVersionMatches` reports version differences,
-missing declarations in either direction, duplicate JS slugs and mismatched plugin IDs.
+Install `axiomasoft/chatom-testkit` as a dev dependency and extend its contract suites. [Testing plugins](/advanced/testing-plugins) lists the suites, the hooks each one needs, the JavaScript harness and the generated node manifest, with the acme-badge tests as the worked example.
 
 ## Host overrides and identity
 

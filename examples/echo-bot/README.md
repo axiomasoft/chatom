@@ -11,4 +11,7 @@ composer test
 
 The reusable `Chatom\Testkit\Scenarios\AgentScenario` also checks direct-channel policy, membership removal, rollback, draft/revise, depth limits, cache round trips, and queued trigger serialization. Tests use SQLite in memory. With an asynchronous queue connection, run a Laravel queue worker and use a shared cache for uniqueness.
 
-See `docs/advanced/agents.md` in the monorepo for progressive replies, custom policies, origin allowlists, deterministic retry requirements and the commit-to-queue delivery gap.
+The guide [Building a bot](../../docs/advanced/agents.md) walks through these files and covers
+progressive replies, custom policies, origin allowlists, deterministic retry requirements and the
+commit-to-queue delivery gap. [Testing plugins](../../docs/advanced/testing-plugins.md#testing-a-bot)
+describes the `AgentScenario` that `tests/EchoBotTest.php` extends.
