@@ -34,7 +34,7 @@ it('renders the plugin graph family in the shared format and keeps codes', funct
 
     expect($exception->getMessage())->toBe(
         "Invalid chatom plugin graph (2 problems):\n - PLUGIN_CYCLE acme.a → acme.b\n - PLUGIN_REQUIRES_DISABLED acme.b → acme.a\n"
-        ."Fix: Each line starts with a PLUGIN_* code (see the docs table); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\n"
+        ."Fix: Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.\n"
         .'Docs: '.COMPILE_ERROR_DOCS.'invalid-plugin-graph',
     )->and($exception->codes())->toBe(['PLUGIN_CYCLE', 'PLUGIN_REQUIRES_DISABLED'])
         ->and($exception->context())->toBe(['problems' => 2]);
@@ -84,8 +84,11 @@ it('links only to existing docs anchors and hints name registered commands', fun
     expect($anchors)->toBe(['invalid-configuration', 'invalid-pipeline', 'invalid-plugin', 'invalid-plugin-graph', 'invalid-schema']);
 
     $page = (string) file_get_contents($root.'/docs/operations/errors.md');
+    // GitHub renders the page the link points to; its heading slugs are the anchors (VitePress derives the same ones).
+    preg_match_all('/^#{2,3} (.+)$/m', $page, $headings);
+    $slugs = array_map(static fn (string $heading): string => trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($heading)), '-'), $headings[1]);
     foreach ($anchors as $anchor) {
-        expect($page)->toContain('{#'.$anchor.'}');
+        expect($slugs)->toContain($anchor);
     }
 
     $manifest = (string) file_get_contents($root.'/packages/core/resources/contracts/php-api.json');

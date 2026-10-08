@@ -38,7 +38,7 @@ for you. Destructive work on PostgreSQL or MySQL happens only after the disposab
 - Prove failure paths with an authenticated outsider, not only an allowed viewer.
 - Use an isolated test database and `RefreshDatabase` for fixtures; never point a test at a shared database.
 - Helpers such as `Chatom\Testkit\PipelineTesting` and `Chatom\Testkit\DriverTesting` are for tests only.
-- Do not edit a node manifest by hand in this repository; regenerate it with `composer generate:node-manifest`.
+- Keep `resources/contracts/nodes.json` in step with the PHP node definition and check it from JavaScript with `nodeVersionMatches`.
 
 ## Run
 

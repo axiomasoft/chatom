@@ -31,7 +31,7 @@ final class InvalidPluginGraphException extends ChatomException
             CompileErrorMessage::format(
                 'Invalid chatom plugin graph',
                 $problems,
-                'Each line starts with a PLUGIN_* code (see the docs table); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.',
+                'Each line starts with a code (see the docs tables); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.',
                 'invalid-plugin-graph',
             ),
             ['problems' => count($problems)],
