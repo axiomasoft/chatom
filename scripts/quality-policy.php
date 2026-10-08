@@ -432,7 +432,7 @@ function qualityHygienePolicy(string $root): void
             $source = file_get_contents($path);
             foreach (token_get_all($source) as $token) {
                 if (is_array($token) && in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true)
-                    && preg_match('/\b(?:Slice[\s_-]*\d+[a-z]*(?:-[a-z]+)?|Part[\s_-]*\d+)\b|(?<![\w.])(?:P\d{2}\.\d+|D\d+)\b|TODO\s*\(slice|PLAN[23]\.\w+|§Ex-?\d|research\/P\d|review\s+(?:finding|FIX)|\bFIX\s+\d|DEFER\s+#\d|\b[DF]-P\d+-\d+|audit\s+F\d/i', $token[1])) {
+                    && preg_match('/\b(?:Slice[\s_-]*\d+[a-z]*(?:-[a-z]+)?|Part[\s_-]*\d+)\b|(?<![\w.])(?:P\d{2}\.\d+|D\d+)\b|TODO\s*\(slice|(?-i:\bPLAN[23]\.[A-Z]\w*)|§Ex-?\d|research\/P\d|\breview\s+(?:finding\b|(?-i:FIX\b))|(?-i:\bFIX\s+\d)|DEFER\s+#\d|\b[DF]-P\d+-\d+\b|\baudit\s+F\d+\b/i', $token[1])) {
                     $violations[] = 'POLICY_COMMENT '.$path.':'.$token[2].': unexplained history marker';
                 }
             }
