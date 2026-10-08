@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 try {
     $app = require getcwd().'/bootstrap/app.php';
     $app->make(Kernel::class)->bootstrap();
-    $disk = Storage::disk(app(AttachmentSettings::class)->disk);
+    $disk = Storage::disk(resolve(AttachmentSettings::class)->disk);
     SweepEvidence::check(ResultFile::read($argv[1]), $disk->exists(...));
     echo "OK: command exit 0, pending 0 and every original staging blob absent.\n";
 } catch (Throwable $exception) {
