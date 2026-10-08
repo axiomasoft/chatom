@@ -31,7 +31,7 @@ Success bodies use a `data` container and response metadata where declared by th
 }
 ```
 
-List cursors are opaque: echo them back without parsing or constructing them. Follow a non-null `meta.cursor` even when the returned page is short; `null` ends that direction. A limit outside the accepted range produces `validation_failed`. History cursors, read watermarks and recovery checkpoints are separate contracts. See [Retry and reconnect](/guide/retry-and-reconnect) for snapshot recovery after a missed publication.
+List cursors are opaque: echo them back without parsing or constructing them. Follow a non-null `meta.cursor` even when the returned page is short; `null` ends that direction. A limit outside the accepted range produces `validation_failed`. History cursors, read watermarks and recovery checkpoints are separate contracts. See [Retry and reconnect](/how-to/retry-and-reconnect) for snapshot recovery after a missed publication.
 
 ## Problem Details
 

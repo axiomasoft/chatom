@@ -20,7 +20,7 @@ Every write command runs through a compiled, immutable operation pipeline. Core 
 | Record | Yes | None, Db | Rolls back |
 | AfterCommit | No | None, External | Reported; later stages continue |
 
-`Phase::allows()` admits External effects only outside the transaction. Contributed Db effects belong in Project or Record; Lock reserves Db effects for core. Persist has exactly one mandatory core stage; a [plugin operation](./plugins#plugin-operations) has exactly one Persist stage of its own plugin instead. The runner uses the space connection and a receipt work transaction, then schedules one after-commit callback on that connection.
+`Phase::allows()` admits External effects only outside the transaction. Contributed Db effects belong in Project or Record; Lock reserves Db effects for core. Persist has exactly one mandatory core stage; a [plugin operation](/advanced/plugins#plugin-operations) has exactly one Persist stage of its own plugin instead. The runner uses the space connection and a receipt work transaction, then schedules one after-commit callback on that connection.
 
 ## Operations
 
@@ -164,7 +164,7 @@ read.mark  after_commit  core.dispatch-events  Chatom\Operations\Internal\Pipeli
 
 ## Add a stage
 
-Implement `Stage`, then register a `StageDefinition` from a [plugin](./plugins) or on a space. This example rejects a phrase on `messaging` channels after core content validation:
+Implement `Stage`, then register a `StageDefinition` from a [plugin](/advanced/plugins) or on a space. This example rejects a phrase on `messaging` channels after core content validation:
 
 ```php
 use Chatom\Operations\Pipeline\Effects;
@@ -204,7 +204,7 @@ For a space-specific contribution, call `$space->stage($definition)` while defin
 
 `OperationContext` exposes the fixed operation ID, space, connection, actor, origin, channel type, current phase, and command. `replaceCommand()` accepts a normalized copy of the same command class only in Prepare or Validate and cannot change the target space. `put()` writes one fact under its concrete class; `get()` and `has()` read it. Facts are write-once, and nested operations have distinct contexts. A core Persist stage may call `markUnchanged()`, skipping Project, Record, and AfterCommit.
 
-Companion stages consume public facts such as `Messages\\Pipeline\\SentMessage` and committed mutation projections; they do not import core Internal commands or transition outcomes. Project contributions can hydrate the sent model. Committed mutation views are published in Record after all Project stages, so AfterCommit sees complete state. See [ADR-0005](/adr/ADR-0005-operation-facts-at-package-seams).
+Companion stages consume public facts such as `Messages\\Pipeline\\SentMessage` and committed mutation projections; they do not import core Internal commands or transition outcomes. Project contributions can hydrate the sent model. Committed mutation views are published in Record after all Project stages, so AfterCommit sees complete state. See [ADR-0005](/architecture/adr/0005-operation-facts-at-package-seams).
 
 ## Failures and delivery
 

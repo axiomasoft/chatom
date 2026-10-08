@@ -87,7 +87,7 @@ interface BroadcastDriver
 }
 ```
 
-Broadcasting is **best-effort by design** — dropping an event must never break a domain flow, which is why the `null` driver is a valid choice. See [Realtime broadcasting](/realtime/broadcasting) for channel naming and authorization.
+Broadcasting is **best-effort by design** — dropping an event must never break a domain flow, which is why the `null` driver is a valid choice. See [Realtime broadcasting](/packages/broadcasting/) for channel naming and authorization.
 
 ### StorageDriver
 
@@ -129,7 +129,7 @@ interface SearchDriver
 }
 ```
 
-See [Attachments & search](/features/attachments-and-search) for how `SearchService` consumes the result.
+See [Attachments & search](/packages/attachments/attachments-and-search) for how `SearchService` consumes the result.
 
 ### PushDriver
 
@@ -172,7 +172,7 @@ interface PresenceStore
 ```
 
 ::: tip Presence lives in `chatom.drivers.presence`, TTLs live in `chatom.presence`
-The store backend is chosen by `chatom.drivers.presence`; the heartbeat (`30s`) and typing (`5s`) TTLs are separate keys under `chatom.presence`. See [Read receipts, typing & presence](/features/presence).
+The store backend is chosen by `chatom.drivers.presence`; the heartbeat (`30s`) and typing (`5s`) TTLs are separate keys under `chatom.presence`. See [Read receipts, typing & presence](/packages/presence/).
 :::
 
 ## Built-in drivers
@@ -253,7 +253,7 @@ CHATOM_PUSH=null
 The driver *name* selects a chatom driver. Where that driver wraps a Laravel subsystem, the actual connection is your app's own config — broadcasting via `config/broadcasting.php`, storage disk via `chatom-attachments.disk`, presence cache/redis via your cache/redis config. chatom owns the *which*, your app owns the *where*.
 :::
 
-See [Configuration](/guide/configuration) for the full config reference.
+See [Configuration](/how-to/configuration) for the full config reference.
 
 ## Registering a custom driver
 
@@ -384,8 +384,8 @@ A silent fallback would let a misconfigured production deployment *look* healthy
 ## See also
 
 - [Spaces (embeddable modules)](/concepts/spaces) — per-space overrides, table/model/feature isolation
-- [Realtime broadcasting](/realtime/broadcasting) — channel naming, authorization, the broadcast pipeline
-- [Attachments & search](/features/attachments-and-search) — storage and search drivers in context
-- [Read receipts, typing & presence](/features/presence) — the presence store in context
+- [Realtime broadcasting](/packages/broadcasting/) — channel naming, authorization, the broadcast pipeline
+- [Attachments & search](/packages/attachments/attachments-and-search) — storage and search drivers in context
+- [Read receipts, typing & presence](/packages/presence/) — the presence store in context
 - [Extending chatom](/advanced/extending) — operation stages, spaces and channel-type extension points
-- [Configuration](/guide/configuration) — every config key
+- [Configuration](/how-to/configuration) — every config key

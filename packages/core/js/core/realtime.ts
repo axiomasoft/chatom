@@ -2,7 +2,7 @@
  * Realtime → store bridge.
  *
  * Subscribes a channel's broadcast events to {@link ChatomStore} mutations,
- * translating each wire event (verified against `docs/realtime/broadcasting.md`
+ * translating each wire event (verified against `packages/broadcasting/docs/index.md`
  * and the broadcasting package's operation stages) into the right
  * idempotent store call:
  *

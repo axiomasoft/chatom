@@ -43,7 +43,7 @@ chatom-voice-message   → chatom + chatom-attachments
 chatom-testkit → chatom
 ```
 
-The forum → attachments edge is part of the plugin dependency rule ([core boundary](./core-boundary#plugin-dependency-edges), D04): `chatom.forum` declares `requires: ['chatom.attachments']` and uses only the public `Attachment` model. Voice requires attachments for its storage lifecycle. Presence uses the core broadcast-driver contract, so it has no hard dependency on broadcasting. The old delivery and push packages are absent; core retains the push contract and null driver.
+The forum → attachments edge is part of the plugin dependency rule ([core boundary](/architecture/core-boundary#plugin-dependency-edges), D04): `chatom.forum` declares `requires: ['chatom.attachments']` and uses only the public `Attachment` model. Voice requires attachments for its storage lifecycle. Presence uses the core broadcast-driver contract, so it has no hard dependency on broadcasting. The old delivery and push packages are absent; core retains the push contract and null driver.
 
 ## Directory layout
 
@@ -89,10 +89,10 @@ Providers use `Illuminate\Support\ServiceProvider`. `register()` installs contai
 
 Configuration files use package-owned roots: `chatom`, `chatom-attachments`, `chatom-broadcasting`, `chatom-webhooks`, `chatom-forum` and `chatom-voice-message`. Core owns the driver axes and presence TTL configuration. Packages with migrations load them without requiring publication, and no package publishes migrations; `chatom:schema:sync` writes the files of non-default spaces into the application.
 
-Plugin mechanisms and remaining vocabulary are recorded in [Core boundary](./core-boundary#residual-core-vocabulary). Dependency and public-surface rules are in [Layer dependency rules](./layering-rules).
+Plugin mechanisms and remaining vocabulary are recorded in [Core boundary](/architecture/core-boundary#residual-core-vocabulary). Dependency and public-surface rules are in [Layer dependency rules](/architecture/layering-rules).
 
 ## See also
 
-- [Core boundary](./core-boundary)
-- [Layer dependency rules](./layering-rules)
-- [Installation](/guide/installation)
+- [Core boundary](/architecture/core-boundary)
+- [Layer dependency rules](/architecture/layering-rules)
+- [Installation](/getting-started/installation)

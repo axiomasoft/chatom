@@ -3,7 +3,7 @@
  *
  * The optional broadcasting package publishes operation facts over a swappable `BroadcastDriver` onto a
  * private Laravel channel named `chatom.channel.{channelId}` (verified against
- * `docs/realtime/broadcasting.md` and the broadcasting `AfterCommit` stages).
+ * `packages/broadcasting/docs/index.md` and the broadcasting `AfterCommit` stages).
  * Typing fans out on the *presence*
  * channel of the same logical name (`chatom.channel.{channelId}`).
  *

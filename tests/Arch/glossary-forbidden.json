@@ -134,49 +134,97 @@
         },
         {
             "rule": "G09",
-            "path": "docs/features/attachments-and-search.md",
+            "path": "docs/packages/attachments/attachments-and-search.md",
             "contains": "`AttachmentType` is exactly `image`, `document`, `voice`, `video`. Note `audio/*` maps to **`voice`** (not \"audio\"), and there is no separate generic `file` case — non-media uploads become `document`.",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "docs/features/attachments-and-search.md",
+            "path": "packages/attachments/docs/attachments-and-search.md",
+            "contains": "`AttachmentType` is exactly `image`, `document`, `voice`, `video`. Note `audio/*` maps to **`voice`** (not \"audio\"), and there is no separate generic `file` case — non-media uploads become `document`.",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/packages/attachments/attachments-and-search.md",
             "contains": "| `audio/*` | `voice` |",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "docs/features/voice-message.md",
+            "path": "packages/attachments/docs/attachments-and-search.md",
+            "contains": "| `audio/*` | `voice` |",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/packages/voice-message/index.md",
             "contains": "- **`waveform.max_seconds`** — set it at or above your longest allowed voice note (a 2–5 min cap is a sensible target).",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "docs/features/voice-message.md",
-            "contains": "- [Attachments & search](/features/attachments-and-search) — the upload round trip and the `AttachmentType` MIME mapping (`audio/*` → `voice`).",
+            "path": "packages/voice-message/docs/index.md",
+            "contains": "- **`waveform.max_seconds`** — set it at or above your longest allowed voice note (a 2–5 min cap is a sensible target).",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "docs/features/voice-message.md",
+            "path": "docs/packages/voice-message/index.md",
+            "contains": "- [Attachments & search](/packages/attachments/attachments-and-search) — the upload round trip and the `AttachmentType` MIME mapping (`audio/*` → `voice`).",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/docs/index.md",
+            "contains": "- [Attachments & search](/packages/attachments/attachments-and-search) — the upload round trip and the `AttachmentType` MIME mapping (`audio/*` → `voice`).",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/packages/voice-message/index.md",
             "contains": "2. **Binds the real probe** — `FfprobeAttachmentProbe` over core's `NullAttachmentProbe` default, so a voice upload gains a measured `duration_ms`.",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "docs/features/voice-message.md",
+            "path": "packages/voice-message/docs/index.md",
+            "contains": "2. **Binds the real probe** — `FfprobeAttachmentProbe` over core's `NullAttachmentProbe` default, so a voice upload gains a measured `duration_ms`.",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/packages/voice-message/index.md",
             "contains": "::: warning Synchronous extraction — size-cap your voice notes",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "docs/features/voice-message.md",
+            "path": "packages/voice-message/docs/index.md",
+            "contains": "::: warning Synchronous extraction — size-cap your voice notes",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/packages/voice-message/index.md",
             "contains": "Bound app-wide, the probe handles **only `AttachmentType::Voice`** — any other type passes through untouched (so it is inert for images/videos/documents). For a voice file it:",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "docs/features/voice-message.md",
+            "path": "packages/voice-message/docs/index.md",
+            "contains": "Bound app-wide, the probe handles **only `AttachmentType::Voice`** — any other type passes through untouched (so it is inert for images/videos/documents). For a voice file it:",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "docs/packages/voice-message/index.md",
+            "contains": "`axiomasoft/chatom-voice-message` adds a **voice message** to chatom: a render-only `voice_message` node that points at an audio attachment already carried by the message, enriched at upload with a **server-authoritative** duration and waveform. It is the audio analogue of the built-in `chatom.image` — same shape, same zero-new-storage design, but for audio.",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
+            "path": "packages/voice-message/docs/index.md",
             "contains": "`axiomasoft/chatom-voice-message` adds a **voice message** to chatom: a render-only `voice_message` node that points at an audio attachment already carried by the message, enriched at upload with a **server-authoritative** duration and waveform. It is the audio analogue of the built-in `chatom.image` — same shape, same zero-new-storage design, but for audio.",
             "term": "voice"
         },
@@ -614,7 +662,7 @@
         },
         {
             "rule": "G09",
-            "path": "docs/guide/configuration.md",
+            "path": "docs/how-to/configuration.md",
             "contains": "`AttachmentType` values (`image`, `voice`, `video`, `document`)",
             "term": "voice"
         },

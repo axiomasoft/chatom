@@ -8,10 +8,10 @@ hero:
   actions:
     - theme: brand
       text: Get started
-      link: /guide/introduction
+      link: /getting-started/introduction
     - theme: alt
       text: Quick start
-      link: /guide/quick-start
+      link: /getting-started/quick-start
     - theme: alt
       text: View on GitHub
       link: https://github.com/axiomasoft/chatom
@@ -30,12 +30,12 @@ features:
   - icon: ⚡
     title: Realtime broadcasting
     details: Message creation and every mutation — edits, deletes, reactions, membership and read state — broadcast after-commit and space-aware over a swappable BroadcastDriver.
-    link: /realtime/broadcasting
+    link: /packages/broadcasting/
     linkText: Broadcasting guide
   - icon: 📡
     title: Webhooks & transactional outbox
     details: At-least-once delivery with an outbox lives in the delivery companion (axiomasoft/chatom-delivery), not in a core-only install. The historical operator page still describes relay.
-    link: /realtime/webhooks
+    link: /packages/webhooks/outbox-and-relay
     linkText: Webhooks (historical)
   - icon: 🪪
     title: Headless identity

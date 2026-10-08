@@ -159,7 +159,7 @@ $total = Chatom::readState()->totalUnread(new TotalUnread($readerRef));
 
 `markRead()` only moves the cursor *forward* and fires `MessagesRead` **only when the cursor
 actually moves**. The unread tally derived from the cursor excludes the reader's own messages,
-`silent` messages and deleted ones. See [Read receipts & presence](/features/presence) for the
+`silent` messages and deleted ones. See [Read receipts & presence](/packages/presence/) for the
 full surface.
 
 ## The grant matrix
@@ -490,4 +490,4 @@ storage axis and [Channel types](/concepts/channels-and-messages#the-type-discri
 - [Spaces](/concepts/spaces) — the storage axis.
 - [Events](/reference/events-and-commands) — `MemberAdded` / `MemberRemoved` / `MemberRoleChanged` /
   `MessagesRead`.
-- [Read receipts & presence](/features/presence) — the watermark and unread mechanics.
+- [Read receipts & presence](/packages/presence/) — the watermark and unread mechanics.

@@ -83,10 +83,8 @@ jobs:
           cache: npm
           cache-dependency-path: docs/package-lock.json
 
-      - name: Docs claim gate
-        run: |
-          php scripts/docs-claim-gate.php
-          php scripts/docs-claim-gate.php negative
+      - name: Docs current (generators, package docs sync, claim gate)
+        run: composer docs:check
 
       - name: Docs build
         working-directory: docs

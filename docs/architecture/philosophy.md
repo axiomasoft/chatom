@@ -97,7 +97,7 @@ The architecture reads in one direction only: **core → feature packages → co
 - **Feature packages** depend on the core and do not depend on each other without a declared seam. They add a domain (forum, polls, voice-message) or infrastructure (delivery, search, presence) — and are the main proof of extensibility: if a layer cannot be built from the core's public surface, extensibility does not actually work.
 - **The consumer** is the application assembling whatever combination it needs. It is not obliged to install what it doesn't need, and is not obliged to fork what it needs to change.
 
-Dependencies point strictly downward; moving up the scale pyramid means adding a layer, not editing the core. See [Layer dependency rules](./layering-rules) for the checkable form of this principle.
+Dependencies point strictly downward; moving up the scale pyramid means adding a layer, not editing the core. See [Layer dependency rules](/architecture/layering-rules) for the checkable form of this principle.
 
 ## What chatom is not
 
@@ -114,6 +114,6 @@ Boundaries are stated explicitly, because an unwritten boundary expands silently
 
 ## See also
 
-- [Package structure](./structure) — how the philosophy above becomes packages, namespaces and a composer graph.
-- [Core boundary](./core-boundary) — what stays in the core versus what moves to companion packages.
-- [Layer dependency rules](./layering-rules) — the checkable direction-of-dependency rule.
+- [Package structure](/architecture/structure) — how the philosophy above becomes packages, namespaces and a composer graph.
+- [Core boundary](/architecture/core-boundary) — what stays in the core versus what moves to companion packages.
+- [Layer dependency rules](/architecture/layering-rules) — the checkable direction-of-dependency rule.

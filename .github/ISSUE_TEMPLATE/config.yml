@@ -1,7 +1,7 @@
 blank_issues_enabled: true
 contact_links:
   - name: Documentation
-    url: https://github.com/axiomasoft/chatom/blob/main/docs/guide/introduction.md
+    url: https://github.com/axiomasoft/chatom/blob/main/docs/getting-started/introduction.md
     about: Read current vs illustrative claims before filing an install bug.
   - name: Security
     url: https://github.com/axiomasoft/chatom/security/advisories/new

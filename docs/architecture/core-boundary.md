@@ -94,10 +94,10 @@ core contract. A plugin never writes to a table another plugin owns.
 
 ## Operation pipelines as an open seam
 
-The core declares 20 write operations with mandatory authorization, locking, persistence and outbox stages where applicable. Companions contribute `StageDefinition` entries at **named core anchors**. They cannot remove or reorder core stages, or anchor to another companion's stage. A plugin can also own whole operations — the ten `forum.*` operations are the largest example — each with an Authorize stage and exactly one Persist stage inside core's envelope (see [Plugins](../advanced/plugins.md)). The compiler checks phase order, effects and dependencies before execution. Persist, Project and Record run in one space-connection transaction; external effects run only after commit. Stage IDs and anchors are versioned extension contracts. See [Operation pipelines](/advanced/pipelines) for the generated graph.
+The core declares 20 write operations with mandatory authorization, locking, persistence and outbox stages where applicable. Companions contribute `StageDefinition` entries at **named core anchors**. They cannot remove or reorder core stages, or anchor to another companion's stage. A plugin can also own whole operations — the ten `forum.*` operations are the largest example — each with an Authorize stage and exactly one Persist stage inside core's envelope (see [Plugins](/advanced/plugins)). The compiler checks phase order, effects and dependencies before execution. Persist, Project and Record run in one space-connection transaction; external effects run only after commit. Stage IDs and anchors are versioned extension contracts. See [Operation pipelines](/advanced/pipelines) for the generated graph.
 
 Companions register their schema, stages, drivers, diagnostics and other contributions through
-`Plugins::add()` and `PluginRegistrar`. See [Plugins](../advanced/plugins.md) for the extension contracts.
+`Plugins::add()` and `PluginRegistrar`. See [Plugins](/advanced/plugins) for the extension contracts.
 
 ## Residual core vocabulary
 
@@ -105,8 +105,8 @@ Companions register their schema, stages, drivers, diagnostics and other contrib
 
 ## See also
 
-- [Package structure](./structure) — how this boundary maps onto actual Packagist packages, namespaces and the composer graph.
-- [Layer dependency rules](./layering-rules) — the direction-of-dependency invariants that keep the boundary honest over time.
-- [Design philosophy](./philosophy) — the compactness/extensibility/reliability/configurability qualities this boundary exists to satisfy.
+- [Package structure](/architecture/structure) — how this boundary maps onto actual Packagist packages, namespaces and the composer graph.
+- [Layer dependency rules](/architecture/layering-rules) — the direction-of-dependency invariants that keep the boundary honest over time.
+- [Design philosophy](/architecture/philosophy) — the compactness/extensibility/reliability/configurability qualities this boundary exists to satisfy.
 - [Drivers reference](/reference/drivers) — the concrete driver contracts and their bundled implementations.
 - [Spaces](/concepts/spaces) — the storage/isolation axis built on top of the space mechanism named above.

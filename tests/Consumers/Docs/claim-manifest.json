@@ -3,7 +3,7 @@
     "source": "This file is the executable current-claim contract. findings/P11/claim-manifest.md is the human projection and must list the same IDs.",
     "pages": [
         {
-            "path": "docs/guide/installation.md",
+            "path": "docs/getting-started/installation.md",
             "class": "mixed",
             "kinds": [
                 "install",
@@ -13,7 +13,7 @@
             "notes": "Engine Composer name is current. Current packed core has no attachment or delivery migrations."
         },
         {
-            "path": "docs/guide/introduction.md",
+            "path": "docs/getting-started/introduction.md",
             "class": "mixed",
             "kinds": [
                 "install",
@@ -22,7 +22,7 @@
             "notes": "Product overview. Relay/outbox bullets describe the delivery companion, not a core-only install."
         },
         {
-            "path": "docs/guide/glossary.md",
+            "path": "docs/concepts/glossary.md",
             "class": "current",
             "kinds": [
                 "API"
@@ -30,7 +30,7 @@
             "notes": "CH-201 nouns and ADR index. JSON vs JSONB."
         },
         {
-            "path": "docs/guide/diagnosis.md",
+            "path": "docs/operations/diagnosis.md",
             "class": "mixed",
             "kinds": [
                 "recovery"
@@ -38,7 +38,7 @@
             "notes": "chatom:doctor is present in the current packed P09 core and P11.2 comments consumer."
         },
         {
-            "path": "docs/guide/recovery.md",
+            "path": "docs/operations/recovery.md",
             "class": "mixed",
             "kinds": [
                 "recovery"
@@ -46,7 +46,7 @@
             "notes": "Dry-run repair/redrive/restore. Mutation is --apply."
         },
         {
-            "path": "docs/guide/retry-and-reconnect.md",
+            "path": "docs/how-to/retry-and-reconnect.md",
             "class": "mixed",
             "kinds": [
                 "retry"
@@ -54,7 +54,7 @@
             "notes": "UX02 cookbook bound to the P11.3 npm-pack receipt."
         },
         {
-            "path": "docs/guide/privacy.md",
+            "path": "docs/how-to/privacy.md",
             "class": "mixed",
             "kinds": [
                 "recovery"
@@ -78,7 +78,7 @@
             "notes": "Generated from api-reference-inputs.json."
         },
         {
-            "path": "docs/guide/quick-start.md",
+            "path": "docs/getting-started/quick-start.md",
             "class": "illustrative",
             "kinds": [
                 "API"
@@ -86,7 +86,7 @@
             "notes": "End-to-end tour fences are illustrative until P11.2 executes them against a packed app."
         },
         {
-            "path": "docs/guide/configuration.md",
+            "path": "docs/how-to/configuration.md",
             "class": "mixed",
             "kinds": [
                 "config"
@@ -110,15 +110,7 @@
             "notes": "Already labels actual versus target. Target extraction prose is not a current packed guarantee."
         },
         {
-            "path": "docs/upgrade/p09-naming.md",
-            "class": "current",
-            "kinds": [
-                "upgrade"
-            ],
-            "notes": "NAME-* retain. No rename in this compatibility window."
-        },
-        {
-            "path": "docs/features/forum.md",
+            "path": "docs/packages/forum/index.md",
             "class": "current",
             "kinds": [
                 "install"
@@ -126,7 +118,7 @@
             "notes": "Composer name axiomasoft/chatom-forum is current. Packed forum-poll cells remain P11.3 execution."
         },
         {
-            "path": "docs/features/poll.md",
+            "path": "docs/packages/poll/index.md",
             "class": "current",
             "kinds": [
                 "install"
@@ -134,7 +126,7 @@
             "notes": "Composer name axiomasoft/chatom-poll is current."
         },
         {
-            "path": "docs/features/voice-message.md",
+            "path": "docs/packages/voice-message/index.md",
             "class": "current",
             "kinds": [
                 "install"
@@ -142,7 +134,7 @@
             "notes": "Composer name axiomasoft/chatom-voice-message is current. Voice requires attachments."
         },
         {
-            "path": "docs/realtime/webhooks.md",
+            "path": "docs/packages/webhooks/outbox-and-relay.md",
             "class": "current",
             "kinds": [
                 "retry",
@@ -173,7 +165,7 @@
             "id": "INST-ENGINE-REQUIRE",
             "class": "current",
             "kind": "install",
-            "page": "docs/guide/installation.md",
+            "page": "docs/getting-started/installation.md",
             "artifact": {
                 "package": "axiomasoft/chatom",
                 "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
@@ -203,7 +195,7 @@
             "id": "INST-FORUM-REQUIRE",
             "class": "current",
             "kind": "install",
-            "page": "docs/features/forum.md",
+            "page": "docs/packages/forum/index.md",
             "artifact": {
                 "package": "axiomasoft/chatom-forum",
                 "archive": "axiomasoft-chatom-forum-1.0.0-rc.1.zip",
@@ -217,7 +209,7 @@
             "id": "INST-PROVIDER-DISCOVERY",
             "class": "current",
             "kind": "install",
-            "page": "docs/guide/installation.md",
+            "page": "docs/getting-started/installation.md",
             "artifact": {
                 "package": "axiomasoft/chatom",
                 "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
@@ -233,7 +225,7 @@
             "id": "EXT-ACTOR",
             "class": "current",
             "kind": "extension",
-            "page": "docs/guide/installation.md",
+            "page": "docs/getting-started/installation.md",
             "artifact": {
                 "package": "axiomasoft/chatom",
                 "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
@@ -314,7 +306,7 @@
             "id": "REC-DOCTOR",
             "class": "current",
             "kind": "recovery",
-            "page": "docs/guide/diagnosis.md",
+            "page": "docs/operations/diagnosis.md",
             "artifact": {
                 "package": "axiomasoft/chatom",
                 "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
@@ -329,7 +321,7 @@
             "id": "REC-REPAIR-DRY",
             "class": "current",
             "kind": "recovery",
-            "page": "docs/guide/recovery.md",
+            "page": "docs/operations/recovery.md",
             "artifact": {
                 "package": "axiomasoft/chatom",
                 "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
@@ -341,26 +333,12 @@
             "symbols": []
         },
         {
-            "id": "UPG-NAMING-RETAIN",
-            "class": "current",
-            "kind": "upgrade",
-            "page": "docs/upgrade/p09-naming.md",
-            "artifact": {
-                "package": "axiomasoft/chatom",
-                "archive": "axiomasoft-chatom-1.0.0-rc.1.zip",
-                "receipt": "tests/Consumer/receipts/cell-php84-l13-sqlite-core.json"
-            },
-            "fixture": "docs/upgrade/p09-naming.md",
-            "assertion": "naming-retain-doc",
-            "symbols": []
-        },
-        {
             "id": "EXT-ACTOR-SNIPPET",
             "class": "illustrative",
             "kind": "extension",
-            "page": "docs/guide/installation.md",
+            "page": "docs/getting-started/installation.md",
             "artifact": null,
-            "fixture": "docs/guide/installation.md",
+            "fixture": "docs/getting-started/installation.md",
             "assertion": null,
             "symbols": [
                 "Chatom\\Actors\\Contracts\\Actor"
@@ -371,9 +349,9 @@
             "id": "QS-SEND-TOUR",
             "class": "illustrative",
             "kind": "API",
-            "page": "docs/guide/quick-start.md",
+            "page": "docs/getting-started/quick-start.md",
             "artifact": null,
-            "fixture": "docs/guide/quick-start.md",
+            "fixture": "docs/getting-started/quick-start.md",
             "assertion": null,
             "symbols": [
                 "Chatom\\Facades\\Chatom",
@@ -396,9 +374,9 @@
             "id": "REL-RELAY-AS-CORE",
             "class": "historical",
             "kind": "retry",
-            "page": "docs/realtime/webhooks.md",
+            "page": "docs/packages/webhooks/outbox-and-relay.md",
             "artifact": null,
-            "fixture": "docs/realtime/webhooks.md",
+            "fixture": "docs/packages/webhooks/outbox-and-relay.md",
             "assertion": null,
             "command": "chatom:relay",
             "symbols": [],
@@ -410,14 +388,14 @@
             "id": "DOC-CORE-MIGRATION-TABLES",
             "owner": "P11.4",
             "returns_to": "P09",
-            "page": "docs/guide/installation.md",
+            "page": "docs/getting-started/installation.md",
             "reason": "Current packed core contains only engine migrations; attachment and delivery tables are in their owning companion archives."
         },
         {
             "id": "DOC-RELAY-CORE-OPERATOR",
             "owner": "P11.4",
             "returns_to": "P09",
-            "page": "docs/realtime/webhooks.md",
+            "page": "docs/packages/webhooks/outbox-and-relay.md",
             "reason": "Current packed core has no chatom:relay; the delivery companion owns the command and the current operator guide names it."
         }
     ],
@@ -474,8 +452,8 @@
                 "findings/P10/downstream-contract.md",
                 "findings/P06/downstream-contract.md",
                 "findings/P10/repair-recovery-evidence.md",
-                "docs/guide/diagnosis.md",
-                "docs/guide/recovery.md"
+                "docs/operations/diagnosis.md",
+                "docs/operations/recovery.md"
             ],
             "notes": "Cookbook only. Crash/recovery already proven by P06/P10; this item does not invent operator steps."
         },
@@ -483,8 +461,7 @@
             "id": "UX07",
             "destination": "P11.4 P12",
             "evidence": [
-                "findings/P09/downstream-contract.md#UPGRADE-MATRIX",
-                "docs/upgrade/p09-naming.md"
+                "findings/P09/downstream-contract.md#UPGRADE-MATRIX"
             ],
             "notes": "Version-anchored upgrade and restore rehearsal. Packed upgrade cells stay P09 evidence until P12."
         }

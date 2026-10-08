@@ -10,10 +10,10 @@ that remains.
 
 ## Documentation — in progress
 
-- Full **bilingual (EN / RU) VitePress documentation** under `docs/`: getting
-  started → installation → configuration → guides (every feature) → REST & events
-  API reference → advanced examples. Aiming for complete coverage of the whole
-  surface.
+- Full **English VitePress documentation** under `docs/` (a Russian translation
+  follows after 1.0): getting started → installation → configuration → guides
+  (every feature) → REST & events API reference → advanced examples. Aiming for
+  complete coverage of the whole surface.
 
 ## Companion packages — not in core
 

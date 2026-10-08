@@ -1,0 +1,80 @@
+[
+    {
+        "text": "Attachments",
+        "collapsed": true,
+        "items": [
+            {
+                "text": "Attachments",
+                "link": "/packages/attachments/"
+            },
+            {
+                "text": "Attachments & search",
+                "link": "/packages/attachments/attachments-and-search"
+            }
+        ]
+    },
+    {
+        "text": "Realtime broadcasting",
+        "collapsed": true,
+        "items": [
+            {
+                "text": "Realtime broadcasting",
+                "link": "/packages/broadcasting/"
+            }
+        ]
+    },
+    {
+        "text": "Forum (Q&A)",
+        "collapsed": true,
+        "items": [
+            {
+                "text": "Forum (Q&A)",
+                "link": "/packages/forum/"
+            }
+        ]
+    },
+    {
+        "text": "Polls",
+        "collapsed": true,
+        "items": [
+            {
+                "text": "Polls",
+                "link": "/packages/poll/"
+            }
+        ]
+    },
+    {
+        "text": "Read receipts, typing & presence",
+        "collapsed": true,
+        "items": [
+            {
+                "text": "Read receipts, typing & presence",
+                "link": "/packages/presence/"
+            }
+        ]
+    },
+    {
+        "text": "Voice messages",
+        "collapsed": true,
+        "items": [
+            {
+                "text": "Voice messages",
+                "link": "/packages/voice-message/"
+            }
+        ]
+    },
+    {
+        "text": "Webhooks",
+        "collapsed": true,
+        "items": [
+            {
+                "text": "Webhooks",
+                "link": "/packages/webhooks/"
+            },
+            {
+                "text": "Webhooks & the outbox",
+                "link": "/packages/webhooks/outbox-and-relay"
+            }
+        ]
+    }
+]

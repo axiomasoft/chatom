@@ -1,115 +1,121 @@
 import { defineConfig, type DefaultTheme } from 'vitepress'
+import packages from './packages.generated.json'
 
 const GITHUB = 'https://github.com/axiomasoft/chatom'
 
 const nav: DefaultTheme.NavItem[] = [
-  { text: 'Guide', link: '/guide/introduction', activeMatch: '/guide/' },
-  { text: 'Concepts', link: '/concepts/channels-and-messages', activeMatch: '/concepts/' },
-  { text: 'Features', link: '/features/reactions-pins-mentions', activeMatch: '/features/' },
-  { text: 'Architecture', link: '/architecture/philosophy', activeMatch: '/architecture/' },
+  { text: 'Getting started', link: '/getting-started/introduction', activeMatch: '/getting-started/' },
+  { text: 'Concepts', link: '/concepts/channels-and-messages', activeMatch: '/(concepts|architecture)/' },
+  { text: 'How-to', link: '/how-to/configuration', activeMatch: '/how-to/' },
+  { text: 'Packages', link: '/packages/forum/', activeMatch: '/packages/' },
+  { text: 'Advanced', link: '/advanced/plugins', activeMatch: '/advanced/' },
+  { text: 'Operations', link: '/operations/diagnosis', activeMatch: '/operations/' },
   { text: 'Reference', link: '/reference/rest-api', activeMatch: '/reference/' },
 ]
 
 const sidebar: DefaultTheme.SidebarItem[] = [
   {
-    text: 'Guide',
+    text: 'Getting started',
     collapsed: false,
     items: [
-      { text: 'Introduction', link: '/guide/introduction' },
-      { text: 'Installation', link: '/guide/installation' },
-      { text: 'Glossary', link: '/guide/glossary' },
-      { text: 'Configuration', link: '/guide/configuration' },
-      { text: 'Quick start', link: '/guide/quick-start' },
-      { text: 'Diagnosis', link: '/guide/diagnosis' },
-      { text: 'Recovery', link: '/guide/recovery' },
-      { text: 'Retry and reconnect', link: '/guide/retry-and-reconnect' },
-      { text: 'Privacy', link: '/guide/privacy' },
+      { text: 'Introduction', link: '/getting-started/introduction' },
+      { text: 'Installation', link: '/getting-started/installation' },
+      { text: 'Quick start (core)', link: '/getting-started/quick-start' },
     ],
   },
   {
     text: 'Concepts',
     collapsed: false,
     items: [
+      { text: 'Glossary', link: '/concepts/glossary' },
       { text: 'Channels & messages', link: '/concepts/channels-and-messages' },
       { text: 'Members, roles & grants', link: '/concepts/members-and-grants' },
-      { text: 'Spaces (embeddable modules)', link: '/concepts/spaces' },
+      { text: 'Spaces', link: '/concepts/spaces' },
+      { text: 'Reactions, pins & mentions', link: '/concepts/reactions-pins-mentions' },
+      { text: 'Per-viewer projection', link: '/concepts/per-viewer-projection' },
     ],
   },
   {
-    text: 'Features',
+    text: 'How-to',
     collapsed: false,
     items: [
-      { text: 'Reactions, pins & mentions', link: '/features/reactions-pins-mentions' },
-      { text: 'Attachments & search', link: '/features/attachments-and-search' },
-      { text: 'Read receipts, typing & presence', link: '/features/presence' },
-      { text: 'Voice messages', link: '/features/voice-message' },
-      { text: 'Per-viewer projection', link: '/features/per-viewer-projection' },
-      { text: 'Polls', link: '/features/poll' },
-      { text: 'Forum (Q&A)', link: '/features/forum' },
+      { text: 'Configuration', link: '/how-to/configuration' },
+      { text: 'Retry and reconnect', link: '/how-to/retry-and-reconnect' },
+      { text: 'Privacy', link: '/how-to/privacy' },
     ],
   },
   {
-    text: 'Realtime',
+    text: 'Packages',
     collapsed: false,
+    items: packages as DefaultTheme.SidebarItem[],
+  },
+  {
+    text: 'Advanced',
+    collapsed: true,
     items: [
-      { text: 'Realtime broadcasting', link: '/realtime/broadcasting' },
-      { text: 'Webhooks & the outbox (historical)', link: '/realtime/webhooks' },
+      { text: 'Writing a plugin', link: '/advanced/plugins' },
+      { text: 'Building a bot', link: '/advanced/agents' },
+      { text: 'Extending chatom', link: '/advanced/extending' },
+      { text: 'Operation pipelines', link: '/advanced/pipelines' },
+      { text: 'Schema lifecycle', link: '/advanced/schema' },
+      { text: 'Security', link: '/advanced/security' },
+    ],
+  },
+  {
+    text: 'Operations',
+    collapsed: true,
+    items: [
+      { text: 'Diagnosis', link: '/operations/diagnosis' },
+      { text: 'Recovery', link: '/operations/recovery' },
+      { text: 'Schema commands', link: '/operations/schema' },
     ],
   },
   {
     text: 'Architecture',
-    collapsed: false,
+    collapsed: true,
     items: [
       { text: 'Design philosophy', link: '/architecture/philosophy' },
       { text: 'Package topology', link: '/architecture/structure' },
-      { text: 'Core boundary & temporary seams', link: '/architecture/core-boundary' },
+      { text: 'Core boundary', link: '/architecture/core-boundary' },
       { text: 'Layer dependency rules', link: '/architecture/layering-rules' },
+      { text: 'Lifecycle', link: '/architecture/lifecycle' },
+      { text: 'ADR-0001: Package structure canon', link: '/architecture/adr/0001-package-structure-canon' },
+      { text: 'ADR-0002: Partitioning & upgrade path', link: '/architecture/adr/0002-partitioning-and-upgrade-path' },
+      { text: 'ADR-0003: Reactions feature-first pilot', link: '/architecture/adr/0003-reactions-feature-first-pilot' },
+      { text: 'ADR-0004: Architecture gate allowlists', link: '/architecture/adr/0004-architecture-gate-allowlists' },
+      { text: 'ADR-0005: Operation facts at package seams', link: '/architecture/adr/0005-operation-facts-at-package-seams' },
     ],
   },
   {
     text: 'Reference',
-    collapsed: false,
+    collapsed: true,
     items: [
-      { text: 'Drivers reference', link: '/reference/drivers' },
-      { text: 'REST API reference', link: '/reference/rest-api' },
-      { text: 'Events & console commands', link: '/reference/events-and-commands' },
-      { text: 'Schema commands', link: '/reference/commands' },
-      { text: 'Data model reference', link: '/reference/data-model' },
+      { text: 'Artisan commands', link: '/reference/artisan-commands' },
       { text: 'Config schema', link: '/reference/config-schema' },
-      { text: 'Public surface', link: '/reference/public-surface' },
-      { text: 'API snapshot', link: '/reference/api-snapshot' },
-      { text: 'Events wire contract', link: '/reference/events-wire' },
+      { text: 'Data model', link: '/reference/data-model' },
+      { text: 'Drivers', link: '/reference/drivers' },
+      { text: 'REST API', link: '/reference/rest-api' },
       { text: 'REST wire contract', link: '/reference/rest-wire' },
+      { text: 'Events & console commands', link: '/reference/events-and-commands' },
+      { text: 'Events wire contract', link: '/reference/events-wire' },
       { text: 'Wire versioning', link: '/reference/wire-versioning' },
       { text: 'Extension points', link: '/reference/extension-points' },
+      { text: 'Public surface', link: '/reference/public-surface' },
+      { text: 'Public API', link: '/reference/public-api' },
+      { text: 'API snapshot', link: '/reference/api-snapshot' },
+      { text: 'PHP public exports', link: '/reference/php-exports' },
+      { text: 'TypeScript public exports', link: '/reference/ts-exports' },
       { text: 'Scale contract', link: '/reference/scale-contract' },
       { text: 'Measured performance', link: '/reference/performance' },
       { text: 'SemVer policy', link: '/reference/semver-policy' },
       { text: 'Release truth', link: '/reference/release-truth' },
-      { text: 'PHP public exports', link: '/reference/php-exports' },
-      { text: 'TypeScript public exports', link: '/reference/ts-exports' },
-      { text: 'ADR-0001: Package structure canon', link: '/reference/adr/0001-package-structure-canon' },
-      { text: 'ADR-0002: Partitioning & upgrade path', link: '/reference/adr/0002-partitioning-and-upgrade-path' },
     ],
   },
   {
-    text: 'Upgrade',
-    collapsed: false,
+    text: 'Development',
+    collapsed: true,
     items: [
-      { text: 'P09 naming', link: '/upgrade/p09-naming' },
-      { text: 'P08 forum connection', link: '/upgrade/p08-forum-connection' },
-      { text: 'P08 attachment staging', link: '/upgrade/p08-attachment-staging' },
-    ],
-  },
-  {
-    text: 'Advanced',
-    collapsed: false,
-    items: [
-      { text: 'Extending chatom', link: '/advanced/extending' },
-      { text: 'Writing a plugin', link: '/advanced/plugins' },
-      { text: 'Building a bot', link: '/advanced/agents' },
-      { text: 'Schema lifecycle', link: '/advanced/schema' },
-      { text: 'Security', link: '/advanced/security' },
+      { text: 'Quality gates', link: '/development/quality' },
     ],
   },
 ]
@@ -137,7 +143,13 @@ export default defineConfig({
     outline: { label: 'On this page', level: [2, 3] },
     docFooter: { prev: 'Previous', next: 'Next' },
     editLink: {
-      pattern: `${GITHUB}/edit/main/docs/:path`,
+      // Serialized to the client: no closure over module constants.
+      pattern: ({ filePath }) => {
+        const m = filePath.match(/^packages\/([^/]+)\/(.+)$/)
+        const path = m ? `packages/${m[1]}/docs/${m[2]}` : `docs/${filePath}`
+
+        return `https://github.com/axiomasoft/chatom/edit/main/${path}`
+      },
       text: 'Edit this page on GitHub',
     },
     lastUpdated: { text: 'Last updated' },

@@ -53,7 +53,7 @@ foreach ($paths as $path) {
         || str_starts_with($path, 'tests/Quality/')
         || str_ends_with($path, '.mjs') && str_starts_with($path, 'scripts/')
         || in_array($path, ['package.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml', 'knip.config.ts', 'eslint.config.js', 'scripts/check-clients.sh'], true);
-    $docs = $docs || str_starts_with($path, 'docs/');
+    $docs = $docs || str_starts_with($path, 'docs/') || preg_match('#^packages/[^/]+/docs/#', $path) === 1;
 }
 do {
     $before = count($affected);
@@ -83,7 +83,7 @@ if ($clients) {
 }
 
 if ($docs) {
-    echo "php scripts/docs-claim-gate.php\nphp scripts/support-matrix-gate.php\n";
+    echo "composer docs:check\nphp scripts/support-matrix-gate.php\n";
 }
 
 if ($root) {

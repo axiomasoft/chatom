@@ -48,8 +48,8 @@ registration, and the packed comments consumer uses the same `0.5.0` archive byt
 Repair is dry-run until `--apply`. `chatom:relay` is supplied by the delivery
 package.
 
-Cookbooks: [Diagnosis](/guide/diagnosis), [Recovery](/guide/recovery),
-[Retry](/guide/retry-and-reconnect), [Privacy](/guide/privacy),
+Cookbooks: [Diagnosis](/operations/diagnosis), [Recovery](/operations/recovery),
+[Retry](/how-to/retry-and-reconnect), [Privacy](/how-to/privacy),
 The 1.0 release does not provide an upgrade from the retired monolith.
 
 ## What a failing current claim does
@@ -58,5 +58,4 @@ The gate turns RED and the behaviour returns to its owning phase (P07 wire,
 P09 packages, P10 operations). Prose is not allowed to relabel a missing
 behaviour as current.
 
-See [Installation](/guide/installation), [Package structure](/architecture/structure)
-and [P09 naming](/upgrade/p09-naming).
+See [Installation](/getting-started/installation) and [Package structure](/architecture/structure).

@@ -257,7 +257,6 @@ function chatomDocsRunAssertion(
         'webhook-event-wire-key' => chatomDocsAssertWebhookKey($root, $id, $claim),
         'snapshot-command' => chatomDocsAssertCommand($id, $claim, $snapshot),
         'repair-dry-run-default' => chatomDocsAssertRepairDryRun($root, $id),
-        'naming-retain-doc' => chatomDocsAssertNamingDoc($root, $id),
         default => ["{$id}: unknown assertion {$assertion}"],
     };
 }
@@ -410,21 +409,76 @@ function chatomDocsAssertRepairDryRun(string $root, string $id): array
 }
 
 /**
+ * PSR-4 prefixes of every package, longest first.
+ *
+ * @return array<string, string> namespace prefix (no trailing \) => absolute source dir
+ */
+function chatomDocsPsr4(string $root): array
+{
+    static $cache = [];
+
+    if (isset($cache[$root])) {
+        return $cache[$root];
+    }
+    $map = [];
+    // autoload-dev is included because test namespaces are documented (architecture/structure).
+    foreach ([$root.'/composer.json', ...(glob($root.'/packages/*/composer.json') ?: [])] as $composer) {
+        $json = chatomDocsLoadJson($composer);
+        foreach ([...($json['autoload']['psr-4'] ?? []), ...($json['autoload-dev']['psr-4'] ?? [])] as $prefix => $dir) {
+            $map[rtrim((string) $prefix, '\\')] = dirname($composer).'/'.rtrim((string) $dir, '/');
+        }
+    }
+    uksort($map, static fn (string $a, string $b): int => strlen($b) <=> strlen($a));
+
+    return $cache[$root] = $map;
+}
+
+/** A class/interface/trait/enum file or a namespace directory exists for the symbol. */
+function chatomDocsSymbolResolves(string $root, string $symbol): bool
+{
+    foreach (chatomDocsPsr4($root) as $prefix => $dir) {
+        if ($symbol === $prefix) {
+            return is_dir($dir);
+        }
+
+        if (str_starts_with($symbol, $prefix.'\\')) {
+            $rest = str_replace('\\', '/', substr($symbol, strlen($prefix) + 1));
+
+            return is_file($dir.'/'.$rest.'.php') || is_dir($dir.'/'.$rest);
+        }
+    }
+
+    return false;
+}
+
+/**
+ * Every Chatom\… symbol named in a page (prose and fences) must exist, except in ADRs and in
+ * fences marked class=historical or class=illustrative.
+ *
+ * @param  list<string>  $files
  * @return list<string>
  */
-function chatomDocsAssertNamingDoc(string $root, string $id): array
+function chatomDocsCheckSymbols(string $root, array $files, string $docsDir): array
 {
-    $src = (string) file_get_contents($root.'/docs/upgrade/p09-naming.md');
+    $errors = [];
+    foreach ($files as $file) {
+        if (str_contains($file, '/architecture/adr/')) {
+            continue;
+        }
+        $text = (string) file_get_contents($file);
+        $text = preg_replace('/^```[^\n]*class=(historical|illustrative)[^\n]*\n.*?^```/ms', '', $text) ?? $text;
+        preg_match_all('/(?<![\\\\\w])\\\\?(Chatom(?:\\\\{1,2}[A-Z][A-Za-z0-9_]*)+)/', $text, $m);
+        foreach (array_unique($m[1]) as $raw) {
+            $symbol = str_replace('\\\\', '\\', $raw);
 
-    if (! str_contains($src, 'axiomasoft/chatom') || ! str_contains($src, 'NAME-CORE')) {
-        return ["{$id}: naming retain note missing NAME-CORE"];
+            if (! chatomDocsSymbolResolves($root, $symbol)) {
+                $rel = ltrim(substr($file, strlen($docsDir)), '/');
+                $errors[] = "unresolved symbol {$symbol} in {$rel}";
+            }
+        }
     }
 
-    if (str_contains($src, 'axiomasoft/chatom-core')) {
-        return ["{$id}: naming note must not advertise chatom-core"];
-    }
-
-    return [];
+    return $errors;
 }
 
 /**
@@ -595,6 +649,7 @@ function chatomDocsClaimGateRun(string $root, ?string $docsOverride = null): arr
         $errors,
         chatomDocsCheckFences($root, $manifest, $fences, $inputs),
         chatomDocsCheckLinks($files, $docsDir),
+        chatomDocsCheckSymbols($root, $files, $docsDir),
         chatomDocsCheckAssertions($root, $manifest, $inputs),
         chatomDocsCheckUxMap($manifest),
     );
@@ -624,6 +679,7 @@ function chatomDocsNegativeControls(string $root): array
         'stale-symbol.md' => 'stale symbol',
         'broken-command.md' => 'broken command',
         'target-as-current.md' => 'entered the current suite',
+        'unresolved-symbol.md' => 'unresolved symbol',
     ];
     $tmp = sys_get_temp_dir().'/chatom-docs-neg-'.bin2hex(random_bytes(4));
     mkdir($tmp);

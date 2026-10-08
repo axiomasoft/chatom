@@ -63,7 +63,7 @@ hosts, retain `trusted_global` plus a finite scope allowlist on the endpoint, th
 Use `--clear` to return to public-only. Each assignment is audited and increments the
 destination revision, suppressing deliveries queued under the old revision. The removed
 `allowPrivateNetwork` argument and `allow_private_network` update key no longer grant
-private egress. See [Private egress profiles](docs/realtime/webhooks.md#private-egress-profiles).
+private egress. See [Private egress profiles](packages/webhooks/docs/outbox-and-relay.md#private-egress-profiles).
 
 ### Schema baseline V1 (from any 0.x install)
 
@@ -127,7 +127,7 @@ old secret strings are rejected. Omitted secrets generate a random 32-byte key.
 Verify raw bytes using a Standard Webhooks reference library before deduplicating
 `webhook-id`; current and previous signatures coexist during rotation grace.
 `chatom-delivery-id`, `chatom-endpoint-revision`, and `chatom-key-version` are
-informational unsigned headers. See [Webhooks](docs/realtime/webhooks.md).
+informational unsigned headers. See [Webhooks](packages/webhooks/docs/outbox-and-relay.md).
 
 HTTP failures on registered `chatom.*` routes now use `application/problem+json`:
 `{type, title, status, detail, code, instance, errors?}`, with code-specific optional
@@ -172,17 +172,5 @@ Tagged as `v0.5.0`, without a Packagist/npm publication. Superseded by the 1.0 b
 4. `chatom:doctor` expects `chatom_attachments` only after `axiomasoft/chatom-attachments` is installed, or after the space sets `attachments` on. Core alone does not require that table.
 5. `chatom:redrive` is on the delivery package, not the engine zip. A core-only app will not register it.
 6. Rollback of the extraction is not established. Recovery is forward migrate plus a disposable restore inventory.
-
-## Earlier notes
-
-Version-anchored package extraction and naming retain live in the docs:
-
-- [P09 naming](docs/upgrade/p09-naming.md) — spellings that stay (`ChannelMember`,
-  `axiomasoft/chatom`, `axiomasoft/chatom-forum`).
-- Forum connection and attachment staging notes:
-  [p08-forum-connection](docs/upgrade/p08-forum-connection.md),
-  [p08-attachment-staging](docs/upgrade/p08-attachment-staging.md).
-
-These notes apply to 0.x only. `migrate:down()` is never a restore.
 
 Release notes and git tags are not this file.

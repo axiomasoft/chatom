@@ -115,7 +115,7 @@ Every argument is a class name, a scalar or a readonly value object, so the grap
 | --- | --- |
 | `config(string ...$sections)` | `ConfigSection` classes; their settings are bound to the compiled definitions |
 | `schema(string $component)` | a `SchemaComponent`, built with the compiled sections |
-| `stage(StageDefinition $stage)` | a pipeline stage (see [Operation pipelines](./pipelines)) |
+| `stage(StageDefinition $stage)` | a pipeline stage (see [Operation pipelines](/advanced/pipelines)) |
 | `operation(OperationDefinition $operation)` | a plugin operation (below) |
 | `channelType(string $key, ChannelTypeDefinition $type)` | a channel type; `chatom.channel_types.<key>` and core presets win |
 | `space(string $provider)` | a `ChatSpaceProvider` |
@@ -211,7 +211,7 @@ Sync recognizes migration files supplied by installed packages and generates mis
 an external component in the default space. A changed existing file is a conflict and is never
 overwritten. PostgreSQL/MySQL doctor checks full catalog definitions. SQLite cannot prove every
 column, index or foreign-key definition and reports `unverified`; it is not proof of zero catalog
-findings. See [Schema](./schema) for repair, uninstall and forward fixes.
+findings. See [Schema](/advanced/schema) for repair, uninstall and forward fixes.
 
 The badge node uses `NodeStorage::Inline`: its versioned payload stays in the message document.
 The child table records awards at send time and does not replace that payload or become its mutable
@@ -303,7 +303,7 @@ A node that cannot be upgraded (an upgrader throws) is shown as `status: unknown
 edit that carries it is rejected as `extension_payload_invalid`. A node is never dropped or rewritten because its
 plugin is disabled or older than the data.
 
-`chatom:nodes:upgrade` makes the stored data current eagerly — see [Commands](../reference/commands#chatom-nodes-upgrade).
+`chatom:nodes:upgrade` makes the stored data current eagerly — see [Commands](/operations/schema#chatom-nodes-upgrade).
 
 ### Payload JSON schemas
 
@@ -373,7 +373,7 @@ application. Existing badge documents remain opaque and show their escaped `fall
 disabling does not delete messages or award rows. A disabled required dependency refuses graph
 compilation instead of leaving a partially installed dependent plugin. Re-enable the same plugin
 before running component maintenance. `chatom:schema:uninstall` is a separate destructive operation;
-see [Schema](./schema#removing-a-component).
+see [Schema](/advanced/schema#removing-a-component).
 
 
 ## The graph and the cache

@@ -8,11 +8,11 @@ outline: [2, 3]
 
 The schema of every [space](/concepts/spaces) is defined by versioned **schema steps** that ship with the package that owns each table. The tables below are not written by hand: the block between the generated markers is rendered by `php scripts/generate-data-model-doc.php` from what those steps record, and CI fails when it is stale (`--check`). The hand-written text only describes how the generated tables are named and keyed.
 
-How the steps reach your database is described in [Schema lifecycle](/advanced/schema); the commands are in [Commands](/reference/commands).
+How the steps reach your database is described in [Schema lifecycle](/advanced/schema); the commands are in [Commands](/operations/schema).
 
 ## Naming and physical tables
 
-A table is named `<table prefix>_<table>`. The default space uses `chatom`, the forum space `chatom_forum`; every other space declares its own prefix, and an optional connection prefix is added in front by Laravel. Two spaces never share a table: isolation is the physical table, never a discriminator column. Each space also owns one `space_state` table that records the id strategy, prefix and table map the space was installed with (see `space-drift` in [Commands](/reference/commands)).
+A table is named `<table prefix>_<table>`. The default space uses `chatom`, the forum space `chatom_forum`; every other space declares its own prefix, and an optional connection prefix is added in front by Laravel. Two spaces never share a table: isolation is the physical table, never a discriminator column. Each space also owns one `space_state` table that records the id strategy, prefix and table map the space was installed with (see `space-drift` in [Commands](/operations/schema)).
 
 ## Keys
 

@@ -22,7 +22,7 @@ Every space is migrated independently, on its own connection, with its own table
 | `chatom:schema:status` | Which steps are applied, pending, missing a file, or orphaned. |
 | `chatom:schema:doctor` | Does the real database match what the applied steps produce. |
 
-`doctor` compares tables, columns, keys, indexes, foreign keys, CHECK constraints and the recorded space definition, and only reads. Shapes the database catalog cannot prove are reported as `unverified` instead of passing; see [Commands](/reference/commands) for the finding kinds.
+`doctor` compares tables, columns, keys, indexes, foreign keys, CHECK constraints and the recorded space definition, and only reads. Shapes the database catalog cannot prove are reported as `unverified` instead of passing; see [Commands](/operations/schema) for the finding kinds.
 
 ## When a step fails halfway
 

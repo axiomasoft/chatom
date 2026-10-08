@@ -21,7 +21,7 @@ chatom's architecture is layered, and the layering is meant to be a checkable ru
 
 Knowledge flows strictly downward through this list. The host application sits outside the pyramid as a *supplier* of contract implementations, not as a layer of it.
 
-The forum → attachments edge is the manifest `requires` of `chatom.forum` and is accepted by the [plugin dependency rule](./core-boundary#plugin-dependency-edges) (D04). All internal Composer edges use `self.version`. Core outbox owns intent and generic fanout; webhooks and broadcasting own delivery mechanisms. Contributions use the plugin SPI ([Plugins](../advanced/plugins)); companions never write directly to core configuration.
+The forum → attachments edge is the manifest `requires` of `chatom.forum` and is accepted by the [plugin dependency rule](/architecture/core-boundary#plugin-dependency-edges) (D04). All internal Composer edges use `self.version`. Core outbox owns intent and generic fanout; webhooks and broadcasting own delivery mechanisms. Contributions use the plugin SPI ([Plugins](/advanced/plugins)); companions never write directly to core configuration.
 
 ## The invariants
 
@@ -72,6 +72,6 @@ D21/D22 replace the Reactions pilot bridges and implementer-public prefix lists 
 
 ## See also
 
-- [Core boundary](./core-boundary) — what the core and companion packages actually contain, which this page's rules protect.
-- [Package structure](./structure) — the composer graph and namespace scheme these invariants are checked against.
-- [Design philosophy](./philosophy) — why extensibility is treated as something that must be proven, not asserted.
+- [Core boundary](/architecture/core-boundary) — what the core and companion packages actually contain, which this page's rules protect.
+- [Package structure](/architecture/structure) — the composer graph and namespace scheme these invariants are checked against.
+- [Design philosophy](/architecture/philosophy) — why extensibility is treated as something that must be proven, not asserted.

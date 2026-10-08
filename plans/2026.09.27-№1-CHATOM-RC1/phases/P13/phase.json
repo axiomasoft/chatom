@@ -2,21 +2,20 @@
   "$schema": "urn:swissknifeman:task:plan:phase:v1",
   "id": "P13",
   "title": "Документация и DX",
-  "design": "skeleton",
-  "goal": "> SKELETON — not detailed; разворачивается `design-phase: task:plan-design 2026.09.27-№1-CHATOM-RC1 P13`\n\nДокументация должна описывать **только** то, что существует и проверено, быть разложена по\nпакетам-владельцам (как и код) и давать трём аудиториям прямой путь: разработчик приложения,\nавтор плагина, оператор. Существующий docs claim gate и consumer-сценарии PLAN1 — основа.\n\n> **Контракт фазы.** Потребляет: всё предыдущее; `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/root/glossary.md`, `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/root/architecture.md`,\n> API-манифесты, контракты, performance-отчёт. Производит: структура docs по Diátaxis\n> (tutorial / how-to / reference / explanation), per-package README + docs-раздел, генерируемые\n> reference-страницы (API из манифеста, config из ConfigSection схем, события/REST из контрактов,\n> artisan-команды из сигнатур), гайд «Writing a plugin» на примере acme-badge, compatibility\n> matrix, glossary, architecture, upgrade-политика, CHANGELOG-процесс (conventional commits →\n> per-package срезы), CONTRIBUTING для монорепо (pnpm+composer), Laravel Boost-skill пакета\n> (`resources/boost/…`, если применимо [VERIFY формат]).\n> Границы: маркетинговый сайт; RU-перевод — по решению в дизайне (рекомендация: EN — источник,\n> RU — после 1.0, либо генерируемый перевод с пометкой).\n\n> **Phase Assurance | v1.**\n> Impact: isolated\n> Integration Seams: docs-site · package-readmes · generators · claim-gate\n> Live or Irreversible: no\n> Audit Intent: direct-close-eligible\n> Rationale: документация проверяется claim gate и consumer-прогонами; обратимо.",
-  "context": "> SKELETON — not detailed; разворачивается `design-phase: task:plan-design 2026.09.27-№1-CHATOM-RC1 P13`\n\nДокументация должна описывать **только** то, что существует и проверено, быть разложена по\nпакетам-владельцам (как и код) и давать трём аудиториям прямой путь: разработчик приложения,\nавтор плагина, оператор. Существующий docs claim gate и consumer-сценарии PLAN1 — основа.\n\n> **Контракт фазы.** Потребляет: всё предыдущее; `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/root/glossary.md`, `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/root/architecture.md`,\n> API-манифесты, контракты, performance-отчёт. Производит: структура docs по Diátaxis\n> (tutorial / how-to / reference / explanation), per-package README + docs-раздел, генерируемые\n> reference-страницы (API из манифеста, config из ConfigSection схем, события/REST из контрактов,\n> artisan-команды из сигнатур), гайд «Writing a plugin» на примере acme-badge, compatibility\n> matrix, glossary, architecture, upgrade-политика, CHANGELOG-процесс (conventional commits →\n> per-package срезы), CONTRIBUTING для монорепо (pnpm+composer), Laravel Boost-skill пакета\n> (`resources/boost/…`, если применимо [VERIFY формат]).\n> Границы: маркетинговый сайт; RU-перевод — по решению в дизайне (рекомендация: EN — источник,\n> RU — после 1.0, либо генерируемый перевод с пометкой).\n\n> **Phase Assurance | v1.**\n> Impact: isolated\n> Integration Seams: docs-site · package-readmes · generators · claim-gate\n> Live or Irreversible: no\n> Audit Intent: direct-close-eligible\n> Rationale: документация проверяется claim gate и consumer-прогонами; обратимо.",
+  "design": "detailed",
+  "goal": "Документация описывает только существующее и проверенное, разложена по Diátaxis и по пакетам-владельцам и даёт прямой путь трём аудиториям (разработчик приложения, автор плагина, оператор); генерируемый reference и claim gate проверяются в CI одной командой `composer docs:check`; DX: единый формат ошибок компиляции со ссылкой на docs, `chatom:about`, Boost-ресурсы.",
+  "context": "Детализировано 2026-10-08 (claude-code/claude-opus-5-5/high) на HEAD 8d6b2ac0. Нормативно: D36 (ответы владельца: EN-only, package docs sync, per-package changelog, удаление pre-1.0 upgrade-заметок), D37 (IA, генераторы, symbol gate, формат ошибок, about, Boost). Досье: `@plan/knowledge/research-P13-design.json`; код: `@plan/knowledge/examples-P13-design.json`; RAG: `@plan/artifacts/P13-design-rag/`; dry run IA-переноса: `@plan/artifacts/P13-design/dry-run.md` (claim gate + vitepress build зелёные). Тяжёлые прогоны (tutorials в чистом consumer, полные suites) — P15.1 (D31).",
   "scope": {
     "include": [
-      "1. Информационная архитектура: `docs/` (или `apps/docs`) — Getting started (bare core, full,\n   with plugins, Vue/React UI), Concepts (spaces, channels, members, documents & nodes,\n   operations & idempotency, delivery guarantees, realtime vs webhooks), How-to (каждая\n   типовая задача), Reference (генерируемое), Advanced (plugins, pipelines, schema lifecycle,\n   security, performance, multi-space, Octane), Operations (doctor/repair/schema/optimize,\n   мониторинг).",
-      "2. Генераторы reference (скрипты в `scripts/docs/*`), CI: «сгенерированное актуально».",
-      "3. Каждый пакет: `README.md` (что это, install composer+npm, минимальный пример, ссылки),\n   docs-раздел в общем сайте, генерируемый из пакета (пакет владеет своими docs-исходниками:\n   `packages/<p>/docs/*.md`, сайт собирает).",
-      "4. Claim gate: каждый code-block с `chatom-claim=` исполняем/проверяем (существующий\n   механизм) — расширить на все пакеты; удалить устаревшие страницы (`planning/`, ROADMAP\n   переписать под пост-1.0).",
-      "5. Compatibility matrix (из `docs/support-matrix.json`), SemVer policy (слои Api/Spi/wire),\n   deprecation policy для 1.x, security policy.",
-      "6. DX: сообщения об ошибках компиляции (config/pipeline/plugins/schema) — единый формат с\n   подсказкой исправления и ссылкой на docs-якорь (проверить все, тесты на тексты ключевых).\n   `php artisan chatom:about` (версии пакетов, плагины, spaces, capabilities, кэш-статус) —\n   интеграция с `php artisan about` (`AboutCommand::add` [VERIFY]).",
-      "- **Аудит G-03** (`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md`): query contracts и owned indexes каждого пакета — в docs (из PLAN2.P07)."
+      "P13.1 IA-перенос по move-map, package docs sync, generated artisan-commands reference, docs symbol gate, `composer docs:check` в CI, pin VitePress 1.6.4.",
+      "P13.2 Tutorials (full stack, plugins, UI), concepts, how-to, operations/monitoring, advanced (multi-space, Octane, performance); очистка ссылок на план.",
+      "P13.3 Plugin author guide (acme-badge walkthrough), testing-plugins + testkit package docs, Building a bot (echo-bot).",
+      "P13.4 README/CHANGELOG/docs всех 11 пакетов (G-03 query→index), changelog-slice, compatibility/SemVer/deprecation policies, CONTRIBUTING/UPGRADING/ROADMAP, удаление planning/, plan-reference gate.",
+      "P13.5 Единый формат ошибок компиляции + errors docs, `chatom:about` + about-секция, Boost core/testkit."
     ],
     "exclude": [
-      "Тяжёлые прогоны (D31): полный mutation, `composer check`/`composer test` целиком, все пакеты, полные PG/MySQL, reference consumers, бенчмарки — P15/P14.6; items P13 проверяют только затронутое."
+      "RU-перевод (после 1.0, D36); маркетинговый сайт; хостинг docs.",
+      "Тяжёлые прогоны (D31): полный mutation, `composer check`/`composer test` целиком, все пакеты, PG/MySQL, reference consumers, прогон tutorials в consumer-проекте — P15/P14.6; items P13 проверяют только затронутое."
     ]
   },
   "depends_on": [
@@ -31,23 +30,29 @@
   ],
   "batches": [
     {
-      "id": "B13-A",
+      "id": "B13-1",
       "items": [
-        "P13.1",
+        "P13.1"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B13-2",
+      "items": [
         "P13.2",
         "P13.3"
       ],
       "mode": "recommended"
     },
     {
-      "id": "BP13-4",
+      "id": "B13-3",
       "items": [
         "P13.4"
       ],
       "mode": "recommended"
     },
     {
-      "id": "BP13-5",
+      "id": "B13-4",
       "items": [
         "P13.5"
       ],
@@ -57,33 +62,23 @@
   "sections": [
     {
       "id": "S1",
-      "title": "Phase Context",
-      "text": "> SKELETON — not detailed; разворачивается `design-phase: task:plan-design 2026.09.27-№1-CHATOM-RC1 P13`\n\nДокументация должна описывать **только** то, что существует и проверено, быть разложена по\nпакетам-владельцам (как и код) и давать трём аудиториям прямой путь: разработчик приложения,\nавтор плагина, оператор. Существующий docs claim gate и consumer-сценарии PLAN1 — основа.\n\n> **Контракт фазы.** Потребляет: всё предыдущее; `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/root/glossary.md`, `plans/archive/2026.09.26-№1-CHATOM-STABLE-API/root/architecture.md`,\n> API-манифесты, контракты, performance-отчёт. Производит: структура docs по Diátaxis\n> (tutorial / how-to / reference / explanation), per-package README + docs-раздел, генерируемые\n> reference-страницы (API из манифеста, config из ConfigSection схем, события/REST из контрактов,\n> artisan-команды из сигнатур), гайд «Writing a plugin» на примере acme-badge, compatibility\n> matrix, glossary, architecture, upgrade-политика, CHANGELOG-процесс (conventional commits →\n> per-package срезы), CONTRIBUTING для монорепо (pnpm+composer), Laravel Boost-skill пакета\n> (`resources/boost/…`, если применимо [VERIFY формат]).\n> Границы: маркетинговый сайт; RU-перевод — по решению в дизайне (рекомендация: EN — источник,\n> RU — после 1.0, либо генерируемый перевод с пометкой).\n\n> **Phase Assurance | v1.**\n> Impact: isolated\n> Integration Seams: docs-site · package-readmes · generators · claim-gate\n> Live or Irreversible: no\n> Audit Intent: direct-close-eligible\n> Rationale: документация проверяется claim gate и consumer-прогонами; обратимо."
+      "title": "Phase Assurance",
+      "text": "Impact: isolated (docs, tooling, additive console command, message wrapper)\nIntegration Seams: docs-site · package-readmes · generators · claim-gate · CI lint job\nLive or Irreversible: no\nAudit Intent: direct-close-eligible\nRationale: всё обратимо; доказательство — `composer docs:check`, `vitepress build`, affected Pest."
     },
     {
       "id": "S2",
-      "title": "Scope Included",
-      "text": "1. Информационная архитектура: `docs/` (или `apps/docs`) — Getting started (bare core, full,\n   with plugins, Vue/React UI), Concepts (spaces, channels, members, documents & nodes,\n   operations & idempotency, delivery guarantees, realtime vs webhooks), How-to (каждая\n   типовая задача), Reference (генерируемое), Advanced (plugins, pipelines, schema lifecycle,\n   security, performance, multi-space, Octane), Operations (doctor/repair/schema/optimize,\n   мониторинг).\n2. Генераторы reference (скрипты в `scripts/docs/*`), CI: «сгенерированное актуально».\n3. Каждый пакет: `README.md` (что это, install composer+npm, минимальный пример, ссылки),\n   docs-раздел в общем сайте, генерируемый из пакета (пакет владеет своими docs-исходниками:\n   `packages/<p>/docs/*.md`, сайт собирает).\n4. Claim gate: каждый code-block с `chatom-claim=` исполняем/проверяем (существующий\n   механизм) — расширить на все пакеты; удалить устаревшие страницы (`planning/`, ROADMAP\n   переписать под пост-1.0).\n5. Compatibility matrix (из `docs/support-matrix.json`), SemVer policy (слои Api/Spi/wire),\n   deprecation policy для 1.x, security policy.\n6. DX: сообщения об ошибках компиляции (config/pipeline/plugins/schema) — единый формат с\n   подсказкой исправления и ссылкой на docs-якорь (проверить все, тесты на тексты ключевых).\n   `php artisan chatom:about` (версии пакетов, плагины, spaces, capabilities, кэш-статус) —\n   интеграция с `php artisan about` (`AboutCommand::add` [VERIFY]).\n\n- **Аудит G-03** (`plans/archive/2026.09.26-№1-CHATOM-STABLE-API/findings/00-audit-verification.md`): query contracts и owned indexes каждого пакета — в docs (из PLAN2.P07)."
+      "title": "Dependencies",
+      "text": "P12 закрыт (включая P12.19). P13.1 → (P13.2, P13.3, P13.4); P13.5 после P13.1 и P13.3. P14 после P13 и P15."
     },
     {
       "id": "S3",
-      "title": "Dependencies",
-      "text": "P12 закрыт. P14 после P13."
+      "title": "Validation (phase-level)",
+      "text": "`php8.4 \"$(command -v composer)\" docs:check` exit 0; `cd docs && npm ci && npm run docs:build` exit 0; claim gate negative набор (broken-link, stale-symbol, broken-command, target-as-current, unresolved-symbol, plan-reference) ловится; PackageDocsTest и BoostResourcesTest зелёные."
     },
     {
       "id": "S4",
-      "title": "Planned Outcomes (top-layer detail; normative after phase design)",
-      "text": "- **P13.1** IA + генераторы reference + CI актуальности.\n- **P13.2** Tutorials/how-to/concepts под новую архитектуру.\n- **P13.3** Plugin author guide + testkit docs + acme-badge walkthrough.\n  PLAN2.D31: guide «Building a bot» (echo-bot P08.9: отдельная таблица `bots`, триггеры, анти-цикл, мост к LLM вне core).\n- **P13.4** Per-package README/docs, CHANGELOG-процесс, CONTRIBUTING, policies.\n- **P13.5** DX: ошибки компиляции, `chatom:about`, Boost skill."
-    },
-    {
-      "id": "S5",
-      "title": "Validation (phase-level)",
-      "text": "Docs build; claim gate; генераторы детерминированы; link-checker; каждый tutorial проходит в\nчистом consumer-проекте (скриптовый прогон)."
-    },
-    {
-      "id": "S6",
       "title": "Deliverables",
-      "text": "Обновлённые `docs/**`, `packages/*/README.md`, `packages/*/docs/**`, генераторы, policies."
+      "text": "`docs/**` (Diátaxis IA), `packages/*/{README.md,CHANGELOG.md,docs/**}`, `scripts/docs/*`, `scripts/changelog-slice.php`, gates в claim gate, CI `composer docs:check`, CONTRIBUTING/UPGRADING/ROADMAP, `chatom:about`, `docs/operations/errors.md`, `packages/{core,testkit}/resources/boost/**`."
     }
   ]
 }

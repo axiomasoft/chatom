@@ -2214,7 +2214,7 @@ Methods:
 - `chatomSpaceId(): string`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
-- `static destroy($ids)`
+- `static destroy(mixed $ids): int`
 - `forceDelete()`
 - `forceDeleteQuietly()`
 - `static forceDeleted($callback)`
@@ -2231,10 +2231,10 @@ Methods:
 - `members(): \Illuminate\Database\Eloquent\Relations\HasMany`
 - `messages(): \Illuminate\Database\Eloquent\Relations\HasMany`
 - `protected newChatomKey(): string`
-- `static on($connection = null)`
+- `static on(mixed $connection = null): \Illuminate\Database\Eloquent\Builder`
 - `protected performDeleteOnModel()`
 - `pins(): \Illuminate\Database\Eloquent\Relations\HasMany`
-- `static query()`
+- `static query(): \Illuminate\Database\Eloquent\Builder`
 - `restore()`
 - `restoreQuietly()`
 - `static restored($callback)`
@@ -2341,6 +2341,15 @@ Methods:
 - `protected failedAuthorization(): void`
 - `protected failedValidation(\Illuminate\Contracts\Validation\Validator $validator): void`
 
+### `Chatom\Http\Resources\Concerns\CollectsCursorPages` <Badge text="since 1.0" />
+
+trait
+
+Methods:
+
+- `static collection($resource): \Chatom\Http\Resources\CursorResourceCollection`
+- `static collectionFromPage(\Illuminate\Pagination\CursorPaginator $source, array $views): \Chatom\Http\Resources\CursorResourceCollection`
+
 ### `Chatom\Http\Resources\Concerns\FormatsTimestamps` <Badge text="since 1.0" />
 
 trait
@@ -2375,13 +2384,13 @@ Methods:
 - `chatomSpaceId(): string`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
-- `static destroy($ids)`
+- `static destroy(mixed $ids): int`
 - `getConnectionName(): ?string`
 - `getTable(): string`
 - `initializeHasChatomKey(): void`
 - `protected newChatomKey(): string`
-- `static on($connection = null)`
-- `static query()`
+- `static on(mixed $connection = null): \Illuminate\Database\Eloquent\Builder`
+- `static query(): \Illuminate\Database\Eloquent\Builder`
 - `protected usesGeneratedStringKey(): bool`
 
 ### `Chatom\Mentions\Models\Mention` <Badge text="since 1.0" />
@@ -2412,14 +2421,14 @@ Methods:
 - `chatomSpaceId(): string`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
-- `static destroy($ids)`
+- `static destroy(mixed $ids): int`
 - `getConnectionName(): ?string`
 - `getTable(): string`
 - `initializeHasChatomKey(): void`
 - `message(): \Illuminate\Database\Eloquent\Relations\BelongsTo`
 - `protected newChatomKey(): string`
-- `static on($connection = null)`
-- `static query()`
+- `static on(mixed $connection = null): \Illuminate\Database\Eloquent\Builder`
+- `static query(): \Illuminate\Database\Eloquent\Builder`
 - `protected usesGeneratedStringKey(): bool`
 
 ### `Chatom\Messages\Contracts\MessageContributor` <Badge text="since 1.0" />
@@ -2483,7 +2492,7 @@ Methods:
 - `chatomSpaceId(): string`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
-- `static destroy($ids)`
+- `static destroy(mixed $ids): int`
 - `forceDelete()`
 - `forceDeleteQuietly()`
 - `static forceDeleted($callback)`
@@ -2498,9 +2507,9 @@ Methods:
 - `initializeSoftDeletes()`
 - `isForceDeleting()`
 - `protected newChatomKey(): string`
-- `static on($connection = null)`
+- `static on(mixed $connection = null): \Illuminate\Database\Eloquent\Builder`
 - `protected performDeleteOnModel()`
-- `static query()`
+- `static query(): \Illuminate\Database\Eloquent\Builder`
 - `reactions(): \Illuminate\Database\Eloquent\Relations\HasMany`
 - `replyTo(): \Illuminate\Database\Eloquent\Relations\BelongsTo`
 - `restore()`
@@ -2586,14 +2595,14 @@ Methods:
 - `chatomSpaceId(): string`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
-- `static destroy($ids)`
+- `static destroy(mixed $ids): int`
 - `getConnectionName(): ?string`
 - `getTable(): string`
 - `initializeHasChatomKey(): void`
 - `message(): \Illuminate\Database\Eloquent\Relations\BelongsTo`
 - `protected newChatomKey(): string`
-- `static on($connection = null)`
-- `static query()`
+- `static on(mixed $connection = null): \Illuminate\Database\Eloquent\Builder`
+- `static query(): \Illuminate\Database\Eloquent\Builder`
 - `protected usesGeneratedStringKey(): bool`
 
 ### `Chatom\Plugins\Contracts\Plugin` <Badge text="since 1.0" />
@@ -2633,14 +2642,14 @@ Methods:
 - `chatomSpaceId(): string`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
-- `static destroy($ids)`
+- `static destroy(mixed $ids): int`
 - `getConnectionName(): ?string`
 - `getTable(): string`
 - `initializeHasChatomKey(): void`
 - `message(): \Illuminate\Database\Eloquent\Relations\BelongsTo`
 - `protected newChatomKey(): string`
-- `static on($connection = null)`
-- `static query()`
+- `static on(mixed $connection = null): \Illuminate\Database\Eloquent\Builder`
+- `static query(): \Illuminate\Database\Eloquent\Builder`
 - `protected usesGeneratedStringKey(): bool`
 
 ### `Chatom\Realtime\Contracts\BroadcastDriver` <Badge text="since 1.0" />
@@ -2806,9 +2815,9 @@ Methods:
 - `static __callStatic($method, $parameters)`
 - `protected static concreteModelClass(): string`
 - `protected static abstract configuredModelClass(): string`
-- `static destroy($ids)`
-- `static on($connection = null)`
-- `static query()`
+- `static destroy(mixed $ids): int`
+- `static on(mixed $connection = null): \Illuminate\Database\Eloquent\Builder`
+- `static query(): \Illuminate\Database\Eloquent\Builder`
 
 ### `Chatom\Telemetry\Contracts\SignalRecorder` <Badge text="since 1.0" />
 
@@ -3498,7 +3507,7 @@ Implements `ArrayAccess`, `Countable`, `Illuminate\Contracts\Routing\UrlRoutable
 
 Methods:
 
-- `__construct($resource, $collects)`
+- `__construct(mixed $resource, mixed $collects)`
 - `paginationInformation(mixed $request, mixed $paginated, array $default): array`
 - `static project(\Illuminate\Pagination\CursorPaginator $source, string $collects, array $views): \self`
 
@@ -4384,14 +4393,14 @@ Methods:
 - `chatomSpaceId(): string`
 - `protected static concreteModelClass(): string`
 - `protected static configuredModelClass(): string`
-- `static destroy($ids)`
+- `static destroy(mixed $ids): int`
 - `getConnectionName(): ?string`
 - `getTable(): string`
 - `initializeHasChatomKey(): void`
 - `message(): \Illuminate\Database\Eloquent\Relations\BelongsTo`
 - `protected newChatomKey(): string`
-- `static on($connection = null)`
-- `static query()`
+- `static on(mixed $connection = null): \Illuminate\Database\Eloquent\Builder`
+- `static query(): \Illuminate\Database\Eloquent\Builder`
 - `protected usesGeneratedStringKey(): bool`
 
 ## axiomasoft/chatom-attachments — Extension SPI (call)
@@ -4495,6 +4504,7 @@ Implements `Chatom\Plugins\Contracts\Plugin`.
 
 Constants:
 
+- `const CONFIG_SECTIONS = ['Chatom\Broadcasting\Internal\Sections\BroadcastingSection']`
 - `const ID = 'chatom.broadcasting'`
 
 Methods:
@@ -4509,8 +4519,13 @@ final class
 
 Extends `Illuminate\Support\ServiceProvider`.
 
+Constants:
+
+- `const CONFIG_SECTIONS = ['Chatom\Broadcasting\Internal\Sections\BroadcastingSection']`
+
 Methods:
 
+- `boot(): void`
 - `register(): void`
 
 ## axiomasoft/chatom-forum — Application API
@@ -4730,6 +4745,242 @@ Extends `Illuminate\Support\ServiceProvider`.
 Methods:
 
 - `register(): void`
+
+## axiomasoft/chatom-testkit — Extension SPI (implement)
+
+### `Chatom\Testkit\Contracts\HandlerContractTestCase` <Badge text="since 1.0" />
+
+abstract class
+
+Extends `Chatom\Testkit\PackageTestCase`.
+
+Implements `Countable`, `Orchestra\Testbench\Contracts\TestCase`, `PHPUnit\Framework\Reorderable`, `PHPUnit\Framework\SelfDescribing`, `PHPUnit\Framework\Test`.
+
+Methods:
+
+- `protected abstract effects(): array`
+- `protected abstract performAction(string $key, bool $authorized): \Illuminate\Testing\TestResponse`
+- `protected abstract prepareAction(): void`
+- `test_same_action_key_replays(): void`
+- `test_unauthorized_writes_nothing(): void`
+
+### `Chatom\Testkit\Contracts\NodeContractTestCase` <Badge text="since 1.0" />
+
+abstract class
+
+Extends `Chatom\Testkit\PackageTestCase`.
+
+Implements `Countable`, `Orchestra\Testbench\Contracts\TestCase`, `PHPUnit\Framework\Reorderable`, `PHPUnit\Framework\SelfDescribing`, `PHPUnit\Framework\Test`.
+
+Methods:
+
+- `protected chatomProviders(): array`
+- `protected abstract definition(): \Chatom\Documents\NodeDefinition`
+- `protected document(array $data): \Chatom\Documents\Data\MessageDocument`
+- `static abstract invalidPayloads(): iterable`
+- `test_invalid_rejected(): void`
+- `test_round_trip(): void`
+- `test_unknown_safe(): void`
+- `test_upgrade_chain(): void`
+- `static upgradeCases(): iterable`
+- `static abstract validPayloads(): iterable`
+
+### `Chatom\Testkit\Contracts\OperationContractTestCase` <Badge text="since 1.0" />
+
+abstract class
+
+Extends `Chatom\Testkit\PackageTestCase`.
+
+Implements `Countable`, `Orchestra\Testbench\Contracts\TestCase`, `PHPUnit\Framework\Reorderable`, `PHPUnit\Framework\SelfDescribing`, `PHPUnit\Framework\Test`.
+
+Methods:
+
+- `protected abstract effects(): array`
+- `protected abstract performUnauthorizedOperation(): \Illuminate\Testing\TestResponse`
+- `protected abstract prepareOperation(): void`
+- `test_unauthorized_writes_nothing(): void`
+
+### `Chatom\Testkit\Contracts\PluginContractTestCase` <Badge text="since 1.0" />
+
+abstract class
+
+Extends `Chatom\Testkit\PackageTestCase`.
+
+Implements `Countable`, `Orchestra\Testbench\Contracts\TestCase`, `PHPUnit\Framework\Reorderable`, `PHPUnit\Framework\SelfDescribing`, `PHPUnit\Framework\Test`.
+
+Methods:
+
+- `protected assertMigratedSchema(\Chatom\Schema\Data\SchemaSpace $space): void`
+- `protected graph(): \Chatom\Plugins\Internal\CompiledPluginGraph`
+- `protected abstract plugin(): string`
+- `protected schemaSpaceId(): string`
+- `test_config_cache_round_trip(): void`
+- `test_namespace_boundary(): void`
+- `test_plugin_graph_compiles(): void`
+- `test_schema_two_spaces_up_down_doctor_clean(): void`
+
+### `Chatom\Testkit\Contracts\ProjectionContractTestCase` <Badge text="since 1.0" />
+
+abstract class
+
+Extends `Chatom\Testkit\PackageTestCase`.
+
+Implements `Countable`, `Orchestra\Testbench\Contracts\TestCase`, `PHPUnit\Framework\Reorderable`, `PHPUnit\Framework\SelfDescribing`, `PHPUnit\Framework\Test`.
+
+Methods:
+
+- `protected abstract expectedProjection(string $viewer): array`
+- `protected abstract prepareProjection(): void`
+- `protected abstract projection(string $viewer): array`
+- `test_viewer_projection_hides_foreign_state(): void`
+- `protected abstract viewers(): array`
+
+### `Chatom\Testkit\Contracts\StageContractTestCase` <Badge text="since 1.0" />
+
+abstract class
+
+Extends `Chatom\Testkit\PackageTestCase`.
+
+Implements `Countable`, `Orchestra\Testbench\Contracts\TestCase`, `PHPUnit\Framework\Reorderable`, `PHPUnit\Framework\SelfDescribing`, `PHPUnit\Framework\Test`.
+
+Methods:
+
+- `protected abstract context(): \Chatom\Operations\Pipeline\OperationContext`
+- `protected abstract expectedFact(): object`
+- `protected abstract stage(): \Chatom\Operations\Pipeline\StageDefinition`
+- `test_stage_handles_context(): void`
+
+## axiomasoft/chatom-testkit — Extension SPI (call)
+
+### `Chatom\Testkit\ContractSchema` <Badge text="since 1.0" />
+
+final class
+
+Methods:
+
+- `static assert(string $schemaName, mixed $payload): void`
+- `static assertDefinition(mixed $schema, mixed $payload, string $label = 'response', ?\stdClass $document = null): void`
+- `static assertFile(string $path, mixed $payload): void`
+- `static assertNoUndeclared(string $schema, mixed $payload): void`
+
+### `Chatom\Testkit\DriverTesting` <Badge text="since 1.0" />
+
+final class
+
+Methods:
+
+- `static register(\Illuminate\Contracts\Foundation\Application $app, string $type, string $name, \Closure $factory): void`
+
+### `Chatom\Testkit\Exceptions\BarrierTimeoutException` <Badge text="since 1.0" />
+
+final class
+
+Extends `RuntimeException`.
+
+Implements `Stringable`, `Throwable`.
+
+Properties:
+
+- `readonly array $diagnostics`
+
+Methods:
+
+- `__construct(string $message, array $diagnostics = [])`
+
+### `Chatom\Testkit\Exceptions\SharedConnectionDetectedException` <Badge text="since 1.0" />
+
+final class
+
+Extends `RuntimeException`.
+
+Implements `Stringable`, `Throwable`.
+
+### `Chatom\Testkit\Exceptions\UnsafeTestDatabaseException` <Badge text="since 1.0" />
+
+final class
+
+Extends `RuntimeException`.
+
+Implements `Stringable`, `Throwable`.
+
+### `Chatom\Testkit\OpenApiResponse` <Badge text="since 1.0" />
+
+final class
+
+Methods:
+
+- `static assert(\Illuminate\Testing\TestResponse $response, string $operationId): void`
+- `static assertCoverage(?array $required = null): void`
+- `static operationIds(): array`
+- `static resetCoverage(): void`
+- `static useDocument(string $path): void`
+
+### `Chatom\Testkit\PackageTestCase` <Badge text="since 1.0" />
+
+abstract class
+
+Extends `Orchestra\Testbench\TestCase`.
+
+Implements `Countable`, `Orchestra\Testbench\Contracts\TestCase`, `PHPUnit\Framework\Reorderable`, `PHPUnit\Framework\SelfDescribing`, `PHPUnit\Framework\Test`.
+
+Methods:
+
+- `protected application(): \Illuminate\Foundation\Application`
+- `protected abstract chatomProviders(): array`
+- `protected databaseConnection(): array`
+- `protected defineDatabaseMigrations(): void`
+- `protected defineEnvironment($app): void`
+- `protected getPackageProviders($app): array`
+- `static supportFile(string $file): string`
+
+### `Chatom\Testkit\PipelineTesting` <Badge text="since 1.0" />
+
+final class
+
+Methods:
+
+- `static stage(\Illuminate\Contracts\Foundation\Application $app, \Chatom\Operations\Pipeline\StageDefinition $stage): void`
+
+### `Chatom\Testkit\Scenarios\AgentScenario` <Badge text="since 1.0" />
+
+abstract class
+
+Extends `Chatom\Testkit\PackageTestCase`.
+
+Implements `Countable`, `Orchestra\Testbench\Contracts\TestCase`, `PHPUnit\Framework\Reorderable`, `PHPUnit\Framework\SelfDescribing`, `PHPUnit\Framework\Test`.
+
+Methods:
+
+- `a_direct_channel_triggers_without_a_mention(): void`
+- `a_progressive_reply_revises_its_draft_and_replays_the_send(): void`
+- `a_rollback_does_not_enqueue_and_a_commit_does(): void`
+- `an_unmentioned_bot_stays_silent_and_typed_ids_do_not_prefix_match(): void`
+- `protected channel(array $actors, string $type = 'messaging'): \Chatom\Channels\Data\ChannelId`
+- `protected abstract createActors(): array`
+- `definitions_require_an_agent_provider_and_survive_the_cache_round_trip(): void`
+- `queue_serialization_preserves_the_original_trigger_on_retry(): void`
+- `removing_membership_before_a_queued_reply_denies_the_send(): void`
+- `the_depth_limit_stops_a_job_and_records_a_metric(): void`
+- `trigger_policies_match_exact_channel_types_and_command_boundaries(): void`
+- `typed_members_reply_once_and_retry_without_new_messages(): void`
+
+### `Chatom\Testkit\SchemaFixtures` <Badge text="since 1.0" />
+
+final class
+
+Methods:
+
+- `migrate(\Chatom\Spaces\Space $space): void`
+- `rollback(\Chatom\Spaces\Space $space): void`
+- `table(\Chatom\Spaces\Space $space, string $entity): void`
+
+### `Chatom\Testkit\StagedAttachment` <Badge text="since 1.0" />
+
+final class
+
+Methods:
+
+- `static forSend(\Chatom\Attachments\Data\AttachmentData $data, \Chatom\Actors\Contracts\Actor $sender, \Chatom\Channels\Models\Channel $channel, ?string $space = null): \Chatom\Attachments\Data\AttachmentData`
 
 ## axiomasoft/chatom-voice-message — Application API
 

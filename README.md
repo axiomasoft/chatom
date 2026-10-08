@@ -8,11 +8,11 @@ Path-repository clones and npm workspaces are not release proof. Packed consumer
 
 ## Documentation
 
-VitePress sources live in [`docs/`](docs/). Start at [introduction](docs/guide/introduction.md), then [installation](docs/guide/installation.md) and the [glossary](docs/guide/glossary.md).
+VitePress sources live in [`docs/`](docs/). Start at [introduction](docs/getting-started/introduction.md), then [installation](docs/getting-started/installation.md) and the [glossary](docs/concepts/glossary.md).
 
 Generated public exports: [PHP](docs/reference/php-exports.md), [TypeScript](docs/reference/ts-exports.md).
 
-Operator cookbooks: [diagnosis](docs/guide/diagnosis.md), [recovery](docs/guide/recovery.md), [retry/reconnect](docs/guide/retry-and-reconnect.md), [privacy](docs/guide/privacy.md).
+Operator cookbooks: [diagnosis](docs/operations/diagnosis.md), [recovery](docs/operations/recovery.md), [retry/reconnect](docs/how-to/retry-and-reconnect.md), [privacy](docs/how-to/privacy.md).
 
 ### Run the docs locally
 

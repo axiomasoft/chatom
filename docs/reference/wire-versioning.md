@@ -61,7 +61,7 @@ Use the generated OpenAPI problem schemas and error-code components for the curr
 
 Required `webhook-id`, `webhook-timestamp` and `webhook-signature` follow Standard Webhooks v1. Changing their meanings, the signed input, secret decoding, signature algorithm or version format incompatibly is breaking. Additional optional informational headers are additive; `chatom-delivery-id`, `chatom-endpoint-revision` and `chatom-key-version` are unsigned and must not be treated as authenticated identity.
 
-The body remains the CloudEvents envelope. Event representation rules apply to webhook bodies as well as realtime. Key rotation changes signing keys, not the event schema: receivers may verify either signature during grace. See [Webhooks](/realtime/webhooks) for exact bytes, secret format and reference verifier examples.
+The body remains the CloudEvents envelope. Event representation rules apply to webhook bodies as well as realtime. Key rotation changes signing keys, not the event schema: receivers may verify either signature during grace. See [Webhooks](/packages/webhooks/outbox-and-relay) for exact bytes, secret format and reference verifier examples.
 
 ## Consumer obligations
 

@@ -13,7 +13,7 @@ Webhook delivery is HTTPS on port 443. `WebhookEgress::inspect()` resolves the h
 
 The implicit profile `public` allows only public addresses. A named profile may add private CIDRs and an optional host list. An endpoint stores that profile's name. Only `trusted_global` scope with a finite allowlist may use a private profile, and only `chatom:webhooks:egress-profile` or `EndpointAudience::assignEgressProfile` may set it. The Gate ability is `chatom.webhooks.manage-egress`; an undefined ability denies the write and writes no audit row. Ordinary endpoint create and update cannot select a private profile.
 
-Details and the operator command are in [Webhooks](/realtime/webhooks).
+Details and the operator command are in [Webhooks](/packages/webhooks/outbox-and-relay).
 
 ## Secret store
 
