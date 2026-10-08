@@ -6,7 +6,7 @@ release_truth: mixed
 
 # Diagnosis
 
-Cookbook for UX06. Runtime proofs are P10.3 (`findings/P10/doctor-evidence.md`). This page does not invent exporter, log-body, or SLA claims.
+How to read the report of `chatom:doctor`. This page does not describe exporters, log bodies or SLAs; for the signals and alerts, see [Monitoring](/operations/monitoring).
 
 ```sh chatom-claim=REC-DOCTOR
 php artisan chatom:doctor
@@ -26,8 +26,7 @@ Slices: `DOC-CONFIG`, `DOC-CONNECT`, `DOC-SCHEMA`, `DOC-INDEX`, `DOC-BACKLOG`, `
 
 ## Packed command evidence
 
-The current P09 core smoke checks that `chatom:doctor` is registered, and
-the P11.2 comments consumer installs the same core archive. If the space
+The core smoke test of the packed archive checks that `chatom:doctor` is registered, and the comments reference consumer installs the same archive. If the space
 connection fails, doctor reports `DOC-CONNECT-001` and skips database slices
 while keeping JSON output and config/worker diagnostics. See [Release truth](/reference/release-truth).
 

@@ -21,6 +21,9 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Introduction', link: '/getting-started/introduction' },
       { text: 'Installation', link: '/getting-started/installation' },
       { text: 'Quick start (core)', link: '/getting-started/quick-start' },
+      { text: 'Full stack', link: '/getting-started/full-stack' },
+      { text: 'With plugins', link: '/getting-started/with-plugins' },
+      { text: 'UI and widget', link: '/getting-started/ui' },
     ],
   },
   {
@@ -33,6 +36,10 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Spaces', link: '/concepts/spaces' },
       { text: 'Reactions, pins & mentions', link: '/concepts/reactions-pins-mentions' },
       { text: 'Per-viewer projection', link: '/concepts/per-viewer-projection' },
+      { text: 'Documents and nodes', link: '/concepts/documents-and-nodes' },
+      { text: 'Operations and idempotency', link: '/concepts/operations-and-idempotency' },
+      { text: 'Delivery guarantees', link: '/concepts/delivery-guarantees' },
+      { text: 'Realtime vs webhooks', link: '/concepts/realtime-vs-webhooks' },
     ],
   },
   {
@@ -40,6 +47,11 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     collapsed: false,
     items: [
       { text: 'Configuration', link: '/how-to/configuration' },
+      { text: 'Add a space', link: '/how-to/add-a-space' },
+      { text: 'Authorize actors', link: '/how-to/authorize-actors' },
+      { text: 'Send and edit messages', link: '/how-to/send-and-edit-messages' },
+      { text: 'Paginate history', link: '/how-to/paginate-history' },
+      { text: 'Run workers', link: '/how-to/run-workers' },
       { text: 'Retry and reconnect', link: '/how-to/retry-and-reconnect' },
       { text: 'Privacy', link: '/how-to/privacy' },
     ],
@@ -59,6 +71,9 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Operation pipelines', link: '/advanced/pipelines' },
       { text: 'Schema lifecycle', link: '/advanced/schema' },
       { text: 'Security', link: '/advanced/security' },
+      { text: 'Multi-space', link: '/advanced/multi-space' },
+      { text: 'Octane', link: '/advanced/octane' },
+      { text: 'Performance', link: '/advanced/performance' },
     ],
   },
   {
@@ -66,6 +81,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
     collapsed: true,
     items: [
       { text: 'Diagnosis', link: '/operations/diagnosis' },
+      { text: 'Monitoring', link: '/operations/monitoring' },
       { text: 'Recovery', link: '/operations/recovery' },
       { text: 'Schema commands', link: '/operations/schema' },
     ],

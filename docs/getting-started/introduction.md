@@ -1,90 +1,87 @@
 ---
 title: Introduction
+description: What chatom is, what it leaves out, how the packages fit together and which tutorial to read first.
 release_truth: mixed
 ---
 
 # Introduction
 
-**chatom** is a lightweight, self-hosted Laravel package that gives you the *domain core* of chat — channels, members and messages — as a clean PHP API and a ready-made REST surface, with everything around it (realtime transport, storage, search, push, presence, identity) behind swappable driver interfaces. It is the MIT open-core of the academici messaging ecosystem: you build your product on top of it, and you keep control of your data.
+<!-- source: composer.json, packages/*/composer.json, packages/*/package.json, docs/support-matrix.json -->
+
+**chatom** is a self-hosted Laravel package that gives you the *domain core* of chat — channels, members and messages — as a PHP API and a ready-made REST surface. Everything around that core (realtime transport, storage, search, push, identity) sits behind swappable contracts, and features such as polls, forums or voice messages are separate packages that plug in. You build your product on top of it and keep control of your data.
 
 ## What chatom is
 
-chatom owns the **chat domain** and nothing more. It models the things every chat app needs and exposes them through typed services and DTOs:
+chatom owns the **chat domain** and exposes it through typed services and DTOs:
 
-- **Channels** — create / update / archive, deterministic direct (1:1) channels, soft-delete, with denormalised `last_message_at` and `member_count` for cheap list views.
-- **Channel types as config** — `messaging` / `team` / `support` presets carrying a typed role → action grant matrix (built from the `MemberRole` and `ChannelAction` enums); overridable and extendable from config, not hard-coded.
-- **Members** — roles (owner / moderator / member / guest), grant-based authorization, mute, soft-leave, a watermark and a notification toggle.
-- **Messages** — a single send entry point through an ordered pipeline (normalize → parse mentions → authorize → validate attachments → content filter → rate-limit → **persist** → broadcast → webhooks → notify), plus edit, soft-delete (self / everyone), cursor-only history, client idempotency (`client_message_id`) and thread columns.
-- **Reactions, pins & mentions** — idempotent emoji reactions with a denormalised summary, pin / unpin / list, and parsed-and-persisted mentions with a per-actor inbox.
-- **Attachments & search** — an upload endpoint behind a `StorageDriver`, and channel-scoped full-text search over message bodies behind a swappable `SearchDriver` (Database driver by default).
-- **Read receipts, typing & presence** — a cursor-based read state plus ephemeral typing / online presence through a `PresenceStore` (Redis / Cache / Array — never the database).
-- **Realtime broadcasting** — message creation *and every mutation* (edit / delete, reaction add / remove, member add / remove, read) broadcast after-commit and space-aware over a swappable `BroadcastDriver` (Null / Laravel Echo / Redis).
-- **Webhooks backed by a transactional outbox** — at-least-once delivery lives in **`axiomasoft/chatom-delivery`**, driven by `chatom:relay`. See [Webhooks & the outbox](/packages/webhooks/outbox-and-relay).
-- **Headless identity** — no bundled users table; you plug in your own model via the `Actor` contract and a `ActorProvider`, with an agnostic agent / bot seam (`Agent`, `AgentHandler`) for automated members.
-- **REST API out of the box** — 28 routes with thin controllers, FormRequests, Resources and a clean domain-exception → HTTP status mapping.
+- **Channels** — create, update, archive and delete; deterministic direct (1:1) channels; denormalized `last_message_at` and `member_count` for cheap list views.
+- **Channel types as configuration** — `messaging`, `team` and `support` presets carry a role → action grant matrix, and you can override or add types in config.
+- **Members** — roles (owner, moderator, member, guest), grant-based authorization, mute, soft leave, read state.
+- **Messages** — one write path through an ordered operation pipeline, plus edit, soft delete, cursor-only history and client-key idempotency. Content is a structured [document](/concepts/documents-and-nodes) that plugins can extend with their own nodes.
+- **Reactions, pins and mentions** — idempotent reactions with a denormalized summary, pin and unpin, and parsed mentions with a per-actor inbox.
+- **Headless identity** — no bundled users table. Any model implements the `Actor` contract; bots and agents are actors too.
+- **A REST API** with thin controllers, form requests, resources and a uniform `application/problem+json` error contract.
+- **A transactional outbox** — events are recorded in the same transaction as the write and delivered after commit. See [Delivery guarantees](/concepts/delivery-guarantees).
 
 ::: tip Headless by design
-You never get a `users` table from chatom. Anything that implements the `Actor` contract — a `User`, a `Bot`, an agent — can be a sender or a member. chatom stays out of authentication entirely.
+You never get a `users` table from chatom. Anything that implements `Actor` — a user, a bot, an agent — can send messages and be a member. chatom stays out of authentication entirely.
 :::
 
-## What chatom is NOT
+## What chatom is not
 
-Being a *core* means deliberately leaving things out. chatom is **not**:
+- **A realtime server.** chatom publishes events through a broadcast driver (Null, Laravel Echo, Redis). It does not run a WebSocket server.
+- **A hosted service.** It stores everything in your own relational database.
+- **A high-load datastore.** Sharded or wide-column storage is reached by swapping repositories, not by the core.
+- **An authentication system, billing or AI moderation.** Identity lives on your side.
 
-- **A realtime transport.** It defines the `BroadcastDriver` contract and ships Null / Echo / Redis defaults — it does not run a WebSocket server for you.
-- **A UI.** There is no bundled frontend, dashboard or chat widget; the REST API and PHP services are there to drive whatever frontend you build.
-- **A SaaS.** It is a self-hosted package that stores everything in your own relational database via Eloquent migrations.
-- **A high-load datastore.** ScyllaDB / ClickHouse / Manticore-class storage is a SaaS concern (see below), reached by swapping repositories — not a core responsibility.
-- **AI moderation / summarisation, WebRTC, billing or an authentication system.** Identity lives on the consumer side through `Actor`; the rest are out of scope by design.
+## The packages
 
-The boundary is intentional: chatom keeps everything in a relational DB, emits events and *implements* the driver contracts; a downstream product can replace the `MessageRepository`, `BroadcastDriver` or `SearchDriver` — **without patching the core**.
+The core is `axiomasoft/chatom`. Each feature package depends on the core and never the other way round.
 
-## Open-core position
+| Package | Adds | Tutorial |
+| --- | --- | --- |
+| `axiomasoft/chatom` | The domain, REST API, pipelines, outbox, diagnostics and the TypeScript client entry. | [Quick start](/getting-started/quick-start) |
+| `axiomasoft/chatom-attachments` | Uploads behind a storage driver. | [Attachments](/packages/attachments/) |
+| `axiomasoft/chatom-webhooks` | Signed outgoing webhooks backed by the outbox. | [Webhooks](/packages/webhooks/outbox-and-relay) |
+| `axiomasoft/chatom-broadcasting` | Realtime events after commit. | [Broadcasting](/packages/broadcasting/) |
+| `axiomasoft/chatom-presence` | Read receipts, typing and online presence. | [Presence](/packages/presence/) |
+| `axiomasoft/chatom-full` | A metapackage of the five above. | [Full stack](/getting-started/full-stack) |
+| `axiomasoft/chatom-search` | Message search. | [Plugins](/getting-started/with-plugins) |
+| `axiomasoft/chatom-forum` | Forum topics, voting and ranking. | [Forum](/packages/forum/) |
+| `axiomasoft/chatom-poll` | Interactive polls. | [Polls](/packages/poll/) |
+| `axiomasoft/chatom-voice-message` | Voice messages. | [Voice messages](/packages/voice-message/) |
+| `axiomasoft/chatom-testkit` | Test helpers for plugin authors (a dev dependency). | [Writing a plugin](/advanced/plugins) |
 
-chatom is **MIT-licensed open core** (`axiomasoft/chatom`). It is the public foundation of the academici messaging ecosystem, and it is built so that the things you'd want to do as you grow are *additive*, not forks:
-
-- Every transport-shaped concern (broadcast, storage, search, push, presence) is an interface with a bundled default. Swap in your own implementation by registering it — no core changes.
-- The message send path is a configurable pipeline; you append or replace pipes per space or per channel type.
-- Repositories are swappable, so the hottest paths (message reads/writes) can move to a different backend at the edges while the domain API stays identical.
-
-This is what lets the same domain core serve both a small embedded chat and a far larger product.
+On the client side, one npm package, `@axiomasoft/chatom`, holds the REST client, the headless reactive chat, Vue and React kits and an embeddable widget. Feature packages with a UI publish a matching `@axiomasoft/chatom-<name>` package. See [UI kits and the widget](/getting-started/ui).
 
 ## The spaces idea
 
-The headline feature is **spaces**. A space is a **named, isolated chat configuration** inside a single application — the same idea Filament uses for admin spaces, applied to chat.
+A **space** is a named, isolated chat configuration inside one application. The `default` space is an ordinary messenger on the `chatom_*` tables. A domain space embeds chat into one of your entities — a task, an order, a ticket — with its own tables, models, id strategy, drivers and pipeline overrides, so its messages are physically separate from every other chat. Spaces are defined as provider classes registered in config and scaffolded with `chatom:make-space`. Read [Spaces](/concepts/spaces) for the model and [Add a space](/how-to/add-a-space) for the steps.
 
-- The **`default` space** is an ordinary messenger on the base `chatom_*` tables, available out of the box.
-- A **domain space** embeds chat into one of *your* entities (say `App\Models\CrmTask`): it gets its own generated set of tables (e.g. `crm_task_channels`, `crm_task_messages`, …), its own model map, its own pipes and hooks. Messages for that domain are **physically not mixed** with the base tables or with other domains.
+## Which path to take
 
-Each space carries its own **table map**, **model map**, **id strategy** (UUIDv7 / ULID / bigint), **feature flags**, default **channel type**, fill/present hooks, and per-space **overrides** for policy, send-pipeline, settings, drivers and the set of allowed channel types. Spaces are defined as generated provider classes registered in config (code-time, not via a runtime API), and scaffolded with `chatom:make-space` / `chatom:schema:sync`.
+| You are | Start with |
+| --- | --- |
+| Evaluating chatom | This page, then [Quick start](/getting-started/quick-start). |
+| Building an application | [Installation](/getting-started/installation), [Quick start](/getting-started/quick-start), then [Full stack](/getting-started/full-stack) and [UI](/getting-started/ui). |
+| Adding a feature package | [Getting started with plugins](/getting-started/with-plugins). |
+| Writing a plugin or a bot | [Writing a plugin](/advanced/plugins) and [Building a bot](/advanced/agents). |
+| Running chatom in production | [Run workers](/how-to/run-workers), [Monitoring](/operations/monitoring) and [Recovery](/operations/recovery). |
 
-::: tip Why not one polymorphic table?
-chatom deliberately avoids a single `morph`-keyed messages table. Typed per-domain tables keep FK relations clean, make indexing / partitioning / retention per-domain straightforward, and keep tenant boundaries honest. Separate-per-space tables are the right tool for a *handful* of domain-meaningful spaces (CRM tasks, support tickets, moderation) — the docs recommend keeping that to roughly 10–15; beyond that, partition the base tables or move to SaaS-grade storage.
-:::
-
-Read the full model in [Spaces (embeddable modules)](/concepts/spaces).
-
-## The ecosystem
-
-chatom is the open foundation; other products sit around it:
-
-- **FlexCRM** and similar consumers embed chat into their own domain entities (tasks, orders, deals) via the space mechanism — `chatom` is the source of truth for the chat layer.
-- **ChatomIo** is the (non-public) high-load SaaS built on the same domain API. It swaps `MessageRepository` for ScyllaDB-class storage, the `BroadcastDriver` for its own realtime transport, and the `SearchDriver` for a search engine, and adds analytics / billing / AI as drivers and pipes — all through the same seams, **without patching the core**.
-
-Because the contracts are shared, code written against chatom's services keeps working whether it runs on the bundled defaults or on a SaaS-grade backend.
+The concepts behind them: [Channels and messages](/concepts/channels-and-messages), [Documents and nodes](/concepts/documents-and-nodes), [Operations and idempotency](/concepts/operations-and-idempotency), [Delivery guarantees](/concepts/delivery-guarantees) and [Realtime vs webhooks](/concepts/realtime-vs-webhooks).
 
 ## Requirements
 
-- **PHP** 8.3 · 8.4
-- **Laravel** 11 · 12 · 13
-- A relational database — **PostgreSQL-first**, with SQLite support
+- **PHP** 8.4 or 8.5
+- **Laravel** 12 or 13
+- A relational database: PostgreSQL 17 or 18 first, MySQL 8.4 or 9.7 supported, SQLite for development
+- Node 22 or 24 for the TypeScript packages
+
+The authoritative list is [support-matrix.json](../support-matrix.json).
 
 ## Next steps
 
-- [Installation](/getting-started/installation) — install the package, run `chatom:install`, choose an id strategy.
-- [Glossary](/concepts/glossary) — canonical nouns (CH-201).
-- [Configuration](/how-to/configuration) — drivers, tables, models, features, pipeline and webhooks.
-- [Quick start](/getting-started/quick-start) — create a channel, send a message, wire up realtime.
-- [Channels & messages](/concepts/channels-and-messages) — the core domain model.
-- [Spaces (embeddable modules)](/concepts/spaces) — embed isolated chats per domain.
-- [REST API reference](/reference/rest-api) and [Drivers reference](/reference/drivers).
+- [Installation](/getting-started/installation)
+- [Quick start](/getting-started/quick-start)
+- [Glossary](/concepts/glossary)
+- [REST API reference](/reference/rest-api)

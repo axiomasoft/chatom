@@ -6,7 +6,7 @@ release_truth: mixed
 
 # Retry and reconnect
 
-Cookbook for UX02. Packed proof is `tests/Consumers/TypeScript/receipts/typescript-forum-npm-pack.json` (P11.3). Workspace `file:` / `npm link` installs are not this proof.
+Client-side retry, reconnect and revocation, as observed against packed npm tarballs (`tests/Consumers/TypeScript/receipts/typescript-forum-npm-pack.json`). Workspace `file:` and `npm link` installs are not that evidence.
 
 Observed on `@axiomasoft/chatom` (ESM-only) with two `ChatomChat` instances:
 
@@ -19,7 +19,7 @@ Observed on `@axiomasoft/chatom` (ESM-only) with two `ChatomChat` instances:
 | Gap | Position jump → `store.recovery(channel) === "gap"` |
 | Two devices | Two stores, not two browsers |
 
-Cross-space isolation (UX03) uses `space: site_a` / `site_b` with the same channel id. Forum vote/hide (UX04) used `ForumClient` against a mock HTTP surface; server concurrency remains `tests/Feature/Forum`.
+Cross-space isolation was observed with `space: site_a` and `space: site_b` using the same channel id. Forum vote and hide were observed with `ForumClient` against a mock HTTP surface; server-side concurrency is covered by `tests/Feature/Forum`.
 
 ## Envelope handling and recovery
 

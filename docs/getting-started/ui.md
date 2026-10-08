@@ -1,0 +1,169 @@
+---
+title: Getting started with the UI
+description: Build a chat interface with the @axiomasoft/chatom client — the headless facade, the Vue and React kits, and the embeddable web component.
+---
+
+# Getting started with the UI
+
+<!-- source: packages/core/package.json, packages/core/js/core/index.ts, packages/core/js/core/chat.ts, packages/core/js/vue/index.ts, packages/core/js/vue/plugin.ts, packages/core/js/react/index.ts, packages/core/js/react/context.tsx, packages/core/js/widget/index.ts, packages/core/js/widget/config.ts -->
+
+chatom ships its user interface as one npm package, `@axiomasoft/chatom`. It has four entry points, from the most flexible to the quickest:
+
+| Entry point | You get | Use it when |
+| --- | --- | --- |
+| `@axiomasoft/chatom` | The REST client and the headless reactive chat: store, realtime, optimistic sends, reconnect. No UI. | You build your own interface or use another framework. |
+| `@axiomasoft/chatom/vue` | Vue 3 composables and base components. | Your app uses Vue. |
+| `@axiomasoft/chatom/react` | React hooks and base components. | Your app uses React. |
+| `@axiomasoft/chatom/widget` | A self-contained `<chatom-widget>` element. | You want a chat on a page with no build step. |
+
+The package is ESM-only and needs Node 22 or 24 for tooling. Install it once:
+
+```sh
+npm install @axiomasoft/chatom
+```
+
+The backend is a running chatom installation with the REST API. For live updates also set up broadcasting, as in [Full stack](/getting-started/full-stack).
+
+## 1. Create the headless chat
+
+Every kit sits on the same object, `ChatomChat`. Create one per signed-in actor:
+
+```ts
+import { createChatomChat, createChatomClient } from "@axiomasoft/chatom";
+
+const client = createChatomClient({
+  baseUrl: "https://app.test/api/v1/chatom",
+  auth: { Authorization: `Bearer ${token}` },
+});
+
+export const chat = createChatomChat({ client, userId: "1" });
+chat.connect();
+```
+
+Without a `transport` the chat works over REST only: it loads and sends, but nothing arrives live. Pass `transport: new LaravelEchoTransport(echo)` to add realtime. The client keeps a normalized store, applies incoming events to it, sends optimistically with a `client_message_id`, and reconciles after a reconnect. `auth` can be a record or a function that returns headers, so a token can be refreshed.
+
+You can already use `chat` without any UI kit:
+
+```ts
+const channel = chat.channel(channelId);
+const { messages } = await channel.watch();
+
+messages.subscribe((list) => render(list));
+channel.send("Hello");
+```
+
+## 2. Vue
+
+Provide the chat once, then use the components or the composables.
+
+```ts
+// main.ts
+import { createApp } from "vue";
+import { ChatomPlugin } from "@axiomasoft/chatom/vue";
+import "@axiomasoft/chatom/vue/style.css";
+import App from "./App.vue";
+import { chat } from "./chat";
+
+createApp(App).use(ChatomPlugin, { chat }).mount("#app");
+```
+
+```vue
+<!-- App.vue -->
+<script setup lang="ts">
+import { ref } from "vue";
+import { ChannelList, ChannelView } from "@axiomasoft/chatom/vue";
+
+const active = ref<string | undefined>();
+</script>
+
+<template>
+  <ChannelList :active-channel-id="active" @select="(c) => (active = c.id)" />
+  <ChannelView v-if="active" :channel-id="active" />
+</template>
+```
+
+To scope the chat to a subtree instead of the whole app, wrap it in `<ChatProvider :chat="chat">`. The composables (`useChannels`, `useChannel`, `useMessages`, `useSendMessage`, `useTyping`, `usePresence`, `useReactions`, `useReadReceipts`, `useMessageActions`, `useAttachments`) give you the data when you want your own markup. You can replace any base component through the override registry (`provideComponents`).
+
+## 3. React
+
+```tsx
+import { ChannelList, ChannelView, ChatomProvider } from "@axiomasoft/chatom/react";
+import "@axiomasoft/chatom/vue/style.css";
+import { useState } from "react";
+import { chat } from "./chat";
+
+export function Chat() {
+  const [active, setActive] = useState<string>();
+
+  return (
+    <ChatomProvider chat={chat}>
+      <ChannelList activeChannelId={active} onSelect={(c) => setActive(c.id)} />
+      {active && <ChannelView channelId={active} />}
+    </ChatomProvider>
+  );
+}
+```
+
+The React kit ships no CSS of its own; it reuses the stylesheet of the Vue kit, which you import once. Hooks (`useChannels`, `useChannel`, `useMessages`, `useSendMessage` and the rest) mirror the Vue composables.
+
+## 4. Message content and plugin nodes
+
+Message bodies are [documents](/concepts/documents-and-nodes). Both kits render them with `ChatomContent`, which walks the node tree. A node from a plugin, such as a poll, needs a renderer; without one the kit shows the node's fallback text.
+
+A client plugin (`ChatomPlugin`, a list of renderers keyed by node slug) is installed with the app. In Vue, `createChatom` installs the chat together with the plugins and takes the place of `ChatomPlugin`:
+
+```ts
+import { createChatom } from "@axiomasoft/chatom/vue";
+import { poll } from "@axiomasoft/chatom-poll/vue";
+
+createApp(App).use(createChatom({ chat, plugins: [poll()] })).mount("#app");
+```
+
+In React, pass the plugins to the provider: `<ChatomProvider chat={chat} plugins={[poll()]}>`, with `poll` imported from `@axiomasoft/chatom-poll/react`. A renderer registry is frozen when the app is created, so a second renderer for the same slug is refused unless it explicitly replaces the first. See [Polls](/packages/poll/) for the renderers a feature package ships.
+
+## 5. The widget
+
+For a page with no build step, load the bundled script and drop in the tag. Vue and the kits are bundled in, and the element renders in a shadow root, so page styles do not leak in or out.
+
+```html
+<script type="module" src="/vendor/chatom/chatom-widget.js"></script>
+
+<chatom-widget
+  base-url="https://app.test/api/v1/chatom"
+  auth-token="…"
+  actor-id="1"
+  variant="popup"
+  corner="bottom-right"
+  theme="light"
+></chatom-widget>
+```
+
+Serve `chatom-widget.js` from the package's `dist/widget` directory. The element observes these attributes: `base-url`, `actor-id`, `auth-token`, `actor-header`, `space`, `variant` (`popup` or `drawer`), `corner`, `side`, `title`, `launcher-label` and `theme` (`light` or `dark`).
+
+Things a string cannot express — an injected `fetch`, a ready transport, an Echo instance, header factories, name and avatar resolvers — go through the JS API:
+
+```ts
+import { mount } from "@axiomasoft/chatom/widget";
+
+mount("#chat", {
+  baseUrl: "https://app.test/api/v1/chatom",
+  authToken: token,
+  actorId: "1",
+  echo, // your laravel-echo instance
+});
+```
+
+## Troubleshooting
+
+| Symptom | Likely cause |
+| --- | --- |
+| Messages load but never arrive live | No `transport`, or `CHATOM_BROADCAST` is `null`, or the private channel is not authorized in `routes/channels.php`. |
+| `401` on every call | The REST API found no actor. Check the `Authorization` header and the guard. |
+| A message shows only its fallback text | The renderer for that node kind is not registered in the client. |
+| Everything is unstyled | The stylesheet `@axiomasoft/chatom/vue/style.css` is not imported. |
+
+## Where next
+
+- [Retry and reconnect](/how-to/retry-and-reconnect)
+- [Realtime vs webhooks](/concepts/realtime-vs-webhooks)
+- [TypeScript exports](/reference/ts-exports)

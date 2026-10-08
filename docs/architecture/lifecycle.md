@@ -29,4 +29,4 @@ Provider registrations are checked against explicit publish groups, commands, co
 
 Every available artifact-consumer matrix row compares smoke output, compiled definition digest, and settings count before `optimize`, under all Laravel caches, and after `optimize:clear`. The test verifies that the Chatom cache is created and removed by those commands.
 
-These checks cover the container contract and real Laravel consumers. Actual Octane smoke validation is scheduled for PLAN3.P14.
+These checks cover the container contract and real Laravel consumers. chatom has no Octane-specific smoke test yet; see [Octane](/advanced/octane) for which services are process-wide and which are scoped.

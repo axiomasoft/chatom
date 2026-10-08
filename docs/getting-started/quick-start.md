@@ -136,7 +136,7 @@ curl -X POST https://app.test/api/v1/chatom/channels/{channel}/members \
 :::
 
 ::: warning Authorization
-Over REST, `addMember` is authorized by the space's channel policy (`addMember` grant) — a member without the grant gets `403 action_not_allowed`. The PHP service call itself does **not** run that policy check; it is the responsibility of the caller (the controller does it for you). See [Members & grants](/concepts/members-and-grants).
+`member.add` authorizes the `actor` you pass against the channel type's `add_members` grant, both before and again under the channel lock. A caller without the grant gets `403 action_not_allowed`. Pass the real acting actor. See [Members & grants](/concepts/members-and-grants).
 :::
 
 ## 3. Send a message
