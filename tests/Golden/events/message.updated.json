@@ -7,6 +7,21 @@
     "data": {
         "body": "edited",
         "channel_id": "<id:2>",
+        "content": {
+            "content": [
+                {
+                    "content": [
+                        {
+                            "text": "edited",
+                            "type": "text"
+                        }
+                    ],
+                    "type": "paragraph"
+                }
+            ],
+            "schemaVersion": 1,
+            "type": "doc"
+        },
         "edited_at": "<ts>",
         "id": "<id:3>",
         "type": "regular"

@@ -1,0 +1,62 @@
+{
+    "body": {
+        "data": {
+            "attachments": [],
+            "body": "Hello world",
+            "channel_id": "<id:1>",
+            "client_message_id": null,
+            "content": {
+                "content": [
+                    {
+                        "content": [
+                            {
+                                "text": "Hello world",
+                                "type": "text"
+                            }
+                        ],
+                        "type": "paragraph"
+                    }
+                ],
+                "schemaVersion": 1,
+                "type": "doc"
+            },
+            "created_at": "<ts>",
+            "edited_at": null,
+            "extra": null,
+            "extra_data": null,
+            "id": "<id:2>",
+            "nodes": [],
+            "parent_id": null,
+            "position": 1,
+            "reaction_summary": {
+                "👍": 1
+            },
+            "reply_to_id": null,
+            "revision": 1,
+            "sender": {
+                "id": "<id:3>",
+                "type": "user"
+            },
+            "sender_kind": "human",
+            "silent": false,
+            "status": "sent",
+            "type": "regular",
+            "updated_at": "<ts>",
+            "viewer_state": {
+                "capabilities": {
+                    "can_delete": true,
+                    "can_edit": true
+                }
+            }
+        }
+    },
+    "headers": {
+        "content-type": "application/json"
+    },
+    "request": {
+        "body": [],
+        "method": "GET",
+        "uri_template": "api/v1/chatom/messages/{message}"
+    },
+    "status": 200
+}

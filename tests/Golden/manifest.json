@@ -94,6 +94,11 @@
             {
                 "case": "success",
                 "method": "GET",
+                "route": "chatom.messages.show"
+            },
+            {
+                "case": "success",
+                "method": "GET",
                 "route": "chatom.channels.recovery"
             },
             {

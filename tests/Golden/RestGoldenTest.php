@@ -44,7 +44,7 @@ it('every route has golden coverage', function (): void {
             }
         }
     }
-    expect($names)->toHaveCount(47);
+    expect($names)->toHaveCount(48);
     expect(array_values(array_unique(array_column($manifest['rest']['cases'], 'route'))))->toEqualCanonicalizing($names);
 });
 
