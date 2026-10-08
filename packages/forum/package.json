@@ -48,7 +48,7 @@
     "@axiomasoft/chatom": "workspace:^",
     "@arethetypeswrong/cli": "^0.18.5",
     "publint": "^0.3.24",
-    "@vitejs/plugin-vue": "^5.2.0",
+    "@vitejs/plugin-vue": "^6.0.9",
     "@vue/test-utils": "^2.4.0",
     "happy-dom": "^15.11.0",
     "typescript": "^5.7.2",
