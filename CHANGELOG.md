@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Pre-RC corrections
 
+- History cursors: remove the unsigned raw-Laravel-cursor fallback. Only the signed `next_cursor`/`prev_cursor` envelope is accepted; anything else returns `422` problem+json (`errors[].pointer` `#/cursor`). Forum topic, flag and search feeds now emit signed cursors too. The `CollectsCursorPages` resource concern moves to the public `Chatom\Http\Resources\Concerns` namespace (`Spi::IMPLEMENT`) so feature packages use one signing path. See `UPGRADING.md`.
 - Remove stale member `unread_count` and message `reply_count` from resources/recovery and typed views; drop the unmaintained reply column with a new schema step. SDK badges use exact read responses and viewer events.
 - Correct the unread scale contract: exact counts scan the eligible unread range.
 - Make forum substring search escaping portable across SQLite and MySQL SQL modes.

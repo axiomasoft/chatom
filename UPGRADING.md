@@ -1,5 +1,11 @@
 # Upgrading
 
+## History cursors are signed-only (1.0 RC)
+
+History endpoints (`cursor` query parameter) accept only the opaque value returned in `meta.next_cursor` / `meta.prev_cursor`. A raw Laravel cursor, a cursor issued for another list, or a tampered value now returns `422` `application/problem+json` with `errors[].pointer = "#/cursor"`; previously a raw cursor was accepted and could fail with a server error. Clients must echo the cursor strings from the previous response unchanged; the bundled TypeScript client already does.
+
+Forum topic, flag-queue and search feeds previously returned raw Laravel cursors; they now return the same signed, list-scoped cursor, so persisted forum `next_cursor` values from an older build stop working. Custom resources that serve a cursor-paginated list should `use Chatom\Http\Resources\Concerns\CollectsCursorPages` (moved from `Chatom\Http\Internal\Resources\Concerns`) so their collections are signed.
+
 ## Attachment storage key (1.0 RC)
 
 `chatom_attachments.storage_key` now holds the disk-relative key

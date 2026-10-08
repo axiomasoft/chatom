@@ -6,8 +6,8 @@ namespace Chatom\Messages\Http\Resources;
 
 use Chatom\Attributes\Spi;
 use Chatom\Documents\Internal\Http\Resources\ExtensionResource;
-use Chatom\Http\Internal\Resources\Concerns\CollectsCursorPages;
 use Chatom\Http\Internal\Resources\Concerns\SendsRevisionTag;
+use Chatom\Http\Resources\Concerns\CollectsCursorPages;
 use Chatom\Messages\Data\MessageView;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;

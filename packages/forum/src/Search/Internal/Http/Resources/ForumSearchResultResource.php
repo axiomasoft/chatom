@@ -6,6 +6,7 @@ namespace Chatom\Forum\Search\Internal\Http\Resources;
 
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Search\Internal\Models\ForumSearchDocument;
+use Chatom\Http\Resources\Concerns\CollectsCursorPages;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -25,6 +26,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class ForumSearchResultResource extends JsonResource
 {
+    use CollectsCursorPages;
+
     /**
      * The maximum snippet length — a bounded excerpt of the matched body so the list
      * payload stays small; the client opens the topic for the full post.

@@ -2,16 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Http\Internal\Resources\Concerns;
+namespace Chatom\Http\Resources\Concerns;
 
+use Chatom\Attributes\Spi;
 use Chatom\Http\Resources\CursorResourceCollection;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Support\Collection;
 use UnexpectedValueException;
 
 /**
- * Use the cursor page collection so list endpoints emit `meta.cursor`.
+ * Routes a resource's collections through CursorResourceCollection so list
+ * endpoints emit signed, list-scoped `meta.cursor` / `next_cursor` / `prev_cursor`.
+ * Every resource that serves a cursor-paginated list must use it: clients echo
+ * those values back and unsigned cursors are rejected.
  */
+#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 trait CollectsCursorPages
 {
     /**

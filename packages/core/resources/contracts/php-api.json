@@ -1957,6 +1957,16 @@
                 "failedValidation": "protected failedValidation(\\Illuminate\\Contracts\\Validation\\Validator $validator): void"
             }
         },
+        "Chatom\\Http\\Resources\\Concerns\\CollectsCursorPages": {
+            "kind": "trait",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "collection": "static collection($resource): \\Chatom\\Http\\Resources\\CursorResourceCollection",
+                "collectionFromPage": "static collectionFromPage(\\Illuminate\\Pagination\\CursorPaginator $source, array $views): \\Chatom\\Http\\Resources\\CursorResourceCollection"
+            }
+        },
         "Chatom\\Http\\Resources\\Concerns\\FormatsTimestamps": {
             "kind": "trait",
             "layer": "spi",

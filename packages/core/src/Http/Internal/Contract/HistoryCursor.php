@@ -7,13 +7,12 @@ namespace Chatom\Http\Internal\Contract;
 use Chatom\Support\Internal\Values;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Encryption\Encrypter;
-use Illuminate\Pagination\Cursor;
 use JsonException;
 
 /**
  * Opaque, HMAC-bound history cursor. The Laravel seek token stays inside the
- * envelope; clients only echo the outer string. A raw Laravel cursor is still
- * accepted as a deprecation adapter (removal: P09 once consumers emit v1).
+ * envelope; clients only echo the outer string. Anything that is not a valid
+ * signed envelope for the list scope is rejected.
  */
 final class HistoryCursor
 {
@@ -65,10 +64,6 @@ final class HistoryCursor
 
                 return $body['c'];
             }
-        }
-
-        if (Cursor::fromEncoded($encoded) instanceof Cursor) {
-            return $encoded;
         }
 
         HttpError::validation(['cursor' => ['The cursor is malformed or tampered with.']]);

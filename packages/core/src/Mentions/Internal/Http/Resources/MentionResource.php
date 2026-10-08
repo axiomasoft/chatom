@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Mentions\Internal\Http\Resources;
 
-use Chatom\Http\Internal\Resources\Concerns\CollectsCursorPages;
+use Chatom\Http\Resources\Concerns\CollectsCursorPages;
 use Chatom\Mentions\Data\MentionView;
 use Chatom\Messages\Http\Resources\MessageResource;
 use Illuminate\Http\Request;

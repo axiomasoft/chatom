@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Channels\Internal\Data\CreateChannelInput;
+use Chatom\Channels\Internal\Services\ChannelService;
+use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Http\Internal\Contract\HistoryCursor;
+use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\Cursor;
+use Illuminate\Testing\TestResponse;
+
+uses(RefreshDatabase::class);
+
+const HISTORY_CURSOR_ACTOR = '25f2b827-1f7f-fa7e-5a33-96421f54155f';
+
+beforeEach(function (): void {
+    $resolver = new class implements ActorProvider
+    {
+        use ProvidesTestActorType;
+
+        public function fromRequest(Request $request): ?Actor
+        {
+            $id = $request->header('X-Chatom-Actor');
+
+            return $id === null || $id === '' ? null : $this->resolveById($id);
+        }
+
+        public function resolveById(string|int $id): ?Actor
+        {
+            return new class((string) $id) implements Actor
+            {
+                public function __construct(private readonly string $id) {}
+
+                public function getChatomId(): string|int
+                {
+                    return $this->id;
+                }
+
+                public function getChatomName(): string
+                {
+                    return $this->id;
+                }
+
+                public function getChatomAvatar(): ?string
+                {
+                    return null;
+                }
+            };
+        }
+    };
+    ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
+    app()->instance($resolver::class, $resolver);
+    ChatomConfig::set('chatom.drivers.broadcast', 'null');
+});
+
+/** @return array{0: string, 1: string} channel id and the next_cursor of a one-item page */
+function historyCursorFixture(object $test, string $name): array
+{
+    $channel = app(ChannelService::class)->create(new CreateChannelInput(
+        type: 'messaging',
+        createdBy: ActorRef::of('user', HISTORY_CURSOR_ACTOR),
+        name: $name,
+    ));
+    $id = (string) $channel->getKey();
+
+    foreach (['one', 'two', 'three'] as $body) {
+        $test->postJson(
+            route('chatom.messages.store', ['channel' => $id]),
+            ['body' => $body],
+            ['X-Chatom-Actor' => HISTORY_CURSOR_ACTOR],
+        )->assertCreated();
+    }
+
+    $page = $test->getJson(
+        route('chatom.messages.index', ['channel' => $id, 'limit' => 1]),
+        ['X-Chatom-Actor' => HISTORY_CURSOR_ACTOR],
+    )->assertOk();
+    $next = $page->json('meta.next_cursor');
+    expect($next)->toBeString();
+
+    return [$id, $next];
+}
+
+function historyWithCursor(object $test, string $channel, string $cursor): TestResponse
+{
+    return $test->getJson(
+        route('chatom.messages.index', ['channel' => $channel, 'cursor' => $cursor]),
+        ['X-Chatom-Actor' => HISTORY_CURSOR_ACTOR],
+    );
+}
+
+it('accepts the signed next_cursor echoed back from a history page', function (): void {
+    [$channel, $next] = historyCursorFixture($this, 'cursor-a');
+
+    historyWithCursor($this, $channel, $next)->assertOk();
+});
+
+it('rejects a raw unsigned Laravel cursor with a 422 problem+json', function (): void {
+    [$channel] = historyCursorFixture($this, 'cursor-b');
+
+    $response = historyWithCursor($this, $channel, (new Cursor(['position' => 1]))->encode())->assertStatus(422);
+
+    expect($response->headers->get('Content-Type'))->toContain('application/problem+json')
+        ->and($response->json('errors'))->toBe([['pointer' => '#/cursor', 'detail' => 'The cursor is malformed or tampered with.']]);
+});
+
+it('rejects a signed cursor issued for another list scope', function (): void {
+    [$channel] = historyCursorFixture($this, 'cursor-c');
+    $foreign = HistoryCursor::wrap('some-other-scope', (new Cursor(['position' => 1]))->encode());
+
+    $response = historyWithCursor($this, $channel, $foreign)->assertStatus(422);
+
+    expect($response->json('errors'))->toBe([['pointer' => '#/cursor', 'detail' => 'The cursor does not match this list scope.']]);
+});
+
+it('rejects a cursor above the maximum encoded size', function (): void {
+    [$channel] = historyCursorFixture($this, 'cursor-d');
+
+    $response = historyWithCursor($this, $channel, str_repeat('a', HistoryCursor::MAX_BYTES + 1))->assertStatus(422);
+
+    expect($response->json('errors'))->toBe([['pointer' => '#/cursor', 'detail' => 'The cursor exceeds the maximum encoded size.']]);
+});

@@ -6,6 +6,7 @@ namespace Chatom\Forum\Topics\Internal\Http\Resources;
 
 use Chatom\Forum\Taxonomy\Internal\Http\Resources\ForumTagResource;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Http\Resources\Concerns\CollectsCursorPages;
 use Chatom\Http\Resources\Concerns\FormatsTimestamps;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -28,6 +29,7 @@ use LogicException;
  */
 final class ForumTopicResource extends JsonResource
 {
+    use CollectsCursorPages;
     use FormatsTimestamps;
 
     /**

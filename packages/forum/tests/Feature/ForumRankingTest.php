@@ -399,6 +399,18 @@ it('leaves a non-dirty, already-scored topic untouched', function (): void {
 });
 
 // ===========================================================================
+/**
+ * The Laravel seek token carried inside the signed, scope-bound history cursor
+ * that clients echo back.
+ */
+function signedCursorSeekToken(string $signed): string
+{
+    $decoded = (string) base64_decode(strtr($signed, '-_', '+/'), true);
+    $payload = json_decode(explode('.', $decoded, 2)[1], true, flags: JSON_THROW_ON_ERROR);
+
+    return (string) $payload['c'];
+}
+
 // AC4 — CURSOR-SAFE SORT: ?sort=hot|top|new pages stably (no skip/duplicate)
 // ===========================================================================
 
@@ -474,7 +486,7 @@ it('orders ?sort=hot by hot_score desc and cursor-paginates stably (limit=1)', f
     $firstPage = test()->getJson(rankUrl('topics.index').'?sort=hot&limit=1', rankHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertOk();
     $boundary = $firstPage->json('data.0.hot_rank_key');
-    $cursor = Cursor::fromEncoded((string) $firstPage->json('meta.next_cursor'));
+    $cursor = Cursor::fromEncoded(signedCursorSeekToken((string) $firstPage->json('meta.next_cursor')));
     $rankParameters = array_filter(
         $cursor->toArray(),
         static fn (mixed $value, string $key): bool => str_ends_with($key, 'hot_rank_key'),

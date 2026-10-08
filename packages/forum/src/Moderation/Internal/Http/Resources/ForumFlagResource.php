@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Http\Resources;
 
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
+use Chatom\Http\Resources\Concerns\CollectsCursorPages;
 use Chatom\Http\Resources\Concerns\FormatsTimestamps;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -19,6 +20,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class ForumFlagResource extends JsonResource
 {
+    use CollectsCursorPages;
     use FormatsTimestamps;
 
     /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Members\Internal\Http\Resources;
 
-use Chatom\Http\Internal\Resources\Concerns\CollectsCursorPages;
+use Chatom\Http\Resources\Concerns\CollectsCursorPages;
 use Chatom\Members\Data\MemberView;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;

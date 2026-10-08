@@ -1593,7 +1593,7 @@
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Http/Internal/Resources/Concerns/CollectsCursorPages.php",
+            "path": "packages/core/src/Http/Resources/Concerns/CollectsCursorPages.php",
             "package": "core",
             "zone": "general"
         },

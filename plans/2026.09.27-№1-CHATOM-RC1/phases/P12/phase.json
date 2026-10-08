@@ -37,7 +37,12 @@
     "P12.11",
     "P12.12",
     "P12.13",
-    "P12.14"
+    "P12.14",
+    "P12.15",
+    "P12.16",
+    "P12.17",
+    "P12.18",
+    "P12.19"
   ],
   "batches": [
     {
@@ -135,6 +140,41 @@
       "id": "B12-14",
       "items": [
         "P12.14"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B12-15",
+      "items": [
+        "P12.15"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B12-16",
+      "items": [
+        "P12.16"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B12-17",
+      "items": [
+        "P12.17"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B12-18",
+      "items": [
+        "P12.18"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B12-19",
+      "items": [
+        "P12.19"
       ],
       "mode": "recommended"
     }
