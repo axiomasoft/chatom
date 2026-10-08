@@ -12,7 +12,7 @@ use Chatom\Schema\SpaceSchema;
  *
  * A step reads nothing but the SpaceSchema it is given: no config(), no container, no feature flags, no shared helper
  * whose output may change later (copy the code into the step instead). Its output is therefore a pure function of the
- * space's storage decisions, which are frozen after the first migrate (space_state, D-P07-12).
+ * space's storage decisions, which are frozen after the first migrate (space_state).
  *
  * down() exists for development and tests (rollback, uninstall); production recovers forward.
  */

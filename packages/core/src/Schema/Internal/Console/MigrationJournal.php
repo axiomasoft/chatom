@@ -7,7 +7,7 @@ namespace Chatom\Schema\Internal\Console;
 use Illuminate\Database\Migrations\MigrationRepositoryInterface;
 use Illuminate\Database\Migrations\Migrator;
 
-/** The Laravel migrations journal and the migration files the migrator sees — the only execution truth (PLAN2.D25). */
+/** The Laravel migrations journal and the migration files the migrator sees — the only execution truth. */
 final readonly class MigrationJournal
 {
     public function __construct(

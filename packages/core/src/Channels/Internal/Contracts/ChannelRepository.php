@@ -162,19 +162,6 @@ interface ChannelRepository
     ): MembershipTransitionResult;
 
     /**
-     * Add an actor as an active member (or reactivate a previously-left one),
-     * idempotently. Returns the active membership row.
-     *
-     * @deprecated Prefer transitionMembershipAdd inside SpaceTransaction via ChannelService.
-     */
-    public function addMember(
-        string $channelId,
-        ActorRef $userId,
-        MemberRole $role,
-        ?string $space = null,
-    ): ChannelMember;
-
-    /**
      * Soft-remove an actor's active membership (sets left_at). Idempotent: a
      * non-member is a no-op.
      */

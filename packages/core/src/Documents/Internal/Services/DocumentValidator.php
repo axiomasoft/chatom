@@ -42,7 +42,7 @@ use Throwable;
  * one (a minimal/unit context) the validator degrades to the shape-only check;
  * in the app it is always injected.
  *
- * Send and edit differ only in how stored nodes are treated (§Ex-7): a send must
+ * Send and edit differ only in how stored nodes are treated: a send must
  * carry current versions of registered nodes; an edit upgrades outdated nodes
  * through their upgrade chain and may carry an unknown node only unchanged.
  */
@@ -75,20 +75,20 @@ final class DocumentValidator
      * instance_id VARCHAR(255) column so an over-long id is turned away at the
      * write boundary (invisible on SQLite, a hard error on MySQL/Postgres) rather
      * than truncated, and the updateOrCreate(space, message_id, instance_id) key
-     * surface stays tight (FIX 2).
+     * surface stays tight.
      */
     private const int MAX_INSTANCE_ID_LENGTH = 128;
 
     /**
      * Charset an extension node's `instanceId` may use — an opaque slug-like token
      * (alphanumerics plus dot, underscore, hyphen). Anything else is rejected, so
-     * the id is safe as a composite-key segment and a stable resolver lookup (FIX 2).
+     * the id is safe as a composite-key segment and a stable resolver lookup.
      */
     private const string INSTANCE_ID_PATTERN = '/^[A-Za-z0-9._-]+$/';
 
     /**
      * Running count of nodes visited in the current validation walk, checked
-     * against the configured ceiling on each visit (DoS guard, FIX 2). Reset at
+     * against the configured ceiling on each visit (DoS guard). Reset at
      * the start of every validate() call so the validator stays reusable.
      */
     private int $nodeCount = 0;
@@ -96,7 +96,7 @@ final class DocumentValidator
     /**
      * The `instanceId` of every extension node seen so far in the current walk,
      * used as a set to reject a document carrying two extension nodes that share
-     * one instanceId (FIX 1). A collision would silently collapse on write
+     * one instanceId. A collision would silently collapse on write
      * (PersistExtensionNodeState' updateOrCreate is last-write-win on
      * (space, message_id, instance_id)) and desync the resolved read surface, so
      * it is turned away at the write boundary. Reset per validate() call.
@@ -202,7 +202,7 @@ final class DocumentValidator
     /**
      * Reject a document whose serialized (JSON-encoded) size exceeds the
      * configured byte ceiling, BEFORE the deep walk runs — so a maliciously huge
-     * body is turned away without paying the traversal cost (DoS guard, FIX 2).
+     * body is turned away without paying the traversal cost (DoS guard).
      * Only the explicit unsafe switch disables the bound.
      */
     public function enforceByteBound(MessageDocument $document): void
@@ -498,8 +498,7 @@ final class DocumentValidator
     }
 
     /**
-     * Reject a document carrying two extension nodes that share one instanceId
-     * (FIX 1). The set is built incrementally as the existing walk reaches each
+     * Reject a document carrying two extension nodes that share one instanceId. The set is built incrementally as the existing walk reaches each
      * extension node — at any depth, nested under a link or paragraph, since this
      * runs from validateExtensionNode which both the block and inline paths call —
      * so no separate full pass is needed. A collision would silently collapse on
@@ -521,7 +520,7 @@ final class DocumentValidator
     }
 
     /**
-     * Gate an extension node against the registry (§Ex-7). An unregistered slug is rejected on send and accepted on
+     * Gate an extension node against the registry. An unregistered slug is rejected on send and accepted on
      * edit only unchanged; a registered node must carry the current version on send (an edit accepts an older one, to
      * be upgraded), never a newer one. When the definition declares a payload the node's `data` is decoded and
      * validated. A null/empty registry means no registry context — accept as before (shape-only, slug-opaque).

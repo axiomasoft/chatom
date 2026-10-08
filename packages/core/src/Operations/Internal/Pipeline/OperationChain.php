@@ -36,7 +36,7 @@ final readonly class OperationChain
     ) {}
 
     /** @param class-string<ReceiptStrategy|PublicReceiptPolicy>|null $receipts
-     * The mandatory core envelope of a plugin operation (§Ex-4): outbox record and event dispatch. */
+     * The mandatory core envelope of a plugin operation: outbox record and event dispatch. */
     public static function forPlugin(string $id, string $owner, ?string $receipts): self
     {
         return new self(

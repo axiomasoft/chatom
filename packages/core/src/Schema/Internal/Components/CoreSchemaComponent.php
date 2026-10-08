@@ -9,7 +9,7 @@ use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Internal\Steps\V1;
 use Chatom\Schema\Internal\Steps\V2;
 
-/** Core tables of every space. The step list is append-only (catalog: research/P07-design.md §3.3). */
+/** Core tables of every space. The step list is append-only. */
 final class CoreSchemaComponent implements SchemaComponent
 {
     public function id(): string

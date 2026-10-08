@@ -7,7 +7,7 @@ namespace Chatom\Telemetry\Enums;
 use Chatom\Attributes\Spi;
 
 /**
- * Closed operation labels for SIG-SEND-OUTCOME (P04 ReceiptDiagnostics).
+ * Closed operation labels for SIG-SEND-OUTCOME (ReceiptDiagnostics).
  *
  * @api
  */

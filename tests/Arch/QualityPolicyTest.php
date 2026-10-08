@@ -232,13 +232,19 @@ test('hygiene scans comments without rejecting literals or qualified rationale',
     }
 })->with([
     ["\$value = 'Slice6 Part 2 TODO(slice-6) P12.4 D19';", null],
-    ['// PLAN2.D19: preserve canonical key order so retries compare the same intent.', null],
+    ["\$value = 'PLAN2.D19 research/P07-design.md D-P07-12';", null],
+    ['// Preserve canonical key order so retries compare the same intent.', null],
     ['/** @template T @param T $value @return T @throws RuntimeException */', null],
     ['// Slice6: implemented in this item.', 'POLICY_COMMENT'],
     ['/** TODO(slice-6): implement later. */', 'POLICY_COMMENT'],
     ['// Part 2 implementation.', 'POLICY_COMMENT'],
     ['// P12.4 implementation.', 'POLICY_COMMENT'],
     ['/** D19 contract. */', 'POLICY_COMMENT'],
+    ['// PLAN2.D19: preserve canonical key order so retries compare the same intent.', 'POLICY_COMMENT'],
+    ['// See research/P07-design.md for the catalog.', 'POLICY_COMMENT'],
+    ['/** Gate an extension node (§Ex-7). */', 'POLICY_COMMENT'],
+    ['/** Reject a collision (review FIX 3). */', 'POLICY_COMMENT'],
+    ['/** Frozen after migrate (D-P07-12). */', 'POLICY_COMMENT'],
 ]);
 
 test('hygiene requires strict types as the first statement in every source owner', function (string $source, bool $valid): void {

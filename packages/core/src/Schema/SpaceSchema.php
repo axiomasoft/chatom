@@ -149,7 +149,7 @@ final class SpaceSchema
 
     /**
      * An actor reference: "{role}_type" (alias, ≤32) + "{role}_id" (≤64 bytes). Independent of the space id strategy —
-     * actor types keep their own ids (PLAN2.D31).
+     * actor types keep their own ids.
      */
     public function actor(Blueprint $table, string $role, bool $nullable = false): void
     {
@@ -201,7 +201,7 @@ final class SpaceSchema
             ->onDelete($onDelete);
     }
 
-    /** Named CHECK constraint (PostgreSQL, MySQL). SQLite is a development database without it (PLAN2.D19). */
+    /** Named CHECK constraint (PostgreSQL, MySQL). SQLite is a development database without it. */
     public function check(Blueprint $table, string $suffix, string $expression): void
     {
         $this->pending[] = new SchemaObject(SchemaObject::CHECK, $this->register($table, $suffix), $table->getTable(), $expression);

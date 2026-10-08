@@ -220,17 +220,17 @@
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Legacy/Internal/AttachmentMessageContribution.php",
+            "path": "packages/attachments/src/Internal/Plugin/AttachmentMessageContribution.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Legacy/Internal/AttachmentPurgeMember.php",
+            "path": "packages/attachments/src/Internal/Plugin/AttachmentPurgeMember.php",
             "package": "attachments",
             "zone": "general"
         },
         {
-            "path": "packages/attachments/src/Legacy/Internal/AttachmentsCapabilityEvaluator.php",
+            "path": "packages/attachments/src/Internal/Plugin/AttachmentsCapabilityEvaluator.php",
             "package": "attachments",
             "zone": "general"
         },

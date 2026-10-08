@@ -13,7 +13,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 
 /**
  * core.record-outbox (Record, Db): writes every collected intent into the space outbox in the operation's
- * transaction. Outbox consumers run when the intent is staged, as before (D-P02-08).
+ * transaction. Outbox consumers run when the intent is staged, as before.
  */
 final readonly class RecordOutboxIntents implements Stage
 {

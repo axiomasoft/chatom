@@ -440,7 +440,6 @@ final class ChatomServiceProvider extends ServiceProvider
 
     /**
      * Core PRJ-* rebuilders (tagged); plugin rebuilders come from the plugin graph (PluginRegistrar::rebuilder()).
-     * Companions not yet moved to a Plugin still append to the tag in register() (until PLAN3.P08.4).
      */
     private function registerRepair(): void
     {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Attachments\Legacy\Internal;
+namespace Chatom\Attachments\Internal\Plugin;
 
 use Chatom\Attachments\Enums\MediaState;
 use Chatom\Attachments\Internal\Support\StoredValue;
@@ -16,7 +16,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Illuminate\Database\Eloquent\Collection;
 
-/** @internal Temporary seam; replaced by the plugin registrar. */
+/** @internal */
 final class AttachmentPurgeMember implements MessagePurgeMember
 {
     public function blocksPurge(Space $space, string $messageId): bool

@@ -32,30 +32,6 @@ interface PinRepository
     public function transitionUnpin(PinTransitionContext $context): PinTransitionResult;
 
     /**
-     * Pin a message idempotently (unique channel+message): returns the existing
-     * row when the message is already pinned, else creates it stamping pinned_by /
-     * pinned_at. The returned model carries `wasRecentlyCreated` so the caller can
-     * tell a real pin from an idempotent no-op (event = state transition).
-     *
-     * @deprecated Prefer {@see transitionPin()} under {@see lockPinTransition()}.
-     */
-    public function pin(
-        string $channelId,
-        string $messageId,
-        ActorRef $pinnedBy,
-        ?string $space = null,
-    ): Pin;
-
-    /**
-     * Remove a channel's pin for a message. Idempotent: a missing pin is a no-op.
-     * Returns true when a row was actually deleted, false on a no-op, so the caller
-     * fires MessageUnpinned only on a real unpin transition.
-     *
-     * @deprecated Prefer {@see transitionUnpin()} under {@see lockPinTransition()}.
-     */
-    public function unpin(string $channelId, string $messageId, ?string $space = null): bool;
-
-    /**
      * Cursor-paginated pins of a channel, newest pin first, with each pin's message
      * eager-loaded (no N+1).
      *

@@ -126,30 +126,6 @@ final readonly class EloquentPinRepository implements PinRepository
         return PinTransitionResult::created($context->pin);
     }
 
-    public function pin(string $channelId, string $messageId, ActorRef $pinnedBy, ?string $space = null): Pin
-    {
-        return $this->query(space: $space)->newQuery()->firstOrCreate(
-            attributes: [
-                'channel_id' => $channelId,
-                'message_id' => $messageId,
-            ],
-            values: [
-                'pinned_by_type' => $pinnedBy->type, 'pinned_by_id' => $pinnedBy->id,
-                'pinned_at' => now(),
-            ],
-        );
-    }
-
-    public function unpin(string $channelId, string $messageId, ?string $space = null): bool
-    {
-        $deleted = $this->query(space: $space)->newQuery()
-            ->where('channel_id', $channelId)
-            ->where('message_id', $messageId)
-            ->delete();
-
-        return $deleted > 0;
-    }
-
     public function paginateForChannel(
         string $channelId,
         ?string $cursor = null,

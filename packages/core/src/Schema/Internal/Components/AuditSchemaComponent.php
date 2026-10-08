@@ -8,7 +8,7 @@ use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Internal\Steps\V1;
 
-/** Operator audit log: application-wide, so it lives in the default space only (D-P07-18). */
+/** Operator audit log: application-wide, so it lives in the default space only. */
 final class AuditSchemaComponent implements SchemaComponent
 {
     public function id(): string

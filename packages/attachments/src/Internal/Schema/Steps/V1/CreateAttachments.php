@@ -11,7 +11,7 @@ use Illuminate\Database\Schema\Blueprint;
 /**
  * A staged upload knows its channel and uploader before it has a message; channel_id is a real reference of the space
  * (strategy-typed, foreign key) and the uploader an actor pair. size_bytes is 64-bit: the configurable maximum
- * attachment size reaches 10 GiB (research/P05-design.md §3.4), beyond a 32-bit column.
+ * attachment size reaches 10 GiB, beyond a 32-bit column.
  */
 final class CreateAttachments implements SchemaStep
 {

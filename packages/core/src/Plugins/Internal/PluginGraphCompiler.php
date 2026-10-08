@@ -629,7 +629,7 @@ final class PluginGraphCompiler
     }
 
     /**
-     * D-P08-07: a contributed class lives under the plugin's namespace root (its first two segments) or is a core
+     * A contributed class lives under the plugin's namespace root (its first two segments) or is a core
      * #[Spi] class.
      *
      * @param  array{class: string, manifest: PluginManifest, declarations: Declarations}  $node

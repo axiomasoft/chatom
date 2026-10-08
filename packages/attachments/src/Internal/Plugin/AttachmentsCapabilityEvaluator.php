@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Attachments\Legacy\Internal;
+namespace Chatom\Attachments\Internal\Plugin;
 
 use Chatom\Attachments\Models\Attachment;
 use Chatom\Capabilities\Contracts\CapabilityEvaluator;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Spaces\Space;
 
-/** @internal Temporary seam; replaced by the plugin registrar. */
+/** @internal */
 final class AttachmentsCapabilityEvaluator implements CapabilityEvaluator
 {
     /** @param array<string,mixed> $config */

@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P12.18",
   "title": "Аудит F5/F6: legacy-остатки, мёртвые deprecated-пути и ссылки на план в исходниках",
-  "status": "todo",
+  "status": "in_progress",
   "summary": "Attachments Legacy-классы перенесены, неиспользуемые deprecated-методы репозиториев удалены, устаревшие комментарии убраны, ссылки на приватный план переписаны, hygiene-политика их ловит.",
   "why": "D35 F5/F6: «временные» классы — рабочая реализация; race-prone deprecated write-пути живы; 44 ссылки на приватный план в поставляемом коде.",
   "scope": {
@@ -129,6 +129,14 @@
     "status": "complete",
     "notes": "Решения D35 основаны на исследовании аудита 2026-10-08 (Perplexity + код)."
   },
-  "result": null,
-  "updated_at": "2026-10-08T05:34:06Z"
+  "result": {
+    "started_at": "2026-10-08T10:55:26Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "sonnet-5.5",
+      "effort": "medium",
+      "session": "fa74032e-046e-47fa-af7b-91626fb0636b"
+    }
+  },
+  "updated_at": "2026-10-08T10:55:26Z"
 }

@@ -46,16 +46,6 @@ interface ReactionRepository
     public function projectReactionSummary(ReactionTransitionContext $context): void;
 
     /**
-     * @deprecated Prefer {@see transitionReactionAdd()} under {@see lockReactionTransition()}.
-     */
-    public function add(string $messageId, ActorRef $userId, string $emoji, ?string $space = null): Reaction;
-
-    /**
-     * @deprecated Prefer {@see transitionReactionRemove()} under {@see lockReactionTransition()}.
-     */
-    public function remove(string $messageId, ActorRef $userId, string $emoji, ?string $space = null): bool;
-
-    /**
      * Every reaction on a message.
      *
      * @return Collection<int, Reaction>

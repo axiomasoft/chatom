@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * the send pipe (PersistExtensionNodeState) and the edit path (MessageService::edit) drive
  * their child-row persistence through here so the column shape and idempotency seam
  * live in ONE place — the per-node updateOrCreate keyed by (message_id,
- * instance_id) is not duplicated across the two callers (review finding #3).
+ * instance_id) is not duplicated across the two callers.
  *
  * Two entry points:
  *   - persist()    — write/refresh the child row for every storage:child_table node
@@ -120,7 +120,7 @@ final readonly class ExtensionChildWriter
 
     /**
      * Write the kind's typed child row keyed by the node's instanceId, distinguishing
-     * CREATE from UPDATE (review FIX 3): a body-only edit that re-carries the same
+     * CREATE from UPDATE: a body-only edit that re-carries the same
      * extension node must NOT reset the row's accumulated state.
      *
      *   - CREATE (no row yet, the send / PersistExtensionNodeState path): SEED `data` from the

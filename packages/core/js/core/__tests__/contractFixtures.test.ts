@@ -37,7 +37,7 @@ function loadJson(path: string): unknown {
   return JSON.parse(readFileSync(path, "utf8")) as unknown;
 }
 
-describe("contract fixture parity (P02.4)", () => {
+describe("contract fixture parity", () => {
   const manifest = (loadJson(join(fixtureRoot, "manifest.json")) as Manifest);
 
   it("matches the shared manifest schema version", () => {

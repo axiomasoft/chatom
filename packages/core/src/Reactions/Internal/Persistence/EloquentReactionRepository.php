@@ -154,31 +154,6 @@ final readonly class EloquentReactionRepository implements ReactionRepository
         ])->save();
     }
 
-    public function add(string $messageId, ActorRef $userId, string $emoji, ?string $space = null): Reaction
-    {
-        return $this->query(space: $space)->newQuery()->firstOrCreate(
-            attributes: [
-                'message_id' => $messageId,
-                'user_type' => $userId->type, 'user_id' => $userId->id,
-                'emoji' => $emoji,
-            ],
-            values: [
-                'created_at' => now(),
-            ],
-        );
-    }
-
-    public function remove(string $messageId, ActorRef $userId, string $emoji, ?string $space = null): bool
-    {
-        $deleted = $this->query(space: $space)->newQuery()
-            ->where('message_id', $messageId)
-            ->where('user_type', $userId->type)->where('user_id', $userId->id)
-            ->where('emoji', $emoji)
-            ->delete();
-
-        return $deleted > 0;
-    }
-
     public function forMessage(string $messageId, ?string $space = null): Collection
     {
         return $this->query(space: $space)->newQuery()

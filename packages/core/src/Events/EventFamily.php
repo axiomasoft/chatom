@@ -9,7 +9,7 @@ use Chatom\Events\Enums\EventAudience;
 use Chatom\Events\Enums\EventKind;
 
 /**
- * One P06 family, one wire key, one schema. Schema version is not an entity revision.
+ * One event family, one wire key, one schema. Schema version is not an entity revision.
  */
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final readonly class EventFamily

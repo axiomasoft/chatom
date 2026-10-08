@@ -10,7 +10,7 @@ use Illuminate\Database\Connection;
 use InvalidArgumentException;
 
 /**
- * REC-RESTORE inventory on a disposable connection. Production cutover is P12.
+ * REC-RESTORE inventory on a disposable connection.
  */
 final readonly class RestoreRehearsal
 {

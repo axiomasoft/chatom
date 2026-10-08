@@ -543,32 +543,6 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         return MembershipTransitionResult::created($member);
     }
 
-    public function addMember(
-        string $channelId,
-        ActorRef $userId,
-        MemberRole $role,
-        ?string $space = null,
-    ): ChannelMember {
-        $context = $this->lockMembershipTransition(
-            channelId: $channelId,
-            userId: $userId,
-            space: $space,
-        );
-        $result = $this->transitionMembershipAdd(context: $context, role: $role);
-
-        if ($result->code === MembershipTransitionCode::InvalidIntent && $context->member instanceof ChannelMember) {
-            return $context->member->fresh() ?? $context->member;
-        }
-
-        if (! $result->member instanceof ChannelMember) {
-            throw NotAMemberException::forMessage(
-                "Membership add for [{$userId}] in channel [{$channelId}] was rejected [{$result->code->value}].",
-            );
-        }
-
-        return $result->member;
-    }
-
     public function removeMember(string $channelId, ActorRef $userId, ?string $space = null): void
     {
         $context = $this->lockMembershipTransition(

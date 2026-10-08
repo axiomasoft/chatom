@@ -11,7 +11,7 @@ use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Support\Internal\Values;
 
 /**
- * The version policy of stored extension nodes (§Ex-7): a node of an older version is upgraded lazily through its
+ * The version policy of stored extension nodes: a node of an older version is upgraded lazily through its
  * upgrade chain; a node of a newer version or of an unregistered/disabled slug is opaque — shown as `unknown` and
  * never rewritten. Pure: it reads nothing but the registry and the node.
  *

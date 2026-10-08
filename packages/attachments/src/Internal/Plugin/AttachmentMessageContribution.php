@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Attachments\Legacy\Internal;
+namespace Chatom\Attachments\Internal\Plugin;
 
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Internal\Http\Resources\AttachmentResource;
@@ -19,7 +19,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\MissingValue;
 use TypeError;
 
-/** @internal Temporary seam; replaced by the plugin registrar. */
+/** @internal */
 final readonly class AttachmentMessageContribution implements MessageContributor
 {
     public function __construct(private Capabilities $capabilities) {}

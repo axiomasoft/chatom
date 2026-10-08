@@ -269,7 +269,7 @@ final class PipelineCompiler
     }
 
     /**
-     * §Ex-4: a plugin operation authorizes with at least one unconditional Authorize stage of its own plugin (a stage of
+     * A plugin operation authorizes with at least one unconditional Authorize stage of its own plugin (a stage of
      * another plugin, or one limited by capability, space or channel type, leaves runs unauthorized) and writes exactly
      * once (one Persist stage).
      *
