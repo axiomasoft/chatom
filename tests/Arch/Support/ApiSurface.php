@@ -51,7 +51,7 @@ final class ApiSurface
     /** The development-only testkit extends the test framework and may use core Internal (lockstep with core). */
     public const TESTKIT_PACKAGE = 'testkit';
 
-    public const TESTKIT_EXTERNAL = ['Orchestra\\', 'PHPUnit\\', 'Pest\\', 'Mockery\\'];
+    public const TESTKIT_EXTERNAL = ['Orchestra\\', 'PHPUnit\\'];
 
     private const PSEUDO_TYPES = ['int', 'integer', 'string', 'float', 'double', 'bool', 'boolean', 'true', 'false', 'null',
         'void', 'never', 'never-return', 'mixed', 'object', 'array', 'iterable', 'callable', 'resource', 'scalar', 'numeric',
