@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Broadcasting\Internal\Pipeline;
 
+use Chatom\Broadcasting\Internal\Services\PayloadBudget;
 use Chatom\ChatManager;
 use Chatom\Events\EventEnvelope;
 use Chatom\Messages\Pipeline\SentMessage;
@@ -13,7 +14,7 @@ use Chatom\Spaces\Contracts\SpaceDefinitions;
 
 final readonly class PublishMessageCreated implements Stage
 {
-    public function __construct(private ChatManager $manager, private SpaceDefinitions $spaces) {}
+    public function __construct(private ChatManager $manager, private SpaceDefinitions $spaces, private PayloadBudget $budget) {}
 
     public function handle(OperationContext $context): void
     {
@@ -34,7 +35,7 @@ final readonly class PublishMessageCreated implements Stage
         $this->manager->broadcastDriver($space->driverOverride('broadcast'))->toChannel(
             channelId: $channelId,
             event: 'chatom.message.created',
-            payload: EventEnvelope::wrap(
+            payload: $this->budget->fit(EventEnvelope::wrap(
                 wireKey: 'message.created',
                 id: 'message.created:'.$messageId,
                 data: [
@@ -43,6 +44,7 @@ final readonly class PublishMessageCreated implements Stage
                     'sender' => get_object_vars($context->actor()),
                     'type' => $message->type->value,
                     'body' => $message->body,
+                    ...(is_array($message->content) ? ['content' => $message->content] : []),
                     'client_message_id' => $message->client_message_id,
                 ],
                 space: $space->getId(),
@@ -50,7 +52,7 @@ final readonly class PublishMessageCreated implements Stage
                 subject: 'channels/'.$channelId,
                 revision: $message->revision,
                 position: is_numeric($position) ? (int) $position : null,
-            ),
+            )),
         );
     }
 }

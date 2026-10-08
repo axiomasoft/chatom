@@ -29,7 +29,7 @@ it('registers each package publish group commands sections and optimize hooks', 
         PollServiceProvider::class => ['poll', [], '', []],
         PresenceServiceProvider::class => ['presence', [], '', []],
         SearchServiceProvider::class => ['search', [], '', []],
-        BroadcastingServiceProvider::class => ['broadcasting', [], '', []],
+        BroadcastingServiceProvider::class => ['broadcasting', ['config'], 'Chatom\\Broadcasting\\Internal\\Sections\\', ['Broadcasting']],
     ];
     $expectedGroups = [];
     $expectedSections = [];

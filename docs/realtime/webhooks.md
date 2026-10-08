@@ -22,6 +22,10 @@ The relay completes open outbox intents and re-dispatches due retries, including
 
 A delivery moves through `pending`, `leased`, then `delivered`, `retryable`, `dead` or `suppressed`. The delivery gate may suppress an attempt when the endpoint or audience policy no longer permits it. A dead attempt stays in the dead-letter queue until an operator inspects it. [Recovery](/guide/recovery) documents dry-run and explicit `--apply` redrive; suppressed and leased attempts cannot be redriven.
 
+## Thin payloads and `GET /messages/{message}`
+
+Webhook payloads are thin server-to-server facts: they carry the envelope and the event's identifying fields, not the rich document or any viewer state. The optional realtime-only fields `content` and `partial` ([Broadcasting](/realtime/broadcasting#payload-budget-and-partial-delivery)) do not change webhook payloads. A receiver that needs the full message reads `GET /messages/{message}` (operation `chatom.messages.show`) with its own credentials and the same revision checks it uses for any other read.
+
 ## Receiver verification
 
 The body is a CloudEvents 1.0 structured envelope, sent as `application/cloudevents+json; charset=utf-8`. Endpoint subscriptions use wire keys such as `message.created`; the version-1 envelope uses `type: chatom.message.created` and `dataschema: urn:chatom:event:chatom.message.created:1`. Resource fields live inside `data`, including typed actor roles such as `sender: { "type": "user", "id": "42" }`. Space and origin metadata live in `chatomspace`, `chatomactor`, and `chatomorigin`.

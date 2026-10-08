@@ -23,7 +23,7 @@
  * is best-effort and a bad frame must never break the stream.
  */
 
-import type { ChannelId } from "./types.js";
+import type { ChannelId, MessageDocument } from "./types.js";
 import { actorKey, type ChatomStore } from "./store.js";
 import {
   channelName,
@@ -130,10 +130,17 @@ function isNonEmptyString(value: unknown): value is string { return isString(val
 function optionalString(data: Record<string, unknown>, key: string): boolean {
   return data[key] === undefined || data[key] === null || isString(data[key]);
 }
+/** Optional hybrid-delivery fields: a document object and the budget-degradation flag. */
+function validDelivery(d: Record<string, unknown>): boolean {
+  return (d.content === undefined || isMessageDocument(d.content)) && (d.partial === undefined || typeof d.partial === "boolean");
+}
+function isMessageDocument(value: unknown): value is MessageDocument {
+  return isRecord(value) && value.type === "doc" && Array.isArray(value.content);
+}
 function validKnownData(type: ChatomEvent["type"], d: Record<string, unknown>): boolean {
   switch (type) {
-    case "chatom.message.created": return isString(d.id) && isString(d.channel_id) && isActorRef(d.sender) && isString(d.type) && optionalString(d, "body") && optionalString(d, "client_message_id");
-    case "chatom.message.updated": return isString(d.id) && isString(d.channel_id) && isString(d.type) && optionalString(d, "body") && optionalString(d, "edited_at");
+    case "chatom.message.created": return isString(d.id) && isString(d.channel_id) && isActorRef(d.sender) && isString(d.type) && optionalString(d, "body") && optionalString(d, "client_message_id") && validDelivery(d);
+    case "chatom.message.updated": return isString(d.id) && isString(d.channel_id) && isString(d.type) && optionalString(d, "body") && optionalString(d, "edited_at") && validDelivery(d);
     case "chatom.message.deleted": return isString(d.id) && isString(d.channel_id) && isString(d.scope);
     case "chatom.reaction.added":
     case "chatom.reaction.removed": return isString(d.message_id) && isString(d.channel_id) && isString(d.emoji) && isActorRef(d.reactor);
@@ -168,6 +175,8 @@ function onMessageCreated(
   ) {
     return;
   }
+  const document = isMessageDocument(payload.content) ? payload.content : undefined;
+  const revision = typeof payload.revision === "number" ? payload.revision : undefined;
   store.mergeMessageNotice(payload.channel_id, {
     id: payload.id,
     channel_id: payload.channel_id,
@@ -176,6 +185,7 @@ function onMessageCreated(
     ...(payload.chatomorigin === "human" || payload.chatomorigin === "agent" || payload.chatomorigin === "system" ? { chatomorigin: payload.chatomorigin } : {}),
     ...(isString(payload.chatomactor) ? { chatomactor: payload.chatomactor } : {}),
     ...(isString(payload.body) || payload.body === null ? { body: payload.body } : {}),
+    ...(document !== undefined ? { content: document } : {}),
     ...(isString(payload.client_message_id) || payload.client_message_id === null
       ? { client_message_id: payload.client_message_id }
       : {}),
@@ -186,6 +196,11 @@ function onMessageCreated(
       ? { position: payload.position }
       : {}),
   });
+  // A degraded (`partial`) or document-less notice is completed from `GET /messages/{id}`,
+  // unless the row already holds its document (for example from the send response).
+  if (payload.partial === true || (document === undefined && !store.hasMessageContent(payload.channel_id, payload.id))) {
+    store.requestMessageHydration(payload.channel_id, payload.id, revision);
+  }
 }
 
 function onMessageUpdated(
@@ -199,18 +214,23 @@ function onMessageUpdated(
   ) {
     return;
   }
+  const document = isMessageDocument(payload.content) ? payload.content : undefined;
+  const revision = typeof payload.revision === "number" ? payload.revision : undefined;
   store.applyMessageEdited({
     id: payload.id,
     channel_id: payload.channel_id,
     type: coerceMessageType(payload.type),
     ...(Object.hasOwn(payload, "body") ? { body: isString(payload.body) ? payload.body : null } : {}),
+    ...(document !== undefined ? { content: document } : {}),
     ...(Object.hasOwn(payload, "edited_at")
       ? { edited_at: typeof payload.edited_at === "string" ? payload.edited_at : null }
       : {}),
-    ...(typeof payload.revision === "number"
-      ? { revision: payload.revision }
-      : {}),
+    ...(revision !== undefined ? { revision } : {}),
   });
+  // An edit changes the document, so a notice that lost it must be re-read.
+  if (payload.partial === true || document === undefined) {
+    store.requestMessageHydration(payload.channel_id, payload.id, revision);
+  }
 }
 
 function onMessageDeleted(

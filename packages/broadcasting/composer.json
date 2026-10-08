@@ -24,6 +24,12 @@
             "owns": {
                 "namespaces": [
                     "Chatom\\Broadcasting\\"
+                ],
+                "config": [
+                    "chatom-broadcasting"
+                ],
+                "publish-tags": [
+                    "chatom-broadcasting-config"
                 ]
             }
         }

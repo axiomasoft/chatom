@@ -66,7 +66,7 @@ function isoMinutesAgo(minutes: number): string {
 function emptyMessage(
   over: Partial<Message> & Pick<Message, "id" | "channel_id" | "sender">,
 ): Message {
-  return {
+  const message: Message = {
     content: null,
     nodes: [],
     position: 0,
@@ -87,6 +87,11 @@ function emptyMessage(
     extra: null,
     ...over,
   };
+  // The server always derives the canonical document from the body; realtime carries it.
+  const text = message.body;
+  return message.content === null && text !== null && text !== ""
+    ? { ...message, content: { schemaVersion: 1, type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] } }
+    : message;
 }
 
 interface SeedLine {

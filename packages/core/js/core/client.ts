@@ -359,6 +359,14 @@ class MessagesApi extends BaseApi {
     );
   }
 
+  /** `GET messages/{id}` — one message with the acting viewer's `viewer_state`. */
+  get(messageId: MessageId, options: SpaceOptions = {}): Promise<Message> {
+    return resource<Message>(this.http, "GET", `/messages/${enc(messageId)}`, {
+      query: { space: this.resolveSpace(options.space) },
+      ...sig(options.signal),
+    });
+  }
+
   /** `PATCH messages/{id}`. */
   edit(
     messageId: MessageId,

@@ -20,6 +20,7 @@ import type {
   ChannelId,
   ChannelMember,
   Message,
+  MessageDocument,
   MessageExtension,
   MessageId,
   RecoverySnapshot,
@@ -31,6 +32,19 @@ import {
   type ReadableSignal,
   type Signal,
 } from "./signal.js";
+
+/**
+ * Asks the owner of the REST client to fetch one message (`GET /messages/{id}`) because a
+ * realtime event carried it only partially. `revision` is the revision the event announced.
+ */
+export type MessageHydrationRequest = (
+  channelId: ChannelId,
+  messageId: MessageId,
+  revision: number | undefined,
+) => void;
+
+/** How an authoritative single-message read met the stored row. */
+export type HydrationOutcome = "applied" | "stale" | "deleted";
 
 /** Lifecycle of an outgoing message from the local client's point of view. */
 export type OutgoingStatus = "pending" | "sent" | "failed";
@@ -145,6 +159,7 @@ export class ChatomStore {
   private readonly deletedMessages = new Set<string>();
   private readonly lastChannelPosition = new Map<string, number>();
   private readonly recoveryByChannel = new Map<string, "current" | "gap">();
+  private messageHydration: MessageHydrationRequest | null = null;
 
   constructor(initial: NormalizedState = emptyState()) {
     this.signal = createSignal(initial);
@@ -411,7 +426,7 @@ export class ChatomStore {
         return insertMessage(
           next,
           {
-            content: null,
+            content: notice.content ?? null,
             nodes: [],
             position: notice.position ?? 0,
             revision: notice.revision ?? 1,
@@ -445,6 +460,7 @@ export class ChatomStore {
       if (notice.body !== undefined) {
         merged.body = notice.body;
       }
+      if (notice.content !== undefined) merged.content = notice.content;
       merged.type = notice.type;
       merged.sender = notice.sender;
       if (notice.position !== undefined) merged.position = notice.position;
@@ -678,6 +694,7 @@ export class ChatomStore {
     channel_id: ChannelId;
     type: Message["type"];
     body?: string | null;
+    content?: MessageDocument;
     edited_at?: string | null;
     revision?: number;
   }): void {
@@ -709,6 +726,7 @@ export class ChatomStore {
         ...existing,
         type: patch.type,
         ...(patch.body !== undefined ? { body: patch.body } : {}),
+        ...(patch.content !== undefined ? { content: patch.content } : {}),
         ...(patch.edited_at !== undefined
           ? { edited_at: patch.edited_at }
           : {}),
@@ -739,6 +757,34 @@ export class ChatomStore {
     }
     this.deletedMessages.add(this.messageKey(channelId, messageId));
     this.signal.update((s) => removeMessageFrom(s, channelId, messageId));
+  }
+
+  /** Register (or clear) the single consumer that hydrates partially delivered messages. */
+  setMessageHydration(request: MessageHydrationRequest | null): void {
+    this.messageHydration = request;
+  }
+
+  /** Ask the registered consumer for the full message; a no-op without one or for a tombstoned id. */
+  requestMessageHydration(channelId: ChannelId, messageId: MessageId, revision?: number): void {
+    if (this.deletedMessages.has(this.messageKey(channelId, messageId))) return;
+    this.messageHydration?.(channelId, messageId, revision);
+  }
+
+  /** Whether the stored row already holds a canonical document. */
+  hasMessageContent(channelId: ChannelId, messageId: MessageId): boolean {
+    return (this.signal.get().messages[channelId]?.[messageId]?.content ?? null) !== null;
+  }
+
+  /**
+   * Apply an authoritative `GET /messages/{id}` read. A tombstoned id is not resurrected and a
+   * response older than the stored revision is discarded; an equal revision completes a partial row.
+   */
+  applyHydratedMessage(channelId: ChannelId, message: Message): HydrationOutcome {
+    if (this.deletedMessages.has(this.messageKey(channelId, message.id))) return "deleted";
+    const existing = this.signal.get().messages[channelId]?.[message.id];
+    if (existing !== undefined && message.revision < existing.revision) return "stale";
+    this.signal.update((s) => insertMessage(s, toStored(message), channelId));
+    return "applied";
   }
 
   private messageKey(channelId: ChannelId, messageId: MessageId): string {

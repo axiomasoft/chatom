@@ -55,6 +55,15 @@ For example, a message-created fact has a thin message projection in `data`:
 }
 ```
 
+### Message delivery: `content` and `partial`
+
+`message.created` and `message.updated` may also carry two optional fields, both additive:
+
+- `content`: the canonical message document (the same JSON as the REST `content` field). It is viewer-independent: `viewer_state`, resolved node projections and other per-viewer data never appear in a channel broadcast.
+- `partial`: `true` when the publisher dropped `content`, and then `body`, to stay under its [byte budget](/realtime/broadcasting#payload-budget-and-partial-delivery). Required fields are never dropped.
+
+A consumer renders `content` when present. When `partial` is `true`, or an event carries no document, it reads the full message with `GET /messages/{message}` (operation `chatom.messages.show`), which returns the same resource and `viewer_state` as a history element. Coalesce reads per message id, keep the highest revision an event announced, discard an answer older than the stored revision, and do not resurrect a message deleted while the read was in flight. Webhook payloads are unchanged: they stay thin, and receivers use the same `GET`.
+
 Event IDs are not guaranteed to be UUIDs. All entity and actor identifiers are strings, including with the bigint ID strategy. A node's `data.version` is its schema version; it does not imply `chatomrevision`.
 
 ## Actors and origin

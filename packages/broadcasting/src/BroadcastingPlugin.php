@@ -9,6 +9,7 @@ use Chatom\Broadcasting\Internal\Drivers\EchoDriverFactory;
 use Chatom\Broadcasting\Internal\Drivers\RedisDriverFactory;
 use Chatom\Broadcasting\Internal\Pipeline\PublishMessageCreated;
 use Chatom\Broadcasting\Internal\Pipeline\PublishMutation;
+use Chatom\Broadcasting\Internal\Sections\BroadcastingSection;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Operations\Pipeline\StageDefinition;
@@ -22,6 +23,8 @@ final class BroadcastingPlugin implements Plugin
 {
     public const string ID = 'chatom.broadcasting';
 
+    public const array CONFIG_SECTIONS = [BroadcastingSection::class];
+
     public function manifest(): PluginManifest
     {
         return new PluginManifest(id: self::ID, package: 'axiomasoft/chatom-broadcasting');
@@ -30,6 +33,7 @@ final class BroadcastingPlugin implements Plugin
     public function register(PluginRegistrar $registrar): void
     {
         $registrar
+            ->config(...self::CONFIG_SECTIONS)
             ->driver('broadcast', 'echo', EchoDriverFactory::class)
             ->driver('broadcast', 'redis', RedisDriverFactory::class);
 

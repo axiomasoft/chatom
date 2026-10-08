@@ -29,6 +29,12 @@
         "string",
         "null"
       ]
+    },
+    "content": {
+      "$ref": "urn:chatom:schema:core:json-schema/message-document"
+    },
+    "partial": {
+      "type": "boolean"
     }
   },
   "$id": "urn:chatom:schema:core:events/message.updated"

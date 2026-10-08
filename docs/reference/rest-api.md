@@ -257,6 +257,18 @@ Cursor-paginated channel history, newest-first.
 
 **Response** `200` — a cursor-paginated collection of [Message resources](#message-resource).
 
+### Get a message
+
+One message, for example to complete a realtime event that arrived with `partial: true` (see [Event wire contract](/reference/events-wire#message-delivery-content-and-partial)).
+
+| | |
+| --- | --- |
+| **Method / path** | `GET messages/{message}` |
+| **Route name** | `chatom.messages.show` |
+| **Auth** | `view` (membership) of the message's channel → `403 not_a_member`; pending, hidden and deleted messages are `404` |
+
+**Response** `200` — the same [Message resource](#message-resource) and `viewer_state` as a history element, with an `ETag` revision tag.
+
 ### Send message
 
 | | |

@@ -47,6 +47,7 @@ Route::prefix($settings->prefix)
         Route::get('channels/{channel}/messages', [MessageController::class, 'index'])->name('messages.index');
         Route::get('channels/{channel}/recovery', [RecoveryController::class, 'show'])->name('channels.recovery');
         Route::post('channels/{channel}/messages', [MessageController::class, 'store'])->name('messages.store');
+        Route::get('messages/{message}', [MessageController::class, 'show'])->name('messages.show');
         Route::patch('messages/{message}', [MessageController::class, 'update'])->name('messages.update');
         Route::delete('messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
 

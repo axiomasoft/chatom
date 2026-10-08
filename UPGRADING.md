@@ -1,5 +1,12 @@
 # Upgrading
 
+## Hybrid message delivery (1.0 RC)
+
+- `message.created` and `message.updated` events may carry two new optional fields: `content` (the canonical message document) and `partial` (`true` when `content`, then `body`, were dropped to fit the byte budget). Existing consumers keep working because both fields are additive; consumers that validate payloads strictly must allow them.
+- New `GET /messages/{message}` (`chatom.messages.show`) returns the same resource and `viewer_state` as a history element, with the history read authorization (non-members get the `not_a_member` problem+json, pending, hidden and deleted messages are `404`). Clients that hand-write REST calls can use it to complete a `partial` event; `ChatomClient` gains `messages.get(messageId, options)` and `ChatomChat` hydrates automatically.
+- New config file `config/chatom-broadcasting.php` (`max_payload_bytes`, default `8192`, range `1024`–`1048576`, env `CHATOM_BROADCAST_MAX_PAYLOAD_BYTES`); publishing it is optional. Hosts that raised broker limits (Reverb `REVERB_APP_MAX_MESSAGE_SIZE` and `REVERB_MAX_REQUEST_SIZE`) can raise the budget with them. An envelope above the budget with nothing left to drop is still published and logged as `chatom.broadcasting.payload_over_budget`.
+- A custom SDK client that applies `message.created` without a document should request `GET /messages/{message}` for it, as `ChatomChat` now does.
+
 ## History cursors are signed-only (1.0 RC)
 
 History endpoints (`cursor` query parameter) accept only the opaque value returned in `meta.next_cursor` / `meta.prev_cursor`. A raw Laravel cursor, a cursor issued for another list, or a tampered value now returns `422` `application/problem+json` with `errors[].pointer = "#/cursor"`; previously a raw cursor was accepted and could fail with a server error. Clients must echo the cursor strings from the previous response unchanged; the bundled TypeScript client already does.

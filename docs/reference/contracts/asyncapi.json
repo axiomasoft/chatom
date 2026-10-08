@@ -2059,9 +2059,15 @@
                                             "null"
                                         ]
                                     },
+                                    "content": {
+                                        "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_message-document"
+                                    },
                                     "id": {
                                         "minLength": 1,
                                         "type": "string"
+                                    },
+                                    "partial": {
+                                        "type": "boolean"
                                     },
                                     "sender": {
                                         "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_actor-ref"
@@ -2214,9 +2220,15 @@
                                             "null"
                                         ]
                                     },
+                                    "content": {
+                                        "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_message-document"
+                                    },
                                     "id": {
                                         "minLength": 1,
                                         "type": "string"
+                                    },
+                                    "partial": {
+                                        "type": "boolean"
                                     },
                                     "sender": {
                                         "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_actor-ref"
@@ -3372,6 +3384,9 @@
                                         "minLength": 1,
                                         "type": "string"
                                     },
+                                    "content": {
+                                        "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_message-document"
+                                    },
                                     "edited_at": {
                                         "type": [
                                             "string",
@@ -3381,6 +3396,9 @@
                                     "id": {
                                         "minLength": 1,
                                         "type": "string"
+                                    },
+                                    "partial": {
+                                        "type": "boolean"
                                     },
                                     "type": {
                                         "type": "string"
@@ -3523,6 +3541,9 @@
                                         "minLength": 1,
                                         "type": "string"
                                     },
+                                    "content": {
+                                        "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_message-document"
+                                    },
                                     "edited_at": {
                                         "type": [
                                             "string",
@@ -3532,6 +3553,9 @@
                                     "id": {
                                         "minLength": 1,
                                         "type": "string"
+                                    },
+                                    "partial": {
+                                        "type": "boolean"
                                     },
                                     "type": {
                                         "type": "string"
@@ -4764,6 +4788,295 @@
                     "id"
                 ],
                 "type": "object"
+            },
+            "urn_chatom_schema_core_json-schema_document-node": {
+                "anyOf": [
+                    {
+                        "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_paragraph-node"
+                    },
+                    {
+                        "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_inline-node"
+                    },
+                    {
+                        "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_unknown-node"
+                    }
+                ],
+                "x-typescript-name": "ChatomNode"
+            },
+            "urn_chatom_schema_core_json-schema_emoji-node": {
+                "additionalProperties": true,
+                "properties": {
+                    "attrs": {
+                        "additionalProperties": true,
+                        "properties": {
+                            "emoji": {
+                                "type": "string"
+                            },
+                            "shortcode": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [],
+                        "type": "object"
+                    },
+                    "type": {
+                        "const": "emoji"
+                    }
+                },
+                "required": [
+                    "type",
+                    "attrs"
+                ],
+                "type": "object",
+                "x-typescript-name": "ChatomEmojiNode"
+            },
+            "urn_chatom_schema_core_json-schema_extension-node": {
+                "additionalProperties": true,
+                "properties": {
+                    "attrs": {
+                        "additionalProperties": true,
+                        "properties": {
+                            "data": {
+                                "additionalProperties": true,
+                                "type": "object"
+                            },
+                            "ext": {
+                                "type": "string"
+                            },
+                            "fallbackText": {
+                                "type": "string"
+                            },
+                            "instanceId": {
+                                "type": "string"
+                            },
+                            "source": {
+                                "additionalProperties": true,
+                                "type": "object"
+                            },
+                            "version": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "ext",
+                            "instanceId",
+                            "version",
+                            "data",
+                            "fallbackText"
+                        ],
+                        "type": "object"
+                    },
+                    "type": {
+                        "const": "extension"
+                    }
+                },
+                "required": [
+                    "type",
+                    "attrs"
+                ],
+                "type": "object",
+                "x-typescript-name": "ChatomExtensionNode"
+            },
+            "urn_chatom_schema_core_json-schema_inline-node": {
+                "anyOf": [
+                    {
+                        "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_text-node"
+                    },
+                    {
+                        "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_mention-node"
+                    },
+                    {
+                        "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_link-node"
+                    },
+                    {
+                        "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_emoji-node"
+                    },
+                    {
+                        "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_extension-node"
+                    },
+                    {
+                        "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_unknown-node"
+                    }
+                ],
+                "x-typescript-name": "ChatomInlineNode"
+            },
+            "urn_chatom_schema_core_json-schema_link-node": {
+                "additionalProperties": true,
+                "properties": {
+                    "attrs": {
+                        "additionalProperties": true,
+                        "properties": {
+                            "href": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "href"
+                        ],
+                        "type": "object"
+                    },
+                    "content": {
+                        "items": {
+                            "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_inline-node"
+                        },
+                        "type": "array"
+                    },
+                    "type": {
+                        "const": "link"
+                    }
+                },
+                "required": [
+                    "type",
+                    "attrs",
+                    "content"
+                ],
+                "type": "object",
+                "x-typescript-name": "ChatomLinkNode"
+            },
+            "urn_chatom_schema_core_json-schema_mention-node": {
+                "additionalProperties": true,
+                "properties": {
+                    "attrs": {
+                        "additionalProperties": true,
+                        "properties": {
+                            "label": {
+                                "type": "string"
+                            },
+                            "userId": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "userId"
+                        ],
+                        "type": "object"
+                    },
+                    "type": {
+                        "const": "mention"
+                    }
+                },
+                "required": [
+                    "type",
+                    "attrs"
+                ],
+                "type": "object",
+                "x-typescript-name": "ChatomMentionNode"
+            },
+            "urn_chatom_schema_core_json-schema_message-document": {
+                "additionalProperties": true,
+                "properties": {
+                    "content": {
+                        "items": {
+                            "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_document-node"
+                        },
+                        "type": "array"
+                    },
+                    "schemaVersion": {
+                        "type": "integer"
+                    },
+                    "type": {
+                        "const": "doc"
+                    }
+                },
+                "required": [
+                    "schemaVersion",
+                    "type",
+                    "content"
+                ],
+                "type": "object",
+                "x-typescript-name": "MessageDocument"
+            },
+            "urn_chatom_schema_core_json-schema_paragraph-node": {
+                "additionalProperties": true,
+                "properties": {
+                    "content": {
+                        "items": {
+                            "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_inline-node"
+                        },
+                        "type": "array"
+                    },
+                    "type": {
+                        "const": "paragraph"
+                    }
+                },
+                "required": [
+                    "type",
+                    "content"
+                ],
+                "type": "object",
+                "x-typescript-name": "ChatomParagraphNode"
+            },
+            "urn_chatom_schema_core_json-schema_text-mark": {
+                "additionalProperties": true,
+                "properties": {
+                    "attrs": {
+                        "additionalProperties": true,
+                        "type": "object"
+                    },
+                    "type": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "type"
+                ],
+                "type": "object",
+                "x-typescript-name": "ChatomTextMark"
+            },
+            "urn_chatom_schema_core_json-schema_text-node": {
+                "additionalProperties": true,
+                "properties": {
+                    "marks": {
+                        "items": {
+                            "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_text-mark"
+                        },
+                        "type": "array"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "const": "text"
+                    }
+                },
+                "required": [
+                    "type",
+                    "text"
+                ],
+                "type": "object",
+                "x-typescript-name": "ChatomTextNode"
+            },
+            "urn_chatom_schema_core_json-schema_unknown-node": {
+                "additionalProperties": true,
+                "properties": {
+                    "attrs": {
+                        "additionalProperties": true,
+                        "type": "object"
+                    },
+                    "content": {
+                        "items": {
+                            "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_document-node"
+                        },
+                        "type": "array"
+                    },
+                    "marks": {
+                        "items": {
+                            "$ref": "#/components/schemas/urn_chatom_schema_core_json-schema_text-mark"
+                        },
+                        "type": "array"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "type"
+                ],
+                "type": "object",
+                "x-typescript-name": "ChatomUnknownNode"
             }
         }
     },

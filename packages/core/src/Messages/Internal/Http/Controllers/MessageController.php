@@ -92,6 +92,38 @@ final class MessageController extends Controller
     }
 
     /**
+     * One message by id (read, view-authorized): the same resource and viewer projection
+     * as a history element, so a client can hydrate a message a realtime event carried
+     * only partially. Pending, hidden and deleted messages are absent, as in history.
+     */
+    public function show(Request $request, string $message): MessageResource
+    {
+        $model = $this->resolveMessage($request, $message);
+
+        if ($model->status->isHiddenFromStream()) {
+            throw MessageNotFoundException::forMessage("Unknown chatom message [{$message}].");
+        }
+
+        $channel = $this->resolveChannel($request, Values::string($model->channel_id));
+        $actor = $this->actor($request);
+
+        $this->authorizeOrFail($this->policies->forChannel($channel)->view($actor, $channel));
+
+        $space = $this->space($request);
+        $model->loadMissing(resolve(PluginContributions::class)->messageEagerLoads(resolve(SpaceRegistry::class)->get($space ?? 'default')));
+
+        $viewerState = $this->viewerProjection->forPage(
+            messages: [$model],
+            viewer: $actor,
+            space: $space,
+            channelId: Values::string($channel->getKey()),
+        );
+
+        return MessageResource::make($this->views->map($model, $this->scopes->space($space)))
+            ->withViewerState($viewerState[Values::string($model->getKey())] ?? []);
+    }
+
+    /**
      * Send a message to a channel (write). Authorization beyond membership lives in
      * the send pipeline (AuthorizeSender); the access layer only requires the
      * actor to be able to view the channel.

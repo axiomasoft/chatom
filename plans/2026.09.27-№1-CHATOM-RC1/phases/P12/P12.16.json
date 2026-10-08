@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P12.16",
   "title": "Аудит F1: гибридная доставка сообщений — content под бюджетом, GET /messages/{message}, гидратация клиента",
-  "status": "in_progress",
+  "status": "done_with_deviations",
   "summary": "Realtime message.created/updated несут viewer-независимый `content` под байтовым бюджетом с деградацией `partial`; новый `GET /messages/{message}`; клиент гидратирует partial/без документа; webhooks без изменений.",
   "why": "D35 O1/F1: получатели видят rich-сообщения (poll/voice/attachments/mentions) как plaintext; broadcast без бюджета молча падает в очереди при >10 KB (Reverb/Pusher).",
   "scope": {
@@ -186,12 +186,49 @@
   },
   "result": {
     "started_at": "2026-10-08T06:50:43Z",
+    "finished_at": "2026-10-08T08:37:09Z",
     "executor": {
       "provider": "anthropic",
       "model": "claude-sonnet-5-5",
       "effort": "high",
-      "session": "8fea8f1c-f671-4c94-be17-755c4cbd90bb"
-    }
+      "session": "e0a8d832-20fc-44a4-8304-fd531ecfd3eb"
+    },
+    "notes": "Hybrid delivery: content/partial wire, broadcasting max_payload_bytes budget (PayloadBudget), GET /messages/{message}, JS messages.get + MessageHydrator; docs/UPGRADING/CHANGELOG. Re-run of checks done by a separate Sonnet/medium session. Hard risk: public wire/API/config surface; recommend task:review.",
+    "deviations": [
+      "V5/V6 not green in the local environment only: 152 pre-existing phpstan dynamicCall errors, ModelEntryPointsTest fatal on Laravel 13.34, GlossaryTest 7 entries in untouched files, BcSnapshots/Larastan/RouteConformance failures in untouched areas; zero failures attributable to this item remain. Out-of-scope test-support edits: tests/Support MatrixRows, tests/Arch ProviderRegistrationTest and mutation-zones.json."
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-08T08:37:09Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-08T08:37:09Z"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-08T08:37:09Z"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-08T08:37:09Z"
+      },
+      {
+        "id": "V5",
+        "exit": 1,
+        "at": "2026-10-08T08:37:09Z"
+      },
+      {
+        "id": "V6",
+        "exit": 1,
+        "at": "2026-10-08T08:37:09Z"
+      }
+    ]
   },
-  "updated_at": "2026-10-08T06:50:43Z"
+  "updated_at": "2026-10-08T08:37:09Z"
 }

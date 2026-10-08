@@ -285,6 +285,21 @@
             "zone": "general"
         },
         {
+            "path": "packages/broadcasting/src/Internal/Sections/BroadcastingSection.php",
+            "package": "broadcasting",
+            "zone": "general"
+        },
+        {
+            "path": "packages/broadcasting/src/Internal/Services/PayloadBudget.php",
+            "package": "broadcasting",
+            "zone": "general"
+        },
+        {
+            "path": "packages/broadcasting/src/Internal/Settings/BroadcastingSettings.php",
+            "package": "broadcasting",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Actors/Contracts/Actor.php",
             "package": "core",
             "zone": "general",

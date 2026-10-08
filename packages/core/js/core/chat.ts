@@ -41,6 +41,7 @@ import {
   type Unsubscribe,
 } from "./transport.js";
 import { KNOWN_EVENT_TYPES, type ChatomEvent } from "../generated/events.js";
+import { MessageHydrator } from "./hydration.js";
 import { applyEvent, isChatomEnvelope } from "./realtime.js";
 import {
   BackoffScheduler,
@@ -123,6 +124,8 @@ export class ChatomChat {
     { event: string; payload: unknown }[]
   >();
   private readonly checkpoints = new Map<ChannelId, string>();
+  private readonly hydrator: MessageHydrator;
+  private detachHydrator: (() => void) | null = null;
 
   constructor(options: ChatomChatOptions) {
     this.client = options.client;
@@ -136,6 +139,8 @@ export class ChatomChat {
     this.backoff = new BackoffScheduler(options.backoff);
 
     if (options.onUnknownEvent) this.store.onUnknownEvent(options.onUnknownEvent);
+    this.hydrator = new MessageHydrator(this.client, this.store, this.space);
+    this.detachHydrator = this.hydrator.attach();
 
     this.channels = {
       watch: () => this.watchChannels(),
@@ -152,6 +157,7 @@ export class ChatomChat {
    * Open the transport and arm authoritative recovery for watched channels.
    */
   connect(): void {
+    this.detachHydrator ??= this.hydrator.attach();
     this.lifecycleSubs.push(
       this.transport.onReconnect(() => {
         this.backoff.reset();
@@ -174,6 +180,8 @@ export class ChatomChat {
     }
     this.lifecycleSubs.length = 0;
     this.backoff.cancel();
+    this.detachHydrator?.();
+    this.detachHydrator = null;
     this.transport.disconnect();
   }
 

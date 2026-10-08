@@ -14,7 +14,11 @@ function notice(position: number, id = `event-${String(position)}`) {
     id,
     chatomposition: position,
     chatomrevision: position,
-    data: { ...MessageSentEnvelope.data, id: `message-${String(position)}` },
+    data: {
+      ...MessageSentEnvelope.data,
+      id: `message-${String(position)}`,
+      content: { schemaVersion: 1, type: "doc", content: [] },
+    },
   };
 }
 function snapshot(position: number): RecoverySnapshot {

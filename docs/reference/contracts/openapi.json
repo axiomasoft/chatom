@@ -6222,6 +6222,41 @@
                     }
                 }
             },
+            "get": {
+                "operationId": "chatom.messages.show",
+                "responses": {
+                    "200": {
+                        "$ref": "#/components/responses/core__Message"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "405": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "501": {
+                        "$ref": "#/components/responses/core__Error"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/core__Error"
+                    }
+                }
+            },
             "parameters": [
                 {
                     "in": "path",

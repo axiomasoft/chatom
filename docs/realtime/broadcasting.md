@@ -142,16 +142,34 @@ It emits `chatom.message.created` on the channel. Every broadcast payload is a C
     "sender": { "type": "user", "id": "42" },
     "type": "regular",
     "body": "hello",
+    "content": { "schemaVersion": 1, "type": "doc", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "hello" }] }] },
     "client_message_id": "optimistic-1"
   }
 }
 ```
+
+`data.content` is the canonical, viewer-independent message document; see [payload budget](#payload-budget-and-partial-delivery) for when it is dropped.
 
 `data.client_message_id` echoes the sender's idempotency key (or `null` when none was supplied). Echo is safe: the client dedupes the optimistic message against the broadcast by `client_message_id`, so reconciliation does not depend on the REST `201` and there is no flicker.
 
 ::: tip Silent messages
 A message sent with `silent: true` is persisted but **never broadcast** — useful for system bookkeeping that should not light up clients.
 :::
+
+## Payload budget and partial delivery
+
+Hosted brokers reject large frames (Reverb `max_message_size` and `max_request_size` default to 10 000 bytes, Pusher Channels 10 KB, Ably 64 KiB, soketi follows its own `max_payload` setting), and a rejected broadcast fails in the queue instead of at the call site. Every channel envelope published by `RealtimePublisher` and `broadcasting.publish-message-created` is therefore measured as serialized JSON against `chatom-broadcasting.max_payload_bytes` (default `8192`, minimum `1024`, env `CHATOM_BROADCAST_MAX_PAYLOAD_BYTES`). The default leaves headroom below the 10 KB limits for the transport wrapper.
+
+When `message.created` or `message.updated` exceeds the budget, the publisher degrades in a fixed order and sets `data.partial: true`:
+
+1. drop `data.content`;
+2. drop `data.body`.
+
+Required fields (`id`, `channel_id`, `sender`, `type`) are never touched. If even the minimal form is larger than the budget, or an event without `content`/`body` exceeds it, the envelope is published unchanged and a `chatom.broadcasting.payload_over_budget` warning is logged with the event id, size and budget, so the problem is visible instead of silently failing in the queue.
+
+Raise the budget only together with your broker limit. For Reverb set `REVERB_APP_MAX_MESSAGE_SIZE` and `REVERB_MAX_REQUEST_SIZE` (both default to `10_000`); Pusher and Ably limits are fixed by plan. Publish the config with `php artisan vendor:publish --tag=chatom-broadcasting-config`.
+
+A client that receives `partial: true` (or an event without a document) completes the message with `GET /messages/{message}`; the SDK does this automatically and coalesces concurrent events for one message into a single read.
 
 ## Mutation stages
 
@@ -171,8 +189,8 @@ The table lists the installed broadcasting producers and keys inside envelope `d
 
 | Event type | Producer | Driver call | `data` keys |
 | --- | --- | --- | --- |
-| `chatom.message.created` | `broadcasting.publish-message-created` | `toChannel` | `id`, `channel_id`, `sender`, `type`, `body`, `client_message_id` |
-| `chatom.message.updated` | `broadcasting.publish-message-updated` | `toChannel` | `id`, `channel_id`, `type`, `body`, `edited_at` |
+| `chatom.message.created` | `broadcasting.publish-message-created` | `toChannel` | `id`, `channel_id`, `sender`, `type`, `body`, `content`, `client_message_id`, `partial` |
+| `chatom.message.updated` | `broadcasting.publish-message-updated` | `toChannel` | `id`, `channel_id`, `type`, `body`, `content`, `edited_at`, `partial` |
 | `chatom.message.deleted` | `broadcasting.publish-message-deleted` | `toChannel` | `id`, `channel_id`, `scope` |
 | `chatom.reaction.added` | `broadcasting.publish-reaction-added` | `toChannel` | `message_id`, `channel_id`, `emoji`, `reactor` |
 | `chatom.reaction.removed` | `broadcasting.publish-reaction-removed` | `toChannel` | `message_id`, `channel_id`, `emoji`, `reactor` |
@@ -200,6 +218,7 @@ These examples show only the envelope `data` object.
   "channel_id": "0191e7aa-...",
   "type": "regular",
   "body": "edited body",
+  "content": { "schemaVersion": 1, "type": "doc", "content": [{ "type": "paragraph", "content": [{ "type": "text", "text": "edited body" }] }] },
   "edited_at": "2026-06-30T10:15:00+00:00"
 }
 ```

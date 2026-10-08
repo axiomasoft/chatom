@@ -49,7 +49,7 @@ final class MatrixRows
         foreach (array_diff($covered, $operations) as $op) {
             $errors[] = 'unknown operation: '.$op;
         }
-        $knownExtras = ['attachments.upload', 'typing.start', 'typing.stop', 'presence.online', 'channels.search', 'presence.heartbeat', 'realtime.channel', 'worker.scope', 'worker.agent', 'webhooks.assign-egress-profile'];
+        $knownExtras = ['attachments.upload', 'typing.start', 'typing.stop', 'presence.online', 'channels.search', 'messages.show', 'presence.heartbeat', 'realtime.channel', 'worker.scope', 'worker.agent', 'webhooks.assign-egress-profile'];
         $coveredRoutes = [];
         foreach ($rows as $row) {
             if (isset($row['kind']) && ! in_array($row['op'], $knownExtras, true)) {

@@ -69,6 +69,7 @@ $rows[] = $row('attachments.upload', $policy($writers), 'SendMessage before stag
 foreach (['typing.start', 'typing.stop', 'presence.online', 'channels.search'] as $route) {
     $rows[] = $row($route, $policy($active, 'not_a_member'), 'View-only channel route: active member, including muted.', [$route], extra: ['kind' => 'extra', 'entries' => ['http']]);
 }
+$rows[] = $row('messages.show', $policy($active, 'not_a_member'), 'View-only message read: active member of the message channel, including muted; same read authorization as history.', ['messages.show'], extra: ['kind' => 'extra', 'entries' => ['http']]);
 $rows[] = $row('presence.heartbeat', $policy($roles), 'Authenticated actor heartbeat has no channel target.', ['presence.heartbeat'], extra: ['kind' => 'extra', 'entries' => ['http']]);
 $rows[] = $row('realtime.channel', $policy($active, 'not_a_member'), 'Host callback contract: membership grants channel subscription; mute affects can(SendMessage), not membership.', extra: ['kind' => 'extra', 'entries' => ['realtime']]);
 $rows[] = $row('worker.scope', $policy($active, 'not_a_member'), 'Worker restores scalar scope and rechecks current membership.', extra: ['kind' => 'extra', 'entries' => ['job'], 'readonly' => true]);

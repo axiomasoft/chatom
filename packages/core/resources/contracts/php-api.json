@@ -5242,6 +5242,11 @@
                 "uri": "channels/{channel}/messages"
             },
             {
+                "name": "chatom.messages.show",
+                "method": "GET",
+                "uri": "messages/{message}"
+            },
+            {
                 "name": "chatom.messages.store",
                 "method": "POST",
                 "uri": "channels/{channel}/messages"

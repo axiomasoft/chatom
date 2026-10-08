@@ -36,6 +36,10 @@ function serverMessage(over: Partial<Message> & Pick<Message, "id">): Message {
   };
 }
 
+function textDoc(text: string) {
+  return { schemaVersion: 1, type: "doc" as const, content: [{ type: "paragraph", content: [{ type: "text", text }] }] };
+}
+
 function page(data: Message[], nextCursor: string | null = null) {
   return {
     data,
@@ -364,6 +368,7 @@ describe("ChatomChat — reconnect reconcile", () => {
         sender: { type: "user", id: "42" },
         type: "regular",
         body: "one",
+        content: textDoc("one"),
       },
     }));
     transport.emit(channelName("c"), "message.created", eventEnvelope("message.created", {
@@ -377,6 +382,7 @@ describe("ChatomChat — reconnect reconcile", () => {
         sender: { type: "user", id: "42" },
         type: "regular",
         body: "three",
+        content: textDoc("three"),
       },
     }));
     expect(chat.store.recovery("c")).toBe("gap");
@@ -393,6 +399,7 @@ describe("ChatomChat — reconnect reconcile", () => {
         sender: { type: "user", id: "42" },
         type: "regular",
         body: "four",
+        content: textDoc("four"),
       },
     }));
     finishRecovery?.(

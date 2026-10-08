@@ -31,6 +31,7 @@ final readonly class RealtimePublisher
         private ChannelTypeRegistry $channelTypes,
         private ReadState $readState,
         private Channels $channels,
+        private PayloadBudget $budget,
     ) {}
 
     public function messageEdited(OperationContext $context): void
@@ -44,6 +45,7 @@ final readonly class RealtimePublisher
             'channel_id' => $message->channel->value,
             'type' => $message->type->value,
             'body' => $message->body,
+            'content' => $message->content->toArray(),
             'edited_at' => $message->editedAt?->format(DATE_ATOM),
         ], $revision, $message->position);
     }
@@ -178,7 +180,7 @@ final readonly class RealtimePublisher
         $this->manager->broadcastDriver($space->driverOverride('broadcast'))->toChannel(
             channelId: $channelId,
             event: resolve(EventFamilyRegistry::class)->requireWire($event)->type(),
-            payload: EventEnvelope::wrap(wireKey: $event, id: $eventId, data: $data, space: $space->getId(), actor: $actor, subject: isset($data['channel_id']) ? 'channels/'.$data['channel_id'] : null, revision: $revision, position: $position),
+            payload: $this->budget->fit(EventEnvelope::wrap(wireKey: $event, id: $eventId, data: $data, space: $space->getId(), actor: $actor, subject: isset($data['channel_id']) ? 'channels/'.$data['channel_id'] : null, revision: $revision, position: $position)),
         );
     }
 

@@ -33,6 +33,12 @@
     },
     "sender": {
       "$ref": "urn:chatom:schema:core:json-schema/actor-ref"
+    },
+    "content": {
+      "$ref": "urn:chatom:schema:core:json-schema/message-document"
+    },
+    "partial": {
+      "type": "boolean"
     }
   },
   "$id": "urn:chatom:schema:core:events/message.created"

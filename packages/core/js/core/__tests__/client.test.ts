@@ -111,6 +111,20 @@ describe("messages.send", () => {
   });
 });
 
+describe("messages.get", () => {
+  it("GETs /messages/{id} and parses the resource", async () => {
+    const message = { id: "01M", channel_id: "01J", body: "Hi" };
+    const { chat, fake } = client([{ json: { data: message } }]);
+
+    const result = await chat.messages.get("01M");
+
+    const req = fake.last();
+    expect(req.method).toBe("GET");
+    expect(req.url).toBe(`${BASE}/messages/01M`);
+    expect(result).toEqual(message);
+  });
+});
+
 describe("messages.list (cursor pagination)", () => {
   it("GETs history with cursor+limit and returns a CursorPage", async () => {
     const page = {

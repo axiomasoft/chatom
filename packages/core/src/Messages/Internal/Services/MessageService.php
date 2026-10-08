@@ -96,19 +96,15 @@ final readonly class MessageService
      * a single-paragraph document by EditMessageRequest (back-compat). Stamps
      * edited_at and fires MessageEdited.
      *
-     * The same size/node bounds the send path applies (FIX 2) hold here, because
+     * The same size/node bounds the send path applies hold here, because
      * the reused DocumentValidator enforces them inside validate().
      *
      * Extension child rows are RECONCILED to the edited document inside the same
-     * transaction (review finding #3): new stateful instanceIds get a child row,
+     * transaction: new stateful instanceIds get a child row,
      * existing ones are refreshed, and a row whose instanceId no longer appears in
      * the document is DELETED — so an edit that removes an extension cleans up its
      * row. The per-node write reuses the SAME ExtensionChildWriter the send Project stage
      * (AttachNodes) drives, never a duplicate.
-     *
-     * TODO(realtime-slice): the message.updated broadcast still carries only the
-     * derived `body`; add the `content` document to the payload there (DEFER #4 —
-     * belongs to the realtime/render slice, not this content boundary).
      *
      * @throws MessageRejectedException
      */

@@ -1,0 +1,76 @@
+/**
+ * Completes messages that a realtime event delivered only partially (`partial: true`, or
+ * without the canonical document) from `GET /messages/{id}`.
+ *
+ * Requests coalesce per message: one read is in flight per id and a later event only raises
+ * the revision the answer must reach. A tombstoned id is never resurrected and an answer older
+ * than the stored revision is discarded by the store; when the server still lags behind the
+ * announced revision after a few reads, the channel falls back to authoritative recovery.
+ */
+
+import type { ChatomClient } from "./client.js";
+import { ChatomApiError } from "./http.js";
+import type { ChatomStore } from "./store.js";
+import type { ChannelId, Message, MessageId } from "./types.js";
+
+const MAX_READS = 3;
+
+interface Pending {
+  needed: number;
+  done: Promise<void>;
+}
+
+export class MessageHydrator {
+  private readonly pending = new Map<string, Pending>();
+
+  constructor(
+    private readonly client: ChatomClient,
+    private readonly store: ChatomStore,
+    private readonly space?: string,
+  ) {}
+
+  /** Wire this hydrator into the store; returns the teardown. */
+  attach(): () => void {
+    this.store.setMessageHydration((channelId, messageId, revision) => {
+      void this.hydrate(channelId, messageId, revision);
+    });
+    return () => {
+      this.store.setMessageHydration(null);
+      this.pending.clear();
+    };
+  }
+
+  /** Resolves once the message reached at least `revision` (or the attempt was abandoned). */
+  hydrate(channelId: ChannelId, messageId: MessageId, revision?: number): Promise<void> {
+    const key = `${channelId}\0${messageId}`;
+    const inFlight = this.pending.get(key);
+    if (inFlight !== undefined) {
+      inFlight.needed = Math.max(inFlight.needed, revision ?? 0);
+      return inFlight.done;
+    }
+    const entry: Pending = { needed: revision ?? 0, done: Promise.resolve() };
+    entry.done = this.read(channelId, messageId, entry).finally(() => {
+      if (this.pending.get(key) === entry) this.pending.delete(key);
+    });
+    this.pending.set(key, entry);
+    return entry.done;
+  }
+
+  private async read(channelId: ChannelId, messageId: MessageId, entry: Pending): Promise<void> {
+    for (let attempt = 0; attempt < MAX_READS; attempt += 1) {
+      let message: Message;
+      try {
+        message = await this.client.messages.get(messageId, this.space === undefined ? {} : { space: this.space });
+        if (typeof message.id !== "string") throw new TypeError("Malformed message resource.");
+      } catch (error) {
+        // Hidden, deleted or purged since the event: nothing to complete.
+        if (error instanceof ChatomApiError && error.status === 404) return;
+        this.store.requireRecovery(channelId);
+        return;
+      }
+      if (this.store.applyHydratedMessage(channelId, message) === "deleted") return;
+      if (message.revision >= entry.needed) return;
+    }
+    this.store.requireRecovery(channelId);
+  }
+}
