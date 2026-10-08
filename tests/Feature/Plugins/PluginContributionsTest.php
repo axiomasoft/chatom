@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
+use Chatom\Attachments\Internal\Plugin\AttachmentMessageContribution;
 use Chatom\Attachments\Internal\Services\AttachmentsSignedUrlCheck;
-use Chatom\Attachments\Legacy\Internal\AttachmentMessageContribution;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Plugins\Internal\PluginContributions;
 

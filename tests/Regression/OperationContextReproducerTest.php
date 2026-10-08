@@ -173,8 +173,10 @@ it('REG-CH-005: send transaction uses a named space connection', function (): vo
         $channel = app(ChannelRepository::class)->create([
             'type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId(),
         ], space: 'reg_named');
-        app(ChannelRepository::class)->addMember(
-            channelId: (string) $channel->getKey(), userId: ActorRef::of('user', $sender->getChatomId()), role: MemberRole::Member, space: 'reg_named',
+        $channels = app(ChannelRepository::class);
+        $channels->transitionMembershipAdd(
+            context: $channels->lockMembershipTransition(channelId: (string) $channel->getKey(), userId: ActorRef::of('user', $sender->getChatomId()), space: 'reg_named'),
+            role: MemberRole::Member,
         );
         $message = app(MessageService::class)->send(new SendMessageInput(
             channelId: (string) $channel->getKey(), sender: $sender, body: 'named connection', space: 'reg_named',

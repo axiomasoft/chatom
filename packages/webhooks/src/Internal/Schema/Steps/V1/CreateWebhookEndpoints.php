@@ -11,7 +11,7 @@ use Illuminate\Database\Schema\Blueprint;
 /**
  * `space` is the space whose events the endpoint subscribes to (data, set by the writer), not a discriminator.
  * `events`, `data_allowlist` and `scope_allowlist` are JSON because the fan-out filters them in PHP after loading
- * the space's endpoints; no query filters, orders or joins on them (JSON rule, D-P07-19).
+ * the space's endpoints; no query filters, orders or joins on them.
  */
 final class CreateWebhookEndpoints implements SchemaStep
 {

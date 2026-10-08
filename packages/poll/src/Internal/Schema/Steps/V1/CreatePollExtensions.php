@@ -10,7 +10,7 @@ use Illuminate\Database\Schema\Blueprint;
 
 /**
  * State of each poll node instance. Per space, so the foreign key to the space's messages is real on every driver
- * (the shared table of 0.5 had to drop it on PostgreSQL — F-P07-07).
+ * (the shared table of 0.5 had to drop it on PostgreSQL).
  */
 final class CreatePollExtensions implements SchemaStep
 {
