@@ -482,6 +482,29 @@ function chatomDocsCheckSymbols(string $root, array $files, string $docsDir): ar
 }
 
 /**
+ * Published pages never cite the work plan that produced them: plan, phase and item ids rot and mean nothing to a
+ * reader. ADRs are exempt; they are dated records.
+ *
+ * @param  list<string>  $files
+ * @return list<string>
+ */
+function chatomDocsCheckPlanRefs(array $files, string $docsDir): array
+{
+    $errors = [];
+    foreach ($files as $file) {
+        if (str_contains($file, '/architecture/adr/')) {
+            continue;
+        }
+
+        if (preg_match('/\b(PLAN[0-9]+|P(?:0[0-9]|1[0-5])(?:\.[0-9]+)?)\b/', (string) file_get_contents($file), $m) === 1) {
+            $errors[] = "plan reference {$m[1]} in ".ltrim(substr($file, strlen($docsDir)), '/');
+        }
+    }
+
+    return $errors;
+}
+
+/**
  * @param  list<string>  $files
  * @return list<string>
  */
@@ -650,6 +673,7 @@ function chatomDocsClaimGateRun(string $root, ?string $docsOverride = null): arr
         chatomDocsCheckFences($root, $manifest, $fences, $inputs),
         chatomDocsCheckLinks($files, $docsDir),
         chatomDocsCheckSymbols($root, $files, $docsDir),
+        chatomDocsCheckPlanRefs($files, $docsDir),
         chatomDocsCheckAssertions($root, $manifest, $inputs),
         chatomDocsCheckUxMap($manifest),
     );
@@ -680,6 +704,7 @@ function chatomDocsNegativeControls(string $root): array
         'broken-command.md' => 'broken command',
         'target-as-current.md' => 'entered the current suite',
         'unresolved-symbol.md' => 'unresolved symbol',
+        'plan-reference.md' => 'plan reference',
     ];
     $tmp = sys_get_temp_dir().'/chatom-docs-neg-'.bin2hex(random_bytes(4));
     mkdir($tmp);

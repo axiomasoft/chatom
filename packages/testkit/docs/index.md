@@ -70,3 +70,7 @@ The base class refuses to run destructive work on a database that is not provabl
 - [Testing plugins](/advanced/testing-plugins)
 - [Writing a plugin](/advanced/plugins)
 - [Building a bot](/advanced/agents)
+
+## Query to index
+
+This package owns no tables.

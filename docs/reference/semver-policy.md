@@ -34,6 +34,8 @@ The [generated PHP public API](/reference/public-api) is the inventory of classi
 | Extension SPI — call | `#[Spi(kind: CALL)]` | as Api | as Api; separate changelog section |
 | Wire | JSON Schema/OpenAPI | incompatible existing representations; see [wire versioning](/reference/wire-versioning) | optional fields, new event types, problem codes and operations |
 | Internal | `\Internal\` | no promise | — |
+| Testkit contract suites | `Chatom\Testkit\Contracts\*` | see [Testkit](#testkit) | see [Testkit](#testkit) |
+| TypeScript exports | package entry points | remove or rename an export, narrow an argument type, widen a return type; see [TypeScript exports](/reference/ts-exports) | new export, optional argument |
 
 Parameter names are part of the PHP contract because callers may use named arguments. Adding a method to an Application API interface is MINOR; adding a method to SPI implement is MAJOR.
 
@@ -63,26 +65,7 @@ Roave must exclude internal namespaces using `#\\Internal\\#` in its baseline. R
 
 ## Deprecation policy
 
-**Window: at least one MINOR release between announcing a deprecation and removing it; removal only ships in a MAJOR.** A deprecation is only considered *announced* once all four of the following are true — missing any one means the removal is an unannounced breaking change:
-
-| Requirement | Where | 
-| --- | --- |
-| `@deprecated <version announced> <successor, or "no successor">` | The docblock of the element itself (class, method, enum case, config key) |
-| A line in `UPGRADING.md` with the announced version, the removal version, and the successor | Repository root |
-| For a REST endpoint: `Deprecation` and `Sunset` response headers plus a `Link` header with `rel="deprecation"` | The endpoint's response |
-| For an event type: publish the successor alongside the old type, retaining the old representation throughout 1.x | Future first-v2 dual-publication mechanism; see [wire versioning](/reference/wire-versioning#event-representations) |
-
-**What does *not* count as a deprecation:** silently dropping support; removing something in a MINOR; a CHANGELOG entry with no `@deprecated` marker and no `UPGRADING.md` line; "we mentioned it in the README."
-
-`UPGRADING.md` is required and organized by version: each version's section states what was removed, what replaces it, what the consumer must do by hand, and whether an automated migration path exists.
-
-### Deprecating a config key
-
-Config is the one class of public surface the consumer edits by hand in a published file, so "just remove the key" cannot ship as a package release:
-
-1. **Removing a key** — mark it `@deprecated` in the docblock of the shipped config file, plus an `UPGRADING.md` line; during the window the reader still understands the old key and prefers the new one.
-2. **Changing a default's value is breaking.** A consumer on the old published file keeps the old value; a consumer on a freshly published file gets the new one — the same package version behaves differently depending on when the file was published. This is announced as a breaking change with an `UPGRADING.md` entry, never framed as "an improved default."
-3. **Renaming an env var is breaking for deployment.** A consumer's `config:cache` is already built with the old variable name, and the old value silently keeps applying.
+A deprecation lasts at least one MINOR release and is removed only in a MAJOR. The announcement rules, the per-surface markers and the removal checklist are in the [deprecation policy](/reference/deprecation-policy).
 
 ## Enum cases
 

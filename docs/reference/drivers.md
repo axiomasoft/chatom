@@ -129,7 +129,7 @@ interface SearchDriver
 }
 ```
 
-See [Attachments & search](/packages/attachments/attachments-and-search) for how `SearchService` consumes the result.
+See [Attachments API](/packages/attachments/attachments) for how `SearchService` consumes the result.
 
 ### PushDriver
 
@@ -385,7 +385,7 @@ A silent fallback would let a misconfigured production deployment *look* healthy
 
 - [Spaces (embeddable modules)](/concepts/spaces) — per-space overrides, table/model/feature isolation
 - [Realtime broadcasting](/packages/broadcasting/) — channel naming, authorization, the broadcast pipeline
-- [Attachments & search](/packages/attachments/attachments-and-search) — storage and search drivers in context
+- [Attachments API](/packages/attachments/attachments) — storage and search drivers in context
 - [Read receipts, typing & presence](/packages/presence/) — the presence store in context
 - [Extending chatom](/advanced/extending) — operation stages, spaces and channel-type extension points
 - [Configuration](/how-to/configuration) — every config key

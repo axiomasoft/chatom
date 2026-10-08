@@ -24,7 +24,7 @@ and a generated HTML snapshot are not that proof.
 
 The executable inventory is `tests/Consumers/Docs/claim-manifest.json`. Public
 export inputs for generated API reference are
-`tests/Consumers/Docs/api-reference-inputs.json` (P07 snapshot + package
+`tests/Consumers/Docs/api-reference-inputs.json` (the public inventory plus package
 exports, not a source glob).
 
 ## Packed install names that are current
@@ -43,7 +43,7 @@ composer require axiomasoft/chatom-full
 ## Operator commands that are current on the engine artifact
 
 `chatom:doctor`, `chatom:repair` and `chatom:restore-rehearse` are engine
-commands in the current packed core. The P12 core smoke checks doctor and repair
+commands in the current packed core. The core smoke checks doctor and repair
 registration, and the packed comments consumer uses the same `0.5.0` archive bytes.
 Repair is dry-run until `--apply`. `chatom:relay` is supplied by the delivery
 package.
@@ -54,8 +54,8 @@ The 1.0 release does not provide an upgrade from the retired monolith.
 
 ## What a failing current claim does
 
-The gate turns RED and the behaviour returns to its owning phase (P07 wire,
-P09 packages, P10 operations). Prose is not allowed to relabel a missing
+The gate turns RED and the behaviour returns to its owner (wire contracts,
+packages, operations). Prose is not allowed to relabel a missing
 behaviour as current.
 
 See [Installation](/getting-started/installation) and [Package structure](/architecture/structure).

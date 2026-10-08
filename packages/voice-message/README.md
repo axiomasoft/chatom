@@ -1,6 +1,15 @@
-# @axiomasoft/chatom-voice-message
+# axiomasoft/chatom-voice-message
 
-PHP companion plugin and Vue/React document renderers for chatom.
+Voice messages for chatom: a voice_message node over an audio attachment with a measured duration and waveform.
+
+## Installation
+
+```bash
+composer require axiomasoft/chatom-voice-message
+npm install @axiomasoft/chatom-voice-message
+```
+
+## Usage
 
 ```ts
 import { createChatom } from "@axiomasoft/chatom/vue";
@@ -8,7 +17,16 @@ import { voiceMessage } from "@axiomasoft/chatom-voice-message/vue";
 app.use(createChatom({ chat, plugins: [voiceMessage()] }));
 ```
 
-For React, import `voiceMessage` from `@axiomasoft/chatom-voice-message/react` and pass `voiceMessage()` to `ChatomProvider.plugins`.
-Import the framework-specific `style.css` subpath once in your app.
+For React, import `voiceMessage` from `@axiomasoft/chatom-voice-message/react`. Import the framework-specific `style.css` subpath once in your app.
 
-See [the plugin guide](../../docs/advanced/plugins.md) for registration and testing.
+## Documentation
+
+https://github.com/axiomasoft/chatom/blob/main/docs/packages/voice-message/index.md
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+MIT

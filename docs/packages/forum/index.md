@@ -465,3 +465,12 @@ php artisan chatom:pipelines forum.create-topic
 - [Spaces](/concepts/spaces) — the per-space table isolation the forum runs on.
 - [Per-viewer projection](/concepts/per-viewer-projection) — the `viewer_state` overlay the topic + post reads carry.
 - [Events & console commands](/reference/events-and-commands) — `chatom:forum:rerank` and the lifecycle listeners.
+
+## Query to index
+
+Which index serves which query, for the tables this package owns. The full list lives in [Query to index](/reference/data-model#query-to-index).
+
+| Query | Table | Index |
+| --- | --- | --- |
+| Forum hot and top feed | `topics` | `hot_key_idx`, `top_key_idx` |
+| Forum search within a channel | `search_document` | `recent_idx` |

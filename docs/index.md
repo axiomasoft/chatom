@@ -34,9 +34,9 @@ features:
     linkText: Broadcasting guide
   - icon: 📡
     title: Webhooks & transactional outbox
-    details: At-least-once delivery with an outbox lives in the delivery companion (axiomasoft/chatom-delivery), not in a core-only install. The historical operator page still describes relay.
+    details: At-least-once delivery from the transactional outbox. Core stages the events; the optional axiomasoft/chatom-webhooks package signs, retries and redrives them.
     link: /packages/webhooks/outbox-and-relay
-    linkText: Webhooks (historical)
+    linkText: Webhooks
   - icon: 🪪
     title: Headless identity
     details: No bundled users table. Plug in your own model via Actor and a ActorProvider, plus an agnostic agent / bot seam (Agent, AgentHandler) for automated members.

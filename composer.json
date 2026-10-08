@@ -102,9 +102,11 @@
         "test:docs-claims": "php scripts/docs-claim-gate.php",
         "docs:sync": "@php scripts/docs/sync-package-docs.php",
         "docs:commands": "@php scripts/docs/generate-commands-reference.php",
+        "docs:compatibility": "@php scripts/docs/generate-compatibility.php",
         "docs:check": [
             "@php scripts/docs/sync-package-docs.php --check",
             "@php scripts/docs/generate-commands-reference.php --check",
+            "@php scripts/docs/generate-compatibility.php --check",
             "@php scripts/generate-api-reference.php --check",
             "@test:config-schema",
             "@test:pipelines-doc",

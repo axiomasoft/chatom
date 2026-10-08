@@ -1,7 +1,7 @@
 {
     "schema_version": "chatom-public-exports/v1",
     "source": "tests/Consumers/Docs/api-reference-inputs.json",
-    "note": "Generated from the P07 public inventory and package export maps. Not a glob of packages/*/src.",
+    "note": "Generated from the public inventory and package export maps. Not a glob of packages/*/src.",
     "packages": [
         {
             "name": "axiomasoft/chatom",

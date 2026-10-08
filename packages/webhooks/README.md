@@ -1,0 +1,29 @@
+# axiomasoft/chatom-webhooks
+
+Signed webhook delivery for chatom, driven by the transactional outbox with retries, redrive and egress profiles.
+
+## Installation
+
+```bash
+composer require axiomasoft/chatom-webhooks
+```
+
+## Usage
+
+```bash
+php artisan chatom:schema:sync
+php artisan migrate
+php artisan chatom:relay
+```
+
+## Documentation
+
+https://github.com/axiomasoft/chatom/blob/main/docs/packages/webhooks/index.md
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+MIT

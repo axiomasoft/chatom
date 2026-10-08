@@ -349,3 +349,7 @@ See [Events & console commands](/reference/events-and-commands) for the full eve
 - Read state, typing and presence each broadcast / fan out independently of the message tables — see [Realtime broadcasting](/packages/broadcasting/).
 - For the full HTTP surface and error-code mapping, see the [REST API reference](/reference/rest-api).
 - For per-space isolation of members, channels and drivers, see [Spaces](/concepts/spaces).
+
+## Query to index
+
+This package owns no tables.

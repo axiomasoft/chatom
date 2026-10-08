@@ -1,8 +1,32 @@
-# Chatom testkit
+# axiomasoft/chatom-testkit
 
-`axiomasoft/chatom-testkit` supplies the isolated PHP package harness and six abstract contract suites in
-`Chatom\Testkit\Contracts`. `@axiomasoft/chatom-testkit` supplies `renderNode`, `nodeFixtures` and
-`nodeVersionMatches` for Vue/React plugin tests. Feature packages are supplied by the consumer.
+Development-only test harness and contract suites for chatom plugin authors, in PHP and TypeScript.
 
-See [Testing plugins](../../docs/advanced/testing-plugins.md) for provider factories,
-contract hooks, database isolation and generated node manifests.
+## Installation
+
+```bash
+composer require axiomasoft/chatom-testkit --dev
+npm install @axiomasoft/chatom-testkit --save-dev
+```
+
+## Usage
+
+```php class=illustrative
+use Chatom\Testkit\PackageTestCase;
+
+// Extend PackageTestCase and pass the providers your plugin test needs.
+```
+
+See [Testing plugins](https://github.com/axiomasoft/chatom/blob/main/docs/advanced/testing-plugins.md) for provider factories, contract hooks and database isolation.
+
+## Documentation
+
+https://github.com/axiomasoft/chatom/blob/main/docs/packages/testkit/index.md
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+MIT

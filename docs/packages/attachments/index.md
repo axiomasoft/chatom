@@ -30,7 +30,7 @@ Default-space migrations ship with the package. Other storage owners receive thi
 
 Core knows no attachments: a space or channel type switches the capability with the open `features` map (`Space::feature('attachments', false)`, `chatom.channel_types.<type>.features.attachments`). Disabling `chatom.attachments` through `chatom.plugins.disabled` also requires disabling `chatom.voice-message`.
 
-See [Attachments](/packages/attachments/attachments-and-search) for usage.
+See [Attachments](/packages/attachments/attachments) for usage.
 
 ## Upload authority and storage keys
 
@@ -49,3 +49,11 @@ its sweep row available for repair and retry. Finalized attachments are never sw
 `chatom:doctor` includes the `attachments.signed-url` check. A disk without
 `providesTemporaryUrls()` raises a warning: the storage driver returns its ordinary
 URL, so the host must supply access control or configure a disk with signed URLs.
+
+## Query to index
+
+Which index serves which query, for the tables this package owns. The full list lives in [Query to index](/reference/data-model#query-to-index).
+
+| Query | Table | Index |
+| --- | --- | --- |
+| Attachment staging cleanup | `attachments` | `state_created_at_idx` |

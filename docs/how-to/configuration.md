@@ -385,7 +385,7 @@ return [
 ];
 ```
 
-Oversized uploads raise `AttachmentTooLargeException` (`413`); a disallowed type raises a validation error. See [Attachments & search](/packages/attachments/attachments-and-search).
+Oversized uploads raise `AttachmentTooLargeException` (`413`); a disallowed type raises a validation error. See [Attachments API](/packages/attachments/attachments).
 
 ## `webhooks` — outbox relay HTTP fan-out
 

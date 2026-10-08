@@ -6,7 +6,7 @@ declare(strict_types=1);
 /**
  * Manifest-backed PHP API and package/client export reference generator.
  *
- * Reads tests/Consumers/Docs/api-reference-inputs.json (P07 inventory +
+ * Reads tests/Consumers/Docs/api-reference-inputs.json (public inventory +
  * package.json export maps, never a src glob) and writes deterministic JSON
  * plus package-owned PHP API manifests and VitePress pages. --check fails on drift.
  * --php-api is the explicit PHP API entry point; the default also generates it.
@@ -72,7 +72,7 @@ function chatomApiRefBuildPayload(array $inputs, ?string $root = null): array
     return [
         'schema_version' => 'chatom-public-exports/v1',
         'source' => 'tests/Consumers/Docs/api-reference-inputs.json',
-        'note' => 'Generated from the P07 public inventory and package export maps. Not a glob of packages/*/src.',
+        'note' => 'Generated from the public inventory and package export maps. Not a glob of packages/*/src.',
         'packages' => $packages,
         'npm' => $npm,
         'php' => $php,
@@ -199,7 +199,7 @@ function chatomApiRefTsMarkdown(array $payload): string
     $lines = [
         '---',
         'title: TypeScript public exports',
-        'description: Generated npm export maps and @axiomasoft/chatom public symbols from the P07 client-surface inventory.',
+        'description: Generated npm export maps and @axiomasoft/chatom public symbols from the client-surface inventory.',
         'release_truth: current',
         'generated: true',
         '---',
@@ -209,7 +209,7 @@ function chatomApiRefTsMarkdown(array $payload): string
         '# TypeScript public exports',
         '',
         'Machine-readable copy: [`generated/public-exports.json`](./generated/public-exports.json).',
-        'Packed proof for `@axiomasoft/chatom` and `@axiomasoft/chatom-forum` is the P11.3 receipt, not this list.',
+        'Packed proof for `@axiomasoft/chatom` and `@axiomasoft/chatom-forum` is the consumer receipt, not this list.',
         '',
         '## npm packages',
         '',

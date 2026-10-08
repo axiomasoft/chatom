@@ -1,6 +1,15 @@
-# @axiomasoft/chatom-poll
+# axiomasoft/chatom-poll
 
-PHP companion plugin and Vue/React document renderers for chatom.
+Interactive polls for chatom: server-authoritative voting with live tallies and Vue and React renderers.
+
+## Installation
+
+```bash
+composer require axiomasoft/chatom-poll
+npm install @axiomasoft/chatom-poll
+```
+
+## Usage
 
 ```ts
 import { createChatom } from "@axiomasoft/chatom/vue";
@@ -8,7 +17,16 @@ import { poll } from "@axiomasoft/chatom-poll/vue";
 app.use(createChatom({ chat, plugins: [poll()] }));
 ```
 
-For React, import `poll` from `@axiomasoft/chatom-poll/react` and pass `poll()` to `ChatomProvider.plugins`.
-Import the framework-specific `style.css` subpath once in your app.
+For React, import `poll` from `@axiomasoft/chatom-poll/react`. Import the framework-specific `style.css` subpath once in your app.
 
-See [the plugin guide](../../docs/advanced/plugins.md) for registration and testing.
+## Documentation
+
+https://github.com/axiomasoft/chatom/blob/main/docs/packages/poll/index.md
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+MIT

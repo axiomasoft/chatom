@@ -134,25 +134,25 @@
         },
         {
             "rule": "G09",
-            "path": "docs/packages/attachments/attachments-and-search.md",
+            "path": "docs/packages/attachments/attachments.md",
             "contains": "`AttachmentType` is exactly `image`, `document`, `voice`, `video`. Note `audio/*` maps to **`voice`** (not \"audio\"), and there is no separate generic `file` case — non-media uploads become `document`.",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/docs/attachments-and-search.md",
+            "path": "packages/attachments/docs/attachments.md",
             "contains": "`AttachmentType` is exactly `image`, `document`, `voice`, `video`. Note `audio/*` maps to **`voice`** (not \"audio\"), and there is no separate generic `file` case — non-media uploads become `document`.",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "docs/packages/attachments/attachments-and-search.md",
+            "path": "docs/packages/attachments/attachments.md",
             "contains": "| `audio/*` | `voice` |",
             "term": "voice"
         },
         {
             "rule": "G09",
-            "path": "packages/attachments/docs/attachments-and-search.md",
+            "path": "packages/attachments/docs/attachments.md",
             "contains": "| `audio/*` | `voice` |",
             "term": "voice"
         },
@@ -171,13 +171,13 @@
         {
             "rule": "G09",
             "path": "docs/packages/voice-message/index.md",
-            "contains": "- [Attachments & search](/packages/attachments/attachments-and-search) — the upload round trip and the `AttachmentType` MIME mapping (`audio/*` → `voice`).",
+            "contains": "- [Attachments API](/packages/attachments/attachments) — the upload round trip and the `AttachmentType` MIME mapping (`audio/*` → `voice`).",
             "term": "voice"
         },
         {
             "rule": "G09",
             "path": "packages/voice-message/docs/index.md",
-            "contains": "- [Attachments & search](/packages/attachments/attachments-and-search) — the upload round trip and the `AttachmentType` MIME mapping (`audio/*` → `voice`).",
+            "contains": "- [Attachments API](/packages/attachments/attachments) — the upload round trip and the `AttachmentType` MIME mapping (`audio/*` → `voice`).",
             "term": "voice"
         },
         {

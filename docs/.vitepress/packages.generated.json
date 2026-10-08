@@ -8,8 +8,8 @@
                 "link": "/packages/attachments/"
             },
             {
-                "text": "Attachments & search",
-                "link": "/packages/attachments/attachments-and-search"
+                "text": "Attachments API",
+                "link": "/packages/attachments/attachments"
             }
         ]
     },
@@ -34,6 +34,16 @@
         ]
     },
     {
+        "text": "Full bundle",
+        "collapsed": true,
+        "items": [
+            {
+                "text": "Full bundle",
+                "link": "/packages/full/"
+            }
+        ]
+    },
+    {
         "text": "Polls",
         "collapsed": true,
         "items": [
@@ -50,6 +60,16 @@
             {
                 "text": "Read receipts, typing & presence",
                 "link": "/packages/presence/"
+            }
+        ]
+    },
+    {
+        "text": "Search",
+        "collapsed": true,
+        "items": [
+            {
+                "text": "Search",
+                "link": "/packages/search/"
             }
         ]
     },

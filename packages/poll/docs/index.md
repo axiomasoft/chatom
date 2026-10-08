@@ -244,3 +244,12 @@ This slice ships the vote round-trip and the live tally. Deliberately **out of s
 - [Voice messages](/packages/voice-message/) — the render-only `storage:attachment` extension-node at the other end of the same axis.
 - [Members, roles & grants](/concepts/members-and-grants) — the `InteractWithExtension` grant a vote is gated on.
 - [Realtime broadcasting](/packages/broadcasting/#viewer-scoped-events) — `extension.updated` (shared tally) and the viewer-scoped `viewer.extension_state` (the actor's own `voted` bit).
+
+## Query to index
+
+Which index serves which query, for the tables this package owns. The full list lives in [Query to index](/reference/data-model#query-to-index).
+
+| Query | Table | Index |
+| --- | --- | --- |
+| Poll instance of a message | `poll_extensions` | `message_instance_unique` |
+| Votes per poll option | `poll_votes` | `instance_option_idx` |

@@ -173,6 +173,10 @@ $this->app->bind(AttachmentProbe::class, FakeAttachmentProbe::class);
 
 ## See also
 
-- [Attachments & search](/packages/attachments/attachments-and-search) — the upload round trip and the `AttachmentType` MIME mapping (`audio/*` → `voice`).
+- [Attachments API](/packages/attachments/attachments) — the upload round trip and the `AttachmentType` MIME mapping (`audio/*` → `voice`).
 - [Per-viewer projection](/concepts/per-viewer-projection#the-extension-framework) — the extension framework and storage modes `chatom.voice-message` plugs into (`chatom.voice-message` is a render-only `storage:attachment` kind; a stateful `storage:child_table` kind like `chatom.poll` sits at the other end of the same axis).
 - [Extending chatom](/advanced/extending) — custom pipes, drivers and per-space overrides.
+
+## Query to index
+
+This package owns no tables.

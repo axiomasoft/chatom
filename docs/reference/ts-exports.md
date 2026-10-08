@@ -1,6 +1,6 @@
 ---
 title: TypeScript public exports
-description: Generated npm export maps and @axiomasoft/chatom public symbols from the P07 client-surface inventory.
+description: Generated npm export maps and @axiomasoft/chatom public symbols from the client-surface inventory.
 release_truth: current
 generated: true
 ---
@@ -10,7 +10,7 @@ generated: true
 # TypeScript public exports
 
 Machine-readable copy: [`generated/public-exports.json`](./generated/public-exports.json).
-Packed proof for `@axiomasoft/chatom` and `@axiomasoft/chatom-forum` is the P11.3 receipt, not this list.
+Packed proof for `@axiomasoft/chatom` and `@axiomasoft/chatom-forum` is the consumer receipt, not this list.
 
 ## npm packages
 

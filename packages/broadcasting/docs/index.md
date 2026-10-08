@@ -373,3 +373,7 @@ See the [drivers reference](/reference/drivers) for the full `DriverFactory` con
 - [Spaces](/concepts/spaces) — per-space driver overrides
 - [Operation pipelines](/advanced/pipelines) — phase ordering and installed stage graph
 - [Webhooks & outbox](/packages/webhooks/outbox-and-relay) — the reliable, at-least-once side-channel (distinct from best-effort realtime)
+
+## Query to index
+
+This package owns no tables.

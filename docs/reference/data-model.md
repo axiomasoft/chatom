@@ -55,6 +55,8 @@ Which index serves which query. Every row is checked against the generated schem
 | Attachment staging cleanup | `attachments` | `state_created_at_idx` |
 | Forum hot and top feed | `topics` | `hot_key_idx`, `top_key_idx` |
 | Forum search within a channel | `search_document` | `recent_idx` |
+| Poll instance of a message | `poll_extensions` | `message_instance_unique` |
+| Votes per poll option | `poll_votes` | `instance_option_idx` |
 
 ## Supported databases
 

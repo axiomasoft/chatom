@@ -1,6 +1,15 @@
-# @axiomasoft/chatom-forum
+# axiomasoft/chatom-forum
 
-PHP companion plugin and Vue client for chatom.
+Q&A forum for chatom: topics, answers, votes, accepted answers, moderation and ranking on the channel-type framework.
+
+## Installation
+
+```bash
+composer require axiomasoft/chatom-forum
+npm install @axiomasoft/chatom-forum
+```
+
+## Usage
 
 ```ts
 import { createChatom } from "@axiomasoft/chatom/vue";
@@ -10,4 +19,14 @@ app.use(createChatom({ chat, plugins: [forum()] }));
 
 Forum has no React adapter; its factory declares the plugin id without document nodes.
 
-See [the plugin guide](../../docs/advanced/plugins.md) for registration and testing.
+## Documentation
+
+https://github.com/axiomasoft/chatom/blob/main/docs/packages/forum/index.md
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+MIT
