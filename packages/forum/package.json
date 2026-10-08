@@ -50,7 +50,7 @@
     "publint": "^0.3.24",
     "@vitejs/plugin-vue": "^5.2.0",
     "@vue/test-utils": "^2.4.0",
-    "happy-dom": "^15.11.0",
+    "happy-dom": "^20.14.5",
     "typescript": "^5.7.2",
     "vite": "^5.4.0",
     "vitest": "^2.1.8",

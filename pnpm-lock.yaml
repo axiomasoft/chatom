@@ -234,8 +234,8 @@ importers:
         specifier: ^2.4.0
         version: 2.5.1(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3))
       happy-dom:
-        specifier: ^15.11.0
-        version: 15.11.7
+        specifier: ^20.14.5
+        version: 20.14.5
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
@@ -244,7 +244,7 @@ importers:
         version: 5.4.21(@types/node@22.20.4)
       vitest:
         specifier: ^2.1.8
-        version: 2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0)
+        version: 2.1.9(@types/node@22.20.4)(happy-dom@20.14.5)(supports-color@7.2.0)
       vue-tsc:
         specifier: ^2.2.0
         version: 2.2.12(typescript@5.9.3)
@@ -264,8 +264,8 @@ importers:
         specifier: ^2.4.0
         version: 2.5.1(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3))
       happy-dom:
-        specifier: ^15.11.0
-        version: 15.11.7
+        specifier: ^20.14.5
+        version: 20.14.5
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
@@ -274,7 +274,7 @@ importers:
         version: 5.4.21(@types/node@22.20.4)
       vitest:
         specifier: ^2.1.8
-        version: 2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0)
+        version: 2.1.9(@types/node@22.20.4)(happy-dom@20.14.5)(supports-color@7.2.0)
       vue:
         specifier: ^3.5.0
         version: 3.5.43(typescript@5.9.3)
@@ -307,13 +307,13 @@ importers:
         version: 5.2.4(vite@5.4.21(@types/node@22.20.4))(vue@3.5.43(typescript@5.9.3))
       '@vitest/coverage-v8':
         specifier: 2.1.9
-        version: 2.1.9(supports-color@7.2.0)(vitest@2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0))
+        version: 2.1.9(supports-color@7.2.0)(vitest@2.1.9(@types/node@22.20.4)(happy-dom@20.14.5)(supports-color@7.2.0))
       '@vue/test-utils':
         specifier: ^2.4.0
         version: 2.5.1(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3))
       happy-dom:
-        specifier: ^15.11.0
-        version: 15.11.7
+        specifier: ^20.14.5
+        version: 20.14.5
       publint:
         specifier: ^0.3.24
         version: 0.3.24
@@ -331,7 +331,7 @@ importers:
         version: 5.4.21(@types/node@22.20.4)
       vitest:
         specifier: ^2.1.8
-        version: 2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0)
+        version: 2.1.9(@types/node@22.20.4)(happy-dom@20.14.5)(supports-color@7.2.0)
       vue:
         specifier: ^3.5.0
         version: 3.5.43(typescript@5.9.3)
@@ -368,13 +368,13 @@ importers:
         version: 5.2.4(vite@5.4.21(@types/node@22.20.4))(vue@3.5.43(typescript@5.9.3))
       '@vitest/coverage-v8':
         specifier: 2.1.9
-        version: 2.1.9(supports-color@7.2.0)(vitest@2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0))
+        version: 2.1.9(supports-color@7.2.0)(vitest@2.1.9(@types/node@22.20.4)(happy-dom@20.14.5)(supports-color@7.2.0))
       '@vue/test-utils':
         specifier: ^2.4.0
         version: 2.5.1(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3))
       happy-dom:
-        specifier: ^15.11.0
-        version: 15.11.7
+        specifier: ^20.14.5
+        version: 20.14.5
       publint:
         specifier: ^0.3.24
         version: 0.3.24
@@ -392,7 +392,7 @@ importers:
         version: 5.4.21(@types/node@22.20.4)
       vitest:
         specifier: ^2.1.8
-        version: 2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0)
+        version: 2.1.9(@types/node@22.20.4)(happy-dom@20.14.5)(supports-color@7.2.0)
       vue:
         specifier: ^3.5.0
         version: 3.5.43(typescript@5.9.3)
@@ -416,13 +416,13 @@ importers:
         version: 5.2.4(vite@5.4.21(@types/node@22.20.4))(vue@3.5.43(typescript@5.9.3))
       '@vitest/coverage-v8':
         specifier: 2.1.9
-        version: 2.1.9(supports-color@7.2.0)(vitest@2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0))
+        version: 2.1.9(supports-color@7.2.0)(vitest@2.1.9(@types/node@22.20.4)(happy-dom@20.14.5)(supports-color@7.2.0))
       '@vue/test-utils':
         specifier: ^2.4.0
         version: 2.5.1(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3))
       happy-dom:
-        specifier: ^15.11.0
-        version: 15.11.7
+        specifier: ^20.14.5
+        version: 20.14.5
       publint:
         specifier: ^0.3.24
         version: 0.3.24
@@ -434,7 +434,7 @@ importers:
         version: 5.4.21(@types/node@22.20.4)
       vitest:
         specifier: ^2.1.8
-        version: 2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0)
+        version: 2.1.9(@types/node@22.20.4)(happy-dom@20.14.5)(supports-color@7.2.0)
       vue:
         specifier: ^3.5.0
         version: 3.5.43(typescript@5.9.3)
@@ -467,13 +467,13 @@ importers:
         version: 5.2.4(vite@5.4.21(@types/node@22.20.4))(vue@3.5.43(typescript@5.9.3))
       '@vitest/coverage-v8':
         specifier: 2.1.9
-        version: 2.1.9(supports-color@7.2.0)(vitest@2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0))
+        version: 2.1.9(supports-color@7.2.0)(vitest@2.1.9(@types/node@22.20.4)(happy-dom@20.14.5)(supports-color@7.2.0))
       '@vue/test-utils':
         specifier: ^2.4.0
         version: 2.5.1(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3))
       happy-dom:
-        specifier: ^15.11.0
-        version: 15.11.7
+        specifier: ^20.14.5
+        version: 20.14.5
       publint:
         specifier: ^0.3.24
         version: 0.3.24
@@ -491,7 +491,7 @@ importers:
         version: 5.4.21(@types/node@22.20.4)
       vitest:
         specifier: ^2.1.8
-        version: 2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0)
+        version: 2.1.9(@types/node@22.20.4)(happy-dom@20.14.5)(supports-color@7.2.0)
       vue:
         specifier: ^3.5.0
         version: 3.5.43(typescript@5.9.3)
@@ -533,13 +533,13 @@ importers:
         version: 19.3.0(@types/react@19.3.0)
       '@vitest/coverage-v8':
         specifier: 2.1.9
-        version: 2.1.9(supports-color@7.2.0)(vitest@2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0))
+        version: 2.1.9(supports-color@7.2.0)(vitest@2.1.9(@types/node@22.20.4)(happy-dom@20.14.5)(supports-color@7.2.0))
       '@vue/test-utils':
         specifier: ^2.4.0
         version: 2.5.1(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3))
       happy-dom:
-        specifier: ^15.11.0
-        version: 15.11.7
+        specifier: ^20.14.5
+        version: 20.14.5
       publint:
         specifier: ^0.3.24
         version: 0.3.24
@@ -560,7 +560,7 @@ importers:
         version: 5.4.21(@types/node@22.20.4)
       vitest:
         specifier: ^2.1.8
-        version: 2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0)
+        version: 2.1.9(@types/node@22.20.4)(happy-dom@20.14.5)(supports-color@7.2.0)
       vue:
         specifier: ^3.5.0
         version: 3.5.43(typescript@5.9.3)
@@ -590,13 +590,13 @@ importers:
         version: 5.2.4(vite@5.4.21(@types/node@22.20.4))(vue@3.5.43(typescript@5.9.3))
       '@vitest/coverage-v8':
         specifier: 2.1.9
-        version: 2.1.9(supports-color@7.2.0)(vitest@2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0))
+        version: 2.1.9(supports-color@7.2.0)(vitest@2.1.9(@types/node@22.20.4)(happy-dom@20.14.5)(supports-color@7.2.0))
       '@vue/test-utils':
         specifier: ^2.4.0
         version: 2.5.1(@vue/compiler-dom@3.5.43)(@vue/server-renderer@3.5.43)(vue@3.5.43(typescript@5.9.3))
       happy-dom:
-        specifier: ^15.11.0
-        version: 15.11.7
+        specifier: ^20.14.5
+        version: 20.14.5
       publint:
         specifier: ^0.3.24
         version: 0.3.24
@@ -614,7 +614,7 @@ importers:
         version: 5.4.21(@types/node@22.20.4)
       vitest:
         specifier: ^2.1.8
-        version: 2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0)
+        version: 2.1.9(@types/node@22.20.4)(happy-dom@20.14.5)(supports-color@7.2.0)
       vue:
         specifier: ^3.5.0
         version: 3.5.43(typescript@5.9.3)
@@ -1642,6 +1642,12 @@ packages:
   '@types/urijs@1.19.26':
     resolution: {integrity: sha512-wkXrVzX5yoqLnndOwFsieJA7oKM8cNkOKJtf/3vVGSUFkWDKZvFHpIl9Pvqb/T9UsawBBFMTTD8xu7sK5MWuvg==}
 
+  '@types/whatwg-mimetype@3.0.2':
+    resolution: {integrity: sha512-c2AKvDT8ToxLIOUlN51gTiHXflsfIFisS4pO7pDPoKouJCESkhZnEy623gwP9laCy5lnLDAw1vAzu2vM2YLOrA==}
+
+  '@types/ws@8.18.2':
+    resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
+
   '@typescript-eslint/eslint-plugin@8.71.0':
     resolution: {integrity: sha512-pqcS9c1HxZTHt7End4nXqd0s5lJrrFzrgCkKFJrsbUnaL6M3+6oBFZaslg6Gjsl3argl2DDRFROnXARaZ2e4Nw==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
@@ -1942,6 +1948,10 @@ packages:
     resolution: {integrity: sha512-1R4kiYKXGViqEN0CnoDrXc1StD9niAwu+j2dukWzrD4bJgsD4lDmEp0CRbc6E/vYJIfTHwPmwyaKtVSudICdPA==}
     engines: {node: ^6 || ^7 || ^8 || ^9 || ^10 || ^11 || ^12 || >=13.7}
     hasBin: true
+
+  buffer-image-size@0.6.4:
+    resolution: {integrity: sha512-nEh+kZOPY1w+gcCMobZ6ETUp9WfibndnosbpwB1iJk/8Gt5ZF2bhS6+B6bPYz424KtwsR6Rflc3tCz1/ghX2dQ==}
+    engines: {node: '>=4.0'}
 
   cac@6.7.14:
     resolution: {integrity: sha512-b6Ilus+c3RrdDk+JhLKUAQfzzgLEPy6wcXqS7f/xe1EETvsDP6GORG7SFuOs6cID5YkqchW/LXZbX5bc8j7ZcQ==}
@@ -2371,6 +2381,10 @@ packages:
   happy-dom@15.11.7:
     resolution: {integrity: sha512-KyrFvnl+J9US63TEzwoiJOQzZBJY7KgBushJA8X61DMbNsH+2ONkDuLDnCnwUiPTF42tLoEmrPyoqbenVA5zrg==}
     engines: {node: '>=18.0.0'}
+
+  happy-dom@20.14.5:
+    resolution: {integrity: sha512-x/RzkpWO40bTjIoT30iQtt64FLLmH/iRcUCN2X//bLx7H3ifkdfPXyqsro/OYtqzIAhiLMMA7mmiOR9C3NOKjQ==}
+    engines: {node: '>=20.0.0'}
 
   has-bigints@1.1.0:
     resolution: {integrity: sha512-R3pbpkcIqv2Pm3dUwgjclDRVmWpTJW2DcMzcIhEXEx1oh/CEMObMm3KLmRJOdvhM7o4uQBnwr8pzRK2sJWIqfg==}
@@ -3396,6 +3410,18 @@ packages:
     resolution: {integrity: sha512-si7QWI6zUMq56bESFvagtmzMdGOtoxfR+Sez11Mobfc7tm+VkUckk9bW2UeffTGVUbOksxmSw0AA2gs8g71NCQ==}
     engines: {node: '>=12'}
 
+  ws@8.22.0:
+    resolution: {integrity: sha512-Ydggc987+RO0AnWtZ/7Wq9FtNvcrL1b/RO0ud9mWjUPgDrsAAwQSF51sm2hm1XofbU/4jkpGEsLFsZZxU+1DOg==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
+
   xml-name-validator@5.0.0:
     resolution: {integrity: sha512-EvGK8EJ3DhaHfbRlETOWAS5pO9MZITeauHKJyb8wyajUfQUenkIg2MvLDTZ4T/TgIcm3HU0TFBgWWboAZ30UHg==}
     engines: {node: '>=18'}
@@ -4296,6 +4322,12 @@ snapshots:
 
   '@types/urijs@1.19.26': {}
 
+  '@types/whatwg-mimetype@3.0.2': {}
+
+  '@types/ws@8.18.2':
+    dependencies:
+      '@types/node': 22.20.4
+
   '@typescript-eslint/eslint-plugin@8.71.0(@typescript-eslint/parser@8.71.0(eslint@10.12.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3))(eslint@10.12.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)':
     dependencies:
       '@eslint-community/regexpp': 4.12.2
@@ -4392,7 +4424,7 @@ snapshots:
       vite: 5.4.21(@types/node@22.20.4)
       vue: 3.5.43(typescript@5.9.3)
 
-  '@vitest/coverage-v8@2.1.9(supports-color@7.2.0)(vitest@2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0))':
+  '@vitest/coverage-v8@2.1.9(supports-color@7.2.0)(vitest@2.1.9(@types/node@22.20.4)(happy-dom@20.14.5)(supports-color@7.2.0))':
     dependencies:
       '@ampproject/remapping': 2.3.0
       '@bcoe/v8-coverage': 0.2.3
@@ -4406,7 +4438,7 @@ snapshots:
       std-env: 3.10.0
       test-exclude: 7.0.2
       tinyrainbow: 1.2.0
-      vitest: 2.1.9(@types/node@22.20.4)(happy-dom@15.11.7)(supports-color@7.2.0)
+      vitest: 2.1.9(@types/node@22.20.4)(happy-dom@20.14.5)(supports-color@7.2.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -4661,6 +4693,10 @@ snapshots:
       node-releases: 2.0.57
       update-browserslist-db: 1.3.3(browserslist@4.29.3)
 
+  buffer-image-size@0.6.4:
+    dependencies:
+      '@types/node': 22.20.4
+
   cac@6.7.14: {}
 
   cacheable@2.5.0:
@@ -4832,7 +4868,8 @@ snapshots:
 
   emojilib@2.4.0: {}
 
-  entities@4.5.0: {}
+  entities@4.5.0:
+    optional: true
 
   entities@7.0.1: {}
 
@@ -5206,6 +5243,20 @@ snapshots:
       entities: 4.5.0
       webidl-conversions: 7.0.0
       whatwg-mimetype: 3.0.0
+    optional: true
+
+  happy-dom@20.14.5:
+    dependencies:
+      '@types/node': 22.20.4
+      '@types/whatwg-mimetype': 3.0.2
+      '@types/ws': 8.18.2
+      buffer-image-size: 0.6.4
+      entities: 7.0.1
+      whatwg-mimetype: 3.0.0
+      ws: 8.22.0
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
 
   has-bigints@1.1.0: {}
 
@@ -6224,6 +6275,42 @@ snapshots:
       - supports-color
       - terser
 
+  vitest@2.1.9(@types/node@22.20.4)(happy-dom@20.14.5)(supports-color@7.2.0):
+    dependencies:
+      '@vitest/expect': 2.1.9
+      '@vitest/mocker': 2.1.9(vite@5.4.21(@types/node@22.20.4))
+      '@vitest/pretty-format': 2.1.9
+      '@vitest/runner': 2.1.9
+      '@vitest/snapshot': 2.1.9
+      '@vitest/spy': 2.1.9
+      '@vitest/utils': 2.1.9
+      chai: 5.3.3
+      debug: 4.4.3(supports-color@7.2.0)
+      expect-type: 1.4.0
+      magic-string: 0.30.21
+      pathe: 1.1.2
+      std-env: 3.10.0
+      tinybench: 2.9.0
+      tinyexec: 0.3.2
+      tinypool: 1.1.1
+      tinyrainbow: 1.2.0
+      vite: 5.4.21(@types/node@22.20.4)
+      vite-node: 2.1.9(@types/node@22.20.4)(supports-color@7.2.0)
+      why-is-node-running: 2.3.0
+    optionalDependencies:
+      '@types/node': 22.20.4
+      happy-dom: 20.14.5
+    transitivePeerDependencies:
+      - less
+      - lightningcss
+      - msw
+      - sass
+      - sass-embedded
+      - stylus
+      - sugarss
+      - supports-color
+      - terser
+
   vscode-uri@3.2.0: {}
 
   vue-component-type-helpers@3.3.11: {}
@@ -6260,7 +6347,8 @@ snapshots:
 
   webidl-conversions@3.0.1: {}
 
-  webidl-conversions@7.0.0: {}
+  webidl-conversions@7.0.0:
+    optional: true
 
   whatwg-mimetype@3.0.0: {}
 
@@ -6332,6 +6420,8 @@ snapshots:
       ansi-styles: 6.2.3
       string-width: 5.1.2
       strip-ansi: 7.2.0
+
+  ws@8.22.0: {}
 
   xml-name-validator@5.0.0: {}
 
