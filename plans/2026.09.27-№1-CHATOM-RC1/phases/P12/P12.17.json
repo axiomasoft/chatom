@@ -1,0 +1,144 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P12.17",
+  "title": "Аудит F3: testkit как SemVer-поверхность и правила абстрактных SPI-классов",
+  "status": "todo",
+  "summary": "Публичные классы testkit помечены Spi IMPLEMENT/CALL, сгенерирован php-api.json, testkit в API-manifest и BC; semver-policy уточняет абстрактные SPI-классы и контрактные наборы.",
+  "why": "D35 O2/F3: testkit документирован для авторов плагинов, но невидим для BC-инструментов; правило IMPLEMENT не различает интерфейсы и абстрактные классы.",
+  "scope": {
+    "include": [
+      "`#[Spi(kind: Spi::IMPLEMENT, since: '1.0')]` на `packages/testkit/src/Contracts/*ContractTestCase.php`; `#[Spi(kind: Spi::CALL, since: '1.0')]` на остальных не-Internal классах `packages/testkit/src` (PackageTestCase, PipelineTesting, DriverTesting, ContractSchema, OpenApiResponse, StagedAttachment, RecoveryFixtures, SchemaFixtures, Fixtures/*, Scenarios/*, Exceptions/*). Функции `functions.php`/`global.php`: если генератор manifest не поддерживает функции — перечислить их в policy явно.",
+      "`composer generate:api-manifest` → `packages/testkit/resources/contracts/php-api.json`; включить testkit в перечень пакетов API-manifest/классификации/BC (`scripts/generate-api-manifest.php`, `scripts/quality/BcSnapshots.php`, тесты `tests/Arch/ApiManifestTest.php`/`ApiClassificationTest.php`), если он исключён.",
+      "`docs/reference/semver-policy.md`: строка/абзац для IMPLEMENT абстрактных классов (новый abstract-метод/изменение сигнатуры hook — MAJOR; новый конкретный метод — MINOR, коллизии имён в подклассах не защищены); раздел Testkit: lockstep `self.version`, допустимая зависимость от Internal ядра, SemVer только для помеченных классов, новый контрактный тест — MINOR лишь для уже документированного требования (release note ссылается), новое обязательство — MAJOR или opt-in набор. Перевести на английский кириллическую таблицу слоёв в этом файле.",
+      "`docs/advanced/plugins.md` §testkit: ссылка на политику."
+    ],
+    "exclude": [
+      "Новый вид Spi; переписывание контрактных наборов; изменение поведения тестов."
+    ]
+  },
+  "decisions": [
+    "D35"
+  ],
+  "reads": [
+    {
+      "path": "@plan/decisions/D35.json",
+      "why": "Принятые решения O1–O4: нормативный контракт коррекции.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/audit-p08-p12-2026-10-08.json",
+      "why": "Находки F1–F7 с evidence path:line и рабочие пакеты WP1–WP5.",
+      "required": true
+    },
+    {
+      "path": "docs/reference/semver-policy.md",
+      "why": "Изменяемая политика.",
+      "required": true
+    },
+    {
+      "path": "packages/core/src/Attributes/Spi.php",
+      "why": "Виды SPI.",
+      "required": true
+    },
+    {
+      "path": "scripts/generate-api-manifest.php",
+      "why": "Перечень пакетов manifest.",
+      "required": true
+    },
+    {
+      "path": "scripts/quality/BcSnapshots.php",
+      "why": "Перечень пакетов BC.",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "packages/testkit/src/**",
+      "change": "modify"
+    },
+    {
+      "path": "packages/testkit/resources/contracts/php-api.json",
+      "change": "create"
+    },
+    {
+      "path": "scripts/generate-api-manifest.php",
+      "change": "any"
+    },
+    {
+      "path": "scripts/quality/BcSnapshots.php",
+      "change": "any"
+    },
+    {
+      "path": "tests/Arch/**",
+      "change": "any"
+    },
+    {
+      "path": "docs/reference/semver-policy.md",
+      "change": "modify"
+    },
+    {
+      "path": "docs/advanced/plugins.md",
+      "change": "modify"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "@plan/artifacts/P12-audit-correction/P12.17-validation.md",
+      "role": "output"
+    }
+  ],
+  "rules": [
+    "Только affected-проверки; полные suites, PG/MySQL, mutation, bench, consumers — P15 по D31. Не снижать пороги, не добавлять baseline/ignore/skip.",
+    "Сохранять несвязанные изменения рабочего дерева; не трогать таблицы и код чужих пакетов сверх scope.",
+    "Каждая исправленная ошибка — с тестом, который падает до исправления. Неуспешная проверка — фиксировать честно, не переписывать expect."
+  ],
+  "guidance": "Не менять сигнатуры testkit — только атрибуты и метаданные. BC prepare отказывает на грязном дереве: V3 запускать после коммита item.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "composer generate:api-manifest && composer test:api-manifest && composer test:api-classification",
+      "expect": "exit 0; testkit manifest существует и классифицирован",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "composer lint:check && composer analyse && composer refactor:check && composer test:docs-claims",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "php8.4 scripts/bc-check.php --mode=prepare --package=testkit --from=HEAD --to=HEAD",
+      "expect": "exit 0 после коммита; testkit сравнивается, same-revision 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "bash scripts/check-affected.sh --base HEAD~1",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Маркеры testkit + php-api.json + BC/manifest-охват",
+    "semver-policy: абстрактные SPI и testkit",
+    "@plan/artifacts/P12-audit-correction/P12.17-validation.md"
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "medium"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "complete",
+    "notes": "Решения D35 основаны на исследовании аудита 2026-10-08 (Perplexity + код)."
+  },
+  "result": null,
+  "updated_at": "2026-10-08T05:34:06Z"
+}

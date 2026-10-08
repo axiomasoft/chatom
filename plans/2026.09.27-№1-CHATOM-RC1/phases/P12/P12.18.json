@@ -1,0 +1,134 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P12.18",
+  "title": "Аудит F5/F6: legacy-остатки, мёртвые deprecated-пути и ссылки на план в исходниках",
+  "status": "todo",
+  "summary": "Attachments Legacy-классы перенесены, неиспользуемые deprecated-методы репозиториев удалены, устаревшие комментарии убраны, ссылки на приватный план переписаны, hygiene-политика их ловит.",
+  "why": "D35 F5/F6: «временные» классы — рабочая реализация; race-prone deprecated write-пути живы; 44 ссылки на приватный план в поставляемом коде.",
+  "scope": {
+    "include": [
+      "Перенести `packages/attachments/src/Legacy/Internal/{AttachmentMessageContribution,AttachmentPurgeMember,AttachmentsCapabilityEvaluator}.php` в не-legacy Internal-неймспейс attachments (например `Chatom\\Attachments\\Internal\\Plugin`), обновить `AttachmentsPlugin.php`, тесты, `tests/Arch/mutation-zones.json`; убрать «Temporary seam».",
+      "Для `PinRepository::pin/unpin`, `ReactionRepository::add/remove`, `ChannelRepository::addMember` (@deprecated): `grep -rn` по `packages tests examples apps`; нет production-вызовов → удалить из интерфейса и Eloquent-реализации, тесты перевести на transition*-пути; есть вызов → перевести и удалить. Аналогично оценить `AttachmentStoreRepository::storeForMessage` (оставить, если используется `PersistMentions`/реализациями — тогда только поправить docblock).",
+      "Удалить устаревший комментарий `packages/core/src/ChatomServiceProvider.php:443` и `loadMigrationsFrom` несуществующего каталога в `packages/forum/src/ForumServiceProvider.php:48` (сначала убедиться, что forum-схема идёт через schema component).",
+      "Переписать ссылки на приватный план (`PLAN2.*`, `PLAN3.*`, `P0x/P1x`, `D-Pxx-*`, `§Ex-*`, `research/P0*`, `FIX n`, `review finding #n`, `DEFER #n`, `audit Fn`) в `packages/*/src` и `packages/*/js` (кроме generated) в самодостаточные объяснения «почему» или удалить; код не менять.",
+      "Добавить правило в hygiene-политику (`scripts/quality-policy.php` qualityHygienePolicy) с negative control в `tests/Arch/QualityPolicyTest.php`."
+    ],
+    "exclude": [
+      "Изменение поведения; публичные API/SPI; generated-файлы; docs/ (P13)."
+    ]
+  },
+  "decisions": [
+    "D35"
+  ],
+  "reads": [
+    {
+      "path": "@plan/decisions/D35.json",
+      "why": "Принятые решения O1–O4: нормативный контракт коррекции.",
+      "required": true
+    },
+    {
+      "path": "@plan/knowledge/audit-p08-p12-2026-10-08.json",
+      "why": "Находки F1–F7 с evidence path:line и рабочие пакеты WP1–WP5.",
+      "required": true
+    },
+    {
+      "path": "scripts/quality-policy.php",
+      "why": "Hygiene-политика.",
+      "required": true
+    },
+    {
+      "path": "tests/Arch/QualityPolicyTest.php",
+      "why": "Negative controls.",
+      "required": true
+    }
+  ],
+  "task_files": [
+    {
+      "path": "packages/attachments/src/**",
+      "change": "any"
+    },
+    {
+      "path": "packages/attachments/tests/**",
+      "change": "any"
+    },
+    {
+      "path": "packages/core/src/**",
+      "change": "modify"
+    },
+    {
+      "path": "packages/forum/src/ForumServiceProvider.php",
+      "change": "modify"
+    },
+    {
+      "path": "packages/*/js/**",
+      "change": "modify"
+    },
+    {
+      "path": "scripts/quality-policy.php",
+      "change": "modify"
+    },
+    {
+      "path": "tests/Arch/**",
+      "change": "modify"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "@plan/artifacts/P12-audit-correction/P12.18-validation.md",
+      "role": "output"
+    }
+  ],
+  "rules": [
+    "Только affected-проверки; полные suites, PG/MySQL, mutation, bench, consumers — P15 по D31. Не снижать пороги, не добавлять baseline/ignore/skip.",
+    "Сохранять несвязанные изменения рабочего дерева; не трогать таблицы и код чужих пакетов сверх scope.",
+    "Каждая исправленная ошибка — с тестом, который падает до исправления. Неуспешная проверка — фиксировать честно, не переписывать expect."
+  ],
+  "guidance": "Перед удалением каждого метода сохранить вывод grep в validation-артефакт. Internal-изменения не должны менять API-manifest.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "composer quality:hygiene && php8.4 vendor/bin/pest tests/Arch/QualityPolicyTest.php",
+      "expect": "exit 0; negative control ловит подложенную ссылку на план",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "bash -c '! grep -rnE \"PLAN[23]\\.|§Ex|research/P0|review finding|DEFER #|FIX [0-9]|\\bD-P[0-9]\" packages/*/src packages/*/js --include=*.php --include=*.ts --include=*.tsx --include=*.vue --exclude-dir=generated --exclude-dir=node_modules'",
+      "expect": "exit 0 (нет совпадений)",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "composer test:api-manifest && composer lint:check && composer analyse && composer refactor:check",
+      "expect": "exit 0; manifest не изменился",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "bash scripts/check-affected.sh --base HEAD",
+      "expect": "exit 0 (до коммита item)",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Перенос Legacy, удаление мёртвых deprecated-путей, чистые комментарии, hygiene-правило",
+    "@plan/artifacts/P12-audit-correction/P12.18-validation.md"
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "medium"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "complete",
+    "notes": "Решения D35 основаны на исследовании аудита 2026-10-08 (Perplexity + код)."
+  },
+  "result": null,
+  "updated_at": "2026-10-08T05:34:06Z"
+}

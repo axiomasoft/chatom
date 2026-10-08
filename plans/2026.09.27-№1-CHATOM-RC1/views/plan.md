@@ -141,7 +141,7 @@ RC1 successor to PLAN2. P08–P10 completed; P11–P14 await phase design. Migra
 | P09 | Security hardening | detailed | 6/6 | 🟢 Done |
 | P10 | Wire-контракты и TS-клиенты | detailed | 7/7 | 🟢 Done |
 | P11 | Performance envelope | detailed | 13/13 | 🟠 Done with deviations |
-| P12 | Quality convergence: строгие анализаторы, типы, mutation и CI | detailed | 14/14 | 🟠 Done with deviations |
+| P12 | Quality convergence: строгие анализаторы, типы, mutation и CI | detailed | 15/19 | 🟠 Done with deviations |
 | P13 | Документация и DX | skeleton | 0/5 | ⬜ Skeleton |
 | P15 | Тяжёлая верификация стабильной кодовой базы | detailed | 0/5 | ⬜ Not started |
 | P14 | Релизная квалификация 1.0.0-rc.1 | skeleton | 0/6 | ⬜ Skeleton |
@@ -184,3 +184,4 @@ RC1 successor to PLAN2. P08–P10 completed; P11–P14 await phase design. Migra
 | D32 | P11 repeat-audit correction before P12; distinct qualification and honest cleanup evidence | accepted | 2026-10-07 |
 | D33 | Deferred qualification choices: artifact boundaries, deterministic evidence and decisive release gates | accepted | 2026-10-07 |
 | D34 | P12.2 exact PHPDoc mixed boundaries after AST audit | accepted | 2026-10-07 |
+| D35 | Решения по аудиту P08–P12: гибридная доставка сообщений, курсор, testkit SemVer, гигиена, stabilization review | accepted | 2026-10-08 |

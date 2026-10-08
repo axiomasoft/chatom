@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P12.15",
   "title": "Аудит F2: удалить неподписанный HistoryCursor fallback",
-  "status": "in_progress",
+  "status": "done_with_deviations",
   "summary": "Курсор истории принимается только в подписанной HMAC+scope форме; сырой Laravel-курсор → 422 problem+json; регрессионные тесты и UPGRADING/CHANGELOG.",
   "why": "D35 F2: deprecation-адаптер со сроком «P09» обходит HMAC и scope; после rc.1 его удаление станет MAJOR (wire-versioning: preserve accepted input).",
   "scope": {
@@ -117,12 +117,44 @@
   },
   "result": {
     "started_at": "2026-10-08T05:40:39Z",
+    "finished_at": "2026-10-08T06:47:15Z",
     "executor": {
       "provider": "anthropic",
       "model": "claude-sonnet-5-5",
       "effort": "high",
       "session": "8fea8f1c-f671-4c94-be17-755c4cbd90bb"
-    }
+    },
+    "notes": "Unsigned HistoryCursor fallback removed; 4-scenario HistoryCursorTest (b red on HEAD); forum feeds now signed via public CollectsCursorPages.",
+    "deviations": [
+      "Scope widened: forum topic/flag/search feeds emitted raw cursors and depended on the fallback; CollectsCursorPages moved to public Chatom\\Http\\Resources\\Concerns, forum resources use it; php-api.json and 3 forum goldens regenerated (meta.cursor, additive).",
+      "V3: pint ok; phpstan/rector cannot start - composer.lock lacks strict-rules, deprecation-rules, rector-laravel, infection (pre-existing, not repaired).",
+      "V4: package suites green; root composer test aborts on pre-existing PHP fatal in tests/Feature/Spaces/ModelEntryPointsTest.php (destroy signature vs Laravel 13.34). Other root failures identical on clean HEAD: RouteConformance, OperationContextReproducer, QualityPolicy, BcSnapshots, LarastanInstanceMethods, MutationPlan, golden forum.topics.store."
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-08T06:47:15Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-08T06:47:15Z"
+      },
+      {
+        "id": "V3",
+        "exit": 1,
+        "at": "2026-10-08T06:47:15Z"
+      },
+      {
+        "id": "V4",
+        "exit": 1,
+        "at": "2026-10-08T06:47:15Z"
+      }
+    ],
+    "commits": [
+      "0906c2c2"
+    ]
   },
-  "updated_at": "2026-10-08T05:40:39Z"
+  "updated_at": "2026-10-08T06:47:15Z"
 }
