@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P12.18",
   "title": "Аудит F5/F6: legacy-остатки, мёртвые deprecated-пути и ссылки на план в исходниках",
-  "status": "in_progress",
+  "status": "done_with_deviations",
   "summary": "Attachments Legacy-классы перенесены, неиспользуемые deprecated-методы репозиториев удалены, устаревшие комментарии убраны, ссылки на приватный план переписаны, hygiene-политика их ловит.",
   "why": "D35 F5/F6: «временные» классы — рабочая реализация; race-prone deprecated write-пути живы; 44 ссылки на приватный план в поставляемом коде.",
   "scope": {
@@ -131,12 +131,39 @@
   },
   "result": {
     "started_at": "2026-10-08T10:55:26Z",
+    "finished_at": "2026-10-08T11:46:19Z",
     "executor": {
       "provider": "anthropic",
       "model": "sonnet-5.5",
       "effort": "medium",
       "session": "fa74032e-046e-47fa-af7b-91626fb0636b"
-    }
+    },
+    "notes": "Attachments Plugin namespace, deprecated repo methods removed, forum dead migrations load removed, plan refs rewritten, hygiene rule + negative controls; grok review F1 fixed",
+    "deviations": [
+      "V3 analyse 152 errors = pre-existing baseline (no new); V4 composer test has pre-existing fatal ModelEntryPointsTest, GlossaryTest and REG-CH-005/006 failures; EventFamilyRegistry P06 comment left (residue guard); P10.4 runtime strings untouched"
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-08T11:46:19Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-08T11:46:19Z"
+      },
+      {
+        "id": "V3",
+        "exit": 1,
+        "at": "2026-10-08T11:46:19Z"
+      },
+      {
+        "id": "V4",
+        "exit": 1,
+        "at": "2026-10-08T11:46:19Z"
+      }
+    ]
   },
-  "updated_at": "2026-10-08T10:55:26Z"
+  "updated_at": "2026-10-08T11:46:19Z"
 }
