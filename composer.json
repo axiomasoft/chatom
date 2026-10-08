@@ -154,7 +154,8 @@
         "generate:error-codes": "@php scripts/generate-error-codes.php",
         "test:error-codes": "@php scripts/generate-error-codes.php --check",
         "test:perf-envelope": "@php bench/bin/render-envelope.php --check",
-        "test:mutation": "@php scripts/mutation.php"
+        "test:mutation": "@php scripts/mutation.php",
+        "test:bc": "@php scripts/bc-check.php"
     },
     "scripts-descriptions": {
         "check": "Run every CI gate locally: code style, static analysis, refactor dry-run and tests.",

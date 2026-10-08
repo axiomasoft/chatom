@@ -1,0 +1,35 @@
+
+   FAIL  Tests\Unit\Quality\BcSnapshotsTest
+  ✓ it measures public manifests against real owning autoload and fails… 0.12s
+  ✓ it only excludes a proven Internal declaration and retains public Internal references and ambiguous messages
+  ⨯ it preserves autoload files and includes a testkit with no public s… 0.07s
+  ✓ it archives owning sources and complete side dependencies with thei… 0.13s
+  ✓ it requires an explicit existing release tag and fails on invalid r… 0.02s
+  ✓ it refuses dirty source and dependencies but keeps unrelated test w… 0.02s
+  ✓ it uses exact escaped native XML patterns rather than substring waivers
+  ────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Unit\Quality\BcSnapshotsTest > it preserves autoload files…
+  Failed asserting that two arrays are identical.
+   Array &0 [
+       0 => 'FixtureTestkit\support',
+  +    1 => 'FixtureTestkit\support',
+   ]
+
+
+  at tests/Unit/Quality/BcSnapshotsTest.php:83
+     79▕     BcSnapshots::writeJson($this->scratch.'/packages/testkit/composer.json', $composer);
+     80▕     file_put_contents($this->scratch.'/packages/testkit/src/functions.php', '<?php namespace FixtureTestkit; function support(): void {}');
+     81▕     $revision = BcSnapshots::commit($this->scratch, 'autoload files');
+     82▕     $report = (new BcSnapshots($this->scratch))->snapshot('testkit', $revision, $this->scratch.'/snapshot', false);
+  ➜  83▕     expect($report['functions'])->toBe(['FixtureTestkit\\support'])
+     84▕         ->and($report['autoload']['files'])->toBe(['src/functions.php']);
+     85▕ });
+     86▕
+     87▕ it('refuses dirty source and dependencies but keeps unrelated test work untouched', function (): void {
+
+  1   tests/Unit/Quality/BcSnapshotsTest.php:83
+
+
+  Tests:    1 failed, 6 passed (36 assertions)
+  Duration: 0.41s
+  Random Order Seed: 1791432907

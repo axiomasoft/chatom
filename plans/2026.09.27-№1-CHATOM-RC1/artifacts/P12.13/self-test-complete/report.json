@@ -1,0 +1,140 @@
+{
+    "same": {
+        "rawExit": 0,
+        "nativeExit": 0,
+        "exit": 0,
+        "errors": [],
+        "internalExactLines": [],
+        "finalParameterChanges": [],
+        "internalFinalParameterChanges": []
+    },
+    "publicRename": {
+        "rawExit": 3,
+        "nativeExit": 3,
+        "exit": 3,
+        "errors": [
+            {
+                "description": "Parameter content was added to Method send() of class BcFixture\\Foo",
+                "path": "/src/Foo.php",
+                "line": 1,
+                "column": 40,
+                "modificationType": "added"
+            },
+            {
+                "description": "Parameter 0 of BcFixture\\Foo#send() changed name from message to content",
+                "path": "/src/Foo.php",
+                "line": 1,
+                "column": 40,
+                "modificationType": "changed"
+            }
+        ],
+        "internalExactLines": [],
+        "finalParameterChanges": [],
+        "internalFinalParameterChanges": []
+    },
+    "finalPublicRename": {
+        "rawExit": 0,
+        "nativeExit": 0,
+        "exit": 3,
+        "errors": [
+            {
+                "description": "Parameter 0 of BcFixture\\FinalFoo#send() changed name from message to content",
+                "path": null,
+                "line": null,
+                "column": null,
+                "modificationType": "changed"
+            }
+        ],
+        "internalExactLines": [],
+        "finalParameterChanges": [
+            {
+                "description": "Parameter 0 of BcFixture\\FinalFoo#send() changed name from message to content",
+                "path": null,
+                "line": null,
+                "column": null,
+                "modificationType": "changed"
+            }
+        ],
+        "internalFinalParameterChanges": []
+    },
+    "internalRemoval": {
+        "rawExit": 3,
+        "nativeExit": 0,
+        "exit": 0,
+        "errors": [],
+        "internalExactLines": [
+            "[BC] REMOVED: Class BcFixture\\Internal\\Obsolete has been deleted"
+        ],
+        "finalParameterChanges": [],
+        "internalFinalParameterChanges": []
+    },
+    "internalMethod": {
+        "rawExit": 0,
+        "nativeExit": 0,
+        "exit": 0,
+        "errors": [],
+        "internalExactLines": [],
+        "finalParameterChanges": [],
+        "internalFinalParameterChanges": [
+            {
+                "description": "Parameter 0 of BcFixture\\Internal\\Token#send() changed name from message to content",
+                "path": null,
+                "line": null,
+                "column": null,
+                "modificationType": "changed"
+            }
+        ]
+    },
+    "publicInternalReference": {
+        "rawExit": 3,
+        "nativeExit": 3,
+        "exit": 3,
+        "errors": [
+            {
+                "description": "The parameter $message of BcFixture\\Foo#send() changed from string to a non-contravariant BcFixture\\Internal\\Token",
+                "path": "/src/Foo.php",
+                "line": 1,
+                "column": 40,
+                "modificationType": "changed"
+            },
+            {
+                "description": "The parameter $message of BcFixture\\Foo#send() changed from string to BcFixture\\Internal\\Token",
+                "path": "/src/Foo.php",
+                "line": 1,
+                "column": 40,
+                "modificationType": "changed"
+            }
+        ],
+        "internalExactLines": [],
+        "finalParameterChanges": [],
+        "internalFinalParameterChanges": []
+    },
+    "mixed": {
+        "rawExit": 3,
+        "nativeExit": 3,
+        "exit": 3,
+        "errors": [
+            {
+                "description": "The parameter $message of BcFixture\\Foo#send() changed from string to a non-contravariant BcFixture\\Internal\\Token",
+                "path": "/src/Foo.php",
+                "line": 1,
+                "column": 40,
+                "modificationType": "changed"
+            },
+            {
+                "description": "The parameter $message of BcFixture\\Foo#send() changed from string to BcFixture\\Internal\\Token",
+                "path": "/src/Foo.php",
+                "line": 1,
+                "column": 40,
+                "modificationType": "changed"
+            }
+        ],
+        "internalExactLines": [
+            "[BC] REMOVED: Class BcFixture\\Internal\\Obsolete has been deleted"
+        ],
+        "finalParameterChanges": [],
+        "internalFinalParameterChanges": []
+    },
+    "ambiguousFailsClosed": true,
+    "toolErrorRefused": true
+}

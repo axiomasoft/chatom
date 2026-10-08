@@ -1,0 +1,38 @@
+Description:
+  Verifies that the revision being compared with "from" does not introduce any BC (backwards-incompatible) changes
+
+Usage:
+  roave-backwards-compatibility-check:assert-backwards-compatible [options]
+  roave-backwards-compatibility-check:assert-backwards-compatible
+
+Without arguments, this command will attempt to detect the
+latest stable git tag ("release", according to this tool)
+of the repository in your CWD (current working directory),
+and will use it as baseline for the defined API.
+
+It will then create two clones of the repository: one at
+the "release" version, and one at the version specified
+via `--to` ("HEAD" by default).
+
+It will then install all required dependencies in both copies
+and compare the APIs, looking for breaking changes in the
+defined "autoload" paths in your `composer.json` definition.
+
+Once completed, it will print out the results to `STDERR`
+and terminate with `3` if breaking changes were detected.
+
+If you want to produce `STDOUT` output, then please use the
+`--format` flag.
+
+Options:
+      --from[=FROM]                       Git reference for the base version of the library, which is considered "stable"
+      --to=TO                             Git reference for the new version of the library, which is verified against "from" for BC breaks [default: "HEAD"]
+      --format[=FORMAT]                   Currently supports "console", "markdown", "github-actions" or "junit" [default: ["console"]] (multiple values allowed)
+      --install-development-dependencies  Whether to also install "require-dev" dependencies too
+  -h, --help                              Display help for the given command. When no command is given display help for the roave-backwards-compatibility-check:assert-backwards-compatible command
+      --silent                            Do not output any message
+  -q, --quiet                             Only errors are displayed. All other output is suppressed
+  -V, --version                           Display this application version
+      --ansi|--no-ansi                    Force (or disable --no-ansi) ANSI output
+  -n, --no-interaction                    Do not ask any interactive question
+  -v|vv|vvv, --verbose                    Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug

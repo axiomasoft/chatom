@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P12.13",
   "title": "Roave BC: изолированный инструмент, per-package сравнение и negative controls",
-  "status": "todo",
+  "status": "done",
   "summary": "Roave подготовлен и реально сравнивает owning source каждого пакета; same-ref и публичный/Internal negative controls доказаны.",
   "why": "Root development autoload и unconditional Internal substring regex могут пропустить публичный break; incompatible tool dependencies нельзя навязывать Laravel13/Pest5.",
   "scope": {
@@ -168,7 +168,44 @@
       "@plan/artifacts/P12-design-rag/README.md"
     ]
   },
-  "result": null,
-  "updated_at": "2026-10-07T08:56:33Z",
+  "result": {
+    "started_at": "2026-10-08T04:06:59Z",
+    "finished_at": "2026-10-08T04:26:59Z",
+    "executor": {
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "session": "01a119b0-a6a2-7e32-99cd-16322ea54e14"
+    },
+    "notes": "Isolated Roave8.23 installed; own per-side source/dependency snapshots, exact public-manifest/AST/BetterReflection autoload parity (core 684 classes/286 public), dirty-source and explicit-release-tag refusal. Real native public/Internal/reference/mixed controls and tool-error refusal pass. Final-class parameter-name omission corrected with isolated Roave native supplemental comparator and explicit native/effective exits. Core same-ref and HEAD^→HEAD native/effective0; V1 7 tests/39 assertions; product analyse and scoped Pint/Rector green. Evidence artifacts/P12.13/validation.md; no residual acceptance gaps. All-package heavy qualification P15.5 per D31; no independent review or publishing.",
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-08T04:26:59Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-08T04:26:59Z"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-08T04:26:59Z"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-08T04:26:59Z"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-08T04:26:59Z"
+      }
+    ]
+  },
+  "updated_at": "2026-10-08T04:26:59Z",
   "sections": []
 }

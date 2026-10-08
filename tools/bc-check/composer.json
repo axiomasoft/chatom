@@ -1,0 +1,14 @@
+{
+    "name": "chatom-tools/bc-check",
+    "description": "Isolated backward compatibility checker; independent of the product dependency graph.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "roave/backward-compatibility-check": "~8.23.0"
+    },
+    "config": {
+        "allow-plugins": false,
+        "sort-packages": true
+    }
+}

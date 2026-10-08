@@ -1,0 +1,21 @@
+{
+  "enforce-no-tag": {
+    "command": [
+      "php8.4",
+      "scripts/bc-check.php",
+      "--mode=enforce",
+      "--package=core"
+    ],
+    "exit": 1
+  },
+  "enforce-head": {
+    "command": [
+      "php8.4",
+      "scripts/bc-check.php",
+      "--mode=enforce",
+      "--package=core",
+      "--from=HEAD"
+    ],
+    "exit": 1
+  }
+}

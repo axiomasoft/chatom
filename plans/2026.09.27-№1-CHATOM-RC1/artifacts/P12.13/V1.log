@@ -1,0 +1,13 @@
+
+   PASS  Tests\Unit\Quality\BcSnapshotsTest
+  ✓ it preserves autoload files and includes a testkit with no public s… 0.16s
+  ✓ it measures public manifests against real owning autoload and fails… 0.17s
+  ✓ it refuses dirty source and dependencies but keeps unrelated test w… 0.02s
+  ✓ it requires an explicit existing release tag and fails on invalid r… 0.06s
+  ✓ it only excludes a proven Internal declaration and retains public Internal references and ambiguous messages
+  ✓ it archives owning sources and complete side dependencies with thei… 0.22s
+  ✓ it uses exact escaped native XML patterns rather than substring waivers
+
+  Tests:    7 passed (39 assertions)
+  Duration: 0.68s
+  Random Order Seed: 1791433425

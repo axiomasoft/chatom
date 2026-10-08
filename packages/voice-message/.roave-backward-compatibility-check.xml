@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<roave-bc-check xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/Roave/BackwardCompatibilityCheck/8.23.0/Resources/schema.xsd">
+    <!-- scripts/bc-check.php generates exact Internal declaration lines after a raw comparison.
+         Public signatures can mention Internal types; substring ignores are unsafe. -->
+    <baseline/>
+</roave-bc-check>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<roave-bc-check xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/Roave/BackwardCompatibilityCheck/8.23.0/Resources/schema.xsd">
+  <baseline>
+    <ignored-regex>#^\[BC\] REMOVED\: Class BcFixture\\Internal\\Obsolete has been deleted$#</ignored-regex>
+  </baseline>
+</roave-bc-check>
