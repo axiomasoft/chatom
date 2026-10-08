@@ -34,6 +34,17 @@ jobs:
           coverage: pcov
           tools: composer:v2
       - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Validate CI workflows
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7 .github/workflows/quality.yml .github/workflows/ci.yml
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
+      - name: Prove PHP, JS and mutation policy refusal controls
+        run: bash scripts/test-quality-sensitivity.sh --p12-only
       - name: Verify planner and score refusal controls
         run: php vendor/bin/pest tests/Unit/Quality/MutationPlanTest.php tests/Unit/Quality/MutationReportTest.php
       - run: php scripts/mutation.php --config-check --package=all
@@ -48,7 +59,9 @@ jobs:
         if: always()
         with:
           name: mutation-infrastructure
-          path: var/mutation/
+          path: |
+            var/mutation/
+            var/gate-sensitivity/
           if-no-files-found: error
 
   planner:

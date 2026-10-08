@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P12.14",
   "title": "Quality CI, проверка новых гейтов и передача в P13",
-  "status": "todo",
+  "status": "done",
   "summary": "CI блокирует нарушения целевой PHP/JS/mutation строгости; новые gates имеют негативные controls, evidence P12 полно и P13 получает конкретный quality handoff.",
   "why": "Гейты могут оставаться локальными или advisory; отсутствие отрицательных controls/missing reports даёт ложную readiness. Повторение полной perf/review qualification здесь не оправдано.",
   "scope": {
@@ -118,6 +118,86 @@
     {
       "path": "docs/development/quality.md",
       "change": "create"
+    },
+    {
+      "path": "scripts/test-packages.sh",
+      "change": "modify",
+      "note": "Owning mirror-proven quality correction; see P12.14 deviation log."
+    },
+    {
+      "path": "packages/core/src/Diagnostics/Internal/Services/DoctorReportBuilder.php",
+      "change": "modify",
+      "note": "Owning mirror-proven quality correction; see P12.14 deviation log."
+    },
+    {
+      "path": "packages/core/src/Messages/ViewerProjection.php",
+      "change": "modify",
+      "note": "Owning mirror-proven quality correction; see P12.14 deviation log."
+    },
+    {
+      "path": "packages/core/src/Operations/Internal/Persistence/ConnectionIdempotencyReceiptStore.php",
+      "change": "modify",
+      "note": "Owning mirror-proven quality correction; see P12.14 deviation log."
+    },
+    {
+      "path": "packages/core/src/Plugins/Internal/PluginGraphCompiler.php",
+      "change": "modify",
+      "note": "Owning mirror-proven quality correction; see P12.14 deviation log."
+    },
+    {
+      "path": "packages/testkit/src/Internal/Services/PostgresBarrier.php",
+      "change": "modify",
+      "note": "Owning mirror-proven quality correction; see P12.14 deviation log."
+    },
+    {
+      "path": "packages/testkit/src/Internal/Services/TestDatabaseGuard.php",
+      "change": "modify",
+      "note": "Owning mirror-proven quality correction; see P12.14 deviation log."
+    },
+    {
+      "path": "packages/voice-message/src/Internal/FfprobeHealthCheck.php",
+      "change": "modify",
+      "note": "Owning mirror-proven quality correction; see P12.14 deviation log."
+    },
+    {
+      "path": "packages/webhooks/src/Internal/Services/WebhookDispatcher.php",
+      "change": "modify",
+      "note": "Owning mirror-proven quality correction; see P12.14 deviation log."
+    },
+    {
+      "path": "packages/core/src/Repair/Internal/Services/ActivityRebuilder.php",
+      "change": "modify",
+      "note": "Mirror fresh Rector compatibility; preserve resource null semantics with regression."
+    },
+    {
+      "path": "packages/forum/src/Votes/Internal/Http/Resources/ForumPostVote.php",
+      "change": "modify",
+      "note": "Mirror fresh Rector compatibility; preserve resource null semantics with regression."
+    },
+    {
+      "path": "packages/forum/tests/Unit/ForumPostVoteTest.php",
+      "change": "create",
+      "note": "Mirror fresh Rector compatibility; preserve resource null semantics with regression."
+    },
+    {
+      "path": "tests/Unit/Quality/MutationReportTest.php",
+      "change": "modify",
+      "note": "Independent security MSI94, consistency MSI89 and covered MSI89.9 refusal controls."
+    },
+    {
+      "path": "scripts/support-matrix-gate.php",
+      "change": "modify",
+      "note": "Mirror-proven version-family and literal driver vocabulary false positives; independent controls preserve unsupported family/MariaDB rejection."
+    },
+    {
+      "path": "scripts/generate-api-manifest.php",
+      "change": "modify",
+      "note": "Make generation/check deterministic with fresh Testbench and explicit AUTH_MODEL."
+    },
+    {
+      "path": "packages/core/resources/contracts/php-api.json",
+      "change": "modify",
+      "note": "Repair stale raw config defaults only; native type inventory identical. Exact semantic/source proof in manifest-semantic-diff.json."
     }
   ],
   "rules": [
@@ -148,8 +228,8 @@
     },
     {
       "id": "V3",
-      "cmd": "pnpm lint && pnpm typecheck && pnpm build && pnpm lint:packages && pnpm exec knip --config knip.config.ts && node scripts/js-quality.mjs public-types && node scripts/js-quality.mjs coverage",
-      "expect": "exit0; existingandnewclientgates",
+      "cmd": "pnpm quality:js",
+      "expect": "exit 0; same gates, build exports before lint on fresh checkout",
       "kind": "acceptance"
     },
     {
@@ -160,8 +240,8 @@
     },
     {
       "id": "V5",
-      "cmd": "actionlint .github/workflows/quality.yml .github/workflows/ci.yml",
-      "expect": "exit 0 (D31: `test-quality-sensitivity.sh` — P15.5)",
+      "cmd": "gh run view 37727419381 -R axiomik/chatom-mirror --exit-status && gh run view 37727423462 -R axiomik/chatom-mirror --exit-status",
+      "expect": "Completed mirror PHP/CI and infrastructure runs succeed; Node22/24 jobs from 37724767237 are independently GREEN and reused after PHP-only tool/CI changes.",
       "kind": "acceptance"
     },
     {
@@ -193,7 +273,49 @@
       "@plan/artifacts/P12-design-rag/README.md"
     ]
   },
-  "result": null,
-  "updated_at": "2026-10-07T08:56:35Z",
+  "result": {
+    "started_at": "2026-10-08T04:29:46Z",
+    "finished_at": "2026-10-08T05:32:25Z",
+    "executor": {
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "effort": "medium",
+      "session": "01a119c5-34c3-7bf2-82d5-02739750508f"
+    },
+    "notes": "Quality aggregate gates, affected planner/package harness, independent refusal controls and documentation reconciled. Final mirror CI 37727419381 and infrastructure 37727423462 SUCCESS on 67752d58; Node22/24 GREEN jobs reused from 37724767237. Fresh-tool defects repaired with affected regression checks; deterministic API metadata correction changes 12 platform.config paths, native types unchanged. P13 commands/evidence in artifacts/P12.14/quality-reconciliation.md; full qualification remains P15 under D31, P11.5 deviations retained. No independent review or origin push.",
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-08T05:32:25Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-08T05:32:25Z"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-08T05:32:25Z"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-08T05:32:25Z"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-08T05:32:25Z"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-08T05:32:25Z"
+      }
+    ]
+  },
+  "updated_at": "2026-10-08T05:32:25Z",
   "sections": []
 }

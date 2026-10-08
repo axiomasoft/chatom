@@ -105,7 +105,6 @@ final readonly class ViewerProjection
         $readState = $this->loadReadState(
             messages: $messages,
             viewerId: $viewerId,
-            space: $space,
             member: $member,
         );
 
@@ -167,7 +166,7 @@ final readonly class ViewerProjection
      * @param  array<string, Message>  $messages
      * @return array<string, bool> message id => read
      */
-    private function loadReadState(array $messages, ActorRef $viewerId, ?string $space, ?ChannelMember $member): array
+    private function loadReadState(array $messages, ActorRef $viewerId, ?ChannelMember $member): array
     {
         if (! $member instanceof ChannelMember) {
             return [];

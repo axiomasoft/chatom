@@ -34,14 +34,14 @@ for dir in "$ROOT"/packages/*/; do
     (
         cd "$dir"
         composer install --no-interaction --no-progress -q
-        if [ -d tests ]; then
+        if [ "$package" = testkit ]; then
+            (cd "$ROOT" && CHATOM_USER_MODEL='Illuminate\Foundation\Auth\User' php -d memory_limit=1G scripts/with-clean-testbench.php vendor/bin/pest tests/Feature/Testkit packages/testkit/tests)
+        elif [ -d tests ]; then
             if [ -z "${CHATOM_TEST_SUITE:-}" ]; then
                 composer test
             elif [ -d "tests/$CHATOM_TEST_SUITE" ]; then
                 composer test -- --testsuite="$CHATOM_TEST_SUITE"
             fi
-        elif [ "$package" = testkit ]; then
-            (cd "$ROOT" && php -d memory_limit=1G vendor/bin/pest tests/Feature/Testkit)
         else
             printf 'Source package has no test suite: %s\n' "$package" >&2
             exit 1

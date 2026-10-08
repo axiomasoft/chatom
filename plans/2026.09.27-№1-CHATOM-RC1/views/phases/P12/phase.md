@@ -161,6 +161,16 @@ detailed
 ]
 ```
 
+## Closed
+
+```json
+{
+  "at": "2026-10-08T05:32:25Z",
+  "result": "done_with_deviations",
+  "summary": "14 item(s): 10 done, 1 done_with_deviations, 3 skipped"
+}
+```
+
 ## Design and evidence
 
 Authoring route codex/gpt-6.1-sol/xhigh. Досье и примеры находятся в schema-backed knowledge; raw code map, diagnostics и primary captures — в artifacts. Целевые acceptance результаты не объявляются достигнутыми в design-сессии.

@@ -1,0 +1,154 @@
+
+ [WARNING] The "--filter" option is deprecated since 0.34.0 and will be removed 
+           in future versions. Use positional arguments instead: infection      
+           <filter>                                                             
+
+
+    ____      ____          __  _
+   /  _/___  / __/__  _____/ /_(_)___  ____
+   / // __ \/ /_/ _ \/ ___/ __/ / __ \/ __ \
+ _/ // / / / __/  __/ /__/ /_/ / /_/ / / / /
+/___/_/ /_/_/  \___/\___/\__/_/\____/_/ /_/
+
+#StandWithUkraine
+
+Infection - PHP Mutation Testing Framework version 0.35.6
+
+[notice] You are running Infection with PCOV enabled.
+[notice] Running Infection with 2 threads.
+
+Running initial tests with PHPUnit version 13.4.1
+
+.: killed by tests, A: killed by SA, M: escaped, U: uncovered
+E: fatal error, X: syntax error, T: timed out, S: skipped, I: ignored
+
+
+Generate mutants...
+
+Processing source code files...
+UUUU....MMM.....
+Escaped mutants:
+================
+
+
+1) /home/runner/work/chatom-mirror/chatom-mirror/var/mutation/self-test-eab2a43abfbe/src/Escaped.php:6    [M] DecrementInteger [ID] 5f4d6a89d3a1b72b218e74d21e78588f
+
+@@ @@
+ namespace ChatomMutationFixture;
+ final class Escaped {
+ public static function next(int $value): int {
+-return $value + 3;
++return $value + 2;
+ }
+ }
+
+
+2) /home/runner/work/chatom-mirror/chatom-mirror/var/mutation/self-test-eab2a43abfbe/src/Escaped.php:6    [M] IncrementInteger [ID] 02ed86f364ca76c1b606f8f5b49408ea
+
+@@ @@
+ namespace ChatomMutationFixture;
+ final class Escaped {
+ public static function next(int $value): int {
+-return $value + 3;
++return $value + 4;
+ }
+ }
+
+
+3) /home/runner/work/chatom-mirror/chatom-mirror/var/mutation/self-test-eab2a43abfbe/src/Escaped.php:6    [M] Plus [ID] dcbaa66fafcd363ee2eb0adead3e134c
+
+@@ @@
+ namespace ChatomMutationFixture;
+ final class Escaped {
+ public static function next(int $value): int {
+-return $value + 3;
++return $value - 3;
+ }
+ }
+
+
+Not covered mutants:
+====================
+
+
+1) /home/runner/work/chatom-mirror/chatom-mirror/var/mutation/self-test-eab2a43abfbe/src/Uncovered.php:5    [M] PublicVisibility [ID] 90cfeb944fac1a11b1136e97f85f4a68
+
+@@ @@
+ declare(strict_types=1);
+ namespace ChatomMutationFixture;
+ final class Uncovered {
+-public static function next(int $value): int {
++protected static function next(int $value): int {
+ return $value + 4;
+ }
+ }
+
+
+2) /home/runner/work/chatom-mirror/chatom-mirror/var/mutation/self-test-eab2a43abfbe/src/Uncovered.php:6    [M] DecrementInteger [ID] f3823ed1e61fc0291bb65257da59f899
+
+@@ @@
+ namespace ChatomMutationFixture;
+ final class Uncovered {
+ public static function next(int $value): int {
+-return $value + 4;
++return $value + 3;
+ }
+ }
+
+
+3) /home/runner/work/chatom-mirror/chatom-mirror/var/mutation/self-test-eab2a43abfbe/src/Uncovered.php:6    [M] IncrementInteger [ID] ad405007c56ae6802f9a54896ce5bdde
+
+@@ @@
+ namespace ChatomMutationFixture;
+ final class Uncovered {
+ public static function next(int $value): int {
+-return $value + 4;
++return $value + 5;
+ }
+ }
+
+
+4) /home/runner/work/chatom-mirror/chatom-mirror/var/mutation/self-test-eab2a43abfbe/src/Uncovered.php:6    [M] Plus [ID] 0c2759a120325f8f022a038cf56e4f22
+
+@@ @@
+ namespace ChatomMutationFixture;
+ final class Uncovered {
+ public static function next(int $value): int {
+-return $value + 4;
++return $value - 4;
+ }
+ }
+
+
+
+16 mutations were generated:
+       9 mutants were killed by Test Framework
+       4 mutants were not covered by tests
+       3 covered mutants were not detected
+
+Metrics:
+         Mutation Score Indicator (MSI): 56%
+         Mutation Code Coverage: 75%
+         Covered Code MSI: 75%
+
+Please note that some mutants will inevitably be harmless (i.e. false positives).
+::warning file=var/mutation/self-test-eab2a43abfbe/src/Escaped.php,line=6::Escaped Mutant for Mutator "DecrementInteger":%0A%0A@@ @@%0A namespace ChatomMutationFixture;%0A final class Escaped {%0A public static function next(int $value): int {%0A-return $value + 3;%0A+return $value + 2;%0A }%0A }%0A
+
+::warning file=var/mutation/self-test-eab2a43abfbe/src/Escaped.php,line=6::Escaped Mutant for Mutator "IncrementInteger":%0A%0A@@ @@%0A namespace ChatomMutationFixture;%0A final class Escaped {%0A public static function next(int $value): int {%0A-return $value + 3;%0A+return $value + 4;%0A }%0A }%0A
+
+::warning file=var/mutation/self-test-eab2a43abfbe/src/Escaped.php,line=6::Escaped Mutant for Mutator "Plus":%0A%0A@@ @@%0A namespace ChatomMutationFixture;%0A final class Escaped {%0A public static function next(int $value): int {%0A-return $value + 3;%0A+return $value - 3;%0A }%0A }%0A
+
+Generated Reports:
+         - /home/runner/work/chatom-mirror/chatom-mirror/var/mutation/self-test-eab2a43abfbe/mutation/mutations.log
+         - /home/runner/work/chatom-mirror/chatom-mirror/var/mutation/self-test-eab2a43abfbe/mutation/summary.log
+         - /home/runner/work/chatom-mirror/chatom-mirror/var/mutation/self-test-eab2a43abfbe/mutation/infection.json
+ ! [NOTE] The MSI is 55.25% percentage points over the required MSI. Consider   
+ !        increasing the required MSI percentage the next time you run          
+ !        Infection.                                                            
+
+ ! [NOTE] The Covered Code MSI is 74% percentage points over the required       
+ !        Covered Code MSI. Consider increasing the required Covered Code MSI   
+ !        percentage the next time you run Infection.                           
+
+
+Time: 1s. Memory: 20.00MB. Threads: 2

@@ -1,0 +1,12 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Schema\RepairTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses an unknown step[39m[90m                                          [39m [90m0.68s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit repairs a matching step including primary, UNIQUE and IN-CHECK o[39m[90m…[39m [90m0.60s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses to record a step that is already in the journal[39m[90m          [39m [90m0.60s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit never creates or alters an object while refusing[39m[90m                 [39m [90m0.60s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses with the differences and leaves the journal untouched wh[39m[90m…[39m [90m0.61s[39m  
+
+  [90mTests:[39m    [32;1m5 passed[39;22m[90m (11 assertions)[39m
+  [90mDuration:[39m [39m3.14s[39m
+  [90mRandom Order Seed:[39m [39m1791435030[39m
+

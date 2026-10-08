@@ -264,7 +264,7 @@ final readonly class DoctorReportBuilder
     /**
      * @return array{0: list<DoctorFinding>, 1: array<string, mixed>}
      */
-    private function backlogSlice(Space $space): array
+    private function backlogSlice(): array
     {
         return [[new DoctorFinding(
             code: 'DOC-BACKLOG-010', severity: 'info', slice: 'DOC-BACKLOG',

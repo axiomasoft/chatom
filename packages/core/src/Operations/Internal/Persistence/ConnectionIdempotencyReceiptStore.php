@@ -375,7 +375,7 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
     ): void {
         $now = now();
         $connection->table($space->table('receipts'))->insert([
-            ...$this->key(space: $space, intent: $intent),
+            ...$this->key(intent: $intent),
             'fingerprint_version' => $intent->fingerprint->version,
             'fingerprint' => $intent->fingerprint->digest,
             'state' => 'in_flight',
@@ -442,7 +442,7 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
 
     private function keyQuery(Connection $connection, Space $space, ReceiptIntent $intent): Builder
     {
-        $key = $this->key(space: $space, intent: $intent);
+        $key = $this->key(intent: $intent);
         $query = $connection->table($space->table('receipts'))->where($key);
 
         if ($connection->getDriverName() === 'mysql') {
@@ -483,7 +483,7 @@ final readonly class ConnectionIdempotencyReceiptStore implements IdempotencyRec
     /**
      * @return array<string, string>
      */
-    private function key(Space $space, ReceiptIntent $intent): array
+    private function key(ReceiptIntent $intent): array
     {
         return [
             'actor_type' => $intent->actor->type,

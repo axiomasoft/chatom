@@ -469,7 +469,7 @@ final class PluginGraphCompiler
             }
         }
 
-        foreach ($declarations['channelTypes'] ?? [] as [$key, $type]) {
+        foreach ($declarations['channelTypes'] ?? [] as [$key]) {
             if (preg_match('/^[a-z][a-z0-9_]*$/', $key) !== 1) {
                 $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} channelType {$key}";
             }

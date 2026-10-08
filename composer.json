@@ -139,7 +139,7 @@
         "test:golden": "@php -d memory_limit=1G vendor/bin/pest --testsuite=Golden",
         "golden:update": "CHATOM_GOLDEN_UPDATE=1 php -d memory_limit=1G vendor/bin/pest --testsuite=Golden",
         "check:affected": "bash scripts/check-affected.sh",
-        "test:api-manifest": "vendor/bin/pest tests/Arch/ApiManifestTest.php",
+        "test:api-manifest": "AUTH_MODEL='Illuminate\\Foundation\\Auth\\User' php scripts/with-clean-testbench.php vendor/bin/pest tests/Arch/ApiManifestTest.php",
         "generate:api-manifest": "php scripts/generate-api-manifest.php",
         "test:api-classification": "vendor/bin/pest tests/Arch/ApiClassificationTest.php",
         "test:config-schema": "@php scripts/generate-config-schema.php --check",
@@ -155,7 +155,17 @@
         "test:error-codes": "@php scripts/generate-error-codes.php --check",
         "test:perf-envelope": "@php bench/bin/render-envelope.php --check",
         "test:mutation": "@php scripts/mutation.php",
-        "test:bc": "@php scripts/bc-check.php"
+        "test:bc": "@php scripts/bc-check.php",
+        "quality:strict": "@php scripts/quality-policy.php --mode=strict --final",
+        "quality:public-types": "@php scripts/quality-policy.php --mode=public-types",
+        "quality:hygiene": "@php scripts/quality-policy.php --mode=hygiene",
+        "quality:php": [
+            "@lint:check",
+            "@analyse",
+            "@refactor:check",
+            "@test:types",
+            "@php scripts/quality-policy.php --mode=all --final"
+        ]
     },
     "scripts-descriptions": {
         "check": "Run every CI gate locally: code style, static analysis, refactor dry-run and tests.",

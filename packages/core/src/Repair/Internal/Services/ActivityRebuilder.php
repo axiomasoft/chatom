@@ -49,7 +49,7 @@ final readonly class ActivityRebuilder implements ProjectionRebuilder
             $row = $connection->table($channels)->where('id', $id)->first();
             $latest = $this->latest($space, $id);
             $expectedId = ($latest === null ? null : (get_object_vars($latest)['id'] ?? null));
-            $stored = $row === null ? null : $row->last_message_id;
+            $stored = $row?->last_message_id;
 
             if (Values::string($stored) !== Values::string($expectedId)) {
                 $drifted++;

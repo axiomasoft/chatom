@@ -1,0 +1,37 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\ReadReceiptServiceTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit returns zero unread for a non-member[39m[90m                             [39m [90m0.23s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a read target deleted after the caller loaded it[39m[90m         [39m [90m0.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports the active members who have read a message, excluding th[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit excludes moderation-hidden messages from history, unread and rea[39m[90m…[39m [90m0.13s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit is a no-op when the reader is not an active member[39m[90m               [39m [90m0.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit is a no-op when the channel has no messages[39m[90m                      [39m [90m0.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit excludes silent messages from the unread count[39m[90m                   [39m [90m0.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit fires MessagesRead exactly once on a forward cursor advance[39m[90m      [39m [90m0.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit advances the cursor, zeroes the unread counter and fires Message[39m[90m…[39m [90m0.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit sums unread across every channel the actor is an active member o[39m[90m…[39m [90m0.12s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not rewind the watermark when marking an older message afte[39m[90m…[39m [90m0.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit marks read up to an explicit message rather than the latest[39m[90m      [39m [90m0.11s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit counts only messages created after the cursor[39m[90m                    [39m [90m0.19s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit excludes soft-deleted messages from the unread count[39m[90m             [39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does NOT fire MessagesRead when re-marking the position the curs[39m[90m…[39m [90m0.23s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit counts unread messages after the cursor, excluding the reader ow[39m[90m…[39m [90m0.23s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Feature\IdempotencyReceiptStoreTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not write when the fingerprint or its version differs[39m[90m       [39m [90m0.23s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rolls a domain failure back to one rolled_back row and allows a[39m[90m… [39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit lets a fully rolled-back winner be claimed again[39m[90m                 [39m [90m0.28s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reads the winner through the write PDO[39m[90m                           [39m [90m0.24s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit states the sqlite isolation limit instead of claiming a postgres[39m[90m…[39m [90m0.21s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit stores the named receipt key on the space connection[39m[90m             [39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit commits the receipt and the business row together and replays wi[39m[90m…[39m [90m0.22s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps two space ids and two connections from sharing a receipt[39m[90m   [39m [90m0.60s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rethrows another unique, foreign-key or check failure with ('fk'[39m[90m…[39m [90m0.28s[39m  
+  [33;1m-[39;22m[90m [39m[90mit rethrows another unique, foreign-key or check failure with ('che[39m[90m…[39m [90m0.24s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rethrows another unique, foreign-key or check failure with ('uni[39m[90m…[39m [90m0.14s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects an empty caller key before writing a row[39m[90m                 [39m [90m0.12s[39m  
+
+  [90mTests:[39m    [33;1m1 skipped[39;22m[90m,[39m[39m [39m[32;1m27 passed[39;22m[90m (83 assertions)[39m
+  [90mDuration:[39m [39m5.44s[39m
+  [90mRandom Order Seed:[39m [39m1791434532[39m
+

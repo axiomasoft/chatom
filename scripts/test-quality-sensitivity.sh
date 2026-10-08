@@ -1,14 +1,11 @@
 #!/usr/bin/env bash
-# Controlled negative controls for P02 quality gates. Uses disposable copies
-# only; the working tree at $ROOT is restored unchanged.
+# Controlled negative controls use disposable copies and synthetic fixtures.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ARTIFACT="${ROOT}/var/gate-sensitivity"
 TMP="$(mktemp -d)"
-API_PROBE=''
 cleanup() {
-  if [[ -n "$API_PROBE" ]]; then rm -f "$API_PROBE"; fi
   rm -rf "$TMP"
 }
 trap cleanup EXIT
@@ -61,6 +58,14 @@ php "$ROOT/scripts/phpstan-baseline-guard.php" --baseline="$ROOT/phpstan-baselin
 log "GATE-PHPSTAN-BASELINE accepts the repository baseline"
 if [[ "${1:-}" == --baseline-only ]]; then exit 0; fi
 
+# GATE-P12 — independent disposable negative and positive tool fixtures.
+php vendor/bin/pest tests/Arch/QualityPolicyTest.php tests/Unit/Quality/MutationPlanTest.php tests/Unit/Quality/MutationReportTest.php > "$ARTIFACT/p12-php.log" 2>&1 || { cat "$ARTIFACT/p12-php.log"; fail "GATE-P12 PHP controls"; }
+pnpm build > "$ARTIFACT/p12-build.log" 2>&1 || { cat "$ARTIFACT/p12-build.log"; fail "GATE-P12 JS fixture preparation"; }
+node --test tests/Quality/js-quality.test.mjs > "$ARTIFACT/p12-js.log" 2>&1 || { cat "$ARTIFACT/p12-js.log"; fail "GATE-P12 JS controls"; }
+php scripts/bc-check.php --mode=self-test > "$ARTIFACT/p12-bc.log" 2>&1 || { cat "$ARTIFACT/p12-bc.log"; fail "GATE-P12 BC controls"; }
+log "GATE-P12 strict/public traits/history/MSI/missing reports/Knip/public any/BC controls green"
+if [[ "${1:-}" == --p12-only ]]; then exit 0; fi
+
 # GATE-OWNERSHIP — strict negative fixtures, with no baseline mode
 copy="$TMP/ownership"
 mkdir -p "$copy"
@@ -108,12 +113,19 @@ fi
 grep -q 'Leaks.php' "$copy/write.log" || fail "GATE-PLUGIN failed for another reason"
 log "GATE-PLUGIN rejects direct companion config writes"
 
-# GATE-API — an unmarked public type must turn the live classification gate red
+# GATE-API — an unmarked public type in a disposable tree must fail classification
 copy="$TMP/api-gate"
 mkdir -p "$copy"
-target="$ROOT/packages/core/src/Support/SensitivityProbe.php"
+for manifest in "$ROOT"/packages/*/composer.json; do
+  owner="$(basename "$(dirname "$manifest")")"
+  mkdir -p "$copy/packages/$owner"
+  cp "$manifest" "$copy/packages/$owner/composer.json"
+  if [[ -d "$ROOT/packages/$owner/src" ]]; then
+    cp -a "$ROOT/packages/$owner/src" "$copy/packages/$owner/src"
+  fi
+done
+target="$copy/packages/core/src/Support/SensitivityProbe.php"
 [[ ! -e "$target" ]] || fail "GATE-API probe path already exists"
-API_PROBE="$target"
 cat > "$target" <<'PHP'
 <?php
 
@@ -123,11 +135,15 @@ namespace Chatom\Support;
 
 final class SensitivityProbe {}
 PHP
-if (cd "$ROOT" && vendor/bin/pest tests/Arch/ApiClassificationTest.php --filter='classifies every public type' >"$copy/out.txt" 2>&1); then
+if php -r '
+require $argv[1]."/vendor/autoload.php";
+require $argv[2]."/packages/core/src/Support/SensitivityProbe.php";
+$errors = Chatom\Tests\Arch\Support\ApiSurface::fromRoot($argv[2])->violations();
+echo implode("\n", $errors)."\n";
+exit($errors === [] ? 0 : 1);
+' "$ROOT" "$copy" > "$copy/out.txt" 2>&1; then
   fail "GATE-API stayed green on an unclassified public type"
 fi
-rm -f "$target"
-API_PROBE=''
 grep -Fq 'R2 Chatom\Support\SensitivityProbe unclassified' "$copy/out.txt" || fail "GATE-API red for the wrong reason"
 cp "$copy/out.txt" "$ARTIFACT/api-negative.log"
 log "GATE-API red on unclassified probe"

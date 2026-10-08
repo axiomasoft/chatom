@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="/home/runner/work/chatom-mirror/chatom-mirror/var/mutation/self-test-eab2a43abfbe/negative/phpunit.xml" tests="3" assertions="3" errors="0" failures="1" skipped="0" time="0.009252">
+    <testsuite name="Mutation" tests="3" assertions="3" errors="0" failures="1" skipped="0" time="0.009252">
+      <testsuite name="Var\mutation\selftesteab2a43abfbe\packagetests\FailureTest" file="var/mutation/self-test-eab2a43abfbe/package-tests/FailureTest.php" tests="1" assertions="1" errors="0" failures="1" skipped="0" time="0.007195">
+        <testcase name="it refuses the broken original suite" file="var/mutation/self-test-eab2a43abfbe/package-tests/FailureTest.php::it refuses the broken original suite" class="Var\mutation\selftesteab2a43abfbe\packagetests\FailureTest" classname="Var.mutation.selftesteab2a43abfbe.packagetests.FailureTest" assertions="1" time="0.007195">
+          <failure type="PHPUnit\Framework\ExpectationFailedException">it refuses the broken original suiteFailed asserting that 1 is identical to 2.
+at var/mutation/self-test-eab2a43abfbe/package-tests/FailureTest.php:1</failure>
+        </testcase>
+      </testsuite>
+      <testsuite name="Var\mutation\selftesteab2a43abfbe\packagetests\PackageTest" file="var/mutation/self-test-eab2a43abfbe/package-tests/PackageTest.php" tests="2" assertions="2" errors="0" failures="0" skipped="0" time="0.002058">
+        <testcase name="it kills owning arithmetic" file="var/mutation/self-test-eab2a43abfbe/package-tests/PackageTest.php::it kills owning arithmetic" class="Var\mutation\selftesteab2a43abfbe\packagetests\PackageTest" classname="Var.mutation.selftesteab2a43abfbe.packagetests.PackageTest" assertions="1" time="0.001129"/>
+        <testcase name="it leaves an assertion gap" file="var/mutation/self-test-eab2a43abfbe/package-tests/PackageTest.php::it leaves an assertion gap" class="Var\mutation\selftesteab2a43abfbe\packagetests\PackageTest" classname="Var.mutation.selftesteab2a43abfbe.packagetests.PackageTest" assertions="1" time="0.000928"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>

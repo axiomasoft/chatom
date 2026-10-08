@@ -139,13 +139,21 @@ function checkDocs(string $directory, array $matrix): array
                 'PostgreSQL' => $matrix['databases']['pgsql']['versions'], 'MySQL' => $matrix['databases']['mysql']['versions']] as $name => $versions) {
                 preg_match_all('/\b'.$name.'\s+(\d+(?:\.\d+)?)(?:\+)?\b/i', $line, $matches);
                 foreach ($matches[1] as $version) {
+                    if (in_array($name, ['Laravel', 'PostgreSQL'], true)) {
+                        $version = explode('.', $version)[0];
+                    }
+
                     if (! in_array($version, $versions, true)) {
                         $errors[] = $file->getPathname().':'.($lineNumber + 1).": unsupported {$name} {$version}";
                     }
                 }
             }
 
-            if (preg_match('/MariaDB/i', $line) && ! preg_match('/not supported|unsupported|не поддерживается/i', $line)) {
+            // Declaration vocabulary includes driver names independently of platform support.
+            $driverDeclaration = preg_match('/^\s*- `const DATABASES = \[[^\r\n]+\]`\s*$/', $line)
+                || preg_match('/^\s*databases: \[\],\s*\/\/ \'pgsql\', \'mysql\', \'mariadb\', \'sqlite\'; empty = all\s*$/', $line);
+
+            if (! $driverDeclaration && preg_match('/MariaDB/i', $line) && ! preg_match('/not supported|unsupported|не поддерживается/i', $line)) {
                 $errors[] = $file->getPathname().':'.($lineNumber + 1).': MariaDB must be explicitly unsupported';
             }
 
@@ -182,6 +190,25 @@ function negative(string $root, array $matrix, array $workflow): array
 
         if (checkDocs($directory, $matrix) === []) {
             $errors[] = 'negative: MariaDB support accepted';
+        }
+        file_put_contents($directory.'/negative.md', 'Laravel 14.1.0; PostgreSQL 16.2; PHP 8.3.26; MySQL 8.0.40');
+
+        if (count(checkDocs($directory, $matrix)) !== 4) {
+            $errors[] = 'negative: unsupported version family accepted';
+        }
+        file_put_contents($directory.'/negative.md', <<<'MD'
+PHP 8.4.25; Laravel 13.34.0; PostgreSQL 17.11; MySQL 8.4.2.
+- `const DATABASES = ['pgsql', 'mysql', 'mariadb', 'sqlite']`
+databases: [], // 'pgsql', 'mysql', 'mariadb', 'sqlite'; empty = all
+MD);
+
+        if (checkDocs($directory, $matrix) !== []) {
+            $errors[] = 'positive: supported patch versions or driver declarations rejected';
+        }
+        file_put_contents($directory.'/negative.md', "- `const DATABASES = ['mariadb']` supports MariaDB");
+
+        if (checkDocs($directory, $matrix) === []) {
+            $errors[] = 'negative: declaration used to conceal MariaDB support';
         }
     } finally {
         unlink($directory.'/negative.md');

@@ -41,6 +41,16 @@ it('accepts real security thresholds and counts errors timeouts using Infection 
     expect(MutationReport::scores($report)['msi'])->toBe(96.0);
 });
 
+it('rejects each zone floor and covered MSI independently', function (): void {
+    expect(fn () => MutationReport::check(mutationStoredReport(mutationReportFixture(100, 94, 0)), 'current', [95, 95]))
+        ->toThrow(RuntimeException::class, 'thresholds');
+    expect(fn () => MutationReport::check(mutationStoredReport(mutationReportFixture(100, 89, 0)), 'current', [90, 90]))
+        ->toThrow(RuntimeException::class, 'thresholds');
+    // Total MSI 89.9 passes the general 75 floor; only covered MSI must reject it.
+    expect(fn () => MutationReport::check(mutationStoredReport(mutationReportFixture(1000, 899, 0)), 'current', [75, 90]))
+        ->toThrow(RuntimeException::class, 'thresholds');
+});
+
 it('does not round a below-floor value into acceptance', function (): void {
     $report = mutationReportFixture(10001, 7500, 0);
     $report['stats']['msi'] = round($report['stats']['msi'], 2);

@@ -111,8 +111,6 @@ final class PostgresBarrier
      */
     public function diagnostics(string $barrier): array
     {
-        $locks = [];
-
         try {
             $locks = PdoQuery::run($this->coordinator,
                 'select pid, locktype, mode, granted from pg_locks where pid in (select backend_pid from chatom_harness_barriers where run_id = '.$this->coordinator->quote($this->runId).')',
@@ -120,8 +118,6 @@ final class PostgresBarrier
         } catch (PDOException) {
             $locks = [];
         }
-
-        $activity = [];
 
         try {
             $statement = $this->coordinator->prepare(

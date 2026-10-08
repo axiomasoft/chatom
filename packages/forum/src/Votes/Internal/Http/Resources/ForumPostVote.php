@@ -31,11 +31,15 @@ final class ForumPostVote
     {
         $stat = $voteStats[$messageId] ?? null;
 
+        if ($stat === null) {
+            return ['vote' => ['score' => 0, 'up_count' => 0, 'down_count' => 0]];
+        }
+
         return [
             'vote' => [
-                'score' => $stat !== null ? $stat->score : 0,
-                'up_count' => $stat !== null ? $stat->up_count : 0,
-                'down_count' => $stat !== null ? $stat->down_count : 0,
+                'score' => $stat->score,
+                'up_count' => $stat->up_count,
+                'down_count' => $stat->down_count,
             ],
         ];
     }

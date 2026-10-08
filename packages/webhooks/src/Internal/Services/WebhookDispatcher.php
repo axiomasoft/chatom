@@ -35,7 +35,7 @@ final class WebhookDispatcher
      */
     public function dispatch(OutboxEvent $event, array $payload, ?string $space = null): FanoutOutcome
     {
-        $eventId = $this->eventId(event: $event, payload: $payload);
+        $eventId = $this->eventId(payload: $payload);
         $spaceId = SpaceId::from($space ?? 'default');
         $resolved = resolve(SpaceDefinitions::class)->get($spaceId);
         $topic = isset($payload['channel_id']) ? StoredValue::string($payload['channel_id']) : null;
@@ -72,7 +72,7 @@ final class WebhookDispatcher
      *
      * @param  array<string, mixed>  $payload
      */
-    private function eventId(OutboxEvent $event, array $payload): string
+    private function eventId(array $payload): string
     {
         $supplied = $payload['event_id'] ?? null;
 

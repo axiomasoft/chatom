@@ -140,7 +140,7 @@ final class TestDatabaseGuard
             $version = self::configurationString(PdoQuery::run($pdo, $mysql ? 'select version()' : 'show server_version')->fetchColumn());
             $pid = self::configurationInteger(PdoQuery::run($pdo, $mysql ? 'select connection_id()' : 'select pg_backend_pid()')->fetchColumn());
         } finally {
-            $pdo = null;
+            unset($pdo);
         }
 
         $database = self::configurationString($config['database']);

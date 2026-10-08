@@ -17,7 +17,8 @@
     "quality:public-types": "node scripts/js-quality.mjs public-types",
     "quality:coverage": "node scripts/js-quality.mjs coverage",
     "quality:knip": "knip --config knip.config.ts",
-    "quality:test": "node --test tests/Quality/js-quality.test.mjs"
+    "quality:test": "node --test tests/Quality/js-quality.test.mjs",
+    "quality:js": "pnpm build && pnpm lint && pnpm typecheck && pnpm lint:packages && pnpm quality:knip && pnpm quality:public-types && pnpm quality:coverage"
   },
   "devDependencies": {
     "@asyncapi/parser": "^3.6.3",

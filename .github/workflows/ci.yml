@@ -7,6 +7,15 @@ on:
   schedule:
     - cron: '0 4 * * 1'
   workflow_dispatch:
+    inputs:
+      quality_only:
+        description: Run aggregate PHP and JS gates; defer product qualification
+        type: boolean
+        default: false
+      skip_js:
+        description: Reuse qualified JS evidence in quality_only mode
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,11 +56,8 @@ jobs:
       - name: Install dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
-      - name: Check code style (Pint)
-        run: vendor/bin/pint --test
-
-      - name: Static analysis (PHPStan)
-        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - name: Aggregate PHP strictness, public typing and hygiene
+        run: composer quality:php
 
       - name: PHPStan baseline shrink guard
         run: php scripts/phpstan-baseline-guard.php --base=origin/${{ github.base_ref || 'main' }}
@@ -101,6 +107,7 @@ jobs:
           pnpm lint:packages
 
   test:
+    if: ${{ !inputs.quality_only }}
     name: PHP ${{ matrix.php }} · Laravel ${{ matrix.laravel }} (SQLite)
     runs-on: ubuntu-latest
     strategy:
@@ -157,6 +164,7 @@ jobs:
         run: php -d memory_limit=1G vendor/bin/pest --colors=always
 
   coverage:
+    if: ${{ !inputs.quality_only }}
     name: Code coverage gate
     runs-on: ubuntu-latest
     steps:
@@ -194,6 +202,7 @@ jobs:
         run: php -d memory_limit=1G vendor/bin/pest --colors=always --coverage --min=90
 
   consumer-install:
+    if: ${{ !inputs.quality_only }}
     name: Artifact consumer matrix (SQLite)
     runs-on: ubuntu-latest
     strategy:
@@ -230,6 +239,7 @@ jobs:
         run: bash scripts/test-consumer-install.sh
 
   consumer-install-floor:
+    if: ${{ !inputs.quality_only }}
     name: Artifact consumer · PHP ${{ matrix.php }} · Laravel ${{ matrix.laravel }}
     runs-on: ubuntu-latest
     strategy:
@@ -257,6 +267,7 @@ jobs:
         run: bash scripts/test-consumer-install.sh
 
   consumer-install-postgres:
+    if: ${{ !inputs.quality_only }}
     name: Artifact consumer · Postgres 18
     runs-on: ubuntu-latest
     services:
@@ -301,6 +312,7 @@ jobs:
         run: bash scripts/test-consumer-install.sh
 
   laravel-reference-consumer:
+    if: ${{ !inputs.quality_only }}
     name: Packed Laravel comments consumer
     runs-on: ubuntu-latest
     steps:
@@ -338,6 +350,7 @@ jobs:
         run: vendor/bin/pest --testsuite=Consumers --colors=always tests/Consumers/Laravel
 
   typescript-reference-consumer:
+    if: ${{ !inputs.quality_only }}
     name: Packed TypeScript and forum consumers
     runs-on: ubuntu-latest
     steps:
@@ -368,6 +381,7 @@ jobs:
         run: vendor/bin/pest --colors=always tests/Consumers/TypeScript
 
   test-postgres:
+    if: ${{ !inputs.quality_only }}
     name: PHP 8.4 · PostgreSQL ${{ matrix.postgres }}
     runs-on: ubuntu-latest
     # The suite runs against a real Postgres 18 service: tests/TestCase reads
@@ -463,6 +477,7 @@ jobs:
         run: php scripts/db-preflight.php && bash scripts/test-regression-baseline.sh
 
   gate-sensitivity:
+    if: ${{ !inputs.quality_only }}
     name: Gate sensitivity controls
     runs-on: ubuntu-latest
     steps:
@@ -480,6 +495,15 @@ jobs:
       - name: Install dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
+
       - name: Run controlled negative controls
         run: bash scripts/test-quality-sensitivity.sh
 
@@ -487,12 +511,13 @@ jobs:
         run: bash scripts/test-bench-sensitivity.sh
 
   packages:
+    if: ${{ !inputs.quality_only }}
     name: Isolated package · ${{ matrix.package }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        package: [attachments, core, delivery, forum, poll, presence, search, voice-message]
+        package: [attachments, broadcasting, core, forum, poll, presence, search, testkit, voice-message, webhooks]
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -501,10 +526,14 @@ jobs:
           extensions: dom, mbstring, pdo_sqlite, sqlite3
           coverage: none
           tools: composer:v2
-      - working-directory: packages/${{ matrix.package }}
-        run: composer install --prefer-dist --no-interaction --no-progress && composer test && composer deps
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Run the owning suite (testkit uses the root harness)
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: bash scripts/test-quality-packages.sh --packages="$PACKAGE"
 
   test-mysql:
+    if: ${{ !inputs.quality_only }}
     name: PHP 8.4 · MySQL ${{ matrix.mysql }}
     runs-on: ubuntu-latest
     strategy:
@@ -552,6 +581,7 @@ jobs:
       - run: php scripts/db-known-red.php --junit=var/mysql-junit.xml --catalog=tests/Support/db-known-red/mysql.json --version=${{ matrix.mysql }}
 
   security:
+    if: ${{ !inputs.quality_only }}
     name: Security
     runs-on: ubuntu-latest
     steps:
@@ -587,6 +617,7 @@ jobs:
         run: docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.24.2 git --redact --config .gitleaks.toml .
 
   js:
+    if: ${{ !inputs.quality_only || !inputs.skip_js }}
     name: JS clients · Node ${{ matrix.node }}
     runs-on: ubuntu-latest
     strategy:
@@ -594,11 +625,24 @@ jobs:
         node: ['22', '24']
     steps:
       - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, mbstring, pdo_sqlite, sqlite3
+          coverage: none
+          tools: composer:v2
+      - run: composer install --prefer-dist --no-interaction --no-progress
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
-      - run: |
-          bash scripts/check-clients.sh
-          pnpm lint:packages
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm quality:js
+      - run: bash scripts/check-clients.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: js-quality-${{ matrix.node }}
+          path: coverage/
+          if-no-files-found: error

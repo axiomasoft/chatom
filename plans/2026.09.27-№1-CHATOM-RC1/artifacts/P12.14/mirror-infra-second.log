@@ -1,0 +1,78 @@
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	﻿2026-10-08T03:46:28.3439704Z ##[group]Run bash scripts/test-quality-sensitivity.sh --p12-only
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:28.3440187Z [36;1mbash scripts/test-quality-sensitivity.sh --p12-only[0m
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:28.3483989Z shell: /usr/bin/bash -e {0}
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:28.3484286Z env:
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:28.3484545Z   COMPOSER_PROCESS_TIMEOUT: 0
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:28.3484812Z   COMPOSER_NO_INTERACTION: 1
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:28.3485302Z   COMPOSER_NO_AUDIT: 1
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:28.3485619Z   PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:28.3485946Z ##[endgroup]
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:28.3926053Z [gate-sensitivity] commit=c8fc611359d3f46b2ee08e592417febc6379ef0d
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:28.5249234Z [gate-sensitivity] GATE-PHPSTAN-BASELINE rejects grown baseline
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:28.5853750Z [gate-sensitivity] GATE-PHPSTAN-BASELINE rejects new baseline
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:28.6439101Z [gate-sensitivity] GATE-PHPSTAN-BASELINE accepts reduced count
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:28.7094347Z [gate-sensitivity] GATE-PHPSTAN-BASELINE accepts the repository baseline
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0886291Z ✔ checks public roots and reachable private declaration types (865.597408ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0889278Z ✔ rejects nested public any (352.699666ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0889911Z ✔ rejects alias public any (235.726976ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0890493Z ✔ rejects callback public any (220.291754ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0891713Z ✔ rejects generic public any (208.922524ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0894426Z ✔ rejects inferred public any (218.627065ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0895472Z ✔ rejects mapped public any (189.363151ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0896649Z ✔ follows public re-exported files for nested any (192.738102ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0899816Z ✔ runtime checker parses assertions rather than comments and string literals (312.685764ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0904462Z ✔ runtime checker rejects assertions in Vue scripts (1.49532ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0905812Z ✔ normalizes only Vue compiler slots, emits and opaque DOM root (1.443242ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0909566Z ✔ rejects inferred any from a utility type without an any keyword (240.232352ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0910267Z ✔ framework implementation any and erased private fields stay opaque (259.153964ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0910899Z ✔ explicit public any in framework arguments is still rejected (303.412016ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0912049Z ✔ rejects borrowed inferred callable signatures with any (192.197297ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0913101Z ✖ component registry retains arbitrary function/class props and its closed keys (384.251224ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0914051Z ✔ checks every Vue script and parenthesized unknown assertions (1.478076ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0914661Z ✔ protected subclass contracts cannot expose any (274.409999ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0915294Z ✔ type-only modules, tests and generated contracts do not inflate runtime scope (55.46584ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0915923Z ✔ all four contexts and complete runtime source are required (402.522878ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0916788Z ✔ an entirely untested runtime module fails even when aggregate floors pass (10.162894ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0917757Z ✔ changed source, changed report and mixed collection runs fail closed (348.841379ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0918456Z ✔ test and config edits invalidate reports even when runtime source is unchanged (202.622239ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0919185Z ✔ Vue and React observations deduplicate a shared source and preserve both branches (1.016015ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0919925Z ✔ a report cannot substitute another owning package or conflicting file path (0.621626ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0921100Z ✔ exact core and companion floors reject each deficient metric without rounded passes (0.897513ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0922288Z ✔ Knip retains external exports but detects a private orphan and unlisted dependency (1809.751693ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0923030Z ℹ tests 27
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0923345Z ℹ suites 0
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0923685Z ℹ pass 26
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0923902Z ℹ fail 1
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0924124Z ℹ cancelled 0
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0924355Z ℹ skipped 0
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0925078Z ℹ todo 0
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0927406Z ℹ duration_ms 7636.937291
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0927628Z 
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0927798Z ✖ failing tests:
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0927977Z 
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0928289Z test at tests/Quality/js-public-types.test.mjs:88:1
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0929156Z ✖ component registry retains arbitrary function/class props and its closed keys (384.251224ms)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0930699Z   AssertionError [ERR_ASSERTION]: [96mpackages/core/dist/react/__quality_consumer.tsx[0m:[93m3[0m:[93m63[0m - [91merror[0m[90m TS2307: [0mCannot find module './components/registry.js' or its corresponding type declarations.
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0931981Z   
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0932720Z   [7m3[0m     import { type ComponentOverrides, resolveComponent } from "./components/registry.js";
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0933674Z   [7m [0m [91m                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0934967Z   [96mpackages/core/dist/react/__quality_consumer.tsx[0m:[93m11[0m:[93m5[0m - [91merror[0m[90m TS2578: [0mUnused '@ts-expect-error' directive.
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0935829Z   
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0936290Z   [7m11[0m     // @ts-expect-error Registry keys remain closed.
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0940566Z   [7m  [0m [91m    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0941044Z   
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0941516Z   
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0941795Z   2 !== 0
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0942250Z   
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0943027Z       at TestContext.<anonymous> (file:///home/runner/work/chatom-mirror/chatom-mirror/tests/Quality/js-public-types.test.mjs:110:10)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0943957Z       at async Test.run (node:internal/test_runner/test:1409:7)
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0944686Z       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0945191Z     generatedMessage: false,
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0945549Z     code: 'ERR_ASSERTION',
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0945873Z     actual: 2,
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0946192Z     expected: 0,
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0946583Z     operator: 'strictEqual',
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0946960Z     diff: 'simple'
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0947326Z   }
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0947779Z [gate-sensitivity] FAIL: GATE-P12 JS controls
+Runner sensitivity and configuration	Prove PHP, JS and mutation policy refusal controls	2026-10-08T03:46:41.0961236Z ##[error]Process completed with exit code 1.

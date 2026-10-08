@@ -25,7 +25,6 @@ final class FfprobeHealthCheck implements HealthCheck
         $available = [];
         foreach (['ffprobe', 'ffmpeg'] as $name) {
             $binary = (new ExecutableFinder)->find($name);
-            $works = false;
 
             if ($binary !== null) {
                 try {
@@ -36,6 +35,8 @@ final class FfprobeHealthCheck implements HealthCheck
                 } catch (Throwable) {
                     $works = false;
                 }
+            } else {
+                $works = false;
             }
             $available[$name] = $works;
 

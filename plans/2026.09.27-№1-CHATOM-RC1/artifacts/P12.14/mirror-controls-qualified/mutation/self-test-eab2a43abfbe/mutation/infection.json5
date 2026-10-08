@@ -1,0 +1,26 @@
+{
+    "$schema": "..\/..\/vendor\/infection\/infection\/resources\/schema.json",
+    "source": {
+        "directories": [
+            "\/home\/runner\/work\/chatom-mirror\/chatom-mirror\/var\/mutation\/self-test-eab2a43abfbe\/src"
+        ]
+    },
+    "testFramework": "phpunit",
+    "phpUnit": {
+        "customPath": "\/home\/runner\/work\/chatom-mirror\/chatom-mirror\/scripts\/quality\/pest-infection.php",
+        "configDir": "\/home\/runner\/work\/chatom-mirror\/chatom-mirror\/var\/mutation\/self-test-eab2a43abfbe\/mutation"
+    },
+    "mutators": {
+        "@default": true
+    },
+    "timeout": 10,
+    "threads": 2,
+    "minMsi": 1,
+    "minCoveredMsi": 1,
+    "logs": {
+        "json": "\/home\/runner\/work\/chatom-mirror\/chatom-mirror\/var\/mutation\/self-test-eab2a43abfbe\/mutation\/infection.json",
+        "summary": "\/home\/runner\/work\/chatom-mirror\/chatom-mirror\/var\/mutation\/self-test-eab2a43abfbe\/mutation\/summary.log",
+        "text": "\/home\/runner\/work\/chatom-mirror\/chatom-mirror\/var\/mutation\/self-test-eab2a43abfbe\/mutation\/mutations.log"
+    },
+    "tmpDir": "\/home\/runner\/work\/chatom-mirror\/chatom-mirror\/var\/mutation\/self-test-eab2a43abfbe\/mutation\/tmp"
+}

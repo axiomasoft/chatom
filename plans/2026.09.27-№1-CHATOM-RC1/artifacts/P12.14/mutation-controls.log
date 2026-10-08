@@ -1,0 +1,16 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\Quality\MutationReportTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit binds nested coverage XML as well as the index and JUnit[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses wildcard and stale equivalent ledger entries[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses missing stale modified and failed-run reports[39m
+  [32;1m✓[39;22m[90m [39m[90mit does not round a below-floor value into acceptance[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts real security thresholds and counts errors timeouts using Infection semantics[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses zero mutants malformed totals score drift and denominator exclusions[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses missing coverage reports even with an otherwise current identity[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects each zone floor and covered MSI independently[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps total MSI distinct from covered MSI and refuses below-floor general[39m
+
+  [90mTests:[39m    [32;1m9 passed[39;22m[90m (35 assertions)[39m
+  [90mDuration:[39m [39m0.06s[39m
+  [90mRandom Order Seed:[39m [39m1791435284[39m
+

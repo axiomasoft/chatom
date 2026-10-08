@@ -139,6 +139,11 @@
       "mode": "recommended"
     }
   ],
+  "closed": {
+    "at": "2026-10-08T05:32:25Z",
+    "result": "done_with_deviations",
+    "summary": "14 item(s): 10 done, 1 done_with_deviations, 3 skipped"
+  },
   "sections": [
     {
       "id": "S1",

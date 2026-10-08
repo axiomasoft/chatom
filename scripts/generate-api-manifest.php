@@ -11,7 +11,7 @@ $root = dirname(__DIR__);
 $check = in_array('--check', $argv, true);
 $run = static function (bool $write) use ($root): int {
     $env = $write ? 'CHATOM_UPDATE_API_MANIFEST=1 ' : '';
-    passthru('cd '.escapeshellarg($root).' && '.$env.escapeshellarg(PHP_BINARY).' vendor/bin/pest tests/Arch/ApiManifestTest.php --colors=never', $code);
+    passthru('cd '.escapeshellarg($root).' && '.$env.'AUTH_MODEL='.escapeshellarg('Illuminate\Foundation\Auth\User').' '.escapeshellarg(PHP_BINARY).' scripts/with-clean-testbench.php vendor/bin/pest tests/Arch/ApiManifestTest.php --colors=never', $code);
 
     return $code;
 };

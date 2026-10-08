@@ -1,0 +1,66 @@
+{
+  "nativeTypesUnchanged": true,
+  "source": "packages/core/config/chatom.php",
+  "changes": [
+    {
+      "path": "platform.config.chatom.default_space",
+      "before": "Chatom\\Spaces\\Internal\\DefaultSpaceProvider",
+      "after": null
+    },
+    {
+      "path": "platform.config.chatom.models",
+      "before": "<absent>",
+      "after": []
+    },
+    {
+      "path": "platform.config.chatom.models.channel",
+      "before": "Chatom\\Channels\\Internal\\Models\\DefaultChannel",
+      "after": "<absent>"
+    },
+    {
+      "path": "platform.config.chatom.models.member",
+      "before": "Chatom\\Members\\Internal\\Models\\DefaultChannelMember",
+      "after": "<absent>"
+    },
+    {
+      "path": "platform.config.chatom.models.mention",
+      "before": "Chatom\\Mentions\\Internal\\Models\\DefaultMention",
+      "after": "<absent>"
+    },
+    {
+      "path": "platform.config.chatom.models.message",
+      "before": "Chatom\\Messages\\Internal\\Models\\DefaultMessage",
+      "after": "<absent>"
+    },
+    {
+      "path": "platform.config.chatom.models.outbox",
+      "before": "Chatom\\Outbox\\Internal\\Models\\OutboxMessage",
+      "after": "<absent>"
+    },
+    {
+      "path": "platform.config.chatom.models.pin",
+      "before": "Chatom\\Pins\\Internal\\Models\\DefaultPin",
+      "after": "<absent>"
+    },
+    {
+      "path": "platform.config.chatom.models.reaction",
+      "before": "Chatom\\Reactions\\Internal\\Models\\DefaultReaction",
+      "after": "<absent>"
+    },
+    {
+      "path": "platform.config.chatom.models.receipt",
+      "before": "Chatom\\Operations\\Internal\\Models\\IdempotencyReceipt",
+      "after": "<absent>"
+    },
+    {
+      "path": "platform.config.chatom.operations.audit_recorder",
+      "before": "Chatom\\Audit\\Internal\\DatabaseAuditRecorder",
+      "after": null
+    },
+    {
+      "path": "platform.config.chatom.operations.signal_recorder",
+      "before": "Chatom\\Telemetry\\Internal\\NullSignalRecorder",
+      "after": null
+    }
+  ]
+}

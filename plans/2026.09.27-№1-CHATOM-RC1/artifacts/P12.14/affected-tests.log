@@ -1,0 +1,150 @@
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Testkit\ContractSensitivityTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "unauthorize[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "viewer proj[39m[90m…[39m [90m0.74s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "child table[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "config cach[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "namespace b[39m[90m…[39m [90m0.74s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "idempotent[39m[90m… [39m [90m0.74s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "compile"[39m[90m    [39m [90m0.73s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "round-trip"[39m[90m [39m [90m0.74s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "unauthorize[39m[90m…[39m [90m0.73s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "invalid rej[39m[90m…[39m [90m0.76s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "stage fact"[39m[90m [39m [90m0.74s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a deliberately broken contract with dataset "upgrade cha[39m[90m…[39m [90m0.74s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\Schema\DoctorCleanTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit is read-only[39m[90m                                                     [39m [90m0.61s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit proves the provable table clean (no finding for it, none unverif[39m[90m…[39m [90m0.62s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit treats a column attribute outside the known set as unverified[39m[90m    [39m [90m0.60s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports findings=0 for the complete fixture on supported catalog[39m[90m…[39m [90m0.61s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports no structural finding after a clean migrate on any drive[39m[90m…[39m [90m0.61s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\ViewerProjectionCapabilitiesTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit omits capabilities for a viewer who is not a member of the chann[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shows an owner can_delete=true on a FOREIGN message (DeleteAnyMe[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit never persists capabilities: reading history leaves the message[39m[90m… [39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit carries capabilities alongside read, own_reactions and poll view[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit sets can_edit true on the viewer OWN message and false on a fore[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit matches MessagePolicy across a mixed page for every (viewer, mes[39m[90m…[39m [90m0.83s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit sets can_delete true on the viewer OWN message (DeleteOwnMessage[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit matches MessagePolicy on the viewer OWN message (member)[39m[90m         [39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shows a moderator can_delete=true on a FOREIGN message (DeleteAn[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit omits capabilities when no channelId is supplied (standalone for[39m[90m…[39m [90m0.77s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit matches MessagePolicy on a FOREIGN message for a privileged role[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit matches MessagePolicy on a FOREIGN message for a plain member[39m[90m    [39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shows a plain member can_delete=false on a FOREIGN message (no D[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit adds a bounded, page-size-independent overhead for capabilities[39m[90m… [39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps the GET history query count flat as the page grows with ca[39m[90m…[39m [90m0.90s[39m  
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Integration\Schema\DoctorCapabilitiesTest[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses an unknown expected FK modifier even when the grammar ignored it[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses PostgreSQL foreign key modifiers without changing the journal with dataset "NOT VALID"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses PostgreSQL foreign key modifiers without changing the journal with dataset "deferrable deferred"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses PostgreSQL foreign key modifiers without changing the journal with dataset "delete-column subset"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses PostgreSQL foreign key modifiers without changing the journal with dataset "MATCH FULL"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses PostgreSQL foreign key modifiers without changing the journal with dataset "deferrable immediate"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses MySQL unsigned drift for integer and decimal columns with ('quota', 'int')[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses MySQL unsigned drift for integer and decimal columns with ('price', 'decimal(8,2)')[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses PostgreSQL CHECK validation and inheritance modifiers with ('not valid', 'object-definition')[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses PostgreSQL CHECK validation and inheritance modifiers with ('no inherit', 'object-definition-unverified')[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses a MySQL CHECK that is NOT ENFORCED[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses a foreign key that kept its name but changed an action with dataset "ON UPDATE"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses a foreign key that kept its name but changed an action with dataset "ON DELETE"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses changed physical column shapes without changing the journal with dataset "decimal scale"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses changed physical column shapes without changing the journal with dataset "varchar length"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses changed physical column shapes without changing the journal with dataset "timestamp precision"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses changed physical column shapes without changing the journal with dataset "collation"[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit starts from provable columns, an ordinary index, CHECK and foreign key[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses a CHECK that kept its name but changed its expression with ('amount >= -1')[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses a CHECK that kept its name but changed its expression with ('amount >= 1')[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses missing actual action metadata through the repair command[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit refuses an unsupported CHECK expression even with the same name[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit keeps primary and unique modifiers unverified and refuses repair with ('primary')[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+  [33;1m-[39;22m[90m [39m[90mit keeps primary and unique modifiers unverified and refuses repair with ('unique')[39m[90m [39m[33m→ the catalog proof covers PostgreSQL 17 and MySQL 8.4 only[39m
+
+  [30;43;1m WARN [39;49;22m[39m Tests\Integration\Schema\DoctorNegativeControlsTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit reports unexpected-column for a column no step created[39m[90m           [39m [90m0.64s[39m  
+  [33;1m-[39;22m[90m [39m[90mit reports column-type when a column type changes[39m[90m [39m[33m→ column types ar[39m[90m…[39m [90m0.61s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports unexpected-table for a table named like the space that n[39m[90m…[39m [90m0.65s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports missing-table for a dropped table[39m[90m                        [39m [90m0.70s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports missing-index when an index is dropped by hand[39m[90m           [39m [90m0.62s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports space-drift when the recorded definition no longer match[39m[90m…[39m [90m0.62s[39m  
+  [33;1m-[39;22m[90m [39m[90mit reports missing-object when a CHECK constraint is dropped by han[39m[90m…[39m [90m0.63s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit reports column-nullable when a column changes nullability[39m[90m        [39m [90m0.63s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Feature\Testkit\StoredValueTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses compound storage values without leaking their content[39m[90m    [39m [90m0.60s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit preserves scalar storage identifiers including null false and ze[39m[90m…[39m [90m0.60s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps scalar integer coercion and refuses compound counters[39m[90m      [39m [90m0.59s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit refuses a compound database identity before connecting[39m[90m           [39m [90m0.59s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Chatom\Tests\Feature\Testkit\NodeContractSmokeTest[39m
+  [32;1m✓[39;22m[90m [39m[90mround trip[39m[90m                                                          [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90munknown safe[39m[90m                                                        [39m [90m0.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mupgrade chain[39m[90m                                                       [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90minvalid rejected[39m[90m                                                    [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Unit\Plugins\PluginGraphCompilerTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit accepts core SPI classes but not the SPI of another first-party package[39m
+  [32;1m✓[39;22m[90m [39m[90mit reports a cycle through requires and present optional edges[39m
+  [32;1m✓[39;22m[90m [39m[90mit orders a dependency before its dependent regardless of registration order[39m
+  [32;1m✓[39;22m[90m [39m[90mit reports a required plugin that is disabled[39m
+  [32;1m✓[39;22m[90m [39m[90mit collects every problem into one sorted exception[39m
+  [32;1m✓[39;22m[90m [39m[90mit checks the space connection drivers against the plugin databases[39m
+  [32;1m✓[39;22m[90m [39m[90mit keeps contributed classes inside the plugin namespace root or core SPI[39m
+  [32;1m✓[39;22m[90m [39m[90mit reports the same stage contributed by two plugins[39m
+  [32;1m✓[39;22m[90m [39m[90mit compiles an identical graph for every registration order[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects foreign event prefixes missing package schemas and schema path escapes[39m
+  [32;1m✓[39;22m[90m [39m[90mit reserves chatom ids for classes in the Chatom namespace[39m
+  [32;1m✓[39;22m[90m [39m[90mit breaks ties between unrelated plugins by id[39m
+  [32;1m✓[39;22m[90m [39m[90mit builds the core schema components into every graph and merges contributions in order[39m
+  [32;1m✓[39;22m[90m [39m[90mit refuses malformed plugins and manifests before compiling[39m
+  [32;1m✓[39;22m[90m [39m[90mit prefixes plugin operation ids with the last plugin id segment[39m
+  [32;1m✓[39;22m[90m [39m[90mit reports two classes with one id[39m
+  [32;1m✓[39;22m[90m [39m[90mit reports a required plugin that is not registered[39m
+  [32;1m✓[39;22m[90m [39m[90mit changes the graph cache key when a plugin class file changes[39m
+  [32;1m✓[39;22m[90m [39m[90mit resolves an installed plugin schema through its compiled owner[39m[90m   [39m [90m0.01s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit compiles without a disabled optional plugin and drops its contributions[39m
+  [32;1m✓[39;22m[90m [39m[90mit rejects a plugin capability that redefines a core capability[39m
+  [32;1m✓[39;22m[90m [39m[90mit reports a disabled id that no plugin registers[39m
+
+  [30;42;1m PASS [39;49;22m[39m Chatom\Tests\Feature\Testkit\StageContractSmokeTest[39m
+  [32;1m✓[39;22m[90m [39m[90mstage handles context[39m[90m                                               [39m [90m0.02s[39m  
+
+  [30;42;1m PASS [39;49;22m[39m Tests\Integration\ViewerProjectionReadPathTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit never persists the read overlay: reading history leaves message[39m[90m… [39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit nests poll voted/option_ids for the acting viewer on GET history[39m[90m [39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit computes viewer_state with batched queries that do not scale per[39m[90m…[39m [90m0.91s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keeps the GET history query count flat as the page grows (no per[39m[90m…[39m [90m0.99s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit nests own_reactions for the acting viewer on GET history[39m[90m         [39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shows a forum reader NO foreign viewer_state (per-distinct-viewe[39m[90m…[39m [90m0.88s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit declares PollHandler as a ProvidesViewerProjection capability[39m[90m    [39m [90m0.75s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit nests both own_reactions and poll state on the same message[39m[90m      [39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit omits the read overlay when no channelId is supplied (standalone[39m[90m…[39m [90m0.78s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit omits own_reactions and poll state when the viewer has no reacti[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit omits an instance the viewer never voted on from the projection[39m[90m… [39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns an empty projection for a blank viewer or an empty id se[39m[90m…[39m [90m0.74s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit projects poll viewer-state for many instances in ONE batched que[39m[90m…[39m [90m1.89s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shows two members at different cursors different read flags on t[39m[90m…[39m [90m1.67s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit keys projection by (message, instance) so a shared instance_id n[39m[90m…[39m [90m1.70s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit nests the acting viewer poll voted/option_ids on GET forum topic[39m[90m…[39m [90m2.04s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit adds exactly one query to the projection hook for the read overl[39m[90m…[39m [90m1.89s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit never persists viewer_state to the poll instance row (canonical[39m[90m… [39m [90m1.66s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shows a non-voting viewer no poll viewer_state while the shared[39m[90m… [39m [90m1.18s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit omits the read overlay on a silent foreign message (parity with[39m[90m… [39m [90m0.86s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit adds a bounded, page-size-independent query cost for the read ov[39m[90m…[39m [90m1.02s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit omits the read overlay for a viewer who can view but is not a me[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit agrees with the real markRead cursor and unreadCount (overlay↔cu[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit sets read false for every foreign message when the viewer has ne[39m[90m…[39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit surfaces the per-viewer voted on a FRESH read with no prior vote[39m[90m…[39m [90m0.81s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shows each distinct viewer ONLY their own reactions[39m[90m              [39m [90m0.79s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit omits read on the viewer own message and emits it on a foreign o[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shows each distinct viewer ONLY their own poll vote (no cross-vi[39m[90m…[39m [90m0.82s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit carries read alongside own_reactions and poll viewer_state on th[39m[90m…[39m [90m0.80s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit sets read true for messages at/under the cursor and false for ne[39m[90m…[39m [90m0.82s[39m  
+
+  [90mTests:[39m    [33;1m26 skipped[39;22m[90m,[39m[39m [39m[32;1m99 passed[39;22m[90m (336 assertions)[39m
+  [90mDuration:[39m [39m78.16s[39m
+  [90mRandom Order Seed:[39m [39m1791434499[39m
+

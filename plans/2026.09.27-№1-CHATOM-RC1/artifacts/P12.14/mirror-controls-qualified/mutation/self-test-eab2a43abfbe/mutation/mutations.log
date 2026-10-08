@@ -1,0 +1,98 @@
+Note: Pass `--log-verbosity=all` to log information about killed and errored mutants.
+Note: Pass `--debug` to log test-framework output.
+
+Escaped mutants:
+================
+
+1) /home/runner/work/chatom-mirror/chatom-mirror/var/mutation/self-test-eab2a43abfbe/src/Escaped.php:6    [M] DecrementInteger [ID] 5f4d6a89d3a1b72b218e74d21e78588f
+
+@@ @@
+ namespace ChatomMutationFixture;
+ final class Escaped {
+ public static function next(int $value): int {
+-return $value + 3;
++return $value + 2;
+ }
+ }
+
+
+2) /home/runner/work/chatom-mirror/chatom-mirror/var/mutation/self-test-eab2a43abfbe/src/Escaped.php:6    [M] IncrementInteger [ID] 02ed86f364ca76c1b606f8f5b49408ea
+
+@@ @@
+ namespace ChatomMutationFixture;
+ final class Escaped {
+ public static function next(int $value): int {
+-return $value + 3;
++return $value + 4;
+ }
+ }
+
+
+3) /home/runner/work/chatom-mirror/chatom-mirror/var/mutation/self-test-eab2a43abfbe/src/Escaped.php:6    [M] Plus [ID] dcbaa66fafcd363ee2eb0adead3e134c
+
+@@ @@
+ namespace ChatomMutationFixture;
+ final class Escaped {
+ public static function next(int $value): int {
+-return $value + 3;
++return $value - 3;
+ }
+ }
+
+
+Timed Out mutants:
+==================
+
+Skipped mutants:
+================
+
+Not Covered mutants:
+====================
+
+1) /home/runner/work/chatom-mirror/chatom-mirror/var/mutation/self-test-eab2a43abfbe/src/Uncovered.php:5    [M] PublicVisibility [ID] 90cfeb944fac1a11b1136e97f85f4a68
+
+@@ @@
+ declare(strict_types=1);
+ namespace ChatomMutationFixture;
+ final class Uncovered {
+-public static function next(int $value): int {
++protected static function next(int $value): int {
+ return $value + 4;
+ }
+ }
+
+
+2) /home/runner/work/chatom-mirror/chatom-mirror/var/mutation/self-test-eab2a43abfbe/src/Uncovered.php:6    [M] DecrementInteger [ID] f3823ed1e61fc0291bb65257da59f899
+
+@@ @@
+ namespace ChatomMutationFixture;
+ final class Uncovered {
+ public static function next(int $value): int {
+-return $value + 4;
++return $value + 3;
+ }
+ }
+
+
+3) /home/runner/work/chatom-mirror/chatom-mirror/var/mutation/self-test-eab2a43abfbe/src/Uncovered.php:6    [M] IncrementInteger [ID] ad405007c56ae6802f9a54896ce5bdde
+
+@@ @@
+ namespace ChatomMutationFixture;
+ final class Uncovered {
+ public static function next(int $value): int {
+-return $value + 4;
++return $value + 5;
+ }
+ }
+
+
+4) /home/runner/work/chatom-mirror/chatom-mirror/var/mutation/self-test-eab2a43abfbe/src/Uncovered.php:6    [M] Plus [ID] 0c2759a120325f8f022a038cf56e4f22
+
+@@ @@
+ namespace ChatomMutationFixture;
+ final class Uncovered {
+ public static function next(int $value): int {
+-return $value + 4;
++return $value - 4;
+ }
+ }
