@@ -7,6 +7,7 @@ namespace Chatom\Plugins\Exceptions;
 use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
+use Chatom\Errors\Internal\CompileErrorMessage;
 
 /**
  * One plugin is malformed: not a Plugin class, a constructor with required arguments, or an invalid manifest.
@@ -36,7 +37,12 @@ final class InvalidPluginException extends ChatomException
         $exception = new self(
             ErrorCode::InvalidPlugin->value,
             ErrorCode::InvalidPlugin->category(),
-            "Invalid chatom plugin:\n - ".implode("\n - ", $problems),
+            CompileErrorMessage::format(
+                'Invalid chatom plugin',
+                $problems,
+                'Fix the plugin class named on each line, or disable it with `chatom.plugins.disabled`.',
+                'invalid-plugin',
+            ),
             ['problems' => count($problems)],
         );
         $exception->problems = $problems;

@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Diagnostics\Internal\Services\AboutReport;
+use Illuminate\Support\Facades\Artisan;
+
+it('prints a JSON report of the running chatom', function (): void {
+    $this->artisan('chatom:about', ['--format' => 'json'])->assertSuccessful();
+
+    $data = app(AboutReport::class)->toArray();
+
+    expect(array_keys($data))->toBe(['version', 'packages', 'plugins', 'disabled', 'spaces', 'capabilities', 'cache', 'digest'])
+        ->and($data['spaces'])->toContain('default')
+        ->and($data['packages'])->toHaveKey('axiomasoft/chatom');
+});
+
+it('lists plugins in graph order', function (): void {
+    $definitions = app(RuntimeDefinitions::class);
+
+    expect(app(AboutReport::class)->toArray()['plugins'])->toBe(array_values($definitions->plugins->order));
+});
+
+it('prints the text report', function (): void {
+    $this->artisan('chatom:about')
+        ->expectsOutputToContain('Definitions cache')
+        ->assertSuccessful();
+});
+
+it('adds a Chatom section to php artisan about', function (): void {
+    Artisan::call('about', ['--only' => 'chatom', '--json' => true]);
+
+    expect(Artisan::output())->toContain('"chatom"')->toContain('"version"');
+});

@@ -8,6 +8,18 @@ title: Artisan commands
 
 ## Package `core`
 
+### `chatom:about` {#chatom-about}
+
+Show installed chatom packages, plugins, spaces, capabilities and cache status
+
+```sh
+php artisan chatom:about [--format [FORMAT]]
+```
+
+| Option | Description | Default |
+| --- | --- | --- |
+| `--format=` | Output format (text or json) | `text` |
+
 ### `chatom:clear` {#chatom-clear}
 
 Remove the cached chatom definitions

@@ -57,7 +57,9 @@ use Chatom\Configuration\Internal\Services\SectionRegistrar;
 use Chatom\Configuration\Internal\Settings\ActorSettings;
 use Chatom\Configuration\Internal\Settings\MigrationSettings;
 use Chatom\Configuration\Internal\Settings\OperationRecorders;
+use Chatom\Diagnostics\Internal\Console\ChatomAboutCommand;
 use Chatom\Diagnostics\Internal\Console\DoctorCommand;
+use Chatom\Diagnostics\Internal\Services\AboutReport;
 use Chatom\Documents\Contracts\Documents;
 use Chatom\Documents\Internal\Console\MakeExtensionCommand;
 use Chatom\Documents\Internal\Console\UpgradeNodesCommand;
@@ -157,6 +159,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -420,6 +423,7 @@ final class ChatomServiceProvider extends ServiceProvider
             ], 'chatom-config');
 
             $this->commands($this->app->make(RuntimeDefinitions::class)->plugins->commands);
+            AboutCommand::add('Chatom', fn (): array => $this->app->make(AboutReport::class)->summary());
             $this->commands([
                 InstallCommand::class,
                 SchemaSyncCommand::class,
@@ -432,6 +436,7 @@ final class ChatomServiceProvider extends ServiceProvider
                 MakeSpaceCommand::class,
                 PruneCommand::class,
                 DoctorCommand::class,
+                ChatomAboutCommand::class,
                 RepairCommand::class,
                 RestoreRehearseCommand::class,
             ]);

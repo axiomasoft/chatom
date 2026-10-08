@@ -63,7 +63,7 @@ The full rules are in the [SemVer policy](/reference/semver-policy#testkit).
 
 ## Safety
 
-The base class refuses to run destructive work on a database that is not provably disposable. On PostgreSQL and MySQL it needs the test environment, an explicit opt-in and a matching live database name; SQLite in memory is the default. Do not point a test at a shared or production database.
+The base class refuses to run destructive work on a database that is not provably disposable. On PostgreSQL and MySQL it needs the test environment, an explicit opt-in and a matching live database name; SQLite in memory is the default (dev-only). Do not point a test at a shared or production database.
 
 ## Related
 

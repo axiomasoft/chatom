@@ -7,6 +7,7 @@ namespace Chatom\Schema\Exceptions;
 use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
+use Chatom\Errors\Internal\CompileErrorMessage;
 
 /**
  * Schema components and spaces cannot be compiled together. Thrown at boot (or chatom:optimize) with every problem
@@ -26,7 +27,12 @@ final class InvalidSchemaException extends ChatomException
         $exception = new self(
             ErrorCode::InvalidSchema->value,
             ErrorCode::InvalidSchema->category(),
-            "Invalid chatom schema:\n - ".implode("\n - ", $problems),
+            CompileErrorMessage::format(
+                'Invalid chatom schema',
+                $problems,
+                'Fix the component or space declaration named on each line, then run `php artisan chatom:schema:doctor`.',
+                'invalid-schema',
+            ),
             ['problems' => count($problems)],
         );
         $exception->problems = $problems;

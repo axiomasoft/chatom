@@ -8,7 +8,7 @@ release_truth: mixed
 
 <!-- source: composer.json, packages/*/composer.json, packages/*/package.json, docs/support-matrix.json -->
 
-**chatom** is a self-hosted Laravel package that gives you the *domain core* of chat — channels, members and messages — as a PHP API and a ready-made REST surface. Everything around that core (realtime transport, storage, search, push, identity) sits behind swappable contracts, and features such as polls, forums or voice messages are separate packages that plug in. You build your product on top of it and keep control of your data.
+**chatom** is a self-hosted Laravel package that gives you the *domain core* of chat — channels, members and messages — as a PHP API and a ready-made REST surface. Everything around that core (realtime transport, storage, search, push, identity) sits behind swappable contracts, and features such as polls, forums or voice-message are separate packages that plug in. You build your product on top of it and keep control of your data.
 
 ## What chatom is
 

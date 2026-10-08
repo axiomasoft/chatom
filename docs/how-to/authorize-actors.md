@@ -1,13 +1,13 @@
 ---
 title: Authorize actors
-description: Make your models chat participants, resolve the acting actor for REST requests, and control what each role may do per channel type.
+description: Make your models chat members, resolve the acting actor for REST requests, and control what each role may do per channel type.
 ---
 
 # Authorize actors
 
 <!-- source: packages/core/src/Actors/Contracts/Actor.php, packages/core/src/Actors/Contracts/ActorProvider.php, packages/core/src/Channels/Enums/ChannelAction.php, packages/core/src/Members/Enums/MemberRole.php, packages/core/config/chatom.php -->
 
-chatom owns no users table and no login. You decide who may take part in a chat, and chatom decides what a participant may do inside a channel. Three pieces fit together: the **actor** (who), the **role** (what rank in a channel) and the **grant matrix** (what that rank may do).
+chatom owns no users table and no login. You decide who may take part in a chat, and chatom decides what a member may do inside a channel. Three pieces fit together: the **actor** (who), the **role** (what rank in a channel) and the **grant matrix** (what that rank may do).
 
 ## 1. Make a model an actor
 

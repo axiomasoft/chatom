@@ -1,0 +1,8 @@
+## NC1 anchor {#invalid-schemas}
+  To contain: [39;22m[32m{#invalid-schema}[39m
+     84▕     expect($anchors)->toBe(['invalid-configuration', 'invalid-pipeline', 'invalid-plugin', 'invalid-plugin-graph', 'invalid-schema']);
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m,[39m[39m [39m[32;1m5 passed[39;22m[90m (15 assertions)[39m
+## NC2 missing symbol
+[39;1m  Chatom\Plugins\Missing\NoSuchClass in /home/vostrikov/projects/packages/chatom/packages/core/resources/boost/skills/chatom-plugin-development/SKILL.md
+Failed asserting that false is true.[39;22m
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m,[39m[39m [39m[32;1m1 passed[39;22m[90m (47 assertions)[39m

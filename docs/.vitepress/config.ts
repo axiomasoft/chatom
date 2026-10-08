@@ -85,6 +85,8 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Monitoring', link: '/operations/monitoring' },
       { text: 'Recovery', link: '/operations/recovery' },
       { text: 'Schema commands', link: '/operations/schema' },
+      { text: 'Compile errors', link: '/operations/errors' },
+      { text: 'About command', link: '/operations/about' },
     ],
   },
   {

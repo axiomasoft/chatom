@@ -7,3 +7,9 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 ### Added
 
 - Initial release candidate.
+- `php artisan chatom:about` (`--format=text|json`) and a Chatom section in `php artisan about`.
+- Laravel Boost guidelines and the `chatom-development` and `chatom-plugin-development` skills.
+
+### Changed
+
+- Compile errors (configuration, plugin graph, plugin, schema, pipeline) share one format: a counted header, one problem per line, a `Fix:` hint and a `Docs:` link to `docs/operations/errors.md`. Problem lines, `problems()`, `codes()` and error codes are unchanged.

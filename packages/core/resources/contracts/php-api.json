@@ -5294,6 +5294,10 @@
         ],
         "commands": [
             {
+                "name": "chatom:about",
+                "signature": "chatom:about [options]"
+            },
+            {
                 "name": "chatom:clear",
                 "signature": "chatom:clear"
             },

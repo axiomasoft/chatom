@@ -7,6 +7,7 @@ namespace Chatom\Configuration\Exceptions;
 use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
+use Chatom\Errors\Internal\CompileErrorMessage;
 
 /**
  * Raised when configuration cannot be compiled into a runtime snapshot: unknown
@@ -32,7 +33,12 @@ class InvalidConfigurationException extends ChatomException
         $e = new static(
             ErrorCode::InvalidConfiguration->value,
             ErrorCode::InvalidConfiguration->category(),
-            "Invalid chatom configuration ({$count} problem".($count === 1 ? '' : 's')."):\n- ".implode("\n- ", $problems),
+            CompileErrorMessage::format(
+                'Invalid chatom configuration',
+                $problems,
+                'Fix each listed key in config/chatom.php or in the package config it names; if definitions are cached, run `php artisan chatom:optimize` again.',
+                'invalid-configuration',
+            ),
             ['problems' => $count],
         );
         $e->problems = $problems;

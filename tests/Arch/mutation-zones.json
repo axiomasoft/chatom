@@ -1200,7 +1200,17 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Diagnostics/Internal/Console/ChatomAboutCommand.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Diagnostics/Internal/Console/DoctorCommand.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Diagnostics/Internal/Services/AboutReport.php",
             "package": "core",
             "zone": "general"
         },
@@ -1508,6 +1518,16 @@
         },
         {
             "path": "packages/core/src/Errors/Exceptions/InvalidCommandException.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Errors/Internal/CompileErrorMessage.php",
+            "package": "core",
+            "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Errors/Internal/DocsLink.php",
             "package": "core",
             "zone": "general"
         },

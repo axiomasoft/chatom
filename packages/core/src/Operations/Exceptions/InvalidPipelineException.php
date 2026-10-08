@@ -7,6 +7,7 @@ namespace Chatom\Operations\Exceptions;
 use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
+use Chatom\Errors\Internal\CompileErrorMessage;
 
 /**
  * The stage graph cannot be compiled. Thrown at boot (or chatom:optimize) with every problem at once, never
@@ -32,7 +33,12 @@ final class InvalidPipelineException extends ChatomException
         $exception = new self(
             ErrorCode::InvalidPipeline->value,
             ErrorCode::InvalidPipeline->category(),
-            "Invalid operation pipeline:\n - ".implode("\n - ", $problems),
+            CompileErrorMessage::format(
+                'Invalid operation pipeline',
+                $problems,
+                'Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.',
+                'invalid-pipeline',
+            ),
             ['problems' => count($problems)],
         );
         $exception->problems = $problems;

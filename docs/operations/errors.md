@@ -1,0 +1,109 @@
+---
+title: Compile errors
+description: The shared format of chatom compile-time errors and what to do about each family.
+release_truth: current
+---
+
+# Compile errors
+
+Chatom compiles configuration, plugins, schema and pipelines when the application boots or when you run `php artisan chatom:optimize`, never during a request. A failed compilation reports every problem at once in one format:
+
+```text
+<Title> (<N> problem|problems):
+ - <problem line>
+Fix: <what to do>
+Docs: <link to the family below>
+```
+
+The problem lines are stable and sorted; the exception exposes them as `problems()`. The plugin families also expose `codes()` on the plugin graph exception, and every exception keeps its error code and a `problems` count in its context. Only the wrapper above is formatted; match on a problem substring or a `PLUGIN_*` code, not on the header.
+
+## Invalid configuration {#invalid-configuration}
+
+Raised when `config/chatom.php` (or a package config it reads) cannot be compiled: an unknown key, a missing class, an invalid SQL identifier, a duplicate space id or a malformed pipeline, model or strategy map. Each line is `<key.path>: <problem>`.
+
+```text
+Invalid chatom configuration (1 problem):
+ - chatom.ids.default: unknown id strategy [x]
+Fix: Fix each listed key in config/chatom.php or in the package config it names; if definitions are cached, run `php artisan chatom:optimize` again.
+Docs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-configuration
+```
+
+Fix the listed keys, then rebuild the cache with `php artisan chatom:optimize` if you use it. `php artisan chatom:doctor` reports the same configuration problems without booting a request.
+
+## Invalid plugin graph {#invalid-plugin-graph}
+
+The enabled plugins do not form a valid graph: a missing or disabled requirement, a cycle, a duplicate id, or a contribution outside the plugin's own namespace. Every line starts with a `PLUGIN_*` code from the table below.
+
+```text
+Invalid chatom plugin graph (1 problem):
+ - PLUGIN_REQUIRES_DISABLED acme.b → acme.a
+Fix: Each line starts with a PLUGIN_* code (see the docs table); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.
+Docs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin-graph
+```
+
+### Plugin problem codes {#plugin-codes}
+
+| Code | Meaning | Fix |
+| --- | --- | --- |
+| `PLUGIN_UNKNOWN_DISABLED` | `chatom.plugins.disabled` names an id no registered plugin has | Remove the id or register the plugin |
+| `PLUGIN_DUPLICATE_ID` | Two registered classes declare the same plugin id | Keep one class per id |
+| `PLUGIN_RESERVED_ID` | The id is reserved for chatom itself | Choose a vendor-prefixed id |
+| `PLUGIN_REQUIRES_MISSING` | A required plugin is not registered | Register it, or drop the requirement |
+| `PLUGIN_REQUIRES_DISABLED` | A required plugin is disabled | Enable it, or disable the dependent plugin too |
+| `PLUGIN_CYCLE` | Plugins require each other in a loop | Break the cycle with an optional dependency |
+| `PLUGIN_DATABASE` | A space connection uses a database driver the plugin does not support | Change the space connection or disable the plugin |
+| `PLUGIN_FOREIGN_OPERATION` | An operation id does not start with the plugin's own segment | Prefix the operation id with the plugin segment |
+| `PLUGIN_FOREIGN_NAMESPACE` | A contributed class lives outside the plugin's package namespace | Move the class into the plugin namespace |
+| `PLUGIN_DUPLICATE_CONTRIBUTION` | Two plugins contribute the same stage, node, agent or driver | Rename one contribution |
+| `PLUGIN_INVALID_CONTRIBUTION` | A contribution is malformed (operation, agent, capability, driver, model, route, channel type, event family or node) | Fix the contribution the line names |
+
+Manifest-level problems (below) can also appear inside a graph error when a manifest is built while the graph compiles.
+
+## Invalid plugin {#invalid-plugin}
+
+One plugin class is malformed: it does not implement the plugin contract, its constructor needs arguments, or its manifest is invalid.
+
+```text
+Invalid chatom plugin (1 problem):
+ - PLUGIN_INVALID_ID [Acme] must be dot-separated lowercase kebab-case segments, e.g. 'acme.badge'
+Fix: Fix the plugin class named on each line, or disable it with `chatom.plugins.disabled`.
+Docs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-plugin
+```
+
+| Code | Meaning |
+| --- | --- |
+| `PLUGIN_NOT_A_PLUGIN` | The class does not implement the plugin contract |
+| `PLUGIN_CONSTRUCTOR` | The class needs constructor arguments; plugins are created without any |
+| `PLUGIN_INVALID_ID` | The id (or a required or optional id) is not dot-separated lowercase kebab-case |
+| `PLUGIN_INVALID_PACKAGE` | The declared package is not a Composer package name |
+| `PLUGIN_SELF_REFERENCE` | The manifest requires or lists itself |
+| `PLUGIN_REQUIRES_OPTIONAL` | One id is both required and optional |
+| `PLUGIN_INVALID_DATABASE` | A supported database is not one of the known drivers |
+
+See [Plugins](/advanced/plugins) for the manifest and the contribution rules.
+
+## Invalid schema {#invalid-schema}
+
+Schema components and spaces cannot be compiled together: a component depends on an unknown component, a table is claimed by two components, a migration step is out of order, or a space declaration is inconsistent (connection, id strategy, table prefix).
+
+```text
+Invalid chatom schema (1 problem):
+ - component [poll] depends on unknown component [votes]
+Fix: Fix the component or space declaration named on each line, then run `php artisan chatom:schema:doctor`.
+Docs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-schema
+```
+
+`php artisan chatom:schema:doctor` compares the compiled schema with the database; see [Schema commands](/operations/schema).
+
+## Invalid pipeline {#invalid-pipeline}
+
+The stage graph cannot be compiled: a malformed or duplicate operation or stage id, a stage that names an unknown operation or capability, a stage placed in a phase that only core may write to, or a plugin operation without its own `authorize` stage.
+
+```text
+Invalid operation pipeline (1 problem):
+ - acme.audit: unknown operation [message.sendd]
+Fix: Fix the operation or stage named on each line; `php artisan chatom:pipelines <operation>` prints the compiled order.
+Docs: https://github.com/axiomasoft/chatom/blob/main/docs/operations/errors.md#invalid-pipeline
+```
+
+`php artisan chatom:pipelines <operation>` prints the order that compiles today.

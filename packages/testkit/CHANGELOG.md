@@ -7,3 +7,4 @@ All notable changes to `axiomasoft/chatom-testkit` are documented here. The form
 ### Added
 
 - Initial release candidate.
+- Laravel Boost skill `chatom-plugin-testing`.

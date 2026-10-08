@@ -19,7 +19,7 @@ The [quick start](/getting-started/quick-start) uses the bare core. This tutoria
 | `axiomasoft/chatom-broadcasting` | Realtime events after commit, over a swappable driver. |
 | `axiomasoft/chatom-presence` | Read receipts, typing and online presence. |
 
-Search, forum, polls and voice messages are separate packages; see [Getting started with plugins](/getting-started/with-plugins).
+Search, forum, polls and voice-message are separate packages; see [Getting started with plugins](/getting-started/with-plugins).
 
 ## 1. Install
 

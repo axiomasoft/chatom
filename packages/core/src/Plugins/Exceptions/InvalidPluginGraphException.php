@@ -7,6 +7,7 @@ namespace Chatom\Plugins\Exceptions;
 use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
+use Chatom\Errors\Internal\CompileErrorMessage;
 
 /**
  * The registered plugins do not form a valid graph. Thrown at boot (or chatom:optimize) with every problem at once,
@@ -27,7 +28,12 @@ final class InvalidPluginGraphException extends ChatomException
         $exception = new self(
             ErrorCode::InvalidPluginGraph->value,
             ErrorCode::InvalidPluginGraph->category(),
-            "Invalid chatom plugin graph:\n - ".implode("\n - ", $problems),
+            CompileErrorMessage::format(
+                'Invalid chatom plugin graph',
+                $problems,
+                'Each line starts with a PLUGIN_* code (see the docs table); disable a broken plugin with `chatom.plugins.disabled` until it is fixed.',
+                'invalid-plugin-graph',
+            ),
             ['problems' => count($problems)],
         );
         $exception->problems = $problems;

@@ -96,6 +96,7 @@
                     "chatom:schema:uninstall",
                     "chatom:prune",
                     "chatom:doctor",
+                    "chatom:about",
                     "chatom:repair",
                     "chatom:restore-rehearse",
                     "chatom:optimize",

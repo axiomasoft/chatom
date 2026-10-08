@@ -178,6 +178,7 @@
             "typing"
         ],
         "commands": [
+            "chatom:about",
             "chatom:attachments:sweep",
             "chatom:doctor",
             "chatom:forum:rerank",
