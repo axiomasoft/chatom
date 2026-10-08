@@ -11,7 +11,7 @@
  * adapter (styles from `@axiomasoft/chatom/vue/style.css`).
  */
 
-import { type ReactNode } from "react";
+import { type ComponentType, type ReactNode } from "react";
 import type { Channel } from "@axiomasoft/chatom";
 import { useChannels } from "../hooks/useChannels.js";
 import { useChatom } from "../context.js";
@@ -57,7 +57,12 @@ export function ChannelList({
   const state = useSignal(chat.store.state);
 
   const registry = useComponents();
-  const PreviewComponent = registry.ChannelPreview ?? null;
+  const PreviewComponent = (registry.ChannelPreview as ComponentType<{
+    channel: Channel;
+    unread: number;
+    active: boolean;
+    onSelect: () => void;
+  }> | undefined) ?? null;
   const AvatarComponent = resolveComponent(registry, "Avatar", DefaultAvatar);
 
   function unreadFor(channelId: string): number {

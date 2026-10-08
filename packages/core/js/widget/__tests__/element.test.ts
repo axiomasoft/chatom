@@ -7,8 +7,8 @@
  * full interaction (open → channel → send) is covered by the Playwright run on
  * the demo (the host-page isolation proof); here we pin the wiring contract.
  */
-import { afterEach, describe, expect, it } from "vitest";
-import { nextTick } from "vue";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { defineCustomElement, nextTick } from "vue";
 import {
   ChatomWidgetElement,
   defineChatomWidget,
@@ -17,6 +17,8 @@ import {
   TAG_NAME,
 } from "../element.js";
 import { ChatomWidget } from "../index.js";
+import WidgetRoot from "../WidgetRoot.vue";
+import type { ChatomChat } from "@axiomasoft/chatom";
 
 function flush(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
@@ -194,5 +196,109 @@ describe("programmatic mount + build", () => {
 
   it("mount throws on a missing target", () => {
     expect(() => mount("#does-not-exist")).toThrow(/mount target not found/);
+  });
+});
+
+describe("public configure helper", () => {
+  it("configures upgraded elements by reference or selector and returns null for absent selectors", () => {
+    const el = document.createElement(TAG_NAME) as ChatomWidgetElement;
+    el.id = "configured-widget";
+    document.body.appendChild(el);
+    expect(ChatomWidget.configure(el, { title: "Inbox" })).toBe(el);
+    expect(ChatomWidget.configure("#configured-widget", { theme: "dark" })).toBe(el);
+    expect(el.getConfig().title).toBe("Inbox");
+    expect(el.getConfig().theme).toBe("dark");
+    expect(ChatomWidget.configure("#missing", { title: "Unused" })).toBeNull();
+  });
+
+  it("stages config before an element is upgraded", () => {
+    const element = document.createElement("div");
+    expect(ChatomWidget.configure(element, { title: "Staged", actorId: "alice" })).toBe(element);
+    expect(hostConfig(element)).toMatchObject({ title: "Staged", actorId: "alice" });
+  });
+});
+
+describe("widget root interaction events", () => {
+  it("forwards opening and channel selection events from the shadow widget", async () => {
+    const fetchStub = (url: string) => Promise.resolve(new Response(JSON.stringify(
+      url.endsWith("/channels") ? {
+        data: [{ revision: 1, id: "c1", type: "group", name: "Support", title: null, locked_at: null, frozen: false, member_count: 1, settings: null, extra_data: null, last_message_at: null, archived_at: null, created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z" }],
+        links: { first: null, last: null, prev: null, next: null },
+        meta: { path: "", per_page: 50, next_cursor: null, prev_cursor: null },
+      } : { data: [], links: { first: null, last: null, prev: null, next: null }, meta: { next_cursor: null } },
+    ), { status: 200, headers: { "Content-Type": "application/json" } }));
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const el = mount(host, { baseUrl: "https://api.test/api/v1/chatom", fetch: fetchStub });
+    const toggles: unknown[] = [];
+    const channels: unknown[] = [];
+    el.addEventListener("toggle", (event: Event) => { toggles.push((event as CustomEvent<unknown>).detail); });
+    el.addEventListener("open-channel", (event) => { channels.push((event as CustomEvent<unknown>).detail); });
+    await flush(); await nextTick();
+    const launcher = el.shadowRoot?.querySelector<HTMLButtonElement>(".chatom-launcher");
+    expect(launcher).not.toBeNull();
+    launcher?.click();
+    await flush(); await nextTick();
+    expect(toggles).toEqual([[true]]);
+    const channel = el.shadowRoot?.querySelector<HTMLButtonElement>(".chatom-channel-list__button");
+    expect(channel?.textContent).toContain("Support");
+    channel?.click();
+    await flush(); await nextTick();
+    expect(channels).toEqual([["c1"]]);
+    launcher?.click();
+    await flush(); await nextTick();
+    expect(toggles).toEqual([[true], [false]]);
+  });
+});
+
+describe("Echo transport configuration", () => {
+  it("rejects an Echo instance without leaveChannel through Vue's error boundary", async () => {
+    const errors: { error: unknown; info: string }[] = [];
+    const warnings: string[] = [];
+    const Element = defineCustomElement(WidgetRoot, {
+      configureApp(app) {
+        app.config.errorHandler = (error, _instance, info) => { errors.push({ error, info }); };
+        app.config.warnHandler = (message) => { warnings.push(message); };
+      },
+    });
+    customElements.define("chatom-widget-invalid-echo-test", Element);
+    const el = new Element();
+    const privateChannel = vi.fn(() => ({ listen: vi.fn() }));
+    const ready = vi.fn();
+    el.addEventListener("chatom:chat-ready", ready);
+    Object.assign(hostConfig(el), {
+      baseUrl: "https://api.test/api/v1/chatom",
+      actorId: "me",
+      echo: { private: privateChannel },
+    });
+    document.body.appendChild(el);
+    await flush(); await nextTick();
+    expect(errors).toHaveLength(1);
+    expect(errors[0]?.error).toBeInstanceOf(TypeError);
+    expect(errors[0]?.error).toMatchObject({ message: "[@axiomasoft/chatom/widget] Invalid Echo instance" });
+    expect(errors[0]?.info).toBe("watcher callback");
+    expect(warnings).toEqual([]);
+    expect(privateChannel).not.toHaveBeenCalled();
+    expect(ready).not.toHaveBeenCalled();
+    el.remove(); await nextTick();
+  });
+
+  it("builds a valid Echo transport, subscribes a channel, and disconnects on removal", async () => {
+    const echo = { private: vi.fn(() => ({ listen: vi.fn() })), leaveChannel: vi.fn(), disconnect: vi.fn() };
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    let chat: ChatomChat | undefined;
+    host.addEventListener("chatom:chat-ready", (event) => {
+      chat = (event as CustomEvent<{ chat: ChatomChat }>).detail.chat;
+    });
+    const el = mount(host, { baseUrl: "https://api.test/api/v1/chatom", actorId: "me", echo });
+    await flush(); await nextTick();
+    expect(chat?.transport.state()).toBe("open");
+    chat?.transport.subscribe("chatom.channel.c", () => undefined);
+    expect(echo.private).toHaveBeenCalledWith("chatom.channel.c");
+    el.remove(); await flush(); await nextTick();
+    expect(echo.leaveChannel).toHaveBeenCalledWith("chatom.channel.c");
+    expect(echo.disconnect).toHaveBeenCalledOnce();
+    expect(chat?.transport.state()).toBe("closed");
   });
 });

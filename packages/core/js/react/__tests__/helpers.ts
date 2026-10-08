@@ -14,7 +14,7 @@ import {
   type RecoverySnapshot,
 } from "@axiomasoft/chatom";
 
-export const BASE = "https://app.test/api/v1/chatom";
+const BASE = "https://app.test/api/v1/chatom";
 
 /** A queued response the fake fetch returns, in order. */
 export interface QueuedResponse {
@@ -22,7 +22,7 @@ export interface QueuedResponse {
   json?: unknown;
 }
 
-export interface CapturedRequest {
+interface CapturedRequest {
   url: string;
   method: string;
 }
@@ -80,20 +80,6 @@ export function serverMessage(
     updated_at: "2026-01-01T00:00:00Z",
     extra: null,
     ...over,
-  };
-}
-
-/** A Laravel cursor page wrapper around message data. */
-export function page(data: Message[], nextCursor: string | null = null) {
-  return {
-    data,
-    links: { first: null, last: null, prev: null, next: nextCursor },
-    meta: {
-      path: "",
-      per_page: 50,
-      next_cursor: nextCursor,
-      prev_cursor: null,
-    },
   };
 }
 

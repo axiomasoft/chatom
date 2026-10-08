@@ -75,6 +75,7 @@
     "@axiomasoft/chatom-voice-message": "workspace:^",
     "@axiomasoft/chatom-poll": "workspace:^",
     "@axiomasoft/chatom-forum": "workspace:^",
-    "standardwebhooks": "^1.1.1"
+    "standardwebhooks": "^1.1.1",
+    "@vitest/coverage-v8": "2.1.9"
   }
 }

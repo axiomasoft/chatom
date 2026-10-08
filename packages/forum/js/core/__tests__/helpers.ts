@@ -1,7 +1,7 @@
 import type { FetchLike } from "@axiomasoft/chatom";
 
 /** A single captured request, for assertions. */
-export interface CapturedRequest {
+interface CapturedRequest {
   url: string;
   method: string;
   headers: Record<string, string>;

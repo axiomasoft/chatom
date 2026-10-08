@@ -51,7 +51,7 @@ const emit = defineEmits<{
 const host = useHost();
 const props = {
   config:
-    (host as unknown as { __chatomConfig?: WidgetConfig }).__chatomConfig ??
+    (host as (HTMLElement & { __chatomConfig?: WidgetConfig }) | null)?.__chatomConfig ??
     reactive<WidgetConfig>({}),
 };
 
@@ -82,12 +82,22 @@ function teardown(): void {
   }
 }
 
+function isEchoLike(value: unknown): value is EchoLike {
+  if (typeof value !== "object" || value === null) return false;
+  const echo = value as Record<string, unknown>;
+  return typeof echo.private === "function" && typeof echo.leaveChannel === "function" &&
+    (echo.disconnect === undefined || typeof echo.disconnect === "function");
+}
+
 function pickTransport(config: WidgetConfig): ChatomTransport | undefined {
   if (config.transport !== undefined) {
     return config.transport;
   }
   if (config.echo !== undefined) {
-    return new LaravelEchoTransport(config.echo as unknown as EchoLike);
+    if (!isEchoLike(config.echo)) {
+      throw new TypeError("[@axiomasoft/chatom/widget] Invalid Echo instance");
+    }
+    return new LaravelEchoTransport(config.echo);
   }
   return undefined; // REST-only (NullTransport) by default.
 }
@@ -122,7 +132,7 @@ function build(): void {
   // Expose the freshly-built facade on the host element + announce it, so a
   // consumer (or the demo) can preload rosters / drive the store directly.
   if (host) {
-    (host as unknown as { chat?: ChatomChat }).chat = next;
+    (host as HTMLElement & { chat?: ChatomChat }).chat = next;
     host.dispatchEvent(
       new CustomEvent("chatom:chat-ready", { detail: { chat: next }, bubbles: true }),
     );

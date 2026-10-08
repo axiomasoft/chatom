@@ -155,5 +155,3 @@ export function resolveComponent(
 
 /** The empty default registry — frozen and shared so `inject` is allocation-free. */
 const EMPTY: Readonly<ComponentOverrides> = Object.freeze({});
-
-export { componentsKey };

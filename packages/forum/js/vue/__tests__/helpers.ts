@@ -14,7 +14,7 @@ import type {
 } from "../../core/types.js";
 import type { FetchLike } from "@axiomasoft/chatom";
 
-export const BASE = "https://app.test/api/v1/chatom";
+const BASE = "https://app.test/api/v1/chatom";
 
 /** A queued response the fake fetch returns, in order. */
 export interface QueuedResponse {
@@ -22,7 +22,7 @@ export interface QueuedResponse {
   json?: unknown;
 }
 
-export interface CapturedRequest {
+interface CapturedRequest {
   url: string;
   method: string;
   body: Record<string, unknown>;

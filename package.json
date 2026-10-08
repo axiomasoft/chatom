@@ -4,7 +4,7 @@
   "type": "module",
   "packageManager": "pnpm@12.6.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
   },
   "scripts": {
     "build": "pnpm -r --filter './packages/*' build",
@@ -13,7 +13,11 @@
     "lint:packages": "pnpm -r --filter './packages/*' lint:package",
     "generate:wire": "node scripts/generate-wire-types.mjs",
     "lint": "pnpm -r lint",
-    "size": "size-limit"
+    "size": "size-limit",
+    "quality:public-types": "node scripts/js-quality.mjs public-types",
+    "quality:coverage": "node scripts/js-quality.mjs coverage",
+    "quality:knip": "knip --config knip.config.ts",
+    "quality:test": "node --test tests/Quality/js-quality.test.mjs"
   },
   "devDependencies": {
     "@asyncapi/parser": "^3.6.3",
@@ -25,6 +29,9 @@
     "size-limit": "^14.1.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.71.0",
-    "vue-eslint-parser": "^10.4.1"
+    "vue-eslint-parser": "^10.4.1",
+    "knip": "^6.40.0",
+    "istanbul-lib-coverage": "^3.2.2",
+    "vitest": "2.1.9"
   }
 }

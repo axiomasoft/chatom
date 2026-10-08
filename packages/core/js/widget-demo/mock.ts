@@ -35,12 +35,12 @@ const PEERS: Peer[] = [
   { id: "u-chloe", name: "Chloé Martin" },
 ];
 
-export const DISPLAY_NAMES: Record<string, string> = {
+const DISPLAY_NAMES: Record<string, string> = {
   [ME]: "You",
   ...Object.fromEntries(PEERS.map((p) => [p.id, p.name])),
 };
 
-export const AVATARS: Record<string, string> = {
+const AVATARS: Record<string, string> = {
   "u-anna": "https://i.pravatar.cc/96?img=47",
   "u-ben": "https://i.pravatar.cc/96?img=12",
   // chloe intentionally has NO avatar → exercises the initials fallback.

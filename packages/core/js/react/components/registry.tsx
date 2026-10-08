@@ -19,12 +19,9 @@
  * parent's, so a thread pane can swap just its composer while inheriting the
  * rest.
  *
- * Type-safety: {@link ComponentOverrides} keys are a closed, documented set; each
- * value is a React {@link ComponentType}. We keep the value type loose
- * (`ComponentType<any>`) on purpose — a `<DynamicComponent>` indirection cannot
- * type-check prop wiring across the seam anyway, and over-constraining here would
- * reject perfectly good consumer components. The VALUE the registry guarantees is
- * the documented KEY set.
+ * The keys are closed; values accept arbitrary consumer components. Defaults
+ * document the props passed at each render site, while the registry stores
+ * components without assuming their prop shape.
  */
 
 import {
@@ -32,13 +29,12 @@ import {
   useContext,
   useMemo,
   type ComponentType,
+  type JSXElementConstructor,
   type ReactNode,
 } from "react";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/** Any React component — the registry does not constrain prop shape (see header). */
-type AnyComponent = ComponentType<any>;
-/* eslint-enable @typescript-eslint/no-explicit-any */
+/** Erase stored props contravariantly while retaining class and function components. */
+type AnyComponent = JSXElementConstructor<never>;
 
 /**
  * The closed set of override-able base components (plan §4.1). Adding a key here

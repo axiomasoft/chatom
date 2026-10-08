@@ -429,3 +429,52 @@ describe("createChatomClient factory", () => {
     expect(fake.last().url).toBe(`${BASE}/channels/01J/online`);
   });
 });
+
+describe("remaining endpoint contracts", () => {
+  it("encodes actor identifiers and passes membership bodies and space", async () => {
+    const member = { member: { type: "agent", id: "bot /1" }, role: "member" };
+    const { chat, fake } = client([{ json: { data: member } }, { status: 204 }], { space: "team" });
+    expect(await chat.channels.addMember("c /1", { user_id: "bot /1", role: "member" })).toEqual(member);
+    expect(fake.last()).toMatchObject({ method: "POST", body: { user_id: "bot /1", role: "member" } });
+    expect(fake.last().url).toBe(`${BASE}/channels/c%20%2F1/members?space=team`);
+    await expect(chat.channels.removeMember("c /1", "bot /1", { space: "other" })).resolves.toBeUndefined();
+    expect(fake.last()).toMatchObject({ method: "DELETE", body: undefined });
+    expect(fake.last().url).toBe(`${BASE}/channels/c%20%2F1/members/bot%20%2F1?space=other`);
+  });
+
+  it("loads pins as a cursor page and unwraps a single pin resource", async () => {
+    const pin = { id: "pin-1", message_id: "m1" };
+    const page = { data: [pin], meta: { next_cursor: "next" }, links: {} };
+    const { chat, fake } = client([{ json: { data: pin } }, { json: page }, { status: 204 }]);
+    expect(await chat.pins.pin("m1")).toEqual(pin);
+    expect(fake.last().url).toBe(`${BASE}/messages/m1/pin`);
+    expect(await chat.pins.list("c", { limit: 4, cursor: "older", space: "team" })).toEqual(page);
+    expect(fake.last().url).toBe(`${BASE}/channels/c/pins?cursor=older&limit=4&space=team`);
+    await expect(chat.pins.unpin("m1")).resolves.toBeUndefined();
+    expect(fake.last()).toMatchObject({ method: "DELETE", url: `${BASE}/messages/m1/pin` });
+  });
+
+  it("uses a supplied AbortSignal and lets fetch propagate cancellation", async () => {
+    const controller = new AbortController();
+    const failure = new DOMException("Cancelled", "AbortError");
+    let captured: AbortSignal | null | undefined;
+    const chat = new ChatomClient({ baseUrl: BASE, fetch: (_url, init) => {
+      captured = init?.signal;
+      return Promise.reject(failure);
+    } });
+    controller.abort();
+    await expect(chat.channels.get("c", { signal: controller.signal })).rejects.toBe(failure);
+    expect(captured).toBe(controller.signal);
+  });
+
+  it("uploads a file without a filename override and stops typing", async () => {
+    const { chat, fake } = client([{ json: { data: { url: "https://cdn/file" } } }, { status: 204 }]);
+    await expect(chat.attachments.upload("c", new Blob(["file"])) ).resolves.toEqual({ url: "https://cdn/file" });
+    const body = fake.last().body;
+    expect(body).toBeInstanceOf(FormData);
+    if (!(body instanceof FormData)) throw new Error("Expected multipart body");
+    expect(body.get("file")).toBeInstanceOf(Blob);
+    await expect(chat.typing.stop("c")).resolves.toBeUndefined();
+    expect(fake.last()).toMatchObject({ method: "POST", url: `${BASE}/channels/c/typing/stop` });
+  });
+});

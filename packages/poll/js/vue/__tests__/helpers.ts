@@ -15,7 +15,7 @@ import {
   type MessageExtension,
 } from "@axiomasoft/chatom";
 
-export const BASE = "https://app.test/api/v1/chatom";
+const BASE = "https://app.test/api/v1/chatom";
 
 /** A queued response the fake fetch returns, in order. */
 export interface QueuedResponse {
@@ -23,7 +23,7 @@ export interface QueuedResponse {
   json?: unknown;
 }
 
-export interface CapturedRequest {
+interface CapturedRequest {
   url: string;
   method: string;
   body: Record<string, unknown>;
@@ -152,9 +152,4 @@ export function pollExtension(
     fallbackText: "📊 Poll",
     data,
   };
-}
-
-/** Flush pending microtasks/timers so async store updates settle. */
-export function flush(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 0));
 }

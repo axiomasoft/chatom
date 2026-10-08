@@ -1,5 +1,5 @@
 import { eventEnvelope } from "../__tests__/eventEnvelope.js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { ChatomStore } from "../store.js";
 import { applyEvent, bindChannelRealtime } from "../realtime.js";
@@ -359,6 +359,66 @@ describe("realtime → store (each event maps to a mutation)", () => {
       body: "hi",
     }));
     expect(store.messages("c")).toHaveLength(0);
+  });
+});
+
+describe("realtime boundary validation", () => {
+  it.each([
+    ["presence.changed", { actor: { type: "user", id: "9" }, online: "yes" }],
+    ["extension.updated", { message_id: "m1", channel_id: "c", instance_id: "ext", type: "counter", data: [] }],
+    ["extension.updated", { message_id: "m1", channel_id: "c", instance_id: "ext", type: "counter", version: -1 }],
+    ["viewer.read", { channel_id: "c", reader: { type: "user", id: "9" }, unread_count: "zero" }],
+    ["typing.started", { channel_id: "c", actor: { type: "user", id: "" }, ttl_seconds: 3 }],
+    ["typing.started", { channel_id: "c", actor: { type: "user", id: "9" }, ttl_seconds: Number.NaN }],
+    ["viewer.extension_state", { message_id: "m1", instance_id: "ext", viewer_state: null }],
+  ])("rejects malformed %s data without mutating state", (type, data) => {
+    const store = new ChatomStore();
+    const before = store.snapshot();
+    const notice = vi.fn();
+    const envelope = eventEnvelope(type, data);
+    applyEvent(store, "c", type, envelope, notice);
+    expect(notice).toHaveBeenCalledWith("malformed", envelope);
+    expect(store.snapshot()).toBe(before);
+  });
+
+  it("does not let a throwing diagnostic prevent delivery of the next valid frame", () => {
+    const store = new ChatomStore();
+    const transport = new FakeTransport();
+    const notice = vi.fn(() => { throw new Error("diagnostic failed"); });
+    bindChannelRealtime(store, transport, "c", notice);
+    const malformed = eventEnvelope("message.created", { id: "bad", channel_id: "c", sender: { type: "user", id: "7" }, type: "regular", body: 7 });
+    expect(() => { transport.emit(channelName("c"), "message.created", malformed); }).not.toThrow();
+    transport.emit(channelName("c"), "message.created", eventEnvelope("message.created", { id: "good", channel_id: "c", sender: { type: "user", id: "7" }, type: "new-kind", body: null, client_message_id: null }));
+    expect(notice).toHaveBeenCalledOnce();
+    expect(store.messages("c")[0]).toMatchObject({ id: "good", body: null, type: "regular" });
+  });
+
+  it("rejects frames for another channel before updating positions or dedup state", () => {
+    const store = new ChatomStore();
+    const notice = vi.fn();
+    const envelope = eventEnvelope("message.created", { id: "same", data: { id: "m1", channel_id: "other", sender: { type: "user", id: "7" }, type: "regular" }, chatomposition: 5 });
+    const before = store.snapshot();
+    applyEvent(store, "c", "message.created", envelope, notice);
+    expect(store.snapshot()).toBe(before);
+    applyEvent(store, "other", "message.created", envelope);
+    expect(store.messages("other").map((message) => message.id)).toEqual(["m1"]);
+  });
+
+  it("updates typed presence and exact viewer counts while thin facts require recovery", () => {
+    const store = new ChatomStore();
+    applyEvent(store, "c", "presence.changed", eventEnvelope("presence.changed", { actor: { type: "agent", id: "bot" }, online: true }));
+    expect(store.presence("c")).toEqual(["agent:bot"]);
+    applyEvent(store, "c", "presence.changed", eventEnvelope("presence.changed", { actor: { type: "agent", id: "bot" }, online: false }));
+    expect(store.presence("c")).toEqual([]);
+    applyEvent(store, "c", "member.role_changed", eventEnvelope("member.role_changed", { channel_id: "c", member: { type: "agent", id: "bot" }, role: "new-role" }));
+    expect(store.members("c")[0]?.role).toBe("member");
+    applyEvent(store, "c", "viewer.read", eventEnvelope("viewer.read", { channel_id: "c", reader: { type: "agent", id: "bot" }, last_read_message_id: null, unread_count: 4 }));
+    expect(store.snapshot().unreadCounts?.c?.["agent:bot"]).toBe(4);
+    for (const type of ["channel.created", "channel.updated", "channel.archived", "message.pinned", "message.unpinned"]) {
+      applyEvent(store, "c", type, eventEnvelope(type, { channel_id: "c", message_id: "m1" }));
+    }
+    applyEvent(store, "c", "viewer.extension_state", eventEnvelope("viewer.extension_state", { message_id: "m1", instance_id: "ext", viewer_state: {} }));
+    expect(store.recovery("c")).toBe("gap");
   });
 });
 

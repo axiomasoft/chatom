@@ -8,7 +8,6 @@
  */
 
 import {
-  ChatomApiError,
   HttpClient,
   type AuthHeaders,
   type FetchLike,
@@ -680,5 +679,3 @@ function enc(segment: string): string {
 function sig(signal: AbortSignal | undefined): { signal?: AbortSignal } {
   return signal !== undefined ? { signal } : {};
 }
-
-export { ChatomApiError };

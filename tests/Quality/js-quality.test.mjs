@@ -1,0 +1,151 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { after, test } from "node:test";
+import { checkFloors, checkPackageCoverage, inputFingerprint, mergeReports, packages, runtimeSources, sourceFingerprint } from "../../scripts/js-quality.mjs";
+import "./js-public-types.test.mjs";
+
+const scratch = mkdtempSync(join(tmpdir(), "chatom-js-quality-"));
+after(() => rmSync(scratch, { recursive: true, force: true }));
+let serial = 0;
+
+function fixture() {
+  const repo = join(scratch, String(serial++));
+  const owner = join(repo, "packages/core");
+  mkdirSync(join(owner, "js"), { recursive: true });
+  const source = join(owner, "js/runtime.ts");
+  writeFileSync(source, "export const value = () => 42;\n");
+  return { repo, owner, source };
+}
+
+function fileReport(path, statement = 1, branches = [1, 1]) {
+  const location = { start: { line: 1, column: 0 }, end: { line: 1, column: 20 } };
+  return { [path]: { path, statementMap: { 0: location }, fnMap: { 0: { name: "value", decl: location, loc: location, line: 1 } },
+    branchMap: { 0: { loc: location, type: "cond-expr", locations: [location, location], line: 1 } },
+    s: { 0: statement }, f: { 0: statement }, b: { 0: branches } } };
+}
+
+function reports(f, missing, report = fileReport(f.source)) {
+  for (const context of packages.core.contexts) {
+    if (context === missing) continue;
+    const directory = join(f.repo, "coverage/core", context);
+    mkdirSync(directory, { recursive: true });
+    const bytes = JSON.stringify(report);
+    writeFileSync(join(directory, "coverage-final.json"), bytes);
+    writeFileSync(join(directory, "source.json"), JSON.stringify({ package: "core", context, run: "fixture-run",
+      sources: sourceFingerprint(f.owner), inputs: inputFingerprint(f.owner, f.repo), report: createHash("sha256").update(bytes).digest("hex") }));
+  }
+}
+
+test("type-only modules, tests and generated contracts do not inflate runtime scope", () => {
+  const f = fixture();
+  writeFileSync(join(f.owner, "js/types.ts"), "export interface Shape { x: string }\n");
+  writeFileSync(join(f.owner, "js/noop.ts"), "export {};\n");
+  writeFileSync(join(f.owner, "js/typeBarrel.ts"), "export * from './types.js';\n");
+  writeFileSync(join(f.owner, "js/nextBarrel.ts"), "export * from './typeBarrel.js';\n");
+  writeFileSync(join(f.owner, "js/runtime.test.ts"), "export const ignored = 1;\n");
+  writeFileSync(join(f.owner, "js/view.vue"), "<template><p>Hello</p></template>\n");
+  assert.deepEqual(runtimeSources(f.owner), [f.source, join(f.owner, "js/view.vue")]);
+  writeFileSync(join(f.owner, "js/valueBarrel.ts"), "export * from './runtime.js';\n");
+  assert.ok(runtimeSources(f.owner).includes(join(f.owner, "js/valueBarrel.ts")));
+});
+
+test("all four contexts and complete runtime source are required", () => {
+  const f = fixture();
+  reports(f, "widget");
+  assert.throws(() => checkPackageCoverage(f.repo, "core"), /missing context widget/);
+  reports(f);
+  assert.equal(checkPackageCoverage(f.repo, "core").files, 1);
+  writeFileSync(join(f.owner, "js/forgotten.ts"), "export const forgotten = 1;\n");
+  reports(f);
+  assert.throws(() => checkPackageCoverage(f.repo, "core"), /missing runtime source js\/forgotten.ts/);
+});
+
+test("an entirely untested runtime module fails even when aggregate floors pass", () => {
+  const f = fixture();
+  reports(f, undefined, fileReport(f.source, 0));
+  assert.throws(() => checkPackageCoverage(f.repo, "core"), /entirely untested/);
+});
+
+test("changed source, changed report and mixed collection runs fail closed", () => {
+  const f = fixture();
+  reports(f);
+  writeFileSync(f.source, "export const value = () => 43;\n");
+  assert.throws(() => checkPackageCoverage(f.repo, "core"), /stale coverage/);
+  reports(f);
+  writeFileSync(join(f.repo, "coverage/core/widget/coverage-final.json"), "{}");
+  assert.throws(() => checkPackageCoverage(f.repo, "core"), /stale coverage/);
+  reports(f);
+  const metadataPath = join(f.repo, "coverage/core/widget/source.json");
+  const metadata = JSON.parse(readFileSync(metadataPath, "utf8"));
+  metadata.run = "different-run";
+  writeFileSync(metadataPath, JSON.stringify(metadata));
+  assert.throws(() => checkPackageCoverage(f.repo, "core"), /incompatible context widget/);
+});
+
+test("test and config edits invalidate reports even when runtime source is unchanged", () => {
+  const f = fixture();
+  reports(f);
+  writeFileSync(join(f.owner, "js/runtime.test.ts"), "// different test candidate\n");
+  assert.throws(() => checkPackageCoverage(f.repo, "core"), /stale test\/config inputs/);
+  reports(f);
+  const path = join(f.repo, "coverage/core/widget/source.json");
+  const metadata = JSON.parse(readFileSync(path, "utf8"));
+  delete metadata.inputs;
+  writeFileSync(path, JSON.stringify(metadata));
+  assert.throws(() => checkPackageCoverage(f.repo, "core"), /stale test\/config inputs/);
+});
+
+test("Vue and React observations deduplicate a shared source and preserve both branches", () => {
+  const f = fixture();
+  const map = mergeReports(f.owner, [fileReport(f.source, 1, [1, 0]), fileReport(f.source, 2, [0, 1])]);
+  assert.deepEqual(map.files(), [f.source]);
+  assert.equal(map.fileCoverageFor(f.source).data.s[0], 3);
+  assert.equal(map.getCoverageSummary().branches.total, 2);
+  assert.equal(map.getCoverageSummary().branches.covered, 2);
+});
+
+test("a report cannot substitute another owning package or conflicting file path", () => {
+  const f = fixture();
+  const other = fixture();
+  assert.throws(() => mergeReports(f.owner, [fileReport(other.source)]), /outside owner/);
+  const report = fileReport(f.source);
+  report[f.source].path = other.source;
+  assert.throws(() => mergeReports(f.owner, [report]), /path mismatch/);
+});
+
+test("exact core and companion floors reject each deficient metric without rounded passes", () => {
+  for (const [name, spec] of Object.entries(packages)) {
+    const summary = Object.fromEntries(Object.entries(spec.floors).map(([metric, floor]) => [metric, { total: 10000, covered: floor * 100, pct: floor }]));
+    checkFloors(summary, spec.floors, name);
+    for (const metric of Object.keys(spec.floors)) {
+      const deficient = structuredClone(summary);
+      deficient[metric].covered--;
+      assert.throws(() => checkFloors(deficient, spec.floors, name), new RegExp(metric));
+    }
+  }
+});
+
+test("Knip retains external exports but detects a private orphan and unlisted dependency", () => {
+  const repo = join(scratch, "knip");
+  mkdirSync(repo);
+  writeFileSync(join(repo, "package.json"), JSON.stringify({ name: "knip-control", type: "module", exports: { ".": "./index.ts" } }));
+  writeFileSync(join(repo, "knip.json"), JSON.stringify({ entry: ["index.ts"], project: ["*.ts"], includeEntryExports: false }));
+  writeFileSync(join(repo, "index.ts"), "export function externalOnly() { return 42; }\n");
+  const run = () => spawnSync(process.execPath, [join(process.cwd(), "node_modules/knip/bin/knip.js"), "--directory", repo, "--config", "knip.json", "--no-progress"], { encoding: "utf8" });
+  assert.equal(run().status, 0);
+  writeFileSync(join(repo, "orphan.ts"), "export const orphan = 1;\n");
+  assert.equal(run().status, 1);
+  rmSync(join(repo, "orphan.ts"));
+  // An installed dependency still needs an owning manifest declaration.
+  mkdirSync(join(repo, "node_modules/unlisted"), { recursive: true });
+  writeFileSync(join(repo, "node_modules/unlisted/package.json"), JSON.stringify({ name: "unlisted", main: "index.js" }));
+  writeFileSync(join(repo, "node_modules/unlisted/index.js"), "module.exports = 42;\n");
+  writeFileSync(join(repo, "index.ts"), "import value from 'unlisted'; export { value };\n");
+  const result = run();
+  assert.equal(result.status, 1);
+  assert.match(result.stdout + result.stderr, /unlisted/i);
+});

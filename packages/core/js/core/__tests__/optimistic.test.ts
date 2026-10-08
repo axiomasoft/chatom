@@ -1,10 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ChatomClient } from "../client.js";
 import { ChatomStore } from "../store.js";
 import {
   BackoffScheduler,
+  defaultClientMessageId,
   reconcileChannelAfterReconnect,
+  retryOptimistic,
   sendOptimistic,
 } from "../optimistic.js";
 import { makeFetch } from "./helpers.js";
@@ -145,6 +147,70 @@ describe("sendOptimistic", () => {
 
     await expect(handle.result).rejects.toBeTruthy();
     expect(store.messages("c")[0]?._local?.status).toBe("failed");
+  });
+});
+
+describe("optimistic retry and timer boundaries", () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
+
+  it("uses UUIDs when available and a fallback when crypto is absent", () => {
+    vi.stubGlobal("crypto", { randomUUID: () => "uuid-message" });
+    expect(defaultClientMessageId()).toBe("uuid-message");
+    vi.stubGlobal("crypto", {});
+    expect(defaultClientMessageId()).toMatch(/^cmid_[a-z0-9]+_[a-z0-9]+$/);
+  });
+
+  it("preserves explicit local metadata and reuses the id across failed and empty retries", async () => {
+    const fake = makeFetch([{ status: 503 }, { status: 503 }, { status: 204 }]);
+    const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
+    const store = new ChatomStore();
+    const generateId = vi.fn(() => "unused");
+    const handle = sendOptimistic(client, store, "c", { client_message_id: "explicit", type: "system", silent: true, reply_to_id: "reply", parent_id: "parent", extra_data: { flag: true } }, { senderId: "42", generateId, space: "team" });
+    expect(generateId).not.toHaveBeenCalled();
+    expect(store.messages("c")[0]).toMatchObject({ body: null, type: "system", silent: true, reply_to_id: "reply", parent_id: "parent", extra_data: { flag: true } });
+    await expect(handle.result).rejects.toThrow();
+    const second = retryOptimistic(client, store, "c", "explicit", { senderId: "42", space: "team" });
+    await expect(second?.result).rejects.toThrow();
+    expect(store.messages("c")[0]?._local?.status).toBe("failed");
+    const third = retryOptimistic(client, store, "c", "explicit", { senderId: "42" });
+    await expect(third?.result).resolves.toBeUndefined();
+    expect(store.messages("c")[0]?._local?.status).toBe("pending");
+    expect(fake.last().body).toEqual({ client_message_id: "explicit", type: "system" });
+    expect(retryOptimistic(client, store, "c", "absent", { senderId: "42" })).toBeUndefined();
+  });
+
+  it("retains a pending message for a later broadcast when the POST body is empty", async () => {
+    const fake = makeFetch([{ status: 204 }]);
+    const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
+    const store = new ChatomStore();
+    const handle = sendOptimistic(client, store, "c", { body: "hello" }, { senderId: "42", generateId: () => "pending" });
+    await expect(handle.result).resolves.toBeUndefined();
+    expect(store.messages("c")[0]?._local?.status).toBe("pending");
+    store.reconcileMessage("c", serverMessage({ id: "landed", client_message_id: "pending" }));
+    expect(store.messages("c").map((message) => message.id)).toEqual(["landed"]);
+  });
+
+  it("cancels pending real timers, resets attempts and bounds jitter", () => {
+    vi.useFakeTimers();
+    const action = vi.fn();
+    const scheduler = new BackoffScheduler({ initialDelay: 100, maxDelay: 200, jitter: 0.25 });
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    expect(scheduler.nextDelay()).toBe(75);
+    scheduler.schedule(action);
+    expect(scheduler.attempts()).toBe(1);
+    vi.spyOn(Math, "random").mockReturnValue(1);
+    expect(scheduler.nextDelay()).toBe(250);
+    scheduler.schedule(action);
+    vi.advanceTimersByTime(249);
+    expect(action).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(action).toHaveBeenCalledOnce();
+    scheduler.schedule(action); scheduler.cancel(); scheduler.cancel();
+    vi.runAllTimers();
+    expect(action).toHaveBeenCalledOnce();
+    scheduler.reset();
+    expect(scheduler.attempts()).toBe(0);
+    expect(scheduler.nextDelay()).toBe(125);
   });
 });
 

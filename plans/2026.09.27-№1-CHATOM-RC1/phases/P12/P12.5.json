@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P12.5",
   "title": "JS: public types, Knip и coverage по owning package",
-  "status": "todo",
+  "status": "done",
   "summary": "Шесть JSpackages проходят строгий lint, публичные emitted declarations без any, Knip с корректными external roots и per-package runtime coverage floors.",
   "why": "Knip может удалить внешние exports, per-config coverage пропускает widget или непокрытые файлы; root aggregate не показывает package gaps.",
   "scope": {
@@ -181,6 +181,62 @@
       "@plan/artifacts/P12-design-rag/README.md"
     ]
   },
-  "updated_at": "2026-10-07T08:56:32Z",
+  "units": [
+    "U1",
+    "U2",
+    "U3",
+    "U4"
+  ],
+  "result": {
+    "started_at": "2026-10-08T03:30:46Z",
+    "finished_at": "2026-10-08T03:50:31Z",
+    "executor": {
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "session": "01a1198f-2b3b-7800-84ae-9b1b42e84e28"
+    },
+    "notes": "V1-V5 green: six strict-lint/public packages, Knip roots preserving external exports, 25 declaration entries without public any/double unknown assertions, 12-context owner coverage floors and complete source/test/config evidence. Public React override compatibility retained; invalid/valid Echo regressions covered. Units U1-U4 integrated/accepted. Artifact artifacts/P12.5/validation.md; no residual acceptance gaps or independent review.",
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-08T03:50:31Z",
+        "evidence": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P12.5/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-08T03:50:31Z",
+        "evidence": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P12.5/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-08T03:50:31Z",
+        "evidence": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P12.5/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-08T03:50:31Z",
+        "evidence": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P12.5/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-08T03:50:31Z",
+        "evidence": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P12.5/V5.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P12.5/V1.json",
+      "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P12.5/V2.json",
+      "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P12.5/V3.json",
+      "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P12.5/V4.json",
+      "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P12.5/V5.json"
+    ]
+  },
+  "updated_at": "2026-10-08T03:50:31Z",
   "sections": []
 }

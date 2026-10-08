@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { LaravelEchoTransport, normalizeEventName, type EchoChannelLike } from "../transport.js";
-import { KNOWN_EVENT_TYPES } from "../../generated/events.js";
+import { FakeTransport, NullTransport, LaravelEchoTransport, normalizeEventName, userChannelName, type EchoChannelLike } from "../transport.js";
+import { KNOWN_EVENT_TYPES } from "../types.js";
 
 function fakeEcho(all = false) {
   const listeners = new Map<string, (payload: unknown) => void>();
@@ -40,5 +40,77 @@ describe("Echo forward-compatible transport", () => {
     const fake = fakeEcho(true);
     new LaravelEchoTransport(fake.echo, { events: ["chatom.member.added"] }).subscribe("c", vi.fn());
     expect([...fake.listeners.keys()]).toEqual([".chatom.member.added"]);
+  });
+});
+
+describe("transport lifecycle", () => {
+  it("reports NullTransport transitions and reconnects with removable observers", () => {
+    const transport = new NullTransport();
+    const state = vi.fn(); const reconnect = vi.fn();
+    const stopState = transport.onStateChange(state);
+    const stopReconnect = transport.onReconnect(reconnect);
+    const unsubscribe = transport.subscribe();
+    unsubscribe(); unsubscribe();
+    expect(transport.state()).toBe("closed");
+    transport.connect(); transport.connect();
+    expect(state.mock.calls).toEqual([["open"]]);
+    expect(reconnect).not.toHaveBeenCalled();
+    transport.disconnect(); transport.connect();
+    expect(reconnect).toHaveBeenCalledOnce();
+    stopState(); stopReconnect();
+    transport.disconnect(); transport.connect();
+    expect(state.mock.calls).toEqual([["open"], ["closed"], ["open"]]);
+    expect(reconnect).toHaveBeenCalledOnce();
+  });
+
+  it("keeps FakeTransport channel handlers independent and removes observers", () => {
+    const transport = new FakeTransport();
+    const states = vi.fn(); const reconnect = vi.fn(); const handler = vi.fn();
+    const stopStates = transport.onStateChange(states);
+    const stopReconnect = transport.onReconnect(reconnect);
+    const stopFirst = transport.subscribe(userChannelName("42"), handler);
+    const second = vi.fn();
+    const stopSecond = transport.subscribe(userChannelName("42"), second);
+    transport.connect(); transport.drop(); transport.restore();
+    transport.emit(userChannelName("42"), "notice", { ok: true });
+    expect(handler).toHaveBeenCalledWith("notice", { ok: true });
+    expect(reconnect).toHaveBeenCalledOnce();
+    expect(states.mock.calls).toEqual([["open"], ["closed"], ["connecting"], ["open"]]);
+    stopFirst(); transport.emit(userChannelName("42"), "next", null);
+    expect(handler).toHaveBeenCalledOnce();
+    expect(second).toHaveBeenCalledTimes(2);
+    stopSecond(); stopSecond(); stopStates(); stopReconnect();
+    transport.disconnect(); transport.connect();
+    transport.emit("absent", "ignored", {});
+    expect(transport.hasSubscription(userChannelName("42"))).toBe(false);
+    expect(states).toHaveBeenCalledTimes(4);
+    expect(reconnect).toHaveBeenCalledOnce();
+  });
+
+  it("mirrors connector states and closes every owned Echo channel", () => {
+    const fake = fakeEcho();
+    const callbacks = new Map<string, (...args: unknown[]) => void>();
+    const disconnect = vi.fn();
+    const echo = { ...fake.echo, disconnect, connector: { pusher: { connection: { bind: (event: string, callback: (...args: unknown[]) => void) => { callbacks.set(event, callback); } } } } };
+    const transport = new LaravelEchoTransport(echo);
+    const state = vi.fn(); const reconnect = vi.fn();
+    const stopState = transport.onStateChange(state);
+    const stopReconnect = transport.onReconnect(reconnect);
+    const stopChannel = transport.subscribe("first", vi.fn());
+    transport.subscribe("second", vi.fn());
+    expect(transport.state()).toBe("closed");
+    transport.connect(); transport.connect();
+    for (const event of ["connecting", "connected", "unavailable", "connected", "disconnected", "connected", "failed"]) callbacks.get(event)?.();
+    expect(transport.state()).toBe("closed");
+    expect(reconnect).toHaveBeenCalledTimes(3);
+    stopState(); stopReconnect();
+    transport.disconnect();
+    expect(fake.echo.leaveChannel.mock.calls).toEqual([["first"], ["second"]]);
+    expect(disconnect).toHaveBeenCalledOnce();
+    stopChannel();
+    expect(fake.echo.leaveChannel).toHaveBeenCalledTimes(2);
+    transport.connect();
+    expect(reconnect).toHaveBeenCalledTimes(3);
+    expect(state).toHaveBeenCalledTimes(8);
   });
 });

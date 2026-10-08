@@ -43,10 +43,10 @@ import type {
 } from "@axiomasoft/chatom-forum";
 
 /** The acting user (their posts render with the "you" author). */
-export const ME = "u-me";
+const ME = "u-me";
 
 /** Author id → display name, for the demo. */
-export const FORUM_DISPLAY_NAMES: Record<string, string> = {
+const FORUM_DISPLAY_NAMES: Record<string, string> = {
   [ME]: "You",
   "u-anna": "Anna Schmidt",
   "u-ben": "Ben Carter",
@@ -58,7 +58,7 @@ export const FORUM_DISPLAY_NAMES: Record<string, string> = {
 export const FORUM_POLL_INSTANCE = "forum-poll-1";
 
 /** The single-select poll config seeded inside the accepted answer. */
-export const FORUM_POLL_CONFIG = {
+const FORUM_POLL_CONFIG = {
   question: "Which token strategy should we standardise on?",
   options: [
     { id: "css-vars", label: "CSS custom properties" },

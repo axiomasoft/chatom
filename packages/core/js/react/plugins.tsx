@@ -3,7 +3,6 @@ import { RendererRegistry, type ChatomPlugin } from "@axiomasoft/chatom";
 import type { NodeProps } from "./content/nodes.js";
 
 export { RendererRegistry, ChatomRegistryError } from "@axiomasoft/chatom";
-export { ChatomProvider, type ChatomProviderProps } from "./context.js";
 
 export type NodeRenderer = ComponentType<NodeProps>;
 export type ReactChatomPlugin = ChatomPlugin<NodeRenderer>;

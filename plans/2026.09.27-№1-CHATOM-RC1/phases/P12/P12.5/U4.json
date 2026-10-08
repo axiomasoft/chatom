@@ -1,0 +1,35 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:unit:v1",
+  "id": "U4",
+  "item": "P12.5",
+  "title": "Companion behavior coverage",
+  "goal": "Voice-message functions80, poll branches75 and forum complete runtime coverage achieved through behavior tests.",
+  "files": [
+    "packages/voice-message/js/*/__tests__/*",
+    "packages/poll/js/*/__tests__/*",
+    "packages/forum/js/*/__tests__/*"
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "high"
+  },
+  "mode": "delegate",
+  "status": "accepted",
+  "outcome": {
+    "agent": {
+      "provider": "codex",
+      "model": "gpt-6.1-sol",
+      "effort": "high"
+    },
+    "at": "2026-10-08T03:48:17Z",
+    "notes": "Integrated source/tests and preserved contracts. All-six public gate and owning merged coverage passed; exact V1-V5 evidence recorded at item level.",
+    "changed": [
+      "packages/voice-message/js/react/__tests__/playback.test.tsx",
+      "packages/voice-message/js/vue/__tests__/playback.test.ts",
+      "packages/poll/js/react/__tests__/voting.test.tsx",
+      "packages/forum/js/vue/__tests__/search.test.ts",
+      "packages/poll/js/vue/__tests__/helpers.ts"
+    ]
+  },
+  "updated_at": "2026-10-08T03:48:17Z"
+}

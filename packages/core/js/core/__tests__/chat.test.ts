@@ -1,5 +1,5 @@
 import { eventEnvelope } from "../__tests__/eventEnvelope.js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { ChatomClient } from "../client.js";
 import { ChatomChat, createChatomChat } from "../chat.js";
@@ -510,6 +510,125 @@ describe("ChatomChat — channels.watch", () => {
 
     const { channels } = await chat.channels.watch();
     expect(channels.get().map((c) => c.id)).toEqual(["a"]);
+  });
+});
+
+describe("ChannelHandle actions and lifecycle", () => {
+  it("uses observed message revisions and facade space on channel actions", async () => {
+    const message = serverMessage({ id: "m /1", revision: 7 });
+    const fake = makeFetch([
+      { json: { data: {} } }, { status: 204 }, { json: { data: {} } }, { status: 204 },
+      { json: { data: { ...message, body: "edited", revision: 8 } } }, { status: 204 },
+      { json: { channel_id: "c", unread_count: 2 } }, { status: 204 }, { status: 204 },
+      { json: { data: { count: 2 } } },
+    ]);
+    const chat = createChatomChat({ client: new ChatomClient({ baseUrl: BASE, fetch: fake.fetch }), userId: "42", space: "team /one" });
+    chat.store.upsertMessage(message);
+    const ch = chat.channel("c");
+    await ch.react(message.id, "👍");
+    await ch.unreact(message.id, "👍");
+    await ch.pin(message.id);
+    await ch.unpin(message.id);
+    expect(await ch.edit(message.id, "edited")).toMatchObject({ body: "edited", revision: 8 });
+    await ch.deleteMessage(message.id, "everyone");
+    await ch.markRead(message.id);
+    await ch.startTyping();
+    await ch.stopTyping();
+    const action = ch.extensionAction(message.id, "node /1", { actionId: "vote", idempotencyKey: "vote-1", space: "override" });
+    await expect(action.result).resolves.toEqual({ count: 2 });
+    expect(fake.calls.map((call) => [call.method, new URL(call.url).pathname])).toEqual([
+      ["POST", "/api/v1/chatom/messages/m%20%2F1/reactions"], ["DELETE", "/api/v1/chatom/messages/m%20%2F1/reactions"],
+      ["POST", "/api/v1/chatom/messages/m%20%2F1/pin"], ["DELETE", "/api/v1/chatom/messages/m%20%2F1/pin"],
+      ["PATCH", "/api/v1/chatom/messages/m%20%2F1"], ["DELETE", "/api/v1/chatom/messages/m%20%2F1"],
+      ["POST", "/api/v1/chatom/channels/c/read"], ["POST", "/api/v1/chatom/channels/c/typing/start"],
+      ["POST", "/api/v1/chatom/channels/c/typing/stop"], ["POST", "/api/v1/chatom/messages/m%20%2F1/nodes/node%20%2F1/actions"],
+    ]);
+    expect(fake.calls.slice(0, -1).every((call) => new URL(call.url).searchParams.get("space") === "team /one")).toBe(true);
+    expect(new URL(fake.last().url).searchParams.get("space")).toBe("override");
+    expect(fake.calls[4]?.body).toEqual({ body: "edited", revision: 7 });
+    expect(fake.calls[5]?.body).toEqual({ revision: 7, scope: "everyone" });
+    expect(chat.store.snapshot().unreadCounts?.c?.["user:42"]).toBe(2);
+    // HTTP acknowledgements cannot invent the next revision or a read watermark.
+    expect(ch.messages.get()[0]?.revision).toBe(7);
+    await expect(ch.edit("unknown", "x")).rejects.toThrow(/no revision/);
+    await expect(ch.deleteMessage("unknown")).rejects.toThrow(/no revision/);
+    expect(fake.calls).toHaveLength(10);
+  });
+
+  it("supports late actor resolution, failed retry and idempotent settlement", async () => {
+    const fake = makeFetch([{ status: 503 }, { json: { data: serverMessage({ id: "saved" }) } }]);
+    const chat = createChatomChat({ client: new ChatomClient({ baseUrl: BASE, fetch: fake.fetch }), space: "team", generateId: () => "stable" });
+    const ch = chat.channel("c");
+    expect(() => ch.retry("stable")).toThrow(/actor identifier/);
+    chat.setUser("new-actor");
+    const first = ch.send({ body: "hello", silent: true });
+    expect(ch.messages.get()[0]?.sender).toEqual({ type: "user", id: "new-actor" });
+    await expect(first.result).rejects.toThrow();
+    const retry = ch.retry(first.localId);
+    expect(retry?.clientMessageId).toBe("stable");
+    expect(ch.messages.get()[0]?._local?.status).toBe("pending");
+    await retry?.result;
+    expect(ch.messages.get().map((message) => message.id)).toEqual(["saved"]);
+    expect(ch.retry("saved")).toBeUndefined();
+    expect(fake.calls.every((call) => new URL(call.url).searchParams.get("space") === "team")).toBe(true);
+    expect(fake.calls[1]?.body).toEqual({ body: "hello", type: "regular", client_message_id: "stable" });
+  });
+
+  it("exposes reactive signals and releases subscriptions on unsubscribe and disconnect", async () => {
+    const fake = makeFetch([{ json: recovery([]) }, { json: page([serverMessage({ id: "history" })], "older") }, { json: page([]) }]);
+    const transport = new FakeTransport();
+    const chat = createChatomChat({ client: new ChatomClient({ baseUrl: BASE, fetch: fake.fetch }), transport, space: "team", pageSize: 3 });
+    const listener = vi.fn();
+    const stopState = chat.subscribe(listener);
+    const ch = chat.channel("c");
+    const watched = await ch.watch();
+    chat.ensureChannelSubscription("c");
+    expect(transport.hasSubscription(ch.presenceChannel())).toBe(true);
+    ch.applyEvent("typing.started", eventEnvelope("typing.started", { channel_id: "c", actor: { type: "user", id: "42" }, ttl_seconds: 10 }));
+    ch.applyEvent("presence.changed", eventEnvelope("presence.changed", { actor: { type: "user", id: "42" }, online: true }));
+    expect(ch.typing.get()).toEqual(["user:42"]);
+    expect(ch.presence.get()).toEqual(["user:42"]);
+    await ch.loadFirstPage();
+    expect(ch.cursor.get()).toEqual({ loaded: true, hasMore: true, nextCursor: "older" });
+    expect(new URL(fake.last().url).searchParams.get("limit")).toBe("3");
+    expect(new URL(fake.last().url).searchParams.get("space")).toBe("team");
+    expect(await ch.loadMore()).toBe(false);
+    watched.unsubscribe(); watched.unsubscribe();
+    expect(transport.hasSubscription(ch.presenceChannel())).toBe(false);
+    stopState(); listener.mockClear();
+    ch.applyEvent("typing.stopped", eventEnvelope("typing.stopped", { channel_id: "c", actor: { type: "user", id: "42" } }));
+    expect(listener).not.toHaveBeenCalled();
+    chat.connect(); chat.disconnect();
+    expect(transport.state()).toBe("closed");
+  });
+
+  it("tears down a failed watch and can try again", async () => {
+    const fake = makeFetch([{ status: 503 }, { json: recovery([]) }]);
+    const transport = new FakeTransport();
+    const chat = createChatomChat({ client: new ChatomClient({ baseUrl: BASE, fetch: fake.fetch }), transport });
+    await expect(chat.channel("c").watch()).rejects.toThrow();
+    expect(transport.hasSubscription(channelName("c"))).toBe(false);
+    const watch = await chat.channel("c").watch();
+    expect(watch.messages.get()).toEqual([]);
+    chat.disconnect();
+    expect(transport.hasSubscription(channelName("c"))).toBe(false);
+  });
+
+  it("routes future events to diagnostics and uses an inherited space for extension actions", async () => {
+    const unknown = vi.fn();
+    const fake = makeFetch([{ json: { data: { updated: true } } }, { json: { unread_count: 0 } }, { status: 204 }]);
+    const chat = createChatomChat({ client: new ChatomClient({ baseUrl: BASE, fetch: fake.fetch }), space: "team", onUnknownEvent: unknown });
+    const ch = chat.channel("c");
+    ch.applyEvent("future", eventEnvelope("chatom.future.event", { key: "value" }));
+    expect(unknown).toHaveBeenCalledOnce();
+    await ch.extensionAction("missing", "node", { actionId: "change", generateId: () => "generated" }).result;
+    expect(new URL(fake.last().url).searchParams.get("space")).toBe("team");
+    await ch.markRead();
+    expect(fake.last().body).toEqual({});
+    chat.store.upsertMessage(serverMessage({ id: "m1" }));
+    await ch.deleteMessage("m1");
+    expect(fake.last().body).toEqual({ revision: 1 });
+    expect(chat.channels.signal().get()).toEqual([]);
   });
 });
 

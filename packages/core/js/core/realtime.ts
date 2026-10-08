@@ -33,18 +33,6 @@ import {
 
 import { KNOWN_EVENT_TYPES, type ChatomEvent, type UnknownChatomEvent } from "../generated/events.js";
 
-import type {
-  MessageCreatedData as MessageCreatedPayload,
-  MessageUpdatedData as MessageUpdatedPayload,
-  MessageDeletedData as MessageDeletedPayload,
-  ReactionAddedData as ReactionPayload,
-  ExtensionUpdatedData as ExtensionUpdatedPayload,
-  MemberAddedData as MemberAddedPayload,
-  MemberRemovedData as MemberRemovedPayload,
-  MessageReadData as MessageReadPayload,
-  TypingStartedData as TypingPayload,
-} from "../generated/events.js";
-
 /** Bind a channel and report malformed frames without interrupting the stream. */
 export function bindChannelRealtime(
   store: ChatomStore,
@@ -180,17 +168,16 @@ function onMessageCreated(
   ) {
     return;
   }
-  const p = payload as unknown as MessageCreatedPayload;
-  store.mergeMessageNotice(p.channel_id, {
-    id: p.id,
-    channel_id: p.channel_id,
-    sender: p.sender,
-    type: coerceMessageType(p.type),
+  store.mergeMessageNotice(payload.channel_id, {
+    id: payload.id,
+    channel_id: payload.channel_id,
+    sender: payload.sender,
+    type: coerceMessageType(payload.type),
     ...(payload.chatomorigin === "human" || payload.chatomorigin === "agent" || payload.chatomorigin === "system" ? { chatomorigin: payload.chatomorigin } : {}),
     ...(isString(payload.chatomactor) ? { chatomactor: payload.chatomactor } : {}),
-    ...(p.body !== undefined ? { body: p.body } : {}),
-    ...(p.client_message_id !== undefined
-      ? { client_message_id: p.client_message_id }
+    ...(isString(payload.body) || payload.body === null ? { body: payload.body } : {}),
+    ...(isString(payload.client_message_id) || payload.client_message_id === null
+      ? { client_message_id: payload.client_message_id }
       : {}),
     ...(typeof payload.revision === "number"
       ? { revision: payload.revision }
@@ -212,14 +199,13 @@ function onMessageUpdated(
   ) {
     return;
   }
-  const p = payload as unknown as MessageUpdatedPayload;
   store.applyMessageEdited({
-    id: p.id,
-    channel_id: p.channel_id,
-    type: coerceMessageType(p.type),
-    ...(Object.hasOwn(payload, "body") ? { body: p.body ?? null } : {}),
+    id: payload.id,
+    channel_id: payload.channel_id,
+    type: coerceMessageType(payload.type),
+    ...(Object.hasOwn(payload, "body") ? { body: isString(payload.body) ? payload.body : null } : {}),
     ...(Object.hasOwn(payload, "edited_at")
-      ? { edited_at: typeof p.edited_at === "string" ? p.edited_at : null }
+      ? { edited_at: typeof payload.edited_at === "string" ? payload.edited_at : null }
       : {}),
     ...(typeof payload.revision === "number"
       ? { revision: payload.revision }
@@ -234,10 +220,9 @@ function onMessageDeleted(
   if (!isString(payload.id) || !isString(payload.channel_id)) {
     return;
   }
-  const p = payload as unknown as MessageDeletedPayload;
   store.removeMessage(
-    p.channel_id,
-    p.id,
+    payload.channel_id,
+    payload.id,
     typeof payload.revision === "number" ? payload.revision : undefined,
   );
 }
@@ -254,11 +239,10 @@ function onReaction(
   ) {
     return;
   }
-  const p = payload as unknown as ReactionPayload;
   if (mode === "add") {
-    store.applyReactionAdded(p.channel_id, p.message_id, p.emoji);
+    store.applyReactionAdded(payload.channel_id, payload.message_id, payload.emoji);
   } else {
-    store.applyReactionRemoved(p.channel_id, p.message_id, p.emoji);
+    store.applyReactionRemoved(payload.channel_id, payload.message_id, payload.emoji);
   }
 }
 
@@ -274,26 +258,25 @@ function onExtensionUpdated(
   ) {
     return;
   }
-  const p = payload as unknown as ExtensionUpdatedPayload;
 
   // Own-echo dedup: the optimistic actor already reflects this action (optimistic
   // apply + REST projected-state reconcile), so skip its OWN actor-tagged echo —
   // identified by the action's idempotency_key. Every OTHER actor's update (a
   // different key, or no key) is applied so the aggregate stays live.
   if (
-    typeof p.idempotency_key === "string" &&
-    store.isOwnExtensionAction(p.idempotency_key)
+    typeof payload.idempotency_key === "string" &&
+    store.isOwnExtensionAction(payload.idempotency_key)
   ) {
     return;
   }
 
   store.applyExtensionUpdated({
-    channelId: p.channel_id,
-    messageId: p.message_id,
-    instanceId: p.instance_id,
-    version: typeof p.version === "number" ? p.version : 0,
-    data: p.data ?? {},
-    ...(isString(p.type) ? { type: p.type } : {}),
+    channelId: payload.channel_id,
+    messageId: payload.message_id,
+    instanceId: payload.instance_id,
+    version: typeof payload.version === "number" ? payload.version : 0,
+    data: isRecord(payload.data) ? payload.data : {},
+    ...(isString(payload.type) ? { type: payload.type } : {}),
   });
 }
 
@@ -308,8 +291,7 @@ function onMemberAdded(
   ) {
     return;
   }
-  const p = payload as unknown as MemberAddedPayload;
-  store.applyMemberAdded(p.channel_id, p.member, coerceRole(p.role));
+  store.applyMemberAdded(payload.channel_id, payload.member, coerceRole(payload.role));
 }
 
 function onMemberRemoved(
@@ -319,8 +301,7 @@ function onMemberRemoved(
   if (!isString(payload.channel_id) || !isActorRef(payload.member)) {
     return;
   }
-  const p = payload as unknown as MemberRemovedPayload;
-  store.applyMemberRemoved(p.channel_id, p.member);
+  store.applyMemberRemoved(payload.channel_id, payload.member);
 }
 
 function onMessageRead(
@@ -330,11 +311,10 @@ function onMessageRead(
   if (!isString(payload.channel_id) || !isActorRef(payload.reader)) {
     return;
   }
-  const p = payload as unknown as MessageReadPayload;
   store.applyMessageRead(
-    p.channel_id,
-    p.reader,
-    typeof p.last_read_message_id === "string" ? p.last_read_message_id : null,
+    payload.channel_id,
+    payload.reader,
+    typeof payload.last_read_message_id === "string" ? payload.last_read_message_id : null,
     typeof payload.unread_count === "number" ? payload.unread_count : undefined,
   );
 }
@@ -347,11 +327,10 @@ function onTyping(
   if (!isString(payload.channel_id) || !isActorRef(payload.actor)) {
     return;
   }
-  const p = payload as unknown as TypingPayload;
   if (mode === "start") {
-    store.setTyping(p.channel_id, actorKey(p.actor));
+    store.setTyping(payload.channel_id, actorKey(payload.actor));
   } else {
-    store.clearTyping(p.channel_id, actorKey(p.actor));
+    store.clearTyping(payload.channel_id, actorKey(payload.actor));
   }
 }
 

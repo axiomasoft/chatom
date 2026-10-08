@@ -21,7 +21,7 @@ export interface QueuedResponse {
   json?: unknown;
 }
 
-export interface CapturedRequest {
+interface CapturedRequest {
   url: string;
   method: string;
   body?: BodyInit | null | undefined;

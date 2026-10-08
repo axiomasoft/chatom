@@ -11,11 +11,11 @@ import { eventEnvelope } from "../__tests__/eventEnvelope.js";
  *     idempotency_key) is NOT double-applied, while ANOTHER actor's update IS;
  *   - a failed action REVERTS the optimistic state.
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ChatomClient } from "../client.js";
 import { ChatomStore } from "../store.js";
-import { dispatchExtensionAction } from "../extensionActions.js";
+import { defaultIdempotencyKey, dispatchExtensionAction } from "../extensionActions.js";
 import { applyEvent } from "../realtime.js";
 import { makeFetch } from "./helpers.js";
 import type { Message, MessageExtension } from "../types.js";
@@ -319,5 +319,65 @@ describe("dispatchExtensionAction — optimistic + reconcile", () => {
     const e = extOf(store, "ext-1");
     expect(e?.data).toEqual({ count: 3 });
     expect(e?.version).toBe(1);
+  });
+});
+
+describe("extension action edge cases", () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+  it("generates secure default keys and provides a usable fallback without crypto", () => {
+    vi.stubGlobal("crypto", { randomUUID: () => "uuid-action" });
+    expect(defaultIdempotencyKey()).toBe("uuid-action");
+    vi.stubGlobal("crypto", undefined);
+    expect(defaultIdempotencyKey()).toMatch(/^idmp_[a-z0-9]+_[a-z0-9]+$/);
+  });
+
+  it("dispatches without an optimistic reducer and uses its generated key before HTTP", async () => {
+    const fake = makeFetch([{ json: { data: { count: 8 } } }]);
+    const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
+    const store = seed();
+    const generateId = vi.fn(() => "generated-key");
+    const dispatch = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", { actionId: "read", generateId, space: "team" });
+    expect(generateId).toHaveBeenCalledOnce();
+    expect(store.isOwnExtensionAction("generated-key")).toBe(true);
+    expect(extOf(store, "ext-1")?.data).toEqual({ count: 0 });
+    await expect(dispatch.result).resolves.toEqual({ count: 8 });
+    expect(extOf(store, "ext-1")?.data).toEqual({ count: 8 });
+    expect(fake.last().body).toEqual({ action_id: "read", idempotency_key: "generated-key" });
+    expect(new URL(fake.last().url).searchParams.get("space")).toBe("team");
+  });
+
+  it("starts a previously unseen instance from empty data and reconciles absent projected data", async () => {
+    const fake = makeFetch([{ json: {} }]);
+    const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
+    const store = seed([]);
+    const optimistic = vi.fn(() => ({ count: 1 }));
+    const dispatch = dispatchExtensionAction(client, store, "c", "m-1", "new", { actionId: "start", optimistic, idempotencyKey: "start-key" });
+    expect(optimistic).toHaveBeenCalledWith({});
+    expect(extOf(store, "new")?.data).toEqual({ count: 1 });
+    await expect(dispatch.result).resolves.toEqual({});
+    expect(extOf(store, "new")?.data).toEqual({});
+    expect(extOf(store, "new")?.version).toBe(2);
+  });
+
+  it("passes errors through without changing state when no optimistic mutation occurred", async () => {
+    const failure = new Error("offline");
+    const client = new ChatomClient({ baseUrl: BASE, fetch: () => Promise.reject(failure) });
+    const store = seed();
+    const before = store.messages("c")[0]?.nodes;
+    const dispatch = dispatchExtensionAction(client, store, "c", "m-1", "ext-1", { actionId: "read", idempotencyKey: "failed" });
+    await expect(dispatch.result).rejects.toBe(failure);
+    expect(store.messages("c")[0]?.nodes).toBe(before);
+  });
+
+  it("keeps missing messages absent after success and rollback", async () => {
+    const fake = makeFetch([{ json: { data: { count: 2 } } }, { status: 503 }]);
+    const client = new ChatomClient({ baseUrl: BASE, fetch: fake.fetch });
+    const store = new ChatomStore();
+    const first = dispatchExtensionAction(client, store, "absent", "missing", "new", { actionId: "start", idempotencyKey: "first" });
+    await expect(first.result).resolves.toEqual({ count: 2 });
+    const second = dispatchExtensionAction(client, store, "absent", "missing", "new", { actionId: "start", idempotencyKey: "second", optimistic: () => ({ count: 1 }) });
+    await expect(second.result).rejects.toThrow();
+    expect(store.messages("absent")).toEqual([]);
   });
 });
