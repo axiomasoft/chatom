@@ -1,6 +1,6 @@
 {
     "schema_version": "chatom-docs-claim-manifest/v1",
-    "source": "This file is the executable current-claim contract. findings/P11/claim-manifest.md is the human projection and must list the same IDs.",
+    "source": "Executable contract for documentation claims checked by scripts/docs-claim-gate.php.",
     "pages": [
         {
             "path": "docs/getting-started/installation.md",
@@ -35,7 +35,7 @@
             "kinds": [
                 "recovery"
             ],
-            "notes": "chatom:doctor is present in the current packed P09 core and P11.2 comments consumer."
+            "notes": "chatom:doctor is registered by the core package."
         },
         {
             "path": "docs/operations/recovery.md",
@@ -51,7 +51,7 @@
             "kinds": [
                 "retry"
             ],
-            "notes": "UX02 cookbook bound to the P11.3 npm-pack receipt."
+            "notes": "Client retry and reconnect behaviour of @axiomasoft/chatom."
         },
         {
             "path": "docs/guides/privacy.md",
@@ -59,7 +59,7 @@
             "kinds": [
                 "recovery"
             ],
-            "notes": "P06/P08/P10 retention and redaction limits. No new SLA."
+            "notes": "Retention and redaction limits. No retention SLA."
         },
         {
             "path": "docs/reference/php-exports.md",
@@ -83,7 +83,7 @@
             "kinds": [
                 "API"
             ],
-            "notes": "End-to-end tour fences are illustrative until P11.2 executes them against a packed app."
+            "notes": "End-to-end tour fences are illustrative; they are not executed by the gate."
         },
         {
             "path": "docs/reference/configuration.md",
@@ -115,7 +115,7 @@
             "kinds": [
                 "install"
             ],
-            "notes": "Composer name axiomasoft/chatom-forum is current. Packed forum-poll cells remain P11.3 execution."
+            "notes": "Composer name axiomasoft/chatom-forum is current."
         },
         {
             "path": "docs/packages/poll/index.md",
@@ -261,7 +261,7 @@
                 "documents",
                 "realtime"
             ],
-            "notes": "P04.5: facade inventory moved from manual public-surface lists to the generated manifest-backed PHP API."
+            "notes": "The facade inventory comes from the generated, manifest-backed PHP API reference."
         },
         {
             "id": "API-ERROR-BODY",
@@ -349,7 +349,7 @@
                 "Chatom\\Facades\\Chatom",
                 "Chatom\\Messages\\Data\\SendMessage"
             ],
-            "notes": "Runnable tour is P11.2. This item does not execute every fence."
+            "notes": "This item does not execute every fence."
         },
         {
             "id": "ARCH-CHATOM-CORE-NAME",
@@ -373,89 +373,6 @@
             "command": "chatom:relay",
             "symbols": [],
             "notes": "The old relay-as-core assumption is rejected. Relay belongs to the delivery package."
-        }
-    ],
-    "resolved": [
-        {
-            "id": "DOC-CORE-MIGRATION-TABLES",
-            "owner": "P11.4",
-            "returns_to": "P09",
-            "page": "docs/getting-started/installation.md",
-            "reason": "Current packed core contains only engine migrations; attachment and delivery tables are in their owning companion archives."
-        },
-        {
-            "id": "DOC-RELAY-CORE-OPERATOR",
-            "owner": "P11.4",
-            "returns_to": "P09",
-            "page": "docs/packages/webhooks/outbox-and-relay.md",
-            "reason": "Current packed core has no chatom:relay; the delivery companion owns the command and the current operator guide names it."
-        }
-    ],
-    "ux_map": [
-        {
-            "id": "UX01",
-            "destination": "P11.2",
-            "evidence": [
-                "findings/P09/downstream-contract.md#CORE-ABSENCE",
-                "tests/Feature/CoreOnlyBootTest.php"
-            ],
-            "notes": "Core-only comments consumer against packed axiomasoft/chatom."
-        },
-        {
-            "id": "UX02",
-            "destination": "P11.3",
-            "evidence": [
-                "findings/P07/client-contract.md",
-                "findings/P07/downstream-contract.md"
-            ],
-            "notes": "Retry, two-device and reconnect on packed @axiomasoft/chatom."
-        },
-        {
-            "id": "UX03",
-            "destination": "P11.2 P11.3",
-            "evidence": [
-                "phases/P03/P03.4.state.md",
-                "findings/P08/downstream-contract.md"
-            ],
-            "notes": "Cross-context IDs through storage, auth, jobs and the client."
-        },
-        {
-            "id": "UX04",
-            "destination": "P11.3",
-            "evidence": [
-                "findings/P08/forum-poll-integrity.md",
-                "findings/P08/downstream-contract.md"
-            ],
-            "notes": "Packed forum journey including vote and moderation."
-        },
-        {
-            "id": "UX05",
-            "destination": "P11.2",
-            "evidence": [
-                "findings/P09/public-internal-map.md",
-                "docs/advanced/extending.md"
-            ],
-            "notes": "Reference consumer overrides using caller/implementer public surface only."
-        },
-        {
-            "id": "UX06",
-            "destination": "P11.4",
-            "evidence": [
-                "findings/P10/downstream-contract.md",
-                "findings/P06/downstream-contract.md",
-                "findings/P10/repair-recovery-evidence.md",
-                "docs/operations/diagnosis.md",
-                "docs/operations/recovery.md"
-            ],
-            "notes": "Cookbook only. Crash/recovery already proven by P06/P10; this item does not invent operator steps."
-        },
-        {
-            "id": "UX07",
-            "destination": "P11.4 P12",
-            "evidence": [
-                "findings/P09/downstream-contract.md#UPGRADE-MATRIX"
-            ],
-            "notes": "Version-anchored upgrade and restore rehearsal. Packed upgrade cells stay P09 evidence until P12."
         }
     ]
 }

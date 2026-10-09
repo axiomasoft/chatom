@@ -6,7 +6,7 @@ declare(strict_types=1);
 require_once __DIR__.'/package-source-hash.php';
 
 /**
- * P11.1 executable documentation / release-truth gate.
+ * Executable documentation gate: claim-bound fences, symbols, links and plan references.
  *
  * One harness. The claim manifest is the contract source. Fence metadata
  * (`chatom-claim=` / `class=`) is a pointer into that manifest, not a second
@@ -313,7 +313,7 @@ function chatomDocsAssertContract(string $id, array $claim, array $snapshot): ar
     $methods = $snapshot['contracts'][$fqcn] ?? null;
 
     if (! is_array($methods)) {
-        return ["{$id}: {$fqcn} is not in the P07 contract inventory"];
+        return ["{$id}: {$fqcn} is not in the contract inventory"];
     }
     foreach ($claim['methods'] ?? [] as $method) {
         if (! in_array($method, $methods, true)) {
@@ -606,27 +606,6 @@ function chatomDocsCheckFences(string $root, array $manifest, array $fences, arr
 }
 
 /**
- * @param  array<string, mixed>  $manifest
- * @return list<string>
- */
-function chatomDocsCheckUxMap(array $manifest): array
-{
-    $have = [];
-    foreach ($manifest['ux_map'] as $row) {
-        $have[] = $row['id'];
-
-        if (($row['destination'] ?? '') === '' || ($row['evidence'] ?? []) === []) {
-            return ['UX map row '.$row['id'].' missing destination or evidence'];
-        }
-    }
-    $need = ['UX01', 'UX02', 'UX03', 'UX04', 'UX05', 'UX06', 'UX07'];
-
-    return array_values(array_diff($need, $have)) === []
-        ? []
-        : ['UX map missing '.implode(', ', array_diff($need, $have))];
-}
-
-/**
  * @return array{ok: bool, errors: list<string>, fences: int, claims: int}
  */
 function chatomDocsClaimGateRun(string $root, ?string $docsOverride = null): array
@@ -651,12 +630,12 @@ function chatomDocsClaimGateRun(string $root, ?string $docsOverride = null): arr
     $snapshot = chatomDocsSurface($root);
     foreach ($inputs['php']['contracts'] as $fqcn) {
         if (! isset($snapshot['contracts'][$fqcn])) {
-            $errors[] = "api-reference contract {$fqcn} is not in the P07 snapshot";
+            $errors[] = "api-reference contract {$fqcn} is not in the API snapshot";
         }
     }
     foreach ($inputs['php']['exceptions'] as $fqcn) {
         if (! isset($snapshot['exceptions'][$fqcn])) {
-            $errors[] = "api-reference exception {$fqcn} is not in the P07 snapshot";
+            $errors[] = "api-reference exception {$fqcn} is not in the API snapshot";
         }
     }
 
@@ -676,7 +655,6 @@ function chatomDocsClaimGateRun(string $root, ?string $docsOverride = null): arr
         chatomDocsCheckSymbols($root, $files, $docsDir),
         chatomDocsCheckPlanRefs($files, $docsDir),
         chatomDocsCheckAssertions($root, $manifest, $inputs),
-        chatomDocsCheckUxMap($manifest),
     );
 
     foreach ($manifest['claims'] as $claim) {

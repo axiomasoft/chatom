@@ -19,11 +19,11 @@
   "omitted": [
     {
       "path": "CLA.md",
-      "reason": "P11.4 scope excludes CLA/DCO legal commitment."
+      "reason": "The project asks for no CLA."
     },
     {
       "path": "DCO",
-      "reason": "P11.4 scope excludes DCO. GitHub pull requests are the contribution record."
+      "reason": "The project asks for no DCO sign-off. GitHub pull requests are the contribution record."
     },
     {
       "path": ".github/FUNDING.yml",

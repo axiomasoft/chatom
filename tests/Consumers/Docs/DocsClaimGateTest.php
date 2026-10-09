@@ -21,7 +21,7 @@ test('deliberately broken command, import, link and target-as-current are detect
     expect($result['ok'])->toBeTrue();
 });
 
-test('API-reference inputs are a subset of the P07 public inventory', function (): void {
+test('API-reference inputs are a subset of the public inventory', function (): void {
     $root = dirname(__DIR__, 3);
     $inputs = chatomDocsLoadJson($root.'/tests/Consumers/Docs/api-reference-inputs.json');
     $snapshot = chatomDocsSurface($root);

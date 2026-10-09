@@ -6,7 +6,8 @@
 # "^12.0|..."). Bump the floor and the forbidden set follows; this script needs no edit.
 # A hit is "PHP <ver>" or "Laravel <ver>" with a lower version. The product name must be
 # adjacent to the number, so file names like Resource.php are not false positives.
-# CHANGELOG.md keeps history and is not scanned.
+# CHANGELOG.md keeps history and is not scanned. docs/comparison.md quotes the floors of other
+# packages and docs/upgrade.md the floors of the previous release, so both are skipped too.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
@@ -34,7 +35,8 @@ for maj in $(seq 5 $((laravel_floor - 1))); do laravel_patterns+=("${maj}"); don
 
 join() { local IFS='|'; echo "$*"; }
 
-files=$(git ls-files -- 'docs/*.md' 'packages/*/docs/*.md' 'packages/*/README.md' README.md UPGRADING.md)
+files=$(git ls-files -- 'docs/*.md' 'packages/*/docs/*.md' 'packages/*/README.md' README.md UPGRADING.md \
+    ':!docs/comparison.md' ':!docs/upgrade.md')
 
 hits=""
 if [ ${#php_patterns[@]} -gt 0 ]; then
