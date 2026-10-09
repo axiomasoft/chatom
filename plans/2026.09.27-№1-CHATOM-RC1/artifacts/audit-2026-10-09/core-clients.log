@@ -1,0 +1,73 @@
+$ vitest run -c js/core/vitest.config.ts && vitest run -c js/vue/vitest.config.ts && vitest run -c js/react/vitest.config.ts && vitest run -c js/widget/vitest.config.ts
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+
+ ✓ js/core/__tests__/plugins.test.ts (1 test) 2ms
+ ✓ js/core/__tests__/store.test.ts (20 tests) 6ms
+ ✓ js/core/__tests__/contractFixtures.test.ts (7 tests) 5ms
+ ✓ js/core/__tests__/realtime.test.ts (26 tests) 16ms
+ ✓ js/core/__tests__/widgetDemo.test.ts (1 test) 11ms
+ ✓ js/core/__tests__/transport.test.ts (9 tests) 9ms
+ ✓ js/core/__tests__/extensionActions.test.ts (14 tests) 14ms
+ ✓ js/core/__tests__/optimistic.test.ts (11 tests) 19ms
+ ✓ js/core/__tests__/client.test.ts (28 tests) 20ms
+ ✓ js/core/__tests__/hydration.test.ts (16 tests) 28ms
+ ✓ js/core/__tests__/chat.test.ts (14 tests) 33ms
+ ✓ js/core/__tests__/recovery.contract.test.ts (9 tests) 61ms
+ ✓ js/core/__tests__/clientSurface.test.ts (1 test) 403ms
+   ✓ every published client subpath export surface > matches exported names and kinds, including aliases and export-star declarations 402ms
+
+ Test Files  13 passed (13)
+      Tests  157 passed (157)
+   Start at  22:21:32
+   Duration  952ms (transform 912ms, setup 0ms, collect 2.46s, tests 628ms, environment 2ms, prepare 713ms)
+
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+
+ ✓ js/vue/__tests__/reactivity.test.ts (3 tests) 2ms
+ ✓ js/vue/__tests__/nodes.test.ts (15 tests) 23ms
+ ✓ js/vue/__tests__/adapter-behavior.test.ts (8 tests) 20ms
+stderr | js/vue/__tests__/composables.test.ts > useChatom > throws a clear error when no chat is provided
+[Vue warn]: Component is missing template or render function:  { setup: [Function: setup], components: {} } 
+  at <Anonymous ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ js/vue/__tests__/extensionAction.test.ts (3 tests) 12ms
+ ✓ js/vue/__tests__/composables.test.ts (5 tests) 18ms
+ ✓ js/vue/__tests__/messageContext.test.ts (7 tests) 22ms
+ ✓ js/vue/__tests__/content.test.ts (26 tests) 47ms
+ ✓ js/vue/__tests__/u4b.test.ts (17 tests) 72ms
+ ✓ js/vue/__tests__/plugins.test.ts (5 tests) 17ms
+ ✓ js/vue/__tests__/components.test.ts (8 tests) 79ms
+ ✓ js/vue/__tests__/interaction-coverage.test.ts (8 tests) 74ms
+ ✓ js/vue/__tests__/widget.test.ts (8 tests) 71ms
+
+ Test Files  12 passed (12)
+      Tests  113 passed (113)
+   Start at  22:21:33
+   Duration  902ms (transform 1.06s, setup 0ms, collect 4.90s, tests 457ms, environment 1.96s, prepare 772ms)
+
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+
+ ✓ js/react/__tests__/plugins.test.tsx (4 tests) 16ms
+ ✓ js/react/__tests__/ChatomContent.test.tsx (5 tests) 32ms
+ ✓ js/react/__tests__/react.test.tsx (13 tests) 123ms
+ ✓ js/react/__tests__/adapter-behavior.test.tsx (8 tests) 137ms
+
+ Test Files  4 passed (4)
+      Tests  30 passed (30)
+   Start at  22:21:34
+   Duration  628ms (transform 258ms, setup 0ms, collect 953ms, tests 307ms, environment 347ms, prepare 196ms)
+
+
+ RUN  v2.1.9 /home/vostrikov/projects/packages/chatom/packages/core
+
+ ✓ js/widget/__tests__/element.test.ts (15 tests) 59ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  22:21:35
+   Duration  870ms (transform 460ms, setup 0ms, collect 551ms, tests 59ms, environment 85ms, prepare 56ms)
+

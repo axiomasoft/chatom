@@ -1,0 +1,27 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "P12.19-D44-V2-manual",
+  "check_id": "V2",
+  "subject": "PLAN3.P12.19",
+  "procedure": {
+    "procedure": "D44: read existing audit-2026-10-09/core-clients.log and typecheck.log/checks.json; independently inspect public client/registry/testkit/cursor/hydration contracts and A04/A05 repairs; no test/typecheck/build runs."
+  },
+  "candidate": {
+    "head": "621ea8af467d8440bfadc5a072e0b836f4ba7689"
+  },
+  "verdict": "pass",
+  "observation": "Fresh independent gpt-6-astra/xhigh reviewer delivered verdict findings:1 with zero confirmed release blockers. Prior core clients 157/113/30/15 tests and owning typechecks passed; A04 loaded-row/A05 repairs read, optional unreproduced R01 retained. No source edit or new run.",
+  "started_at": "2026-10-09T20:14:36Z",
+  "finished_at": "2026-10-09T20:14:36Z",
+  "producer": {
+    "kind": "executor",
+    "actor": {
+      "provider": "codex",
+      "model": "unspecified"
+    }
+  },
+  "log": {
+    "path": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P12.19/verdict.md",
+    "sha256": "01c7914b501923aec4feb6500de802d5d6adcb430b441c83d7c9a7ec74757475"
+  }
+}

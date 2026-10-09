@@ -1,0 +1,31 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:document:v1",
+  "id": "audit-p12-19-2026-10-09",
+  "title": "P12.19 закрыт: независимый review без прогонов и изменений кода",
+  "applies_to": [
+    "P12",
+    "P12.19"
+  ],
+  "sections": [
+    {
+      "id": "verdict",
+      "title": "Результат",
+      "text": "P12.19 завершён done_with_deviations. Независимый reviewer /root/p1219_readonly на native gpt-6-astra/xhigh; verdict findings:1, 0 подтверждённых release blockers и 1 optional PLAUSIBLE сценарий R01. Текущая кандидатура: HEAD 621ea8af467d8440bfadc5a072e0b836f4ba7689, product hash 9d18e8c30b45e93555d8ccf33ac32b80df66824466c3ea98b75981a50a5c4177, включая незакоммиченные исправления. Полный verdict: @plan/artifacts/P12.19/verdict.md."
+    },
+    {
+      "id": "method",
+      "title": "Метод и доказательства",
+      "text": "D44 фиксирует прямое указание владельца: быстро, без прогонов, без правок кодовой базы. Оригинальные Validation сохранены; V1–V3 — честные ручные процедуры чтения/сверки и переиспользования прежних logs, с manual verdict pass без выдуманных command exits. Task finish потребил V1–V3 evidence. Все 2805 anchor files и все 2899 non-plan files byte-identical; readonly-final.json. Подготовлен только плановый результат, без новых product runs или source edits."
+    },
+    {
+      "id": "finding",
+      "title": "Оговорка R01",
+      "text": "Minor, optional, PLAUSIBLE без воспроизведения: message.updated отсутствующей строки может запустить hydration GET, затем removeChannel очищает канал; guard before !== undefined не защищает late response при обоих undefined. Трассировка hydration.ts:81 → realtime.ts:231/store.ts:716 → store.ts:786. Owning P12.16; будущая верификация не выполняется в этом поручении. Воспроизведённый A04 existing-row и A05 projection race закрыты; blanket correctness не заявляется."
+    },
+    {
+      "id": "state",
+      "title": "Состояние плана",
+      "text": "P12 closure исправлен lifecycle API: все 19 items terminal (10 done, 6 done_with_deviations, 3 skipped). PLAN3 done, P14/P16 skipped по D43/D42. Предыдущее ограничение маршрута P12.19 снято использованием независимого frontier-агента; старый audit-work-2026-10-09 отражает историческое состояние до этого выполнения. Semantic next: archive: task:plan-close 2026.09.27-№1-CHATOM-RC1 archive. Архивирование/публикация этим поручением не выполнялись."
+    }
+  ]
+}

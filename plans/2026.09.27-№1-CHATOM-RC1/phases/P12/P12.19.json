@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P12.19",
   "title": "Scoped stabilization review непроверенных публичных контрактов (P08.3–P08.7 + коррекции)",
-  "status": "todo",
+  "status": "done_with_deviations",
   "summary": "Один независимый read-only review публичных контрактов companions, frontend registry/JS-фабрик, testkit и изменённых коррекциями поверхностей; verdict с release-blocking/optional находками и owning item.",
   "why": "D35 O3/F4: P08.3–P08.7 не имели независимого ревью; после rc.1 исправление контрактов — MAJOR. Практика Rust stabilization / Google AIP-100: scoped review непроверенных обязательств.",
   "scope": {
@@ -16,7 +16,8 @@
     ]
   },
   "decisions": [
-    "D35"
+    "D35",
+    "D44"
   ],
   "reads": [
     {
@@ -63,24 +64,24 @@
     "Расширять scope только если находки опровергают границы; не превращать в редизайн.",
     "Release-blocking находки исправляет owning item (reopen владельцем) до дизайна P13; optional — в P13/P15."
   ],
-  "guidance": "Быстрые команды допустимы (pest по файлам, vitest, test:api-manifest, test:contracts); долгие прогоны — нет.",
+  "guidance": "D44 owner amendment: quick independent read-only review with existing evidence; no runs and no codebase changes. Original executable validation is preserved at @plan/artifacts/P12.19/original-validation.json.",
   "validation": [
     {
       "id": "V1",
-      "cmd": "composer test:api-manifest && composer test:api-classification && composer test:contracts",
-      "expect": "exit 0 на ревизии ревью",
+      "procedure": "D44: read existing audit-2026-10-09/api.log and docs-final.log/checks.json; compare current reviewed product against product-fingerprint.json; review API/classification/schema contract observations. No commands, tests or analyzers are run again.",
+      "expect": "Manual pass: prior API/classification/contracts evidence is applicable, current product fingerprint unchanged; any limitations recorded in verdict.",
       "kind": "acceptance"
     },
     {
       "id": "V2",
-      "cmd": "pnpm --filter @axiomasoft/chatom test && pnpm typecheck",
-      "expect": "exit 0",
+      "procedure": "D44: read existing audit-2026-10-09/core-clients.log and typecheck.log/checks.json; independently inspect public client/registry/testkit/cursor/hydration contracts and A04/A05 repairs; no test/typecheck/build runs.",
+      "expect": "Manual pass: bounded independent review delivered against unchanged candidate, prior owning-client evidence reused honestly, findings classified and no source edits.",
       "kind": "acceptance"
     },
     {
       "id": "V3",
-      "cmd": "test -s plans/2026.09.27-№1-CHATOM-RC1/artifacts/P12.19/verdict.md",
-      "expect": "verdict-файл существует, содержит verdict и SHA",
+      "procedure": "Read artifacts/P12.19/verdict.md; verify verdict, scope, concrete HEAD/worktree fingerprint, native independent reviewer identity, findings/limits, explicit no-run method and saved evidence references.",
+      "expect": "Nonempty verdict bound to reviewed candidate and independent reviewer; no fabricated fresh runtime result.",
       "kind": "acceptance"
     }
   ],
@@ -101,6 +102,48 @@
     "need": "none",
     "status": "not_needed"
   },
-  "result": null,
-  "updated_at": "2026-10-08T05:34:07Z"
+  "result": {
+    "started_at": "2026-10-09T20:10:24Z",
+    "finished_at": "2026-10-09T20:14:36Z",
+    "executor": {
+      "provider": "codex",
+      "model": "gpt-6-astra",
+      "effort": "xhigh",
+      "session": "/root/p1219_readonly"
+    },
+    "registered_by": {
+      "provider": "codex",
+      "model": "unspecified"
+    },
+    "notes": "Независимый native frontier review завершён против HEAD 621ea8af и worktree hash 9d18e8c3; 0 подтверждённых release blockers, 1 optional PLAUSIBLE сценарий R01. Метод D44: только чтение и переиспользование доказательств, без новых прогонов и правок кодовой базы. Verdict artifacts/P12.19/verdict.md.",
+    "deviations": [
+      "R01: непроверенная optional гипотеза late GET после removeChannel для отсутствовавшей строки, owning P12.16; без воспроизведения не объявлена CONFIRMED. Дополнительная верификация и правки не выполняются по прямому ограничению владельца."
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-09T20:14:36Z",
+        "evidence": "@plan/artifacts/P12.19/V1-evidence.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-09T20:14:36Z",
+        "evidence": "@plan/artifacts/P12.19/V2-evidence.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-09T20:14:36Z",
+        "evidence": "@plan/artifacts/P12.19/V3-evidence.json"
+      }
+    ],
+    "evidence": [
+      "@plan/artifacts/P12.19/V1-evidence.json",
+      "@plan/artifacts/P12.19/V2-evidence.json",
+      "@plan/artifacts/P12.19/V3-evidence.json"
+    ]
+  },
+  "updated_at": "2026-10-09T20:14:36Z"
 }

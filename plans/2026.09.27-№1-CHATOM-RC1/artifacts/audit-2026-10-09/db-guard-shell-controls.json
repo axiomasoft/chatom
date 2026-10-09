@@ -1,0 +1,12 @@
+[
+  {
+    "child_exit": 0,
+    "wrapper_exit": 0,
+    "output": "GATE-DB-GUARD unit receipts green"
+  },
+  {
+    "child_exit": 7,
+    "wrapper_exit": 1,
+    "output": "guard-fixture\nFAIL: GATE-DB-GUARD controls"
+  }
+]

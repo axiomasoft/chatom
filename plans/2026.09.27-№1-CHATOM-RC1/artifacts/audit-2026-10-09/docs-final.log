@@ -1,0 +1,44 @@
+> @php scripts/docs/sync-package-docs.php --check
+{
+    "ok": true,
+    "published": 12,
+    "errors": []
+}
+> @php scripts/docs/generate-commands-reference.php --check
+
+   PASS  Tests\Consumers\Docs\CommandsReferenceTest
+  ✓ it keeps docs/reference/artisan-commands.md in sync with the regist… 0.29s  
+
+  Tests:    1 passed (2 assertions)
+  Duration: 0.34s
+  Random Order Seed: 1791573859
+
+> @php scripts/docs/generate-compatibility.php --check
+generate-compatibility: ok
+> @php scripts/generate-api-reference.php --check
+{
+    "ok": true,
+    "errors": []
+}
+> @php scripts/generate-config-schema.php --check
+config-schema: 6 packages OK (attachments, broadcasting, core, forum, voice-message, webhooks)
+> @php scripts/generate-pipelines-doc.php --check
+pipelines-doc: current
+> @php scripts/generate-data-model-doc.php --check
+data-model-doc: ok
+> @php scripts/generate-error-codes.php --check
+> @php scripts/build-contracts.php --check
+> node scripts/validate-asyncapi.mjs docs/reference/contracts/asyncapi.json
+AsyncAPI: 0 errors
+> php scripts/docs-claim-gate.php
+{
+    "ok": true,
+    "errors": [],
+    "fences": 419,
+    "claims": 14
+}
+> @php scripts/docs-claim-gate.php negative
+{
+    "ok": true,
+    "errors": []
+}
