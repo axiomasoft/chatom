@@ -3,8 +3,11 @@ layout: home
 
 hero:
   name: chatom
-  text: Embeddable chat for Laravel
-  tagline: A transport-agnostic chat domain core — channels, members and messages — that other products build on. MIT, self-hosted, headless.
+  text: Self-hosted chat engine for Laravel
+  tagline: Channels, members and messages as a typed PHP API and a REST API, in your own database. Bring your own users, transport and UI.
+  image:
+    src: /logo.png
+    alt: chatom
   actions:
     - theme: brand
       text: Get started
@@ -12,6 +15,9 @@ hero:
     - theme: alt
       text: Quick start
       link: /getting-started/quick-start
+    - theme: alt
+      text: Comparison
+      link: /comparison
     - theme: alt
       text: View on GitHub
       link: https://github.com/axiomasoft/chatom
@@ -33,18 +39,18 @@ features:
     link: /packages/broadcasting/
     linkText: Broadcasting guide
   - icon: 📡
-    title: Webhooks & transactional outbox
+    title: Webhooks and transactional outbox
     details: At-least-once delivery from the transactional outbox. Core stages the events; the optional axiomasoft/chatom-webhooks package signs, retries and redrives them.
     link: /packages/webhooks/outbox-and-relay
     linkText: Webhooks
   - icon: 🪪
     title: Headless identity
-    details: No bundled users table. Plug in your own model via Actor and a ActorProvider, plus an agnostic agent / bot seam (Agent, AgentHandler) for automated members.
+    details: No bundled users table. Any model that implements Actor can be a member; an ActorProvider adds bots and other actor tables, and Agent/AgentHandler drive automated members.
     link: /concepts/members-and-grants
-    linkText: Members & grants
+    linkText: Members and grants
   - icon: 🌐
     title: REST API out of the box
-    details: A complete REST surface — thin controllers, FormRequests, Resources and a clean domain-exception → HTTP status mapping — ready to drive any frontend.
+    details: Channels, members, messages, reactions, pins, mentions and read state over REST, with RFC 9457 problem+json errors and a TypeScript client.
     link: /reference/rest-api
     linkText: REST API reference
 ---
