@@ -1,25 +1,21 @@
 ---
-title: Spaces (embeddable modules)
-description: A space is a self-contained, embeddable chat module — its own table map, model map, id strategy, feature flags, channel type and per-space overrides for policy, pipeline, drivers, settings and channel-type scope. The differentiator that lets one app host many independent chats.
+title: Spaces
+description: A space is an isolated chat inside one application, with its own tables, models, id strategy, feature flags, default channel type and overrides for policies, stages, drivers and settings.
 outline: [2, 3]
 ---
 
-# Spaces (embeddable modules)
+# Spaces
 
-A **space** is the unit of embedding and isolation in chatom: one app can host many independent chats — a CRM task discussion, a support inbox, a community feed — each with its own tables, models, id strategy, feature set and behaviour, without forking the package. A space is defined entirely as a small provider class you register in config; chatom does the rest (table resolution, migration generation, space-aware models, policy/driver/pipeline overrides).
+A **space** is the unit of isolation in chatom. One application can host several independent chats (task discussions, a support inbox, order conversations), each with its own tables, models, id strategy, features and behaviour. A space is a small provider class registered in config; chatom resolves its tables, generates its migrations and applies its overrides.
 
 ::: tip The two axes
 A **space** is the *storage / isolation* axis (where chat data lives and which features exist). A **channel type** is the *behaviour* axis (who may do what inside a channel — see [Members, roles & grants](/concepts/members-and-grants)). They are strictly separate: a space picks a default channel type, but the two are configured independently.
 :::
 
-## Why spaces are the differentiator
+## What a space controls
 
-Most chat packages give you one chat. chatom gives you a **registry of spaces**, each one a fully isolated chat domain that shares the same tested core. That means:
-
-- **Embed many chats in one app** — each module's messages, members and channels live apart in dedicated tables, so they scale and reason about independently.
-- **Per-space storage** — a space opts into its own prefixed or mapped tables (`crm_chat_*`) with its own `uuid7 | ulid | bigint` key strategy. Sharing the default `chatom_*` tables is an explicit `aliasOf('default')`, not implied isolation.
-- **Per-space behaviour** — feature flags, the authorization policy, the full send pipeline, infrastructure drivers, channel-type scope and ad-hoc settings can all be overridden, falling back to global config for everything you don't touch.
-- **No core patching** — every override is declarative data on a `Space` value object; the core reads it.
+- **Storage.** A space owns its tables (`tablePrefix('crm_chat')` gives `crm_chat_channels` and so on) and its key strategy (`uuid7`, `ulid` or `bigint`). Sharing another space's tables is an explicit `aliasOf()`.
+- **Behaviour.** Feature flags, policies, operation stages, drivers, allowed channel types and settings can be overridden per space. Anything not overridden falls back to the global config.
 
 Every install ships with one space already registered — the built-in **`default`** space — so chatom works out of the box. You add spaces only when you need a second, isolated chat.
 
@@ -45,8 +41,8 @@ final class CrmTasksChatSpace extends ChatSpaceProvider
             ->idStrategy('ulid')                     // uuid7 | ulid | bigint for this space
             ->channelType('messaging')               // default channel type
             ->models([
-                'channels' => \App\Chatom\Models\CrmTasksChannel::class,
-                'messages' => \App\Chatom\Models\CrmTasksMessage::class,
+                'channel' => \App\Chatom\Models\CrmTasksChannel::class,
+                'message' => \App\Chatom\Models\CrmTasksMessage::class,
                 // ...one concrete model per entity
             ])
             ->feature('attachments', false);         // off for this space
@@ -67,22 +63,17 @@ The `default_space` is registered **first**, so an explicit space may override t
 
 ### The provider
 
-`Chatom\Spaces\ChatSpaceProvider` is the base class you extend. One method is required; four hooks are optional.
+`Chatom\Spaces\ChatSpaceProvider` is the base class you extend.
 
-| Method | Required | Purpose |
-| --- | --- | --- |
-| `space(Space $space): Space` | yes | Configure the fluent space (set its id and overrides). |
-| `resolve(): Space` | — | Builds the space from a fresh builder (called by the registry). |
-| `fillMessage(SendMessageInput $data): array` | no (hook) | Extra attributes to **persist** on an outgoing message. No-op by default. |
-| `presentMessage(Message $message): array` | no (hook) | Extra attributes to **expose** when presenting a message. No-op by default. |
-| `booted(Space $space): void` | no (hook) | Runs after the space is registered. No-op by default. |
-
-::: warning Hook wiring status
-Use `Space::stage()` to declare a contribution to an operation pipeline. Provider presentation hooks remain separate from operation stages.
+| Method | Purpose |
+| --- | --- |
+| `space(Space $space): Space` | Required. Configure the space with the builder below. |
+| `validate(array $spaces): void` | Optional. Called once while definitions compile, with every compiled space; throw `InvalidConfigurationException` to refuse the set. |
+| `fillMessage()`, `presentMessage()`, `booted()` | Declared hooks that chatom does not call in `1.0.0-rc.1`. Do not rely on them; use `Space::stage()` to add behaviour to an operation. |
 
 ### The Space value object
 
-`Chatom\Spaces\Space` is a Filament-style fluent **mutable** builder. It carries only what a space overrides; every unset value falls back to global `chatom.*` config. Configuration methods return `$this`:
+`Chatom\Spaces\Space` is a fluent builder. It carries only what a space overrides; every unset value falls back to global `chatom.*` config. Configuration methods return `$this`:
 
 | Method | Sets | Falls back to |
 | --- | --- | --- |
@@ -95,14 +86,14 @@ Use `Space::stage()` to declare a contribution to an operation pipeline. Provide
 | `aliasOf(string)` | explicit alias of another space's storage | `null` (this id is its own boundary) |
 | `connection(string)` | named Laravel DB connection for atomic writes | `config('database.default')` |
 | `tables(array)` | explicit entity → table map | space prefix; the default space also accepts `chatom.table_names` overrides |
-| `models(array)` | entity → model class map | `chatom.models.*` |
+| `models(array)` | entity → model class map; keys `channel`, `member`, `message`, `reaction`, `pin`, `mention` | `chatom.models.*` |
 | `policies(array)` | `channel\|message` → policy class | default policies |
 | `driver(string,string)` / `drivers(array)` | kind → driver name | `chatom.drivers.*` |
 | `channelTypes(array)` | allowed channel-type keys | all registered types |
 | `features(array)` / `feature(string,bool)` | feature-flag overrides | per-feature defaults |
 | `stage(StageDefinition)` | space-scoped operation stage | none contributed |
 | `setting(string,mixed)` / `settings(array)` | ad-hoc space settings | `chatom.*` config |
-| `resource(string)` | Filament resource class | `null` |
+| `resource(string)` | a class name for your own admin integration; chatom stores it and never reads it | `null` |
 
 The corresponding query methods (`table()`, `model()`, `policyFor()`, `driverOverride()`, `allowedChannelTypes()`, `idStrategyKey()`, `featureEnabled()`, `settingValue()`, `hasOwnTables()`, …) are what the core calls at runtime. You normally never call them directly — the services, repositories, pipeline and migration generator do.
 
@@ -193,31 +184,25 @@ Each space chooses how its primary keys and references are typed, via `idStrateg
 The strategy is the closed `IdStrategy` enum (`uuid7`, `ulid`, `bigint`). Choose it before the first migration; actor identities use independent type/id pairs.
 
 ::: warning Direct (1:1) channels require a uuid key
-`Chatom::channels()->direct()` derives a deterministic, idempotent channel id from a UUIDv5 hash of the sorted member pair, so it needs a uuid key column. On a space whose id strategy is `bigint` or `ulid`, `direct()` throws `DirectChannelsUnsupportedException`. The default space is `uuid7`, so direct channels work there out of the box.
+`Chatom::channels()->openDirect()` derives a deterministic, idempotent channel id from a UUIDv5 hash of the sorted member pair, so it needs a uuid key column. On a space whose id strategy is `bigint` or `ulid`, `openDirect()` throws `DirectChannelsUnsupportedException`. The default space is `uuid7`, so direct channels work there out of the box.
 :::
 
 ## Feature flags
 
-`Space::featureEnabled($name)` decides whether an optional capability is on for a space. An explicit override (`feature('attachments', false)` / `features([...])`) always wins; otherwise these defaults apply:
+`feature('attachments', false)` or `features([...])` overrides a flag for the space. Defaults:
 
-| Feature | Default | Effect when off |
-| --- | --- | --- |
-| `members` | enabled (set by `members()` / `withoutMembers()`) | no `members` table; a member-less space |
-| `reactions` | on | no `reactions` table |
-| `attachments` | on | no `attachments` table |
-| `pins` | on | no `pins` table |
-| `reads` | on | read-state behaviour gated off |
-| `extra_data` | on | no `extra_data` json column on channels/messages |
-| `threads` | off | — |
-| `mixed_members` | off | — |
+| Feature | Default |
+| --- | --- |
+| `members` | on (off with `withoutMembers()`) |
+| `reactions`, `pins`, `reads`, `extra_data` | on |
+| `threads`, `mixed_members` | off |
+| plugin capabilities such as `attachments` | decided by the plugin |
 
-Feature flags control behavior. The installed components always create their complete baseline regardless of feature flags, so changing a flag does not alter the schema.
+Flags change behaviour only. Every installed component creates its complete tables whatever the flags say, so changing a flag never changes the schema.
 
-## Channel type and the fill/present hooks
+## Default channel type
 
-`channelType()` sets the space's **default** channel type (`messaging` unless changed); it selects the behaviour grants applied inside that space's channels. See [Members, roles & grants](/concepts/members-and-grants) for what a channel type controls.
-
-The provider's `fillMessage()` / `presentMessage()` hooks are the intended seam for space-specific message attributes — `fillMessage()` returns extra attributes to persist on send, `presentMessage()` returns extra attributes to expose when rendering. On the API side, `MessageResource::withSpaceExtras($extras)` merges any extras under the response's `extra` key, keeping the core space-agnostic. (See the wiring-status warning above for what is live today.)
+`channelType()` sets the type used when a channel in this space is created without one (`messaging` unless changed). See [Members, roles and grants](/concepts/members-and-grants) for what a type controls.
 
 ## Per-space overrides
 
@@ -267,7 +252,7 @@ $space->setting('slow_mode', 10); // 10s slow-mode for this space
 
 ### Channel-type scope
 
-`channelTypes(['support', 'broadcast'])` restricts which channel types this space may create; `ChannelService::create()` rejects any other type for that space (`InvalidChannelTypeException`). Unset (`null`) allows every registered type. The internal `direct` type is exempt — `direct()` is its own dedicated API.
+`channelTypes(['support', 'broadcast'])` restricts which channel types this space may create; `ChannelService::create()` rejects any other type for that space (`InvalidChannelTypeException`). Unset (`null`) allows every registered type. The internal `direct` type is exempt; `openDirect()` is its own call.
 
 ## Scaffolding a space: the full flow
 
@@ -291,7 +276,7 @@ php artisan chatom:make-space crm_tasks \
 | `--id=STRATEGY` | `uuid7\|ulid\|bigint` (defaults to `chatom.ids.default`) |
 | `--force` | overwrite existing files |
 
-This writes a `…ChatSpace` provider to `app/Chatom/Spaces/` and a concrete model per entity to `app/Chatom/Models/` (each using `HasChatomSpace`). It deliberately does **not** touch config or generate migrations — those are explicit next steps it prints. `channels`/`messages`/`mentions` models are always generated; `reactions`/`attachments`/`pins` follow the feature defaults (on); `members` is skipped with `--no-members`.
+This writes a `…ChatSpace` provider to `app/Chatom/Spaces/` and a concrete model per entity to `app/Chatom/Models/` (each using `HasChatomSpace`). It deliberately does **not** touch config or generate migrations — those are explicit next steps it prints. It generates a model for channels, members, messages, reactions, pins and mentions; `--no-members` skips the member model. Check the [model map keys](/guides/add-a-space#steps) before the first write.
 
 ### 2. Register the provider
 
@@ -305,7 +290,7 @@ Add the printed FQCN to `config/chatom.php`:
 
 ### 3. Edit the provider
 
-Tune feature flags, the table/model maps, id strategy, policy/driver/setting overrides and the fill/present hooks. This is your file — chatom never regenerates it.
+Tune feature flags, the table and model maps, the id strategy and the policy, driver and setting overrides. This is your file; chatom never regenerates it.
 
 ### 4. Sync the per-space migrations
 
@@ -322,7 +307,7 @@ php artisan migrate
 ```
 
 ::: tip Custom columns live in your own follow-up migrations — not the space definition
-Schema components create their package-owned baseline tables. Custom domain columns (e.g. a `task_id` on messages, a `priority` on channels) are deliberately **your** job: add them in your own follow-up migration against the space's tables, and surface them on your per-space models (casts/accessors) and through the `fillMessage()` / `presentMessage()` hooks. The generated migration stays canonical and drift-free; schema **evolution** is a separate concern handled by versioned delta migrations, never by regenerating the space file.
+Schema components create their package-owned baseline tables. Custom domain columns (e.g. a `task_id` on messages, a `priority` on channels) are deliberately **your** job: add them in your own follow-up migration against the space's tables, and surface them on your per-space models (casts and accessors). The generated migration stays canonical and drift-free; schema **evolution** is a separate concern handled by versioned delta migrations, never by regenerating the space file.
 :::
 
 ```php

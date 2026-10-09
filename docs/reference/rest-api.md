@@ -649,7 +649,7 @@ Resources serialize immutable read projections. Timestamps are ISO-8601 strings 
 }
 ```
 
-`extra` is `null` unless the active [space](/concepts/spaces) enriches the representation via its `presentMessage()` hook. `viewer_state` is `null` unless the read path computed a per-viewer overlay for the acting viewer (own reactions, a read bit, edit/delete capabilities, per-extension state) — see [Per-viewer projection](/concepts/per-viewer-projection).
+`extra` is `null` unless a package adds fields to the representation (the forum package does, for accepted answers and votes). `viewer_state` is `null` unless the read path computed a per-viewer overlay for the acting viewer (own reactions, a read bit, edit/delete capabilities, per-extension state) — see [Per-viewer projection](/concepts/per-viewer-projection).
 
 ### Reaction resource
 

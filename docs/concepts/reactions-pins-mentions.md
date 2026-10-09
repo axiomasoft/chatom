@@ -1,383 +1,144 @@
 ---
-title: Reactions, pins & mentions
-description: Emoji reactions with a denormalised summary, message pins, and an @-mention inbox — REST and service usage, grounded in the chatom domain core.
+title: Reactions, pins and mentions
+description: Emoji reactions with a stored summary, message pins and mentions, through the PHP API and REST.
 ---
 
-# Reactions, pins & mentions
+# Reactions, pins and mentions
 
-Three small, message-level features that share one discipline: **an event is a state transition, not a request.** Reactions add an emoji with a denormalised per-message summary; pins surface important messages per channel; mentions are parsed from the message body and persisted as durable inbox rows inside the same send transaction. Every operation is idempotent, and the corresponding domain event fires only when the underlying state actually changed.
+<!-- source: packages/core/src/Reactions/Contracts/Reactions.php, packages/core/src/Pins/Contracts/Pins.php, packages/core/src/Mentions/Contracts/Mentions.php, packages/core/src/Documents/Data/MessageDocument.php, packages/core/routes/api.php -->
 
-[[toc]]
+Three message-level features share one rule: **a write is idempotent, and its event fires only on a real change.**
+Adding a reaction you already have, pinning a pinned message or unpinning a message that is not pinned all
+succeed, but no second `ReactionAdded`, `MessagePinned` or `MessageUnpinned` fires. Clients can retry, and
+broadcast and webhook consumers see one event per change.
 
-## The "event = state transition" rule
+| Feature | PHP | REST |
+| --- | --- | --- |
+| Reactions | `Chatom::reactions()`: `add`, `remove`, `summary` | `POST`/`DELETE messages/{message}/reactions` |
+| Pins | `Chatom::pins()`: `pin`, `unpin`, `list` | `POST`/`DELETE messages/{message}/pin`, `GET channels/{channel}/pins` |
+| Mentions | `Chatom::mentions()`: `list` | `GET mentions` |
 
-This is the contract that ties the three features together, so it is worth stating once up front.
-
-Each write is **idempotent** on a natural unique key, and the domain event is dispatched **only when the row was actually created or deleted** — never on a no-op repeat. Re-adding a reaction you already have, re-pinning a pin, or unpinning something that was never pinned all **succeed**, but they do **not** re-fire `ReactionAdded` / `MessagePinned` / `MessageUnpinned`. Subscribers (broadcast, webhooks, push) therefore see one event per real change, not one per request.
-
-::: tip Why this matters
-Clients can retry safely, double-tap without consequence, and your realtime/webhook fan-out never floods downstream consumers with spurious duplicates. The decision lives in one place: the service checks `wasRecentlyCreated` (Eloquent's `firstOrCreate` flag) on create, and a `bool` "rows deleted" result on delete, before dispatching.
-:::
-
-```php
-// ReactionService::add — event fires only on a real transition
-$reaction = DB::transaction(/* repository firstOrCreate + refresh summary */);
-
-if ($reaction->wasRecentlyCreated) {
-    $this->events->dispatch(new ReactionAdded(message: $message, reaction: $reaction));
-}
-
-return $reaction;
-```
-
-## Where these live
-
-| Feature   | Service                                   | Facade accessor        | Controller          |
-| --------- | ----------------------------------------- | ---------------------- | ------------------- |
-| Reactions | `Chatom\Reactions\Internal\Services\ReactionService` | `Chatom::reactions()`  | `ReactionController` |
-| Pins      | `Chatom\Pins\Internal\Services\PinService`           | `Chatom::pins()`       | `PinController`      |
-| Mentions  | `Chatom\Mentions\Internal\Services\MentionService`   | (via controller DI)    | `MentionController`  |
-
-All three services are space-aware: the space a message or channel lives on is read from its `space` discriminator attribute (`null` for the default space), so the right table/model map is used automatically. See [Spaces](/concepts/spaces) for the multi-module model.
-
-All REST routes below sit under the configured prefix (`api/v1/chatom` by default, `CHATOM_ROUTE_PREFIX`) and run the base middleware plus `chatom.user`, which resolves the acting `Actor` and returns **401** if none can be resolved. See the [REST API reference](/reference/rest-api).
-
----
+REST routes sit under the route prefix (`api/v1/chatom` by default) and need an acting actor; without one the
+answer is `401`.
 
 ## Reactions
 
-An reaction is one row keyed by `(message_id, user_id, emoji)`. Adding or removing a reaction recomputes a **denormalised `reaction_summary`** (`emoji => count`) on the message itself, so reads never aggregate the rows.
+A reaction is unique per message, actor and emoji. Every add and remove refreshes the stored `reaction_summary`
+of the message in the same transaction, so list views never aggregate rows.
 
-### Authorization — `add_reaction` grant
+Reacting needs the channel type's `reactions` flag and the role's `add_reaction` grant. Otherwise the call fails
+with `ReactionNotAllowedException` (`403 reaction_not_allowed`). The `support` preset has reactions off.
 
-Reaction authorization is **not** re-implemented in the service or controller. It delegates to `SenderAuthorization::canReact`, which enforces **both**:
-
-1. the channel-type `reactions` feature flag, and
-2. the role's `ChannelAction::AddReaction` grant.
-
-A non-member or a member without the grant gets a `ReactionNotAllowedException` (**403** `reaction_not_allowed`). See [Members, roles & grants](/concepts/members-and-grants).
-
-### Service usage
-
-::: code-group
-
-```php [Add a reaction]
+```php
 use Chatom\Facades\Chatom;
 use Chatom\Reactions\Data\AddReaction;
-
-// Idempotent on (message, user, emoji). Fires ReactionAdded ONLY on create.
-Chatom::reactions()->add(new AddReaction($messageId, $userRef, '👍'));
-
-// Re-running the same call returns the existing row, no second ReactionAdded.
-```
-
-```php [Remove a reaction]
-// Idempotent: removing an absent reaction is a no-op (no ReactionRemoved fired).
-Chatom::reactions()->remove(new RemoveReaction($messageId, $userRef, '👍'));
-```
-
-```php [Summary]
+use Chatom\Reactions\Data\RemoveReaction;
 use Chatom\Reactions\Data\ReactionSummary;
 
-// emoji => ['count' => int, 'me' => bool]
-// Pass $for to annotate which emojis the given actor reacted with.
-$summary = Chatom::reactions()->summary(new ReactionSummary($messageId, $userRef));
+Chatom::reactions()->add(new AddReaction($messageId, $actorRef, '👍'));
+Chatom::reactions()->remove(new RemoveReaction($messageId, $actorRef, '👍'));
 
-// Collection {
-//   '👍' => ['count' => 3, 'me' => true],
-//   '🎉' => ['count' => 1, 'me' => false],
-// }
+// list<ReactionView>: emoji, count, reactedByViewer
+$summary = Chatom::reactions()->summary(new ReactionSummary($messageId, viewer: $actorRef));
 ```
 
-:::
+Over REST, both calls take `{ "emoji": "👍" }` (at most 64 characters). `POST` answers `201` with the reaction,
+also when it already existed:
 
-### Service API
-
-| Method | Signature | Notes |
-| ------ | --------- | ----- |
-| `add` | `add(Message $message, Actor $actor, string $emoji): Reaction` | Idempotent; refreshes `reaction_summary`; fires `ReactionAdded` only on create. Throws `ReactionNotAllowedException`. |
-| `remove` | `remove(Message $message, Actor $actor, string $emoji): void` | Idempotent; refreshes `reaction_summary`; fires `ReactionRemoved` only on a real delete. |
-| `summary` | `summary(Message $message, ?Actor $for = null): Collection<string, array{count:int, me:bool}>` | Reads the denormalised counts; `$for` adds the per-actor `me` flag. |
-
-::: warning Read the summary off the message, not by aggregating
-The summary is denormalised onto `message.reaction_summary` (`emoji => count`, or `null` when empty) and refreshed inside the same transaction as every add/remove. List/feed reads should expose that column directly; call `summary()` only when you also need the per-actor `me` flag.
-:::
-
-### REST
-
-| Method | Path | Route name | Body |
-| ------ | ---- | ---------- | ---- |
-| `POST` | `messages/{message}/reactions` | `chatom.reactions.store` | `{ "emoji": "👍" }` |
-| `DELETE` | `messages/{message}/reactions` | `chatom.reactions.destroy` | `{ "emoji": "👍" }` |
-
-The only validated body field is `emoji` (`required|string|max:64`); the actor comes from `chatom.user`, the message from the route.
-
-::: code-group
-
-```http [Add — request]
-POST /api/v1/chatom/messages/01J.../reactions
-Content-Type: application/json
-
-{ "emoji": "👍" }
-```
-
-```json [Add — 201 Created]
+```json
 {
   "data": {
-    "id": "01J...",
-    "message_id": "01J...",
-    "user_id": "42",
+    "id": "01a12263-da3d-70d9-a13c-ad918d376a0d",
+    "message_id": "01a12263-da1f-7185-aac8-28cb46e783a8",
+    "reactor": { "type": "user", "id": "1" },
     "emoji": "👍",
-    "created_at": "2026-06-30T09:15:00+00:00"
+    "created_at": "2026-10-09T20:38:51+00:00"
   }
 }
 ```
 
-```http [Remove — 204 No Content]
-DELETE /api/v1/chatom/messages/01J.../reactions
-Content-Type: application/json
-
-{ "emoji": "👍" }
-```
-
-:::
-
-A missing message yields **404** `message_not_found`; a disallowed reaction yields **403** `reaction_not_allowed`. Note that `POST` returns **201** even when the reaction already existed (idempotent) — the response carries the existing row.
-
-### Events
-
-| Event | When | Carries |
-| ----- | ---- | ------- |
-| `ReactionAdded` | only on a real create | `Message $message`, `Reaction $reaction` |
-| `ReactionRemoved` | only on a real delete | `Message $message`, `string $userId`, `string $emoji` |
-
----
+`DELETE` answers `204`. Events: `ReactionAdded` and `ReactionRemoved`, each with the space, channel, message,
+actor and emoji.
 
 ## Pins
 
-A pin marks a message as important within its channel. Pinning is idempotent on the `(channel_id, message_id)` unique key; the pinned/unpinned fact is dispatched only **after** the write commits and only on a real transition.
+A pin is unique per channel and message. Pinning needs the `pin_message` grant: a non-member gets
+`403 not_a_member`, a member without the grant `403 action_not_allowed`. Listing pins only needs access to the
+channel.
 
-### Authorization — `pin_message` grant
-
-Like reactions, pin authorization lives in `SenderAuthorization`, here via `allows(..., ChannelAction::PinMessage, ...)`. Two distinct failures, both **403** but with different error codes:
-
-- the actor is **not a member** → `NotAMemberException` (`not_a_member`);
-- the member **lacks the grant** → `ActionNotAllowedException` (`action_not_allowed`).
-
-Listing pins is a lighter check: the controller only requires the actor to be able to **view** the channel (space policy `view`), not to hold the pin grant.
-
-### Service usage
-
-::: code-group
-
-```php [Pin]
-use Chatom\Facades\Chatom;
-use Chatom\Pins\Data\PinMessage;
-
-// Idempotent on (channel, message). Fires MessagePinned ONLY on create.
-$pin = Chatom::pins()->pin(new PinMessage($messageId, $userRef));
-```
-
-```php [Unpin]
-// Idempotent: unpinning a non-pin is a no-op (no MessageUnpinned).
-Chatom::pins()->unpin(new UnpinMessage($messageId, $userRef));
-```
-
-```php [List pins (newest first)]
+```php
 use Chatom\Pins\Data\ListPins;
+use Chatom\Pins\Data\PinMessage;
+use Chatom\Pins\Data\UnpinMessage;
 
-// Cursor-paginated, newest pin first, each Pin's message eager-loaded.
-$pins = Chatom::pins()->list(new ListPins(
-    channel: $channelId,
-    cursor: $cursor,   // ?string
-    limit: 50,         // ?int — defaults to the configured page size
-));
+$pin = Chatom::pins()->pin(new PinMessage($messageId, $actorRef));   // PinView
+Chatom::pins()->unpin(new UnpinMessage($messageId, $actorRef));
+
+$page = Chatom::pins()->list(new ListPins($channelId, limit: 20));    // newest first
 ```
 
-:::
+Over REST, `POST messages/{message}/pin` answers `201`, `DELETE` answers `204`, and `GET channels/{channel}/pins`
+returns a cursor page whose items also embed the pinned `message`:
 
-### Service API
-
-| Method | Signature | Notes |
-| ------ | --------- | ----- |
-| `pin` | `pin(Message $message, Actor $actor): Pin` | Idempotent; fires `MessagePinned` only on create. Throws `NotAMemberException` / `ActionNotAllowedException`. |
-| `unpin` | `unpin(Message $message, Actor $actor): void` | Idempotent; fires `MessageUnpinned` only on a real delete. Same authorization. |
-| `pinsFor` | `pinsFor(Channel $channel, ?string $cursor = null, ?int $limit = null): CursorPaginator<Pin>` | Newest-first, message eager-loaded. View authorization is the caller's precondition. |
-
-### REST
-
-| Method | Path | Route name | Notes |
-| ------ | ---- | ---------- | ----- |
-| `POST` | `messages/{message}/pin` | `chatom.pins.store` | No body. **201** with the pin. |
-| `DELETE` | `messages/{message}/pin` | `chatom.pins.destroy` | No body. **204**. |
-| `GET` | `channels/{channel}/pins` | `chatom.channels.pins` | Cursor-paginated; requires channel `view`. |
-
-::: code-group
-
-```http [Pin — 201 Created]
-POST /api/v1/chatom/messages/01J.../pin
-```
-
-```json [Pin — body]
+```json
 {
   "data": {
-    "id": "01J...",
-    "channel_id": "01J...",
-    "message_id": "01J...",
-    "pinned_by": "42",
-    "pinned_at": "2026-06-30T09:20:00+00:00"
+    "id": "01a12263-ba72-702d-9ddc-844a04b40e9c",
+    "channel_id": "01a12263-b9ea-73b5-a4ed-29e628d6a709",
+    "message_id": "01a12263-ba36-73d3-8f43-f6611d29ee4e",
+    "pinned_by": { "type": "user", "id": "1" },
+    "pinned_at": "2026-10-09T20:38:43+00:00"
   }
 }
 ```
 
-```http [List — request]
-GET /api/v1/chatom/channels/01J.../pins?limit=20&cursor=...
-```
-
-```json [List — item shape]
-{
-  "data": [
-    {
-      "id": "01J...",
-      "channel_id": "01J...",
-      "message_id": "01J...",
-      "message": { "id": "01J...", "body": "Ship it 🚀", "...": "..." },
-      "pinned_by": "42",
-      "pinned_at": "2026-06-30T09:20:00+00:00"
-    }
-  ],
-  "links": { "...": "cursor links" }
-}
-```
-
-:::
-
-::: tip Nested message only when loaded
-`PinResource` embeds the pinned `message` **only when it was eager-loaded** — the list read (`GET .../pins`) loads it, while the bare `POST .../pin` write response omits it to stay cheap.
-:::
-
-A disallowed pin returns **403**; the codes distinguish the two cases (`not_a_member` vs `action_not_allowed`).
-
-### Events
-
-| Event | When | Carries |
-| ----- | ---- | ------- |
-| `MessagePinned` | only on a real create | `Channel $channel`, `Message $message`, `Pin $pin` |
-| `MessageUnpinned` | only on a real delete | `Channel $channel`, `Message $message`, `string $userId` |
-
----
+Events: `MessagePinned` (the space and the `PinView`) and `MessageUnpinned` (space, channel, message, actor).
 
 ## Mentions
 
-Mentions are **not** a separate API call. They are parsed from the message body during the send pipeline and **persisted as `Mention` rows inside the same send transaction**, so they commit atomically with their message. Each mentioned actor then reads them from a per-actor inbox.
-
-### The flow: parse → persist (in-transaction) → inbox
-
-```
-SendMessageInput ─▶ … ─▶ ParseMentions (pipe 2) ──┐  fills $data->mentions
-                                                  │  from @-tokens + caller-supplied ids
-                                                  ▼
-                  PersistMessage (boundary) ─▶ PersistMentions (pipe 7b)
-                                                  │  writes Mention rows
-                                                  │  SYNCHRONOUSLY, same transaction
-                                                  ▼
-                        ── side-effect pipes (broadcast, webhooks, push) ──
-```
-
-See [Channels & messages](/concepts/channels-and-messages) for the full [send pipeline](/reference/rest-api).
-
-#### 1. `ParseMentions` — extract `@`-tokens (pipe 2, before persist)
-
-`ParseMentions` runs a regex over the body and merges the matched tokens with any mentions already present on the internal `SendMessageInput`, de-duplicating:
+A mention is a `mention` node in the message [document](/concepts/documents-and-nodes). There is no separate
+call: when a message is sent, the `core.parse-mentions` stage collects the `attrs.userId` of every `mention` node,
+and `core.persist-mentions` writes one row per mentioned actor in the same transaction as the message. Each
+mentioned actor reads them from their own mention list.
 
 ```php
-// Matches @handle / @user_id tokens (letter/underscore/digit start, then
-// word chars, dots or hyphens). Excludes a leading word char or '@'.
-private const MENTION_PATTERN = '/(?<![\w@])@([a-zA-Z0-9_][\w.\-]*)/';
+use Chatom\Documents\Data\MessageDocument;
+use Chatom\Facades\Chatom;
+use Chatom\Messages\Data\SendMessage;
 
-$mentions = array_values(array_unique([...$data->mentions, ...$parsed]));
+$content = MessageDocument::fromArray([
+    'type' => 'doc',
+    'content' => [[
+        'type' => 'paragraph',
+        'content' => [
+            ['type' => 'text', 'text' => 'Please check, '],
+            ['type' => 'mention', 'attrs' => ['userId' => (string) $editor->getKey(), 'label' => 'editor']],
+        ],
+    ]],
+]);
 
-return $next($data->with(mentions: $mentions));
+Chatom::messages()->send(new SendMessage(channel: $channel->id, sender: $adminRef, content: $content));
 ```
 
-::: warning Headless mentions — a token IS the id
-chatom is identity-headless: the parsed token **is** the mentioned target id. If your `@handle`s are not equal to chatom ids, resolve them in a custom pipe before `PersistMentions` runs.
-:::
+Rules:
 
-#### 2. `PersistMentions` — write durable rows (pipe 7b, after the persist boundary)
+- Plain text such as `@42` or `@editor` is **not** parsed. Your editor turns a picked person into a `mention` node.
+- `userId` is the chatom id of a `user` actor. Mentions of other actor types are not recorded.
+- Rows are unique per message and actor, so an idempotent resend does not duplicate them.
 
-`PersistMentions` runs **after** `PersistMessage` but **before** the side-effect pipes — i.e. still **inside** the send transaction. It writes one row per mentioned user via `MentionRepository::storeForMessage`, which is **idempotent on `unique(message_id, user_id)`**:
+### Reading mentions
+
+Each actor reads only their own mentions, newest first. Scoping to the actor is the authorization; there is no
+grant.
 
 ```php
-if ($this->context->hasMessage() && $data->mentions !== []) {
-    $this->mentions->storeForMessage(
-        messageId: (string) $this->context->message()->getKey(),
-        userIds: $data->mentions,
-        space: $data->space,
-    );
-}
+use Chatom\Mentions\Data\ListMentions;
+
+$page = Chatom::mentions()->list(new ListMentions($editorRef, limit: 20));
 ```
 
-::: tip Idempotent resend
-On an idempotent resend (same `clientMessageId`, where `PersistMessage` returned the **existing** message), `storeForMessage` re-writes the same rows without duplicating them — the unique key absorbs the repeat. The mention rows therefore never drift from their message, and never double up.
-:::
-
-### Reading the inbox
-
-Each actor reads their **own** mentions, newest first. Scoping to `user_id = the actor` **is** the authorization — there is no separate grant, because the inbox is the actor's own data. `MentionService` is a thin, read-only delegator over `MentionRepository` (no persistence, no `Request`).
-
-```php
-use Chatom\Mentions\Internal\Services\MentionService;
-use Illuminate\Contracts\Pagination\CursorPaginator;
-
-$inbox = app(MentionService::class)->forActor(
-    actor: $user,
-    cursor: $cursor,   // ?string
-    limit: 50,         // ?int — clamped to the configured max by the repository
-    space: null,       // ?string
-);
-// CursorPaginator<Mention>, each with its message eager-loaded.
-```
-
-| Method | Signature | Notes |
-| ------ | --------- | ----- |
-| `forActor` | `forActor(Actor $actor, ?string $cursor = null, ?int $limit = null, ?string $space = null): CursorPaginator<Mention>` | Newest-first; scoped to the actor; message eager-loaded; limit clamped by the repository. |
-
-### REST
-
-| Method | Path | Route name | Notes |
-| ------ | ---- | ---------- | ----- |
-| `GET` | `mentions` | `chatom.mentions.index` | The acting Actor's own inbox, cursor-paginated. |
-
-The inbox is implicitly scoped to whoever `chatom.user` resolved — there is nothing else to authorize.
-
-::: code-group
-
-```http [Request]
-GET /api/v1/chatom/mentions?limit=20&cursor=...
-```
-
-```json [Response — item shape]
-{
-  "data": [
-    {
-      "id": "01J...",
-      "message_id": "01J...",
-      "message": { "id": "01J...", "body": "ping @42 take a look", "...": "..." },
-      "created_at": "2026-06-30T09:25:00+00:00"
-    }
-  ],
-  "links": { "...": "cursor links" }
-}
-```
-
-:::
-
-`MentionResource` exposes only `id`, `message_id`, the eager-loaded `message`, and `created_at` — internal columns are not leaked.
-
-::: tip No standalone "create mention" endpoint
-Mentions are a side effect of sending a message. Include `@id` in text content; there is no `POST /mentions`.
-:::
+Over REST, `GET /mentions` (route `chatom.mentions.index`) returns the acting actor's mentions, cursor-paginated.
+Each item carries `id`, `message_id`, the `message` and `created_at`. There is no `POST /mentions`.
 
 ---
 
@@ -385,16 +146,16 @@ Mentions are a side effect of sending a message. Include `@id` in text content; 
 
 | | Reactions | Pins | Mentions |
 | --- | --- | --- | --- |
-| **Grant** | `add_reaction` (flag + grant) | `pin_message` | none (own inbox) |
-| **Idempotency key** | `(message, user, emoji)` | `(channel, message)` | `(message_id, user_id)` |
-| **Created how** | `add()` / `POST .../reactions` | `pin()` / `POST .../pin` | parsed in send pipeline |
-| **Event on create** | `ReactionAdded` | `MessagePinned` | — (no per-mention event) |
+| **Grant** | `add_reaction` and the `reactions` flag | `pin_message` | none (own list) |
+| **Unique per** | message, actor, emoji | channel, message | message, actor |
+| **Created how** | `add()` / `POST .../reactions` | `pin()` / `POST .../pin` | `mention` node in a sent message |
+| **Event on create** | `ReactionAdded` | `MessagePinned` | none |
 | **Event on delete** | `ReactionRemoved` | `MessageUnpinned` | — |
-| **Denormalised read** | `message.reaction_summary` | `GET .../pins` | `GET /mentions` |
+| **Read** | `reaction_summary` on the message | `GET .../pins` | `GET /mentions` |
 
 ## See also
 
-- [Members, roles & grants](/concepts/members-and-grants) — where `add_reaction` and `pin_message` come from.
-- [Channels & messages](/concepts/channels-and-messages) — the send pipeline that parses and persists mentions.
-- [REST API reference](/reference/rest-api) — full route list, error codes and the `chatom.user` middleware.
-- [Events & console commands](/reference/events-and-commands) — every domain event and its payload.
+- [Members, roles and grants](/concepts/members-and-grants) — where `add_reaction` and `pin_message` come from.
+- [Documents and nodes](/concepts/documents-and-nodes) — the `mention` node.
+- [REST API reference](/reference/rest-api) — routes and error codes.
+- [Events and commands](/reference/events-and-commands) — every domain event and its payload.
