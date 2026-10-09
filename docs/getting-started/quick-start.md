@@ -421,7 +421,7 @@ Chatom::readState()->markRead(new MarkRead($channel->id, $bobRef));
 
 ## What's next
 
-- [Configuration](/how-to/configuration) — id strategy, drivers, tables, feature flags.
+- [Configuration](/reference/configuration) — id strategy, drivers, tables, feature flags.
 - [Spaces](/concepts/spaces) — embed several isolated chats in one app.
 - [Send pipeline](/advanced/extending#custom-send-pipeline-pipes) — the eleven stages every message passes through, and how to extend them.
 - [REST API reference](/reference/rest-api) — every endpoint, request shape and the domain-exception → HTTP status mapping.

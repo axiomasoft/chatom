@@ -253,7 +253,7 @@ CHATOM_PUSH=null
 The driver *name* selects a chatom driver. Where that driver wraps a Laravel subsystem, the actual connection is your app's own config — broadcasting via `config/broadcasting.php`, storage disk via `chatom-attachments.disk`, presence cache/redis via your cache/redis config. chatom owns the *which*, your app owns the *where*.
 :::
 
-See [Configuration](/how-to/configuration) for the full config reference.
+See [Configuration](/reference/configuration) for the full config reference.
 
 ## Registering a custom driver
 
@@ -388,4 +388,4 @@ A silent fallback would let a misconfigured production deployment *look* healthy
 - [Attachments API](/packages/attachments/attachments) — storage and search drivers in context
 - [Read receipts, typing & presence](/packages/presence/) — the presence store in context
 - [Extending chatom](/advanced/extending) — operation stages, spaces and channel-type extension points
-- [Configuration](/how-to/configuration) — every config key
+- [Configuration](/reference/configuration) — every config key

@@ -6,7 +6,7 @@ outline: [2, 3]
 
 # Config schema reference
 
-A complete inventory of the keys chatom and its attachments, webhooks, forum and voice-message companions publish in their configuration files. For the narrative walkthrough with examples see the [Configuration guide](/how-to/configuration); for the driver contracts behind `drivers.*` see the [Drivers reference](/reference/drivers).
+A complete inventory of the keys chatom and its attachments, webhooks, forum and voice-message companions publish in their configuration files. For the narrative walkthrough with examples see the [Configuration guide](/reference/configuration); for the driver contracts behind `drivers.*` see the [Drivers reference](/reference/drivers).
 
 [[toc]]
 
@@ -16,7 +16,7 @@ Chatom compiles registered typed configuration sections at application boot and 
 
 `php artisan chatom:optimize` writes compiled definitions to `bootstrap/cache/chatom.php`; Laravel's `php artisan optimize` also runs this command. The fingerprint includes raw configuration roots, section classes and compilation context. The fingerprint also covers the installed chatom package versions and the database connection identities. A mismatched fingerprint, or a cache that no longer decodes against the installed code, causes recompilation on every boot, so run `chatom:optimize` after each package update and with the production environment's configuration. The cache file is written with the process umask, so the web server may run as a different user. `php artisan chatom:clear` removes this cache and is included in `php artisan optimize:clear`.
 
-Values must be scalar arrays suitable for Laravel configuration caching. Compiled settings preserve their complete state through promoted constructors; unsupported values are refused, never silently discarded. For tests that change configuration after boot, use `Chatom\Configuration\Testing\ChatomConfig` as described in the [configuration guide](/how-to/configuration).
+Values must be scalar arrays suitable for Laravel configuration caching. Compiled settings preserve their complete state through promoted constructors; unsupported values are refused, never silently discarded. For tests that change configuration after boot, use `Chatom\Configuration\Testing\ChatomConfig` as described in the [configuration guide](/reference/configuration).
 
 ## Safety
 

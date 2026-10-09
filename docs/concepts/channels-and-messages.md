@@ -10,7 +10,7 @@ Channels are the channel containers and messages are what flows through them. Th
 
 ## The two core entities
 
-Everything in chatom hangs off two tables: `chatom_channels` and `chatom_messages` (names are configurable — see [Configuration](/how-to/configuration)). Both are space-aware: a `space` discriminator column on each row keeps the default space and any custom [spaces](/concepts/spaces) cohabiting in one schema without bleeding into each other. Both are soft-deleted, so a delete is a reversible tombstone rather than a destructive wipe.
+Everything in chatom hangs off two tables: `chatom_channels` and `chatom_messages` (names are configurable — see [Configuration](/reference/configuration)). Both are space-aware: a `space` discriminator column on each row keeps the default space and any custom [spaces](/concepts/spaces) cohabiting in one schema without bleeding into each other. Both are soft-deleted, so a delete is a reversible tombstone rather than a destructive wipe.
 
 You never touch these models directly through Eloquent in application code. The public facade returns transport-agnostic module interfaces:
 

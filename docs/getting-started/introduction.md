@@ -45,28 +45,28 @@ The core is `axiomasoft/chatom`. Each feature package depends on the core and ne
 | `axiomasoft/chatom-webhooks` | Signed outgoing webhooks backed by the outbox. | [Webhooks](/packages/webhooks/outbox-and-relay) |
 | `axiomasoft/chatom-broadcasting` | Realtime events after commit. | [Broadcasting](/packages/broadcasting/) |
 | `axiomasoft/chatom-presence` | Read receipts, typing and online presence. | [Presence](/packages/presence/) |
-| `axiomasoft/chatom-full` | A metapackage of the five above. | [Full stack](/getting-started/full-stack) |
-| `axiomasoft/chatom-search` | Message search. | [Plugins](/getting-started/with-plugins) |
+| `axiomasoft/chatom-full` | A metapackage of the five above. | [Full stack](/guides/realtime-and-webhooks) |
+| `axiomasoft/chatom-search` | Message search. | [Plugins](/guides/feature-packages) |
 | `axiomasoft/chatom-forum` | Forum topics, voting and ranking. | [Forum](/packages/forum/) |
 | `axiomasoft/chatom-poll` | Interactive polls. | [Polls](/packages/poll/) |
 | `axiomasoft/chatom-voice-message` | Voice messages. | [Voice messages](/packages/voice-message/) |
 | `axiomasoft/chatom-testkit` | Test helpers for plugin authors (a dev dependency). | [Writing a plugin](/advanced/plugins) |
 
-On the client side, one npm package, `@axiomasoft/chatom`, holds the REST client, the headless reactive chat, Vue and React kits and an embeddable widget. Feature packages with a UI publish a matching `@axiomasoft/chatom-<name>` package. See [UI kits and the widget](/getting-started/ui).
+On the client side, one npm package, `@axiomasoft/chatom`, holds the REST client, the headless reactive chat, Vue and React kits and an embeddable widget. Feature packages with a UI publish a matching `@axiomasoft/chatom-<name>` package. See [UI kits and the widget](/guides/frontend).
 
 ## The spaces idea
 
-A **space** is a named, isolated chat configuration inside one application. The `default` space is an ordinary messenger on the `chatom_*` tables. A domain space embeds chat into one of your entities — a task, an order, a ticket — with its own tables, models, id strategy, drivers and pipeline overrides, so its messages are physically separate from every other chat. Spaces are defined as provider classes registered in config and scaffolded with `chatom:make-space`. Read [Spaces](/concepts/spaces) for the model and [Add a space](/how-to/add-a-space) for the steps.
+A **space** is a named, isolated chat configuration inside one application. The `default` space is an ordinary messenger on the `chatom_*` tables. A domain space embeds chat into one of your entities — a task, an order, a ticket — with its own tables, models, id strategy, drivers and pipeline overrides, so its messages are physically separate from every other chat. Spaces are defined as provider classes registered in config and scaffolded with `chatom:make-space`. Read [Spaces](/concepts/spaces) for the model and [Add a space](/guides/add-a-space) for the steps.
 
 ## Which path to take
 
 | You are | Start with |
 | --- | --- |
 | Evaluating chatom | This page, then [Quick start](/getting-started/quick-start). |
-| Building an application | [Installation](/getting-started/installation), [Quick start](/getting-started/quick-start), then [Full stack](/getting-started/full-stack) and [UI](/getting-started/ui). |
-| Adding a feature package | [Getting started with plugins](/getting-started/with-plugins). |
+| Building an application | [Installation](/getting-started/installation), [Quick start](/getting-started/quick-start), then [Full stack](/guides/realtime-and-webhooks) and [UI](/guides/frontend). |
+| Adding a feature package | [Getting started with plugins](/guides/feature-packages). |
 | Writing a plugin or a bot | [Writing a plugin](/advanced/plugins) and [Building a bot](/advanced/agents). |
-| Running chatom in production | [Run workers](/how-to/run-workers), [Monitoring](/operations/monitoring) and [Recovery](/operations/recovery). |
+| Running chatom in production | [Run workers](/guides/run-workers), [Monitoring](/operations/monitoring) and [Recovery](/operations/recovery). |
 
 The concepts behind them: [Channels and messages](/concepts/channels-and-messages), [Documents and nodes](/concepts/documents-and-nodes), [Operations and idempotency](/concepts/operations-and-idempotency), [Delivery guarantees](/concepts/delivery-guarantees) and [Realtime vs webhooks](/concepts/realtime-vs-webhooks).
 

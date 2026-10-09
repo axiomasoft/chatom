@@ -83,4 +83,4 @@ Return `TopicResource::collection($paginator)` from the controller. An unsigned 
 
 ## Keeping a live view in sync
 
-History is for loading. For new messages after the first load, use realtime events and the recovery snapshot instead of polling page one; see [Retry and reconnect](/how-to/retry-and-reconnect).
+History is for loading. For new messages after the first load, use realtime events and the recovery snapshot instead of polling page one; see [Retry and reconnect](/guides/retry-and-reconnect).

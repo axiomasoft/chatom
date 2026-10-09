@@ -64,5 +64,5 @@ When you add your own query on chatom tables, for example a report over messages
 ## Related
 
 - [Octane](/advanced/octane)
-- [Run workers](/how-to/run-workers)
+- [Run workers](/guides/run-workers)
 - [Monitoring](/operations/monitoring)

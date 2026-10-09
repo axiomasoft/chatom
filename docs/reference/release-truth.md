@@ -49,7 +49,7 @@ Repair is dry-run until `--apply`. `chatom:relay` is supplied by the delivery
 package.
 
 Cookbooks: [Diagnosis](/operations/diagnosis), [Recovery](/operations/recovery),
-[Retry](/how-to/retry-and-reconnect), [Privacy](/how-to/privacy),
+[Retry](/guides/retry-and-reconnect), [Privacy](/guides/privacy),
 The 1.0 release does not provide an upgrade from the retired monolith.
 
 ## What a failing current claim does

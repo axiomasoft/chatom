@@ -110,6 +110,6 @@ A change to `plugins.disabled` recompiles the graph even when definitions are ca
 
 ## Where next
 
-- [UI kits and the widget](/getting-started/ui)
+- [UI kits and the widget](/guides/frontend)
 - [Writing a plugin](/advanced/plugins)
 - [Extension points](/reference/extension-points)

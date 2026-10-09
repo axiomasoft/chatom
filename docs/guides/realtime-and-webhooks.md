@@ -19,7 +19,7 @@ The [quick start](/getting-started/quick-start) uses the bare core. This tutoria
 | `axiomasoft/chatom-broadcasting` | Realtime events after commit, over a swappable driver. |
 | `axiomasoft/chatom-presence` | Read receipts, typing and online presence. |
 
-Search, forum, polls and voice-message are separate packages; see [Getting started with plugins](/getting-started/with-plugins).
+Search, forum, polls and voice-message are separate packages; see [Getting started with plugins](/guides/feature-packages).
 
 ## 1. Install
 
@@ -98,7 +98,7 @@ Schedule::command('chatom:relay')->everyMinute()->withoutOverlapping();
 Schedule::command('chatom:prune')->daily();
 ```
 
-[Run workers](/how-to/run-workers) lists every command and when you need it.
+[Run workers](/guides/run-workers) lists every command and when you need it.
 
 ## 5. Send the first message
 
@@ -153,7 +153,7 @@ The client does not bundle `laravel-echo`; you pass in the instance you already 
 
 ## Where next
 
-- [Getting started with plugins](/getting-started/with-plugins)
-- [UI kits and the widget](/getting-started/ui)
+- [Getting started with plugins](/guides/feature-packages)
+- [UI kits and the widget](/guides/frontend)
 - [Delivery guarantees](/concepts/delivery-guarantees)
 - [Monitoring](/operations/monitoring)

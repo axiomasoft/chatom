@@ -12,7 +12,7 @@ VitePress sources live in [`docs/`](docs/). Start at [introduction](docs/getting
 
 Generated public exports: [PHP](docs/reference/php-exports.md), [TypeScript](docs/reference/ts-exports.md).
 
-Operator cookbooks: [diagnosis](docs/operations/diagnosis.md), [recovery](docs/operations/recovery.md), [retry/reconnect](docs/how-to/retry-and-reconnect.md), [privacy](docs/how-to/privacy.md).
+Operator cookbooks: [diagnosis](docs/operations/diagnosis.md), [recovery](docs/operations/recovery.md), [retry/reconnect](docs/guides/retry-and-reconnect.md), [privacy](docs/guides/privacy.md).
 
 ### Run the docs locally
 

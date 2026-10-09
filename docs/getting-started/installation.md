@@ -246,7 +246,7 @@ php artisan migrate:status
 
 ## Next steps
 
-- [Configuration](/how-to/configuration) — routes, drivers, presence, pagination, webhooks and the full config reference.
+- [Configuration](/reference/configuration) — routes, drivers, presence, pagination, webhooks and the full config reference.
 - [Quick start](/getting-started/quick-start) — create a channel and send your first message.
 - [Glossary](/concepts/glossary) — Space, Actor, Membership, Viewer.
 - [Diagnosis](/operations/diagnosis) / [Recovery](/operations/recovery) — `chatom:doctor` and dry-run repair.

@@ -22,7 +22,7 @@ The package is ESM-only and needs Node 22 or 24 for tooling. Install it once:
 npm install @axiomasoft/chatom
 ```
 
-The backend is a running chatom installation with the REST API. For live updates also set up broadcasting, as in [Full stack](/getting-started/full-stack).
+The backend is a running chatom installation with the REST API. For live updates also set up broadcasting, as in [Full stack](/guides/realtime-and-webhooks).
 
 ## 1. Create the headless chat
 
@@ -164,6 +164,6 @@ mount("#chat", {
 
 ## Where next
 
-- [Retry and reconnect](/how-to/retry-and-reconnect)
+- [Retry and reconnect](/guides/retry-and-reconnect)
 - [Realtime vs webhooks](/concepts/realtime-vs-webhooks)
 - [TypeScript exports](/reference/ts-exports)

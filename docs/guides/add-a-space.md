@@ -70,4 +70,4 @@ For several spaces on different connections and what isolation they give, see [M
 ## Related
 
 - [Schema commands](/operations/schema)
-- [Configuration](/how-to/configuration)
+- [Configuration](/reference/configuration)
