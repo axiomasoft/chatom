@@ -18,7 +18,6 @@ use Chatom\Operations\Internal\Data\MessageTransitionResult;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -290,8 +289,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
     /** Only PostgreSQL rejects a malformed key instead of matching nothing; other drivers keep answering from the table. */
     private function wellFormed(string $id, ?string $space): bool
     {
-        return $this->query(space: $space)->getConnection()->getDriverName() !== 'pgsql'
-            || KeyShape::accepts($this->spaces->get($space ?? 'default')->idStrategyKey(), $id);
+        return $this->query(space: $space)->acceptsChatomKey($id);
     }
 
     private function query(?string $space): Message

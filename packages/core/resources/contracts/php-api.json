@@ -916,6 +916,7 @@
             },
             "methods": {
                 "__callStatic": "static __callStatic($method, $parameters)",
+                "acceptsChatomKey": "acceptsChatomKey(string $id): bool",
                 "bootHasChatomKey": "static bootHasChatomKey(): void",
                 "bootSoftDeletes": "static bootSoftDeletes()",
                 "casts": "protected casts(): array",
@@ -2254,6 +2255,7 @@
             },
             "methods": {
                 "__callStatic": "static __callStatic($method, $parameters)",
+                "acceptsChatomKey": "acceptsChatomKey(string $id): bool",
                 "bootHasChatomKey": "static bootHasChatomKey(): void",
                 "casts": "protected casts(): array",
                 "channel": "channel(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
@@ -2384,6 +2386,7 @@
             },
             "methods": {
                 "__callStatic": "static __callStatic($method, $parameters)",
+                "acceptsChatomKey": "acceptsChatomKey(string $id): bool",
                 "bootHasChatomKey": "static bootHasChatomKey(): void",
                 "casts": "protected casts(): array",
                 "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
@@ -2883,6 +2886,7 @@
             },
             "methods": {
                 "__callStatic": "static __callStatic($method, $parameters)",
+                "acceptsChatomKey": "acceptsChatomKey(string $id): bool",
                 "bootHasChatomKey": "static bootHasChatomKey(): void",
                 "bootSoftDeletes": "static bootSoftDeletes()",
                 "booted": "protected static booted(): void",
@@ -3685,6 +3689,7 @@
             },
             "methods": {
                 "__callStatic": "static __callStatic($method, $parameters)",
+                "acceptsChatomKey": "acceptsChatomKey(string $id): bool",
                 "bootHasChatomKey": "static bootHasChatomKey(): void",
                 "casts": "protected casts(): array",
                 "channel": "channel(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
@@ -4026,6 +4031,7 @@
             },
             "methods": {
                 "__callStatic": "static __callStatic($method, $parameters)",
+                "acceptsChatomKey": "acceptsChatomKey(string $id): bool",
                 "bootHasChatomKey": "static bootHasChatomKey(): void",
                 "casts": "protected casts(): array",
                 "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
@@ -4984,6 +4990,7 @@
             "spiKind": "implement",
             "since": "1.0",
             "methods": {
+                "acceptsChatomKey": "acceptsChatomKey(string $id): bool",
                 "bootHasChatomKey": "static bootHasChatomKey(): void",
                 "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
                 "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",

@@ -23,7 +23,6 @@ use Chatom\Messages\Models\Message;
 use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -686,8 +685,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     /** Only PostgreSQL rejects a malformed key instead of matching nothing; other drivers keep answering from the table. */
     private function wellFormed(string $id, ?string $space): bool
     {
-        return $this->channel(space: $space)->getConnection()->getDriverName() !== 'pgsql'
-            || KeyShape::accepts($this->spaces->get($space ?? 'default')->idStrategyKey(), $id);
+        return $this->channel(space: $space)->acceptsChatomKey($id);
     }
 
     private function channel(?string $space): Channel

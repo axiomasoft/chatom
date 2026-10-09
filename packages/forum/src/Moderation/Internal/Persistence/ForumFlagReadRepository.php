@@ -32,7 +32,9 @@ final readonly class ForumFlagReadRepository
      */
     public function find(string $flagId): ?ForumFlag
     {
-        return ForumFlag::query()->whereKey($flagId)->first();
+        $flag = new ForumFlag;
+
+        return $flag->acceptsChatomKey($flagId) ? $flag->newQuery()->whereKey($flagId)->first() : null;
     }
 
     /**

@@ -9,6 +9,7 @@ use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
@@ -70,6 +71,15 @@ trait HasChatomKey
 
             $model->setAttribute($key, $model->newChatomKey());
         });
+    }
+
+    /**
+     * Whether $id is the canonical spelling of a key this model can hold. Look a row up only when it is: anything else
+     * cannot exist and would otherwise be coerced by the driver (`01` finding 1) or rejected with a type error.
+     */
+    public function acceptsChatomKey(string $id): bool
+    {
+        return KeyShape::accepts($this->chatomIdStrategyKey(), $id);
     }
 
     /**
