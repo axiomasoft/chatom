@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P14.3",
   "title": "BC baseline + release tooling dry-run",
-  "status": "todo",
+  "status": "skipped",
   "summary": "BC baseline + release tooling dry-run. Детальный контракт — при `task:plan-design 2026.09.27-№1-CHATOM-RC1 P14`; исход описан в `@plan/phases/P14/phase.json` §Planned Outcomes.",
   "why": "Pending phase design.",
   "scope": {
@@ -66,7 +66,17 @@
     "need": "none",
     "status": "not_needed"
   },
-  "updated_at": "2026-10-07T13:34:46Z",
+  "result": {
+    "finished_at": "2026-10-09T18:07:50Z",
+    "registered_by": {
+      "provider": "claude-code",
+      "model": "claude-sonnet-5",
+      "effort": "high"
+    },
+    "notes": "Owner closed P14 by D43; core not yet satisfactory for release qualification.",
+    "decision": "D43"
+  },
+  "updated_at": "2026-10-09T18:07:50Z",
   "sections": [
     {
       "id": "S1",
