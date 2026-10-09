@@ -6,7 +6,7 @@ declare(strict_types=1);
 require_once __DIR__.'/package-source-hash.php';
 
 /**
- * Executable documentation gate: claim-bound fences, symbols, links and plan references.
+ * Executable documentation / release-truth gate.
  *
  * One harness. The claim manifest is the contract source. Fence metadata
  * (`chatom-claim=` / `class=`) is a pointer into that manifest, not a second
@@ -313,7 +313,7 @@ function chatomDocsAssertContract(string $id, array $claim, array $snapshot): ar
     $methods = $snapshot['contracts'][$fqcn] ?? null;
 
     if (! is_array($methods)) {
-        return ["{$id}: {$fqcn} is not in the contract inventory"];
+        return ["{$id}: {$fqcn} is not in the public contract inventory"];
     }
     foreach ($claim['methods'] ?? [] as $method) {
         if (! in_array($method, $methods, true)) {
@@ -630,12 +630,12 @@ function chatomDocsClaimGateRun(string $root, ?string $docsOverride = null): arr
     $snapshot = chatomDocsSurface($root);
     foreach ($inputs['php']['contracts'] as $fqcn) {
         if (! isset($snapshot['contracts'][$fqcn])) {
-            $errors[] = "api-reference contract {$fqcn} is not in the API snapshot";
+            $errors[] = "api-reference contract {$fqcn} is not in the public API snapshot";
         }
     }
     foreach ($inputs['php']['exceptions'] as $fqcn) {
         if (! isset($snapshot['exceptions'][$fqcn])) {
-            $errors[] = "api-reference exception {$fqcn} is not in the API snapshot";
+            $errors[] = "api-reference exception {$fqcn} is not in the public API snapshot";
         }
     }
 
