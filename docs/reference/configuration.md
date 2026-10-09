@@ -93,7 +93,7 @@ Your actor model must implement `Chatom\Actors\Contracts\Actor`. Custom resoluti
 
 ## `models` — swappable Eloquent models
 
-Every default-space entity resolves its class through this map (D3). Relations resolve the *related* class through the same map, so you can extend or replace a model without forking the package.
+Every default-space entity resolves its class through this map. Relations resolve the *related* class through the same map, so you can extend or replace a model without forking the package.
 
 The published file ships an empty map. List only the entities you replace; every unlisted entity keeps the package's built-in model. Built-in model classes are internal and are not named in your configuration.
 

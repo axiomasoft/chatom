@@ -188,7 +188,7 @@ POST /api/v1/chatom/channels/01J.../typing/start
 
 ## Presence & heartbeat — ephemeral by design
 
-Online state is the same idea as typing: a short-TTL key `online:{userId}` in the `PresenceStore`. The client calls `heartbeat()` on an interval; the key self-expires after the heartbeat TTL (`presence.heartbeat_ttl`, default **30 seconds**), so a dropped client goes offline with no explicit signal. Presence is never stored in the database (F10).
+Online state is the same idea as typing: a short-TTL key `online:{userId}` in the `PresenceStore`. The client calls `heartbeat()` on an interval; the key self-expires after the heartbeat TTL (`presence.heartbeat_ttl`, default **30 seconds**), so a dropped client goes offline with no explicit signal. Presence is never stored in the database.
 
 ::: tip Pick a heartbeat interval below the TTL
 Send a heartbeat comfortably more often than `presence.heartbeat_ttl` (e.g. every ~20s for the default 30s TTL) so a single dropped request does not flap the user offline.
