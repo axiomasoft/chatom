@@ -47,7 +47,7 @@ first.
 
 - **Channels.** Group and direct (1:1) channels, archive and restore, channel presets (`messaging`, `team`,
   `support`) with a role-to-action grant matrix you can override.
-- **Members.** Owner, moderator, member and guest roles, role changes, mute, a per-member read cursor and
+- **Members.** Owner, moderator, member and guest roles, role changes, mute, a per-member read position and
   unread counts.
 - **Messages.** Structured documents with plugin nodes, edit, soft delete, replies, client-key idempotency,
   cursor-only history, reactions, pins and mentions.

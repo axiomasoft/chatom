@@ -8,7 +8,7 @@ description: Emoji reactions with a stored summary, message pins and mentions, t
 <!-- source: packages/core/src/Reactions/Contracts/Reactions.php, packages/core/src/Pins/Contracts/Pins.php, packages/core/src/Mentions/Contracts/Mentions.php, packages/core/src/Documents/Data/MessageDocument.php, packages/core/routes/api.php -->
 
 Three message-level features share one rule: **a write is idempotent, and its event fires only on a real change.**
-Adding a reaction you already have, pinning a pinned message or unpinning a message that is not pinned all
+Adding a reaction you already have, pinning a message twice or unpinning a message without a pin all
 succeed, but no second `ReactionAdded`, `MessagePinned` or `MessageUnpinned` fires. Clients can retry, and
 broadcast and webhook consumers see one event per change.
 

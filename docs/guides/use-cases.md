@@ -1,6 +1,6 @@
 ---
 title: Use cases
-description: "Three integration recipes, each checked against a running installation: a support chat on a website, a buyer-seller chat on a marketplace and a team chat in an admin panel."
+description: "Three integration recipes, each checked against a running installation: a support chat on a website, a buyer-seller chat on a marketplace and a team chat in a back office."
 ---
 
 # Use cases
@@ -12,7 +12,7 @@ Each recipe assumes the [installation](/getting-started/installation) and a `Use
 
 ## Support chat on a website
 
-A visitor who is signed in opens a conversation with your support team from a widget on the site.
+A visitor who is signed in opens a chat with your support team from a widget on the site.
 
 **Channel type.** Use the `support` preset. Members may send, edit and delete their own messages; moderators
 (your agents) may also delete any message, remove and mute members and pin; reactions are off and a 5-second slow
@@ -49,7 +49,7 @@ and implement `Actor` on it, with an [actor provider](/guides/authorize-actors#_
 
 ## Buyer and seller on a marketplace
 
-Each order gets a conversation between the buyer and the seller, kept apart from every other chat in the
+Each order gets a channel between the buyer and the seller, kept apart from every other chat in the
 application.
 
 **A space for orders.** A [space](/concepts/spaces) gives the order chats their own tables:
@@ -90,7 +90,7 @@ default space and fails.
 single buyer-seller thread across orders. Its id is derived from the pair, so the space needs the `uuid7` id
 strategy (`--id=uuid7`); on `ulid` or `bigint` it fails with `DirectChannelsUnsupportedException`.
 
-## Team chat in an admin panel
+## Team chat in a back office
 
 Staff discuss work in channels inside your back office.
 

@@ -1,6 +1,6 @@
 ---
 title: API layers
-description: Which chatom types applications call, which extensions implement or call, which are internal, and how the boundary is enforced.
+description: Which chatom types applications call, which plugins and integrations implement or call, which are internal, and how the boundary is enforced.
 outline: [2, 3]
 ---
 
