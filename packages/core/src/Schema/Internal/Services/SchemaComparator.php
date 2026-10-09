@@ -224,8 +224,8 @@ final class SchemaComparator
                 'columns' => $key['columns'],
                 'on' => $key['foreign_table'],
                 'references' => $key['foreign_columns'],
-                'on_delete' => $this->action($key['on_delete'], $driver),
-                'on_update' => $this->action($key['on_update'], $driver),
+                'on_delete' => $this->action($key['on_delete'] ?? null, $driver),
+                'on_update' => $this->action($key['on_update'] ?? null, $driver),
                 'verified' => ($key['definition_verified'] ?? false) === true,
             ];
             // SQLite reports no constraint names: match by columns and referenced table instead.

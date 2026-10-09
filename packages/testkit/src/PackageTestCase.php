@@ -52,6 +52,7 @@ abstract class PackageTestCase extends Orchestra
 
     protected function defineDatabaseMigrations(): void
     {
+        $this->wipeGuardedDatabase();
         $compiled = $this->application()->make(CompiledSchema::class);
         $directory = sys_get_temp_dir().'/chatom-package-schema-'.getmypid();
         $files = new Filesystem;
@@ -68,6 +69,38 @@ abstract class PackageTestCase extends Orchestra
             $this->loadMigrationsFrom(static::usesRefreshDatabaseTestingConcern()
                 ? $directory
                 : ['--path' => $this->application()->make(Migrator::class)->paths(), '--realpath' => true]);
+        }
+    }
+
+    /**
+     * A suite without RefreshDatabase builds its own schema, so a guarded PostgreSQL or MySQL database starts empty:
+     * tables another suite left behind would otherwise fail the build or its definition-drift check. SQLite is
+     * in-memory and already empty.
+     */
+    private function wipeGuardedDatabase(): void
+    {
+        $connection = $this->application()->make('db')->connection();
+
+        if (static::usesRefreshDatabaseTestingConcern() || ! in_array($connection->getDriverName(), ['pgsql', 'mysql'], true)) {
+            return;
+        }
+
+        TestDatabaseGuard::assertSafeForDestructiveWork($this->databaseConnection());
+        $this->artisan('db:wipe', ['--force' => true]);
+
+        if ($connection->getDriverName() !== 'pgsql') {
+            return;
+        }
+
+        // PostgreSQL keeps plain functions when the tables are dropped.
+        $functions = $connection->select("select p.oid::regprocedure::text as signature from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = current_schema() and p.prokind = 'f' and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')");
+
+        foreach ($functions as $function) {
+            $signature = is_object($function) ? ($function->signature ?? null) : null;
+
+            if (is_string($signature)) {
+                $connection->statement('drop function if exists '.$signature.' cascade');
+            }
         }
     }
 

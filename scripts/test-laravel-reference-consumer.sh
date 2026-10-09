@@ -99,8 +99,7 @@ main() {
     export CACHE_DRIVER=array
 
     php artisan chatom:install --force --no-interaction
-    php artisan chatom:space:migrations site_a
-    php artisan chatom:space:migrations site_b
+    php artisan chatom:schema:sync --no-interaction
     php artisan migrate --force --no-interaction
     php artisan config:cache --no-interaction
     php artisan route:cache --no-interaction

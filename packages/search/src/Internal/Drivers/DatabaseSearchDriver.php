@@ -19,7 +19,7 @@ use Illuminate\Support\Collection;
  * setup. Manticore/Meilisearch drivers swap in for richer relevance.
  *
  * Portability over power: the query is a `LIKE %term%` with an explicit
- * `ESCAPE '\'` clause (without it SQLite/PostgreSQL ignore the escaping done by
+ * `ESCAPE '!'` clause (without it SQLite/PostgreSQL ignore the escaping done by
  * {@see escapeLike()}, dropping legitimate `_`/`%` matches) and a `LOWER(...)`
  * wrapper for case-insensitivity that holds on every supported database. A
  * dedicated PgSearchDriver would still use ILIKE / pg_trgm for ranking and
@@ -66,14 +66,15 @@ final readonly class DatabaseSearchDriver implements SearchDriver
         $query->getQuery()
             ->whereNotNull('body')
             // An explicit ESCAPE clause is mandatory: without it SQLite and
-            // PostgreSQL have no default LIKE escape character, so the `\`
+            // PostgreSQL have no default LIKE escape character, so the `!`
             // produced by escapeLike() would be matched literally and a body
             // containing `_`/`%` (e.g. `file_name`, `50%`) would never match.
             // `LOWER(...)` makes the match portably case-insensitive (notably
             // on PostgreSQL, where LIKE is case-sensitive); typo-tolerance and
-            // ranking still belong to a dedicated engine driver.
+            // ranking still belong to a dedicated engine driver. The escape is
+            // `!`, not a backslash: `ESCAPE '\'` is a syntax error on MySQL.
             ->whereRaw(
-                "LOWER(body) LIKE LOWER(?) ESCAPE '\\'",
+                "LOWER(body) LIKE LOWER(?) ESCAPE '!'",
                 [$pattern],
             )
             ->latest('created_at')
@@ -108,6 +109,6 @@ final readonly class DatabaseSearchDriver implements SearchDriver
      */
     private function escapeLike(string $value): string
     {
-        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);
+        return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value);
     }
 }

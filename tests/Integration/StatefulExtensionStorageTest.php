@@ -612,12 +612,13 @@ it('resolves nodes[] space-scoped from the message when no batch is stashed (FIX
         ->update(['data' => ['label' => 'Votes', 'count' => 3]]);
 
     // Physical storage has one row per message/node pair; a second row cannot spoof an owner.
-    expect(fn () => CounterExtension::query()->create([
+    // The savepoint keeps PostgreSQL's test transaction usable after the constraint violation.
+    expect(fn () => DB::transaction(fn () => CounterExtension::query()->create([
         'message_id' => (string) $message->getKey(),
         'instance_id' => 'cnt-1',
         'version' => 1,
         'data' => ['label' => 'Votes', 'count' => 999],
-    ]))->toThrow(UniqueConstraintViolationException::class);
+    ])))->toThrow(UniqueConstraintViolationException::class);
 
     // Build the view through its mapper — the standalone/nested
     // path that falls back to a per-message resolve through the container resolver.

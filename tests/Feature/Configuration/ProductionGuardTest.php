@@ -14,6 +14,9 @@ use Illuminate\Support\Facades\Artisan;
 
 uses(RefreshDatabase::class);
 
+// Leave production before the database teardown resolves definitions with the unsafe overrides still applied.
+afterEach(fn () => app()->detectEnvironment(fn (): string => 'testing'));
+
 final class UnsafeSafetySpace extends ChatSpaceProvider
 {
     public function space(Space $space): Space

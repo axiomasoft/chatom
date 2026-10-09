@@ -180,8 +180,8 @@ it('reads a bounded message batch in request order with one message and contribu
     DB::disableQueryLog();
 
     expect(array_map(fn ($view): string => $view->id->value, $views))->toBe([$second->value, $first->value])
-        ->and(array_filter($queries, fn (array $query): bool => str_contains($query['query'], 'from "chatom_messages"')))->toHaveCount(1)
-        ->and(array_filter($queries, fn (array $query): bool => str_contains($query['query'], 'from "chatom_attachments"')))->toHaveCount(1)
+        ->and(array_filter($queries, fn (array $query): bool => str_contains(str_replace(['"', '`'], '', $query['query']), 'from chatom_messages')))->toHaveCount(1)
+        ->and(array_filter($queries, fn (array $query): bool => str_contains(str_replace(['"', '`'], '', $query['query']), 'from chatom_attachments')))->toHaveCount(1)
         ->and($api->messages()->findMany(new FindMessages(messages: [])))->toBe([]);
     expect(fn () => new FindMessages(messages: array_fill(0, 1001, $first)))->toThrow(InvalidCommandException::class);
 });

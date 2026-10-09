@@ -16,7 +16,7 @@ it('orders receipts by composite identity and detects full-row changes with unch
     foreach (['b', 'a'] as $client) {
         $receipts[] = ['actor_type' => 'user', 'actor_id' => MatrixFixture::ACTOR, 'operation' => 'channel.update',
             'target_key' => MatrixFixture::CHANNEL, 'client_key' => $client, 'fingerprint_version' => 1,
-            'fingerprint' => 'before', 'state' => 'committed', 'retention' => 'durable', 'attempt' => 1];
+            'fingerprint' => 'before', 'state' => 'committed', 'retention' => 'active', 'attempt' => 1];
     }
     DB::table('chatom_receipts')->insert($receipts);
     $before = $fixture->snapshot();

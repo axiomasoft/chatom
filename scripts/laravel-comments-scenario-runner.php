@@ -18,6 +18,7 @@ use App\Chatom\SiteB\Message as SiteBMessage;
 use App\Policies\CommentsChannelPolicy;
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Internal\Jobs\ReauthorizeScopedWork;
 use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
 use Chatom\Channels\Data\ChannelId;
@@ -29,6 +30,7 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Data\MessageHistory;
 use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Realtime\Data\StartTyping;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\ScopeResolver;
 use Chatom\Spaces\Internal\Services\ScopeRehydrator;
@@ -126,26 +128,28 @@ $report['ux01'] = [
 
 $sharedId = 'bbbbbbbb-bbbb-7bbb-bbbb-bbbbbbbbbbbb';
 
-$seat = static function (string $space, Actor $sender, string $channelId): void {
+$seat = static function (string $space, Actor $sender, ActorRef $senderRef, string $channelId): void {
     $channelClass = $space === 'site_a' ? SiteAChannel::class : SiteBChannel::class;
     $memberClass = $space === 'site_a' ? SiteAMember::class : SiteBMember::class;
     $channelClass::query()->create([
         'id' => $channelId,
         'type' => 'messaging',
-        'created_by' => (string) $sender->getChatomId(),
+        'created_by_type' => $senderRef->type,
+        'created_by_id' => $senderRef->id,
         'name' => 'shared-name',
     ]);
     $memberClass::query()->create([
         'channel_id' => $channelId,
-        'user_id' => $sender->getChatomId(),
+        'user_type' => $senderRef->type,
+        'user_id' => $senderRef->id,
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
         'notifications' => true,
     ]);
 };
 
-$seat('site_a', $actor, $sharedId);
-$seat('site_b', $actor, $sharedId);
+$seat('site_a', $actor, $actorRef, $sharedId);
+$seat('site_b', $actor, $actorRef, $sharedId);
 
 $alphaMessage = Chatom::messages()->send(SendMessage::text(
     channel: ChannelId::from($sharedId),
@@ -178,7 +182,7 @@ $assert(Cache::get($alphaKey) === 'a' && Cache::get($betaKey) === 'b', 'UX03 cac
 
 $restored = (new ReauthorizeScopedWork($scopes->identity(
     spaceId: 'site_a',
-    actorId: (string) $actor->getChatomId(),
+    actorId: $actorRef,
     channelId: $sharedId,
 )->toArray()))->handle(
     $app->make(ScopeRehydrator::class),
@@ -250,10 +254,12 @@ try {
 $assert($blocked, 'UX05 extra pipe did not reject BLOCKED');
 
 $driver = $app->make(RecordingBroadcastDriver::class);
-$assert($app->make(ChatManager::class)->broadcastDriver('recording') === $driver, 'UX05 ChatManager extend failed');
+$assert($app->make(ChatManager::class)->broadcastDriver('recording') === $driver, 'UX05 recording plugin driver not resolved');
+// Message publication belongs to the broadcasting package; the core-only install broadcasts presence and typing.
+Chatom::realtime()->startTyping(new StartTyping(channel: ChannelId::from($sharedId), actor: $actorRef, space: SpaceId::from('site_a')));
 $assert($driver->events !== [], 'UX05 driver recorded no events');
 $events = array_column($driver->events, 'event');
-$assert(in_array('message.created', $events, true), 'UX05 missing message.created');
+$assert(array_filter($events, static fn (string $event): bool => str_contains($event, 'typing.started')) !== [], 'UX05 missing typing.started');
 
 $report['ux05'] = [
     'identity' => HeaderActorProvider::class,

@@ -60,7 +60,8 @@ it('forwards magic static queries to the configured model and hydrates its rows'
     }
 
     expect(Channel::where('name', 'missing')->exists())->toBeFalse()
-        ->and(Channel::find('missing'))->toBeNull();
+        // A malformed key is a database error on PostgreSQL, so look up a well-formed key that has no row.
+        ->and(Channel::find('01970524-0000-7000-8000-00000000ffff'))->toBeNull();
 })->with([DefaultChannel::class, P128ConfiguredChannel::class]);
 
 it('forwards a configured model local scope with named arguments', function (): void {

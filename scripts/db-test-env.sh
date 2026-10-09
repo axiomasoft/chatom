@@ -9,6 +9,8 @@ PG_IMAGE=${PG_IMAGE:-postgres:17}
 MYSQL_IMAGE=${MYSQL_IMAGE:-mysql:8.4}
 DB_OWN_IDS=()
 DB_NETWORK_ID=''
+# Optional speed knob for disposable databases: data in tmpfs and no fsync; behavior under test is unchanged.
+DB_FAST=${DB_FAST:-0}
 
 db_cleanup() {
     local own
@@ -25,15 +27,22 @@ db_setup() {
     TEST_NETWORK="chatom-round2-${run//_/-}"
     export DB_DATABASE="chatom_${run}_test" DB_USERNAME=chatom DB_PASSWORD=design_test
     DB_NETWORK_ID=$(docker network create --driver bridge "$TEST_NETWORK") || return
-    own=$(docker run -d --network "$DB_NETWORK_ID" --network-alias postgres \
+    local pg_fast=() pg_args=() mysql_fast=() mysql_args=()
+    if [[ "$DB_FAST" == 1 ]]; then
+        pg_fast=(--tmpfs /var/lib/postgresql/data:rw,mode=1777)
+        pg_args=(-c fsync=off -c synchronous_commit=off -c full_page_writes=off)
+        mysql_fast=(--tmpfs /var/lib/mysql:rw,mode=1777)
+        mysql_args=(--innodb-flush-log-at-trx-commit=0 --sync-binlog=0 --skip-log-bin --innodb-doublewrite=0)
+    fi
+    own=$(docker run -d --network "$DB_NETWORK_ID" --network-alias postgres "${pg_fast[@]}" \
         -e POSTGRES_DB="$DB_DATABASE" -e POSTGRES_USER="$DB_USERNAME" -e POSTGRES_PASSWORD="$DB_PASSWORD" \
         --health-cmd='pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
-        --health-interval=1s --health-timeout=3s --health-retries=90 "$PG_IMAGE") || return
+        --health-interval=1s --health-timeout=3s --health-retries=90 "$PG_IMAGE" "${pg_args[@]}") || return
     DB_OWN_IDS+=("$own")
-    own=$(docker run -d --network "$DB_NETWORK_ID" --network-alias mysql \
+    own=$(docker run -d --network "$DB_NETWORK_ID" --network-alias mysql "${mysql_fast[@]}" \
         -e MYSQL_DATABASE="$DB_DATABASE" -e MYSQL_USER="$DB_USERNAME" -e MYSQL_PASSWORD="$DB_PASSWORD" -e MYSQL_ROOT_PASSWORD=design_root \
         --health-cmd='mysqladmin ping -h 127.0.0.1 -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" --silent' \
-        --health-interval=1s --health-timeout=3s --health-retries=90 "$MYSQL_IMAGE" --log-bin-trust-function-creators=1) || return
+        --health-interval=1s --health-timeout=3s --health-retries=90 "$MYSQL_IMAGE" --log-bin-trust-function-creators=1 "${mysql_args[@]}") || return
     DB_OWN_IDS+=("$own")
     for own in "${DB_OWN_IDS[@]}"; do
         for ((i=0;i<120;i++)); do

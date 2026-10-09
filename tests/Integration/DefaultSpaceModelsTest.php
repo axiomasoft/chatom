@@ -247,7 +247,8 @@ it('round-trips the meta json array on Attachment', function (): void {
 
     $attachment->refresh();
 
-    expect($attachment->meta)->toBe(['pages' => 12, 'ocr' => true]);
+    // MySQL JSON columns normalise object key order.
+    expect($attachment->meta)->toEqual(['pages' => 12, 'ocr' => true]);
 });
 
 it('round-trips the payload json array on OutboxMessage and WebhookDelivery', function (): void {
@@ -345,7 +346,7 @@ it('persists and reads back the extra_data escape hatch', function (): void {
 
     expect($channel->extra_data['custom'])->toBe('flag')
         ->and($channel->extra_data['count'])->toBe(5)
-        ->and($channel->extra_data->toArray())->toBe(['custom' => 'flag', 'count' => 5]);
+        ->and($channel->extra_data->toArray())->toEqual(['custom' => 'flag', 'count' => 5]);
 });
 
 it('leaves extra_data null-safe when never set', function (): void {

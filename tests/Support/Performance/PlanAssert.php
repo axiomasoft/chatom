@@ -69,6 +69,7 @@ final class PlanAssert
         Assert::assertTrue(self::pgServes($json, $index, $kind, $leadingColumn), "Expected {$kind} access via {$index}.\nSQL: {$sql}\nPlan: {$json}");
     }
 
+    /** The leading column may be cast by the planner, e.g. `(status)::text = ANY (...)` for a varchar column. */
     public static function pgServes(string $json, string $index, string $kind, ?string $leadingColumn = null): bool
     {
         /** @var array<string, mixed> $plan */
@@ -83,7 +84,7 @@ final class PlanAssert
 
         return array_any($nodes, fn (array $node): bool => in_array($node['Node Type'] ?? '', self::PG_INDEX_NODES, true)
             && ($node['Index Name'] ?? '') === $index
-            && ($kind === 'order' || ($leadingColumn !== null && preg_match('/(?<![a-zA-Z0-9_\'\"])\"?'.preg_quote($leadingColumn, '/').'\"?(?![a-zA-Z0-9_])\s*(?:=|<>|<=|>=|<|>|\bIS\b)/i', (string) ($node['Index Cond'] ?? '')) === 1)));
+            && ($kind === 'order' || ($leadingColumn !== null && preg_match('/(?<![a-zA-Z0-9_\'\"])\"?'.preg_quote($leadingColumn, '/').'\"?(?![a-zA-Z0-9_])\)?(?:::[a-z_ ]+?)?\s*(?:=|<>|<=|>=|<|>|\bIS\b)/i', (string) ($node['Index Cond'] ?? '')) === 1)));
     }
 
     /**

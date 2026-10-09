@@ -78,14 +78,18 @@ it('isolates actors spaces and the public realtime state across two request scop
 
 it('retains test database ownership through definitions and request scope resets', function (): void {
     IsolatedSpaceDatabase::register('lifecycle_resources');
+    $sqlite = IsolatedSpaceDatabase::ownsSqlite('lifecycle_resources');
     $path = config('database.connections.lifecycle_resources.database');
-    expect(is_file($path))->toBeTrue();
+    expect(config('database.connections.lifecycle_resources'))->toBeArray()
+        ->and($sqlite ? is_file($path) : true)->toBeTrue();
 
     try {
         ChatomConfig::set('chatom.drivers.presence', 'array');
         $this->app->forgetScopedInstances();
+        expect(config('database.connections.lifecycle_resources'))->toBeArray();
     } finally {
         IsolatedSpaceDatabase::tearDown();
     }
-    expect(is_file($path))->toBeFalse();
+    expect(config('database.connections.lifecycle_resources'))->toBeNull()
+        ->and($sqlite ? is_file($path) : false)->toBeFalse();
 });

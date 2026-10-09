@@ -15,7 +15,7 @@ use Illuminate\Database\Connection;
  *
  * @phpstan-type Column array{name: string, type: string, nullable: bool, auto_increment?: bool, collation?: string|null, collation_identity?: string|null, generation?: array{type: string, expression: string|null, definition_verified?: bool}|null, ...<string, mixed>}
  * @phpstan-type Index array{name: string, columns: list<string>, unique: bool, primary: bool, algorithm?: string|null, definition_verified?: bool, ...<string, mixed>}
- * @phpstan-type ForeignKey array{name: string|null, columns: list<string>, foreign_table: string, foreign_columns: list<string>, on_delete: string|null, on_update: string|null, definition_verified?: bool, ...<string, mixed>}
+ * @phpstan-type ForeignKey array{name: string|null, columns: list<string>, foreign_table: string, foreign_columns: list<string>, on_delete?: string|null, on_update?: string|null, definition_verified?: bool, ...<string, mixed>}
  * @phpstan-type ActualTable array{columns: list<Column>, indexes: list<Index>, foreign_keys: list<ForeignKey>, objects: array<string, array{kind: string, definition: string, enforced?: bool, modifiers_verified?: bool, catalog?: array<string, mixed>|null, schema?: string}>}
  */
 final class SchemaInspector

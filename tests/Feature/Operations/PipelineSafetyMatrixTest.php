@@ -294,18 +294,6 @@ it('M12 reauthorizes a sender after a concurrent membership removal holds the ch
     $space = spaceRegistryFixture(app(SpaceRegistry::class), (new Space)->id('default')->connection('matrix_membership_race'))->get('default');
     (new SchemaFixtures)->migrate($space);
     $race = DB::connection('matrix_membership_race');
-    $race->statement(<<<'SQL'
-        create table chatom_audit_records (
-            id uuid primary key,
-            action varchar(255) not null,
-            actor_type varchar(255) not null,
-            actor_id varchar(255) not null,
-            target json not null,
-            outcome varchar(255) not null,
-            correlation_id varchar(255) null,
-            occurred_at timestamp not null
-        )
-        SQL);
     $channelId = 'a46304e6-b54e-47f0-ba31-897fcb5d783a';
     $senderId = 'b46304e6-b54e-47f0-ba31-897fcb5d783a';
     $now = now();

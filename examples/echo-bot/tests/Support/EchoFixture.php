@@ -29,6 +29,8 @@ trait EchoFixture
     /** @return array{ActorRef, ActorRef, ActorRef} */
     protected function createActors(): array
     {
+        // Real databases already hold the skeleton `users` table; the in-memory default does not.
+        Schema::dropIfExists('users');
         Schema::create('users', static function (Blueprint $table): void {
             $table->unsignedBigInteger('id')->primary();
             $table->string('name');

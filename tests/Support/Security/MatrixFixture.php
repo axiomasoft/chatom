@@ -64,6 +64,7 @@ use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Enums\Internal\DeliveryScope;
 use Chatom\Webhooks\Internal\Services\EndpointAudience;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -250,7 +251,8 @@ final class MatrixFixture
             }
         }
         foreach ([ForumTopic::class, ForumFlag::class, ForumModerationAction::class, ForumSubscription::class, ForumTopicUserState::class, ForumMessageVote::class, PollVote::class, PollExtension::class] as $class) {
-            $result[$class] = $class::query()->orderBy('id')->get()->toJson();
+            // Composite-key and non-`id` models share no ordering column: order by the full row content.
+            $result[$class] = $class::query()->get()->sortBy(static fn (Model $model): string => json_encode($model->getAttributes(), JSON_THROW_ON_ERROR))->values()->toJson();
         }
         $result['files'] = $this->disk->allFiles();
 

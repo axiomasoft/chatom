@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P15.1",
   "title": "Полные PHP/PG/MySQL/JS suites и reference consumers на стабилизированном коде",
-  "status": "todo",
+  "status": "blocked",
   "summary": "Полные PHP, PostgreSQL, MySQL, JS suites и reference consumers зелёные на стабилизированном коде после P12–P13; найденные регрессии исправлены с тестами и привязаны к item-источнику.",
   "why": "D31: тяжёлые прогоны перенесены в конец. Промежуточные items P11.6–P13 проверяли только затронутое (Unit/Arch, пакеты с изменёнными src, статический анализ); здесь — первая полная проверка поведения всего монорепо после строгой типизации, Rector и гигиены P12.",
   "scope": {
@@ -162,6 +162,55 @@
     "notes": "Инструменты и пороги заданы P12/D29; внешний ресёрч не нужен.",
     "captures": []
   },
-  "result": null,
-  "updated_at": "2026-10-07T13:34:46Z"
+  "result": {
+    "started_at": "2026-10-08T18:24:31Z",
+    "finished_at": "2026-10-09T05:01:59Z",
+    "executor": {
+      "provider": "claude-code",
+      "model": "sonnet-5.5",
+      "effort": "high",
+      "session": "72184a32-ae45-4c1f-b76d-b6a935265a7d"
+    },
+    "notes": "V1 (composer check) и V5 (pnpm 12.6.0) зелёные; V6 зелёный до последней правки core (receipts P09 надо пересобрать). V3 (PG): 639 падений → 16 файлов, все исправлены (регрессии R1–R2, fixtures F1–F10 в artifacts/P15.1/regressions.md), подтверждены точечно. V2 остановлен deps-проверкой core (ext-ctype, исправлено), пакеты после core не прогнаны. V4 (MySQL): 88 падений в 5 чанках, часть исправлена без повторного прогона (search ESCAPE, JSON-порядок, кавычки в DomainViewWireTest).",
+    "deviations": [
+      "scripts/db-test-env.sh DB_FAST; examples/laravel-comments и scripts consumer; receipts P09/consumers пересобраны; testkit PackageTestCase wipe"
+    ],
+    "pending": [
+      "Перегон V2, V3, V4, V6 на итоговом коде; ревью grok/grok-4.7/high не запущено (проверки не GREEN)"
+    ],
+    "escalation": "Решение владельца: (1) MySQL receipts — baseline V1 не создаёт receipt_key_hash, а ConnectionIdempotencyReceiptStore фильтрует по нему (~60 падений: ViewerProjection, Idempotency, RestGolden, BroadcastViewer); варианты: вернуть generated hash в CreateReceipts / бинарная коллация ключа / убрать фильтр (тогда 'Case'='case' в ci-коллации). Меняет схему → нужен D#. (2) MysqlIndexChoiceTest — 6 индексов не выбираются оптимизатором естественно (D32 без FORCE INDEX). (3) Не расследованы на MySQL: AgentCycleTest depth, HistoryCursorTest (таблицы нет), SAVEPOINT trans не существует (DDL-implicit commit в тестах), QueryPathTest manifest. После решения: пересобрать receipts P09/consumers, перегнать V2, V3, V4 (DB_FAST=1, чанками) и V6.",
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-09T05:01:59Z"
+      },
+      {
+        "id": "V2",
+        "exit": 1,
+        "at": "2026-10-09T05:01:59Z"
+      },
+      {
+        "id": "V3",
+        "exit": 2,
+        "at": "2026-10-09T05:01:59Z"
+      },
+      {
+        "id": "V4",
+        "exit": 2,
+        "at": "2026-10-09T05:01:59Z"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-09T05:01:59Z"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-09T05:01:59Z"
+      }
+    ]
+  },
+  "updated_at": "2026-10-09T05:01:59Z"
 }
