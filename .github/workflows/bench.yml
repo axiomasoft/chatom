@@ -45,8 +45,9 @@ jobs:
       DB_USERNAME: bench
       DB_PASSWORD: bench
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: shivammathur/setup-php@v2
@@ -58,7 +59,7 @@ jobs:
       - name: Check fork support
         run: |
           php -r 'exit(extension_loaded("pcntl") && extension_loaded("posix") ? 0 : 1);'
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/composer
           key: composer-${{ runner.os }}-${{ hashFiles('composer.json', 'packages/*/composer.json') }}
@@ -70,7 +71,7 @@ jobs:
           HEAD_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
           MODE: ${{ inputs.aa && 'aa' || 'pr' }}
         run: bash bench/ci/perf-smoke.sh "$BASE_REVISION" "$HEAD_REVISION" "$MODE"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: perf-smoke-${{ github.run_id }}
@@ -99,8 +100,9 @@ jobs:
       DB_USERNAME: bench
       DB_PASSWORD: bench
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
       - uses: shivammathur/setup-php@v2
         with:
@@ -118,7 +120,7 @@ jobs:
           BASE_REVISION: ${{ inputs.baseline || 'HEAD^' }}
           HEAD_REVISION: ${{ github.sha }}
         run: bash bench/ci/perf-nightly.sh "$BASE_REVISION" "$HEAD_REVISION"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: perf-nightly-${{ github.run_id }}
@@ -148,8 +150,9 @@ jobs:
       DB_USERNAME: bench
       DB_PASSWORD: bench
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
       - uses: shivammathur/setup-php@v2
         with:
@@ -159,7 +162,7 @@ jobs:
           tools: composer:v2
       - name: Measured N+1 paired negative control
         run: bash bench/ci/perf-sensitivity.sh HEAD
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: perf-sensitivity-${{ github.run_id }}
