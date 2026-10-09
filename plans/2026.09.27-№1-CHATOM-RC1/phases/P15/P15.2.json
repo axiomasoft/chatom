@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P15.2",
   "title": "Mutation: security и consistency зоны core (из P12.10)",
-  "status": "todo",
+  "status": "blocked",
   "summary": "Core security>=95/95 и consistency>=90/90 MSI подтверждены full-source Infection отчётами и реальными assertions.",
   "why": "Перенесено из P12.10 решением D31 (тяжёлые прогоны — на стабилизированном коде). Authorization/replay/receipts/schema/plugin compilation bugs могут пройти line coverage; общая package MSI75 не защищает critical branch.",
   "scope": {
@@ -166,7 +166,18 @@
       "@plan/artifacts/P12-design-rag/README.md"
     ]
   },
-  "result": null,
-  "updated_at": "2026-10-09T10:48:57Z",
+  "result": {
+    "started_at": "2026-10-09T15:17:37Z",
+    "finished_at": "2026-10-09T15:39:34Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "session": "84e7e4ac-ddd7-4d73-84a4-712f28e87ca5"
+    },
+    "notes": "V1 started and killed after ~1 min; V2 never started; no survivors found, no product change. Not recording V1-V4 as passed.",
+    "escalation": "Owner stopped the multi-hour core mutation runs on 2026-10-09. V1 (security >=95/95) and V2 (consistency >=90/90) have no results; to close the item the owner must either allow the runs or accept a decision (D#) that skips/relaxes them."
+  },
+  "updated_at": "2026-10-09T15:39:34Z",
   "sections": []
 }
