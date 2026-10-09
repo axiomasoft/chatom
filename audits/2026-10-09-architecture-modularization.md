@@ -135,12 +135,12 @@ Guard against over-engineering:
 | **Search driver** (database) and endpoint | core (K3) | implements `Messages\Contracts\SearchDriver`; no artifacts | separate package for 389 lines |
 | Agents (bot triggers) | core (K2) | SPI for bots; one pipeline stage; no tables or config of its own | — (watch: becomes a module if it grows artifacts) |
 | Notifications, Retention | core (K2) | ports only, null driver | — |
-| HTTP (REST controllers for core) | core (K3) | — | F1, F2 (REST member endpoints) |
+| HTTP (REST controllers for core) | core (K3) | — | F1, F2 (REST member endpoints), F18 (`links` cursors) |
 | Attachments | **module** + shared vocabulary in core (K2) | table, routes, config, upload pipeline (M2); forum and voice-message need the vocabulary | other modules import its classes |
 | Webhooks | **module** | tables, delivery jobs, config (M2); opt-in (M1) | F11: no public way to register endpoints |
 | Poll | **module** | tables, node, JS (M2) | table named `poll_extensions`; core `PRJ-POLL-TALLY` |
 | Voice message | **module** | node, probe, JS (M2); `ffprobe` is optional at runtime | imports attachments |
-| Forum | **module** | own space, 15 tables, routes, JS (M2); no use outside chatom (M3) | imports attachments; core enums carry its actions |
+| Forum | **module** | own space, 15 schema steps, routes, JS (M2); no use outside chatom (M3) | imports attachments; core enums carry its actions |
 | Testkit | **package** (P2) | contract suites extend PHPUnit/Testbench; Pest, PHPUnit and Testbench are hard requires | — |
 | `full` metapackage | **removed** | nothing to bundle once modules live in one package | — |
 | Admin console (roadmap) | **package** (P1) | Filament integration for Filament users | not started |
