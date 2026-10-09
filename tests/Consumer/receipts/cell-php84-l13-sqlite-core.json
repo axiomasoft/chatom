@@ -3,23 +3,23 @@
     "baseline": "B-SUPPORT-laravel-13",
     "expect": "green",
     "status": "green",
-    "observed_at": "2026-10-08T19:00:51+00:00",
+    "observed_at": "2026-10-09T08:34:24+00:00",
     "php_cli": "8.4.26",
     "composer": "Composer version 2.8.2 2024-10-29 16:12:11",
     "artifact_sha256": {
-        "axiomasoft-chatom-1.0.0-rc.1.zip": "b7a4091b8b78cbdaecd3db8564956434ba17b503900b54f6e2af8c07bab27cde",
+        "axiomasoft-chatom-1.0.0-rc.1.zip": "bf129f2291aff70a6b99188a51fded86d013d5b9bcb2254a57b22c1c483112ba",
         "axiomasoft-chatom-attachments-1.0.0-rc.1.zip": "27219af718b9a68f23a2ed6b80ed4ef3b13db326bd2ea6539474158609e80033",
         "axiomasoft-chatom-broadcasting-1.0.0-rc.1.zip": "b598c782260b74a788edaaf0c9517a585a629dac0e42ac1bcdee03f2d59f30ad",
         "axiomasoft-chatom-forum-1.0.0-rc.1.zip": "532a5637694126992b84017c88b8b8e77badf567bb3ba0fd2abe1943aa810eb4",
         "axiomasoft-chatom-full-1.0.0-rc.1.zip": "8cf9b827c74c5d2ca5c984db6811718fee03357d4717703a45cbeb7557a61bb8",
         "axiomasoft-chatom-poll-1.0.0-rc.1.zip": "ac140f7ac70307ab91706243a75f10e1856311491a67dcf5bb03ff8bf3a5f507",
         "axiomasoft-chatom-presence-1.0.0-rc.1.zip": "cda9f29259b5683f9f55fc69047c139689108e6a6ea61ac393ca5f3d7cad233d",
-        "axiomasoft-chatom-search-1.0.0-rc.1.zip": "37477034ce5c5075a887a82b1702acd7a58c7643e0f0fa5a9814dc34aa5981fb",
+        "axiomasoft-chatom-search-1.0.0-rc.1.zip": "92b27411bad9e7f2be7c3f8f4e651d9576abf8183c5b763c172fe40155e48f12",
         "axiomasoft-chatom-voice-1.0.0-rc.1.zip": "56091a88e46df02c10e55d576a8218d120c6ea9692739364c9107aa15dbd15f3",
-        "axiomasoft-chatom-webhooks-1.0.0-rc.1.zip": "eb02613f96c478f330842712c367d36bf4ee2541d15a0ed7253971841296d0a9"
+        "axiomasoft-chatom-webhooks-1.0.0-rc.1.zip": "593b5ddce7bcc8764d70709b2b77917a0dec0ef298a0970cefba09dfa6cd7cc6"
     },
     "source_sha256": {
-        "axiomasoft/chatom": "5be4b51c046e1439ff8b2a25f44aa0d0254ef0aeb6811a2dc642ffe0a1fc4b5c"
+        "axiomasoft/chatom": "827ffe0ca6eb74dfeb4e5e234861b1d1004866318832d38b19138d175dcf9772"
     },
     "command": "scripts/test-consumer-install.sh",
     "resolved": {

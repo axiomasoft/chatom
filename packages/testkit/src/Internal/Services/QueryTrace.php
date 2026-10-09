@@ -38,7 +38,8 @@ final readonly class QueryTrace
     {
         return array_values(array_filter(
             $this->queries,
-            static fn (array $row): bool => str_starts_with(ltrim(strtolower($row['sql'])), 'select'),
+            // A union of parenthesised selects starts with `(`.
+            static fn (array $row): bool => str_starts_with(ltrim(strtolower($row['sql']), " \t\n\r\0\x0B("), 'select'),
         ));
     }
 }

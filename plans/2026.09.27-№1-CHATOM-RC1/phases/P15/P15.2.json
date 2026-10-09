@@ -14,7 +14,8 @@
     ]
   },
   "depends_on": [
-    "P15.1"
+    "P15.1",
+    "P15.6"
   ],
   "decisions": [
     "D29",
@@ -166,6 +167,6 @@
     ]
   },
   "result": null,
-  "updated_at": "2026-10-07T13:34:46Z",
+  "updated_at": "2026-10-09T10:48:57Z",
   "sections": []
 }

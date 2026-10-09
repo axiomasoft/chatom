@@ -189,7 +189,7 @@ it('writes exactly one child row keyed by the node instanceId, message_id, versi
         ->and((string) $row->getAttribute('message_id'))->toBe((string) $message->getKey())
         ->and($row->getAttribute('version'))->toBe(1)
         ->and($row->chatomSpaceId())->toBe('default')
-        ->and($row->getAttribute('data'))->toBe(['label' => 'Votes', 'count' => 3]);
+        ->and($row->getAttribute('data'))->toBeSameJson(['label' => 'Votes', 'count' => 3]);
 });
 
 it('writes one row per distinct instanceId carried by the document', function (): void {
@@ -349,7 +349,7 @@ it('surfaces the live child-row state in nodes[], overriding the node snapshot',
         ->and($entry['instanceId'])->toBe('cnt-1')
         ->and($entry['fallbackText'])->toBe('[counter]')
         // the LIVE child-row count (42) overrides the node's stale snapshot (0)
-        ->and($entry['data'])->toBe(['label' => 'Votes', 'count' => 42]);
+        ->and($entry['data'])->toBeSameJson(['label' => 'Votes', 'count' => 42]);
 });
 
 it('passes a render-only node through with its own node data and merges only the stateful node', function (): void {
@@ -393,7 +393,7 @@ it('passes a render-only node through with its own node data and merges only the
 
     expect($resolved)->toHaveCount(2)
         // stateful node carries the merged live state
-        ->and($byInstance['cnt-1']->data)->toBe(['label' => 'Votes', 'count' => 7])
+        ->and($byInstance['cnt-1']->data)->toBeSameJson(['label' => 'Votes', 'count' => 7])
         // render-only node passes its node data through unchanged
         ->and($byInstance['lc-1']->type)->toBe('chatom.link-card')
         ->and($byInstance['lc-1']->data)->toBe(['url' => 'https://chatom.dev', 'title' => 'Chatom']);
@@ -468,7 +468,7 @@ it('maps the reference policy onto the persisted child columns', function (strin
 
     $row = CounterExtension::query()->where('instance_id', "pol-{$policy}")->firstOrFail();
 
-    expect($row->getAttribute('data'))->toBe($expectedData)
+    expect($row->getAttribute('data'))->toBeSameJson($expectedData)
         ->and($row->getAttribute('source_type'))->toBe($expectedSourceType)
         ->and($row->getAttribute('source_id'))->toBe($expectedSourceId);
 })->with([
@@ -581,7 +581,7 @@ it('writes the child row to the prefixed space table and resolves it space-scope
 
         expect($entries)->toHaveCount(1)
             ->and($entries[0]->instanceId)->toBe('crm-1')
-            ->and($entries[0]->data)->toBe(['label' => 'CRM', 'count' => 11]);
+            ->and($entries[0]->data)->toBeSameJson(['label' => 'CRM', 'count' => 11]);
     } finally {
         Schema::dropIfExists($crmTable);
         (new SchemaFixtures)->rollback($space);
@@ -631,7 +631,7 @@ it('resolves nodes[] space-scoped from the message when no batch is stashed (FIX
     expect($payload['nodes'])->toHaveCount(1)
         ->and($payload['nodes'][0]['instanceId'])->toBe('cnt-1')
         // the message's OWN space row (count 3) — NOT the cross-space row (count 999)
-        ->and($payload['nodes'][0]['data'])->toBe(['label' => 'Votes', 'count' => 3]);
+        ->and($payload['nodes'][0]['data'])->toBeSameJson(['label' => 'Votes', 'count' => 3]);
 });
 
 // ===========================================================================

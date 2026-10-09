@@ -68,7 +68,8 @@ it('REG-N02: crash after claim and before fan-out leaves recoverable work', func
  * row, not a lost-update double increment.
  */
 it('REG-CH-007: concurrent rejoin keeps member_count aligned with the active roster', function (): void {
-    $root = dirname(__DIR__, 2);
+    // The product proof lives in the core package suite since the suites were relocated.
+    $root = dirname(__DIR__, 2).'/packages/core';
     $process = new Process(
         [PHP_BINARY, 'vendor/bin/pest', 'tests/Feature/Evidence/PostgresMembershipTransitionRaceTest.php', '--filter=linearizes concurrent rejoin', '--no-coverage'],
         $root,

@@ -36,6 +36,7 @@ final class ColumnShape
             'boolean' => $driver === 'pgsql' ? 'boolean' : 'tinyint(1)',
             'double' => $driver === 'pgsql' ? 'double precision' : 'double',
             'text', 'json', 'jsonb', 'date', 'tsvector' => $type,
+            'binary' => $driver === 'mysql' && (bool) ($column['fixed'] ?? false) ? "binary({$length})" : null,
             default => $integer[$type] ?? null,
         };
 

@@ -46,6 +46,7 @@ return [
     ],
     [
         'row' => 'Channels of a user', 'table' => 'members', 'index' => 'user_left_at_idx', 'kind' => 'filter', 'leading_column' => 'user_type', 'mysql' => 'natural',
+        'seed' => fn (PerformanceDataset $d) => $d->seedBackground(),
         'probe' => fn (PerformanceDataset $d): CursorPaginator => $d->channels()->paginateForUser(userId: ActorRef::of('user', PerformanceDataset::ACTOR), limit: PerformanceDataset::PAGE),
     ],
     [
@@ -75,6 +76,7 @@ return [
     ],
     [
         'row' => 'Pins of a channel', 'table' => 'pins', 'index' => 'channel_message_unique', 'kind' => 'filter', 'leading_column' => 'channel_id', 'mysql' => 'natural',
+        'seed' => fn (PerformanceDataset $d) => $d->seedBackground(),
         'probe' => fn (PerformanceDataset $d) => app(PinRepository::class)->paginateForChannel(channelId: (string) $d->hotChannel->getKey(), limit: PerformanceDataset::PAGE),
     ],
     [
@@ -83,18 +85,22 @@ return [
     ],
     [
         'row' => 'Outbox rows due', 'table' => 'outbox', 'index' => 'status_available_at_idx', 'kind' => 'filter', 'leading_column' => 'status', 'mysql' => 'natural',
+        'seed' => fn (PerformanceDataset $d) => $d->seedBackground(),
         'probe' => fn (): mixed => PlanCatalog::rolledBack(fn () => app(OutboxRelay::class)->process(limit: PerformanceDataset::PAGE)),
     ],
     [
         'row' => 'Deliveries to retry or lease', 'table' => 'webhook_deliveries', 'index' => 'status_next_retry_idx', 'kind' => 'filter', 'leading_column' => 'status', 'mysql' => 'natural',
+        'seed' => fn (PerformanceDataset $d) => $d->seedBackground(),
         'probe' => fn (): mixed => PlanCatalog::rolledBack(fn () => Artisan::call('chatom:relay', ['--limit' => 1])),
     ],
     [
         'row' => 'Deliveries to retry or lease', 'table' => 'webhook_deliveries', 'index' => 'status_lease_idx', 'kind' => 'filter', 'leading_column' => 'status', 'mysql' => 'natural',
+        'seed' => fn (PerformanceDataset $d) => $d->seedBackground(),
         'probe' => fn (): mixed => PlanCatalog::rolledBack(fn () => Artisan::call('chatom:relay', ['--limit' => 1])),
     ],
     [
         'row' => 'Attachment staging cleanup', 'table' => 'attachments', 'index' => 'state_created_at_idx', 'kind' => 'filter', 'leading_column' => 'state', 'mysql' => 'natural',
+        'seed' => fn (PerformanceDataset $d) => $d->seedBackground(),
         'probe' => fn (): mixed => PlanCatalog::rolledBack(fn () => Artisan::call('chatom:attachments:sweep', ['--minutes' => 60])),
     ],
     [
@@ -116,6 +122,7 @@ return [
     [
         // Not a docs row: the unread total of a user, previously checked by PostgresPlanTest (QRY-UNREAD, hotspot H3).
         'row' => 'QRY-UNREAD total unread', 'table' => 'messages', 'index' => 'channel_position_unique', 'kind' => 'filter', 'leading_column' => 'channel_id', 'mysql' => 'natural', 'docs' => false,
+        'seed' => fn (PerformanceDataset $d) => $d->seedBackground(),
         'probe' => fn (PerformanceDataset $d): int => $d->channels()->totalUnreadForUser(userId: ActorRef::of('user', PerformanceDataset::ACTOR)),
     ],
 ];

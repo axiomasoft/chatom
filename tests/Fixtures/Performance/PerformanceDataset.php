@@ -55,6 +55,9 @@ final class PerformanceDataset
 
     public const PAGE = 20;
 
+    /** Other users' channels {@see seedBackground()} adds; each carries three messages, pins and attachments. */
+    public const BACKGROUND_CHANNELS = 400;
+
     public Channel $hotChannel;
 
     public Channel $rosterChannel;
@@ -96,6 +99,83 @@ final class PerformanceDataset
         $this->seedOutbox();
     }
 
+    /**
+     * Rows that real tables carry next to the queried ones: other users' channels with members, messages and pins,
+     * dispatched outbox rows, attached and in-flight attachments, finished, leased and scheduled webhook deliveries.
+     * None of them matches an owner query of this dataset; they give MySQL the selectivity at which it seeks.
+     */
+    public function seedBackground(): void
+    {
+        $now = now();
+        $channels = $members = $messages = $pins = $outbox = $attachments = $deliveries = [];
+
+        for ($c = 0; $c < self::BACKGROUND_CHANNELS; $c++) {
+            $channelId = fakeId('perf-bg-channel-'.$c);
+            $userId = fakeId('perf-bg-user-'.$c);
+            $channels[] = [
+                'id' => $channelId, 'type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => $userId,
+                'next_message_position' => 3, 'last_message_at' => $now, 'created_at' => $now, 'updated_at' => $now,
+            ];
+            $members[] = [
+                'id' => fakeId('perf-bg-member-'.$c), 'channel_id' => $channelId, 'user_type' => 'user', 'user_id' => $userId,
+                'channel_role' => MemberRole::Owner->value, 'joined_at' => $now, 'notifications' => true, 'created_at' => $now, 'updated_at' => $now,
+            ];
+
+            for ($m = 0; $m < 3; $m++) {
+                $messageId = fakeId("perf-bg-msg-{$c}-{$m}");
+                $messages[] = [
+                    'id' => $messageId, 'channel_id' => $channelId, 'position' => $m + 1, 'position_source' => PositionSource::Commit->value,
+                    'revision' => 1, 'sender_type' => 'user', 'sender_id' => $userId, 'type' => MessageType::Regular->value,
+                    'body' => 'background '.$m, 'status' => MessageStatus::Sent->value, 'silent' => false, 'created_at' => $now, 'updated_at' => $now,
+                ];
+                $pins[] = [
+                    'id' => fakeId("perf-bg-pin-{$c}-{$m}"), 'channel_id' => $channelId, 'message_id' => $messageId,
+                    'pinned_by_type' => 'user', 'pinned_by_id' => $userId, 'pinned_at' => $now,
+                ];
+                $attachments[] = [
+                    'id' => fakeId("perf-bg-attachment-{$c}-{$m}"), 'message_id' => $messageId, 'channel_id' => $channelId,
+                    'type' => 'file', 'url' => 'https://files.test/'.$c.'/'.$m, 'size_bytes' => 1024, 'state' => 'finalized', 'created_at' => $now, 'updated_at' => $now,
+                ];
+            }
+            // An upload in flight: unattached, but younger than any sweep cutoff.
+            $attachments[] = [
+                'id' => fakeId('perf-bg-upload-'.$c), 'message_id' => null, 'channel_id' => $channelId,
+                'type' => 'file', 'url' => 'https://files.test/upload/'.$c, 'size_bytes' => 1024, 'state' => 'staging', 'created_at' => $now, 'updated_at' => $now,
+            ];
+            $outbox[] = [
+                'id' => fakeId('perf-bg-outbox-'.$c), 'event_id' => 'perf-bg-event-'.$c, 'space' => 'default', 'event' => 'message.sent',
+                'payload' => '{}', 'available_at' => $now->copy()->subHour(), 'status' => 'dispatched', 'attempts' => 1,
+                'created_at' => $now, 'updated_at' => $now,
+            ];
+        }
+
+        $endpointId = fakeId('perf-bg-endpoint');
+        DB::table($this->table('webhook_endpoints'))->insert([
+            'id' => $endpointId, 'url' => 'https://hooks.test/perf', 'events' => '["*"]', 'signing_secret' => 'unused', 'space' => 'default',
+            'created_at' => $now, 'updated_at' => $now,
+        ]);
+
+        foreach (['delivered' => [null, null], 'leased' => [null, 'lease'], 'retryable' => ['retry', null]] as $status => [$retry, $lease]) {
+            for ($i = 0; $i < self::BACKGROUND_CHANNELS; $i++) {
+                $deliveries[] = [
+                    'id' => fakeId("perf-bg-delivery-{$status}-{$i}"), 'endpoint_id' => $endpointId, 'event' => 'message.sent', 'payload' => '{}',
+                    'status' => $status, 'attempts' => 1,
+                    // Scheduled retries and live leases end in the future: none of them is due yet.
+                    'next_retry_at' => $retry === null ? null : $now->copy()->addHour(),
+                    'lease_token' => $lease === null ? null : 'perf-lease-'.$i,
+                    'lease_expires_at' => $lease === null ? null : $now->copy()->addHour(),
+                    'created_at' => $now, 'updated_at' => $now,
+                ];
+            }
+        }
+
+        foreach (['channels' => $channels, 'members' => $members, 'messages' => $messages, 'pins' => $pins, 'outbox' => $outbox, 'attachments' => $attachments, 'webhook_deliveries' => $deliveries] as $logical => $rows) {
+            foreach (array_chunk($rows, 200) as $chunk) {
+                DB::table($this->table($logical))->insert($chunk);
+            }
+        }
+    }
+
     public function channels(): ChannelRepository
     {
         return app(ChannelRepository::class);
@@ -109,6 +189,11 @@ final class PerformanceDataset
     public function pollHandler(): PollHandler
     {
         return app(PollHandler::class);
+    }
+
+    private function table(string $logical): string
+    {
+        return app(StorageSettings::class)->table($logical);
     }
 
     private function makeChannel(string $suffix, Carbon $at): Channel

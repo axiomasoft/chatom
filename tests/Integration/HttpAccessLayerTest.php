@@ -269,7 +269,7 @@ it('accepts a structured message-document and returns it on the MessageResource'
         ->assertJsonPath('data.body', "hello there\n\n@Bob");
 
     $stored = Message::query()->firstOrFail();
-    expect($stored->content['content'])->toBe($content['content']);
+    expect($stored->content['content'])->toBeSameJson($content['content']);
 });
 
 it('422s a message-document that fails the write-boundary node allowlist', function (): void {

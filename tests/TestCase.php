@@ -8,7 +8,10 @@ use Chatom\Attachments\AttachmentsServiceProvider;
 use Chatom\Attachments\Contracts\AttachmentProbe;
 use Chatom\Broadcasting\BroadcastingServiceProvider;
 use Chatom\ChatomServiceProvider;
+use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Forum\ForumServiceProvider;
+use Chatom\Plugins\Plugins;
 use Chatom\Poll\PollServiceProvider;
 use Chatom\Presence\PresenceServiceProvider;
 use Chatom\Schema\Internal\Console\MigrationJournal;
@@ -25,9 +28,14 @@ use Chatom\Webhooks\WebhooksServiceProvider;
 use Illuminate\Database\Events\MigrationsStarted;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
+use Orchestra\Testbench\Attributes\ResetRefreshDatabaseState;
+use Throwable;
 
 abstract class TestCase extends PackageTestCase
 {
+    /** @var array{config: array<string, mixed>, plugins: list<string>}|null chatom as booted, before the test changed it */
+    private ?array $bootedChatom = null;
+
     /**
      * The test app boots EXACTLY like a real consumer that installed both the core
      * package and the axiomasoft/chatom-poll companion: ChatomServiceProvider wires the domain,
@@ -138,8 +146,37 @@ abstract class TestCase extends PackageTestCase
 
         if (is_dir($directory)) {
             $this->app['migrator']->path($directory);
+            $this->bootedChatom = [
+                'config' => array_filter($this->app['config']->all(), static fn (string $key): bool => str_starts_with($key, 'chatom'), ARRAY_FILTER_USE_KEY),
+                'plugins' => Plugins::registered($this->app),
+            ];
             $this->loadMigrationsFrom($directory);
+
+            // Testbench rolls these back on teardown but forgets RefreshDatabase's "migrated" state only for
+            // RefreshDatabase suites: after any other suite the next RefreshDatabase test would find an empty database.
+            if ($this->cachedTestMigratorProcessors !== []) {
+                $this->beforeApplicationDestroyed(static fn () => ResetRefreshDatabaseState::run());
+            }
         }
+    }
+
+    /**
+     * Testbench rolls the loaded migrations back through the console, which compiles the chatom definitions. A test
+     * that left an invalid configuration on purpose gets the booted one back first, so its teardown does not fail; a
+     * valid one stays, since its spaces own the generated migrations being rolled back.
+     */
+    protected function tearDownInteractsWithMigrations(): void
+    {
+        if ($this->bootedChatom !== null && $this->app !== null) {
+            try {
+                $this->app->make(RuntimeDefinitions::class);
+            } catch (Throwable) {
+                $this->app->instance('chatom.plugins', $this->bootedChatom['plugins']);
+                ChatomConfig::override($this->bootedChatom['config']);
+            }
+        }
+
+        parent::tearDownInteractsWithMigrations();
     }
 
     /**

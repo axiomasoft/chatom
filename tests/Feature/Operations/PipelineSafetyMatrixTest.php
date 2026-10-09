@@ -396,6 +396,11 @@ function matrixOperationFixture(string $operation): Closure
     $actor = matrixActor();
     $other = matrixActor('2578fb50-0843-4df3-8709-ddc32d449b49');
 
+    if ($operation === 'node.act') {
+        // Schema change before any row: on MySQL it ends the test transaction.
+        CounterExtensionFixture::install();
+    }
+
     if ($operation === 'channel.create') {
         return static fn () => app(ChannelService::class)->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', $actor->getChatomId())));
     }
@@ -444,7 +449,6 @@ function matrixOperationFixture(string $operation): Closure
     }
 
     if ($operation === 'node.act') {
-        CounterExtensionFixture::install();
         $document = MessageDocument::fromArray([
             'type' => 'doc',
             'content' => [[

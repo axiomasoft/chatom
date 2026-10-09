@@ -3861,6 +3861,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Support/Internal/CanonicalJson.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Support/Internal/KeyShape.php",
             "package": "core",
             "zone": "general"

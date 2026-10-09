@@ -6,7 +6,7 @@ namespace Chatom\Schema\Internal\Services;
 
 use UnexpectedValueException;
 
-/** Finite V1 CHECK and search-projection grammar; no arbitrary SQL equivalence. */
+/** Finite V1 CHECK, search-projection and receipt-digest grammar; no arbitrary SQL equivalence. */
 final class SchemaExpression
 {
     private int $position = 0;
@@ -185,14 +185,22 @@ final class SchemaExpression
                 }
 
                 if ($this->take('(')) {
-                    if (! $this->generated || ! in_array($name, ['to_tsvector', 'coalesce'], true)) {
+                    // Generated columns: V1's search projection (PostgreSQL) and receipt key digest (MySQL).
+                    $arities = ['to_tsvector' => 2, 'coalesce' => 2, 'unhex' => 1, 'sha2' => 2, 'length' => 1, 'concat' => null];
+
+                    if (! $this->generated || ! array_key_exists($name, $arities)) {
                         throw new UnexpectedValueException;
                     }
-                    $a = $this->operand();
-                    $this->require(',');
-                    $b = $this->operand();
+                    $arguments = [];
+                    do {
+                        $arguments[] = $this->operand()['sql'];
+                    } while ($this->take(','));
                     $this->require(')');
-                    $result = ['kind' => 'function', 'sql' => $name.'('.$a['sql'].', '.$b['sql'].')'];
+
+                    if ($arities[$name] !== null && count($arguments) !== $arities[$name]) {
+                        throw new UnexpectedValueException;
+                    }
+                    $result = ['kind' => 'function', 'sql' => $name.'('.implode(', ', $arguments).')'];
                 } else {
                     if ($this->columns !== [] && ! isset($this->columns[$name])) {
                         throw new UnexpectedValueException;

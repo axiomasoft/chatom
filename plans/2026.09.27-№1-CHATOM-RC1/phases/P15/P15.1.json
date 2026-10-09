@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P15.1",
   "title": "Полные PHP/PG/MySQL/JS suites и reference consumers на стабилизированном коде",
-  "status": "blocked",
+  "status": "done_with_deviations",
   "summary": "Полные PHP, PostgreSQL, MySQL, JS suites и reference consumers зелёные на стабилизированном коде после P12–P13; найденные регрессии исправлены с тестами и привязаны к item-источнику.",
   "why": "D31: тяжёлые прогоны перенесены в конец. Промежуточные items P11.6–P13 проверяли только затронутое (Unit/Arch, пакеты с изменёнными src, статический анализ); здесь — первая полная проверка поведения всего монорепо после строгой типизации, Rector и гигиены P12.",
   "scope": {
@@ -163,54 +163,53 @@
     "captures": []
   },
   "result": {
-    "started_at": "2026-10-08T18:24:31Z",
-    "finished_at": "2026-10-09T05:01:59Z",
+    "started_at": "2026-10-09T05:24:40Z",
+    "finished_at": "2026-10-09T11:54:25Z",
     "executor": {
       "provider": "claude-code",
-      "model": "sonnet-5.5",
+      "model": "claude-opus-5-5",
       "effort": "high",
-      "session": "72184a32-ae45-4c1f-b76d-b6a935265a7d"
+      "session": "cfe9c4ca-945c-47dd-92b8-a82744f1b972"
     },
-    "notes": "V1 (composer check) и V5 (pnpm 12.6.0) зелёные; V6 зелёный до последней правки core (receipts P09 надо пересобрать). V3 (PG): 639 падений → 16 файлов, все исправлены (регрессии R1–R2, fixtures F1–F10 в artifacts/P15.1/regressions.md), подтверждены точечно. V2 остановлен deps-проверкой core (ext-ctype, исправлено), пакеты после core не прогнаны. V4 (MySQL): 88 падений в 5 чанках, часть исправлена без повторного прогона (search ESCAPE, JSON-порядок, кавычки в DomainViewWireTest).",
+    "notes": "All six acceptance checks green on final code (V1 composer check 2694 passed; V2 10 packages; V3 PG 2744; V4 MySQL 2728; V5 JS; V6 consumers after core receipts rebuild). Product fixes: R8 receipts digest (D38), R9 webhook relay UNION ALL, R10 agent revise CanonicalJson, R11 emoji collation (D39). Ledger: artifacts/P15.1/regressions.md. Follow-ups: audit other MySQL identifier collations (D39); P15.6 speed-up handoff.",
     "deviations": [
-      "scripts/db-test-env.sh DB_FAST; examples/laravel-comments и scripts consumer; receipts P09/consumers пересобраны; testkit PackageTestCase wipe"
+      "D38/D39 owner schema decisions applied to V1 baseline in place (MySQL receipts digest, reactions.emoji utf8mb4_bin); frozen ddl-mysql.sql regenerated",
+      "V3/V4 run in DB_FAST chunks (default suites; tests/Regression outside, own known-red baseline); Feature chunks serialized because of shared Testbench skeleton",
+      "test-harness/order fixes (TestCase, PackageTestCase, CounterExtensionFixture, MatrixFixture, SpaceConnectionIsolation, SweepOutcome, EchoFixture in examples/), QueryTrace union selects, PerformanceDataset background seeds",
+      "owner-requested grok review: ATTENTION, one Major finding fixed (toBeSameJson)"
     ],
-    "pending": [
-      "Перегон V2, V3, V4, V6 на итоговом коде; ревью grok/grok-4.7/high не запущено (проверки не GREEN)"
-    ],
-    "escalation": "Решение владельца: (1) MySQL receipts — baseline V1 не создаёт receipt_key_hash, а ConnectionIdempotencyReceiptStore фильтрует по нему (~60 падений: ViewerProjection, Idempotency, RestGolden, BroadcastViewer); варианты: вернуть generated hash в CreateReceipts / бинарная коллация ключа / убрать фильтр (тогда 'Case'='case' в ci-коллации). Меняет схему → нужен D#. (2) MysqlIndexChoiceTest — 6 индексов не выбираются оптимизатором естественно (D32 без FORCE INDEX). (3) Не расследованы на MySQL: AgentCycleTest depth, HistoryCursorTest (таблицы нет), SAVEPOINT trans не существует (DDL-implicit commit в тестах), QueryPathTest manifest. После решения: пересобрать receipts P09/consumers, перегнать V2, V3, V4 (DB_FAST=1, чанками) и V6.",
     "checks": [
       {
         "id": "V1",
         "exit": 0,
-        "at": "2026-10-09T05:01:59Z"
+        "at": "2026-10-09T11:54:25Z"
       },
       {
         "id": "V2",
-        "exit": 1,
-        "at": "2026-10-09T05:01:59Z"
+        "exit": 0,
+        "at": "2026-10-09T11:54:25Z"
       },
       {
         "id": "V3",
-        "exit": 2,
-        "at": "2026-10-09T05:01:59Z"
+        "exit": 0,
+        "at": "2026-10-09T11:54:25Z"
       },
       {
         "id": "V4",
-        "exit": 2,
-        "at": "2026-10-09T05:01:59Z"
+        "exit": 0,
+        "at": "2026-10-09T11:54:25Z"
       },
       {
         "id": "V5",
         "exit": 0,
-        "at": "2026-10-09T05:01:59Z"
+        "at": "2026-10-09T11:54:25Z"
       },
       {
         "id": "V6",
         "exit": 0,
-        "at": "2026-10-09T05:01:59Z"
+        "at": "2026-10-09T11:54:25Z"
       }
     ]
   },
-  "updated_at": "2026-10-09T05:01:59Z"
+  "updated_at": "2026-10-09T11:54:25Z"
 }

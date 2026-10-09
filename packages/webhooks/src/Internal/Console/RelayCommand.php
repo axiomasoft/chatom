@@ -76,16 +76,15 @@ final class RelayCommand extends Command
             return 0;
         }
 
+        // Two disjoint branches in UNION ALL, not one OR: under OR MySQL ranges a single (status, …) index over
+        // every leased row (or every ready one) instead of seeking each branch on its own index.
+        $expired = WebhookStorage::delivery($space)->newQuery()
+            ->where('status', 'leased')
+            ->where('lease_expires_at', '<=', now());
         $due = WebhookStorage::delivery($space)->newQuery()
-            ->where(function (Builder $query): void {
-                $query->where(function (Builder $ready): void {
-                    $ready->tap(static fn (Builder $query) => $query->getQuery()->whereIn('status', ['pending', 'retryable', 'failed']))
-                        ->where('next_retry_at', '<=', now());
-                })->orWhere(function (Builder $expired): void {
-                    $expired->where('status', 'leased')
-                        ->where('lease_expires_at', '<=', now());
-                });
-            })
+            ->tap(static fn (Builder $query) => $query->getQuery()->whereIn('status', ['pending', 'retryable', 'failed']))
+            ->where('next_retry_at', '<=', now())
+            ->unionAll($expired)
             ->get();
 
         $spaceId = $space->getId();

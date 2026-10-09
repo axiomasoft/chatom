@@ -1,0 +1,40 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D38",
+  "title": "P15.1: MySQL receipts restore generated receipt_key_hash unique in V1 baseline",
+  "date": "2026-10-09",
+  "status": "accepted",
+  "question": "MySQL receipts: V1 baseline (since c0d67d4b) has no receipt_key_hash, while ConnectionIdempotencyReceiptStore filters by it on MySQL (~60 MySQL failures). The 5-column unique receipt_key under a case-/pad-insensitive utf8mb4 collation would also merge 'Case'/'case'/'case ' keys that PostgreSQL keeps distinct.",
+  "options": [
+    {
+      "id": "A",
+      "text": "Restore on MySQL only a STORED generated BINARY(32) receipt_key_hash = UNHEX(SHA2(CONCAT(OCTET_LENGTH(c),':',c,...),256)) over the 5 key columns (actor_type, actor_id, operation, target_key, client_key); the unique receipt_key constraint on MySQL is over receipt_key_hash instead of the 5 columns; store keeps both the tuple and hash filter; edit V1 baseline in place (no public release, D36)."
+    },
+    {
+      "id": "B",
+      "text": "Widen operation to VARCHAR(255) in addition to A."
+    },
+    {
+      "id": "C",
+      "text": "utf8mb4_0900_bin collation on the 5 key columns, drop the hash filter."
+    }
+  ],
+  "context": "Owner decision in plan-run P15.1 session 2026-10-09 (pasted instruction + AskUserQuestion 'Подтверждаю'). Pre-c0d67d4b schema had receipt_key_hash over 6 parts; current key has 5 parts. MySqlReceiptKeyTest passes operation of 255 emoji while operation is VARCHAR(64): test assumption fixed (operation within 64, long target_key/client_key kept), not weakened.",
+  "decision": "A",
+  "rationale": "Byte-exact receipt identity on MySQL equal to PostgreSQL semantics with keys up to 255 chars without exceeding InnoDB 3072-byte key limit; matches existing store code and MySqlReceiptKeyTest.",
+  "consequences": [
+    "V1 CreateReceipts: MySQL-only receipt_key_hash generated column; receipt_key unique over it on MySQL",
+    "SchemaComparator / fresh≡upgraded / mutation-zones aligned with the MySQL receipts shape",
+    "IdempotencyReceipt model keeps receipt_key_hash hidden",
+    "P09/consumer receipts rebuilt after final core edits"
+  ],
+  "applies_to": [
+    "P15.1"
+  ],
+  "actor": {
+    "provider": "claude-code",
+    "model": "claude-opus-5-5",
+    "effort": "high"
+  },
+  "answered_by": "owner"
+}

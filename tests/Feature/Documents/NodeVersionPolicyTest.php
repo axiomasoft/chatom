@@ -142,6 +142,7 @@ function rejectionOf(Closure $action): string
     return 'accepted';
 }
 
+/** Stored attrs: MySQL JSON normalises object key order, so compare them with toBeSameJson. */
 function badgeNodeOf(Message $message, int $index = 1): array
 {
     return $message->fresh()->content['content'][$index]['attrs'];
@@ -162,7 +163,7 @@ it('send accepts a known node of the current version', function (): void {
     $sender = policyActor();
     $message = sendBadge($sender, policyChannel($sender), [BadgeNode::node(2)]);
 
-    expect(badgeNodeOf($message))->toBe(BadgeNode::node(2)['attrs']);
+    expect(badgeNodeOf($message))->toBeSameJson(BadgeNode::node(2)['attrs']);
 });
 
 it('send rejects a known node of an older version as extension_version_outdated', function (): void {
@@ -199,7 +200,7 @@ it('edit accepts a known node of the current version unchanged', function (): vo
 
     editBadge($message, $sender, [BadgeNode::node(2)]);
 
-    expect(badgeNodeOf($message))->toBe(BadgeNode::node(2)['attrs']);
+    expect(badgeNodeOf($message))->toBeSameJson(BadgeNode::node(2)['attrs']);
 });
 
 it('edit upgrades a known node of an older version through its chain and persists the upgraded one', function (): void {
@@ -209,7 +210,7 @@ it('edit upgrades a known node of an older version through its chain and persist
 
     editBadge($message, $sender, [BadgeNode::node(1)]);
 
-    expect(badgeNodeOf($message))->toBe(BadgeNode::node(2)['attrs'])
+    expect(badgeNodeOf($message))->toBeSameJson(BadgeNode::node(2)['attrs'])
         ->and(badgeNodeOf($message)['version'])->toBe(2);
 });
 
@@ -287,7 +288,7 @@ it('read upgrades a known node of an older version lazily and leaves the stored 
         'type' => 'acme.badge', 'version' => 2, 'instanceId' => 'badge-1', 'fallbackText' => '[badge] Gold',
         'data' => ['title' => 'Gold'], 'status' => 'ok', 'reason' => null,
     ]])
-        ->and(badgeNodeOf($message))->toBe(BadgeNode::node(1)['attrs']);
+        ->and(badgeNodeOf($message))->toBeSameJson(BadgeNode::node(1)['attrs']);
 });
 
 it('read shows a known node of a newer version as unknown with reason future_version', function (): void {

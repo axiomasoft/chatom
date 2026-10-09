@@ -14,6 +14,7 @@ use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 use LogicException;
+use Orchestra\Testbench\Attributes\ResetRefreshDatabaseState;
 use Orchestra\Testbench\TestCase as Orchestra;
 
 #[Spi(kind: Spi::CALL, since: '1.0')]
@@ -69,6 +70,18 @@ abstract class PackageTestCase extends Orchestra
             $this->loadMigrationsFrom(static::usesRefreshDatabaseTestingConcern()
                 ? $directory
                 : ['--path' => $this->application()->make(Migrator::class)->paths(), '--realpath' => true]);
+            $this->forgetMigratedAfterRollback();
+        }
+    }
+
+    /**
+     * Testbench rolls loaded migrations back on teardown but forgets RefreshDatabase's "migrated" state only for
+     * RefreshDatabase suites: after any other suite the next RefreshDatabase test would find an empty database.
+     */
+    private function forgetMigratedAfterRollback(): void
+    {
+        if ($this->cachedTestMigratorProcessors !== []) {
+            $this->beforeApplicationDestroyed(static fn () => ResetRefreshDatabaseState::run());
         }
     }
 

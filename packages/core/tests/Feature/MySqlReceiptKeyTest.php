@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
-it('preserves full utf8 receipt keys and replays only the exact six-part identity', function (): void {
+it('preserves full utf8 receipt keys and replays only the exact receipt identity', function (): void {
     $space = app(SpaceRegistry::class)->get('default');
     $store = app(IdempotencyReceiptStore::class);
     $calls = 0;
@@ -25,7 +25,7 @@ it('preserves full utf8 receipt keys and replays only the exact six-part identit
     };
     $long = str_repeat('🙂', 255);
     $make = fn (string $clientKey, ?string $actor = null, string $body = 'same'): ReceiptIntent => new ReceiptIntent(
-        actor: ActorRef::of('user', $actor ?? str_repeat('a', 64)), operation: $long, targetKey: $long,
+        actor: ActorRef::of('user', $actor ?? str_repeat('a', 64)), operation: str_repeat('🙂', 64), targetKey: $long,
         clientKey: $clientKey, fingerprint: OperationFingerprint::version1(['body' => $body]),
     );
     expect($store->execute($space, $make($long), $work)->code)->toBe(ReceiptCode::Created);

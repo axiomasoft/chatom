@@ -1,0 +1,106 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P15.6",
+  "title": "Ускорение тестовых прогонов (D40)",
+  "status": "todo",
+  "summary": "Сократить время PHP-прогонов на PG/MySQL/SQLite без ослабления проверок: однократная миграция для RefreshDatabase, одна СУБД на окружение, штатный parallel с изоляцией skeleton, потоковый прогресс, ускорение mutation.",
+  "why": "D40: в P15.1 полный MySQL suite шёл часами из-за migrate/rollback Testbench через тест, лишних контейнеров и ручных чанков; впереди mutation (P15.2–P15.4), матрица P14.2 и bench P14.6.",
+  "scope": {
+    "include": [
+      "tests/TestCase и testkit PackageTestCase: RefreshDatabase-suite мигрирует один раз на процесс (без loadMigrationsFrom/rollback через тест); suite без RefreshDatabase — прежнее поведение.",
+      "scripts/db-test-env.sh: поднимать только запрошенную СУБД (db_use до db_setup или отдельный параметр), поведение по умолчанию совместимо.",
+      "Parallel: pest --parallel с БД на процесс на PG/MySQL; тесты не пишут в общий skeleton Testbench (InstallCommandTest и подобные — во временный base path).",
+      "Потоковый прогресс/события прогонов (лог событий PHPUnit) в скриптах прогонов.",
+      "scripts/mutation.php: потоки Infection и переиспользование coverage; без изменения порогов.",
+      "Правило процесса в docs/development: полный прогон только на замороженном коде, разбор падений перезапуском с тем же seed, в остальных item'ах — затронутое."
+    ],
+    "exclude": [
+      "снижение порогов, skip/ослабление тестов, изменение публичных контрактов"
+    ]
+  },
+  "depends_on": [
+    "P15.1"
+  ],
+  "decisions": [
+    "D40",
+    "D31"
+  ],
+  "task_files": [
+    {
+      "path": "tests/**",
+      "change": "any"
+    },
+    {
+      "path": "packages/testkit/**",
+      "change": "any"
+    },
+    {
+      "path": "scripts/**",
+      "change": "any"
+    },
+    {
+      "path": "docs/development/**",
+      "change": "any"
+    },
+    {
+      "path": "composer.json",
+      "change": "any"
+    },
+    {
+      "path": "phpunit.xml",
+      "change": "any"
+    },
+    {
+      "path": "plans/2026.09.27-№1-CHATOM-RC1/artifacts/P15.6/**",
+      "change": "create"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "@plan/artifacts/P15.6/timings.md",
+      "role": "output",
+      "note": "время прогонов до/после, команды"
+    }
+  ],
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "bash -c 'source scripts/db-test-env.sh && trap db_cleanup EXIT && db_setup && db_use pgsql && PHP84 php vendor/bin/pest'",
+      "expect": "exit 0 на PostgreSQL 17, время заметно меньше P15.1",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "bash -c 'source scripts/db-test-env.sh && trap db_cleanup EXIT && db_setup && db_use mysql && PHP84 php vendor/bin/pest'",
+      "expect": "exit 0 на MySQL 8.4, время заметно меньше P15.1",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "bash -c 'set -e; mkdir -p var/bin; ln -sf \"$(command -v php8.4)\" var/bin/php; export PATH=\"$PWD/var/bin:$PATH\"; COMPOSER_PROCESS_TIMEOUT=0 composer check'",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Ускоренные прогоны PG/MySQL/SQLite с той же полнотой; замеры до/после в @plan/artifacts/P15.6/timings.md"
+  ],
+  "route": {
+    "class": "implementation",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "complete",
+    "notes": "Laravel/Testbench/Pest поведение проверяется по vendor-коду при выполнении.",
+    "captures": []
+  },
+  "result": null,
+  "updated_at": "2026-10-09T10:49:20Z"
+}

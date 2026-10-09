@@ -76,8 +76,10 @@ final class SchemaComparator
 
             $attributes = $column;
 
-            if ($driver === 'pgsql' && $column['type'] === 'tsvector' && isset($column['storedAs'])) {
-                unset($attributes['storedAs']);
+            $digest = $driver === 'mysql' && $column['type'] === 'binary' && isset($column['storedAs']);
+
+            if (($driver === 'pgsql' && $column['type'] === 'tsvector' && isset($column['storedAs'])) || $digest) {
+                unset($attributes['storedAs'], $attributes['fixed']);
             }
 
             if ($type === null || $actualType === null || ColumnShape::unsupported($attributes) !== []) {
@@ -93,7 +95,7 @@ final class SchemaComparator
             $generation = $columns[$name]['generation'] ?? null;
 
             if (($column['storedAs'] ?? null) !== null || $generation !== null) {
-                $wantedExpression = $driver === 'pgsql' && $column['type'] === 'tsvector' && is_string($column['storedAs'] ?? null)
+                $wantedExpression = (($driver === 'pgsql' && $column['type'] === 'tsvector') || $digest) && is_string($column['storedAs'] ?? null)
                     ? SchemaExpression::normalize($column['storedAs'], $want['columns'], generated: true) : null;
                 $observedExpression = is_string($generation['expression'] ?? null)
                     ? SchemaExpression::normalize($generation['expression'], $want['columns'], generated: true) : null;

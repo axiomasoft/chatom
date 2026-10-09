@@ -160,7 +160,7 @@ it('applies the same budget to message.updated', function (): void {
 
     app(MessageService::class)->edit($message, EditMessageInput::forMessage($message, body: 'after'), mpbActor());
     $small = mpbData($spy, 'message.updated');
-    expect($small['content'])->toBe(MessageDocument::fromPlainText('after')->toArray())->and($small)->not->toHaveKey('partial');
+    expect($small['content'])->toBeSameJson(MessageDocument::fromPlainText('after')->toArray())->and($small)->not->toHaveKey('partial');
 
     ChatomConfig::set('chatom-broadcasting.max_payload_bytes', 1024);
     $message->refresh();

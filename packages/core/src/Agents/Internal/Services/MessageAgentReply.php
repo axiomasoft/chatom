@@ -12,6 +12,7 @@ use Chatom\Messages\Data\EditMessage;
 use Chatom\Messages\Data\FindMessage;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\SendMessage;
+use Chatom\Support\Internal\CanonicalJson;
 use LogicException;
 
 final class MessageAgentReply implements AgentReply
@@ -62,7 +63,8 @@ final class MessageAgentReply implements AgentReply
         $current = $this->api->find(new FindMessage($message, $this->trigger->space));
         $content = MessageDocument::fromPlainText($body);
 
-        if ($current->content->toArray() === $content->toArray()) {
+        // Stored content may come back with its object keys reordered (MySQL JSON).
+        if (CanonicalJson::of($current->content->toArray()) === CanonicalJson::of($content->toArray())) {
             return;
         }
         $this->api->edit(new EditMessage(

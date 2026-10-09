@@ -21,6 +21,8 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Models\DefaultMessage;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
+use Chatom\Schema\Internal\Data\CompiledSchema;
+use Chatom\Schema\Internal\Services\SchemaStepRunner;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Exceptions\MixedConnectionException;
 use Chatom\Spaces\Exceptions\UnknownSpaceConnectionException;
@@ -35,7 +37,16 @@ use Illuminate\Support\Facades\Schema;
 
 uses(RefreshDatabase::class);
 
+beforeEach(function (): void {
+    $this->bootedSpaces = app(SpaceRegistry::class);
+    $this->bootedSchema = app(CompiledSchema::class);
+});
+
 afterEach(function (): void {
+    // Teardown rolls the default migrations back through the booted schema: it must not name a forgotten connection.
+    app()->instance(SpaceRegistry::class, $this->bootedSpaces);
+    app()->instance(CompiledSchema::class, $this->bootedSchema);
+    app()->forgetInstance(SchemaStepRunner::class);
     IsolatedSpaceDatabase::tearDown();
 });
 

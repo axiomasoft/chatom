@@ -517,10 +517,10 @@ it('round-trips a populated meta intact', function (): void {
 
     $row = Attachment::query()->where('message_id', $message->getKey())->firstOrFail();
 
-    expect($row->meta)->toBe($meta);
+    expect($row->meta)->toBeSameJson($meta);
 
     $payload = attachReadBack($message);
-    expect($payload['attachments'][0]['meta'])->toBe($meta);
+    expect($payload['attachments'][0]['meta'])->toBeSameJson($meta);
 });
 
 // ===========================================================================

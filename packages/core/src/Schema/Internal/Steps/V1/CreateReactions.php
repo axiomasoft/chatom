@@ -16,7 +16,12 @@ final class CreateReactions implements SchemaStep
             $schema->key($table);
             $schema->reference($table, 'message_id');
             $schema->actor($table, 'user');
-            $table->string('emoji', 64);
+            $emoji = $table->string('emoji', 64);
+
+            if ($schema->driver() === 'mysql') {
+                // Unicode collations weigh most emoji alike ('👍' = '😂'); reactions compare them byte for byte.
+                $emoji->collation('utf8mb4_bin');
+            }
             $schema->time($table, 'created_at');
 
             $schema->unique($table, ['message_id', 'user_type', 'user_id', 'emoji'], 'message_user_emoji_unique');

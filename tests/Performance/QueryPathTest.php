@@ -36,7 +36,7 @@ beforeEach(function (): void {
 
 it('pins the environment manifest for every QRY-* number', function (): void {
     expect($this->manifest['dataset'])->toBe(PerformanceDataset::ID)
-        ->and($this->manifest['driver'])->toBeIn(['sqlite', 'pgsql'])
+        ->and($this->manifest['driver'])->toBeIn(['sqlite', 'pgsql', 'mysql'])
         ->and($this->manifest['id_strategy'])->toBeIn(['uuid7', 'ulid', 'bigint'])
         ->and($this->manifest['package_profile'])->toBe('chatom-full-testbench');
 });

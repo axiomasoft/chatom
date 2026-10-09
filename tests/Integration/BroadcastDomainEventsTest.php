@@ -19,6 +19,7 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Internal\Services\ReactionService;
+use Chatom\Reactions\Models\Reaction;
 use Chatom\ReadState\Events\MessagesRead;
 use Chatom\ReadState\Internal\Services\ReadReceiptService;
 use Chatom\Realtime\Contracts\BroadcastDriver;
@@ -248,6 +249,22 @@ it('broadcasts reaction.added with message_id, channel_id, emoji and user_id', f
         // Retrofit (Slice 6a cross-cutting infra): the shared actor-tag rides every
         // The acting identity is typed in both data and envelope.
         ->and($calls[0]['payload']['chatomactor'])->toBe('user:14106c7e-2907-6a75-01b2-5177e2848fcc');
+});
+
+it('keeps distinct emoji of one reactor apart and removes only the named one', function (): void {
+    registerBroadcastSpyRecorder();
+    $actor = bdeActor('14106c7e-2907-6a75-01b2-5177e2848fcc');
+    $channel = bdeChannel(memberIds: ['14106c7e-2907-6a75-01b2-5177e2848fcc']);
+    $message = bdeMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
+
+    // MySQL unicode collations weigh these alike; the stored identity must not.
+    foreach (['👍', '😂', '🎉'] as $emoji) {
+        bdeReactionService()->add($message, $actor, $emoji);
+    }
+    bdeReactionService()->remove($message, $actor, '😂');
+
+    expect(Reaction::query()->where('message_id', $message->getKey())->pluck('emoji')->sort()->values()->all())
+        ->toBe(collect(['👍', '🎉'])->sort()->values()->all());
 });
 
 // ===========================================================================

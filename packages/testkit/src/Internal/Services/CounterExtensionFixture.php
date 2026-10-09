@@ -11,8 +11,11 @@ use Chatom\Documents\NodeDefinition;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Space;
+use Closure;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use LogicException;
 
 /**
  * Turnkey wiring for the in-tests stateful `test.counter` extension.
@@ -22,7 +25,7 @@ use Illuminate\Support\Facades\Schema;
  *
  * The test-writer calls install()/uninstall() in beforeEach/afterEach (the table
  * lives outside the default-space schema, so RefreshDatabase does not own it —
- * drop it explicitly).
+ * drop it explicitly). On MySQL, where DDL commits the open transaction, install before the test writes anything.
  */
 final class CounterExtensionFixture
 {
@@ -41,7 +44,8 @@ final class CounterExtensionFixture
 
     public static function uninstall(): void
     {
-        Schema::connection(self::space()->connectionName())->dropIfExists((new CounterExtension)->getTable());
+        $connection = self::space()->connectionName();
+        self::ddl($connection, static fn () => Schema::connection($connection)->dropIfExists((new CounterExtension)->getTable()));
     }
 
     /**
@@ -58,7 +62,7 @@ final class CounterExtensionFixture
     public static function migrate(?Space $space = null, ?string $tableName = null): void
     {
         $space ??= self::space();
-        Schema::connection($space->connectionName())->create($tableName ?? (new CounterExtension)->getTable(), static function (Blueprint $table) use ($space): void {
+        self::ddl($space->connectionName(), static fn () => Schema::connection($space->connectionName())->create($tableName ?? (new CounterExtension)->getTable(), static function (Blueprint $table) use ($space): void {
             $strategy = IdStrategy::from($space->idStrategyKey());
             match ($strategy) {
                 IdStrategy::Bigint => $table->bigIncrements('id'),
@@ -79,7 +83,7 @@ final class CounterExtensionFixture
             $table->dateTime('updated_at', 6)->nullable();
             $table->foreign('message_id')->references('id')->on($space->table('messages'))->cascadeOnDelete();
             $table->unique(['message_id', 'instance_id']);
-        });
+        }));
     }
 
     public static function definition(): NodeDefinition
@@ -89,6 +93,36 @@ final class CounterExtensionFixture
             ->storage(NodeStorage::ChildState, CounterExtension::class)
             ->reference(ReferencePolicy::Both)
             ->interactive(CounterHandler::class);
+    }
+
+    /**
+     * MySQL commits the open transaction on DDL, which would keep a RefreshDatabase test's rows and drop its savepoints.
+     * Inside that test transaction the DDL runs between a rollback (the test's own teardown discards those rows too) and
+     * a fresh transaction, so the teardown rollback still applies; PostgreSQL and SQLite run the DDL in the transaction.
+     */
+    private static function ddl(string $connectionName, Closure $statement): void
+    {
+        $connection = DB::connection($connectionName);
+
+        if ($connection->getDriverName() !== 'mysql' || $connection->transactionLevel() === 0) {
+            $statement();
+
+            return;
+        }
+
+        if ($connection->transactionLevel() !== 1) {
+            throw new LogicException('The test.counter fixture changes the schema, which MySQL cannot do inside a nested transaction.');
+        }
+
+        // Earlier DDL of the test may already have ended the server transaction.
+        $pdo = $connection->getPdo();
+
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        $statement();
+        $pdo->beginTransaction();
     }
 
     private static function space(): Space

@@ -10,6 +10,7 @@ use Chatom\Documents\Exceptions\NodePayloadException;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\NodeDefinition;
 use Chatom\Messages\Exceptions\MessageRejectedException;
+use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Support\Internal\Values;
 use Illuminate\Support\Facades\Validator;
 use Throwable;
@@ -585,31 +586,12 @@ final class DocumentValidator
         }
         $stored = $this->storedNodes[Values::string($attrs['instanceId'])] ?? null;
 
-        if ($stored === null || $this->canonical($stored) !== $this->canonical($attrs)) {
+        if ($stored === null || CanonicalJson::of($stored) !== CanonicalJson::of($attrs)) {
             $this->reject(
                 detail: "extension_unknown_modified:{$slug}",
                 message: "Extension [{$slug}] is not registered; an edit may only keep its stored node unchanged.",
             );
         }
-    }
-
-    /**
-     * @param  array<array-key, mixed>  $value
-     * @return array<array-key, mixed>
-     */
-    private function canonical(array $value): array
-    {
-        foreach ($value as $key => $item) {
-            if (is_array($item)) {
-                $value[$key] = $this->canonical($item);
-            }
-        }
-
-        if (! array_is_list($value)) {
-            ksort($value);
-        }
-
-        return $value;
     }
 
     /**

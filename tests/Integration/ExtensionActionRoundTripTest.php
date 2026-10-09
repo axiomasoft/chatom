@@ -46,7 +46,8 @@ use Illuminate\Testing\TestResponse;
  * The fixture's child table lives outside the default-space schema RefreshDatabase
  * owns, so install()/uninstall() create and drop it by hand — the
  * StatefulExtensionStorageTest discipline. Runs on the default-space SQLite schema
- * with the spy broadcast driver.
+ * with the spy broadcast driver. Stored `data` is compared with toBeSameJson: MySQL JSON
+ * normalises object key order.
  */
 uses(RefreshDatabase::class);
 
@@ -253,7 +254,7 @@ it('advances the child row and returns the actor projection on a real action', f
 
     // The freshly-sent child row starts at the node snapshot (count 0, no voters).
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data'))
-        ->toBe(['label' => 'Votes', 'count' => 0]);
+        ->toBeSameJson(['label' => 'Votes', 'count' => 0]);
 
     postAction($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'k1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->assertOk()
@@ -288,7 +289,7 @@ it('denies the action with 403 and changes nothing for an unauthorized actor', f
 
     // No state change: the child row stays at the sent snapshot.
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data'))
-        ->toBe(['label' => 'Votes', 'count' => 0])
+        ->toBeSameJson(['label' => 'Votes', 'count' => 0])
         // ...and no extension.updated crossed the transport.
         ->and(actionCallsFor($spy, 'extension.updated'))->toBe([]);
 })->with([
@@ -397,7 +398,7 @@ it('fires no extension.updated for an action that yields no state change', funct
         ->assertJsonPath('data.voted', false);
 
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data'))
-        ->toBe(['label' => 'Votes', 'count' => 0])
+        ->toBeSameJson(['label' => 'Votes', 'count' => 0])
         ->and(actionCallsFor($spy, 'extension.updated'))->toBe([]);
 });
 
@@ -432,7 +433,7 @@ it('fans extension.updated after commit with the exact aggregate payload', funct
         ->and($payload['version'])->toBe(1)
         ->and($payload['actor']['id'])->toBe('717982dd-6ff5-72fd-8e4c-2d9ceb205148')
         ->and($payload['idempotency_key'])->toBe('broadcast-key')
-        ->and($payload['data'])->toBe(['label' => 'Votes', 'count' => 1, 'voters' => ['717982dd-6ff5-72fd-8e4c-2d9ceb205148']])
+        ->and($payload['data'])->toBeSameJson(['label' => 'Votes', 'count' => 1, 'voters' => ['717982dd-6ff5-72fd-8e4c-2d9ceb205148']])
         ->and($payload['data'])->not->toHaveKey('voted')
         ->and($calls[0]['payload']['chatomspace'])->toBe('default')
         ->and($calls[0]['payload']['type'])->toBe('chatom.extension.updated');
@@ -451,7 +452,7 @@ it('reconciles stateful child rows on edit: add creates, change updates, remove 
 
     expect(CounterExtension::query()->count())->toBe(1)
         ->and(CounterExtension::query()->where('instance_id', 'cnt-a')->firstOrFail()->getAttribute('data'))
-        ->toBe(['label' => 'A', 'count' => 1]);
+        ->toBeSameJson(['label' => 'A', 'count' => 1]);
 
     // Edit re-carrying cnt-a (with a DIFFERENT snapshot) AND adding a new instance
     // cnt-b. Both rows present after the edit; cnt-b is created+seeded, but cnt-a's
@@ -486,10 +487,10 @@ it('reconciles stateful child rows on edit: add creates, change updates, remove 
     expect(CounterExtension::query()->count())->toBe(2)
         // cnt-a's accumulated `data` SURVIVES the body-only edit (state preservation).
         ->and(CounterExtension::query()->where('instance_id', 'cnt-a')->firstOrFail()->getAttribute('data'))
-        ->toBe(['label' => 'A', 'count' => 1])
+        ->toBeSameJson(['label' => 'A', 'count' => 1])
         // cnt-b is a genuinely-new instance: created and seeded from its snapshot.
         ->and(CounterExtension::query()->where('instance_id', 'cnt-b')->firstOrFail()->getAttribute('data'))
-        ->toBe(['label' => 'B', 'count' => 2]);
+        ->toBeSameJson(['label' => 'B', 'count' => 2]);
 
     // Edit again to REMOVE cnt-a (keep only cnt-b): cnt-a's row is deleted.
     actionService()->edit($message->fresh(), EditMessageInput::forMessage($message->fresh(), body: '', content: MessageDocument::fromArray([

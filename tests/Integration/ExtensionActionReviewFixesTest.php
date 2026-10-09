@@ -339,7 +339,7 @@ it('returns a uniform 403 for a MEMBER WITHOUT the interact grant on a real inst
         ->assertJsonPath('code', 'action_not_allowed');
 
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data'))
-        ->toBe(['label' => 'Votes', 'count' => 0])
+        ->toBeSameJson(['label' => 'Votes', 'count' => 0])
         ->and(fixCallsFor($spy, 'extension.updated'))->toBe([]);
 });
 
@@ -365,7 +365,7 @@ it('returns a uniform 403 for a MUTED member on a real instance', function (): v
         ->assertJsonPath('code', 'action_not_allowed');
 
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data'))
-        ->toBe(['label' => 'Votes', 'count' => 0])
+        ->toBeSameJson(['label' => 'Votes', 'count' => 0])
         ->and(fixCallsFor($spy, 'extension.updated'))->toBe([]);
 });
 
@@ -480,7 +480,7 @@ it('preserves accumulated child state on a body-only edit re-carrying the origin
     $message = fixSendCounter($channel, $a, instanceId: 'cnt-1', data: ['label' => 'Votes', 'count' => 0]);
 
     expect(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data'))
-        ->toBe(['label' => 'Votes', 'count' => 0]);
+        ->toBeSameJson(['label' => 'Votes', 'count' => 0]);
 
     // Advance the instance to count 3 via THREE real actions (distinct actors).
     fixPost($message, 'cnt-1', ['action_id' => 'increment', 'idempotency_key' => 'm1'], '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk();
@@ -550,7 +550,7 @@ it('CREATES and seeds a brand-new instance row added on edit while preserving th
         ->and(CounterExtension::query()->where('instance_id', 'cnt-1')->firstOrFail()->getAttribute('data')['count'])->toBe(1)
         // brand-new instance created + seeded from its snapshot
         ->and(CounterExtension::query()->where('instance_id', 'cnt-2')->firstOrFail()->getAttribute('data'))
-        ->toBe(['label' => 'Second', 'count' => 7]);
+        ->toBeSameJson(['label' => 'Second', 'count' => 7]);
 });
 
 it('DELETES an instance row when its node is removed on edit', function (): void {

@@ -58,6 +58,17 @@ final class SchemaInspector
                     }
                 }
                 unset($column);
+            } elseif ($connection->getDriverName() === 'mysql') {
+                foreach ($columns as &$column) {
+                    if ($column['generation'] !== null) {
+                        // information_schema escapes the quotes of string literals (`_utf8mb4\':\'`); MySQL functions are
+                        // built in and cannot be shadowed, so the server family alone bounds the proof.
+                        $column['generation']['expression'] = is_string($column['generation']['expression'])
+                            ? str_replace("\\'", "'", $column['generation']['expression']) : null;
+                        $column['generation']['definition_verified'] = $this->catalogVersionSupported($connection);
+                    }
+                }
+                unset($column);
             }
             $actual[$table] = [
                 'columns' => $columns,

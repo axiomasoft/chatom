@@ -25,10 +25,17 @@ it('records a nonzero sweep exit and original blobs separately from workload inp
     $stage = new Stage('', 1, 0, null);
     $profile->prepare($stage);
     $profile->boot(0, $stage);
+    $real = Artisan::getFacadeRoot();
     $kernel = Mockery::mock(Kernel::class);
     Artisan::swap($kernel);
     $kernel->shouldReceive('call')->once()->with('chatom:attachments:sweep', ['--minutes' => 60])->andReturn(1);
-    expect($profile->iteration(0))->toBe('sweep');
+
+    try {
+        expect($profile->iteration(0))->toBe('sweep');
+    } finally {
+        // Teardown rolls the schema back through the console kernel.
+        Artisan::swap($real);
+    }
     $profile->finish($stage);
     $outcome = $profile->outcome();
     expect($profile->params())->not->toHaveKey('pending_after_last_rep')

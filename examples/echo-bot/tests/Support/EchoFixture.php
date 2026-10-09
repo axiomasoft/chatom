@@ -35,6 +35,8 @@ trait EchoFixture
             $table->unsignedBigInteger('id')->primary();
             $table->string('name');
         });
+        // On a real database the table outlives the test (MySQL commits DDL): drop it for the next suite.
+        $this->beforeApplicationDestroyed(static fn () => Schema::dropIfExists('users'));
         User::query()->create(['id' => 1, 'name' => 'Human']);
         Bot::query()->create(['id' => 1, 'name' => 'Echo one']);
         Bot::query()->create(['id' => 2, 'name' => 'Echo two']);

@@ -247,7 +247,11 @@ final class MatrixFixture
                 foreach ($identity as $column) {
                     $query->orderBy($column);
                 }
-                $result[$name.'.'.$table] = $query->get()->toJson();
+                // MySQL's receipt key digest is binary: hex it, so the full row still encodes and is compared.
+                $result[$name.'.'.$table] = json_encode($query->get()->map(static fn (object $row): array => array_map(
+                    static fn (mixed $value): mixed => is_string($value) && ! mb_check_encoding($value, 'UTF-8') ? 'hex:'.bin2hex($value) : $value,
+                    (array) $row,
+                ))->all(), JSON_THROW_ON_ERROR);
             }
         }
         foreach ([ForumTopic::class, ForumFlag::class, ForumModerationAction::class, ForumSubscription::class, ForumTopicUserState::class, ForumMessageVote::class, PollVote::class, PollExtension::class] as $class) {

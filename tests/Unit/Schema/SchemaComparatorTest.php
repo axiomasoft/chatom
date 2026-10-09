@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Schema\Internal\Data\ExpectedSchema;
 use Chatom\Schema\Internal\Data\SchemaFinding;
 use Chatom\Schema\Internal\Services\SchemaComparator;
+use Chatom\Schema\Internal\Services\SchemaExpression;
 
 function pinsExpected(): ExpectedSchema
 {
@@ -105,4 +106,44 @@ it('matches SQLite foreign keys by signature and leaves deferrability unverified
     ));
 
     expect($foreign)->toBe(['foreign-key-definition-unverified chatom_pins.chatom_pins_channel_id_fk']);
+});
+
+it('proves the MySQL receipt key digest against the catalog form of its expression', function (): void {
+    $keys = ['actor_type', 'actor_id', 'operation', 'target_key', 'client_key'];
+    $declared = 'UNHEX(SHA2(CONCAT('.implode(', ', array_map(static fn (string $c): string => "LENGTH(`{$c}`), ':', `{$c}`", $keys)).'), 256))';
+    // information_schema form, after the inspector unescaped its quotes.
+    $catalog = 'unhex(sha2(concat('.implode(',', array_map(static fn (string $c): string => "length(`{$c}`),_utf8mb4':',`{$c}`", $keys)).'),256))';
+    $expected = new ExpectedSchema;
+    $expected->tables['chatom_receipts'] = [
+        'columns' => [
+            ...array_fill_keys($keys, ['type' => 'string', 'nullable' => false, 'length' => 64]),
+            'receipt_key_hash' => ['type' => 'binary', 'nullable' => false, 'length' => 32, 'fixed' => true, 'storedAs' => $declared],
+        ],
+        'primary' => [], 'indexes' => [], 'foreign' => [], 'objects' => [],
+    ];
+    $actual = static fn (string $expression): array => ['chatom_receipts' => [
+        'columns' => [
+            ...array_map(static fn (string $c): array => ['name' => $c, 'type_name' => 'varchar', 'type' => 'varchar(64)', 'nullable' => false], $keys),
+            ['name' => 'receipt_key_hash', 'type_name' => 'binary', 'type' => 'binary(32)', 'nullable' => false,
+                'generation' => ['type' => 'stored', 'expression' => $expression, 'definition_verified' => true]],
+        ],
+        'indexes' => [], 'foreign_keys' => [], 'objects' => [],
+    ]];
+    $lines = static fn (string $expression): array => array_map(
+        static fn (SchemaFinding $finding): string => $finding->line(),
+        (new SchemaComparator)->compare($expected, $actual($expression), 'mysql'),
+    );
+
+    expect($lines($catalog))->toBe([])
+        ->and($lines(str_replace('256', '512', $catalog)))->toBe(['column-generation chatom_receipts.receipt_key_hash expected [unhex(sha2(concat(length(actor_type), \':\', actor_type, length(actor_id), \':\', actor_id, length(operation), \':\', operation, length(target_key), \':\', target_key, length(client_key), \':\', client_key), 256))] actual [unhex(sha2(concat(length(actor_type), \':\', actor_type, length(actor_id), \':\', actor_id, length(operation), \':\', operation, length(target_key), \':\', target_key, length(client_key), \':\', client_key), 512))]']);
+});
+
+it('accepts generated-column functions only with their arity and never in CHECK expressions', function (): void {
+    $columns = ['a' => ['type' => 'string']];
+
+    expect(SchemaExpression::normalize('concat(`a`, \':\', `a`)', $columns, generated: true))->toBe("concat(a, ':', a)")
+        ->and(SchemaExpression::normalize('sha2(`a`)', $columns, generated: true))->toBeNull()
+        ->and(SchemaExpression::normalize('unhex(`a`, `a`)', $columns, generated: true))->toBeNull()
+        ->and(SchemaExpression::normalize('upper(`a`)', $columns, generated: true))->toBeNull()
+        ->and(SchemaExpression::normalize('length(`a`) > 0', $columns))->toBeNull();
 });
