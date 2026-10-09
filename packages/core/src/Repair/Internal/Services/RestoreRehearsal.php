@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Repair\Internal\Services;
 
+use Chatom\Schema\Internal\Services\SchemaInspector;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Space;
 use Illuminate\Database\Connection;
@@ -21,14 +22,7 @@ final readonly class RestoreRehearsal
      */
     public function inventory(Connection $connection): array
     {
-        $tables = [];
-
-        foreach ($connection->getSchemaBuilder()->getTableListing() as $table) {
-            $name = $table;
-            $tables[] = str_contains($name, '.') ? substr($name, (($offset = strrpos($name, '.')) === false ? 0 : $offset) + 1) : $name;
-        }
-
-        sort($tables);
+        $tables = (new SchemaInspector)->tables($connection);
 
         return [
             'connection' => (string) $connection->getName(),

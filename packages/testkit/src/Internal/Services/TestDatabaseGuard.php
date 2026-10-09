@@ -39,11 +39,18 @@ final class TestDatabaseGuard
         $database = self::envValue('DB_DATABASE') !== '' && self::envValue('DB_DATABASE') !== '0' ? self::envValue('DB_DATABASE') : $default;
         $token = self::envValue('TEST_TOKEN');
 
-        if (self::envValue('CHATOM_TEST_DB_PER_PROCESS') === '1' && preg_match('/^[0-9]+$/', $token) === 1) {
-            return preg_replace('/_test$/', '', $database).'_w'.$token.'_test';
+        if (preg_match('/^[0-9]+$/', $token) !== 1) {
+            return $database;
         }
 
-        return $database;
+        // A ParaTest worker shares its database with every other worker unless the run created one per worker.
+        if (self::envValue('CHATOM_TEST_DB_PER_PROCESS') !== '1') {
+            throw new UnsafeTestDatabaseException(
+                'Parallel workers need one database each: run scripts/test-db.sh (DB_PARALLEL=N) or run the suite serially.',
+            );
+        }
+
+        return preg_replace('/_test$/', '', $database).'_w'.$token.'_test';
     }
 
     public static function isPostgresProfile(): bool

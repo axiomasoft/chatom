@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Testkit\Internal\Contracts;
 
+use Chatom\Schema\Internal\Services\SchemaInspector;
 use Chatom\Testkit\Internal\Support\StoredValue;
 use Illuminate\Database\Connection;
 
@@ -13,8 +14,7 @@ final class DatabaseEffects
     /** @return array<string, list<array<string, mixed>>> */
     public static function snapshot(Connection $connection): array
     {
-        $tables = $connection->getSchemaBuilder()->getTableListing(schemaQualified: false);
-        sort($tables);
+        $tables = (new SchemaInspector)->tables($connection);
         $result = [];
 
         foreach ($tables as $table) {
