@@ -176,6 +176,9 @@ jobs:
           composer show laravel/framework | grep -E '^(name|versions)'
           composer show orchestra/testbench | grep -E '^(name|versions)'
 
+      - name: Install the BC checker tool (tests/Unit/Quality/BcSnapshotsTest)
+        run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
+
       - name: Run tests (Pest, SQLite in-memory)
         run: php -d memory_limit=1G vendor/bin/pest --colors=always
 
@@ -216,6 +219,9 @@ jobs:
       # Actual coverage sits at 96.4% at the time this gate was added; the
       # floor is set a few points below that (not at it) so a trivial dip
       # doesn't flake the gate, while a real regression still fails it.
+      - name: Install the BC checker tool (tests/Unit/Quality/BcSnapshotsTest)
+        run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
+
       - name: Run tests with coverage gate (min 90% lines)
         run: php -d memory_limit=1G vendor/bin/pest --colors=always --coverage --min=90
 
@@ -475,6 +481,9 @@ jobs:
       - name: Verify actual disposable database identity
         run: php scripts/db-preflight.php
 
+      - name: Install the BC checker tool (tests/Unit/Quality/BcSnapshotsTest)
+        run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
+
       - name: Run tests (Pest, Postgres)
         run: |
           composer test:packages
@@ -610,6 +619,7 @@ jobs:
           $pdo->exec("SET GLOBAL log_bin_trust_function_creators = 1");'
       - name: Verify actual disposable database identity before suite
         run: php scripts/db-preflight.php
+      - run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
       - run: mkdir -p var && (php -d memory_limit=1G vendor/bin/pest --log-junit=var/mysql-junit.xml || true)
       - run: php scripts/db-known-red.php --junit=var/mysql-junit.xml --catalog=tests/Support/db-known-red/mysql.json --version=${{ matrix.mysql }}
 
