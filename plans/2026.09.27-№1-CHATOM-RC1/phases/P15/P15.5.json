@@ -4,7 +4,7 @@
   "title": "Конвергенция: BC prepare всех пакетов, финальный composer check (mutation — P16, D41)",
   "status": "todo",
   "summary": "Финальная конвергенция тяжёлых проверок без mutation (D41 переносит их в P16): BC prepare всех пакетов (same-revision и HEAD^→HEAD) работает, финальный полный `composer check` и quality-sensitivity зелёные на коде перед P16 и freeze P14.1.",
-  "why": "D31: части P12.13 (BC prepare `--package=all`) и P12.14 (полный `composer test`, `--check-reports`) — тяжёлые и имеют смысл только после mutation-доработок тестов P15.2–P15.4.",
+  "why": "D31/D41: части P12.13 (BC prepare `--package=all`) и P12.14 (полный `composer check`) — тяжёлые; mutation-часть (`--check-reports`) отложена в P16 решением D41.",
   "scope": {
     "include": [
       "- `scripts/bc-check.php --mode=prepare --package=all` для `HEAD→HEAD` и `HEAD^→HEAD` (из P12.13 V3/V4).",
@@ -20,14 +20,20 @@
     "P15.4"
   ],
   "decisions": [
-    "D31",
     "D29",
-    "D33"
+    "D31",
+    "D33",
+    "D41"
   ],
   "reads": [
     {
       "path": "@plan/decisions/D31.json",
       "why": "перенос",
+      "required": true
+    },
+    {
+      "path": "@plan/decisions/D41.json",
+      "why": "mutation-прогоны вынесены в P16",
       "required": true
     },
     {
@@ -38,11 +44,6 @@
     {
       "path": "@plan/phases/P12/P12.14.json",
       "why": "quality CI и гейты",
-      "required": true
-    },
-    {
-      "path": "@plan/phases/P15/P15.4.json",
-      "why": "сводный отчёт порогов",
       "required": true
     },
     {
@@ -78,7 +79,7 @@
     }
   ],
   "rules": [
-    "- Пороги D29 не снижаются; отчёт без зоны или с нулём мутантов в непустой зоне — отказ (D29).",
+    "- Mutation-пороги D29 не снижаются; их проверка перенесена в P16 (D41) и в этом item не выполняется.",
     "- Если после этого item меняется код — P14.1 обязан пересобрать кандидата и повторить только затронутые гейты.",
     "- PHP 8.4 через shim; Docker — как в P15.1.",
     "Evidence records source/tests/bootstrap/config/resolved dependency lock+graph/runtime/dataset fingerprints, exact commits/commands/actual exits and reports. Reuse only matching evidence; changes invalidate affected dependency closure. Do not repeat completed successful unchanged-input runs for ceremony.",
@@ -126,5 +127,5 @@
     "captures": []
   },
   "result": null,
-  "updated_at": "2026-10-09T15:43:01Z"
+  "updated_at": "2026-10-09T15:45:53Z"
 }
