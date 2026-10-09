@@ -37,7 +37,7 @@ Package names are part of the public contract. Merging packages after 1.0 would 
 the consolidation belongs **before** 1.0. A physical split after 1.0 stays cheap: same namespace, same tables,
 same plugin id (sections 3.5, 7).
 
-**1.0 readiness: not ready, roughly 12–17 working days away.** The type-level API discipline is good. The
+**1.0 readiness: not ready, roughly 15–18 working days away.** The type-level API discipline is good. The
 blockers are one security defect in role changes (S1), the space model-map contract (F7), typed-but-rejected
 command fields (F12), core enums that name feature modules (F15), and a schema that still carries pre-1.0
 churn and unused columns (section 6).
@@ -176,6 +176,10 @@ npm mirrors this: `@axiomasoft/chatom` with subpath exports `/attachments`, `/po
 Нужно обсудить: whether to merge the npm packages as well. Recommended for symmetry, but it can follow later
 because npm names carry less lock-in.
 
+C1 needs its own ADR (next free number after ADR-0005) that supersedes the package graph in
+`docs/architecture/structure.md` and `layering-rules.md`. ADR-0001 is about the layout inside `src/` and is not
+affected.
+
 ### 3.2. Tree and PSR-4
 
 ```text
@@ -213,9 +217,9 @@ asserts that no core directory declares a module root, and that no module declar
 
 | From | To | Note |
 |:--|:--|:--|
-| `packages/broadcasting/src/Internal/**` | `packages/core/src/Realtime/Internal/{Drivers,Pipeline,Services}` | config section `chatom.broadcasting` kept as is |
-| `packages/presence/src/Internal/**` | `packages/core/src/Realtime/Internal/{Drivers,Http}` | routes behind `chatom.realtime.presence` flag |
-| `packages/search/src/Internal/**` | `packages/core/src/Messages/Internal/{Drivers,Services,Http}` | route behind `chatom.search` flag |
+| `packages/broadcasting/src/Internal/**` | `packages/core/src/Realtime/Internal/{Drivers,Pipeline,Services}` | its config section (`chatom-broadcasting` today) becomes a `chatom.broadcasting` key; one rename before 1.0 |
+| `packages/presence/src/Internal/**` | `packages/core/src/Realtime/Internal/{Drivers,Http}` | routes behind a new config flag (name to be chosen) |
+| `packages/search/src/Internal/**` | `packages/core/src/Messages/Internal/{Drivers,Services,Http}` | route behind a new config flag |
 | `packages/{attachments,webhooks,poll,voice-message,forum}/**` | `packages/core/modules/<name>/**` | namespaces unchanged |
 | `Attachments\Contracts\AttachmentProbe`, `Attachments\Enums\AttachmentType`, the attachment document-node data | `packages/core/src/Attachments/{Contracts,Enums,Data}` | core owns the shared vocabulary (K2); the module keeps upload, storage, table |
 | forum actions in `ChannelAction`, forum/poll `ProjectionCode` cases | module-owned registrations through the plugin graph | see 4 and S-API-3 |
@@ -293,6 +297,7 @@ Effort is in working days for one developer who knows the code. "Breaks" means a
 | F15 | Remove forum/poll cases from `ChannelAction` and `ProjectionCode`; modules register actions and projection codes; remove `chatom:make-extension` and `CAP-EXT-010` | 1.5–2 | medium | enum cases |
 | F9 | Remove or wire `fillMessage`, `presentMessage`, `booted`, `Space::resource()` | 0.5 | low | SPI surface |
 | F2 | REST member add/remove: actor resolution through the configured actor providers | 0.5 | low | — |
+| F18 | REST cursor lists: `links.next`/`links.prev` carry Laravel's raw cursor, which the API rejects (`422 #/cursor`); sign them like `meta.next_cursor` or drop `links` | 0.25–0.5 | low | wire (fix) |
 | Schema | Section 6.3 items S1–S6 | 2 | medium | schema (fresh install) |
 
 ### P1: should land before 1.0
@@ -313,7 +318,8 @@ Effort is in working days for one developer who knows the code. "Breaks" means a
 | F3/F4/F5 | Doctor: collapse `definition-unverified` noise, drop internal jargon; `install` and `schema:sync` print human output (JSON behind `--json`) | 1 |
 | F14 | Archived channels: define whether sends are rejected (Нужно обсудить) | 0.5 |
 | F16 | `chatom:repair` without `--id`: error instead of a silent zero | 0.25 |
-| F1 | REST channel create response matches the show response | 0.25 |
+| F1 | REST channel create response matches the show response (`member_count`, `last_message_at`) | 0.25 |
+| F17 | Config doc strings: `table_names` says "keyed by entity" but takes logical table names (`channels`), while `models` takes singular entities; generated `config-schema.md` repeats it | 0.25 |
 
 ### 5.1. Release gate for 1.0
 
@@ -333,7 +339,7 @@ Effort is in working days for one developer who knows the code. "Breaks" means a
 |:--|:--|:--|
 | PHP API (`#[Api]`, 154 types) | classified, manifested, gated | ready after F12, F15, F9 |
 | PHP SPI (`#[Spi]`, 187 types) | classified; contract suites in testkit | ready after F9, C4 |
-| REST (`openapi.json`) | verified in simulations except member endpoints | ready after F2 (F1 optional) |
+| REST (`openapi.json`) | verified in simulations; member endpoints and `links` cursors fail | ready after F2, F18 (F1 optional) |
 | Events and wire schemas | names and channels verified | ready after C3 |
 | Document nodes | versioned with upgrade chains | ready |
 | Config | schema-validated | changes with C1 (modules allow-list) |
@@ -394,8 +400,8 @@ them only in the schema snapshot that fresh installs use.
 
 ## 7. Order of work
 
-1. **Schema and security** (P0 S1, F7, 6.3): 3–4 days. First, because they change data and permissions.
-2. **API stabilization** (P0 F12, F15, F9, F2; P1 C2–C4, F11, F13): 4–6 days. These move classes and change
+1. **Schema and security** (P0 S1, F7, 6.3): about 4–4.5 days. First, because they change data and permissions.
+2. **API stabilization** (P0 F12, F15, F9, F2, F18; P1 C2–C4, F11, F13): about 8–10 days. These move classes and change
    signatures, not data.
 3. **Consolidation** (P1 C1): 3–4 days. Composer names, the allow-list, CI matrix, ownership gate, docs sync,
    the upgrade guide (rc.1 → 1.0 package table).
@@ -403,7 +409,7 @@ them only in the schema snapshot that fresh installs use.
 5. **Physical split, only on demand**: a module that later meets P1 moves per 3.5. The Filament admin console
    starts as a separate package from day one.
 
-Total before 1.0: about 12–17 days, before the docs and release work.
+Total before 1.0: about 15–18 days, before the docs and release work.
 
 ## 8. Layers inside core
 
@@ -466,7 +472,7 @@ Models are `spi implement` because apps subclass them per space. Every package a
 | A5 | Modules never import core `Internal` | exists (L3), extend to `modules/*` |
 | A6 | Core never writes module tables | exists (L4) |
 | A7 | Ownership of namespaces, commands, config keys, tables | exists (`OwnershipGateTest`) |
-| A7a | Core boots and passes its suite with zero companions (layering rule L6) | exists as a CI job; becomes "zero modules enabled" after C1 |
+| A7a | Core boots and passes its suite with zero companions (layering rule L6) | exists as the `*-core` CI cells; becomes "zero modules enabled" after C1 |
 | A8 | No module imports another module | **new**; replaces the "only forum and voice-message may require attachments" allowance |
 | A9 | Core layer rules (8) | **new**, ratchet on today's violations |
 | A10 | No core enum case, config key or doctor check names a module | **new**; extends the residue ratchet to forum/poll |
