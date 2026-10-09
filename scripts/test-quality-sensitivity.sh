@@ -194,12 +194,10 @@ log "GATE-GLOSSARY rejects injected retired vocabulary"
 vendor/bin/pest "$ROOT/tests/Arch/PackageBoundaryTest.php" >/dev/null
 log "GATE-BOUNDARY core→companion import scan green"
 
-# GATE-DB-GUARD — sqlite profile refuses destructive guard paths (via guard unit if present)
-if vendor/bin/pest "$ROOT/tests/Unit/Support/TestDatabaseGuardTest.php" >/dev/null 2>&1; then
-  log "GATE-DB-GUARD unit receipts green"
-else
-  log "GATE-DB-GUARD skipped (TestDatabaseGuardTest absent or env blocked)"
-fi
+# GATE-DB-GUARD — reject unsafe identities before any connection or destructive work.
+vendor/bin/pest "$ROOT/tests/Unit/Testkit/TestDatabaseGuardTest.php" "$ROOT/tests/Unit/Testkit/TestDatabaseGuardWorkersTest.php" > "$ARTIFACT/db-guard.log" 2>&1 \
+  || { cat "$ARTIFACT/db-guard.log"; fail "GATE-DB-GUARD controls"; }
+log "GATE-DB-GUARD unit receipts green"
 
 # GATE-DOCS — current-claim gate detects broken link / stale symbol / bad command / target-as-current
 if php "$ROOT/scripts/docs-claim-gate.php" negative >/dev/null; then

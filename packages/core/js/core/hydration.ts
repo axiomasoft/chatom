@@ -60,6 +60,7 @@ export class MessageHydrator {
 
   private async read(channelId: ChannelId, messageId: MessageId, entry: Pending): Promise<void> {
     for (let attempt = 0; attempt < MAX_READS; attempt += 1) {
+      const before = this.store.snapshot().messages[channelId]?.[messageId];
       let message: Message;
       try {
         message = await this.client.messages.get(messageId, this.space === undefined ? {} : { space: this.space });
@@ -75,6 +76,13 @@ export class MessageHydrator {
         this.store.requireRecovery(channelId);
         return;
       }
+      const current = this.store.snapshot().messages[channelId]?.[messageId];
+      // Channel removal/recovery can clear a row without a message tombstone.
+      if (before !== undefined && current === undefined) return;
+      // These projections can change without advancing the message's own revision.
+      // Re-read instead of overwriting a newer reaction or node event with an older GET.
+      if (before !== undefined && current !== undefined &&
+        (before.nodes !== current.nodes || before.reaction_summary !== current.reaction_summary)) continue;
       if (this.store.applyHydratedMessage(channelId, message) === "deleted") return;
       if (message.revision >= entry.needed) return;
     }

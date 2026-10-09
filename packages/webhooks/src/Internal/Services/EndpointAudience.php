@@ -93,62 +93,66 @@ final class EndpointAudience
      */
     public function update(WebhookEndpoint $endpoint, array $changes): WebhookEndpoint
     {
-        $scope = isset($changes['delivery_scope'])
-            ? DeliveryScope::from(StoredValue::string($changes['delivery_scope']))
-            : DeliveryScope::from(($endpoint->delivery_scope ?? DeliveryScope::Storage->value));
-        $events = $changes['events'] ?? $endpoint->events;
-        $url = isset($changes['url']) ? StoredValue::string($changes['url']) : $endpoint->url;
-        $scopeAllowlist = array_key_exists('scope_allowlist', $changes)
-            ? $changes['scope_allowlist']
-            : $endpoint->scope_allowlist;
+        return $this->transactions->run($this->storageSpace($endpoint), function () use ($endpoint, $changes): WebhookEndpoint {
+            /** @var WebhookEndpoint $current */
+            $current = $endpoint->newQuery()->tap(static fn (Builder $query) => $query->getQuery()->lockForUpdate())->findOrFail($endpoint->getKey());
 
-        if (! is_array($events)) {
-            throw new InvalidArgumentException('event_allowlist_required');
-        }
+            $scope = isset($changes['delivery_scope'])
+                ? DeliveryScope::from(StoredValue::string($changes['delivery_scope']))
+                : DeliveryScope::from(($current->delivery_scope ?? DeliveryScope::Storage->value));
+            $events = $changes['events'] ?? $current->events;
+            $url = isset($changes['url']) ? StoredValue::string($changes['url']) : $current->url;
+            $scopeAllowlist = array_key_exists('scope_allowlist', $changes)
+                ? $changes['scope_allowlist']
+                : $current->scope_allowlist;
 
-        $validatedEvents = [];
-        foreach ($events as $event) {
-            if (! is_string($event)) {
+            if (! is_array($events)) {
                 throw new InvalidArgumentException('event_allowlist_required');
             }
-            $validatedEvents[] = $event;
-        }
-        $events = $validatedEvents;
-        $this->assertEvents($events);
-        $allowlist = $this->assertScope(
-            scope: $scope,
-            scopeAllowlist: is_array($scopeAllowlist) ? $scopeAllowlist : null,
-        );
 
-        if ($this->profile($endpoint->egress_profile)->name !== 'public' && $scope !== DeliveryScope::TrustedGlobal) {
-            throw new InvalidArgumentException('private_egress_requires_trusted_global');
-        }
+            $validatedEvents = [];
+            foreach ($events as $event) {
+                if (! is_string($event)) {
+                    throw new InvalidArgumentException('event_allowlist_required');
+                }
+                $validatedEvents[] = $event;
+            }
+            $events = $validatedEvents;
+            $this->assertEvents($events);
+            $allowlist = $this->assertScope(
+                scope: $scope,
+                scopeAllowlist: is_array($scopeAllowlist) ? $scopeAllowlist : null,
+            );
 
-        $this->assertUrl(
-            url: $url,
-            profile: $this->profile($endpoint->egress_profile),
-        );
+            if ($this->profile($current->egress_profile)->name !== 'public' && $scope !== DeliveryScope::TrustedGlobal) {
+                throw new InvalidArgumentException('private_egress_requires_trusted_global');
+            }
 
-        $endpoint->forceFill([
-            'url' => $url,
-            'events' => $events,
-            'data_allowlist' => array_key_exists('data_allowlist', $changes)
-                ? $changes['data_allowlist']
-                : $endpoint->data_allowlist,
-            'delivery_scope' => $scope->value,
-            'scope_allowlist' => $allowlist,
-            'allow_cross_scope' => $scope === DeliveryScope::TrustedGlobal,
-            'storage_connection' => array_key_exists('storage_connection', $changes)
-                ? $changes['storage_connection']
-                : $endpoint->storage_connection,
-            'space' => array_key_exists('space', $changes) ? $changes['space'] : $endpoint->space,
-            'revision' => ($endpoint->revision) + 1,
-        ])->save();
+            $this->assertUrl(
+                url: $url,
+                profile: $this->profile($current->egress_profile),
+            );
 
-        $updated = $endpoint->refresh();
-        $this->auditEndpoint($updated, 'rescope');
+            $current->forceFill([
+                'url' => $url,
+                'events' => $events,
+                'data_allowlist' => array_key_exists('data_allowlist', $changes)
+                    ? $changes['data_allowlist']
+                    : $current->data_allowlist,
+                'delivery_scope' => $scope->value,
+                'scope_allowlist' => $allowlist,
+                'allow_cross_scope' => $scope === DeliveryScope::TrustedGlobal,
+                'storage_connection' => array_key_exists('storage_connection', $changes)
+                    ? $changes['storage_connection']
+                    : $current->storage_connection,
+                'space' => array_key_exists('space', $changes) ? $changes['space'] : $current->space,
+                'revision' => ($current->revision) + 1,
+            ])->save();
 
-        return $updated;
+            $this->auditEndpoint($current, 'rescope');
+
+            return $endpoint->refresh();
+        });
     }
 
     public function assignEgressProfile(WebhookEndpoint $endpoint, ?string $profile, ActorRef $by, bool $operator = false): WebhookEndpoint

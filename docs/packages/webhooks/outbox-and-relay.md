@@ -118,7 +118,11 @@ Headless integrations using the internal `EndpointAudience::assignEgressProfile`
 must define Laravel Gate ability `chatom.webhooks.manage-egress` (endpoint and proposed
 profile arguments); an undefined or denied ability makes no endpoint or audit write.
 Ordinary endpoint create/update cannot assign a private profile. No public endpoint
-management API is provided. `chatom:doctor` reports `DOC-EGRESS-001` if a configured host
+management API is provided. Updates validate the current locked endpoint, retain fields
+omitted from the update, and increment its current revision. Audit recording runs
+before the update transaction commits, so a recording failure rolls the endpoint
+change back. The default recorder keeps the trail on the application's connection.
+`chatom:doctor` reports `DOC-EGRESS-001` if a configured host
 does not resolve, resolves outside its profile CIDRs, or resolves to an always-denied address.
 
 ## Secret storage

@@ -169,7 +169,7 @@ Required fields (`id`, `channel_id`, `sender`, `type`) are never touched. If eve
 
 Raise the budget only together with your broker limit. For Reverb set `REVERB_APP_MAX_MESSAGE_SIZE` and `REVERB_MAX_REQUEST_SIZE` (both default to `10_000`); Pusher and Ably limits are fixed by plan. Publish the config with `php artisan vendor:publish --tag=chatom-broadcasting-config`.
 
-A client that receives `partial: true` (or an event without a document) completes the message with `GET /messages/{message}`. The SDK also hydrates documents containing extension nodes: their renderers may need companion resources such as files or viewer state that channel events omit. Plain text documents need no extra read. Concurrent events for one message share a read; a 404 removes its placeholder, and disconnect prevents pending reads from changing the store.
+A client that receives `partial: true` (or an event without a document) completes the message with `GET /messages/{message}`. The SDK also hydrates documents containing extension nodes: their renderers may need companion resources such as files or viewer state that channel events omit. Plain text documents need no extra read. Concurrent events for one message share a read; a 404 removes its placeholder, and disconnect prevents pending reads from changing the store. Clearing a channel also prevents a pending read from restoring its messages. If reactions or node state change during a read, the SDK fetches the projection again; after three unsuccessful reads it requests channel recovery.
 
 ## Mutation stages
 

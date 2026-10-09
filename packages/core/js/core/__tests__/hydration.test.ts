@@ -196,6 +196,64 @@ describe("realtime content + partial", () => {
 });
 
 describe("MessageHydrator", () => {
+  it("does not restore a channel cleared while a message read was in flight", async () => {
+    const store = new ChatomStore();
+    const client = new ChatomClient({ baseUrl: BASE, fetch: makeFetch([]).fetch });
+    const message = serverMessage({ id: "m1" });
+    store.upsertMessages("c", [message]);
+    let resolveRead!: (message: Message) => void;
+    vi.spyOn(client.messages, "get").mockImplementation(() => new Promise((resolve) => { resolveRead = resolve; }));
+    const hydrator = new MessageHydrator(client, store);
+
+    const pending = hydrator.hydrate("c", "m1", 1);
+    store.removeChannel("c");
+    resolveRead(message);
+    await pending;
+
+    expect(store.messages("c")).toEqual([]);
+  });
+
+  it("re-reads a projection changed by a reaction while the GET was in flight", async () => {
+    const store = new ChatomStore();
+    const client = new ChatomClient({ baseUrl: BASE, fetch: makeFetch([]).fetch });
+    const message = serverMessage({ id: "m1" });
+    store.upsertMessages("c", [message]);
+    let resolveRead!: (message: Message) => void;
+    const get = vi.spyOn(client.messages, "get")
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveRead = resolve; }))
+      .mockResolvedValueOnce({ ...message, reaction_summary: { "👍": 1 } });
+    const hydrator = new MessageHydrator(client, store);
+
+    const pending = hydrator.hydrate("c", "m1", 1);
+    store.applyReactionAdded("c", "m1", "👍");
+    resolveRead(message);
+    await pending;
+
+    expect(store.messages("c")[0]?.reaction_summary).toEqual({ "👍": 1 });
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  it("re-reads node state changed by an extension event while the GET was in flight", async () => {
+    const store = new ChatomStore();
+    const client = new ChatomClient({ baseUrl: BASE, fetch: makeFetch([]).fetch });
+    const node = { type: "example.vote", version: 1, instanceId: "vote", status: "ok" as const, reason: null, fallbackText: null, data: { count: 0 } };
+    const message = serverMessage({ id: "m1", nodes: [node] });
+    store.upsertMessages("c", [message]);
+    let resolveRead!: (message: Message) => void;
+    const get = vi.spyOn(client.messages, "get")
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveRead = resolve; }))
+      .mockResolvedValueOnce({ ...message, nodes: [{ ...node, data: { count: 1 } }] });
+    const hydrator = new MessageHydrator(client, store);
+
+    const pending = hydrator.hydrate("c", "m1", 1);
+    store.applyExtensionUpdated({ channelId: "c", messageId: "m1", instanceId: "vote", version: 1, data: { count: 1 } });
+    resolveRead(message);
+    await pending;
+
+    expect(store.messages("c")[0]?.nodes[0]?.data).toEqual({ count: 1 });
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+
   it("ignores an in-flight response after disconnect", async () => {
     const { chat, emit, store } = setup([{ json: { data: serverMessage({ id: "m1" }) } }]);
 
