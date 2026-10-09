@@ -111,6 +111,7 @@ message.send  prepare  core.resolve-document  Chatom\Messages\Internal\Pipeline\
 message.send  authorize  core.authorize-sender  Chatom\Messages\Internal\Pipeline\AuthorizeSender
 message.send  validate  core.validate-content  Chatom\Messages\Internal\Pipeline\ValidateContent
 message.send  validate  core.validate-length  Chatom\Messages\Internal\Pipeline\ValidateLength
+message.send  validate  core.validate-references  Chatom\Messages\Internal\Pipeline\ValidateReferences
 message.send  validate  core.parse-mentions  Chatom\Messages\Internal\Pipeline\ParseMentions
 message.send  validate  core.content-filters  Chatom\Messages\Internal\Pipeline\ApplyContentFilters
 message.send  validate  core.rate-limit  Chatom\Messages\Internal\Pipeline\EnforceRateLimit

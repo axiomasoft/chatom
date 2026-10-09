@@ -296,6 +296,47 @@ it('422s a message-document that fails the write-boundary node allowlist', funct
     expect(Message::query()->count())->toBe(0);
 });
 
+it('threads a reply onto a message of the same channel', function (): void {
+    $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = channelWithMember($actor);
+    $headers = actingHeaders($actor);
+    $url = chatomUrl('messages.store', ['channel' => $channel->getKey()]);
+    $root = $this->postJson($url, ['body' => 'root'], $headers)->assertCreated()->json('data.id');
+
+    $this->postJson($url, ['body' => 'reply', 'reply_to_id' => $root, 'parent_id' => $root], $headers)
+        ->assertCreated()
+        ->assertJsonPath('data.reply_to_id', $root)
+        ->assertJsonPath('data.parent_id', $root);
+});
+
+it('422s a reply or parent that is not a message of the channel', function (string $field, string $reason, string $target): void {
+    $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = channelWithMember($actor);
+    $other = channelWithMember($actor);
+    $headers = actingHeaders($actor);
+    $foreign = $this->postJson(chatomUrl('messages.store', ['channel' => $other->getKey()]), ['body' => 'elsewhere'], $headers)
+        ->assertCreated()->json('data.id');
+    $id = match ($target) {
+        'foreign' => $foreign,
+        'missing' => '0192f3a4-5b6c-7d8e-9f01-23456789abcd',
+        default => 'not-a-key',
+    };
+
+    $this->postJson(chatomUrl('messages.store', ['channel' => $channel->getKey()]), ['body' => 'reply', $field => $id], $headers)
+        ->assertStatus(422)
+        ->assertJson(['code' => 'message_rejected'])
+        ->assertJsonPath('reason', $reason);
+
+    expect(Message::query()->where('channel_id', $channel->getKey())->count())->toBe(0);
+})->with([
+    'reply into another channel' => ['reply_to_id', 'reply_to_invalid', 'foreign'],
+    'reply to a missing message' => ['reply_to_id', 'reply_to_invalid', 'missing'],
+    'reply to a malformed id' => ['reply_to_id', 'reply_to_invalid', 'malformed'],
+    'parent in another channel' => ['parent_id', 'parent_invalid', 'foreign'],
+    'parent missing' => ['parent_id', 'parent_invalid', 'missing'],
+    'parent malformed' => ['parent_id', 'parent_invalid', 'malformed'],
+]);
+
 it('403s a non-member posting to a channel', function (): void {
     $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 

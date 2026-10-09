@@ -48,6 +48,7 @@ use Chatom\Messages\Internal\Pipeline\SendMessageReceipts;
 use Chatom\Messages\Internal\Pipeline\ValidateContent;
 use Chatom\Messages\Internal\Pipeline\ValidateEdit;
 use Chatom\Messages\Internal\Pipeline\ValidateLength;
+use Chatom\Messages\Internal\Pipeline\ValidateReferences;
 use Chatom\Operations\Internal\Pipeline\Stages\DispatchDomainEvents;
 use Chatom\Operations\Internal\Pipeline\Stages\RecordOutboxIntents;
 use Chatom\Operations\Pipeline\Effects;
@@ -77,6 +78,7 @@ final class CoreOperations
                     StageDefinition::make('core.authorize-sender')->in(Phase::Authorize)->effects(Effects::None)->handledBy(AuthorizeSender::class),
                     StageDefinition::make('core.validate-content')->in(Phase::Validate)->effects(Effects::None)->handledBy(ValidateContent::class),
                     StageDefinition::make('core.validate-length')->in(Phase::Validate)->effects(Effects::None)->handledBy(ValidateLength::class),
+                    StageDefinition::make('core.validate-references')->in(Phase::Validate)->effects(Effects::None)->handledBy(ValidateReferences::class),
                     StageDefinition::make('core.parse-mentions')->in(Phase::Validate)->effects(Effects::None)->handledBy(ParseMentions::class),
                     StageDefinition::make('core.content-filters')->in(Phase::Validate)->effects(Effects::None)->handledBy(ApplyContentFilters::class),
                     StageDefinition::make('core.rate-limit')->in(Phase::Validate)->effects(Effects::External)->handledBy(EnforceRateLimit::class),
