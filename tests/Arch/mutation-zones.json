@@ -720,7 +720,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "f3f8479ffefc6e1fb5beca18dad77357c9427659c517e5f7117914da345885e9"
+            "sha256": "7cef1486328b72440c8d22af6b0bc5ea985246718fd25a7f5e886ac8c72c7fdb"
         },
         {
             "path": "packages/core/src/Channels/Internal/Data/ChannelTransitionInput.php",
@@ -2284,6 +2284,11 @@
             "path": "packages/core/src/Messages/Internal/Pipeline/ValidateLength.php",
             "package": "core",
             "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Pipeline/ValidateReferences.php",
+            "package": "core",
+            "zone": "security"
         },
         {
             "path": "packages/core/src/Messages/Internal/Services/MessageService.php",
@@ -5541,6 +5546,7 @@
         "packages/core/src/Operations/Internal/Services/MessageReplayGuard.php": "Rechecks membership and visibility on replay.",
         "packages/core/src/Documents/Internal/Pipeline/NodeActionReceipts.php": "Runs the authorization stage before idempotent receipt reuse.",
         "packages/webhooks/src/Internal/Services/DeliveryGate.php": "Rechecks endpoint revocation, revision, scope and egress permission before delivery.",
-        "packages/webhooks/src/Internal/Services/DlqRedrive.php": "Refuses redrive after endpoint revocation, scope or destination change."
+        "packages/webhooks/src/Internal/Services/DlqRedrive.php": "Refuses redrive after endpoint revocation, scope or destination change.",
+        "packages/core/src/Messages/Internal/Pipeline/ValidateReferences.php": "Rejects reply and thread parent ids outside the sending channel."
     }
 }
