@@ -2205,6 +2205,7 @@ Properties:
 Methods:
 
 - `static __callStatic($method, $parameters)`
+- `acceptsChatomKey(string $id): bool`
 - `static bootHasChatomKey(): void`
 - `static bootSoftDeletes()`
 - `protected casts(): array`
@@ -2375,6 +2376,7 @@ Properties:
 Methods:
 
 - `static __callStatic($method, $parameters)`
+- `acceptsChatomKey(string $id): bool`
 - `static bootHasChatomKey(): void`
 - `protected casts(): array`
 - `channel(): \Illuminate\Database\Eloquent\Relations\BelongsTo`
@@ -2413,6 +2415,7 @@ Properties:
 Methods:
 
 - `static __callStatic($method, $parameters)`
+- `acceptsChatomKey(string $id): bool`
 - `static bootHasChatomKey(): void`
 - `protected casts(): array`
 - `protected chatomIdStrategyKey(): string`
@@ -2481,6 +2484,7 @@ Properties:
 Methods:
 
 - `static __callStatic($method, $parameters)`
+- `acceptsChatomKey(string $id): bool`
 - `static bootHasChatomKey(): void`
 - `static bootSoftDeletes()`
 - `protected static booted(): void`
@@ -2586,6 +2590,7 @@ Properties:
 Methods:
 
 - `static __callStatic($method, $parameters)`
+- `acceptsChatomKey(string $id): bool`
 - `static bootHasChatomKey(): void`
 - `protected casts(): array`
 - `channel(): \Illuminate\Database\Eloquent\Relations\BelongsTo`
@@ -2634,6 +2639,7 @@ Properties:
 Methods:
 
 - `static __callStatic($method, $parameters)`
+- `acceptsChatomKey(string $id): bool`
 - `static bootHasChatomKey(): void`
 - `protected casts(): array`
 - `protected chatomIdStrategyKey(): string`
@@ -2796,6 +2802,7 @@ trait
 
 Methods:
 
+- `acceptsChatomKey(string $id): bool`
 - `static bootHasChatomKey(): void`
 - `protected chatomIdStrategyKey(): string`
 - `protected chatomRelatedModel(string $entity): string`
@@ -4385,6 +4392,7 @@ Properties:
 Methods:
 
 - `static __callStatic($method, $parameters)`
+- `acceptsChatomKey(string $id): bool`
 - `static bootHasChatomKey(): void`
 - `protected casts(): array`
 - `protected chatomIdStrategyKey(): string`
