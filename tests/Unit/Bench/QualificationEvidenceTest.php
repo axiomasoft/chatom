@@ -60,17 +60,15 @@ it('rejects numerically consistent PASS at the qualification threshold', functio
         ->toThrow(RuntimeException::class, 'inconsistent status');
 });
 
-it('checks actual comparator exit and Git revisions through the deferred CLI', function (): void {
+it('checks actual comparator exit and Git revisions through the qualification CLI', function (): void {
+    // HEAD is the only revision a shallow CI checkout is guaranteed to have.
     $root = dirname(__DIR__, 3);
+    $git = new Process(['git', '-C', $root, 'rev-parse', 'HEAD']);
+    $git->mustRun();
+    $head = trim($git->getOutput());
     $r = qualificationReport();
-    $commits = [];
-    foreach (['be3ca2c3', '9278991e'] as $ref) {
-        $git = new Process(['git', '-C', $root, 'rev-parse', $ref]);
-        $git->mustRun();
-        $commits[] = trim($git->getOutput());
-    }
     foreach ($r['profiles'] as &$report) {
-        $report['commits'] = $commits;
+        $report['commits'] = [$head, $head];
     }
     unset($report);
     $path = tempnam(sys_get_temp_dir(), 'qualification-cli-');
@@ -79,7 +77,7 @@ it('checks actual comparator exit and Git revisions through the deferred CLI', f
     try {
         file_put_contents($path, json_encode($r));
         file_put_contents($receipt, "0\n");
-        $command = [PHP_BINARY, $root.'/bench/bin/check-qualification.php', $path, $receipt, 'qualification', 'be3ca2c3', '9278991e'];
+        $command = [PHP_BINARY, $root.'/bench/bin/check-qualification.php', $path, $receipt, 'qualification', 'HEAD', 'HEAD'];
         $process = new Process($command);
         $process->run();
         expect($process->getExitCode())->toBe(0, $process->getErrorOutput());
@@ -87,8 +85,8 @@ it('checks actual comparator exit and Git revisions through the deferred CLI', f
         $process->run();
         expect($process->getExitCode())->toBe(1)->and($process->getErrorOutput())->toContain('real exit');
         file_put_contents($receipt, "0\n");
-        $command[6] = '2fe9b154';
-        $process = new Process($command);
+        $r['profiles']['D-UNREAD']['commits'] = [str_repeat('a', 40), $head];
+        file_put_contents($path, json_encode($r));
         $process->run();
         expect($process->getExitCode())->toBe(1)->and($process->getErrorOutput())->toContain('revisions');
     } finally {

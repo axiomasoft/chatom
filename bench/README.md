@@ -1,6 +1,6 @@
 # Chatom bench stand
 
-Disposable performance stand of the repository (D26). It measures **this working tree**, not a release: the app image
+Disposable performance stand of the repository. It measures **this working tree**, not a release: the app image
 builds a Laravel 13 skeleton and installs the `packages/*` through path repositories. Nothing here is a published
 package; bench code lives in `bench/src` (`Chatom\Bench\`, root `autoload-dev`) and is checked by Pint, PHPStan and Rector.
 
@@ -117,26 +117,18 @@ but ratio >=1.05 fails regardless of absolute delta. Noise can give INCONCLUSIVE
 This policy does not change the default PR gate. `compare.php --gate=pr --policy=qualification` exposes it directly.
 The launcher saves the comparator's actual exit in `comparison-exit.txt`; PR warnings may exit 0 at the launcher.
 
-P14.6 runs **after freeze and before readiness**, with a stable Docker host and a ready disposable PostgreSQL service.
-Stop the stand before paired comparisons. Use `bash bench/ci/qualify-candidate.sh <full-frozen-SHA> <new-evidence-dir>`:
-first `be3ca2c3 -> 9278991e` with qualification 5%, then `2fe9b154 -> frozen candidate` with PR 20% +5ms;
-both select `D-UNREAD D-REACTION-STORM D-SEND-MANY D-HISTORY`. It retains logs, real exits and comparison receipts;
+Release qualification runs after freeze, with a stable Docker host and a ready disposable PostgreSQL service.
+Stop the stand before paired comparisons. Use `bash bench/ci/qualify-candidate.sh <full-frozen-SHA> <new-evidence-dir> <base-ref>`
+(`BENCH_POLICY=qualification` 5% by default, `BENCH_POLICY=pr` 20% +5 ms); it selects
+`D-UNREAD D-REACTION-STORM D-SEND-MANY D-HISTORY`, retains logs, real exits and comparison receipts, and
 `check-qualification.php` recomputes verdicts and checks exact profiles/commits/policy/threshold/exit consistency.
 A failed series stops qualification; retain it and resolve the finding. Never repeat completed measurements for a green result.
-Any source change after freeze invalidates that candidate.
-Record host/CPU/image, runtime, resolved dependencies, dataset and raw-pair fingerprints against the frozen
-manifest. Use a controlled host without competing load. Seven pairs and MAD are the project's operational
-policy; they do not establish the absence of regressions for other workloads.
-
-Before freeze, original Xeon ref files were archived byte-for-byte under ignored
-`baselines/local/vostrikov-home/`, with `ref-inventory.json` naming the archive and SHA-256 of every file.
-Run `python3 scripts/verify-legacy-ref.py` from the repository root to verify preservation.
-P14.6 only verifies this prepared evidence: no moves, manifest regeneration or tracked deletions after freeze.
-Its Xeon identity is historical; do not create a profile of another host and assign these results to it.
-Committed historical `ci` remains the documentation source; legacy `baselines/ref/` is ignored.
+Any source change after freeze invalidates that candidate. Use a controlled host without competing load. Seven pairs and
+MAD are the project's operational policy; they do not establish the absence of regressions for other workloads.
+Committed historical `ci` remains the documentation source; machine-local `ref` results stay under ignored `baselines/local/`.
 
 For SeaweedFS cleanup, capture `D-SWEEP` once on the frozen candidate. Before stopping the stand, run
-`docker compose -f bench/compose.yaml exec -T app php /repo/bench/bin/check-sweep.php /repo/bench/results/p14-6-sweep/D-SWEEP.json`.
+`docker compose -f bench/compose.yaml exec -T app php /repo/bench/bin/check-sweep.php /repo/bench/results/sweep/D-SWEEP.json`.
 The checker requires command exit 0, pending 0, healthy cleanup and absence of **every original staging key** in the saved inventory.
 Save the actual direct-command and checker exits; a nonzero setup/command/checker/cleanup exit cannot qualify.
 Verify that the test bucket is not versioned. Permission, service and timeout errors fail the absence proof.
