@@ -7,10 +7,11 @@ namespace App\Providers;
 use App\Chatom\CommentsSpaceProvider;
 use App\Chatom\HeaderActorProvider;
 use App\Chatom\RecordingBroadcastDriver;
+use App\Chatom\RecordingBroadcastPlugin;
 use App\Chatom\SiteASpaceProvider;
 use App\Chatom\SiteBSpaceProvider;
 use App\Models\User;
-use Chatom\ChatManager;
+use Chatom\Plugins\Plugins;
 use Illuminate\Support\ServiceProvider;
 
 final class CommentsServiceProvider extends ServiceProvider
@@ -18,17 +19,9 @@ final class CommentsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(RecordingBroadcastDriver::class);
+        Plugins::add($this->app, RecordingBroadcastPlugin::class);
         $this->registerSpaceConnections();
         $this->registerChatomConfig();
-    }
-
-    public function boot(): void
-    {
-        $this->app->make(ChatManager::class)->extend(
-            'broadcast',
-            'recording',
-            fn (): RecordingBroadcastDriver => $this->app->make(RecordingBroadcastDriver::class),
-        );
     }
 
     private function registerSpaceConnections(): void

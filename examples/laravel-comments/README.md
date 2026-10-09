@@ -14,8 +14,7 @@ that points at this monorepo.
 composer config repositories.chatom artifact /path/to/var/consumer-artifacts
 composer require axiomasoft/chatom:0.1.0
 php artisan chatom:install --force --no-interaction
-php artisan chatom:space:migrations site_a
-php artisan chatom:space:migrations site_b
+php artisan chatom:schema:sync
 php artisan migrate --force --no-interaction
 php artisan config:cache
 php artisan route:cache
