@@ -105,3 +105,16 @@ Thumbs.db
 # Plan tooling output (regenerated locally; not versioned)
 plans/*/log.jsonl
 plans/*/views/
+
+# Agent tooling and machine-local state never ships in the public repository:
+# hooks run code on a contributor's machine and the files carry local paths.
+/.agents/
+/.ai/
+/.claude/
+/.grok/
+/.mcp.json.example
+/.swissknife.json
+/AGENTS.md
+/CLAUDE.md
+/scripts/build-agent-docs.sh
+/storage/logs/
