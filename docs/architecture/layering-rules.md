@@ -8,7 +8,7 @@ outline: [2, 3]
 
 chatom's architecture is layered, and the layering is meant to be a checkable rule, not just a diagram. This page names what each layer is allowed to know about the layers around it, which mechanisms are legitimate ways to reach across a package boundary, and which forms of coupling are forbidden outright.
 
-**Current graph (D20, D32).** "Core" in the rules below is the engine package `axiomasoft/chatom`. Companions require that engine and do not require each other, except `axiomasoft/chatom-forum` and `axiomasoft/chatom-voice-message`, which require `axiomasoft/chatom-attachments`. The engine does not require a companion. Search is a `suggest` entry, not part of `axiomasoft/chatom-full`.
+**Current graph.** "Core" in the rules below is the engine package `axiomasoft/chatom`. Companions require that engine and do not require each other, except `axiomasoft/chatom-forum` and `axiomasoft/chatom-voice-message`, which require `axiomasoft/chatom-attachments`. The engine does not require a companion. Search is a `suggest` entry, not part of `axiomasoft/chatom-full`.
 
 ## Layers and what each is allowed to know
 
@@ -21,7 +21,7 @@ chatom's architecture is layered, and the layering is meant to be a checkable ru
 
 Knowledge flows strictly downward through this list. The host application sits outside the pyramid as a *supplier* of contract implementations, not as a layer of it.
 
-The forum → attachments edge is the manifest `requires` of `chatom.forum` and is accepted by the [plugin dependency rule](/architecture/core-boundary#plugin-dependency-edges) (D04). All internal Composer edges use `self.version`. Core outbox owns intent and generic fanout; webhooks and broadcasting own delivery mechanisms. Contributions use the plugin SPI ([Plugins](/advanced/plugins)); companions never write directly to core configuration.
+The forum → attachments edge is the manifest `requires` of `chatom.forum` and is accepted by the [plugin dependency rule](/architecture/core-boundary#plugin-dependency-edges). All internal Composer edges use `self.version`. Core outbox owns intent and generic fanout; webhooks and broadcasting own delivery mechanisms. Contributions use the plugin SPI ([Plugins](/advanced/plugins)); companions never write directly to core configuration.
 
 ## The invariants
 
@@ -68,7 +68,7 @@ A silent exception to any invariant above is not permitted. An exception is only
 2. **A decision record** cross-referencing the ADR.
 3. **An explicit allowlist entry in the architecture test** — the test keeps catching every *other* violation of the same invariant; it is never simply disabled.
 
-D21/D22 replace the Reactions pilot bridges and implementer-public prefix lists with feature modules and the `\Internal\` boundary. The architecture suite checks module placement, duplicate short type names (except the root/facade `Chatom` pair), and L3 imports with negative controls. Missing any of the three requirements above means a new exception violates the layering rule.
+Feature modules and the `\Internal\` boundary replaced the earlier per-feature bridges and public-prefix lists. The architecture suite checks module placement, duplicate short type names (except the root/facade `Chatom` pair), and L3 imports with negative controls. Missing any of the three requirements above means a new exception violates the layering rule.
 
 ## See also
 

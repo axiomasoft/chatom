@@ -123,7 +123,7 @@ Extend the bundled model (`class Message extends \Chatom\Messages\Models\Message
 
 ## `table_names` — default-space table names
 
-Migrations and models read these at runtime (D12). They name the **default space's** shared schema. Custom [spaces](/concepts/spaces) override table names per entity via their own map.
+Migrations and models read these at runtime. They name the **default space's** shared schema. Custom [spaces](/concepts/spaces) override table names per entity via their own map.
 
 ```php
 'table_names' => [

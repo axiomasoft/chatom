@@ -483,7 +483,7 @@ function chatomDocsCheckSymbols(string $root, array $files, string $docsDir): ar
 
 /**
  * Published pages never cite the work plan that produced them: plan, phase and item ids rot and mean nothing to a
- * reader. ADRs are exempt; they are dated records.
+ * reader. ADRs are not exempt: the plan tree is not published, so a plan id there dangles too.
  *
  * @param  list<string>  $files
  * @return list<string>
@@ -492,11 +492,11 @@ function chatomDocsCheckPlanRefs(array $files, string $docsDir): array
 {
     $errors = [];
     foreach ($files as $file) {
-        if (str_contains($file, '/architecture/adr/')) {
-            continue;
-        }
+        // Plan, phase, item and decision ids (P09.4, D24, CH-201) and links into the plan tree.
+        $pattern = '~\b(PLAN[0-9]+|P(?:0[0-9]|1[0-5])(?:\.[0-9]+)?|D[0-9]{2}|CH-[0-9]{3})\b|((?:findings|plans)/[\w.-]+)~';
 
-        if (preg_match('/\b(PLAN[0-9]+|P(?:0[0-9]|1[0-5])(?:\.[0-9]+)?)\b/', (string) file_get_contents($file), $m) === 1) {
+        if (preg_match($pattern, (string) file_get_contents($file), $m) === 1) {
+            $m[1] = $m[1] !== '' ? $m[1] : $m[2];
             $errors[] = "plan reference {$m[1]} in ".ltrim(substr($file, strlen($docsDir)), '/');
         }
     }

@@ -8,7 +8,7 @@ outline: [2, 3]
 
 ## Status
 
-Accepted. Applies to every chatom package (core plus feature packages such as `axiomasoft-chatom-forum`, `axiomasoft-chatom-poll`, `axiomasoft-chatom-voice`, and any package introduced later).
+Superseded by the feature-module layout described in [Package structure](/architecture/structure#feature-modules): every core capability is now a module (`Chatom\<Module>\{Contracts,Data,Enums,Events,Exceptions,Models}` with the implementation under `Internal\`), enforced by the architecture suite. This record is kept for the reasoning that led there.
 
 ## Context
 
@@ -57,7 +57,7 @@ The list below is **closed**: a name that isn't in it does not appear in `src/`.
 | `Handlers/` | Implementations of registered handler contracts (extension handlers, agent handlers) | Driver-seam implementations, domain services |
 | `Testing/` | Fakes/stubs meant for **consumer** and sibling-package tests | This package's own test-suite utilities — those go in `tests/` |
 | `Support/` | Infrastructure-neutral utilities not owned by any domain (e.g. a typed config wrapper) | Domain registries, presets, value objects — those all have a domain |
-| `<Domain>/` | A cross-layer domain subsystem, under the three conditions below. The only core instance today is `Reactions/` (ADR-0003 / D24 NAME-REACTIONS) | A domain that fits entirely in one layer; a folder that duplicates a layer name; a second capability copied from the Reactions pilot without a new ADR |
+| `<Domain>/` | A cross-layer domain subsystem, under the three conditions below. At the time, the only core instance was `Reactions/` ([ADR-0003](/architecture/adr/0003-reactions-feature-first-pilot)) | A domain that fits entirely in one layer; a folder that duplicates a layer name; a second capability copied from the Reactions pilot without a new ADR |
 
 ### When a subsystem earns a top-level domain folder
 
@@ -67,7 +67,7 @@ All three conditions must hold simultaneously:
 2. The subsystem stays **entirely inside one package** — otherwise the package boundary decides its address, not this canon.
 3. The subsystem has a **declared public entry point** — a contract, registry, or class named in the extension-points registry or the public-surface contract.
 
-Closed instance list in core: `Reactions/` only (P09.4 pilot, ADR-0003). Memberships, Messages, and every other capability stay technical-first until a later measured decision.
+Closed instance list in core at the time: `Reactions/` only (ADR-0003). The pilot was later extended to every capability; see the status above.
 
 ### Six recurring placement calls
 
