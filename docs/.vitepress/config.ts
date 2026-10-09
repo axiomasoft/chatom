@@ -43,6 +43,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
   {
     text: 'Guides',
     items: [
+      { text: 'Use cases', link: '/guides/use-cases' },
       { text: 'Send and edit messages', link: '/guides/send-and-edit-messages' },
       { text: 'Paginate history', link: '/guides/paginate-history' },
       { text: 'Authorize actors', link: '/guides/authorize-actors' },
@@ -53,6 +54,13 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'Retry and reconnect', link: '/guides/retry-and-reconnect' },
       { text: 'Run workers', link: '/guides/run-workers' },
       { text: 'Privacy', link: '/guides/privacy' },
+    ],
+  },
+  {
+    text: 'More',
+    items: [
+      { text: 'Comparison', link: '/comparison' },
+      { text: 'Upgrading', link: '/upgrade' },
     ],
   },
   {

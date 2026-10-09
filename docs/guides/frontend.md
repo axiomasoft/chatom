@@ -1,9 +1,9 @@
 ---
-title: Getting started with the UI
+title: Frontend kits and widget
 description: Build a chat interface with the @axiomasoft/chatom client — the headless facade, the Vue and React kits, and the embeddable web component.
 ---
 
-# Getting started with the UI
+# Frontend kits and widget
 
 <!-- source: packages/core/package.json, packages/core/js/core/index.ts, packages/core/js/core/chat.ts, packages/core/js/vue/index.ts, packages/core/js/vue/plugin.ts, packages/core/js/react/index.ts, packages/core/js/react/context.tsx, packages/core/js/widget/index.ts, packages/core/js/widget/config.ts -->
 
@@ -22,7 +22,7 @@ The package is ESM-only and needs Node 22 or 24 for tooling. Install it once:
 npm install @axiomasoft/chatom
 ```
 
-The backend is a running chatom installation with the REST API. For live updates also set up broadcasting, as in [Full stack](/guides/realtime-and-webhooks).
+The backend is a running chatom installation with the REST API. For live updates also set up broadcasting, as in [Realtime and webhooks](/guides/realtime-and-webhooks).
 
 ## 1. Create the headless chat
 
@@ -138,7 +138,7 @@ For a page with no build step, load the bundled script and drop in the tag. Vue 
 ></chatom-widget>
 ```
 
-Serve `chatom-widget.js` from the package's `dist/widget` directory. The element observes these attributes: `base-url`, `actor-id`, `auth-token`, `actor-header`, `space`, `variant` (`popup` or `drawer`), `corner`, `side`, `title`, `launcher-label` and `theme` (`light` or `dark`).
+chatom publishes no assets. Copy `node_modules/@axiomasoft/chatom/dist/widget/chatom-widget.js` into your `public/` directory (here `public/vendor/chatom/`) as part of your build, or import `@axiomasoft/chatom/widget/chatom-widget.js` from a bundler. The element observes these attributes: `base-url`, `actor-id`, `auth-token`, `actor-header`, `space`, `variant` (`popup` or `drawer`), `corner`, `side`, `title`, `launcher-label` and `theme` (`light` or `dark`).
 
 Things a string cannot express — an injected `fetch`, a ready transport, an Echo instance, header factories, name and avatar resolvers — go through the JS API:
 

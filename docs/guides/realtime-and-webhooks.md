@@ -1,9 +1,9 @@
 ---
-title: Full stack
+title: Realtime and webhooks
 description: Install the chatom full metapackage — core, attachments, webhooks, broadcasting and presence — and send a first message that reaches a subscribed client.
 ---
 
-# Full stack
+# Realtime and webhooks
 
 <!-- source: packages/full/composer.json, packages/core/config/chatom.php, packages/broadcasting/config/chatom-broadcasting.php, packages/core/src/Internal/Console/InstallCommand.php, packages/core/js/core/chat.ts, packages/core/js/core/transport.ts -->
 
@@ -19,7 +19,7 @@ The [quick start](/getting-started/quick-start) uses the bare core. This tutoria
 | `axiomasoft/chatom-broadcasting` | Realtime events after commit, over a swappable driver. |
 | `axiomasoft/chatom-presence` | Read receipts, typing and online presence. |
 
-Search, forum, polls and voice-message are separate packages; see [Getting started with plugins](/guides/feature-packages).
+Search, forum, polls and voice messages are separate packages; see [Feature packages](/guides/feature-packages).
 
 ## 1. Install
 
@@ -86,7 +86,7 @@ Broadcast::channel('chatom.user.{userId}', function ($user, string $userId) {
 
 ## 4. Run the background pieces
 
-Webhook delivery and bots use the queue, and the relay is a scheduled command:
+Broadcasts, webhook delivery and bots use the queue, and the relay is a scheduled command:
 
 ```sh
 php artisan queue:work
@@ -111,7 +111,7 @@ curl -X POST https://app.test/api/v1/chatom/channels/{channel}/messages \
   -d '{ "body": "Hello from the full stack", "client_message_id": "first-1" }'
 ```
 
-After the transaction commits, the broadcasting stage publishes `message.created` to `chatom.channel.{channelId}` and the outbox intent it recorded is fanned out to subscribed webhook endpoints by the relay.
+After the transaction commits, the broadcasting stage queues `chatom.message.created` for the private channel `chatom.channel.{channelId}` (Echo listens with `.chatom.message.created`) and the outbox intent it recorded is fanned out to subscribed webhook endpoints by the relay.
 
 ## 6. Receive it in a client
 
@@ -153,7 +153,7 @@ The client does not bundle `laravel-echo`; you pass in the instance you already 
 
 ## Where next
 
-- [Getting started with plugins](/guides/feature-packages)
-- [UI kits and the widget](/guides/frontend)
+- [Feature packages](/guides/feature-packages)
+- [Frontend kits and widget](/guides/frontend)
 - [Delivery guarantees](/concepts/delivery-guarantees)
 - [Monitoring](/operations/monitoring)
