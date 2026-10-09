@@ -200,7 +200,7 @@ curl -X POST https://app.test/api/v1/chatom/channels \
 | **Route name** | `chatom.channels.destroy` |
 | **Auth** | `delete` grant → `403 action_not_allowed` on denial |
 
-**Body:** `{ "revision": 1 }`. Soft-deletes the channel. A stale revision returns `400 channel_transition`; a later HTTP delete of the tombstone returns `404 channel_not_found`. **Response** `204 No Content`.
+**Body:** `{ "revision": 1 }`. Soft-deletes the channel. A stale revision returns `412 stale_revision`; a later HTTP delete of the tombstone returns `404 channel_not_found`. **Response** `204 No Content`.
 
 ### Archive / unarchive channel
 
@@ -210,7 +210,7 @@ curl -X POST https://app.test/api/v1/chatom/channels \
 | **Route name** | `chatom.channels.archive` · `chatom.channels.unarchive` |
 | **Auth** | `delete` grant → `403 action_not_allowed` on denial |
 
-**Body:** `{ "revision": 1 }`. A stale revision returns `400 channel_transition`; a repeated request does not advance the revision. **Response** `200` — the [Channel resource](#channel-resource) with `archived_at` set (archive) or cleared (unarchive).
+**Body:** `{ "revision": 1 }`. A stale revision returns `412 stale_revision`, so repeating a request with the same revision fails once the first one succeeded. Archiving hides the channel from listings; in 1.0.0-rc.1 it does not stop members from sending, and there is no public freeze operation (`frozen` is set only on direct channels). **Response** `200` — the [Channel resource](#channel-resource) with `archived_at` set (archive) or cleared (unarchive).
 
 ## Members
 
