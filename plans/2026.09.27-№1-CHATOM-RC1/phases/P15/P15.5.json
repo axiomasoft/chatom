@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P15.5",
   "title": "Конвергенция: BC prepare всех пакетов, финальный composer check (mutation — P16, D41)",
-  "status": "todo",
+  "status": "done_with_deviations",
   "summary": "Финальная конвергенция тяжёлых проверок без mutation (D41 переносит их в P16): BC prepare всех пакетов (same-revision и HEAD^→HEAD) работает, финальный полный `composer check` и quality-sensitivity зелёные на коде перед P16 и freeze P14.1.",
   "why": "D31/D41: части P12.13 (BC prepare `--package=all`) и P12.14 (полный `composer check`) — тяжёлые; mutation-часть (`--check-reports`) отложена в P16 решением D41.",
   "scope": {
@@ -126,6 +126,36 @@
     "notes": "Инструменты и пороги заданы P12/D29; внешний ресёрч не нужен.",
     "captures": []
   },
-  "result": null,
-  "updated_at": "2026-10-09T15:45:53Z"
+  "result": {
+    "started_at": "2026-10-09T15:51:31Z",
+    "finished_at": "2026-10-09T17:25:39Z",
+    "executor": {
+      "provider": "claude-code",
+      "model": "claude-sonnet-5",
+      "effort": "high",
+      "session": "123175b0-48fc-4e0c-8508-a29f1b86ff7f"
+    },
+    "notes": "V1/V2 BC prepare --package=all: все 10 source-пакетов exit0, full=N/A (metapackage). V3 composer check+test-quality-sensitivity.sh: зелёные после фикса теста и двух env-блокеров (Node pin, rg). Mutation D29 отложен в P16 решением D41 — не проверялся. Отчёт: artifacts/P15.5/convergence.md.",
+    "deviations": [
+      "Фикс изоляции TestDatabaseGuardWorkersTest (getenv fallback под реальными ParaTest-воркерами); Node 22.11.0→22.23.3 (D29 требует >=22.12); установлен user-space rg 14.1.1 в var/bin — оба блокера окружения, не продукта."
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-09T17:25:39Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-09T17:25:39Z"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-09T17:25:39Z"
+      }
+    ]
+  },
+  "updated_at": "2026-10-09T17:25:39Z"
 }

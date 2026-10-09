@@ -7,22 +7,34 @@ use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 
 $keys = ['DB_CONNECTION', 'DB_DATABASE', 'DB_HOST', 'DB_USERNAME', 'TEST_TOKEN', 'CHATOM_TEST_DB_PER_PROCESS'];
 $saved = [];
+$savedEnv = [];
 
-beforeEach(function () use ($keys, &$saved): void {
+beforeEach(function () use ($keys, &$saved, &$savedEnv): void {
     foreach ($keys as $key) {
         $saved[$key] = $_SERVER[$key] ?? null;
+        // A real ParaTest worker exports TEST_TOKEN as a process env var; envValue() falls
+        // through getenv() once $_SERVER is unset, so the real worker token would otherwise
+        // leak into these mocked scenarios. Clear and restore it alongside $_SERVER.
+        $savedEnv[$key] = getenv($key);
         unset($_SERVER[$key]);
+        putenv($key);
     }
     $_SERVER['DB_CONNECTION'] = 'pgsql';
     $_SERVER['DB_DATABASE'] = 'chatom_run_test';
 });
 
-afterEach(function () use ($keys, &$saved): void {
+afterEach(function () use ($keys, &$saved, &$savedEnv): void {
     foreach ($keys as $key) {
         if ($saved[$key] === null) {
             unset($_SERVER[$key]);
         } else {
             $_SERVER[$key] = $saved[$key];
+        }
+
+        if ($savedEnv[$key] === false) {
+            putenv($key);
+        } else {
+            putenv($key.'='.$savedEnv[$key]);
         }
     }
 });
