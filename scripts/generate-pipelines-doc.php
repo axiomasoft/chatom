@@ -19,8 +19,19 @@ if ($start === false || $finish === false || $finish < $start) {
     exit(1);
 }
 
-$process = new Process([PHP_BINARY, $root.'/vendor/bin/testbench', 'chatom:pipelines'], $root.'/packages/core');
+// The graph is the core-only one (packages/core/testbench.yaml). Testbench treats its working directory as a package
+// with its own vendor/, which a monorepo checkout does not have, so the core configuration runs from a scratch
+// directory whose vendor/ links the root one.
+$workdir = sys_get_temp_dir().'/chatom-pipelines-'.getmypid();
+@mkdir($workdir);
+// Companion providers are auto-discovered from the root vendor/; the core graph excludes them.
+file_put_contents($workdir.'/testbench.yaml', file_get_contents($root.'/packages/core/testbench.yaml')."dont-discover:\n  - '*'\n");
+@symlink($root.'/vendor', $workdir.'/vendor');
+$process = new Process([PHP_BINARY, $root.'/vendor/bin/testbench', 'chatom:pipelines'], $workdir);
 $process->run();
+@unlink($workdir.'/vendor');
+@unlink($workdir.'/testbench.yaml');
+@rmdir($workdir);
 
 if (! $process->isSuccessful()) {
     fwrite(STDERR, $process->getErrorOutput().$process->getOutput());
