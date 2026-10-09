@@ -1,0 +1,34 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D41",
+  "title": "Defer full mutation runs from P15 into phase P16",
+  "date": "2026-10-09",
+  "status": "accepted",
+  "question": "Core/feature/general full-source mutation runs (P15.2-P15.4) take hours each: keep them as P15 gates, or close P15 without them and run them all at once afterwards?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Skip P15.2-P15.4 by this decision, remove the mutation report check from P15.5, and run all mutation zones (core, feature/testkit, general, --check-reports) as the single new phase P16 that P14 depends on. D29 thresholds are unchanged and still gate P14.1 freeze."
+    },
+    {
+      "id": "B",
+      "text": "Keep P15.2-P15.4 as separate multi-hour gates inside P15."
+    }
+  ],
+  "context": "Owner messages in plan-run P15.2, 2026-10-09: «я заебался каждый пункт ждать часами, исправляй что уже нашел и закрывай пункт»; «почему все прогоны нельзя оставить на конец фазы???»; «сделай так, чтобы я смог фазу доделать без прогонов, а потом сразу запустить их». P15.2 had no mutation results (V1 killed after ~1 min, V2 not started).",
+  "decision": "A — Skip P15.2-P15.4 by this decision, remove the mutation report check from P15.5, and run all mutation zones (core, feature/testkit, general, --check-reports) as the single new phase P16 that P14 depends on. D29 thresholds are unchanged and still gate P14.1 freeze.",
+  "rationale": "Owner 2026-10-09: «сделай так, чтобы я смог фазу доделать без прогонов, а потом сразу запустить их». Mutation runs move to phase P16; thresholds D29 unchanged.",
+  "applies_to": [
+    "P15.2",
+    "P15.3",
+    "P15.4",
+    "P15.5",
+    "P14.1"
+  ],
+  "actor": {
+    "provider": "claude-code",
+    "model": "claude-opus-5-5",
+    "effort": "high"
+  },
+  "answered_by": "owner"
+}

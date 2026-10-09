@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P15.4",
   "title": "Mutation: general зоны всех пакетов и полный отчёт порогов (из P12.12)",
-  "status": "todo",
+  "status": "skipped",
   "summary": "General зоны всех PHPpackages достигают MSI75/covered90; полный сводный отчёт связывает все зоны с source и test fingerprint.",
   "why": "Перенесено из P12.12 решением D31 (тяжёлые прогоны — на стабилизированном коде). Only-high-risk score может оставлять bulk uncovered code вне denominator; false average и забытые testkit fixtures нарушают all-package quality contract.",
   "scope": {
@@ -154,7 +154,11 @@
       "@plan/artifacts/P12-design-rag/README.md"
     ]
   },
-  "result": null,
-  "updated_at": "2026-10-07T13:34:46Z",
+  "result": {
+    "finished_at": "2026-10-09T15:42:34Z",
+    "notes": "Mutation runs deferred to phase P16 by D41; no results exist, nothing recorded as passed.",
+    "decision": "D41"
+  },
+  "updated_at": "2026-10-09T15:42:34Z",
   "sections": []
 }

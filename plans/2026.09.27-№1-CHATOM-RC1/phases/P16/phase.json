@@ -1,0 +1,47 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:phase:v1",
+  "id": "P16",
+  "title": "Отложенные mutation-прогоны (D41)",
+  "design": "detailed",
+  "goal": "Один раз прогнать полные mutation-прогоны (core, feature/testkit, general, сводный check-reports), отложенные из P15.2–P15.4 решением D41, и довести зоны до порогов D29 (security 95/95, consistency 90/90, general 75/90). Пороги не снижаются.\n\n> **Phase Contract.** Потребляет: P15 (стабилизированный код, ускорение прогонов D40), runner `scripts/mutation.php`. Производит: полные mutation-отчёты всех зон — вход P14.1 (freeze). Границы: новые features не добавляются; исправления — только тесты и точечные фиксы найденных дефектов.\n\n> **Phase Assurance | v1.**\n> Impact: internal-integration\n> Integration Seams: ci · packages\n> Live or Irreversible: no\n> Audit Intent: direct-close-eligible\n> Rationale: проверки обратимы; исправления — тесты и точечные фиксы с тестом.",
+  "context": "Фаза создана решением D41 (owner 2026-10-09): P15 закрывается без mutation, прогоны выполняются сразу после. P15.2–P15.4 пропущены по D41, их контракт перенесён без изменения пороговов в P16.1–P16.3.",
+  "scope": {
+    "include": [
+      "P16.1 core security/consistency; P16.2 feature/testkit security/consistency; P16.3 general всех пакетов + сводный `--check-reports`."
+    ],
+    "exclude": [
+      "Бенчмарки (P14.6), новые features, снижение порогов, публикация."
+    ]
+  },
+  "depends_on": [
+    "P15"
+  ],
+  "items": [
+    "P16.1",
+    "P16.2",
+    "P16.3"
+  ],
+  "batches": [
+    {
+      "id": "B16-01",
+      "items": [
+        "P16.1"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B16-02",
+      "items": [
+        "P16.2"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B16-03",
+      "items": [
+        "P16.3"
+      ],
+      "mode": "recommended"
+    }
+  ]
+}

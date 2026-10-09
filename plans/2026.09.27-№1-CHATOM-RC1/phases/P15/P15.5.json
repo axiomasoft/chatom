@@ -1,16 +1,16 @@
 {
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P15.5",
-  "title": "Конвергенция: сводный mutation-отчёт, BC prepare всех пакетов, финальный composer check",
+  "title": "Конвергенция: BC prepare всех пакетов, финальный composer check (mutation — P16, D41)",
   "status": "todo",
-  "summary": "Финальная конвергенция тяжёлых проверок: сводный mutation-отчёт всех зон проходит пороги D29, BC prepare всех пакетов (same-revision и HEAD^→HEAD) работает, финальный полный `composer check` и quality-sensitivity зелёные на коде, который пойдёт во freeze P14.1.",
+  "summary": "Финальная конвергенция тяжёлых проверок без mutation (D41 переносит их в P16): BC prepare всех пакетов (same-revision и HEAD^→HEAD) работает, финальный полный `composer check` и quality-sensitivity зелёные на коде перед P16 и freeze P14.1.",
   "why": "D31: части P12.13 (BC prepare `--package=all`) и P12.14 (полный `composer test`, `--check-reports`) — тяжёлые и имеют смысл только после mutation-доработок тестов P15.2–P15.4.",
   "scope": {
     "include": [
-      "- `scripts/mutation.php --package=all --check-reports` (из P12.14 V4).",
       "- `scripts/bc-check.php --mode=prepare --package=all` для `HEAD→HEAD` и `HEAD^→HEAD` (из P12.13 V3/V4).",
       "- Финальный `composer check` и `scripts/test-quality-sensitivity.sh` на итоговом коде.",
-      "- `@plan/artifacts/P15.5/convergence.md`: SHA, версии vendor, итог каждого гейта — вход P14.1."
+      "- `@plan/artifacts/P15.5/convergence.md`: SHA, версии vendor, итог каждого гейта — вход P14.1.",
+      "Сводный mutation-отчёт и пороги D29 — вне этого item: P16 (D41)."
     ],
     "exclude": [
       "новые исправления сверх найденных этими гейтами; бенчмарки (P14.6); публикация."
@@ -85,35 +85,29 @@
     "Roave runs in independent tools/bc-check Composer project with pinned tool lock and isolated owning package snapshots/autoload/resolved dependencies. Same-revision exit0; explicit public-break fixture exit3; infrastructure/tool errors fail.",
     "HEAD^→HEAD is pre-RC preparation inventory only, not compatibility against a published release; P14.3 chooses actual published baseline or explicitly establishes first RC baseline."
   ],
-  "guidance": "Сначала V1 (отчёты уже есть после P15.4), затем V2/V3 (BC), затем V4 (полный check, один раз).\n\nD33 normative follow-up: Converge valid full reports; classify any intended public changes before freeze. Final full composer check/quality sensitivity is the declared convergence check; no additional unchanged-input repetition. Record original Roave child exits separately from prepare-wrapper status; never label an observed breaking change compatible.",
+  "guidance": "V1/V2 (BC), затем V3 (полный check, один раз). Mutation отложен решением D41 в фазу P16: P15.2–P15.4 пропущены, отчётов зон нет, сводный check-reports здесь не выполняется.\n\nD33 normative follow-up: Converge valid full reports; classify any intended public changes before freeze. Final full composer check/quality sensitivity is the declared convergence check; no additional unchanged-input repetition. Record original Roave child exits separately from prepare-wrapper status; never label an observed breaking change compatible.",
   "validation": [
     {
       "id": "V1",
-      "cmd": "php8.4 scripts/mutation.php --package=all --check-reports",
-      "expect": "exit 0: все зоны всех пакетов в порогах D29",
-      "kind": "acceptance"
-    },
-    {
-      "id": "V2",
       "cmd": "php8.4 scripts/bc-check.php --mode=prepare --package=all --from=HEAD --to=HEAD",
       "expect": "exit0; real owningautoload allsourcepackages compared, same-revision0",
       "kind": "acceptance"
     },
     {
-      "id": "V3",
+      "id": "V2",
       "cmd": "php8.4 scripts/bc-check.php --mode=prepare --package=all --from=HEAD^ --to=HEAD",
       "expect": "exit0wrapper only when child0/3 captured+labelled preparation; any toolerror fails",
       "kind": "acceptance"
     },
     {
-      "id": "V4",
+      "id": "V3",
       "cmd": "bash -c 'set -e; mkdir -p var/bin; ln -sf \"$(command -v php8.4)\" var/bin/php; export PATH=\"$PWD/var/bin:$PATH\"; COMPOSER_PROCESS_TIMEOUT=0 composer check; bash scripts/test-quality-sensitivity.sh'",
       "expect": "exit 0",
       "kind": "acceptance"
     }
   ],
   "deliverables": [
-    "`@plan/artifacts/P15.5/convergence.md` — зелёные тяжёлые гейты на SHA для freeze."
+    "`@plan/artifacts/P15.5/convergence.md` — результаты BC и composer check на SHA; явная пометка, что mutation-пороги D29 не проверены до P16."
   ],
   "route": {
     "class": "implementation",
@@ -132,5 +126,5 @@
     "captures": []
   },
   "result": null,
-  "updated_at": "2026-10-07T13:34:46Z"
+  "updated_at": "2026-10-09T15:43:01Z"
 }
