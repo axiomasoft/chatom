@@ -1,34 +1,61 @@
 ---
 title: Recovery
-description: Dry-run repair, redrive and restore rehearsal. Mutation is explicit.
+description: Repair stored projections, redrive dead webhook deliveries and rehearse a restore. Every command is a dry run unless you pass --apply.
 ---
 
 # Recovery
 
-Repair, redrive and restore rehearsal. Each command is a dry run unless you pass `--apply`.
+<!-- source: packages/core/src/Repair/Internal/Console/RepairCommand.php, packages/core/src/Repair/Internal/Console/RestoreRehearseCommand.php, packages/core/src/Telemetry/Enums/ProjectionCode.php, packages/webhooks/src/Internal/Console/RedriveCommand.php -->
+
+Three commands fix state after an incident. Each one only reports until you pass `--apply`.
+
+## Repair a projection
+
+chatom stores some derived values next to the source rows: member counts, last activity, reaction summaries,
+unread counts, poll tallies and forum ranks. `chatom:repair` recomputes one of them and reports the drift.
 
 ```sh chatom-claim=REC-REPAIR-DRY
-php artisan chatom:repair PRJ-MEMBER-COUNT --space=default
+php artisan chatom:repair PRJ-MEMBER-COUNT --space=default --id=<channel-id>
 ```
 
-Omit `--apply` for dry-run. The same default applies to `chatom:redrive` and `chatom:restore-rehearse`.
+The dry run prints a `chatom-repair-manifest/v1` JSON document with the number of rows checked (`count`), the
+number that drifted (`drifted`) and a `digest`. Name the rows with `--id`: without it nothing is checked
+(`count: 0`) and `--apply` is refused with `empty_range`. To write the fix, repeat the command with `--apply`
+and the digest of the dry run, so the apply covers what you reviewed; without the digest it is refused with
+`digest_required`:
 
-## Exact outcomes
+```sh
+php artisan chatom:repair PRJ-MEMBER-COUNT --space=default --id=<channel-id> --apply --digest=<digest>
+```
 
-| Command | Default result | Mutating path | Refused |
-| --- | --- | --- | --- |
-| `chatom:repair {PRJ-*}` | Manifest `chatom-repair-manifest/v1`. Projection tables unchanged | `--apply` with `--space`, finite `--id`, dry-run `--digest` | `PRJ-POSITION` / `REVISION` / `RECEIPT` / `ATTEMPT` (`verify_only`) |
-| `chatom:redrive` | Dry-run identities `event_id\|destination_revision` | `--apply` CAS `dead→pending` or `dead→suppressed` | leased, already `suppressed`, not-dead, missing |
-| `chatom:restore-rehearse` | Inventory on a **disposable** `--database=` | none | Live space connection. Never `migrate:down()` |
+| Option | Meaning |
+| --- | --- |
+| `--space` | The space to repair (default `default`). |
+| `--id` | The channel or message ids to check; repeatable. Required. |
+| `--from` | Resume after this id. |
+| `--actor` | Operator name recorded in the audit log (default `operator`). |
 
-Rebuildable `PRJ-*` **catch up from the live source** under the row lock. Apply does not freeze dry-run counters.
+Rebuildable codes: `PRJ-MEMBER-COUNT`, `PRJ-ACTIVITY`, `PRJ-REACTION`, `PRJ-UNREAD`, `PRJ-PUBLIC-READ`, and the
+package codes `PRJ-POLL-TALLY`, `PRJ-FORUM-VOTE`, `PRJ-FORUM-RANK`, `PRJ-FORUM-SEARCH`. `PRJ-POSITION`,
+`PRJ-REVISION`, `PRJ-RECEIPT` and `PRJ-ATTEMPT` are verify-only: they report drift but `--apply` refuses them,
+because they cannot be derived from other rows. A repair reads the live source under a row lock, so writes that
+happen during the repair are included.
 
-Redrive preserves the CloudEvents `id` (`webhook-id`) and does not unsend HTTP bytes. Receivers deduplicate verified deliveries by `(source, id)` per consumer; a redrive does not create a new domain fact. See [Webhooks & the outbox](/packages/webhooks/outbox-and-relay).
+## Redrive dead webhook deliveries
 
-Restore rehearsal is not a production cutover.
+`chatom:redrive` (from `axiomasoft/chatom-webhooks`) lists deliveries that ran out of retries. With `--apply`
+it moves them back to `pending` for the relay; `--identity=<event_id>|<destination_revision>` limits it to
+chosen deliveries. A redrive sends the same event again with the same CloudEvents `id` (the `webhook-id`
+header), so receivers that deduplicate on it process it once. Leased, suppressed and non-dead deliveries are
+skipped.
 
-## Packed command ownership
+## Rehearse a restore
 
-`chatom:repair` and `chatom:restore-rehearse` are engine commands.
-`chatom:redrive` is registered by `axiomasoft/chatom-webhooks`.
-The core smoke test of the packed archive verifies that the repair and doctor commands are registered; the comments reference consumer uses the same archive.
+`chatom:restore-rehearse --database=<connection>` inventories a restored copy of your database on a disposable
+connection, so you can check a backup before you need it. It refuses the live connection of the space and never
+runs `migrate:down()`. It changes nothing and is not a production cutover.
+
+## Related
+
+- [Diagnosis](/operations/diagnosis) for finding the problem first.
+- [Webhooks and the outbox](/packages/webhooks/outbox-and-relay) for the delivery states.

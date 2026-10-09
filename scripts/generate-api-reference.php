@@ -205,7 +205,7 @@ function chatomApiRefTsMarkdown(array $payload): string
         '# TypeScript public exports',
         '',
         'Machine-readable copy: [`generated/public-exports.json`](./generated/public-exports.json).',
-        'Packed proof for `@axiomasoft/chatom` and `@axiomasoft/chatom-forum` is the consumer receipt, not this list.',
+        'Generated from the `package.json` exports and the public TypeScript inventory of each npm package.',
         '',
         '## npm packages',
         '',

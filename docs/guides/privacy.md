@@ -1,23 +1,42 @@
 ---
-title: Privacy and redaction
-description: Retention, entitlement and redaction limits that chatom documents and tests.
+title: Privacy and retention
+description: What chatom keeps, what it deletes, and what a revoked member or webhook receiver can still see.
 ---
 
-# Privacy and redaction
+# Privacy and retention
 
-Cookbook only. No new retention SLA.
+<!-- source: packages/core/src/Internal/Console/PruneCommand.php, packages/webhooks/config/chatom-webhooks.php, packages/core/src/Messages/Internal/Services/RecoveryService.php, packages/webhooks/src/Data/Secret.php -->
 
-| Limit | What is true | What is not |
-| --- | --- | --- |
-| Webhook audience | Rechecked before HTTP. Later rights do not unsend bytes | `delivered` means the current viewer may see the body |
-| Recovery snapshot | `replace` or `clear`. Omits revoked / foreign-space content | The snapshot is an incremental event log |
-| Doctor / repair audit | Closed enums and allow-listed A24 keys. No bodies, secrets, actor ids, URLs with userinfo | Metrics may carry payload text |
-| Message retention | Core does not promise `DROP PARTITION` or a retention window ([Data model](/reference/data-model)) | `chatom:prune` deletes chat history |
-| Prune | Settled outbox / terminal deliveries past `webhooks.retention_days` on the **delivery** tables | Engine-only install has no delivery tables |
-| `extra_data` | Host-owned JSON escape hatch. Core does not decide from it | Documented as PostgreSQL `jsonb` (it is `$table->json()` → `json`) |
-| Viewer | Authorization-time projection, not a stored identity ([Glossary](/concepts/glossary)) | A `viewers` table |
+chatom stores chat data in your database and has no retention window for messages. This page lists the limits
+you need to know when you write a privacy policy or answer a deletion request.
 
-Forum hide, restore and accept emit `AUD-MODERATE` without moderator notes.
+## Retention
 
-Webhook signing keys have an opaque, non-serializable value object and a replaceable encrypted
-store. See [Secret storage](/packages/webhooks/outbox-and-relay#secret-storage) for rotation, audit and KMS/Vault integration.
+- **Messages are kept until you delete them.** A deleted message is a soft delete: the row stays as a tombstone
+  without content. chatom has no automatic message expiry; delete or archive old data with your own job.
+- **`chatom:prune`** deletes only delivery bookkeeping: settled outbox rows and finished webhook deliveries older
+  than the retention window, `webhooks.retention_days` (default 30) or `--days`. A core-only installation has no
+  delivery tables, so there is less to prune. It never deletes messages.
+- **`extra_data`** on channels and messages is your JSON. chatom stores it and does not interpret it, so it is
+  your responsibility what goes in it.
+
+## Access after revocation
+
+- **Removed members** lose REST access at once, because every request checks the live membership. A realtime
+  subscription that is already open is authorized by your `routes/channels.php` and stays open until the client
+  reconnects. A client that recovers a channel it no longer belongs to gets `disposition: clear` and drops the
+  channel from its store.
+- **Bytes already delivered stay delivered.** A webhook audience is checked right before each HTTP request, but a
+  delivery that already happened cannot be recalled.
+
+## What the audit and diagnostics record
+
+`chatom:doctor` output and repair audit records use fixed codes and allow-listed keys. They hold no message
+bodies, secrets, actor ids or URLs with credentials. Forum moderation (hide, restore, accept) is audited without
+moderator notes.
+
+## Webhook secrets
+
+Signing keys are `Secret` values that cannot be serialized or printed by accident, kept in a replaceable
+encrypted store. See [Secret storage](/packages/webhooks/outbox-and-relay#secret-storage) for rotation and
+integration with a key management service.

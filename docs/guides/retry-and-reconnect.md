@@ -1,29 +1,37 @@
 ---
 title: Retry and reconnect
-description: Client retry, two-device isolation, reconnect and revocation as proven on packed npm tarballs.
+description: How the TypeScript client sends optimistically, retries a failed send, catches up after a reconnect and handles revocation and gaps.
 ---
 
 # Retry and reconnect
 
-Client-side retry, reconnect and revocation, as observed against packed npm tarballs (`tests/Consumers/TypeScript/receipts/typescript-forum-npm-pack.json`). Workspace `file:` and `npm link` installs are not that evidence.
+<!-- source: packages/core/js/core/chat.ts, packages/core/js/core/optimistic.ts, packages/core/js/core/store.ts, packages/core/js/core/realtime.ts, packages/core/src/Messages/Internal/Services/RecoveryService.php -->
 
-Observed on `@axiomasoft/chatom` (ESM-only) with two `ChatomChat` instances:
+The `ChatomChat` client from `@axiomasoft/chatom` keeps a local store per signed-in actor and reconciles it
+with the server. You get the behaviour below without extra code.
 
-| Outcome | Meaning |
+| Situation | What the client does |
 | --- | --- |
-| Optimistic send | Local message appears before HTTP 201 |
-| Failed send then retry | `retryOptimistic` recovers the same client message |
-| Reconnect | A missed message appears after transport recovery |
-| Revoke | Membership revocation **clears** that channel in the store |
-| Gap | Position jump → `store.recovery(channel) === "gap"` |
-| Two devices | Two stores, not two browsers |
+| Send | The message appears at once with a generated `client_message_id`, before the server answers `201`. |
+| Send fails | The message stays in the store as failed. `channel.retry(localId)` sends it again with the same `client_message_id`, so the server stores it once. |
+| Connection drops and returns | The client asks the recovery endpoint for a snapshot and fills in what it missed. |
+| Membership revoked | The recovery answer is `clear` and the channel disappears from the store. |
+| A position is skipped | `store.recovery(channelId)` becomes `"gap"` and the client recovers the channel. |
+| Two devices | Each device has its own `ChatomChat` and store; both receive the same events. |
 
-Cross-space isolation was observed with `space: site_a` and `space: site_b` using the same channel id. Forum vote and hide were observed with `ForumClient` against a mock HTTP surface; server-side concurrency is covered by `tests/Feature/Forum`.
+## Events
 
-## Envelope handling and recovery
+Realtime events are CloudEvents envelopes. The client dispatches on the envelope `type` and reads the resource
+from `data`. It drops duplicates by `(source, id)`, ignores revisions it already has, and records unknown event
+types for diagnostics without failing. See [Events wire contract](/reference/events-wire).
 
-Realtime consumers receive CloudEvents envelopes and dispatch on envelope `type`, with resource fields inside `data`. Actor identity is a typed reference; `chatomactor` uses `type:id`. The core client deduplicates known events by `(source, id)`, ignores duplicate revisions, and marks a channel gap when a received `chatomposition` skips a position. It records structurally valid unknown event types for diagnostics; malformed envelopes are reported and ignored. A known thin fact that cannot supply a complete projection requests recovery. See [Event wire contract](/reference/events-wire) and [Wire versioning](/reference/wire-versioning).
+## The recovery endpoint
 
-`GET /channels/{channel}/recovery` (under the configured prefix) returns a bounded authoritative snapshot. Apply `disposition: replace` as a replacement; apply `disposition: clear` by removing channel state after revocation, absence, or scope mismatch. An expired or mismatched checkpoint still receives a fresh snapshot with the corresponding `checkpoint_verdict`; it does not promise event replay.
+`GET /channels/{channel}/recovery` returns a bounded snapshot of the channel for the acting actor:
 
-The checkpoint spelling is `chatom-recovery.v1.{space}.{channel}.{unix}`. Its freshness window is 900 seconds. It is distinct from the opaque history cursor, history continuation position, and private `last_read_position`. See [REST wire contract](/reference/rest-wire).
+- `disposition: replace` replaces the local state of the channel;
+- `disposition: clear` removes it (revoked, deleted, or in another space).
+
+The response carries a checkpoint, `chatom-recovery.v1.{space}.{channel}.{unix}`, valid for 900 seconds. An
+expired or mismatched checkpoint still gets a fresh snapshot, with a `checkpoint_verdict` that says so; the
+server does not replay events. The checkpoint is not a history cursor. See [REST wire contract](/reference/rest-wire).
