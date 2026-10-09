@@ -780,7 +780,11 @@ The response is a standard Laravel cursor-paginated resource collection — `dat
 }
 ```
 
-To page forward, pass `meta.next_cursor` back as `cursor`. A `null` `next_cursor` marks the last page. History (`messages.index`) and pins/mentions are ordered newest-first.
+To page forward, pass `meta.next_cursor` back as `cursor`. A `null` `next_cursor` marks the last page. History (`messages.index`) and pins/mentions are ordered newest-first. `meta` also repeats the applied value as `cursor`.
+
+::: warning Do not follow `links.next` / `links.prev` in 1.0.0-rc.1
+The `links` URLs carry Laravel's raw cursor, which chatom refuses with `422` (`#/cursor`). Page with `meta.next_cursor` and `meta.prev_cursor` only.
+:::
 
 ::: tip Non-paginated lists
 `channels.search` returns a flat collection of message hits (driver-limited by `limit`), and `presence.online` / `reads.unread` return plain JSON objects — none of these use cursor pagination.

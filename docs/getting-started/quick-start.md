@@ -261,8 +261,8 @@ if ($next !== null) {
 curl https://app.test/api/v1/chatom/channels/{channel}/messages \
   -H 'Authorization: Bearer <token>'
 
-# next (older) page — pass the cursor from the previous response's meta
-curl 'https://app.test/api/v1/chatom/channels/{channel}/messages?cursor=eyJpZCI6...' \
+# next (older) page — pass meta.next_cursor from the previous response
+curl 'https://app.test/api/v1/chatom/channels/{channel}/messages?cursor=MjEzNmNi...' \
   -H 'Authorization: Bearer <token>'
 ```
 
@@ -271,8 +271,14 @@ curl 'https://app.test/api/v1/chatom/channels/{channel}/messages?cursor=eyJpZCI6
   "data": [
     { "id": "0190f0c3-44d5-...", "body": "Hello team 👋", "...": "..." }
   ],
-  "links": { "first": null, "last": null, "prev": null, "next": "...?cursor=eyJpZCI6..." },
-  "meta": { "path": "https://app.test/api/v1/chatom/channels/{channel}/messages" }
+  "links": { "first": null, "last": null, "prev": null, "next": "..." },
+  "meta": {
+    "path": "https://app.test/api/v1/chatom/channels/{channel}/messages",
+    "per_page": 50,
+    "next_cursor": "MjEzNmNi...",
+    "prev_cursor": null,
+    "cursor": null
+  }
 }
 ```
 
