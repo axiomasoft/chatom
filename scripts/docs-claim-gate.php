@@ -452,8 +452,9 @@ function chatomDocsSymbolResolves(string $root, string $symbol): bool
 }
 
 /**
- * Every Chatom\… symbol named in a page (prose and fences) must exist, except in ADRs and in
- * fences marked class=historical or class=illustrative.
+ * Every Chatom\… symbol named in a page (prose and fences) must exist, except in ADRs, in the
+ * upgrade guide (it names the symbols of the previous release on purpose) and in fences marked
+ * class=historical or class=illustrative.
  *
  * @param  list<string>  $files
  * @return list<string>
@@ -462,7 +463,7 @@ function chatomDocsCheckSymbols(string $root, array $files, string $docsDir): ar
 {
     $errors = [];
     foreach ($files as $file) {
-        if (str_contains($file, '/architecture/adr/')) {
+        if (str_contains($file, '/architecture/adr/') || str_ends_with($file, '/docs/upgrade.md')) {
             continue;
         }
         $text = (string) file_get_contents($file);

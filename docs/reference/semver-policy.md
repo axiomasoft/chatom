@@ -76,7 +76,7 @@ A deprecation counts as announced only when every item that applies to the surfa
 | Surface | Required |
 | --- | --- |
 | Any | An entry under `Deprecated` in the `CHANGELOG.md` of the package, naming the successor or "no successor" |
-| Any | A section in `UPGRADING.md` with the announced version, the removal version and the successor |
+| Any | A section in the [upgrade guide](/upgrade) with the announced version, the removal version and the successor |
 | PHP class, method, enum case | `@deprecated <version> <successor>` in the docblock of the element |
 | Config key | `@deprecated` in the shipped config file; the reader still understands the old key and prefers the new one during the window |
 | REST endpoint | `Deprecation` and `Sunset` response headers and a `Link` header with `rel="deprecation"` |
@@ -87,13 +87,13 @@ A deprecation counts as announced only when every item that applies to the surfa
 
 - Silently dropping support.
 - Removing something in a MINOR.
-- A changelog line with no `@deprecated` marker and no `UPGRADING.md` entry.
+- A changelog line with no `@deprecated` marker and no entry in the [upgrade guide](/upgrade).
 - A mention in a README.
 
 ### Removal checklist
 
 1. The element was announced in an earlier MINOR and the next release is a MAJOR.
-2. `UPGRADING.md` states what was removed, what replaces it and what the consumer must do by hand.
+2. The [upgrade guide](/upgrade) states what was removed, what replaces it and what the consumer must do by hand.
 3. The package `CHANGELOG.md` lists the removal under `Removed`, prefixed `**BREAKING**`.
 4. The generated references (`composer docs:sync`, `composer generate:api-reference`) are regenerated.
 
@@ -107,7 +107,7 @@ A signature snapshot cannot see everything. The following classes of change are 
 
 | Behavioural change | Class | Why the snapshot misses it | Compensated by |
 | --- | --- | --- | --- |
-| Tightened authorization (a request that used to succeed now gets `403`) | MAJOR | Signatures don't change | Grant-matrix/role-rank test suite, `UPGRADING.md` entry |
+| Tightened authorization (a request that used to succeed now gets `403`) | MAJOR | Signatures don't change | Grant-matrix/role-rank test suite, the [upgrade guide](/upgrade) entry |
 | HTTP status changed while the error code stays the same | MAJOR | The status lives in the error-code registry, not in a PHP signature | Error-code registry and response tests |
 | Config-key default value changed | MAJOR | The value lives in the shipped file, not a signature | Platform config metadata and config behavior tests |
 | `ShouldDispatchAfterCommit` removed from an event | MAJOR | The interface is visible to the snapshot, but the consequence (event fired from a rolled-back transaction) is not | Interface-declaration sweep plus an `EventNotDispatchedOnRollback` test |
@@ -116,7 +116,7 @@ A signature snapshot cannot see everything. The following classes of change are 
 | Delivery guarantee changed (e.g. broadcast becomes synchronous) | MAJOR | The `void` return type doesn't change | Guarantee tests per axis |
 | Human-readable problem `detail` text changed | PATCH | — | `detail` wording is explicitly outside the machine contract |
 
-These checks are independent of the PHP manifest. The manifest does not prove authorization, config defaults or side-effect behavior; their affected tests and the required `UPGRADING.md` entry remain necessary.
+These checks are independent of the PHP manifest. The manifest does not prove authorization, config defaults or side-effect behavior; their affected tests and the required the [upgrade guide](/upgrade) entry remain necessary.
 
 ## Other policy notes
 
