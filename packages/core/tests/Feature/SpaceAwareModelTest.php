@@ -12,7 +12,7 @@ use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Proves the D13 space-aware mechanic: a CONCRETE per-space model (a thin
+ * Proves the space-aware mechanic: a CONCRETE per-space model (a thin
  * subclass of a Chatom\Models\* base that declares $chatomSpace) resolves its
  * table and key strategy through the SpaceRegistry instead of the shared
  * default-space config — without a runtime $table footgun.

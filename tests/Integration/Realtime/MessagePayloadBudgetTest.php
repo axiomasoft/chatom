@@ -20,7 +20,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Hybrid message delivery (D35 O1): message.created/updated carry the viewer-independent `content`
+ * Hybrid message delivery: message.created/updated carry the viewer-independent `content`
  * document under a byte budget; over budget the content is dropped first, then the body, with
  * `partial: true`. Required fields and per-viewer data never change.
  */

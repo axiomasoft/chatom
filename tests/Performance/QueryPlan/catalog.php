@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The query-to-index catalog (D26 §9.2): one entry per (docs row, index). `probe` calls the real owner and the test explains
+ * The query-to-index catalog: one entry per (docs row, index). `probe` calls the real owner and the test explains
  * the SQL it captured. `kind` is `filter` (the index must carry an Index Cond) or `order` (the index must serve the ordering).
  * Every row names a real owner; `mysql` is `natural`, or `skip-small: <reason>` (order rows only). `docs` => false: not a docs row.
  * `seed` (optional) adds the rows the owner needs to have something to find (a matching row, or enough rows for the

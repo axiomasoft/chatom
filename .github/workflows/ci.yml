@@ -400,7 +400,7 @@ jobs:
     # The suite runs against a real Postgres 18 service: tests/TestCase reads
     # DB_CONNECTION=pgsql from this job's env and wires the `testing` connection
     # to the `chatom_test` database (SQLite stays the default for every other
-    # job), proving the package's Postgres-first portability (D5).
+    # job), proving the package's Postgres-first portability.
     strategy:
       fail-fast: false
       matrix:
@@ -479,15 +479,12 @@ jobs:
           DB_DATABASE="$CHATOM_TEST_FORUM_DATABASE" php scripts/db-preflight.php
           composer --working-dir=packages/forum test -- tests/Feature/ForumNamedPostgresTest.php
 
-      # Repeat the harness on the existing Postgres 18 job. This is not a second
-      # workflow: CH-303 closes by extending test-postgres with real two-session
-      # races, not by adding another service.
+      # Repeat the two-session race harness on the same Postgres service.
       - name: Re-run concurrency harness (repeatability)
         run: php scripts/db-preflight.php && composer --working-dir=packages/core test -- --colors=always tests/Feature/Evidence/ConcurrencyHarnessTest.php
 
       # Commit-bound known-red catalog. Not part of default Pest: a generic xfail
-      # would stay green while the protected behaviour drifted. CH-303 still uses
-      # this existing test-postgres job rather than a second Postgres workflow.
+      # would stay green while the protected behaviour drifted.
       - name: Commit-bound regression baseline
         run: php scripts/db-preflight.php && bash scripts/test-regression-baseline.sh
 

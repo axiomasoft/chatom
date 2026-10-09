@@ -12,7 +12,7 @@ use RuntimeException;
 use UnitEnum;
 
 /**
- * Deterministic reflection-type strings for the public API snapshot (P02.4).
+ * Deterministic reflection-type strings for the public API snapshot.
  * Built from structural reflection fields — never from Reflection*::__toString().
  */
 final class ReflectionTypeCanonicalizer

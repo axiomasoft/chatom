@@ -58,12 +58,12 @@ php "$ROOT/scripts/phpstan-baseline-guard.php" --baseline="$ROOT/phpstan-baselin
 log "GATE-PHPSTAN-BASELINE accepts the repository baseline"
 if [[ "${1:-}" == --baseline-only ]]; then exit 0; fi
 
-# GATE-P12 — independent disposable negative and positive tool fixtures.
-php vendor/bin/pest tests/Arch/QualityPolicyTest.php tests/Unit/Quality/MutationPlanTest.php tests/Unit/Quality/MutationReportTest.php > "$ARTIFACT/p12-php.log" 2>&1 || { cat "$ARTIFACT/p12-php.log"; fail "GATE-P12 PHP controls"; }
-pnpm build > "$ARTIFACT/p12-build.log" 2>&1 || { cat "$ARTIFACT/p12-build.log"; fail "GATE-P12 JS fixture preparation"; }
-node --test tests/Quality/js-quality.test.mjs > "$ARTIFACT/p12-js.log" 2>&1 || { cat "$ARTIFACT/p12-js.log"; fail "GATE-P12 JS controls"; }
-php scripts/bc-check.php --mode=self-test > "$ARTIFACT/p12-bc.log" 2>&1 || { cat "$ARTIFACT/p12-bc.log"; fail "GATE-P12 BC controls"; }
-log "GATE-P12 strict/public traits/history/MSI/missing reports/Knip/public any/BC controls green"
+# GATE-QUALITY — independent disposable negative and positive tool fixtures.
+php vendor/bin/pest tests/Arch/QualityPolicyTest.php tests/Unit/Quality/MutationPlanTest.php tests/Unit/Quality/MutationReportTest.php > "$ARTIFACT/p12-php.log" 2>&1 || { cat "$ARTIFACT/p12-php.log"; fail "GATE-QUALITY PHP controls"; }
+pnpm build > "$ARTIFACT/p12-build.log" 2>&1 || { cat "$ARTIFACT/p12-build.log"; fail "GATE-QUALITY JS fixture preparation"; }
+node --test tests/Quality/js-quality.test.mjs > "$ARTIFACT/p12-js.log" 2>&1 || { cat "$ARTIFACT/p12-js.log"; fail "GATE-QUALITY JS controls"; }
+php scripts/bc-check.php --mode=self-test > "$ARTIFACT/p12-bc.log" 2>&1 || { cat "$ARTIFACT/p12-bc.log"; fail "GATE-QUALITY BC controls"; }
+log "GATE-QUALITY strict/public traits/history/MSI/missing reports/Knip/public any/BC controls green"
 if [[ "${1:-}" == --p12-only ]]; then exit 0; fi
 
 # GATE-OWNERSHIP — strict negative fixtures, with no baseline mode

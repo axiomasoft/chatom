@@ -22,7 +22,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /**
- * Drives the chatom HTTP access layer (Unit 9c) end-to-end against the real
+ * Drives the chatom HTTP access layer end-to-end against the real
  * registered routes (prefix app(RouteSettings::class)->prefix = api/v1/chatom) on SQLite +
  * Null drivers: the ResolveChatomUser middleware (401 on an unresolved actor),
  * the thin REST controllers, the FormRequests (422 on a missing field), the
@@ -289,7 +289,7 @@ it('422s a message-document that fails the write-boundary node allowlist', funct
     )->assertStatus(422)
         // The HTTP error code is the class-basename mapping (message_rejected); the
         // precise content_invalid:* detail is now surfaced as a distinct `reason`
-        // field (Phase 7 OQ) so a client can branch on the specific cause.
+        // field so a client can branch on the specific cause.
         ->assertJson(['code' => 'message_rejected'])
         ->assertJsonPath('reason', 'content_invalid:link_protocol_not_allowed:javascript');
 

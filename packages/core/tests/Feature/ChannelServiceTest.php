@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Event;
 /**
  * Drives ChannelService end-to-end on the default space against the real SQLite
  * schema: channel + roster creation with the ChannelCreated/MemberAdded fan-out,
- * the deterministic idempotent direct() get-or-create (D15), cursor-paginated
+ * the deterministic idempotent direct() get-or-create, cursor-paginated
  * listing, and the membership lifecycle (add/remove/role/mute/archive/delete).
  * The actor is a Actor stub — no real users table.
  */
@@ -127,7 +127,7 @@ it('does not seat the creator twice when they appear in memberIds', function ():
 });
 
 // ---------------------------------------------------------------------------
-// direct — deterministic, idempotent, order-independent (D15)
+// direct — deterministic, idempotent, order-independent
 // ---------------------------------------------------------------------------
 
 it('creates a frozen direct channel with both members seated', function (): void {

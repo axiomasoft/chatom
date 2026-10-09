@@ -17,7 +17,7 @@ declare(strict_types=1);
 return [
     /*
     | The chatom space this package owns and registers on chatom.spaces. The forum
-    | runs on its OWN space (D12 per-space opt-in) so its channels/messages/members
+    | runs on its OWN space (per-space opt-in) so its channels/messages/members
     | live in isolated forum_* tables, separate from the default chat messenger.
     | This is the SINGLE source for the space name — every other forum reference
     | (the space provider, the per-space models, the side-table migrations) reads

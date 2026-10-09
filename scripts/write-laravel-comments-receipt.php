@@ -32,12 +32,12 @@ if (! is_string($liveCore) || $liveCore === '') {
 }
 
 if ($liveCore !== $p09Core) {
-    fwrite(STDERR, "P11 core archive differs from the packed P09 core receipt; rerun the P09 core cell\n");
+    fwrite(STDERR, "Core archive differs from the packed core consumer receipt; rerun the core consumer cell\n");
     exit(1);
 }
 
 if ($sourceHash !== ($p09['source_sha256']['axiomasoft/chatom'] ?? null)) {
-    fwrite(STDERR, "P11 core source differs from the packed P09 core receipt; rerun the P09 core cell\n");
+    fwrite(STDERR, "Core source differs from the packed core consumer receipt; rerun the core consumer cell\n");
     exit(1);
 }
 

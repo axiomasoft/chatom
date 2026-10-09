@@ -43,7 +43,7 @@ export function arrival(rate, exec, extra = {}) {
   };
 }
 
-// The arrival rates of D26 §5 are the design values; the app container of the stand saturates well below them, so a
+// These arrival rates are the design values; the app container of the stand saturates well below them, so a
 // baseline run scales them (RATE_SCALE, recorded in the result) instead of measuring a queue.
 export const rateScale = parseFloat(__ENV.RATE_SCALE || '1');
 export const scaled = (rate) => Math.max(1, Math.round(rate * rateScale));

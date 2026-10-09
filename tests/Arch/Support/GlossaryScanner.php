@@ -11,7 +11,7 @@ use RecursiveIteratorIterator;
 use SplFileInfo;
 
 /**
- * Glossary v1 gate (PLAN2.D23): retired names must not reappear anywhere in shipped
+ * Glossary v1 gate: retired names must not reappear anywhere in shipped
  * code, contracts, clients or docs. Data: tests/Arch/glossary-forbidden.json.
  */
 final class GlossaryScanner

@@ -27,8 +27,8 @@ use Chatom\Spaces\Space;
 use Illuminate\Support\Facades\Artisan;
 
 /**
- * chatom.forum is a plugin (PLAN3.P08.4): every contribution lands in the compiled plugin graph, the provider keeps
- * only Laravel resources of its own config key, and the forum -> attachments edge is declared by the manifest (D04).
+ * chatom.forum is a plugin: every contribution lands in the compiled plugin graph, the provider keeps
+ * only Laravel resources of its own config key, and the forum -> attachments edge is declared by the manifest.
  */
 it('registers the forum plugin and compiles every contribution into the graph', function (): void {
     $graph = app(RuntimeDefinitions::class)->plugins;

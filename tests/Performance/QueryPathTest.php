@@ -41,7 +41,7 @@ it('pins the environment manifest for every QRY-* number', function (): void {
         ->and($this->manifest['package_profile'])->toBe('chatom-full-testbench');
 });
 
-it('keeps QRY-CHANNEL-LIST on an exists membership predicate without plucking ids (CH-107)', function (): void {
+it('keeps QRY-CHANNEL-LIST on an exists membership predicate without plucking ids', function (): void {
     $dataset = $this->dataset;
     $trace = QueryProbe::capture(function () use ($dataset): void {
         $dataset->channels()->paginateForUser(
@@ -117,7 +117,7 @@ it('computes QRY-UNREAD in one statement regardless of membership count', functi
         ->and($trace->sqlBlob())->toContain('count(*)', 'coalesce', 'last_read_position');
 });
 
-it('pages QRY-MEMBERSHIP without loading the whole roster (CH-107)', function (): void {
+it('pages QRY-MEMBERSHIP without loading the whole roster', function (): void {
     $trace = QueryProbe::capture(fn () => $this->dataset->channels()->paginateMembers(
         channelId: (string) $this->dataset->rosterChannel->getKey(),
         limit: PerformanceDataset::PAGE,

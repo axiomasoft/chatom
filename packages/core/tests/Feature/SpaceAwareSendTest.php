@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Schema;
  * Proves MessageService::send honours a space: a SendMessageInput carrying
  * space:'crm' drives the whole pipeline through the space's per-space (prefixed)
  * schema — the channel/membership lookups, the AuthorizeSender grant evaluation
- * and PersistMessage all land in crm_chat_* via the space model map (D3/D13),
+ * and PersistMessage all land in crm_chat_* via the space model map,
  * while the row never appears in the shared default chatom_messages.
  *
  * RefreshDatabase still builds the default chatom_* schema; the prefixed space

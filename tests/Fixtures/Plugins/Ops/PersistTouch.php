@@ -14,7 +14,7 @@ use RuntimeException;
 
 /**
  * Writes the plugin row and one outbox intent. Test harness only: plugins have no public outbox intent API before
- * the event-family envelope (PLAN3.P10.1), so the fixture uses the core collector to prove the envelope.
+ * the event-family envelope, so the fixture uses the core collector to prove the envelope.
  */
 final class PersistTouch implements Stage
 {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Packed Laravel comments consumer (P11.2). Installs only the P09 artifact zip.
+# Packed Laravel comments consumer. Installs only the packed core artifact zip.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -62,7 +62,7 @@ main() {
     die "requires PHP 8.4, active CLI is PHP ${actual_php}"
   fi
 
-  [[ -f "$P09_RECEIPT" ]] || die "missing P09 receipt ${P09_RECEIPT}"
+  [[ -f "$P09_RECEIPT" ]] || die "missing core consumer receipt ${P09_RECEIPT}"
   [[ -d "$EXAMPLE_APP" ]] || die "missing example app ${EXAMPLE_APP}"
   [[ -f "$RUNNER_SRC" ]] || die "missing scenario runner ${RUNNER_SRC}"
 

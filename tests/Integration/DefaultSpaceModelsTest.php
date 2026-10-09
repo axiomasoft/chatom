@@ -83,7 +83,7 @@ function makeMessage(Channel $channel, array $attributes = []): Message
 }
 
 // ---------------------------------------------------------------------------
-// PK strategy (D6/D13) — default uuid7
+// PK strategy — default uuid7
 // ---------------------------------------------------------------------------
 
 it('generates a string uuid7 key on create under the default strategy', function (): void {
@@ -496,7 +496,7 @@ it('resolves the webhook endpoint/delivery relations', function (): void {
 });
 
 // ---------------------------------------------------------------------------
-// Model-map swappability (D3)
+// Model-map swappability
 // ---------------------------------------------------------------------------
 
 it('resolves Channel::messages() through the config model map', function (): void {

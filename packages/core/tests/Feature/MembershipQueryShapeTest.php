@@ -15,7 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-it('lists an actor channel page with exists rather than an unbounded membership pluck (CH-107)', function (): void {
+it('lists an actor channel page with exists rather than an unbounded membership pluck', function (): void {
     $actor = 'bb010000-0000-4000-8000-000000000001';
 
     for ($i = 0; $i < 30; $i++) {

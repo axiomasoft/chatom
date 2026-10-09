@@ -102,7 +102,7 @@ function main(): int
     }
 
     $base = loadBaseline($baseNeon);
-    // Moves/renames (PLAN2 P03) change key spelling, not the error set: translate base keys first.
+    // Namespace moves/renames change key spelling, not the error set: translate base keys first.
     $renamesPath = $root.'/'.($options['renames'] ?? 'phpstan-baseline-renames.json');
 
     if (is_file($renamesPath)) {

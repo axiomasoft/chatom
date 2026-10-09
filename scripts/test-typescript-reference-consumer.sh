@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Packed TypeScript + forum consumers (P11.3). Installs only npm-pack tarballs.
+# Packed TypeScript + forum consumers. Installs only npm-pack tarballs.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

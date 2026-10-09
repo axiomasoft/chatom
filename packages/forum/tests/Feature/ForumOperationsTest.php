@@ -45,7 +45,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * The ten forum operations (PLAN3.P08.4) driven through Operations::run on SQLite: for every operation an authorized
+ * The ten forum operations driven through Operations::run on SQLite: for every operation an authorized
  * actor leaves the expected rows, and an unauthorized one leaves NOTHING — no row in any forum table, no outbox row, no
  * receipt. Stage-level behaviour (slug races, belonging guards, restore targets) stays pinned by the HTTP suites.
  */

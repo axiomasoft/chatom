@@ -488,7 +488,7 @@ it('flattens a nested-child rejection to message_rejected at the HTTP edge', fun
     // The deep, nested rejection reaches the pipe (NOT the request size rule), so
     // the HTTP surface maps it to the known class-basename contract: 422
     // message_rejected. The precise content_invalid:* detail — previously lost at
-    // the edge — is now ALSO surfaced as a distinct `reason` field (Phase 7 OQ), so
+    // the edge — is now ALSO surfaced as a distinct `reason` field, so
     // a client can branch on the specific cause without parsing the message.
     $this->postJson(
         route('chatom.messages.store', ['channel' => $channel->getKey()]),

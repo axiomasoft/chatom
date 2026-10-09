@@ -1,4 +1,4 @@
-# P01 test image; P00 measurement image remains independent.
+# Test image; the bench measurement image is independent.
 ARG PHP_VERSION=8.4
 FROM php:${PHP_VERSION}-cli
 RUN apt-get update \

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# P14.6: exactly one historical qualification and one candidate comparison. No retry loop.
+# Release qualification: exactly one historical qualification and one candidate comparison. No retry loop.
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 php_bin="${BENCH_PHP:-php}"

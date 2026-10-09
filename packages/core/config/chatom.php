@@ -35,7 +35,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Base (default-space) table names — shared schema (D12)
+    | Base (default-space) table names — shared schema
     |--------------------------------------------------------------------------
     | Migrations read these in runtime; spaces override per-entity via map (D3).
     */
@@ -239,7 +239,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Operations — telemetry and A24 audit recorders (D25)
+    | Operations — telemetry and audit recorders
     |--------------------------------------------------------------------------
     | Config-cache safe FQCN swap; null keeps the built-in recorder. The core
     | default signal recorder is no-op; audit persists privacy-safe rows on the

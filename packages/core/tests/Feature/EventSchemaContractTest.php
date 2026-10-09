@@ -17,7 +17,7 @@ use Chatom\Http\Internal\Contract\EventContractFiles;
 use Chatom\Testkit\ContractSchema;
 use Opis\JsonSchema\Validator;
 
-it('registers every P06 family once and validates a string-id fixture', function (): void {
+it('registers every event family once and validates a string-id fixture', function (): void {
     $families = app(EventFamilyRegistry::class)->all();
     $names = array_map(fn ($family) => $family->family, $families);
 

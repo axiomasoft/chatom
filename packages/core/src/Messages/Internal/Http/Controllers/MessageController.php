@@ -76,7 +76,7 @@ final class MessageController extends Controller
 
         // Batch-compute the acting viewer's per-viewer projection (own_reactions +
         // per-extension viewer state) for the whole page alongside the shared
-        // nodes — one query per concern, viewer-scoped, never stored (OQ#4).
+        // nodes — one query per concern, viewer-scoped, never stored.
         $viewerState = $this->viewerProjection->forPage(
             messages: $history->items(),
             viewer: $actor,

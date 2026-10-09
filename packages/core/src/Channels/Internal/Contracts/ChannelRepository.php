@@ -88,7 +88,7 @@ interface ChannelRepository
     ): CursorPaginator;
 
     /**
-     * Cursor-paginated active roster of a channel (CH-107). Never materialises
+     * Cursor-paginated active roster of a channel. Never materialises
      * the full membership set; the page bound is the pagination limit.
      *
      * @return CursorPaginator<int, ChannelMember>
@@ -102,7 +102,7 @@ interface ChannelRepository
 
     /**
      * Unread messages across every active membership of an actor, as one
-     * statement (CH-107 / QRY-UNREAD). Does not pluck memberships then count
+     * statement. Does not pluck memberships then count
      * per channel.
      */
     public function totalUnreadForUser(ActorRef $userId, ?string $space = null): int;
@@ -214,7 +214,7 @@ interface ChannelRepository
 
     /**
      * Every active membership of a channel (left_at is null). Used by presence
-     * and readBy. Roster pages must use paginateMembers (CH-107).
+     * and readBy. Roster pages must use paginateMembers.
      *
      * @return Collection<int, ChannelMember>
      */

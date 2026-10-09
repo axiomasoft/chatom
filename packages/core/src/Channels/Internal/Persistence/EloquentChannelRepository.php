@@ -661,7 +661,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
     /**
      * Restrict a channel query to rows the actor currently occupies without
-     * plucking membership ids into PHP (CH-107).
+     * plucking membership ids into PHP.
      *
      * @param  Builder<Channel>  $query
      */

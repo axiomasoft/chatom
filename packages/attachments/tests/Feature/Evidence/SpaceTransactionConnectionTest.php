@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Schema;
 uses(RefreshDatabase::class);
 
 /**
- * Connection identity is diagnostic; domain-visible rows are acceptance (P03.3).
+ * Connection identity is diagnostic; domain-visible rows are acceptance.
  * SQLite file connections are the supported SQLite profile. PostgreSQL uses a
  * guarded schema on the test database. Read replicas are not consulted.
  */

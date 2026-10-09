@@ -139,7 +139,7 @@ abstract class TestCase extends PackageTestCase
      * Wire the `testing` connection. Defaults to SQLite in-memory (the fast,
      * zero-dependency path every local/CI run uses). When DB_CONNECTION=pgsql is
      * present (the Postgres CI job), the suite runs against the real Postgres
-     * service instead — proving the package's Postgres-first portability (D5).
+     * service instead — proving the package's Postgres-first portability.
      *
      * @param  Application  $app
      */

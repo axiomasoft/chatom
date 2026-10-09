@@ -4,7 +4,7 @@
 /bench/k6/out/
 /bench/host*.local.json
 /bench/baselines/local/
-# D27/D32: legacy machine-local reference evidence must never be re-added.
+# Legacy machine-local reference evidence must never be re-added.
 /bench/baselines/ref/
 /vendor/
 composer.lock
@@ -61,7 +61,7 @@ CLAUDE.md.bak
 # symlink на кэш плагина task@swissknifeman (packages/task/lib) — машинный путь, не коммитим
 /packages/task
 
-# --- P12 candidate archives (binaries; digests live in findings/P12) ---
+# --- Candidate release archives (binaries) ---
 /dist/p12.1/**/*.zip
 /dist/p12.1/**/*.tgz
 

@@ -494,7 +494,7 @@ final class ChatomServiceProvider extends ServiceProvider
     }
 
     /**
-     * Wire the HTTP access layer (Unit 9c): alias the chatom.user middleware that
+     * Wire the HTTP access layer: alias the chatom.user middleware that
      * resolves the acting Actor, and load the REST routes.
      */
     private function registerHttpStack(): void

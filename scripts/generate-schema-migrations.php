@@ -1,6 +1,6 @@
 <?php
 
-// Goes to scripts/generate-schema-migrations.php (P07.2). Writes the thin migration files of the DEFAULT space into
+// Goes to scripts/generate-schema-migrations.php. Writes the thin migration files of the DEFAULT space into
 // the package that owns each schema component; --check exits 1 when a file is missing, stale or orphaned.
 //
 //   php scripts/generate-schema-migrations.php [--check]
@@ -46,7 +46,7 @@ foreach ($packages as $package => $classes) {
 
     foreach ($classes as $class) {
         if (! class_exists($class)) {
-            continue; // component not copied yet (P07.2 runs before P07.3/P07.4)
+            continue; // component has no schema steps yet
         }
 
         /** @var SchemaComponent $component */

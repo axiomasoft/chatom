@@ -30,7 +30,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Deterministic CI-scale shapes for P10.2. Cardinality is named; these are not
+ * Deterministic CI-scale shapes for the query-budget tests. Cardinality is named; these are not
  * production SLOs and are not a 10M-row laptop stand-in.
  */
 final class PerformanceDataset

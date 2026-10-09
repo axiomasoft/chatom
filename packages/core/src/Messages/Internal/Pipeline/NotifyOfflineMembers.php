@@ -68,7 +68,7 @@ final readonly class NotifyOfflineMembers implements Stage
 
     /**
      * Whether a presence heartbeat for the actor is still live. The presence key
-     * convention is owned by the PresenceService (Unit 9b); here we read the same
+     * convention is owned by the PresenceService; here we read the same
      * "online:{id}" heartbeat key — a store miss means offline.
      */
     private function isOnline(string $userId): bool

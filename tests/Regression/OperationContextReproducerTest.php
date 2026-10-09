@@ -191,7 +191,7 @@ it('REG-CH-005: send transaction uses a named space connection', function (): vo
 
 /**
  * Two space ids that share physical tables without an explicit alias must fail
- * closed instead of being treated as isolated (D06, compile-time).
+ * closed instead of being treated as isolated (compile-time).
  */
 it('REG-CH-006: shared-table spaces fail closed instead of implying isolation', function (): void {
     $config = config('chatom');

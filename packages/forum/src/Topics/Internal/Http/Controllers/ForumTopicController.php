@@ -216,7 +216,7 @@ final class ForumTopicController extends HttpController
 
         // Batch-compute the acting viewer's per-viewer projection for the page
         // (own_reactions + per-extension viewer state) alongside the shared
-        // nodes, keyed by the acting actor — viewer-scoped, never stored (OQ#4).
+        // nodes, keyed by the acting actor — viewer-scoped, never stored.
         // channelId is passed so core also populates viewer_state.capabilities
         // (can_edit/can_delete, forum_topic grant matrix) — page-size-independent,
         // ONE membership cursor shared across the whole page (no per-post query).

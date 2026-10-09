@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Artisan;
 
 /**
- * Proves the config-driven key (D6/D13): under chatom.ids.default = 'bigint' the
+ * Proves the config-driven key: under chatom.ids.default = 'bigint' the
  * default-space models keep Eloquent's auto-increment integer key instead of the
  * uuid7 string key exercised by DefaultSpaceModelsTest.
  *

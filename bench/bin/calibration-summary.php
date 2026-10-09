@@ -29,7 +29,7 @@ for ($i = 1; $i <= 5; $i++) {
     }
 }
 $threshold = $failures > 0 ? max(0.20, 3 * $maxDeviation) : 0.20;
-$text = "# P11.5 A/A calibration\n\nFive predeclared experiments; each uses one working tree, independent PostgreSQL databases, seven balanced pairs of the three smoke profiles, warm-up 5 s and measurement 20 s. No completed series was retried.\n\n";
+$text = "# A/A calibration\n\nFive predeclared experiments; each uses one working tree, independent PostgreSQL databases, seven balanced pairs of the three smoke profiles, warm-up 5 s and measurement 20 s. No completed series was retried.\n\n";
 $text .= 'Host: `'.json_encode($hosts[1]['host'], JSON_UNESCAPED_SLASHES).'`. Direct service-container measurements, without compose CPU limits or pg_stat_statements preload; the statement collector is empty by design. These are local calibration observations, never thresholds for another host.'."\n\n";
 $text .= sprintf('Original relative threshold: 20%%; original FAIL experiments: %d; maximum median-ratio deviation: %.6f; calibrated local threshold: %.6f (max(20%%, 3 × maximum deviation) when a FAIL occurred). Absolute floor remains 5 ms. No new timed experiments were run to obtain the calibrated verdicts.', $failures, $maxDeviation, $threshold)."\n\n";
 $text .= "| Run | Profile | Original verdict | Median ratio | Delta ms | MAD | Calibrated verdict |\n| --- | --- | --- | ---: | ---: | ---: | --- |\n";

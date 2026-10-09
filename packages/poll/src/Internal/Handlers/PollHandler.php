@@ -82,7 +82,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
     }
 
     /**
-     * The READ-path generalization of the vote-response projection (plan OQ#4): the
+     * The READ-path generalization of the vote-response projection: the
      * viewer's own ballots for EVERY poll instance on the page, in ONE batched query
      * keyed by (message_id, instance_id) — no per-instance N+1.
      *

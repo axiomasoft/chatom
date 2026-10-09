@@ -69,7 +69,7 @@ it('serves nonempty history without querying the attachments table of a space wi
     coreOnlyRegisterSpace($space);
     (new SchemaFixtures)->migrate($space);
 
-    // Every space has the same schema whatever its features (D-P07-03): the table exists but is never queried.
+    // Every space has the same schema whatever its features: the table exists but is never queried.
     expect(Schema::hasTable("{$prefix}_attachments"))->toBeTrue();
 
     $channel = CoreOnlyCapChannel::query()->create([

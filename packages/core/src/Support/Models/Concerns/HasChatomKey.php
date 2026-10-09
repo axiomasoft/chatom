@@ -115,8 +115,8 @@ trait HasChatomKey
     }
 
     /**
-     * Route Eloquent reads and writes through the compiled space connection
-     * (CH-005). Default-space models follow the `default` space; per-space
+     * Route Eloquent reads and writes through the compiled space connection.
+     * Default-space models follow the `default` space; per-space
      * subclasses declare `$chatomSpace`.
      */
     public function getConnectionName(): ?string

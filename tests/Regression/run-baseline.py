@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Commit-bound regression baseline runner (P02.3)."""
+"""Commit-bound regression baseline runner."""
 
 from __future__ import annotations
 
@@ -230,7 +230,7 @@ def main() -> None:
         ],
         "failures": failures,
     }
-    receipt_dir = root / "plans/archive/2026.09.22-№1-CHATOM-PRODUCT-FOUNDATION/findings/P02"
+    receipt_dir = root / "var" / "regression-baseline"
     receipt_dir.mkdir(parents=True, exist_ok=True)
     (receipt_dir / "regression-run.json").write_text(json.dumps(summary, indent=2) + "\n")
     if args.capture:

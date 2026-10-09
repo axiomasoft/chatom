@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  * Read-only evaluator of "may this actor do this action in this channel" — the
  * single place the membership + grant + mute/ban rules live (read-side, no
  * persistence, no Request). The AuthorizeSender pipe uses it for sending; the
- * ReactionService (Unit 9b) reuses canReact() so the reaction rule is not
+ * ReactionService reuses canReact() so the reaction rule is not
  * duplicated.
  *
  * Reaction nit (Unit 5 review): adding a reaction requires BOTH the channel-type

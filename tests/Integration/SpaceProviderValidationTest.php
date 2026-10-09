@@ -8,7 +8,7 @@ use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Tests\Fixtures\Spaces\ValidatingSpace;
 
 /**
- * ChatSpaceProvider::validate() (PLAN3.P08.4, D09): a provider sees every compiled space once definitions compile and
+ * ChatSpaceProvider::validate(): a provider sees every compiled space once definitions compile and
  * can refuse the set — the barrier the forum needed for FORUM_MULTIPLE_CONTEXTS, which no single-space hook could carry.
  */
 beforeEach(function (): void {
