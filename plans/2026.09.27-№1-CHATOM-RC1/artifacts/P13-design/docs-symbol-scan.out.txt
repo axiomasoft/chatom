@@ -1,0 +1,9 @@
+docs/features/voice-message.md: Chatom\Contracts\Attachments
+docs/features/presence.md: Chatom\Contracts\Presence Chatom\Events\Members Chatom\Events\Presence
+docs/architecture/structure.md: Chatom\Attachments Chatom\Webhooks Chatom\Broadcasting Chatom\Presence Chatom\Search Chatom\Forum Chatom\Poll Chatom\VoiceMessage Chatom\Testkit Chatom\Forum\Topics Chatom\Tests\Feature Chatom\Forum\Tests\Unit
+docs/architecture/core-boundary.md: Chatom\Attachments
+docs/concepts/spaces.md: Chatom\Models
+docs/adr/ADR-0003-reactions-feature-first-pilot.md: Chatom\Reactions Chatom\Events\Reactions
+docs/adr/ADR-0004-architecture-gate-allowlists.md: Chatom\Presence\Package Chatom\Repositories
+docs/reference/semver-policy.md: Chatom\Testkit\Contracts
+docs/reference/events-and-commands.md: Chatom\Messages\Events Chatom\Channels\Events Chatom\Members\Events Chatom\Reactions\Events Chatom\Pins\Events Chatom\Realtime\Events
