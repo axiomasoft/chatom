@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P14.6",
   "title": "Bench qualification после freeze: strict historical hotspots, candidate PR regression и SeaweedFS blob inventory",
-  "status": "todo",
+  "status": "skipped",
   "summary": "После P14.1 и до readiness P14.4: один historical qualification be3ca2c3→9278991e (семь пар/профиль, strict 5% независимо от delta) и один candidate PR comparison 2fe9b154→точный frozen SHA (20% AND5ms); четыре профиля в обеих сериях. SeaweedFS sweep доказывает exit0/pending0 и отсутствие всех original blobs. Только проверка заранее сохранённого Xeon local archive, без перемещений после freeze.",
   "why": "Владелец 2026-10-07: «bench стенд пока не трогаем … вынести в конец плана, потому что код меняется и потом снова приходится все дорабатывать». Решение D30 (аудит P11 F1/F3/F4). Код меняется в P11.6–P13; замер имеет смысл только на кандидате P14.1. Риски: длинные прогоны (~25–30 мин каждый парный), нестабильное железо (на i7 были Machine check), откат H3/H4 по D26 §7 после freeze инвалидирует кандидата (P14.1).",
   "scope": {
@@ -198,6 +198,15 @@
       "@plan/artifacts/P11-audit-rag/README.md"
     ]
   },
-  "result": null,
-  "updated_at": "2026-10-07T13:34:46Z"
+  "result": {
+    "finished_at": "2026-10-09T18:07:51Z",
+    "registered_by": {
+      "provider": "claude-code",
+      "model": "claude-sonnet-5",
+      "effort": "high"
+    },
+    "notes": "Owner closed P14 by D43; core not yet satisfactory for release qualification.",
+    "decision": "D43"
+  },
+  "updated_at": "2026-10-09T18:07:51Z"
 }
