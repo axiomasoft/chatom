@@ -1,0 +1,33 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D42",
+  "title": "Skip phase P16 mutation runs; freeze P14.1 proceeds without MSI gate",
+  "date": "2026-10-09",
+  "status": "accepted",
+  "question": "P16.1-P16.3 full-source Infection runs (core/feature/testkit/general zones) still take hours each per D41; does the owner want them executed before P14.1 freeze, or skipped so remaining plan work can finish first?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Skip P16.1, P16.2 and P16.3 by this decision; close phase P16 as skipped. P14.1 freeze proceeds without a mutation-testing gate; D29's security95/95, consistency90/90, general75/90 MSI thresholds are not verified for this plan."
+    },
+    {
+      "id": "B",
+      "text": "Keep P16.1-P16.3 as blocking gates before P14.1, running the full-source Infection suites now."
+    }
+  ],
+  "context": "Owner messages in plan-run P16, 2026-10-09: «делай все 3 пункта, но сначала пишешь код по всем, а только потом общий прогон и трать ресурсы экономно, мне не нравится, что ты их запускаешь неограниченное количество раз, и работа часами идет»; then, while a single baseline Infection run for P16.1 (core security+consistency) was starting in the background: «мутации мы тоже не запускаем!!!» / «вообще»; then: «отменяй эти пункты, чтобы мог добить кодовую базу по плану». No Infection run reached completion; the background process was stopped before producing a report.",
+  "decision": "A — Skip P16.1, P16.2 and P16.3 by this decision; close phase P16 as skipped. P14.1 and the rest of the plan proceed without the P16 mutation-testing evidence.",
+  "rationale": "Owner explicitly rejected running the mutation suites at all right now and asked to cancel these items so the rest of the plan can be finished; D41 had already deferred these runs once for the same hours-long-run complaint, and the owner is now waiving them rather than deferring further. This removes a quality floor (D29 MSI thresholds) from this plan's evidence; flagged here as a hard-risk/known-gap for the final report rather than silently dropped.",
+  "applies_to": [
+    "P16.1",
+    "P16.2",
+    "P16.3",
+    "P14.1"
+  ],
+  "actor": {
+    "provider": "claude-code",
+    "model": "claude-sonnet-5",
+    "effort": "high"
+  },
+  "answered_by": "owner"
+}
