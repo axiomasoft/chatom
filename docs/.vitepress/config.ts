@@ -1,6 +1,12 @@
 import { defineConfig, type DefaultTheme } from 'vitepress'
 import packages from './packages.generated.json'
 
+// Available at build time (Node) without pulling in @types/node.
+declare const process: { env: Record<string, string | undefined> }
+
+// GitHub Pages serves a project site under /<repo>/. CI sets VITEPRESS_BASE from the repository
+// name; local builds fall back to /chatom/, and VITEPRESS_BASE=/ serves a custom domain.
+const base = process.env.VITEPRESS_BASE || '/chatom/'
 const GITHUB = 'https://github.com/axiomasoft/chatom'
 
 const nav: DefaultTheme.NavItem[] = [
@@ -142,6 +148,7 @@ const sidebar: DefaultTheme.SidebarItem[] = [
 ]
 
 export default defineConfig({
+  base,
   title: 'chatom',
   description: 'Embeddable, transport-agnostic Laravel chat domain core.',
   cleanUrls: true,
@@ -149,10 +156,11 @@ export default defineConfig({
   lang: 'en-US',
 
   head: [
-    ['link', { rel: 'icon', href: '/favicon.ico' }],
+    ['link', { rel: 'icon', type: 'image/png', href: `${base}favicon.png` }],
   ],
 
   themeConfig: {
+    logo: '/logo.png',
     nav,
     sidebar,
     socialLinks: [
