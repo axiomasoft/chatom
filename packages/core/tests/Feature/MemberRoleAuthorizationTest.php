@@ -1,0 +1,177 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Data\ActorRef;
+use Chatom\Actors\Enums\ActorKind;
+use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Authorization\Policies\ChannelPolicy;
+use Chatom\Channels\Internal\Data\CreateChannelInput;
+use Chatom\Channels\Internal\Services\ChannelService;
+use Chatom\Channels\Models\Channel;
+use Chatom\Members\Enums\MemberRole;
+use Chatom\Members\Models\ChannelMember;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
+
+/**
+ * Role changes follow owner > moderator > member > guest: nobody raises its own role, a non-owner never acts on
+ * an owner, and the self check compares actor type and id.
+ */
+uses(RefreshDatabase::class);
+
+const ROLE_OWNER = '0199a000-0000-7000-8000-000000000001';
+const ROLE_MODERATOR = '0199a000-0000-7000-8000-000000000002';
+const ROLE_MEMBER = '0199a000-0000-7000-8000-000000000003';
+const ROLE_OTHER = '0199a000-0000-7000-8000-000000000004';
+
+function roleActor(string $id): Actor
+{
+    return new class($id) implements Actor
+    {
+        public function __construct(private readonly string $id) {}
+
+        public function getChatomId(): string
+        {
+            return $this->id;
+        }
+
+        public function getChatomName(): string
+        {
+            return 'Actor';
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+}
+
+/** A channel of the given type with an owner, a moderator and two members. */
+function roleChannel(string $type): Channel
+{
+    $service = app(ChannelService::class);
+    $channel = $service->create(new CreateChannelInput(
+        type: $type,
+        createdBy: ActorRef::of('user', ROLE_OWNER),
+        memberIds: [ActorRef::of('user', ROLE_MODERATOR), ActorRef::of('user', ROLE_MEMBER), ActorRef::of('user', ROLE_OTHER)],
+    ));
+    $service->updateRole(channel: $channel, actor: roleActor(ROLE_MODERATOR), role: MemberRole::Moderator, expectedRevision: memberRevision($channel, ROLE_MODERATOR), caller: roleActor(ROLE_OWNER));
+
+    return $channel;
+}
+
+function memberRevision(Channel $channel, string $actor): int
+{
+    return ChannelMember::query()->where('channel_id', $channel->getKey())->where('user_id', $actor)->value('revision');
+}
+
+function roleChangeAs(Channel $channel, string $caller, string $target, MemberRole $role): MemberRole
+{
+    return app(ChannelService::class)
+        ->updateRole(channel: $channel, actor: roleActor($target), role: $role, expectedRevision: memberRevision($channel, $target), caller: roleActor($caller))
+        ->channel_role;
+}
+
+it('denies a member raising its own role', function (string $type, MemberRole $role): void {
+    expect(fn () => roleChangeAs(roleChannel($type), ROLE_MEMBER, ROLE_MEMBER, $role))->toThrow(ActionNotAllowedException::class);
+})->with(['messaging', 'team', 'support'])->with([MemberRole::Moderator, MemberRole::Owner]);
+
+it('denies a moderator raising itself to owner', function (string $type): void {
+    expect(fn () => roleChangeAs(roleChannel($type), ROLE_MODERATOR, ROLE_MODERATOR, MemberRole::Owner))->toThrow(ActionNotAllowedException::class);
+})->with(['messaging', 'team', 'support']);
+
+it('lets a member lower its own role', function (string $type): void {
+    expect(roleChangeAs(roleChannel($type), ROLE_MEMBER, ROLE_MEMBER, MemberRole::Guest))->toBe(MemberRole::Guest);
+})->with(['messaging', 'team', 'support']);
+
+it('denies a plain member changing anyone else, even with the AddMembers grant of team channels', function (string $type, string $target): void {
+    expect(fn () => roleChangeAs(roleChannel($type), ROLE_MEMBER, $target, MemberRole::Guest))->toThrow(ActionNotAllowedException::class);
+})->with(['messaging', 'team', 'support'])->with([ROLE_OWNER, ROLE_MODERATOR, ROLE_OTHER]);
+
+it('denies a moderator demoting the owner or promoting past its own rank', function (): void {
+    $channel = roleChannel('team');
+
+    expect(fn () => roleChangeAs($channel, ROLE_MODERATOR, ROLE_OWNER, MemberRole::Member))->toThrow(ActionNotAllowedException::class)
+        ->and(fn () => roleChangeAs($channel, ROLE_MODERATOR, ROLE_OTHER, MemberRole::Owner))->toThrow(ActionNotAllowedException::class);
+});
+
+it('lets a team moderator promote a member up to its own rank', function (): void {
+    expect(roleChangeAs(roleChannel('team'), ROLE_MODERATOR, ROLE_OTHER, MemberRole::Moderator))->toBe(MemberRole::Moderator);
+});
+
+it('lets the owner change any role', function (string $type): void {
+    $channel = roleChannel($type);
+
+    expect(roleChangeAs($channel, ROLE_OWNER, ROLE_OTHER, MemberRole::Owner))->toBe(MemberRole::Owner)
+        ->and(roleChangeAs($channel, ROLE_OWNER, ROLE_MODERATOR, MemberRole::Guest))->toBe(MemberRole::Guest);
+})->with(['messaging', 'team', 'support']);
+
+it('denies a moderator removing or muting the owner', function (): void {
+    $channel = roleChannel('team');
+    $service = app(ChannelService::class);
+
+    expect(fn () => $service->removeMember($channel, roleActor(ROLE_OWNER), caller: roleActor(ROLE_MODERATOR)))->toThrow(ActionNotAllowedException::class)
+        ->and(fn () => $service->mute($channel, roleActor(ROLE_OWNER), now()->addHour(), caller: roleActor(ROLE_MODERATOR)))->toThrow(ActionNotAllowedException::class);
+});
+
+it('treats an actor of another type with the same id as someone else', function (): void {
+    $channel = roleChannel('team');
+    $bot = new class(ROLE_OTHER) implements Actor
+    {
+        public function __construct(private readonly string $id) {}
+
+        public function getChatomId(): string
+        {
+            return $this->id;
+        }
+
+        public function getChatomName(): string
+        {
+            return 'Bot';
+        }
+
+        public function getChatomAvatar(): ?string
+        {
+            return null;
+        }
+    };
+    $inner = app(ActorDirectory::class);
+    app()->instance(ActorDirectory::class, new readonly class($inner, $bot::class) implements ActorDirectory
+    {
+        public function __construct(private ActorDirectory $inner, private string $botClass) {}
+
+        public function resolve(ActorRef $ref): Actor
+        {
+            return $this->inner->resolve($ref);
+        }
+
+        public function resolveMany(array $refs): array
+        {
+            return $this->inner->resolveMany($refs);
+        }
+
+        public function refOf(Actor $actor): ActorRef
+        {
+            return $actor instanceof $this->botClass ? ActorRef::of('bot', $actor->getChatomId()) : $this->inner->refOf($actor);
+        }
+
+        public function kindOf(ActorRef $ref): ActorKind
+        {
+            return $this->inner->kindOf($ref);
+        }
+
+        public function authenticate(Request $request): ?ActorRef
+        {
+            return $this->inner->authenticate($request);
+        }
+    });
+    app()->forgetInstance(ChannelPolicy::class);
+
+    expect(app(ChannelPolicy::class)->removeMember($bot, $channel, roleActor(ROLE_OTHER)))->toBeFalse()
+        ->and(app(ChannelPolicy::class)->changeMemberRole($bot, $channel, roleActor(ROLE_OTHER), MemberRole::Guest))->toBeFalse()
+        ->and(app(ChannelPolicy::class)->removeMember(roleActor(ROLE_OTHER), $channel, roleActor(ROLE_OTHER)))->toBeTrue();
+});

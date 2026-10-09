@@ -315,6 +315,7 @@ it('updates a member role and fires MemberRoleChanged with the previous role', f
         actor: channelActor('1fe57d62-02c7-cfbb-0ee3-44b1e0a6fb37'),
         role: MemberRole::Moderator,
         expectedRevision: 1,
+        caller: channelActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'),
     );
 
     expect($member->channel_role)->toBe(MemberRole::Moderator);

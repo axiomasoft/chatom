@@ -2173,7 +2173,7 @@ Methods:
 
 - `__construct(\Chatom\Authorization\Contracts\Authorizer $authorization, \Chatom\Actors\Contracts\ActorDirectory $actors)`
 - `addMember(\Chatom\Actors\Contracts\Actor $caller, \Chatom\Channels\Models\Channel $channel, \Chatom\Actors\Contracts\Actor $target): bool`
-- `changeMemberRole(\Chatom\Actors\Contracts\Actor $caller, \Chatom\Channels\Models\Channel $channel, \Chatom\Actors\Contracts\Actor $target): bool`
+- `changeMemberRole(\Chatom\Actors\Contracts\Actor $caller, \Chatom\Channels\Models\Channel $channel, \Chatom\Actors\Contracts\Actor $target, \Chatom\Members\Enums\MemberRole $role): bool`
 - `delete(\Chatom\Actors\Contracts\Actor $actor, \Chatom\Channels\Models\Channel $channel): bool`
 - `muteMember(\Chatom\Actors\Contracts\Actor $caller, \Chatom\Channels\Models\Channel $channel, \Chatom\Actors\Contracts\Actor $target): bool`
 - `removeMember(\Chatom\Actors\Contracts\Actor $caller, \Chatom\Channels\Models\Channel $channel, \Chatom\Actors\Contracts\Actor $target): bool`
