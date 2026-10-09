@@ -1,7 +1,6 @@
 ---
 title: Glossary
 description: Canonical product language for current documentation. One meaning per term.
-release_truth: current
 ---
 
 # Glossary

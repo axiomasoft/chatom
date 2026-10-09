@@ -1,6 +1,5 @@
 ---
 title: Webhooks & the outbox
-release_truth: current
 ---
 
 # Webhooks & the outbox

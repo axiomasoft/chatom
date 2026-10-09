@@ -1,7 +1,6 @@
 ---
 title: Recovery
 description: Dry-run repair, redrive and restore rehearsal. Mutation is explicit.
-release_truth: mixed
 ---
 
 # Recovery

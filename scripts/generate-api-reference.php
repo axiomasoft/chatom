@@ -89,7 +89,6 @@ function chatomApiRefPhpMarkdown(array $payload): string
         '---',
         'title: PHP public exports',
         'description: PHP package entry points and manifest-backed public API layers.',
-        'release_truth: current',
         'generated: true',
         '---',
         '',
@@ -103,7 +102,6 @@ function chatomApiRefPhpMarkdown(array $payload): string
         '',
         'Machine-readable package and client inventory: [`generated/public-exports.json`](./generated/public-exports.json).',
         'Package names and provider discovery are platform metadata; they do not expose provider implementation methods.',
-        'This page is not a packed-install proof.',
         '',
     ];
 
@@ -124,7 +122,6 @@ function chatomApiRefPublicMarkdown(string $root): string
         '---',
         'title: PHP public API',
         'description: Generated from packages/*/resources/contracts/php-api.json — do not edit.',
-        'release_truth: current',
         'generated: true',
         '---',
         '',
@@ -132,7 +129,7 @@ function chatomApiRefPublicMarkdown(string $root): string
         '',
         '# PHP public API',
         '',
-        'Compatibility rules: [SemVer policy](/reference/semver-policy). Manifest generation and checks: [PHP API manifest](/reference/api-snapshot).',
+        'Compatibility rules: [SemVer policy](/reference/semver-policy). Manifest generation and checks: [PHP API manifest](/reference/api-layers#manifest).',
         '',
     ];
     $layers = ['api' => 'Application API', 'spi-implement' => 'Extension SPI (implement)', 'spi-call' => 'Extension SPI (call)'];
@@ -200,7 +197,6 @@ function chatomApiRefTsMarkdown(array $payload): string
         '---',
         'title: TypeScript public exports',
         'description: Generated npm export maps and @axiomasoft/chatom public symbols from the client-surface inventory.',
-        'release_truth: current',
         'generated: true',
         '---',
         '',

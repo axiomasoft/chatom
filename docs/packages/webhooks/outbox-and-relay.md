@@ -1,6 +1,5 @@
 ---
 title: Webhooks & the outbox
-release_truth: current
 ---
 <!-- Generated from packages/webhooks/docs/outbox-and-relay.md by scripts/docs/sync-package-docs.php. Edit the source. -->
 

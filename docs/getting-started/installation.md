@@ -1,11 +1,10 @@
 ---
 title: Installation
-release_truth: mixed
 ---
 
 # Installation
 
-Install chatom into an existing Laravel application with Composer, then run a single first-run command that publishes the config, picks a primary-key strategy, and runs the migrations. chatom is **headless** — it never owns your users table, so the only wiring you add is implementing the [`Actor`](#step-3-make-your-user-actor-headless-identity) contract on your actor model. Current versus illustrative claims: [Release truth](/reference/release-truth).
+Install chatom into an existing Laravel application with Composer, then run a single first-run command that publishes the config, picks a primary-key strategy, and runs the migrations. chatom is **headless** — it never owns your users table, so the only wiring you add is implementing the [`Actor`](#step-3-make-your-user-actor-headless-identity) contract on your actor model.
 
 [[toc]]
 

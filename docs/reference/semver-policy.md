@@ -1,10 +1,10 @@
 ---
-title: SemVer policy
+title: SemVer and deprecation policy
 description: What counts as breaking, additive or patch for every class of chatom's public surface, plus the deprecation policy and the honest limits of automated enforcement.
 outline: [2, 3]
 ---
 
-# SemVer policy
+# SemVer and deprecation policy
 
 chatom follows **SemVer 2.0.0**: `MAJOR.MINOR.PATCH`. `MAJOR` is an incompatible change to the public API, `MINOR` is a backward-compatible extension, `PATCH` is a fix that changes neither a signature nor a declared observable behaviour.
 
@@ -65,7 +65,37 @@ Roave must exclude internal namespaces using `#\\Internal\\#` in its baseline. R
 
 ## Deprecation policy
 
-A deprecation lasts at least one MINOR release and is removed only in a MAJOR. The announcement rules, the per-surface markers and the removal checklist are in the [deprecation policy](/reference/deprecation-policy).
+### The rule
+
+In the 1.x line a public element is deprecated in a **MINOR** release and removed no earlier than the next **MAJOR**. At least one MINOR release separates the announcement from the removal. There are no compatibility aliases in 1.0: every rename that happened before `1.0.0-rc.1` was a clean break, and aliases are not added retroactively.
+
+### What announces a deprecation
+
+A deprecation counts as announced only when every item that applies to the surface exists. A missing item makes the removal an unannounced breaking change.
+
+| Surface | Required |
+| --- | --- |
+| Any | An entry under `Deprecated` in the `CHANGELOG.md` of the package, naming the successor or "no successor" |
+| Any | A section in `UPGRADING.md` with the announced version, the removal version and the successor |
+| PHP class, method, enum case | `@deprecated <version> <successor>` in the docblock of the element |
+| Config key | `@deprecated` in the shipped config file; the reader still understands the old key and prefers the new one during the window |
+| REST endpoint | `Deprecation` and `Sunset` response headers and a `Link` header with `rel="deprecation"` |
+| Event type | The successor is published alongside the old type; the old representation stays through 1.x. See [wire versioning](/reference/wire-versioning) |
+| TypeScript export | `@deprecated` in the TSDoc of the export |
+
+### What does not count
+
+- Silently dropping support.
+- Removing something in a MINOR.
+- A changelog line with no `@deprecated` marker and no `UPGRADING.md` entry.
+- A mention in a README.
+
+### Removal checklist
+
+1. The element was announced in an earlier MINOR and the next release is a MAJOR.
+2. `UPGRADING.md` states what was removed, what replaces it and what the consumer must do by hand.
+3. The package `CHANGELOG.md` lists the removal under `Removed`, prefixed `**BREAKING**`.
+4. The generated references (`composer docs:sync`, `composer generate:api-reference`) are regenerated.
 
 ## Enum cases
 
@@ -98,8 +128,7 @@ These checks are independent of the PHP manifest. The manifest does not prove au
 
 ## See also
 
-- [Public surface](/reference/public-surface) — the frozen inventory of contracts, facade proxies, and public classes this policy classifies.
-- [API snapshot](/reference/api-snapshot) — the mechanical enforcement (signature canonicalization, arch tests) behind these rules.
+- [API layers](/reference/api-layers): which types each layer contains, the manifest and the classification gate.
 - [Config schema reference](/reference/config-schema) — the config keys, defaults and env vars covered by the config-key rules above.
 - [REST wire reference](/reference/rest-wire) — routes, envelope, cursor pagination and error codes covered by the REST rules above.
 - [Events wire reference](/reference/events-wire) — the event registry, envelope and payload rules covered above.

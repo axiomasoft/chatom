@@ -242,18 +242,6 @@
         },
         {
             "rule": "G09",
-            "path": "docs/reference/extension-points.md",
-            "contains": "Some attachment kinds carry facts a client must never be trusted for — a voice",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
-            "path": "docs/reference/extension-points.md",
-            "contains": "text — a poll, a badge, a voice clip. Nodes are declared in `chatom.nodes`",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
             "path": "docs/reference/rest-api.md",
             "contains": "| `attachments.*.type` | `required, string` | `AttachmentType`: `image` · `document` · `voice` · `video`. |",
             "term": "voice"

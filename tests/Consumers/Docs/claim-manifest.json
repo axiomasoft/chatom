@@ -150,14 +150,6 @@
                 "retry"
             ],
             "notes": "chatom:install/make-space are engine current. chatom:relay is a delivery command."
-        },
-        {
-            "path": "docs/reference/release-truth.md",
-            "class": "current",
-            "kinds": [
-                "install"
-            ],
-            "notes": "Classification page for this gate."
         }
     ],
     "claims": [

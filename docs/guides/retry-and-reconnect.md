@@ -1,7 +1,6 @@
 ---
 title: Retry and reconnect
 description: Client retry, two-device isolation, reconnect and revocation as proven on packed npm tarballs.
-release_truth: mixed
 ---
 
 # Retry and reconnect

@@ -1,7 +1,6 @@
 ---
 title: Privacy and redaction
 description: Retention, entitlement and redaction limits that chatom documents and tests.
-release_truth: mixed
 ---
 
 # Privacy and redaction

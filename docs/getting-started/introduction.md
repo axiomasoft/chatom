@@ -1,7 +1,6 @@
 ---
 title: Introduction
 description: What chatom is, what it leaves out, how the packages fit together and which tutorial to read first.
-release_truth: mixed
 ---
 
 # Introduction

@@ -1,7 +1,6 @@
 ---
 title: TypeScript public exports
 description: Generated npm export maps and @axiomasoft/chatom public symbols from the client-surface inventory.
-release_truth: current
 generated: true
 ---
 
