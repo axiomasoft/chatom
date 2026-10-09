@@ -23,7 +23,7 @@ The platform source of truth is [support-matrix.json](../support-matrix.json). N
 The engine's runtime dependencies are declared in `packages/core/composer.json`: Laravel and Illuminate components, Carbon, Ramsey UUID, Symfony HttpFoundation and the required PHP nodes. It has no dependency on companion packages.
 
 ::: tip Database choice
-The schema is built portably (`$table->json(...)` for the `settings`, `reaction_summary`, `meta` and the optional `extra_data` escape-hatch columns), which maps to `json` on PostgreSQL and to a JSON/`text` column on SQLite. Postgres is the primary production target; SQLite is dev-only and is what the package's own test suite runs on (`DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`).
+The schema is built portably (`$table->json(...)` for columns such as `settings`, `content`, `reaction_summary` and the optional `extra_data` escape hatch), which maps to `json` on PostgreSQL and MySQL and to a `text` column on SQLite. Postgres is the primary production target; SQLite is dev-only and is what the package's own test suite runs on (`DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`).
 :::
 
 ## Step 1 — Require the package
@@ -84,17 +84,24 @@ Overwrites the published config. Without it, existing files are left untouched.
    INFO  Using the [uuid7] id strategy by default.
 
   Set CHATOM_ID_STRATEGY=uuid7 in .env ................................. DONE
+chatom:schema:sync {"written":0}
 
  ┌ Run migrations now? ─────────────────────────────────────────┐
  │ Yes                                                          │
  └──────────────────────────────────────────────────────────────┘
 
+   INFO  Running migrations.
+   …
+
    INFO  chatom installed.
 
-  Next steps:
-    - Embed a domain chat: php artisan chatom:make-space <name> --host=App\Models\YourModel
-    - Then register the space and run php artisan chatom:schema:sync --space=<name>
+Next steps:
+ - Embed a domain chat: php artisan chatom:make-space <name> --host=App\Models\YourModel
+ - Then register the space and run php artisan chatom:schema:sync --space=<name>
+ - After adding a space or a chatom package: php artisan chatom:schema:sync && php artisan migrate
 ```
+
+The `chatom:schema:sync` line is the command's machine-readable summary, printed as JSON (the counts depend on the installed packages and spaces). With `--no-interaction` the strategy defaults to `uuid7` and the migration prompt is skipped.
 
 ::: tip Migrations are loaded from the packages
 chatom calls `loadMigrationsFrom(...)` on its own migration directories in `boot()` and on the directory `chatom:schema:sync` writes to, so there is nothing to publish. After adding a space or a chatom package run `php artisan chatom:schema:sync && php artisan migrate`.
@@ -210,9 +217,11 @@ php artisan vendor:publish --tag=chatom-config
 php artisan vendor:publish --tag=chatom-config --force
 ```
 
-The published **engine** migrations create the default-space core tables: `chatom_channels`, `chatom_members`, `chatom_messages`, `chatom_reactions`, `chatom_pins`, `chatom_mentions`, plus follow-up alters (`receipts`, `audit_records`, revisions, roster index). All table names are configurable in `config/chatom.php` under `table_names.*`.
+The engine's migrations (loaded from the package, not published) create the default-space core tables: `chatom_space_state`, `chatom_channels`, `chatom_members`, `chatom_messages`, `chatom_reactions`, `chatom_pins`, `chatom_mentions`, `chatom_receipts`, `chatom_outbox` and `chatom_audit_records`. Default-space table names can be overridden in `config/chatom.php` under `table_names`, keyed by the logical table name (`channels`, `members`, `messages`, …, `audit_records`); an unknown key fails at boot. Set overrides before the first migration.
 
-`chatom_outbox` belongs to core and is present in a core-only install. `chatom_attachments` belongs to `axiomasoft/chatom-attachments`; `chatom_webhook_endpoints` and `chatom_webhook_deliveries` belong to `axiomasoft/chatom-webhooks`. Companions install their own migrations.
+::: warning Two key vocabularies
+`table_names` is keyed by plural logical table names, while the `models` map (here and in a space's `models()`) is keyed by singular entities (`channel`, `member`, `message`, `reaction`, `pin`, `mention`, `receipt`, `outbox`).
+::: `chatom_attachments` belongs to `axiomasoft/chatom-attachments`; `chatom_webhook_endpoints` and `chatom_webhook_deliveries` belong to `axiomasoft/chatom-webhooks`. Companions install their own migrations.
 
 ## Primary-key strategy
 
