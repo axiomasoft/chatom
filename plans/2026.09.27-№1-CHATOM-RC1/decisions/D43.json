@@ -1,0 +1,35 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D43",
+  "title": "Skip phase P14 (release qualification/freeze) — owner not satisfied with core yet",
+  "date": "2026-10-09",
+  "status": "accepted",
+  "question": "P16 is skipped (D42); should phase P14 (candidate freeze, package combination matrix, BC baseline, release notes, owner-gated publish, bench qualification for 1.0.0-rc.1) proceed now, or wait?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Skip P14.1-P14.6 by this decision; close phase P14 as skipped. No candidate freeze, no release qualification, no publish preparation runs now. This plan ends without a release-ready verdict; resuming release qualification is a separate future decision once the owner is satisfied with core."
+    },
+    {
+      "id": "B",
+      "text": "Proceed with P14 design and execution now."
+    }
+  ],
+  "context": "Owner message, 2026-10-09, immediately after P16 was skipped (D42): «14 фазу тоже закрываем, ядром пока недоволен» — the owner is not yet satisfied with core and does not want to freeze/qualify a release candidate on it. All six P14 items (P14.1-P14.6) were still status=todo; phase P14 was undesigned (design=skeleton), so nothing in P14 had started.",
+  "decision": "A — Skip P14.1-P14.6 by this decision; close phase P14 as skipped.",
+  "rationale": "Owner explicitly withholds release qualification/freeze while core quality is unresolved; freezing or qualifying a candidate the owner does not trust would produce a false readiness signal. Deferring is cheap now (nothing in P14 started); resuming is a separate, explicit owner decision later.",
+  "applies_to": [
+    "P14.1",
+    "P14.2",
+    "P14.3",
+    "P14.4",
+    "P14.5",
+    "P14.6"
+  ],
+  "actor": {
+    "provider": "claude-code",
+    "model": "claude-sonnet-5",
+    "effort": "high"
+  },
+  "answered_by": "owner"
+}

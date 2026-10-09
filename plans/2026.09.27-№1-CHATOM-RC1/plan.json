@@ -3,9 +3,9 @@
   "id": "2026.09.27-№1-CHATOM-RC1",
   "short_id": "PLAN3",
   "title": "Plan №1 — Chatom 1.0.0-rc.1",
-  "status": "active",
+  "status": "done",
   "created": "2026-09-27",
-  "updated_at": "2026-10-09T17:47:33Z",
+  "updated_at": "2026-10-09T18:07:51Z",
   "repository": "chatom",
   "owner": "repository owner",
   "authoring": {
