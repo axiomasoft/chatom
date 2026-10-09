@@ -124,6 +124,7 @@
         "test:contract-fixtures": "vendor/bin/pest tests/Integration/ContractFixtureParityTest.php",
         "test:regression-baseline": "bash scripts/test-regression-baseline.sh",
         "test:types": "bash scripts/test-type-coverage.sh",
+        "check:commits": "bash scripts/check-commits.sh origin/main HEAD",
         "lint": "vendor/bin/pint",
         "lint:check": "vendor/bin/pint --test",
         "analyse": "vendor/bin/phpstan analyse --memory-limit=1G",

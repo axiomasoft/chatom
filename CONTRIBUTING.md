@@ -33,7 +33,18 @@ This is a monorepo. PHP code lives in `packages/<package>/src`, tests in the roo
    - `composer check:affected` for the checks the diff needs;
    - `composer docs:check` for documentation, generated references and claim gates;
    - `pnpm -r test` for the TypeScript clients.
-4. Write commit messages as [Conventional Commits](https://www.conventionalcommits.org/): `feat(forum): …`, `fix(core): …`. The type decides which changelog section a change lands in.
+4. Write commit messages as described in [Commit messages](#commit-messages).
+
+## Commit messages
+
+Every commit and every pull request title follows [Conventional Commits](https://www.conventionalcommits.org/):
+`<type>(<scope>)!: <subject>`, where `type` is one of `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`,
+`ci`, `style`, `chore`, `revert`; the optional `scope` is a kebab-case package or area (`core`, `forum`, `bench`);
+`!` marks a breaking change. The subject is English, printable ASCII, at most 100 characters for the whole header,
+without a trailing period. The body explains why the change is needed and how it was verified.
+
+`composer check:commits` (`scripts/check-commits.sh origin/main`) checks the commits of a branch; CI runs it on every
+pull request. The type decides which changelog section a change lands in.
 
 ## Documentation
 

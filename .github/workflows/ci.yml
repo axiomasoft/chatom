@@ -105,6 +105,21 @@ jobs:
           bash scripts/check-clients.sh
           pnpm lint:packages
 
+  commits:
+    if: ${{ github.event_name == 'pull_request' }}
+    name: Conventional commit messages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check every commit of the pull request
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: bash scripts/check-commits.sh "origin/${BASE_REF}" HEAD
+
   test:
     if: ${{ !inputs.quality_only }}
     name: PHP ${{ matrix.php }} · Laravel ${{ matrix.laravel }} (SQLite)
