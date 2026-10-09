@@ -23,7 +23,9 @@ final class SchemaInspector
     /** @return list<string> database table names of the connection's current schema */
     public function tables(Connection $connection): array
     {
-        $tables = $connection->getSchemaBuilder()->getTableListing(schemaQualified: false);
+        // Without a schema, MySQL lists the tables of every database on the server, not only the connection's own.
+        $schema = $connection->getDriverName() === 'mysql' ? $connection->getDatabaseName() : null;
+        $tables = $connection->getSchemaBuilder()->getTableListing($schema, schemaQualified: false);
         sort($tables);
 
         return $tables;

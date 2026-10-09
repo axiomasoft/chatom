@@ -30,6 +30,22 @@ final class TestDatabaseGuard
     /** @var list<string> */
     private const array ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '::1', 'pgsql', 'postgres', 'mysql'];
 
+    /**
+     * Name of the database this process uses. A parallel run (`DB_PARALLEL` in scripts/db-test-env.sh) creates one database per
+     * worker, named `<base>_w<token>_test` after the base one (the `_test` suffix is part of every guard); `CHATOM_TEST_DB_PER_PROCESS=1` opts in to that suffix.
+     */
+    private static function databaseName(string $default): string
+    {
+        $database = self::envValue('DB_DATABASE') !== '' && self::envValue('DB_DATABASE') !== '0' ? self::envValue('DB_DATABASE') : $default;
+        $token = self::envValue('TEST_TOKEN');
+
+        if (self::envValue('CHATOM_TEST_DB_PER_PROCESS') === '1' && preg_match('/^[0-9]+$/', $token) === 1) {
+            return preg_replace('/_test$/', '', $database).'_w'.$token.'_test';
+        }
+
+        return $database;
+    }
+
     public static function isPostgresProfile(): bool
     {
         return self::envValue('DB_CONNECTION') === 'pgsql';
@@ -45,7 +61,7 @@ final class TestDatabaseGuard
                 'driver' => 'mysql',
                 'host' => (self::envValue('DB_HOST') !== '' && self::envValue('DB_HOST') !== '0' ? self::envValue('DB_HOST') : '127.0.0.1'),
                 'port' => (int) ((self::envValue('DB_PORT') !== '' && self::envValue('DB_PORT') !== '0' ? self::envValue('DB_PORT') : '3306')),
-                'database' => (self::envValue('DB_DATABASE') !== '' && self::envValue('DB_DATABASE') !== '0' ? self::envValue('DB_DATABASE') : 'chatom_test'),
+                'database' => self::databaseName('chatom_test'),
                 'username' => (self::envValue('DB_USERNAME') !== '' && self::envValue('DB_USERNAME') !== '0' ? self::envValue('DB_USERNAME') : 'root'),
                 'password' => self::envValue('DB_PASSWORD'),
                 'charset' => 'utf8mb4',
@@ -68,7 +84,7 @@ final class TestDatabaseGuard
             'driver' => 'pgsql',
             'host' => self::envValue('DB_HOST') !== '' ? self::envValue('DB_HOST') : '127.0.0.1',
             'port' => (int) (self::envValue('DB_PORT') !== '' ? self::envValue('DB_PORT') : '5432'),
-            'database' => self::envValue('DB_DATABASE') !== '' ? self::envValue('DB_DATABASE') : 'chatom_test',
+            'database' => self::databaseName('chatom_test'),
             'username' => self::envValue('DB_USERNAME') !== '' ? self::envValue('DB_USERNAME') : 'postgres',
             'password' => self::envValue('DB_PASSWORD'),
             'charset' => 'utf8',

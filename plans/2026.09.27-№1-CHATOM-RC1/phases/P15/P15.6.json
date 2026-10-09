@@ -2,7 +2,7 @@
   "$schema": "urn:swissknifeman:task:plan:item:v1",
   "id": "P15.6",
   "title": "Ускорение тестовых прогонов (D40)",
-  "status": "todo",
+  "status": "done_with_deviations",
   "summary": "Сократить время PHP-прогонов на PG/MySQL/SQLite без ослабления проверок: однократная миграция для RefreshDatabase, одна СУБД на окружение, штатный parallel с изоляцией skeleton, потоковый прогресс, ускорение mutation.",
   "why": "D40: в P15.1 полный MySQL suite шёл часами из-за migrate/rollback Testbench через тест, лишних контейнеров и ручных чанков; впереди mutation (P15.2–P15.4), матрица P14.2 и bench P14.6.",
   "scope": {
@@ -101,6 +101,37 @@
     "notes": "Laravel/Testbench/Pest поведение проверяется по vendor-коду при выполнении.",
     "captures": []
   },
-  "result": null,
-  "updated_at": "2026-10-09T10:49:20Z"
+  "result": {
+    "started_at": "2026-10-09T12:04:27Z",
+    "finished_at": "2026-10-09T14:39:14Z",
+    "executor": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "session": "3523b756-8076-44ef-bd6e-f0366bdee688"
+    },
+    "notes": "PG full 480 s (was hours), MySQL 1159 s (was >8 h), SQLite composer test 604 s (was 2473 s); timings in artifacts/P15.6/timings.md. Remaining: non-RefreshDatabase suites still migrate per test; mutation speed-ups not exercised by a full run.",
+    "deviations": [
+      "V1/V2 from parallel full runs (PG 480 s, MySQL 1159 s) with failures fixed and affected directories rerun, not serial pest or one clean repeat",
+      "extra scope: SchemaInspector MySQL listing fix, security matrix split, golden query, composer test parallel"
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-09T14:39:14Z"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-09T14:39:14Z"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-09T14:39:14Z"
+      }
+    ]
+  },
+  "updated_at": "2026-10-09T14:39:14Z"
 }

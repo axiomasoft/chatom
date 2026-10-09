@@ -16,7 +16,7 @@ try {
     $options = getopt('', ['config-check', 'self-test', 'coverage-only', 'check-reports', 'plan', 'package:', 'zone:', 'mode:', 'base:', 'threads:', 'output:', 'help']);
 
     if (isset($options['help'])) {
-        echo "mutation.php [--config-check|--self-test|--plan|--coverage-only|--check-reports]\n  --package=all|NAME --zone=all|security|consistency|general --mode=full|pr --base=COMMIT\n  --threads=2 --output=var/mutation\n";
+        echo "mutation.php [--config-check|--self-test|--plan|--coverage-only|--check-reports]\n  --package=all|NAME --zone=all|security|consistency|general --mode=full|pr --base=COMMIT\n  --threads=N (default: CPU count, at most 8) --output=var/mutation\n";
         exit(0);
     }
     $root = dirname(__DIR__);
@@ -42,7 +42,8 @@ try {
                 $result[$package] = $runner->coverage($package);
             }
         } else {
-            $threads = filter_var($options['threads'] ?? '2', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            // Infection runs one mutant per thread; the owning configs keep the baseline of 2 and the CLI scales it to the host.
+            $threads = filter_var($options['threads'] ?? (string) MutationRunner::defaultThreads(), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
             if ($threads === false) {
                 throw new RuntimeException('Threads must be a positive integer');

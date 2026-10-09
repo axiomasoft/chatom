@@ -21,10 +21,14 @@ final class MatrixRows
         return is_array($value) ? $value[$entry] : $value;
     }
 
-    public static function expand(): array
+    /** @param bool|null $uploads true: only attachment uploads, false: everything else, null: all */
+    public static function expand(?bool $uploads = null): array
     {
         $cases = [];
         foreach (self::all() as $row) {
+            if ($uploads !== null && MatrixPolicyCheck::isUpload($row) !== $uploads) {
+                continue;
+            }
             foreach ($row['entries'] as $entry) {
                 foreach ($row['expect'] as $role => $expected) {
                     foreach ($entry === 'http' ? $row['routes'] : [null] as $route) {

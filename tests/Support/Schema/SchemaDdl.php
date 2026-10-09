@@ -17,6 +17,7 @@ use Chatom\Schema\Internal\Data\SchemaObject;
 use Chatom\Schema\Internal\Services\ConnectionIdentity;
 use Chatom\Schema\Internal\Services\LiveSchemaWriter;
 use Chatom\Schema\Internal\Services\SchemaCompiler;
+use Chatom\Schema\Internal\Services\SchemaInspector;
 use Chatom\Schema\Internal\Services\SpaceSchemaFactory;
 use Chatom\Webhooks\Internal\Schema\WebhooksSchemaComponent;
 use Closure;
@@ -111,7 +112,7 @@ final class SchemaDdl
         $builder = $connection->getSchemaBuilder();
         $prefix = $connection->getTablePrefix();
         $result = [];
-        foreach ($builder->getTableListing(schemaQualified: false) as $table) {
+        foreach ((new SchemaInspector)->tables($connection) as $table) {
             $local = str_starts_with($table, $prefix) ? substr($table, strlen($prefix)) : $table;
 
             if ($local === 'migrations' || $local === 'sqlite_sequence') {

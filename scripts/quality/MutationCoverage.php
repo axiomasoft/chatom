@@ -8,6 +8,7 @@ use Composer\Autoload\ClassLoader;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
+use Illuminate\Filesystem\Filesystem;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RuntimeException;
@@ -18,7 +19,11 @@ use Symfony\Component\Process\Process;
 
 final class MutationCoverage
 {
-    public function __construct(private readonly string $root) {}
+    /**
+     * @param  string|null  $shared  directory that keeps the original run of the root suites for every package of one
+     *                               source identity, so a `--package=all` run executes them once instead of once per package
+     */
+    public function __construct(private readonly string $root, private readonly ?string $shared = null) {}
 
     /** @param list<string> $tests
      * @param  list<string>  $sources
@@ -100,12 +105,64 @@ final class MutationCoverage
         $sources = [$this->root.'/packages/'.$package.'/src'];
         $parts = [];
         foreach ($this->suites($package) as $index => $suite) {
+            if ($this->shared !== null && $suite['testDirectory'] === $this->root.'/tests') {
+                $parts[] = $this->sharedRootSuite($suite['tests']);
+
+                continue;
+            }
             $part = $directory.'/suite-'.$index;
             $config = $this->config($part, $suite['tests'], $sources);
             $this->runSuite($config, $suite['testDirectory'], $part);
             $parts[] = $part;
         }
         $this->merge($parts, $directory, $sources, $fingerprint);
+    }
+
+    /**
+     * The root suites run against the source of every package at once. Their serialized coverage is the same for each
+     * package (the include list only filters it), so the run is kept under the identity of the whole source tree and
+     * reused after its report hashes match.
+     *
+     * @param  list<string>  $tests
+     */
+    private function sharedRootSuite(array $tests): string
+    {
+        $identity = (new MutationPlan($this->root))->fingerprint('root-suites');
+        $part = $this->shared.'/'.$identity;
+        $receipt = $part.'/receipt.json';
+
+        if (is_file($receipt)) {
+            $known = MutationPlan::json($receipt);
+
+            if (($known['fingerprint'] ?? '') === $identity && ($known['hashes'] ?? []) === $this->sharedHashes($part)) {
+                return $part;
+            }
+        }
+        // Reports of an older source identity cannot be reused.
+        foreach (glob($this->shared.'/*', GLOB_ONLYDIR) ?: [] as $stale) {
+            (new Filesystem)->deleteDirectory($stale);
+        }
+        $sources = [];
+        foreach (array_keys((new MutationPlan($this->root))->packages()) as $owner) {
+            if (is_dir($this->root.'/packages/'.$owner.'/src')) {
+                $sources[] = $this->root.'/packages/'.$owner.'/src';
+            }
+        }
+        $this->runSuite($this->config($part, $tests, $sources), $this->root.'/tests', $part);
+        file_put_contents($receipt, json_encode(['fingerprint' => $identity, 'hashes' => $this->sharedHashes($part)], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
+
+        return $part;
+    }
+
+    /** @return array<string, string> */
+    private function sharedHashes(string $part): array
+    {
+        $hashes = [];
+        foreach (['coverage.php', 'junit.xml'] as $file) {
+            $hashes[$file] = is_file($part.'/'.$file) ? hash_file('sha256', $part.'/'.$file) : '';
+        }
+
+        return $hashes;
     }
 
     public function runSuite(string $config, string $testDirectory, string $directory): void

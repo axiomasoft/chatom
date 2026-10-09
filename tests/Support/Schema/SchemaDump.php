@@ -19,7 +19,7 @@ final class SchemaDump
     {
         $builder = $connection->getSchemaBuilder();
         $tables = array_values(array_filter(
-            $builder->getTableListing(schemaQualified: false),
+            (new SchemaInspector)->tables($connection),
             static fn (string $table): bool => str_starts_with($table, $prefix),
         ));
         sort($tables);
@@ -73,7 +73,7 @@ final class SchemaDump
     public static function dropPrefixed(Connection $connection, string $prefix): void
     {
         $builder = $connection->getSchemaBuilder();
-        $tables = array_values(array_filter($builder->getTableListing(schemaQualified: false), static fn (string $table): bool => str_starts_with($table, $prefix)));
+        $tables = array_values(array_filter((new SchemaInspector)->tables($connection), static fn (string $table): bool => str_starts_with($table, $prefix)));
 
         if ($connection->getDriverName() === 'pgsql') {
             foreach ($tables as $table) {

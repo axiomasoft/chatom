@@ -13,13 +13,19 @@ use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use LogicException;
 use Orchestra\Testbench\Attributes\ResetRefreshDatabaseState;
 use Orchestra\Testbench\TestCase as Orchestra;
 
+use function Orchestra\Testbench\load_migration_paths;
+
 #[Spi(kind: Spi::CALL, since: '1.0')]
 abstract class PackageTestCase extends Orchestra
 {
+    /** Fingerprint of the schema this process migrated for RefreshDatabase suites. */
+    private static ?string $migratedSchema = null;
+
     protected function application(): Application
     {
         if ($this->app === null) {
@@ -65,13 +71,39 @@ abstract class PackageTestCase extends Orchestra
 
         if (is_dir($directory)) {
             $this->application()->make(Migrator::class)->path($directory);
+
+            if (static::usesRefreshDatabaseTestingConcern()) {
+                $this->migrateOncePerProcess($directory);
+
+                return;
+            }
+
             // Testbench immediately migrates these paths for suites without RefreshDatabase.
             // Include provider migrations so external default-space steps follow their core dependencies.
-            $this->loadMigrationsFrom(static::usesRefreshDatabaseTestingConcern()
-                ? $directory
-                : ['--path' => $this->application()->make(Migrator::class)->paths(), '--realpath' => true]);
+            $this->loadMigrationsFrom(['--path' => $this->application()->make(Migrator::class)->paths(), '--realpath' => true]);
             $this->forgetMigratedAfterRollback();
         }
+    }
+
+    /**
+     * RefreshDatabase suites build the schema once per process: the first test runs `migrate:fresh` and every later one only
+     * opens its transaction, instead of Testbench migrating and rolling back through each test. A test whose generated
+     * schema differs from the migrated one forces a fresh build.
+     */
+    private function migrateOncePerProcess(string $directory): void
+    {
+        $files = glob($directory.'/*.php');
+        $fingerprint = hash('sha256', implode("\n", array_map(
+            static fn (string $file): string => basename($file).':'.hash_file('sha256', $file),
+            $files === false ? [] : $files,
+        )));
+
+        if (RefreshDatabaseState::$migrated && self::$migratedSchema !== $fingerprint) {
+            ResetRefreshDatabaseState::run();
+        }
+
+        self::$migratedSchema = $fingerprint;
+        load_migration_paths($this->application(), $directory);
     }
 
     /**
@@ -100,6 +132,7 @@ abstract class PackageTestCase extends Orchestra
 
         TestDatabaseGuard::assertSafeForDestructiveWork($this->databaseConnection());
         $this->artisan('db:wipe', ['--force' => true]);
+        ResetRefreshDatabaseState::run();
 
         if ($connection->getDriverName() !== 'pgsql') {
             return;

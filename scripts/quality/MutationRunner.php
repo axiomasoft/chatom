@@ -12,6 +12,13 @@ final class MutationRunner
 {
     public function __construct(private readonly string $root, private readonly string $output) {}
 
+    public static function defaultThreads(): int
+    {
+        $cpus = (int) trim((string) @shell_exec('nproc 2>/dev/null'));
+
+        return max(2, min(8, $cpus));
+    }
+
     public function configCheck(): array
     {
         $plan = new MutationPlan($this->root);
@@ -52,7 +59,7 @@ final class MutationRunner
         $plan = new MutationPlan($this->root);
         $identity = $plan->fingerprint($package);
         $directory = $this->output.'/'.$package.'/coverage/'.$identity;
-        $coverage = new MutationCoverage($this->root);
+        $coverage = new MutationCoverage($this->root, $this->output.'/_shared');
 
         if (is_file($directory.'/identity.json')) {
             $coverage->verify($directory, $identity);

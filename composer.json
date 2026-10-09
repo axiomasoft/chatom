@@ -94,7 +94,7 @@
         "post-update-cmd": "bash scripts/patch-analysis.sh",
         "test": [
             "Composer\\Config::disableProcessTimeout",
-            "@php -d memory_limit=1G vendor/bin/pest"
+            "@php -d memory_limit=1G vendor/bin/pest --parallel --processes=8"
         ],
         "test:unit": "CHATOM_TEST_SUITE=Unit bash scripts/test-packages.sh",
         "test:feature": "CHATOM_TEST_SUITE=Feature bash scripts/test-packages.sh",

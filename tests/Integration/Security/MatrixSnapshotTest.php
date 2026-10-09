@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Chatom\Tests\Support\Security\MatrixFixture;
 use Chatom\Tests\Support\Security\MatrixRows;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 
-uses(DatabaseMigrations::class)->group('security');
+uses(RefreshDatabase::class)->group('security');
 
 it('orders receipts by composite identity and detects full-row changes with unchanged counts', function (): void {
     $row = array_find(MatrixRows::all(), static fn (array $row): bool => $row['op'] === 'channel.update');

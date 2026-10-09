@@ -25,16 +25,69 @@ use Chatom\Testkit\PackageTestCase;
 use Chatom\VoiceMessage\Testing\FakeAttachmentProbe;
 use Chatom\VoiceMessage\VoiceMessageServiceProvider;
 use Chatom\Webhooks\WebhooksServiceProvider;
+use Composer\Autoload\ClassLoader;
 use Illuminate\Database\Events\MigrationsStarted;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Orchestra\Testbench\Attributes\ResetRefreshDatabaseState;
+use ReflectionClass;
 use Throwable;
+
+use function Orchestra\Testbench\default_skeleton_path;
+use function Orchestra\Testbench\load_migration_paths;
 
 abstract class TestCase extends PackageTestCase
 {
     /** @var array{config: array<string, mixed>, plugins: list<string>}|null chatom as booted, before the test changed it */
     private ?array $bootedChatom = null;
+
+    /** Fingerprint of the schema this process migrated for RefreshDatabase suites. */
+    private static ?string $migratedSchema = null;
+
+    /** Per-process copy of the Testbench skeleton: tests that publish into the application never touch vendor/. */
+    private static ?string $skeleton = null;
+
+    /**
+     * The Testbench skeleton under vendor/ is shared by every process, so a test that publishes or deletes files in it
+     * (chatom:install writes config/chatom.php) would race parallel workers. Each process works on its own copy,
+     * without the 70 MB of storage and with the framework's vendor directory linked.
+     */
+    public static function applicationBasePath(): string
+    {
+        if (isset($_ENV['APP_BASE_PATH']) || isset($_ENV['TESTBENCH_APP_BASE_PATH'])) {
+            return parent::applicationBasePath();
+        }
+
+        if (self::$skeleton !== null) {
+            return self::$skeleton;
+        }
+
+        $source = default_skeleton_path();
+        $files = new Filesystem;
+        $base = sys_get_temp_dir().'/chatom-skeleton-'.getmypid();
+        $files->deleteDirectory($base);
+
+        foreach (['app', 'bootstrap', 'config', 'database', 'lang', 'migrations', 'public', 'resources', 'routes'] as $directory) {
+            if (is_dir($source.'/'.$directory)) {
+                $files->copyDirectory($source.'/'.$directory, $base.'/'.$directory);
+            }
+        }
+
+        foreach (['storage/app', 'storage/framework/cache', 'storage/framework/sessions', 'storage/framework/views', 'storage/logs', 'bootstrap/cache'] as $directory) {
+            $files->ensureDirectoryExists($base.'/'.$directory);
+        }
+
+        // Files an earlier run published into the shared skeleton, and its cached package manifest, are not part of the defaults.
+        foreach ([...$files->glob($base.'/config/chatom.php'), ...$files->glob($base.'/bootstrap/cache/*.php')] as $stale) {
+            $files->delete($stale);
+        }
+
+        symlink(dirname((string) (new ReflectionClass(ClassLoader::class))->getFileName(), 2), $base.'/vendor');
+        register_shutdown_function(static fn () => (new Filesystem)->deleteDirectory($base));
+
+        return self::$skeleton = $base;
+    }
 
     /**
      * The test app boots EXACTLY like a real consumer that installed both the core
@@ -150,6 +203,14 @@ abstract class TestCase extends PackageTestCase
                 'config' => array_filter($this->app['config']->all(), static fn (string $key): bool => str_starts_with($key, 'chatom'), ARRAY_FILTER_USE_KEY),
                 'plugins' => Plugins::registered($this->app),
             ];
+
+            if (static::usesRefreshDatabaseTestingConcern()) {
+                $this->migrateOncePerProcess($directory);
+
+                return;
+            }
+
+            $this->wipeSchemaLeftByRefresh();
             $this->loadMigrationsFrom($directory);
 
             // Testbench rolls these back on teardown but forgets RefreshDatabase's "migrated" state only for
@@ -158,6 +219,46 @@ abstract class TestCase extends PackageTestCase
                 $this->beforeApplicationDestroyed(static fn () => ResetRefreshDatabaseState::run());
             }
         }
+    }
+
+    /**
+     * RefreshDatabase suites build the schema once per process: the first test runs `migrate:fresh` and every later one only
+     * opens its transaction, instead of Testbench migrating and rolling back through each test. A test whose generated
+     * schema differs from the migrated one forces a fresh build.
+     */
+    private function migrateOncePerProcess(string $directory): void
+    {
+        $fingerprint = hash('sha256', implode("\n", array_map(
+            static fn (string $file): string => basename($file).':'.hash_file('sha256', $file),
+            glob($directory.'/*.php') ?: [],
+        )));
+
+        if (RefreshDatabaseState::$migrated && self::$migratedSchema !== $fingerprint) {
+            ResetRefreshDatabaseState::run();
+        }
+
+        self::$migratedSchema = $fingerprint;
+        load_migration_paths($this->app, $directory);
+    }
+
+    /**
+     * Suites without RefreshDatabase expect an empty server database, but RefreshDatabase suites now leave their schema in
+     * place between tests: drop it (and the PostgreSQL functions that survive a wipe) and forget the migrated state.
+     */
+    private function wipeSchemaLeftByRefresh(): void
+    {
+        if (! RefreshDatabaseState::$migrated) {
+            return;
+        }
+
+        $connection = $this->app['db']->connection();
+
+        if (in_array($connection->getDriverName(), ['pgsql', 'mysql'], true)) {
+            $this->artisan('db:wipe', ['--force' => true]);
+            $this->dropOrphanedPostgresFunctions(force: true);
+        }
+
+        ResetRefreshDatabaseState::run();
     }
 
     /**
@@ -184,7 +285,7 @@ abstract class TestCase extends PackageTestCase
      * "function already exists" (the forum cycle guard creates plain functions). When a wipe left no table behind, the
      * remaining non-extension functions of the disposable test database are orphans: drop them before migrations run.
      */
-    private function dropOrphanedPostgresFunctions(): void
+    private function dropOrphanedPostgresFunctions(bool $force = false): void
     {
         $db = $this->app['db']->connection();
 
@@ -194,7 +295,7 @@ abstract class TestCase extends PackageTestCase
 
         $tables = $db->scalar("select count(*) from pg_tables where schemaname = current_schema() and tablename <> 'migrations'");
 
-        if ((int) $tables !== 0) {
+        if (! $force && (int) $tables !== 0) {
             return;
         }
 

@@ -81,6 +81,12 @@ function lifecycleStaticProperties(string $root): array
                         && in_array($prop->name->toString(), ['operations', 'covered'], true)) {
                         continue;
                     }
+
+                    // Test harness only: the schema fingerprint a process migrated once for its RefreshDatabase suites.
+                    if (substr($file->getPathname(), strlen($root) + 1) === 'packages/testkit/src/PackageTestCase.php'
+                        && $prop->name->toString() === 'migratedSchema') {
+                        continue;
+                    }
                     $violations[] = substr($file->getPathname(), strlen($root) + 1).':'.$property->getStartLine().' static $'.$prop->name->toString();
                 }
             }

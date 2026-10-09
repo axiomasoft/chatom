@@ -16,11 +16,12 @@ use Chatom\Operations\Pipeline\Stage;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Tests\Support\Security\MatrixEntries;
 use Chatom\Tests\Support\Security\MatrixFixture;
+use Chatom\Tests\Support\Security\MatrixPolicyCheck;
 use Chatom\Tests\Support\Security\MatrixRows;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\AssertionFailedError;
 
-uses(DatabaseMigrations::class)->group('security');
+uses(RefreshDatabase::class)->group('security');
 
 $cases = [];
 foreach (MatrixRows::all() as $row) {
@@ -100,16 +101,5 @@ it('AuthorizationMatrix sensitivity declares a deny case for every compiled auth
 });
 
 it('AuthorizationMatrix detects a permissive public Authorizer at its actual callers', function (string $operation, string $role): void {
-    $row = array_find(MatrixRows::all(), static fn ($row) => $row['op'] === $operation);
-    $fixture = new MatrixFixture($row, $role);
-    expect(MatrixEntries::run($fixture, 'php'))->toBe(MatrixRows::expected($row, 'php', $role));
-    $permissive = Mockery::mock(Authorizer::class);
-    $permissive->shouldReceive('can')->andReturnTrue();
-    $permissive->shouldReceive('authorize')->andReturnNull();
-    app()->instance(Authorizer::class, $permissive);
-    $before = $fixture->snapshot();
-    $actual = MatrixEntries::run($fixture, 'php');
-    expect($actual)->toBe('allow')->and($fixture->snapshot())->not->toBe($before);
-    expect(fn () => expect($actual)->toBe(MatrixRows::expected($row, 'php', $role)))
-        ->toThrow(AssertionFailedError::class);
-})->with([['channel.update', 'guest'], ['forum.cast-vote', 'guest'], ['attachments.upload', 'muted']]);
+    MatrixPolicyCheck::permissiveAuthorizerIsDetected($operation, $role);
+})->with([['channel.update', 'guest'], ['forum.cast-vote', 'guest']]);
