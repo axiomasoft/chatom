@@ -42,6 +42,11 @@ db_setup() {
     for engine in "${engines[@]}"; do
         _db_wait "$engine" || return
     done
+    if [[ "$only" != pgsql ]]; then
+        # Parallel test processes create `<database>_test_<token>` databases next to the owned one.
+        docker exec "${DB_OWN_IDS[-1]}" mysql -uroot -pdesign_root -e \
+            "GRANT ALL PRIVILEGES ON \`${DB_DATABASE//_/\\_}\\_test\\_%\`.* TO '${DB_USERNAME}'@'%'" 2>/dev/null || return
+    fi
     printf 'Own network ID: %s; own container IDs: %s\n' "$DB_NETWORK_ID" "${DB_OWN_IDS[*]}"
 }
 
