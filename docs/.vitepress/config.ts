@@ -134,7 +134,6 @@ const sidebar: DefaultTheme.SidebarItem[] = [
       { text: 'ADR-0003: Reactions pilot (superseded)', link: '/architecture/adr/0003-reactions-feature-first-pilot' },
       { text: 'ADR-0004: Gate allowlists (superseded)', link: '/architecture/adr/0004-architecture-gate-allowlists' },
       { text: 'ADR-0005: Operation facts at package seams', link: '/architecture/adr/0005-operation-facts-at-package-seams' },
-      { text: 'Quality gates', link: '/development/quality' },
     ],
   },
 ]

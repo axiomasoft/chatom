@@ -2,13 +2,9 @@
 
 What chatom ships is described in the [CHANGELOG](CHANGELOG.md) and the [documentation](docs/index.md). This file lists work that comes **after** `1.0.0` and is not yet scheduled.
 
-## Documentation
-
-- A Russian translation of the documentation site.
-
 ## Companion packages
 
-- **UI SDK** — the Vue-first embeddable widget (popup, page, drawer), design tokens and theming, a typed component-override registry, virtualization, i18n and RTL, Inertia SSR, a Web Component build and the React adapter.
+- **UI kits** — virtualized message lists, i18n and RTL, and Inertia SSR for the Vue and React kits. The kits, theming tokens, the component-override registry and the widget already ship.
 - **Bot bridge** — a package that registers external bot agents as `Actor` members on top of the core agent seam. Core never depends on it.
 - **Admin console** — a Filament package for moderation and dashboards.
 
