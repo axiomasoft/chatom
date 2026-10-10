@@ -168,27 +168,6 @@ interface ChannelRepository
     public function removeMember(string $channelId, ActorRef $userId, ?string $space = null): void;
 
     /**
-     * Set the role of an active member and return the refreshed row.
-     */
-    public function updateMemberRole(
-        string $channelId,
-        ActorRef $userId,
-        MemberRole $role,
-        ?string $space = null,
-    ): ChannelMember;
-
-    /**
-     * Set (or clear, with null) an active member's muted_until and return the
-     * refreshed row.
-     */
-    public function setMemberMute(
-        string $channelId,
-        ActorRef $userId,
-        ?DateTimeInterface $until,
-        ?string $space = null,
-    ): ChannelMember;
-
-    /**
      * The canonical direct (1:1) channel for an ordered member pair, or
      * null (a deterministic id keeps one channel per pair).
      */
