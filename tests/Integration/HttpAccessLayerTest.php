@@ -41,8 +41,8 @@ uses(RefreshDatabase::class);
 // ---------------------------------------------------------------------------
 
 /**
- * A minimal Actor carrying an id (mirrors the production IdActor but kept
- * local so the tests do not depend on an internal HTTP adapter).
+ * A minimal Actor carrying an id, kept local so the tests do not depend on
+ * an internal adapter.
  */
 function httpActor(string|int $id): Actor
 {

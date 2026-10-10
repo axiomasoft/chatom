@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\ChatomServiceProvider;
 use Chatom\Messages\Exceptions\MessageTransitionException;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
@@ -11,6 +10,7 @@ use Chatom\Messages\Internal\Enums\MessageTransitionCode;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldStage;
 use Chatom\Testkit\PackageTestCase;
@@ -128,7 +128,7 @@ function runMessageEditRaceActor(array $payload): array
         $message = app(MessageService::class)->edit(
             message: $current,
             data: new EditMessageInput(body: $body, expectedRevision: $expectedRevision),
-            actor: new IdActor((string) $current->sender_id),
+            actor: new TestActor((string) $current->sender_id),
         );
 
         return [

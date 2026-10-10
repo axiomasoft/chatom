@@ -7,7 +7,6 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
-use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Actors\Internal\Services\ActorRegistry;
 use Chatom\Attachments\Data\AttachmentData;
 use Chatom\Attachments\Enums\AttachmentType;
@@ -47,6 +46,7 @@ use Chatom\Realtime\Data\TypingIn;
 use Chatom\Spaces\Data\FindSpace;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Support\Data\Page;
+use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Testkit\StagedAttachment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -68,12 +68,12 @@ final class ApplicationApiActorProvider implements ActorProvider
 
     public function resolveMany(array $ids): array
     {
-        return array_combine($ids, array_map(static fn (string $id): IdActor => new IdActor($id), $ids));
+        return array_combine($ids, array_map(static fn (string $id): TestActor => new TestActor($id), $ids));
     }
 
     public function recognizes(Actor $actor): bool
     {
-        return $actor instanceof IdActor;
+        return $actor instanceof TestActor;
     }
 
     public function fromRequest(Request $request): ?Actor

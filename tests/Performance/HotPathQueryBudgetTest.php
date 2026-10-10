@@ -7,7 +7,6 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
-use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Actors\Internal\Services\ActorRegistry;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Data\ChannelView;
@@ -18,6 +17,7 @@ use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Data\AddMember;
 use Chatom\Messages\Data\MessageHistory;
 use Chatom\Messages\Data\SendMessage;
+use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Testkit\Internal\Services\QueryProbe;
 use Chatom\Testkit\Internal\Services\QueryTrace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -45,12 +45,12 @@ final class HotPathBudgetActors implements ActorProvider
 
     public function resolveMany(array $ids): array
     {
-        return array_combine($ids, array_map(static fn (string $id): IdActor => new IdActor($id), $ids));
+        return array_combine($ids, array_map(static fn (string $id): TestActor => new TestActor($id), $ids));
     }
 
     public function recognizes(Actor $actor): bool
     {
-        return $actor instanceof IdActor;
+        return $actor instanceof TestActor;
     }
 
     public function fromRequest(Request $request): ?Actor
