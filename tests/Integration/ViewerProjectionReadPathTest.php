@@ -288,7 +288,7 @@ it('never persists viewer_state to the poll instance row (canonical data stays t
 
     vpHistory($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk();
 
-    $stored = DB::table('chatom_poll_extensions')->where('instance_id', 'poll-1')->value('data');
+    $stored = DB::table('chatom_polls')->where('instance_id', 'poll-1')->value('data');
     $data = json_decode((string) $stored, true);
 
     // The stored instance `data` carries ONLY the shared aggregate; no `voted` leaked.

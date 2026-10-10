@@ -87,11 +87,11 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      * keyed by (message_id, instance_id) — no per-instance N+1.
      *
      * The ballots in chatom_poll_votes are keyed by the INSTANCE ROW pk
-     * (poll_instance_id -> chatom_poll_extensions.id); each instance row is itself
+     * (poll_instance_id -> chatom_polls.id); each instance row is itself
      * keyed by (message_id, instance_id) because a document-node instance_id is
      * unique only WITHIN a message. So we match BOTH dimensions: keying by
      * instance_id alone would collapse two messages that reuse the same node id and
-     * fabricate one's vote onto the other. A single join over chatom_poll_extensions
+     * fabricate one's vote onto the other. A single join over chatom_polls
      * pulls every option_id the viewer cast across the page's instances at once
      * (whereIn message_id × whereIn instance_id, filtered to the exact requested
      * pairs, AND pv.user_id = :viewer).
@@ -505,7 +505,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
 
     private function nodeInstanceId(Model $instance): string
     {
-        /** @var string|null $id The poll_extensions instance_id column. */
+        /** @var string|null $id The polls instance_id column. */
         $id = $instance->getAttribute('instance_id');
 
         return (string) $id;

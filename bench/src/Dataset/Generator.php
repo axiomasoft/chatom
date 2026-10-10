@@ -153,7 +153,7 @@ final class Generator
         }
 
         $at = $this->at(-self::HOUR);
-        $this->write($space, $db, 'poll_extensions', ['id', 'message_id', 'instance_id', 'version', 'data', 'created_at', 'updated_at'], (function () use ($instance, $tallies, $votes, $at): Rows {
+        $this->write($space, $db, 'polls', ['id', 'message_id', 'instance_id', 'version', 'data', 'created_at', 'updated_at'], (function () use ($instance, $tallies, $votes, $at): Rows {
             yield [
                 'id' => $instance,
                 'message_id' => $this->layout->pollMessageId(),

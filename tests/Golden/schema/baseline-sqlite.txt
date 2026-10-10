@@ -291,21 +291,6 @@
   I (primary) (id)
   F (message_id) -> chatom_forum_messages(id) cascade
   F (channel_id) -> chatom_forum_channels(id) cascade
-== testing:chatom_forum_poll_extensions
-  C id:varchar
-  C message_id:varchar
-  C instance_id:varchar
-  C version:integer='1'
-  C data:text?
-  C source_type:varchar?
-  C source_id:varchar?
-  C created_at:datetime?
-  C updated_at:datetime?
-  I chatom_forum_poll_extensions_instance_id_idx (instance_id)
-  I chatom_forum_poll_extensions_message_instance_unique (message_id,instance_id) unique
-  I chatom_forum_poll_extensions_source_idx (source_type,source_id)
-  I (primary) (id)
-  F (message_id) -> chatom_forum_messages(id) cascade
 == testing:chatom_forum_poll_votes
   C id:varchar
   C poll_instance_id:varchar
@@ -316,7 +301,22 @@
   I chatom_forum_poll_votes_instance_option_idx (poll_instance_id,option_id)
   I chatom_forum_poll_votes_instance_user_option_unique (poll_instance_id,user_type,user_id,option_id) unique
   I (primary) (id)
-  F (poll_instance_id) -> chatom_forum_poll_extensions(id) cascade
+  F (poll_instance_id) -> chatom_forum_polls(id) cascade
+== testing:chatom_forum_polls
+  C id:varchar
+  C message_id:varchar
+  C instance_id:varchar
+  C version:integer='1'
+  C data:text?
+  C source_type:varchar?
+  C source_id:varchar?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_forum_polls_instance_id_idx (instance_id)
+  I chatom_forum_polls_message_instance_unique (message_id,instance_id) unique
+  I chatom_forum_polls_source_idx (source_type,source_id)
+  I (primary) (id)
+  F (message_id) -> chatom_forum_messages(id) cascade
 == testing:chatom_forum_reactions
   C id:varchar
   C message_id:varchar
@@ -603,21 +603,6 @@
   I (primary) (id)
   F (message_id) -> chatom_messages(id) cascade
   F (channel_id) -> chatom_channels(id) cascade
-== testing:chatom_poll_extensions
-  C id:varchar
-  C message_id:varchar
-  C instance_id:varchar
-  C version:integer='1'
-  C data:text?
-  C source_type:varchar?
-  C source_id:varchar?
-  C created_at:datetime?
-  C updated_at:datetime?
-  I chatom_poll_extensions_instance_id_idx (instance_id)
-  I chatom_poll_extensions_message_instance_unique (message_id,instance_id) unique
-  I chatom_poll_extensions_source_idx (source_type,source_id)
-  I (primary) (id)
-  F (message_id) -> chatom_messages(id) cascade
 == testing:chatom_poll_votes
   C id:varchar
   C poll_instance_id:varchar
@@ -628,7 +613,22 @@
   I chatom_poll_votes_instance_option_idx (poll_instance_id,option_id)
   I chatom_poll_votes_instance_user_option_unique (poll_instance_id,user_type,user_id,option_id) unique
   I (primary) (id)
-  F (poll_instance_id) -> chatom_poll_extensions(id) cascade
+  F (poll_instance_id) -> chatom_polls(id) cascade
+== testing:chatom_polls
+  C id:varchar
+  C message_id:varchar
+  C instance_id:varchar
+  C version:integer='1'
+  C data:text?
+  C source_type:varchar?
+  C source_id:varchar?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I chatom_polls_instance_id_idx (instance_id)
+  I chatom_polls_message_instance_unique (message_id,instance_id) unique
+  I chatom_polls_source_idx (source_type,source_id)
+  I (primary) (id)
+  F (message_id) -> chatom_messages(id) cascade
 == testing:chatom_reactions
   C id:varchar
   C message_id:varchar
@@ -831,21 +831,6 @@
   I (primary) (id)
   F (message_id) -> crm_chat_messages(id) cascade
   F (channel_id) -> crm_chat_channels(id) cascade
-== testing:crm_chat_poll_extensions
-  C id:integer ai
-  C message_id:integer
-  C instance_id:varchar
-  C version:integer='1'
-  C data:text?
-  C source_type:varchar?
-  C source_id:varchar?
-  C created_at:datetime?
-  C updated_at:datetime?
-  I crm_chat_poll_extensions_instance_id_idx (instance_id)
-  I crm_chat_poll_extensions_message_instance_unique (message_id,instance_id) unique
-  I crm_chat_poll_extensions_source_idx (source_type,source_id)
-  I (primary) (id)
-  F (message_id) -> crm_chat_messages(id) cascade
 == testing:crm_chat_poll_votes
   C id:integer ai
   C poll_instance_id:integer
@@ -856,7 +841,22 @@
   I crm_chat_poll_votes_instance_option_idx (poll_instance_id,option_id)
   I crm_chat_poll_votes_instance_user_option_unique (poll_instance_id,user_type,user_id,option_id) unique
   I (primary) (id)
-  F (poll_instance_id) -> crm_chat_poll_extensions(id) cascade
+  F (poll_instance_id) -> crm_chat_polls(id) cascade
+== testing:crm_chat_polls
+  C id:integer ai
+  C message_id:integer
+  C instance_id:varchar
+  C version:integer='1'
+  C data:text?
+  C source_type:varchar?
+  C source_id:varchar?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I crm_chat_polls_instance_id_idx (instance_id)
+  I crm_chat_polls_message_instance_unique (message_id,instance_id) unique
+  I crm_chat_polls_source_idx (source_type,source_id)
+  I (primary) (id)
+  F (message_id) -> crm_chat_messages(id) cascade
 == testing:crm_chat_reactions
   C id:integer ai
   C message_id:integer
@@ -1103,21 +1103,6 @@
   I x_chatom_pins_message_id_idx (message_id)
   F (message_id) -> x_chatom_messages(id) cascade
   F (channel_id) -> x_chatom_channels(id) cascade
-== second:x_chatom_poll_extensions
-  C id:varchar
-  C message_id:varchar
-  C instance_id:varchar
-  C version:integer='1'
-  C data:text?
-  C source_type:varchar?
-  C source_id:varchar?
-  C created_at:datetime?
-  C updated_at:datetime?
-  I (primary) (id)
-  I x_chatom_poll_extensions_instance_id_idx (instance_id)
-  I x_chatom_poll_extensions_message_instance_unique (message_id,instance_id) unique
-  I x_chatom_poll_extensions_source_idx (source_type,source_id)
-  F (message_id) -> x_chatom_messages(id) cascade
 == second:x_chatom_poll_votes
   C id:varchar
   C poll_instance_id:varchar
@@ -1128,7 +1113,22 @@
   I (primary) (id)
   I x_chatom_poll_votes_instance_option_idx (poll_instance_id,option_id)
   I x_chatom_poll_votes_instance_user_option_unique (poll_instance_id,user_type,user_id,option_id) unique
-  F (poll_instance_id) -> x_chatom_poll_extensions(id) cascade
+  F (poll_instance_id) -> x_chatom_polls(id) cascade
+== second:x_chatom_polls
+  C id:varchar
+  C message_id:varchar
+  C instance_id:varchar
+  C version:integer='1'
+  C data:text?
+  C source_type:varchar?
+  C source_id:varchar?
+  C created_at:datetime?
+  C updated_at:datetime?
+  I (primary) (id)
+  I x_chatom_polls_instance_id_idx (instance_id)
+  I x_chatom_polls_message_instance_unique (message_id,instance_id) unique
+  I x_chatom_polls_source_idx (source_type,source_id)
+  F (message_id) -> x_chatom_messages(id) cascade
 == second:x_chatom_reactions
   C id:varchar
   C message_id:varchar

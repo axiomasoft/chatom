@@ -4842,7 +4842,7 @@
             "zone": "consistency"
         },
         {
-            "path": "packages/poll/src/Internal/Schema/Steps/V1/CreatePollExtensions.php",
+            "path": "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php",
             "package": "poll",
             "zone": "consistency"
         },

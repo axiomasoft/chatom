@@ -12,11 +12,11 @@ use Illuminate\Database\Schema\Blueprint;
  * State of each poll node instance. Per space, so the foreign key to the space's messages is real on every driver
  * (the shared table of 0.5 had to drop it on PostgreSQL).
  */
-final class CreatePollExtensions implements SchemaStep
+final class CreatePolls implements SchemaStep
 {
     public function up(SpaceSchema $schema): void
     {
-        $schema->create('poll_extensions', static function (Blueprint $table) use ($schema): void {
+        $schema->create('polls', static function (Blueprint $table) use ($schema): void {
             $schema->key($table);
             $schema->reference($table, 'message_id');
             $table->string('instance_id', 64);
@@ -35,6 +35,6 @@ final class CreatePollExtensions implements SchemaStep
 
     public function down(SpaceSchema $schema): void
     {
-        $schema->drop('poll_extensions');
+        $schema->drop('polls');
     }
 }

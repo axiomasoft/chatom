@@ -12,5 +12,5 @@ return new class extends StepMigration
 
     protected string $component = 'poll';
 
-    protected string $step = '2026_10_01_000301_create_poll_extensions';
+    protected string $step = '2026_10_01_000301_create_polls';
 };

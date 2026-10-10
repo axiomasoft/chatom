@@ -45,6 +45,7 @@
                     "Chatom\\Poll\\"
                 ],
                 "tables": [
+                    "chatom_polls",
                     "chatom_poll_*"
                 ],
                 "npm": [
