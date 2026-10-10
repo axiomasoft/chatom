@@ -107,6 +107,16 @@ interface ChannelRepository
     public function totalUnreadForUser(ActorRef $userId, ?string $space = null): int;
 
     /**
+     * Seat the initial roster of a channel created by the caller's transaction: the owner first, then each member.
+     * Nobody else can see the channel yet, so no row is locked or looked up: one INSERT per seat and one member_count
+     * write for the batch. $members are distinct and exclude the owner.
+     *
+     * @param  list<ActorRef>  $members
+     * @return list<ChannelMember> owner first
+     */
+    public function seatNewRoster(Channel $channel, ActorRef $owner, array $members, ?string $space = null): array;
+
+    /**
      * Lock the channel row and the target membership row (when present) for update.
      * Must run inside the caller's space transaction.
      */

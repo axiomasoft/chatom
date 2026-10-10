@@ -395,6 +395,21 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         return $channel;
     }
 
+    public function seatNewRoster(Channel $channel, ActorRef $owner, array $members, ?string $space = null): array
+    {
+        $channelId = Values::string($channel->getKey());
+        $seated = [$this->seat(channelId: $channelId, userId: $owner, role: MemberRole::Owner, space: $space)];
+
+        foreach ($members as $member) {
+            $seated[] = $this->seat(channelId: $channelId, userId: $member, role: MemberRole::Member, space: $space);
+        }
+
+        // The channel had no seats before this batch, so the active count is the batch size.
+        $channel->forceFill(['member_count' => count($seated)])->save();
+
+        return $seated;
+    }
+
     public function transitionMembershipAdd(
         MembershipTransitionContext $context,
         MemberRole $role,
@@ -408,14 +423,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $channelId = Values::string($context->channel->getKey());
 
         if (! $member instanceof ChannelMember) {
-            $member = $this->member(space: $context->space)->newQuery()->create([
-                'channel_id' => $channelId,
-                'user_type' => $context->userId->type, 'user_id' => $context->userId->id,
-                'channel_role' => $role,
-                'revision' => 1,
-                'joined_at' => now(),
-                'notifications' => true,
-            ]);
+            $member = $this->seat(channelId: $channelId, userId: $context->userId, role: $role, space: $context->space);
             $this->projectMemberCount(context: $context);
 
             return MembershipTransitionResult::created($member);
@@ -538,6 +546,19 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     /**
      * Set channels.member_count to the authoritative active roster size under the lock.
      */
+    /** Insert a fresh active seat. */
+    private function seat(string $channelId, ActorRef $userId, MemberRole $role, ?string $space): ChannelMember
+    {
+        return $this->member(space: $space)->newQuery()->create([
+            'channel_id' => $channelId,
+            'user_type' => $userId->type, 'user_id' => $userId->id,
+            'channel_role' => $role,
+            'revision' => 1,
+            'joined_at' => now(),
+            'notifications' => true,
+        ]);
+    }
+
     private function projectMemberCount(MembershipTransitionContext $context): void
     {
         $channelId = Values::string($context->channel->getKey());

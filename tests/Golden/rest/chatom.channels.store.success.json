@@ -8,7 +8,7 @@
             "id": "<id:1>",
             "last_message_at": "<ts>",
             "locked_at": null,
-            "member_count": 0,
+            "member_count": 1,
             "name": "created",
             "revision": 1,
             "settings": null,
