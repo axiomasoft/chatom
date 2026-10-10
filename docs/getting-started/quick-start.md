@@ -90,7 +90,7 @@ curl -X POST https://app.test/api/v1/chatom/channels \
     "title": null,
     "frozen": false,
     "revision": 1,
-    "member_count": 0,
+    "member_count": 1,
     "settings": null,
     "extra_data": null,
     "last_message_at": "2026-06-30T07:00:00+00:00",
@@ -102,10 +102,6 @@ curl -X POST https://app.test/api/v1/chatom/channels \
 }
 ```
 
-:::
-
-::: warning Known issue in 1.0.0-rc.1
-The create response reports `member_count: 0` even though the creator is already a member. Read the channel again (`GET /channels/{channel}`) when you need the count.
 :::
 
 ::: tip Who is the actor over REST?

@@ -101,7 +101,7 @@ Next steps:
  - After adding a space or a chatom package: php artisan chatom:schema:sync && php artisan migrate
 ```
 
-The `chatom:schema:sync` line is the command's machine-readable summary, printed as JSON (the counts depend on the installed packages and spaces). With `--no-interaction` the strategy defaults to `uuid7` and the migration prompt is skipped.
+The `chatom:schema:sync` line is the command's machine-readable summary, printed as JSON (the counts depend on the installed packages and spaces). With `--no-interaction` the strategy defaults to `uuid7` and the migration prompt takes its default, so the migrations run.
 
 ::: tip Migrations are loaded from the packages
 chatom calls `loadMigrationsFrom(...)` on its own migration directories in `boot()` and on the directory `chatom:schema:sync` writes to, so there is nothing to publish. After adding a space or a chatom package run `php artisan chatom:schema:sync && php artisan migrate`.
@@ -221,7 +221,9 @@ The engine's migrations (loaded from the package, not published) create the defa
 
 ::: warning Two key vocabularies
 `table_names` is keyed by plural logical table names, while the `models` map (here and in a space's `models()`) is keyed by singular entities (`channel`, `member`, `message`, `reaction`, `pin`, `mention`, `receipt`, `outbox`).
-::: `chatom_attachments` belongs to `axiomasoft/chatom-attachments`; `chatom_webhook_endpoints` and `chatom_webhook_deliveries` belong to `axiomasoft/chatom-webhooks`. Companions install their own migrations.
+:::
+
+`chatom_attachments` belongs to `axiomasoft/chatom-attachments`; `chatom_webhook_endpoints` and `chatom_webhook_deliveries` belong to `axiomasoft/chatom-webhooks`. Companions install their own migrations.
 
 ## Primary-key strategy
 
