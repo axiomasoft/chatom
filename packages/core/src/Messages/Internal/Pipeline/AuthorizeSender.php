@@ -40,8 +40,7 @@ final readonly class AuthorizeSender implements Stage
             );
         }
 
-        $channel = $this->channels->find(id: $data->channelId, space: $data->space);
-        $channelType = $channel instanceof Channel ? $channel->type : 'messaging';
+        $channelType = $context->channelType() ?? $this->channelType(data: $data);
 
         // Archived channels are read-only. The reauthorize run reads under the channel
         // row lock, so a send cannot commit after a concurrent archive.
@@ -56,5 +55,13 @@ final readonly class AuthorizeSender implements Stage
         if (! $this->authorization->allows(member: $member, action: ChannelAction::SendMessage, channelType: $channelType)) {
             throw new MessageRejectedException(reason: 'not_allowed');
         }
+    }
+
+    /** Fallback for a run started without a channel type; the type never changes after creation. */
+    private function channelType(SendMessageInput $data): string
+    {
+        $channel = $this->channels->find(id: $data->channelId, space: $data->space);
+
+        return $channel instanceof Channel ? $channel->type : 'messaging';
     }
 }

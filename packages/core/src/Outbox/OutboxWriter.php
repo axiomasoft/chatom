@@ -15,6 +15,7 @@ use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
 use Chatom\Support\Internal\Values;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -63,30 +64,31 @@ final readonly class OutboxWriter implements OutboundEventSink
         $table = $space->table('outbox');
         // Laravel's insertOrIgnore uses ON CONFLICT DO NOTHING on PostgreSQL;
         // a duplicate does not poison the enclosing domain transaction.
-        $connection->table($table)->insertOrIgnore([
+        $encoded = json_encode($payload, JSON_THROW_ON_ERROR);
+        $inserted = $connection->table($table)->insertOrIgnore([
             'id' => (string) Str::uuid7(),
             'event_id' => $eventId,
             'space' => $space->getId(),
             'topic' => $topic,
             'event' => $event,
-            'payload' => json_encode($payload, JSON_THROW_ON_ERROR),
+            'payload' => $encoded,
             'available_at' => now(),
             'status' => 'open',
             'attempts' => 0,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
-        $row = $connection->table($table)->where('event_id', $eventId)->lockForUpdate()->first();
 
-        if ($row === null) {
-            throw new RuntimeException('Outbox intent was not recorded.');
-        }
+        // A row this transaction just inserted is already locked by it and holds exactly these values, so consumers
+        // get the payload as stored (decoded JSON) without a read-back. Only an existing event (a replay or a relay
+        // retry) is read under lock for its stored state.
+        $record = $inserted === 1
+            ? $this->record(eventId: $eventId, event: $event, payload: $encoded, topic: $topic)
+            : $this->lockExisting(connection: $connection, table: $table, eventId: $eventId);
 
-        if (! in_array(Values::string($row->status), ['open', 'pending'], true)) {
-            return new OutboxStageResult($eventId, Values::string($row->status), true, []);
+        if (! $record instanceof OutboxRecord) {
+            return new OutboxStageResult($eventId, $record, true, []);
         }
-        $stored = json_decode(Values::string($row->payload), true, flags: JSON_THROW_ON_ERROR);
-        $record = new OutboxRecord($eventId, Values::string($row->event), is_array($stored) ? Values::record($stored) : [], $row->topic === null ? null : Values::string($row->topic));
         $worked = [];
 
         foreach (resolve(PluginContributions::class)->outboxConsumers() as $consumer) {
@@ -100,5 +102,33 @@ final readonly class OutboxWriter implements OutboundEventSink
         ]);
 
         return new OutboxStageResult($eventId, $status, false, $worked);
+    }
+
+    /** The stored record of an event still to expand, or the terminal status it already reached. */
+    private function lockExisting(ConnectionInterface $connection, string $table, string $eventId): OutboxRecord|string
+    {
+        $row = $connection->table($table)->where('event_id', $eventId)->lockForUpdate()->first();
+
+        if ($row === null) {
+            throw new RuntimeException('Outbox intent was not recorded.');
+        }
+
+        if (! in_array(Values::string($row->status), ['open', 'pending'], true)) {
+            return Values::string($row->status);
+        }
+
+        return $this->record(
+            eventId: $eventId,
+            event: Values::string($row->event),
+            payload: Values::string($row->payload),
+            topic: $row->topic === null ? null : Values::string($row->topic),
+        );
+    }
+
+    private function record(string $eventId, string $event, string $payload, ?string $topic): OutboxRecord
+    {
+        $stored = json_decode($payload, true, flags: JSON_THROW_ON_ERROR);
+
+        return new OutboxRecord($eventId, $event, is_array($stored) ? Values::record($stored) : [], $topic);
     }
 }

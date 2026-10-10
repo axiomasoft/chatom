@@ -394,28 +394,19 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         return $channel;
     }
 
-    public function projectLastMessageIfNewer(Channel $channel, Message $message): void
+    public function seatNewRoster(Channel $channel, ActorRef $owner, array $members, ?string $space = null): array
     {
-        $position = Values::integer($message->position);
-        $space = $channel->chatomSpaceId();
-        $spaceId = $space;
-        $lastId = $channel->last_message_id;
+        $channelId = Values::string($channel->getKey());
+        $seated = [$this->seat(channelId: $channelId, userId: $owner, role: MemberRole::Owner, space: $space)];
 
-        if ($lastId !== null) {
-            $resolved = $this->spaces->get($spaceId);
-            /** @var class-string<Message> $class */
-            $class = $resolved->model('message');
-            $last = (new $class)->newQuery()->find($lastId);
-
-            if ($last !== null && Values::integer($last->position) >= $position) {
-                return;
-            }
+        foreach ($members as $member) {
+            $seated[] = $this->seat(channelId: $channelId, userId: $member, role: MemberRole::Member, space: $space);
         }
 
-        $channel->forceFill([
-            'last_message_id' => Values::string($message->getKey()),
-            'last_message_at' => $message->getAttribute('created_at') ?? now(),
-        ])->save();
+        // The channel had no seats before this batch, so the active count is the batch size.
+        $channel->forceFill(['member_count' => count($seated)])->save();
+
+        return $seated;
     }
 
     public function transitionMembershipAdd(
@@ -431,15 +422,8 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $channelId = Values::string($context->channel->getKey());
 
         if (! $member instanceof ChannelMember) {
-            $member = $this->member(space: $context->space)->newQuery()->create([
-                'channel_id' => $channelId,
-                'actor_type' => $context->userId->type, 'actor_id' => $context->userId->id,
-                'channel_role' => $role,
-                'revision' => 1,
-                'joined_at' => now(),
-                'notifications' => true,
-            ]);
-            $this->projectMemberCount(context: $context);
+            $member = $this->seat(channelId: $channelId, userId: $context->userId, role: $role, space: $context->space);
+            $this->shiftMemberCount(context: $context, delta: 1);
 
             return MembershipTransitionResult::created($member);
         }
@@ -457,7 +441,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             'left_at' => null,
             'joined_at' => now(),
         ])->save();
-        $this->projectMemberCount(context: $context);
+        $this->shiftMemberCount(context: $context, delta: 1);
 
         return MembershipTransitionResult::created($member);
     }
@@ -480,7 +464,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         }
 
         $member->forceFill(['left_at' => now()])->save();
-        $this->projectMemberCount(context: $context);
+        $this->shiftMemberCount(context: $context, delta: -1);
 
         return MembershipTransitionResult::created($member);
     }
@@ -558,18 +542,29 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $this->transitionMembershipRemove(context: $context);
     }
 
-    /**
-     * Set channels.member_count to the authoritative active roster size under the lock.
-     */
-    private function projectMemberCount(MembershipTransitionContext $context): void
+    /** Insert a fresh active seat. */
+    private function seat(string $channelId, ActorRef $userId, MemberRole $role, ?string $space): ChannelMember
     {
-        $channelId = Values::string($context->channel->getKey());
-        $active = $this->member(space: $context->space)->newQuery()
-            ->where('channel_id', $channelId)
-            ->whereNull('left_at')
-            ->count();
+        return $this->member(space: $space)->newQuery()->create([
+            'channel_id' => $channelId,
+            'actor_type' => $userId->type, 'actor_id' => $userId->id,
+            'channel_role' => $role,
+            'revision' => 1,
+            'joined_at' => now(),
+            'notifications' => true,
+        ]);
+    }
 
-        $context->channel->forceFill(['member_count' => $active])->save();
+    /**
+     * Move channels.member_count by one seat. The channel row is locked by lockMembershipTransition() for the whole
+     * transition, so the loaded count is current and the delta exact; recounting the active roster instead cost an
+     * O(roster) scan while holding that lock. Drift from writes outside the repository is chatom:doctor's finding and
+     * MemberCountRebuilder's repair, never silently re-derived here.
+     */
+    private function shiftMemberCount(MembershipTransitionContext $context, int $delta): void
+    {
+        $count = Values::integer($context->channel->getAttribute('member_count')) + $delta;
+        $context->channel->forceFill(['member_count' => max(0, $count)])->save();
     }
 
     private function activeOwnerCount(MembershipTransitionContext $context): int
@@ -598,7 +593,11 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->whereNull('left_at')
             ->where('notifications', true)
             ->where(fn (Builder $query) => $query->where('actor_type', '!=', $exceptUserId->type)->orWhere('actor_id', '!=', $exceptUserId->id))
-            ->get()->map(static fn (ChannelMember $member): int|string => $member->actor_id)->values();
+            // One column, no models: a roster of thousands must not hydrate an Eloquent model per member on every send.
+            ->toBase()
+            ->pluck('actor_id')
+            ->map(static fn (mixed $id): int|string => is_int($id) ? $id : Values::string($id))
+            ->values();
     }
 
     /**
