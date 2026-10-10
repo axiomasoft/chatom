@@ -33,5 +33,10 @@ it('matches the accepted baseline dump including overrides and connection prefix
             array_push($dump, ...$lines);
         }
     }
-    expect(implode("\n", $dump)."\n")->toBe(file_get_contents(dirname(__DIR__, 2).'/Golden/schema/baseline-sqlite.txt'));
+    $golden = dirname(__DIR__, 2).'/Golden/schema/baseline-sqlite.txt';
+
+    if (getenv('CHATOM_GOLDEN_UPDATE') === '1') {
+        file_put_contents($golden, implode("\n", $dump)."\n");
+    }
+    expect(implode("\n", $dump)."\n")->toBe(file_get_contents($golden));
 });

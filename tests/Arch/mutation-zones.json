@@ -3674,11 +3674,6 @@
             "zone": "consistency"
         },
         {
-            "path": "packages/core/src/Schema/Internal/Steps/V2/DropReplyCount.php",
-            "package": "core",
-            "zone": "consistency"
-        },
-        {
             "path": "packages/core/src/Schema/Migrations/StepMigration.php",
             "package": "core",
             "zone": "consistency"
@@ -5360,11 +5355,6 @@
         },
         {
             "path": "packages/webhooks/src/Internal/Schema/Steps/V1/CreateWebhookEndpoints.php",
-            "package": "webhooks",
-            "zone": "consistency"
-        },
-        {
-            "path": "packages/webhooks/src/Internal/Schema/Steps/V2/ReplacePrivateNetworkFlag.php",
             "package": "webhooks",
             "zone": "consistency"
         },

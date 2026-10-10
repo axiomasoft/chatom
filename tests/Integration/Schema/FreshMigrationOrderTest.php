@@ -8,7 +8,7 @@ it('orders default baseline files before the forum companion steps', function ()
     $root = dirname(__DIR__, 3);
     $files = app('migrator')->getMigrationFiles(app('migrator')->paths());
     $default = array_filter($files, static fn (string $path): bool => str_starts_with($path, $root.'/packages/'));
-    expect($default)->toHaveCount(17);
+    expect($default)->toHaveCount(15);
     $expected = array_map(static fn ($step): string => $step->migration, app(CompiledSchema::class)->plan('default'));
     expect(array_keys($default))->toBe($expected);
     $forum = array_filter(app(CompiledSchema::class)->plan('forum'), static fn ($step): bool => $step->component === 'forum');

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Services\SchemaStepRunner;
-use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -65,22 +63,10 @@ it('rolls the receipt step back without dropping messages', function (): void {
     Artisan::call('migrate:fresh', ['--database' => 'testing']);
 });
 
-it('discards old private grants and never restores them when the egress step rolls back', function (): void {
+it('creates endpoints with a nullable egress profile and no private-network flag', function (): void {
     Artisan::call('migrate:fresh', ['--database' => 'testing']);
-    $runner = app(SchemaStepRunner::class);
-    $step = '2026_10_03_000203_replace_private_network_flag';
     $table = defaultSpaceTable('webhook_endpoints');
-    $endpoint = WebhookEndpoint::query()->create([
-        'space' => 'default', 'url' => 'https://hooks.test/hook', 'events' => ['message.created'],
-        'signing_secret' => 'whsec_Ab8lCxVN4OFOpERvv975nwZZGTbZKmUIYkHT/ogXPE8=', 'egress_profile' => 'corp',
-    ]);
 
-    $runner->down('default', 'webhooks', $step);
-    expect(Schema::hasColumn($table, 'egress_profile'))->toBeFalse()
-        ->and((bool) DB::table($table)->where('id', $endpoint->getKey())->value('allow_private_network'))->toBeFalse();
-    DB::table($table)->where('id', $endpoint->getKey())->update(['allow_private_network' => true]);
-
-    $runner->up('default', 'webhooks', $step);
-    expect(Schema::hasColumn($table, 'allow_private_network'))->toBeFalse()
-        ->and(DB::table($table)->where('id', $endpoint->getKey())->value('egress_profile'))->toBeNull();
+    expect(Schema::hasColumn($table, 'egress_profile'))->toBeTrue()
+        ->and(Schema::hasColumn($table, 'allow_private_network'))->toBeFalse();
 });

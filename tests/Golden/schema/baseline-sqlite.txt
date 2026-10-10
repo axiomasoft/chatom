@@ -233,7 +233,6 @@
   C reply_to_id:varchar?
   C parent_id:varchar?
   C thread_root_id:varchar?
-  C reply_count:integer='0'
   C quoted_message_id:varchar?
   C client_message_id:varchar?
   C reaction_summary:text?
@@ -505,7 +504,7 @@
   C delivery_scope:varchar='storage'
   C scope_allowlist:text?
   C allow_cross_scope:tinyint(1)='0'
-  C allow_private_network:tinyint(1)='0'
+  C egress_profile:varchar?
   C revoked_at:datetime?
   C last_triggered_at:datetime?
   C failure_count:integer='0'
@@ -561,7 +560,6 @@
   C reply_to_id:varchar?
   C parent_id:varchar?
   C thread_root_id:varchar?
-  C reply_count:integer='0'
   C quoted_message_id:varchar?
   C client_message_id:varchar?
   C reaction_summary:text?
@@ -709,7 +707,7 @@
   C delivery_scope:varchar='storage'
   C scope_allowlist:text?
   C allow_cross_scope:tinyint(1)='0'
-  C allow_private_network:tinyint(1)='0'
+  C egress_profile:varchar?
   C revoked_at:datetime?
   C last_triggered_at:datetime?
   C failure_count:integer='0'
@@ -791,7 +789,6 @@
   C reply_to_id:integer?
   C parent_id:integer?
   C thread_root_id:integer?
-  C reply_count:integer='0'
   C quoted_message_id:integer?
   C client_message_id:varchar?
   C reaction_summary:text?
@@ -939,7 +936,7 @@
   C delivery_scope:varchar='storage'
   C scope_allowlist:text?
   C allow_cross_scope:tinyint(1)='0'
-  C allow_private_network:tinyint(1)='0'
+  C egress_profile:varchar?
   C revoked_at:datetime?
   C last_triggered_at:datetime?
   C failure_count:integer='0'
@@ -1065,7 +1062,6 @@
   C reply_to_id:varchar?
   C parent_id:varchar?
   C thread_root_id:varchar?
-  C reply_count:integer='0'
   C quoted_message_id:varchar?
   C client_message_id:varchar?
   C reaction_summary:text?
@@ -1213,7 +1209,7 @@
   C delivery_scope:varchar='storage'
   C scope_allowlist:text?
   C allow_cross_scope:tinyint(1)='0'
-  C allow_private_network:tinyint(1)='0'
+  C egress_profile:varchar?
   C revoked_at:datetime?
   C last_triggered_at:datetime?
   C failure_count:integer='0'
