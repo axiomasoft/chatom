@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Webhooks\Internal\Schema;
 
+use Chatom\Schema\Contracts\RetiresSteps;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Webhooks\Internal\Schema\Steps\V1;
 
 /** Webhook endpoints and deliveries of every space, next to the space outbox they fan out from. */
-final class WebhooksSchemaComponent implements SchemaComponent
+final class WebhooksSchemaComponent implements RetiresSteps, SchemaComponent
 {
     public function id(): string
     {
@@ -37,5 +38,11 @@ final class WebhooksSchemaComponent implements SchemaComponent
     public function appliesTo(SchemaSpace $space): bool
     {
         return true;
+    }
+
+    /** Pre-release step ids folded or renamed at the 1.0 schema freeze. */
+    public function retiredSteps(): array
+    {
+        return ['2026_10_03_000203_replace_private_network_flag' => 'folded into 2026_10_01_000201_create_webhook_endpoints'];
     }
 }

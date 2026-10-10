@@ -3391,6 +3391,13 @@
             "sha256": "a828e7321051a5f423d88d7d0fd7b06fb717dcd754901c7118f7db6bfe8eccbd"
         },
         {
+            "path": "packages/core/src/Schema/Contracts/RetiresSteps.php",
+            "package": "core",
+            "zone": "consistency",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "0a28f4dd6b3ed81ee9513ef6908d73c1849a7b74cf182916af9675b08113e787"
+        },
+        {
             "path": "packages/core/src/Schema/Contracts/SchemaComponent.php",
             "package": "core",
             "zone": "consistency",
