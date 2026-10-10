@@ -2230,6 +2230,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Messages/Internal/Pipeline/LockedSendChannel.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Messages/Internal/Pipeline/LockChannel.php",
             "package": "core",
             "zone": "general"

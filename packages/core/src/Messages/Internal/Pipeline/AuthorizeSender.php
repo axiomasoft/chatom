@@ -40,13 +40,14 @@ final readonly class AuthorizeSender implements Stage
             );
         }
 
-        // The archive flag can change under a running send, so this stage reads the
-        // channel even when the operation already knows its (immutable) type.
-        $channel = $this->channels->find(id: $data->channelId, space: $data->space);
+        // Archived channels are read-only. The reauthorize run checks the channel row
+        // LockChannel holds, so a send cannot commit after a concurrent archive; the run
+        // before the transaction reads the channel because an idempotent replay is answered
+        // inside the transaction before reauthorization and must be refused too.
+        $locked = $context->has(LockedSendChannel::class) ? $context->get(LockedSendChannel::class)->channel : null;
+        $channel = $locked ?? $this->channels->find(id: $data->channelId, space: $data->space);
         $channelType = $context->channelType() ?? ($channel instanceof Channel ? $channel->type : 'messaging');
 
-        // Archived channels are read-only. The reauthorize run reads under the channel
-        // row lock, so a send cannot commit after a concurrent archive.
         if ($channel instanceof Channel && $channel->archived_at !== null) {
             throw ChannelArchivedException::forMessage("Chatom channel [{$data->channelId}] is archived.", ['channel_id' => $data->channelId]);
         }

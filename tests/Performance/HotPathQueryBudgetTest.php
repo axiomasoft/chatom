@@ -110,7 +110,8 @@ it('sends with a statement count independent of the roster size', function (): v
     $largeTrace = budgetSend($large->id, 1, 'plain text');
 
     expect($largeTrace->count())->toBe($smallTrace->count())
-        ->and($largeTrace->count())->toBeLessThanOrEqual(10)
+        // 11: the pre-transaction sender check reads the channel for its archive flag.
+        ->and($largeTrace->count())->toBeLessThanOrEqual(11)
         // The null push driver reads no roster; a plain message reads no extension child table and no attachments.
         ->and(budgetSql($largeTrace))->not->toContain('notifications = ?')
         ->and(budgetSql($largeTrace))->not->toContain('chatom_polls')

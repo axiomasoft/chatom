@@ -17,6 +17,6 @@ final readonly class LockChannel implements Stage
     {
         $data = $context->command();
         assert($data instanceof SendMessageInput);
-        $this->channels->lockChannelForSend(channelId: $data->channelId, space: $context->space()->value);
+        $context->put(new LockedSendChannel($this->channels->lockChannelForSend(channelId: $data->channelId, space: $context->space()->value)));
     }
 }
