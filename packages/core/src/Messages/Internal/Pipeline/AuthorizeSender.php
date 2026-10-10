@@ -7,6 +7,7 @@ namespace Chatom\Messages\Internal\Pipeline;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Internal\SenderAuthorization;
 use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Exceptions\NotAMemberException;
@@ -42,6 +43,12 @@ final readonly class AuthorizeSender implements Stage
         $channel = $this->channels->find(id: $data->channelId, space: $data->space);
         $channelType = $channel instanceof Channel ? $channel->type : 'messaging';
 
+        // Archived channels are read-only. The reauthorize run reads under the channel
+        // row lock, so a send cannot commit after a concurrent archive.
+        if ($channel instanceof Channel && $channel->archived_at !== null) {
+            throw ChannelArchivedException::forMessage("Chatom channel [{$data->channelId}] is archived.", ['channel_id' => $data->channelId]);
+        }
+
         if ($this->authorization->isMuted($member)) {
             throw new MessageRejectedException(reason: 'muted');
         }
@@ -49,6 +56,5 @@ final readonly class AuthorizeSender implements Stage
         if (! $this->authorization->allows(member: $member, action: ChannelAction::SendMessage, channelType: $channelType)) {
             throw new MessageRejectedException(reason: 'not_allowed');
         }
-
     }
 }

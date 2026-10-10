@@ -8,12 +8,14 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Data\ArchiveChannel;
 use Chatom\Channels\Data\ChannelView;
 use Chatom\Channels\Data\CreateChannel;
+use Chatom\Channels\Data\FindChannel;
 use Chatom\Channels\Data\UnarchiveChannel;
 use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Chatom;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Messages\Data\SendMessage;
 use Chatom\Messages\Models\Message;
+use Chatom\Operations\Enums\ReceiptCode;
 use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -77,4 +79,17 @@ it('refuses a PHP API send to an archived channel and accepts it again after una
     $api->channels()->unarchive(new UnarchiveChannel($channel->id, $owner, $channel->revision));
 
     expect($api->messages()->send(SendMessage::text($channel->id, $owner, 'open again'))->message->channel->equals($channel->id))->toBeTrue();
+});
+
+it('applies the archive to a replay like any current authorization check', function (): void {
+    $api = app(Chatom::class);
+    $owner = ActorRef::of('user', ARCHIVED_SEND_OWNER);
+    $channel = $api->channels()->create(new CreateChannel(type: 'messaging', createdBy: $owner, name: 'archived-replay'));
+    $send = SendMessage::text($channel->id, $owner, 'before archive')->withClientMessageId('archived-replay-1');
+    $first = $api->messages()->send($send);
+    expect($first->receipt)->toBe(ReceiptCode::Created);
+    $current = $api->channels()->find(new FindChannel($channel->id));
+    $api->channels()->archive(new ArchiveChannel($channel->id, $owner, $current->revision));
+
+    expect(fn () => $api->messages()->send($send))->toThrow(ChannelArchivedException::class);
 });
