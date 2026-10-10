@@ -24,7 +24,6 @@ final class CreateMembers implements SchemaStep
             $schema->reference($table, 'last_read_message_id', nullable: true);
             $schema->time($table, 'last_read_at');
             $schema->counter($table, 'last_read_position', default: null, nullable: true);
-            $schema->counter($table, 'unread_count', 0);
             $table->boolean('notifications')->default(true);
             $schema->timestamps($table);
 

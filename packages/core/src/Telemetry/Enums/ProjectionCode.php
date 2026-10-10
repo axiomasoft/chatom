@@ -16,7 +16,6 @@ enum ProjectionCode: string
 {
     case Position = 'PRJ-POSITION';
     case Revision = 'PRJ-REVISION';
-    case Unread = 'PRJ-UNREAD';
     case PublicRead = 'PRJ-PUBLIC-READ';
     case Reaction = 'PRJ-REACTION';
     case MemberCount = 'PRJ-MEMBER-COUNT';

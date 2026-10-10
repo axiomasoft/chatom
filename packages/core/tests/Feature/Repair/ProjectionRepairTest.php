@@ -63,7 +63,6 @@ function repairMessagingChannel(array $memberIds): Channel
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
-            'unread_count' => 0,
         ]);
     }
 
@@ -215,7 +214,6 @@ it('rebuilds reaction, activity, unread and public-read without moving the mark'
         'last_message_at' => null,
     ]);
     DB::table('chatom_members')->where('channel_id', $channel->getKey())->where('user_id', $reader)->update([
-        'unread_count' => 0,
         'last_read_position' => 1,
     ]);
 
@@ -232,13 +230,8 @@ it('rebuilds reaction, activity, unread and public-read without moving the mark'
         ->toBe(RepairOutcome::Applied)
         ->and((string) DB::table('chatom_channels')->where('id', $id)->value('last_message_id'))->toBe($messageId);
 
-    $unread = repairService()->dryRun(repairScope(ProjectionCode::Unread, [$id]));
-    expect(repairService()->apply(repairScope(ProjectionCode::Unread, [$id], $unread->digest))->outcome)
-        ->toBe(RepairOutcome::Applied);
-
     $mark = DB::table('chatom_members')->where('channel_id', $id)->where('user_id', $reader)->first();
-    expect((int) $mark->unread_count)->toBe(1)
-        ->and((int) $mark->last_read_position)->toBe(1);
+    expect((int) $mark->last_read_position)->toBe(1);
 
     $public = repairService()->dryRun(repairScope(ProjectionCode::PublicRead, [$id]));
     expect(repairService()->apply(repairScope(ProjectionCode::PublicRead, [$id], $public->digest))->outcome)

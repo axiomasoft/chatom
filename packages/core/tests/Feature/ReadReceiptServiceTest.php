@@ -18,8 +18,8 @@ use Illuminate\Support\Facades\Event;
 
 /**
  * Drives ReadReceiptService against the default-space SQLite schema. Read-state is
- * a cursor on the membership row (last_read_message_id / last_read_at + a zeroed
- * unread_count), never a row per recipient (F7). unreadCount is computed on demand
+ * a cursor on the membership row (last_read_message_id / last_read_at), never a row
+ * per recipient. unreadCount is computed on demand
  * and MUST exclude the reader's own messages, silent messages and soft-deleted
  * rows. The actor is a Actor stub.
  */
@@ -94,15 +94,15 @@ function rrMessage(Channel $channel, string|int $senderId, array $attributes = [
 }
 
 // ---------------------------------------------------------------------------
-// markRead — advance the cursor, zero the counter, fire MessagesRead
+// markRead — advance the cursor, fire MessagesRead
 // ---------------------------------------------------------------------------
 
-it('advances the cursor, zeroes the unread counter and fires MessagesRead', function (): void {
+it('advances the cursor and fires MessagesRead', function (): void {
     Event::fake([MessagesRead::class]);
     Carbon::setTestNow('2026-06-29 12:00:00');
 
     $channel = rrChannel();
-    $member = rrMember($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', ['unread_count' => 7]);
+    $member = rrMember($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320');
 
     $m1 = rrMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef', ['body' => 'one']);
     Carbon::setTestNow(now()->addSecond());
@@ -114,8 +114,7 @@ it('advances the cursor, zeroes the unread counter and fires MessagesRead', func
 
     expect((string) $member->last_read_message_id)->toBe((string) $latest->getKey())
         ->and($member->last_read_at)->not->toBeNull()
-        ->and($member->last_read_at)->toBeInstanceOf(Carbon::class)
-        ->and($member->unread_count)->toBe(0);
+        ->and($member->last_read_at)->toBeInstanceOf(Carbon::class);
 
     Event::assertDispatched(MessagesRead::class, function (MessagesRead $event) use ($channel, $latest): bool {
         return $event->channel->value === (string) $channel->getKey()
@@ -151,12 +150,11 @@ it('is a no-op when the channel has no messages', function (): void {
     Event::fake([MessagesRead::class]);
 
     $channel = rrChannel();
-    $member = rrMember($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', ['unread_count' => 3]);
+    $member = rrMember($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320');
 
     readReceiptService()->markRead($channel, readReceiptActor('1de9b0a3-0075-ae8c-303e-b420c103c320'));
 
-    expect($member->refresh()->last_read_message_id)->toBeNull()
-        ->and($member->unread_count)->toBe(3);
+    expect($member->refresh()->last_read_message_id)->toBeNull();
 
     Event::assertNotDispatched(MessagesRead::class);
 });

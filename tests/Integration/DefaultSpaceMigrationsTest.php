@@ -77,7 +77,6 @@ it('builds the members table with its key columns', function (): void {
         'revision',
         'left_at',
         'last_read_message_id',
-        'unread_count',
         'notifications',
     ]))->toBeTrue();
 });

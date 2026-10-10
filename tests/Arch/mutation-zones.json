@@ -3379,11 +3379,6 @@
             "zone": "consistency"
         },
         {
-            "path": "packages/core/src/Repair/Internal/Services/UnreadRebuilder.php",
-            "package": "core",
-            "zone": "consistency"
-        },
-        {
             "path": "packages/core/src/Repair/Internal/Services/VerifyOnlyRebuilder.php",
             "package": "core",
             "zone": "consistency"

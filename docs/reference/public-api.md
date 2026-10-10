@@ -4276,7 +4276,6 @@ Enum cases:
 
 - `Position = 'PRJ-POSITION'`
 - `Revision = 'PRJ-REVISION'`
-- `Unread = 'PRJ-UNREAD'`
 - `PublicRead = 'PRJ-PUBLIC-READ'`
 - `Reaction = 'PRJ-REACTION'`
 - `MemberCount = 'PRJ-MEMBER-COUNT'`

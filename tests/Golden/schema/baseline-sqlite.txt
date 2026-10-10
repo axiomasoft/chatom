@@ -173,7 +173,6 @@
   C last_read_message_id:varchar?
   C last_read_at:datetime?
   C last_read_position:integer?
-  C unread_count:integer='0'
   C notifications:tinyint(1)='1'
   C created_at:datetime?
   C updated_at:datetime?
@@ -524,7 +523,6 @@
   C last_read_message_id:varchar?
   C last_read_at:datetime?
   C last_read_position:integer?
-  C unread_count:integer='0'
   C notifications:tinyint(1)='1'
   C created_at:datetime?
   C updated_at:datetime?
@@ -753,7 +751,6 @@
   C last_read_message_id:integer?
   C last_read_at:datetime?
   C last_read_position:integer?
-  C unread_count:integer='0'
   C notifications:tinyint(1)='1'
   C created_at:datetime?
   C updated_at:datetime?
@@ -1026,7 +1023,6 @@
   C last_read_message_id:varchar?
   C last_read_at:datetime?
   C last_read_position:integer?
-  C unread_count:integer='0'
   C notifications:tinyint(1)='1'
   C created_at:datetime?
   C updated_at:datetime?

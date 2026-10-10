@@ -283,7 +283,6 @@ final class Generator
                     'last_read_message_id' => $read >= 1 ? $this->layout->messageId($channel, $read) : null,
                     'last_read_at' => Names::SEED_NOW,
                     'last_read_position' => $read,
-                    'unread_count' => 0,
                     'notifications' => true,
                     'created_at' => $joined,
                     'updated_at' => $joined,
@@ -315,7 +314,6 @@ final class Generator
                     'last_read_message_id' => $read >= 1 ? $this->layout->messageIdB($channel, $read) : null,
                     'last_read_at' => Names::SEED_NOW,
                     'last_read_position' => $read,
-                    'unread_count' => 0,
                     'notifications' => true,
                     'created_at' => $joined,
                     'updated_at' => $joined,
@@ -468,7 +466,7 @@ final class Generator
 
     private const array MEMBER_COLUMNS = [
         'id', 'channel_id', 'user_type', 'user_id', 'channel_role', 'revision', 'joined_at', 'last_read_message_id',
-        'last_read_at', 'last_read_position', 'unread_count', 'notifications', 'created_at', 'updated_at',
+        'last_read_at', 'last_read_position', 'notifications', 'created_at', 'updated_at',
     ];
 
     private const array MESSAGE_COLUMNS = [

@@ -296,7 +296,6 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $member->forceFill([
             'last_read_message_id' => $lastReadMessageId,
             'last_read_at' => $readAt,
-            'unread_count' => 0,
         ])->save();
 
         return $member;
@@ -340,7 +339,6 @@ final readonly class EloquentChannelRepository implements ChannelRepository
                 'last_read_position' => $targetPosition,
                 'last_read_message_id' => $lastReadMessageId,
                 'last_read_at' => $readAt,
-                'unread_count' => 0,
                 'updated_at' => now(),
             ]);
 
