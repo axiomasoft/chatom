@@ -30,7 +30,7 @@ test('poll repair compares unordered and scalar tallies without rewriting valid 
 
     if ($votes > 0) {
         PollVote::query()->create([
-            'poll_instance_id' => $instance->getKey(), 'user_type' => 'user', 'user_id' => $actor, 'option_id' => 'A',
+            'poll_instance_id' => $instance->getKey(), 'actor_type' => 'user', 'actor_id' => $actor, 'option_id' => 'A',
         ]);
     }
     $space = app(SpaceDefinitions::class)->default();

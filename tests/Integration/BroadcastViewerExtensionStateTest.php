@@ -112,7 +112,7 @@ function vesChannel(array $memberIds = ['717982dd-6ff5-72fd-8e4c-2d9ceb205148'])
     foreach ($memberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,

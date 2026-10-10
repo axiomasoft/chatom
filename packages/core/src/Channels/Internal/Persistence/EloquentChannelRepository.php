@@ -232,7 +232,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->whereRaw(new UnreadRangeExpression($messagesTable, $membersTable))
             ->selectRaw('count(*)');
         $counts = $member->newQuery()
-            ->where('user_type', $userId->type)->where('user_id', $userId->id)
+            ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
             ->whereNull('left_at')
             ->selectSub($unread, 'unread');
 
@@ -267,7 +267,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     {
         return $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
-            ->where('user_type', $userId->type)->where('user_id', $userId->id)
+            ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
             ->whereNull('left_at')
             ->first();
     }
@@ -283,7 +283,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     public function membershipsOf(ActorRef $userId, ?string $space = null): Collection
     {
         return $this->member(space: $space)->newQuery()
-            ->where('user_type', $userId->type)->where('user_id', $userId->id)
+            ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
             ->whereNull('left_at')
             ->get();
     }
@@ -308,7 +308,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
     ): ?ChannelMember {
         return $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
-            ->where('user_type', $userId->type)->where('user_id', $userId->id)
+            ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
             ->whereNull('left_at')
             ->lockForUpdate()
             ->first();
@@ -369,7 +369,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
         $member = $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
-            ->where('user_type', $userId->type)->where('user_id', $userId->id)
+            ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
             ->lockForUpdate()
             ->first();
 
@@ -434,7 +434,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         if (! $member instanceof ChannelMember) {
             $member = $this->member(space: $context->space)->newQuery()->create([
                 'channel_id' => $channelId,
-                'user_type' => $context->userId->type, 'user_id' => $context->userId->id,
+                'actor_type' => $context->userId->type, 'actor_id' => $context->userId->id,
                 'channel_role' => $role,
                 'revision' => 1,
                 'joined_at' => now(),
@@ -653,8 +653,8 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->where('channel_id', $channelId)
             ->whereNull('left_at')
             ->where('notifications', true)
-            ->where(fn (Builder $query) => $query->where('user_type', '!=', $exceptUserId->type)->orWhere('user_id', '!=', $exceptUserId->id))
-            ->get()->map(static fn (ChannelMember $member): int|string => $member->user_id)->values();
+            ->where(fn (Builder $query) => $query->where('actor_type', '!=', $exceptUserId->type)->orWhere('actor_id', '!=', $exceptUserId->id))
+            ->get()->map(static fn (ChannelMember $member): int|string => $member->actor_id)->values();
     }
 
     /**
@@ -675,7 +675,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             $sub->selectRaw('1')
                 ->from($membersTable)
                 ->whereColumn("{$membersTable}.channel_id", "{$channelsTable}.{$key}")
-                ->where("{$membersTable}.user_type", $userId->type)->where("{$membersTable}.user_id", $userId->id)
+                ->where("{$membersTable}.actor_type", $userId->type)->where("{$membersTable}.actor_id", $userId->id)
                 ->whereNull("{$membersTable}.left_at");
         });
     }

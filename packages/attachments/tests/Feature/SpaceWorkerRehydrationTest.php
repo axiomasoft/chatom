@@ -103,7 +103,7 @@ function scopeWorkDefaultChannel(string|int $actorId): Channel
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $actorId,
+        'actor_type' => 'user', 'actor_id' => $actorId,
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -257,7 +257,7 @@ it('404s a job that carries an overlapping id for the wrong space', function ():
     ]);
     ScopeWorkAlphaMember::query()->create([
         'channel_id' => $channelId,
-        'user_type' => 'user', 'user_id' => $actorId,
+        'actor_type' => 'user', 'actor_id' => $actorId,
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
         'notifications' => true,

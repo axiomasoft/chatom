@@ -84,7 +84,7 @@ function policyChannel(Actor $sender): Channel
 {
     $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId()]);
     ChannelMember::query()->create([
-        'channel_id' => $channel->getKey(), 'user_type' => 'user', 'user_id' => $sender->getChatomId(),
+        'channel_id' => $channel->getKey(), 'actor_type' => 'user', 'actor_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true,
     ]);
 

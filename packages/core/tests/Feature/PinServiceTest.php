@@ -74,7 +74,7 @@ function pinServiceChannel(string $type = 'messaging', array $members = ['72122c
     foreach ($members as $userId => $role) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => $role,
             'joined_at' => now(),
             'notifications' => true,

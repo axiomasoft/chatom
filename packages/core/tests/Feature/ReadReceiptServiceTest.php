@@ -72,8 +72,8 @@ function rrMember(Channel $channel, string|int $userId, array $attributes = []):
 {
     return ChannelMember::query()->create(array_merge([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user',
-        'user_id' => $userId,
+        'actor_type' => 'user',
+        'actor_id' => $userId,
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -373,7 +373,7 @@ it('reports the active members who have read a message, excluding the sender', f
     Carbon::setTestNow();
 
     $readers = readReceiptService()->readBy($message)
-        ->map(fn (ChannelMember $member): string => (string) $member->user_id)
+        ->map(fn (ChannelMember $member): string => (string) $member->actor_id)
         ->all();
 
     expect($readers)->toContain('c69a3852-f2a1-65c7-a9f3-70f28996e486')

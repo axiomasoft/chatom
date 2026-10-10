@@ -187,7 +187,7 @@ function runRole(ChannelService $service, $channel, Actor $target, bool $hold): 
 
     $revision = (int) ChannelMember::query()
         ->where('channel_id', $channel->getKey())
-        ->where('user_id', $target->getChatomId())
+        ->where('actor_id', $target->getChatomId())
         ->value('revision');
 
     try {

@@ -94,7 +94,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
      * fabricate one's vote onto the other. A single join over chatom_polls
      * pulls every option_id the viewer cast across the page's instances at once
      * (whereIn message_id × whereIn instance_id, filtered to the exact requested
-     * pairs, AND pv.user_id = :viewer).
+     * pairs, AND pv.actor_id = :viewer).
      *
      * The result is the per-viewer overlay only — { voted, option_ids } — leaving the
      * shared aggregate (tallies/totalVotes) to the resolved-extension data. An
@@ -162,7 +162,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
             ->join($instancesTable, "{$instancesTable}.id", '=', "{$votesTable}.poll_instance_id")
             ->whereIn("{$instancesTable}.message_id", array_keys($messageIds))
             ->whereIn("{$instancesTable}.instance_id", array_keys($instanceIds))
-            ->where("{$votesTable}.user_type", $instances[0]['actorType'])->where("{$votesTable}.user_id", $viewerId)
+            ->where("{$votesTable}.actor_type", $instances[0]['actorType'])->where("{$votesTable}.actor_id", $viewerId)
             ->orderBy("{$votesTable}.created_at")
             ->get([
                 "{$instancesTable}.message_id as message_id",
@@ -291,13 +291,13 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
     {
         $this->votes($instance)->newQuery()
             ->where('poll_instance_id', $this->instanceKey($instance))
-            ->where('user_type', $userId->type)->where('user_id', $userId->id)
+            ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
             ->where('option_id', '!=', $optionId)
             ->delete();
 
         $this->votes($instance)->newQuery()->firstOrCreate([
             'poll_instance_id' => $this->instanceKey($instance),
-            'user_type' => $userId->type, 'user_id' => $userId->id,
+            'actor_type' => $userId->type, 'actor_id' => $userId->id,
             'option_id' => $optionId,
         ]);
     }
@@ -310,7 +310,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
     {
         $key = [
             'poll_instance_id' => $this->instanceKey($instance),
-            'user_type' => $userId->type, 'user_id' => $userId->id,
+            'actor_type' => $userId->type, 'actor_id' => $userId->id,
             'option_id' => $optionId,
         ];
 
@@ -394,7 +394,7 @@ final readonly class PollHandler implements ExtensionHandler, ProjectsActionStat
         /** @var array<int, string> $own The option_id column is a string. */
         $own = $this->votes($instance)->newQuery()->toBase()
             ->where('poll_instance_id', $this->instanceKey($instance))
-            ->where('user_type', resolve(ActorDirectory::class)->refOf($actor)->type)->where('user_id', (string) $actor->getChatomId())->oldest()
+            ->where('actor_type', resolve(ActorDirectory::class)->refOf($actor)->type)->where('actor_id', (string) $actor->getChatomId())->oldest()
             ->pluck('option_id')
             ->all();
 

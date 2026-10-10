@@ -45,7 +45,7 @@ function recoveryChannel(array $memberIds): Channel
     foreach ($memberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,

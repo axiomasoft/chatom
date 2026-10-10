@@ -43,7 +43,7 @@ final readonly class EloquentReactionRepository implements ReactionRepository
 
         $member = $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
-            ->where('user_type', $userId->type)->where('user_id', $userId->id)
+            ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
             ->lockForUpdate()
             ->first();
 
@@ -58,7 +58,7 @@ final readonly class EloquentReactionRepository implements ReactionRepository
         if ($message instanceof Message) {
             $reaction = $this->query(space: $space)->newQuery()
                 ->where('message_id', $messageId)
-                ->where('user_type', $userId->type)->where('user_id', $userId->id)
+                ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
                 ->where('emoji', $emoji)
                 ->lockForUpdate()
                 ->first();
@@ -92,7 +92,7 @@ final readonly class EloquentReactionRepository implements ReactionRepository
         $reaction = $this->query(space: $context->space);
         $reaction->fill([
             'message_id' => Values::string($context->message->getKey()),
-            'user_type' => $context->userId->type, 'user_id' => $context->userId->id,
+            'actor_type' => $context->userId->type, 'actor_id' => $context->userId->id,
             'emoji' => $context->emoji,
             'created_at' => now(),
         ]);
@@ -106,7 +106,7 @@ final readonly class EloquentReactionRepository implements ReactionRepository
 
             $existing = $this->query(space: $context->space)->newQuery()
                 ->where('message_id', Values::string($context->message->getKey()))
-                ->where('user_type', $context->userId->type)->where('user_id', $context->userId->id)
+                ->where('actor_type', $context->userId->type)->where('actor_id', $context->userId->id)
                 ->where('emoji', $context->emoji)
                 ->first();
 
@@ -186,7 +186,7 @@ final readonly class EloquentReactionRepository implements ReactionRepository
 
         $rows = $this->query(space: $space)->newQuery()
             ->whereIn('message_id', $messageIds)
-            ->where('user_type', $userId->type)->where('user_id', $userId->id)
+            ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
             ->get(['message_id', 'emoji']);
 
         foreach ($rows as $row) {
@@ -204,13 +204,13 @@ final readonly class EloquentReactionRepository implements ReactionRepository
         if ($columns !== []) {
             sort($columns);
 
-            return $columns === ['emoji', 'message_id', 'user_id'];
+            return $columns === ['emoji', 'message_id', 'actor_id'];
         }
 
         $message = strtolower($exception->getMessage());
 
         return str_contains($message, 'message_id')
-            && str_contains($message, 'user_id')
+            && str_contains($message, 'actor_id')
             && str_contains($message, 'emoji');
     }
 

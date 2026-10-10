@@ -124,7 +124,7 @@ function searchChannelWithMember(
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $actorId,
+        'actor_type' => 'user', 'actor_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,

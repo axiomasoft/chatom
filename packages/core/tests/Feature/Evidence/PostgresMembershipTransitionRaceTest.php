@@ -122,7 +122,7 @@ function assertMembershipRace(
         if ($active !== $expectActive || $count !== $expectCount) {
             throw new RuntimeException(json_encode([
                 'outcomes' => $outcomes,
-                'members' => $race->table('chatom_members')->get(['user_id', 'channel_role', 'left_at'])->all(),
+                'members' => $race->table('chatom_members')->get(['actor_id', 'channel_role', 'left_at'])->all(),
                 'member_count' => $count,
             ], JSON_THROW_ON_ERROR));
         }
@@ -161,7 +161,7 @@ function seedMembershipRace(
     $race->table('chatom_members')->insert([
         'id' => 'c46304e6-b54e-47f0-ba31-897fcb5d783a',
         'channel_id' => $channelId,
-        'user_type' => 'user', 'user_id' => $ownerId,
+        'actor_type' => 'user', 'actor_id' => $ownerId,
         'channel_role' => MemberRole::Owner->value,
         'revision' => 1,
         'joined_at' => $now,
@@ -174,7 +174,7 @@ function seedMembershipRace(
         $race->table('chatom_members')->insert([
             'id' => 'd46304e6-b54e-47f0-ba31-897fcb5d783a',
             'channel_id' => $channelId,
-            'user_type' => 'user', 'user_id' => $targetId,
+            'actor_type' => 'user', 'actor_id' => $targetId,
             'channel_role' => $scenario === 'last_owner' ? MemberRole::Owner->value : MemberRole::Member->value,
             'revision' => 1,
             'joined_at' => $now,

@@ -21,7 +21,7 @@ final readonly class ReactionEntryViewMapper
         return new ReactionEntryView(
             id: Values::string($reaction->getKey()),
             message: MessageId::from($reaction->message_id),
-            actor: ActorRef::of($reaction->user_type, $reaction->user_id),
+            actor: ActorRef::of($reaction->actor_type, $reaction->actor_id),
             emoji: Values::string($reaction->emoji),
             createdAt: $createdAt instanceof DateTimeInterface ? DateTimeImmutable::createFromInterface($createdAt) : null,
         );

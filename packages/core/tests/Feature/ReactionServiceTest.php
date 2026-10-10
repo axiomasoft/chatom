@@ -74,7 +74,7 @@ function reactionChannel(string $type = 'messaging', array $memberIds = ['14106c
     foreach ($memberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -114,7 +114,7 @@ it('adds a reaction, refreshes the message summary and fires ReactionAdded', fun
     expect($reaction)->toBeInstanceOf(Reaction::class)
         ->and($reaction->exists)->toBeTrue()
         ->and($reaction->emoji)->toBe('👍')
-        ->and((string) $reaction->user_id)->toBe('14106c7e-2907-6a75-01b2-5177e2848fcc');
+        ->and((string) $reaction->actor_id)->toBe('14106c7e-2907-6a75-01b2-5177e2848fcc');
 
     // The denormalised summary on the message reflects the new count.
     expect($message->fresh()->reaction_summary)->toBe(['👍' => 1]);
@@ -229,7 +229,7 @@ it('removes a reaction, refreshes the summary and fires ReactionRemoved', functi
     reactionService()->remove($message, reactionActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'), '👍');
 
     expect($message->fresh()->reaction_summary)->toBe(['👍' => 1])
-        ->and(Reaction::query()->where('message_id', $message->getKey())->where('user_id', '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c')->count())
+        ->and(Reaction::query()->where('message_id', $message->getKey())->where('actor_id', '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c')->count())
         ->toBe(0);
 
     Event::assertDispatched(ReactionRemoved::class, function (ReactionRemoved $event) use ($message): bool {

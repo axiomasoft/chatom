@@ -88,7 +88,7 @@ function storeBadgeV1Messages(array $titles): array
     $sender = upgradeActor();
     $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => (string) $sender->getChatomId()]);
     ChannelMember::query()->create([
-        'channel_id' => $channel->getKey(), 'user_type' => 'user', 'user_id' => $sender->getChatomId(),
+        'channel_id' => $channel->getKey(), 'actor_type' => 'user', 'actor_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true,
     ]);
     app()->instance(NodeRegistry::class, app(NodeRegistry::class)->with(NodeDefinition::make('acme.badge')));

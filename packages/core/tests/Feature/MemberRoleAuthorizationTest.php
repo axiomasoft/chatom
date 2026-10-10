@@ -66,7 +66,7 @@ function roleChannel(string $type): Channel
 
 function memberRevision(Channel $channel, string $actor): int
 {
-    return ChannelMember::query()->where('channel_id', $channel->getKey())->where('user_id', $actor)->value('revision');
+    return ChannelMember::query()->where('channel_id', $channel->getKey())->where('actor_id', $actor)->value('revision');
 }
 
 function roleChangeAs(Channel $channel, string $caller, string $target, MemberRole $role): MemberRole

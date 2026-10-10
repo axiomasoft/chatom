@@ -28,7 +28,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
  * Slice 1 changed the source of truth: mentions now come from structured
  * `mention` nodes ({type:'mention', attrs:{userId}}) in the canonical content
  * document, NOT a regex over the plaintext. A doc with mention nodes for alice
- * and bob yields mentions ['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8'] and the rows carry those as user_id.
+ * and bob yields mentions ['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8'] and the rows carry those as actor_id.
  * The explicit mentions[] command path is unchanged and still merged.
  */
 uses(RefreshDatabase::class);
@@ -79,7 +79,7 @@ function persistMentionsChannel(Actor $sender): Channel
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -134,7 +134,7 @@ it('persists a mention row per mention node when a message is sent', function ()
     $rows = Mention::query()->where('message_id', $message->getKey())->get();
 
     expect($rows)->toHaveCount(2)
-        ->and($rows->pluck('user_id')->map('strval')->sort()->values()->all())->toBe(['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8'])
+        ->and($rows->pluck('actor_id')->map('strval')->sort()->values()->all())->toBe(['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8'])
         // every row points at the just-sent message
         ->and($rows->pluck('message_id')->unique()->all())->toBe([$message->getKey()]);
 });
@@ -168,7 +168,7 @@ it('persists mentions supplied explicitly on the command', function (): void {
 
     $userIds = Mention::query()
         ->where('message_id', $message->getKey())
-        ->pluck('user_id')
+        ->pluck('actor_id')
         ->map('strval')
         ->sort()
         ->values()

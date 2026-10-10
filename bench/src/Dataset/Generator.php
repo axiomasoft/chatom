@@ -138,7 +138,7 @@ final class Generator
 
     private function reactions(Space $space, Connection $db): void
     {
-        $this->write($space, $db, 'reactions', ['id', 'message_id', 'user_type', 'user_id', 'emoji', 'created_at'], $this->reactionRows());
+        $this->write($space, $db, 'reactions', ['id', 'message_id', 'actor_type', 'actor_id', 'emoji', 'created_at'], $this->reactionRows());
     }
 
     private function poll(Space $space, Connection $db): void
@@ -164,13 +164,13 @@ final class Generator
                 'updated_at' => $at,
             ];
         })());
-        $this->write($space, $db, 'poll_votes', ['id', 'poll_instance_id', 'user_type', 'user_id', 'option_id', 'created_at'], (function () use ($instance, $votes, $options, $at): Rows {
+        $this->write($space, $db, 'poll_votes', ['id', 'poll_instance_id', 'actor_type', 'actor_id', 'option_id', 'created_at'], (function () use ($instance, $votes, $options, $at): Rows {
             for ($user = 0; $user < $votes; $user++) {
                 yield [
                     'id' => DeterministicId::uuid7($this->seed, 'poll_vote', $user),
                     'poll_instance_id' => $instance,
-                    'user_type' => 'user',
-                    'user_id' => $this->layout->userId($user),
+                    'actor_type' => 'user',
+                    'actor_id' => $this->layout->userId($user),
                     'option_id' => 'o'.($user % $options),
                     'created_at' => $at,
                 ];
@@ -275,8 +275,8 @@ final class Generator
                 yield [
                     'id' => DeterministicId::uuid7($this->seed, 'member', $n++),
                     'channel_id' => $this->layout->channelId($channel),
-                    'user_type' => 'user',
-                    'user_id' => $userId,
+                    'actor_type' => 'user',
+                    'actor_id' => $userId,
                     'channel_role' => $user === Names::ACTOR ? 'owner' : 'member',
                     'revision' => 1,
                     'joined_at' => $joined,
@@ -306,8 +306,8 @@ final class Generator
                 yield [
                     'id' => DeterministicId::uuid7($this->seed, 'member_b', $n++),
                     'channel_id' => $this->layout->channelIdB($channel),
-                    'user_type' => 'user',
-                    'user_id' => $userId,
+                    'actor_type' => 'user',
+                    'actor_id' => $userId,
                     'channel_role' => $user === Names::ACTOR ? 'owner' : 'member',
                     'revision' => 1,
                     'joined_at' => $joined,
@@ -385,8 +385,8 @@ final class Generator
                 yield [
                     'id' => DeterministicId::uuid7($this->seed, 'reaction', $n++),
                     'message_id' => $message,
-                    'user_type' => 'user',
-                    'user_id' => $userId,
+                    'actor_type' => 'user',
+                    'actor_id' => $userId,
                     'emoji' => $emoji,
                     'created_at' => $at,
                 ];
@@ -465,7 +465,7 @@ final class Generator
     }
 
     private const array MEMBER_COLUMNS = [
-        'id', 'channel_id', 'user_type', 'user_id', 'channel_role', 'revision', 'joined_at', 'last_read_message_id',
+        'id', 'channel_id', 'actor_type', 'actor_id', 'channel_role', 'revision', 'joined_at', 'last_read_message_id',
         'last_read_at', 'last_read_position', 'notifications', 'created_at', 'updated_at',
     ];
 

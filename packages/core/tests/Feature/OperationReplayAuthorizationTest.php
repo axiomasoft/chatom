@@ -53,7 +53,7 @@ it('does not return the body after membership is revoked and does not write agai
     $payload = replaySend($channel, $sender, 'secret-body', 'replay-revoked');
     $first = app(MessageService::class)->send($payload);
 
-    ChannelMember::query()->where('user_id', $sender->getChatomId())->update(['left_at' => now()]);
+    ChannelMember::query()->where('actor_id', $sender->getChatomId())->update(['left_at' => now()]);
 
     try {
         app(MessageService::class)->send($payload);
@@ -139,7 +139,7 @@ it('does not return another actor\'s message for the same client key', function 
     $channel = replayChannel($sender);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $other->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $other->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -170,7 +170,7 @@ it('does not project an action after the actor loses membership', function (): v
         space: 'default',
     );
 
-    ChannelMember::query()->where('user_id', $sender->getChatomId())->update(['left_at' => now()]);
+    ChannelMember::query()->where('actor_id', $sender->getChatomId())->update(['left_at' => now()]);
 
     expect(fn () => $service->act(
         message: $message,
@@ -249,7 +249,7 @@ function replayChannel(Actor $sender): Channel
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

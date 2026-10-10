@@ -31,7 +31,7 @@ final class RemoveSenderAfterPreflightStage implements Stage
         assert($data instanceof SendMessageInput);
         ChannelMember::query()
             ->where('channel_id', $data->channelId)
-            ->where('user_id', $data->sender->getChatomId())
+            ->where('actor_id', $data->sender->getChatomId())
             ->update(['left_at' => now()]);
 
     }

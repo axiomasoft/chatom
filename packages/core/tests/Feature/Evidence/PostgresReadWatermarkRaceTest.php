@@ -110,7 +110,7 @@ function assertReadWatermarkRace(
 
         $position = (int) $race->table('chatom_members')
             ->where('channel_id', $channelId)
-            ->where('user_id', $readerId)
+            ->where('actor_id', $readerId)
             ->value('last_read_position');
 
         expect($position)->toBe($expectPosition);
@@ -149,7 +149,7 @@ function seedReadWatermarkRace(
         $race->table('chatom_members')->insert([
             'id' => $index === 0 ? 'f56304e6-b54e-47f0-ba31-897fcb5d783a' : '0656304e-b54e-47f0-ba31-897fcb5d783a',
             'channel_id' => $channelId,
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => 'member',
             'revision' => 1,
             'joined_at' => $now,

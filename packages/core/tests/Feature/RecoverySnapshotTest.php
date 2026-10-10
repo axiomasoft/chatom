@@ -29,7 +29,7 @@ it('replaces a bounded window and keeps history, read mark, and checkpoint disti
         ));
     }
 
-    ChannelMember::query()->where('user_id', $actor->getChatomId())->update(['last_read_position' => 1]);
+    ChannelMember::query()->where('actor_id', $actor->getChatomId())->update(['last_read_position' => 1]);
 
     $snapshot = app(RecoveryService::class)->snapshot(
         recoveryContext($actor, (string) $channel->getKey()),
@@ -54,7 +54,7 @@ it('clears local state when membership is revoked or the channel is deleted', fu
         body: 'secret',
     ));
 
-    ChannelMember::query()->where('user_id', $actor->getChatomId())->update(['left_at' => now()]);
+    ChannelMember::query()->where('actor_id', $actor->getChatomId())->update(['left_at' => now()]);
 
     $revoked = app(RecoveryService::class)->snapshot(
         recoveryContext($actor, (string) $channel->getKey()),
@@ -66,7 +66,7 @@ it('clears local state when membership is revoked or the channel is deleted', fu
         ->and($revoked['messages'])->toBe([])
         ->and($revoked['replacement'])->toContain('messages');
 
-    ChannelMember::query()->where('user_id', $actor->getChatomId())->update(['left_at' => null]);
+    ChannelMember::query()->where('actor_id', $actor->getChatomId())->update(['left_at' => null]);
     $channel->delete();
 
     $deleted = app(RecoveryService::class)->snapshot(

@@ -17,7 +17,7 @@ use Illuminate\Pagination\CursorPaginator;
  * Thin HTTP entry for the mentions-inbox (F2): the acting Actor's own
  * mentions, cursor-paginated, through MentionService and out via MentionResource.
  * No Eloquent calls here. Authorization is implicit: the inbox is scoped to the
- * actor (user_id = the actor), so there is no extra grant beyond the chatom.user
+ * actor (actor_id = the actor), so there is no extra grant beyond the chatom.user
  * middleware having resolved the actor (it 401s otherwise).
  */
 final class MentionController extends Controller

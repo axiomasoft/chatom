@@ -45,7 +45,7 @@ final readonly class EloquentPinRepository implements PinRepository
 
         $member = $this->member(space: $space)->newQuery()
             ->where('channel_id', $channelId)
-            ->where('user_type', $pinnedBy->type)->where('user_id', $pinnedBy->id)
+            ->where('actor_type', $pinnedBy->type)->where('actor_id', $pinnedBy->id)
             ->lockForUpdate()
             ->first();
 

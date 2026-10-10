@@ -21,15 +21,15 @@ use UnitEnum;
  * `chatom_poll_votes`. The source of truth the aggregate tally is recomputed from —
  * exactly as ReactionService recomputes reaction_summary from the reaction rows.
  *
- * The unique key is (poll_instance_id, user_id, option_id): one row per option per
+ * The unique key is (poll_instance_id, actor_id, option_id): one row per option per
  * voter, so a user MAY hold several rows on a multiselect poll (one per chosen
  * option), while single-select is enforced in PollHandler by clearing the voter's
  * prior rows before inserting the new one. Re-voting the SAME option toggles the row
  * off (multiselect) or is a no-op (single-select) — the transition-or-noop seam.
  *
  * @property string $poll_instance_id
- * @property string $user_type
- * @property string $user_id
+ * @property string $actor_type
+ * @property string $actor_id
  * @property string $option_id
  * @property Carbon|null $created_at
  *

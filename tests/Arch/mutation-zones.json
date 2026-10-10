@@ -1863,7 +1863,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "c25b8dc6c5f93adf1cba877daec3cef054237d5906b94abf8f8fb1f1d4487481"
+            "sha256": "caad5b57b0a78700f75d1ecbec99ecd0282de383a52d98f6ac191ff8dc22f0c5"
         },
         {
             "path": "packages/core/src/Mentions/Internal/Http/Controllers/MentionController.php",
@@ -3017,7 +3017,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "6a9e8189b29b730b725dad5d02b128faf4fa6c47d9f89144886154debf843fcf"
+            "sha256": "7870fb9fd8381739d07591590dcbd43ab53275bce5574192ad9f28f5b9d226d8"
         },
         {
             "path": "packages/core/src/Reactions/Internal/Data/ReactionInput.php",
@@ -3912,7 +3912,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "7f69f61848b40cc993e7f159cd1157b167076af80bb1d250da8175335a02d3a4"
+            "sha256": "0da9754343145e6bb09cde185fe98c26229ce7e6aecd039531ab334ef692928c"
         },
         {
             "path": "packages/core/src/Telemetry/Enums/SignalName.php",

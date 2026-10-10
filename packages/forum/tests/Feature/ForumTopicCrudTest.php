@@ -249,7 +249,7 @@ it('seats the topic author as Owner on the new channel', function (): void {
     expect(
         ForumMember::query()
             ->where('channel_id', $channelId)
-            ->where('user_id', '25f2b827-1f7f-fa7e-5a33-96421f54155f')
+            ->where('actor_id', '25f2b827-1f7f-fa7e-5a33-96421f54155f')
             ->value('channel_role'),
     )->toBe(MemberRole::Owner);
 });

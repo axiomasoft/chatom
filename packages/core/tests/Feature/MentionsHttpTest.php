@@ -24,7 +24,7 @@ use Illuminate\Http\Request;
  *
  *   - GET mentions  (chatom.mentions.index -> 200 cursor-paginated collection)
  *
- * The inbox is the actor's OWN mentions (user_id = the actor), newest first, each
+ * The inbox is the actor's OWN mentions (actor_id = the actor), newest first, each
  * with its message eager-loaded — there is no extra grant beyond the middleware
  * resolving the actor. Another user's mentions never surface.
  */
@@ -128,7 +128,7 @@ function mentionRow(Message $message, string|int $userId, ?CarbonInterface $at =
 {
     return Mention::query()->create([
         'message_id' => $message->getKey(),
-        'user_type' => 'user', 'user_id' => $userId,
+        'actor_type' => 'user', 'actor_id' => $userId,
         'created_at' => $at ?? now(),
     ]);
 }

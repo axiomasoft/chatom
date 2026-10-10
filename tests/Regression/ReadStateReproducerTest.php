@@ -82,7 +82,7 @@ function rstateMember(Channel $channel, string $userId): ChannelMember
 {
     return ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $userId,
+        'actor_type' => 'user', 'actor_id' => $userId,
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -159,7 +159,7 @@ it('REG-CH-008: readBy uses the cursor identity rather than created_at', functio
     app(ReadReceiptService::class)->markRead($channel, rstateActor($readerId), $older);
 
     $readNewer = app(ReadReceiptService::class)->readBy($newer)
-        ->pluck('user_id')
+        ->pluck('actor_id')
         ->map(fn (mixed $id): string => (string) $id)
         ->all();
 

@@ -14,7 +14,7 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 /**
  * The mentions-inbox read (F2): an actor's own mentions, newest first. A thin
  * read-only delegator over the MentionRepository — no persistence, no Request.
- * Scoping to the actor (user_id = the actor's chatom id) is the authorization:
+ * Scoping to the actor (actor_id = the actor's chatom id) is the authorization:
  * the inbox is the actor's own data, so there is no separate grant to check
  * beyond the caller having resolved the actor at all.
  */

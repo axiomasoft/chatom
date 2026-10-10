@@ -51,7 +51,7 @@ function companionForumPost(): array
     ]);
     ForumMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $actor,
+        'actor_type' => 'user', 'actor_id' => $actor,
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
         'notifications' => true,
@@ -176,7 +176,7 @@ it('rebuilds poll tallies from ballots and keeps closed without storing viewer v
     ]);
     PollVote::query()->create([
         'poll_instance_id' => $instance->getKey(),
-        'user_type' => 'user', 'user_id' => 'dddddddd-dddd-7ddd-8ddd-dddddddddddd',
+        'actor_type' => 'user', 'actor_id' => 'dddddddd-dddd-7ddd-8ddd-dddddddddddd',
         'option_id' => 'A',
     ]);
 

@@ -60,7 +60,7 @@ it('rechecks the actor after loading a channel or message for mutation', functio
     $channel = $channels->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', $actor->getChatomId())));
     $message = $messages->send(new SendMessageInput(channelId: (string) $channel->getKey(), sender: $actor, body: 'original'));
 
-    ChannelMember::query()->where('channel_id', $channel->getKey())->where('user_id', $actor->getChatomId())->update(['left_at' => now()]);
+    ChannelMember::query()->where('channel_id', $channel->getKey())->where('actor_id', $actor->getChatomId())->update(['left_at' => now()]);
 
     expect(fn () => $channels->update($channel, ['name' => 'denied'], $actor, 1))
         ->toThrow(ActionNotAllowedException::class);

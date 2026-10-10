@@ -30,7 +30,7 @@ use Illuminate\Support\Str;
  * applies them before each test, so every assertion exercises the actual key
  * strategy, casts, getTable() resolution and relations — never a stub.
  *
- * There is no real `users` table: every actor reference (user_id / sender_id /
+ * There is no real `users` table: every actor reference (actor_id / sender_id /
  * created_by / pinned_by) is a free-standing id with no FK, so the tests pass
  * arbitrary ids. FKs exist only between chatom tables.
  */
@@ -168,7 +168,7 @@ it('casts ChannelMember.channel_role to the MemberRole enum', function (): void 
 
     $member = ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => '561b8f3e-7c53-29d3-ae01-2f1c09decfd0',
+        'actor_type' => 'user', 'actor_id' => '561b8f3e-7c53-29d3-ae01-2f1c09decfd0',
         'channel_role' => MemberRole::Moderator,
         'joined_at' => now(),
     ]);
@@ -310,7 +310,7 @@ it('casts the boolean columns to real bools after a round-trip', function (): vo
 
     $member = ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => 'f9692bb2-ba31-b444-c539-6e261b2b4586',
+        'actor_type' => 'user', 'actor_id' => 'f9692bb2-ba31-b444-c539-6e261b2b4586',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => 0,
@@ -376,13 +376,13 @@ it('resolves the Channel hasMany relations (members, messages, pins)', function 
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'actor_type' => 'user', 'actor_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
     ]);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => '2a2a6eea-b75d-a7e4-9511-6eed614c74c9',
+        'actor_type' => 'user', 'actor_id' => '2a2a6eea-b75d-a7e4-9511-6eed614c74c9',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
     ]);
@@ -413,7 +413,7 @@ it('resolves ChannelMember belongsTo channel', function (): void {
 
     $member = ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'actor_type' => 'user', 'actor_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
     ]);
@@ -430,7 +430,7 @@ it('resolves Message belongsTo channel, hasMany reactions/attachments and the re
 
     Reaction::query()->create([
         'message_id' => $root->getKey(),
-        'user_type' => 'user', 'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'actor_type' => 'user', 'actor_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'emoji' => '👍',
         'created_at' => now(),
     ]);
@@ -539,7 +539,7 @@ it('creates a Reaction without an updated_at column', function (): void {
 
     $reaction = Reaction::query()->create([
         'message_id' => $message->getKey(),
-        'user_type' => 'user', 'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'actor_type' => 'user', 'actor_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'emoji' => '🔥',
         'created_at' => now(),
     ]);
@@ -555,7 +555,7 @@ it('creates a Mention without an updated_at column', function (): void {
 
     $mention = Mention::query()->create([
         'message_id' => $message->getKey(),
-        'user_type' => 'user', 'user_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
+        'actor_type' => 'user', 'actor_id' => 'd3d4e2cb-8e0c-ea66-8cc2-1379ac3a7686',
         'created_at' => now(),
     ]);
 

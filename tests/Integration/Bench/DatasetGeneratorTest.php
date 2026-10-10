@@ -140,7 +140,7 @@ it('seeds readers with the documented backlogs', function (): void {
     $members = benchConnection(Names::SPACE_A)->table(benchSpace(Names::SPACE_A)->table('members'));
 
     foreach (Names::READERS as $reader => $name) {
-        $read = (int) (clone $members)->where('channel_id', $layout->channelId(Names::HOT_CHANNEL))->where('user_id', $layout->readerId($reader))->value('last_read_position');
+        $read = (int) (clone $members)->where('channel_id', $layout->channelId(Names::HOT_CHANNEL))->where('actor_id', $layout->readerId($reader))->value('last_read_position');
 
         expect($tier->hotMessages - $read)->toBe($tier->readerBacklogs[$reader], $name);
     }

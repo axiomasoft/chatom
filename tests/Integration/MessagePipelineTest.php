@@ -117,8 +117,8 @@ function messagingChannelWithMember(
 
     ChannelMember::query()->create(array_merge([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user',
-        'user_id' => $sender->getChatomId(),
+        'actor_type' => 'user',
+        'actor_id' => $sender->getChatomId(),
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -416,7 +416,7 @@ it('stages a message.created outbox row through the Null-driver side-effects', f
     // path (Null push driver = silent, must not throw).
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => '7578fb50-0843-9df3-3709-ddc32d449b49',
+        'actor_type' => 'user', 'actor_id' => '7578fb50-0843-9df3-3709-ddc32d449b49',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

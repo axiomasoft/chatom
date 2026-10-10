@@ -131,7 +131,7 @@ final readonly class ReadReceiptService
         $senderId = ActorRef::of($message->sender_type, $message->sender_id);
 
         return $this->channels->activeMembers(channelId: $channelId, space: $space)
-            ->reject(fn (ChannelMember $member): bool => ActorRef::of($member->user_type, $member->user_id)->equals($senderId))
+            ->reject(fn (ChannelMember $member): bool => ActorRef::of($member->actor_type, $member->actor_id)->equals($senderId))
             ->filter(function (ChannelMember $member) use ($messagePosition): bool {
                 $position = $this->cursorPosition($member);
 
