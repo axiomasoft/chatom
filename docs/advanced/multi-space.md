@@ -7,7 +7,7 @@ description: Running several spaces in one application, on one or more database 
 
 <!-- source: packages/core/src/Spaces/Space.php, packages/core/src/Spaces/Internal/Services/ConnectionSpaceTransactions.php, packages/core/src/Spaces/Exceptions/MixedConnectionException.php, packages/core/src/Spaces/Exceptions/SharedStorageException.php -->
 
-One application can host many spaces: the built-in `default` space plus a space for each domain entity that needs its own chat. [Add a space](/how-to/add-a-space) shows how to create one. This page covers what changes when there is more than one, and how to keep them apart.
+One application can host many spaces: the built-in `default` space plus a space for each domain entity that needs its own chat. [Add a space](/guides/add-a-space) shows how to create one. This page covers what changes when there is more than one, and how to keep them apart.
 
 ## What is isolated
 

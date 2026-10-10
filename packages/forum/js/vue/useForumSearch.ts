@@ -1,5 +1,5 @@
 /**
- * `useForumSearch` (F2) — a reactive, cursor-paginated search. `search(options)`
+ * `useForumSearch` — a reactive, cursor-paginated search. `search(options)`
  * runs a fresh query (resetting results + cursor); `loadMore()` appends the next
  * page when the sort is cursor-paged (`recent`). A `relevance` search returns a
  * bounded top-N with no cursor, so `hasMore` is simply false there.

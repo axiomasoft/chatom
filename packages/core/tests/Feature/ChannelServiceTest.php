@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Event;
 /**
  * Drives ChannelService end-to-end on the default space against the real SQLite
  * schema: channel + roster creation with the ChannelCreated/MemberAdded fan-out,
- * the deterministic idempotent direct() get-or-create (D15), cursor-paginated
+ * the deterministic idempotent direct() get-or-create, cursor-paginated
  * listing, and the membership lifecycle (add/remove/role/mute/archive/delete).
  * The actor is a Actor stub — no real users table.
  */
@@ -90,9 +90,9 @@ it('creates a channel, seats the creator as Owner plus the member roster', funct
     $members = ChannelMember::query()->where('channel_id', $channel->getKey())->get();
 
     expect($members)->toHaveCount(3)
-        ->and($members->firstWhere('user_id', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49')->channel_role)->toBe(MemberRole::Owner)
-        ->and($members->firstWhere('user_id', 'dc8f4435-2c64-e562-95f3-3e636b555252')->channel_role)->toBe(MemberRole::Member)
-        ->and($members->firstWhere('user_id', '87d7fb39-42de-bc5c-1a11-682f600495ee')->channel_role)->toBe(MemberRole::Member);
+        ->and($members->firstWhere('actor_id', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49')->channel_role)->toBe(MemberRole::Owner)
+        ->and($members->firstWhere('actor_id', 'dc8f4435-2c64-e562-95f3-3e636b555252')->channel_role)->toBe(MemberRole::Member)
+        ->and($members->firstWhere('actor_id', '87d7fb39-42de-bc5c-1a11-682f600495ee')->channel_role)->toBe(MemberRole::Member);
 });
 
 it('fires ChannelCreated once and one MemberAdded per seated member on create', function (): void {
@@ -123,11 +123,11 @@ it('does not seat the creator twice when they appear in memberIds', function ():
     $members = ChannelMember::query()->where('channel_id', $channel->getKey())->get();
 
     expect($members)->toHaveCount(2)
-        ->and($members->firstWhere('user_id', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49')->channel_role)->toBe(MemberRole::Owner);
+        ->and($members->firstWhere('actor_id', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49')->channel_role)->toBe(MemberRole::Owner);
 });
 
 // ---------------------------------------------------------------------------
-// direct — deterministic, idempotent, order-independent (D15)
+// direct — deterministic, idempotent, order-independent
 // ---------------------------------------------------------------------------
 
 it('creates a frozen direct channel with both members seated', function (): void {
@@ -142,7 +142,7 @@ it('creates a frozen direct channel with both members seated', function (): void
     $members = ChannelMember::query()->where('channel_id', $channel->getKey())->get();
 
     expect($members)->toHaveCount(2)
-        ->and($members->pluck('user_id')->map(fn ($id): string => (string) $id)->all())
+        ->and($members->pluck('actor_id')->map(fn ($id): string => (string) $id)->all())
         ->toContain('ba513e5d-1619-1430-cd09-0b44b34598d5', '2549140f-3853-bbd8-0593-0f68ab627390');
 });
 
@@ -227,7 +227,7 @@ it('adds a member and fires MemberAdded', function (): void {
     );
 
     expect($member)->toBeInstanceOf(ChannelMember::class)
-        ->and((string) $member->user_id)->toBe('b856b4dc-fe88-cedf-7f61-6034d4485c33')
+        ->and((string) $member->actor_id)->toBe('b856b4dc-fe88-cedf-7f61-6034d4485c33')
         ->and($member->channel_role)->toBe(MemberRole::Moderator)
         ->and($member->left_at)->toBeNull();
 
@@ -286,7 +286,7 @@ it('soft-removes a member (left_at stamped) and fires MemberRemoved', function (
 
     $member = ChannelMember::query()
         ->where('channel_id', $channel->getKey())
-        ->where('user_id', 'e5298c13-f338-1611-1854-672becf3331d')
+        ->where('actor_id', 'e5298c13-f338-1611-1854-672becf3331d')
         ->first();
 
     expect($member->left_at)->not->toBeNull()
@@ -315,6 +315,7 @@ it('updates a member role and fires MemberRoleChanged with the previous role', f
         actor: channelActor('1fe57d62-02c7-cfbb-0ee3-44b1e0a6fb37'),
         role: MemberRole::Moderator,
         expectedRevision: 1,
+        caller: channelActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'),
     );
 
     expect($member->channel_role)->toBe(MemberRole::Moderator);

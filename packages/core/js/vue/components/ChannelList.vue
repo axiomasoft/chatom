@@ -3,7 +3,7 @@
  * `ChannelList` — renders the reactive
  * channel list from `useChannels` and emits `select` when an item is activated.
  *
- * U4a enriches the default row with an avatar, the channel name, the
+ * It enriches the default row with an avatar, the channel name, the
  * last-message time, and the acting user's unread badge (read off the member
  * roster in the store, kept reactive). The row stays a single `button` so the
  * existing click/select contract and `chatom-channel-list__button` hook are

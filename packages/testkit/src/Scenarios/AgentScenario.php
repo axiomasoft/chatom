@@ -54,7 +54,7 @@ abstract class AgentScenario extends PackageTestCase
         $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => $human->type, 'created_by_id' => $human->id]);
         foreach ([$human, $first, $second] as $actor) {
             ChannelMember::query()->create([
-                'channel_id' => $channel->getKey(), 'user_type' => $actor->type, 'user_id' => $actor->id,
+                'channel_id' => $channel->getKey(), 'actor_type' => $actor->type, 'actor_id' => $actor->id,
                 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true,
             ]);
         }
@@ -92,7 +92,7 @@ abstract class AgentScenario extends PackageTestCase
         $channel = Channel::query()->create(['type' => $type, 'created_by_type' => $actors[0]->type, 'created_by_id' => $actors[0]->id]);
         foreach ($actors as $actor) {
             ChannelMember::query()->create([
-                'channel_id' => $channel->getKey(), 'user_type' => $actor->type, 'user_id' => $actor->id,
+                'channel_id' => $channel->getKey(), 'actor_type' => $actor->type, 'actor_id' => $actor->id,
                 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true,
             ]);
         }
@@ -133,7 +133,7 @@ abstract class AgentScenario extends PackageTestCase
         $this->application()->make(Messages::class)->send(SendMessage::text($channel, $human, '@'.$bot));
         $job = $fake->pushed(RunAgentHandler::class)->first();
         self::assertInstanceOf(RunAgentHandler::class, $job);
-        ChannelMember::query()->where('user_type', $bot->type)->where('user_id', $bot->id)->delete();
+        ChannelMember::query()->where('actor_type', $bot->type)->where('actor_id', $bot->id)->delete();
 
         try {
             $this->application()->call($job->handle(...));

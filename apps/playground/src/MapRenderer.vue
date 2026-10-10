@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Playground-only RENDER-ONLY extension renderer for `chatom.map` (Slice 7c demo).
+ * Playground-only RENDER-ONLY extension renderer for `chatom.map`.
  *
  * NOT a published renderer and NOT a core change — it lives in the playground to
  * demonstrate the cheap INLINE render-only tier: a custom node kind can be added

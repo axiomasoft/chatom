@@ -6,6 +6,10 @@
             {
                 "detail": "The type field is required.",
                 "pointer": "#/type"
+            },
+            {
+                "detail": "The field is not accepted by this endpoint.",
+                "pointer": "#/invalid"
             }
         ],
         "instance": "/api/v1/chatom/channels",

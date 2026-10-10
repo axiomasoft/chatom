@@ -1,5 +1,5 @@
 /**
- * `useForumTopic(slug)` (F2) — a reactive view of one topic: the topic resource
+ * `useForumTopic(slug)` — a reactive view of one topic: the topic resource
  * plus its flat, cursor-paginated post list, a `reply` action, and the local
  * mutators the vote/accept composables reconcile against.
  *

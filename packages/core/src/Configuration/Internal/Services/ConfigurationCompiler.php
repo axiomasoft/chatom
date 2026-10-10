@@ -9,6 +9,7 @@ use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\CapabilityCompiler;
 use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Configuration\Data\CompileContext;
 use Chatom\Configuration\Data\DriverSettings;
 use Chatom\Configuration\Data\IdStrategySettings;
@@ -59,6 +60,7 @@ final class ConfigurationCompiler
         $ids = $sections->get(IdStrategySettings::class);
         $providers = $sections->get(SpaceProviders::class);
         $channelTypes = $sections->get(ChannelTypeRegistry::class);
+        self::assertGrantableActions($channelTypes, $plugins);
         $nodes = NodeRegistry::fromGraph($plugins);
         $spaces = self::compileSpaces(
             providers: $providers,
@@ -167,6 +169,27 @@ final class ConfigurationCompiler
         }
 
         return new CompiledSections($settings, $sections->schema, $sections->unsafePaths);
+    }
+
+    /**
+     * Every grant key of every channel type is a core ChannelAction or an action a plugin registered. Checked here,
+     * not in the config section, because the section compiles before the plugin graph is known.
+     */
+    private static function assertGrantableActions(ChannelTypeRegistry $channelTypes, CompiledPluginGraph $plugins): void
+    {
+        $known = [...array_column(ChannelAction::cases(), 'value'), ...array_keys($plugins->channelActions)];
+
+        foreach ($channelTypes->all() as $type => $definition) {
+            foreach ($definition->grants as $role => $actions) {
+                foreach ($actions as $action) {
+                    if (! in_array($action, $known, true)) {
+                        throw InvalidConfigurationException::forMessage(
+                            "Channel type [{$type}] grants unknown action [{$action}] to role [{$role}]. Known actions: ".implode(', ', $known).'.',
+                        );
+                    }
+                }
+            }
+        }
     }
 
     /** @return array<string, string> space id => database driver of its connection */

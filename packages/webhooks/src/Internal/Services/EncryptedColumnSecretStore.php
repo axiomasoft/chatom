@@ -82,7 +82,9 @@ final class EncryptedColumnSecretStore implements WebhookSecretStore
             }
 
             $visited[$key] = true;
-            $endpoint = WebhookStorage::endpoint($space)->newQuery()->find($id);
+            $model = WebhookStorage::endpoint($space);
+            // Spaces may use different id strategies; an id of another shape cannot be a row of this table.
+            $endpoint = $model->acceptsChatomKey($id) ? $model->newQuery()->find($id) : null;
 
             if ($endpoint instanceof WebhookEndpoint) {
                 if ($found !== null) {

@@ -183,7 +183,6 @@
             "chatom:doctor",
             "chatom:forum:rerank",
             "chatom:install",
-            "chatom:make-extension",
             "chatom:make-space",
             "chatom:prune",
             "chatom:redrive",

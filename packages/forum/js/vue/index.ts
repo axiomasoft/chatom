@@ -1,5 +1,5 @@
 /**
- * `@axiomasoft/chatom-forum/vue` (F2) — the Vue 3 UI layer for the chatom forum.
+ * `@axiomasoft/chatom-forum/vue` — the Vue 3 UI layer for the chatom forum.
  *
  * A THIN adapter over the framework-agnostic {@link ForumClient} (the package's
  * `.` entry, built in F1): provide/inject the client, then compose reactive

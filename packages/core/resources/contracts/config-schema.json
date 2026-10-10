@@ -148,7 +148,7 @@
                 "receipt": "Chatom\\Operations\\Internal\\Models\\IdempotencyReceipt",
                 "outbox": "Chatom\\Outbox\\Internal\\Models\\OutboxMessage"
             },
-            "doc": "Default-space model overrides; unlisted entities keep the built-in models."
+            "doc": "Default-space model overrides, keyed by singular entity (e.g. message => App\\Models\\ChatMessage); unlisted entities keep the built-in models."
         },
         {
             "path": "chatom.operations.audit_recorder",
@@ -228,7 +228,7 @@
             "path": "chatom.table_names",
             "type": "map<string,string>",
             "default": [],
-            "doc": "Default-space table name overrides, keyed by entity."
+            "doc": "Default-space table name overrides, keyed by logical table name (plural, e.g. channels => chat_channels); unlisted tables keep the chatom_ prefix (chatom_channels)."
         },
         {
             "path": "chatom.unsafe.allow_in_production",

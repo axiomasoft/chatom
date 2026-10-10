@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Artifact-only Laravel consumer matrix (P02.1).
+# Artifact-only Laravel consumer matrix.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

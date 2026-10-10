@@ -89,7 +89,7 @@ interface MessageRepository
     public function transitionMessageDelete(MessageTransitionContext $context, int $expectedRevision): MessageTransitionResult;
 
     /**
-     * Cursor-paginated channel history, newest first (ADR-003, cursor-only).
+     * Cursor-paginated channel history, newest first (cursor-only).
      *
      * @return CursorPaginator<int, Message>
      */
@@ -104,7 +104,7 @@ interface MessageRepository
 
     /**
      * Count of unread messages for a reader: commit positions after the reader's
-     * private mark, excluding the reader's own messages and silent messages (F7).
+     * private mark, excluding the reader's own messages and silent messages.
      * A null mark counts from the start of the channel.
      */
     public function countUnread(

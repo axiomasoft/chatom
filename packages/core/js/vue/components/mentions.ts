@@ -1,5 +1,5 @@
 /**
- * Mention parsing for message bodies (U4b).
+ * Mention parsing for message bodies.
  *
  * Splits a raw message body into an ordered list of plain-text and `@mention`
  * segments. The split is done on TOKENS, never by injecting HTML — the segments

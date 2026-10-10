@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Playground end-to-end poll demo (Slice 7c). The HEADLINE of the message-extensions
+ * Playground end-to-end poll demo. The HEADLINE of the message-extensions
  * work: a real `@axiomasoft/chatom-poll/vue` `PollRenderer` driving the full interactive vote
  * round-trip against the in-memory mock, for BOTH a single-select and a multiselect
  * poll, plus a render-only `chatom.map` card.
@@ -129,7 +129,7 @@ function otherVoterMulti(): void {
 
 <template>
   <section class="poll-demo" data-testid="poll-demo">
-    <h2 class="poll-demo__title">Interactive poll (Slice 7c · @axiomasoft/chatom-poll/vue)</h2>
+    <h2 class="poll-demo__title">Interactive poll (@axiomasoft/chatom-poll/vue)</h2>
     <p class="poll-demo__hint">
       Click an option: optimistic bar → POST <code>vote</code> → reconcile from
       <code>{{ "{ tallies, totalVotes, voted }" }}</code> (your choice highlights).

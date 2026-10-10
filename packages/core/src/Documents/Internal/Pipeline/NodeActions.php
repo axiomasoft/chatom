@@ -151,8 +151,8 @@ final readonly class NodeActions
     }
 
     /**
-     * The actor's own projected viewer state to thread onto ExtensionUpdated (Slice
-     * p3s5b), IFF the kind's handler implements ProvidesViewerProjection — otherwise
+     * The actor's own projected viewer state to thread onto ExtensionUpdated,
+     * IFF the kind's handler implements ProvidesViewerProjection — otherwise
      * null (honest skip: a kind with no viewer-projection contract carries no
      * viewer-scoped fan-out).
      *

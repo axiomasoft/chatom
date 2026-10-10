@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * The API shape of a stored attachment's metadata (F3). Read-only transformation —
+ * The API shape of a stored attachment's metadata. Read-only transformation —
  * the binary stays behind the StorageDriver; only the resolved url, type and size
  * (plus the upload-validated meta, e.g. duration_ms) travel back. The client echoes
  * this shape into `attachments[]` when sending a message.

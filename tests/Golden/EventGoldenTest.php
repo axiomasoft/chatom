@@ -36,7 +36,7 @@ it('preserves all registered wire event contracts', function (): void {
     $world->request('chatom.pins.destroy', ['message' => $world->messages[1]])->assertSuccessful();
     $world->request('chatom.nodes.actions', ['message' => $world->poll, 'instance' => 'poll-1'], ['action_id' => 'vote', 'value' => 'A', 'idempotency_key' => 'golden-vote'])->assertSuccessful();
     $channel = Channel::query()->findOrFail($world->channel);
-    $membership = ChannelMember::query()->where('channel_id', $world->channel)->where('user_id', fakeId('bob'))->firstOrFail();
+    $membership = ChannelMember::query()->where('channel_id', $world->channel)->where('actor_id', fakeId('bob'))->firstOrFail();
     app(ChannelService::class)->updateRole($channel, $world->actor('bob'), MemberRole::Moderator, (int) $membership->revision, $world->actor('alice'));
     $world->request('chatom.channels.members.destroy', ['channel' => $world->channel, 'member' => fakeId('bob')])->assertSuccessful();
     $world->request('chatom.channels.archive', ['channel' => $world->channel], ['revision' => $world->channelRevision()])->assertSuccessful();

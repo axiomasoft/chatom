@@ -60,7 +60,7 @@ A plugin whose command may carry a client key implements `Chatom\Operations\Cont
 
 ## Choosing a key on the client
 
-Generate one key per user intent, not per HTTP attempt, and reuse it on every retry of that intent. The TypeScript client does this for optimistic sends: the message keeps its client id while it is retried. See [Retry and reconnect](/how-to/retry-and-reconnect).
+Generate one key per user intent, not per HTTP attempt, and reuse it on every retry of that intent. The TypeScript client does this for optimistic sends: the message keeps its client id while it is retried. See [Retry and reconnect](/guides/retry-and-reconnect).
 
 ## Related
 

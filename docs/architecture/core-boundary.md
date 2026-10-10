@@ -87,7 +87,7 @@ edge that is not on this list. The rule has three edges:
 | --- | --- | --- |
 | `companion → core` | Every plugin builds on the engine | `#[Spi]` and `#[Api]` types of `axiomasoft/chatom` |
 | `voice-message → attachments` | A voice-message is an uploaded file with a duration probe | `#[Spi]` and `#[Api]` types of `axiomasoft/chatom-attachments` |
-| `forum → attachments` (D04) | Forum posts keep their files in the forum space through the attachments model (`ForumAttachment extends Attachment`) | `Chatom\Attachments\Models\Attachment` and `AttachmentsPlugin::ID`, never `Chatom\Attachments\…\Internal` |
+| `forum → attachments` | Forum posts keep their files in the forum space through the attachments model (`ForumAttachment extends Attachment`) | `Chatom\Attachments\Models\Attachment` and `AttachmentsPlugin::ID`, never `Chatom\Attachments\…\Internal` |
 
 Any other edge between two plugins is a change to this rule, not a convenience: two companions that need each other go through a
 core contract. A plugin never writes to a table another plugin owns.

@@ -8,6 +8,7 @@ use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Internal\Settings\OperationRecorders;
 use Chatom\Diagnostics\Data\DoctorFinding;
 use Chatom\Diagnostics\Data\DoctorReport;
+use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Internal\Console\MigrationJournal;
@@ -24,11 +25,12 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Builder as SchemaBuilder;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Read-only operator doctor (E-DOCTOR). Zero writes. Secrets stay out of
- * findings. CAP-* rows from ConfigurationDiagnostics are the config slice.
+ * Builds the `chatom:doctor` report for one space: configuration, connection, schema, indexes, member-count drift,
+ * scheduled maintenance, then every plugin health check. Reads only; findings never carry secrets or row ids.
  */
 final readonly class DoctorReportBuilder
 {
@@ -72,7 +74,6 @@ final readonly class DoctorReportBuilder
         foreach ([
             'DOC-SCHEMA' => $this->schemaSlice(...),
             'DOC-INDEX' => $this->indexSlice(...),
-            'DOC-BACKLOG' => $this->backlogSlice(...),
             'DOC-DRIFT' => $this->driftSlice(...),
             'DOC-WORKER' => $this->workerSlice(...),
         ] as $code => $slice) {
@@ -92,14 +93,10 @@ final readonly class DoctorReportBuilder
                 continue;
             }
             [$extraFindings, $payload] = $contributor->slice($space);
-
-            if ($code === 'DOC-BACKLOG') {
-                $findings = array_values(array_filter($findings, fn (DoctorFinding $f): bool => $f->code !== 'DOC-BACKLOG-010'));
-            }
             $findings = [...$findings, ...$extraFindings];
             $slices[$code] = [...($slices[$code] ?? []), ...$payload];
         }
-        $ok = array_all($findings, fn (DoctorFinding $finding): bool => $finding->severity !== 'error');
+        $ok = array_all($findings, fn (DoctorFinding $finding): bool => $finding->severity !== Severity::Error);
 
         return new DoctorReport(
             ok: $ok,
@@ -126,7 +123,7 @@ final readonly class DoctorReportBuilder
         if ($signalClass !== '' && ! class_exists($signalClass)) {
             $findings[] = new DoctorFinding(
                 code: 'DOC-CONFIG-001',
-                severity: 'error',
+                severity: Severity::Error,
                 slice: 'DOC-CONFIG',
                 message: 'Configured signal recorder class is missing.',
                 remediation: 'Set chatom.operations.signal_recorder to an existing FQCN.',
@@ -136,7 +133,7 @@ final readonly class DoctorReportBuilder
         if ($auditClass !== '' && ! class_exists($auditClass)) {
             $findings[] = new DoctorFinding(
                 code: 'DOC-CONFIG-002',
-                severity: 'error',
+                severity: Severity::Error,
                 slice: 'DOC-CONFIG',
                 message: 'Configured audit recorder class is missing.',
                 remediation: 'Set chatom.operations.audit_recorder to an existing FQCN.',
@@ -155,26 +152,15 @@ final readonly class DoctorReportBuilder
         $name = $space->connectionName();
         $default = $this->database->getDefaultConnection();
 
-        if ($name === $default) {
-            $findings[] = new DoctorFinding(
-                code: 'DOC-CONNECT-010',
-                severity: 'info',
-                slice: 'DOC-CONNECT',
-                message: "Space [{$space->getId()}] uses the application default connection.",
-                remediation: 'Declare a dedicated connection when isolating space storage (STORE-001).',
-            );
-        }
-
         try {
-
             $this->transactions->connection($space->spaceId())->select('select 1 as ok');
         } catch (Throwable) {
             $findings[] = new DoctorFinding(
                 code: 'DOC-CONNECT-001',
-                severity: 'error',
+                severity: Severity::Error,
                 slice: 'DOC-CONNECT',
-                message: "Space [{$space->getId()}] connection probe failed.",
-                remediation: 'Declare the compiled connection and confirm the database is reachable.',
+                message: "The database connection [{$name}] of space [{$space->getId()}] does not answer.",
+                remediation: 'Check that the connection is declared in config/database.php and the database is reachable.',
             );
         }
 
@@ -195,19 +181,31 @@ final readonly class DoctorReportBuilder
         $expected = [];
         $missing = [];
         $findings = [];
+        $unverified = [];
 
         foreach ($this->schemaDoctor->inspect($schemaSpace->id, $this->journal->ran()) as $finding) {
             if ($finding->kind === 'missing-table') {
                 $missing[] = $finding->table;
             }
 
+            if ($finding->unverified()) {
+                $what = substr($finding->kind, 0, -strlen('-definition-unverified'));
+                $unverified[$what] = ($unverified[$what] ?? 0) + 1;
+
+                continue;
+            }
+
             $findings[] = new DoctorFinding(
                 code: 'schema.'.$finding->kind,
-                severity: str_ends_with($finding->kind, '-unverified') ? 'warning' : 'error',
+                severity: Severity::Error,
                 slice: 'DOC-SCHEMA',
                 message: $finding->line(),
                 remediation: 'Run chatom:schema:status, then chatom:schema:repair after fixing the objects by hand.',
             );
+        }
+
+        if ($unverified !== []) {
+            $findings[] = $this->unverifiedSummary($schemaSpace->id, $unverified);
         }
 
         foreach ($this->compiledSchema->applicable[$schemaSpace->id] ?? [] as $component) {
@@ -232,15 +230,8 @@ final readonly class DoctorReportBuilder
             ['table' => $space->table('members'), 'columns' => ['channel_id', 'id'], 'name' => null, 'query' => 'member roster'],
             ['table' => $space->table('messages'), 'columns' => ['channel_id', 'position'], 'name' => null, 'query' => 'message history'],
         ] as $index) {
+            // A missing table is a schema finding already; the index check only covers tables that exist.
             if (! $schema->hasTable($index['table'])) {
-                $findings[] = new DoctorFinding(
-                    code: 'DOC-INDEX-010',
-                    severity: 'info',
-                    slice: 'DOC-INDEX',
-                    message: "Index owner table [{$index['table']}] is absent (capability off or companion not installed).",
-                    remediation: 'Enable the capability and provision schema before relying on '.$index['query'].'.',
-                );
-
                 continue;
             }
 
@@ -251,26 +242,14 @@ final readonly class DoctorReportBuilder
             $missing[] = $index['query'];
             $findings[] = new DoctorFinding(
                 code: 'DOC-INDEX-001',
-                severity: 'error',
+                severity: Severity::Error,
                 slice: 'DOC-INDEX',
-                message: "Operational index for [{$index['query']}] is missing.",
-                remediation: 'Apply the space schema (including members roster_idx) and companion indexes.',
+                message: "The index that serves the {$index['query']} query on [{$index['table']}] is missing.",
+                remediation: 'Run chatom:schema:status to find the step that creates it, then migrate.',
             );
         }
 
         return [$findings, ['missing_queries' => $missing]];
-    }
-
-    /**
-     * @return array{0: list<DoctorFinding>, 1: array<string, mixed>}
-     */
-    private function backlogSlice(): array
-    {
-        return [[new DoctorFinding(
-            code: 'DOC-BACKLOG-010', severity: 'info', slice: 'DOC-BACKLOG',
-            message: 'Delivery tables are absent; backlog counts are skipped.',
-            remediation: 'Install the outbound companion when fan-out is required.',
-        )], ['due' => 0, 'leased' => 0, 'dead' => 0, 'suppressed' => 0, 'outbox_age_seconds' => 0]];
     }
 
     /**
@@ -297,10 +276,10 @@ final readonly class DoctorReportBuilder
         } catch (QueryException) {
             return [[new DoctorFinding(
                 code: 'DOC-DRIFT-010',
-                severity: 'warning',
+                severity: Severity::Warning,
                 slice: 'DOC-DRIFT',
-                message: 'Member-count checksum could not be read.',
-                remediation: 'Confirm the members table matches the compiled space schema.',
+                message: 'The member counts could not be checked: the members table could not be read.',
+                remediation: 'Run chatom:schema:doctor for this space and fix the members table.',
             )], ['projection' => ProjectionCode::MemberCount->value, 'drifted_channels' => 0]];
         }
 
@@ -321,10 +300,10 @@ final readonly class DoctorReportBuilder
         $findings = $drifted > 0
             ? [new DoctorFinding(
                 code: 'DOC-DRIFT-001',
-                severity: 'warning',
+                severity: Severity::Warning,
                 slice: 'DOC-DRIFT',
-                message: 'PRJ-MEMBER-COUNT diverges from active seats.',
-                remediation: 'Run chatom:repair PRJ-MEMBER-COUNT for the affected space and ids in dry-run mode; do not rewrite source rows.',
+                message: "The stored member count of {$drifted} channel(s) differs from their active members.",
+                remediation: "Check the channels with `php artisan chatom:repair PRJ-MEMBER-COUNT --space={$space->getId()} --id=<channel id>` and apply the printed command.",
             )]
             : [];
 
@@ -340,34 +319,49 @@ final readonly class DoctorReportBuilder
      */
     private function workerSlice(Space $space): array
     {
-        $findings = [];
-
-        $scheduled = [];
+        $scheduled = false;
 
         if (app()->bound(Schedule::class)) {
             foreach (resolve(Schedule::class)->events() as $event) {
-                $command = $event->command ?? $event->description ?? '';
-
-                if (str_contains($command, 'chatom:relay') || str_contains($command, 'chatom:prune')) {
-                    $scheduled[] = str_contains($command, 'chatom:relay') ? 'chatom:relay' : 'chatom:prune';
-                }
+                $scheduled = $scheduled || str_contains($event->command ?? $event->description ?? '', 'chatom:prune');
             }
         }
 
-        if (! in_array('chatom:relay', $scheduled, true)) {
-            $findings[] = new DoctorFinding(
-                code: 'DOC-WORKER-010',
-                severity: 'info',
-                slice: 'DOC-WORKER',
-                message: 'chatom:relay is not on the scheduler (L0 does not require a relay tick).',
-                remediation: 'Schedule chatom:relay when L2 delivery is compiled.',
-            );
-        }
+        $findings = $scheduled ? [] : [new DoctorFinding(
+            code: 'DOC-WORKER-010',
+            severity: Severity::Info,
+            slice: 'DOC-WORKER',
+            message: 'chatom:prune is not scheduled, so dispatched outbox rows and finished deliveries are never removed.',
+            remediation: 'Schedule it daily: Schedule::command(\'chatom:prune\')->daily().',
+        )];
 
         return [$findings, [
-            'scheduled' => array_values(array_unique($scheduled)),
+            'scheduled' => $scheduled ? ['chatom:prune'] : [],
             'space' => $space->getId(),
         ]];
+    }
+
+    /**
+     * Columns, indexes and foreign keys whose exact definition the database cannot report (SQLite does not keep
+     * varchar lengths, for example) are listed by `chatom:schema:doctor`; the operator doctor counts them in one line.
+     *
+     * @param  array<string, int>  $counts  object kind (column, index, foreign-key, object) => count
+     */
+    private function unverifiedSummary(string $space, array $counts): DoctorFinding
+    {
+        $parts = [];
+
+        foreach ($counts as $kind => $count) {
+            $parts[] = $count.' '.Str::plural(str_replace('-', ' ', $kind), $count);
+        }
+
+        return new DoctorFinding(
+            code: 'schema.definitions-unverified',
+            severity: Severity::Info,
+            slice: 'DOC-SCHEMA',
+            message: 'The database does not report the exact definition of '.implode(', ', $parts).'; their presence is checked, their details are not.',
+            remediation: "Expected on SQLite. List them with `php artisan chatom:schema:doctor --space={$space}`.",
+        );
     }
 
     /**

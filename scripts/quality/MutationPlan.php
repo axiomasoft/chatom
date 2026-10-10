@@ -291,8 +291,10 @@ final class MutationPlan
         }
         // Vendor trees are not source, but installed versions are part of the identity.
         $paths = array_values(array_filter($paths, fn (string $path): bool => ! str_contains($path, '/vendor/') && ! str_contains($path, '/.phpunit.cache/')));
-        foreach (glob($this->root.'/packages/*/{composer.json,phpunit.xml,infection.json5}', GLOB_BRACE) ?: [] as $path) {
-            $paths[] = $path;
+        foreach (['composer.json', 'phpunit.xml', 'infection.json5'] as $manifest) {
+            foreach (glob($this->root.'/packages/*/'.$manifest) ?: [] as $path) {
+                $paths[] = $path;
+            }
         }
         foreach (['composer.json', 'composer.lock', 'phpunit.xml', 'scripts/mutation.php', 'tests/Arch/mutation-zones.json', 'tests/Arch/mutation-equivalents.json'] as $path) {
             if (is_file($this->root.'/'.$path)) {

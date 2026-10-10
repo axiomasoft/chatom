@@ -15,12 +15,13 @@ use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
+use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 
 /**
- * Drives the content-aware edit path (slice 1, FIX 3) on the default-space SQLite
+ * Drives the content-aware edit path on the default-space SQLite
  * schema with the Null broadcast driver, mirroring MessagePipelineTest /
  * SendContentDocumentTest. MessageService::edit() re-validates the canonical
  * `content` document through the SAME DocumentValidator the send path uses and
@@ -104,7 +105,7 @@ function editChannel(Actor $sender): Channel
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -162,11 +163,11 @@ it('edits with a structural content doc and updates content + the re-derived bod
     expect($fresh->body)->toBe($expectedBody)
         ->and($fresh->body)->toBe("edited @Bob\n\nline two")
         // ...and the canonical content column is the new document.
-        ->and($fresh->content)->toBe([
+        ->and(CanonicalJson::of($fresh->content))->toBe(CanonicalJson::of([
             'schemaVersion' => MessageDocument::SCHEMA_VERSION,
             'type' => 'doc',
             'content' => $document->content,
-        ]);
+        ]));
 });
 
 // ---------------------------------------------------------------------------
@@ -185,7 +186,7 @@ it('wraps a plain-string edit into a single-paragraph doc and updates both colum
     $fresh = $edited->fresh();
 
     expect($fresh->body)->toBe('just plain text')
-        ->and($fresh->content)->toBe([
+        ->and(CanonicalJson::of($fresh->content))->toBe(CanonicalJson::of([
             'schemaVersion' => MessageDocument::SCHEMA_VERSION,
             'type' => 'doc',
             'content' => [
@@ -193,7 +194,7 @@ it('wraps a plain-string edit into a single-paragraph doc and updates both colum
                     ['type' => 'text', 'text' => 'just plain text'],
                 ]],
             ],
-        ]);
+        ]));
 });
 
 // ---------------------------------------------------------------------------
@@ -251,7 +252,7 @@ it('rejects an oversized edit document and does not mutate the message', functio
     $channel = editChannel($sender);
     $message = editSeedMessage($sender, $channel, body: 'untouched');
 
-    // The same size bound the send path applies (FIX 2) holds on edit, because
+    // The same size bound the send path applies holds on edit, because
     // edit() reuses the DocumentValidator which enforces it inside validate().
     ChatomConfig::set('chatom.messages.max_content_bytes', 256);
 
@@ -356,11 +357,11 @@ it('edits content + body through the real PATCH route', function (): void {
     $fresh = $message->fresh();
 
     expect($fresh->body)->toBe('after edit')
-        ->and($fresh->content['content'])->toBe([
+        ->and(CanonicalJson::of($fresh->content['content']))->toBe(CanonicalJson::of([
             ['type' => 'paragraph', 'content' => [
                 ['type' => 'text', 'text' => 'after edit'],
             ]],
-        ]);
+        ]));
 });
 
 it('422s an oversized edit content payload at the HTTP edge (request validation)', function (): void {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Forum demo (slice F3) — the mock-backed `@axiomasoft/chatom-forum/vue` UI, mounted the same
+ * Forum demo — the mock-backed `@axiomasoft/chatom-forum/vue` UI, mounted the same
  * way the chat playground mounts `@axiomasoft/chatom/vue`: an in-memory `ForumClient` (no
  * backend) provided via `<ForumProvider>`, plus a small dedicated `<ChatProvider>`
  * (the poll message's chat store) and a `provideExtensions({ 'chatom.poll':

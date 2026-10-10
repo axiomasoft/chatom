@@ -11,7 +11,6 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Internal\Data\MembershipTransitionContext;
 use Chatom\Members\Internal\Data\MembershipTransitionResult;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Models\Message;
 use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -88,7 +87,7 @@ interface ChannelRepository
     ): CursorPaginator;
 
     /**
-     * Cursor-paginated active roster of a channel (CH-107). Never materialises
+     * Cursor-paginated active roster of a channel. Never materialises
      * the full membership set; the page bound is the pagination limit.
      *
      * @return CursorPaginator<int, ChannelMember>
@@ -102,10 +101,20 @@ interface ChannelRepository
 
     /**
      * Unread messages across every active membership of an actor, as one
-     * statement (CH-107 / QRY-UNREAD). Does not pluck memberships then count
+     * statement. Does not pluck memberships then count
      * per channel.
      */
     public function totalUnreadForUser(ActorRef $userId, ?string $space = null): int;
+
+    /**
+     * Seat the initial roster of a channel created by the caller's transaction: the owner first, then each member.
+     * Nobody else can see the channel yet, so no row is locked or looked up: one INSERT per seat and one member_count
+     * write for the batch. $members are distinct and exclude the owner.
+     *
+     * @param  list<ActorRef>  $members
+     * @return list<ChannelMember> owner first
+     */
+    public function seatNewRoster(Channel $channel, ActorRef $owner, array $members, ?string $space = null): array;
 
     /**
      * Lock the channel row and the target membership row (when present) for update.
@@ -122,11 +131,6 @@ interface ChannelRepository
      * caller's space transaction before the receipt savepoint work.
      */
     public function lockChannelForSend(string $channelId, ?string $space = null): Channel;
-
-    /**
-     * Advance last_message_id/at when the candidate has a greater position.
-     */
-    public function projectLastMessageIfNewer(Channel $channel, Message $message): void;
 
     /**
      * Add or rejoin a seat at the named role under an already-locked context.
@@ -168,27 +172,6 @@ interface ChannelRepository
     public function removeMember(string $channelId, ActorRef $userId, ?string $space = null): void;
 
     /**
-     * Set the role of an active member and return the refreshed row.
-     */
-    public function updateMemberRole(
-        string $channelId,
-        ActorRef $userId,
-        MemberRole $role,
-        ?string $space = null,
-    ): ChannelMember;
-
-    /**
-     * Set (or clear, with null) an active member's muted_until and return the
-     * refreshed row.
-     */
-    public function setMemberMute(
-        string $channelId,
-        ActorRef $userId,
-        ?DateTimeInterface $until,
-        ?string $space = null,
-    ): ChannelMember;
-
-    /**
      * The canonical direct (1:1) channel for an ordered member pair, or
      * null (a deterministic id keeps one channel per pair).
      */
@@ -214,7 +197,7 @@ interface ChannelRepository
 
     /**
      * Every active membership of a channel (left_at is null). Used by presence
-     * and readBy. Roster pages must use paginateMembers (CH-107).
+     * and readBy. Roster pages must use paginateMembers.
      *
      * @return Collection<int, ChannelMember>
      */

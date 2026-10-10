@@ -11,7 +11,7 @@ use Chatom\Search\Internal\Drivers\DatabaseSearchDriver;
 
 /**
  * Resolution of the real (non-Null) built-in drivers through the ChatManager
- * registry (Unit 10a): echo/redis broadcast, flysystem storage, database search,
+ * registry: echo/redis broadcast, flysystem storage, database search,
  * redis presence. Mirrors ChatManagerTest, which already covers the Null/Array/
  * Cache built-ins — here the registry must hand back the production
  * implementations, cache them per type+name, and still fail fast on names it does

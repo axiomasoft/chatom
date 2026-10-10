@@ -11,6 +11,7 @@ use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
+use Chatom\Forum\Topics\Internal\Persistence\ForumTopicReadRepository;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
@@ -156,7 +157,7 @@ function seatMember(string $channelId, string|int $actorId, MemberRole $role = M
 {
     ForumMember::query()->create([
         'channel_id' => $channelId,
-        'user_type' => 'user', 'user_id' => $actorId,
+        'actor_type' => 'user', 'actor_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -664,6 +665,27 @@ it('resolves a single open flag as a moderator', function (): void {
         ->where('message_id', $firstMessageId)
         ->where('action', ForumModerationAction::ACTION_RESOLVE_FLAG)
         ->count())->toBe(1);
+});
+
+it('rejects unknown fields before resolving a flag', function (): void {
+    [$channelId, $messageId] = openModTopic();
+    seatMember($channelId, '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
+    $flagId = flagPost($messageId, 'spam', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertCreated()->json('data.id');
+
+    $this->postJson(modUrl('flags.resolve', ['id' => $flagId]), ['bogus' => true], modHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
+        ->assertStatus(422)
+        ->assertJsonPath('code', 'validation_failed');
+
+    expect(ForumFlag::query()->findOrFail($flagId)->resolved_at)->toBeNull();
+});
+
+it('resolves a topic subscription target only by its canonical channel key', function (): void {
+    [$channelId] = openModTopic();
+    $topics = app(ForumTopicReadRepository::class);
+
+    expect($topics->findByChannelId($channelId)?->getKey())->toBe($channelId)
+        ->and($topics->findByChannelId(strtoupper($channelId)))->toBeNull()
+        ->and($topics->findByChannelId('not-a-key'))->toBeNull();
 });
 
 it('403s resolving a flag as a non-moderator member', function (): void {

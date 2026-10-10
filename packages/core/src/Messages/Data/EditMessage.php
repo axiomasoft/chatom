@@ -18,11 +18,11 @@ final readonly class EditMessage
         public MessageId $message,
         public ActorRef $actor,
         public MessageDocument $content,
+        public int $expectedRevision,
         public ?SpaceId $space = null,
-        public ?int $expectedRevision = null,
         public ?array $extraData = null,
     ) {
-        if ($expectedRevision !== null && $expectedRevision < 1) {
+        if ($expectedRevision < 1) {
             throw InvalidCommandException::field(self::class, 'expectedRevision', 'must be positive');
         }
     }

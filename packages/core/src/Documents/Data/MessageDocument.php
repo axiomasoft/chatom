@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Data;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Attributes\Api;
+use Chatom\Errors\Exceptions\InvalidCommandException;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 
 /**
  * The canonical chatom message body: a ProseMirror/TipTap-compatible JSON
- * document (Q5/Q6a). A value object wrapping the already-decoded node tree, kept
+ * document. A value object wrapping the already-decoded node tree, kept
  * deliberately lossless — unknown node types are PRESERVED here (only the
  * DocumentValidator gates what a client may SEND). The plaintext projection used
  * for search/notifications/fallback is derived via PlainTextRenderer.
@@ -114,42 +116,48 @@ final readonly class MessageDocument
     }
 
     /**
-     * The distinct mention targets carried by the document — the userId of every
-     * `mention` node, in document order. This is how ParseMentions resolves the
-     * durable Mention rows from the structured doc instead of a regex over the
-     * plaintext.
+     * The distinct actors the document mentions, in document order: one per `mention` node, typed by its
+     * `attrs.actorType` (the built-in `user` type when absent) and identified by `attrs.userId`. Mentions come only
+     * from these structured nodes; `@name` text is never parsed. A node without a usable target is skipped here
+     * because the document validator already rejects it on write.
      *
-     * @return array<int, string>
+     * @return list<ActorRef>
      */
-    public function mentionUserIds(): array
+    public function mentions(): array
     {
-        $ids = [];
+        $mentions = [];
 
-        $this->collectMentions(nodes: $this->content, ids: $ids);
+        $this->collectMentions(nodes: $this->content, into: $mentions);
 
-        return array_values(array_unique($ids));
+        return array_values($mentions);
     }
 
     /**
      * @param  array<int, array<string, mixed>>  $nodes
-     * @param  array<int, string>  $ids
+     * @param  array<string, ActorRef>  $into  keyed by "type:id" to keep the first occurrence only
      */
-    private function collectMentions(array $nodes, array &$ids): void
+    private function collectMentions(array $nodes, array &$into): void
     {
         foreach ($nodes as $node) {
             if (($node['type'] ?? null) === 'mention') {
                 $attrs = is_array($node['attrs'] ?? null) ? $node['attrs'] : [];
-                $userId = $attrs['userId'] ?? null;
+                $id = $attrs['userId'] ?? null;
+                $type = $attrs['actorType'] ?? ActorRef::USER;
 
-                if (is_string($userId) || is_int($userId)) {
-                    $ids[] = (string) $userId;
+                if ((is_string($id) || is_int($id)) && is_string($type)) {
+                    try {
+                        $ref = ActorRef::of($type, $id);
+                        $into[(string) $ref] ??= $ref;
+                    } catch (InvalidCommandException) {
+                        // Not a valid actor reference; the validator refuses such a node on write.
+                    }
                 }
             }
 
             if (is_array($node['content'] ?? null)) {
                 /** @var array<int, array<string, mixed>> $children */
                 $children = $node['content'];
-                $this->collectMentions(nodes: $children, ids: $ids);
+                $this->collectMentions(nodes: $children, into: $into);
             }
         }
     }
@@ -159,7 +167,7 @@ final readonly class MessageDocument
      * is the node's raw `attrs` array enriched only by an always-present `ext`
      * (slug) key — exactly what PersistExtensionNodeState needs to resolve a definition and
      * what MessageResource needs to build the resolved nodes[] companion.
-     * Mirrors mentionUserIds(): a single walk over the (already-validated on write,
+     * Mirrors mentions(): a single walk over the (already-validated on write,
      * loss­lessly preserved on read) node tree, descending into every node's
      * children so a block-OR-inline extension node is found wherever it sits.
      *

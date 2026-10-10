@@ -57,7 +57,7 @@ it('serializes poll votes and close on a populated PostgreSQL instance', functio
     ]);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $actor->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $actor->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -155,7 +155,7 @@ it('serializes poll votes and close on a populated PostgreSQL instance', functio
     try {
         PollVote::query()->create([
             'poll_instance_id' => $poll->getKey(),
-            'user_type' => 'user', 'user_id' => $actor->getChatomId(),
+            'actor_type' => 'user', 'actor_id' => $actor->getChatomId(),
             'option_id' => '',
         ]);
     } catch (QueryException $exception) {

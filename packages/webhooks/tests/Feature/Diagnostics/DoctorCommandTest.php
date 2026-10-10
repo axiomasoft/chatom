@@ -52,7 +52,7 @@ it('emits stable JSON slices with zero writes', function (): void {
         }
     });
 
-    expect(Artisan::call('chatom:doctor', ['--format' => 'json']))->toBe(0);
+    expect(Artisan::call('chatom:doctor', ['--json' => true]))->toBe(0);
 
     $payload = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
 
@@ -91,11 +91,11 @@ it('prints human output and redacts seeded secrets', function (): void {
 
     $text = Artisan::output();
 
-    expect(Artisan::call('chatom:doctor', ['--format' => 'json']))->toBe(0);
+    expect(Artisan::call('chatom:doctor', ['--json' => true]))->toBe(0);
 
     $json = Artisan::output();
 
-    expect($text)->toContain('chatom doctor space=default')
+    expect($text)->toContain('chatom doctor, space [default]')
         ->and($json)->toContain('"DOC-CONFIG"')
         ->and($json.$text)->not->toContain('whsec_EkdrAhn+udDaiTAUONIYkj/Fo+dMTfpr0l4AV5ewFRI=')
         ->and($json.$text)->not->toContain('leaked-pass')
@@ -105,7 +105,7 @@ it('prints human output and redacts seeded secrets', function (): void {
 it('rejects an invalid lease during compilation before worker diagnostics', function (): void {
     ChatomConfig::set('chatom-webhooks.timeout', 10);
     ChatomConfig::set('chatom-webhooks.lease_seconds', 5);
-    expect(fn () => Artisan::call('chatom:doctor', ['--format' => 'json']))
+    expect(fn () => Artisan::call('chatom:doctor', ['--json' => true]))
         ->toThrow(InvalidConfigurationException::class,
             'chatom-webhooks.lease_seconds: must be greater than timeout');
 });
@@ -113,7 +113,7 @@ it('rejects an invalid lease during compilation before worker diagnostics', func
 it('reports a missing space connection in JSON without crashing the remaining diagnostics', function (): void {
     spaceRegistryFixture(app(SpaceRegistry::class), (new Space)->id('broken')->connection('not_declared'));
 
-    expect(Artisan::call('chatom:doctor', ['--space' => 'broken', '--format' => 'json']))->toBe(1);
+    expect(Artisan::call('chatom:doctor', ['--space' => 'broken', '--json' => true]))->toBe(1);
 
     $payload = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
 
@@ -132,7 +132,7 @@ it('detects member_count drift without printing row ids', function (): void {
 
     Channel::query()->whereKey($channel->getKey())->update(['member_count' => 99]);
 
-    expect(Artisan::call('chatom:doctor', ['--format' => 'json']))->toBe(0);
+    expect(Artisan::call('chatom:doctor', ['--json' => true]))->toBe(0);
 
     $payload = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
     $codes = array_column($payload['findings'], 'code');

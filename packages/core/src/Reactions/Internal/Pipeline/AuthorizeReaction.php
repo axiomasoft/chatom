@@ -38,6 +38,8 @@ final readonly class AuthorizeReaction implements Stage
         if ($message instanceof Message && Values::string($message->getAttribute('channel_id')) === Values::string($channel->getKey())
             && $member instanceof ChannelMember && $member->left_at === null
             && $this->authorization->canReact(member: $member, channelType: Values::string($channel->getAttribute('type')))) {
+            $this->authorization->assertNotArchived($channel);
+
             return;
         }
 

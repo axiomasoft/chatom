@@ -13,7 +13,7 @@ use Chatom\Forum\Internal\Schema\ForumSchemaComponent;
 use Chatom\Members\Enums\MemberRole;
 
 /**
- * Pins the forum scaffold (Slice forum-0-scaffold, criterion 1): ForumServiceProvider
+ * Pins the forum scaffold: ForumServiceProvider
  * is auto-discovered and boots in the Testbench test app, and registers the ForumPlugin
  * whose `forum_topic` channel type is a readonly value object in the compiled plugin
  * graph (config-cache safe), so the type resolves from the registry EXACTLY like a

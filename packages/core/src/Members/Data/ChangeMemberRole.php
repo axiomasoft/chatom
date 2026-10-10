@@ -18,11 +18,11 @@ final readonly class ChangeMemberRole
         public ChannelId $channel,
         public ActorRef $member,
         public MemberRole $role,
-        public ?int $expectedRevision = null,
+        public int $expectedRevision,
         public ?ActorRef $actor = null,
         public ?SpaceId $space = null,
     ) {
-        if ($expectedRevision !== null && $expectedRevision < 1) {
+        if ($expectedRevision < 1) {
             throw InvalidCommandException::field(self::class, 'expectedRevision', 'must be positive');
         }
     }

@@ -26,7 +26,7 @@ use Illuminate\Routing\Controller as HttpController;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
- * Thin HTTP entry for attachment uploads (F3): resolve the channel through the
+ * Thin HTTP entry for attachment uploads: resolve the channel through the
  * service (space-aware), require the actor to be a member (send-authorized),
  * require the space's 'attachments' feature to be on, then hand the file to
  * AttachmentService (which validates type/size and stores the binary behind the

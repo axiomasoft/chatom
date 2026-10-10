@@ -95,7 +95,7 @@ function runReceiptActor(array $payload): array
     $space = (new Space)->id('race')->connection('testing')->tablePrefix($prefix)->materialize(
         tableNames: $storage->tables,
         models: $storage->models,
-        defaultIdStrategy: app(IdStrategySettings::class)->default,
+        defaultIdStrategy: app(IdStrategySettings::class)->default->value,
         defaultConnection: 'testing',
     );
     $registry = app(SpaceRegistry::class);

@@ -1,15 +1,15 @@
 <script setup lang="ts">
 /**
- * Playground app for `@axiomasoft/chatom/vue` (U4a + U4b + U4c). It runs the same in-memory
+ * Playground app for `@axiomasoft/chatom/vue`. It runs the same in-memory
  * mock under three layouts, switchable from the topbar:
  *
- *  - **Embedded** (U4a/U4b) — the two-pane messenger: channel rail + active
+ *  - **Embedded** — the two-pane messenger: channel rail + active
  *    channel side by side.
- *  - **Widget** (U4c) — a floating `ChatLauncher` over an ordinary host page;
+ *  - **Widget** — a floating `ChatLauncher` over an ordinary host page;
  *    click it to open the `PopupShell` (channel list → channel → back).
- *  - **Drawer** (U4c) — the same widget framed by the side `DrawerShell`.
+ *  - **Drawer** — the same widget framed by the side `DrawerShell`.
  *
- * U4b shows the full chat anatomy: avatars (image + initials fallback), mention
+ * It shows the full chat anatomy: avatars (image + initials fallback), mention
  * highlighting (`@anna`), seeded attachments (image + file), live reactions with
  * a toggle, the hover action menu (react / edit own / delete / pin), edit-in-place
  * and the deleted-message placeholder, plus an attach-file composer. A toolbar
@@ -131,7 +131,7 @@ onMounted(() => {
       <header class="pg-topbar">
         <strong class="pg-brand">chatom · playground</strong>
 
-        <!-- Top-level demo switcher (F3): Chat ↔ Forum. -->
+        <!-- Top-level demo switcher: Chat ↔ Forum. -->
         <div class="pg-segmented" role="group" aria-label="Demo">
           <button
             v-for="opt in DEMOS"
@@ -147,7 +147,7 @@ onMounted(() => {
           </button>
         </div>
 
-        <!-- Layout switcher (U4c): Embedded ↔ Widget ↔ Drawer (chat demo only). -->
+        <!-- Layout switcher: Embedded ↔ Widget ↔ Drawer (chat demo only). -->
         <div
           v-if="demo === 'chat'"
           class="pg-segmented"
@@ -190,7 +190,7 @@ onMounted(() => {
         </div>
       </header>
 
-      <!-- FORUM demo (F3): the mock-backed @axiomasoft/chatom-forum/vue UI. Brings its own
+      <!-- FORUM demo: the mock-backed @axiomasoft/chatom-forum/vue UI. Brings its own
            ForumProvider + poll ChatProvider; the theme toggle above still applies
            (it's driven by data-chatom-theme on the root wrapper). -->
       <ForumDemo v-if="demo === 'forum'" />
@@ -198,7 +198,7 @@ onMounted(() => {
       <!-- ChatomComponents provides the override registry to the whole subtree
            (the avatar override therefore applies in every layout below). -->
       <ChatomComponents v-else :overrides="overrides">
-        <!-- EMBEDDED (U4a/U4b): the two-pane messenger. -->
+        <!-- EMBEDDED: the two-pane messenger. -->
         <div v-if="layout === 'embedded'" class="chatom-app pg-app" data-testid="pg-embedded">
           <ChannelList :active-channel-id="activeChannelId ?? undefined" @select="onSelect" />
 
@@ -209,21 +209,21 @@ onMounted(() => {
               :avatar-for="avatarFor"
               :resolve-mention="MENTIONS"
             />
-            <!-- Slice 7c: the interactive poll demo (headline) — @axiomasoft/chatom-poll/vue's
+            <!-- The interactive poll demo (headline) — @axiomasoft/chatom-poll/vue's
                  PollRenderer over the full vote round-trip, single + multiselect,
                  plus the render-only chatom.map card. -->
             <PollDemo :mock="mock" class="pg-counter-demo" />
-            <!-- Slice 2c: the voice-message player demo — @axiomasoft/chatom-voice-message/vue's
+            <!-- The voice-message player demo — @axiomasoft/chatom-voice-message/vue's
                  VoiceMessageRenderer over the seeded chatom.voice-message message (attachments-backed). -->
             <VoiceDemo :mock="mock" class="pg-counter-demo" />
-            <!-- Slice 6b: the stateful counter extension demo (playground-only). -->
+            <!-- The stateful counter extension demo (playground-only). -->
             <CounterDemo :mock="mock" class="pg-counter-demo" />
           </div>
 
           <div v-else class="pg-empty">Select a channel to start chatting.</div>
         </div>
 
-        <!-- WIDGET / DRAWER (U4c): an ordinary host page with a floating launcher.
+        <!-- WIDGET / DRAWER: an ordinary host page with a floating launcher.
              The SAME ChatomWidget powers both — only `variant` differs. -->
         <div v-else class="pg-host">
           <div class="pg-host-copy">

@@ -1,5 +1,5 @@
 /**
- * Typed `provide`/`inject` key for the Vue forum layer (F2). Kept in one module
+ * Typed `provide`/`inject` key for the Vue forum layer. Kept in one module
  * so the provider (`ForumProvider` / `ForumPlugin`) and every consuming composable
  * agree on the exact symbol + type without an import cycle — mirrors
  * `@axiomasoft/chatom/vue`'s `chatomKey`.

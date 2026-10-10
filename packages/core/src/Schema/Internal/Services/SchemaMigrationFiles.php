@@ -6,6 +6,7 @@ namespace Chatom\Schema\Internal\Services;
 
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\PlannedStep;
+use Chatom\Schema\Internal\Enums\MigrationFileStatus;
 use Illuminate\Filesystem\Filesystem;
 
 /**
@@ -42,7 +43,7 @@ PHP;
 
     /**
      * @param  array<string, string>  $existing  migration name => path, over every migrator path
-     * @return list<array{migration: string, space: string, action: 'written'|'would-write'|'present'|'conflict', path: string}>
+     * @return list<array{migration: string, space: string, status: MigrationFileStatus, path: string}>
      */
     public function sync(CompiledSchema $schema, string $directory, array $existing, bool $dryRun, ?string $space = null): array
     {
@@ -53,16 +54,16 @@ PHP;
             $path = $existing[$step->migration] ?? $directory.DIRECTORY_SEPARATOR.$step->migration.'.php';
 
             if (isset($existing[$step->migration]) || $this->files->exists($path)) {
-                $action = $this->files->get($path) === $content ? 'present' : 'conflict';
+                $status = $this->files->get($path) === $content ? MigrationFileStatus::Present : MigrationFileStatus::Conflict;
             } elseif ($dryRun) {
-                $action = 'would-write';
+                $status = MigrationFileStatus::WouldWrite;
             } else {
                 $this->files->ensureDirectoryExists($directory);
                 $this->files->put($path, $content);
-                $action = 'written';
+                $status = MigrationFileStatus::Written;
             }
 
-            $report[] = ['migration' => $step->migration, 'space' => $step->space, 'action' => $action, 'path' => $path];
+            $report[] = ['migration' => $step->migration, 'space' => $step->space, 'status' => $status, 'path' => $path];
         }
 
         return $report;

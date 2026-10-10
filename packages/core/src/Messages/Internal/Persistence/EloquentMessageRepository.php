@@ -18,7 +18,6 @@ use Chatom\Operations\Internal\Data\MessageTransitionResult;
 use Chatom\Plugins\Internal\PluginContributions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
-use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -33,6 +32,12 @@ use Illuminate\Pagination\Cursor;
  */
 final readonly class EloquentMessageRepository implements MessageRepository
 {
+    /**
+     * History window, in pages: a cursor page reads positions within this many page lengths of the cursor first.
+     * Four tolerates three of four positions being pending or hidden before the unbounded query runs.
+     */
+    private const int HISTORY_WINDOW_FACTOR = 4;
+
     public function __construct(
         private SpaceTransactions $transactions,
         private PaginationLimits $pagination,
@@ -60,8 +65,13 @@ final readonly class EloquentMessageRepository implements MessageRepository
         ]);
         $message->save();
 
-        $channel->forceFill(['next_message_position' => $next])->save();
-        $this->channels->projectLastMessageIfNewer(channel: $channel, message: $message);
+        // The new position is above every committed one (allocated under the channel lock), so this message is
+        // the channel's latest by construction: one UPDATE advances the counter and the activity projection.
+        $channel->forceFill([
+            'next_message_position' => $next,
+            'last_message_id' => Values::string($message->getKey()),
+            'last_message_at' => $message->getAttribute('created_at') ?? now(),
+        ])->save();
 
         return $message;
     }
@@ -219,11 +229,37 @@ final readonly class EloquentMessageRepository implements MessageRepository
             ->orderByDesc($model->getKeyName());
 
         $query->with(resolve(PluginContributions::class)->messageEagerLoads($resolvedSpace));
+        $decoded = $cursor !== null ? Cursor::fromEncoded($cursor) : null;
 
-        return $query->cursorPaginate(
-            perPage: $limit,
-            cursor: $cursor !== null ? Cursor::fromEncoded($cursor) : null,
-        );
+        if ($decoded === null) {
+            return $query->cursorPaginate(perPage: $limit);
+        }
+
+        $position = Values::integer($decoded->parameter('position'));
+        $forward = $decoded->pointsToNextItems();
+        // (channel_id, position) is unique, so the paginator's (position, id) keyset predicate implies this bound.
+        // Stated on its own it bounds the index range scan at the cursor; the OR form alone made the planner walk the
+        // index from the channel's newest message down to the cursor (25k entries in the middle of a 50k channel).
+        $query->where('position', $forward ? '<=' : '>=', $position);
+
+        // A one-sided bound is still not enough for MySQL with native prepared statements: it keeps the backward
+        // `ref` scan from the newest message (about 90 ms at 25k deep). A closed window is a range on every driver.
+        $span = ($limit + 1) * self::HISTORY_WINDOW_FACTOR;
+        $edge = $forward ? $position - $span : $position + $span;
+        $page = (clone $query)
+            ->where('position', $forward ? '>' : '<', $edge)
+            ->cursorPaginate(perPage: $limit, cursor: $decoded);
+
+        // A full window answers the page. Fewer rows mean either the end of history or a window thinned out by
+        // pending and hidden messages; positions start at 1, so a forward window reaching below 1 is the end. A backward
+        // page has no such edge, so reaching the newest page costs one more (unbounded) query.
+        $exhausted = $forward ? ! $page->hasMorePages() : $page->onFirstPage();
+
+        if (! $exhausted || ($forward && $edge < 1)) {
+            return $page;
+        }
+
+        return $query->cursorPaginate(perPage: $limit, cursor: $decoded);
     }
 
     public function latestInChannel(string $channelId, ?string $space = null): ?Message
@@ -290,8 +326,7 @@ final readonly class EloquentMessageRepository implements MessageRepository
     /** Only PostgreSQL rejects a malformed key instead of matching nothing; other drivers keep answering from the table. */
     private function wellFormed(string $id, ?string $space): bool
     {
-        return $this->query(space: $space)->getConnection()->getDriverName() !== 'pgsql'
-            || KeyShape::accepts($this->spaces->get($space ?? 'default')->idStrategyKey(), $id);
+        return $this->query(space: $space)->acceptsChatomKey($id);
     }
 
     private function query(?string $space): Message

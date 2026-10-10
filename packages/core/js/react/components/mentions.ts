@@ -1,5 +1,5 @@
 /**
- * Mention parsing for message bodies (U4b) — a framework-agnostic, pure-TS
+ * Mention parsing for message bodies — a framework-agnostic, pure-TS
  * helper, mirrored from `@axiomasoft/chatom/vue`'s `mentions.ts` (kept local so the React
  * adapter never imports the Vue adapter).
  *

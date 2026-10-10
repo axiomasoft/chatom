@@ -1,15 +1,15 @@
 <script setup lang="ts">
 /**
- * Playground-only stateful-extension demo (Slice 6b → 7b). Renders the
+ * Playground-only stateful-extension demo. Renders the
  * `test.counter` extension node through `ChatomContent`, registering a
  * playground-only `CounterRenderer` via
  * `provideExtensions({ 'test.counter': CounterRenderer })` (NOT shipped in
  * @axiomasoft/chatom/vue).
  *
- * Slice 7b — the message context `(channelId, messageId)` is now THREADED by
+ * The message context `(channelId, messageId)` is THREADED by
  * `ChatomContent` itself via the `:channel-id`/`:message-id` props (and the matching
  * `injectMessageContext()` seam), so the renderer dispatches its action with no
- * host shim. The previous playground-only `counterContext` provide/inject is gone.
+ * host shim.
  *
  * Proves the interactive round-trip VISUALLY: clicking "+1" flips the count
  * optimistically, POSTs to the action endpoint (the mock returns the actor's
@@ -104,7 +104,7 @@ function simulateOtherActor(): void {
 
 <template>
   <section class="counter-demo" data-testid="counter-demo">
-    <h2 class="counter-demo__title">Stateful extension (Slice 6b)</h2>
+    <h2 class="counter-demo__title">Stateful extension</h2>
     <p class="counter-demo__hint">
       Click <strong>+1</strong>: optimistic flip → POST → reconcile (own echo
       deduped). “Other actor” emits a foreign <code>extension.updated</code> that

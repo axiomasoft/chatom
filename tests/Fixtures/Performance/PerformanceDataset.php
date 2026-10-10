@@ -30,7 +30,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Deterministic CI-scale shapes for P10.2. Cardinality is named; these are not
+ * Deterministic CI-scale shapes for the query-budget tests. Cardinality is named; these are not
  * production SLOs and are not a 10M-row laptop stand-in.
  */
 final class PerformanceDataset
@@ -117,7 +117,7 @@ final class PerformanceDataset
                 'next_message_position' => 3, 'last_message_at' => $now, 'created_at' => $now, 'updated_at' => $now,
             ];
             $members[] = [
-                'id' => fakeId('perf-bg-member-'.$c), 'channel_id' => $channelId, 'user_type' => 'user', 'user_id' => $userId,
+                'id' => fakeId('perf-bg-member-'.$c), 'channel_id' => $channelId, 'actor_type' => 'user', 'actor_id' => $userId,
                 'channel_role' => MemberRole::Owner->value, 'joined_at' => $now, 'notifications' => true, 'created_at' => $now, 'updated_at' => $now,
             ];
 
@@ -212,7 +212,7 @@ final class PerformanceDataset
     {
         return ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => $role,
             'joined_at' => now(),
             'notifications' => true,
@@ -278,7 +278,7 @@ final class PerformanceDataset
 
         Reaction::query()->create([
             'message_id' => $messageId,
-            'user_type' => 'user', 'user_id' => self::ACTOR,
+            'actor_type' => 'user', 'actor_id' => self::ACTOR,
             'emoji' => '👍',
         ]);
 
@@ -291,7 +291,7 @@ final class PerformanceDataset
 
         PollVote::query()->create([
             'poll_instance_id' => $instance->getKey(),
-            'user_type' => 'user', 'user_id' => self::ACTOR,
+            'actor_type' => 'user', 'actor_id' => self::ACTOR,
             'option_id' => 'A',
         ]);
     }
@@ -309,7 +309,7 @@ final class PerformanceDataset
             ]);
             ForumMember::query()->create([
                 'channel_id' => $channel->getKey(),
-                'user_type' => 'user', 'user_id' => self::ACTOR,
+                'actor_type' => 'user', 'actor_id' => self::ACTOR,
                 'channel_role' => MemberRole::Owner,
                 'joined_at' => $now,
                 'notifications' => true,

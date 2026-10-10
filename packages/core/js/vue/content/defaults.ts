@@ -1,11 +1,11 @@
 /**
- * The base node renderers (Slice 2). `<ChatomContent>` installs these under any
+ * The base node renderers. `<ChatomContent>` installs these under any
  * consumer `provideNodes` overrides, so the registry always has a renderer for
  * every base node type and — critically — a guaranteed `unknownNode` fallback.
  *
  * The `extension` key holds the slug-agnostic fallback renderer (renders
- * `attrs.fallbackText`); Slice 5 registers per-slug renderers (`chatom.poll`)
- * that the walker prefers over this base. Consumers override any key via
+ * `attrs.fallbackText`); per-slug renderers (`chatom.poll`) registered via
+ * `provideExtensions` are what the walker prefers over this base. Consumers override any key via
  * `provideNodes`.
  */
 

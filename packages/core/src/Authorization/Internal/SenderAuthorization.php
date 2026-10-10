@@ -6,10 +6,14 @@ namespace Chatom\Authorization\Internal;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
+use Chatom\Channels\Models\Channel;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Carbon;
 
@@ -17,10 +21,10 @@ use Illuminate\Support\Carbon;
  * Read-only evaluator of "may this actor do this action in this channel" — the
  * single place the membership + grant + mute/ban rules live (read-side, no
  * persistence, no Request). The AuthorizeSender pipe uses it for sending; the
- * ReactionService (Unit 9b) reuses canReact() so the reaction rule is not
+ * ReactionService reuses canReact() so the reaction rule is not
  * duplicated.
  *
- * Reaction nit (Unit 5 review): adding a reaction requires BOTH the channel-type
+ * Reactions: adding a reaction requires BOTH the channel-type
  * `reactions` flag to be on AND the role to be granted ChannelAction::AddReaction
  * — checking only the grant would let reactions through on a type that disabled
  * them, and checking only the flag would ignore the role matrix.
@@ -45,7 +49,7 @@ final readonly class SenderAuthorization
      * the member is not currently muted. Membership itself is the caller's
      * precondition (a non-member has no ChannelMember to pass here).
      */
-    public function allows(ChannelMember $member, ChannelAction $action, string $channelType): bool
+    public function allows(ChannelMember $member, GrantableAction $action, string $channelType): bool
     {
         if ($this->isMuted($member)) {
             return false;
@@ -81,6 +85,23 @@ final readonly class SenderAuthorization
     }
 
     /**
+     * Archived channels are read-only for content writes: sends, edits, reactions and pins
+     * answer 409 `channel_archived`. Reading, read receipts, message deletion, unarchive and
+     * channel deletion stay open. Callers pass the channel row their lock stage holds, so a
+     * write cannot commit after a concurrent archive.
+     *
+     * @throws ChannelArchivedException when the channel is archived
+     */
+    public function assertNotArchived(Channel $channel): void
+    {
+        if ($channel->archived_at !== null) {
+            $channelId = Values::string($channel->getKey());
+
+            throw ChannelArchivedException::forMessage("Chatom channel [{$channelId}] is archived.", ['channel_id' => $channelId]);
+        }
+    }
+
+    /**
      * Whether the member is currently muted (muted_until in the future).
      */
     public function isMuted(ChannelMember $member): bool
@@ -97,10 +118,6 @@ final readonly class SenderAuthorization
 
     private function definition(string $channelType): ChannelTypeDefinition
     {
-        if ($this->types->has($channelType)) {
-            return $this->types->get($channelType);
-        }
-
         return $this->types->get($channelType);
     }
 }

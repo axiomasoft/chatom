@@ -188,7 +188,7 @@ curl -X POST https://app.test/api/v1/chatom/channels \
 | `name` | `sometimes, nullable, string, max:255` |
 | `settings` | `sometimes, array` |
 | `extra_data` | `sometimes, array` |
-| `revision` | `required, integer, min:1` — the channel revision returned by the read-state. |
+| `revision` | `required, integer, min:1` — the `revision` of the [Channel resource](#channel-resource); a stale value is `412 stale_revision`. |
 
 **Response** `200` — the updated [Channel resource](#channel-resource).
 
@@ -200,7 +200,7 @@ curl -X POST https://app.test/api/v1/chatom/channels \
 | **Route name** | `chatom.channels.destroy` |
 | **Auth** | `delete` grant → `403 action_not_allowed` on denial |
 
-**Body:** `{ "revision": 1 }`. Soft-deletes the channel. A stale revision returns `400 channel_transition`; a later HTTP delete of the tombstone returns `404 channel_not_found`. **Response** `204 No Content`.
+**Body:** `{ "revision": 1 }`. Soft-deletes the channel. A stale revision returns `412 stale_revision`; a later HTTP delete of the tombstone returns `404 channel_not_found`. **Response** `204 No Content`.
 
 ### Archive / unarchive channel
 
@@ -210,7 +210,7 @@ curl -X POST https://app.test/api/v1/chatom/channels \
 | **Route name** | `chatom.channels.archive` · `chatom.channels.unarchive` |
 | **Auth** | `delete` grant → `403 action_not_allowed` on denial |
 
-**Body:** `{ "revision": 1 }`. A stale revision returns `400 channel_transition`; a repeated request does not advance the revision. **Response** `200` — the [Channel resource](#channel-resource) with `archived_at` set (archive) or cleared (unarchive).
+**Body:** `{ "revision": 1 }`. A stale revision returns `412 stale_revision`, so repeating a request with the same revision fails once the first one succeeded. Archiving hides the channel from listings and makes it read-only: sends, edits, reactions and pins return `409 channel_archived` until it is unarchived. Reading, read receipts and message deletion still work. There is no public freeze operation (`frozen` is set only on direct channels). **Response** `200` — the [Channel resource](#channel-resource) with `archived_at` set (archive) or cleared (unarchive).
 
 ## Members
 
@@ -323,7 +323,7 @@ curl -X POST https://app.test/api/v1/chatom/channels/01J.../messages \
 | --- | --- | --- |
 | `body` | `required, string` | |
 | `extra_data` | `sometimes, nullable, array` | `null` / absent leaves it untouched. |
-| `revision` | `required, integer, min:1` | The message revision returned by the read-state. |
+| `revision` | `required, integer, min:1` | The `revision` of the [Message resource](#message-resource) being edited; a stale value is `412 stale_revision`. |
 
 **Response** `200` — the [Message resource](#message-resource), with `edited_at` stamped. Unknown id → `404 message_not_found`.
 
@@ -649,7 +649,7 @@ Resources serialize immutable read projections. Timestamps are ISO-8601 strings 
 }
 ```
 
-`extra` is `null` unless the active [space](/concepts/spaces) enriches the representation via its `presentMessage()` hook. `viewer_state` is `null` unless the read path computed a per-viewer overlay for the acting viewer (own reactions, a read bit, edit/delete capabilities, per-extension state) — see [Per-viewer projection](/concepts/per-viewer-projection).
+`extra` is `null` unless a package adds fields to the representation (the forum package does, for accepted answers and votes). `viewer_state` is `null` unless the read path computed a per-viewer overlay for the acting viewer (own reactions, a read bit, edit/delete capabilities, per-extension state) — see [Per-viewer projection](/concepts/per-viewer-projection).
 
 ### Reaction resource
 
@@ -780,7 +780,7 @@ The response is a standard Laravel cursor-paginated resource collection — `dat
 }
 ```
 
-To page forward, pass `meta.next_cursor` back as `cursor`. A `null` `next_cursor` marks the last page. History (`messages.index`) and pins/mentions are ordered newest-first.
+To page forward, pass `meta.next_cursor` back as `cursor`. A `null` `next_cursor` marks the last page. History (`messages.index`) and pins/mentions are ordered newest-first. `meta` also repeats the applied value as `cursor`.
 
 ::: tip Non-paginated lists
 `channels.search` returns a flat collection of message hits (driver-limited by `limit`), and `presence.online` / `reads.unread` return plain JSON objects — none of these use cursor pagination.

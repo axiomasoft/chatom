@@ -9,7 +9,7 @@
  *
  * Resolution is deterministic and never blanks/throws:
  *   1. an `extension` node prefers a per-slug renderer registered under
- *      `attrs.ext` (e.g. `chatom.link-card`, Slice 5) — the
+ *      `attrs.ext` (e.g. `chatom.link-card`) — the
  *      built-in `DEFAULT_EXTENSIONS` under any consumer `provideExtensions`;
  *   2. the renderer registered for the node's `type` (`text`/`paragraph`/…);
  *   3. the base `extension` renderer (`ExtensionFallbackNode`, renders
@@ -63,7 +63,7 @@ const props = defineProps<{
   /** The document to render. A `null`/absent doc renders nothing. */
   doc: MessageDocument | null | undefined;
   /**
-   * The message's resolved `nodes[]` companion (Slice 4). Each extension
+   * The message's resolved `nodes[]` companion. Each extension
    * node resolves its state by `instanceId`; the resolved `data` OVERRIDES the
    * node's `attrs.data` snapshot. Absent → render-only nodes draw from their own
    * snapshot.
@@ -75,14 +75,14 @@ const props = defineProps<{
    */
   attachments?: readonly Attachment[] | null | undefined;
   /**
-   * The id of the channel this document's message belongs to (Slice 7b). Threaded
+   * The id of the channel this document's message belongs to. Threaded
    * to EXTENSION renderers (as a prop AND via `injectMessageContext`) so a stateful
    * renderer can build its `useExtensionAction(channelId, messageId, instanceId)`
    * action target without a host shim. Absent for a standalone/preview document.
    */
   channelId?: string | null | undefined;
   /**
-   * The id of the message this document belongs to (Slice 7b). Threaded alongside
+   * The id of the message this document belongs to. Threaded alongside
    * `channelId` — see its docs.
    */
   messageId?: string | null | undefined;
@@ -123,7 +123,7 @@ const extensionState = computed<readonly MessageExtension[]>(
 );
 provideExtensionState(extensionState);
 
-// The owning message's `(channelId, messageId)` (Slice 7b) — provided for the
+// The owning message's `(channelId, messageId)` — provided for the
 // subtree so a stateful extension renderer (or `useExtensionAction`) can resolve
 // its action target via `injectMessageContext()` without prop-drilling through the
 // recursion. Extension renderers ALSO receive the ids as props (see below); both
@@ -227,13 +227,13 @@ function renderNode(node: ChatomNode, key: number | string, depth: number): VNod
       );
     }
     case "extension": {
-      // Per-slug renderer (Slice 5) or the base extension fallback — both take
+      // Per-slug renderer or the base extension fallback — both take
       // the whole node. The renderer also receives the RESOLVED instance `state`
       // (resolved `nodes[]` data merged OVER the node snapshot by
       // `instanceId`) and the message `attachments[]` (for attachment-backed
       // kinds). `mention-click` is forwarded for renderers that emit it.
       //
-      // Slice 7b: a STATEFUL renderer also gets the message context as props —
+      // A STATEFUL renderer also gets the message context as props —
       // `channelId`/`messageId` (from this document's host message) alongside the
       // node's `instanceId`. With those three it can build its
       // `useExtensionAction(channelId, messageId, instanceId)` target with no host

@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Events\ChannelArchived;
 use Chatom\Channels\Events\ChannelUpdated;
@@ -18,6 +17,7 @@ use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
+use Chatom\Testkit\Internal\Actors\TestActor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 
@@ -25,7 +25,7 @@ uses(RefreshDatabase::class);
 
 it('linearizes channel changes, ignores repeated intent and rejects stale revisions', function (): void {
     Event::fake([ChannelUpdated::class, ChannelArchived::class]);
-    $actor = new IdActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
+    $actor = new TestActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
     $service = app(ChannelService::class);
     $channel = $service->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', $actor->getChatomId()), name: 'Before'));
 
@@ -54,13 +54,13 @@ it('linearizes channel changes, ignores repeated intent and rejects stale revisi
 });
 
 it('rechecks the actor after loading a channel or message for mutation', function (): void {
-    $actor = new IdActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
+    $actor = new TestActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
     $channels = app(ChannelService::class);
     $messages = app(MessageService::class);
     $channel = $channels->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', $actor->getChatomId())));
     $message = $messages->send(new SendMessageInput(channelId: (string) $channel->getKey(), sender: $actor, body: 'original'));
 
-    ChannelMember::query()->where('channel_id', $channel->getKey())->where('user_id', $actor->getChatomId())->update(['left_at' => now()]);
+    ChannelMember::query()->where('channel_id', $channel->getKey())->where('actor_id', $actor->getChatomId())->update(['left_at' => now()]);
 
     expect(fn () => $channels->update($channel, ['name' => 'denied'], $actor, 1))
         ->toThrow(ActionNotAllowedException::class);
@@ -74,7 +74,7 @@ it('rechecks the actor after loading a channel or message for mutation', functio
 
 it('deletes a message once and rejects an edit based on an old revision', function (): void {
     Event::fake([MessageDeleted::class]);
-    $actor = new IdActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
+    $actor = new TestActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
     $channel = app(ChannelService::class)->create(new CreateChannelInput(type: 'messaging', createdBy: ActorRef::of('user', $actor->getChatomId())));
     $service = app(MessageService::class);
     $message = $service->send(new SendMessageInput(channelId: (string) $channel->getKey(), sender: $actor, body: 'secret'));

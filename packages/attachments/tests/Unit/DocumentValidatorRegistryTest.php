@@ -14,8 +14,8 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 | DocumentValidator — registry-aware extension gate + depth bound (A2)
 |--------------------------------------------------------------------------
 |
-| Slice 1's DocumentValidatorTest pins the shape-only seam (an arbitrary slug
-| passes when NO registry is injected). Here we pin slice 3's tightening: a
+| DocumentValidatorTest pins the shape-only seam (an arbitrary slug
+| passes when NO registry is injected). Here we pin the registry tightening: a
 | validator constructed WITH a registry rejects an unregistered slug and runs
 | each registered payload's rules(), while the unbound path stays shape-only by
 | design. Also pins the new nesting-depth bound folded into the single walk.
@@ -157,7 +157,7 @@ it('accepts a registered chatom.image with a well-formed payload', function (): 
 })->throwsNoExceptions();
 
 // ===========================================================================
-// graceful degrade — a validator WITHOUT a registry stays shape-only (slice 1)
+// graceful degrade — a validator WITHOUT a registry stays shape-only
 // ===========================================================================
 
 it('degrades to shape-only when constructed without a registry (unbound path)', function (): void {
@@ -267,7 +267,7 @@ it('accepts a shallow document within the default depth ceiling', function (): v
 })->throwsNoExceptions();
 
 // ===========================================================================
-// FIX 1 — duplicate instanceId within one document is rejected (any depth)
+// duplicate instanceId within one document is rejected (any depth)
 // ===========================================================================
 
 it('rejects a document carrying two extension nodes that share one instanceId at root', function (): void {
@@ -309,7 +309,7 @@ it('rejects a duplicate instanceId when the second node is nested inside a link 
     // The set of seen instanceIds is built from the SHARED validateExtensionNode
     // both the block and inline paths reach, so a collision is caught even when the
     // duplicate is buried under a paragraph -> link inline subtree — proving the
-    // any-depth coverage of FIX 1.
+    // any-depth coverage of the duplicate-instanceId rule.
     try {
         registryValidator()->validate(registryDocOf([
             [
@@ -380,7 +380,7 @@ it('accepts two extension nodes that carry DISTINCT instanceIds (positive contro
 })->throwsNoExceptions();
 
 // ===========================================================================
-// FIX 2 — instanceId format / length bound
+// instanceId format / length bound
 // ===========================================================================
 
 it('rejects an extension node whose instanceId exceeds 128 chars', function (): void {

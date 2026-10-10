@@ -1,4 +1,4 @@
-/** Composables barrel (U3). Re-exports every composable + its return type. */
+/** Composables barrel. Re-exports every composable + its return type. */
 
 export { provideChatom, useChatom } from "./useChatom.js";
 export { useChannels, type UseChannels } from "./useChannels.js";

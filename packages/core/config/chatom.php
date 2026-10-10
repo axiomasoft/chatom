@@ -35,19 +35,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Base (default-space) table names — shared schema (D12)
+    | Base (default-space) table names — shared schema
     |--------------------------------------------------------------------------
-    | Migrations read these in runtime; spaces override per-entity via map (D3).
+    | Keyed by logical table name (plural), e.g. 'channels' => 'chat_channels'.
+    | Unlisted tables keep the chatom_ prefix (chatom_channels). Spaces set their own names.
     */
     'table_names' => [],
 
     /*
     |--------------------------------------------------------------------------
-    | Default-space Eloquent models — swappable per entity (D3)
+    | Default-space Eloquent models — swappable per entity
     |--------------------------------------------------------------------------
     | Relations resolve the related class through this map, so an application
-    | may extend/replace a model without forking the package. List only the
-    | entities you replace, e.g. 'message' => App\Models\ChatMessage::class;
+    | may extend/replace a model without forking the package. Keyed by singular
+    | entity (not table name). List only the entities you replace, e.g.
+    | 'message' => App\Models\ChatMessage::class;
     | unlisted entities keep the package's built-in models.
     */
     'models' => [
@@ -172,7 +174,7 @@ return [
     | Cheap synchronous content filtering (ApplyContentFilters pipe)
     |--------------------------------------------------------------------------
     | A case-insensitive substring blocklist; empty = no-op. Heavier automod is
-    | a driver concern (F4), not a config flag.
+    | a driver concern, not a config flag.
     */
     'content_filters' => [
         'blocklist' => [],
@@ -180,7 +182,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Channel types — OVERRIDE / EXTEND surface (ADR-005)
+    | Channel types — OVERRIDE / EXTEND surface
     |--------------------------------------------------------------------------
     | A channel type is the behaviour/policy axis, strictly separate from a
     | space (storage/isolation). The three built-in presets — messaging, team and
@@ -193,7 +195,8 @@ return [
     | type. A key matching a built-in (messaging|team|support) replaces that preset
     | wholesale; a new key registers a new type. Arrays only, so the config stays
     | config-cache safe; each entry is hydrated via ChannelTypeDefinition::fromArray.
-    | Grant keys are MemberRole values; grant values are ChannelAction values.
+    | Grant keys are MemberRole values; grant values are ChannelAction values or
+    | the actions an enabled plugin registers (e.g. the forum's create_topic).
     |
     | Example — raise the support slow-mode floor and register a custom type:
     |
@@ -239,7 +242,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Operations — telemetry and A24 audit recorders (D25)
+    | Operations — telemetry and audit recorders
     |--------------------------------------------------------------------------
     | Config-cache safe FQCN swap; null keeps the built-in recorder. The core
     | default signal recorder is no-op; audit persists privacy-safe rows on the

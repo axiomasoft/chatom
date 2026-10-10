@@ -163,8 +163,8 @@
 == testing:chatom_forum_members
   C id:varchar
   C channel_id:varchar
-  C user_type:varchar
-  C user_id:varchar
+  C actor_type:varchar
+  C actor_id:varchar
   C channel_role:varchar
   C revision:integer='1'
   C joined_at:datetime
@@ -173,24 +173,23 @@
   C last_read_message_id:varchar?
   C last_read_at:datetime?
   C last_read_position:integer?
-  C unread_count:integer='0'
   C notifications:tinyint(1)='1'
   C created_at:datetime?
   C updated_at:datetime?
-  I chatom_forum_members_channel_user_unique (channel_id,user_type,user_id) unique
+  I chatom_forum_members_actor_left_at_idx (actor_type,actor_id,left_at)
+  I chatom_forum_members_channel_actor_unique (channel_id,actor_type,actor_id) unique
   I chatom_forum_members_last_read_message_id_idx (last_read_message_id)
   I chatom_forum_members_roster_idx (channel_id,id)
-  I chatom_forum_members_user_left_at_idx (user_type,user_id,left_at)
   I (primary) (id)
   F (channel_id) -> chatom_forum_channels(id) cascade
 == testing:chatom_forum_mentions
   C id:varchar
   C message_id:varchar
-  C user_type:varchar
-  C user_id:varchar
+  C actor_type:varchar
+  C actor_id:varchar
   C created_at:datetime?
-  I chatom_forum_mentions_message_user_unique (message_id,user_type,user_id) unique
-  I chatom_forum_mentions_user_idx (user_type,user_id)
+  I chatom_forum_mentions_actor_idx (actor_type,actor_id)
+  I chatom_forum_mentions_message_actor_unique (message_id,actor_type,actor_id) unique
   I (primary) (id)
   F (message_id) -> chatom_forum_messages(id) cascade
 == testing:chatom_forum_message_vote_stats
@@ -233,7 +232,6 @@
   C reply_to_id:varchar?
   C parent_id:varchar?
   C thread_root_id:varchar?
-  C reply_count:integer='0'
   C quoted_message_id:varchar?
   C client_message_id:varchar?
   C reaction_summary:text?
@@ -293,7 +291,18 @@
   I (primary) (id)
   F (message_id) -> chatom_forum_messages(id) cascade
   F (channel_id) -> chatom_forum_channels(id) cascade
-== testing:chatom_forum_poll_extensions
+== testing:chatom_forum_poll_votes
+  C id:varchar
+  C poll_instance_id:varchar
+  C actor_type:varchar
+  C actor_id:varchar
+  C option_id:varchar
+  C created_at:datetime?
+  I chatom_forum_poll_votes_instance_actor_option_unique (poll_instance_id,actor_type,actor_id,option_id) unique
+  I chatom_forum_poll_votes_instance_option_idx (poll_instance_id,option_id)
+  I (primary) (id)
+  F (poll_instance_id) -> chatom_forum_polls(id) cascade
+== testing:chatom_forum_polls
   C id:varchar
   C message_id:varchar
   C instance_id:varchar
@@ -303,30 +312,19 @@
   C source_id:varchar?
   C created_at:datetime?
   C updated_at:datetime?
-  I chatom_forum_poll_extensions_instance_id_idx (instance_id)
-  I chatom_forum_poll_extensions_message_instance_unique (message_id,instance_id) unique
-  I chatom_forum_poll_extensions_source_idx (source_type,source_id)
+  I chatom_forum_polls_instance_id_idx (instance_id)
+  I chatom_forum_polls_message_instance_unique (message_id,instance_id) unique
+  I chatom_forum_polls_source_idx (source_type,source_id)
   I (primary) (id)
   F (message_id) -> chatom_forum_messages(id) cascade
-== testing:chatom_forum_poll_votes
-  C id:varchar
-  C poll_instance_id:varchar
-  C user_type:varchar
-  C user_id:varchar
-  C option_id:varchar
-  C created_at:datetime?
-  I chatom_forum_poll_votes_instance_option_idx (poll_instance_id,option_id)
-  I chatom_forum_poll_votes_instance_user_option_unique (poll_instance_id,user_type,user_id,option_id) unique
-  I (primary) (id)
-  F (poll_instance_id) -> chatom_forum_poll_extensions(id) cascade
 == testing:chatom_forum_reactions
   C id:varchar
   C message_id:varchar
-  C user_type:varchar
-  C user_id:varchar
+  C actor_type:varchar
+  C actor_id:varchar
   C emoji:varchar
   C created_at:datetime?
-  I chatom_forum_reactions_message_user_emoji_unique (message_id,user_type,user_id,emoji) unique
+  I chatom_forum_reactions_message_actor_emoji_unique (message_id,actor_type,actor_id,emoji) unique
   I (primary) (id)
   F (message_id) -> chatom_forum_messages(id) cascade
 == testing:chatom_forum_receipts
@@ -505,7 +503,7 @@
   C delivery_scope:varchar='storage'
   C scope_allowlist:text?
   C allow_cross_scope:tinyint(1)='0'
-  C allow_private_network:tinyint(1)='0'
+  C egress_profile:varchar?
   C revoked_at:datetime?
   C last_triggered_at:datetime?
   C failure_count:integer='0'
@@ -515,8 +513,8 @@
 == testing:chatom_members
   C id:varchar
   C channel_id:varchar
-  C user_type:varchar
-  C user_id:varchar
+  C actor_type:varchar
+  C actor_id:varchar
   C channel_role:varchar
   C revision:integer='1'
   C joined_at:datetime
@@ -525,24 +523,23 @@
   C last_read_message_id:varchar?
   C last_read_at:datetime?
   C last_read_position:integer?
-  C unread_count:integer='0'
   C notifications:tinyint(1)='1'
   C created_at:datetime?
   C updated_at:datetime?
-  I chatom_members_channel_user_unique (channel_id,user_type,user_id) unique
+  I chatom_members_actor_left_at_idx (actor_type,actor_id,left_at)
+  I chatom_members_channel_actor_unique (channel_id,actor_type,actor_id) unique
   I chatom_members_last_read_message_id_idx (last_read_message_id)
   I chatom_members_roster_idx (channel_id,id)
-  I chatom_members_user_left_at_idx (user_type,user_id,left_at)
   I (primary) (id)
   F (channel_id) -> chatom_channels(id) cascade
 == testing:chatom_mentions
   C id:varchar
   C message_id:varchar
-  C user_type:varchar
-  C user_id:varchar
+  C actor_type:varchar
+  C actor_id:varchar
   C created_at:datetime?
-  I chatom_mentions_message_user_unique (message_id,user_type,user_id) unique
-  I chatom_mentions_user_idx (user_type,user_id)
+  I chatom_mentions_actor_idx (actor_type,actor_id)
+  I chatom_mentions_message_actor_unique (message_id,actor_type,actor_id) unique
   I (primary) (id)
   F (message_id) -> chatom_messages(id) cascade
 == testing:chatom_messages
@@ -561,7 +558,6 @@
   C reply_to_id:varchar?
   C parent_id:varchar?
   C thread_root_id:varchar?
-  C reply_count:integer='0'
   C quoted_message_id:varchar?
   C client_message_id:varchar?
   C reaction_summary:text?
@@ -607,7 +603,18 @@
   I (primary) (id)
   F (message_id) -> chatom_messages(id) cascade
   F (channel_id) -> chatom_channels(id) cascade
-== testing:chatom_poll_extensions
+== testing:chatom_poll_votes
+  C id:varchar
+  C poll_instance_id:varchar
+  C actor_type:varchar
+  C actor_id:varchar
+  C option_id:varchar
+  C created_at:datetime?
+  I chatom_poll_votes_instance_actor_option_unique (poll_instance_id,actor_type,actor_id,option_id) unique
+  I chatom_poll_votes_instance_option_idx (poll_instance_id,option_id)
+  I (primary) (id)
+  F (poll_instance_id) -> chatom_polls(id) cascade
+== testing:chatom_polls
   C id:varchar
   C message_id:varchar
   C instance_id:varchar
@@ -617,30 +624,19 @@
   C source_id:varchar?
   C created_at:datetime?
   C updated_at:datetime?
-  I chatom_poll_extensions_instance_id_idx (instance_id)
-  I chatom_poll_extensions_message_instance_unique (message_id,instance_id) unique
-  I chatom_poll_extensions_source_idx (source_type,source_id)
+  I chatom_polls_instance_id_idx (instance_id)
+  I chatom_polls_message_instance_unique (message_id,instance_id) unique
+  I chatom_polls_source_idx (source_type,source_id)
   I (primary) (id)
   F (message_id) -> chatom_messages(id) cascade
-== testing:chatom_poll_votes
-  C id:varchar
-  C poll_instance_id:varchar
-  C user_type:varchar
-  C user_id:varchar
-  C option_id:varchar
-  C created_at:datetime?
-  I chatom_poll_votes_instance_option_idx (poll_instance_id,option_id)
-  I chatom_poll_votes_instance_user_option_unique (poll_instance_id,user_type,user_id,option_id) unique
-  I (primary) (id)
-  F (poll_instance_id) -> chatom_poll_extensions(id) cascade
 == testing:chatom_reactions
   C id:varchar
   C message_id:varchar
-  C user_type:varchar
-  C user_id:varchar
+  C actor_type:varchar
+  C actor_id:varchar
   C emoji:varchar
   C created_at:datetime?
-  I chatom_reactions_message_user_emoji_unique (message_id,user_type,user_id,emoji) unique
+  I chatom_reactions_message_actor_emoji_unique (message_id,actor_type,actor_id,emoji) unique
   I (primary) (id)
   F (message_id) -> chatom_messages(id) cascade
 == testing:chatom_receipts
@@ -709,7 +705,7 @@
   C delivery_scope:varchar='storage'
   C scope_allowlist:text?
   C allow_cross_scope:tinyint(1)='0'
-  C allow_private_network:tinyint(1)='0'
+  C egress_profile:varchar?
   C revoked_at:datetime?
   C last_triggered_at:datetime?
   C failure_count:integer='0'
@@ -745,8 +741,8 @@
 == testing:crm_chat_members
   C id:integer ai
   C channel_id:integer
-  C user_type:varchar
-  C user_id:varchar
+  C actor_type:varchar
+  C actor_id:varchar
   C channel_role:varchar
   C revision:integer='1'
   C joined_at:datetime
@@ -755,24 +751,23 @@
   C last_read_message_id:integer?
   C last_read_at:datetime?
   C last_read_position:integer?
-  C unread_count:integer='0'
   C notifications:tinyint(1)='1'
   C created_at:datetime?
   C updated_at:datetime?
-  I crm_chat_members_channel_user_unique (channel_id,user_type,user_id) unique
+  I crm_chat_members_actor_left_at_idx (actor_type,actor_id,left_at)
+  I crm_chat_members_channel_actor_unique (channel_id,actor_type,actor_id) unique
   I crm_chat_members_last_read_message_id_idx (last_read_message_id)
   I crm_chat_members_roster_idx (channel_id,id)
-  I crm_chat_members_user_left_at_idx (user_type,user_id,left_at)
   I (primary) (id)
   F (channel_id) -> crm_chat_channels(id) cascade
 == testing:crm_chat_mentions
   C id:integer ai
   C message_id:integer
-  C user_type:varchar
-  C user_id:varchar
+  C actor_type:varchar
+  C actor_id:varchar
   C created_at:datetime?
-  I crm_chat_mentions_message_user_unique (message_id,user_type,user_id) unique
-  I crm_chat_mentions_user_idx (user_type,user_id)
+  I crm_chat_mentions_actor_idx (actor_type,actor_id)
+  I crm_chat_mentions_message_actor_unique (message_id,actor_type,actor_id) unique
   I (primary) (id)
   F (message_id) -> crm_chat_messages(id) cascade
 == testing:crm_chat_messages
@@ -791,7 +786,6 @@
   C reply_to_id:integer?
   C parent_id:integer?
   C thread_root_id:integer?
-  C reply_count:integer='0'
   C quoted_message_id:integer?
   C client_message_id:varchar?
   C reaction_summary:text?
@@ -837,7 +831,18 @@
   I (primary) (id)
   F (message_id) -> crm_chat_messages(id) cascade
   F (channel_id) -> crm_chat_channels(id) cascade
-== testing:crm_chat_poll_extensions
+== testing:crm_chat_poll_votes
+  C id:integer ai
+  C poll_instance_id:integer
+  C actor_type:varchar
+  C actor_id:varchar
+  C option_id:varchar
+  C created_at:datetime?
+  I crm_chat_poll_votes_instance_actor_option_unique (poll_instance_id,actor_type,actor_id,option_id) unique
+  I crm_chat_poll_votes_instance_option_idx (poll_instance_id,option_id)
+  I (primary) (id)
+  F (poll_instance_id) -> crm_chat_polls(id) cascade
+== testing:crm_chat_polls
   C id:integer ai
   C message_id:integer
   C instance_id:varchar
@@ -847,30 +852,19 @@
   C source_id:varchar?
   C created_at:datetime?
   C updated_at:datetime?
-  I crm_chat_poll_extensions_instance_id_idx (instance_id)
-  I crm_chat_poll_extensions_message_instance_unique (message_id,instance_id) unique
-  I crm_chat_poll_extensions_source_idx (source_type,source_id)
+  I crm_chat_polls_instance_id_idx (instance_id)
+  I crm_chat_polls_message_instance_unique (message_id,instance_id) unique
+  I crm_chat_polls_source_idx (source_type,source_id)
   I (primary) (id)
   F (message_id) -> crm_chat_messages(id) cascade
-== testing:crm_chat_poll_votes
-  C id:integer ai
-  C poll_instance_id:integer
-  C user_type:varchar
-  C user_id:varchar
-  C option_id:varchar
-  C created_at:datetime?
-  I crm_chat_poll_votes_instance_option_idx (poll_instance_id,option_id)
-  I crm_chat_poll_votes_instance_user_option_unique (poll_instance_id,user_type,user_id,option_id) unique
-  I (primary) (id)
-  F (poll_instance_id) -> crm_chat_poll_extensions(id) cascade
 == testing:crm_chat_reactions
   C id:integer ai
   C message_id:integer
-  C user_type:varchar
-  C user_id:varchar
+  C actor_type:varchar
+  C actor_id:varchar
   C emoji:varchar
   C created_at:datetime?
-  I crm_chat_reactions_message_user_emoji_unique (message_id,user_type,user_id,emoji) unique
+  I crm_chat_reactions_message_actor_emoji_unique (message_id,actor_type,actor_id,emoji) unique
   I (primary) (id)
   F (message_id) -> crm_chat_messages(id) cascade
 == testing:crm_chat_receipts
@@ -939,7 +933,7 @@
   C delivery_scope:varchar='storage'
   C scope_allowlist:text?
   C allow_cross_scope:tinyint(1)='0'
-  C allow_private_network:tinyint(1)='0'
+  C egress_profile:varchar?
   C revoked_at:datetime?
   C last_triggered_at:datetime?
   C failure_count:integer='0'
@@ -1019,8 +1013,8 @@
 == second:x_chatom_members
   C id:varchar
   C channel_id:varchar
-  C user_type:varchar
-  C user_id:varchar
+  C actor_type:varchar
+  C actor_id:varchar
   C channel_role:varchar
   C revision:integer='1'
   C joined_at:datetime
@@ -1029,25 +1023,24 @@
   C last_read_message_id:varchar?
   C last_read_at:datetime?
   C last_read_position:integer?
-  C unread_count:integer='0'
   C notifications:tinyint(1)='1'
   C created_at:datetime?
   C updated_at:datetime?
   I (primary) (id)
-  I x_chatom_members_channel_user_unique (channel_id,user_type,user_id) unique
+  I x_chatom_members_actor_left_at_idx (actor_type,actor_id,left_at)
+  I x_chatom_members_channel_actor_unique (channel_id,actor_type,actor_id) unique
   I x_chatom_members_last_read_message_id_idx (last_read_message_id)
   I x_chatom_members_roster_idx (channel_id,id)
-  I x_chatom_members_user_left_at_idx (user_type,user_id,left_at)
   F (channel_id) -> x_chatom_channels(id) cascade
 == second:x_chatom_mentions
   C id:varchar
   C message_id:varchar
-  C user_type:varchar
-  C user_id:varchar
+  C actor_type:varchar
+  C actor_id:varchar
   C created_at:datetime?
   I (primary) (id)
-  I x_chatom_mentions_message_user_unique (message_id,user_type,user_id) unique
-  I x_chatom_mentions_user_idx (user_type,user_id)
+  I x_chatom_mentions_actor_idx (actor_type,actor_id)
+  I x_chatom_mentions_message_actor_unique (message_id,actor_type,actor_id) unique
   F (message_id) -> x_chatom_messages(id) cascade
 == second:x_chatom_messages
   C id:varchar
@@ -1065,7 +1058,6 @@
   C reply_to_id:varchar?
   C parent_id:varchar?
   C thread_root_id:varchar?
-  C reply_count:integer='0'
   C quoted_message_id:varchar?
   C client_message_id:varchar?
   C reaction_summary:text?
@@ -1111,7 +1103,18 @@
   I x_chatom_pins_message_id_idx (message_id)
   F (message_id) -> x_chatom_messages(id) cascade
   F (channel_id) -> x_chatom_channels(id) cascade
-== second:x_chatom_poll_extensions
+== second:x_chatom_poll_votes
+  C id:varchar
+  C poll_instance_id:varchar
+  C actor_type:varchar
+  C actor_id:varchar
+  C option_id:varchar
+  C created_at:datetime?
+  I (primary) (id)
+  I x_chatom_poll_votes_instance_actor_option_unique (poll_instance_id,actor_type,actor_id,option_id) unique
+  I x_chatom_poll_votes_instance_option_idx (poll_instance_id,option_id)
+  F (poll_instance_id) -> x_chatom_polls(id) cascade
+== second:x_chatom_polls
   C id:varchar
   C message_id:varchar
   C instance_id:varchar
@@ -1122,30 +1125,19 @@
   C created_at:datetime?
   C updated_at:datetime?
   I (primary) (id)
-  I x_chatom_poll_extensions_instance_id_idx (instance_id)
-  I x_chatom_poll_extensions_message_instance_unique (message_id,instance_id) unique
-  I x_chatom_poll_extensions_source_idx (source_type,source_id)
+  I x_chatom_polls_instance_id_idx (instance_id)
+  I x_chatom_polls_message_instance_unique (message_id,instance_id) unique
+  I x_chatom_polls_source_idx (source_type,source_id)
   F (message_id) -> x_chatom_messages(id) cascade
-== second:x_chatom_poll_votes
-  C id:varchar
-  C poll_instance_id:varchar
-  C user_type:varchar
-  C user_id:varchar
-  C option_id:varchar
-  C created_at:datetime?
-  I (primary) (id)
-  I x_chatom_poll_votes_instance_option_idx (poll_instance_id,option_id)
-  I x_chatom_poll_votes_instance_user_option_unique (poll_instance_id,user_type,user_id,option_id) unique
-  F (poll_instance_id) -> x_chatom_poll_extensions(id) cascade
 == second:x_chatom_reactions
   C id:varchar
   C message_id:varchar
-  C user_type:varchar
-  C user_id:varchar
+  C actor_type:varchar
+  C actor_id:varchar
   C emoji:varchar
   C created_at:datetime?
   I (primary) (id)
-  I x_chatom_reactions_message_user_emoji_unique (message_id,user_type,user_id,emoji) unique
+  I x_chatom_reactions_message_actor_emoji_unique (message_id,actor_type,actor_id,emoji) unique
   F (message_id) -> x_chatom_messages(id) cascade
 == second:x_chatom_receipts
   C actor_type:varchar
@@ -1213,7 +1205,7 @@
   C delivery_scope:varchar='storage'
   C scope_allowlist:text?
   C allow_cross_scope:tinyint(1)='0'
-  C allow_private_network:tinyint(1)='0'
+  C egress_profile:varchar?
   C revoked_at:datetime?
   C last_triggered_at:datetime?
   C failure_count:integer='0'

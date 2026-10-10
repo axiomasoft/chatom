@@ -59,7 +59,7 @@ final class ExplainCommand extends Command
         $queries = [
             'history by position' => ["select * from {$messages} where channel_id = ? order by position desc, id desc limit 50", [$hot]],
             'unread after position' => ["select count(*) from {$messages} where channel_id = ? and position > ?", [$hot, $tier->hotMessages - 1000]],
-            'channels of a user' => ["select channel_id from {$members} where user_type = 'user' and user_id = ? and left_at is null", [$layout->actorId()]],
+            'channels of a user' => ["select channel_id from {$members} where actor_type = 'user' and actor_id = ? and left_at is null", [$layout->actorId()]],
             'roster page' => ["select * from {$members} where channel_id = ? order by id limit 50", [$hot]],
             'outbox due' => ["select * from {$space->table('outbox')} where status in ('open', 'pending') and available_at <= now() order by available_at limit 100", []],
         ];

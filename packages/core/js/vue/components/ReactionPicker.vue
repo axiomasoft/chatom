@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `ReactionPicker` (U4b) — a compact emoji picker opened by the "react" action.
+ * `ReactionPicker` — a compact emoji picker opened by the "react" action.
  *
  * Renders a fixed, configurable set of emoji as buttons; clicking one emits
  * `pick` with the chosen emoji. Keyboard-operable (each emoji is a real

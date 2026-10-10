@@ -1,7 +1,7 @@
 {
     "body": {
         "code": "validation_failed",
-        "detail": "The given data was invalid.",
+        "detail": "The target type field is required.",
         "errors": [
             {
                 "detail": "The target type field is required.",
@@ -10,6 +10,10 @@
             {
                 "detail": "The target id field is required.",
                 "pointer": "#/target_id"
+            },
+            {
+                "detail": "The field is not accepted by this endpoint.",
+                "pointer": "#/invalid"
             }
         ],
         "instance": "/api/v1/chatom/forum/subscriptions",

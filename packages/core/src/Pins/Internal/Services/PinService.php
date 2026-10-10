@@ -29,7 +29,7 @@ use Closure;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 
 /**
- * Pinning a message in a channel (F1). Authorization is not re-implemented here:
+ * Pinning a message in a channel. Authorization is not re-implemented here:
  * it resolves the actor's membership and the channel's type, then delegates the
  * grant decision to SenderAuthorization::allows with ChannelAction::PinMessage. A
  * non-member is a NotAMemberException, a member without the grant is an

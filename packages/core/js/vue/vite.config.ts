@@ -9,7 +9,7 @@ import vue from "@vitejs/plugin-vue";
  * consumer owns those copies). Type declarations are emitted separately by
  * `vue-tsc --emitDeclarationOnly` (see package.json `build`).
  *
- * The token theme (U4a) ships as plain CSS, not bundled JS: a small
+ * The token theme ships as plain CSS, not bundled JS: a small
  * `emit-theme-css` plugin copies `js/vue/theme/*.css` into `dist/vue/theme/` and writes
  * the public `dist/vue/style.css` (full styles) + `dist/vue/theme.css` (tokens only)
  * entrypoints, so a consumer does `import "@axiomasoft/chatom/vue/style.css"`.

@@ -21,7 +21,7 @@
  * throws.
  *
  * RESOLVED STATE: the server emits a `nodes[]` companion on each message
- * (Slice 4) — one resolved instance per extension node, keyed by `instanceId`.
+ * — one resolved instance per extension node, keyed by `instanceId`.
  * `useExtensionState(instanceId)` looks that list up and returns the resolved
  * `data`, FALLING BACK to the node's `attrs.data` snapshot when no resolved entry
  * exists (a render-only extension has no child state — it renders from the node
@@ -62,7 +62,7 @@ const extensionStateKey: InjectionKey<
 > = Symbol("chatom:extension-state");
 
 /**
- * The message a document is being rendered for (Slice 7b). A STATEFUL extension
+ * The message a document is being rendered for. A STATEFUL extension
  * renderer needs `(channelId, messageId, instanceId)` to dispatch an action via
  * `useExtensionAction`; `instanceId` lives on the node, so this seam threads the
  * other two from the host message down to the renderer. Both are optional because
@@ -179,7 +179,7 @@ export function resolveExtensionData(
 }
 
 /**
- * Provide the current message's `(channelId, messageId)` to the subtree (Slice 7b),
+ * Provide the current message's `(channelId, messageId)` to the subtree,
  * so an extension renderer (or `useExtensionAction`) can obtain its action target
  * without the host wiring it manually. Called by `<ChatomContent>` from its
  * `channelId`/`messageId` props. Internal seam — consumers pass the props.

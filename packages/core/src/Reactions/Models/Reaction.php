@@ -21,8 +21,8 @@ use Illuminate\Support\Carbon;
  * @property string $emoji
  * @property Carbon|null $created_at
  * @property int|string $message_id
- * @property string $user_type
- * @property int|string $user_id
+ * @property string $actor_type
+ * @property int|string $actor_id
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static> query()
  */

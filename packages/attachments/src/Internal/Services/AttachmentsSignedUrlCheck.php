@@ -7,6 +7,7 @@ namespace Chatom\Attachments\Internal\Services;
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Diagnostics\Data\DoctorFinding;
+use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Spaces\Space;
 use Illuminate\Support\Facades\Storage;
 
@@ -25,7 +26,7 @@ final readonly class AttachmentsSignedUrlCheck implements HealthCheck
 
         return [$signed ? [] : [new DoctorFinding(
             code: 'ATTACHMENTS-SIGNED-URL-001',
-            severity: 'warning',
+            severity: Severity::Warning,
             slice: $this->code(),
             message: 'The attachment disk cannot provide signed temporary URLs.',
             remediation: 'Configure a disk supporting temporary URLs when expiring access is required.',

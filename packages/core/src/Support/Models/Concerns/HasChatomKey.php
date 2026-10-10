@@ -9,6 +9,7 @@ use Chatom\Configuration\Data\IdStrategySettings;
 use Chatom\Configuration\Data\StorageSettings;
 use Chatom\Schema\Enums\IdStrategy;
 use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Support\Internal\KeyShape;
 use Chatom\Support\Internal\Values;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
@@ -73,6 +74,15 @@ trait HasChatomKey
     }
 
     /**
+     * Whether $id is the canonical spelling of a key this model can hold. Look a row up only when it is: anything else
+     * cannot exist and would otherwise be coerced by the driver (`01` finding 1) or rejected with a type error.
+     */
+    public function acceptsChatomKey(string $id): bool
+    {
+        return KeyShape::accepts($this->chatomIdStrategyKey(), $id);
+    }
+
+    /**
      * Generate a fresh key value for the configured string strategy.
      */
     protected function newChatomKey(): string
@@ -105,8 +115,8 @@ trait HasChatomKey
     }
 
     /**
-     * Route Eloquent reads and writes through the compiled space connection
-     * (CH-005). Default-space models follow the `default` space; per-space
+     * Route Eloquent reads and writes through the compiled space connection.
+     * Default-space models follow the `default` space; per-space
      * subclasses declare `$chatomSpace`.
      */
     public function getConnectionName(): ?string

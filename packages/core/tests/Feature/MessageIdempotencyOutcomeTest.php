@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Models\Mention;
@@ -130,7 +131,7 @@ it('does not let two actors share a client key in one channel', function (): voi
     $channel = outcomeChannel($first);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $second->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $second->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -253,9 +254,11 @@ it('persists one mention row when the same keyed send is retried', function (): 
     $payload = new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
-        body: 'hello @mentioned',
+        body: '',
+        content: MessageDocument::fromArray(['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [
+            ['type' => 'mention', 'attrs' => ['userId' => 'd46304e6-b54e-47f0-ba31-897fcb5d783a']],
+        ]]]]),
         clientMessageId: 'client-mention',
-        mentions: ['d46304e6-b54e-47f0-ba31-897fcb5d783a'],
     );
 
     app(MessageService::class)->send($payload);
@@ -312,7 +315,7 @@ function outcomeChannel(Actor $sender): Channel
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

@@ -45,7 +45,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * The ten forum operations (PLAN3.P08.4) driven through Operations::run on SQLite: for every operation an authorized
+ * The ten forum operations driven through Operations::run on SQLite: for every operation an authorized
  * actor leaves the expected rows, and an unauthorized one leaves NOTHING — no row in any forum table, no outbox row, no
  * receipt. Stage-level behaviour (slug races, belonging guards, restore targets) stays pinned by the HTTP suites.
  */
@@ -68,7 +68,7 @@ function forumOpsSeat(ForumTopic $topic, Actor $actor, MemberRole $role): void
 {
     ForumMember::query()->create([
         'channel_id' => $topic->channel_id,
-        'user_type' => 'user', 'user_id' => $actor->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $actor->getChatomId(),
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -92,7 +92,7 @@ function forumOpsFixture(): array
         body: 'first post',
     ));
     // The creator is seated with the configured creator role; the owner needs the moderator grants.
-    ForumMember::query()->where('channel_id', $topic->channel_id)->where('user_id', $owner->getChatomId())->update(['channel_role' => MemberRole::Owner]);
+    ForumMember::query()->where('channel_id', $topic->channel_id)->where('actor_id', $owner->getChatomId())->update(['channel_role' => MemberRole::Owner]);
     forumOpsSeat($topic, $member, MemberRole::Member);
 
     $channel = app(ChannelLookup::class)->find((string) $topic->channel_id, 'forum');

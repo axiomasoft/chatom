@@ -43,7 +43,7 @@ final class PollHandlerContractTest extends HandlerContractTestCase
     {
         $actor = new TestActor('136304e6-b54e-b7f0-ba31-897fcb5d783a');
         $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => $actor->getChatomId()]);
-        ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'user_type' => 'user', 'user_id' => $actor->getChatomId(), 'channel_role' => MemberRole::Member, 'joined_at' => now()]);
+        ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'actor_type' => 'user', 'actor_id' => $actor->getChatomId(), 'channel_role' => MemberRole::Member, 'joined_at' => now()]);
         $this->message = $this->app->make(MessageService::class)->send(new SendMessageInput(
             channelId: (string) $channel->getKey(), sender: $actor, body: '',
             content: MessageDocument::fromArray(['type' => 'doc', 'content' => [[

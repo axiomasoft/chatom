@@ -6,6 +6,7 @@ namespace Chatom\Spaces;
 
 use Chatom\Attributes\Spi;
 use Chatom\Configuration\Exceptions\FrozenDefinitionException;
+use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\Services\SpaceStorage;
@@ -49,7 +50,6 @@ final class Space
         private array $policyMap = [],
         private array $driverMap = [],
         private ?array $allowedChannelTypes = null,
-        private ?string $resource = null,
         private ?string $aliasOf = null,
         private ?string $connection = null,
         private bool $frozen = false,
@@ -291,14 +291,6 @@ final class Space
         return $this;
     }
 
-    public function resource(string $resource): self
-    {
-        $this->assertMutable();
-        $this->resource = $resource;
-
-        return $this;
-    }
-
     public function getId(): string
     {
         return $this->id;
@@ -386,7 +378,7 @@ final class Space
      * when the space keeps the configured default (space-override ?? global) so
      * the ChatManager resolves chatom.drivers.{kind}.
      *
-     * Reality (F4): the 'broadcast', 'push' and 'storage' overrides are wired to a
+     * Reality: the 'broadcast', 'push' and 'storage' overrides are wired to a
      * consumer (broadcasting stages, NotifyOfflineMembers, a companion service).
      * A 'search' override is read by SearchService where a
      * search driver is configured; with the Null search driver it is inert.
@@ -502,6 +494,7 @@ final class Space
         string $defaultConnection,
         ?string $defaultMemberModel = null,
     ): self {
+        $this->assertKnownModelKeys(array_keys($this->modelMap), array_keys($models));
         $copy = clone $this;
         $copy->ownsTables = $this->hasOwnTables();
         $copy->tableOverrides = $this->id === 'default' ? [...$tableNames, ...$this->tableOverrides()] : $this->tableOverrides();
@@ -546,6 +539,25 @@ final class Space
         $copy->frozen = true;
 
         return $copy;
+    }
+
+    /**
+     * An unknown model key would be ignored and the entity would silently keep the default model, so writes of
+     * this space would land in the default tables.
+     *
+     * @param  list<string>  $given
+     * @param  list<string>  $known
+     */
+    private function assertKnownModelKeys(array $given, array $known): void
+    {
+        $unknown = array_values(array_diff($given, $known));
+
+        if ($unknown !== []) {
+            throw InvalidConfigurationException::forMessage(sprintf(
+                'Space [%s] models() has unknown key(s) [%s]; known keys: %s.',
+                $this->id, implode(', ', $unknown), implode(', ', $known),
+            ));
+        }
     }
 
     private function assertMutable(): void
@@ -606,10 +618,5 @@ final class Space
     public function hostModel(): ?string
     {
         return $this->hostModel;
-    }
-
-    public function resourceClass(): ?string
-    {
-        return $this->resource;
     }
 }

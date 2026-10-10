@@ -163,7 +163,7 @@ function scopeBoundSeat(string $space, Actor $sender, string $channelId = 'bbbbb
 
     $memberClass::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
         'notifications' => true,
@@ -181,7 +181,7 @@ function scopeBoundDefaultChannel(string|int $actorId): Channel
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $actorId,
+        'actor_type' => 'user', 'actor_id' => $actorId,
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

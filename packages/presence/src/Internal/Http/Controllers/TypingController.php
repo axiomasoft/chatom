@@ -11,6 +11,7 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
+use Chatom\Presence\Internal\Http\Requests\PresenceWriteRequest;
 use Chatom\Realtime\Contracts\Realtime;
 use Chatom\Realtime\Data\StartTyping;
 use Chatom\Realtime\Data\StopTyping;
@@ -39,7 +40,7 @@ final class TypingController extends HttpController
     /**
      * Mark the actor as typing in a channel (ephemeral, view-authorized).
      */
-    public function start(Request $request, string $channel): Response
+    public function start(PresenceWriteRequest $request, string $channel): Response
     {
         $model = $this->resolveChannel($request, $channel);
         /** @var int|string $channelId Persisted channel primary key. */
@@ -62,7 +63,7 @@ final class TypingController extends HttpController
     /**
      * Clear the actor's typing state in a channel (ephemeral, view-authorized).
      */
-    public function stop(Request $request, string $channel): Response
+    public function stop(PresenceWriteRequest $request, string $channel): Response
     {
         $model = $this->resolveChannel($request, $channel);
         /** @var int|string $channelId Persisted channel primary key. */

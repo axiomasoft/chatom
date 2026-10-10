@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 
 /**
- * Drives the transactional-outbox RELAY half (F10) end-to-end on the default
+ * Drives the transactional-outbox RELAY half end-to-end on the default
  * space against the real SQLite schema: OutboxRelay::process() fans pending
  * outbox rows out into per-endpoint WebhookDelivery rows and DeliverWebhook jobs,
  * the chatom:relay / chatom:prune commands tick and reclaim it, and — crucially —

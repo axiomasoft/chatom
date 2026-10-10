@@ -108,7 +108,7 @@ final class SchemaFixtures
         foreach ($ids as $id) {
             $components[] = new class($id, $baseline->components[$id]) implements SchemaComponent
             {
-                /** @param array{tables: list<string>, depends_on: list<string>, steps: array<string, class-string<SchemaStep>>} $definition */
+                /** @param array{tables: list<string>, depends_on: list<string>, steps: array<string, class-string<SchemaStep>>, retired?: array<string, string>} $definition */
                 public function __construct(private string $name, private array $definition) {}
 
                 public function id(): string

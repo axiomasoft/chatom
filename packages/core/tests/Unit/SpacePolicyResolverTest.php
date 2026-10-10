@@ -95,7 +95,7 @@ function messageOnSpace(string $space): Message
 
 // ===========================================================================
 // Foreign policy fixtures — classes that do NOT extend the default policies, so
-// classFor()'s is_a($class, $default, true) guard must reject them (Unit R1).
+// classFor()'s is_a($class, $default, true) guard must reject them.
 // Intentionally bare: no inheritance from ChannelPolicy/MessagePolicy.
 // ===========================================================================
 
@@ -217,7 +217,7 @@ it('resolves both overrides independently when a space declares channel and mess
 });
 
 // ===========================================================================
-// classFor() guard (Unit R1) — a space override that does NOT extend the default
+// classFor() guard — a space override that does NOT extend the default
 // policy is a configuration error and must fail loudly at resolution, not later
 // at the eventual covariant method call.
 // ===========================================================================

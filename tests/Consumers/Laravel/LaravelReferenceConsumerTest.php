@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-test('the packed Laravel comments receipt is green and bound to the P09 core cell', function (): void {
+test('the packed Laravel comments receipt is green and bound to the core consumer cell', function (): void {
     $root = dirname(__DIR__, 3);
     $version = json_decode((string) file_get_contents($root.'/composer.json'), true, flags: JSON_THROW_ON_ERROR)['extra']['chatom']['release-version'];
     $archive = 'axiomasoft-chatom-'.$version.'.zip';

@@ -20,12 +20,14 @@ use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 
-uses(RefreshDatabase::class);
+// These cases create probe tables and must observe real top-level commits.
+// MySQL DDL commits implicitly, so an enclosing RefreshDatabase transaction would lose its savepoints.
+uses(DatabaseMigrations::class);
 
 afterEach(function (): void {
     IsolatedSpaceDatabase::tearDown();

@@ -14,7 +14,6 @@ use Chatom\Forum\ForumServiceProvider;
 use Chatom\Plugins\Plugins;
 use Chatom\Poll\PollServiceProvider;
 use Chatom\Presence\PresenceServiceProvider;
-use Chatom\Schema\Data\SchemaSpace;
 use Chatom\Schema\Internal\Console\MigrationJournal;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Data\SchemaPaths;
@@ -23,12 +22,10 @@ use Chatom\Search\SearchServiceProvider;
 use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 use Chatom\Testkit\PackageTestCase;
-use Chatom\Tests\Support\Schema\MigratedSchema;
 use Chatom\VoiceMessage\Testing\FakeAttachmentProbe;
 use Chatom\VoiceMessage\VoiceMessageServiceProvider;
 use Chatom\Webhooks\WebhooksServiceProvider;
 use Composer\Autoload\ClassLoader;
-use Illuminate\Database\Events\MigrationsStarted;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
@@ -97,7 +94,7 @@ abstract class TestCase extends PackageTestCase
      * PollServiceProvider then declares the chatom.poll node through the legacy bridge
      * (before the plugin graph compiles into the NodeRegistry) and
      * loadMigrationsFrom() its two migrations, so RefreshDatabase applies
-     * chatom_poll_extensions + chatom_poll_votes alongside core's default-space schema.
+     * chatom_polls + chatom_poll_votes alongside core's default-space schema.
      *
      * Adding the companion provider here keeps the harness conventions intact (one
      * shared TestCase, no parallel base-class hierarchy) and is inert for the core
@@ -141,7 +138,7 @@ abstract class TestCase extends PackageTestCase
      * Wire the `testing` connection. Defaults to SQLite in-memory (the fast,
      * zero-dependency path every local/CI run uses). When DB_CONNECTION=pgsql is
      * present (the Postgres CI job), the suite runs against the real Postgres
-     * service instead — proving the package's Postgres-first portability (D5).
+     * service instead — proving the package's Postgres-first portability.
      *
      * @param  Application  $app
      */
@@ -166,8 +163,6 @@ abstract class TestCase extends PackageTestCase
                 $config->set('chatom-forum.connection', 'forum_testing');
             }
         });
-
-        $app['events']->listen(MigrationsStarted::class, fn () => $this->dropOrphanedPostgresFunctions());
 
         // VoiceMessageServiceProvider binds the real FfprobeAttachmentProbe app-wide, which
         // would need an ffprobe binary (and real audio bytes) to run. The suite has
@@ -257,7 +252,6 @@ abstract class TestCase extends PackageTestCase
 
         if (in_array($connection->getDriverName(), ['pgsql', 'mysql'], true)) {
             $this->artisan('db:wipe', ['--force' => true]);
-            $this->dropOrphanedPostgresFunctions(force: true);
         }
 
         ResetRefreshDatabaseState::run();
@@ -280,31 +274,5 @@ abstract class TestCase extends PackageTestCase
         }
 
         parent::tearDownInteractsWithMigrations();
-    }
-
-    /**
-     * PostgreSQL keeps functions when `migrate:fresh` wipes the tables, so the next schema build would stop at
-     * "function already exists" (the forum cycle guard creates plain functions). When a wipe left no table behind, the
-     * remaining non-extension functions of the disposable test database are orphans: drop them before migrations run.
-     */
-    private function dropOrphanedPostgresFunctions(bool $force = false): void
-    {
-        $db = $this->app['db']->connection();
-
-        if ($db->getDriverName() !== 'pgsql') {
-            return;
-        }
-
-        $tables = $db->scalar("select count(*) from pg_tables where schemaname = current_schema() and tablename <> 'migrations'");
-
-        if (! $force && (int) $tables !== 0) {
-            return;
-        }
-
-        $orphans = $db->select("select p.oid::regprocedure::text as signature from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = current_schema() and p.prokind = 'f' and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')");
-
-        foreach ($orphans as $function) {
-            $db->statement('drop function if exists '.$function->signature.' cascade');
-        }
     }
 }

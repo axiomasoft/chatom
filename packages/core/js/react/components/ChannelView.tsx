@@ -1,5 +1,5 @@
 /**
- * `ChannelView` (U3; styled like the Vue adapter) — the per-channel container.
+ * `ChannelView` (styled like the Vue adapter) — the per-channel container.
  * Composes the header + `MessageList` + `TypingIndicator` + `MessageInput` for
  * `channelId` and wires the failed-message `retry` through `useSendMessage`.
  * Typing start is driven off the composer's `onTyping`.

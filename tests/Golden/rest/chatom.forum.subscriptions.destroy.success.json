@@ -5,7 +5,6 @@
     },
     "request": {
         "body": {
-            "level": "watching",
             "target_id": "<id:1>",
             "target_type": "topic"
         },

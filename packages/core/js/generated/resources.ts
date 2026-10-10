@@ -91,6 +91,10 @@ export interface ChatomLinkNode {
 
 export interface ChatomMentionNode {
   attrs: {
+    /**
+     * Actor type of the mentioned actor; "user" when absent.
+     */
+    actorType?: string;
     label?: string;
     userId: string;
     [k: string]: unknown;
@@ -158,6 +162,7 @@ export type ErrorCode =
   | "attachments.disabled"
   | "attachments.too_large"
   | "capability_absent"
+  | "channel_archived"
   | "channel_not_found"
   | "direct_channels_unsupported"
   | "duplicate_extension"

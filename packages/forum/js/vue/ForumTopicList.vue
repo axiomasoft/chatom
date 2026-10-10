@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `ForumTopicList` (F2) — the topic feed: sort tabs (hot/top/latest/new), a
+ * `ForumTopicList` — the topic feed: sort tabs (hot/top/latest/new), a
  * category + tag filter, and topic rows (title, author, reply/vote counts, an
  * UNREAD badge from `viewer_state.read`, a SOLVED badge from
  * `accepted_message_id`), plus a cursor "load more".

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `LinkNode` (Slice 2) — a hyperlink wrapping inline content.
+ * `LinkNode` — a hyperlink wrapping inline content.
  *
  * The anchor opens in a new tab with `rel="noopener noreferrer"` (no opener
  * access, no referrer leak). `href` is already protocol-validated server-side

@@ -36,7 +36,6 @@ it('returns the same instance from every fluent setter', function (string $metho
     'models' => ['models', [['message' => Message::class]]],
     'features' => ['features', [['threads' => true]]],
     'feature' => ['feature', ['threads', true]],
-    'resource' => ['resource', ['App\\Resource']],
 ]);
 
 it('applies the documented builder defaults', function (): void {
@@ -198,11 +197,6 @@ it('round-trips the channel type through channelTypeKey()', function (): void {
 it('round-trips the host model through hostModel()', function (): void {
     expect((new Space)->host(Channel::class)->hostModel())->toBe(Channel::class)
         ->and((new Space)->hostModel())->toBeNull();
-});
-
-it('round-trips the resource class through resourceClass()', function (): void {
-    expect((new Space)->resource('App\\Filament\\ChatResource')->resourceClass())->toBe('App\\Filament\\ChatResource')
-        ->and((new Space)->resourceClass())->toBeNull();
 });
 
 /*

@@ -88,7 +88,7 @@ function bdeChannel(string $type = 'messaging', array $memberIds = []): Channel
     foreach ($memberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -227,10 +227,10 @@ it('broadcasts message.deleted with id, channel_id and scope on delete', functio
 });
 
 // ===========================================================================
-// 3. reaction.added — message_id / channel_id / emoji / user_id
+// 3. reaction.added — message_id / channel_id / emoji / actor_id
 // ===========================================================================
 
-it('broadcasts reaction.added with message_id, channel_id, emoji and user_id', function (): void {
+it('broadcasts reaction.added with message_id, channel_id, emoji and actor_id', function (): void {
     $spy = registerBroadcastSpyRecorder();
 
     $channel = bdeChannel(memberIds: ['14106c7e-2907-6a75-01b2-5177e2848fcc']);
@@ -246,7 +246,7 @@ it('broadcasts reaction.added with message_id, channel_id, emoji and user_id', f
         ->and($calls[0]['payload']['data']['channel_id'])->toBe((string) $channel->getKey())
         ->and($calls[0]['payload']['data']['emoji'])->toBe('👍')
         ->and($calls[0]['payload']['data']['reactor']['id'])->toBe('14106c7e-2907-6a75-01b2-5177e2848fcc')
-        // Retrofit (Slice 6a cross-cutting infra): the shared actor-tag rides every
+        // The shared actor-tag rides every
         // The acting identity is typed in both data and envelope.
         ->and($calls[0]['payload']['chatomactor'])->toBe('user:14106c7e-2907-6a75-01b2-5177e2848fcc');
 });
@@ -268,10 +268,10 @@ it('keeps distinct emoji of one reactor apart and removes only the named one', f
 });
 
 // ===========================================================================
-// 4. reaction.removed — message_id / channel_id / emoji / user_id
+// 4. reaction.removed — message_id / channel_id / emoji / actor_id
 // ===========================================================================
 
-it('broadcasts reaction.removed with message_id, channel_id, emoji and user_id', function (): void {
+it('broadcasts reaction.removed with message_id, channel_id, emoji and actor_id', function (): void {
     $spy = registerBroadcastSpyRecorder();
 
     $channel = bdeChannel(memberIds: ['14106c7e-2907-6a75-01b2-5177e2848fcc']);
@@ -288,21 +288,21 @@ it('broadcasts reaction.removed with message_id, channel_id, emoji and user_id',
         ->and($calls[0]['payload']['data']['channel_id'])->toBe((string) $channel->getKey())
         ->and($calls[0]['payload']['data']['emoji'])->toBe('👍')
         ->and($calls[0]['payload']['data']['reactor']['id'])->toBe('14106c7e-2907-6a75-01b2-5177e2848fcc')
-        // Retrofit (Slice 6a cross-cutting infra): actor-tag, additive — see above.
+        // Actor-tag, additive — see above.
         ->and($calls[0]['payload']['chatomactor'])->toBe('user:14106c7e-2907-6a75-01b2-5177e2848fcc');
 });
 
 // ===========================================================================
-// 5. member.added — channel_id / user_id / role
+// 5. member.added — channel_id / actor_id / role
 // ===========================================================================
 
-it('broadcasts member.added with channel_id, user_id and role when a member is added', function (): void {
+it('broadcasts member.added with channel_id, actor_id and role when a member is added', function (): void {
     $spy = registerBroadcastSpyRecorder();
 
     $channel = bdeChannel();
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
+        'actor_type' => 'user', 'actor_id' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
         'notifications' => true,
@@ -325,10 +325,10 @@ it('broadcasts member.added with channel_id, user_id and role when a member is a
 });
 
 // ===========================================================================
-// 6. member.removed — channel_id / user_id
+// 6. member.removed — channel_id / actor_id
 // ===========================================================================
 
-it('broadcasts member.removed with channel_id and user_id when a member is removed', function (): void {
+it('broadcasts member.removed with channel_id and actor_id when a member is removed', function (): void {
     $spy = registerBroadcastSpyRecorder();
 
     $channel = bdeChannel(memberIds: ['e5298c13-f338-1611-1854-672becf3331d']);
@@ -433,7 +433,7 @@ it('neither fires MessagesRead nor broadcasts message.read when re-marking the h
     // transition, so no event and no broadcast.
     ChannelMember::query()
         ->where('channel_id', $channel->getKey())
-        ->where('user_id', '1de9b0a3-0075-ae8c-303e-b420c103c320')
+        ->where('actor_id', '1de9b0a3-0075-ae8c-303e-b420c103c320')
         ->update([
             'last_read_message_id' => $target->getKey(),
             'last_read_position' => $target->position,
@@ -472,7 +472,7 @@ it('emits exactly one message.created on send and the subscriber never doubles i
         ->and($created[0]['channelId'])->toBe((string) $channel->getKey())
         ->and($created[0]['payload']['data']['body'])->toBe('hello world')
         ->and($created[0]['payload']['data']['client_message_id'])->toBe('optimistic-1')
-        // Retrofit (Slice 6a cross-cutting infra): message.created carries the
+        // message.created carries the
         // sender as the actor-tag alongside the existing client_message_id, so the
         // optimistic reconcile keys on (actor_id, client_message_id) — one model
         // across send/reaction/extension. Additive; client_message_id is kept above.
@@ -494,7 +494,7 @@ it('does NOT broadcast a second reaction.added on an idempotent re-add', functio
     $message = bdeMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
 
     // First add is a real transition; the same actor re-adding the same emoji is an
-    // idempotent no-op (F1 canon: event only on transition), so no second fan-out.
+    // idempotent no-op (event only on transition), so no second fan-out.
     bdeReactionService()->add($message, bdeActor('14106c7e-2907-6a75-01b2-5177e2848fcc'), '👍');
     bdeReactionService()->add($message, bdeActor('14106c7e-2907-6a75-01b2-5177e2848fcc'), '👍');
 

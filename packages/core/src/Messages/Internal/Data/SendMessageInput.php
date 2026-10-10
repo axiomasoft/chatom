@@ -16,17 +16,12 @@ use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
  * pipeline; the sender is a Actor object (not an id) so members of any
  * model resolve uniformly.
  *
- * The canonical body is the `content` JSON document (Q5). `body` is the
+ * The canonical body is the `content` JSON document. `body` is the
  * server-derived plaintext projection — a caller may still pass a plain string
  * (back-compat) and the pipeline wraps it into a single-paragraph document.
  */
 final readonly class SendMessageInput implements MessagePipeData, OperationCommand
 {
-    /**
-     * @var list<ActorRef>
-     */
-    public array $mentions;
-
     /**
      * @param  string  $body  plaintext: the caller's plain-string body on input,
      *                        and the document's derived plaintext after ValidateContent
@@ -34,7 +29,7 @@ final readonly class SendMessageInput implements MessagePipeData, OperationComma
      *                                         plain-string send (wrapped by the pipeline)
      * @param  array<string, list<object>>  $contributions
      * @param  array<string, mixed>  $extraData
-     * @param  array<int, ActorRef|string|int>  $mentions  typed targets; scalar legacy transport ids explicitly denote users
+     * @param  list<ActorRef>  $mentions  filled by ParseMentions from the document's mention nodes; callers pass none
      */
     public function __construct(
         public string $channelId,
@@ -48,14 +43,9 @@ final readonly class SendMessageInput implements MessagePipeData, OperationComma
         public array $contributions = [],
         public array $extraData = [],
         public ?string $clientMessageId = null,
-        array $mentions = [],
+        public array $mentions = [],
         public bool $silent = false,
-    ) {
-        $this->mentions = array_values(array_map(
-            static fn (ActorRef|string|int $id): ActorRef => $id instanceof ActorRef ? $id : ActorRef::of('user', $id),
-            $mentions,
-        ));
-    }
+    ) {}
 
     public function hasContributions(): bool
     {
@@ -109,7 +99,7 @@ final readonly class SendMessageInput implements MessagePipeData, OperationComma
      * helper rather than mutating the readonly original — the pipeline then
      * carries the enriched copy forward.
      *
-     * @param  array<int, ActorRef|string|int>|null  $mentions
+     * @param  list<ActorRef>|null  $mentions
      */
     public function with(
         ?string $body = null,

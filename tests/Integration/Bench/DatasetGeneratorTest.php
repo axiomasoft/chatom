@@ -99,7 +99,7 @@ function benchInvariantViolations(string $spaceId, ?string $stormMessageId): arr
 
 function benchDoctor(string $space): array
 {
-    $exit = Artisan::call('chatom:doctor', ['--format' => 'json', '--space' => $space]);
+    $exit = Artisan::call('chatom:doctor', ['--json' => true, '--space' => $space]);
     $report = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
 
     return ['exit' => $exit] + $report;
@@ -114,7 +114,7 @@ it('seeds the mini tier with the documented cardinalities', function (): void {
     expect($a['channels'])->toBe($tier->channels)
         ->and($a['messages'])->toBe(3000)
         ->and($a['reactions'])->toBe(500)
-        ->and($a['poll_extensions'])->toBe(1)
+        ->and($a['polls'])->toBe(1)
         ->and($a['poll_votes'])->toBe(100)
         ->and($a['webhook_endpoints'])->toBe(3)
         ->and($a['attachments'])->toBe(10)
@@ -140,7 +140,7 @@ it('seeds readers with the documented backlogs', function (): void {
     $members = benchConnection(Names::SPACE_A)->table(benchSpace(Names::SPACE_A)->table('members'));
 
     foreach (Names::READERS as $reader => $name) {
-        $read = (int) (clone $members)->where('channel_id', $layout->channelId(Names::HOT_CHANNEL))->where('user_id', $layout->readerId($reader))->value('last_read_position');
+        $read = (int) (clone $members)->where('channel_id', $layout->channelId(Names::HOT_CHANNEL))->where('actor_id', $layout->readerId($reader))->value('last_read_position');
 
         expect($tier->hotMessages - $read)->toBe($tier->readerBacklogs[$reader], $name);
     }
@@ -168,7 +168,7 @@ it('produces the same manifest on every run and the ids it digests are the ones 
         $space = benchSpace($spaceId);
         $db = benchConnection($spaceId);
 
-        foreach (['reactions', 'poll_votes', 'poll_extensions', 'attachments', 'webhook_endpoints', 'messages', 'members', 'channels'] as $entity) {
+        foreach (['reactions', 'poll_votes', 'polls', 'attachments', 'webhook_endpoints', 'messages', 'members', 'channels'] as $entity) {
             if ($db->getSchemaBuilder()->hasTable($space->table($entity))) {
                 $db->table($space->table($entity))->delete();
             }

@@ -11,13 +11,14 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Internal\Contracts\MentionRepository;
 use Chatom\Mentions\Models\Mention;
+use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**
- * Proves the send pipeline PERSISTS parsed mentions (Unit F2): ParseMentions
+ * Proves the send pipeline PERSISTS parsed mentions: ParseMentions
  * fills $data->mentions from the document's `mention` NODES, PersistMentions
  * then writes one mention row per target — synchronously inside the send
  * transaction, right after PersistMessage. Without this pipe the mentions-inbox
@@ -25,11 +26,11 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
  * MessageService::send end-to-end against the default-space SQLite schema with
  * Null drivers.
  *
- * Slice 1 changed the source of truth: mentions now come from structured
+ * Mentions come from structured
  * `mention` nodes ({type:'mention', attrs:{userId}}) in the canonical content
  * document, NOT a regex over the plaintext. A doc with mention nodes for alice
- * and bob yields mentions ['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8'] and the rows carry those as user_id.
- * The explicit mentions[] command path is unchanged and still merged.
+ * and bob yields mentions ['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8'] and the rows carry those as actor_id.
+ * Mentions passed on the command are replaced: the document is the only source.
  */
 uses(RefreshDatabase::class);
 
@@ -79,7 +80,7 @@ function persistMentionsChannel(Actor $sender): Channel
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -95,7 +96,7 @@ function persistMentionsService(): MessageService
 
 /**
  * A single-paragraph document mixing plain text with `mention` nodes for the
- * given target ids — the structured source of mention rows after slice 1.
+ * given target ids — the structured source of mention rows.
  *
  * @param  array<int, string>  $userIds
  */
@@ -134,7 +135,7 @@ it('persists a mention row per mention node when a message is sent', function ()
     $rows = Mention::query()->where('message_id', $message->getKey())->get();
 
     expect($rows)->toHaveCount(2)
-        ->and($rows->pluck('user_id')->map('strval')->sort()->values()->all())->toBe(['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8'])
+        ->and($rows->pluck('actor_id')->map('strval')->sort()->values()->all())->toBe(['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8'])
         // every row points at the just-sent message
         ->and($rows->pluck('message_id')->unique()->all())->toBe([$message->getKey()]);
 });
@@ -155,27 +156,64 @@ it('does not extract mentions from a plain @-string when no document carries men
     expect(Mention::query()->where('message_id', $message->getKey())->exists())->toBeFalse();
 });
 
-it('persists mentions supplied explicitly on the command', function (): void {
+it('ignores mentions passed on the command: only mention nodes count', function (): void {
     $sender = persistMentionsSender();
     $channel = persistMentionsChannel($sender);
 
     $message = persistMentionsService()->send(new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
-        body: 'no inline tokens here',
-        mentions: ['a9a01980-10a6-073d-b964-34f6cc5f22a8', '16108387-43cc-90e3-e4fd-da748282d9b8'],
+        body: 'no mention nodes here',
+        content: MessageDocument::fromPlainText('no mention nodes here'),
+        mentions: [ActorRef::of('user', 'a9a01980-10a6-073d-b964-34f6cc5f22a8')],
+    ));
+
+    expect(Mention::query()->where('message_id', $message->getKey())->exists())->toBeFalse();
+});
+
+it('persists one row per mention node with the actor type it names', function (): void {
+    $sender = persistMentionsSender();
+    $channel = persistMentionsChannel($sender);
+
+    $message = persistMentionsService()->send(new SendMessageInput(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: '',
+        content: MessageDocument::fromArray(['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [
+            ['type' => 'mention', 'attrs' => ['userId' => 'a9a01980-10a6-073d-b964-34f6cc5f22a8']],
+            ['type' => 'mention', 'attrs' => ['userId' => '16108387-43cc-90e3-e4fd-da748282d9b8', 'actorType' => 'user']],
+        ]]]]),
     ));
 
     $userIds = Mention::query()
         ->where('message_id', $message->getKey())
-        ->pluck('user_id')
+        ->pluck('actor_id')
         ->map('strval')
         ->sort()
         ->values()
         ->all();
 
-    expect($userIds)->toBe(['16108387-43cc-90e3-e4fd-da748282d9b8', 'a9a01980-10a6-073d-b964-34f6cc5f22a8']);
+    expect($userIds)->toBe(['16108387-43cc-90e3-e4fd-da748282d9b8', 'a9a01980-10a6-073d-b964-34f6cc5f22a8'])
+        ->and(Mention::query()->where('message_id', $message->getKey())->pluck('actor_type')->unique()->all())->toBe([ActorRef::USER]);
 });
+
+it('rejects a mention node whose actor type no provider owns', function (string $type, string $reason): void {
+    $sender = persistMentionsSender();
+    $channel = persistMentionsChannel($sender);
+
+    expect(fn () => persistMentionsService()->send(new SendMessageInput(
+        channelId: (string) $channel->getKey(),
+        sender: $sender,
+        body: '',
+        content: MessageDocument::fromArray(['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [
+            ['type' => 'mention', 'attrs' => ['userId' => '42', 'actorType' => $type]],
+        ]]]]),
+    )))->toThrow(MessageRejectedException::class, $reason)
+        ->and(Message::query()->count())->toBe(0);
+})->with([
+    'unregistered type' => ['robot', 'robot'],
+    'malformed type' => ['Not A Type', 'attrs.actorType'],
+]);
 
 // ---------------------------------------------------------------------------
 // no mentions — no rows

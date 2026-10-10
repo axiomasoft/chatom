@@ -23,13 +23,13 @@ Inside the operation transaction, the message, the rows contributed by plugins a
 
 When `axiomasoft/chatom-webhooks` is installed, the committed outbox intent is fanned out into delivery rows for the matching endpoints, and queue jobs deliver them. A process that stops between commit and fan-out leaves the intent open; `chatom:relay` finishes it on a later run and re-dispatches retries that are due, including expired leases.
 
-The result is **at-least-once** delivery. A receiver can see the same event more than once and must deduplicate on the envelope id. Ordering across events is not promised. Without the webhooks package, core records no delivery work and stages the events as settled outbox rows. Operate the relay as described in [Run workers](/how-to/run-workers) and [Webhooks and the outbox](/packages/webhooks/outbox-and-relay).
+The result is **at-least-once** delivery. A receiver can see the same event more than once and must deduplicate on the envelope id. Ordering across events is not promised. Without the webhooks package, core records no delivery work and stages the events as settled outbox rows. Operate the relay as described in [Run workers](/guides/run-workers) and [Webhooks and the outbox](/packages/webhooks/outbox-and-relay).
 
 ## Realtime: best effort
 
 `axiomasoft/chatom-broadcasting` publishes in the after-commit phase. The write is already durable at that point, so a publish that fails — a broker outage, a worker that stops before the job runs — does not undo it and is not replayed by chatom. A client can therefore miss an event. This is a design choice: the database is the source of truth and the broadcast is a hint.
 
-To make a miss harmless, clients keep a position per channel and treat a gap as a signal to refetch. The SDK marks a channel as gapped when it receives a position that skips ahead, and `GET /channels/{channel}/recovery` returns a bounded authoritative snapshot to replace the local state with. See [Retry and reconnect](/how-to/retry-and-reconnect).
+To make a miss harmless, clients keep a position per channel and treat a gap as a signal to refetch. The SDK marks a channel as gapped when it receives a position that skips ahead, and `GET /channels/{channel}/recovery` returns a bounded authoritative snapshot to replace the local state with. See [Retry and reconnect](/guides/retry-and-reconnect).
 
 ### Partial payloads
 

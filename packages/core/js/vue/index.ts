@@ -56,14 +56,14 @@ export {
   MessageItem,
   MessageInput,
   TypingIndicator,
-  // U4b — full message anatomy
+  // full message anatomy
   Avatar,
   MessageBody,
   MessageAttachments,
   MessageReactions,
   MessageActions,
   ReactionPicker,
-  // U4b — component-override registry
+  // component-override registry
   ChatomComponents,
   provideComponents,
   provideReactiveComponents,
@@ -71,13 +71,13 @@ export {
   resolveComponent,
   type ComponentOverrides,
   type ComponentKey,
-  // U4b — mention parsing
+  // mention parsing
   parseMentions,
   type BodySegment,
   type MentionResolver,
 } from "./components/index.js";
 
-// -- content (Slice 2) — JSON-document renderer + node registry ---------------
+// -- content — JSON-document renderer + node registry ---------------
 export {
   // the document walker
   ChatomContent,
@@ -96,7 +96,7 @@ export {
   EmojiNode,
   ExtensionFallbackNode,
   UnknownNode,
-  // -- nodes (Slice 5) — per-slug renderer registry + resolved state ------
+  // -- nodes — per-slug renderer registry + resolved state ------
   provideExtensions,
   useExtensions,
   useExtensionState,
@@ -113,7 +113,7 @@ export {
   LinkCardRenderer,
 } from "./content/index.js";
 
-// -- widget (U4c) — embeddable launcher + popup/drawer/page shells --
+// -- widget — embeddable launcher + popup/drawer/page shells --
 export {
   ChatomWidget,
   ChatLauncher,
@@ -128,7 +128,7 @@ export {
 // -- plugin -------------------------------------------------------------------
 export { ChatomPlugin, type ChatomPluginOptions } from "./plugin.js";
 
-// -- theme (U4a) — optional runtime light/dark; CSS ships as "@axiomasoft/chatom/vue/style.css"
+// -- theme — optional runtime light/dark; CSS ships as "@axiomasoft/chatom/vue/style.css"
 export {
   useTheme,
   type ChatomTheme,

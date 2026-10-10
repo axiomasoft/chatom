@@ -4,41 +4,40 @@ declare(strict_types=1);
 
 namespace Chatom\Messages\Internal\Pipeline;
 
-use Chatom\Actors\Data\ActorRef;
+use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Actors\Exceptions\UnknownActorTypeException;
 use Chatom\Documents\Data\MessageDocument;
+use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 
-final class ParseMentions implements Stage
+/**
+ * Takes the mentioned actors from the document's `mention` nodes (never from `@name` text) and refuses a mention of
+ * an actor type no provider owns, so a stored mention always resolves.
+ */
+final readonly class ParseMentions implements Stage
 {
-    /**
-     * Matches @handle / @user_id tokens: a letter/underscore start then word
-     * characters, dots or hyphens (handles and slug-ish ids).
-     */
-    private const string MENTION_PATTERN = '/(?<![\\w@])@([a-zA-Z0-9_][\\w.\\-]*)/';
+    public function __construct(private ActorDirectory $actors) {}
 
     public function handle(OperationContext $context): void
     {
         $data = $context->command();
         assert($data instanceof SendMessageInput);
-        $parsed = $data->content instanceof MessageDocument
-            ? $data->content->mentionUserIds()
-            : $this->fromBody(body: $data->body);
+        assert($data->content instanceof MessageDocument);
+        $mentions = $data->content->mentions();
 
-        $references = array_map(static fn (string $id): ActorRef => ActorRef::of('user', $id), $parsed);
-        $mentions = array_values(array_unique([...$data->mentions, ...$references]));
+        foreach ($mentions as $mention) {
+            try {
+                $this->actors->kindOf($mention);
+            } catch (UnknownActorTypeException) {
+                throw new MessageRejectedException(
+                    reason: 'content_invalid:mention_unknown_actor_type',
+                    message: "A mention node names actor type [{$mention->type}], which no actor provider owns.",
+                );
+            }
+        }
 
         $context->replaceCommand($data->with(mentions: $mentions));
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function fromBody(string $body): array
-    {
-        preg_match_all(self::MENTION_PATTERN, $body, $matches);
-
-        return $matches[1];
     }
 }

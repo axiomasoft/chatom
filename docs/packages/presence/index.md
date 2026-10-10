@@ -7,6 +7,10 @@ title: Read receipts, typing & presence
 
 These three features tell a chat UI **who has read what**, **who is typing right now**, and **who is online** — without a per-message read table, without a typing table, and without a presence column on any model. Read state is a single moving cursor per member; typing and presence are short-lived TTL keys in a swappable `PresenceStore` (Array / Cache / Redis) that self-expire, so a dropped client falls silent on its own.
 
+::: info What this package adds
+Read receipts (`POST .../read`, `GET .../unread`, `MessagesRead`) are part of the core and work without this package. `axiomasoft/chatom-presence` adds the typing and online endpoints and the `cache` and `redis` presence stores; without it the core uses the in-process `array` store. Both are described here because UIs use them together.
+:::
+
 [[toc]]
 
 ## At a glance
@@ -188,7 +192,7 @@ POST /api/v1/chatom/channels/01J.../typing/start
 
 ## Presence & heartbeat — ephemeral by design
 
-Online state is the same idea as typing: a short-TTL key `online:{userId}` in the `PresenceStore`. The client calls `heartbeat()` on an interval; the key self-expires after the heartbeat TTL (`presence.heartbeat_ttl`, default **30 seconds**), so a dropped client goes offline with no explicit signal. Presence is never stored in the database (F10).
+Online state is the same idea as typing: a short-TTL key `online:{userId}` in the `PresenceStore`. The client calls `heartbeat()` on an interval; the key self-expires after the heartbeat TTL (`presence.heartbeat_ttl`, default **30 seconds**), so a dropped client goes offline with no explicit signal. Presence is never stored in the database.
 
 ::: tip Pick a heartbeat interval below the TTL
 Send a heartbeat comfortably more often than `presence.heartbeat_ttl` (e.g. every ~20s for the default 30s TTL) so a single dropped request does not flap the user offline.

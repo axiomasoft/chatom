@@ -1,7 +1,6 @@
 ---
 title: About command
 description: One command that shows which chatom packages, plugins, spaces and capabilities an application runs with.
-release_truth: current
 ---
 
 # About command

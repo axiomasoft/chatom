@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `EmojiNode` (Slice 2) — an emoji.
+ * `EmojiNode` — an emoji.
  *
  * Renders the unicode `emoji` when present, otherwise the `:shortcode:` form so
  * an unknown emoji still reads as something (never blank). Attrs are COERCED to

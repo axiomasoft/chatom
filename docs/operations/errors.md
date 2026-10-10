@@ -1,7 +1,6 @@
 ---
 title: Compile errors
 description: The shared format of chatom compile-time errors and what to do about each family.
-release_truth: current
 ---
 
 # Compile errors

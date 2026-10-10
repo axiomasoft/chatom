@@ -7,6 +7,7 @@ namespace Chatom\Bench\Http;
 use Chatom\Bench\Console\BaselineCommand;
 use Chatom\Bench\Console\DirectCommand;
 use Chatom\Bench\Console\ExplainCommand;
+use Chatom\Bench\Console\ProbeCommand;
 use Chatom\Bench\Console\SeedCommand;
 use Chatom\Bench\Console\SnapshotCommand;
 use Chatom\Bench\Console\SummarizeCommand;
@@ -50,7 +51,7 @@ final class BenchServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([SeedCommand::class, DirectCommand::class, SnapshotCommand::class, SummarizeCommand::class, BaselineCommand::class, ExplainCommand::class]);
+            $this->commands([SeedCommand::class, DirectCommand::class, SnapshotCommand::class, SummarizeCommand::class, BaselineCommand::class, ExplainCommand::class, ProbeCommand::class]);
         }
     }
 }

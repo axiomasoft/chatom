@@ -10,6 +10,7 @@ use Chatom\ChatManager;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Notifications\Data\PushNotificationData;
+use Chatom\Notifications\Internal\Drivers\NullPushDriver;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
 use Chatom\Realtime\Contracts\PresenceStore;
@@ -34,15 +35,20 @@ final readonly class NotifyOfflineMembers implements Stage
             return;
         }
 
+        $driver = $this->manager->pushDriver($this->spaces->get($data->space ?? 'default')->driverOverride('push'));
+
+        // The default transport drops everything: reading the roster and probing presence per member for it would cost
+        // a query plus one presence lookup per member on every send.
+        if ($driver instanceof NullPushDriver) {
+            return;
+        }
+
         $recipients = $this->offlineRecipients(data: $data);
 
         if ($recipients !== []) {
-            $notification = $this->notification(data: $data, context: $context);
-            $pushDriver = $this->spaces->get($data->space ?? 'default')->driverOverride('push');
-
-            $this->manager->pushDriver($pushDriver)->sendBulk(
+            $driver->sendBulk(
                 userIds: $recipients,
-                notification: $notification,
+                notification: $this->notification(data: $data, context: $context),
             );
         }
 
@@ -68,7 +74,7 @@ final readonly class NotifyOfflineMembers implements Stage
 
     /**
      * Whether a presence heartbeat for the actor is still live. The presence key
-     * convention is owned by the PresenceService (Unit 9b); here we read the same
+     * convention is owned by the PresenceService; here we read the same
      * "online:{id}" heartbeat key — a store miss means offline.
      */
     private function isOnline(string $userId): bool

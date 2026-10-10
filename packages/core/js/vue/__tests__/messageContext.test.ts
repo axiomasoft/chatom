@@ -1,5 +1,5 @@
 /**
- * Slice 7b tests — message-context threading to extension renderers.
+ * Tests — message-context threading to extension renderers.
  *
  * `ChatomContent` threads the owning message's `(channelId, messageId)` down to
  * EXTENSION renderers — both as props AND via the `injectMessageContext()` seam —
@@ -48,7 +48,7 @@ const COUNTER_ATTRS = {
   fallbackText: "🔢",
 };
 
-describe("ChatomContent — message context threading (Slice 7b)", () => {
+describe("ChatomContent — message context threading", () => {
   it("passes channelId/messageId/instanceId as PROPS to the extension renderer", () => {
     const seen: Record<string, unknown> = {};
     const Probe: Component = defineComponent({
@@ -175,7 +175,7 @@ describe("ChatomContent — message context threading (Slice 7b)", () => {
   });
 });
 
-describe("useExtensionAction — threaded one-arg form (Slice 7b)", () => {
+describe("useExtensionAction — threaded one-arg form", () => {
   function seedCounter(chat: ChatomChat, count = 0): void {
     const ext: MessageExtension = {
       status: "ok",

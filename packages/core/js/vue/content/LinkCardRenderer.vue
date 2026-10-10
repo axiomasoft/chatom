@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `LinkCardRenderer` (Slice 5) — the `chatom.link-card` built-in extension.
+ * `LinkCardRenderer` — the `chatom.link-card` built-in extension.
  *
  * A render-only URL preview card mirroring the core `LinkCardData` payload
  * (`{url, title?, description?, imageUrl?}`). It is registered as a DEFAULT

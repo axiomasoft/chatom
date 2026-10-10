@@ -229,7 +229,7 @@
     --chatom-unread-badge-bg: var(--chatom-color-unread);
     --chatom-unread-badge-text: var(--chatom-white);
 
-    /* Embeddable widget (U4c) */
+    /* Embeddable widget */
     --chatom-z-widget: 2147483000;
     --chatom-launcher-size: 3.5rem;
     --chatom-launcher-offset: var(--chatom-spacing-5);

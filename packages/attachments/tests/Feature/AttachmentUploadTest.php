@@ -22,7 +22,6 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
-use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -38,7 +37,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Drives the chatom Attachments upload slice (Unit F3) end-to-end against the real
+ * Drives the chatom Attachments upload slice end-to-end against the real
  * registered route on SQLite + a faked storage disk, mirroring HttpAccessLayerTest
  * / PinHttpTest: a header-driven ActorProvider bound via config reads the acting
  * actor identifier from X-Chatom-Actor, so each request acts as a distinct subject.
@@ -154,7 +153,7 @@ function attachmentChannelWithMember(
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $actorId,
+        'actor_type' => 'user', 'actor_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -664,26 +663,17 @@ it('refuses upload for muted members and guests lacking SendMessage before stagi
     expect(Attachment::query()->count())->toBe(0)->and($this->disk->allFiles())->toBe([]);
 })->with(['muted', 'guest'])->with(['http', 'php']);
 
-it('refuses a channel storage key containing traversal before staging', function (): void {
+it('refuses a channel id containing traversal before staging', function (): void {
+    // The canonical key lookup refuses the id before the storage-path guard of AttachmentService::pathFor() runs.
     $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
     $channel = attachmentChannelWithMember($actorId);
-    $old = $channel->getKey();
     $bad = 'channel/../outside';
-    DB::connection('testing')->statement('PRAGMA foreign_keys = OFF');
-    DB::connection('testing')->table($channel->getTable())->where('id', $old)->update(['id' => $bad]);
-    ChannelMember::query()->where('channel_id', $old)->update(['channel_id' => $bad]);
     $channel->setAttribute('id', $bad);
 
-    try {
-        expect(fn () => app(AttachmentService::class)->upload($channel, UploadedFile::fake()->image('bad.png'), actor: attachmentActor($actorId)))
-            ->toThrow(MessageRejectedException::class, 'attachment_storage_key_invalid');
-        expect(Attachment::query()->count())->toBe(0)->and($this->disk->allFiles())->toBe([]);
-    } finally {
-        DB::connection('testing')->table($channel->getTable())->where('id', $bad)->update(['id' => $old]);
-        ChannelMember::query()->where('channel_id', $bad)->update(['channel_id' => $old]);
-        DB::connection('testing')->statement('PRAGMA foreign_keys = ON');
-    }
-})->skip(getenv('DB_CONNECTION') === 'pgsql', 'This arbitrary-key fixture uses isolated SQLite PRAGMA.');
+    expect(fn () => app(AttachmentService::class)->upload($channel, UploadedFile::fake()->image('bad.png'), actor: attachmentActor($actorId)))
+        ->toThrow(ActionNotAllowedException::class);
+    expect(Attachment::query()->count())->toBe(0)->and($this->disk->allFiles())->toBe([]);
+});
 
 it('never sweeps finalized rows and retains locators outside the attachment namespace', function (): void {
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');

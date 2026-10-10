@@ -61,7 +61,6 @@ use Chatom\Diagnostics\Internal\Console\ChatomAboutCommand;
 use Chatom\Diagnostics\Internal\Console\DoctorCommand;
 use Chatom\Diagnostics\Internal\Services\AboutReport;
 use Chatom\Documents\Contracts\Documents;
-use Chatom\Documents\Internal\Console\MakeExtensionCommand;
 use Chatom\Documents\Internal\Console\UpgradeNodesCommand;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\DocumentsApi;
@@ -127,7 +126,6 @@ use Chatom\Repair\Internal\Services\MemberCountRebuilder;
 use Chatom\Repair\Internal\Services\ProjectionRepairRegistry;
 use Chatom\Repair\Internal\Services\PublicReadRebuilder;
 use Chatom\Repair\Internal\Services\ReactionRebuilder;
-use Chatom\Repair\Internal\Services\UnreadRebuilder;
 use Chatom\Repair\Internal\Services\VerifyOnlyRebuilder;
 use Chatom\Schema\Contracts\SchemaSpaceResolver;
 use Chatom\Schema\Internal\Console\MigrationJournal;
@@ -431,7 +429,6 @@ final class ChatomServiceProvider extends ServiceProvider
                 SchemaDoctorCommand::class,
                 SchemaRepairCommand::class,
                 SchemaUninstallCommand::class,
-                MakeExtensionCommand::class,
                 UpgradeNodesCommand::class,
                 MakeSpaceCommand::class,
                 PruneCommand::class,
@@ -452,7 +449,6 @@ final class ChatomServiceProvider extends ServiceProvider
             MemberCountRebuilder::class,
             ActivityRebuilder::class,
             ReactionRebuilder::class,
-            UnreadRebuilder::class,
             PublicReadRebuilder::class,
         ], 'chatom.repair.rebuilders');
 
@@ -494,7 +490,7 @@ final class ChatomServiceProvider extends ServiceProvider
     }
 
     /**
-     * Wire the HTTP access layer (Unit 9c): alias the chatom.user middleware that
+     * Wire the HTTP access layer: alias the chatom.user middleware that
      * resolves the acting Actor, and load the REST routes.
      */
     private function registerHttpStack(): void

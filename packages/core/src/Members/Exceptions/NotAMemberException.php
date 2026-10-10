@@ -8,6 +8,11 @@ use Chatom\Attributes\Api;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Errors\Exceptions\ChatomException;
 
+/**
+ * The actor holds no active seat in the channel, or may not view it (`403 not_a_member`). A member whose action is
+ * denied gets `ActionNotAllowedException`; a rejected role, mute or removal transition gets
+ * `MembershipTransitionException`.
+ */
 #[Api(since: '1.0')]
 final class NotAMemberException extends ChatomException
 {

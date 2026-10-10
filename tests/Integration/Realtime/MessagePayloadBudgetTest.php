@@ -20,7 +20,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Hybrid message delivery (D35 O1): message.created/updated carry the viewer-independent `content`
+ * Hybrid message delivery: message.created/updated carry the viewer-independent `content`
  * document under a byte budget; over budget the content is dropped first, then the body, with
  * `partial: true`. Required fields and per-viewer data never change.
  */
@@ -79,7 +79,7 @@ function mpbChannel(): Channel
 {
     $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => MPB_SENDER]);
     ChannelMember::query()->create([
-        'channel_id' => $channel->getKey(), 'user_type' => 'user', 'user_id' => MPB_SENDER,
+        'channel_id' => $channel->getKey(), 'actor_type' => 'user', 'actor_id' => MPB_SENDER,
         'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true,
     ]);
 

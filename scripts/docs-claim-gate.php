@@ -6,7 +6,7 @@ declare(strict_types=1);
 require_once __DIR__.'/package-source-hash.php';
 
 /**
- * P11.1 executable documentation / release-truth gate.
+ * Executable documentation / release-truth gate.
  *
  * One harness. The claim manifest is the contract source. Fence metadata
  * (`chatom-claim=` / `class=`) is a pointer into that manifest, not a second
@@ -313,7 +313,7 @@ function chatomDocsAssertContract(string $id, array $claim, array $snapshot): ar
     $methods = $snapshot['contracts'][$fqcn] ?? null;
 
     if (! is_array($methods)) {
-        return ["{$id}: {$fqcn} is not in the P07 contract inventory"];
+        return ["{$id}: {$fqcn} is not in the public contract inventory"];
     }
     foreach ($claim['methods'] ?? [] as $method) {
         if (! in_array($method, $methods, true)) {
@@ -452,8 +452,9 @@ function chatomDocsSymbolResolves(string $root, string $symbol): bool
 }
 
 /**
- * Every Chatom\… symbol named in a page (prose and fences) must exist, except in ADRs and in
- * fences marked class=historical or class=illustrative.
+ * Every Chatom\… symbol named in a page (prose and fences) must exist, except in ADRs, in the
+ * upgrade guide (it names the symbols of the previous release on purpose) and in fences marked
+ * class=historical or class=illustrative.
  *
  * @param  list<string>  $files
  * @return list<string>
@@ -462,7 +463,7 @@ function chatomDocsCheckSymbols(string $root, array $files, string $docsDir): ar
 {
     $errors = [];
     foreach ($files as $file) {
-        if (str_contains($file, '/architecture/adr/')) {
+        if (str_contains($file, '/architecture/adr/') || str_ends_with($file, '/docs/upgrade.md')) {
             continue;
         }
         $text = (string) file_get_contents($file);
@@ -483,7 +484,7 @@ function chatomDocsCheckSymbols(string $root, array $files, string $docsDir): ar
 
 /**
  * Published pages never cite the work plan that produced them: plan, phase and item ids rot and mean nothing to a
- * reader. ADRs are exempt; they are dated records.
+ * reader. ADRs are not exempt: the plan tree is not published, so a plan id there dangles too.
  *
  * @param  list<string>  $files
  * @return list<string>
@@ -492,11 +493,11 @@ function chatomDocsCheckPlanRefs(array $files, string $docsDir): array
 {
     $errors = [];
     foreach ($files as $file) {
-        if (str_contains($file, '/architecture/adr/')) {
-            continue;
-        }
+        // Plan, phase, item and decision ids (P09.4, D24, CH-201) and links into the plan tree.
+        $pattern = '~\b(PLAN[0-9]+|P(?:0[0-9]|1[0-5])(?:\.[0-9]+)?|D[0-9]{2}|CH-[0-9]{3})\b|((?:findings|plans)/[\w.-]+)~';
 
-        if (preg_match('/\b(PLAN[0-9]+|P(?:0[0-9]|1[0-5])(?:\.[0-9]+)?)\b/', (string) file_get_contents($file), $m) === 1) {
+        if (preg_match($pattern, (string) file_get_contents($file), $m) === 1) {
+            $m[1] = $m[1] !== '' ? $m[1] : $m[2];
             $errors[] = "plan reference {$m[1]} in ".ltrim(substr($file, strlen($docsDir)), '/');
         }
     }
@@ -605,27 +606,6 @@ function chatomDocsCheckFences(string $root, array $manifest, array $fences, arr
 }
 
 /**
- * @param  array<string, mixed>  $manifest
- * @return list<string>
- */
-function chatomDocsCheckUxMap(array $manifest): array
-{
-    $have = [];
-    foreach ($manifest['ux_map'] as $row) {
-        $have[] = $row['id'];
-
-        if (($row['destination'] ?? '') === '' || ($row['evidence'] ?? []) === []) {
-            return ['UX map row '.$row['id'].' missing destination or evidence'];
-        }
-    }
-    $need = ['UX01', 'UX02', 'UX03', 'UX04', 'UX05', 'UX06', 'UX07'];
-
-    return array_values(array_diff($need, $have)) === []
-        ? []
-        : ['UX map missing '.implode(', ', array_diff($need, $have))];
-}
-
-/**
  * @return array{ok: bool, errors: list<string>, fences: int, claims: int}
  */
 function chatomDocsClaimGateRun(string $root, ?string $docsOverride = null): array
@@ -650,12 +630,12 @@ function chatomDocsClaimGateRun(string $root, ?string $docsOverride = null): arr
     $snapshot = chatomDocsSurface($root);
     foreach ($inputs['php']['contracts'] as $fqcn) {
         if (! isset($snapshot['contracts'][$fqcn])) {
-            $errors[] = "api-reference contract {$fqcn} is not in the P07 snapshot";
+            $errors[] = "api-reference contract {$fqcn} is not in the public API snapshot";
         }
     }
     foreach ($inputs['php']['exceptions'] as $fqcn) {
         if (! isset($snapshot['exceptions'][$fqcn])) {
-            $errors[] = "api-reference exception {$fqcn} is not in the P07 snapshot";
+            $errors[] = "api-reference exception {$fqcn} is not in the public API snapshot";
         }
     }
 
@@ -675,7 +655,6 @@ function chatomDocsClaimGateRun(string $root, ?string $docsOverride = null): arr
         chatomDocsCheckSymbols($root, $files, $docsDir),
         chatomDocsCheckPlanRefs($files, $docsDir),
         chatomDocsCheckAssertions($root, $manifest, $inputs),
-        chatomDocsCheckUxMap($manifest),
     );
 
     foreach ($manifest['claims'] as $claim) {

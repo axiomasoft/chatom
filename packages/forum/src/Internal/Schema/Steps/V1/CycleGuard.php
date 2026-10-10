@@ -24,7 +24,7 @@ final class CycleGuard
         $lock = crc32($schema->table($logical)) & 0x7FFFFFFF;
 
         $schema->object(SpaceSchema::FUNCTION, $function, $logical, <<<SQL
-CREATE FUNCTION "{$function}"() RETURNS trigger AS \$guard\$
+CREATE OR REPLACE FUNCTION "{$function}"() RETURNS trigger AS \$guard\$
 BEGIN
     IF NEW.parent_id IS NULL THEN
         RETURN NEW;

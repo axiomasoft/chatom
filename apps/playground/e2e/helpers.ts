@@ -3,7 +3,7 @@ import { expect } from "@playwright/test";
 
 /**
  * Shared locators/helpers for the playground specs. Everything is anchored on the
- * `data-testid` hooks added in U4d (or stable ARIA roles) so the specs survive a
+ * `data-testid` hooks added (or stable ARIA roles) so the specs survive a
  * restyle. No business terms — the playground is a neutral chat demo.
  */
 

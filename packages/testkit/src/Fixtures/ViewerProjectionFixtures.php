@@ -77,7 +77,7 @@ function vpChannel(array $memberIds): Channel
     foreach ($memberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -191,7 +191,7 @@ function vpSetCursor(Channel $channel, string $userId, ?Carbon $readAt): void
 {
     $member = ChannelMember::query()
         ->where('channel_id', $channel->getKey())
-        ->where('user_id', $userId)
+        ->where('actor_id', $userId)
         ->firstOrFail();
 
     $cursorMessageId = null;

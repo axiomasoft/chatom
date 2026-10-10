@@ -40,13 +40,15 @@ it('proves the provable table clean (no finding for it, none unverified) where t
         ->and(Harness::kinds())->toBe([]);
 });
 
-it('reports findings=0 for the complete fixture on supported catalogs', function (): void {
+it('reports a matching schema for the complete fixture on supported catalogs', function (): void {
     [$code, $output] = Harness::command('chatom:schema:doctor', ['--space' => 'sales']);
 
     if (Harness::provable()) {
-        expect($code)->toBe(0)->and($output)->toContain('findings=0');
+        expect($code)->toBe(0)->and($output)->toContain('The schema matches the applied migrations.');
     } else {
-        expect($code)->toBe(1)->and($output)->toContain('unverified');
+        expect($code)->toBe(1)->and($output)->toContain('unverified')
+            ->toContain('the database cannot report (expected on SQLite)')
+            ->not->toContain('schema difference');
     }
 });
 

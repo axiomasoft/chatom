@@ -47,7 +47,7 @@ function chatomJournal(): array
 it('writes thin files whose content is the pure rendering of the step', function (): void {
     $report = $this->files->sync($this->schema, $this->directory, [], false, 'sales');
 
-    expect(array_count_values(array_column($report, 'action')))->toBe(['written' => 3])
+    expect(array_count_values(array_map(static fn (array $row): string => $row['status']->value, $report)))->toBe(['written' => 3])
         ->and(array_column($report, 'migration'))->toBe(SALES_MIGRATIONS);
 
     $content = file_get_contents($this->directory.'/'.SALES_MIGRATIONS[1].'.php');
@@ -62,7 +62,7 @@ it('reports every file present after a write and never overwrites', function ():
     $this->files->sync($this->schema, $this->directory, [], false, 'sales');
     $existing = $this->app['migrator']->getMigrationFiles([$this->directory]);
 
-    expect(array_count_values(array_column($this->files->sync($this->schema, $this->directory, $existing, true, 'sales'), 'action')))->toBe(['present' => 3]);
+    expect(array_count_values(array_map(static fn (array $row): string => $row['status']->value, $this->files->sync($this->schema, $this->directory, $existing, true, 'sales'))))->toBe(['present' => 3]);
 });
 
 it('migrates in name order into the space connection and the single journal', function (): void {

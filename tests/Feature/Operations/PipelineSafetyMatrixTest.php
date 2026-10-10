@@ -109,7 +109,7 @@ function matrixChannel(Actor $actor): Channel
     $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => (string) $actor->getChatomId()]);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $actor->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $actor->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -238,7 +238,7 @@ it('M8 replays one keyed send without duplicate broadcast, push or outbox', func
     $spy = matrixTransportSpy();
     $actor = matrixActor();
     $channel = matrixChannel($actor);
-    ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'user_type' => 'user', 'user_id' => '2578fb50-0843-9df3-3709-ddc32d449b49', 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true]);
+    ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'actor_type' => 'user', 'actor_id' => '2578fb50-0843-9df3-3709-ddc32d449b49', 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true]);
     $input = matrixSend($channel, $actor, 'm8');
 
     $first = app(MessageService::class)->sendWithReceipt($input);
@@ -298,7 +298,7 @@ it('M12 reauthorizes a sender after a concurrent membership removal holds the ch
     $senderId = 'b46304e6-b54e-47f0-ba31-897fcb5d783a';
     $now = now();
     $race->table('chatom_channels')->insert(['id' => $channelId, 'type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => $senderId, 'created_at' => $now, 'updated_at' => $now]);
-    $race->table('chatom_members')->insert(['id' => 'c46304e6-b54e-47f0-ba31-897fcb5d783a', 'channel_id' => $channelId, 'user_type' => 'user', 'user_id' => $senderId, 'channel_role' => 'member', 'joined_at' => $now, 'notifications' => true, 'created_at' => $now, 'updated_at' => $now]);
+    $race->table('chatom_members')->insert(['id' => 'c46304e6-b54e-47f0-ba31-897fcb5d783a', 'channel_id' => $channelId, 'actor_type' => 'user', 'actor_id' => $senderId, 'channel_role' => 'member', 'joined_at' => $now, 'notifications' => true, 'created_at' => $now, 'updated_at' => $now]);
     $previousConnection = DB::getDefaultConnection();
     DB::setDefaultConnection('matrix_membership_race');
     $payloadPath = sys_get_temp_dir().'/chatom-matrix-send-'.bin2hex(random_bytes(6)).'.json';
@@ -363,7 +363,7 @@ it('M13 sends agents through the same authorization stages and records agent ori
     $agentId = 'a8d31cf3-68af-4f8d-8710-fc56aa968b8d';
     $outsiderId = 'b8d31cf3-68af-4f8d-8710-fc56aa968b8d';
     $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => $agentId]);
-    ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'user_type' => 'bot', 'user_id' => $agentId, 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true]);
+    ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'actor_type' => 'bot', 'actor_id' => $agentId, 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true]);
     $service = app(Messages::class);
     $sent = $service->send(SendMessage::text(ChannelId::from($channel->getKey()), ActorRef::of('bot', $agentId), 'agent matrix'));
 
@@ -410,7 +410,7 @@ function matrixOperationFixture(string $operation): Closure
     }
 
     $channel = matrixChannel($actor);
-    ChannelMember::query()->where('channel_id', $channel->getKey())->where('user_id', $actor->getChatomId())->update(['channel_role' => MemberRole::Owner->value]);
+    ChannelMember::query()->where('channel_id', $channel->getKey())->where('actor_id', $actor->getChatomId())->update(['channel_role' => MemberRole::Owner->value]);
     $channel->refresh();
 
     if (str_starts_with($operation, 'channel.')) {
@@ -428,10 +428,10 @@ function matrixOperationFixture(string $operation): Closure
 
     if (str_starts_with($operation, 'member.')) {
         if ($operation !== 'member.add') {
-            ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'user_type' => 'user', 'user_id' => $other->getChatomId(), 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true, 'muted_until' => $operation === 'member.unmute' ? now()->addHour() : null]);
+            ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'actor_type' => 'user', 'actor_id' => $other->getChatomId(), 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true, 'muted_until' => $operation === 'member.unmute' ? now()->addHour() : null]);
         }
 
-        $member = ChannelMember::query()->where('channel_id', $channel->getKey())->where('user_id', $other->getChatomId())->first();
+        $member = ChannelMember::query()->where('channel_id', $channel->getKey())->where('actor_id', $other->getChatomId())->first();
 
         return match ($operation) {
             'member.add' => static fn () => app(ChannelService::class)->addMember($channel, $other, caller: $actor),
@@ -468,7 +468,7 @@ function matrixOperationFixture(string $operation): Closure
     }
 
     if ($operation === 'read.mark') {
-        ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'user_type' => 'user', 'user_id' => $other->getChatomId(), 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true]);
+        ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'actor_type' => 'user', 'actor_id' => $other->getChatomId(), 'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true]);
         $message = $messages->send(matrixSend($channel, $other));
 
         return static fn () => app(ReadReceiptService::class)->markRead($channel, $actor, $message);

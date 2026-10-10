@@ -1,5 +1,5 @@
 /**
- * `useForumTopics` (F2) — a reactive, cursor-paginated view of the topic feed.
+ * `useForumTopics` — a reactive, cursor-paginated view of the topic feed.
  *
  * Wraps `ForumClient.listTopics`: the `{ sort, category, tag }` options may be
  * reactive (refs/getters), so switching a sort tab or a filter rebinds and

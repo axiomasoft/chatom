@@ -19,8 +19,8 @@ use Illuminate\Support\Carbon;
  * denormalised unread counter.
  *
  * @property int|string $channel_id
- * @property string $user_type
- * @property int|string $user_id
+ * @property string $actor_type
+ * @property int|string $actor_id
  * @property Carbon|null $joined_at
  * @property MemberRole $channel_role
  * @property int $revision
@@ -29,7 +29,6 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $muted_until
  * @property Carbon|null $last_read_at
  * @property int|null $last_read_position
- * @property int $unread_count
  * @property bool $notifications
  * @property int|string|null $last_read_message_id
  * @property Carbon|null $created_at
@@ -88,7 +87,6 @@ abstract class ChannelMember extends Model
             'muted_until' => 'datetime',
             'last_read_at' => 'datetime',
             'last_read_position' => 'integer',
-            'unread_count' => 'integer',
             'notifications' => 'boolean',
         ];
     }

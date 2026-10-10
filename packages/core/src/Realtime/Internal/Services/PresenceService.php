@@ -25,7 +25,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
- * Online presence, EPHEMERAL by design (F10): an actor's online state is a
+ * Online presence, EPHEMERAL by design: an actor's online state is a
  * short-TTL heartbeat key in the PresenceStore (Redis/Cache/Array), never the
  * database. A client calls heartbeat() on an interval; the key self-expires, so a
  * dropped client goes offline without an explicit signal.
@@ -100,7 +100,7 @@ final readonly class PresenceService
         $space = $channel->chatomSpaceId();
 
         return $this->channels->activeMembers(channelId: Values::string($channel->getKey()), space: $space)
-            ->map(fn (ChannelMember $member): string => (string) ActorRef::of($member->user_type, $member->user_id))
+            ->map(fn (ChannelMember $member): string => (string) ActorRef::of($member->actor_type, $member->actor_id))
             ->filter(fn (string $userId): bool => $this->presence->exists("online:{$userId}"))
             ->values();
     }

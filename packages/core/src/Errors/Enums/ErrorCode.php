@@ -21,6 +21,7 @@ enum ErrorCode: string
     case UnknownEvent = 'unknown_event';
     case ActionNotAllowed = 'action_not_allowed';
     case CapabilityAbsent = 'capability_absent';
+    case ChannelArchived = 'channel_archived';
     case ChannelNotFound = 'channel_not_found';
     case DirectChannelsUnsupported = 'direct_channels_unsupported';
     case DuplicateExtension = 'duplicate_extension';
@@ -88,6 +89,7 @@ enum ErrorCode: string
             self::ReceiptIntent,
             self::SchemaConflict,
             self::SpaceDefinitionDrift,
+            self::ChannelArchived,
             self::Frozen => ErrorCategory::Conflict,
             self::RateLimitExceeded => ErrorCategory::RateLimited,
             self::RequestTooLarge => ErrorCategory::TooLarge,

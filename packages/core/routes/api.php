@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| chatom HTTP access layer (Unit 9c)
+| chatom HTTP access layer
 |--------------------------------------------------------------------------
 | The REST surface over the chat domain. Every route runs the configured base
 | middleware (chatom.route.middleware, default 'api') plus 'chatom.user', which

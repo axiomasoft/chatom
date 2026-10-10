@@ -24,7 +24,7 @@ use Illuminate\Http\Request;
 use Illuminate\Testing\TestResponse;
 
 /**
- * Drives the chatom.poll vote round-trip end-to-end (Slice 7c-php) through the REAL
+ * Drives the chatom.poll vote round-trip end-to-end through the REAL
  * companion-package wiring: the shared Chatom\Tests\TestCase registers
  * PollServiceProvider (which pushes the chatom.poll definition into config and loads
  * the poll migrations) alongside core, so a message carrying a chatom.poll extension
@@ -113,7 +113,7 @@ function pollChannel(array $memberIds = ['717982dd-6ff5-72fd-8e4c-2d9ceb205148']
     foreach ($memberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -263,7 +263,7 @@ it('tallies a single-select vote and fans the aggregate broadcast once', functio
     // The child row `data` is the AGGREGATE only — { tallies, totalVotes }, no voted.
     expect(pollRow()->getAttribute('data'))
         ->toBe(['tallies' => ['A' => 1, 'B' => 0], 'totalVotes' => 1])
-        ->and(PollVote::query()->where('user_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(1);
+        ->and(PollVote::query()->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(1);
 
     // Exactly one extension.updated, carrying ONLY the aggregate (no per-viewer voted).
     $calls = pollCallsFor($this->spy, 'extension.updated');
@@ -297,7 +297,7 @@ it('tallies multiselect votes and projects voted as the list of chosen options',
 
     expect(pollRow()->getAttribute('data'))
         ->toBe(['tallies' => ['A' => 1, 'B' => 1], 'totalVotes' => 2])
-        ->and(PollVote::query()->where('user_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(2)
+        ->and(PollVote::query()->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(2)
         // two genuine transitions -> two broadcasts.
         ->and(pollCallsFor($this->spy, 'extension.updated'))->toHaveCount(2);
 });
@@ -327,7 +327,7 @@ it('treats a re-vote of the same single-select option as a no-op with no second 
         ->assertJsonPath('data.voted', 'A');
 
     expect(pollRow()->getAttribute('data'))->toBe($before)
-        ->and(PollVote::query()->where('user_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(1)
+        ->and(PollVote::query()->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(1)
         ->and(pollCallsFor($this->spy, 'extension.updated'))->toHaveCount(1);
 });
 
@@ -355,7 +355,7 @@ it('toggles a multiselect ballot off when the same option is voted again', funct
 
     expect(pollRow()->getAttribute('data'))
         ->toBe(['tallies' => ['A' => 0, 'B' => 0], 'totalVotes' => 0])
-        ->and(PollVote::query()->where('user_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(0)
+        ->and(PollVote::query()->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(0)
         // two real transitions (add then remove) -> two broadcasts.
         ->and(pollCallsFor($this->spy, 'extension.updated'))->toHaveCount(2);
 });
@@ -384,8 +384,8 @@ it('replaces the single-select ballot when the actor switches options', function
     expect(pollRow()->getAttribute('data'))
         ->toBe(['tallies' => ['A' => 0, 'B' => 1], 'totalVotes' => 1])
         // exactly ONE vote row for the actor (the ballot was replaced, not appended).
-        ->and(PollVote::query()->where('user_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(1)
-        ->and(PollVote::query()->where('user_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->value('option_id'))->toBe('B');
+        ->and(PollVote::query()->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->count())->toBe(1)
+        ->and(PollVote::query()->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->value('option_id'))->toBe('B');
 });
 
 // ===========================================================================

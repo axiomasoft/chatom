@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `PollRenderer` (Slice 7c) — the `@axiomasoft/chatom-poll/vue` renderer for a `chatom.poll`
+ * `PollRenderer` — the `@axiomasoft/chatom-poll/vue` renderer for a `chatom.poll`
  * extension node. A THIN stateful renderer over the `@axiomasoft/chatom/vue` SDK: every bit
  * of transport/state/dedup machinery lives in `@axiomasoft/chatom`/`@axiomasoft/chatom/vue`
  * (`useExtensionAction` → `dispatchExtensionAction` → the store). Here we only
@@ -46,9 +46,9 @@ const props = defineProps<{
    * live AGGREGATE from `useExtensionState`, but tolerate either appearing here too.
    */
   state?: Record<string, unknown> | undefined;
-  /** The action target's channel id — threaded by ChatomContent (Slice 7b). */
+  /** The action target's channel id — threaded by ChatomContent. */
   channelId?: string | undefined;
-  /** The action target's message id — threaded by ChatomContent (Slice 7b). */
+  /** The action target's message id — threaded by ChatomContent. */
   messageId?: string | undefined;
   /** This instance's id — threaded by ChatomContent; mirrors `node.attrs.instanceId`. */
   instanceId?: string | undefined;

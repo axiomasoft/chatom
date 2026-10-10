@@ -9,7 +9,7 @@ use Chatom\Mentions\Models\Mention;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 
 /**
- * Read/store access to an actor's mentions (F2 mentions-inbox), resolved
+ * Read/store access to an actor's mentions (mentions inbox), resolved
  * space-aware: the concrete model and physical table come from the
  * space's model/table map. It opens no transactions and dispatches no events —
  * the write runs inside the send pipeline's surrounding transaction, so the
@@ -19,7 +19,7 @@ interface MentionRepository
 {
     /**
      * Cursor-paginated mentions of an actor, newest first, each with its message
-     * eager-loaded (no N+1). Scoped to user_id = the actor, so a reader only ever
+     * eager-loaded (no N+1). Scoped to actor_id = the actor, so a reader only ever
      * sees their own inbox.
      *
      * @return CursorPaginator<int, Mention>
@@ -33,7 +33,7 @@ interface MentionRepository
 
     /**
      * Persist the durable mention rows for a just-sent message: one row per
-     * mentioned user. Idempotent on unique(message_id, user_id) — a retried send
+     * mentioned user. Idempotent on unique(message_id, actor_id) — a retried send
      * (same message) never duplicates a row — and a no-op for an empty target
      * list. Opens no transaction (the send pipeline already wraps it).
      *

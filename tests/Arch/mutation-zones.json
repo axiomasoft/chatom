@@ -304,7 +304,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "f13c0b48ec1731ec84ed996db6a28da34b9e77b01679245cf3a67df54d4cb5c7"
+            "sha256": "c1653b22589ea5a8a2da146fb00ba47ef240bd11cdc91746c59f87f183fa66b3"
         },
         {
             "path": "packages/core/src/Actors/Contracts/ActorDirectory.php",
@@ -344,11 +344,6 @@
         },
         {
             "path": "packages/core/src/Actors/Internal/Http/Middleware/ResolveChatomUser.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Actors/Internal/Http/Resolvers/IdActor.php",
             "package": "core",
             "zone": "general"
         },
@@ -489,7 +484,7 @@
             "package": "core",
             "zone": "security",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "cf417fe1a6abdec2d47df6bd71b09aac6c03da96b67a9b3868fcf4e10459806e"
+            "sha256": "5f34ff6efe0a443d5f56da0524e1a5df48f4409543520b9bf1eddb4877300a5c"
         },
         {
             "path": "packages/core/src/Authorization/Contracts/ChannelPolicies.php",
@@ -614,6 +609,13 @@
             "sha256": "84ef8042de61d46eaf69e355b907135ed7484e898c6ae11c52a73c87d3f76cfa"
         },
         {
+            "path": "packages/core/src/Channels/Contracts/GrantableAction.php",
+            "package": "core",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "f48c2d5879b25e1d03ce5ed72c8e4978ea48f186dbb6cf32b74cce9d0d58c8cc"
+        },
+        {
             "path": "packages/core/src/Channels/Data/ArchiveChannel.php",
             "package": "core",
             "zone": "general"
@@ -673,7 +675,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "bbc84e5202c130d6c3dadda75ca014846ab7b52d0d445cb2b948c0e9a5c17f91"
+            "sha256": "22b63ae6ff24deeb264ac3418ef5f7f39bdf9c4c1c11f24405c4233bb586aec7"
         },
         {
             "path": "packages/core/src/Channels/Events/ChannelArchived.php",
@@ -687,6 +689,11 @@
         },
         {
             "path": "packages/core/src/Channels/Events/ChannelUpdated.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Channels/Exceptions/ChannelArchivedException.php",
             "package": "core",
             "zone": "general"
         },
@@ -720,7 +727,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "f3f8479ffefc6e1fb5beca18dad77357c9427659c517e5f7117914da345885e9"
+            "sha256": "2ab53c9910ec556ff165e05b1e39b23751d6f30c5fad902bf73381ef109c7d2e"
         },
         {
             "path": "packages/core/src/Channels/Internal/Data/ChannelTransitionInput.php",
@@ -1200,6 +1207,13 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Diagnostics/Enums/Severity.php",
+            "package": "core",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "866105c18decbf0bccfee03fc270bc722d7ec70fc2a2da6ce148508fd4ff50bb"
+        },
+        {
             "path": "packages/core/src/Diagnostics/Internal/Console/ChatomAboutCommand.php",
             "package": "core",
             "zone": "general"
@@ -1248,7 +1262,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "1b48d93524d962f68cddfec718b7759b031ebbc2ad807528067a48002fb01547"
+            "sha256": "0f82475072fab3e7a74b04cc587d469021de34683a687d8c434a28741aa268f2"
         },
         {
             "path": "packages/core/src/Documents/Contracts/NodeCodec.php",
@@ -1356,11 +1370,6 @@
         },
         {
             "path": "packages/core/src/Documents/Exceptions/UnknownExtensionException.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
-            "path": "packages/core/src/Documents/Internal/Console/MakeExtensionCommand.php",
             "package": "core",
             "zone": "general"
         },
@@ -1623,6 +1632,11 @@
             "sha256": "04bf1ac521abd28d545ef311b01e17ba22f53e0fafac0ff21ea6a7bd503ee739"
         },
         {
+            "path": "packages/core/src/Http/Internal/Requests/BodylessRequest.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Http/Internal/Requests/Concerns/ReadsExpectedRevision.php",
             "package": "core",
             "zone": "general"
@@ -1672,7 +1686,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "6762386bd412d815c901e36f33c3a7cfe5e6fe90775be855f1d3bad6f1417f24"
+            "sha256": "be425d952e6410aedf33ade70e5f2586c64241b8ec80798a5fe2567b2e3e3833"
         },
         {
             "path": "packages/core/src/Members/Data/AddMember.php",
@@ -1681,6 +1695,16 @@
         },
         {
             "path": "packages/core/src/Members/Data/ChangeMemberRole.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Members/Data/FindMember.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Members/Data/ListMembers.php",
             "package": "core",
             "zone": "general"
         },
@@ -1863,7 +1887,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "c25b8dc6c5f93adf1cba877daec3cef054237d5906b94abf8f8fb1f1d4487481"
+            "sha256": "b9ed8ec5378cfc9252fd523d88599c9f5578ca7239c2305c4a0767dbf81a0050"
         },
         {
             "path": "packages/core/src/Mentions/Internal/Http/Controllers/MentionController.php",
@@ -2065,7 +2089,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "8bcd6faf36444245762526557671c9fb2b4c2f3df8dc17c0ac37afb5c6bc5133"
+            "sha256": "3ed2967a8d81ac2f7c8ec233bf13def2865c86fc49a19cf665e2826a44c9437e"
         },
         {
             "path": "packages/core/src/Messages/Internal/Contracts/RecoveryReader.php",
@@ -2201,6 +2225,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Messages/Internal/Pipeline/LockedSendChannel.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Messages/Internal/Pipeline/LockChannel.php",
             "package": "core",
             "zone": "general"
@@ -2284,6 +2313,11 @@
             "path": "packages/core/src/Messages/Internal/Pipeline/ValidateLength.php",
             "package": "core",
             "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Messages/Internal/Pipeline/ValidateReferences.php",
+            "package": "core",
+            "zone": "security"
         },
         {
             "path": "packages/core/src/Messages/Internal/Services/MessageService.php",
@@ -3012,7 +3046,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "6a9e8189b29b730b725dad5d02b128faf4fa6c47d9f89144886154debf843fcf"
+            "sha256": "7870fb9fd8381739d07591590dcbd43ab53275bce5574192ad9f28f5b9d226d8"
         },
         {
             "path": "packages/core/src/Reactions/Internal/Data/ReactionInput.php",
@@ -3300,11 +3334,18 @@
             "zone": "general"
         },
         {
+            "path": "packages/core/src/Repair/Contracts/Projection.php",
+            "package": "core",
+            "zone": "consistency",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "f55b5ba0c453f3f0fe18373285d191a3e6e699b84089cfa9654e0fb6e0d8621b"
+        },
+        {
             "path": "packages/core/src/Repair/Contracts/ProjectionRebuilder.php",
             "package": "core",
             "zone": "consistency",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "5fd36819eefdfbfdf4270eb873eccdf30e0b9d6a272be6a170312359498c913c"
+            "sha256": "a4e14d589e4a13c129244e02d1f8951c464ce7a2e4a6238406d08e24c4ea20e3"
         },
         {
             "path": "packages/core/src/Repair/Data/RepairManifest.php",
@@ -3374,11 +3415,6 @@
             "zone": "consistency"
         },
         {
-            "path": "packages/core/src/Repair/Internal/Services/UnreadRebuilder.php",
-            "package": "core",
-            "zone": "consistency"
-        },
-        {
             "path": "packages/core/src/Repair/Internal/Services/VerifyOnlyRebuilder.php",
             "package": "core",
             "zone": "consistency"
@@ -3389,6 +3425,13 @@
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "a828e7321051a5f423d88d7d0fd7b06fb717dcd754901c7118f7db6bfe8eccbd"
+        },
+        {
+            "path": "packages/core/src/Schema/Contracts/RetiresSteps.php",
+            "package": "core",
+            "zone": "consistency",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "0a28f4dd6b3ed81ee9513ef6908d73c1849a7b74cf182916af9675b08113e787"
         },
         {
             "path": "packages/core/src/Schema/Contracts/SchemaComponent.php",
@@ -3507,6 +3550,13 @@
             "path": "packages/core/src/Schema/Internal/Data/SchemaPaths.php",
             "package": "core",
             "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Schema/Internal/Enums/MigrationFileStatus.php",
+            "package": "core",
+            "zone": "consistency",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "4b9f2fc903e1f06fdf793272e782503305b9b7dc83daa5116ec20cac00cece1c"
         },
         {
             "path": "packages/core/src/Schema/Internal/Services/CatalogObjectDefinition.php",
@@ -3665,11 +3715,6 @@
         },
         {
             "path": "packages/core/src/Schema/Internal/Steps/V1/CreateSpaceState.php",
-            "package": "core",
-            "zone": "consistency"
-        },
-        {
-            "path": "packages/core/src/Schema/Internal/Steps/V2/DropReplyCount.php",
             "package": "core",
             "zone": "consistency"
         },
@@ -3917,7 +3962,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "7f69f61848b40cc993e7f159cd1157b167076af80bb1d250da8175335a02d3a4"
+            "sha256": "67fc4ca4d27741c7f480edaf36b9a44aed80fb70f164504395f54dc37b091ddb"
         },
         {
             "path": "packages/core/src/Telemetry/Enums/SignalName.php",
@@ -3953,6 +3998,13 @@
             "path": "packages/forum/src/Enums/ForumErrorCode.php",
             "package": "forum",
             "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Enums/ForumProjection.php",
+            "package": "forum",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "133f7698c984fc9ae4d2f58a4e594c2446e2e0376f8ba0396260453055953e61"
         },
         {
             "path": "packages/forum/src/Exceptions/ForumSpaceMisconfiguredException.php",
@@ -4246,6 +4298,11 @@
         },
         {
             "path": "packages/forum/src/Moderation/Internal/Http/Requests/HidePostRequest.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Moderation/Internal/Http/Requests/ResolveFlagRequest.php",
             "package": "forum",
             "zone": "general"
         },
@@ -4652,6 +4709,13 @@
             "zone": "general"
         },
         {
+            "path": "packages/forum/src/Topics/Enums/ForumAction.php",
+            "package": "forum",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "f8c799a25ce9a63caa889a3cb2edbaec9a537337a4f2d302cf853bc40af1a0a2"
+        },
+        {
             "path": "packages/forum/src/Topics/Internal/Data/AcceptAnswerCommand.php",
             "package": "forum",
             "zone": "general"
@@ -4817,6 +4881,13 @@
             "zone": "general"
         },
         {
+            "path": "packages/poll/src/Enums/PollProjection.php",
+            "package": "poll",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "66326d14e09b6392956d426756a38b1d44e7ae6024295ffb9f9a7569acdbf055"
+        },
+        {
             "path": "packages/poll/src/Internal/Handlers/PollHandler.php",
             "package": "poll",
             "zone": "general"
@@ -4847,7 +4918,7 @@
             "zone": "consistency"
         },
         {
-            "path": "packages/poll/src/Internal/Schema/Steps/V1/CreatePollExtensions.php",
+            "path": "packages/poll/src/Internal/Schema/Steps/V1/CreatePolls.php",
             "package": "poll",
             "zone": "consistency"
         },
@@ -4898,6 +4969,11 @@
         },
         {
             "path": "packages/presence/src/Internal/Http/Controllers/TypingController.php",
+            "package": "presence",
+            "zone": "general"
+        },
+        {
+            "path": "packages/presence/src/Internal/Http/Requests/PresenceWriteRequest.php",
             "package": "presence",
             "zone": "general"
         },
@@ -5298,6 +5374,11 @@
             "sha256": "f9cc56c5dd252a9c360720628ffead0ee1e96dd826d59e1ec24071db19ce54c5"
         },
         {
+            "path": "packages/webhooks/src/Contracts/WebhookEndpoints.php",
+            "package": "webhooks",
+            "zone": "general"
+        },
+        {
             "path": "packages/webhooks/src/Contracts/WebhookSecretStore.php",
             "package": "webhooks",
             "zone": "security",
@@ -5305,9 +5386,29 @@
             "sha256": "d49ee076c549e3bca072f418a59d64ab5b4a9f0c82bf0e0a45f05d16c38d3457"
         },
         {
+            "path": "packages/webhooks/src/Data/IssuedWebhookSecret.php",
+            "package": "webhooks",
+            "zone": "security"
+        },
+        {
+            "path": "packages/webhooks/src/Data/RegisterWebhookEndpoint.php",
+            "package": "webhooks",
+            "zone": "general"
+        },
+        {
             "path": "packages/webhooks/src/Data/Secret.php",
             "package": "webhooks",
             "zone": "security"
+        },
+        {
+            "path": "packages/webhooks/src/Data/WebhookEndpointId.php",
+            "package": "webhooks",
+            "zone": "general"
+        },
+        {
+            "path": "packages/webhooks/src/Data/WebhookEndpointView.php",
+            "package": "webhooks",
+            "zone": "general"
         },
         {
             "path": "packages/webhooks/src/Enums/Internal/DeliveryScope.php",
@@ -5322,6 +5423,11 @@
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "6b62af3c5ce8e9ca3691aa8789a06e610eff0b3fc9efa0bdd629579e2594ecba"
+        },
+        {
+            "path": "packages/webhooks/src/Enums/WebhookEvent.php",
+            "package": "webhooks",
+            "zone": "general"
         },
         {
             "path": "packages/webhooks/src/Exceptions/UnknownWebhookEndpointException.php",
@@ -5355,11 +5461,6 @@
         },
         {
             "path": "packages/webhooks/src/Internal/Schema/Steps/V1/CreateWebhookEndpoints.php",
-            "package": "webhooks",
-            "zone": "consistency"
-        },
-        {
-            "path": "packages/webhooks/src/Internal/Schema/Steps/V2/ReplacePrivateNetworkFlag.php",
             "package": "webhooks",
             "zone": "consistency"
         },
@@ -5447,6 +5548,11 @@
             "path": "packages/webhooks/src/Internal/Services/WebhookEgress.php",
             "package": "webhooks",
             "zone": "security"
+        },
+        {
+            "path": "packages/webhooks/src/Internal/Services/WebhookEndpointsApi.php",
+            "package": "webhooks",
+            "zone": "general"
         },
         {
             "path": "packages/webhooks/src/Internal/Services/WebhookFanout.php",
@@ -5541,6 +5647,7 @@
         "packages/core/src/Operations/Internal/Services/MessageReplayGuard.php": "Rechecks membership and visibility on replay.",
         "packages/core/src/Documents/Internal/Pipeline/NodeActionReceipts.php": "Runs the authorization stage before idempotent receipt reuse.",
         "packages/webhooks/src/Internal/Services/DeliveryGate.php": "Rechecks endpoint revocation, revision, scope and egress permission before delivery.",
-        "packages/webhooks/src/Internal/Services/DlqRedrive.php": "Refuses redrive after endpoint revocation, scope or destination change."
+        "packages/webhooks/src/Internal/Services/DlqRedrive.php": "Refuses redrive after endpoint revocation, scope or destination change.",
+        "packages/core/src/Messages/Internal/Pipeline/ValidateReferences.php": "Rejects reply and thread parent ids outside the sending channel."
     }
 }

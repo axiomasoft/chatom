@@ -86,7 +86,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
             )
             : new Collection;
         $actor = $members->first(
-            fn (ChannelMember $member): bool => ActorRef::of(Values::string($member->user_type), Values::string($member->user_id))->equals($actorId) && $member->left_at === null,
+            fn (ChannelMember $member): bool => ActorRef::of(Values::string($member->actor_type), Values::string($member->actor_id))->equals($actorId) && $member->left_at === null,
         );
 
         if ($actor === null) {
@@ -131,7 +131,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
                 fn (object $row): array => [
                     'id' => Values::string($row->id),
                     'message_id' => Values::string($row->message_id),
-                    'reactor' => ['type' => Values::string($row->user_type), 'id' => Values::string($row->user_id)],
+                    'reactor' => ['type' => Values::string($row->actor_type), 'id' => Values::string($row->actor_id)],
                     'emoji' => Values::string($row->emoji),
                 ],
             )->values()->all();
@@ -164,7 +164,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
 
         foreach ($members as $member) {
             if ($member->left_at !== null) {
-                $removed[] = ['type' => Values::string($member->user_type), 'id' => Values::string($member->user_id)];
+                $removed[] = ['type' => Values::string($member->actor_type), 'id' => Values::string($member->actor_id)];
 
                 continue;
             }
@@ -173,7 +173,7 @@ final readonly class EloquentRecoveryReader implements RecoveryReader
 
             $active[] = [
                 'channel_id' => $channelId,
-                'member' => ['type' => Values::string($member->user_type), 'id' => Values::string($member->user_id)],
+                'member' => ['type' => Values::string($member->actor_type), 'id' => Values::string($member->actor_id)],
                 'role' => $role instanceof MemberRole ? $role->value : Values::string($role),
                 'revision' => $member->revision,
                 'notifications' => $member->notifications,

@@ -27,7 +27,7 @@ use Illuminate\Support\Collection;
  * Reactions with a denormalised summary on the message. Authorization is NOT
  * re-implemented here: it delegates to SenderAuthorization::canReact, which
  * enforces BOTH the channel-type reactions flag AND the role's AddReaction grant
- * (F4). Adding/removing a reaction applies an incremental delta to the message's
+ *. Adding/removing a reaction applies an incremental delta to the message's
  * reaction_summary (emoji => count) under the message lock, only on a real
  * transition, so reads never need to aggregate the rows; `chatom:repair`
  * (PRJ-REACTION) rebuilds drift.
@@ -91,7 +91,7 @@ final readonly class ReactionService
 
         $mine = $for instanceof Actor
             ? $this->reactions->forMessage(messageId: $messageId, space: $space)
-                ->where('user_type', resolve(ActorDirectory::class)->refOf($for)->type)->where('user_id', $for->getChatomId())
+                ->where('actor_type', resolve(ActorDirectory::class)->refOf($for)->type)->where('actor_id', $for->getChatomId())
                 ->pluck('emoji')
                 ->all()
             : [];

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `MentionNode` (Slice 2) — a `@mention` chip.
+ * `MentionNode` — a `@mention` chip.
  *
  * Renders as a clickable `<button>` that emits `mention-click` with the actor
  * id, reusing the existing mention styling (`chatom-mention` /

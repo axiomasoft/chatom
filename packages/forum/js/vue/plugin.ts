@@ -1,5 +1,5 @@
 /**
- * `ForumPlugin` (F2) — install a {@link ForumClient} app-wide so every forum
+ * `ForumPlugin` — install a {@link ForumClient} app-wide so every forum
  * component/composable can `useForumClient()` without a wrapping `<ForumProvider>`.
  * Mirrors `@axiomasoft/chatom/vue`'s `ChatomPlugin`.
  *

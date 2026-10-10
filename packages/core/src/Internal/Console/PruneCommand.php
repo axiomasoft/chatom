@@ -12,7 +12,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 
 /**
- * Prunes settled companion plumbing (F10): dispatched outbox rows and terminal
+ * Prunes settled companion plumbing: dispatched outbox rows and terminal
  * (delivered|dead) companion deliveries older than the configured retention
  * window. Pending/failed work and active rows are always kept — only fully
  * settled history is reclaimed. Run on a daily schedule.

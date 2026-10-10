@@ -35,7 +35,7 @@ final readonly class EloquentMentionRepository implements MentionRepository
             $model->newQuery()->firstOrCreate(
                 attributes: [
                     'message_id' => $messageId,
-                    'user_type' => $userId->type, 'user_id' => $userId->id,
+                    'actor_type' => $userId->type, 'actor_id' => $userId->id,
                 ],
                 values: [
                     'created_at' => now(),
@@ -55,7 +55,7 @@ final readonly class EloquentMentionRepository implements MentionRepository
         $model = $this->query(space: $space);
 
         return $model->newQuery()
-            ->where('user_type', $userId->type)->where('user_id', $userId->id)
+            ->where('actor_type', $userId->type)->where('actor_id', $userId->id)
             ->with('message')
             ->latest('created_at')
             ->orderByDesc($model->getKeyName())

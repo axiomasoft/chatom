@@ -21,7 +21,17 @@ it('types Eloquent instance forwarding without disabling strict call checks', fu
     ], $root, timeout: 120);
     $negative->run();
     expect($negative->getExitCode())->toBe(1);
-    $report = json_decode($negative->getOutput(), true, flags: JSON_THROW_ON_ERROR);
+    $output = $negative->getOutput();
+
+    if (str_starts_with(trim($output), 'Warning: PHP Startup:')) {
+        $jsonStart = strpos($output, '{');
+
+        if ($jsonStart !== false) {
+            $output = substr($output, $jsonStart);
+        }
+    }
+
+    $report = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
     $messages = array_merge(...array_column($report['files'], 'messages'));
     expect(array_column($messages, 'identifier'))->toEqualCanonicalizing([
         'staticMethod.dynamicCall', 'argument.type', 'method.notFound', 'return.type',

@@ -22,12 +22,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Pins forum-P1: the forum gets its OWN chatom space ('forum', D12) so its
+ * Pins the forum space: the forum gets its OWN chatom space ('forum') so its
  * channels/posts/members/reactions/mentions/attachments live in isolated forum_*
  * tables — fully separate from the default chat messenger. Covers the four
  * acceptance criteria:
  *  1. SpaceRegistry resolves a 'forum' space with an explicit table map and a
- *     CONCRETE model map (D13, no runtime-$table).
+ *     CONCRETE model map (no runtime-$table).
  *  2. The forum space conversational tables are created via SchemaFixtures
  *     (ordered before the forum side-tables) and apply on SQLite.
  *  3. config('chatom-forum.space') exists (default 'forum') and is the single source.
@@ -66,7 +66,7 @@ it('maps every forum conversational entity to a forum_* table', function (): voi
         ->and($space->table('mentions'))->toBe('chatom_forum_mentions');
 });
 
-it('binds CONCRETE per-space models (D13, no runtime $table) to the forum space', function (): void {
+it('binds CONCRETE per-space models (no runtime $table) to the forum space', function (): void {
     $space = app(SpaceRegistry::class)->get('forum');
 
     expect($space->model('channel'))->toBe(ForumChannel::class)
@@ -127,7 +127,7 @@ it('carries the canonical space schema on the forum tables', function (): void {
 });
 
 it('creates the same table set for a space with the pins feature off (schema does not depend on features)', function (): void {
-    // D-P07-03: every space owns the same schema, so the disabled pins feature only stops the code from using the table.
+    // Every space owns the same schema, so the disabled pins feature only stops the code from using the table.
     expect(Schema::hasTable('chatom_forum_pins'))->toBeTrue()
         ->and(app(SpaceRegistry::class)->get('forum')->featureEnabled('pins'))->toBeFalse();
 });

@@ -125,7 +125,7 @@ it('validates successful live responses for every operation and finalizes covera
     $request('chatom.channels.show', $channelParameters);
     $channel = $request('chatom.channels.update', $channelParameters, ['name' => 'updated', 'revision' => $channel['revision']])->json('data');
     $request('chatom.channels.members.store', $channelParameters, ['user_id' => $friend]);
-    $sent = $request('chatom.messages.store', $channelParameters, ['body' => 'hello conformance', 'mentions' => [$friend]])->json('data');
+    $sent = $request('chatom.messages.store', $channelParameters, ['content' => ['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'hello '], ['type' => 'mention', 'attrs' => ['userId' => (string) $friend]]]]]]])->json('data');
     $messageParameters = ['message' => $sent['id']];
     $request('chatom.messages.show', $messageParameters);
     $request('chatom.messages.index', $channelParameters);
@@ -137,7 +137,7 @@ it('validates successful live responses for every operation and finalizes covera
     $request('chatom.pins.store', $messageParameters);
     $request('chatom.channels.pins', $channelParameters);
     $request('chatom.pins.destroy', $messageParameters);
-    $request('chatom.reads.store', $channelParameters, ['up_to_message_id' => $sent['id']]);
+    $request('chatom.reads.store', $channelParameters, ['up_to' => $sent['id']]);
     $request('chatom.reads.unread', $channelParameters);
     $request('chatom.presence.heartbeat');
     $request('chatom.typing.start', $channelParameters);

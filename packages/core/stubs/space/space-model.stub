@@ -8,7 +8,7 @@ use Chatom\Spaces\Models\Concerns\HasChatomSpace;
 use {{ baseModel }};
 
 /**
- * Per-space {{ entity }} model for the "{{ space }}" space (D13).
+ * Per-space {{ entity }} model for the "{{ space }}" space.
  *
  * A thin concrete subclass: HasChatomSpace resolves getTable() to this space's
  * "{{ entity }}" table and uses the space's id strategy, so queued jobs,

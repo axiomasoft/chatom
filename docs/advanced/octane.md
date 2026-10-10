@@ -53,5 +53,5 @@ chatom does not reset or monitor state outside its own container bindings. Octan
 
 ## Related
 
-- [Run workers](/how-to/run-workers)
+- [Run workers](/guides/run-workers)
 - [Performance](/advanced/performance)

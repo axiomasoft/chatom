@@ -57,7 +57,7 @@
         {
             "rule": "G09",
             "path": "apps/playground/src/mock.ts",
-            "contains": "* A realistic 64-bar waveform (int 0..100) for the seeded voice message (Slice 2c).",
+            "contains": "* A realistic 64-bar waveform (int 0..100) for the seeded voice message.",
             "term": "voice"
         },
         {
@@ -75,19 +75,19 @@
         {
             "rule": "G09",
             "path": "apps/playground/src/mock.ts",
-            "contains": "* The voice attachment backing the seeded `chatom.voice-message` node (Slice 2c). `url`",
+            "contains": "* The voice attachment backing the seeded `chatom.voice-message` node. `url`",
             "term": "voice"
         },
         {
             "rule": "G09",
             "path": "apps/playground/src/mock.ts",
-            "contains": "* `chatom.voice-message` extension node (Slice 2c). Unlike poll/counter, the voice",
+            "contains": "* `chatom.voice-message` extension node. Unlike poll/counter, the voice",
             "term": "voice"
         },
         {
             "rule": "G09",
             "path": "apps/playground/src/mock.ts",
-            "contains": "// Slice 2c: a voice message. Its document carries a single `chatom.voice-message`",
+            "contains": "// A voice message. Its document carries a single `chatom.voice-message`",
             "term": "voice"
         },
         {
@@ -238,18 +238,6 @@
             "rule": "G09",
             "path": "docs/reference/config-schema.md",
             "contains": "| `voice.waveform.peaks` | int | `64` | no | Number of envelope buckets computed for a voice attachment's waveform metadata. |",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
-            "path": "docs/reference/extension-points.md",
-            "contains": "Some attachment kinds carry facts a client must never be trusted for — a voice",
-            "term": "voice"
-        },
-        {
-            "rule": "G09",
-            "path": "docs/reference/extension-points.md",
-            "contains": "text — a poll, a badge, a voice clip. Nodes are declared in `chatom.nodes`",
             "term": "voice"
         },
         {
@@ -662,7 +650,7 @@
         },
         {
             "rule": "G09",
-            "path": "docs/how-to/configuration.md",
+            "path": "docs/reference/configuration.md",
             "contains": "`AttachmentType` values (`image`, `voice`, `video`, `document`)",
             "term": "voice"
         },

@@ -28,8 +28,7 @@ use Illuminate\Http\Request;
 use Illuminate\Testing\TestResponse;
 
 /**
- * Drives the INTERACTIVE action round-trip end-to-end (Slice 6a,
- * Part A5) through the in-tests `test.counter` fixture kind — the ReactionService
+ * Drives the INTERACTIVE action round-trip end-to-end through the in-tests `test.counter` fixture kind — the ReactionService
  * discipline applied to extension nodes: resolve the node by instanceId, run the
  * kind's handler inside a transaction, advance the typed child row, and fan
  * `extension.updated` out ONLY on a real transition.
@@ -135,7 +134,7 @@ function actionChannel(array $memberIds = ['717982dd-6ff5-72fd-8e4c-2d9ceb205148
     foreach ($memberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -302,7 +301,7 @@ it('denies the action with 403 and changes nothing for an unauthorized actor', f
         $channel->forceFill(['type' => 'no-interact'])->save();
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $actorId,
+            'actor_type' => 'user', 'actor_id' => $actorId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -312,7 +311,7 @@ it('denies the action with 403 and changes nothing for an unauthorized actor', f
     'muted member' => ['fc9314d4-d3b1-08a4-012b-70b19f965d6a', function (Channel $channel, string $actorId): void {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $actorId,
+            'actor_type' => 'user', 'actor_id' => $actorId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -458,7 +457,7 @@ it('reconciles stateful child rows on edit: add creates, change updates, remove 
     // cnt-b. Both rows present after the edit; cnt-b is created+seeded, but cnt-a's
     // accumulated `data` is PRESERVED — a body-only edit must not zero stateful state.
     //
-    // FIX 3 (review): this assertion was ADJUSTED. It previously expected cnt-a's
+    // This assertion was adjusted after review. It previously expected cnt-a's
     // `data` to be OVERWRITTEN to the new snapshot ['label' => 'A2', 'count' => 9]
     // (the old, unsafe updateOrCreate behavior that reset accumulated votes/counters
     // on every edit). The writer now distinguishes CREATE (seed) from UPDATE (preserve

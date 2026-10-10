@@ -8,7 +8,7 @@ use InvalidArgumentException;
 
 /**
  * Archived LOAD/LG relative formula, applied only after a measured series exists
- * (D25): ceiling = ceil(median × 1.5). Absolute millisecond caps are not invented.
+ *: ceiling = ceil(median × 1.5). Absolute millisecond caps are not invented.
  */
 final class QueryBudget
 {

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Telemetry;
 
 use Chatom\Attributes\Spi;
+use Chatom\Repair\Contracts\Projection;
 use Chatom\Telemetry\Contracts\SignalRecorder;
-use Chatom\Telemetry\Enums\ProjectionCode;
 use Chatom\Telemetry\Enums\SignalName;
 
 /**
@@ -83,7 +83,7 @@ final readonly class Signals
         );
     }
 
-    public function drift(ProjectionCode $projection): void
+    public function drift(Projection $projection): void
     {
         $this->recorder->count(
             signal: SignalName::ProjDrift,

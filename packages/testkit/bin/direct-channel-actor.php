@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\ChatomServiceProvider;
+use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Testkit\Internal\Providers\TestActorProvider;
 use Chatom\Testkit\Internal\Services\MessageRaceHoldStage;
 use Chatom\Testkit\PackageTestCase;
@@ -55,8 +55,8 @@ try {
     $hold->execute([(int) $payload['lock_key']]);
 
     $channel = app(ChannelService::class)->direct(
-        new IdActor((string) $payload['actor_a']),
-        new IdActor((string) $payload['actor_b']),
+        new TestActor((string) $payload['actor_a']),
+        new TestActor((string) $payload['actor_b']),
     );
 
     fwrite(STDOUT, json_encode([

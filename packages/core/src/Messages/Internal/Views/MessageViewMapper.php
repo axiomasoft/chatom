@@ -12,6 +12,7 @@ use Chatom\Actors\Exceptions\UnknownActorTypeException;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Data\ResolvedExtension;
+use Chatom\Messages\Contracts\MessageContributor;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageView;
 use Chatom\Messages\Internal\MessageExtensionResolver;
@@ -35,9 +36,25 @@ final readonly class MessageViewMapper
     /** @param list<ResolvedExtension>|null $resolvedNodes */
     public function map(Message $message, Space $space, ?array $resolvedNodes = null, bool $loadContributions = true): MessageView
     {
+        $plugins = resolve(PluginContributions::class);
+
         if ($loadContributions) {
-            $message->loadMissing(resolve(PluginContributions::class)->messageEagerLoads($space));
+            $message->loadMissing($plugins->messageEagerLoads($space));
         }
+
+        return $this->view(
+            message: $message,
+            nodes: $resolvedNodes ?? $this->nodes->resolve(message: $message, space: $space->getId()),
+            contributors: $plugins->messageContributors(),
+        );
+    }
+
+    /**
+     * @param  list<ResolvedExtension>  $nodes
+     * @param  list<MessageContributor>  $contributors
+     */
+    private function view(Message $message, array $nodes, array $contributors): MessageView
+    {
         $content = $message->content;
         $summary = $this->reactionSummary($message->reaction_summary);
         $sender = ActorRef::of($message->sender_type, $message->sender_id);
@@ -58,8 +75,8 @@ final readonly class MessageViewMapper
             position: Values::integer($message->position),
             revision: Values::integer($message->revision),
             extraData: $this->array($message->getAttribute('extra_data')),
-            nodes: $resolvedNodes ?? $this->nodes->resolve(message: $message, space: $space->getId()),
-            contributions: $this->contributions($message),
+            nodes: $nodes,
+            contributions: $this->contributions(message: $message, contributors: $contributors),
             extra: [],
             editedAt: $this->date($message->getAttribute('edited_at')),
             createdAt: $this->date($message->getAttribute('created_at')) ?? new DateTimeImmutable('@0'),
@@ -85,16 +102,19 @@ final readonly class MessageViewMapper
      */
     public function mapMany(array $messages, Space $space, bool $loadContributions = true): array
     {
-        $relations = resolve(PluginContributions::class)->messageEagerLoads($space);
+        // Contributors and relations are resolved once for the batch, not once per message.
+        $plugins = resolve(PluginContributions::class);
+        $relations = $plugins->messageEagerLoads($space);
 
         if ($loadContributions && $relations !== [] && $messages !== []) {
             new Collection($messages)->loadMissing($relations);
         }
         $nodes = $this->nodes->resolveMany(messages: $messages, space: $space->getId());
+        $contributors = $plugins->messageContributors();
         $views = [];
         foreach ($messages as $message) {
             $id = Values::string($message->getKey());
-            $views[$id] = $this->map($message, $space, $nodes[$id] ?? [], $loadContributions);
+            $views[$id] = $this->view(message: $message, nodes: $nodes[$id] ?? [], contributors: $contributors);
         }
 
         return $views;
@@ -149,12 +169,15 @@ final readonly class MessageViewMapper
         return is_string($value) ? $value : null;
     }
 
-    /** @return array<string, mixed> */
-    private function contributions(Message $message): array
+    /**
+     * @param  list<MessageContributor>  $contributors
+     * @return array<string, mixed>
+     */
+    private function contributions(Message $message, array $contributors): array
     {
         $fields = [];
 
-        foreach (resolve(PluginContributions::class)->messageContributors() as $contribution) {
+        foreach ($contributors as $contribution) {
             $fields = array_merge($fields, $contribution->viewFields($message));
         }
 

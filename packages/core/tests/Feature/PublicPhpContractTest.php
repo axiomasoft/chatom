@@ -4,16 +4,15 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Capabilities\Exceptions\CapabilityAbsentException;
 use Chatom\Capabilities\Internal\CapabilityRegistry;
 use Chatom\Capabilities\Internal\Services\SpaceCapabilities;
 use Chatom\Chatom;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Errors\Enums\ErrorCode;
 use Chatom\Facades\Chatom as ChatomFacade;
 use Chatom\Messages\Enums\MessageType;
-use Chatom\Messages\Internal\Data\SendMessageInput;
 
 it('keeps facade @method lines identical to the manager public proxies', function (): void {
     $manager = new ReflectionClass(Chatom::class);
@@ -34,17 +33,13 @@ it('keeps facade @method lines identical to the manager public proxies', functio
         ->and($docNames)->toContain('pins');
 });
 
-it('stores public mention and channel ids as strings', function (): void {
-    $sender = new IdActor('7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49');
-    $data = new SendMessageInput(
-        channelId: '9007199254740993',
-        sender: $sender,
-        body: 'hi',
-        mentions: [42, '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49'],
-    );
+it('reads mention node ids as typed actor references with string ids', function (): void {
+    $document = MessageDocument::fromArray(['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [
+        ['type' => 'mention', 'attrs' => ['userId' => 42]],
+        ['type' => 'mention', 'attrs' => ['userId' => '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49', 'actorType' => 'bot']],
+    ]]]]);
 
-    expect($data->channelId)->toBe('9007199254740993')
-        ->and($data->mentions)->toEqual([ActorRef::of('user', '42'), ActorRef::of('user', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49')]);
+    expect($document->mentions())->toEqual([ActorRef::of(ActorRef::USER, '42'), ActorRef::of('bot', '7ec64ad7-bbc9-5754-89ea-e73b9bb1ab49')]);
 });
 
 it('rejects an unknown MessageType at the PHP boundary', function (): void {

@@ -1,5 +1,5 @@
 /**
- * Content renderer barrel (Slice 2). The document walker, the node-renderer
+ * Content renderer barrel. The document walker, the node-renderer
  * registry API, and the base node components — so a consumer can render a
  * `MessageDocument` and override any node type via `provideNodes`.
  */
@@ -27,7 +27,7 @@ export {
   UnknownNode,
 } from "./defaults.js";
 
-// Extension-renderer registry (Slice 5) — open key-space keyed by extension slug,
+// Extension-renderer registry — open key-space keyed by extension slug,
 // same mechanics as the node registry; resolved-state lookup by instanceId.
 export {
   provideExtensions,

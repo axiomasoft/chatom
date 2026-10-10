@@ -34,7 +34,7 @@ final class CreateWebhookEndpoints implements SchemaStep
             $table->string('delivery_scope', 24)->default('storage');
             $table->json('scope_allowlist')->nullable();
             $table->boolean('allow_cross_scope')->default(false);
-            $table->boolean('allow_private_network')->default(false);
+            $table->string('egress_profile', 64)->nullable();
             $schema->time($table, 'revoked_at');
             $schema->time($table, 'last_triggered_at');
             $schema->counter($table, 'failure_count', 0);

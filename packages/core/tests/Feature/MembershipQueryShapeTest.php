@@ -15,7 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-it('lists an actor channel page with exists rather than an unbounded membership pluck (CH-107)', function (): void {
+it('lists an actor channel page with exists rather than an unbounded membership pluck', function (): void {
     $actor = 'bb010000-0000-4000-8000-000000000001';
 
     for ($i = 0; $i < 30; $i++) {
@@ -26,7 +26,7 @@ it('lists an actor channel page with exists rather than an unbounded membership 
         ]);
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $actor,
+            'actor_type' => 'user', 'actor_id' => $actor,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -55,7 +55,7 @@ it('does not grow total-unread query count with memberships', function (): void 
             ]);
             ChannelMember::query()->create([
                 'channel_id' => $channel->getKey(),
-                'user_type' => 'user', 'user_id' => $actor,
+                'actor_type' => 'user', 'actor_id' => $actor,
                 'channel_role' => MemberRole::Member,
                 'joined_at' => now(),
                 'notifications' => true,

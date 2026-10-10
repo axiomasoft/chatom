@@ -150,11 +150,11 @@ test('the provider facade guard permits binding a port whose name ends in Gate',
     }
 });
 
-test('D21: every core file lives in a declared module and no type is declared twice', function (): void {
+test('every core file lives in a declared module and no type is declared twice', function (): void {
     expect(ArchitectureGateScanner::moduleLayout(p09ArchitectureCoreSrc(), ArchitectureGateScanner::CORE_MODULES, ArchitectureGateScanner::CORE_ROOT_FILES))->toBe([]);
 });
 
-test('D21 mutation: a stray top-level namespace and a duplicate short name are detected', function (): void {
+test('mutation: a stray top-level namespace and a duplicate short name are detected', function (): void {
     expect(ArchitectureGateScanner::moduleLayout(p09ArchitectureFixtures().'/module-layout', ['Messages', 'Reactions'], []))
         ->toBe([
             'Stray/Thing.php is outside the declared modules',

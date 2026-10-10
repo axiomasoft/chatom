@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Drives the reliable webhook delivery half (F10) at the job level: DeliverWebhook
+ * Drives the reliable webhook delivery half at the job level: DeliverWebhook
  * POSTs the signed payload over HTTP and persists the delivery's retry bookkeeping.
  *
  * HTTP is faked (Http::fake), so no socket opens; the job runs synchronously by

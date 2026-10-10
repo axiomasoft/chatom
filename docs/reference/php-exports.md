@@ -1,7 +1,6 @@
 ---
 title: PHP public exports
 description: PHP package entry points and manifest-backed public API layers.
-release_truth: current
 generated: true
 ---
 
@@ -15,4 +14,3 @@ The [SemVer policy](/reference/semver-policy) defines compatibility for each lay
 
 Machine-readable package and client inventory: [`generated/public-exports.json`](./generated/public-exports.json).
 Package names and provider discovery are platform metadata; they do not expose provider implementation methods.
-This page is not a packed-install proof.

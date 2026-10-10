@@ -67,7 +67,7 @@ final class MatrixEntries
             'message.delete' => ['scope' => 'everyone', 'revision' => $f->message->revision],
             'reaction.add', 'reaction.remove' => ['emoji' => '👍'],
             'node.act' => ['action_id' => 'vote', 'value' => 'a', 'idempotency_key' => 'matrix-vote'],
-            'read.mark' => ['up_to_message_id' => $f->message->getKey()],
+            'read.mark' => ['up_to' => $f->message->getKey()],
             'forum.create-topic' => ['title' => 'New matrix topic', 'body' => 'New body'],
             'forum.accept-answer' => ['message_id' => $f->message->getKey()],
             'forum.cast-vote' => ['value' => 1],

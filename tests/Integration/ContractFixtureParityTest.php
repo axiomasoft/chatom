@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Chatom\Testkit\ContractSchema;
 use Chatom\Tests\Fixtures\Contracts\WireNormalizer;
 
-test('shared contract fixtures normalize identically on PHP (P02.4)', function (): void {
+test('shared contract fixtures normalize identically on PHP', function (): void {
     $root = __DIR__.'/../Fixtures/Contracts';
     /** @var array{schema_version: string, fixtures: list<array{id: string, file: string, case: string}>, negative_controls?: list<array<string, mixed>>} $manifest */
     $manifest = json_decode((string) file_get_contents($root.'/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -24,7 +24,7 @@ test('shared contract fixtures normalize identically on PHP (P02.4)', function (
     }
 });
 
-test('contract fixture negative control fails when expectation is mutated (P02.4)', function (): void {
+test('contract fixture negative control fails when expectation is mutated', function (): void {
     $root = __DIR__.'/../Fixtures/Contracts';
     /** @var array{negative_controls: list<array{mutate: array<string, mixed>, file: string, case: string}>} $manifest */
     $manifest = json_decode((string) file_get_contents($root.'/manifest.json'), true, flags: JSON_THROW_ON_ERROR);

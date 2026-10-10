@@ -37,7 +37,7 @@ The report is read-only. It never writes to the database and leaves secrets, sig
 | `schema.*` | error, or warning for `*-unverified` | Live schema differs from the expected one. | See [Schema commands](/operations/schema). |
 | `DOC-BACKLOG-001` | warning | Dead-letter deliveries exist. | Inspect and redrive; see [Recovery](/operations/recovery). |
 | `DOC-DRIFT-001` | warning | The member count of a channel disagrees with its active members. | Dry-run `chatom:repair`; see [Recovery](/operations/recovery). |
-| `DOC-WORKER-010` | info | `chatom:relay` is not scheduled. | Schedule it when you use webhooks; see [Run workers](/how-to/run-workers). |
+| `DOC-WORKER-010` | info | `chatom:relay` is not scheduled. | Schedule it when you use webhooks; see [Run workers](/guides/run-workers). |
 
 Codes ending in `-010` are informational: a capability is off or a companion package is not installed.
 
@@ -94,4 +94,4 @@ The audit recorder (`chatom.operations.audit_recorder`) persists privacy-safe ro
 
 - [Diagnosis](/operations/diagnosis)
 - [Recovery](/operations/recovery)
-- [Run workers](/how-to/run-workers)
+- [Run workers](/guides/run-workers)

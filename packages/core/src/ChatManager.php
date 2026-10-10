@@ -23,14 +23,14 @@ use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;
 
 /**
- * Driver registry for chatom's swappable infrastructure (ADR-004), following
+ * Driver registry for chatom's swappable infrastructure, following
  * the Laravel Manager pattern used by Cache/Queue: a config-keyed name resolves
  * to a registered factory, and resolved instances are cached per type+name.
  *
  * Built-ins are the infrastructure-free defaults: null transports and the
  * in-memory presence store. Companion packages register echo, redis, flysystem,
  * database search, and cache presence via PluginRegistrar::driver(). Resolving an unknown or
- * not-yet-registered name fails fast with a clear exception (F4) rather than
+ * not-yet-registered name fails fast with a clear exception rather than
  * silently falling back — config flags mean what they say.
  */
 #[Spi(kind: Spi::CALL, since: '1.0')]

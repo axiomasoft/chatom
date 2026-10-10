@@ -45,7 +45,9 @@ final readonly class ForumTopicReadRepository
      */
     public function findByChannelId(string $channelId): ?ForumTopic
     {
-        return ForumTopic::query()->whereKey($channelId)->first();
+        $topic = new ForumTopic;
+
+        return $topic->acceptsChatomKey($channelId) ? $topic->newQuery()->whereKey($channelId)->first() : null;
     }
 
     /**

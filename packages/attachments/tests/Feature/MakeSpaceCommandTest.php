@@ -38,13 +38,12 @@ it('renders the full provider body with id, prefix and the entity model map', fu
         ->toContain("->idStrategy('uuid7')")
         ->toContain('->models([');
 
-    preg_match_all("/'(channels|members|messages|reactions|attachments|pins|mentions)' =>/", $provider, $matches);
-    expect($matches[1])->toBe(['channels', 'members', 'messages', 'reactions', 'attachments', 'pins', 'mentions']);
+    // The map is keyed like chatom.models (singular), the keys the runtime resolves.
+    preg_match_all("/'([a-z]+)' => \\\\App/", $provider, $matches);
+    expect($matches[1])->toBe(['channel', 'member', 'message', 'reaction', 'attachment', 'pin', 'mention']);
 
-    // Every generated entity is wired into the provider model map.
-    foreach (['channels', 'members', 'messages', 'reactions', 'attachments', 'pins', 'mentions'] as $entity) {
-        $studly = ucfirst($entity === 'members' ? 'member' : rtrim($entity, 's'));
-        expect($provider)->toContain("'{$entity}' => \\App\\Chatom\\Models\\Crm{$studly}::class,");
+    foreach (['channel', 'member', 'message', 'reaction', 'attachment', 'pin', 'mention'] as $key) {
+        expect($provider)->toContain("'{$key}' => \\App\\Chatom\\Models\\Crm".ucfirst($key).'::class,');
     }
 });
 

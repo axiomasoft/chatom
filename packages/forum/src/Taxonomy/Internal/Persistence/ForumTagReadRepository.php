@@ -59,6 +59,8 @@ final readonly class ForumTagReadRepository
      */
     public function findById(string $id): ?ForumTag
     {
-        return ForumTag::query()->whereKey($id)->first();
+        $tag = new ForumTag;
+
+        return $tag->acceptsChatomKey($id) ? $tag->newQuery()->whereKey($id)->first() : null;
     }
 }

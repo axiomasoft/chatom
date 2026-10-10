@@ -15,7 +15,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
- * Static rules adapted from plans/2026.09.26-№1-CHATOM-STABLE-API/artifacts/P00/scripts/surface-catalog.php.
+ * Static ownership rules of every published surface.
  * Ownership checks declarations, not reads/imports. Runtime tables/routes are supplied by Testbench.
  *
  * @phpstan-type Fact array{kind:string, object:string, found_in:string}
@@ -314,7 +314,7 @@ final class OwnershipRegistry
 
     private static function intersects(string $kind, string $a, string $b): bool
     {
-        // Nested namespace prefixes are intentional (D-P01-06). Other surfaces reject glob collisions.
+        // Nested namespace prefixes are intentional. Other surfaces reject glob collisions.
         if ($kind === 'namespaces') {
             return rtrim($a, '*') === rtrim($b, '*');
         }

@@ -9,7 +9,7 @@ use DateTimeZone;
 use InvalidArgumentException;
 
 /**
- * Language-neutral wire normalization shared with the TypeScript client fixtures (P02.4).
+ * Language-neutral wire normalization shared with the TypeScript client fixtures.
  */
 final class WireNormalizer
 {

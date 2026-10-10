@@ -40,6 +40,8 @@ final readonly class AuthorizePin implements Stage
         if ($message instanceof Message && Values::string($message->getAttribute('channel_id')) === Values::string($channel->getKey())
             && $member instanceof ChannelMember && $member->left_at === null
             && $this->authorization->allows(member: $member, action: ChannelAction::PinMessage, channelType: Values::string($channel->getAttribute('type')))) {
+            $this->authorization->assertNotArchived($channel);
+
             return;
         }
 

@@ -17,7 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 /**
  * Drives the space-aware EloquentMentionRepository::forUser directly against the
  * default-space SQLite schema (mirrors MessageRepositoriesTest): it must scope to
- * the given user_id, order newest-first by created_at, eager-load the message, and
+ * the given actor_id, order newest-first by created_at, eager-load the message, and
  * cursor-paginate with the limit clamped to the configured maximum.
  */
 uses(RefreshDatabase::class);
@@ -50,13 +50,13 @@ function mentionRepoRow(Message $message, string|int $userId, ?CarbonInterface $
 {
     return Mention::query()->create([
         'message_id' => $message->getKey(),
-        'user_type' => 'user', 'user_id' => $userId,
+        'actor_type' => 'user', 'actor_id' => $userId,
         'created_at' => $at ?? now(),
     ]);
 }
 
 // ---------------------------------------------------------------------------
-// scope by user_id
+// scope by actor_id
 // ---------------------------------------------------------------------------
 
 it('returns only the given user mentions', function (): void {

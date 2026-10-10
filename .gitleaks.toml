@@ -1,5 +1,5 @@
 # gitleaks v8.24.2 reads a single [allowlist]. [[allowlists]] is ignored by this image.
-# Do not extend path rules to src/, config/, docs/, plans/, or composer.json.
+# Do not extend path rules to src/, config/, docs/, or composer.json.
 # Content rules match only demonstrated false positives. A credential in those
 # paths still has to match one of the patterns below or the scan reports it.
 [extend]

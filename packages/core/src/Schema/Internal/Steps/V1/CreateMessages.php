@@ -27,7 +27,6 @@ final class CreateMessages implements SchemaStep
             $schema->reference($table, 'reply_to_id', nullable: true);
             $schema->reference($table, 'parent_id', nullable: true);
             $schema->reference($table, 'thread_root_id', nullable: true);
-            $schema->counter($table, 'reply_count', 0);
             $schema->reference($table, 'quoted_message_id', nullable: true);
             $table->string('client_message_id')->nullable();
             $table->json('reaction_summary')->nullable();

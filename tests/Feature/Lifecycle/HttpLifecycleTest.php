@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\ChatManager;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
@@ -13,6 +12,7 @@ use Chatom\Realtime\Data\Heartbeat;
 use Chatom\Realtime\Data\PresenceOf;
 use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Space;
+use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\Internal\Services\IsolatedSpaceDatabase;
 use Chatom\Testkit\SchemaFixtures;
@@ -26,16 +26,16 @@ final class LifecycleActorProvider implements ActorProvider
 {
     use ProvidesTestActorType;
 
-    public function fromRequest(Request $request): ?IdActor
+    public function fromRequest(Request $request): ?TestActor
     {
         $id = $request->header('X-Chatom-Actor');
 
-        return is_string($id) && $id !== '' ? new IdActor($id) : null;
+        return is_string($id) && $id !== '' ? new TestActor($id) : null;
     }
 
-    public function resolveById(string|int $id): IdActor
+    public function resolveById(string|int $id): TestActor
     {
-        return new IdActor((string) $id);
+        return new TestActor((string) $id);
     }
 }
 

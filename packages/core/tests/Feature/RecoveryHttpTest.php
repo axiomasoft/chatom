@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Contracts\ActorProvider;
-use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Actors\Internal\Services\ActorRegistry;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
@@ -14,6 +13,7 @@ use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
 use Chatom\Testkit\ContractSchema;
+use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Chatom\Testkit\PackageTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,12 +33,12 @@ beforeEach(function (): void {
         {
             $id = $request->header('X-Chatom-Actor');
 
-            return is_string($id) && $id !== '' ? new IdActor($id) : null;
+            return is_string($id) && $id !== '' ? new TestActor($id) : null;
         }
 
         public function resolveById(string|int $id): ?Actor
         {
-            return new IdActor((string) $id);
+            return new TestActor((string) $id);
         }
     };
     ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
@@ -53,7 +53,7 @@ it('reports registered agent kind in history and recovery without treating provi
     $channel = recoveryChannel([$actorId]);
     $channelId = (string) $channel->getKey();
     ChannelMember::query()->create([
-        'channel_id' => $channelId, 'user_type' => 'bot', 'user_id' => 'assistant',
+        'channel_id' => $channelId, 'actor_type' => 'bot', 'actor_id' => 'assistant',
         'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true,
     ]);
     app(MessageService::class)->send(new SendMessageInput(
@@ -80,12 +80,12 @@ it('exposes a bounded, schema-valid snapshot and clears on revoked membership', 
     $channelId = (string) $channel->getKey();
     app(MessageService::class)->send(new SendMessageInput(
         channelId: $channelId,
-        sender: new IdActor($actorId),
+        sender: new TestActor($actorId),
         body: 'recover me',
     ));
     app(MessageService::class)->send(new SendMessageInput(
         channelId: $channelId,
-        sender: new IdActor($actorId),
+        sender: new TestActor($actorId),
         body: 'newer',
     ));
     $url = route('chatom.channels.recovery', ['channel' => $channelId]);
@@ -104,7 +104,7 @@ it('exposes a bounded, schema-valid snapshot and clears on revoked membership', 
     )->assertOk();
     expect($older->json('data.0.body'))->toBe('recover me');
 
-    ChannelMember::query()->where('channel_id', $channelId)->where('user_id', $actorId)->update(['left_at' => now()]);
+    ChannelMember::query()->where('channel_id', $channelId)->where('actor_id', $actorId)->update(['left_at' => now()]);
     $cleared = $this->getJson($url, $headers)->assertOk();
     ContractSchema::assert('recovery', $cleared->json());
     expect($cleared->json('disposition'))->toBe('clear')

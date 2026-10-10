@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Playground voice-message demo (Slice 2c). Renders the seeded `chatom.voice-message`
+ * Playground voice-message demo. Renders the seeded `chatom.voice-message`
  * message live through `@axiomasoft/chatom-voice-message/vue`'s `VoiceMessageRenderer` — a render-only inline
  * player (waveform + duration + seek + speed) over the message's `attachments[]`.
  *
@@ -43,7 +43,7 @@ const attachments = computed<readonly Attachment[]>(() => message.value?.attachm
 
 <template>
   <section v-if="doc" class="voice-demo" data-testid="voice-demo">
-    <h2 class="voice-demo__title">Voice message (Slice 2c · @axiomasoft/chatom-voice-message/vue)</h2>
+    <h2 class="voice-demo__title">Voice message (@axiomasoft/chatom-voice-message/vue)</h2>
     <p class="voice-demo__hint">
       A render-only inline player over the message's <code>attachments[]</code>:
       press play to hear the bundled clip, drag the waveform to seek, tap

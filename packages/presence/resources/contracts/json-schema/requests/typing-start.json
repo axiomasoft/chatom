@@ -3,5 +3,10 @@
   "$id": "urn:chatom:schema:presence:json-schema/requests/typing-start",
   "type": "object",
   "required": [],
-  "properties": {}
+  "properties": {
+    "space": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
 }

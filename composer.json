@@ -94,6 +94,7 @@
         "post-update-cmd": "bash scripts/patch-analysis.sh",
         "test": [
             "Composer\\Config::disableProcessTimeout",
+            "@composer --working-dir=tools/bc-check install --no-interaction --no-progress --quiet",
             "@php -d memory_limit=1G vendor/bin/pest --parallel --processes=8"
         ],
         "test:unit": "CHATOM_TEST_SUITE=Unit bash scripts/test-packages.sh",
@@ -103,7 +104,11 @@
         "docs:sync": "@php scripts/docs/sync-package-docs.php",
         "docs:commands": "@php scripts/docs/generate-commands-reference.php",
         "docs:compatibility": "@php scripts/docs/generate-compatibility.php",
+        "docs:language": "bash scripts/docs/language-gate.sh",
+        "docs:php": "bash scripts/docs/php-version-gate.sh",
         "docs:check": [
+            "@docs:language",
+            "@docs:php",
             "@php scripts/docs/sync-package-docs.php --check",
             "@php scripts/docs/generate-commands-reference.php --check",
             "@php scripts/docs/generate-compatibility.php --check",
@@ -124,6 +129,7 @@
         "test:contract-fixtures": "vendor/bin/pest tests/Integration/ContractFixtureParityTest.php",
         "test:regression-baseline": "bash scripts/test-regression-baseline.sh",
         "test:types": "bash scripts/test-type-coverage.sh",
+        "check:commits": "bash scripts/check-commits.sh origin/main HEAD",
         "lint": "vendor/bin/pint",
         "lint:check": "vendor/bin/pint --test",
         "analyse": "vendor/bin/phpstan analyse --memory-limit=1G",
@@ -152,6 +158,10 @@
         ],
         "analyse:baseline-guard": "@php scripts/phpstan-baseline-guard.php",
         "test:packages": "bash scripts/test-packages.sh",
+        "test:coverage": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php -d memory_limit=2G scripts/test-coverage.php"
+        ],
         "test:ownership": "vendor/bin/pest tests/Arch/OwnershipGateTest.php",
         "test:support-matrix": "@php scripts/support-matrix-gate.php",
         "test:golden": "@php -d memory_limit=1G vendor/bin/pest --testsuite=Golden",
@@ -173,7 +183,10 @@
         "test:error-codes": "@php scripts/generate-error-codes.php --check",
         "test:perf-envelope": "@php bench/bin/render-envelope.php --check",
         "test:mutation": "@php scripts/mutation.php",
-        "test:bc": "@php scripts/bc-check.php",
+        "test:bc": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php scripts/bc-check.php"
+        ],
         "quality:strict": "@php scripts/quality-policy.php --mode=strict --final",
         "quality:public-types": "@php scripts/quality-policy.php --mode=public-types",
         "quality:hygiene": [

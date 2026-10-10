@@ -30,11 +30,11 @@ it('retains poll space and key strategy through hydration and related ballot wri
         expect($poll->chatomSpaceId())->toBe($space->id)
             ->and($poll->getKeyType())->toBe('int')->and($poll->getIncrementing())->toBeTrue()
             ->and($poll->message->getTable())->toBe($space->table('messages'));
-        $poll->votes()->create(['user_type' => 'user', 'user_id' => '1', 'option_id' => 'A']);
-        $poll->votes()->create(['user_type' => 'bot', 'user_id' => '1', 'option_id' => 'B']);
+        $poll->votes()->create(['actor_type' => 'user', 'actor_id' => '1', 'option_id' => 'A']);
+        $poll->votes()->create(['actor_type' => 'bot', 'actor_id' => '1', 'option_id' => 'B']);
         expect($poll->votes()->count())->toBe(2)
             ->and($poll->votes()->first()->poll->chatomSpaceId())->toBe($space->id)
-            ->and(PollVote::forSpace($space)->newQuery()->where('user_type', 'bot')->value('option_id'))->toBe('B');
+            ->and(PollVote::forSpace($space)->newQuery()->where('actor_type', 'bot')->value('option_id'))->toBe('B');
     }
     DB::connection('poll_storage')->table('a_messages')->delete();
     expect(DB::connection('poll_storage')->table('a_poll_votes')->count())->toBe(0)

@@ -60,7 +60,7 @@ final readonly class ReadStateApi implements ReadState
     public function readBy(ReadBy $query): array
     {
         return array_values($this->readState->readBy($this->message($query->message->value, $query->space?->value))
-            ->map(fn (ChannelMember $member): ActorRef => ActorRef::of($member->user_type, $member->user_id))
+            ->map(fn (ChannelMember $member): ActorRef => ActorRef::of($member->actor_type, $member->actor_id))
             ->values()
             ->values()->all());
     }

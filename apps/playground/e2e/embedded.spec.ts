@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { gotoEmbedded, lastMessage, messages } from "./helpers.js";
 
 /**
- * Embedded layout (U4a/U4b) — the two-pane messenger the playground opens with.
+ * Embedded layout — the two-pane messenger the playground opens with.
  * Covers the flows verified by hand: channel list + seeded history, optimistic
  * own send, realtime incoming over the FakeTransport, the composer, the runtime
  * theme toggle, reaction toggle, and the component-override (custom avatar).

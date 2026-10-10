@@ -59,11 +59,10 @@ function repairMessagingChannel(array $memberIds): Channel
     foreach ($memberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
-            'unread_count' => 0,
         ]);
     }
 
@@ -127,7 +126,7 @@ it('applies member_count from live seats and catches up after a concurrent join'
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $late,
+        'actor_type' => 'user', 'actor_id' => $late,
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -207,15 +206,14 @@ it('rebuilds reaction, activity, unread and public-read without moving the mark'
     ]);
     Reaction::query()->create([
         'message_id' => $message->getKey(),
-        'user_type' => 'user', 'user_id' => $reader,
+        'actor_type' => 'user', 'actor_id' => $reader,
         'emoji' => '👍',
     ]);
     DB::table('chatom_channels')->where('id', $channel->getKey())->update([
         'last_message_id' => null,
         'last_message_at' => null,
     ]);
-    DB::table('chatom_members')->where('channel_id', $channel->getKey())->where('user_id', $reader)->update([
-        'unread_count' => 0,
+    DB::table('chatom_members')->where('channel_id', $channel->getKey())->where('actor_id', $reader)->update([
         'last_read_position' => 1,
     ]);
 
@@ -232,25 +230,21 @@ it('rebuilds reaction, activity, unread and public-read without moving the mark'
         ->toBe(RepairOutcome::Applied)
         ->and((string) DB::table('chatom_channels')->where('id', $id)->value('last_message_id'))->toBe($messageId);
 
-    $unread = repairService()->dryRun(repairScope(ProjectionCode::Unread, [$id]));
-    expect(repairService()->apply(repairScope(ProjectionCode::Unread, [$id], $unread->digest))->outcome)
-        ->toBe(RepairOutcome::Applied);
-
-    $mark = DB::table('chatom_members')->where('channel_id', $id)->where('user_id', $reader)->first();
-    expect((int) $mark->unread_count)->toBe(1)
-        ->and((int) $mark->last_read_position)->toBe(1);
+    $mark = DB::table('chatom_members')->where('channel_id', $id)->where('actor_id', $reader)->first();
+    expect((int) $mark->last_read_position)->toBe(1);
 
     $public = repairService()->dryRun(repairScope(ProjectionCode::PublicRead, [$id]));
     expect(repairService()->apply(repairScope(ProjectionCode::PublicRead, [$id], $public->digest))->outcome)
         ->toBe(RepairOutcome::Applied)
-        ->and((int) DB::table('chatom_members')->where('channel_id', $id)->where('user_id', $reader)->value('last_read_position'))->toBe(1);
+        ->and((int) DB::table('chatom_members')->where('channel_id', $id)->where('actor_id', $reader)->value('last_read_position'))->toBe(1);
 });
 
-it('prints a dry-run manifest from artisan and refuses an empty apply', function (): void {
+it('prints a dry-run manifest as JSON and refuses an apply whose digest is missing', function (): void {
     expect(Artisan::call('chatom:repair', [
         'projection' => ProjectionCode::MemberCount->value,
         '--space' => 'default',
         '--id' => [fakeId('missing-id')],
+        '--json' => true,
     ]))->toBe(0);
 
     $payload = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
@@ -260,11 +254,47 @@ it('prints a dry-run manifest from artisan and refuses an empty apply', function
 
     expect(Artisan::call('chatom:repair', [
         'projection' => ProjectionCode::MemberCount->value,
+        '--id' => [fakeId('missing-id')],
         '--apply' => true,
-        '--digest' => $payload['digest'],
+        '--json' => true,
     ]))->toBe(1);
 
-    $refused = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
+    expect(json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR)['reason'])->toBe('digest_required');
+});
 
-    expect($refused['reason'])->toBe('empty_range');
+it('refuses a run without ids instead of reporting zero checked', function (bool $apply): void {
+    expect(Artisan::call('chatom:repair', array_filter([
+        'projection' => ProjectionCode::MemberCount->value,
+        '--apply' => $apply,
+    ])))->toBe(2)
+        ->and(Artisan::output())->toContain('--id');
+})->with(['dry-run' => false, 'apply' => true]);
+
+it('refuses an empty range on the service dry-run as well as on apply', function (): void {
+    expect(repairService()->dryRun(repairScope(ProjectionCode::MemberCount, []))->reason)->toBe('empty_range')
+        ->and(repairService()->apply(repairScope(ProjectionCode::MemberCount, [], 'x'))->reason)->toBe('empty_range');
+});
+
+it('prints a human summary with the digest and the apply command when it finds drift', function (): void {
+    $channel = repairMessagingChannel(['33333333-3333-7333-8333-333333333333']);
+    $id = (string) $channel->getKey();
+    DB::table('chatom_channels')->where('id', $id)->update(['member_count' => 42]);
+
+    expect(Artisan::call('chatom:repair', ['projection' => ProjectionCode::MemberCount->value, '--id' => [$id]]))->toBe(0);
+    $output = Artisan::output();
+    $digest = repairService()->dryRun(repairScope(ProjectionCode::MemberCount, [$id]))->digest;
+
+    expect($output)->toContain('1 id(s) checked, 1 drifted')
+        ->and($output)->toContain($digest)
+        ->and($output)->toContain("--id='{$id}' --digest={$digest} --apply");
+});
+
+it('rejects an unknown projection and lists the known ones', function (): void {
+    expect(Artisan::call('chatom:repair', ['projection' => 'PRJ-NOPE', '--id' => ['1']]))->toBe(2)
+        ->and(Artisan::output())->toContain(ProjectionCode::MemberCount->value);
+});
+
+it('rejects the projection of a plugin that is not installed', function (): void {
+    expect(Artisan::call('chatom:repair', ['projection' => 'PRJ-FORUM-VOTE', '--id' => ['1']]))->toBe(2)
+        ->and(Artisan::output())->toContain('Unknown projection')->not->toContain('PRJ-FORUM');
 });

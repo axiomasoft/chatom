@@ -1,12 +1,12 @@
 <script setup lang="ts">
 /**
- * `MessageInput` (U3; enriched in U4b) — the composer.
+ * `MessageInput` — the composer.
  *
  * A textarea + submit wired to `useSendMessage`; Enter sends, Shift+Enter inserts
  * a newline. Emits `typing` on the first keystroke of a draft so a parent can
  * drive `useTyping().start`.
  *
- * U4b adds attachments: an attach button opens a file picker, each chosen file is
+ * Attachments: an attach button opens a file picker, each chosen file is
  * uploaded immediately (`useAttachments` → `attachments.upload`) and shown as a
  * removable preview chip; on send, the staged attachments are folded into the
  * `send({ body, attachments })` body and cleared. A message with at least one

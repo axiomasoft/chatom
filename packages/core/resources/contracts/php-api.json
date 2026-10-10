@@ -50,6 +50,9 @@
             "implements": [
                 "Stringable"
             ],
+            "constants": {
+                "USER": "'user'"
+            },
             "properties": {
                 "id": "readonly string",
                 "type": "readonly string"
@@ -356,8 +359,8 @@
             "spiKind": "call",
             "since": "1.0",
             "methods": {
-                "authorize": "authorize(\\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Channels\\Enums\\ChannelAction $action, \\Chatom\\Channels\\Data\\ChannelId $channel, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null): void",
-                "can": "can(\\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Channels\\Enums\\ChannelAction $action, \\Chatom\\Channels\\Data\\ChannelId $channel, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null): bool",
+                "authorize": "authorize(\\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Channels\\Contracts\\GrantableAction $action, \\Chatom\\Channels\\Data\\ChannelId $channel, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null): void",
+                "can": "can(\\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Channels\\Contracts\\GrantableAction $action, \\Chatom\\Channels\\Data\\ChannelId $channel, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null): bool",
                 "memberOf": "memberOf(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $actor, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null): ?\\Chatom\\Members\\Data\\MemberView"
             }
         },
@@ -396,8 +399,8 @@
             ],
             "methods": {
                 "__construct": "__construct(\\Chatom\\Authorization\\Contracts\\Authorizer $authorization, \\Chatom\\Actors\\Contracts\\ActorDirectory $actors)",
-                "addMember": "addMember(\\Chatom\\Actors\\Contracts\\Actor $caller, \\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Actors\\Contracts\\Actor $target): bool",
-                "changeMemberRole": "changeMemberRole(\\Chatom\\Actors\\Contracts\\Actor $caller, \\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Actors\\Contracts\\Actor $target): bool",
+                "addMember": "addMember(\\Chatom\\Actors\\Contracts\\Actor $caller, \\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Actors\\Contracts\\Actor $target, \\Chatom\\Members\\Enums\\MemberRole $role = Chatom\\Members\\Enums\\MemberRole::Member): bool",
+                "changeMemberRole": "changeMemberRole(\\Chatom\\Actors\\Contracts\\Actor $caller, \\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Actors\\Contracts\\Actor $target, \\Chatom\\Members\\Enums\\MemberRole $role): bool",
                 "delete": "delete(\\Chatom\\Actors\\Contracts\\Actor $actor, \\Chatom\\Channels\\Models\\Channel $channel): bool",
                 "muteMember": "muteMember(\\Chatom\\Actors\\Contracts\\Actor $caller, \\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Actors\\Contracts\\Actor $target): bool",
                 "removeMember": "removeMember(\\Chatom\\Actors\\Contracts\\Actor $caller, \\Chatom\\Channels\\Models\\Channel $channel, \\Chatom\\Actors\\Contracts\\Actor $target): bool",
@@ -529,6 +532,12 @@
                 "update": "update(\\Chatom\\Channels\\Data\\UpdateChannel $command): \\Chatom\\Channels\\Data\\ChannelView"
             }
         },
+        "Chatom\\Channels\\Contracts\\GrantableAction": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0"
+        },
         "Chatom\\Channels\\Data\\ArchiveChannel": {
             "kind": "class",
             "layer": "api",
@@ -587,7 +596,7 @@
             },
             "methods": {
                 "__construct": "__construct(bool $typingEvents = true, bool $readEvents = true, bool $reactions = true, bool $threads = false, array $features = [], int $slowModeSeconds = 0, array $grants = [])",
-                "allows": "allows(\\Chatom\\Members\\Enums\\MemberRole $role, \\Chatom\\Channels\\Enums\\ChannelAction|string $action): bool",
+                "allows": "allows(\\Chatom\\Members\\Enums\\MemberRole $role, \\Chatom\\Channels\\Contracts\\GrantableAction|string $action): bool",
                 "fromReader": "static fromReader(\\Chatom\\Configuration\\Contracts\\ConfigReader $config): \\self",
                 "with": "with(?bool $typingEvents = null, ?bool $readEvents = null, ?bool $reactions = null, ?bool $threads = null, ?array $features = null, ?int $slowModeSeconds = null, ?array $grants = null): \\self"
             }
@@ -759,6 +768,9 @@
             "layer": "spi",
             "spiKind": "call",
             "since": "1.0",
+            "implements": [
+                "Chatom\\Channels\\Contracts\\GrantableAction"
+            ],
             "cases": {
                 "SendMessage": "send_message",
                 "EditOwnMessage": "edit_own_message",
@@ -770,10 +782,7 @@
                 "PinMessage": "pin_message",
                 "MuteMembers": "mute_members",
                 "AddReaction": "add_reaction",
-                "InteractWithExtension": "interact_with_extension",
-                "CreateTopic": "create_topic",
-                "AcceptAnswer": "accept_answer",
-                "ManageTags": "manage_tags"
+                "InteractWithExtension": "interact_with_extension"
             }
         },
         "Chatom\\Channels\\Events\\ChannelArchived": {
@@ -823,6 +832,22 @@
             },
             "methods": {
                 "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelView $channel)"
+            }
+        },
+        "Chatom\\Channels\\Exceptions\\ChannelArchivedException": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
             }
         },
         "Chatom\\Channels\\Exceptions\\ChannelNotFoundException": {
@@ -916,6 +941,7 @@
             },
             "methods": {
                 "__callStatic": "static __callStatic($method, $parameters)",
+                "acceptsChatomKey": "acceptsChatomKey(string $id): bool",
                 "bootHasChatomKey": "static bootHasChatomKey(): void",
                 "bootSoftDeletes": "static bootSoftDeletes()",
                 "casts": "protected casts(): array",
@@ -1247,10 +1273,10 @@
                 "message": "readonly string",
                 "remediation": "readonly string",
                 "scope": "readonly string",
-                "severity": "readonly string"
+                "severity": "readonly \\Chatom\\Diagnostics\\Enums\\Severity"
             },
             "methods": {
-                "__construct": "__construct(string $code, string $severity, string $scope, string $message, string $remediation)",
+                "__construct": "__construct(string $code, \\Chatom\\Diagnostics\\Enums\\Severity $severity, string $scope, string $message, string $remediation)",
                 "toArray": "toArray(): array"
             }
         },
@@ -1267,11 +1293,11 @@
                 "code": "readonly string",
                 "message": "readonly string",
                 "remediation": "readonly string",
-                "severity": "readonly string",
+                "severity": "readonly \\Chatom\\Diagnostics\\Enums\\Severity",
                 "slice": "readonly string"
             },
             "methods": {
-                "__construct": "__construct(string $code, string $severity, string $slice, string $message, string $remediation = '')",
+                "__construct": "__construct(string $code, \\Chatom\\Diagnostics\\Enums\\Severity $severity, string $slice, string $message, string $remediation = '')",
                 "fromCapability": "static fromCapability(\\Chatom\\Diagnostics\\Data\\CapabilityDiagnostic $diagnostic): \\self",
                 "toArray": "toArray(): array"
             }
@@ -1295,6 +1321,17 @@
             "methods": {
                 "__construct": "__construct(bool $ok, array $findings, array $slices, string $space, string $generatedAt)",
                 "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Diagnostics\\Enums\\Severity": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "cases": {
+                "Error": "error",
+                "Warning": "warning",
+                "Info": "info"
             }
         },
         "Chatom\\Documents\\Contracts\\Documents": {
@@ -1430,7 +1467,7 @@
                 "fromArray": "static fromArray(array $document): \\self",
                 "fromPlainText": "static fromPlainText(string $text): \\self",
                 "isEmpty": "isEmpty(): bool",
-                "mentionUserIds": "mentionUserIds(): array",
+                "mentions": "mentions(): array",
                 "toArray": "toArray(): array"
             }
         },
@@ -1727,6 +1764,7 @@
                 "UnknownEvent": "unknown_event",
                 "ActionNotAllowed": "action_not_allowed",
                 "CapabilityAbsent": "capability_absent",
+                "ChannelArchived": "channel_archived",
                 "ChannelNotFound": "channel_not_found",
                 "DirectChannelsUnsupported": "direct_channels_unsupported",
                 "DuplicateExtension": "duplicate_extension",
@@ -1952,9 +1990,13 @@
                 "Illuminate\\Contracts\\Validation\\ValidatesWhenResolved",
                 "Stringable"
             ],
+            "constants": {
+                "UNKNOWN_FIELD": "'The field is not accepted by this endpoint.'"
+            },
             "methods": {
                 "failedAuthorization": "protected failedAuthorization(): void",
-                "failedValidation": "protected failedValidation(\\Illuminate\\Contracts\\Validation\\Validator $validator): void"
+                "failedValidation": "protected failedValidation(\\Illuminate\\Contracts\\Validation\\Validator $validator): void",
+                "getValidatorInstance": "protected getValidatorInstance(): \\Illuminate\\Contracts\\Validation\\Validator"
             }
         },
         "Chatom\\Http\\Resources\\Concerns\\CollectsCursorPages": {
@@ -2008,6 +2050,8 @@
             "methods": {
                 "add": "add(\\Chatom\\Members\\Data\\AddMember $command): \\Chatom\\Members\\Data\\MemberView",
                 "changeRole": "changeRole(\\Chatom\\Members\\Data\\ChangeMemberRole $command): \\Chatom\\Members\\Data\\MemberView",
+                "find": "find(\\Chatom\\Members\\Data\\FindMember $query): ?\\Chatom\\Members\\Data\\MemberView",
+                "list": "list(\\Chatom\\Members\\Data\\ListMembers $query): \\Chatom\\Support\\Data\\Page",
                 "mute": "mute(\\Chatom\\Members\\Data\\MuteMember $command): \\Chatom\\Members\\Data\\MemberView",
                 "remove": "remove(\\Chatom\\Members\\Data\\RemoveMember $command): void",
                 "unmute": "unmute(\\Chatom\\Members\\Data\\UnmuteMember $command): \\Chatom\\Members\\Data\\MemberView"
@@ -2043,13 +2087,48 @@
             "properties": {
                 "actor": "readonly ?\\Chatom\\Actors\\Data\\ActorRef",
                 "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",
-                "expectedRevision": "readonly ?int",
+                "expectedRevision": "readonly int",
                 "member": "readonly \\Chatom\\Actors\\Data\\ActorRef",
                 "role": "readonly \\Chatom\\Members\\Enums\\MemberRole",
                 "space": "readonly ?\\Chatom\\Spaces\\Data\\SpaceId"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $member, \\Chatom\\Members\\Enums\\MemberRole $role, ?int $expectedRevision = null, ?\\Chatom\\Actors\\Data\\ActorRef $actor = null, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null)"
+                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $member, \\Chatom\\Members\\Enums\\MemberRole $role, int $expectedRevision, ?\\Chatom\\Actors\\Data\\ActorRef $actor = null, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null)"
+            }
+        },
+        "Chatom\\Members\\Data\\FindMember": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",
+                "member": "readonly \\Chatom\\Actors\\Data\\ActorRef",
+                "space": "readonly ?\\Chatom\\Spaces\\Data\\SpaceId"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $member, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null)"
+            }
+        },
+        "Chatom\\Members\\Data\\ListMembers": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",
+                "cursor": "readonly ?string",
+                "limit": "readonly int",
+                "space": "readonly ?\\Chatom\\Spaces\\Data\\SpaceId"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null, ?string $cursor = null, int $limit = 50)"
             }
         },
         "Chatom\\Members\\Data\\MemberView": {
@@ -2069,10 +2148,11 @@
                 "leftAt": "readonly ?\\DateTimeImmutable",
                 "mutedUntil": "readonly ?\\DateTimeImmutable",
                 "notifications": "readonly string",
+                "revision": "readonly int",
                 "role": "readonly \\Chatom\\Members\\Enums\\MemberRole"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Members\\Enums\\MemberRole $role, string $notifications, \\DateTimeImmutable $joinedAt, ?\\DateTimeImmutable $leftAt, ?\\DateTimeImmutable $mutedUntil, ?\\DateTimeImmutable $lastReadAt, ?\\Chatom\\Messages\\Data\\MessageId $lastReadMessage)"
+                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Members\\Enums\\MemberRole $role, string $notifications, \\DateTimeImmutable $joinedAt, ?\\DateTimeImmutable $leftAt, ?\\DateTimeImmutable $mutedUntil, ?\\DateTimeImmutable $lastReadAt, ?\\Chatom\\Messages\\Data\\MessageId $lastReadMessage, int $revision)"
             }
         },
         "Chatom\\Members\\Data\\MuteMember": {
@@ -2254,6 +2334,7 @@
             },
             "methods": {
                 "__callStatic": "static __callStatic($method, $parameters)",
+                "acceptsChatomKey": "acceptsChatomKey(string $id): bool",
                 "bootHasChatomKey": "static bootHasChatomKey(): void",
                 "casts": "protected casts(): array",
                 "channel": "channel(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
@@ -2384,6 +2465,7 @@
             },
             "methods": {
                 "__callStatic": "static __callStatic($method, $parameters)",
+                "acceptsChatomKey": "acceptsChatomKey(string $id): bool",
                 "bootHasChatomKey": "static bootHasChatomKey(): void",
                 "casts": "protected casts(): array",
                 "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
@@ -2516,13 +2598,13 @@
             "properties": {
                 "actor": "readonly \\Chatom\\Actors\\Data\\ActorRef",
                 "content": "readonly \\Chatom\\Documents\\Data\\MessageDocument",
-                "expectedRevision": "readonly ?int",
+                "expectedRevision": "readonly int",
                 "extraData": "readonly ?array",
                 "message": "readonly \\Chatom\\Messages\\Data\\MessageId",
                 "space": "readonly ?\\Chatom\\Spaces\\Data\\SpaceId"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $message, \\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Documents\\Data\\MessageDocument $content, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null, ?int $expectedRevision = null, ?array $extraData = null)"
+                "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $message, \\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Documents\\Data\\MessageDocument $content, int $expectedRevision, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null, ?array $extraData = null)"
             }
         },
         "Chatom\\Messages\\Data\\FindMessage": {
@@ -2883,6 +2965,7 @@
             },
             "methods": {
                 "__callStatic": "static __callStatic($method, $parameters)",
+                "acceptsChatomKey": "acceptsChatomKey(string $id): bool",
                 "bootHasChatomKey": "static bootHasChatomKey(): void",
                 "bootSoftDeletes": "static bootSoftDeletes()",
                 "booted": "protected static booted(): void",
@@ -3685,6 +3768,7 @@
             },
             "methods": {
                 "__callStatic": "static __callStatic($method, $parameters)",
+                "acceptsChatomKey": "acceptsChatomKey(string $id): bool",
                 "bootHasChatomKey": "static bootHasChatomKey(): void",
                 "casts": "protected casts(): array",
                 "channel": "channel(): \\Illuminate\\Database\\Eloquent\\Relations\\BelongsTo",
@@ -3791,6 +3875,7 @@
                 "__construct": "__construct(string $plugin)",
                 "agent": "agent(\\Chatom\\Agents\\Data\\AgentDefinition $agent): \\self",
                 "capability": "capability(\\Chatom\\Capabilities\\Data\\CapabilityDefinition $capability): \\self",
+                "channelActions": "channelActions(string $actions): \\self",
                 "channelType": "channelType(string $key, \\Chatom\\Channels\\Data\\ChannelTypeDefinition $type): \\self",
                 "commands": "commands(string ...$commands): \\self",
                 "config": "config(string ...$sections): \\self",
@@ -4026,6 +4111,7 @@
             },
             "methods": {
                 "__callStatic": "static __callStatic($method, $parameters)",
+                "acceptsChatomKey": "acceptsChatomKey(string $id): bool",
                 "bootHasChatomKey": "static bootHasChatomKey(): void",
                 "casts": "protected casts(): array",
                 "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
@@ -4379,6 +4465,12 @@
                 "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $actor)"
             }
         },
+        "Chatom\\Repair\\Contracts\\Projection": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0"
+        },
         "Chatom\\Repair\\Contracts\\ProjectionRebuilder": {
             "kind": "interface",
             "layer": "spi",
@@ -4388,7 +4480,7 @@
                 "applyOne": "applyOne(\\Chatom\\Spaces\\Space $space, string $id): void",
                 "catchUp": "catchUp(): bool",
                 "inspect": "inspect(\\Chatom\\Spaces\\Space $space, \\Chatom\\Repair\\Data\\RepairScope $scope): \\Chatom\\Repair\\Data\\RepairManifest",
-                "projection": "projection(): \\Chatom\\Telemetry\\Enums\\ProjectionCode",
+                "projection": "projection(): \\Chatom\\Repair\\Contracts\\Projection",
                 "rebuildable": "rebuildable(): bool"
             }
         },
@@ -4412,13 +4504,13 @@
                 "extra": "readonly array",
                 "ids": "readonly array",
                 "outcome": "readonly \\Chatom\\Repair\\Enums\\RepairOutcome",
-                "projection": "readonly \\Chatom\\Telemetry\\Enums\\ProjectionCode",
+                "projection": "readonly \\Chatom\\Repair\\Contracts\\Projection",
                 "reason": "readonly ?string",
                 "spaceId": "readonly string"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Telemetry\\Enums\\ProjectionCode $projection, string $spaceId, array $ids, int $count, int $drifted, string $digest, \\Chatom\\Repair\\Enums\\RepairOutcome $outcome, ?string $checkpoint = null, ?string $reason = null, array $extra = [])",
-                "digestFor": "static digestFor(string $spaceId, \\Chatom\\Telemetry\\Enums\\ProjectionCode $projection, array $ids): string",
+                "__construct": "__construct(\\Chatom\\Repair\\Contracts\\Projection $projection, string $spaceId, array $ids, int $count, int $drifted, string $digest, \\Chatom\\Repair\\Enums\\RepairOutcome $outcome, ?string $checkpoint = null, ?string $reason = null, array $extra = [])",
+                "digestFor": "static digestFor(string $spaceId, \\Chatom\\Repair\\Contracts\\Projection $projection, array $ids): string",
                 "digestForScope": "static digestForScope(\\Chatom\\Repair\\Data\\RepairScope $scope): string",
                 "toArray": "toArray(): array"
             }
@@ -4437,11 +4529,11 @@
                 "checkpoint": "readonly ?string",
                 "expectedDigest": "readonly ?string",
                 "ids": "readonly array",
-                "projection": "readonly \\Chatom\\Telemetry\\Enums\\ProjectionCode",
+                "projection": "readonly \\Chatom\\Repair\\Contracts\\Projection",
                 "spaceId": "readonly string"
             },
             "methods": {
-                "__construct": "__construct(string $spaceId, \\Chatom\\Telemetry\\Enums\\ProjectionCode $projection, array $ids, \\Chatom\\Actors\\Data\\ActorRef $actor, ?string $checkpoint = null, ?string $expectedDigest = null)",
+                "__construct": "__construct(string $spaceId, \\Chatom\\Repair\\Contracts\\Projection $projection, array $ids, \\Chatom\\Actors\\Data\\ActorRef $actor, ?string $checkpoint = null, ?string $expectedDigest = null)",
                 "canonicalIds": "canonicalIds(): array",
                 "remainingIds": "remainingIds(): array"
             }
@@ -4483,6 +4575,15 @@
             "methods": {
                 "prune": "prune(\\Chatom\\Spaces\\Contracts\\SpaceDefinitions $spaces, \\Carbon\\CarbonInterface $cutoff): string",
                 "retentionDays": "retentionDays(): int"
+            }
+        },
+        "Chatom\\Schema\\Contracts\\RetiresSteps": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "retiredSteps": "retiredSteps(): array"
             }
         },
         "Chatom\\Schema\\Contracts\\SchemaComponent": {
@@ -4592,6 +4693,7 @@
                 "notApplicable": "static notApplicable(string $space, string $component): \\self",
                 "objectsExist": "static objectsExist(string $space, string $component, string $step, string $tables): \\self",
                 "repairRefused": "static repairRefused(string $reason): \\self",
+                "retiredStep": "static retiredStep(string $component, string $step, string $replacement): \\self",
                 "unknownSpace": "static unknownSpace(string $space, string $migration): \\self",
                 "unknownStep": "static unknownStep(string $component, string $step): \\self"
             }
@@ -4664,9 +4766,6 @@
                 "abstract"
             ],
             "methods": {
-                "booted": "booted(\\Chatom\\Spaces\\Space $space): void",
-                "fillMessage": "fillMessage(\\Chatom\\Messages\\Contracts\\MessagePipeData $data): array",
-                "presentMessage": "presentMessage(\\Chatom\\Messages\\Models\\Message $message): array",
                 "resolve": "resolve(\\Chatom\\Configuration\\Contracts\\SettingsLookup $settings): \\Chatom\\Spaces\\Space",
                 "settings": "protected settings(): \\Chatom\\Configuration\\Contracts\\SettingsLookup",
                 "space": "abstract space(\\Chatom\\Spaces\\Space $space): \\Chatom\\Spaces\\Space",
@@ -4863,7 +4962,7 @@
                 "final"
             ],
             "methods": {
-                "__construct": "__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $resource = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false, ?bool $ownsTables = null, array $stages = [], ?array $tableOverrides = null)",
+                "__construct": "__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false, ?bool $ownsTables = null, array $stages = [], ?array $tableOverrides = null)",
                 "aliasOf": "aliasOf(string $spaceId): \\self",
                 "aliasOfId": "aliasOfId(): ?string",
                 "allowedChannelTypes": "allowedChannelTypes(): ?array",
@@ -4894,8 +4993,6 @@
                 "models": "models(array $map): \\self",
                 "policies": "policies(array $map): \\self",
                 "policyFor": "policyFor(string $entity): ?string",
-                "resource": "resource(string $resource): \\self",
-                "resourceClass": "resourceClass(): ?string",
                 "setting": "setting(string $key, mixed $value): \\self",
                 "settingValue": "settingValue(string $key): mixed",
                 "settings": "settings(array $values): \\self",
@@ -4984,6 +5081,7 @@
             "spiKind": "implement",
             "since": "1.0",
             "methods": {
+                "acceptsChatomKey": "acceptsChatomKey(string $id): bool",
                 "bootHasChatomKey": "static bootHasChatomKey(): void",
                 "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",
                 "chatomRelatedModel": "protected chatomRelatedModel(string $entity): string",
@@ -5068,18 +5166,16 @@
             "layer": "spi",
             "spiKind": "call",
             "since": "1.0",
+            "implements": [
+                "Chatom\\Repair\\Contracts\\Projection"
+            ],
             "cases": {
                 "Position": "PRJ-POSITION",
                 "Revision": "PRJ-REVISION",
-                "Unread": "PRJ-UNREAD",
                 "PublicRead": "PRJ-PUBLIC-READ",
                 "Reaction": "PRJ-REACTION",
                 "MemberCount": "PRJ-MEMBER-COUNT",
                 "Activity": "PRJ-ACTIVITY",
-                "ForumVote": "PRJ-FORUM-VOTE",
-                "ForumRank": "PRJ-FORUM-RANK",
-                "ForumSearch": "PRJ-FORUM-SEARCH",
-                "PollTally": "PRJ-POLL-TALLY",
                 "Receipt": "PRJ-RECEIPT",
                 "Attempt": "PRJ-ATTEMPT"
             }
@@ -5120,7 +5216,7 @@
                 "afterCommitFailure": "afterCommitFailure(string $operation, string $stage): void",
                 "corr": "corr(string $operationId, string $operation): void",
                 "delivery": "delivery(string $status, ?string $failureClass = null): void",
-                "drift": "drift(\\Chatom\\Telemetry\\Enums\\ProjectionCode $projection): void",
+                "drift": "drift(\\Chatom\\Repair\\Contracts\\Projection $projection): void",
                 "outboxAge": "outboxAge(float $seconds, int $due): void",
                 "recoveryFail": "recoveryFail(string $outcome): void",
                 "sendOutcome": "sendOutcome(string $operation, string $outcome): void"
@@ -5308,10 +5404,6 @@
             {
                 "name": "chatom:install",
                 "signature": "chatom:install [options]"
-            },
-            {
-                "name": "chatom:make-extension",
-                "signature": "chatom:make-extension [options] [--] <slug>"
             },
             {
                 "name": "chatom:make-space",

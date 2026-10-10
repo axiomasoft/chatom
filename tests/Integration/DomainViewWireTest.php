@@ -140,7 +140,7 @@ it('keeps pin and mention row identities and omits unloaded nested messages', fu
     expect($nested['message']['id'])->toBe($id->value)
         ->and($nested['message'])->not->toHaveKey('attachments');
 
-    $mention = Mention::query()->create(['message_id' => $id->value, 'user_type' => 'user', 'user_id' => $actor->id]);
+    $mention = Mention::query()->create(['message_id' => $id->value, 'actor_type' => 'user', 'actor_id' => $actor->id]);
     $bareView = app(MentionViewMapper::class)->map($mention);
     expect($mention->relationLoaded('message'))->toBeFalse();
     DB::enableQueryLog();

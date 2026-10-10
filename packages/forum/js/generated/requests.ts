@@ -2,9 +2,11 @@
 
 export interface AcceptAnswerInput {
   message_id: string;
+  space?: string | null;
 }
 
 export interface CastVoteInput {
+  space?: string | null;
   value: -1 | 0 | 1;
 }
 
@@ -16,6 +18,7 @@ export type CreateTopicInput = (
         [k: string]: unknown;
       };
       forum_mode?: "flat" | "flat_with_reply_refs" | null;
+      space?: string | null;
       tags?: string[];
       title: string;
     }
@@ -29,6 +32,7 @@ export type CreateTopicInput = (
         | unknown[]
         | null;
       forum_mode?: "flat" | "flat_with_reply_refs" | null;
+      space?: string | null;
       tags?: string[];
       title: string;
     }
@@ -42,53 +46,65 @@ export type CreateTopicInput = (
     | unknown[]
     | null;
   forum_mode?: "flat" | "flat_with_reply_refs" | null;
+  space?: string | null;
   tags?: string[];
   title: string;
 };
 
 export interface DeleteSubscriptionInput {
+  space?: string | null;
   target_id: string;
   target_type: "topic" | "category" | "tag";
 }
 
 export interface FlagPostInput {
   reason: string;
+  space?: string | null;
 }
 
-export interface ForumFlagsResolveInput {}
+export interface ForumFlagsResolveInput {
+  space?: string;
+}
 
 export interface HidePostInput {
   note?: string | null;
   reason_code?: string | null;
   revision: number;
+  space?: string | null;
 }
 
 export type MarkTopicReadInput = (
   | {
       message_id?: string;
       post_number: number;
+      space?: string | null;
     }
   | {
       message_id: string;
       post_number?: number;
+      space?: string | null;
     }
 ) & {
   message_id?: string;
   post_number?: number;
+  space?: string | null;
 };
 
 export interface RestorePostInput {
   revision: number;
+  space?: string | null;
 }
 
 export interface SetSubscriptionInput {
   level: "muted" | "normal" | "tracking" | "watching";
+  space?: string | null;
   target_id: string;
   target_type: "topic" | "category" | "tag";
 }
 
 export interface UpdateSubscriptionInput {
   level: "muted" | "normal" | "tracking" | "watching";
+  space?: string | null;
   target_id: string;
   target_type: "topic" | "category" | "tag";
 }

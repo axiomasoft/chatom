@@ -20,11 +20,10 @@ use Chatom\Support\Internal\Values;
 use Illuminate\Support\Collection;
 
 /**
- * Read-state as a cursor, NOT a row per message (F7). A member carries one
- * last_read_position / last_read_message_id / last_read_at pointer plus a
- * denormalised unread_count; marking read advances the watermark atomically and
- * resets the counter. Unread and readBy compare commit positions, never
- * wall-clock timestamps.
+ * Read-state as a cursor, not a row per message. A member carries one
+ * last_read_position / last_read_message_id / last_read_at pointer; marking read
+ * advances the watermark atomically. Unread and readBy compare commit positions,
+ * never wall-clock timestamps.
  */
 final readonly class ReadReceiptService
 {
@@ -66,7 +65,7 @@ final readonly class ReadReceiptService
 
     /**
      * Unread message count for an actor in a channel, computed from their private
-     * mark (F7): commit positions after last_read_position, excluding their own,
+     * mark: commit positions after last_read_position, excluding their own,
      * silent and soft-deleted messages. Zero when the actor is not an active member.
      */
     public function unreadCount(Channel $channel, Actor $actor): int
@@ -132,7 +131,7 @@ final readonly class ReadReceiptService
         $senderId = ActorRef::of($message->sender_type, $message->sender_id);
 
         return $this->channels->activeMembers(channelId: $channelId, space: $space)
-            ->reject(fn (ChannelMember $member): bool => ActorRef::of($member->user_type, $member->user_id)->equals($senderId))
+            ->reject(fn (ChannelMember $member): bool => ActorRef::of($member->actor_type, $member->actor_id)->equals($senderId))
             ->filter(function (ChannelMember $member) use ($messagePosition): bool {
                 $position = $this->cursorPosition($member);
 

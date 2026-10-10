@@ -24,8 +24,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
       - uses: shivammathur/setup-php@v2
         with:
@@ -36,8 +37,8 @@ jobs:
       - run: composer install --prefer-dist --no-interaction --no-progress
       - name: Validate CI workflows
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7 .github/workflows/quality.yml .github/workflows/ci.yml
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: pnpm
@@ -50,12 +51,12 @@ jobs:
       - run: php scripts/mutation.php --config-check --package=all
       - name: Prove real killed, escaped, uncovered and failed-suite behavior
         run: php scripts/mutation.php --self-test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: mutation-composer-lock
           path: composer.lock
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: mutation-infrastructure
@@ -75,15 +76,16 @@ jobs:
       mode: ${{ steps.plan.outputs.mode }}
       base: ${{ steps.plan.outputs.base }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
           coverage: pcov
           tools: composer:v2
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: mutation-composer-lock
           path: .
@@ -104,7 +106,7 @@ jobs:
             echo 'base=' >> "$GITHUB_OUTPUT"
           fi
           php scripts/quality/mutation-matrix.php var/mutation/plan.json >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: mutation-plan
           path: var/mutation/plan.json
@@ -119,8 +121,9 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.planner.outputs.packages) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
       - uses: shivammathur/setup-php@v2
         with:
@@ -128,18 +131,20 @@ jobs:
           extensions: dom, mbstring, pdo_sqlite, sqlite3
           coverage: pcov
           tools: composer:v2
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: mutation-composer-lock
           path: .
       - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Install the BC checker needed by original root suites
+        run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
       - name: Collect original root and owning suites
         env:
           PACKAGE: ${{ matrix.package }}
           MODE: ${{ needs.planner.outputs.mode }}
           BASE: ${{ needs.planner.outputs.base }}
         run: php scripts/mutation.php --coverage-only --package="$PACKAGE" --mode="$MODE" --base="$BASE"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: mutation-coverage-${{ matrix.package }}
@@ -155,8 +160,9 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.planner.outputs.zones) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
       - uses: shivammathur/setup-php@v2
         with:
@@ -164,12 +170,14 @@ jobs:
           extensions: dom, mbstring, pdo_sqlite, sqlite3
           coverage: pcov
           tools: composer:v2
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: mutation-composer-lock
           path: .
       - run: composer install --prefer-dist --no-interaction --no-progress
-      - uses: actions/download-artifact@v4
+      - name: Install the BC checker needed by selected root tests
+        run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
+      - uses: actions/download-artifact@v8
         with:
           name: mutation-coverage-${{ matrix.package }}
           path: var/mutation/${{ matrix.package }}/coverage/
@@ -180,7 +188,7 @@ jobs:
           MODE: ${{ needs.planner.outputs.mode }}
           BASE: ${{ needs.planner.outputs.base }}
         run: php scripts/mutation.php --package="$PACKAGE" --zone="$ZONE" --mode="$MODE" --base="$BASE" --threads=2
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: mutation-${{ matrix.package }}-${{ matrix.zone }}

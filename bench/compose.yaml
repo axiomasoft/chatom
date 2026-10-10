@@ -1,4 +1,4 @@
-# Disposable performance stand. Limits are part of the measurement contract (D26 §2, §8).
+# Disposable performance stand. Limits are part of the measurement contract.
 # Every image is pinned tag@digest; the digests live in bench/versions.lock.json.
 name: chatom-bench
 

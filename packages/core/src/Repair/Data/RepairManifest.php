@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Chatom\Repair\Data;
 
 use Chatom\Attributes\Spi;
+use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Enums\RepairOutcome;
-use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
  * Write-free dry-run receipt. Bodies and row contents are never included.
@@ -21,7 +21,7 @@ final readonly class RepairManifest
      * @param  array<string, mixed>  $extra
      */
     public function __construct(
-        public ProjectionCode $projection,
+        public Projection $projection,
         public string $spaceId,
         public array $ids,
         public int $count,
@@ -36,7 +36,7 @@ final readonly class RepairManifest
     /**
      * @param  list<string>  $ids
      */
-    public static function digestFor(string $spaceId, ProjectionCode $projection, array $ids): string
+    public static function digestFor(string $spaceId, Projection $projection, array $ids): string
     {
         $canonical = [$spaceId, $projection->value, $ids];
 

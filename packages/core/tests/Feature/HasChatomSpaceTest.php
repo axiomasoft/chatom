@@ -13,7 +13,7 @@ use Chatom\Testkit\SchemaFixtures;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Focused D13 coverage of the HasChatomSpace concern through a thin per-space
+ * Focused coverage of the HasChatomSpace concern through a thin per-space
  * subclass of the shipped Message model. The smoke (SpaceAwareModelTest) proves
  * the demo registry entry resolves its table and persists; here we pin the SEAM itself —
  * the chatomIdStrategyKey() override that ties the per-space key strategy to the
@@ -61,7 +61,7 @@ it('resolves getTable() through the declared space for a per-space Message subcl
 
 it('leaves the base Message and Channel on the shared default-space schema', function (): void {
     // The registered probe space must not bleed into the base models, which do
-    // NOT use HasChatomSpace — physical isolation between spaces (D13).
+    // NOT use HasChatomSpace — physical isolation between spaces.
     registerProbeSpace();
 
     $message = app(StorageSettings::class)->model('message');

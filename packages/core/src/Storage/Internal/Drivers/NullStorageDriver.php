@@ -9,7 +9,7 @@ use Chatom\Storage\Exceptions\StorageDriverUnavailableException;
 use Illuminate\Http\UploadedFile;
 
 /**
- * Fail-fast placeholder for the storage layer (F4). Persisting a fake locator
+ * Fail-fast placeholder for the storage layer. Persisting a fake locator
  * would lie about bytes that were never written, so {@see store()} throws
  * instead of returning a phantom url. Removal is idempotent (nothing to delete)
  * and {@see temporaryUrl()} is an identity pass-through so a previously stored

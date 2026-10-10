@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Chatom\Tests\Feature;
+namespace Chatom\Tests\Integration;
 
 use Chatom\ChatomServiceProvider;
 use Chatom\Tests\TestCase;

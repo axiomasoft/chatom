@@ -54,8 +54,8 @@ it('returns the same canonical messages to two devices and a private read mark t
         body: 'shared',
     ));
 
-    ChannelMember::query()->where('user_id', $first->getChatomId())->update(['last_read_position' => 1]);
-    ChannelMember::query()->where('user_id', $second->getChatomId())->update(['last_read_position' => null]);
+    ChannelMember::query()->where('actor_id', $first->getChatomId())->update(['last_read_position' => 1]);
+    ChannelMember::query()->where('actor_id', $second->getChatomId())->update(['last_read_position' => null]);
 
     $left = app(RecoveryService::class)->snapshot(
         recoveryContext($first, (string) $channel->getKey()),

@@ -4939,6 +4939,11 @@
                     "attrs": {
                         "additionalProperties": true,
                         "properties": {
+                            "actorType": {
+                                "description": "Actor type of the mentioned actor; \"user\" when absent.",
+                                "pattern": "^[a-z][a-z0-9_-]{0,31}$",
+                                "type": "string"
+                            },
                             "label": {
                                 "type": "string"
                             },

@@ -3,5 +3,13 @@
   "$id": "urn:chatom:schema:core:json-schema/requests/channels-members-destroy",
   "type": "object",
   "required": [],
-  "properties": {}
+  "properties": {
+    "space": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false
 }

@@ -13,7 +13,7 @@ use Chatom\Support\Internal\Values;
 /**
  * Command describing an edit to an existing message.
  *
- * The canonical body is the `content` JSON document (Q5), mirroring the send
+ * The canonical body is the `content` JSON document, mirroring the send
  * path: a caller may pass a structured `content` document or a plain `body`
  * string (back-compat, wrapped into a single-paragraph document by the request).
  * MessageService::edit() re-validates the document and re-derives the plaintext

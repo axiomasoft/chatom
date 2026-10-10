@@ -18,7 +18,7 @@ php artisan chatom:schema:sync
 php artisan migrate --force --no-interaction
 php artisan config:cache
 php artisan route:cache
-php artisan chatom:doctor --format=json
+php artisan chatom:doctor --json
 ```
 
 Optional infrastructure (Redis, a queue worker, WebSocket) stays absent.

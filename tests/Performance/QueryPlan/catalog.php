@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The query-to-index catalog (D26 §9.2): one entry per (docs row, index). `probe` calls the real owner and the test explains
+ * The query-to-index catalog: one entry per (docs row, index). `probe` calls the real owner and the test explains
  * the SQL it captured. `kind` is `filter` (the index must carry an Index Cond) or `order` (the index must serve the ordering).
  * Every row names a real owner; `mysql` is `natural`, or `skip-small: <reason>` (order rows only). `docs` => false: not a docs row.
  * `seed` (optional) adds the rows the owner needs to have something to find (a matching row, or enough rows for the
@@ -45,7 +45,7 @@ return [
         ),
     ],
     [
-        'row' => 'Channels of a user', 'table' => 'members', 'index' => 'user_left_at_idx', 'kind' => 'filter', 'leading_column' => 'user_type', 'mysql' => 'natural',
+        'row' => 'Channels of a user', 'table' => 'members', 'index' => 'actor_left_at_idx', 'kind' => 'filter', 'leading_column' => 'actor_type', 'mysql' => 'natural',
         'seed' => fn (PerformanceDataset $d) => $d->seedBackground(),
         'probe' => fn (PerformanceDataset $d): CursorPaginator => $d->channels()->paginateForUser(userId: ActorRef::of('user', PerformanceDataset::ACTOR), limit: PerformanceDataset::PAGE),
     ],
@@ -54,17 +54,17 @@ return [
         'probe' => fn (PerformanceDataset $d): CursorPaginator => $d->channels()->paginateMembers(channelId: (string) $d->rosterChannel->getKey(), limit: PerformanceDataset::PAGE),
     ],
     [
-        'row' => 'Channel roster', 'table' => 'members', 'index' => 'channel_user_unique', 'kind' => 'filter', 'leading_column' => 'channel_id', 'mysql' => 'natural',
+        'row' => 'Channel roster', 'table' => 'members', 'index' => 'channel_actor_unique', 'kind' => 'filter', 'leading_column' => 'channel_id', 'mysql' => 'natural',
         'probe' => fn (PerformanceDataset $d): ?\Chatom\Members\Models\ChannelMember => $d->channels()->memberOf((string) $d->rosterChannel->getKey(), ActorRef::of('user', PerformanceDataset::ACTOR)),
     ],
     [
-        'row' => 'Reactions of a message', 'table' => 'reactions', 'index' => 'message_user_emoji_unique', 'kind' => 'filter', 'leading_column' => 'message_id', 'mysql' => 'natural',
+        'row' => 'Reactions of a message', 'table' => 'reactions', 'index' => 'message_actor_emoji_unique', 'kind' => 'filter', 'leading_column' => 'message_id', 'mysql' => 'natural',
         // The dataset holds one reaction; on a one-row table MySQL scans the covering index. Give the table some weight.
         'seed' => function (PerformanceDataset $d): void {
             $rows = [];
 
             for ($i = 0; $i < 400; $i++) {
-                $rows[] = ['id' => fakeId('plan-reaction-'.$i), 'message_id' => fakeId('perf-msg-'.($i % 100)), 'user_type' => 'user', 'user_id' => fakeId('plan-user-'.intdiv($i, 100)), 'emoji' => '👍', 'created_at' => now()];
+                $rows[] = ['id' => fakeId('plan-reaction-'.$i), 'message_id' => fakeId('perf-msg-'.($i % 100)), 'actor_type' => 'user', 'actor_id' => fakeId('plan-user-'.intdiv($i, 100)), 'emoji' => '👍', 'created_at' => now()];
             }
 
             DB::table(PlanCatalog::physicalTable('reactions'))->insert($rows);
@@ -80,7 +80,7 @@ return [
         'probe' => fn (PerformanceDataset $d) => app(PinRepository::class)->paginateForChannel(channelId: (string) $d->hotChannel->getKey(), limit: PerformanceDataset::PAGE),
     ],
     [
-        'row' => 'Mentions of a user', 'table' => 'mentions', 'index' => 'user_idx', 'kind' => 'filter', 'leading_column' => 'user_type', 'mysql' => 'natural',
+        'row' => 'Mentions of a user', 'table' => 'mentions', 'index' => 'actor_idx', 'kind' => 'filter', 'leading_column' => 'actor_type', 'mysql' => 'natural',
         'probe' => fn (PerformanceDataset $d) => app(MentionRepository::class)->forUser(userId: ActorRef::of('user', PerformanceDataset::ACTOR), limit: PerformanceDataset::PAGE),
     ],
     [

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `TextNode` (Slice 2) — a run of text with optional inline marks.
+ * `TextNode` — a run of text with optional inline marks.
  *
  * Marks (`bold`/`italic`/`code`) are applied via SEMANTIC classes wrapping the
  * text, never by injecting markup: the text itself is always rendered with Vue

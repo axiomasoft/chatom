@@ -13,6 +13,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RuntimeException;
 use SebastianBergmann\CodeCoverage\CodeCoverage;
+use SebastianBergmann\CodeCoverage\Report\Clover;
 use SebastianBergmann\CodeCoverage\Report\Xml\Facade;
 use SebastianBergmann\CodeCoverage\Serialization\Merger;
 use Symfony\Component\Process\Process;
@@ -165,9 +166,10 @@ final class MutationCoverage
         return $hashes;
     }
 
-    public function runSuite(string $config, string $testDirectory, string $directory): void
+    public function runSuite(string $config, string $testDirectory, string $directory, ?string $sourceDirectory = null): void
     {
-        $process = new Process([PHP_BINARY, '-d', 'memory_limit=2G', '-d', 'pcov.enabled=1', '-d', 'pcov.directory='.$this->root, $this->root.'/scripts/quality/pest-infection.php', '--configuration='.$config, '--coverage-php='.$directory.'/coverage.php', '--log-junit='.$directory.'/junit.xml', '--colors=never'], $this->root, ['CHATOM_MUTATION_TEST_DIRECTORY' => $testDirectory, 'XDEBUG_MODE' => 'off'], timeout: null);
+        file_put_contents($directory.'/test-root.txt', dirname($testDirectory));
+        $process = new Process([PHP_BINARY, '-d', 'memory_limit=2G', '-d', 'pcov.enabled=1', '-d', 'pcov.directory='.($sourceDirectory ?? $this->root.'/packages'), $this->root.'/scripts/quality/pest-infection.php', '--configuration='.$config, '--coverage-php='.$directory.'/coverage.php', '--log-junit='.$directory.'/junit.xml', '--colors=never'], $this->root, ['CHATOM_MUTATION_TEST_DIRECTORY' => $testDirectory, 'XDEBUG_MODE' => 'off'], timeout: null);
         $process->run();
         file_put_contents($directory.'/original-suite.log', $process->getOutput().$process->getErrorOutput());
 
@@ -195,7 +197,29 @@ final class MutationCoverage
             $coverage = require $part.'/coverage.php';
 
             if (is_array($coverage) && isset($coverage['codeCoverage'], $coverage['basePath'])) {
-                $merged ??= (new Merger)->merge(array_map(static fn ($path): string => $path.'/coverage.php', $parts));
+                // PHPUnit 13 serializes paths relative to each report's own common source directory.
+                // Root and package reports have different bases; normalize before merging their file keys.
+                foreach ($coverage['codeCoverage']->coveredFiles() as $file) {
+                    $absolute = $coverage['basePath'].'/'.$file;
+
+                    if (! str_starts_with($absolute, $this->root.'/')) {
+                        throw new RuntimeException('Coverage source is outside the repository: '.$absolute);
+                    }
+
+                    $coverage['codeCoverage']->renameFile($file, substr($absolute, strlen($this->root) + 1));
+                }
+                $coverage['basePath'] = $this->root;
+
+                if ($merged === null) {
+                    // Retain the library's PHP/driver/Git compatibility checks and build metadata.
+                    $merged = (new Merger)->merge(array_map(static fn (string $path): string => $path.'/coverage.php', $parts));
+                    $merged['codeCoverage'] = $coverage['codeCoverage'];
+                    $merged['basePath'] = $this->root;
+                } elseif (is_array($merged)) {
+                    $merged['codeCoverage']->merge($coverage['codeCoverage']);
+                } else {
+                    throw new RuntimeException('Cannot merge different coverage serialization formats');
+                }
             } elseif (! $coverage instanceof CodeCoverage) {
                 throw new RuntimeException('Invalid CodeCoverage object');
             } else {
@@ -213,6 +237,9 @@ final class MutationCoverage
                 throw new RuntimeException('Malformed JUnit');
             }
             $xpath = new DOMXPath($input);
+            $testRoot = is_file($part.'/test-root.txt')
+                ? trim((string) file_get_contents($part.'/test-root.txt'))
+                : (is_dir($this->root.'/packages/'.basename($part).'/tests') ? $this->root.'/packages/'.basename($part) : $this->root);
             $testIds = is_array($coverage) ? array_keys($coverage['testResults']) : array_keys($coverage->getTests());
             $classes = [];
             foreach ($testIds as $testId) {
@@ -223,7 +250,7 @@ final class MutationCoverage
                 $attribute = $node->tagName === 'testsuite' ? 'name' : 'class';
                 $name = $node->getAttribute($attribute);
                 $path = explode('::', $node->getAttribute('file'), 2)[0];
-                $path = str_starts_with($path, '/') ? $path : $this->root.'/'.$path;
+                $path = str_starts_with($path, '/') ? $path : $testRoot.'/'.$path;
 
                 if (! is_file($path) && isset($classes[$name])) {
                     foreach (ClassLoader::getRegisteredLoaders() as $loader) {
@@ -275,9 +302,12 @@ final class MutationCoverage
         }
 
         if (is_array($merged)) {
-            \SebastianBergmann\CodeCoverage\Report\Facade::fromSerializedData($merged)->renderXml($directory.'/coverage-xml');
+            $report = \SebastianBergmann\CodeCoverage\Report\Facade::fromSerializedData($merged);
+            $report->renderXml($directory.'/coverage-xml');
+            $report->renderClover($directory.'/clover.xml');
         } else {
             (new Facade)->process($directory.'/coverage-xml', $merged->getReport(), $merged->getTests());
+            (new Clover)->process($merged, $directory.'/clover.xml');
         }
         $junit->save($directory.'/junit.xml');
         $identity = ['fingerprint' => $fingerprint, 'initialSuiteExit' => 0, 'tests' => $testCount, 'parts' => count($parts), 'reports' => $this->hashes($directory)];

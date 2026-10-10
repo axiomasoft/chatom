@@ -27,6 +27,13 @@
         "tracking",
         "watching"
       ]
+    },
+    "space": {
+      "type": [
+        "string",
+        "null"
+      ]
     }
-  }
+  },
+  "additionalProperties": false
 }

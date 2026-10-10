@@ -22,7 +22,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /**
- * Drives the chatom HTTP access layer (Unit 9c) end-to-end against the real
+ * Drives the chatom HTTP access layer end-to-end against the real
  * registered routes (prefix app(RouteSettings::class)->prefix = api/v1/chatom) on SQLite +
  * Null drivers: the ResolveChatomUser middleware (401 on an unresolved actor),
  * the thin REST controllers, the FormRequests (422 on a missing field), the
@@ -41,8 +41,8 @@ uses(RefreshDatabase::class);
 // ---------------------------------------------------------------------------
 
 /**
- * A minimal Actor carrying an id (mirrors the production IdActor but kept
- * local so the tests do not depend on an internal HTTP adapter).
+ * A minimal Actor carrying an id, kept local so the tests do not depend on
+ * an internal adapter.
  */
 function httpActor(string|int $id): Actor
 {
@@ -148,7 +148,7 @@ function channelWithMember(
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $actorId,
+        'actor_type' => 'user', 'actor_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -289,12 +289,53 @@ it('422s a message-document that fails the write-boundary node allowlist', funct
     )->assertStatus(422)
         // The HTTP error code is the class-basename mapping (message_rejected); the
         // precise content_invalid:* detail is now surfaced as a distinct `reason`
-        // field (Phase 7 OQ) so a client can branch on the specific cause.
+        // field so a client can branch on the specific cause.
         ->assertJson(['code' => 'message_rejected'])
         ->assertJsonPath('reason', 'content_invalid:link_protocol_not_allowed:javascript');
 
     expect(Message::query()->count())->toBe(0);
 });
+
+it('threads a reply onto a message of the same channel', function (): void {
+    $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = channelWithMember($actor);
+    $headers = actingHeaders($actor);
+    $url = chatomUrl('messages.store', ['channel' => $channel->getKey()]);
+    $root = $this->postJson($url, ['body' => 'root'], $headers)->assertCreated()->json('data.id');
+
+    $this->postJson($url, ['body' => 'reply', 'reply_to_id' => $root, 'parent_id' => $root], $headers)
+        ->assertCreated()
+        ->assertJsonPath('data.reply_to_id', $root)
+        ->assertJsonPath('data.parent_id', $root);
+});
+
+it('422s a reply or parent that is not a message of the channel', function (string $field, string $reason, string $target): void {
+    $actor = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
+    $channel = channelWithMember($actor);
+    $other = channelWithMember($actor);
+    $headers = actingHeaders($actor);
+    $foreign = $this->postJson(chatomUrl('messages.store', ['channel' => $other->getKey()]), ['body' => 'elsewhere'], $headers)
+        ->assertCreated()->json('data.id');
+    $id = match ($target) {
+        'foreign' => $foreign,
+        'missing' => '0192f3a4-5b6c-7d8e-9f01-23456789abcd',
+        default => 'not-a-key',
+    };
+
+    $this->postJson(chatomUrl('messages.store', ['channel' => $channel->getKey()]), ['body' => 'reply', $field => $id], $headers)
+        ->assertStatus(422)
+        ->assertJson(['code' => 'message_rejected'])
+        ->assertJsonPath('reason', $reason);
+
+    expect(Message::query()->where('channel_id', $channel->getKey())->count())->toBe(0);
+})->with([
+    'reply into another channel' => ['reply_to_id', 'reply_to_invalid', 'foreign'],
+    'reply to a missing message' => ['reply_to_id', 'reply_to_invalid', 'missing'],
+    'reply to a malformed id' => ['reply_to_id', 'reply_to_invalid', 'malformed'],
+    'parent in another channel' => ['parent_id', 'parent_invalid', 'foreign'],
+    'parent missing' => ['parent_id', 'parent_invalid', 'missing'],
+    'parent malformed' => ['parent_id', 'parent_invalid', 'malformed'],
+]);
 
 it('403s a non-member posting to a channel', function (): void {
     $channel = channelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
@@ -390,7 +431,7 @@ it('creates a channel: 201 with the ChannelResource shape and the actor as Owner
     expect(
         ChannelMember::query()
             ->where('channel_id', $channel->getKey())
-            ->where('user_id', '25f2b827-1f7f-fa7e-5a33-96421f54155f')
+            ->where('actor_id', '25f2b827-1f7f-fa7e-5a33-96421f54155f')
             ->value('channel_role'),
     )->toBe(MemberRole::Owner);
 });
@@ -493,7 +534,7 @@ it('adds and removes a member through the channel members routes', function (): 
 
     expect(ChannelMember::query()
         ->where('channel_id', $channel->getKey())
-        ->where('user_id', 'b856b4dc-fe88-cedf-7f61-6034d4485c33')
+        ->where('actor_id', 'b856b4dc-fe88-cedf-7f61-6034d4485c33')
         ->whereNull('left_at')
         ->exists())->toBeTrue();
 
@@ -506,7 +547,7 @@ it('adds and removes a member through the channel members routes', function (): 
 
     expect(ChannelMember::query()
         ->where('channel_id', $channel->getKey())
-        ->where('user_id', 'b856b4dc-fe88-cedf-7f61-6034d4485c33')
+        ->where('actor_id', 'b856b4dc-fe88-cedf-7f61-6034d4485c33')
         ->whereNotNull('left_at')
         ->exists())->toBeTrue();
 });
@@ -572,7 +613,7 @@ it('removes a reaction (idempotent): 204', function (): void {
 
     Reaction::query()->create([
         'message_id' => $message->getKey(),
-        'user_type' => 'user', 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
+        'actor_type' => 'user', 'actor_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'emoji' => '👍',
     ]);
 
@@ -636,7 +677,7 @@ it('marks a channel read and returns the unread count', function (): void {
     // A message by someone else so there is something to read.
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => '17aafa3d-4b44-4fe7-bd99-8a8350729460',
+        'actor_type' => 'user', 'actor_id' => '17aafa3d-4b44-4fe7-bd99-8a8350729460',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -766,7 +807,7 @@ it('does not leak internal columns in the MessageResource', function (): void {
         actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->json('data');
 
-    // attachments[] is now a stable part of the message shape (slice 1b): the
+    // attachments[] is now a stable part of the message shape: the
     // relation is always loaded on the send response, so the key is present as an
     // empty list here — consistent with a history read-back — while genuine
     // internal columns (space/deleted_at) and unloaded relations (mentions) stay out.

@@ -1,5 +1,5 @@
 /**
- * `useForumVote` (F2) — the OPTIMISTIC vote action for forum posts.
+ * `useForumVote` — the OPTIMISTIC vote action for forum posts.
  *
  * On `vote(post, value)` it patches the post's `myVote` + shared `score`/counts
  * LOCALLY (through the `applyVoteProjection` seam of {@link useForumTopic}) so the

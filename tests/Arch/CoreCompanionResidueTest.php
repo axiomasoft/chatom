@@ -18,7 +18,7 @@ function coreCompanionResidueTermRenames(): array
     return $terms;
 }
 
-/** P05 changes the reader, not the existing optional-capability field or its limit. */
+/** The typed configuration changes the reader, not the existing optional-capability field or its limit. */
 function coreCompanionResidueReaderRenames(): array
 {
     return [
@@ -76,7 +76,7 @@ function coreCompanionResidueProblems(string $root, string $manifest, ?string $b
         $previous = json_decode($base, true, flags: JSON_THROW_ON_ERROR);
         $limits = [];
         foreach ($previous['entries'] as $entry) {
-            // D23 changes spelling only; the complete regex and limit remain binding.
+            // The glossary changes spelling only; the complete regex and limit remain binding.
             $pattern = strtr($entry['pattern'], [...coreCompanionResidueTermRenames(), ...coreCompanionResidueReaderRenames()]);
             $limits[$entry['path']."\n".$pattern] = $entry['max'];
         }
@@ -105,7 +105,7 @@ test('core companion residue matches the shrink-only inventory', function (): vo
 
             if ($result->isSuccessful()) {
                 $previous = json_decode($result->getOutput(), true, flags: JSON_THROW_ON_ERROR);
-                // P05 materializes exactly this historical config default in its typed
+                // The typed configuration materializes exactly this historical config default in its typed
                 // section. Prove the literal exists at the same base revision before
                 // admitting its relocation; this does not permit other new residue.
                 $config = new Process(['git', 'show', $revision.':packages/core/config/chatom.php'], dirname(__DIR__, 2));

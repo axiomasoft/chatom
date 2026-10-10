@@ -35,6 +35,9 @@ final readonly class ChannelCreation
         $channelId = Values::string($channel->getKey());
         $locked = $this->channels->lockMembershipTransition(channelId: $channelId, userId: $userId, space: $space);
         $result = $this->channels->transitionMembershipAdd(context: $locked, role: $role, bootstrap: true);
+        // The transition projects member_count onto the locked row; keep the caller's
+        // instance in step so the create response and ChannelCreated carry the roster size.
+        $channel->setRawAttributes($locked->channel->getAttributes(), sync: true);
 
         return $result->member ?? throw new RuntimeException("Unable to seat [{$userId}] on channel [{$channelId}]: {$result->code->value}.");
     }
@@ -44,14 +47,14 @@ final readonly class ChannelCreation
     {
         $channelId = Values::string($channel->getKey());
         PendingProjections::of($context)->add(fn (): BootstrappedMembers => new BootstrappedMembers(array_map(
-            static fn (ChannelMember $member): MembershipMutation => new MembershipMutation($channelId, Values::string($member->user_id), $member->channel_role, $member->user_type, 'member.added:'.Values::string($member->getKey())),
+            static fn (ChannelMember $member): MembershipMutation => new MembershipMutation($channelId, Values::string($member->actor_id), $member->channel_role, $member->actor_type, 'member.added:'.Values::string($member->getKey())),
             $seated,
         )));
 
         if ($outbox) {
             OutboxIntents::of($context)->add(event: OutboxEvent::ChannelCreated, eventId: 'channel.created:'.$channelId, payload: ['channel_id' => $channelId, 'type' => $channel->type, 'created_by' => get_object_vars($context->actor())], topic: $channelId, resourceRevision: $channel->revision);
             foreach ($seated as $member) {
-                OutboxIntents::of($context)->add(event: OutboxEvent::MemberAdded, eventId: 'member.added:'.Values::string($member->getKey()), payload: ['channel_id' => $channelId, 'member' => get_object_vars(ActorRef::of($member->user_type, $member->user_id)), 'role' => $member->channel_role->value], topic: $channelId, resourceRevision: $member->revision);
+                OutboxIntents::of($context)->add(event: OutboxEvent::MemberAdded, eventId: 'member.added:'.Values::string($member->getKey()), payload: ['channel_id' => $channelId, 'member' => get_object_vars(ActorRef::of($member->actor_type, $member->actor_id)), 'role' => $member->channel_role->value], topic: $channelId, resourceRevision: $member->revision);
             }
         }
         PendingEvents::of($context)->add(fn (): ChannelCreated => new ChannelCreated(space: $context->space(), channel: $this->channelViews->map($channel, $this->spaces->get($context->space()->value))));

@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Exceptions\InvalidConfigurationException;
+use Chatom\Messages\Models\Message;
+use Chatom\Spaces\ChatSpaceProvider;
+use Chatom\Spaces\Internal\SpaceRegistry;
+use Chatom\Spaces\Space;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 
@@ -32,7 +37,7 @@ it('scaffolds a space provider and per-space models', function (): void {
 
     expect($provider)->toContain("->id('demo')")
         ->toContain("->tablePrefix('demo_chat')")
-        ->toContain("'messages' => \\App\\Chatom\\Models\\DemoMessage::class");
+        ->toContain("'message' => \\App\\Chatom\\Models\\DemoMessage::class");
 
     $model = File::get(app_path('Chatom/Models/DemoMessage.php'));
 
@@ -59,4 +64,34 @@ it('refuses to overwrite without force', function (): void {
     $exit = Artisan::call('chatom:make-space', ['name' => 'demo', '--prefix' => 'demo_chat']);
 
     expect($exit)->toBe(1);
+});
+
+it('generates a provider whose models resolve to the space tables', function (): void {
+    Artisan::call('chatom:make-space', ['name' => 'wired', '--prefix' => 'wired_chat']);
+
+    foreach (['Channel', 'Member', 'Message', 'Reaction', 'Pin', 'Mention'] as $suffix) {
+        require_once app_path("Chatom/Models/Wired{$suffix}.php");
+    }
+    require_once app_path('Chatom/Spaces/WiredChatSpace.php');
+
+    // The class exists only after the command ran, so it is named as a string, not imported.
+    $class = 'App\\Chatom\\Spaces\\WiredChatSpace';
+    $provider = new $class;
+    expect($provider)->toBeInstanceOf(ChatSpaceProvider::class);
+    assert($provider instanceof ChatSpaceProvider);
+    $space = spaceRegistryFixture(app(SpaceRegistry::class), $provider->space(new Space))->get('wired');
+
+    foreach (['channel' => 'channels', 'member' => 'members', 'message' => 'messages', 'reaction' => 'reactions', 'pin' => 'pins', 'mention' => 'mentions'] as $key => $table) {
+        $class = $space->model($key);
+
+        expect($class)->toStartWith('App\\Chatom\\Models\\Wired')
+            ->and((new $class)->getTable())->toBe("wired_chat_{$table}");
+    }
+});
+
+it('refuses a space model key the runtime does not read', function (): void {
+    $space = (new Space)->id('typo')->tablePrefix('typo_chat')->models(['messages' => Message::class]);
+
+    expect(fn () => spaceRegistryFixture(app(SpaceRegistry::class), $space))
+        ->toThrow(InvalidConfigurationException::class, 'Space [typo] models() has unknown key(s) [messages]');
 });

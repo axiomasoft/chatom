@@ -1,5 +1,5 @@
 /**
- * `TypingIndicator` (U3) — renders who is currently typing in the channel via
+ * `TypingIndicator` — renders who is currently typing in the channel via
  * `useTyping`. Renders nothing when no one is typing. Override the text via the
  * `render` prop (receives the typing user ids).
  *

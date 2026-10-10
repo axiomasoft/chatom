@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 
 /**
- * Drives PinService against the default-space SQLite schema (Unit F1). The service
+ * Drives PinService against the default-space SQLite schema. The service
  * owns the membership + PinMessage grant rule (delegated to SenderAuthorization)
  * and the after-commit dispatch of MessagePinned / MessageUnpinned. Authorization
  * tells a non-member (NotAMemberException) apart from a seated member lacking the
@@ -74,7 +74,7 @@ function pinServiceChannel(string $type = 'messaging', array $members = ['72122c
     foreach ($members as $userId => $role) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => $role,
             'joined_at' => now(),
             'notifications' => true,

@@ -52,6 +52,6 @@ You can run both. They do not share state, and disabling one does not affect the
 
 ## Related
 
-- [Retry and reconnect](/how-to/retry-and-reconnect) — client recovery after a gap.
+- [Retry and reconnect](/guides/retry-and-reconnect) — client recovery after a gap.
 - [Webhooks and the outbox](/packages/webhooks/outbox-and-relay)
 - [Event wire contract](/reference/events-wire)

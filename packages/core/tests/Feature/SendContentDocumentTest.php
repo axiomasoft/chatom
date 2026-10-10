@@ -18,12 +18,13 @@ use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Internal\ScopeResolver;
+use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 
 /**
- * Drives the document write path end-to-end (slice 1, Part 0): the new first
+ * Drives the document write path end-to-end: the first
  * pipe ValidateContent validates the canonical `content` document against the v1
  * node allowlist, derives the plaintext `body`, and PersistMessage stores BOTH
  * the document and the derived body. Runs on the default-space SQLite schema
@@ -107,7 +108,7 @@ function contentChannel(Actor $sender): Channel
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -151,11 +152,11 @@ it('persists the message-document and its derived plaintext body', function (): 
 
     $fresh = $message->fresh();
 
-    expect($fresh->content)->toBe([
+    expect(CanonicalJson::of($fresh->content))->toBe(CanonicalJson::of([
         'schemaVersion' => MessageDocument::SCHEMA_VERSION,
         'type' => 'doc',
         'content' => $document->content,
-    ])
+    ]))
         // the body is the server-derived plaintext projection
         ->and($fresh->body)->toBe("hey @Alice\n\nsecond line")
         ->and(Message::query()->count())->toBe(1);
@@ -185,7 +186,7 @@ it('persists mention rows extracted from the message-document', function (): voi
 
     $userIds = Mention::query()
         ->where('message_id', $message->getKey())
-        ->pluck('user_id')
+        ->pluck('actor_id')
         ->map('strval')
         ->sort()
         ->values()
@@ -211,7 +212,7 @@ it('wraps a plain-string body into a document and persists content + body', func
     $fresh = $message->fresh();
 
     expect($fresh->body)->toBe('just a plain string')
-        ->and($fresh->content)->toBe([
+        ->and(CanonicalJson::of($fresh->content))->toBe(CanonicalJson::of([
             'schemaVersion' => MessageDocument::SCHEMA_VERSION,
             'type' => 'doc',
             'content' => [
@@ -219,7 +220,7 @@ it('wraps a plain-string body into a document and persists content + body', func
                     ['type' => 'text', 'text' => 'just a plain string'],
                 ]],
             ],
-        ]);
+        ]));
 });
 
 // ---------------------------------------------------------------------------
@@ -404,16 +405,16 @@ it('emits the message-document in the MessageResource payload', function (): voi
     $payload = MessageResource::make(app(MessageViewMapper::class)->map($message->fresh(), app(ScopeResolver::class)->spaceFromModel($message)))->toArray(Request::create('/'));
 
     expect($payload)->toHaveKey('content')
-        ->and($payload['content'])->toBe([
+        ->and(CanonicalJson::of($payload['content']))->toBe(CanonicalJson::of([
             'schemaVersion' => MessageDocument::SCHEMA_VERSION,
             'type' => 'doc',
             'content' => $document->content,
-        ])
+        ]))
         ->and($payload['body'])->toBe('render me');
 });
 
 // ---------------------------------------------------------------------------
-// FIX 1 — total recursive validation rejects a forbidden node nested INSIDE an
+// total recursive validation rejects a forbidden node nested INSIDE an
 // inline node's content[], and rolls back the whole send (pipe level), while the
 // HTTP edge flattens the same rejection to the known message_rejected contract.
 // ---------------------------------------------------------------------------
@@ -488,7 +489,7 @@ it('flattens a nested-child rejection to message_rejected at the HTTP edge', fun
     // The deep, nested rejection reaches the pipe (NOT the request size rule), so
     // the HTTP surface maps it to the known class-basename contract: 422
     // message_rejected. The precise content_invalid:* detail — previously lost at
-    // the edge — is now ALSO surfaced as a distinct `reason` field (Phase 7 OQ), so
+    // the edge — is now ALSO surfaced as a distinct `reason` field, so
     // a client can branch on the specific cause without parsing the message.
     $this->postJson(
         route('chatom.messages.store', ['channel' => $channel->getKey()]),
@@ -515,7 +516,7 @@ it('flattens a nested-child rejection to message_rejected at the HTTP edge', fun
 });
 
 // ---------------------------------------------------------------------------
-// FIX 2 — HTTP-edge size rejection: SendMessageRequest's contentSizeRule turns
+// HTTP-edge size rejection: SendMessageRequest's contentSizeRule turns
 // away an oversized content payload with a 422 from REQUEST validation (distinct
 // from the pipe-level content_too_large rejection), before it reaches the pipe.
 // ---------------------------------------------------------------------------

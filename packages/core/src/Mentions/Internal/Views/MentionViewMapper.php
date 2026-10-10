@@ -34,7 +34,7 @@ final readonly class MentionViewMapper
             id: Values::string($mention->getKey()),
             message: MessageId::from($mention->message_id),
             channel: ChannelId::from($message->channel_id ?? throw new LogicException('Mention has no message.')),
-            mentioned: ActorRef::of($mention->user_type, $mention->user_id),
+            mentioned: ActorRef::of($mention->actor_type, $mention->actor_id),
             createdAt: $createdAt instanceof DateTimeInterface
                 ? DateTimeImmutable::createFromInterface($createdAt)
                 : new DateTimeImmutable('@0'),

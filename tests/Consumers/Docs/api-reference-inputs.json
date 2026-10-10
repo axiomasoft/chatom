@@ -1,6 +1,6 @@
 {
     "schema_version": "chatom-api-reference-inputs/v1",
-    "source": "P07 public inventory (api-surface + client-surface snapshots) and package.json exports, not src globs",
+    "source": "Public inventory (api-surface + client-surface snapshots) and package.json exports, not src globs",
     "packages": [
         {
             "name": "axiomasoft/chatom",
@@ -178,7 +178,6 @@
             "chatom:doctor",
             "chatom:forum:rerank",
             "chatom:install",
-            "chatom:make-extension",
             "chatom:make-space",
             "chatom:prune",
             "chatom:redrive",

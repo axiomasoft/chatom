@@ -11,7 +11,7 @@ use Chatom\Poll\Internal\Handlers\PollHandler;
 use Chatom\Poll\Models\Internal\PollExtension;
 
 /**
- * Pins the registration of the chatom.poll node (Slice 7c-php, criterion 8): PollPlugin declares the
+ * Pins the registration of the chatom.poll node: PollPlugin declares the
  * NodeDefinition, and the NodeRegistry resolves the slug next to the in-core built-ins.
  *
  * No DB needed: this is a container assertion only — the shared Chatom\Tests\TestCase (bound to Feature in

@@ -11,7 +11,7 @@ use Illuminate\Http\UploadedFile;
 use Symfony\Component\Process\ExecutableFinder;
 
 /**
- * Direct unit coverage of the REAL FfprobeAttachmentProbe (voice slice 1), WITHOUT
+ * Direct unit coverage of the REAL FfprobeAttachmentProbe, WITHOUT
  * depending on a canned duration:
  *
  *   - a non-Voice type is a pure passthrough (returns $meta unchanged, never shells out);

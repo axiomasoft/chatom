@@ -160,7 +160,7 @@ function seedReactionPinRace(
         $race->table('chatom_members')->insert([
             'id' => $userId === $ownerId ? 'e56304e6-b54e-47f0-ba31-897fcb5d783a' : 'f56304e6-b54e-47f0-ba31-897fcb5d783a',
             'channel_id' => $channelId,
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => 'owner',
             'revision' => 1,
             'joined_at' => $now,
@@ -189,7 +189,7 @@ function seedReactionPinRace(
         $race->table('chatom_reactions')->insert([
             'id' => '0656304e-b54e-47f0-ba31-897fcb5d783a',
             'message_id' => $messageId,
-            'user_type' => 'user', 'user_id' => $actorId,
+            'actor_type' => 'user', 'actor_id' => $actorId,
             'emoji' => '👍',
             'created_at' => $now,
         ]);

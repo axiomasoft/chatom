@@ -189,6 +189,7 @@
             },
             "methods": {
                 "__callStatic": "static __callStatic($method, $parameters)",
+                "acceptsChatomKey": "acceptsChatomKey(string $id): bool",
                 "bootHasChatomKey": "static bootHasChatomKey(): void",
                 "casts": "protected casts(): array",
                 "chatomIdStrategyKey": "protected chatomIdStrategyKey(): string",

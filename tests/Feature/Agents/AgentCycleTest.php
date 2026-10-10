@@ -35,7 +35,7 @@ final class AgentCycleTest extends PackageTestCase
         [$human, $first, $second] = $this->createActors();
         $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => $human->type, 'created_by_id' => $human->id]);
         foreach ([$human, $first, $second] as $actor) {
-            ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'user_type' => $actor->type, 'user_id' => $actor->id, 'channel_role' => 'member', 'joined_at' => now(), 'notifications' => true]);
+            ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'actor_type' => $actor->type, 'actor_id' => $actor->id, 'channel_role' => 'member', 'joined_at' => now(), 'notifications' => true]);
         }
         $recorder = new RecordingSignalRecorder;
         $this->app->instance(SignalRecorder::class, $recorder);

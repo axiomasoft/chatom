@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Packed @axiomasoft/chatom + @axiomasoft/chatom-forum scenario runner (P11.3).
+ * Packed @axiomasoft/chatom + @axiomasoft/chatom-forum scenario runner.
  * Executed inside a disposable consumer that installed npm-pack tarballs.
  */
 

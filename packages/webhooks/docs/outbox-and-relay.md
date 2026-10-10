@@ -1,6 +1,5 @@
 ---
 title: Webhooks & the outbox
-release_truth: current
 ---
 
 # Webhooks & the outbox
@@ -67,7 +66,7 @@ const event = new Webhook(secret).verify(rawBody, {
 });
 ```
 
-Keep endpoint URLs and signing keys private. Configure endpoint subscriptions and audience scope before enabling an endpoint; delivery rechecks that policy at send time. [Privacy](/how-to/privacy) covers logging limits.
+Keep endpoint URLs and signing keys private. Configure endpoint subscriptions and audience scope before enabling an endpoint; delivery rechecks that policy at send time. [Privacy](/guides/privacy) covers logging limits.
 
 ## Operations
 
@@ -116,8 +115,8 @@ still referring to it as `egress_profile_unknown`.
 Headless integrations using the internal `EndpointAudience::assignEgressProfile` operation
 must define Laravel Gate ability `chatom.webhooks.manage-egress` (endpoint and proposed
 profile arguments); an undefined or denied ability makes no endpoint or audit write.
-Ordinary endpoint create/update cannot assign a private profile. No public endpoint
-management API is provided. Updates validate the current locked endpoint, retain fields
+Ordinary endpoint create/update cannot assign a private profile; the public
+[`WebhookEndpoints`](/packages/webhooks/#register-an-endpoint) API never does. Updates validate the current locked endpoint, retain fields
 omitted from the update, and increment its current revision. Audit recording runs
 before the update transaction commits, so a recording failure rolls the endpoint
 change back. The default recorder keeps the trail on the application's connection.

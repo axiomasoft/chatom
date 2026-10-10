@@ -13,8 +13,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Pins the minimal core change the forum slice requires (Slice forum-0-scaffold,
- * criterion 2): the additive channels.title + channels.locked_at migration applies
+ * Pins the minimal core change the forum slice requires: the additive
+ * channels.title + channels.locked_at migration applies
  * cleanly on SQLite and both columns surface on the Channel model (write+read via
  * casts) AND on the ChannelResource. The columns are nullable and additive — an
  * ordinary channel created without them stays valid (visible/default behaviour

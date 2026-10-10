@@ -1,6 +1,6 @@
 import { eventEnvelope } from "../__tests__/eventEnvelope.js";
 /**
- * Slice 6b (client) tests — extension interactivity round-trip:
+ * Client tests — extension interactivity round-trip:
  *   - `applyExtensionUpdated` updates `nodes[]` by instanceId, creates a
  *     missing entry, and is idempotent;
  *   - `nodes.action` POSTs the snake_case body to the action endpoint and

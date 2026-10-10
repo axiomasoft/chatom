@@ -204,7 +204,7 @@ function seedExtensionRace(): array
     $race->table('chatom_members')->insert([
         'id' => 'd46304e6-b54e-47f0-ba31-897fcb5d783a',
         'channel_id' => $channelId,
-        'user_type' => 'user', 'user_id' => $senderId,
+        'actor_type' => 'user', 'actor_id' => $senderId,
         'channel_role' => 'member',
         'joined_at' => $now,
         'notifications' => true,

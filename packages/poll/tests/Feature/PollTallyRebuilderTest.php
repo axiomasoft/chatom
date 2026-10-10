@@ -7,12 +7,12 @@ use Chatom\Channels\Models\Channel;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
+use Chatom\Poll\Enums\PollProjection;
 use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Poll\Internal\Repair\PollTallyRebuilder;
 use Chatom\Poll\Models\Internal\PollExtension;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
-use Chatom\Telemetry\Enums\ProjectionCode;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -30,12 +30,12 @@ test('poll repair compares unordered and scalar tallies without rewriting valid 
 
     if ($votes > 0) {
         PollVote::query()->create([
-            'poll_instance_id' => $instance->getKey(), 'user_type' => 'user', 'user_id' => $actor, 'option_id' => 'A',
+            'poll_instance_id' => $instance->getKey(), 'actor_type' => 'user', 'actor_id' => $actor, 'option_id' => 'A',
         ]);
     }
     $space = app(SpaceDefinitions::class)->default();
     $scope = new RepairScope(
-        spaceId: 'default', projection: ProjectionCode::PollTally,
+        spaceId: 'default', projection: PollProjection::Tally,
         ids: [(string) $instance->getKey()], actor: ActorRef::of('operator', 'repair'),
     );
     expect((new PollTallyRebuilder)->inspect($space, $scope)->drifted)->toBe($drifted)

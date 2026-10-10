@@ -6,6 +6,7 @@ namespace Chatom\VoiceMessage\Internal;
 
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Diagnostics\Data\DoctorFinding;
+use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Spaces\Space;
 use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
@@ -43,7 +44,7 @@ final class FfprobeHealthCheck implements HealthCheck
             if (! $works) {
                 $findings[] = new DoctorFinding(
                     code: $name === 'ffprobe' ? 'VOICE-FFPROBE-001' : 'VOICE-FFMPEG-001',
-                    severity: 'warning',
+                    severity: Severity::Warning,
                     slice: $this->code(),
                     message: $name === 'ffprobe'
                         ? 'ffprobe is unavailable; voice-message duration cannot be measured and uploads are rejected.'

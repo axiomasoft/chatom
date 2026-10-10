@@ -9,10 +9,10 @@ use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelId;
-use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Internal\Support\StoredValue;
+use Chatom\Forum\Topics\Enums\ForumAction;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Spaces\Data\SpaceId;
 
@@ -30,7 +30,7 @@ use Chatom\Spaces\Data\SpaceId;
  *   - ACCEPT-ANSWER: the topic already has a channel, so accepting a post as its answer
  *     goes through the SAME member+grant path the votes slice uses (core's
  *     SenderAuthorization): the acceptor must be an active MEMBER of the topic channel
- *     AND their seat role must be granted ChannelAction::AcceptAnswer (and not be muted).
+ *     AND their seat role must be granted ForumAction::AcceptAnswer (and not be muted).
  *     A non-member or a member lacking the grant is denied — NOT the creator-role
  *     shortcut, NOT an ad-hoc role check.
  *
@@ -59,7 +59,7 @@ final readonly class ForumTopicAuthorization
     {
         return $this->types->get(self::TYPE)->allows(
             role: $this->creatorRole(),
-            action: ChannelAction::CreateTopic,
+            action: ForumAction::CreateTopic,
         );
     }
 
@@ -75,14 +75,14 @@ final readonly class ForumTopicAuthorization
     {
         return $this->types->get(self::TYPE)->allows(
             role: $this->creatorRole(),
-            action: ChannelAction::ManageTags,
+            action: ForumAction::ManageTags,
         );
     }
 
     /**
      * Whether $actor may accept a post as $channel's answer: they must be an active
      * member of the topic channel AND their seat role must be granted
-     * ChannelAction::AcceptAnswer (and not be muted). Reuses core's SenderAuthorization
+     * ForumAction::AcceptAnswer (and not be muted). Reuses core's SenderAuthorization
      * — the exact member+grant path the votes gate uses — so a non-member has no
      * ChannelMember and is denied (the controller turns that into a 403
      * ActionNotAllowedException). No creator-role shortcut, no ad-hoc role check.
@@ -93,7 +93,7 @@ final readonly class ForumTopicAuthorization
 
         return $this->authorization->can(
             $this->actors->refOf($actor),
-            ChannelAction::AcceptAnswer,
+            ForumAction::AcceptAnswer,
             ChannelId::from(StoredValue::string($channel->getKey())),
             SpaceId::from($space),
         );

@@ -139,7 +139,7 @@ function seatAccepter(string $channelId, string|int $actorId, MemberRole $role =
 {
     ForumMember::query()->create([
         'channel_id' => $channelId,
-        'user_type' => 'user', 'user_id' => $actorId,
+        'actor_type' => 'user', 'actor_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -224,6 +224,21 @@ it('lets a seated member (holding the AcceptAnswer grant) accept an answer', fun
         ->assertJsonPath('data.accepted_message_id', $reply)
         ->assertJsonPath('data.accepted_by.id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148');
 });
+
+it('accepts an answer from an actor whose id is not a membership row key', function (string|int $actorId): void {
+    [$channelId, $messageId, $slug] = openAnswerTopic($actorId);
+
+    acceptAnswer($slug, $messageId, $actorId)
+        ->assertOk()
+        ->assertJsonPath('data.accepted_message_id', $messageId)
+        ->assertJsonPath('data.accepted_by.id', (string) $actorId);
+
+    $topic = ForumTopic::query()->whereKey($channelId)->firstOrFail();
+    expect($topic->accepted_by_member_id)->toBe((string) $actorId);
+})->with([
+    'integer Laravel user key' => [1],
+    'opaque provider id' => ['host-account'],
+]);
 
 // ===========================================================================
 // AC2 — authorization: non-member 403, grant-lacking role 403, no-actor 401

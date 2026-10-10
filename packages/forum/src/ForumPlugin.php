@@ -38,6 +38,7 @@ use Chatom\Forum\Subscriptions\Internal\Data\SetSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Pipeline\AuthorizeSubscription;
 use Chatom\Forum\Subscriptions\Internal\Pipeline\PersistDeleteSubscription;
 use Chatom\Forum\Subscriptions\Internal\Pipeline\PersistSetSubscription;
+use Chatom\Forum\Topics\Enums\ForumAction;
 use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
 use Chatom\Forum\Topics\Internal\Data\CreateTopicCommand;
 use Chatom\Forum\Topics\Internal\Pipeline\AuthorizeAcceptAnswer;
@@ -105,6 +106,7 @@ final class ForumPlugin implements Plugin
             ->config(...self::CONFIG_SECTIONS)
             ->schema(ForumSchemaComponent::class)
             ->channelType(self::TYPE, self::channelType())
+            ->channelActions(ForumAction::class)
             ->space(ForumSpaceProvider::class)
             ->rebuilder(ForumVoteRebuilder::class)
             ->rebuilder(ForumRankRebuilder::class)
@@ -207,15 +209,15 @@ final class ForumPlugin implements Plugin
     }
 
     /**
-     * Role => list<ChannelAction value> grant matrix for forum_topic, derived from the ChannelAction and MemberRole
-     * enums (no magic strings, so an enum-case rename propagates by construction).
+     * Role => list of grant keys for forum_topic, built from core's ChannelAction and the forum's own ForumAction, so
+     * an enum-case rename propagates by construction.
      *
      * @return array<string, array<int, string>>
      */
     private static function grants(): array
     {
         return [
-            MemberRole::Owner->value => self::values(ChannelAction::cases()),
+            MemberRole::Owner->value => self::values([...ChannelAction::cases(), ...ForumAction::cases()]),
             MemberRole::Moderator->value => self::values([
                 ChannelAction::SendMessage,
                 ChannelAction::EditOwnMessage,
@@ -227,9 +229,9 @@ final class ForumPlugin implements Plugin
                 ChannelAction::MuteMembers,
                 ChannelAction::AddReaction,
                 ChannelAction::InteractWithExtension,
-                ChannelAction::CreateTopic,
-                ChannelAction::AcceptAnswer,
-                ChannelAction::ManageTags,
+                ForumAction::CreateTopic,
+                ForumAction::AcceptAnswer,
+                ForumAction::ManageTags,
             ]),
             MemberRole::Member->value => self::values([
                 ChannelAction::SendMessage,
@@ -237,8 +239,8 @@ final class ForumPlugin implements Plugin
                 ChannelAction::DeleteOwnMessage,
                 ChannelAction::AddReaction,
                 ChannelAction::InteractWithExtension,
-                ChannelAction::CreateTopic,
-                ChannelAction::AcceptAnswer,
+                ForumAction::CreateTopic,
+                ForumAction::AcceptAnswer,
             ]),
             MemberRole::Guest->value => self::values([
                 ChannelAction::AddReaction,
@@ -247,15 +249,15 @@ final class ForumPlugin implements Plugin
     }
 
     /**
-     * Lower a list of ChannelAction enums to their string values.
+     * Lower a list of actions to their grant keys.
      *
-     * @param  array<int, ChannelAction>  $actions
+     * @param  array<int, ChannelAction|ForumAction>  $actions
      * @return array<int, string>
      */
     private static function values(array $actions): array
     {
         return array_map(
-            static fn (ChannelAction $action): string => $action->value,
+            static fn (ChannelAction|ForumAction $action): string => $action->value,
             $actions,
         );
     }

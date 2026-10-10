@@ -6,10 +6,11 @@ namespace Chatom\Webhooks\Internal\Plugin;
 
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Diagnostics\Data\DoctorFinding;
+use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Spaces\Space;
 use Chatom\Webhooks\Internal\Settings\WebhookDeliveryPolicy;
 
-/** Contribution registered through the plugin registrar. */
+/** Webhook worker settings check; reads configuration only, so it also runs when the space connection fails. */
 final readonly class WebhookWorkerDoctorSlice implements HealthCheck
 {
     public function __construct(private WebhookDeliveryPolicy $policy) {}
@@ -28,7 +29,7 @@ final readonly class WebhookWorkerDoctorSlice implements HealthCheck
         if ($timeout < 1 || $lease <= $timeout) {
             $findings[] = new DoctorFinding(
                 code: 'DOC-WORKER-001',
-                severity: 'error',
+                severity: Severity::Error,
                 slice: 'DOC-WORKER',
                 message: 'Webhook lease_seconds does not outlive timeout.',
                 remediation: 'Set chatom-webhooks.lease_seconds greater than chatom-webhooks.timeout.',

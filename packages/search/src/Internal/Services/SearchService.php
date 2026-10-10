@@ -14,8 +14,8 @@ use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Support\Collection;
 
 /**
- * Channel-scoped message search (F2), a thin read-only evaluator over the
- * configured SearchDriver (ADR-004). The driver is the swap seam: the default
+ * Channel-scoped message search, a thin read-only evaluator over the
+ * configured SearchDriver. The driver is the swap seam: the default
  * DatabaseSearchDriver returns already-hydrated Message models straight from the
  * messages table, while a Manticore/Meilisearch driver returns scalar identifiers
  * — this service normalises both shapes to a Collection of Message so the HTTP

@@ -17,7 +17,7 @@ declare(strict_types=1);
 return [
     /*
     | The chatom space this package owns and registers on chatom.spaces. The forum
-    | runs on its OWN space (D12 per-space opt-in) so its channels/messages/members
+    | runs on its OWN space (per-space opt-in) so its channels/messages/members
     | live in isolated forum_* tables, separate from the default chat messenger.
     | This is the SINGLE source for the space name — every other forum reference
     | (the space provider, the per-space models, the side-table migrations) reads
@@ -57,7 +57,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Moderation — the pre-publish PIPELINE gate (slice 7b)
+    | Moderation — the pre-publish PIPELINE gate
     |--------------------------------------------------------------------------
     | The moderation model is RBAC (grant matrix on the forum_topic type) + a thin
     | STORED trust band (chatom_forum_member_trust) + the core send pipeline as a
@@ -66,7 +66,7 @@ return [
     | rejects an over-cap post from a below-trust member with a 422. These are the
     | tunables for that pipeline layer.
     |
-    | CONFIG-HONESTY (F4): every gate below is DEFAULT-OFF / permissive. With the
+    | Config honesty: every gate below is DEFAULT-OFF / permissive. With the
     | shipped defaults a forum post behaves EXACTLY as before this slice — nothing
     | is capped, every post publishes as Sent. A gate only activates when a host app
     | raises a threshold here. The forum gate pipe is registered on the forum_topic

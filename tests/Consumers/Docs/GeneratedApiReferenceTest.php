@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 3).'/scripts/generate-api-reference.php';
 
-test('generated PHP and TS export pages equal the approved P07 inventory', function (): void {
+test('generated PHP and TS export pages equal the approved public inventory', function (): void {
     $root = dirname(__DIR__, 3);
     $result = chatomApiRefCheck($root);
 

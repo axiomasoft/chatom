@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Event;
 
 /**
  * Drives PresenceService over the bound (ephemeral) PresenceStore. Online state is
- * a short-TTL heartbeat key "online:{userId}", never the database (F10): the key
+ * a short-TTL heartbeat key "online:{userId}", never the database: the key
  * self-expires, so a dropped client goes offline without a signal. PresenceChanged
  * fires ONLY on a real transition (offline->online on the first heartbeat,
  * online->offline on markOffline), never on a refreshing heartbeat.
@@ -68,7 +68,7 @@ function presenceChannel(array $memberIds = [], array $leftMemberIds = []): Chan
     foreach ($memberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -78,7 +78,7 @@ function presenceChannel(array $memberIds = [], array $leftMemberIds = []): Chan
     foreach ($leftMemberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'left_at' => now(),

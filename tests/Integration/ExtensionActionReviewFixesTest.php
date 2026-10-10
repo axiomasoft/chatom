@@ -25,23 +25,23 @@ use Illuminate\Http\Request;
 use Illuminate\Testing\TestResponse;
 
 /**
- * Pins the THREE Slice 6a review fixes (commit 2e44f37) as named, explicit cases —
+ * Pins three extension-action review fixes as named, explicit cases —
  * complementing ExtensionActionRoundTripTest (which proves the happy round-trip) with
  * the regression guards the review demanded:
  *
- *   FIX 1 — AUTHORIZE BEFORE instance resolution. A non-member, an ungranted member
+ *   AUTHORIZE BEFORE instance resolution. A non-member, an ungranted member
  *           and a muted member ALL get a uniform 403 (action_not_allowed) regardless
  *           of whether the targeted instance is unknown, render-only or a real
  *           interactive instance — so existence/interactivity never leaks to someone
  *           who may not interact. A granted member still sees the normal
  *           404-unknown / 422-render-only / 200-real behaviour.
  *
- *   FIX 2 — ATOMIC receipt-backed idempotency. A replayed idempotency key never
+ *   ATOMIC receipt-backed idempotency. A replayed idempotency key never
  *           double-applies (state advances once, ExtensionUpdated fires once); a fresh
  *           key advances again. Process-local cache entries are not completed actions;
  *           the durable receipt owns replay protection.
  *
- *   FIX 3 — EDIT PRESERVES accumulated child state. A counter advanced to a non-initial
+ *   EDIT PRESERVES accumulated child state. A counter advanced to a non-initial
  *           state via real actions keeps its accumulated `data` when the message is
  *           later edited (body-only) while the document still carries the node's
  *           ORIGINAL snapshot — the edit must not zero votes. Adding a brand-new
@@ -133,7 +133,7 @@ function fixChannel(array $memberIds = ['717982dd-6ff5-72fd-8e4c-2d9ceb205148'],
     foreach ($memberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -275,7 +275,7 @@ function fixUngrantedChannelType(): void
 }
 
 // ===========================================================================
-// FIX 1 — authorize BEFORE instance resolution → UNIFORM 403, no info leak
+// authorize BEFORE instance resolution → UNIFORM 403, no info leak
 //
 // A non-member must NOT be able to distinguish instance state from the response:
 // whether the instanceId is unknown, render-only, or a real interactive instance,
@@ -326,7 +326,7 @@ it('returns a uniform 403 for a MEMBER WITHOUT the interact grant on a real inst
     $channel->forceFill(['type' => 'no-interact'])->save();
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => '95cf9869-b2e0-edff-f0ba-fb4ffea27a70',
+        'actor_type' => 'user', 'actor_id' => '95cf9869-b2e0-edff-f0ba-fb4ffea27a70',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -351,7 +351,7 @@ it('returns a uniform 403 for a MUTED member on a real instance', function (): v
     // 'fc9314d4-d3b1-08a4-012b-70b19f965d6a' holds the grant but is muted into the future.
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => 'fc9314d4-d3b1-08a4-012b-70b19f965d6a',
+        'actor_type' => 'user', 'actor_id' => 'fc9314d4-d3b1-08a4-012b-70b19f965d6a',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -392,7 +392,7 @@ it('still gives a GRANTED member the normal 404 / 422 / 200 (existence is not hi
 });
 
 // ===========================================================================
-// FIX 2 — atomic idempotency + explicit store
+// atomic idempotency + explicit store
 // ===========================================================================
 
 it('does not double-apply a replayed idempotency key and fires ExtensionUpdated only once', function (): void {
@@ -469,7 +469,7 @@ it('does not treat a cache entry as a completed action', function (): void {
 });
 
 // ===========================================================================
-// FIX 3 — edit PRESERVES accumulated child state
+// edit PRESERVES accumulated child state
 // ===========================================================================
 
 it('preserves accumulated child state on a body-only edit re-carrying the original snapshot', function (): void {

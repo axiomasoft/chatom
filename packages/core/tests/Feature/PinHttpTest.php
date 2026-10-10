@@ -20,7 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 
 /**
- * Drives the chatom Pins HTTP slice (Unit F1) end-to-end against the real
+ * Drives the chatom Pins HTTP slice end-to-end against the real
  * registered routes on SQLite + Null drivers, mirroring HttpAccessLayerTest and
  * ErrorContractTest: a header-driven ActorProvider bound via config reads the
  * acting actor identifier from X-Chatom-Actor, so each request acts as a distinct
@@ -122,7 +122,7 @@ function pinChannelWithMember(
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $actorId,
+        'actor_type' => 'user', 'actor_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -138,7 +138,7 @@ function pinSeat(Channel $channel, string|int $actorId, MemberRole $role): Chann
 {
     return ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $actorId,
+        'actor_type' => 'user', 'actor_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,

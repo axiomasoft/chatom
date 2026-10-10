@@ -17,7 +17,7 @@ it('prints the approved send graph with all companion contributions', function (
     $ids = array_map(static fn (string $line): string => preg_split('/\s+/', trim($line))[2], array_filter(explode("\n", trim($output))));
     expect($ids)->toBe([
         'core.resolve-document', 'core.authorize-sender', 'core.validate-content', 'core.validate-length',
-        'core.parse-mentions', 'attachments.validate', 'core.content-filters', 'forum.content-limits',
+        'core.validate-references', 'core.parse-mentions', 'attachments.validate', 'core.content-filters', 'forum.content-limits',
         'core.rate-limit', 'core.lock-channel', 'core.reauthorize-sender', 'core.persist-message',
         'core.persist-mentions', 'attachments.persist', 'core.attach-nodes', 'core.record-outbox',
         'broadcasting.publish-message-created', 'core.notify-offline', 'forum.mark-rerank',

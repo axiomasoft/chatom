@@ -174,7 +174,7 @@ final readonly class MessageService
     }
 
     /**
-     * Cursor-paginated channel history, newest first (ADR-003). The limit is
+     * Cursor-paginated channel history, newest first. The limit is
      * clamped to the configured maximum by the repository.
      *
      * @return CursorPaginator<int, Message>

@@ -10,7 +10,7 @@ use Chatom\Channels\Exceptions\InvalidChannelTypeException;
 use Chatom\Channels\Internal\ChannelTypePresets;
 
 /**
- * Immutable registry of channel-type definitions (ADR-005), built from typed
+ * Immutable registry of channel-type definitions, built from typed
  * definitions or compiled config overrides over the core presets.
  */
 #[Spi(kind: Spi::CALL, since: '1.0')]

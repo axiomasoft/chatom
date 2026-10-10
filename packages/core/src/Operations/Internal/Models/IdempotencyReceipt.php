@@ -14,7 +14,6 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @property string $space
  * @property string $actor_type
- * @property string $actor_type
  * @property string $actor_id
  * @property string $operation
  * @property string $target_key

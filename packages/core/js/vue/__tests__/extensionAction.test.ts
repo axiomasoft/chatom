@@ -1,10 +1,10 @@
 import { eventEnvelope } from "../../core/__tests__/eventEnvelope.js";
 /**
- * Slice 6b (vue) tests — `useExtensionAction`: the reactive action dispatcher.
+ * Vue tests — `useExtensionAction`: the reactive action dispatcher.
  *
  * Drives a real `ChatomChat` on the injectable-fetch + FakeTransport harness, so
  * the composable exercises the real optimistic→POST→reconcile→dedup machinery in
- * `@axiomasoft/chatom`. Pairs with `useExtensionState` (Slice 5) for reading state.
+ * `@axiomasoft/chatom`. Pairs with `useExtensionState` for reading state.
  */
 import { describe, expect, it } from "vitest";
 import { defineComponent, h, type Component } from "vue";

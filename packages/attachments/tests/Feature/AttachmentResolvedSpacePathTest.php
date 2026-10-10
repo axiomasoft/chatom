@@ -160,7 +160,7 @@ function attachmentChannel(): Channel
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => '01970524-0000-7000-8000-000000000093',
+        'actor_type' => 'user', 'actor_id' => '01970524-0000-7000-8000-000000000093',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
     ]);

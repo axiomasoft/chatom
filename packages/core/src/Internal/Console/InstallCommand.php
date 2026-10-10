@@ -15,7 +15,7 @@ use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 
 /**
- * First-run installer for chatom (F1): publishes the config, synchronizes non-default-space
+ * First-run installer for chatom: publishes the config, synchronizes non-default-space
  * migrations, asks for the default primary-key strategy  and
  * persists it to.env idempotently, then optionally runs the migrations. Thin and
  * friendly — every step is a published-artifact or an Artisan call, no schema

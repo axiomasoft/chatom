@@ -10,7 +10,7 @@ use Chatom\Documents\Contracts\MessageNodePayload;
 /**
  * Payload for the `chatom.image` built-in: a render-only node that points at an
  * attachment ALREADY carried by the message's attachments[] (storage:attachment,
- * zero new storage — Part A8). The payload holds only the `attachmentIndex` into
+ * zero new storage). The payload holds only the `attachmentIndex` into
  * that list; the binary and metadata live behind the existing AttachmentResource.
  *
  * Optional `alt` text rides along for accessibility. Hand-rolled `final readonly`

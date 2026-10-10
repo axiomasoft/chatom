@@ -1,5 +1,5 @@
 /**
- * Realtime transport for the reactive layer (U2).
+ * Realtime transport for the reactive layer.
  *
  * The optional broadcasting package publishes operation facts over a swappable `BroadcastDriver` onto a
  * private Laravel channel named `chatom.channel.{channelId}` (verified against

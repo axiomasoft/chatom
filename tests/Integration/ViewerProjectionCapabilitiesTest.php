@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
 require_once PackageTestCase::supportFile('Fixtures/ViewerProjectionFixtures.php');
 
 /**
- * Phase 3 Slice 4 — per-message capabilities projection. GET history / the
+ * Per-message capabilities projection. GET history / the
  * MessageResource now nest viewer_state.capabilities = { can_edit, can_delete }
  * for the acting viewer, derived at READ time from the channel-type grant matrix
  * plus a per-message ownership check. The one guarantee under test is POLICY
@@ -93,7 +93,7 @@ function vpcChannel(array $roles): Channel
     foreach ($roles as $userId => $role) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => $role,
             'joined_at' => now(),
             'notifications' => true,
@@ -360,7 +360,7 @@ it('carries capabilities alongside read, own_reactions and poll viewer_state on 
     Carbon::setTestNow();
 
     // The reader reacts and votes on the AUTHOR's poll message, and reads past it.
-    Reaction::query()->create(['message_id' => $message->getKey(), 'user_type' => 'user', 'user_id' => '1de9b0a3-0075-ae8c-303e-b420c103c320', 'emoji' => '🔥']);
+    Reaction::query()->create(['message_id' => $message->getKey(), 'actor_type' => 'user', 'actor_id' => '1de9b0a3-0075-ae8c-303e-b420c103c320', 'emoji' => '🔥']);
     vpVote($message, 'combo-poll', 'A', '1de9b0a3-0075-ae8c-303e-b420c103c320', key: 'r1')->assertOk();
     vpSetCursor($channel, '1de9b0a3-0075-ae8c-303e-b420c103c320', $t1->copy()->addMinute());
 
@@ -389,14 +389,14 @@ it('never persists capabilities: reading history leaves the message and member r
 
     $messageBefore = DB::table($messagesTable)->where('id', $message->getKey())->first();
     $memberBefore = DB::table($membersTable)
-        ->where('channel_id', $channel->getKey())->where('user_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->first();
+        ->where('channel_id', $channel->getKey())->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->first();
 
     $entry = vpEntry(vpHistory($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk(), (string) $message->getKey());
     expect($entry['viewer_state']['capabilities'])->toBeArray();
 
     $messageAfter = DB::table($messagesTable)->where('id', $message->getKey())->first();
     $memberAfter = DB::table($membersTable)
-        ->where('channel_id', $channel->getKey())->where('user_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->first();
+        ->where('channel_id', $channel->getKey())->where('actor_id', '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->first();
 
     // Capabilities are read-time only: no column carries can_edit/can_delete.
     expect($messageAfter)->toEqual($messageBefore)

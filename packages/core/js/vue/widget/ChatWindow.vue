@@ -17,7 +17,7 @@
  *
  * State is OWNED BY THE WIDGET, threaded in as props (`activeChannelId`), so the
  * same window can be embedded under different Shells and stays a pure view. The
- * list/channel pieces and their overrides come straight from U4a/U4b — this is a
+ * list/channel pieces and their overrides come straight from the embedded layout — this is a
  * composition, it adds no new chat logic.
  */
 import { computed, ref, watch } from "vue";
@@ -67,7 +67,7 @@ const emit = defineEmits<{
 const chat = useChatom();
 
 // The window composes the SAME `ChannelList` / `ChannelView` the embedded layout
-// uses, so every U4b component-override (ChannelPreview, MessageInput, Avatar, …)
+// uses, so every component override (ChannelPreview, MessageInput, Avatar, …)
 // the host provides still applies inside the widget — those resolve through the
 // registry one level down, in the list/view themselves.
 

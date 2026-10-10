@@ -28,4 +28,4 @@ body:
   - type: textarea
     id: doctor
     attributes:
-      label: chatom:doctor --format=json (redact secrets; skip if the artifact has no doctor)
+      label: chatom:doctor --json (redact secrets; skip if the artifact has no doctor)

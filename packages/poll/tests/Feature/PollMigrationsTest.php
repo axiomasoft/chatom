@@ -13,12 +13,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Drives the poll package's two migrations through a real SQLite build (Slice 7c-php,
- * criterion 9). PollServiceProvider::boot() loadMigrationsFrom() them, so
- * RefreshDatabase applies chatom_poll_extensions + chatom_poll_votes alongside core's
+ * Drives the poll package's two migrations through a real SQLite build.
+ * PollServiceProvider::boot() loadMigrationsFrom() them, so
+ * RefreshDatabase applies chatom_polls + chatom_poll_votes alongside core's
  * default-space schema — every assertion reads the actual built schema.
  *
- * The unique(poll_instance_id, user_id, option_id) constraint is the load-bearing
+ * The unique(poll_instance_id, actor_id, option_id) constraint is the load-bearing
  * invariant: one ballot row per (poll, voter, option). We prove it by inserting a
  * legitimate ballot then a duplicate, asserting the second insert is rejected at the
  * DB layer (a QueryException). The send helpers from PollVoteRoundTripTest build a
@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Schema;
  */
 uses(RefreshDatabase::class);
 
-it('applies the chatom_poll_extensions instance table on SQLite', function (): void {
+it('applies the chatom_polls instance table on SQLite', function (): void {
     expect(Schema::hasTable((new PollExtension)->getTable()))->toBeTrue()
         ->and(Schema::hasColumns((new PollExtension)->getTable(), [
             'instance_id',
@@ -42,13 +42,13 @@ it('applies the chatom_poll_votes ballots table on SQLite', function (): void {
     expect(Schema::hasTable((new PollVote)->getTable()))->toBeTrue()
         ->and(Schema::hasColumns((new PollVote)->getTable(), [
             'poll_instance_id',
-            'user_id',
+            'actor_id',
             'option_id',
             'created_at',
         ]))->toBeTrue();
 });
 
-it('blocks a duplicate ballot via the unique(poll_instance_id, user_id, option_id) constraint', function (): void {
+it('blocks a duplicate ballot via the unique(poll_instance_id, actor_id, option_id) constraint', function (): void {
     // Seed the FK parents locally; this schema test does not need the send path.
     $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
     $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => $actorId]);
@@ -69,7 +69,7 @@ it('blocks a duplicate ballot via the unique(poll_instance_id, user_id, option_i
     // The first ballot is accepted.
     PollVote::query()->create([
         'poll_instance_id' => $instance->getKey(),
-        'user_type' => 'user', 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
+        'actor_type' => 'user', 'actor_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'option_id' => 'A',
     ]);
 
@@ -78,14 +78,14 @@ it('blocks a duplicate ballot via the unique(poll_instance_id, user_id, option_i
     // without ever accumulating duplicate rows.
     expect(fn () => app(SpaceTransactions::class)->run(app(SpaceDefinitions::class)->default()->spaceId(), fn () => PollVote::query()->create([
         'poll_instance_id' => $instance->getKey(),
-        'user_type' => 'user', 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
+        'actor_type' => 'user', 'actor_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'option_id' => 'A',
     ])))->toThrow(QueryException::class);
 
     // A different option by the same voter is a distinct, allowed ballot.
     PollVote::query()->create([
         'poll_instance_id' => $instance->getKey(),
-        'user_type' => 'user', 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
+        'actor_type' => 'user', 'actor_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'option_id' => 'B',
     ]);
 

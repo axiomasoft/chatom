@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Search\Internal\Http\Requests;
 
 use Chatom\Forum\Search\Internal\Enums\ForumSearchSort;
-use Illuminate\Foundation\Http\FormRequest;
+use Chatom\Http\Requests\ChatomFormRequest;
 
 /**
  * Validates the forum search query string before it reaches ForumSearchController. All
@@ -14,7 +14,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * in the controller (an unknown slug yields an empty page, not a 422), so this request
  * only shapes/normalises the raw input — it makes no data-existence decision.
  */
-final class SearchRequest extends FormRequest
+final class SearchRequest extends ChatomFormRequest
 {
     public function authorize(): bool
     {

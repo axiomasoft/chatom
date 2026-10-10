@@ -29,6 +29,13 @@
       "type": "integer",
       "minimum": 1,
       "description": "Observed revision; required in the body unless supplied by If-Match."
+    },
+    "space": {
+      "type": [
+        "string",
+        "null"
+      ]
     }
-  }
+  },
+  "additionalProperties": false
 }

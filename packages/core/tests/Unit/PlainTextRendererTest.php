@@ -6,7 +6,7 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Internal\Services\PlainTextRenderer;
 
 /**
- * Unit-level proof of the plaintext projection (slice 1, Q5: never index or
+ * Unit-level proof of the plaintext projection (never index or
  * notify on markup — derive plaintext from the doc tree). PlainTextRenderer
  * walks the document and produces the `body` value:
  *   - text nodes contribute their text VERBATIM (whitespace preserved);

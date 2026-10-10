@@ -36,7 +36,7 @@ use Illuminate\Contracts\Container\Container;
  *
  * The one rule that keeps the read path O(k) instead of O(n·k): every concern is a
  * SINGLE batched query over the WHOLE page's id set, not a per-item lazy load. The
- * own_reactions overlay is one query (whereIn message_id, user_id), and each
+ * own_reactions overlay is one query (whereIn message_id, actor_id), and each
  * present extension handler's projectForViewer() is called ONCE with all the page's
  * instance ids of its kind. A 50-message page costs one reaction query plus one
  * query per distinct stateful kind on the page — never one per message or per node.

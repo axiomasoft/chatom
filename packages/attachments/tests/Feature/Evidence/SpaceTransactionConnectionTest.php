@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Schema;
 uses(RefreshDatabase::class);
 
 /**
- * Connection identity is diagnostic; domain-visible rows are acceptance (P03.3).
+ * Connection identity is diagnostic; domain-visible rows are acceptance.
  * SQLite file connections are the supported SQLite profile. PostgreSQL uses a
  * guarded schema on the test database. Read replicas are not consulted.
  */
@@ -74,7 +74,7 @@ function txnSeat(Actor $sender): Channel
 
     TxnAlphaMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
         'notifications' => true,

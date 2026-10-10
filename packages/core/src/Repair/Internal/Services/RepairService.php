@@ -6,6 +6,7 @@ namespace Chatom\Repair\Internal\Services;
 
 use Chatom\Audit\Audits;
 use Chatom\Audit\Enums\AuditAction;
+use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
@@ -14,12 +15,12 @@ use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Telemetry\Enums\ProjectionCode;
 use Chatom\Telemetry\Signals;
 use Illuminate\Support\Str;
 
 /**
- * REC-DRY-RUN / REC-PROJ-REBUILD. Dry-run is write-free. Apply needs the manifest digest.
+ * REC-DRY-RUN / REC-PROJ-REBUILD. Dry-run is write-free. Apply needs the manifest digest. Both refuse an empty id
+ * range (`empty_range`): a repair covers an explicit, finite set of ids.
  */
 final readonly class RepairService
 {
@@ -36,6 +37,10 @@ final readonly class RepairService
         $space = $this->spaces->get($scope->spaceId);
         $rebuilder = $this->rebuilder($scope->projection);
         $manifest = $this->inspect($space, $scope, $rebuilder);
+
+        if ($scope->canonicalIds() === []) {
+            return $this->refuse($scope, $manifest, 'empty_range');
+        }
 
         if ($manifest->drifted > 0) {
             $this->signals->drift($scope->projection);
@@ -130,7 +135,7 @@ final readonly class RepairService
         return $rebuilder->inspect(space: $space, scope: $scope);
     }
 
-    private function rebuilder(ProjectionCode $projection): ProjectionRebuilder
+    private function rebuilder(Projection $projection): ProjectionRebuilder
     {
         $rebuilder = $this->rebuilders->get($projection);
 

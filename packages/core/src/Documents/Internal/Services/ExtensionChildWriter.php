@@ -14,7 +14,7 @@ use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * The single owner of the stateful-extension child-row write (Part A3/A6). Both
+ * The single owner of the stateful-extension child-row write. Both
  * the send pipe (PersistExtensionNodeState) and the edit path (MessageService::edit) drive
  * their child-row persistence through here so the column shape and idempotency seam
  * live in ONE place — the per-node updateOrCreate keyed by (message_id,
@@ -192,7 +192,7 @@ final readonly class ExtensionChildWriter
     }
 
     /**
-     * The COLD source pointer columns per the reference policy (Q4): `reference` and
+     * The COLD source pointer columns per the reference policy: `reference` and
      * `both` persist the consumer model's {type,id} for live read-through; `snapshot`
      * keeps none. The morph is cold and optional — never an FK to a chatom hot table.
      *

@@ -3,7 +3,7 @@ TIER ?= ci
 REPS ?= 3
 PROFILE ?=
 OUT ?= runs
-# Arrival rates of the HTTP profiles are multiplied by RATE_SCALE (1 = the design rates of D26 §5).
+# Arrival rates of the HTTP profiles are multiplied by RATE_SCALE (1 = the design rates in k6/lib/config.js).
 RATE_SCALE ?= 1
 BASELINE_RATE_SCALE ?= 0.1
 HOST_CONFIG ?= $(CURDIR)/host.local.json
@@ -38,8 +38,8 @@ ps: ## service status
 seed: ## migrate:fresh + deterministic dataset
 	$(COMPOSE) exec -T app php artisan bench:seed $(TIER)
 doctor: ## chatom:doctor of both spaces (JSON, fails when a space is not ok)
-	$(COMPOSE) exec -T app php artisan chatom:doctor --format=json
-	$(COMPOSE) exec -T app php artisan chatom:doctor --space=bench_b --format=json
+	$(COMPOSE) exec -T app php artisan chatom:doctor --json
+	$(COMPOSE) exec -T app php artisan chatom:doctor --space=bench_b --json
 quiesce: ## wait until PostgreSQL runs no statement (the backlog of a previous profile has drained)
 	@ok=0; for i in $$(seq 1 150); do \
 	  n=$$($(COMPOSE) exec -T pg psql -U bench -d chatom_bench -Atc "select count(*) from pg_stat_activity where datname = 'chatom_bench' and state <> 'idle' and pid <> pg_backend_pid()"); \
@@ -64,7 +64,7 @@ run: quiesce ## HTTP profile via k6, REPS repetitions (two more when the p95 is 
 	  if [ $$rc -eq 3 ] && [ $$max -lt 5 ]; then max=$$((max+2)); if [ $$max -gt 5 ]; then max=5; fi; continue; fi; \
 	  exit $$rc; \
 	done
-baseline: ## every profile of D26 §5 for the tier, summaries in bench/results/baseline-<tier>
+baseline: ## every profile of profiles.json for the tier, summaries in bench/results/baseline-<tier>
 	@set -e; for p in $$(python3 -c "import json;print(' '.join(p['id'] + ':' + p['driver'] for p in json.load(open('$(CURDIR)/profiles.json'))['profiles']))"); do \
 	  id=$${p%%:*}; driver=$${p##*:}; \
 	  echo "== $$id ($$driver, tier $(TIER))"; \

@@ -71,13 +71,12 @@ it('builds the messages table with its key columns', function (): void {
 it('builds the members table with its key columns', function (): void {
     expect(Schema::hasColumns(defaultSpaceTable('members'), [
         'channel_id',
-        'user_type',
-        'user_id',
+        'actor_type',
+        'actor_id',
         'channel_role',
         'revision',
         'left_at',
         'last_read_message_id',
-        'unread_count',
         'notifications',
     ]))->toBeTrue();
 });
