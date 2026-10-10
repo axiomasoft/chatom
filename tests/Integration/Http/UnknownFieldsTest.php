@@ -88,6 +88,9 @@ it('rejects unknown fields on every body-carrying core write the same way', func
     'pins.store' => ['chatom.pins.store', 'POST', []],
     'pins.destroy' => ['chatom.pins.destroy', 'DELETE', []],
     'channels.members.destroy' => ['chatom.channels.members.destroy', 'DELETE', []],
+    'typing.start' => ['chatom.typing.start', 'POST', []],
+    'typing.stop' => ['chatom.typing.stop', 'POST', []],
+    'presence.heartbeat' => ['chatom.presence.heartbeat', 'POST', []],
 ]);
 
 it('keeps accepting the space selector and query parameters', function (): void {

@@ -3,5 +3,10 @@
   "$id": "urn:chatom:schema:forum:json-schema/requests/forum-flags-resolve",
   "type": "object",
   "required": [],
-  "properties": {}
+  "properties": {
+    "space": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
 }

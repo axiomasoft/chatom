@@ -62,7 +62,9 @@ export interface FlagPostInput {
   space?: string | null;
 }
 
-export interface ForumFlagsResolveInput {}
+export interface ForumFlagsResolveInput {
+  space?: string;
+}
 
 export interface HidePostInput {
   note?: string | null;

@@ -19,6 +19,7 @@ use Chatom\Forum\Moderation\Internal\Data\ResolveFlagCommand;
 use Chatom\Forum\Moderation\Internal\Data\RestorePostCommand;
 use Chatom\Forum\Moderation\Internal\Http\Requests\FlagPostRequest;
 use Chatom\Forum\Moderation\Internal\Http\Requests\HidePostRequest;
+use Chatom\Forum\Moderation\Internal\Http\Requests\ResolveFlagRequest;
 use Chatom\Forum\Moderation\Internal\Http\Requests\RestorePostRequest;
 use Chatom\Forum\Moderation\Internal\Http\Resources\ForumFlagResource;
 use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
@@ -171,7 +172,7 @@ final class ForumModerationController extends HttpController
      * The operation stamps the flag resolved and records an audit row; an already-resolved
      * flag is a 422.
      */
-    public function resolve(Request $request, string $id): JsonResponse
+    public function resolve(ResolveFlagRequest $request, string $id): JsonResponse
     {
         $flag = $this->resolveFlagRow($id);
         $message = $this->resolveMessage($request, StoredValue::string($flag->getAttribute('message_id')));

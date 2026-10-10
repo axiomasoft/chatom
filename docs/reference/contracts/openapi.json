@@ -646,7 +646,12 @@
             "chatom.forum__requests__forum-flags-resolve": {
                 "$id": "urn:chatom:schema:forum:json-schema/requests/forum-flags-resolve",
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
-                "properties": {},
+                "additionalProperties": false,
+                "properties": {
+                    "space": {
+                        "type": "string"
+                    }
+                },
                 "required": [],
                 "type": "object"
             },
@@ -1537,21 +1542,36 @@
             "chatom.presence__requests__presence-heartbeat": {
                 "$id": "urn:chatom:schema:presence:json-schema/requests/presence-heartbeat",
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
-                "properties": {},
+                "additionalProperties": false,
+                "properties": {
+                    "space": {
+                        "type": "string"
+                    }
+                },
                 "required": [],
                 "type": "object"
             },
             "chatom.presence__requests__typing-start": {
                 "$id": "urn:chatom:schema:presence:json-schema/requests/typing-start",
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
-                "properties": {},
+                "additionalProperties": false,
+                "properties": {
+                    "space": {
+                        "type": "string"
+                    }
+                },
                 "required": [],
                 "type": "object"
             },
             "chatom.presence__requests__typing-stop": {
                 "$id": "urn:chatom:schema:presence:json-schema/requests/typing-stop",
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
-                "properties": {},
+                "additionalProperties": false,
+                "properties": {
+                    "space": {
+                        "type": "string"
+                    }
+                },
                 "required": [],
                 "type": "object"
             },

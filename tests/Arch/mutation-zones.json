@@ -4302,6 +4302,11 @@
             "zone": "general"
         },
         {
+            "path": "packages/forum/src/Moderation/Internal/Http/Requests/ResolveFlagRequest.php",
+            "package": "forum",
+            "zone": "general"
+        },
+        {
             "path": "packages/forum/src/Moderation/Internal/Http/Requests/RestorePostRequest.php",
             "package": "forum",
             "zone": "general"
@@ -4964,6 +4969,11 @@
         },
         {
             "path": "packages/presence/src/Internal/Http/Controllers/TypingController.php",
+            "package": "presence",
+            "zone": "general"
+        },
+        {
+            "path": "packages/presence/src/Internal/Http/Requests/PresenceWriteRequest.php",
             "package": "presence",
             "zone": "general"
         },

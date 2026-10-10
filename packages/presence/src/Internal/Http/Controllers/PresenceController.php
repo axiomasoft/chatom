@@ -12,6 +12,7 @@ use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Http\Concerns\ResolvesChatomHttp;
+use Chatom\Presence\Internal\Http\Requests\PresenceWriteRequest;
 use Chatom\Realtime\Contracts\Realtime;
 use Chatom\Realtime\Data\Heartbeat;
 use Chatom\Realtime\Data\OnlineIn;
@@ -40,7 +41,7 @@ final class PresenceController extends HttpController
     /**
      * Refresh the actor's online heartbeat (ephemeral).
      */
-    public function heartbeat(Request $request): Response
+    public function heartbeat(PresenceWriteRequest $request): Response
     {
         $this->realtime->heartbeat(new Heartbeat($this->actors->refOf($this->actor($request))));
 
