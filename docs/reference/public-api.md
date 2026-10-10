@@ -355,6 +355,18 @@ Methods:
 
 - `__construct(\Chatom\Spaces\Data\SpaceId $space, \Chatom\Channels\Data\ChannelView $channel)`
 
+### `Chatom\Channels\Exceptions\ChannelArchivedException` <Badge text="since 1.0" />
+
+final class
+
+Extends `Chatom\Errors\Exceptions\ChatomException`.
+
+Implements `Stringable`, `Throwable`.
+
+Methods:
+
+- `static forMessage(string $message, array $context = []): \self`
+
 ### `Chatom\Channels\Exceptions\ChannelNotFoundException` <Badge text="since 1.0" />
 
 final class
@@ -661,6 +673,7 @@ Enum cases:
 - `UnknownEvent = 'unknown_event'`
 - `ActionNotAllowed = 'action_not_allowed'`
 - `CapabilityAbsent = 'capability_absent'`
+- `ChannelArchived = 'channel_archived'`
 - `ChannelNotFound = 'channel_not_found'`
 - `DirectChannelsUnsupported = 'direct_channels_unsupported'`
 - `DuplicateExtension = 'duplicate_extension'`

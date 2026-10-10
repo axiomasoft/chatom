@@ -158,6 +158,7 @@ export type ErrorCode =
   | "attachments.disabled"
   | "attachments.too_large"
   | "capability_absent"
+  | "channel_archived"
   | "channel_not_found"
   | "direct_channels_unsupported"
   | "duplicate_extension"

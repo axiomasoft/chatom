@@ -825,6 +825,22 @@
                 "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelView $channel)"
             }
         },
+        "Chatom\\Channels\\Exceptions\\ChannelArchivedException": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
+        },
         "Chatom\\Channels\\Exceptions\\ChannelNotFoundException": {
             "kind": "class",
             "layer": "api",
@@ -1728,6 +1744,7 @@
                 "UnknownEvent": "unknown_event",
                 "ActionNotAllowed": "action_not_allowed",
                 "CapabilityAbsent": "capability_absent",
+                "ChannelArchived": "channel_archived",
                 "ChannelNotFound": "channel_not_found",
                 "DirectChannelsUnsupported": "direct_channels_unsupported",
                 "DuplicateExtension": "duplicate_extension",
