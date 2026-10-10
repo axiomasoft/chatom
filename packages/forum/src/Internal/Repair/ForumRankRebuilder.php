@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Repair;
 
+use Chatom\Forum\Enums\ForumProjection;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Ranking\Internal\Services\ForumRankKey;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
+use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Spaces\Space;
-use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
  * PRJ-FORUM-RANK: recompute rank keys from stored scores. Does not invent scores.
@@ -22,9 +23,9 @@ final readonly class ForumRankRebuilder implements ProjectionRebuilder
 {
     public function __construct(private ForumSettings $forumSettings) {}
 
-    public function projection(): ProjectionCode
+    public function projection(): Projection
     {
-        return ProjectionCode::ForumRank;
+        return ForumProjection::Rank;
     }
 
     public function rebuildable(): bool
@@ -64,7 +65,7 @@ final readonly class ForumRankRebuilder implements ProjectionRebuilder
         }
 
         return new RepairManifest(
-            projection: ProjectionCode::ForumRank,
+            projection: ForumProjection::Rank,
             spaceId: $space->getId(),
             ids: $ids,
             count: count($ids),

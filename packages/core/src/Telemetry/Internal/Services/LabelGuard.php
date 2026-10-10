@@ -6,9 +6,10 @@ namespace Chatom\Telemetry\Internal\Services;
 
 use BackedEnum;
 use Chatom\Plugins\Internal\PluginContributions;
+use Chatom\Repair\Contracts\ProjectionRebuilder;
+use Chatom\Repair\Internal\Services\ProjectionRepairRegistry;
 use Chatom\Telemetry\Enums\MetricOperation;
 use Chatom\Telemetry\Enums\MetricOutcome;
-use Chatom\Telemetry\Enums\ProjectionCode;
 use Chatom\Telemetry\Enums\SignalName;
 
 /**
@@ -56,7 +57,8 @@ final class LabelGuard
             'operation' => MetricOperation::fromOperation($raw)->value,
             'outcome' => self::outcome(signal: $signal, raw: $raw),
             'failure_class' => in_array($raw, resolve(PluginContributions::class)->telemetryLabels('failure_class'), true) ? $raw : null,
-            'projection' => ProjectionCode::tryFrom($raw)?->value,
+            // Only projections with a registered rebuilder: core's and those of the enabled plugins.
+            'projection' => resolve(ProjectionRepairRegistry::class)->find($raw) instanceof ProjectionRebuilder ? $raw : null,
             default => null,
         };
     }

@@ -29,3 +29,8 @@ it('accepts PRJ-* projection codes and drops row ids', function (): void {
         'projection' => 'PRJ-MEMBER-COUNT',
     ]);
 });
+
+it('drops a projection label no installed rebuilder owns', function (): void {
+    expect(LabelGuard::metric(SignalName::ProjDrift, ['projection' => 'PRJ-FORUM-VOTE']))->toBe([])
+        ->and(LabelGuard::metric(SignalName::ProjDrift, ['projection' => 'PRJ-NOPE']))->toBe([]);
+});

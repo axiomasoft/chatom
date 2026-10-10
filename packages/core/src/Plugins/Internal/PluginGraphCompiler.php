@@ -40,6 +40,7 @@ use Composer\InstalledVersions;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
 use ReflectionClass;
+use ReflectionEnum;
 
 /**
  * Compiles the registered plugins into one CompiledPluginGraph:
@@ -763,17 +764,15 @@ final class PluginGraphCompiler
                     continue;
                 }
 
+                if ((string) (new ReflectionEnum($enum))->getBackingType() !== 'string') {
+                    $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} channelActions {$enum} must be string-backed";
+
+                    continue;
+                }
+
                 foreach ($enum::cases() as $action) {
-                    $value = $action->value;
-
-                    if (! is_string($value)) {
-                        $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} channelActions {$enum} must be string-backed";
-
-                        break;
-                    }
-
-                    if ($claim('channel action', $value, $id)) {
-                        $channelActions[$value] = $id;
+                    if ($claim('channel action', $action->value, $id)) {
+                        $channelActions[$action->value] = $id;
                     }
                 }
             }

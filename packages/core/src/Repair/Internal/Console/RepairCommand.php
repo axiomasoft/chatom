@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Chatom\Repair\Internal\Console;
 
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
+use Chatom\Repair\Internal\Services\ProjectionRepairRegistry;
 use Chatom\Repair\Internal\Services\RepairService;
-use Chatom\Telemetry\Enums\ProjectionCode;
 use Illuminate\Console\Command;
 
 /**
@@ -30,15 +31,17 @@ final class RepairCommand extends Command
 
     protected $description = 'Dry-run or apply a scoped projection repair';
 
-    public function handle(RepairService $repair): int
+    public function handle(RepairService $repair, ProjectionRepairRegistry $projections): int
     {
-        $code = ProjectionCode::tryFrom($this->argument('projection'));
+        $rebuilder = $projections->find($this->argument('projection'));
 
-        if (! $code instanceof ProjectionCode) {
-            $this->components->error('Unknown projection. Known: '.implode(', ', array_column(ProjectionCode::cases(), 'value')).'.');
+        if (! $rebuilder instanceof ProjectionRebuilder) {
+            $this->components->error('Unknown projection. Known: '.implode(', ', $projections->values()).'.');
 
             return self::INVALID;
         }
+
+        $code = $rebuilder->projection();
 
         $ids = array_values(array_filter(
             array_map(static fn (mixed $id): string => (string) $id, $this->option('id')),

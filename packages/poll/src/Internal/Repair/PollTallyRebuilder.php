@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Chatom\Poll\Internal\Repair;
 
+use Chatom\Poll\Enums\PollProjection;
 use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Poll\Models\Internal\PollExtension;
+use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Spaces\Space;
-use Chatom\Telemetry\Enums\ProjectionCode;
 use Illuminate\Support\Collection;
 
 /**
@@ -20,9 +21,9 @@ use Illuminate\Support\Collection;
  */
 final readonly class PollTallyRebuilder implements ProjectionRebuilder
 {
-    public function projection(): ProjectionCode
+    public function projection(): Projection
     {
-        return ProjectionCode::PollTally;
+        return PollProjection::Tally;
     }
 
     public function rebuildable(): bool
@@ -41,7 +42,7 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
             $ids = $scope->remainingIds();
 
             return new RepairManifest(
-                projection: ProjectionCode::PollTally,
+                projection: PollProjection::Tally,
                 spaceId: $space->getId(),
                 ids: $ids,
                 count: count($ids),
@@ -73,7 +74,7 @@ final readonly class PollTallyRebuilder implements ProjectionRebuilder
         }
 
         return new RepairManifest(
-            projection: ProjectionCode::PollTally,
+            projection: PollProjection::Tally,
             spaceId: $space->getId(),
             ids: $ids,
             count: count($ids),

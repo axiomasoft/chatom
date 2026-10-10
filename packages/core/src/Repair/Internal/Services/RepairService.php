@@ -6,6 +6,7 @@ namespace Chatom\Repair\Internal\Services;
 
 use Chatom\Audit\Audits;
 use Chatom\Audit\Enums\AuditAction;
+use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
@@ -14,7 +15,6 @@ use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
-use Chatom\Telemetry\Enums\ProjectionCode;
 use Chatom\Telemetry\Signals;
 use Illuminate\Support\Str;
 
@@ -135,7 +135,7 @@ final readonly class RepairService
         return $rebuilder->inspect(space: $space, scope: $scope);
     }
 
-    private function rebuilder(ProjectionCode $projection): ProjectionRebuilder
+    private function rebuilder(Projection $projection): ProjectionRebuilder
     {
         $rebuilder = $this->rebuilders->get($projection);
 

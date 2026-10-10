@@ -4406,6 +4406,12 @@
                 "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $actor)"
             }
         },
+        "Chatom\\Repair\\Contracts\\Projection": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0"
+        },
         "Chatom\\Repair\\Contracts\\ProjectionRebuilder": {
             "kind": "interface",
             "layer": "spi",
@@ -4415,7 +4421,7 @@
                 "applyOne": "applyOne(\\Chatom\\Spaces\\Space $space, string $id): void",
                 "catchUp": "catchUp(): bool",
                 "inspect": "inspect(\\Chatom\\Spaces\\Space $space, \\Chatom\\Repair\\Data\\RepairScope $scope): \\Chatom\\Repair\\Data\\RepairManifest",
-                "projection": "projection(): \\Chatom\\Telemetry\\Enums\\ProjectionCode",
+                "projection": "projection(): \\Chatom\\Repair\\Contracts\\Projection",
                 "rebuildable": "rebuildable(): bool"
             }
         },
@@ -4439,13 +4445,13 @@
                 "extra": "readonly array",
                 "ids": "readonly array",
                 "outcome": "readonly \\Chatom\\Repair\\Enums\\RepairOutcome",
-                "projection": "readonly \\Chatom\\Telemetry\\Enums\\ProjectionCode",
+                "projection": "readonly \\Chatom\\Repair\\Contracts\\Projection",
                 "reason": "readonly ?string",
                 "spaceId": "readonly string"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Telemetry\\Enums\\ProjectionCode $projection, string $spaceId, array $ids, int $count, int $drifted, string $digest, \\Chatom\\Repair\\Enums\\RepairOutcome $outcome, ?string $checkpoint = null, ?string $reason = null, array $extra = [])",
-                "digestFor": "static digestFor(string $spaceId, \\Chatom\\Telemetry\\Enums\\ProjectionCode $projection, array $ids): string",
+                "__construct": "__construct(\\Chatom\\Repair\\Contracts\\Projection $projection, string $spaceId, array $ids, int $count, int $drifted, string $digest, \\Chatom\\Repair\\Enums\\RepairOutcome $outcome, ?string $checkpoint = null, ?string $reason = null, array $extra = [])",
+                "digestFor": "static digestFor(string $spaceId, \\Chatom\\Repair\\Contracts\\Projection $projection, array $ids): string",
                 "digestForScope": "static digestForScope(\\Chatom\\Repair\\Data\\RepairScope $scope): string",
                 "toArray": "toArray(): array"
             }
@@ -4464,11 +4470,11 @@
                 "checkpoint": "readonly ?string",
                 "expectedDigest": "readonly ?string",
                 "ids": "readonly array",
-                "projection": "readonly \\Chatom\\Telemetry\\Enums\\ProjectionCode",
+                "projection": "readonly \\Chatom\\Repair\\Contracts\\Projection",
                 "spaceId": "readonly string"
             },
             "methods": {
-                "__construct": "__construct(string $spaceId, \\Chatom\\Telemetry\\Enums\\ProjectionCode $projection, array $ids, \\Chatom\\Actors\\Data\\ActorRef $actor, ?string $checkpoint = null, ?string $expectedDigest = null)",
+                "__construct": "__construct(string $spaceId, \\Chatom\\Repair\\Contracts\\Projection $projection, array $ids, \\Chatom\\Actors\\Data\\ActorRef $actor, ?string $checkpoint = null, ?string $expectedDigest = null)",
                 "canonicalIds": "canonicalIds(): array",
                 "remainingIds": "remainingIds(): array"
             }
@@ -5091,6 +5097,9 @@
             "layer": "spi",
             "spiKind": "call",
             "since": "1.0",
+            "implements": [
+                "Chatom\\Repair\\Contracts\\Projection"
+            ],
             "cases": {
                 "Position": "PRJ-POSITION",
                 "Revision": "PRJ-REVISION",
@@ -5098,10 +5107,6 @@
                 "Reaction": "PRJ-REACTION",
                 "MemberCount": "PRJ-MEMBER-COUNT",
                 "Activity": "PRJ-ACTIVITY",
-                "ForumVote": "PRJ-FORUM-VOTE",
-                "ForumRank": "PRJ-FORUM-RANK",
-                "ForumSearch": "PRJ-FORUM-SEARCH",
-                "PollTally": "PRJ-POLL-TALLY",
                 "Receipt": "PRJ-RECEIPT",
                 "Attempt": "PRJ-ATTEMPT"
             }
@@ -5142,7 +5147,7 @@
                 "afterCommitFailure": "afterCommitFailure(string $operation, string $stage): void",
                 "corr": "corr(string $operationId, string $operation): void",
                 "delivery": "delivery(string $status, ?string $failureClass = null): void",
-                "drift": "drift(\\Chatom\\Telemetry\\Enums\\ProjectionCode $projection): void",
+                "drift": "drift(\\Chatom\\Repair\\Contracts\\Projection $projection): void",
                 "outboxAge": "outboxAge(float $seconds, int $due): void",
                 "recoveryFail": "recoveryFail(string $outcome): void",
                 "sendOutcome": "sendOutcome(string $operation, string $outcome): void"

@@ -40,7 +40,7 @@ final readonly class ChannelTypeDefinition
      */
     public function allows(MemberRole $role, GrantableAction|string $action): bool
     {
-        $actionValue = $action instanceof GrantableAction ? (string) $action->value : $action;
+        $actionValue = $action instanceof GrantableAction ? $action->value : $action;
 
         return in_array(needle: $actionValue, haystack: $this->grants[$role->value] ?? [], strict: true);
     }

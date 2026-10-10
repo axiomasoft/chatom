@@ -293,3 +293,8 @@ it('rejects an unknown projection and lists the known ones', function (): void {
     expect(Artisan::call('chatom:repair', ['projection' => 'PRJ-NOPE', '--id' => ['1']]))->toBe(2)
         ->and(Artisan::output())->toContain(ProjectionCode::MemberCount->value);
 });
+
+it('rejects the projection of a plugin that is not installed', function (): void {
+    expect(Artisan::call('chatom:repair', ['projection' => 'PRJ-FORUM-VOTE', '--id' => ['1']]))->toBe(2)
+        ->and(Artisan::output())->toContain('Unknown projection')->not->toContain('PRJ-FORUM');
+});

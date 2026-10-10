@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Repair\Internal\Services;
 
+use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Spaces\Space;
-use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
  * PRJ-* rows that doctor may checksum but apply must refuse.
@@ -18,10 +18,10 @@ use Chatom\Telemetry\Enums\ProjectionCode;
 final readonly class VerifyOnlyRebuilder implements ProjectionRebuilder
 {
     public function __construct(
-        private ProjectionCode $projection,
+        private Projection $projection,
     ) {}
 
-    public function projection(): ProjectionCode
+    public function projection(): Projection
     {
         return $this->projection;
     }

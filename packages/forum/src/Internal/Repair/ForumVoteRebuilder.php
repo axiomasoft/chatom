@@ -4,18 +4,19 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Repair;
 
+use Chatom\Forum\Enums\ForumProjection;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Votes\Internal\Models\ForumMessageVoteStat;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteReadRepository;
 use Chatom\Forum\Votes\Internal\Persistence\ForumVoteStoreRepository;
 use Chatom\Forum\Votes\Internal\Services\WilsonScore;
+use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Spaces\Space;
-use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
  * PRJ-FORUM-VOTE: recompute stats from ballots. Never toggles by summary.
@@ -29,9 +30,9 @@ final readonly class ForumVoteRebuilder implements ProjectionRebuilder
         private ForumSettings $forumSettings,
     ) {}
 
-    public function projection(): ProjectionCode
+    public function projection(): Projection
     {
-        return ProjectionCode::ForumVote;
+        return ForumProjection::Vote;
     }
 
     public function rebuildable(): bool
@@ -64,7 +65,7 @@ final readonly class ForumVoteRebuilder implements ProjectionRebuilder
         }
 
         return new RepairManifest(
-            projection: ProjectionCode::ForumVote,
+            projection: ForumProjection::Vote,
             spaceId: $space->getId(),
             ids: $ids,
             count: count($ids),
