@@ -120,7 +120,7 @@ final class MakeSpaceCommand extends Command
         // A contributed entity is keyed by its model key; its table key is the base model's declared chatomEntity.
         $contributed = [];
         foreach (resolve(PluginContributions::class)->spaceEntities() as $key => [$suffix, $model]) {
-            $table = (new ReflectionClass($model))->getDefaultProperties()['chatomEntity'] ?? null;
+            $table = new ReflectionClass($model)->getDefaultProperties()['chatomEntity'] ?? null;
             $contributed[$key] = [$suffix, $model, is_string($table) && $table !== '' ? $table : $key];
         }
 

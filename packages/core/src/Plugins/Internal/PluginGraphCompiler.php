@@ -764,7 +764,7 @@ final class PluginGraphCompiler
                     continue;
                 }
 
-                if ((string) (new ReflectionEnum($enum))->getBackingType() !== 'string') {
+                if ((string) new ReflectionEnum($enum)->getBackingType() !== 'string') {
                     $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} channelActions {$enum} must be string-backed";
 
                     continue;

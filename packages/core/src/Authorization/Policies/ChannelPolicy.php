@@ -73,7 +73,7 @@ readonly class ChannelPolicy
         $callerRole = $this->roleOf($caller, $channel);
 
         if ($this->same($caller, $target)) {
-            return $callerRole !== null && self::rank($role) <= self::rank($callerRole);
+            return $callerRole instanceof MemberRole && self::rank($role) <= self::rank($callerRole);
         }
 
         if (! $this->allows($caller, $channel, ChannelAction::AddMembers)) {
@@ -81,7 +81,7 @@ readonly class ChannelPolicy
         }
 
         return self::rank($role) <= self::rank(MemberRole::Member)
-            || ($callerRole !== null && $callerRole->isPrivileged() && self::rank($role) <= self::rank($callerRole));
+            || ($callerRole instanceof MemberRole && $callerRole->isPrivileged() && self::rank($role) <= self::rank($callerRole));
     }
 
     /**
@@ -108,7 +108,7 @@ readonly class ChannelPolicy
     {
         $callerRole = $this->roleOf($caller, $channel);
 
-        if ($callerRole === null) {
+        if (! $callerRole instanceof MemberRole) {
             return false;
         }
 
@@ -126,7 +126,7 @@ readonly class ChannelPolicy
 
         $targetRole = $this->roleOf($target, $channel);
 
-        return $targetRole !== null
+        return $targetRole instanceof MemberRole
             && self::rank($targetRole) < self::rank($callerRole)
             && self::rank($role) <= self::rank($callerRole);
     }

@@ -33,7 +33,7 @@ final readonly class AuthorizeMembershipChange implements Stage
         $allowed = match ($context->operation()) {
             'member.add' => $this->policy->addMember(caller: $input->caller, channel: $channel, target: $input->member, role: $input->role ?? MemberRole::Member),
             'member.remove' => $this->policy->removeMember(caller: $input->caller, channel: $channel, target: $input->member),
-            'member.change-role' => $input->role !== null
+            'member.change-role' => $input->role instanceof MemberRole
                 && $this->policy->changeMemberRole(caller: $input->caller, channel: $channel, target: $input->member, role: $input->role),
             default => $this->policy->muteMember(caller: $input->caller, channel: $channel, target: $input->member),
         };

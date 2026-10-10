@@ -71,8 +71,8 @@ final class MessageAgentReply implements AgentReply
             message: $message,
             actor: $this->trigger->agent,
             content: $content,
-            space: $this->trigger->space,
             expectedRevision: $current->revision,
+            space: $this->trigger->space,
         ));
     }
 
