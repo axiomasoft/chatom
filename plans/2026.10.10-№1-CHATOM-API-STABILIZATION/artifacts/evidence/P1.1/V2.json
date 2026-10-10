@@ -1,0 +1,25 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P1.1.V2.2026-10-10T20:11:29Z",
+  "check_id": "V2",
+  "subject": "PLAN4.P1.1",
+  "procedure": {
+    "cmd": "composer test:arch",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "865bfc9ebab5c65b04aba9c7753cace40c663574",
+    "dirty_digest": "e5b7fd4f1267f07a5cd43721dc511b0ee997a7aa7a1f68ea5446a00e9b149361"
+  },
+  "exit": 255,
+  "log": {
+    "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.1/V2.log",
+    "sha256": "a86be25a549a8e3aebae253e2dc2762307795097b63932b48e7c62955a970126"
+  },
+  "started_at": "2026-10-10T20:11:29Z",
+  "finished_at": "2026-10-10T20:11:38Z",
+  "producer": {
+    "kind": "executor",
+    "actor": "claude-code/claude-opus-5-5/high"
+  }
+}

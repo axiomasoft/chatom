@@ -1,0 +1,41 @@
+{
+    "section": "npm",
+    "vocabularies": {
+        "exports": {
+            "frozen": [
+                "@axiomasoft/chatom .",
+                "@axiomasoft/chatom ./react",
+                "@axiomasoft/chatom ./vue",
+                "@axiomasoft/chatom ./vue/style.css",
+                "@axiomasoft/chatom ./vue/theme.css",
+                "@axiomasoft/chatom ./vue/theme/*.css",
+                "@axiomasoft/chatom ./widget",
+                "@axiomasoft/chatom ./widget/chatom-widget.js",
+                "@axiomasoft/chatom-testkit ."
+            ],
+            "unfrozen": {
+                "@axiomasoft/chatom ./package.json": "unclassified: absent from knowledge/identities#npm (P1.1 friction)",
+                "@axiomasoft/chatom-attachments ./package.json": "retired P3 with its package; ./package.json absent from knowledge/identities#npm (P1.1 friction)",
+                "@axiomasoft/chatom-attachments ./react": "retired P3: moves to @axiomasoft/chatom (target-structure#npm)",
+                "@axiomasoft/chatom-attachments ./react/style.css": "retired P3: moves to @axiomasoft/chatom (target-structure#npm)",
+                "@axiomasoft/chatom-attachments ./vue": "retired P3: moves to @axiomasoft/chatom (target-structure#npm)",
+                "@axiomasoft/chatom-attachments ./vue/style.css": "retired P3: moves to @axiomasoft/chatom (target-structure#npm)",
+                "@axiomasoft/chatom-forum .": "retired P3: moves to @axiomasoft/chatom (target-structure#npm)",
+                "@axiomasoft/chatom-forum ./package.json": "retired P3 with its package; ./package.json absent from knowledge/identities#npm (P1.1 friction)",
+                "@axiomasoft/chatom-forum ./vue": "retired P3: moves to @axiomasoft/chatom (target-structure#npm)",
+                "@axiomasoft/chatom-forum ./vue/style.css": "retired P3: moves to @axiomasoft/chatom (target-structure#npm)",
+                "@axiomasoft/chatom-poll ./package.json": "retired P3 with its package; ./package.json absent from knowledge/identities#npm (P1.1 friction)",
+                "@axiomasoft/chatom-poll ./react": "retired P3: moves to @axiomasoft/chatom (target-structure#npm)",
+                "@axiomasoft/chatom-poll ./react/style.css": "retired P3: moves to @axiomasoft/chatom (target-structure#npm)",
+                "@axiomasoft/chatom-poll ./vue": "retired P3: moves to @axiomasoft/chatom (target-structure#npm)",
+                "@axiomasoft/chatom-poll ./vue/style.css": "retired P3: moves to @axiomasoft/chatom (target-structure#npm)",
+                "@axiomasoft/chatom-testkit ./package.json": "unclassified: absent from knowledge/identities#npm (P1.1 friction)",
+                "@axiomasoft/chatom-voice-message ./package.json": "retired P3 with its package; ./package.json absent from knowledge/identities#npm (P1.1 friction)",
+                "@axiomasoft/chatom-voice-message ./react": "retired P3: moves to @axiomasoft/chatom (target-structure#npm)",
+                "@axiomasoft/chatom-voice-message ./react/style.css": "retired P3: moves to @axiomasoft/chatom (target-structure#npm)",
+                "@axiomasoft/chatom-voice-message ./vue": "retired P3: moves to @axiomasoft/chatom (target-structure#npm)",
+                "@axiomasoft/chatom-voice-message ./vue/style.css": "retired P3: moves to @axiomasoft/chatom (target-structure#npm)"
+            }
+        }
+    }
+}

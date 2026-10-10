@@ -1,0 +1,77 @@
+{
+    "section": "persisted",
+    "vocabularies": {
+        "values": {
+            "frozen": {
+                "attachments.state": [
+                    "deleted",
+                    "failed",
+                    "finalized",
+                    "staging",
+                    "validated"
+                ],
+                "attachments.storage_driver": [
+                    "flysystem"
+                ],
+                "attachments.type": [
+                    "document",
+                    "image",
+                    "video",
+                    "voice"
+                ],
+                "forum.subscriptions.level": [
+                    "muted",
+                    "normal",
+                    "tracking",
+                    "watching"
+                ],
+                "forum.subscriptions.target_type": [
+                    "category",
+                    "tag",
+                    "topic"
+                ],
+                "forum.tags.type": [
+                    "audience",
+                    "facet",
+                    "pseudo_category",
+                    "topic_type",
+                    "workflow"
+                ],
+                "members.channel_role": [
+                    "guest",
+                    "member",
+                    "moderator",
+                    "owner"
+                ],
+                "messages.status": [
+                    "delivered",
+                    "hidden",
+                    "pending",
+                    "read",
+                    "sending",
+                    "sent"
+                ],
+                "messages.type": [
+                    "deleted",
+                    "ephemeral",
+                    "error",
+                    "regular",
+                    "system"
+                ],
+                "position_source": [
+                    "backfill",
+                    "commit"
+                ]
+            },
+            "unfrozen": {}
+        },
+        "node_data": {
+            "frozen": {
+                "chatom.voice-message": [
+                    "attachmentIndex"
+                ]
+            },
+            "unfrozen": {}
+        }
+    }
+}

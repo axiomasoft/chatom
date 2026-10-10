@@ -1,0 +1,136 @@
+{
+    "section": "events",
+    "vocabularies": {
+        "wire_keys": {
+            "frozen": {
+                "channel.archived": {
+                    "type": "chatom.channel.archived",
+                    "dataschema": "urn:chatom:event:chatom.channel.archived:1"
+                },
+                "channel.created": {
+                    "type": "chatom.channel.created",
+                    "dataschema": "urn:chatom:event:chatom.channel.created:1"
+                },
+                "channel.updated": {
+                    "type": "chatom.channel.updated",
+                    "dataschema": "urn:chatom:event:chatom.channel.updated:1"
+                },
+                "extension.updated": {
+                    "type": "chatom.extension.updated",
+                    "dataschema": "urn:chatom:event:chatom.extension.updated:1"
+                },
+                "member.added": {
+                    "type": "chatom.member.added",
+                    "dataschema": "urn:chatom:event:chatom.member.added:1"
+                },
+                "member.removed": {
+                    "type": "chatom.member.removed",
+                    "dataschema": "urn:chatom:event:chatom.member.removed:1"
+                },
+                "member.role_changed": {
+                    "type": "chatom.member.role_changed",
+                    "dataschema": "urn:chatom:event:chatom.member.role_changed:1"
+                },
+                "message.created": {
+                    "type": "chatom.message.created",
+                    "dataschema": "urn:chatom:event:chatom.message.created:1"
+                },
+                "message.deleted": {
+                    "type": "chatom.message.deleted",
+                    "dataschema": "urn:chatom:event:chatom.message.deleted:1"
+                },
+                "message.pinned": {
+                    "type": "chatom.message.pinned",
+                    "dataschema": "urn:chatom:event:chatom.message.pinned:1"
+                },
+                "message.read": {
+                    "type": "chatom.message.read",
+                    "dataschema": "urn:chatom:event:chatom.message.read:1"
+                },
+                "message.unpinned": {
+                    "type": "chatom.message.unpinned",
+                    "dataschema": "urn:chatom:event:chatom.message.unpinned:1"
+                },
+                "message.updated": {
+                    "type": "chatom.message.updated",
+                    "dataschema": "urn:chatom:event:chatom.message.updated:1"
+                },
+                "presence.changed": {
+                    "type": "chatom.presence.changed",
+                    "dataschema": "urn:chatom:event:chatom.presence.changed:1"
+                },
+                "reaction.added": {
+                    "type": "chatom.reaction.added",
+                    "dataschema": "urn:chatom:event:chatom.reaction.added:1"
+                },
+                "reaction.removed": {
+                    "type": "chatom.reaction.removed",
+                    "dataschema": "urn:chatom:event:chatom.reaction.removed:1"
+                },
+                "typing.started": {
+                    "type": "chatom.typing.started",
+                    "dataschema": "urn:chatom:event:chatom.typing.started:1"
+                },
+                "typing.stopped": {
+                    "type": "chatom.typing.stopped",
+                    "dataschema": "urn:chatom:event:chatom.typing.stopped:1"
+                },
+                "viewer.extension_state": {
+                    "type": "chatom.viewer.extension_state",
+                    "dataschema": "urn:chatom:event:chatom.viewer.extension_state:1"
+                },
+                "viewer.read": {
+                    "type": "chatom.viewer.read",
+                    "dataschema": "urn:chatom:event:chatom.viewer.read:1"
+                }
+            },
+            "unfrozen": {}
+        },
+        "envelope_keys": {
+            "frozen": [
+                "chatomactor",
+                "chatomorigin",
+                "chatomposition",
+                "chatomrevision",
+                "chatomspace",
+                "data",
+                "datacontenttype",
+                "dataschema",
+                "id",
+                "source",
+                "specversion",
+                "subject",
+                "time",
+                "type"
+            ],
+            "unfrozen": {}
+        },
+        "broadcast_prefixes": {
+            "frozen": [
+                "channel:chatom.channel.",
+                "user:chatom.user."
+            ],
+            "unfrozen": {}
+        },
+        "webhook_events": {
+            "frozen": [
+                "channel.archived",
+                "channel.created",
+                "channel.updated",
+                "extension.updated",
+                "member.added",
+                "member.removed",
+                "member.role_changed",
+                "message.created",
+                "message.deleted",
+                "message.pinned",
+                "message.read",
+                "message.unpinned",
+                "message.updated",
+                "reaction.added",
+                "reaction.removed"
+            ],
+            "unfrozen": {}
+        }
+    }
+}

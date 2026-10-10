@@ -1,0 +1,132 @@
+{
+    "section": "commands",
+    "vocabularies": {
+        "commands": {
+            "frozen": {
+                "chatom:about": {
+                    "arguments": [],
+                    "options": [
+                        "--json"
+                    ]
+                },
+                "chatom:attachments:sweep": {
+                    "arguments": [],
+                    "options": [
+                        "--minutes",
+                        "--validated-minutes"
+                    ]
+                },
+                "chatom:clear": {
+                    "arguments": [],
+                    "options": []
+                },
+                "chatom:doctor": {
+                    "arguments": [],
+                    "options": [
+                        "--json",
+                        "--space"
+                    ]
+                },
+                "chatom:forum:rerank": {
+                    "arguments": [],
+                    "options": [
+                        "--chunk"
+                    ]
+                },
+                "chatom:install": {
+                    "arguments": [],
+                    "options": [
+                        "--force"
+                    ]
+                },
+                "chatom:nodes:upgrade": {
+                    "arguments": [],
+                    "options": [
+                        "--chunk",
+                        "--dry-run",
+                        "--node",
+                        "--space"
+                    ]
+                },
+                "chatom:optimize": {
+                    "arguments": [],
+                    "options": []
+                },
+                "chatom:pipelines": {
+                    "arguments": [
+                        "operation"
+                    ],
+                    "options": []
+                },
+                "chatom:prune": {
+                    "arguments": [],
+                    "options": [
+                        "--days"
+                    ]
+                },
+                "chatom:restore-rehearse": {
+                    "arguments": [],
+                    "options": [
+                        "--database",
+                        "--space"
+                    ]
+                },
+                "chatom:schema:doctor": {
+                    "arguments": [],
+                    "options": [
+                        "--json",
+                        "--space"
+                    ]
+                },
+                "chatom:schema:repair": {
+                    "arguments": [],
+                    "options": [
+                        "--accept-definition",
+                        "--component",
+                        "--space",
+                        "--step"
+                    ]
+                },
+                "chatom:schema:status": {
+                    "arguments": [],
+                    "options": [
+                        "--json",
+                        "--space"
+                    ]
+                },
+                "chatom:schema:sync": {
+                    "arguments": [],
+                    "options": [
+                        "--check",
+                        "--json",
+                        "--space"
+                    ]
+                },
+                "chatom:schema:uninstall": {
+                    "arguments": [],
+                    "options": [
+                        "--component",
+                        "--force",
+                        "--space"
+                    ]
+                },
+                "chatom:webhooks:egress-profile": {
+                    "arguments": [
+                        "endpoint",
+                        "profile"
+                    ],
+                    "options": [
+                        "--clear",
+                        "--space"
+                    ]
+                }
+            },
+            "unfrozen": {
+                "chatom:make-space": "changed P2: + --entities-only (D10)",
+                "chatom:redrive": "retired P2: renamed to chatom:webhooks:redrive",
+                "chatom:relay": "changed P2: owner webhooks -> core, outbox drain/recovery only (D12)",
+                "chatom:repair": "changed P2/P3: + --scan --limit --cursor"
+            }
+        }
+    }
+}

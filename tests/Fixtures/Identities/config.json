@@ -1,0 +1,90 @@
+{
+    "section": "config",
+    "vocabularies": {
+        "keys": {
+            "frozen": [
+                "chatom-attachments.allowed_types",
+                "chatom-attachments.disk",
+                "chatom-attachments.max_size",
+                "chatom-attachments.unsafe_unbounded",
+                "chatom-forum.channel_type",
+                "chatom-forum.connection",
+                "chatom-forum.creator_role",
+                "chatom-forum.forum_mode",
+                "chatom-forum.forum_modes",
+                "chatom-forum.moderation",
+                "chatom-forum.space",
+                "chatom-voice-message.probe",
+                "chatom-voice-message.waveform",
+                "chatom-webhooks.backoff",
+                "chatom-webhooks.disable_after_failures",
+                "chatom-webhooks.egress",
+                "chatom-webhooks.lease_seconds",
+                "chatom-webhooks.max_attempts",
+                "chatom-webhooks.max_body_bytes",
+                "chatom-webhooks.max_redirects",
+                "chatom-webhooks.models",
+                "chatom-webhooks.replay_window_seconds",
+                "chatom-webhooks.retention_days",
+                "chatom-webhooks.rotation_window_seconds",
+                "chatom-webhooks.timeout",
+                "chatom.actors",
+                "chatom.channel_types",
+                "chatom.content_filters",
+                "chatom.default_space",
+                "chatom.drivers",
+                "chatom.extra_data",
+                "chatom.ids",
+                "chatom.messages",
+                "chatom.migrations",
+                "chatom.models",
+                "chatom.operations",
+                "chatom.pagination",
+                "chatom.plugins",
+                "chatom.presence",
+                "chatom.route",
+                "chatom.spaces",
+                "chatom.table_names",
+                "chatom.unsafe",
+                "chatom.wire"
+            ],
+            "unfrozen": {
+                "chatom-broadcasting.max_payload_bytes": "retired P3: chatom.broadcasting.max_payload_bytes (D9)",
+                "chatom-webhooks.enabled": "retired P2: activation via chatom.modules (D8)"
+            }
+        },
+        "nested_keys": {
+            "frozen": [
+                "chatom.migrations.path",
+                "chatom.plugins.disabled"
+            ],
+            "unfrozen": {}
+        },
+        "env": {
+            "frozen": [
+                "CHATOM_ALLOW_UNSAFE",
+                "CHATOM_ATTACHMENTS_DISK",
+                "CHATOM_BROADCAST",
+                "CHATOM_BROADCAST_MAX_PAYLOAD_BYTES",
+                "CHATOM_ID_STRATEGY",
+                "CHATOM_PRESENCE",
+                "CHATOM_PUSH",
+                "CHATOM_ROUTE_PREFIX",
+                "CHATOM_SEARCH",
+                "CHATOM_STORAGE",
+                "CHATOM_USER_MODEL",
+                "CHATOM_WEBHOOK_DISABLE_AFTER",
+                "CHATOM_WEBHOOK_LEASE_SECONDS",
+                "CHATOM_WEBHOOK_MAX_ATTEMPTS",
+                "CHATOM_WEBHOOK_MAX_BODY_BYTES",
+                "CHATOM_WEBHOOK_MAX_REDIRECTS",
+                "CHATOM_WEBHOOK_REPLAY_WINDOW",
+                "CHATOM_WEBHOOK_RETENTION_DAYS",
+                "CHATOM_WEBHOOK_ROTATION_WINDOW",
+                "CHATOM_WEBHOOK_TIMEOUT",
+                "CHATOM_WIRE_APP_ID"
+            ],
+            "unfrozen": {}
+        }
+    }
+}

@@ -1,0 +1,59 @@
+{
+    "section": "routes",
+    "vocabularies": {
+        "routes": {
+            "frozen": {
+                "chatom.channels.archive": "POST channels/{channel}/archive",
+                "chatom.channels.attachments": "POST channels/{channel}/attachments",
+                "chatom.channels.destroy": "DELETE channels/{channel}",
+                "chatom.channels.index": "GET channels",
+                "chatom.channels.members.destroy": "DELETE channels/{channel}/members/{member}",
+                "chatom.channels.members.store": "POST channels/{channel}/members",
+                "chatom.channels.pins": "GET channels/{channel}/pins",
+                "chatom.channels.recovery": "GET channels/{channel}/recovery",
+                "chatom.channels.show": "GET channels/{channel}",
+                "chatom.channels.store": "POST channels",
+                "chatom.channels.unarchive": "POST channels/{channel}/unarchive",
+                "chatom.channels.update": "PATCH channels/{channel}",
+                "chatom.forum.categories.index": "GET forum/categories",
+                "chatom.forum.flags.resolve": "POST forum/flags/{id}/resolve",
+                "chatom.forum.messages.flag": "POST forum/messages/{id}/flag",
+                "chatom.forum.messages.hide": "POST forum/messages/{id}/hide",
+                "chatom.forum.messages.restore": "POST forum/messages/{id}/restore",
+                "chatom.forum.messages.vote": "POST forum/messages/{id}/vote",
+                "chatom.forum.search": "GET forum/search",
+                "chatom.forum.subscriptions.destroy": "DELETE forum/subscriptions",
+                "chatom.forum.subscriptions.index": "GET forum/subscriptions",
+                "chatom.forum.subscriptions.store": "POST forum/subscriptions",
+                "chatom.forum.subscriptions.update": "PUT forum/subscriptions",
+                "chatom.forum.tags.index": "GET forum/tags",
+                "chatom.forum.topics.accept": "POST forum/topics/{slug}/accept",
+                "chatom.forum.topics.flags": "GET forum/topics/{slug}/flags",
+                "chatom.forum.topics.index": "GET forum/topics",
+                "chatom.forum.topics.read": "POST forum/topics/{slug}/read",
+                "chatom.forum.topics.show": "GET forum/topics/{slug}",
+                "chatom.forum.topics.store": "POST forum/topics",
+                "chatom.mentions.index": "GET mentions",
+                "chatom.messages.destroy": "DELETE messages/{message}",
+                "chatom.messages.index": "GET channels/{channel}/messages",
+                "chatom.messages.show": "GET messages/{message}",
+                "chatom.messages.store": "POST channels/{channel}/messages",
+                "chatom.messages.update": "PATCH messages/{message}",
+                "chatom.nodes.actions": "POST messages/{message}/nodes/{instance}/actions",
+                "chatom.pins.destroy": "DELETE messages/{message}/pin",
+                "chatom.pins.store": "POST messages/{message}/pin",
+                "chatom.reactions.destroy": "DELETE messages/{message}/reactions",
+                "chatom.reactions.store": "POST messages/{message}/reactions",
+                "chatom.reads.store": "POST channels/{channel}/read",
+                "chatom.reads.unread": "GET channels/{channel}/unread"
+            },
+            "unfrozen": {
+                "chatom.channels.search": "changed P3: enabled by chatom.route.endpoints (D8)",
+                "chatom.presence.heartbeat": "changed P3: enabled by chatom.route.endpoints (D8)",
+                "chatom.presence.online": "changed P3: enabled by chatom.route.endpoints (D8)",
+                "chatom.typing.start": "changed P3: enabled by chatom.route.endpoints (D8)",
+                "chatom.typing.stop": "changed P3: enabled by chatom.route.endpoints (D8)"
+            }
+        }
+    }
+}

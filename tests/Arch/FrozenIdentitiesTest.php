@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+use Chatom\Tests\Arch\Support\IdentityExtractor;
+use Chatom\Tests\TestCase;
+
+uses(TestCase::class);
+
+/**
+ * tests/Fixtures/Identities freezes the identities a release must not change: commands, config keys, publish tags,
+ * plugin/node/component ids, wrapper basenames, routes, wire keys, error codes, stored enum values and npm subpaths.
+ * The fixture follows the code on HEAD. A divergence is either an unintended identity change (fix the code) or an
+ * approved phase change (move the identity to `unfrozen` with its status, or record the new value in the same commit).
+ */
+it('keeps every frozen identity identical to the code', function (): void {
+    $root = dirname(__DIR__, 2);
+    $extracted = (new IdentityExtractor($this->app, $root))->extract();
+    $files = glob($root.'/tests/Fixtures/Identities/*.json') ?: [];
+    $sections = array_map(static fn (string $file): string => basename($file, '.json'), $files);
+    sort($sections);
+    $expected = array_keys($extracted);
+    sort($expected);
+
+    expect($sections)->toBe($expected);
+
+    $problems = [];
+    foreach ($files as $file) {
+        $section = basename($file, '.json');
+        $fixture = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+        $problems = [...$problems, ...IdentityExtractor::diff($section, $fixture, $extracted[$section])];
+    }
+
+    expect($problems)->toBe([]);
+});
+
+it('reports a mutated fixture as a divergence', function (): void {
+    $root = dirname(__DIR__, 2);
+    $extracted = (new IdentityExtractor($this->app, $root))->extract();
+    $load = static fn (string $section): array => json_decode((string) file_get_contents($root."/tests/Fixtures/Identities/{$section}.json"), true, flags: JSON_THROW_ON_ERROR);
+
+    expect(IdentityExtractor::diff('commands', $load('commands'), $extracted['commands']))->toBe([]);
+
+    $renamed = $load('commands');
+    $options = $renamed['vocabularies']['commands']['frozen']['chatom:schema:sync'];
+    unset($renamed['vocabularies']['commands']['frozen']['chatom:schema:sync']);
+    $renamed['vocabularies']['commands']['frozen']['chatom:schema:synchronize'] = $options;
+    expect(IdentityExtractor::diff('commands', $renamed, $extracted['commands']))->toBe([
+        'commands.commands: frozen chatom:schema:synchronize is missing from code',
+        'commands.commands: chatom:schema:sync is in code but not classified in the fixture',
+    ]);
+
+    $changed = $load('routes');
+    $changed['vocabularies']['routes']['frozen']['chatom.channels.index'] = 'GET rooms';
+    expect(IdentityExtractor::diff('routes', $changed, $extracted['routes']))->toBe([
+        'routes.routes: frozen chatom.channels.index is "GET rooms" in the fixture, "GET channels" in code',
+    ]);
+
+    $dropped = $load('resources');
+    $dropped['vocabularies']['node_slugs']['frozen'] = array_values(array_diff($dropped['vocabularies']['node_slugs']['frozen'], ['chatom.poll']));
+    expect(IdentityExtractor::diff('resources', $dropped, $extracted['resources']))->toBe([
+        'resources.node_slugs: chatom.poll is in code but not classified in the fixture',
+    ]);
+
+    $stale = $load('config');
+    $stale['vocabularies']['keys']['unfrozen']['chatom-webhooks.removed'] = 'retired P2';
+    expect(IdentityExtractor::diff('config', $stale, $extracted['config']))->toBe([
+        'config.keys: unfrozen chatom-webhooks.removed is missing from code (record its phase change in the fixture)',
+    ]);
+});
+
+it('keeps first-party code from writing a class name into a type pointer', function (): void {
+    $root = dirname(__DIR__, 2);
+    $morph = (new IdentityExtractor($this->app, $root))->extract()['morph-sources'];
+
+    // Eloquent morph relations persist the model class name unless a morph map is enforced; package code uses none.
+    expect($morph['eloquent_morph_api'])->toBe([])
+        // Shipped nodes keep snapshots, so no first-party node writes the source_type column. A consumer Reference/Both
+        // node stores the source.type it is given verbatim (morph-sources.json notes): that is not covered here.
+        ->and($morph['reference_nodes'])->toBe([]);
+});
+
+it('keeps HEAD only where Laravel did not derive it from GET', function (): void {
+    $route = app('router')->getRoutes()->getByName('chatom.channels.store');
+    $methods = $route->methods;
+    $route->methods = [...$methods, 'HEAD'];
+
+    try {
+        $routes = (new IdentityExtractor($this->app, dirname(__DIR__, 2)))->extract()['routes']['routes'];
+    } finally {
+        $route->methods = $methods;
+    }
+
+    expect($routes['chatom.channels.store'])->toBe('POST|HEAD channels')
+        ->and($routes['chatom.channels.index'])->toBe('GET channels');
+});

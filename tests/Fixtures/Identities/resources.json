@@ -1,0 +1,177 @@
+{
+    "section": "resources",
+    "vocabularies": {
+        "publish_tags": {
+            "frozen": [
+                "chatom-attachments-config",
+                "chatom-config",
+                "chatom-forum-config",
+                "chatom-voice-message-config",
+                "chatom-webhooks-config"
+            ],
+            "unfrozen": {
+                "chatom-broadcasting-config": "retired P3 (D9)"
+            }
+        },
+        "middleware_aliases": {
+            "frozen": [
+                "chatom.user"
+            ],
+            "unfrozen": {}
+        },
+        "plugin_ids": {
+            "frozen": [
+                "chatom.attachments",
+                "chatom.broadcasting",
+                "chatom.forum",
+                "chatom.poll",
+                "chatom.presence",
+                "chatom.search",
+                "chatom.voice-message",
+                "chatom.webhooks"
+            ],
+            "unfrozen": {}
+        },
+        "capability_ids": {
+            "frozen": [
+                "extension_child_storage",
+                "pins",
+                "reactions"
+            ],
+            "unfrozen": {
+                "attachments": "changed P2: defined by core Capability enum (D8/F28)"
+            }
+        },
+        "node_slugs": {
+            "frozen": [
+                "chatom.image",
+                "chatom.link-card",
+                "chatom.poll",
+                "chatom.voice-message"
+            ],
+            "unfrozen": {}
+        },
+        "space_entities": {
+            "frozen": {
+                "attachment": "Attachment",
+                "channel": "Channel",
+                "member": "Member",
+                "mention": "Mention",
+                "message": "Message",
+                "pin": "Pin",
+                "reaction": "Reaction"
+            },
+            "unfrozen": {
+                "webhook_delivery": "unclassified: absent from knowledge/identities#resources (P1.1 friction)",
+                "webhook_endpoint": "unclassified: absent from knowledge/identities#resources (P1.1 friction)"
+            }
+        },
+        "drivers": {
+            "frozen": [
+                "broadcast:echo",
+                "broadcast:null",
+                "broadcast:redis",
+                "presence:array",
+                "presence:cache",
+                "presence:redis",
+                "push:null",
+                "search:database",
+                "search:null",
+                "storage:flysystem",
+                "storage:null"
+            ],
+            "unfrozen": {}
+        },
+        "migrations": {
+            "frozen": {
+                "2026_10_01_000001_chatom_default_core_create_space_state": "core/2026_10_01_000001_create_space_state",
+                "2026_10_01_000002_chatom_default_core_create_channels": "core/2026_10_01_000002_create_channels",
+                "2026_10_01_000003_chatom_default_core_create_members": "core/2026_10_01_000003_create_members",
+                "2026_10_01_000004_chatom_default_core_create_messages": "core/2026_10_01_000004_create_messages",
+                "2026_10_01_000005_chatom_default_core_create_reactions": "core/2026_10_01_000005_create_reactions",
+                "2026_10_01_000006_chatom_default_core_create_pins": "core/2026_10_01_000006_create_pins",
+                "2026_10_01_000007_chatom_default_core_create_mentions": "core/2026_10_01_000007_create_mentions",
+                "2026_10_01_000008_chatom_default_core_create_receipts": "core/2026_10_01_000008_create_receipts",
+                "2026_10_01_000009_chatom_default_core_create_outbox": "core/2026_10_01_000009_create_outbox",
+                "2026_10_01_000010_chatom_default_audit_create_audit_records": "audit/2026_10_01_000010_create_audit_records",
+                "2026_10_01_000101_chatom_default_attachments_create_attachments": "attachments/2026_10_01_000101_create_attachments",
+                "2026_10_01_000201_chatom_default_webhooks_create_webhook_endpoints": "webhooks/2026_10_01_000201_create_webhook_endpoints",
+                "2026_10_01_000202_chatom_default_webhooks_create_webhook_deliveries": "webhooks/2026_10_01_000202_create_webhook_deliveries",
+                "2026_10_01_000301_chatom_default_poll_create_polls": "poll/2026_10_01_000301_create_polls",
+                "2026_10_01_000302_chatom_default_poll_create_poll_votes": "poll/2026_10_01_000302_create_poll_votes"
+            },
+            "unfrozen": {}
+        },
+        "schema_components": {
+            "frozen": {
+                "attachments": {
+                    "steps": [
+                        "2026_10_01_000101_create_attachments"
+                    ],
+                    "retired": []
+                },
+                "audit": {
+                    "steps": [
+                        "2026_10_01_000010_create_audit_records"
+                    ],
+                    "retired": []
+                },
+                "core": {
+                    "steps": [
+                        "2026_10_01_000001_create_space_state",
+                        "2026_10_01_000002_create_channels",
+                        "2026_10_01_000003_create_members",
+                        "2026_10_01_000004_create_messages",
+                        "2026_10_01_000005_create_reactions",
+                        "2026_10_01_000006_create_pins",
+                        "2026_10_01_000007_create_mentions",
+                        "2026_10_01_000008_create_receipts",
+                        "2026_10_01_000009_create_outbox"
+                    ],
+                    "retired": [
+                        "2026_10_07_000001_drop_reply_count"
+                    ]
+                },
+                "forum": {
+                    "steps": [
+                        "2026_10_01_000401_create_categories",
+                        "2026_10_01_000402_create_tags",
+                        "2026_10_01_000403_create_tag_groups",
+                        "2026_10_01_000404_create_tag_group_members",
+                        "2026_10_01_000405_create_topics",
+                        "2026_10_01_000406_create_topic_tags",
+                        "2026_10_01_000407_create_category_tag_rules",
+                        "2026_10_01_000408_create_message_votes",
+                        "2026_10_01_000409_create_message_vote_stats",
+                        "2026_10_01_000410_create_topic_user_state",
+                        "2026_10_01_000411_create_subscriptions",
+                        "2026_10_01_000412_create_flags",
+                        "2026_10_01_000413_create_moderation",
+                        "2026_10_01_000414_create_member_trust",
+                        "2026_10_01_000415_create_search_document"
+                    ],
+                    "retired": []
+                },
+                "poll": {
+                    "steps": [
+                        "2026_10_01_000301_create_polls",
+                        "2026_10_01_000302_create_poll_votes"
+                    ],
+                    "retired": [
+                        "2026_10_01_000301_create_poll_extensions"
+                    ]
+                },
+                "webhooks": {
+                    "steps": [
+                        "2026_10_01_000201_create_webhook_endpoints",
+                        "2026_10_01_000202_create_webhook_deliveries"
+                    ],
+                    "retired": [
+                        "2026_10_03_000203_replace_private_network_flag"
+                    ]
+                }
+            },
+            "unfrozen": {}
+        }
+    }
+}

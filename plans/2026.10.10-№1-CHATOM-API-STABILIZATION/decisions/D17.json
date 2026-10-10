@@ -1,0 +1,53 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D17",
+  "title": "Хранимые source_type: только morph alias (поправка P1.1)",
+  "date": "2026-10-10",
+  "status": "accepted",
+  "question": "P1.1 morph inventory: ExtensionChildWriter копирует `source.type` узла Reference/Both в `source_type` без проверки, поэтому FQCN хранится (tests/Integration/StatefulExtensionStorageTest сохраняет `App\\Models\\Poll`). knowledge/identities#persisted запрещает FQCN. Как закрыть?",
+  "options": [
+    {
+      "id": "A",
+      "text": "P2: `source.type` — morph alias по грамматике `^[a-z][a-z0-9_.:-]{0,63}$` (без `\\`); ExtensionChildWriter и extension-node.json отклоняют иное значение (`validation_failed`), уже сохранённые строки читаются как есть и показываются doctor/repair scan; запись в upgrade-map#persisted."
+    },
+    {
+      "id": "B",
+      "text": "P2: при записи переводить FQCN в alias через `Relation::getMorphAlias()` хоста; без alias — оставлять FQCN."
+    },
+    {
+      "id": "C",
+      "text": "Не менять код; задокументировать, что alias — ответственность consumer."
+    }
+  ],
+  "context": "Найдено P1.1 (Claude Code) и подтверждено независимым ревью codex/gpt-6.1-sol/high (finding 1). Shipped nodes — Snapshot, поэтому first-party код FQCN не пишет; путь открыт только consumer Reference/Both nodes. Правило P1.1: хранимое FQCN — стоп и поправка плана. Agent decision по делегированию владельца (brief B14/M3).",
+  "decision": "A — P2: `source.type` — morph alias по грамматике `^[a-z][a-z0-9_.:-]{0,63}$` (без `\\`); ExtensionChildWriter и extension-node.json отклоняют иное значение (`validation_failed`), уже сохранённые строки читаются как есть и показываются doctor/repair scan; запись в upgrade-map#persisted.",
+  "rationale": "Совпадает с нормой knowledge/identities#persisted (только aliases) и Laravel enforceMorphMap (alias вместо имени класса); отказ при записи не переписывает существующие данные. B зависит от morph map хоста и молча оставляет FQCN; C оставляет identity неустойчивой к переименованию классов consumer.",
+  "consequences": [
+    "P2 меняет ExtensionChildWriter, extension-node.json (`source.type` pattern) и тест StatefulExtensionStorageTest (alias вместо FQCN, плюс отказ для FQCN); P1.1 фиксирует текущее состояние в tests/Fixtures/Identities/morph-sources.json.",
+    "upgrade-map#persisted: строки с прежним FQCN не переписываются; doctor/repair scan перечисляет их для ручной миграции."
+  ],
+  "applies_to": [
+    "P1.1",
+    "P2"
+  ],
+  "evidence": [
+    {
+      "kind": "repo",
+      "ref": "packages/core/src/Documents/Internal/Services/ExtensionChildWriter.php"
+    },
+    {
+      "kind": "repo",
+      "ref": "tests/Integration/StatefulExtensionStorageTest.php"
+    },
+    {
+      "kind": "repo",
+      "ref": "knowledge/identities#persisted"
+    }
+  ],
+  "actor": {
+    "provider": "claude-code",
+    "model": "claude-opus-5-5",
+    "effort": "high"
+  },
+  "answered_by": "agent"
+}

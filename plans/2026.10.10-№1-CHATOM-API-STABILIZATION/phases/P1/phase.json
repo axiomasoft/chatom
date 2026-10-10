@@ -2,9 +2,9 @@
   "$schema": "urn:swissknifeman:task:plan:phase:v1",
   "id": "P1",
   "title": "Схема, исходные доказательства и безопасность",
-  "design": "skeleton",
+  "design": "detailed",
   "goal": "Подтвердить фактическую схему и пространственную изоляцию; закрыть риски безопасности перед расширением SPI.",
-  "context": "Верхнеуровневая skeleton-фаза. Рабочие потоки и приёмка описаны в knowledge/stabilization; исполняемые items ещё не созданы.",
+  "context": "Детализировано 2026-10-10 (Claude Code). Порядок: P1.1 identities → P1.2 populated safety net → семантика/безопасность (P1.3 threads, P1.4 барьер нормализации → P1.5 visibility). P1.6 (webhook egress, known-red reproducers, budgets) независим. Obligations: O1.1→P1.1; O1.2/O1.3→P1.2; O1.4→P1.3; O1.5→P1.4; O1.6→P1.5; O1.7–O1.9→P1.6. Поправка D16: единственный новый production тип P1 — ThreadRootRebuilder.",
   "contract": {
     "consumes": [
       "knowledge/source-review",
@@ -37,8 +37,40 @@
     "Populated baseline fixtures, DDL/identity snapshots и inventory logical ownership",
     "Thread semantics, visibility policy, webhook egress и финальная проверка нормализации"
   ],
-  "items": [],
-  "batches": [],
+  "items": [
+    "P1.1",
+    "P1.2",
+    "P1.3",
+    "P1.4",
+    "P1.5",
+    "P1.6"
+  ],
+  "batches": [
+    {
+      "id": "B1",
+      "items": [
+        "P1.1",
+        "P1.2"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B2",
+      "items": [
+        "P1.6"
+      ],
+      "mode": "recommended"
+    },
+    {
+      "id": "B3",
+      "items": [
+        "P1.3",
+        "P1.4",
+        "P1.5"
+      ],
+      "mode": "recommended"
+    }
+  ],
   "sections": [
     {
       "id": "design-inputs",

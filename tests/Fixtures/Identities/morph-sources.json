@@ -1,0 +1,31 @@
+{
+    "section": "morph-sources",
+    "vocabularies": {
+        "columns": {
+            "frozen": {
+                "poll/2026_10_01_000301_create_polls": [
+                    "source_type",
+                    "source_id"
+                ]
+            }
+        },
+        "writers": {
+            "frozen": {
+                "packages/core/src/Documents/Internal/Services/ExtensionChildWriter.php": true
+            }
+        },
+        "eloquent_morph_api": {
+            "frozen": {}
+        },
+        "reference_nodes": {
+            "frozen": {}
+        }
+    },
+    "notes": {
+        "columns": "Schema steps that create a source_type/source_id pointer: only the poll extension table (polls). Both are nullable string(64).",
+        "writers": "ExtensionChildWriter copies the node attrs `source.{type,id}` verbatim for ReferencePolicy::Reference/Both; Snapshot writes null. No alias check: a consumer Reference/Both node persists a class name it is given (tests/Integration/StatefulExtensionStorageTest stores App\\Models\\Poll). P1.1 blocker: plan amendment required.",
+        "eloquent_morph_api": "No morphTo/morphs/morphMap/enforceMorphMap in package code: no first-party Eloquent relation writes a class name as a type.",
+        "reference_nodes": "Every shipped node is Snapshot, so first-party nodes never write source_type.",
+        "actor_types": "Actor pointers (*_actor_type columns) hold ActorProvider::type() aliases (ActorRef), not class names; they are covered by persisted ActorRef rules, not by this file."
+    }
+}

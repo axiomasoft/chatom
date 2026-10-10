@@ -260,6 +260,12 @@
         },
         {
             "rule": "G09",
+            "path": "tests/Fixtures/Identities/persisted.json",
+            "contains": "\"voice\"",
+            "term": "voice"
+        },
+        {
+            "rule": "G09",
             "path": "packages/attachments/tests/Feature/AttachmentUploadTest.php",
             "contains": "it('keeps a failed voice probe off the public response', function (): void {",
             "term": "voice"
