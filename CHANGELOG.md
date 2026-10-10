@@ -40,8 +40,9 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
 
 ### Security
 
-- Lookups by channel, message and forum flag id accept only the canonical spelling of a key of the space's id
-  strategy, so `01` or `1abc` never resolve to row `1` on any driver.
+- Lookups by channel, message, forum flag, forum category and tag, and webhook endpoint id accept only the canonical
+  spelling of a key of the space's id strategy, so `01` or `1abc` never resolve to row `1` and a malformed id is a
+  miss instead of a PostgreSQL type error.
 - A reply or thread parent must be a message of the same channel (`reply_to_invalid`, `parent_invalid`).
 - Attachment uploads require the `SendMessage` grant before any staging row or file is written; voice probing reads
   only regular files from the upload or system temporary directory.
