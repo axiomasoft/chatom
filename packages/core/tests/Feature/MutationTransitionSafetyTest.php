@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Channels\Events\ChannelArchived;
 use Chatom\Channels\Events\ChannelUpdated;
@@ -18,6 +17,7 @@ use Chatom\Messages\Internal\Data\EditMessageInput;
 use Chatom\Messages\Internal\Data\SendMessageInput;
 use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Models\Message;
+use Chatom\Testkit\Internal\Actors\TestActor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 
