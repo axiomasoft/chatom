@@ -104,7 +104,11 @@
         "docs:sync": "@php scripts/docs/sync-package-docs.php",
         "docs:commands": "@php scripts/docs/generate-commands-reference.php",
         "docs:compatibility": "@php scripts/docs/generate-compatibility.php",
+        "docs:language": "bash scripts/docs/language-gate.sh",
+        "docs:php": "bash scripts/docs/php-version-gate.sh",
         "docs:check": [
+            "@docs:language",
+            "@docs:php",
             "@php scripts/docs/sync-package-docs.php --check",
             "@php scripts/docs/generate-commands-reference.php --check",
             "@php scripts/docs/generate-compatibility.php --check",

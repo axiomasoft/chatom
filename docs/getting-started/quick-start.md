@@ -87,18 +87,25 @@ curl -X POST https://app.test/api/v1/chatom/channels \
     "id": "0190f0c2-1a2b-7c3d-9e4f-aa11bb22cc33",
     "type": "messaging",
     "name": "Launch team",
+    "title": null,
     "frozen": false,
-    "member_count": 1,
+    "revision": 1,
+    "member_count": 0,
     "settings": null,
     "extra_data": null,
-    "last_message_at": null,
+    "last_message_at": "2026-06-30T07:00:00+00:00",
     "archived_at": null,
+    "locked_at": null,
     "created_at": "2026-06-30T07:00:00+00:00",
     "updated_at": "2026-06-30T07:00:00+00:00"
   }
 }
 ```
 
+:::
+
+::: warning Known issue in 1.0.0-rc.1
+The create response reports `member_count: 0` even though the creator is already a member. Read the channel again (`GET /channels/{channel}`) when you need the count.
 :::
 
 ::: tip Who is the actor over REST?
@@ -133,6 +140,10 @@ curl -X POST https://app.test/api/v1/chatom/channels/{channel}/members \
   -d '{ "user_id": "2", "role": "member" }'
 ```
 
+:::
+
+::: danger Known issue in 1.0.0-rc.1
+With the default `EloquentUserProvider`, `POST /channels/{channel}/members` and `DELETE /channels/{channel}/members/{member}` return `422 unknown_actor_type`: the endpoint builds an actor reference that no registered provider recognizes. Add and remove members through the PHP API until this is fixed.
 :::
 
 ::: warning Authorization
@@ -211,6 +222,8 @@ curl -X POST https://app.test/api/v1/chatom/channels/{channel}/messages \
 
 :::
 
+With `axiomasoft/chatom-attachments` installed, every message also carries an `attachments` array. In history responses, `viewer_state` holds the viewer's capabilities (`{"capabilities": {"can_edit": true, "can_delete": true}}`).
+
 ::: tip The DTO is immutable
 `SendMessage` is a `final readonly` command. Its `content` is a structured `MessageDocument`; `SendMessage::text()` is the convenience constructor for plain text.
 :::
@@ -248,8 +261,8 @@ if ($next !== null) {
 curl https://app.test/api/v1/chatom/channels/{channel}/messages \
   -H 'Authorization: Bearer <token>'
 
-# next (older) page — pass the cursor from the previous response's meta
-curl 'https://app.test/api/v1/chatom/channels/{channel}/messages?cursor=eyJpZCI6...' \
+# next (older) page — pass meta.next_cursor from the previous response
+curl 'https://app.test/api/v1/chatom/channels/{channel}/messages?cursor=MjEzNmNi...' \
   -H 'Authorization: Bearer <token>'
 ```
 
@@ -258,8 +271,14 @@ curl 'https://app.test/api/v1/chatom/channels/{channel}/messages?cursor=eyJpZCI6
   "data": [
     { "id": "0190f0c3-44d5-...", "body": "Hello team 👋", "...": "..." }
   ],
-  "links": { "first": null, "last": null, "prev": null, "next": "...?cursor=eyJpZCI6..." },
-  "meta": { "path": "https://app.test/api/v1/chatom/channels/{channel}/messages" }
+  "links": { "first": null, "last": null, "prev": null, "next": "..." },
+  "meta": {
+    "path": "https://app.test/api/v1/chatom/channels/{channel}/messages",
+    "per_page": 50,
+    "next_cursor": "MjEzNmNi...",
+    "prev_cursor": null,
+    "cursor": null
+  }
 }
 ```
 
@@ -363,7 +382,7 @@ A non-member throws `NotAMemberException` (`403 not_a_member`); a member without
 
 ## Bonus: direct (1:1) channels {#bonus-direct-1-1-channels}
 
-For a one-to-one channel, skip `create()` entirely. `direct()` is a deterministic, idempotent get-or-create: the channel id is a stable `UUIDv5` hash of the sorted member pair, so concurrent or repeated calls converge on exactly one frozen channel.
+For a one-to-one channel, skip `create()` entirely. `openDirect()` is a deterministic, idempotent get-or-create: the channel id is a stable `UUIDv5` hash of the sorted member pair, so concurrent or repeated calls converge on exactly one frozen channel.
 
 ```php
 use Chatom\Channels\Data\OpenDirectChannel;
@@ -373,7 +392,7 @@ $dm = Chatom::channels()->openDirect(new OpenDirectChannel($aliceRef, $bobRef));
 ```
 
 ::: warning uuid-only
-Deterministic direct ids require a uuid id strategy. The default space is `uuid7`, so this works out of the box. On a `bigint`- or `ulid`-keyed space, `direct()` throws `DirectChannelsUnsupportedException` (`422 direct_channels_unsupported`).
+Deterministic direct ids require a uuid id strategy. The default space is `uuid7`, so this works out of the box. On a `bigint`- or `ulid`-keyed space, `openDirect()` throws `DirectChannelsUnsupportedException` (`422 direct_channels_unsupported`).
 :::
 
 ## Putting it together
@@ -421,9 +440,9 @@ Chatom::readState()->markRead(new MarkRead($channel->id, $bobRef));
 
 ## What's next
 
-- [Configuration](/how-to/configuration) — id strategy, drivers, tables, feature flags.
+- [Configuration](/reference/configuration) — id strategy, drivers, tables, feature flags.
 - [Spaces](/concepts/spaces) — embed several isolated chats in one app.
-- [Send pipeline](/advanced/extending#custom-send-pipeline-pipes) — the eleven stages every message passes through, and how to extend them.
+- [Pipelines](/advanced/pipelines) — the stages every operation passes through, and how to extend them.
 - [REST API reference](/reference/rest-api) — every endpoint, request shape and the domain-exception → HTTP status mapping.
 - [Realtime broadcasting](/packages/broadcasting/) — after-commit, space-aware fan-out over a swappable driver.
 

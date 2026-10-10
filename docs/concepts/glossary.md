@@ -1,35 +1,30 @@
 ---
 title: Glossary
-description: Canonical product language for current documentation. One meaning per term.
-release_truth: current
+description: The words chatom uses, one meaning each.
 ---
 
 # Glossary
 
-Public language follows CH-201 (D04). The live PHP class `ChannelMember` remains a **legacy alias** of Membership (NAME-MEMBER). Do not treat a rename as shipped.
+The documentation, the PHP API and the wire contracts use these terms with exactly one meaning.
 
-| Term | Meaning | Not |
+| Term | Meaning | Not to be confused with |
 | --- | --- | --- |
-| **Space** | Named, compiled chat configuration with its own table map, connection and feature flags. | A tenant row or a runtime morph discriminator. |
-| **Actor** | Host-resolved subject `(namespace, id)`. | Membership. Viewer. |
-| **Member** | The Actor while a Membership exists. | A table or identity model. |
-| **Membership** | One Actor's seat in one Channel `(channel id, actor identifier)`. | The Actor. The Viewer. |
-| **Viewer** | The Actor a projection is rendered for (authorization at read time). | A stored identity. |
-| **Channel** | Container for messages addressed by id. | A forum topic (forum topic *is* a channel). |
-| **Message** | Persistable chat body in a Channel. Forum **Post** is public language for a Message. | A second forum-post table. |
-| **Engine** | Composer package `axiomasoft/chatom`. | `axiomasoft/chatom-core` (rejected, D24). |
-| **Batteries** | Metapackage `axiomasoft/chatom-full` (engine + delivery + attachments + presence). | Search or push. |
-| **Current claim** | Packed artifact + fixture + assertion. | Path repository, npm workspace, VitePress HTML. |
+| **Space** | A named chat configuration with its own tables, connection, id strategy and features. The `default` space is the ordinary messenger on the `chatom_*` tables. See [Spaces](/concepts/spaces). | A tenant row. |
+| **Actor** | Anyone who takes part: a user, a bot, a guest. Your model implements `Actor`; the API refers to it with an `ActorRef` (provider type and id). | A membership or a viewer. |
+| **Membership** | One actor's seat in one channel, with a role. The PHP model is `ChannelMember`. | The actor itself. |
+| **Member** | An actor while it has an active membership. | A table or an identity model. |
+| **Viewer** | The actor a read is rendered for. Authorization and per-viewer state are computed at read time. See [Per-viewer projection](/concepts/per-viewer-projection). | A stored identity. |
+| **Channel** | A container of messages, addressed by id. A direct channel has exactly two members; a forum topic is a channel too. | |
+| **Channel type** | A key such as `messaging`, `team` or `support` that sets the role grants and features of a channel. | A space. |
+| **Message** | One entry in a channel. Its content is a [document](/concepts/documents-and-nodes). A forum post is a message. | |
+| **Node** | A typed block inside a message document: a paragraph, a mention, a poll, a voice-message clip. Plugins add node types. | |
+| **Operation** | A write (send, edit, add member, react) that runs through an ordered [pipeline](/advanced/pipelines) in one transaction. | |
+| **Outbox** | The table where an operation records its events in the same transaction; delivery happens after commit. | A queue. |
+| **Plugin** | The registration unit of a feature package: its config, schema, nodes, stages and routes. | A Composer package (one package ships one plugin). |
+| **Engine** | The core Composer package, `axiomasoft/chatom`. | |
+| **Full stack** | The metapackage `axiomasoft/chatom-full`: the engine with attachments, webhooks, broadcasting and presence. | Search, forum, poll, voice-message. |
 
-JSON columns use Laravel `$table->json()`, which is PostgreSQL **`json`**, not `jsonb` (CH-208 / N09). See [Installation](/getting-started/installation).
+JSON columns use Laravel's `$table->json()`, which is `json` (not `jsonb`) on PostgreSQL.
 
-## ADR index
-
-| ADR | Topic |
-| --- | --- |
-| [ADR-0001](/architecture/adr/0001-package-structure-canon) | Package structure canon |
-| [ADR-0002](/architecture/adr/0002-partitioning-and-upgrade-path) | Partitioning and upgrade path |
-| [ADR-0003](/architecture/adr/0003-reactions-feature-first-pilot) | Reactions feature-first pilot |
-| [ADR-0004](/architecture/adr/0004-architecture-gate-allowlists) | Architecture gate allowlists |
-
-Invariant tables and wire shapes live in [Data model](/reference/data-model), [REST wire](/reference/rest-wire) and [Events wire](/reference/events-wire). Do not duplicate them here.
+Table and wire shapes live in the [data model](/reference/data-model), the [REST wire contract](/reference/rest-wire)
+and the [events wire contract](/reference/events-wire).

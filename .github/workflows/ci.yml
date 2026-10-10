@@ -77,28 +77,20 @@ jobs:
       - name: Shared contract fixtures (PHP)
         run: composer test:contract-fixtures
 
-      - name: Setup Node (docs)
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: docs/package-lock.json
-
-      - name: Docs current (generators, package docs sync, claim gate)
-        run: composer docs:check
-
-      - name: Docs build
-        working-directory: docs
-        run: |
-          npm ci
-          npm run docs:build
-
       - uses: pnpm/action-setup@v6
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: pnpm
+
+      # docs:check validates the AsyncAPI contract with @asyncapi/parser, a workspace dev
+      # dependency, so it runs after the pnpm install. The site build is in docs.yml.
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Docs current (language, platform floor, generators, package docs sync, claim gate)
+        run: composer docs:check
 
       - name: Shared contract fixtures and client surface (TypeScript)
         run: |

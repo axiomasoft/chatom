@@ -42,7 +42,7 @@ Application code then names actors with `Chatom\Actors\Data\ActorRef::of('user',
 
 For REST, chatom needs the acting actor of each request. The built-in `user` provider uses the model in `chatom.actors.user_model` (`CHATOM_USER_MODEL`) and Laravel's authenticated user. A request without an actor gets `401`.
 
-Bots and other actor tables need a provider of their own. Implement `Chatom\Actors\Contracts\ActorProvider` — it names one stable `type()` and `kind()`, resolves ids to actors with `resolveMany()`, and reads the actor from a request in `fromRequest()` — and list it:
+Bots and other actor tables need a provider of their own. Implement `Chatom\Actors\Contracts\ActorProvider` — it names one stable `type()` and `kind()`, resolves ids to actors with `resolveMany()`, claims its own actor instances in `recognizes()`, and reads the actor from a request in `fromRequest()` — and list it:
 
 ```php class=illustrative
 // config/chatom.php

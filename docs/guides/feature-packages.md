@@ -19,6 +19,8 @@ php artisan chatom:schema:sync
 php artisan migrate
 ```
 
+`chatom:schema:sync` writes the poll migrations for every registered space, not only the default one.
+
 You do not register anything. The package's service provider is auto-discovered and registers its plugin (`Chatom\Poll\PollPlugin`, id `chatom.poll`) with the plugin registry. chatom compiles all registered plugins into one immutable graph the next time definitions are compiled.
 
 The other feature packages work the same way:
@@ -29,7 +31,7 @@ The other feature packages work the same way:
 | `axiomasoft/chatom-broadcasting` | `chatom.broadcasting` | Realtime publishing stages. |
 | `axiomasoft/chatom-forum` | `chatom.forum` | Forum topics, voting and ranking. Requires attachments. |
 | `axiomasoft/chatom-poll` | `chatom.poll` | The poll node. |
-| `axiomasoft/chatom-presence` | `chatom.presence` | Read receipts, typing and presence. |
+| `axiomasoft/chatom-presence` | `chatom.presence` | Typing indicators and online presence. Read state is part of the core. |
 | `axiomasoft/chatom-search` | `chatom.search` | Message search. |
 | `axiomasoft/chatom-voice-message` | `chatom.voice-message` | Voice-message node. Requires attachments. |
 | `axiomasoft/chatom-webhooks` | `chatom.webhooks` | Outgoing webhooks. |
@@ -86,7 +88,7 @@ curl -X POST https://app.test/api/v1/chatom/channels/{channel}/messages \
   }'
 ```
 
-Without the poll package, the same request is rejected because `chatom.poll` is not a registered node. Voting and the live tally are described in [Polls](/packages/poll/).
+Without the poll package, or with the plugin disabled, the same request is rejected with `422 message_rejected` and `"reason": "content_invalid:extension_not_registered:chatom.poll"`. Voting and the live tally are described in [Polls](/packages/poll/).
 
 ## 4. Switch a plugin off
 
@@ -110,6 +112,6 @@ A change to `plugins.disabled` recompiles the graph even when definitions are ca
 
 ## Where next
 
-- [UI kits and the widget](/getting-started/ui)
+- [UI kits and the widget](/guides/frontend)
 - [Writing a plugin](/advanced/plugins)
-- [Extension points](/reference/extension-points)
+- [Extension points](/reference/api-layers#extension-spi)

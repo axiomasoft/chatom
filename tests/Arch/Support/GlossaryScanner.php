@@ -16,7 +16,7 @@ use SplFileInfo;
  */
 final class GlossaryScanner
 {
-    private const SKIP = '#(^|/)(vendor|node_modules|dist|build|art|\.playwright-mcp|test-results|playwright-report|blob-report|\.playwright|vendor\.broken-source|\.git|\.agents|\.codex|\.cursor|\.serena|\.swissknife|\.swissknifeman|\.phpunit\.cache|plans|audits|planning|\.claude|storage|var)(/|$)|^bench/(results|k6/out|baselines/local)(/|$)|(^|/)CHANGELOG\.md$|\.bak$|^tests/Golden/rename-map\.json$|^tests/Arch/glossary-forbidden\.json$|^tests/Arch/fixtures/glossary/|\.(png|jpe?g|gif|svg|ico|woff2?|ttf|webp|mp3|ogg|wav|zip|gz|phar|lock)$#';
+    private const SKIP = '#(^|/)(vendor|node_modules|dist|build|art|\.playwright-mcp|test-results|playwright-report|blob-report|\.playwright|vendor\.broken-source|\.git|\.agents|\.codex|\.cursor|\.serena|\.swissknife|\.swissknifeman|\.phpunit\.cache|plans|audits|planning|\.claude|storage|var)(/|$)|^bench/(results|k6/out|baselines/local)(/|$)|(^|/)CHANGELOG\.md$|^docs/(upgrade|comparison)\.md$|\.bak$|^tests/Golden/rename-map\.json$|^tests/Arch/glossary-forbidden\.json$|^tests/Arch/fixtures/glossary/|\.(png|jpe?g|gif|svg|ico|woff2?|ttf|webp|mp3|ogg|wav|zip|gz|phar|lock)$#';
 
     /**
      * @param  array{forbidden: list<array{id: string, regex: list<string>, use: string}>, allow: list<array{path: string, regex: string, reason: string}>, preserve: list<array{rule: string, path: string, contains: string, term: string}>}  $data

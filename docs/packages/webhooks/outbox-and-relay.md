@@ -1,6 +1,5 @@
 ---
 title: Webhooks & the outbox
-release_truth: current
 ---
 <!-- Generated from packages/webhooks/docs/outbox-and-relay.md by scripts/docs/sync-package-docs.php. Edit the source. -->
 
@@ -68,7 +67,7 @@ const event = new Webhook(secret).verify(rawBody, {
 });
 ```
 
-Keep endpoint URLs and signing keys private. Configure endpoint subscriptions and audience scope before enabling an endpoint; delivery rechecks that policy at send time. [Privacy](/how-to/privacy) covers logging limits.
+Keep endpoint URLs and signing keys private. Configure endpoint subscriptions and audience scope before enabling an endpoint; delivery rechecks that policy at send time. [Privacy](/guides/privacy) covers logging limits.
 
 ## Operations
 

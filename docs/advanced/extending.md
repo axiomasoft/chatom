@@ -11,8 +11,8 @@ chatom has five ways to change or extend its behavior. Pick the smallest one tha
 
 | You want to | Use | Read |
 | --- | --- | --- |
-| Change a limit, a flag, a channel type or a driver name | **Configuration** in `config/chatom.php` | [Configuration](/how-to/configuration), [Config schema](/reference/config-schema) |
-| Give one part of your product its own isolated chat | A **space** | [Spaces](/concepts/spaces), [Add a space](/how-to/add-a-space) |
+| Change a limit, a flag, a channel type or a driver name | **Configuration** in `config/chatom.php` | [Configuration](/reference/configuration), [Config schema](/reference/config-schema) |
+| Give one part of your product its own isolated chat | A **space** | [Spaces](/concepts/spaces), [Add a space](/guides/add-a-space) |
 | Use another storage, search, push, presence or broadcast backend | A **driver** | [Drivers](/reference/drivers), [Drivers in a plugin](/advanced/plugins#drivers) |
 | React to something that already happened | An **event listener** on a domain event | [Events and console commands](/reference/events-and-commands) |
 | Add a node type, a stage on an existing operation, a new write, a table, a route, a command or a bot | A **plugin** | [Writing a plugin](/advanced/plugins), [Building a bot](/advanced/agents) |
@@ -27,7 +27,7 @@ chatom has five ways to change or extend its behavior. Pick the smallest one tha
 
 ## Identity and schema
 
-Identity belongs to your application: [Authorize actors](/how-to/authorize-actors). Tables of your own come from a schema component in a plugin: [Schema lifecycle](/advanced/schema).
+Identity belongs to your application: [Authorize actors](/guides/authorize-actors). Tables of your own come from a schema component in a plugin: [Schema lifecycle](/advanced/schema).
 
 ## Testing an extension
 

@@ -5,7 +5,7 @@ description: The Manager + Driver pattern behind chatom's swappable infrastructu
 
 # Drivers reference
 
-chatom keeps its domain core free of infrastructure by routing every transport-level concern — realtime fan-out, attachment storage, full-text search, push notifications and ephemeral presence — through a small set of **driver contracts** resolved by a single **`ChatManager`** registry (the Laravel Manager pattern, ADR-004). You pick a driver by name in config, swap it per environment, override it per [space](/concepts/spaces), or register your own — and an unknown name **fails fast** instead of silently degrading.
+chatom keeps its domain core free of infrastructure by routing every transport-level concern — realtime fan-out, attachment storage, full-text search, push notifications and ephemeral presence — through a small set of **driver contracts** resolved by a single **`ChatManager`** registry (the Laravel Manager pattern). You pick a driver by name in config, swap it per environment, override it per [space](/concepts/spaces), or register your own — and an unknown name **fails fast** instead of silently degrading.
 
 [[toc]]
 
@@ -28,13 +28,15 @@ $this->app->singleton(
 
 There are exactly **five driver types**, each tied to one contract:
 
-| Type key   | Contract                                          | Config key                | Default      |
-| ---------- | ------------------------------------------------- | ------------------------- | ------------ |
-| `broadcast`| `Chatom\Realtime\Contracts\BroadcastDriver`        | `chatom.drivers.broadcast`| `null`       |
-| `storage`  | `Chatom\Storage\Contracts\StorageDriver`          | `chatom.drivers.storage`  | `flysystem`  |
-| `push`     | `Chatom\Notifications\Contracts\PushDriver`             | `chatom.drivers.push`     | `null`       |
-| `search`   | `Chatom\Messages\Contracts\SearchDriver`           | `chatom.drivers.search`   | `database`   |
-| `presence` | `Chatom\Realtime\Contracts\PresenceStore`         | `chatom.drivers.presence` | `cache`      |
+| Type key   | Contract                                          | Config key (env)                              | Core default | Default with the companion installed |
+| ---------- | ------------------------------------------------- | --------------------------------------------- | ------------ | ------------------------------------ |
+| `broadcast`| `Chatom\Realtime\Contracts\BroadcastDriver`        | `chatom.drivers.broadcast` (`CHATOM_BROADCAST`)| `null`       | still `null`: set `echo` or `redis` explicitly (chatom-broadcasting) |
+| `storage`  | `Chatom\Storage\Contracts\StorageDriver`          | `chatom.drivers.storage` (`CHATOM_STORAGE`)    | `null`       | `flysystem` (chatom-attachments) |
+| `push`     | `Chatom\Notifications\Contracts\PushDriver`        | `chatom.drivers.push` (`CHATOM_PUSH`)          | `null`       | — (no bundled push driver) |
+| `search`   | `Chatom\Messages\Contracts\SearchDriver`           | `chatom.drivers.search` (`CHATOM_SEARCH`)      | `null`       | `database` (chatom-search) |
+| `presence` | `Chatom\Realtime\Contracts\PresenceStore`         | `chatom.drivers.presence` (`CHATOM_PRESENCE`)  | `array`      | `cache` (chatom-presence) |
+
+A companion registers its driver as the default for its type, and that default applies while the config value is still the core default. An explicit config value always wins. Verified on 1.0.0-rc.1 with `chatom-full`: storage resolves to `FlysystemStorageDriver` and presence to `CachePresenceStore`, while broadcast stays on whatever `CHATOM_BROADCAST` says.
 
 You resolve a driver through the manager. Pass `null` (or omit the argument) to use the configured default; pass a name to force a specific driver:
 
@@ -253,7 +255,7 @@ CHATOM_PUSH=null
 The driver *name* selects a chatom driver. Where that driver wraps a Laravel subsystem, the actual connection is your app's own config — broadcasting via `config/broadcasting.php`, storage disk via `chatom-attachments.disk`, presence cache/redis via your cache/redis config. chatom owns the *which*, your app owns the *where*.
 :::
 
-See [Configuration](/how-to/configuration) for the full config reference.
+See [Configuration](/reference/configuration) for the full config reference.
 
 ## Registering a custom driver
 
@@ -349,7 +351,7 @@ Presence/typing state has no space context at the point it is touched, so `Space
 
 ## Fail-fast on an unknown driver
 
-chatom never silently falls back to a no-op when a configured driver is wrong — config flags mean exactly what they say (F4). Resolution fails fast in three distinct ways:
+chatom never silently falls back to a no-op when a configured driver is wrong — config flags mean exactly what they say. Resolution fails fast in three distinct ways:
 
 **1. Configured name not registered** — you set `chatom.drivers.broadcast=pusher` but never registered a `pusher` broadcast driver:
 
@@ -388,4 +390,4 @@ A silent fallback would let a misconfigured production deployment *look* healthy
 - [Attachments API](/packages/attachments/attachments) — storage and search drivers in context
 - [Read receipts, typing & presence](/packages/presence/) — the presence store in context
 - [Extending chatom](/advanced/extending) — operation stages, spaces and channel-type extension points
-- [Configuration](/how-to/configuration) — every config key
+- [Configuration](/reference/configuration) — every config key

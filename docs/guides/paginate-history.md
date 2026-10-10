@@ -57,6 +57,10 @@ The response carries `data`, `links` and `meta`. Use these fields of `meta`:
 
 Follow a non-null `next_cursor` even when a page is shorter than `limit`; stop only when it is `null`.
 
+::: warning Do not follow `links.next` / `links.prev` in 1.0.0-rc.1
+The `links` URLs carry Laravel's raw cursor, which chatom refuses with `422` (`#/cursor`). Page with `meta.next_cursor` and `meta.prev_cursor` only.
+:::
+
 ## Rules for cursors
 
 - **Treat a cursor as opaque.** Store it and send it back unchanged. Do not parse it, build one or reuse it on another list.
@@ -83,4 +87,4 @@ Return `TopicResource::collection($paginator)` from the controller. An unsigned 
 
 ## Keeping a live view in sync
 
-History is for loading. For new messages after the first load, use realtime events and the recovery snapshot instead of polling page one; see [Retry and reconnect](/how-to/retry-and-reconnect).
+History is for loading. For new messages after the first load, use realtime events and the recovery snapshot instead of polling page one; see [Retry and reconnect](/guides/retry-and-reconnect).

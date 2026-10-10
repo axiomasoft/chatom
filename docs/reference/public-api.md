@@ -1,7 +1,6 @@
 ---
 title: PHP public API
 description: Generated from packages/*/resources/contracts/php-api.json — do not edit.
-release_truth: current
 generated: true
 ---
 
@@ -9,7 +8,7 @@ generated: true
 
 # PHP public API
 
-Compatibility rules: [SemVer policy](/reference/semver-policy). Manifest generation and checks: [PHP API manifest](/reference/api-snapshot).
+Compatibility rules: [SemVer policy](/reference/semver-policy). Manifest generation and checks: [PHP API manifest](/reference/api-layers#manifest).
 
 ## axiomasoft/chatom — Application API
 
