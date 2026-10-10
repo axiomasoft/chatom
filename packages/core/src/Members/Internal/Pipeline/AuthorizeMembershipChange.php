@@ -8,6 +8,7 @@ use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Policies\ChannelPolicy;
 use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
+use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Internal\Data\MembershipInput;
 use Chatom\Members\Internal\Data\MembershipTransitionResult;
 use Chatom\Members\Internal\Enums\MembershipTransitionCode;
@@ -30,7 +31,7 @@ final readonly class AuthorizeMembershipChange implements Stage
             throw ChannelNotFoundException::forMessage("Unknown chatom channel [{$input->channelId}].");
         }
         $allowed = match ($context->operation()) {
-            'member.add' => $this->policy->addMember(caller: $input->caller, channel: $channel, target: $input->member),
+            'member.add' => $this->policy->addMember(caller: $input->caller, channel: $channel, target: $input->member, role: $input->role ?? MemberRole::Member),
             'member.remove' => $this->policy->removeMember(caller: $input->caller, channel: $channel, target: $input->member),
             'member.change-role' => $input->role !== null
                 && $this->policy->changeMemberRole(caller: $input->caller, channel: $channel, target: $input->member, role: $input->role),

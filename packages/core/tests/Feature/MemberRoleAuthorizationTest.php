@@ -175,3 +175,22 @@ it('treats an actor of another type with the same id as someone else', function 
         ->and(app(ChannelPolicy::class)->changeMemberRole($bot, $channel, roleActor(ROLE_OTHER), MemberRole::Guest))->toBeFalse()
         ->and(app(ChannelPolicy::class)->removeMember(roleActor(ROLE_OTHER), $channel, roleActor(ROLE_OTHER)))->toBeTrue();
 });
+
+const ROLE_NEWCOMER = '0199a000-0000-7000-8000-000000000005';
+
+function addAs(Channel $channel, string $caller, MemberRole $role): MemberRole
+{
+    return app(ChannelService::class)->addMember(channel: $channel, actor: roleActor(ROLE_NEWCOMER), role: $role, caller: roleActor($caller))->channel_role;
+}
+
+it('lets a member with the AddMembers grant seat a member or guest, not a privileged role', function (MemberRole $role): void {
+    // The team preset grants members AddMembers: the grant must not double as a way to mint moderators or owners.
+    expect(addAs(roleChannel('team'), ROLE_MEMBER, MemberRole::Member))->toBe(MemberRole::Member)
+        ->and(fn () => addAs(roleChannel('team'), ROLE_MEMBER, $role))->toThrow(ActionNotAllowedException::class);
+})->with([MemberRole::Moderator, MemberRole::Owner]);
+
+it('lets a moderator seat up to its own rank and only an owner seat an owner', function (string $type): void {
+    expect(addAs(roleChannel($type), ROLE_MODERATOR, MemberRole::Moderator))->toBe(MemberRole::Moderator)
+        ->and(fn () => addAs(roleChannel($type), ROLE_MODERATOR, MemberRole::Owner))->toThrow(ActionNotAllowedException::class)
+        ->and(addAs(roleChannel($type), ROLE_OWNER, MemberRole::Owner))->toBe(MemberRole::Owner);
+})->with(['team']); // the only preset that grants moderators AddMembers

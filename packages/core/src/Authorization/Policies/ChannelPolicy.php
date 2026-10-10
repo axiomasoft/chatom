@@ -65,14 +65,23 @@ readonly class ChannelPolicy
 
     /**
      * Adding members requires the AddMembers grant; an actor may only seat itself when it already holds a seat.
+     * The seat role follows the role order: anyone with the grant may seat a member or guest, a privileged caller
+     * up to its own rank, an owner any role.
      */
-    public function addMember(Actor $caller, Channel $channel, Actor $target): bool
+    public function addMember(Actor $caller, Channel $channel, Actor $target, MemberRole $role = MemberRole::Member): bool
     {
+        $callerRole = $this->roleOf($caller, $channel);
+
         if ($this->same($caller, $target)) {
-            return $this->isMember($caller, $channel);
+            return $callerRole !== null && self::rank($role) <= self::rank($callerRole);
         }
 
-        return $this->allows($caller, $channel, ChannelAction::AddMembers);
+        if (! $this->allows($caller, $channel, ChannelAction::AddMembers)) {
+            return false;
+        }
+
+        return self::rank($role) <= self::rank(MemberRole::Member)
+            || ($callerRole !== null && $callerRole->isPrivileged() && self::rank($role) <= self::rank($callerRole));
     }
 
     /**
