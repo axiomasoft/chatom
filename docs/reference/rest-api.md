@@ -188,7 +188,7 @@ curl -X POST https://app.test/api/v1/chatom/channels \
 | `name` | `sometimes, nullable, string, max:255` |
 | `settings` | `sometimes, array` |
 | `extra_data` | `sometimes, array` |
-| `revision` | `required, integer, min:1` — the channel revision returned by the read-state. |
+| `revision` | `required, integer, min:1` — the `revision` of the [Channel resource](#channel-resource); a stale value is `412 stale_revision`. |
 
 **Response** `200` — the updated [Channel resource](#channel-resource).
 
@@ -323,7 +323,7 @@ curl -X POST https://app.test/api/v1/chatom/channels/01J.../messages \
 | --- | --- | --- |
 | `body` | `required, string` | |
 | `extra_data` | `sometimes, nullable, array` | `null` / absent leaves it untouched. |
-| `revision` | `required, integer, min:1` | The message revision returned by the read-state. |
+| `revision` | `required, integer, min:1` | The `revision` of the [Message resource](#message-resource) being edited; a stale value is `412 stale_revision`. |
 
 **Response** `200` — the [Message resource](#message-resource), with `edited_at` stamped. Unknown id → `404 message_not_found`.
 
