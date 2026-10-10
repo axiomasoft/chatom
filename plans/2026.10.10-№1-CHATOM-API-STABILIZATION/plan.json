@@ -1,0 +1,61 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:plan:v1",
+  "id": "2026.10.10-№1-CHATOM-API-STABILIZATION",
+  "short_id": "PLAN4",
+  "title": "Plan №1 — Chatom: архитектура модульного ядра и стабилизация API к 1.0",
+  "status": "active",
+  "created": "2026-10-10",
+  "updated_at": "2026-10-10T17:45:38Z",
+  "repository": "axiomasoft/chatom",
+  "owner": "repository owner",
+  "authoring": {
+    "provider": "codex",
+    "model": "gpt-6"
+  },
+  "goal": "Зафиксировать PHP API, реализуемый SPI, REST, события, JS-клиенты и хранимые форматы chatom до 1.0; получить самодостаточное минимальное ядро и явно подключаемые внутренние модули, перемещение которых не требует изменения пользовательских данных и поддерживаемых контрактов.",
+  "context": "Верхнеуровневое проектирование по запросу владельца. Кодовая база: main 1f3dd861695256b3d096b12661f030639df44f3b, интегрированный hardening. Исходный архитектурный аудит рассматривается как гипотеза. Сравнение: текущий AzGuard PLAN1, архитектура revision 2/2.1 и D7–D14; исходный AzGuard-аудит совпадает с review/v1-hardening. В chatom созданы только документы и инвентаризация. Четыре фазы остаются skeleton; спецификации исполняемых пунктов проектируются отдельно. Читаем knowledge/source-review → architecture → persistence → api-spi → stabilization → release-gate → ecosystem-sources. Перед независимым ревью читать также knowledge/design-detail и knowledge/review-handoff; prompt воспроизводится из canonical section, reviewer запускается владельцем. Независимое Claude Code review (2026-10-10) внесено правками плана: F22–F34, D8–D14, документы target-structure/type-map/identities/contracts/upgrade-map.",
+  "non_goals": [
+    "Физический вынос доменных модулей как условие 1.0",
+    "Отдельный пакет для каждой внутренней возможности",
+    "Связи, мосты и зависимости между модулями",
+    "Коммерческие уровни в архитектуре, именах или схеме",
+    "Новый универсальный workflow engine, отдельный чистый PHP kernel или sandbox для доверенного PHP-плагина",
+    "Реализация фаз в этой сессии; подробные исполнительские пункты и независимое ревью"
+  ],
+  "rules": [
+    "Безопасность, изоляция space, атомарность записи, receipts и outbox обязательны в минимальном ядре.",
+    "Логический владелец не равен Composer-пакету: запреты core→module и module↔module продолжают работать после консолидации.",
+    "Модуль владеет полным вертикальным срезом; неизвестный или отсутствующий провайдер способности диагностируется через контракт ядра, без имени другого модуля.",
+    "Расширения декларативны, slots типизированы, обязательная финальная проверка ядра не обходится нормализацией команды или дополнительной стадией.",
+    "Перенос кода не меняет FQCN поддерживаемых типов, компонент/step ids, имена опубликованных миграций, таблиц, wire schemas и persisted identities.",
+    "Изменения API/SPI/схемы до заморозки объединяются в одну осознанную карту перехода; после candidate freeze новая ломка возвращает план в фазу проверки.",
+    "Фазы детализируются по нормативным knowledge-документам; обнаруженное противоречие исправляется явным решением с эффектом на совместимость.",
+    "Архитектурные baseline-файлы в CI принадлежат tests/Fixtures или resources/contracts; runtime/CI не читают plans/.",
+    "Детализация фазы начинается только при выполненных entry-условиях её proof-obligations; принятие D# владельцем — entry-условие той фазы, где D# применяется впервые. Невыполненная obligation не отмечается зелёной и не закрывается waiver-ом."
+  ],
+  "phases": [
+    "P1",
+    "P2",
+    "P3",
+    "P4"
+  ],
+  "settings": {
+    "design_audit": "none",
+    "scout": "off",
+    "language": "ru",
+    "evidence": "required",
+    "context_pack": "scoped"
+  },
+  "sections": [
+    {
+      "id": "outcome",
+      "title": "Архитектурный результат",
+      "text": "Один runtime Composer-пакет с пятью необязательными модулями в packages/core/modules; реализации базовых драйверов остаются в ядре. Один npm-пакет с независимыми subpath entrypoints. Testkit — отдельная dev-поставка. Filament-консоль возможна как самодостаточная интеграция. Главный недостающий результат — границы, подтверждённые populated-database, module-activation, implementer и consumer-тестами, а не перенос файлов. Структура, размещение каждого типа, identities и сигнатуры зафиксированы в нормативных документах (D8–D14); детализация фаз исполняет их и меняет только поправкой плана."
+    },
+    {
+      "id": "navigation",
+      "title": "Карта документов",
+      "text": "| Документ | Содержание |\n|:--|:--|\n| knowledge/source-review | Все разделы исходника, D1–D8, скрытые связи, корректировка A1–A16 |\n| knowledge/architecture | Владение, состав поставки, направление зависимостей, цепочки операций |\n| knowledge/persistence | S1–S9, каждая таблица и условия выноса без миграции данных |\n| knowledge/api-spi | Слоты расширения, классификация публичных типов, PHP/REST/events/JS |\n| knowledge/stabilization | P2–P8/P10–P11, mention trigger, repair scan, объём и задачи по фазам |\n| knowledge/release-gate | Проверяемый gate 1.0 и постоянные правила CI |\n| knowledge/ecosystem-sources | Сверка с актуальным AzGuard и первичные внешние источники |\n| knowledge/design-detail | Feasibility альтернативы, контрпримеры, compatibility и открытые детали |\n| knowledge/review-handoff | Исходная задача, proof limits, reproducible tools и Claude prompt |\n| knowledge/target-structure | **Нормативно:** roots, providers, owners catalogue, модули, npm exports, тесты |\n| knowledge/type-map | **Нормативно:** место и действие каждого PHP типа (генератор target_map.py) |\n| knowledge/identities | **Нормативно:** команды, config, теги, migrations/steps, routes, события, хранимые значения, npm |\n| knowledge/contracts | **Нормативно:** целевые сигнатуры изменяемых/новых контрактов |\n| knowledge/upgrade-map | **Нормативно:** единая карта перехода baseline → 1.0 |\n\nОценка: 32–49 рабочих дней одного разработчика, включая доказательство границ и квалификацию; детализация уточняет диапазон. Это не дата выпуска."
+    }
+  ]
+}

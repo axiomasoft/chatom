@@ -1,0 +1,45 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D9",
+  "title": "Config ownership: модульные config roots сохраняются",
+  "date": "2026-10-10",
+  "status": "accepted",
+  "question": "Объединять ли модульные config файлы в один published config/chatom.php?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Сохранить config roots chatom-attachments/-voice-message/-webhooks/-forum и их publish tags у модулей; в core chatom.php только modules, route.endpoints и broadcasting.max_payload_bytes (из chatom-broadcasting)."
+    },
+    {
+      "id": "B",
+      "text": "Один config/chatom.php с секциями всех модулей."
+    }
+  ],
+  "context": "Решение независимого ревью (Claude Code) по требованию владельца довести верхний уровень до однозначной детализации; уточняет PLAN4.D1–D7, не заменяет их. Agent decision, не owner approval.",
+  "decision": "A. Модульный config file лежит в modules/<m>/config, merge и publish выполняет только активный module provider. chatom-broadcasting retire → chatom.broadcasting.max_payload_bytes (env CHATOM_BROADCAST_MAX_PAYLOAD_BYTES сохранён). chatom-webhooks.enabled retire (активация = chatom.modules). Новые ключи chatom-forum.models и chatom-forum.features для space binding (D10).",
+  "rationale": "Единый файл заставил бы core resource перечислять module names (нарушение B4/A3) и сломал бы 5 published config identities без выгоды. Module roots уже являются owner-sectioned ConfigSection.",
+  "consequences": [
+    "Identities: config roots/tags модулей frozen; retire только chatom-broadcasting и chatom-webhooks.enabled.",
+    "Опечатки ключей диагностирует owner section compiler (A13)."
+  ],
+  "applies_to": [
+    "P2",
+    "P3",
+    "P4"
+  ],
+  "evidence": [
+    {
+      "kind": "repo",
+      "ref": "knowledge/identities#config"
+    },
+    {
+      "kind": "repo",
+      "ref": "knowledge/source-review#review-findings"
+    }
+  ],
+  "actor": {
+    "provider": "claude-code",
+    "model": "claude-opus-5-5"
+  },
+  "answered_by": "agent"
+}

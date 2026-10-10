@@ -1,0 +1,56 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:phase:v1",
+  "id": "P2",
+  "title": "Переход публичного API и SPI на месте",
+  "design": "skeleton",
+  "goal": "Дать встроенным и сторонним расширениям одинаковые типизированные точки входа, затем зафиксировать карту единственного перехода.",
+  "context": "Верхнеуровневая skeleton-фаза. Рабочие потоки и приёмка описаны в knowledge/stabilization; исполняемые items ещё не созданы.",
+  "contract": {
+    "consumes": [
+      "knowledge/architecture",
+      "knowledge/api-spi",
+      "knowledge/stabilization#phase-2",
+      "knowledge/persistence",
+      "knowledge/type-map",
+      "knowledge/contracts",
+      "knowledge/identities",
+      "knowledge/upgrade-map"
+    ],
+    "produces": [
+      "Рабочие contracts на прежних путях, карта API/SPI/REST/events/JS перехода",
+      "Capability composition, resource roots, field ownership и независимый extension fixture"
+    ],
+    "boundaries": [
+      "Не переносить бизнес-логику между физическими пакетами",
+      "Не публиковать интерфейс без runtime-вызова и contract suite"
+    ]
+  },
+  "scope": {
+    "include": [
+      "Рабочие contracts на прежних путях, карта API/SPI/REST/events/JS перехода",
+      "Capability composition, resource roots, field ownership и независимый extension fixture"
+    ],
+    "exclude": [
+      "Самовольное изменение принятой границы ответственности",
+      "Работа следующих фаз без их обязательных inputs"
+    ]
+  },
+  "deliverables": [
+    "Рабочие contracts на прежних путях, карта API/SPI/REST/events/JS перехода",
+    "Capability composition, resource roots, field ownership и независимый extension fixture"
+  ],
+  "items": [],
+  "batches": [],
+  "sections": [
+    {
+      "id": "design-inputs",
+      "title": "Входы следующей сессии проектирования",
+      "text": "Прочитать knowledge/architecture, knowledge/api-spi, knowledge/stabilization#phase-2, knowledge/persistence. Детализировать только эту фазу. Каждому пункту дать owner, precise task_files, failure scenario, acceptance command, evidence и эффект на совместимость. Длинные ссылки на весь inventory заменить нужными секциями; не переносить fixtures/правила CI в зависимость от plans/. Проверки, которые ещё не реализованы, нельзя отмечать зелёными. Нормативные документы knowledge/type-map, knowledge/contracts, knowledge/identities, knowledge/upgrade-map исполняются как есть: новый тип, identity, config key, команда или сигнатура вне них — поправка плана (новый D#), а не решение детализации."
+    },
+    {
+      "id": "proof-obligations",
+      "title": "Что фаза обязана доказать (entry/exit)",
+      "text": "Каждая obligation становится одним или несколькими items детализации с exact command и evidence. Невыполненная obligation не отмечается зелёной, не закрывается waiver-ом и не переносится молча в следующую фазу: провал = поправка указанного D# до продолжения зависимых items.\n\nВход: P1 выход (O1.1–O1.9) и решение владельца по D1–D14. **Первый item фазы — O2.1**; T05/T06 файловых контрактов и freeze любых сигнатур knowledge/contracts начинаются только после него. Выход P2 (API freeze map) — условие детализации P3.\n\n| # | Что доказать | Проверка (evidence) | Блокирует до результата | При провале |\n|:--|:--|:--|:--|:--|\n| O2.1 | Space binding и файловый SPI выполнимы (D10) | Feasibility fixture contracts#space-binding: две spaces same bigint ID, разные prefix/map/connection, hydration → newInstance → relation → refresh/save → queue restore; forum-only; forum+files через host-scaffolded model; acme file provider вместо built-in | T05, freeze FileReference/MessageFileSource/MediaProbe | Поправка D10 + contracts#files до кода |\n| O2.2 | Каждый новый/изменённый SpiI реализуем извне | `examples/acme-badge`-подобный implementer без Internal; переименованные параметры; core вызывает позиционно | API freeze | contracts поправка |\n| O2.3 | Member diff = план | Diff `resources/contracts/php-api.json` baseline→HEAD совпадает с contracts + upgrade-map#members; лишних изменений нет | API freeze | Добавить строку в upgrade-map поправкой или откатить |\n| O2.4 | Активация (D8) in-repo | `chatom.modules=[]`: нет module routes/commands/bindings/config roots/migration paths; `MODULE_UNKNOWN` | P3 T09 | D8 поправка |\n| O2.5 | RejectionCode | Список cases сверен с текущими строковыми reasons; machine strings неизменны | API freeze | contracts#operations поправка |\n| O2.6 | Isolation тесты из O1.7/O1.8 зелёные | same-ID secret, realtime two-space, relay без webhooks | API freeze | — |\n| O2.7 | Wire согласован | PHP view/REST/realtime parity; shared envelope с viewer field fails closed; unknown node/event tolerance | API freeze | api-spi#wire поправка |"
+    }
+  ]
+}

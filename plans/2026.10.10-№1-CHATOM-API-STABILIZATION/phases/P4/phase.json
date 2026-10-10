@@ -1,0 +1,55 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:phase:v1",
+  "id": "P4",
+  "title": "Квалификация кандидата и заморозка 1.0",
+  "design": "skeleton",
+  "goal": "Доказать стабильность всех поверхностей на одном candidate SHA и сделать стабильный tag базой постоянной проверки.",
+  "context": "Верхнеуровневая skeleton-фаза. Рабочие потоки и приёмка описаны в knowledge/stabilization; исполняемые items ещё не созданы.",
+  "contract": {
+    "consumes": [
+      "knowledge/release-gate",
+      "knowledge/stabilization#phase-4",
+      "knowledge/ecosystem-sources",
+      "knowledge/persistence",
+      "knowledge/identities",
+      "knowledge/upgrade-map",
+      "knowledge/target-structure"
+    ],
+    "produces": [
+      "Pinned candidate/stable baselines, архивные consumers, relocation rehearsal и полная upgrade map",
+      "Release workflow и проверяемые receipts поддерживаемой матрицы"
+    ],
+    "boundaries": [
+      "Нет релиза с исключением по API, SPI, isolation или сохранности данных",
+      "Физический вынос не входит в gate и требует отдельного самостоятельного основания"
+    ]
+  },
+  "scope": {
+    "include": [
+      "Pinned candidate/stable baselines, архивные consumers, relocation rehearsal и полная upgrade map",
+      "Release workflow и проверяемые receipts поддерживаемой матрицы"
+    ],
+    "exclude": [
+      "Самовольное изменение принятой границы ответственности",
+      "Работа следующих фаз без их обязательных inputs"
+    ]
+  },
+  "deliverables": [
+    "Pinned candidate/stable baselines, архивные consumers, relocation rehearsal и полная upgrade map",
+    "Release workflow и проверяемые receipts поддерживаемой матрицы"
+  ],
+  "items": [],
+  "batches": [],
+  "sections": [
+    {
+      "id": "design-inputs",
+      "title": "Входы следующей сессии проектирования",
+      "text": "Прочитать knowledge/release-gate, knowledge/stabilization#phase-4, knowledge/ecosystem-sources, knowledge/persistence. Детализировать только эту фазу. Каждому пункту дать owner, precise task_files, failure scenario, acceptance command, evidence и эффект на совместимость. Длинные ссылки на весь inventory заменить нужными секциями; не переносить fixtures/правила CI в зависимость от plans/. Проверки, которые ещё не реализованы, нельзя отмечать зелёными. Нормативные документы knowledge/identities, knowledge/upgrade-map, knowledge/target-structure исполняются как есть: новый тип, identity, config key, команда или сигнатура вне них — поправка плана (новый D#), а не решение детализации."
+    },
+    {
+      "id": "proof-obligations",
+      "title": "Что фаза обязана доказать (entry/exit)",
+      "text": "Каждая obligation становится одним или несколькими items детализации с exact command и evidence. Невыполненная obligation не отмечается зелёной, не закрывается waiver-ом и не переносится молча в следующую фазу: провал = поправка указанного D# до продолжения зависимых items.\n\nВход: P3 выход; внешнее условие — восстановленный GitHub Actions runner (billing/limit, решает владелец/admin, не код).\n\n| # | Что доказать | Проверка (evidence) | Блокирует до результата | При провале |\n|:--|:--|:--|:--|:--|\n| O4.1 | G1–G12 на одном candidate SHA | Все mandatory jobs с runner и success; aggregate fails на skipped/missing | Tag 1.0 | Fix в owning flow, новый candidate SHA |\n| O4.2 | Semver-policy и upgrade guide | Текст policy подтверждён владельцем; UPGRADING сгенерирован из upgrade-map | Tag 1.0 | upgrade-map поправка |\n| O4.3 | Stable baseline enforce | `bc-check --mode=enforce` против pinned candidate; baselines нельзя заменить в PR | Tag 1.0 | release-gate#pipeline-ci |"
+    }
+  ]
+}

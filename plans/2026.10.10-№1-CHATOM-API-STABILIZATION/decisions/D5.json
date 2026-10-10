@@ -1,0 +1,40 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D5",
+  "title": "Причины отказов и scoped data ports",
+  "date": "2026-10-10",
+  "status": "accepted",
+  "question": "Как сделать строгую типизацию без закрытия расширений?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Closed core rejection enum + owned provider enum через core contract; space-scoped typed search read и webhook secret SPI; dead indexing/resourceFields obligations удаляются; consumer names stable, Implement calls positional, SpiKind enum."
+    },
+    {
+      "id": "B",
+      "text": "Сохранить исходную формулировку без исправления обнаруженных пробелов"
+    }
+  ],
+  "context": "Решение автора нового плана в пределах принципов владельца; исходные D1–D8 оцениваются отдельно в source-review.",
+  "decision": "A — Closed core rejection enum + owned provider enum через core contract; space-scoped typed search read и webhook secret SPI; dead indexing/resourceFields obligations удаляются; consumer names stable, Implement calls positional, SpiKind enum.",
+  "rationale": "Free strings небезопасны как vocabulary, единый closed enum исключает расширение. Search default-space и secret all-space lookup конфликтуют с легальными одинаковыми IDs.",
+  "applies_to": [
+    "P2",
+    "P4"
+  ],
+  "evidence": [
+    {
+      "kind": "repo",
+      "ref": "knowledge/source-review"
+    },
+    {
+      "kind": "repo",
+      "ref": "knowledge/architecture"
+    }
+  ],
+  "actor": {
+    "provider": "codex",
+    "model": "gpt-6"
+  },
+  "answered_by": "agent"
+}

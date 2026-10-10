@@ -1,0 +1,42 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D3",
+  "title": "Один декларативный SPI и финальная проверка",
+  "date": "2026-10-10",
+  "status": "accepted",
+  "question": "Нужна ли отдельная Module DSL/новые registry interfaces?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Сохранить Plugin/Registrar, GrantableAction, Projection и OutboxConsumer; новые typed slots только для подтверждённых пробелов. Trusted identity immutable, normalization до final validators, module operations повторно проходят locked admission."
+    },
+    {
+      "id": "B",
+      "text": "Сохранить исходную формулировку без исправления обнаруженных пробелов"
+    }
+  ],
+  "context": "Решение автора нового плана в пределах принципов владельца; исходные D1–D8 оцениваются отдельно в source-review.",
+  "decision": "A — Сохранить Plugin/Registrar, GrantableAction, Projection и OutboxConsumer; новые typed slots только для подтверждённых пробелов. Trusted identity immutable, normalization до final validators, module operations повторно проходят locked admission.",
+  "rationale": "Существующие registries/typed runner достаточны; current replaceCommand и plugin-operation authorization не доказывают полную финальную invariant boundary.",
+  "applies_to": [
+    "P1",
+    "P2",
+    "P3",
+    "P4"
+  ],
+  "evidence": [
+    {
+      "kind": "repo",
+      "ref": "knowledge/source-review"
+    },
+    {
+      "kind": "repo",
+      "ref": "knowledge/architecture"
+    }
+  ],
+  "actor": {
+    "provider": "codex",
+    "model": "gpt-6"
+  },
+  "answered_by": "agent"
+}

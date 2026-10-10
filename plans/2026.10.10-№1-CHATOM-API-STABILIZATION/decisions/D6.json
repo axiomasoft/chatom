@@ -1,0 +1,42 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D6",
+  "title": "Один переход и проверяемый freeze",
+  "date": "2026-10-10",
+  "status": "accepted",
+  "question": "Когда начинается гарантия стабильности и можно ли waive P0?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Одна явная pre-1.0 upgrade map всех поверхностей, исправление прежнего rc.1 promise; candidate freeze только по G1–G12. После 1.0 stable-tag enforce; исключения не закрывают API/isolation/data preservation или невыполненный CI."
+    },
+    {
+      "id": "B",
+      "text": "Сохранить исходную формулировку без исправления обнаруженных пробелов"
+    }
+  ],
+  "context": "Решение автора нового плана в пределах принципов владельца; исходные D1–D8 оцениваются отдельно в source-review.",
+  "decision": "A — Одна явная pre-1.0 upgrade map всех поверхностей, исправление прежнего rc.1 promise; candidate freeze только по G1–G12. После 1.0 stable-tag enforce; исключения не закрывают API/isolation/data preservation или невыполненный CI.",
+  "rationale": "Default bc-check prepare даёт exit 0 и не release qualification; нынешний GitHub run не получает runner. Green поколения snapshots не доказывает работоспособность.",
+  "applies_to": [
+    "P1",
+    "P2",
+    "P3",
+    "P4"
+  ],
+  "evidence": [
+    {
+      "kind": "repo",
+      "ref": "knowledge/source-review"
+    },
+    {
+      "kind": "repo",
+      "ref": "knowledge/architecture"
+    }
+  ],
+  "actor": {
+    "provider": "codex",
+    "model": "gpt-6"
+  },
+  "answered_by": "agent"
+}
