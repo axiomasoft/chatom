@@ -100,7 +100,7 @@ final readonly class EloquentReactionRepository implements ReactionRepository
         try {
             // Nested transaction = savepoint: on PostgreSQL a unique violation
             // aborts the enclosing transaction, so the lookup below needs it.
-            $reaction->getConnection()->transaction(static fn (): bool => $reaction->save());
+            $this->transactions->run($this->spaces->get($context->space ?? 'default')->spaceId(), static fn (): bool => $reaction->save());
         } catch (UniqueConstraintViolationException $exception) {
             if (! $this->isReactionIdentity($exception)) {
                 throw $exception;
