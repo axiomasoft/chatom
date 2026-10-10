@@ -32,6 +32,12 @@ use Illuminate\Pagination\Cursor;
  */
 final readonly class EloquentMessageRepository implements MessageRepository
 {
+    /**
+     * History window, in pages: a cursor page reads positions within this many page lengths of the cursor first.
+     * Four tolerates three of four positions being pending or hidden before the unbounded query runs.
+     */
+    private const int HISTORY_WINDOW_FACTOR = 4;
+
     public function __construct(
         private SpaceTransactions $transactions,
         private PaginationLimits $pagination,
@@ -225,11 +231,32 @@ final readonly class EloquentMessageRepository implements MessageRepository
         $query->with(resolve(PluginContributions::class)->messageEagerLoads($resolvedSpace));
         $decoded = $cursor !== null ? Cursor::fromEncoded($cursor) : null;
 
-        if ($decoded !== null) {
-            // (channel_id, position) is unique, so the paginator's (position, id) keyset predicate implies this bound.
-            // Stated on its own it bounds the index range scan at the cursor; the OR form alone made the planner walk the
-            // index from the channel's newest message down to the cursor (25k entries in the middle of a 50k channel).
-            $query->where('position', $decoded->pointsToNextItems() ? '<=' : '>=', $decoded->parameter('position'));
+        if ($decoded === null) {
+            return $query->cursorPaginate(perPage: $limit);
+        }
+
+        $position = Values::integer($decoded->parameter('position'));
+        $forward = $decoded->pointsToNextItems();
+        // (channel_id, position) is unique, so the paginator's (position, id) keyset predicate implies this bound.
+        // Stated on its own it bounds the index range scan at the cursor; the OR form alone made the planner walk the
+        // index from the channel's newest message down to the cursor (25k entries in the middle of a 50k channel).
+        $query->where('position', $forward ? '<=' : '>=', $position);
+
+        // A one-sided bound is still not enough for MySQL with native prepared statements: it keeps the backward
+        // `ref` scan from the newest message (about 90 ms at 25k deep). A closed window is a range on every driver.
+        $span = ($limit + 1) * self::HISTORY_WINDOW_FACTOR;
+        $edge = $forward ? $position - $span : $position + $span;
+        $page = (clone $query)
+            ->where('position', $forward ? '>' : '<', $edge)
+            ->cursorPaginate(perPage: $limit, cursor: $decoded);
+
+        // A full window answers the page. Fewer rows mean either the end of history or a window thinned out by
+        // pending and hidden messages; positions start at 1, so a forward window reaching below 1 is the end. A backward
+        // page has no such edge, so reaching the newest page costs one more (unbounded) query.
+        $exhausted = $forward ? ! $page->hasMorePages() : $page->onFirstPage();
+
+        if (! $exhausted || ($forward && $edge < 1)) {
+            return $page;
         }
 
         return $query->cursorPaginate(perPage: $limit, cursor: $decoded);

@@ -9,6 +9,8 @@ use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Http\Internal\Contract\HistoryCursor;
+use Chatom\Messages\Enums\MessageStatus;
+use Chatom\Messages\Models\Message;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -184,4 +186,39 @@ it('walks history forward and back through cursors without gaps or duplicates', 
     $last = $pages[count($pages) - 1];
     $previous = $page($last->json('meta.prev_cursor'));
     expect($bodiesOf($previous))->toBe($bodiesOf($pages[count($pages) - 2]));
+});
+
+it('pages through a window thinned by hidden messages in both directions', function (): void {
+    $channel = app(ChannelService::class)->create(new CreateChannelInput(
+        type: 'messaging',
+        createdBy: ActorRef::of('user', HISTORY_CURSOR_ACTOR),
+        name: 'cursor-sparse',
+    ));
+    $id = (string) $channel->getKey();
+
+    foreach (range(1, 20) as $i) {
+        $this->postJson(route('chatom.messages.store', ['channel' => $id]), ['body' => 'm'.$i], ['X-Chatom-Actor' => HISTORY_CURSOR_ACTOR])
+            ->assertCreated();
+    }
+
+    // Positions 4..17 leave the stream: with a page size of two the first window (twelve positions) holds no visible
+    // row below m18, so the page must come from the unbounded query, forward and back.
+    Message::query()->where('channel_id', $id)->whereBetween('position', [4, 17])->update(['status' => MessageStatus::Hidden->value]);
+
+    $page = fn (?string $cursor): TestResponse => $this->getJson(
+        route('chatom.messages.index', array_filter(['channel' => $id, 'limit' => 2, 'cursor' => $cursor])),
+        ['X-Chatom-Actor' => HISTORY_CURSOR_ACTOR],
+    )->assertOk();
+    $bodiesOf = static fn (TestResponse $response): array => array_column($response->json('data'), 'body');
+
+    $pages = [$page(null)];
+    while (is_string($cursor = $pages[count($pages) - 1]->json('meta.next_cursor'))) {
+        $pages[] = $page($cursor);
+    }
+
+    expect(array_merge(...array_map($bodiesOf, $pages)))->toBe(['m20', 'm19', 'm18', 'm3', 'm2', 'm1']);
+
+    $back = $page($pages[2]->json('meta.prev_cursor'));
+    expect($bodiesOf($back))->toBe($bodiesOf($pages[1]))
+        ->and($back->json('meta.prev_cursor'))->toBeString();
 });
