@@ -15,8 +15,13 @@ final class CreateSubscriptions implements SchemaStep
         $schema->create('subscriptions', static function (Blueprint $table) use ($schema): void {
             $schema->key($table);
             $schema->actor($table, 'member');
-            $table->string('target_type', 32);
-            $table->string('target_id', 64);
+            $targetType = $table->string('target_type', 32);
+            $targetId = $table->string('target_id', 64);
+
+            if ($schema->driver() === 'mysql') {
+                $targetType->collation('utf8mb4_0900_bin');
+                $targetId->collation('utf8mb4_0900_bin');
+            }
             $table->string('level', 16)->default('normal');
             $schema->timestamps($table);
 

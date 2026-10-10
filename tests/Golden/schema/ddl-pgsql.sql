@@ -238,7 +238,7 @@ alter table "chatom_forum_categories" add constraint "chatom_forum_categories_sl
 create index "chatom_forum_categories_parent_id_idx" on "chatom_forum_categories" ("parent_id");
 alter table "chatom_forum_categories" add constraint "chatom_forum_categories_parent_id_fk" foreign key ("parent_id") references "chatom_forum_categories" ("id") on delete set null;
 alter table "chatom_forum_categories" add constraint "chatom_forum_categories_parent_check" check (parent_id IS NULL OR parent_id <> id);
-CREATE FUNCTION "chatom_forum_categories_cycle_guard"() RETURNS trigger AS $guard$
+CREATE OR REPLACE FUNCTION "chatom_forum_categories_cycle_guard"() RETURNS trigger AS $guard$
 BEGIN
     IF NEW.parent_id IS NULL THEN
         RETURN NEW;
@@ -270,7 +270,7 @@ create index "chatom_forum_tags_parent_id_idx" on "chatom_forum_tags" ("parent_i
 alter table "chatom_forum_tags" add constraint "chatom_forum_tags_parent_id_fk" foreign key ("parent_id") references "chatom_forum_tags" ("id") on delete set null;
 alter table "chatom_forum_tags" add constraint "chatom_forum_tags_type_check" check (type IN ('facet', 'topic_type', 'pseudo_category', 'workflow', 'audience'));
 alter table "chatom_forum_tags" add constraint "chatom_forum_tags_parent_check" check (parent_id IS NULL OR parent_id <> id);
-CREATE FUNCTION "chatom_forum_tags_cycle_guard"() RETURNS trigger AS $guard$
+CREATE OR REPLACE FUNCTION "chatom_forum_tags_cycle_guard"() RETURNS trigger AS $guard$
 BEGIN
     IF NEW.parent_id IS NULL THEN
         RETURN NEW;
