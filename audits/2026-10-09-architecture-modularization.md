@@ -152,6 +152,8 @@ chat. Status as of 2026-10-10:
 | R11 | Doctor prints ~90 `definition-unverified` notices and internal jargon; `install`/`schema:sync` print raw JSON | open |
 | R12 | `table_names` doc string says "keyed by entity" but takes logical table names; `models` takes singular entities | open |
 | R13 | Calling a space channel without its space reports `NotAMemberException` | partly addressed on `review/v1-cli` (`930fa113`) |
+| R14 | REST send silently ignores unknown body fields: `reply_to` instead of `reply_to_id` sends a message that is not a reply | open; found in the 2026-10-10 simulation on the merged branches |
+| R15 | Renaming or folding a schema step id (`f6c914c1`, `d2da9ed3`) breaks an app that already ran `schema:sync`: `migrate` fails with "the installed package is older than the migration" (the opposite is true), and `schema:sync` leaves the stale published file in place | open; acceptable before 1.0 because rc.1 is unpublished, but step ids must be frozen with the schema (S9) and the message fixed |
 
 ### 1.5. What is good and must survive
 
@@ -433,7 +435,7 @@ Days are working days for one developer who knows the code. "Breaks" says what c
 | 6 | Archive semantics (D5, R7) | sends accepted | behavior is part of the contract | `channel_archived` 409 | 1 | low | behavior | open |
 | 7 | Mention node actor (D6, R8) | `userId` only | node schema is wire format | `actorType`/`actorId` + upgrade step | 1–2 | low | node attrs (upgraded) | open |
 | 8 | Revision contract (R3) | nullable params that reject null; no revision in member reads | SPI shape | make revision required or optional-and-honored; expose `revision` in member reads | 1 | low | parameter type | open |
-| 9 | Dead SPI and tooling (C4, C5) | public, never called | an SPI kept is an SPI promised | delete or wire | 0.5 | low | SPI removal | open |
+| 9 | Dead SPI and tooling (C4, C5) | public, never called | an SPI kept is an SPI promised | delete or wire | 0.5 | low | SPI removal | C4 done on cli (`3b497bc8`); C5 open |
 | 10 | Webhook endpoint API (R9) | only direct model writes | integrators would write tables | `Chatom::webhooks()->endpoints()` + command | 1–2 | low | addition | open |
 | 11 | Model-map keys (R2, R12) | silent wrong table on unknown key | data in wrong table | validate keys at boot; one vocabulary in docs | 0.5 | low | invalid config fails | generator part done |
 | 12 | REST member and cursor defects (R4, R5) | 422 | public HTTP contract | fixed | — | — | — | done on api |
@@ -477,7 +479,7 @@ are excluded.
 
 | Gate item | State |
 |:--|:--|
-| P0 | 2 of 12 done on branches (1, 12), 2 partly (2, 11) |
+| P0 | 2 of 12 done on branches (1, 12), 3 partly (2, 9, 11) |
 | Schema snapshot | missing |
 | API manifests, bc-check | present and green |
 | Arch tests | L1–L7 present; A3–A16 partly |
@@ -517,13 +519,13 @@ Core (`CoreSchemaComponent`): `space_state`, `channels`, `members`, `messages`, 
 |:--|:--|:--|
 | S1 | Member role check and rank data | done on hardening |
 | S2 | Canonical bigint id spelling | done on hardening (`80a2c747`) |
-| S3 | Drop `members.notifications` (unused; notifications are a port) | open |
+| S3 | Drop `members.notifications` (unused; notifications are a port) | open; `members.unread_count` already dropped on hardening (`0211bde9`) |
 | S4 | Rename `user_*` actor columns to `actor_type`/`actor_id` everywhere | open |
 | S5 | Reference validation for `reply_to`/`parent` (`core.validate-references`) | done on hardening (`48ac81d7`) |
 | S6 | Module tables per space via `appliesTo()`; remove `loadMigrationsFrom` | open |
 | S7 | Model-map key validation (R2, R12) | open |
 | S8 | `channel_archived` state needs no column (uses `archived_at`) | no schema change |
-| S9 | Schema snapshot test: generated DDL per space compared with `schema-1.0.json` | open |
+| S9 | Schema snapshot test: generated DDL per space compared with `schema-1.0.json`, including step ids (R15) | open; pre-release steps folded into V1 and `poll_extensions` renamed `polls` on hardening (`d2da9ed3`, `f6c914c1`) |
 
 ### 6.5. Evolution after 1.0
 
