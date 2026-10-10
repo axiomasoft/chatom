@@ -424,7 +424,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
 
         if (! $member instanceof ChannelMember) {
             $member = $this->seat(channelId: $channelId, userId: $context->userId, role: $role, space: $context->space);
-            $this->projectMemberCount(context: $context);
+            $this->shiftMemberCount(context: $context, delta: 1);
 
             return MembershipTransitionResult::created($member);
         }
@@ -442,7 +442,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             'left_at' => null,
             'joined_at' => now(),
         ])->save();
-        $this->projectMemberCount(context: $context);
+        $this->shiftMemberCount(context: $context, delta: 1);
 
         return MembershipTransitionResult::created($member);
     }
@@ -465,7 +465,7 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         }
 
         $member->forceFill(['left_at' => now()])->save();
-        $this->projectMemberCount(context: $context);
+        $this->shiftMemberCount(context: $context, delta: -1);
 
         return MembershipTransitionResult::created($member);
     }
@@ -543,9 +543,6 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         $this->transitionMembershipRemove(context: $context);
     }
 
-    /**
-     * Set channels.member_count to the authoritative active roster size under the lock.
-     */
     /** Insert a fresh active seat. */
     private function seat(string $channelId, ActorRef $userId, MemberRole $role, ?string $space): ChannelMember
     {
@@ -559,15 +556,16 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         ]);
     }
 
-    private function projectMemberCount(MembershipTransitionContext $context): void
+    /**
+     * Move channels.member_count by one seat. The channel row is locked by lockMembershipTransition() for the whole
+     * transition, so the loaded count is current and the delta exact; recounting the active roster instead cost an
+     * O(roster) scan while holding that lock. Drift from writes outside the repository is chatom:doctor's finding and
+     * MemberCountRebuilder's repair, never silently re-derived here.
+     */
+    private function shiftMemberCount(MembershipTransitionContext $context, int $delta): void
     {
-        $channelId = Values::string($context->channel->getKey());
-        $active = $this->member(space: $context->space)->newQuery()
-            ->where('channel_id', $channelId)
-            ->whereNull('left_at')
-            ->count();
-
-        $context->channel->forceFill(['member_count' => $active])->save();
+        $count = Values::integer($context->channel->getAttribute('member_count')) + $delta;
+        $context->channel->forceFill(['member_count' => max(0, $count)])->save();
     }
 
     private function activeOwnerCount(MembershipTransitionContext $context): int
