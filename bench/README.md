@@ -81,6 +81,40 @@ Why the HTTP rates are scaled in baselines: the app container (4 CPUs, 32 fpm ch
 (about 50 sends per second), so a run at the design rate measures a queue, not the service. The scale is recorded in
 `profile.params.rate_scale`.
 
+## Single-operation probe
+
+`bench:probe` times one hot-path operation through the public contracts on a seeded dataset: one warm-up call, then N
+timed calls in one process (`--iterations`, default 60, `create` 10). It prints p50/p95 latency, statements and database
+time per call. Use it for a before/after of a code change on one machine; it is not a load profile and its numbers are
+never compared across hosts.
+
+```bash
+php bench/bin/direct.php seed ci                                  # DB_* must be disposable; ANALYZE afterwards on MySQL
+php bench/bin/direct.php probe history_deep --tier=ci             # send|history|history_deep|channels|total_unread|read|join|create
+```
+
+`history_deep` opens the hot channel from a cursor at half its length; `create` seats 50 members.
+
+### Hot-path results of review/v1-perf
+
+Tier `ci`, 8-CPU shared host (other workloads running, so p95 is noisy; statements are exact). Before is `f6c914c1`
+(schema freeze), after is the `review/v1-perf` head. PostgreSQL 17, MySQL 8.4, SQLite file database, all `ANALYZE`d after
+the seed. Cells are `p50 ms / statements per call`.
+
+| Operation | PostgreSQL before → after | MySQL before → after | SQLite before → after |
+|:--|:--|:--|:--|
+| send | 30.5 / 27 → 17.1 / 17 | 37.3 / 27 → 17.9 / 17 | 23.5 / 27 → 11.3 / 17 |
+| history (first page) | 16.3 / 4 → 13.0 / 3 | 19.1 / 4 → 11.8 / 3 | 20.5 / 4 → 9.2 / 3 |
+| history_deep (cursor at 50%) | 32.6 / 4 → 10.9 / 3 | 103.4 / 4 → 94.2 / 3 | 26.8 / 4 → 9.7 / 3 |
+| join (roster channel) | 28.9 / 15 → 26.4 / 13 | 21.8 / 15 → 18.7 / 13 | 18.4 / 15 → 12.5 / 13 |
+| create (50 members) | 542 / 464 → 136 / 209 | 322 / 464 → 156 / 209 | 212 / 464 → 76 / 209 |
+| channels, total_unread, read | unchanged (1 / 1 / 3) | unchanged | unchanged |
+
+Database time per `history_deep` call fell from 11.7 to 1.6 ms on PostgreSQL and from 14.1 to 0.5 ms on SQLite. MySQL keeps
+about 90 ms: with native prepared statements (Laravel's default) it picks a reverse `ref` scan of
+`channel_position_unique` from the newest message instead of the bounded range, which it does choose for the same SQL with
+literal values. The open proposal is in `audits/2026-10-09-audit.md` (Performance).
+
 ## Datasets
 
 `mini` (tests, SQLite or PostgreSQL), `ci` (150 000 messages in the first space) and `ref` (5 M messages in the hot
