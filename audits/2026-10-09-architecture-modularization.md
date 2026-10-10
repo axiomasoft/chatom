@@ -135,25 +135,25 @@ Couplings that block modularity:
 ### 1.4. Defects found in the developer simulations
 
 Three apps were built against the docs: a support chat, a marketplace buyer–seller chat and a back-office team
-chat. Status as of 2026-10-10:
+chat. Status as of 2026-10-10, after the merge into `review/v1-hardening`:
 
 | # | Defect | Status |
 |:--|:--|:--|
 | R1 | Any member could raise their own role up to owner; in `team` any member could demote the owner; the self check ignored the actor type | fixed on `review/v1-hardening` (`2aea9636`) |
-| R2 | `chatom:make-space` wrote plural model keys; runtime read singular keys, so a generated space wrote into the default tables | fixed on `review/v1-hardening` (`22619739`); unknown keys still need to fail at boot |
-| R3 | `EditMessage::$expectedRevision` and `ChangeMemberRole::$expectedRevision` typed `?int = null`, but null is rejected; no member read API exposes the revision | open |
+| R2 | `chatom:make-space` wrote plural model keys; runtime read singular keys, so a generated space wrote into the default tables | fixed on `review/v1-hardening` (`22619739`); unknown keys fail in `Space::materialize()` |
+| R3 | `EditMessage::$expectedRevision` and `ChangeMemberRole::$expectedRevision` typed `?int = null`, but null is rejected; no member read API exposes the revision | fixed (`223450aa`, `c9fed54b`) |
 | R4 | REST member add/remove returned `422 unknown_actor_type` | fixed on `review/v1-api` (`4483a2ad`) |
 | R5 | REST `links.next`/`links.prev` carried Laravel's unsigned cursor, which the API refuses | fixed on `review/v1-api` (`9cd939c3`) |
-| R6 | Channel create response: `member_count: 0`, early `last_message_at` | open |
-| R7 | Archived channels still accept sends; `frozen` is only set for direct channels | open; decided in 2.5 |
-| R8 | Mentions only from `mention` nodes; the `ParseMentions` regex is dead; mention actor type hard-coded to `user` | open; decided in 2.5 |
-| R9 | No public API or command to register webhook endpoints | open |
+| R6 | Channel create response: `member_count: 0`, early `last_message_at` | fixed (`47294e30`) |
+| R7 | Archived channels still accept sends; `frozen` is only set for direct channels | fixed: sends (`9673bcbb`), edits, reactions and pins (`2c128761`) answer `409 channel_archived` |
+| R8 | Mentions only from `mention` nodes; the `ParseMentions` regex is dead; mention actor type hard-coded to `user` | fixed (`6ca9c117`, `f639bdf5`) |
+| R9 | No public API or command to register webhook endpoints | API fixed (`68e121e5`, `WebhookEndpoints`); no artisan command |
 | R10 | `chatom:repair` without `--id` reported zero checked rows | fixed on `review/v1-cli` (`1932ec91`) |
-| R11 | Doctor prints ~90 `definition-unverified` notices and internal jargon; `install`/`schema:sync` print raw JSON | open |
-| R12 | `table_names` doc string says "keyed by entity" but takes logical table names; `models` takes singular entities | open |
+| R11 | Doctor prints ~90 `definition-unverified` notices and internal jargon; `install`/`schema:sync` print raw JSON | fixed (`5421c3bc`, `c0d34209`, `30b604f8`) |
+| R12 | `table_names` doc string says "keyed by entity" but takes logical table names; `models` takes singular entities | fixed (`1362758e`) |
 | R13 | Calling a space channel without its space reports `NotAMemberException` | partly addressed on `review/v1-cli` (`930fa113`) |
-| R14 | REST send silently ignores unknown body fields: `reply_to` instead of `reply_to_id` sends a message that is not a reply | open; found in the 2026-10-10 simulation on the merged branches |
-| R15 | Renaming or folding a schema step id (`f6c914c1`, `d2da9ed3`) breaks an app that already ran `schema:sync`: `migrate` fails with "the installed package is older than the migration" (the opposite is true), and `schema:sync` leaves the stale published file in place | open; acceptable before 1.0 because rc.1 is unpublished, but step ids must be frozen with the schema (S9) and the message fixed |
+| R14 | REST send silently ignores unknown body fields: `reply_to` instead of `reply_to_id` sends a message that is not a reply | fixed (`f1318403`): unknown body fields are `422` |
+| R15 | Renaming or folding a schema step id (`f6c914c1`, `d2da9ed3`) breaks an app that already ran `schema:sync`: `migrate` fails with "the installed package is older than the migration" (the opposite is true), and `schema:sync` leaves the stale published file in place | message fixed (`215ef2ca`): `RetiresSteps` and `retiredStep()` name the replacement step and the recovery; step ids freeze with the schema (S9) |
 
 ### 1.5. What is good and must survive
 
@@ -428,16 +428,16 @@ Days are working days for one developer who knows the code. "Breaks" says what c
 | # | What | Now | Why it blocks | Proposal | Days | Risk | Breaks | Status |
 |:--|:--|:--|:--|:--|--:|:--|:--|:--|
 | 1 | Role escalation (R1) | any member raises own role | security | rank rules, `changeMemberRole(…, MemberRole $role)` | 1 | low | SPI signature | done on hardening |
-| 2 | Schema freeze (section 6) | S3, S4, S6–S9 open | data change after 1.0 is a break | apply 6.4, add snapshot test | 3–4 | medium | tables | partly done |
+| 2 | Schema freeze (section 6) | S3, S4, S6–S9 open | data change after 1.0 is a break | apply 6.4, add snapshot test | 3–4 | medium | tables | done for 0.x except S9's committed `schema-1.0.json` (see 6.4) |
 | 3 | Package consolidation (D1, D3) | 11 Composer + 6 npm | names are public API | move map 3.4 | 4–5 | medium | `composer.json`, npm imports, config keys | open |
-| 4 | Core names modules (C1, C3) | enum cases, flag | a third-party module cannot do what forum does | registries 4.2 | 2–3 | medium | enum cases removed | open |
+| 4 | Core names modules (C1, C3) | enum cases, flag | a third-party module cannot do what forum does | registries 4.2 | 2–3 | medium | enum cases removed | C1 done (`bbd8e12d`, `a21ff417`); C3 webhook flag open |
 | 5 | Shared attachment vocabulary (D4, C2) | module imports module | bridges forbidden | move two types; per-space model map | 1–2 | low | two type names | open |
-| 6 | Archive semantics (D5, R7) | sends accepted | behavior is part of the contract | `channel_archived` 409 | 1 | low | behavior | open |
-| 7 | Mention node actor (D6, R8) | `userId` only | node schema is wire format | `actorType`/`actorId` + upgrade step | 1–2 | low | node attrs (upgraded) | open |
-| 8 | Revision contract (R3) | nullable params that reject null; no revision in member reads | SPI shape | make revision required or optional-and-honored; expose `revision` in member reads | 1 | low | parameter type | open |
-| 9 | Dead SPI and tooling (C4, C5) | public, never called | an SPI kept is an SPI promised | delete or wire | 0.5 | low | SPI removal | C4 done on cli (`3b497bc8`); C5 open |
-| 10 | Webhook endpoint API (R9) | only direct model writes | integrators would write tables | `Chatom::webhooks()->endpoints()` + command | 1–2 | low | addition | open |
-| 11 | Model-map keys (R2, R12) | silent wrong table on unknown key | data in wrong table | validate keys at boot; one vocabulary in docs | 0.5 | low | invalid config fails | generator part done |
+| 6 | Archive semantics (D5, R7) | sends accepted | behavior is part of the contract | `channel_archived` 409 | 1 | low | behavior | done (`9673bcbb`, `2c128761`) |
+| 7 | Mention node actor (D6, R8) | `userId` only | node schema is wire format | `actorType`/`actorId` + upgrade step | 1–2 | low | node attrs (upgraded) | done (`6ca9c117`, `f639bdf5`) |
+| 8 | Revision contract (R3) | nullable params that reject null; no revision in member reads | SPI shape | make revision required or optional-and-honored; expose `revision` in member reads | 1 | low | parameter type | done (`223450aa`, `c9fed54b`) |
+| 9 | Dead SPI and tooling (C4, C5) | public, never called | an SPI kept is an SPI promised | delete or wire | 0.5 | low | SPI removal | done (`3b497bc8`, `81daa30e`) |
+| 10 | Webhook endpoint API (R9) | only direct model writes | integrators would write tables | `Chatom::webhooks()->endpoints()` + command | 1–2 | low | addition | API done (`68e121e5`); command open |
+| 11 | Model-map keys (R2, R12) | silent wrong table on unknown key | data in wrong table | validate keys at boot; one vocabulary in docs | 0.5 | low | invalid config fails | done (`22619739`, `1362758e`) |
 | 12 | REST member and cursor defects (R4, R5) | 422 | public HTTP contract | fixed | — | — | — | done on api |
 
 ### P1: before 1.0, does not change contracts
@@ -448,9 +448,9 @@ Days are working days for one developer who knows the code. "Breaks" says what c
 | 14 | `PluginManifest::$resources` (C6) | replace package lookup | 0.5 | open |
 | 15 | Webhook command names (C7) | rename, keep old names as hidden aliases until 1.0 | 0.25 | open |
 | 16 | One config file (D7) | sections, `chatom.modules` | 1 | open |
-| 17 | Channel create response (R6) | return counts and timestamps after commit | 0.5 | open |
+| 17 | Channel create response (R6) | return counts and timestamps after commit | 0.5 | done (`47294e30`) |
 | 18 | Space errors (R13) | `space_required` instead of `NotAMemberException` | 0.5 | partly done |
-| 19 | Operator output (R11) | human-readable install/sync/doctor, `--json` for machines | 1–2 | open |
+| 19 | Operator output (R11) | human-readable install/sync/doctor, `--json` for machines | 1–2 | done (`5421c3bc`, `c0d34209`, `30b604f8`, `1932ec91`) |
 | 20 | Arch rules A1–A16 as tests | 9.3 | 2 | open |
 
 ### P2: after 1.0 is acceptable
@@ -461,7 +461,8 @@ Days are working days for one developer who knows the code. "Breaks" says what c
 | 22 | Search drivers beyond database | implement `SearchDriver` |
 | 23 | Extract a module | only by 3.5 and only with a P1 reason |
 
-**Total remaining:** about 22–30 days. P0 is about 16–21 days, P1 about 6–9 days. Items done on the code branches
+**Total remaining:** about 13–17 days after `review/v1-hardening`: P0 about 7–10 (consolidation 4–5, attachment
+vocabulary 1–2, C3 flag 1, webhook endpoint command and `schema-1.0.json` 1), P1 about 5–7 (13–16, 18, 20). Done items
 are excluded.
 
 ### 5.1. Release gate for 1.0
@@ -479,12 +480,12 @@ are excluded.
 
 | Gate item | State |
 |:--|:--|
-| P0 | 2 of 12 done on branches (1, 12), 3 partly (2, 9, 11) |
-| Schema snapshot | missing |
+| P0 | 9 of 12 done on `review/v1-hardening` (1, 2 for 0.x, 6–9, 11, 12; 10 without a command); open: 3 consolidation, 4 (C3 flag), 5 attachment vocabulary |
+| Schema snapshot | covered for 0.x by two generated gates (default-space migrations and `data-model.md`, both `--check`); the committed `schema-1.0.json` with step ids of every space is still missing |
 | API manifests, bc-check | present and green |
 | Arch tests | L1–L7 present; A3–A16 partly |
 | CI cells | core-only present; per-module cells missing |
-| Docs gates | green on `review/v1-docs` |
+| Docs gates | green on `review/v1-hardening` |
 
 ## 6. Database schema before 1.0
 
@@ -519,13 +520,13 @@ Core (`CoreSchemaComponent`): `space_state`, `channels`, `members`, `messages`, 
 |:--|:--|:--|
 | S1 | Member role check and rank data | done on hardening |
 | S2 | Canonical bigint id spelling | done on hardening (`80a2c747`) |
-| S3 | Drop `members.notifications` (unused; notifications are a port) | open; `members.unread_count` already dropped on hardening (`0211bde9`) |
-| S4 | Rename `user_*` actor columns to `actor_type`/`actor_id` everywhere | open |
+| S3 | Drop `members.notifications` (unused; notifications are a port) | **kept by decision:** the offline-notify filter and `MemberView` read it; `members.unread_count` dropped instead (`0211bde9`) |
+| S4 | Rename `user_*` actor columns to `actor_type`/`actor_id` everywhere | done (`7962a249`) |
 | S5 | Reference validation for `reply_to`/`parent` (`core.validate-references`) | done on hardening (`48ac81d7`) |
-| S6 | Module tables per space via `appliesTo()`; remove `loadMigrationsFrom` | open |
-| S7 | Model-map key validation (R2, R12) | open |
+| S6 | Module tables per space via `appliesTo()`; remove `loadMigrationsFrom` | `appliesTo()` done; **`loadMigrationsFrom` kept by decision:** the shipped default-space migrations are generated from the same steps and gated by `generate-schema-migrations.php --check`, so they change no schema; removing them only adds a `schema:sync` step to every install. Revisit with consolidation (P0-3) |
+| S7 | Model-map key validation (R2, R12) | done (`22619739`) |
 | S8 | `channel_archived` state needs no column (uses `archived_at`) | no schema change |
-| S9 | Schema snapshot test: generated DDL per space compared with `schema-1.0.json`, including step ids (R15) | open; pre-release steps folded into V1 and `poll_extensions` renamed `polls` on hardening (`d2da9ed3`, `f6c914c1`) |
+| S9 | Schema snapshot test: generated DDL per space compared with `schema-1.0.json`, including step ids (R15) | partly: steps folded into V1 (`d2da9ed3`), `polls` (`f6c914c1`); default-space DDL and step ids are pinned by the generated migrations, all tables by `data-model.md` (`--check`); forum step ids and the 1.0 file remain for the release gate |
 
 ### 6.5. Evolution after 1.0
 
