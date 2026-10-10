@@ -99,7 +99,7 @@ function benchInvariantViolations(string $spaceId, ?string $stormMessageId): arr
 
 function benchDoctor(string $space): array
 {
-    $exit = Artisan::call('chatom:doctor', ['--format' => 'json', '--space' => $space]);
+    $exit = Artisan::call('chatom:doctor', ['--json' => true, '--space' => $space]);
     $report = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
 
     return ['exit' => $exit] + $report;

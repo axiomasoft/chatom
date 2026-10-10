@@ -93,7 +93,7 @@ it('stops before migration when synchronizing a file reports a conflict', functi
     try {
         $this->artisan('chatom:install')
             ->expectsChoice('Primary key strategy?', 'uuid7', ['uuid7', 'ulid', 'bigint'])
-            ->expectsOutputToContain('conflict')
+            ->expectsOutputToContain('left unchanged')
             ->assertFailed();
 
         expect(file_get_contents($path))->toBe($content)

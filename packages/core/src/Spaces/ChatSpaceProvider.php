@@ -7,15 +7,13 @@ namespace Chatom\Spaces;
 use Chatom\Attributes\Spi;
 use Chatom\Configuration\Contracts\SettingsLookup;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
-use Chatom\Messages\Contracts\MessagePipeData;
-use Chatom\Messages\Models\Message;
 use LogicException;
 
 /**
  * Base class for a chat space provider. A consumer subclasses this and
  * configures the fluent Space in space(); the space is registered into the
- * central SpaceRegistry by its id. Optional hooks let a space enrich the send
- * pipeline and the message representation without forking the package.
+ * central SpaceRegistry by its id. Per-space behavior goes through the Space builder (pipeline stages, policies,
+ * drivers, settings); validate() is the only hook.
  */
 #[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 abstract class ChatSpaceProvider
@@ -42,33 +40,6 @@ abstract class ChatSpaceProvider
     {
         return $this->settings ?? throw new LogicException(static::class.'::settings() is only available while definitions compile.');
     }
-
-    /**
-     * Extra attributes to persist on an outgoing message (space hook, no-op by
-     * default).
-     *
-     * @return array<string, mixed>
-     */
-    public function fillMessage(MessagePipeData $data): array
-    {
-        return [];
-    }
-
-    /**
-     * Extra attributes to expose when presenting a message (space hook, no-op by
-     * default).
-     *
-     * @return array<string, mixed>
-     */
-    public function presentMessage(Message $message): array
-    {
-        return [];
-    }
-
-    /**
-     * Run after the space has been registered (space hook, no-op by default).
-     */
-    public function booted(Space $space): void {}
 
     /**
      * Reject a compiled set of spaces this provider cannot live with (space hook, no-op by default). Called once while

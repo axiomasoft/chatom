@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Chatom\Documents\Internal\Services;
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Configuration\Internal\Settings\MessageLimits;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Exceptions\NodePayloadException;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\NodeDefinition;
+use Chatom\Errors\Exceptions\InvalidCommandException;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Support\Internal\Values;
@@ -376,6 +378,17 @@ final class DocumentValidator
             $this->reject(
                 detail: 'mention_missing_user_id',
                 message: 'A mention node requires attrs.userId.',
+            );
+        }
+
+        $actorType = $this->attrs(node: $node)['actorType'] ?? ActorRef::USER;
+
+        try {
+            ActorRef::of(is_string($actorType) ? $actorType : '', $userId);
+        } catch (InvalidCommandException) {
+            $this->reject(
+                detail: 'mention_invalid_target',
+                message: 'A mention node needs an attrs.userId of 1..64 bytes and, when given, a lowercase attrs.actorType.',
             );
         }
     }

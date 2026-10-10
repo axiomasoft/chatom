@@ -7,7 +7,7 @@ All notable changes to `axiomasoft/chatom` are documented here. The format follo
 ### Added
 
 - Initial release candidate.
-- `php artisan chatom:about` (`--format=text|json`) and a Chatom section in `php artisan about`.
+- `php artisan chatom:about` (`--json`) and a Chatom section in `php artisan about`.
 - Laravel Boost guidelines and the `chatom-development` and `chatom-plugin-development` skills.
 
 ### Changed

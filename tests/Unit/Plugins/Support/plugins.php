@@ -64,11 +64,22 @@ namespace Chatom\Tests\Unit\Plugins\Support {
 }
 
 namespace Acme\A {
+    use Chatom\Channels\Contracts\GrantableAction;
     use Chatom\Operations\Pipeline\OperationContext;
     use Chatom\Operations\Pipeline\Stage;
     use Chatom\Tests\Unit\Plugins\Support\FixturePlugin;
 
     final class APlugin extends FixturePlugin {}
+
+    enum Actions: string implements GrantableAction
+    {
+        case Approve = 'approve';
+    }
+
+    enum CoreClash: string implements GrantableAction
+    {
+        case Send = 'send_message';
+    }
 
     final class ValidateStage implements Stage
     {
@@ -77,11 +88,17 @@ namespace Acme\A {
 }
 
 namespace Acme\B {
+    use Chatom\Channels\Contracts\GrantableAction;
     use Chatom\Operations\Pipeline\OperationContext;
     use Chatom\Operations\Pipeline\Stage;
     use Chatom\Tests\Unit\Plugins\Support\FixturePlugin;
 
     final class BPlugin extends FixturePlugin {}
+
+    enum Actions: string implements GrantableAction
+    {
+        case Approve = 'approve';
+    }
 
     final class ValidateStage implements Stage
     {

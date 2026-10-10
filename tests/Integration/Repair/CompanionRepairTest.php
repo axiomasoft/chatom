@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Models\Channel;
+use Chatom\Forum\Enums\ForumProjection;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMessage;
@@ -16,13 +17,17 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
 use Chatom\Messages\Models\Message;
+use Chatom\Poll\Enums\PollProjection;
 use Chatom\Poll\Internal\Models\PollVote;
 use Chatom\Poll\Models\Internal\PollExtension;
+use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Internal\Services\RepairService;
-use Chatom\Telemetry\Enums\ProjectionCode;
+use Chatom\Telemetry\Enums\SignalName;
+use Chatom\Telemetry\Internal\Services\LabelGuard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 
 uses(RefreshDatabase::class);
 
@@ -31,7 +36,7 @@ function companionRepairActor(): ActorRef
     return ActorRef::of(type: 'operator', id: 'ops-companion');
 }
 
-function companionRepair(ProjectionCode $code, string $space, array $ids, ?string $digest = null): RepairScope
+function companionRepair(Projection $code, string $space, array $ids, ?string $digest = null): RepairScope
 {
     return new RepairScope(
         spaceId: $space,
@@ -97,12 +102,12 @@ it('rebuilds forum vote stats from ballots and refuses the default space', funct
     ]);
 
     $service = app(RepairService::class);
-    $preview = $service->dryRun(companionRepair(ProjectionCode::ForumVote, 'forum', [$messageId]));
+    $preview = $service->dryRun(companionRepair(ForumProjection::Vote, 'forum', [$messageId]));
     expect($preview->drifted)->toBe(1);
 
-    $wrongPreview = $service->dryRun(companionRepair(ProjectionCode::ForumVote, 'default', [$messageId]));
+    $wrongPreview = $service->dryRun(companionRepair(ForumProjection::Vote, 'default', [$messageId]));
     $wrong = $service->apply(companionRepair(
-        ProjectionCode::ForumVote,
+        ForumProjection::Vote,
         'default',
         [$messageId],
         $wrongPreview->digest,
@@ -111,7 +116,7 @@ it('rebuilds forum vote stats from ballots and refuses the default space', funct
         ->and($wrong->reason)->toBe('wrong_space')
         ->and((int) ForumMessageVoteStat::query()->whereKey($messageId)->value('score'))->toBe(9);
 
-    $applied = $service->apply(companionRepair(ProjectionCode::ForumVote, 'forum', [$messageId], $preview->digest));
+    $applied = $service->apply(companionRepair(ForumProjection::Vote, 'forum', [$messageId], $preview->digest));
     expect($applied->outcome)->toBe(RepairOutcome::Applied)
         ->and((int) ForumMessageVoteStat::query()->whereKey($messageId)->value('score'))->toBe(1)
         ->and(ForumMessageVote::query()->where('message_id', $messageId)->count())->toBe(1);
@@ -123,8 +128,8 @@ it('rebuilds forum rank keys from stored scores without inventing scores', funct
     $topic = ForumTopic::query()->whereKey($id)->first();
     $hot = (float) $topic->hot_score;
     $service = app(RepairService::class);
-    $preview = $service->dryRun(companionRepair(ProjectionCode::ForumRank, 'forum', [$id]));
-    $applied = $service->apply(companionRepair(ProjectionCode::ForumRank, 'forum', [$id], $preview->digest));
+    $preview = $service->dryRun(companionRepair(ForumProjection::Rank, 'forum', [$id]));
+    $applied = $service->apply(companionRepair(ForumProjection::Rank, 'forum', [$id], $preview->digest));
 
     $topic->refresh();
     expect($applied->outcome)->toBe(RepairOutcome::Applied)
@@ -145,8 +150,8 @@ it('rebuilds forum search documents from the post body', function (): void {
     ]);
 
     $service = app(RepairService::class);
-    $preview = $service->dryRun(companionRepair(ProjectionCode::ForumSearch, 'forum', [$messageId]));
-    expect($service->apply(companionRepair(ProjectionCode::ForumSearch, 'forum', [$messageId], $preview->digest))->outcome)
+    $preview = $service->dryRun(companionRepair(ForumProjection::Search, 'forum', [$messageId]));
+    expect($service->apply(companionRepair(ForumProjection::Search, 'forum', [$messageId], $preview->digest))->outcome)
         ->toBe(RepairOutcome::Applied)
         ->and((string) ForumSearchDocument::query()->whereKey($messageId)->value('body_text'))->toBe('live post body')
         ->and((string) $message->fresh()->body)->toBe('live post body');
@@ -182,8 +187,8 @@ it('rebuilds poll tallies from ballots and keeps closed without storing viewer v
 
     $service = app(RepairService::class);
     $id = (string) $instance->getKey();
-    $preview = $service->dryRun(companionRepair(ProjectionCode::PollTally, 'default', [$id]));
-    $applied = $service->apply(companionRepair(ProjectionCode::PollTally, 'default', [$id], $preview->digest));
+    $preview = $service->dryRun(companionRepair(PollProjection::Tally, 'default', [$id]));
+    $applied = $service->apply(companionRepair(PollProjection::Tally, 'default', [$id], $preview->digest));
 
     $data = $instance->fresh()->data;
     expect($applied->outcome)->toBe(RepairOutcome::Applied)
@@ -191,4 +196,14 @@ it('rebuilds poll tallies from ballots and keeps closed without storing viewer v
         ->and($data['totalVotes'])->toBe(1)
         ->and($data['closed'])->toBeTrue()
         ->and($data)->not->toHaveKey('voted');
+});
+
+it('accepts plugin projections in chatom:repair and the drift label once the plugins are enabled', function (): void {
+    foreach ([ForumProjection::Vote, ForumProjection::Rank, ForumProjection::Search, PollProjection::Tally] as $projection) {
+        expect(LabelGuard::metric(SignalName::ProjDrift, ['projection' => $projection->value]))->toBe(['projection' => $projection->value]);
+    }
+
+    Artisan::call('chatom:repair', ['projection' => 'PRJ-NOPE', '--id' => ['1']]);
+
+    expect(Artisan::output())->toContain(ForumProjection::Vote->value)->toContain(PollProjection::Tally->value);
 });

@@ -13,6 +13,20 @@
                 "category": "category(): \\Chatom\\Errors\\Enums\\ErrorCategory"
             }
         },
+        "Chatom\\Forum\\Enums\\ForumProjection": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "implements": [
+                "Chatom\\Repair\\Contracts\\Projection"
+            ],
+            "cases": {
+                "Vote": "PRJ-FORUM-VOTE",
+                "Rank": "PRJ-FORUM-RANK",
+                "Search": "PRJ-FORUM-SEARCH"
+            }
+        },
         "Chatom\\Forum\\Exceptions\\ForumSpaceMisconfiguredException": {
             "kind": "class",
             "layer": "api",
@@ -89,6 +103,20 @@
             "methods": {
                 "space": "space(\\Chatom\\Spaces\\Space $space): \\Chatom\\Spaces\\Space",
                 "validate": "validate(array $spaces): void"
+            }
+        },
+        "Chatom\\Forum\\Topics\\Enums\\ForumAction": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "implements": [
+                "Chatom\\Channels\\Contracts\\GrantableAction"
+            ],
+            "cases": {
+                "CreateTopic": "create_topic",
+                "AcceptAnswer": "accept_answer",
+                "ManageTags": "manage_tags"
             }
         }
     },

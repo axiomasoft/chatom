@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
+use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Channels\Data\ChannelId;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Members\Data\MemberView;
@@ -30,12 +31,12 @@ final class AttachmentPathAuthorizer implements Authorizer
         return null;
     }
 
-    public function can(ActorRef $actor, ChannelAction $action, ChannelId $channel, ?SpaceId $space = null): bool
+    public function can(ActorRef $actor, GrantableAction $action, ChannelId $channel, ?SpaceId $space = null): bool
     {
         return $this->allowed($actor, $action, $space);
     }
 
-    public function authorize(ActorRef $actor, ChannelAction $action, ChannelId $channel, ?SpaceId $space = null): void
+    public function authorize(ActorRef $actor, GrantableAction $action, ChannelId $channel, ?SpaceId $space = null): void
     {
         $this->authorizations++;
 
@@ -44,7 +45,7 @@ final class AttachmentPathAuthorizer implements Authorizer
         }
     }
 
-    private function allowed(ActorRef $actor, ChannelAction $action, ?SpaceId $space): bool
+    private function allowed(ActorRef $actor, GrantableAction $action, ?SpaceId $space): bool
     {
         return $actor->id === $this->actorId
             && $action === ChannelAction::SendMessage

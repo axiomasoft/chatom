@@ -6,6 +6,7 @@ namespace Chatom\Forum\Internal;
 
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Diagnostics\Data\DoctorFinding;
+use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException;
 use Chatom\Forum\Internal\Services\ForumCompanionContext;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -37,7 +38,7 @@ final readonly class ForumContextHealthCheck implements HealthCheck
         } catch (ForumSpaceMisconfiguredException $exception) {
             $findings[] = new DoctorFinding(
                 code: 'FORUM_MULTIPLE_CONTEXTS',
-                severity: 'error',
+                severity: Severity::Error,
                 slice: $this->code(),
                 message: $exception->getMessage(),
                 remediation: 'Give the other space a distinct connection or its own table names, or make it an alias of the forum space.',

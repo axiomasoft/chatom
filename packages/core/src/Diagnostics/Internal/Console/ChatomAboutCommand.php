@@ -10,7 +10,7 @@ use Illuminate\Console\Command;
 /** Read-only "what is installed and enabled" report; the class name avoids a clash with Laravel's AboutCommand. */
 final class ChatomAboutCommand extends Command
 {
-    protected $signature = 'chatom:about {--format=text : Output format (text or json)}';
+    protected $signature = 'chatom:about {--json : Print the report as JSON}';
 
     protected $description = 'Show installed chatom packages, plugins, spaces, capabilities and cache status';
 
@@ -18,7 +18,7 @@ final class ChatomAboutCommand extends Command
     {
         $data = $report->toArray();
 
-        if ($this->option('format') === 'json') {
+        if ($this->option('json') === true) {
             $this->line(json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
 
             return self::SUCCESS;

@@ -61,7 +61,6 @@ use Chatom\Diagnostics\Internal\Console\ChatomAboutCommand;
 use Chatom\Diagnostics\Internal\Console\DoctorCommand;
 use Chatom\Diagnostics\Internal\Services\AboutReport;
 use Chatom\Documents\Contracts\Documents;
-use Chatom\Documents\Internal\Console\MakeExtensionCommand;
 use Chatom\Documents\Internal\Console\UpgradeNodesCommand;
 use Chatom\Documents\Internal\NodeRegistry;
 use Chatom\Documents\Internal\Services\DocumentsApi;
@@ -430,7 +429,6 @@ final class ChatomServiceProvider extends ServiceProvider
                 SchemaDoctorCommand::class,
                 SchemaRepairCommand::class,
                 SchemaUninstallCommand::class,
-                MakeExtensionCommand::class,
                 UpgradeNodesCommand::class,
                 MakeSpaceCommand::class,
                 PruneCommand::class,

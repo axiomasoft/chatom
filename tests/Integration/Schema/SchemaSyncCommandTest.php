@@ -33,6 +33,15 @@ function syncCommand(array $options = []): array
     return [$code, Artisan::output()];
 }
 
+/** @return array{0: int, 1: array<string, int>} exit code and the non-zero file counts by status */
+function syncCounts(array $options = []): array
+{
+    $code = Artisan::call('chatom:schema:sync', [...$options, '--json' => true]);
+    $counts = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR)['counts'];
+
+    return [$code, array_filter($counts)];
+}
+
 it('synchronizes an external component in default space without duplicating supplied migrations', function (): void {
     $compiled = CompilesTestSpaces::bind($this->app, [], withDefault: true);
     $plans = $compiled->plan('default');
@@ -44,43 +53,52 @@ it('synchronizes an external component in default space without duplicating supp
     }
     $this->app['migrator']->path($this->directory.'/supplied');
 
-    [$code, $output] = syncCommand(['--space' => 'default', '--check' => true]);
-    expect($code)->toBe(1)->and($output)->toContain('{"present":2,"would-write":1}');
-    [$code, $output] = syncCommand(['--space' => 'default']);
-    expect($code)->toBe(0)->and($output)->toContain('{"present":2,"written":1}')
-        ->and(glob($this->directory.'/*.php'))->toHaveCount(1);
-    [$code, $output] = syncCommand(['--space' => 'default', '--check' => true]);
-    expect($code)->toBe(0)->and($output)->toContain('{"present":3}');
+    expect(syncCounts(['--space' => 'default', '--check' => true]))->toBe([1, ['present' => 2, 'would-write' => 1]])
+        ->and(syncCounts(['--space' => 'default']))->toBe([0, ['present' => 2, 'written' => 1]])
+        ->and(glob($this->directory.'/*.php'))->toHaveCount(1)
+        ->and(syncCounts(['--space' => 'default', '--check' => true]))->toBe([0, ['present' => 3]]);
 
     $path = $this->directory.'/'.$plans[2]->migration.'.php';
     $files->put($path, '<?php // changed default-space file');
     [$code, $output] = syncCommand(['--space' => 'default']);
-    expect($code)->toBe(1)->and($output)->toContain('conflict')
+    expect($code)->toBe(1)->and($output)->toContain('Changed')->toContain('left unchanged')
         ->and($files->get($path))->toBe('<?php // changed default-space file');
 });
 
 it('fails the check before writing and passes after', function (): void {
+    expect(syncCounts(['--check' => true]))->toBe([1, ['would-write' => 3]])
+        ->and(glob($this->directory.'/*.php') ?: [])->toBe([])
+        ->and(syncCounts())->toBe([0, ['written' => 3]])
+        ->and(glob($this->directory.'/*.php'))->toHaveCount(3)
+        ->and(syncCounts(['--check' => true]))->toBe([0, ['present' => 3]]);
+});
+
+it('prints a summary, lists only files that need action, and lists written files with -v', function (): void {
     [$code, $output] = syncCommand(['--check' => true]);
 
-    expect($code)->toBe(1)->and($output)->toContain('would-write')->toContain('{"would-write":3}')
-        ->and(glob($this->directory.'/*.php') ?: [])->toBe([]);
+    expect($code)->toBe(1)
+        ->and($output)->toContain('Missing')->toContain('3 migration files missing, 0 up to date. Run chatom:schema:sync to write them.')
+        ->and($output)->not->toContain('{');
 
     [$code, $output] = syncCommand();
 
-    expect($code)->toBe(0)->and($output)->toContain('{"written":3}')
-        ->and(glob($this->directory.'/*.php'))->toHaveCount(3);
+    expect($code)->toBe(0)
+        ->and($output)->toContain('Wrote 3 migration files, 0 already up to date.')
+        ->and($output)->not->toContain('_chatom_sales_');
 
     [$code, $output] = syncCommand(['--check' => true]);
 
-    expect($code)->toBe(0)->and($output)->toContain('{"present":3}');
+    expect($code)->toBe(0)->and($output)->toContain('3 migration files up to date.');
+
+    (new Filesystem)->cleanDirectory($this->directory);
+    expect(Artisan::call('chatom:schema:sync', ['-v' => true]))->toBe(0)
+        ->and(Artisan::output())->toContain('Wrote')->toContain('_chatom_sales_');
 });
 
 it('limits the work to one space', function (): void {
     CompilesTestSpaces::bind($this->app, ['sales', 'crm']);
 
-    [, $output] = syncCommand(['--space' => 'crm']);
-
-    expect($output)->toContain('{"written":3}')
+    expect(syncCounts(['--space' => 'crm']))->toBe([0, ['written' => 3]])
         ->and(glob($this->directory.'/*_chatom_crm_*.php'))->toHaveCount(3)
         ->and(glob($this->directory.'/*_chatom_sales_*.php') ?: [])->toBe([]);
 });
@@ -115,7 +133,7 @@ it('reports a changed file as a conflict and leaves it alone', function (): void
 
     [$code, $output] = syncCommand();
 
-    expect($code)->toBe(1)->and($output)->toContain('conflict')
+    expect($code)->toBe(1)->and($output)->toContain('Changed')->toContain('left unchanged')
         ->and(file_get_contents($file))->toBe("<?php\n// edited by hand\n");
 });
 
@@ -131,7 +149,7 @@ it('preserves a changed file in a directory not yet registered with the migrator
 
     [$code, $output] = syncCommand(['--check' => $check]);
 
-    expect($code)->toBe(1)->and($output)->toContain('conflict')
+    expect($code)->toBe(1)->and($output)->toContain('Changed')->toContain('left unchanged')
         ->and(file_get_contents($path))->toBe($content);
 })->with([false, true]);
 
@@ -141,5 +159,5 @@ it('has nothing to write while no schema component is registered', function (): 
 
     [$code, $output] = syncCommand(['--check' => true]);
 
-    expect($code)->toBe(0)->and($output)->toContain('chatom:schema:sync []');
+    expect($code)->toBe(0)->and($output)->toContain('0 migration files up to date.');
 });

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Diagnostics\Data;
 
 use Chatom\Attributes\Spi;
+use Chatom\Diagnostics\Enums\Severity;
 
 /**
  * Stable, config-cache-safe diagnostic row for the operator doctor.
@@ -14,7 +15,7 @@ final readonly class CapabilityDiagnostic
 {
     public function __construct(
         public string $code,
-        public string $severity,
+        public Severity $severity,
         public string $scope,
         public string $message,
         public string $remediation,
@@ -27,7 +28,7 @@ final readonly class CapabilityDiagnostic
     {
         return [
             'code' => $this->code,
-            'severity' => $this->severity,
+            'severity' => $this->severity->value,
             'scope' => $this->scope,
             'message' => $this->message,
             'remediation' => $this->remediation,

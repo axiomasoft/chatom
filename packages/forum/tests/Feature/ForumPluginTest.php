@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use Chatom\Attachments\AttachmentsPlugin;
 use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Diagnostics\Data\DoctorFinding;
+use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\ForumServiceProvider;
@@ -18,6 +20,8 @@ use Chatom\Forum\Internal\Repair\ForumSearchRebuilder;
 use Chatom\Forum\Internal\Repair\ForumVoteRebuilder;
 use Chatom\Forum\Internal\Schema\ForumSchemaComponent;
 use Chatom\Forum\Tests\Support\ForumContextPeerSpace;
+use Chatom\Forum\Topics\Enums\ForumAction;
+use Chatom\Members\Enums\MemberRole;
 use Chatom\Plugins\Exceptions\InvalidPluginGraphException;
 use Chatom\Plugins\Plugins;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -100,6 +104,21 @@ it('does not hide the forum channel type behind the host config and lets a host 
     expect(app(ChannelTypeRegistry::class)->get(ForumPlugin::TYPE)->slowModeSeconds)->toBe(42);
 });
 
+it('lets a host grant forum actions in config and rejects an unknown action at compile time', function (): void {
+    ChatomConfig::set('chatom.channel_types', [ForumPlugin::TYPE => ['grants' => ['guest' => [ForumAction::CreateTopic->value]]]]);
+
+    expect(app(ChannelTypeRegistry::class)->get(ForumPlugin::TYPE)->allows(MemberRole::Guest, ForumAction::CreateTopic))->toBeTrue();
+
+    ChatomConfig::set('chatom.channel_types', [ForumPlugin::TYPE => ['grants' => ['guest' => ['create_topics']]]]);
+
+    try {
+        expect(fn () => app(RuntimeDefinitions::class))
+            ->toThrow(InvalidConfigurationException::class, 'Channel type [forum_topic] grants unknown action [create_topics] to role [guest].');
+    } finally {
+        ChatomConfig::set('chatom.channel_types', []);
+    }
+});
+
 it('fails closed at compile time with FORUM_MULTIPLE_CONTEXTS when a second space claims the forum topic table', function (): void {
     ChatomConfig::set('chatom.spaces', [ForumContextPeerSpace::class]);
 
@@ -137,7 +156,7 @@ it('reports a clean forum.context doctor slice, and FORUM_MULTIPLE_CONTEXTS when
     expect($findings)->toHaveCount(1)
         ->and($findings[0])->toBeInstanceOf(DoctorFinding::class)
         ->and($findings[0]->code)->toBe('FORUM_MULTIPLE_CONTEXTS')
-        ->and($findings[0]->severity)->toBe('error')
+        ->and($findings[0]->severity)->toBe(Severity::Error)
         ->and($findings[0]->slice)->toBe('forum.context')
         ->and($payload)->toBe(['single_context' => false]);
 });

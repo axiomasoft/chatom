@@ -6,6 +6,7 @@ namespace Chatom\Authorization\Internal;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\ChannelTypeRegistry;
+use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
@@ -45,7 +46,7 @@ final readonly class SenderAuthorization
      * the member is not currently muted. Membership itself is the caller's
      * precondition (a non-member has no ChannelMember to pass here).
      */
-    public function allows(ChannelMember $member, ChannelAction $action, string $channelType): bool
+    public function allows(ChannelMember $member, GrantableAction $action, string $channelType): bool
     {
         if ($this->isMuted($member)) {
             return false;

@@ -22,6 +22,12 @@ final readonly class SchemaFinding
         public string $actual = '',
     ) {}
 
+    /** The database cannot report this definition (SQLite), so presence was checked but details were not. */
+    public function unverified(): bool
+    {
+        return str_ends_with($this->kind, '-definition-unverified');
+    }
+
     public function line(): string
     {
         $detail = $this->expected === '' && $this->actual === '' ? '' : " expected [{$this->expected}] actual [{$this->actual}]";

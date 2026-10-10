@@ -195,7 +195,8 @@ return [
     | type. A key matching a built-in (messaging|team|support) replaces that preset
     | wholesale; a new key registers a new type. Arrays only, so the config stays
     | config-cache safe; each entry is hydrated via ChannelTypeDefinition::fromArray.
-    | Grant keys are MemberRole values; grant values are ChannelAction values.
+    | Grant keys are MemberRole values; grant values are ChannelAction values or
+    | the actions an enabled plugin registers (e.g. the forum's create_topic).
     |
     | Example — raise the support slow-mode floor and register a custom type:
     |

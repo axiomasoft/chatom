@@ -91,6 +91,10 @@ export interface ChatomLinkNode {
 
 export interface ChatomMentionNode {
   attrs: {
+    /**
+     * Actor type of the mentioned actor; "user" when absent.
+     */
+    actorType?: string;
     label?: string;
     userId: string;
     [k: string]: unknown;

@@ -146,7 +146,6 @@ final class MessageController extends Controller
             contributions: $request->contributionPayloads(),
             extraData: $request->extraDataPayload(),
             clientMessageId: $this->nullableString($request->validated('client_message_id')),
-            mentions: $request->mentionIds(),
             silent: $request->boolean('silent'),
         ));
 

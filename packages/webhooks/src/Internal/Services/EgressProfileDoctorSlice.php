@@ -6,6 +6,7 @@ namespace Chatom\Webhooks\Internal\Services;
 
 use Chatom\Diagnostics\Contracts\HealthCheck;
 use Chatom\Diagnostics\Data\DoctorFinding;
+use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Spaces\Space;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Internal\Settings\EgressProfiles;
@@ -42,7 +43,7 @@ final readonly class EgressProfileDoctorSlice implements HealthCheck
                 if (! $valid) {
                     $findings[] = new DoctorFinding(
                         code: 'DOC-EGRESS-001',
-                        severity: 'error',
+                        severity: Severity::Error,
                         slice: $this->code(),
                         message: 'Egress profile ['.$profile->name.'] has an unresolved or disallowed host.',
                         remediation: 'Check chatom-webhooks.egress.profiles and its DNS answers against allowed_private_cidrs.',

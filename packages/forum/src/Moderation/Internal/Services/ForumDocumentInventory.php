@@ -13,7 +13,7 @@ use Chatom\Documents\Data\MessageDocument;
  * compares plain integers against the configured caps and never re-implements the walk.
  *
  * It persists nothing and holds no state. Mentions are counted from the document's own
- * mention nodes (reusing MessageDocument::mentionUserIds so a mention is counted the same
+ * mention nodes (reusing MessageDocument::mentions so a mention is counted the same
  * way the durable Mention rows are resolved), so the count matches what the client
  * actually embedded, not a loose plaintext regex.
  */
@@ -25,7 +25,7 @@ final readonly class ForumDocumentInventory
      */
     public function mentionCount(MessageDocument $document): int
     {
-        return count($document->mentionUserIds());
+        return count($document->mentions());
     }
 
     /**

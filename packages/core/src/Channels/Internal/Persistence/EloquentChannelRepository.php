@@ -12,7 +12,6 @@ use Chatom\Channels\Internal\Enums\ChannelTransitionCode;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Members\Enums\MemberRole;
-use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Internal\Data\MembershipTransitionContext;
 use Chatom\Members\Internal\Data\MembershipTransitionResult;
 use Chatom\Members\Internal\Enums\MembershipTransitionCode;
@@ -580,61 +579,6 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->whereNull('left_at')
             ->where('channel_role', MemberRole::Owner)
             ->count();
-    }
-
-    public function updateMemberRole(
-        string $channelId,
-        ActorRef $userId,
-        MemberRole $role,
-        ?string $space = null,
-    ): ChannelMember {
-        $context = $this->lockMembershipTransition(
-            channelId: $channelId,
-            userId: $userId,
-            space: $space,
-        );
-
-        if (! $context->member instanceof ChannelMember) {
-            throw NotAMemberException::forMessage(
-                "Actor [{$userId}] is not an active member of channel [{$channelId}].",
-            );
-        }
-
-        $result = $this->transitionMembershipRole(
-            context: $context,
-            role: $role,
-            expectedRevision: $context->member->revision,
-        );
-
-        if (! $result->member instanceof ChannelMember) {
-            throw NotAMemberException::forMessage(
-                "Role change for [{$userId}] in channel [{$channelId}] was rejected [{$result->code->value}].",
-            );
-        }
-
-        return $result->member;
-    }
-
-    public function setMemberMute(
-        string $channelId,
-        ActorRef $userId,
-        ?DateTimeInterface $until,
-        ?string $space = null,
-    ): ChannelMember {
-        $context = $this->lockMembershipTransition(
-            channelId: $channelId,
-            userId: $userId,
-            space: $space,
-        );
-        $result = $this->transitionMembershipMute(context: $context, until: $until);
-
-        if (! $result->member instanceof ChannelMember) {
-            throw NotAMemberException::forMessage(
-                "Mute for [{$userId}] in channel [{$channelId}] was rejected [{$result->code->value}].",
-            );
-        }
-
-        return $result->member;
     }
 
     public function isMember(string $channelId, ActorRef $userId, ?string $space = null): bool

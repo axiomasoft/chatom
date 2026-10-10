@@ -20,6 +20,11 @@
         "userId": {
           "type": "string"
         },
+        "actorType": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,31}$",
+          "description": "Actor type of the mentioned actor; \"user\" when absent."
+        },
         "label": {
           "type": "string"
         }

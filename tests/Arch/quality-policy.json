@@ -130,23 +130,23 @@
     },
     "Chatom\\Documents\\Contracts\\MessageNodePayload::fromArray#param:data": {
       "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
-      "test": "tests/Integration/MakeExtensionCommandTest.php"
+      "test": "packages/core/tests/Contract/LinkCardNodeContractTest.php"
     },
     "Chatom\\Documents\\Contracts\\MessageNodePayload::rules#return": {
       "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
-      "test": "tests/Integration/MakeExtensionCommandTest.php"
+      "test": "packages/core/tests/Contract/LinkCardNodeContractTest.php"
     },
     "Chatom\\Documents\\Contracts\\MessageNodePayload::toArray#return": {
       "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
-      "test": "tests/Integration/MakeExtensionCommandTest.php"
+      "test": "packages/core/tests/Contract/LinkCardNodeContractTest.php"
     },
     "Chatom\\Documents\\Contracts\\NodeCodec::decode#param:data": {
       "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
-      "test": "tests/Integration/MakeExtensionCommandTest.php"
+      "test": "packages/core/tests/Contract/LinkCardNodeContractTest.php"
     },
     "Chatom\\Documents\\Contracts\\NodeCodec::encode#return": {
       "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
-      "test": "tests/Integration/MakeExtensionCommandTest.php"
+      "test": "packages/core/tests/Contract/LinkCardNodeContractTest.php"
     },
     "Chatom\\Documents\\Contracts\\NodeUpgrader::upgrade#param:data": {
       "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
@@ -371,14 +371,6 @@
     "Chatom\\Repair\\Data\\RepairManifest::toArray#return": {
       "reason": "Extra section отчёта repair формируется владельцем projection и сохраняется в wire receipt как extension point.",
       "test": "packages/core/tests/Feature/Repair/ProjectionRepairTest.php"
-    },
-    "Chatom\\Spaces\\ChatSpaceProvider::fillMessage#return": {
-      "reason": "Space settings являются пользовательской конфигурацией с вложенными значениями; setter сохраняет совместимость без новой coercion policy.",
-      "test": "tests/Feature/Lifecycle/HttpLifecycleTest.php"
-    },
-    "Chatom\\Spaces\\ChatSpaceProvider::presentMessage#return": {
-      "reason": "Space settings являются пользовательской конфигурацией с вложенными значениями; setter сохраняет совместимость без новой coercion policy.",
-      "test": "tests/Feature/Lifecycle/HttpLifecycleTest.php"
     },
     "Chatom\\Spaces\\Space::__construct#param:settings": {
       "reason": "Space settings являются пользовательской конфигурацией с вложенными значениями; setter сохраняет совместимость без новой coercion policy.",

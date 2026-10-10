@@ -20,9 +20,10 @@ it('reads a role to action-list map without losing grants', function (): void {
         ->and($journal->problems())->toBe([]);
 });
 
-it('aggregates invalid roles, action names and action-list shapes', function (): void {
+it('aggregates invalid roles and action-list shapes; action names are checked against the plugin graph later', function (): void {
     $journal = new CompileJournal;
     ChannelTypeDefinition::fromReader(definitionReader(['grants' => ['ghost' => [], 'member' => ['ghost_action'], 'owner' => 'send_message']], $journal));
-    expect($journal->problems())->toHaveCount(3)
-        ->and(implode('\n', $journal->problems()))->toContain('grants.ghost', 'grants.member', 'grants.owner');
+    expect($journal->problems())->toHaveCount(2)
+        ->and(implode('\n', $journal->problems()))->toContain('grants.ghost', 'grants.owner')
+        ->and(implode('\n', $journal->problems()))->not->toContain('grants.member');
 });

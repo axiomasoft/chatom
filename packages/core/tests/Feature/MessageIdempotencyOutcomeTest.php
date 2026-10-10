@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Mentions\Models\Mention;
@@ -253,9 +254,11 @@ it('persists one mention row when the same keyed send is retried', function (): 
     $payload = new SendMessageInput(
         channelId: (string) $channel->getKey(),
         sender: $sender,
-        body: 'hello @mentioned',
+        body: '',
+        content: MessageDocument::fromArray(['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [
+            ['type' => 'mention', 'attrs' => ['userId' => 'd46304e6-b54e-47f0-ba31-897fcb5d783a']],
+        ]]]]),
         clientMessageId: 'client-mention',
-        mentions: ['d46304e6-b54e-47f0-ba31-897fcb5d783a'],
     );
 
     app(MessageService::class)->send($payload);

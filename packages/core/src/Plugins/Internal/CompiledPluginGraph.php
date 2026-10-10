@@ -37,6 +37,7 @@ final readonly class CompiledPluginGraph
      * @param  list<OperationDefinition>  $operations
      * @param  array<string, string>  $operationOwners  operation id => plugin id
      * @param  array<string, ChannelTypeDefinition>  $channelTypes
+     * @param  array<string, string>  $channelActions  grant key => plugin id, for the actions plugins add to core's ChannelAction
      * @param  list<class-string<ChatSpaceProvider>>  $spaces
      * @param  list<CapabilityDefinition>  $capabilities
      * @param  array<string, array<string, class-string>>  $drivers  type => name => DriverFactory
@@ -70,6 +71,7 @@ final readonly class CompiledPluginGraph
         public array $operations = [],
         public array $operationOwners = [],
         public array $channelTypes = [],
+        public array $channelActions = [],
         public array $spaces = [],
         public array $capabilities = [],
         public array $drivers = [],

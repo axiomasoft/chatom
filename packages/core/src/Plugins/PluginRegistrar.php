@@ -7,6 +7,7 @@ namespace Chatom\Plugins;
 use Chatom\Agents\Data\AgentDefinition;
 use Chatom\Attributes\Spi;
 use Chatom\Capabilities\Data\CapabilityDefinition;
+use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Diagnostics\Contracts\HealthCheck;
@@ -32,7 +33,7 @@ use Illuminate\Database\Eloquent\Model;
  * @phpstan-type Declarations array{
  * config?: list<class-string<ConfigSection>>, schema?: list<class-string<SchemaComponent>>,
  * stages?: list<StageDefinition>, operations?: list<OperationDefinition>,
- * channelTypes?: list<array{string, ChannelTypeDefinition}>, spaces?: list<class-string<ChatSpaceProvider>>,
+ * channelTypes?: list<array{string, ChannelTypeDefinition}>, channelActions?: list<class-string<GrantableAction>>, spaces?: list<class-string<ChatSpaceProvider>>,
  * capabilities?: list<CapabilityDefinition>, drivers?: list<array{string, string, class-string<DriverFactory>, bool}>,
  * routes?: list<string>, commands?: list<class-string<Command>>, rebuilders?: list<class-string<ProjectionRebuilder>>,
  * healthChecks?: list<class-string<HealthCheck>>, pruners?: list<class-string<RetentionPruner>>,
@@ -86,6 +87,19 @@ final class PluginRegistrar
     public function channelType(string $key, ChannelTypeDefinition $type): self
     {
         $this->declarations['channelTypes'][] = [$key, $type];
+
+        return $this;
+    }
+
+    /**
+     * The plugin's own grantable actions, a string-backed enum. Its values become valid grant keys for every channel
+     * type, including `chatom.channel_types.<type>.grants`; a value may not repeat a core or another plugin's action.
+     *
+     * @param  class-string<GrantableAction>  $actions
+     */
+    public function channelActions(string $actions): self
+    {
+        $this->declarations['channelActions'][] = $actions;
 
         return $this;
     }

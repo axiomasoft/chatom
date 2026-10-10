@@ -8,8 +8,8 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Internal\SenderAuthorization;
+use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Channels\Data\ChannelId;
-use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Data\MemberView;
@@ -38,7 +38,7 @@ final readonly class MemberAuthorizer implements Authorizer
         return $member instanceof ChannelMember ? $this->members->map($member) : null;
     }
 
-    public function can(ActorRef $actor, ChannelAction $action, ChannelId $channel, ?SpaceId $space = null): bool
+    public function can(ActorRef $actor, GrantableAction $action, ChannelId $channel, ?SpaceId $space = null): bool
     {
         $member = $this->authorization->memberOf(
             channelId: $channel->value,
@@ -63,7 +63,7 @@ final readonly class MemberAuthorizer implements Authorizer
         );
     }
 
-    public function authorize(ActorRef $actor, ChannelAction $action, ChannelId $channel, ?SpaceId $space = null): void
+    public function authorize(ActorRef $actor, GrantableAction $action, ChannelId $channel, ?SpaceId $space = null): void
     {
         if (! $this->can($actor, $action, $channel, $space)) {
             throw ActionNotAllowedException::forMessage('This action is unauthorized.');

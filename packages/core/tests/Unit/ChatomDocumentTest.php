@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 
@@ -11,7 +12,7 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
  *   - fromArray round-trips a doc and PRESERVES unknown node types verbatim
  *     (the TipTap/Slack anti-pattern of silently dropping is rejected);
  *   - fromPlainText wraps a string into a single-paragraph doc (back-compat);
- *   - mentionUserIds extracts the userId of every mention node, in order, deduped;
+ *   - mentions() types every mention node as an ActorRef, in order, deduped;
  *   - isEmpty reports a content-less document.
  * Pure logic, no DB — a Unit test, matching DataTest's style.
  */
@@ -158,7 +159,7 @@ it('reports an empty document as empty and a content-bearing one as non-empty', 
 });
 
 // ---------------------------------------------------------------------------
-// mentionUserIds — extracted from mention nodes, in order, deduped
+// mentions() — typed actor references from mention nodes, in order, deduped
 // ---------------------------------------------------------------------------
 
 it('extracts the userId of every mention node in document order, deduped', function (): void {
@@ -184,7 +185,7 @@ it('extracts the userId of every mention node in document order, deduped', funct
         ],
     ]);
 
-    expect($document->mentionUserIds())->toBe(['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8']);
+    expect($document->mentions())->toEqual([ActorRef::of('user', '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'), ActorRef::of('user', '9f9d51bc-70ef-21ca-5c14-f307980a29d8')]);
 });
 
 it('coerces an integer mention userId to a string', function (): void {
@@ -197,11 +198,26 @@ it('coerces an integer mention userId to a string', function (): void {
         ],
     ]);
 
-    expect($document->mentionUserIds())->toBe(['42']);
+    expect($document->mentions())->toEqual([ActorRef::of('user', '42')]);
 });
 
 it('returns no mention ids for a document with no mention nodes', function (): void {
-    expect(MessageDocument::fromPlainText('just text @notamention')->mentionUserIds())->toBe([]);
+    expect(MessageDocument::fromPlainText('just text @notamention @user:42')->mentions())->toBe([]);
+});
+
+it('types a mention node by attrs.actorType and keeps the same id under two types apart', function (): void {
+    $document = MessageDocument::fromArray([
+        'type' => 'doc',
+        'content' => [
+            ['type' => 'paragraph', 'content' => [
+                ['type' => 'mention', 'attrs' => ['userId' => '7', 'actorType' => 'bot']],
+                ['type' => 'mention', 'attrs' => ['userId' => '7']],
+                ['type' => 'mention', 'attrs' => ['userId' => '7', 'actorType' => 'bot']],
+            ]],
+        ],
+    ]);
+
+    expect($document->mentions())->toEqual([ActorRef::of('bot', '7'), ActorRef::of('user', '7')]);
 });
 
 it('ignores a mention node missing a usable userId', function (): void {
@@ -215,5 +231,5 @@ it('ignores a mention node missing a usable userId', function (): void {
         ],
     ]);
 
-    expect($document->mentionUserIds())->toBe(['a9a01980-10a6-073d-b964-34f6cc5f22a8']);
+    expect($document->mentions())->toEqual([ActorRef::of('user', 'a9a01980-10a6-073d-b964-34f6cc5f22a8')]);
 });

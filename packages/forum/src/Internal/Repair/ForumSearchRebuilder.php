@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Forum\Internal\Repair;
 
+use Chatom\Forum\Enums\ForumProjection;
 use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Internal\Pipeline\ProjectSearchDocument;
 use Chatom\Forum\Internal\Settings\ForumSettings;
@@ -13,6 +14,7 @@ use Chatom\Forum\Search\Internal\Persistence\ForumSearchStoreRepository;
 use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\FindMessage;
 use Chatom\Messages\Data\MessageId;
+use Chatom\Repair\Contracts\Projection;
 use Chatom\Repair\Contracts\ProjectionRebuilder;
 use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
@@ -20,7 +22,6 @@ use Chatom\Repair\Enums\RepairOutcome;
 use Chatom\Repair\Exceptions\RepairRefusedException;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Space;
-use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
  * PRJ-FORUM-SEARCH: rebuild the document from the post. Missing posts drop the doc.
@@ -34,9 +35,9 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
         private ForumSettings $forumSettings,
     ) {}
 
-    public function projection(): ProjectionCode
+    public function projection(): Projection
     {
-        return ProjectionCode::ForumSearch;
+        return ForumProjection::Search;
     }
 
     public function rebuildable(): bool
@@ -55,7 +56,7 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
             $ids = $scope->remainingIds();
 
             return new RepairManifest(
-                projection: ProjectionCode::ForumSearch,
+                projection: ForumProjection::Search,
                 spaceId: $space->getId(),
                 ids: $ids,
                 count: count($ids),
@@ -89,7 +90,7 @@ final readonly class ForumSearchRebuilder implements ProjectionRebuilder
         }
 
         return new RepairManifest(
-            projection: ProjectionCode::ForumSearch,
+            projection: ForumProjection::Search,
             spaceId: $space->getId(),
             ids: $ids,
             count: count($ids),

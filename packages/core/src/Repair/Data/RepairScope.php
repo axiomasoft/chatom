@@ -6,7 +6,7 @@ namespace Chatom\Repair\Data;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Attributes\Spi;
-use Chatom\Telemetry\Enums\ProjectionCode;
+use Chatom\Repair\Contracts\Projection;
 
 /**
  * Finite space + projection + id range. Apply is refused when ids are empty.
@@ -19,7 +19,7 @@ final readonly class RepairScope
      */
     public function __construct(
         public string $spaceId,
-        public ProjectionCode $projection,
+        public Projection $projection,
         public array $ids,
         public ActorRef $actor,
         public ?string $checkpoint = null,

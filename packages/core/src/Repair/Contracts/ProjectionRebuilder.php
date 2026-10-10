@@ -8,7 +8,6 @@ use Chatom\Attributes\Spi;
 use Chatom\Repair\Data\RepairManifest;
 use Chatom\Repair\Data\RepairScope;
 use Chatom\Spaces\Space;
-use Chatom\Telemetry\Enums\ProjectionCode;
 
 /**
  * One PRJ-* owner. Dry-run writes nothing. Apply writes only that projection.
@@ -16,7 +15,7 @@ use Chatom\Telemetry\Enums\ProjectionCode;
 #[Spi(kind: Spi::IMPLEMENT, since: '1.0')]
 interface ProjectionRebuilder
 {
-    public function projection(): ProjectionCode;
+    public function projection(): Projection;
 
     public function rebuildable(): bool;
 

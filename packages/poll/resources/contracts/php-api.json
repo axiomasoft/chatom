@@ -50,6 +50,18 @@
                 "toArray": "toArray(): array"
             }
         },
+        "Chatom\\Poll\\Enums\\PollProjection": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "implements": [
+                "Chatom\\Repair\\Contracts\\Projection"
+            ],
+            "cases": {
+                "Tally": "PRJ-POLL-TALLY"
+            }
+        },
         "Chatom\\Poll\\PollPlugin": {
             "kind": "class",
             "layer": "spi",
