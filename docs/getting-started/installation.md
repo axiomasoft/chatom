@@ -84,7 +84,8 @@ Overwrites the published config. Without it, existing files are left untouched.
    INFO  Using the [uuid7] id strategy by default.
 
   Set CHATOM_ID_STRATEGY=uuid7 in .env ................................. DONE
-chatom:schema:sync {"written":0}
+
+   INFO  Wrote 0 migration files, 10 already up to date.
 
  ┌ Run migrations now? ─────────────────────────────────────────┐
  │ Yes                                                          │
@@ -101,7 +102,7 @@ Next steps:
  - After adding a space or a chatom package: php artisan chatom:schema:sync && php artisan migrate
 ```
 
-The `chatom:schema:sync` line is the command's machine-readable summary, printed as JSON (the counts depend on the installed packages and spaces). With `--no-interaction` the strategy defaults to `uuid7` and the migration prompt takes its default, so the migrations run.
+The `Wrote ... migration files` line is the `chatom:schema:sync` summary; the counts depend on the installed packages and spaces (`chatom:schema:sync --json` prints them as JSON). With `--no-interaction` the strategy defaults to `uuid7` and the migration prompt takes its default, so the migrations run.
 
 ::: tip Migrations are loaded from the packages
 chatom calls `loadMigrationsFrom(...)` on its own migration directories in `boot()` and on the directory `chatom:schema:sync` writes to, so there is nothing to publish. After adding a space or a chatom package run `php artisan chatom:schema:sync && php artisan migrate`.

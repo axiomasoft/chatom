@@ -130,14 +130,15 @@ Chatom::members()->mute(new MuteMember($ops->id, $supportRef, new DateTimeImmuta
 Chatom::messages()->delete(new DeleteMessage($messageId, $editorRef, DeleteScope::Everyone, $message->revision));
 ```
 
-`changeRole()` needs the member's current revision; without it the call is rejected with `invalid_intent`.
-`MemberView` does not carry the revision in `1.0.0-rc.1`; read it from the `revision` column of the members
-table. A muted member's send fails with `MessageRejectedException` (`muted`).
+`changeRole()` needs the member's current revision: read it from `MemberView::$revision`, for example
+`Chatom::members()->find(new FindMember($ops->id, $editorRef))?->revision`. A stale revision is rejected, so two
+moderators cannot overwrite each other's change. A muted member's send fails with `MessageRejectedException` (`muted`).
 
 **Mentions.** Mentions come from `mention` nodes in the message document, not from `@name` text. See
 [Mentions](/concepts/reactions-pins-mentions#mentions).
 
-**Archiving.** `archive()` hides a channel from lists. It does not block new messages.
+**Archiving.** `archive()` hides a channel from lists and makes it read-only: a send fails with
+`ChannelArchivedException` (REST `409 channel_archived`) until `unarchive()`.
 
 **Live updates.** Install `axiomasoft/chatom-full`, set `CHATOM_BROADCAST=echo` and run a queue worker: Laravel
 queues the broadcasts. Events arrive on `private-chatom.channel.{channelId}` as `chatom.message.created`,

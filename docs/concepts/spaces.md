@@ -69,7 +69,8 @@ The `default_space` is registered **first**, so an explicit space may override t
 | --- | --- |
 | `space(Space $space): Space` | Required. Configure the space with the builder below. |
 | `validate(array $spaces): void` | Optional. Called once while definitions compile, with every compiled space; throw `InvalidConfigurationException` to refuse the set. |
-| `fillMessage()`, `presentMessage()`, `booted()` | Declared hooks that chatom does not call in `1.0.0-rc.1`. Do not rely on them; use `Space::stage()` to add behaviour to an operation. |
+
+These are the only two hooks. To add behaviour to an operation of the space, use `Space::stage()`.
 
 ### The Space value object
 

@@ -18,17 +18,19 @@ php artisan chatom:schema:sync && php artisan migrate
 ## `chatom:schema:sync`
 
 ```
-chatom:schema:sync [--space=<id>] [--check]
+chatom:schema:sync [--space=<id>] [--check] [--json] [-v]
 ```
 
-Writes the thin migration file of every step of every non-default space that does not have one yet. A file's content is a pure function of the planned step; an existing file is **never overwritten**.
+Writes the thin migration file of every step of every non-default space (and of external default-space components) that does not have one yet. The default space's own migrations ship in the packages and count as up to date. A file's content is a pure function of the planned step; an existing file is **never overwritten**.
 
 | Option | Effect |
 | --- | --- |
 | `--space=` | Only this space. |
-| `--check` | Write nothing; report what would change. |
+| `--check` | Write nothing; list the missing files. |
+| `--json` | Print `ok`, the `counts` per status (`present`, `written`, `would-write`, `conflict`) and every file. |
+| `-v` | Also list the files written. |
 
-Each line is `written`, `would-write` or `conflict` (a file with that name exists but its content differs — edit nothing by hand, delete it and sync again). The last line is a JSON count, e.g. `chatom:schema:sync {"written":14}`. Exit code `1` when `--check` finds a file to write or any file conflicts.
+By default the command prints one summary line, for example `Wrote 14 migration files, 10 already up to date.` Files that need action are listed above it: `Missing` (with `--check`) and `Changed` (a file with that name exists but its content differs; delete it and sync again unless the edit is intentional). Exit code `1` when `--check` finds a missing file or any file conflicts.
 
 ## `chatom:schema:status`
 
