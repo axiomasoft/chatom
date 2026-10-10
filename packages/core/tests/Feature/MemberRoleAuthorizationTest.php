@@ -118,6 +118,20 @@ it('denies a moderator removing or muting the owner', function (): void {
         ->and(fn () => $service->mute($channel, roleActor(ROLE_OWNER), now()->addHour(), caller: roleActor(ROLE_MODERATOR)))->toThrow(ActionNotAllowedException::class);
 });
 
+it('denies a moderator removing or muting a peer moderator and lets it act on a member', function (string $type): void {
+    $channel = roleChannel($type);
+    roleChangeAs($channel, ROLE_OWNER, ROLE_OTHER, MemberRole::Moderator);
+    $service = app(ChannelService::class);
+
+    expect(fn () => $service->removeMember($channel, roleActor(ROLE_OTHER), caller: roleActor(ROLE_MODERATOR)))->toThrow(ActionNotAllowedException::class)
+        ->and(fn () => $service->mute($channel, roleActor(ROLE_OTHER), now()->addHour(), caller: roleActor(ROLE_MODERATOR)))->toThrow(ActionNotAllowedException::class);
+
+    $service->mute($channel, roleActor(ROLE_MEMBER), now()->addHour(), caller: roleActor(ROLE_MODERATOR));
+    $service->removeMember($channel, roleActor(ROLE_MEMBER), caller: roleActor(ROLE_MODERATOR));
+
+    expect(ChannelMember::query()->where('channel_id', $channel->getKey())->where('actor_id', ROLE_MEMBER)->whereNull('left_at')->exists())->toBeFalse();
+})->with(['messaging', 'team', 'support']);
+
 it('treats an actor of another type with the same id as someone else', function (): void {
     $channel = roleChannel('team');
     $bot = new class(ROLE_OTHER) implements Actor

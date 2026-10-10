@@ -45,6 +45,8 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
 - Lookups by channel, message, forum flag, forum category and tag, and webhook endpoint id accept only the canonical
   spelling of a key of the space's id strategy, so `01` or `1abc` never resolve to row `1`, an uppercase uuid or a
   lowercase ulid is a miss on every driver, and a malformed id is a miss instead of a PostgreSQL type error.
+- Member management follows the role ranks owner > moderator > member > guest: nobody raises their own role, the
+  `add_members` grant seats at most a member, and a non-owner changes, removes or mutes only seats ranked below its own.
 - A reply or thread parent must be a message of the same channel (`reply_to_invalid`, `parent_invalid`).
 - Attachment uploads require the `SendMessage` grant before any staging row or file is written; voice probing reads
   only regular files from the upload or system temporary directory.

@@ -86,7 +86,7 @@ readonly class ChannelPolicy
 
     /**
      * Removing members requires the RemoveMembers grant, except a member may leave
-     * their own seat. Only an owner may remove an owner.
+     * their own seat. A non-owner removes only seats ranked below its own.
      */
     public function removeMember(Actor $caller, Channel $channel, Actor $target): bool
     {
@@ -133,7 +133,7 @@ readonly class ChannelPolicy
 
     /**
      * Muting requires the MuteMembers grant, except a member may mute themselves.
-     * Only an owner may mute an owner.
+     * A non-owner mutes only seats ranked below its own.
      */
     public function muteMember(Actor $caller, Channel $channel, Actor $target): bool
     {
@@ -181,11 +181,23 @@ readonly class ChannelPolicy
         return $this->actors->refOf($caller)->equals($this->actors->refOf($target));
     }
 
-    /** A non-owner never acts on an owner's seat. */
+    /**
+     * The rank rule of role changes applies to removal and muting too: an owner acts on any seat, anyone else only on
+     * seats ranked below its own, so a moderator cannot remove or mute a peer moderator and a custom grant of the action
+     * to members never reaches moderators.
+     */
     private function mayActOnSeat(Actor $caller, Channel $channel, Actor $target): bool
     {
-        return $this->roleOf($target, $channel) !== MemberRole::Owner
-            || $this->roleOf($caller, $channel) === MemberRole::Owner;
+        $callerRole = $this->roleOf($caller, $channel);
+
+        if ($callerRole === MemberRole::Owner) {
+            return true;
+        }
+
+        $targetRole = $this->roleOf($target, $channel);
+
+        return ! $targetRole instanceof MemberRole
+            || ($callerRole instanceof MemberRole && self::rank($targetRole) < self::rank($callerRole));
     }
 
     private static function rank(MemberRole $role): int
