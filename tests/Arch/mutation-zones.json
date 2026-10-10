@@ -720,7 +720,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "7cef1486328b72440c8d22af6b0bc5ea985246718fd25a7f5e886ac8c72c7fdb"
+            "sha256": "c8250aeee2b99cfa9f35163522426d8f0dae5bfad6350b4e394513c6a03e6692"
         },
         {
             "path": "packages/core/src/Channels/Internal/Data/ChannelTransitionInput.php",
