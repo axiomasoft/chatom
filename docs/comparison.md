@@ -48,7 +48,7 @@ docs (linked below). Corrections are welcome as issues.
 
 - **Not released yet.** `1.0.0-rc.1` is installed from source; the others are on Packagist with years of
   production use.
-- **Higher floor.** PHP 8.4 and Laravel 12 or 13. The others support PHP 8.2 and older Laravel versions.
+- **Higher floor.** PHP 8.4 and Laravel 12 or 13. The others also run on older PHP and Laravel releases.
 - **No turnkey messenger.** You assemble the UI from the kits or write your own against the REST API.
 - **More concepts.** Spaces, plugins, operations and an outbox are worth learning only when chat is a core
   part of your product.
