@@ -38,7 +38,7 @@ return [
     | Base (default-space) table names — shared schema
     |--------------------------------------------------------------------------
     | Keyed by logical table name (plural), e.g. 'channels' => 'chat_channels'.
-    | Unlisted tables are named chatom_<logical>. Spaces set their own names.
+    | Unlisted tables keep the chatom_ prefix (chatom_channels). Spaces set their own names.
     */
     'table_names' => [],
 

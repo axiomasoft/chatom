@@ -31,7 +31,7 @@ final class StorageSection implements ConfigSection
 
     public function compile(ConfigReader $config): StorageSettings
     {
-        $tables = $config->stringMap('table_names', [], doc: 'Default-space table name overrides, keyed by logical table name (plural, e.g. channels => chat_channels); unlisted tables are chatom_<logical>.');
+        $tables = $config->stringMap('table_names', [], doc: 'Default-space table name overrides, keyed by logical table name (plural, e.g. channels => chat_channels); unlisted tables keep the chatom_ prefix (chatom_channels).');
         // Partial overrides: unlisted entities keep the built-in models.
         $defaults = ['channel' => DefaultChannel::class, 'member' => DefaultChannelMember::class, 'message' => DefaultMessage::class, 'reaction' => DefaultReaction::class, 'pin' => DefaultPin::class, 'mention' => DefaultMention::class, 'receipt' => IdempotencyReceipt::class, 'outbox' => OutboxMessage::class];
         $models = [...$defaults, ...$config->stringMap('models', $defaults, doc: 'Default-space model overrides, keyed by singular entity (e.g. message => App\\Models\\ChatMessage); unlisted entities keep the built-in models.')];
