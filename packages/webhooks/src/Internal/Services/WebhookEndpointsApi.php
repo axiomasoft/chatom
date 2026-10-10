@@ -102,7 +102,13 @@ final readonly class WebhookEndpointsApi implements WebhookEndpoints
     private function lookup(WebhookEndpointId $id, ?SpaceId $space): ?WebhookEndpoint
     {
         $spaceId = $this->space($space);
-        $endpoint = WebhookStorage::endpoint($this->spaces->get($spaceId))->newQuery()
+        $model = WebhookStorage::endpoint($this->spaces->get($spaceId));
+
+        if (! $model->acceptsChatomKey($id->value)) {
+            return null;
+        }
+
+        $endpoint = $model->newQuery()
             ->whereKey($id->value)
             ->where('space', $spaceId->value)
             ->first();

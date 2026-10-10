@@ -11,6 +11,7 @@ use Chatom\Webhooks\Internal\Services\EndpointAudience;
 use Chatom\Webhooks\Internal\Services\WebhookStorage;
 use Chatom\Webhooks\Internal\Settings\EgressProfile;
 use Chatom\Webhooks\Internal\Settings\EgressProfiles;
+use Chatom\Webhooks\Internal\Support\StoredValue;
 use Illuminate\Console\Command;
 use InvalidArgumentException;
 
@@ -44,7 +45,9 @@ final class EgressProfileCommand extends Command
         }
 
         $space = $spaces->get(SpaceId::from((string) $this->option('space')));
-        $endpoint = WebhookStorage::endpoint($space)->newQuery()->find($this->argument('endpoint'));
+        $model = WebhookStorage::endpoint($space);
+        $id = StoredValue::string($this->argument('endpoint'));
+        $endpoint = $model->acceptsChatomKey($id) ? $model->newQuery()->find($id) : null;
 
         if ($endpoint === null) {
             $this->error('endpoint_not_found');

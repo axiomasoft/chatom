@@ -15,6 +15,7 @@ use Chatom\Webhooks\Enums\WebhookEvent;
 use Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
@@ -133,13 +134,23 @@ it('disables and revokes endpoints, keeping the first revocation time', function
         ->and($again->active)->toBeFalse();
 });
 
-it('throws a typed exception for unknown endpoints', function (Closure $call): void {
-    expect(fn () => $call(endpointsApi(), WebhookEndpointId::from('missing')))->toThrow(UnknownWebhookEndpointException::class);
+it('throws a typed exception for unknown endpoints', function (Closure $call, string $id): void {
+    expect(fn () => $call(endpointsApi(), WebhookEndpointId::from($id)))->toThrow(UnknownWebhookEndpointException::class);
 })->with([
     'rotate' => [fn (WebhookEndpoints $api, WebhookEndpointId $id) => $api->rotateSecret($id)],
     'disable' => [fn (WebhookEndpoints $api, WebhookEndpointId $id) => $api->disable($id)],
     'revoke' => [fn (WebhookEndpoints $api, WebhookEndpointId $id) => $api->revoke($id)],
+])->with([
+    'absent key' => '019a0000-0000-7000-8000-000000000000',
+    'not a key' => 'missing',
 ]);
+
+it('answers a value that cannot be a key as not found without querying', function (string $id): void {
+    DB::enableQueryLog();
+
+    expect(endpointsApi()->find(WebhookEndpointId::from($id)))->toBeNull()
+        ->and(DB::getQueryLog())->toBe([]);
+})->with(['not a uuid' => 'a/b', 'integer spelling' => '01']);
 
 it('offers exactly the outbox event wire names', function (): void {
     expect(array_map(static fn (WebhookEvent $event): string => $event->value, WebhookEvent::cases()))
