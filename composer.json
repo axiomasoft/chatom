@@ -158,6 +158,10 @@
         ],
         "analyse:baseline-guard": "@php scripts/phpstan-baseline-guard.php",
         "test:packages": "bash scripts/test-packages.sh",
+        "test:coverage": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php -d memory_limit=2G scripts/test-coverage.php"
+        ],
         "test:ownership": "vendor/bin/pest tests/Arch/OwnershipGateTest.php",
         "test:support-matrix": "@php scripts/support-matrix-gate.php",
         "test:golden": "@php -d memory_limit=1G vendor/bin/pest --testsuite=Golden",
@@ -179,7 +183,10 @@
         "test:error-codes": "@php scripts/generate-error-codes.php --check",
         "test:perf-envelope": "@php bench/bin/render-envelope.php --check",
         "test:mutation": "@php scripts/mutation.php",
-        "test:bc": "@php scripts/bc-check.php",
+        "test:bc": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php scripts/bc-check.php"
+        ],
         "quality:strict": "@php scripts/quality-policy.php --mode=strict --final",
         "quality:public-types": "@php scripts/quality-policy.php --mode=public-types",
         "quality:hygiene": [

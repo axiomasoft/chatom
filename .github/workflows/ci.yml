@@ -208,14 +208,11 @@ jobs:
 
       # SQLite in-memory is enough here: this gate measures which lines run,
       # not cross-database correctness (that's test/test-postgres above).
-      # Actual coverage sits at 96.4% at the time this gate was added; the
-      # floor is set a few points below that (not at it) so a trivial dip
-      # doesn't flake the gate, while a real regression still fails it.
       - name: Install the BC checker tool (tests/Unit/Quality/BcSnapshotsTest)
         run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
 
       - name: Run tests with coverage gate (min 90% lines)
-        run: php -d memory_limit=1G vendor/bin/pest --colors=always --coverage --min=90
+        run: composer test:coverage
 
   consumer-install:
     if: ${{ !inputs.quality_only }}

@@ -39,8 +39,9 @@ final class MutationSelfTest
         $parts = [];
         foreach (['package', 'root'] as $suite) {
             $part = $directory.'/coverage/'.$suite;
-            $config = $coverage->config($part, [$directory.'/'.$suite.'-tests'], [$directory.'/src'], $bootstrap);
-            $coverage->runSuite($config, $directory.'/'.$suite.'-tests', $part);
+            $sources = $suite === 'root' ? [$directory.'/src/Internal/RootOnly.php'] : [$directory.'/src'];
+            $config = $coverage->config($part, [$directory.'/'.$suite.'-tests'], $sources, $bootstrap);
+            $coverage->runSuite($config, $directory.'/'.$suite.'-tests', $part, $directory.'/src');
             $parts[] = $part;
         }
         $coverage->merge($parts, $directory.'/coverage', [$directory.'/src'], $identity);
@@ -74,7 +75,7 @@ final class MutationSelfTest
         $negative = $directory.'/negative';
         $negativeConfig = $coverage->config($negative, [$directory.'/package-tests'], [$directory.'/src'], $bootstrap);
         file_put_contents($directory.'/package-tests/FailureTest.php', '<?php it("refuses the broken original suite", function (): void { expect(1)->toBe(2); });');
-        self::rejects(static fn () => $coverage->runSuite($negativeConfig, $directory.'/package-tests', $negative), 'broken original suite');
+        self::rejects(static fn () => $coverage->runSuite($negativeConfig, $directory.'/package-tests', $negative, $directory.'/src'), 'broken original suite');
 
         if (! str_contains(file_get_contents($negative.'/original-suite.log'), 'FAILURES! (Pest bridge)')) {
             throw new RuntimeException('Bridge failed to retain failure output');
