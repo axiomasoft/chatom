@@ -1374,11 +1374,6 @@
             "zone": "general"
         },
         {
-            "path": "packages/core/src/Documents/Internal/Console/MakeExtensionCommand.php",
-            "package": "core",
-            "zone": "general"
-        },
-        {
             "path": "packages/core/src/Documents/Internal/Console/UpgradeNodesCommand.php",
             "package": "core",
             "zone": "general"

@@ -5337,10 +5337,6 @@
                 "signature": "chatom:install [options]"
             },
             {
-                "name": "chatom:make-extension",
-                "signature": "chatom:make-extension [options] [--] <slug>"
-            },
-            {
                 "name": "chatom:make-space",
                 "signature": "chatom:make-space [options] [--] <name>"
             },

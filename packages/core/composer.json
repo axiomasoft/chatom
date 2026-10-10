@@ -86,7 +86,6 @@
                 ],
                 "commands": [
                     "chatom:install",
-                    "chatom:make-extension",
                     "chatom:make-space",
                     "chatom:nodes:upgrade",
                     "chatom:schema:sync",

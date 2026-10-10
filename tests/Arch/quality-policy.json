@@ -130,23 +130,23 @@
     },
     "Chatom\\Documents\\Contracts\\MessageNodePayload::fromArray#param:data": {
       "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
-      "test": "tests/Integration/MakeExtensionCommandTest.php"
+      "test": "packages/core/tests/Contract/LinkCardNodeContractTest.php"
     },
     "Chatom\\Documents\\Contracts\\MessageNodePayload::rules#return": {
       "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
-      "test": "tests/Integration/MakeExtensionCommandTest.php"
+      "test": "packages/core/tests/Contract/LinkCardNodeContractTest.php"
     },
     "Chatom\\Documents\\Contracts\\MessageNodePayload::toArray#return": {
       "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
-      "test": "tests/Integration/MakeExtensionCommandTest.php"
+      "test": "packages/core/tests/Contract/LinkCardNodeContractTest.php"
     },
     "Chatom\\Documents\\Contracts\\NodeCodec::decode#param:data": {
       "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
-      "test": "tests/Integration/MakeExtensionCommandTest.php"
+      "test": "packages/core/tests/Contract/LinkCardNodeContractTest.php"
     },
     "Chatom\\Documents\\Contracts\\NodeCodec::encode#return": {
       "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
-      "test": "tests/Integration/MakeExtensionCommandTest.php"
+      "test": "packages/core/tests/Contract/LinkCardNodeContractTest.php"
     },
     "Chatom\\Documents\\Contracts\\NodeUpgrader::upgrade#param:data": {
       "reason": "Сохраняет расширяемое JSON-содержимое узлов/действий до проверки его владельцем; ограничение формы здесь отбросило бы неизвестные wire-поля.",
