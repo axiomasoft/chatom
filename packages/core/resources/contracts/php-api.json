@@ -4670,9 +4670,6 @@
                 "abstract"
             ],
             "methods": {
-                "booted": "booted(\\Chatom\\Spaces\\Space $space): void",
-                "fillMessage": "fillMessage(\\Chatom\\Messages\\Contracts\\MessagePipeData $data): array",
-                "presentMessage": "presentMessage(\\Chatom\\Messages\\Models\\Message $message): array",
                 "resolve": "resolve(\\Chatom\\Configuration\\Contracts\\SettingsLookup $settings): \\Chatom\\Spaces\\Space",
                 "settings": "protected settings(): \\Chatom\\Configuration\\Contracts\\SettingsLookup",
                 "space": "abstract space(\\Chatom\\Spaces\\Space $space): \\Chatom\\Spaces\\Space",
@@ -4869,7 +4866,7 @@
                 "final"
             ],
             "methods": {
-                "__construct": "__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $resource = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false, ?bool $ownsTables = null, array $stages = [], ?array $tableOverrides = null)",
+                "__construct": "__construct(string $id = '', ?string $hostModel = null, bool $hasMembers = true, ?string $memberModel = null, string $channelType = 'messaging', ?string $idStrategy = null, ?string $tablePrefix = null, array $tableMap = [], array $modelMap = [], array $features = [], array $settings = [], array $policyMap = [], array $driverMap = [], ?array $allowedChannelTypes = null, ?string $aliasOf = null, ?string $connection = null, bool $frozen = false, ?bool $ownsTables = null, array $stages = [], ?array $tableOverrides = null)",
                 "aliasOf": "aliasOf(string $spaceId): \\self",
                 "aliasOfId": "aliasOfId(): ?string",
                 "allowedChannelTypes": "allowedChannelTypes(): ?array",
@@ -4900,8 +4897,6 @@
                 "models": "models(array $map): \\self",
                 "policies": "policies(array $map): \\self",
                 "policyFor": "policyFor(string $entity): ?string",
-                "resource": "resource(string $resource): \\self",
-                "resourceClass": "resourceClass(): ?string",
                 "setting": "setting(string $key, mixed $value): \\self",
                 "settingValue": "settingValue(string $key): mixed",
                 "settings": "settings(array $values): \\self",

@@ -50,7 +50,6 @@ final class Space
         private array $policyMap = [],
         private array $driverMap = [],
         private ?array $allowedChannelTypes = null,
-        private ?string $resource = null,
         private ?string $aliasOf = null,
         private ?string $connection = null,
         private bool $frozen = false,
@@ -288,14 +287,6 @@ final class Space
     {
         $this->assertMutable();
         $this->settings = [...$this->settings, ...$values];
-
-        return $this;
-    }
-
-    public function resource(string $resource): self
-    {
-        $this->assertMutable();
-        $this->resource = $resource;
 
         return $this;
     }
@@ -627,10 +618,5 @@ final class Space
     public function hostModel(): ?string
     {
         return $this->hostModel;
-    }
-
-    public function resourceClass(): ?string
-    {
-        return $this->resource;
     }
 }

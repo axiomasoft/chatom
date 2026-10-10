@@ -200,11 +200,6 @@ it('round-trips the host model through hostModel()', function (): void {
         ->and((new Space)->hostModel())->toBeNull();
 });
 
-it('round-trips the resource class through resourceClass()', function (): void {
-    expect((new Space)->resource('App\\Filament\\ChatResource')->resourceClass())->toBe('App\\Filament\\ChatResource')
-        ->and((new Space)->resourceClass())->toBeNull();
-});
-
 /*
 |--------------------------------------------------------------------------
 | DefaultSpaceProvider

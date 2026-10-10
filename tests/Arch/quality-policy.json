@@ -372,14 +372,6 @@
       "reason": "Extra section отчёта repair формируется владельцем projection и сохраняется в wire receipt как extension point.",
       "test": "packages/core/tests/Feature/Repair/ProjectionRepairTest.php"
     },
-    "Chatom\\Spaces\\ChatSpaceProvider::fillMessage#return": {
-      "reason": "Space settings являются пользовательской конфигурацией с вложенными значениями; setter сохраняет совместимость без новой coercion policy.",
-      "test": "tests/Feature/Lifecycle/HttpLifecycleTest.php"
-    },
-    "Chatom\\Spaces\\ChatSpaceProvider::presentMessage#return": {
-      "reason": "Space settings являются пользовательской конфигурацией с вложенными значениями; setter сохраняет совместимость без новой coercion policy.",
-      "test": "tests/Feature/Lifecycle/HttpLifecycleTest.php"
-    },
     "Chatom\\Spaces\\Space::__construct#param:settings": {
       "reason": "Space settings являются пользовательской конфигурацией с вложенными значениями; setter сохраняет совместимость без новой coercion policy.",
       "test": "tests/Arch/GlossaryTest.php"
