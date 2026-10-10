@@ -43,6 +43,6 @@
   "provenance": {
     "path": "@plan/artifacts/inventory/target-map.json",
     "note": "Сгенерировано target_map.py из baseline 1f3dd861 (Claude Code ревью, 2026-10-10). Нормативный эталон; отклонение — поправка плана.",
-    "sha256": "2b73c183848a9fe958be519437ea9e3621cbaab7c3815d9c5f5f7afeed6c277e"
+    "sha256": "b36987ed06019ead9762a372d22c2aa1f39e656affdf1fe71bbdfc8914a53c85"
   }
 }

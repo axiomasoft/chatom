@@ -26,7 +26,7 @@
     {
       "id": "rest-events",
       "title": "REST, события, realtime",
-      "text": "| baseline | цель | фаза |\n|:--|:--|:--|\n| invisible private resource → 403 | 404 (visible forbidden action остаётся 403) | P1 |\n| `parent_id` без thread semantics | parent требует threads (channel type AND space), `thread_root_id` в view/resource/schema/TS | P1 (semantics) / P2 (wire) |\n| member targeting `user_id`/`member_ids` | `ActorRef` (`{type,id}`); shorthand = default actor type, документирован | P2 |\n| неизвестные поля тел presence heartbeat/typing/forum flag resolve игнорируются | 422 unknown field | P2 |\n| core error-code schema содержит module codes | module codes в owner schema, композиция генератором | P2 |\n| `message.attachments` из attachments resource | core `FileReference[]` (те же JSON ключи `type,url,size_bytes,name,meta` + `index`) | P2 |\n| realtime `chatom.channel.{id}` для любых spaces | default space без изменений; иначе `chatom.space.{space}.channel.{id}` | P2 |\n| webhook 3xx: POST повторяется для 301/302/303 | redirects выключены по умолчанию; opt-in только same-origin 307/308 | P1 |"
+      "text": "| baseline | цель | фаза |\n|:--|:--|:--|\n| invisible private resource → 403 | 404 (visible forbidden action остаётся 403) | P1 |\n| `parent_id` без thread semantics | parent требует threads (channel type AND space), `thread_root_id` в view/resource/schema/TS | P1 (semantics) / P2 (wire) |\n| member targeting `user_id`/`member_ids` | `ActorRef` (`{type,id}`); shorthand = default actor type, документирован | P2 |\n| неизвестные поля тел presence heartbeat/typing/forum flag resolve игнорируются | 422 unknown field | P2 |\n| core error-code schema содержит module codes | module codes в owner schema, композиция генератором | P2 |\n| `message.attachments` из attachments resource | core `FileReference[]` (те же JSON ключи `type,url,size_bytes,name,meta` + `index`) | P2 |\n| realtime `chatom.channel.{id}` для любых spaces | default space без изменений; иначе `chatom.space.{space}.channel.{id}`; при привязанном `TenantContext` — префикс `chatom.tenant.{tenant}.`; host channel auth обновляется по `ChannelNamer` | P2 |\n| webhook 3xx: POST повторяется для 301/302/303 | redirects выключены по умолчанию; opt-in только same-origin 307/308 | P1 |"
     },
     {
       "id": "js",
@@ -47,6 +47,6 @@
   "provenance": {
     "path": "@plan/artifacts/inventory/target-map.json",
     "note": "types — генерируется из target-map; остальные разделы — решения D1–D14.",
-    "sha256": "2b73c183848a9fe958be519437ea9e3621cbaab7c3815d9c5f5f7afeed6c277e"
+    "sha256": "b36987ed06019ead9762a372d22c2aa1f39e656affdf1fe71bbdfc8914a53c85"
   }
 }

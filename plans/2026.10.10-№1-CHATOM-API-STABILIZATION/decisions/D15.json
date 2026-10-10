@@ -1,0 +1,50 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:decision:v1",
+  "id": "D15",
+  "title": "Tenancy-neutral интеграция и гибкие швы",
+  "date": "2026-10-10",
+  "status": "accepted",
+  "question": "Как интегрировать chatom с любыми tenancy-библиотеками (stancl, spatie, tenancy/tenancy, собственные) без зависимости от них?",
+  "options": [
+    {
+      "id": "A",
+      "text": "Нейтральные Implement швы TenantContext (current(): ?TenantKey) и SpaceSelector, заменяемый ChannelNamer; core применяет tenant key только в cache keys, channel names и capture/verify chatom jobs; адаптеры — docs/fakes."
+    },
+    {
+      "id": "B",
+      "text": "Встроенная интеграция с одной библиотекой (например stancl) или собственный tenancy-движок с executor/bootstrappers."
+    }
+  ],
+  "context": "Требование владельца M4/B15. Внешняя сверка: stancl v4 broadcasting (изоляция каналов prefix или credentials), spatie/stancl queue context restoration, разбор tenancy-agnostic паттерна (identity vs execution vs data isolation). Agent decision по делегированию M3/B14.",
+  "decision": "A. TenantContext/TenantKey/SpaceSelector/ChannelNamer по knowledge/contracts#tenancy и #realtime. Поддерживаемые режимы 1.0: database-per-tenant через host connection switching, tenant = статическая space, без tenancy. Shared tables с tenant-колонкой — вне 1.0 (schema решение позже). Chatom config tenant-invariant; maintenance команды работают в текущем контексте.",
+  "rationale": "Chatom знает только «к какому tenant относится операция»; активацию окружения, авторизацию tenant и восстановление контекста делает выбранная хостом библиотека. Executor/bootstrapper в core не нужен (нет потребителя) и конфликтовал бы с библиотеками. Fail closed на несовпадение контекста закрывает реальный класс утечек в queue workers.",
+  "consequences": [
+    "Новые типы в type-map (TenantContext, TenantKey, SpaceSelector, ChannelNamer + defaults, TenantContextMismatchException).",
+    "P2 O2.8 tenancy fixture; G7 расширен.",
+    "Принцип гибких швов — architecture#integration-seams."
+  ],
+  "applies_to": [
+    "P2",
+    "P3",
+    "P4"
+  ],
+  "evidence": [
+    {
+      "kind": "repo",
+      "ref": "knowledge/contracts#tenancy"
+    },
+    {
+      "kind": "repo",
+      "ref": "knowledge/architecture#integration-seams"
+    },
+    {
+      "kind": "repo",
+      "ref": "knowledge/ecosystem-sources#sources"
+    }
+  ],
+  "actor": {
+    "provider": "claude-code",
+    "model": "claude-opus-5-5"
+  },
+  "answered_by": "agent"
+}

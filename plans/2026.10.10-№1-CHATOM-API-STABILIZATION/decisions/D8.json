@@ -21,7 +21,8 @@
   "consequences": [
     "Config BC: потребители companion-пакетов добавляют их plugin id в chatom.modules (upgrade-map).",
     "OwnershipRegistry читает extra.chatom.owners единого composer.json (knowledge/target-structure#rules).",
-    "G1 проверяет modules=[] и route.endpoints=[] на packed no-dev consumer."
+    "G1 проверяет modules=[] и route.endpoints=[] на packed no-dev consumer.",
+    "Усиление по разбору Laravel provider lifecycle (Perplexity + vendor 13.34): без $bindings/$singletons в module providers, guard в boot(), cached-config/route-cache тест (P3 O3.6), dont-discover только на уровне пакета."
   ],
   "applies_to": [
     "P2",
@@ -40,6 +41,14 @@
     {
       "kind": "repo",
       "ref": "knowledge/source-review#review-findings"
+    },
+    {
+      "kind": "repo",
+      "ref": "knowledge/contracts#activation"
+    },
+    {
+      "kind": "repo",
+      "ref": "knowledge/ecosystem-sources#sources"
     }
   ],
   "actor": {
