@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Contracts\ActorProvider;
-use Chatom\Actors\Internal\Http\Resolvers\IdActor;
+use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Actors\Internal\Services\ActorRegistry;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Members\Enums\MemberRole;
@@ -33,12 +33,12 @@ beforeEach(function (): void {
         {
             $id = $request->header('X-Chatom-Actor');
 
-            return is_string($id) && $id !== '' ? new IdActor($id) : null;
+            return is_string($id) && $id !== '' ? new TestActor($id) : null;
         }
 
         public function resolveById(string|int $id): ?Actor
         {
-            return new IdActor((string) $id);
+            return new TestActor((string) $id);
         }
     };
     ChatomConfig::set('chatom.actors.providers', [$resolver::class]);
@@ -80,12 +80,12 @@ it('exposes a bounded, schema-valid snapshot and clears on revoked membership', 
     $channelId = (string) $channel->getKey();
     app(MessageService::class)->send(new SendMessageInput(
         channelId: $channelId,
-        sender: new IdActor($actorId),
+        sender: new TestActor($actorId),
         body: 'recover me',
     ));
     app(MessageService::class)->send(new SendMessageInput(
         channelId: $channelId,
-        sender: new IdActor($actorId),
+        sender: new TestActor($actorId),
         body: 'newer',
     ));
     $url = route('chatom.channels.recovery', ['channel' => $channelId]);

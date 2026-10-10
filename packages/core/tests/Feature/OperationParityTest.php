@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Actors\Internal\Http\Resolvers\IdActor;
+use Chatom\Testkit\Internal\Actors\TestActor;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Configuration\Data\RouteSettings;
@@ -27,7 +27,7 @@ uses(RefreshDatabase::class);
 
 function phpContractActor(string $id): Actor
 {
-    return new IdActor($id);
+    return new TestActor($id);
 }
 
 beforeEach(function (): void {
