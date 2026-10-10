@@ -609,6 +609,8 @@ jobs:
       - name: Verify actual disposable database identity before suite
         run: php scripts/db-preflight.php
       - run: composer --working-dir=tools/bc-check install --prefer-dist --no-interaction --no-progress
+      - name: Run every owning package suite on MySQL
+        run: composer test:packages
       - run: mkdir -p var && (php -d memory_limit=1G vendor/bin/pest --log-junit=var/mysql-junit.xml || true)
       - run: php scripts/db-known-red.php --junit=var/mysql-junit.xml --catalog=tests/Support/db-known-red/mysql.json --version=${{ matrix.mysql }}
 
