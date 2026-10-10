@@ -70,6 +70,17 @@ Republish the config (`php artisan vendor:publish --tag=chatom-config --force`) 
 Unknown keys and out-of-range values now fail at boot, `0` no longer disables a limit, and only explicit
 `unsafe_unbounded` flags lift limits.
 
+### Behavior
+
+- An archived channel is read-only: sends, edits, reactions and pins fail with `ChannelArchivedException`
+  (REST `409 channel_archived`) until `unarchive()`. Reading, read receipts and message deletion still work.
+- Role changes follow the rank owner > moderator > member > guest: a member can only lower its own role, a moderator
+  acts only on lower ranks, and only an owner removes, mutes or demotes another owner.
+- Mentions come only from `mention` nodes in the message document; `@name` text no longer creates a mention.
+- Ids are looked up only in the spelling chatom generates (`1`, not `01`; lowercase uuid; uppercase ulid). Any other
+  spelling is "not found".
+- REST write endpoints reject unknown body fields with `422 validation_failed` instead of ignoring them.
+
 ### Wire formats
 
 REST errors are RFC 9457 `application/problem+json`. Realtime and webhook payloads use CloudEvents 1.0. Webhooks

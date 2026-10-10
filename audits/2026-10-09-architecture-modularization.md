@@ -40,8 +40,7 @@ PHPUnit and Testbench, and a future Filament admin console. Modules talk only th
 attachment types other modules need move into core `Chatom\Storage`, so no module imports another and there are
 no bridges.
 
-**1.0 readiness: not ready.** About 22–30 working days remain, including the work already in progress on the
-code branches. Order: schema → stabilization in the current tree → consolidation → 1.0 by the gate in 5.1 →
+**1.0 readiness: not ready.** About 13–17 working days remain after `review/v1-hardening` (section 5). Order: schema → stabilization in the current tree → consolidation → 1.0 by the gate in 5.1 →
 after 1.0, nothing changes the API or the data.
 
 ## 1. Inventory
@@ -665,5 +664,5 @@ Shared conventions to keep aligned:
 
 D1–D8 in 2.5 replace the open questions of the first draft. Remaining points for the reviewer:
 
-- Ревьюеру: P0-6 (D5) changes runtime behavior that rc.1 adopters may rely on; the upgrade guide must say so.
-- Ревьюеру: the 22–30 day estimate assumes the code branches land as reviewed on 2026-10-10.
+- Ревьюеру: P0-6 (D5) changes runtime behavior; the upgrade guide says so under "Behavior".
+- Ревьюеру: the 13–17 day estimate assumes `review/v1-hardening` lands as reviewed on 2026-10-10.
