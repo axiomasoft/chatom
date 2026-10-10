@@ -40,6 +40,7 @@ function auditChannelActor(string $id, string $name = 'Actor'): Actor
 }
 
 it('audits role change and remove without bodies or secrets', function (): void {
+    $this->travelTo(now()->startOfSecond());
     $ownerId = '11111111-1111-7111-8111-111111111111';
     $memberId = '22222222-2222-7222-8222-222222222222';
     $service = app(ChannelService::class);
@@ -57,6 +58,8 @@ it('audits role change and remove without bodies or secrets', function (): void 
         expectedRevision: 1,
         caller: auditChannelActor($ownerId),
     );
+    // The recorder stores seconds; give the next event a distinct timestamp.
+    $this->travel(1)->seconds();
     $service->removeMember(
         channel: $channel,
         actor: auditChannelActor($memberId),

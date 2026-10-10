@@ -18,6 +18,7 @@ use Chatom\Messages\Internal\Services\MessageService;
 use Chatom\Messages\Internal\Views\MessageViewMapper;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Internal\ScopeResolver;
+use Chatom\Support\Internal\CanonicalJson;
 use Chatom\Testkit\Internal\Concerns\ProvidesTestActorType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -151,11 +152,11 @@ it('persists the message-document and its derived plaintext body', function (): 
 
     $fresh = $message->fresh();
 
-    expect($fresh->content)->toBe([
+    expect(CanonicalJson::of($fresh->content))->toBe(CanonicalJson::of([
         'schemaVersion' => MessageDocument::SCHEMA_VERSION,
         'type' => 'doc',
         'content' => $document->content,
-    ])
+    ]))
         // the body is the server-derived plaintext projection
         ->and($fresh->body)->toBe("hey @Alice\n\nsecond line")
         ->and(Message::query()->count())->toBe(1);
@@ -211,7 +212,7 @@ it('wraps a plain-string body into a document and persists content + body', func
     $fresh = $message->fresh();
 
     expect($fresh->body)->toBe('just a plain string')
-        ->and($fresh->content)->toBe([
+        ->and(CanonicalJson::of($fresh->content))->toBe(CanonicalJson::of([
             'schemaVersion' => MessageDocument::SCHEMA_VERSION,
             'type' => 'doc',
             'content' => [
@@ -219,7 +220,7 @@ it('wraps a plain-string body into a document and persists content + body', func
                     ['type' => 'text', 'text' => 'just a plain string'],
                 ]],
             ],
-        ]);
+        ]));
 });
 
 // ---------------------------------------------------------------------------
@@ -404,11 +405,11 @@ it('emits the message-document in the MessageResource payload', function (): voi
     $payload = MessageResource::make(app(MessageViewMapper::class)->map($message->fresh(), app(ScopeResolver::class)->spaceFromModel($message)))->toArray(Request::create('/'));
 
     expect($payload)->toHaveKey('content')
-        ->and($payload['content'])->toBe([
+        ->and(CanonicalJson::of($payload['content']))->toBe(CanonicalJson::of([
             'schemaVersion' => MessageDocument::SCHEMA_VERSION,
             'type' => 'doc',
             'content' => $document->content,
-        ])
+        ]))
         ->and($payload['body'])->toBe('render me');
 });
 
