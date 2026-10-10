@@ -98,7 +98,9 @@ final readonly class EloquentReactionRepository implements ReactionRepository
         ]);
 
         try {
-            $reaction->save();
+            // Nested transaction = savepoint: on PostgreSQL a unique violation
+            // aborts the enclosing transaction, so the lookup below needs it.
+            $reaction->getConnection()->transaction(static fn (): bool => $reaction->save());
         } catch (UniqueConstraintViolationException $exception) {
             if (! $this->isReactionIdentity($exception)) {
                 throw $exception;
@@ -204,7 +206,7 @@ final readonly class EloquentReactionRepository implements ReactionRepository
         if ($columns !== []) {
             sort($columns);
 
-            return $columns === ['emoji', 'message_id', 'actor_id'];
+            return $columns === ['actor_id', 'actor_type', 'emoji', 'message_id'];
         }
 
         $message = strtolower($exception->getMessage());

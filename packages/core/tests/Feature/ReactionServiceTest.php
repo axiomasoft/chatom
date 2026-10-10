@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -12,6 +13,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Events\ReactionAdded;
 use Chatom\Reactions\Events\ReactionRemoved;
 use Chatom\Reactions\Exceptions\ReactionNotAllowedException;
+use Chatom\Reactions\Internal\Contracts\ReactionRepository;
 use Chatom\Reactions\Internal\Services\ReactionService;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Testkit\Internal\Services\QueryProbe;
@@ -297,4 +299,22 @@ it('annotates the summary with `me` for the emojis the actor reacted with', func
     expect($summary->get('👍')['me'])->toBeTrue()
         // alice did not add 🎉, so it is not `me`.
         ->and($summary->get('🎉')['me'])->toBeFalse();
+});
+
+it('treats a lost insert race on the reaction identity as unchanged, not as an error', function (): void {
+    // A concurrent writer committed the same (message, actor, emoji) after this
+    // transition read "no reaction": the unique index fires and the repository
+    // must recognise its own identity key instead of rethrowing.
+    $actorId = '14106c7e-2907-6a75-01b2-5177e2848fcc';
+    $channel = reactionChannel(memberIds: [$actorId]);
+    $message = reactionMessage($channel);
+    $repository = app(ReactionRepository::class);
+    $context = $repository->lockReactionTransition((string) $channel->getKey(), (string) $message->getKey(), ActorRef::of('user', $actorId), '👍');
+
+    Reaction::query()->create(['message_id' => $message->getKey(), 'actor_type' => 'user', 'actor_id' => $actorId, 'emoji' => '👍', 'created_at' => now()]);
+
+    $result = $repository->transitionReactionAdd($context);
+
+    expect($result->reaction)->toBeInstanceOf(Reaction::class)
+        ->and(Reaction::query()->where('message_id', $message->getKey())->count())->toBe(1);
 });
