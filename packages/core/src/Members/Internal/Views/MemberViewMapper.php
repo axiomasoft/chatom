@@ -28,6 +28,7 @@ final readonly class MemberViewMapper
             mutedUntil: $this->date($member->getAttribute('muted_until')),
             lastReadAt: $this->date($member->getAttribute('last_read_at')),
             lastReadMessage: is_string($lastRead) || is_int($lastRead) ? MessageId::from($lastRead) : null,
+            revision: $member->revision,
         );
     }
 

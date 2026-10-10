@@ -2009,6 +2009,8 @@
             "methods": {
                 "add": "add(\\Chatom\\Members\\Data\\AddMember $command): \\Chatom\\Members\\Data\\MemberView",
                 "changeRole": "changeRole(\\Chatom\\Members\\Data\\ChangeMemberRole $command): \\Chatom\\Members\\Data\\MemberView",
+                "find": "find(\\Chatom\\Members\\Data\\FindMember $query): ?\\Chatom\\Members\\Data\\MemberView",
+                "list": "list(\\Chatom\\Members\\Data\\ListMembers $query): \\Chatom\\Support\\Data\\Page",
                 "mute": "mute(\\Chatom\\Members\\Data\\MuteMember $command): \\Chatom\\Members\\Data\\MemberView",
                 "remove": "remove(\\Chatom\\Members\\Data\\RemoveMember $command): void",
                 "unmute": "unmute(\\Chatom\\Members\\Data\\UnmuteMember $command): \\Chatom\\Members\\Data\\MemberView"
@@ -2053,6 +2055,41 @@
                 "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $member, \\Chatom\\Members\\Enums\\MemberRole $role, int $expectedRevision, ?\\Chatom\\Actors\\Data\\ActorRef $actor = null, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null)"
             }
         },
+        "Chatom\\Members\\Data\\FindMember": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",
+                "member": "readonly \\Chatom\\Actors\\Data\\ActorRef",
+                "space": "readonly ?\\Chatom\\Spaces\\Data\\SpaceId"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $member, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null)"
+            }
+        },
+        "Chatom\\Members\\Data\\ListMembers": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",
+                "cursor": "readonly ?string",
+                "limit": "readonly int",
+                "space": "readonly ?\\Chatom\\Spaces\\Data\\SpaceId"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null, ?string $cursor = null, int $limit = 50)"
+            }
+        },
         "Chatom\\Members\\Data\\MemberView": {
             "kind": "class",
             "layer": "api",
@@ -2070,10 +2107,11 @@
                 "leftAt": "readonly ?\\DateTimeImmutable",
                 "mutedUntil": "readonly ?\\DateTimeImmutable",
                 "notifications": "readonly string",
+                "revision": "readonly int",
                 "role": "readonly \\Chatom\\Members\\Enums\\MemberRole"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Members\\Enums\\MemberRole $role, string $notifications, \\DateTimeImmutable $joinedAt, ?\\DateTimeImmutable $leftAt, ?\\DateTimeImmutable $mutedUntil, ?\\DateTimeImmutable $lastReadAt, ?\\Chatom\\Messages\\Data\\MessageId $lastReadMessage)"
+                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Members\\Enums\\MemberRole $role, string $notifications, \\DateTimeImmutable $joinedAt, ?\\DateTimeImmutable $leftAt, ?\\DateTimeImmutable $mutedUntil, ?\\DateTimeImmutable $lastReadAt, ?\\Chatom\\Messages\\Data\\MessageId $lastReadMessage, int $revision)"
             }
         },
         "Chatom\\Members\\Data\\MuteMember": {

@@ -11,6 +11,7 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Data\MessageId;
 use DateTimeImmutable;
 
+/** $revision is the optimistic-lock token ChangeMemberRole::$expectedRevision takes. */
 #[Api(since: '1.0')]
 final readonly class MemberView
 {
@@ -24,5 +25,6 @@ final readonly class MemberView
         public ?DateTimeImmutable $mutedUntil,
         public ?DateTimeImmutable $lastReadAt,
         public ?MessageId $lastReadMessage,
+        public int $revision,
     ) {}
 }

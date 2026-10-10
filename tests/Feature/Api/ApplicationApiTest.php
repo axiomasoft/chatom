@@ -22,6 +22,10 @@ use Chatom\Documents\Data\ActOnNode;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Errors\Exceptions\ChatomException;
 use Chatom\Members\Data\AddMember;
+use Chatom\Members\Data\ChangeMemberRole;
+use Chatom\Members\Data\FindMember;
+use Chatom\Members\Data\ListMembers;
+use Chatom\Members\Data\RemoveMember;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Mentions\Data\ListMentions;
 use Chatom\Messages\Data\FindMessage;
@@ -130,6 +134,49 @@ it('exposes member commands and reports domain errors as ChatomException', funct
         member: $newMember,
         actor: $owner,
     ));
+})->throws(ChatomException::class);
+
+it('reads members with the revision a role change expects', function (): void {
+    [$api, $owner, $member, $channel] = applicationApiWorld();
+
+    $found = $api->members()->find(new FindMember($channel->id, $member));
+    expect($found)->not->toBeNull()
+        ->and($found->role)->toBe(MemberRole::Member)
+        ->and($found->revision)->toBeGreaterThanOrEqual(1);
+
+    $changed = $api->members()->changeRole(new ChangeMemberRole($channel->id, $member, MemberRole::Moderator, $found->revision, actor: $owner));
+    expect($changed->role)->toBe(MemberRole::Moderator)
+        ->and($changed->revision)->toBe($found->revision + 1)
+        ->and($api->members()->find(new FindMember($channel->id, $member))?->revision)->toBe($changed->revision);
+
+    $api->members()->remove(new RemoveMember($channel->id, $member, actor: $owner));
+    expect($api->members()->find(new FindMember($channel->id, $member)))->toBeNull()
+        ->and($api->members()->find(new FindMember($channel->id, ActorRef::of('user', 'never-joined'))))->toBeNull();
+});
+
+it('lists active members page by page', function (): void {
+    [$api, $owner, $member, $channel] = applicationApiWorld();
+    $third = ActorRef::of('user', 'api-third');
+    $api->members()->add(new AddMember($channel->id, $third, actor: $owner));
+
+    $first = $api->members()->list(new ListMembers($channel->id, limit: 2));
+    expect($first->items)->toHaveCount(2)
+        ->and($first->hasMore())->toBeTrue();
+
+    $second = $api->members()->list(new ListMembers($channel->id, cursor: $first->nextCursor, limit: 2));
+    expect($second->items)->toHaveCount(1)
+        ->and($second->hasMore())->toBeFalse();
+
+    $actors = array_map(static fn ($view): string => (string) $view->actor, [...$first->items, ...$second->items]);
+    expect($actors)->toEqualCanonicalizing([(string) $owner, (string) $member, (string) $third]);
+});
+
+it('rejects a member page size outside 1..100', function (int $limit): void {
+    new ListMembers(ChannelId::from('any'), limit: $limit);
+})->with([0, 101])->throws(ChatomException::class);
+
+it('reports an unknown channel on member reads', function (): void {
+    app(Chatom::class)->members()->find(new FindMember(ChannelId::from('missing-channel'), ActorRef::of('user', 'x')));
 })->throws(ChatomException::class);
 
 it('exposes message commands and queries without returning models', function (): void {

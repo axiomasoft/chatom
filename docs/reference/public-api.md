@@ -758,6 +758,8 @@ Methods:
 
 - `add(\Chatom\Members\Data\AddMember $command): \Chatom\Members\Data\MemberView`
 - `changeRole(\Chatom\Members\Data\ChangeMemberRole $command): \Chatom\Members\Data\MemberView`
+- `find(\Chatom\Members\Data\FindMember $query): ?\Chatom\Members\Data\MemberView`
+- `list(\Chatom\Members\Data\ListMembers $query): \Chatom\Support\Data\Page`
 - `mute(\Chatom\Members\Data\MuteMember $command): \Chatom\Members\Data\MemberView`
 - `remove(\Chatom\Members\Data\RemoveMember $command): void`
 - `unmute(\Chatom\Members\Data\UnmuteMember $command): \Chatom\Members\Data\MemberView`
@@ -795,6 +797,35 @@ Methods:
 
 - `__construct(\Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $member, \Chatom\Members\Enums\MemberRole $role, int $expectedRevision, ?\Chatom\Actors\Data\ActorRef $actor = null, ?\Chatom\Spaces\Data\SpaceId $space = null)`
 
+### `Chatom\Members\Data\FindMember` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \Chatom\Channels\Data\ChannelId $channel`
+- `readonly \Chatom\Actors\Data\ActorRef $member`
+- `readonly ?\Chatom\Spaces\Data\SpaceId $space`
+
+Methods:
+
+- `__construct(\Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $member, ?\Chatom\Spaces\Data\SpaceId $space = null)`
+
+### `Chatom\Members\Data\ListMembers` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \Chatom\Channels\Data\ChannelId $channel`
+- `readonly ?string $cursor`
+- `readonly int $limit`
+- `readonly ?\Chatom\Spaces\Data\SpaceId $space`
+
+Methods:
+
+- `__construct(\Chatom\Channels\Data\ChannelId $channel, ?\Chatom\Spaces\Data\SpaceId $space = null, ?string $cursor = null, int $limit = 50)`
+
 ### `Chatom\Members\Data\MemberView` <Badge text="since 1.0" />
 
 final readonly class
@@ -809,11 +840,12 @@ Properties:
 - `readonly ?\DateTimeImmutable $leftAt`
 - `readonly ?\DateTimeImmutable $mutedUntil`
 - `readonly string $notifications`
+- `readonly int $revision`
 - `readonly \Chatom\Members\Enums\MemberRole $role`
 
 Methods:
 
-- `__construct(\Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $actor, \Chatom\Members\Enums\MemberRole $role, string $notifications, \DateTimeImmutable $joinedAt, ?\DateTimeImmutable $leftAt, ?\DateTimeImmutable $mutedUntil, ?\DateTimeImmutable $lastReadAt, ?\Chatom\Messages\Data\MessageId $lastReadMessage)`
+- `__construct(\Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $actor, \Chatom\Members\Enums\MemberRole $role, string $notifications, \DateTimeImmutable $joinedAt, ?\DateTimeImmutable $leftAt, ?\DateTimeImmutable $mutedUntil, ?\DateTimeImmutable $lastReadAt, ?\Chatom\Messages\Data\MessageId $lastReadMessage, int $revision)`
 
 ### `Chatom\Members\Data\MuteMember` <Badge text="since 1.0" />
 
