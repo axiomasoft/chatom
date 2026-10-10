@@ -15,7 +15,7 @@ use Chatom\Schema\Internal\Services\SchemaNames;
 final readonly class CompiledSchema
 {
     /**
-     * @param  array<string, array{tables: list<string>, depends_on: list<string>, steps: array<string, class-string<SchemaStep>>}>  $components
+     * @param  array<string, array{tables: list<string>, depends_on: list<string>, steps: array<string, class-string<SchemaStep>>, retired?: array<string, string>}>  $components
      * @param  array<string, SchemaSpace>  $spaces  schema spaces by id (aliases excluded)
      * @param  array<string, list<string>>  $applicable  space id => component ids in dependency order
      */

@@ -8,27 +8,36 @@ use Chatom\Testkit\Internal\Services\TestDatabaseGuard;
 $keys = ['DB_CONNECTION', 'DB_DATABASE', 'DB_HOST', 'DB_USERNAME', 'TEST_TOKEN', 'CHATOM_TEST_DB_PER_PROCESS'];
 $saved = [];
 $savedEnv = [];
+$savedDotenv = [];
 
-beforeEach(function () use ($keys, &$saved, &$savedEnv): void {
+beforeEach(function () use ($keys, &$saved, &$savedEnv, &$savedDotenv): void {
     foreach ($keys as $key) {
         $saved[$key] = $_SERVER[$key] ?? null;
         // A real ParaTest worker exports TEST_TOKEN as a process env var; envValue() falls
         // through getenv() once $_SERVER is unset, so the real worker token would otherwise
         // leak into these mocked scenarios. Clear and restore it alongside $_SERVER.
         $savedEnv[$key] = getenv($key);
-        unset($_SERVER[$key]);
+        // Laravel's Env repository also reads $_ENV, where a worker's token is visible too.
+        $savedDotenv[$key] = $_ENV[$key] ?? null;
+        unset($_SERVER[$key], $_ENV[$key]);
         putenv($key);
     }
     $_SERVER['DB_CONNECTION'] = 'pgsql';
     $_SERVER['DB_DATABASE'] = 'chatom_run_test';
 });
 
-afterEach(function () use ($keys, &$saved, &$savedEnv): void {
+afterEach(function () use ($keys, &$saved, &$savedEnv, &$savedDotenv): void {
     foreach ($keys as $key) {
         if ($saved[$key] === null) {
             unset($_SERVER[$key]);
         } else {
             $_SERVER[$key] = $saved[$key];
+        }
+
+        if ($savedDotenv[$key] === null) {
+            unset($_ENV[$key]);
+        } else {
+            $_ENV[$key] = $savedDotenv[$key];
         }
 
         if ($savedEnv[$key] === false) {

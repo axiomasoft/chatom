@@ -4518,6 +4518,15 @@
                 "retentionDays": "retentionDays(): int"
             }
         },
+        "Chatom\\Schema\\Contracts\\RetiresSteps": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0",
+            "methods": {
+                "retiredSteps": "retiredSteps(): array"
+            }
+        },
         "Chatom\\Schema\\Contracts\\SchemaComponent": {
             "kind": "interface",
             "layer": "spi",
@@ -4625,6 +4634,7 @@
                 "notApplicable": "static notApplicable(string $space, string $component): \\self",
                 "objectsExist": "static objectsExist(string $space, string $component, string $step, string $tables): \\self",
                 "repairRefused": "static repairRefused(string $reason): \\self",
+                "retiredStep": "static retiredStep(string $component, string $step, string $replacement): \\self",
                 "unknownSpace": "static unknownSpace(string $space, string $migration): \\self",
                 "unknownStep": "static unknownStep(string $component, string $step): \\self"
             }

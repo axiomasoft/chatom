@@ -1964,6 +1964,7 @@ Methods:
 - `static notApplicable(string $space, string $component): \self`
 - `static objectsExist(string $space, string $component, string $step, string $tables): \self`
 - `static repairRefused(string $reason): \self`
+- `static retiredStep(string $component, string $step, string $replacement): \self`
 - `static unknownSpace(string $space, string $migration): \self`
 - `static unknownStep(string $component, string $step): \self`
 
@@ -2700,6 +2701,14 @@ Methods:
 
 - `prune(\Chatom\Spaces\Contracts\SpaceDefinitions $spaces, \Carbon\CarbonInterface $cutoff): string`
 - `retentionDays(): int`
+
+### `Chatom\Schema\Contracts\RetiresSteps` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `retiredSteps(): array`
 
 ### `Chatom\Schema\Contracts\SchemaComponent` <Badge text="since 1.0" />
 

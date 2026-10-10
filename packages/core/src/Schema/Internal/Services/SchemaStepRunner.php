@@ -160,7 +160,11 @@ final readonly class SchemaStepRunner
         }
 
         if (! isset($this->schema->components[$component]['steps'][$step])) {
-            throw SchemaStateException::unknownStep($component, $step);
+            $replacement = $this->schema->components[$component]['retired'][$step] ?? null;
+
+            throw $replacement === null
+                ? SchemaStateException::unknownStep($component, $step)
+                : SchemaStateException::retiredStep($component, $step, $replacement);
         }
 
         $planned = $this->schema->find($space, $component, $step);

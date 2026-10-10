@@ -1,6 +1,6 @@
 {
     "schema": "urn:chatom:bench:profiles:1",
-    "note": "Single source of the profile catalog and of its order (D26 \u00a75). `stops` lists stand services that must be stopped while a profile runs.",
+    "note": "Single source of the profile catalog and of its order. `stops` lists stand services that must be stopped while a profile runs.",
     "profiles": [
         {
             "id": "D-SEND-MANY",

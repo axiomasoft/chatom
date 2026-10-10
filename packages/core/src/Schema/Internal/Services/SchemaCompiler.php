@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chatom\Schema\Internal\Services;
 
+use Chatom\Schema\Contracts\RetiresSteps;
 use Chatom\Schema\Contracts\SchemaComponent;
 use Chatom\Schema\Contracts\SchemaStep;
 use Chatom\Schema\Data\SchemaSpace;
@@ -61,6 +62,7 @@ final class SchemaCompiler
                 'tables' => $tables,
                 'depends_on' => array_values(array_unique($component->dependsOn())),
                 'steps' => $steps,
+                'retired' => $component instanceof RetiresSteps ? $component->retiredSteps() : [],
                 'instance' => $component,
             ];
         }
@@ -164,6 +166,7 @@ final class SchemaCompiler
                 'tables' => $declared[$id]['tables'],
                 'depends_on' => $declared[$id]['depends_on'],
                 'steps' => $declared[$id]['steps'],
+                'retired' => $declared[$id]['retired'],
             ];
         }
 
