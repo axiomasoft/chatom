@@ -6,8 +6,11 @@ use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
+use Chatom\Authorization\Contracts\Authorizer;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Policies\ChannelPolicy;
+use Chatom\Channels\Data\ChannelId;
+use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Internal\Data\CreateChannelInput;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
@@ -79,6 +82,46 @@ function roleChangeAs(Channel $channel, string $caller, string $target, MemberRo
 it('denies a member raising its own role', function (string $type, MemberRole $role): void {
     expect(fn () => roleChangeAs(roleChannel($type), ROLE_MEMBER, ROLE_MEMBER, $role))->toThrow(ActionNotAllowedException::class);
 })->with(['messaging', 'team', 'support'])->with([MemberRole::Moderator, MemberRole::Owner]);
+
+it('never grants owner rights through a similar actor id', function (string $alias): void {
+    $service = app(ChannelService::class);
+    $channel = $service->create(new CreateChannelInput(
+        type: 'messaging',
+        createdBy: ActorRef::of('user', 'Alice'),
+        memberIds: [ActorRef::of('user', ROLE_MEMBER)],
+    ));
+
+    expect(app(Authorizer::class)->can(
+        actor: ActorRef::of('user', $alias),
+        action: ChannelAction::UpdateChannel,
+        channel: ChannelId::from((string) $channel->getKey()),
+    ))->toBeFalse();
+
+    expect(fn () => $service->updateRole(
+        channel: $channel,
+        actor: roleActor(ROLE_MEMBER),
+        role: MemberRole::Owner,
+        expectedRevision: 1,
+        caller: roleActor($alias),
+    ))->toThrow(ActionNotAllowedException::class);
+
+    expect(ChannelMember::query()->where('channel_id', $channel->getKey())->where('actor_id', ROLE_MEMBER)->value('channel_role'))
+        ->toBe(MemberRole::Member);
+})->with(['alice', 'ALICE', 'Álice', 'Alice ']);
+
+it('keeps case, accent and space distinct actor seats in the same channel', function (): void {
+    $channel = app(ChannelService::class)->create(new CreateChannelInput(
+        type: 'messaging',
+        createdBy: ActorRef::of('user', 'Alice'),
+        memberIds: [ActorRef::of('user', 'alice'), ActorRef::of('user', 'Álice'), ActorRef::of('user', 'Alice ')],
+    ));
+
+    $ids = ChannelMember::query()->where('channel_id', $channel->getKey())->pluck('actor_id')->all();
+    sort($ids);
+
+    expect($channel->member_count)->toBe(4)
+        ->and($ids)->toBe(['Alice', 'Alice ', 'alice', 'Álice']);
+});
 
 it('denies a moderator raising itself to owner', function (string $type): void {
     expect(fn () => roleChangeAs(roleChannel($type), ROLE_MODERATOR, ROLE_MODERATOR, MemberRole::Owner))->toThrow(ActionNotAllowedException::class);

@@ -153,8 +153,14 @@ final class SpaceSchema
      */
     public function actor(Blueprint $table, string $role, bool $nullable = false): void
     {
-        $table->string("{$role}_type", 32)->nullable($nullable);
-        $table->string("{$role}_id", 64)->nullable($nullable);
+        $type = $table->string("{$role}_type", 32)->nullable($nullable);
+        $id = $table->string("{$role}_id", 64)->nullable($nullable);
+
+        if ($this->driver() === 'mysql') {
+            // ActorRef compares exact identities: case, accents and trailing spaces must all remain significant.
+            $type->collation('utf8mb4_0900_bin');
+            $id->collation('utf8mb4_0900_bin');
+        }
     }
 
     /** Counter, position, revision, attempt or size: unsigned 64-bit. $default null = no default. */
