@@ -21,7 +21,7 @@ use Illuminate\Support\Carbon;
 use UnitEnum;
 
 /**
- * The poll INSTANCE child row (`chatom_poll_extensions`), keyed by the document
+ * The poll INSTANCE child row (`chatom_polls`), keyed by the document
  * node's instance_id and created by core's PersistExtensionNodeState / ExtensionChildWriter.
  * Thin, mirroring the Attachment / Reaction / CounterExtension child models:
  * HasChatomKey, $guarded, a message() relation through the config model map, casts
@@ -58,7 +58,7 @@ final class PollExtension extends Model
      */
     private ?SchemaSpace $schemaSpace = null;
 
-    public const string LOGICAL = 'poll_extensions';
+    public const string LOGICAL = 'polls';
 
     public static function forSpace(SchemaSpace $space): static
     {

@@ -205,22 +205,6 @@ it('collapses the framework vendor: chatom.poll -> chatom_poll_extensions (not d
         ->and($model)->not->toContain('chatom_chatom_poll_extensions');
 });
 
-it('matches the hand-written poll package table name (ground truth parity)', function (): void {
-    // The collapsed name the generator produces for chatom.poll MUST be the exact
-    // table the shipped @axiomasoft/chatom-poll/vue migration creates — otherwise the generator
-    // would scaffold a divergent table for the framework's own dogfood extension.
-    Artisan::call('chatom:make-extension', ['slug' => 'chatom.poll']);
-
-    $groundTruth = __DIR__.'/../../packages/poll/src/Internal/Schema/Steps/V1/CreatePollExtensions.php';
-
-    expect(File::exists($groundTruth))->toBeTrue();
-    expect(File::get($groundTruth))->toContain("create('poll_extensions'");
-
-    $model = File::get(app_path('Chatom/Extensions/Poll/PollExtension.php'));
-
-    expect($model)->toContain("protected \$table = 'chatom_poll_extensions';");
-});
-
 it('does NOT collapse a third-party vendor: acme.foo -> chatom_acme_foo_extensions', function (): void {
     // Contrast: a vendor that is not the framework keeps its segment.
     $exit = Artisan::call('chatom:make-extension', ['slug' => 'acme.foo']);

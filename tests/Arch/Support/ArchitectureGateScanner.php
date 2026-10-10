@@ -71,7 +71,7 @@ final class ArchitectureGateScanner
             'chatom_forum_search_document', 'chatom_forum_subscriptions',
         ],
         'poll' => [
-            'chatom_poll_votes', 'chatom_poll_extensions',
+            'chatom_poll_votes', 'chatom_polls',
         ],
         'attachments' => [
             'chatom_attachments',

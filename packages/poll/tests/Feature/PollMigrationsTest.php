@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Drives the poll package's two migrations through a real SQLite build (Slice 7c-php,
  * criterion 9). PollServiceProvider::boot() loadMigrationsFrom() them, so
- * RefreshDatabase applies chatom_poll_extensions + chatom_poll_votes alongside core's
+ * RefreshDatabase applies chatom_polls + chatom_poll_votes alongside core's
  * default-space schema — every assertion reads the actual built schema.
  *
  * The unique(poll_instance_id, user_id, option_id) constraint is the load-bearing
@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Schema;
  */
 uses(RefreshDatabase::class);
 
-it('applies the chatom_poll_extensions instance table on SQLite', function (): void {
+it('applies the chatom_polls instance table on SQLite', function (): void {
     expect(Schema::hasTable((new PollExtension)->getTable()))->toBeTrue()
         ->and(Schema::hasColumns((new PollExtension)->getTable(), [
             'instance_id',

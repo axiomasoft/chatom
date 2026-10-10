@@ -18,13 +18,13 @@ final class PollSchemaComponent implements SchemaComponent
 
     public function tables(): array
     {
-        return ['poll_extensions', 'poll_votes'];
+        return ['polls', 'poll_votes'];
     }
 
     public function steps(): array
     {
         return [
-            '2026_10_01_000301_create_poll_extensions' => V1\CreatePollExtensions::class,
+            '2026_10_01_000301_create_polls' => V1\CreatePolls::class,
             '2026_10_01_000302_create_poll_votes' => V1\CreatePollVotes::class,
         ];
     }

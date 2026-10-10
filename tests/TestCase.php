@@ -95,7 +95,7 @@ abstract class TestCase extends PackageTestCase
      * PollServiceProvider then declares the chatom.poll node through the legacy bridge
      * (before the plugin graph compiles into the NodeRegistry) and
      * loadMigrationsFrom() its two migrations, so RefreshDatabase applies
-     * chatom_poll_extensions + chatom_poll_votes alongside core's default-space schema.
+     * chatom_polls + chatom_poll_votes alongside core's default-space schema.
      *
      * Adding the companion provider here keeps the harness conventions intact (one
      * shared TestCase, no parallel base-class hierarchy) and is inert for the core

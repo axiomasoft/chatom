@@ -114,7 +114,7 @@ it('seeds the mini tier with the documented cardinalities', function (): void {
     expect($a['channels'])->toBe($tier->channels)
         ->and($a['messages'])->toBe(3000)
         ->and($a['reactions'])->toBe(500)
-        ->and($a['poll_extensions'])->toBe(1)
+        ->and($a['polls'])->toBe(1)
         ->and($a['poll_votes'])->toBe(100)
         ->and($a['webhook_endpoints'])->toBe(3)
         ->and($a['attachments'])->toBe(10)
@@ -168,7 +168,7 @@ it('produces the same manifest on every run and the ids it digests are the ones 
         $space = benchSpace($spaceId);
         $db = benchConnection($spaceId);
 
-        foreach (['reactions', 'poll_votes', 'poll_extensions', 'attachments', 'webhook_endpoints', 'messages', 'members', 'channels'] as $entity) {
+        foreach (['reactions', 'poll_votes', 'polls', 'attachments', 'webhook_endpoints', 'messages', 'members', 'channels'] as $entity) {
             if ($db->getSchemaBuilder()->hasTable($space->table($entity))) {
                 $db->table($space->table($entity))->delete();
             }

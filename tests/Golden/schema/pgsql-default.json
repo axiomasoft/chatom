@@ -904,13 +904,6 @@
             "table_name": "chatom_forum_members"
         },
         {
-            "column_default": "'0'::bigint",
-            "column_name": "unread_count",
-            "data_type": "bigint",
-            "is_nullable": "NO",
-            "table_name": "chatom_forum_members"
-        },
-        {
             "column_default": "",
             "column_name": "updated_at",
             "data_type": "timestamp without time zone",
@@ -1440,69 +1433,6 @@
             "column_name": "created_at",
             "data_type": "timestamp without time zone",
             "is_nullable": "YES",
-            "table_name": "chatom_forum_poll_extensions"
-        },
-        {
-            "column_default": "",
-            "column_name": "data",
-            "data_type": "json",
-            "is_nullable": "YES",
-            "table_name": "chatom_forum_poll_extensions"
-        },
-        {
-            "column_default": "",
-            "column_name": "id",
-            "data_type": "uuid",
-            "is_nullable": "NO",
-            "table_name": "chatom_forum_poll_extensions"
-        },
-        {
-            "column_default": "",
-            "column_name": "instance_id",
-            "data_type": "character varying",
-            "is_nullable": "NO",
-            "table_name": "chatom_forum_poll_extensions"
-        },
-        {
-            "column_default": "",
-            "column_name": "message_id",
-            "data_type": "uuid",
-            "is_nullable": "NO",
-            "table_name": "chatom_forum_poll_extensions"
-        },
-        {
-            "column_default": "",
-            "column_name": "source_id",
-            "data_type": "character varying",
-            "is_nullable": "YES",
-            "table_name": "chatom_forum_poll_extensions"
-        },
-        {
-            "column_default": "",
-            "column_name": "source_type",
-            "data_type": "character varying",
-            "is_nullable": "YES",
-            "table_name": "chatom_forum_poll_extensions"
-        },
-        {
-            "column_default": "",
-            "column_name": "updated_at",
-            "data_type": "timestamp without time zone",
-            "is_nullable": "YES",
-            "table_name": "chatom_forum_poll_extensions"
-        },
-        {
-            "column_default": "'1'::smallint",
-            "column_name": "version",
-            "data_type": "smallint",
-            "is_nullable": "NO",
-            "table_name": "chatom_forum_poll_extensions"
-        },
-        {
-            "column_default": "",
-            "column_name": "created_at",
-            "data_type": "timestamp without time zone",
-            "is_nullable": "YES",
             "table_name": "chatom_forum_poll_votes"
         },
         {
@@ -1539,6 +1469,69 @@
             "data_type": "character varying",
             "is_nullable": "NO",
             "table_name": "chatom_forum_poll_votes"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_polls"
+        },
+        {
+            "column_default": "",
+            "column_name": "data",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_polls"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_polls"
+        },
+        {
+            "column_default": "",
+            "column_name": "instance_id",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_polls"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_polls"
+        },
+        {
+            "column_default": "",
+            "column_name": "source_id",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_polls"
+        },
+        {
+            "column_default": "",
+            "column_name": "source_type",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_polls"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_forum_polls"
+        },
+        {
+            "column_default": "'1'::smallint",
+            "column_name": "version",
+            "data_type": "smallint",
+            "is_nullable": "NO",
+            "table_name": "chatom_forum_polls"
         },
         {
             "column_default": "",
@@ -2528,13 +2521,6 @@
             "table_name": "chatom_members"
         },
         {
-            "column_default": "'0'::bigint",
-            "column_name": "unread_count",
-            "data_type": "bigint",
-            "is_nullable": "NO",
-            "table_name": "chatom_members"
-        },
-        {
             "column_default": "",
             "column_name": "updated_at",
             "data_type": "timestamp without time zone",
@@ -2882,69 +2868,6 @@
             "column_name": "created_at",
             "data_type": "timestamp without time zone",
             "is_nullable": "YES",
-            "table_name": "chatom_poll_extensions"
-        },
-        {
-            "column_default": "",
-            "column_name": "data",
-            "data_type": "json",
-            "is_nullable": "YES",
-            "table_name": "chatom_poll_extensions"
-        },
-        {
-            "column_default": "",
-            "column_name": "id",
-            "data_type": "uuid",
-            "is_nullable": "NO",
-            "table_name": "chatom_poll_extensions"
-        },
-        {
-            "column_default": "",
-            "column_name": "instance_id",
-            "data_type": "character varying",
-            "is_nullable": "NO",
-            "table_name": "chatom_poll_extensions"
-        },
-        {
-            "column_default": "",
-            "column_name": "message_id",
-            "data_type": "uuid",
-            "is_nullable": "NO",
-            "table_name": "chatom_poll_extensions"
-        },
-        {
-            "column_default": "",
-            "column_name": "source_id",
-            "data_type": "character varying",
-            "is_nullable": "YES",
-            "table_name": "chatom_poll_extensions"
-        },
-        {
-            "column_default": "",
-            "column_name": "source_type",
-            "data_type": "character varying",
-            "is_nullable": "YES",
-            "table_name": "chatom_poll_extensions"
-        },
-        {
-            "column_default": "",
-            "column_name": "updated_at",
-            "data_type": "timestamp without time zone",
-            "is_nullable": "YES",
-            "table_name": "chatom_poll_extensions"
-        },
-        {
-            "column_default": "'1'::smallint",
-            "column_name": "version",
-            "data_type": "smallint",
-            "is_nullable": "NO",
-            "table_name": "chatom_poll_extensions"
-        },
-        {
-            "column_default": "",
-            "column_name": "created_at",
-            "data_type": "timestamp without time zone",
-            "is_nullable": "YES",
             "table_name": "chatom_poll_votes"
         },
         {
@@ -2981,6 +2904,69 @@
             "data_type": "character varying",
             "is_nullable": "NO",
             "table_name": "chatom_poll_votes"
+        },
+        {
+            "column_default": "",
+            "column_name": "created_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_polls"
+        },
+        {
+            "column_default": "",
+            "column_name": "data",
+            "data_type": "json",
+            "is_nullable": "YES",
+            "table_name": "chatom_polls"
+        },
+        {
+            "column_default": "",
+            "column_name": "id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_polls"
+        },
+        {
+            "column_default": "",
+            "column_name": "instance_id",
+            "data_type": "character varying",
+            "is_nullable": "NO",
+            "table_name": "chatom_polls"
+        },
+        {
+            "column_default": "",
+            "column_name": "message_id",
+            "data_type": "uuid",
+            "is_nullable": "NO",
+            "table_name": "chatom_polls"
+        },
+        {
+            "column_default": "",
+            "column_name": "source_id",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_polls"
+        },
+        {
+            "column_default": "",
+            "column_name": "source_type",
+            "data_type": "character varying",
+            "is_nullable": "YES",
+            "table_name": "chatom_polls"
+        },
+        {
+            "column_default": "",
+            "column_name": "updated_at",
+            "data_type": "timestamp without time zone",
+            "is_nullable": "YES",
+            "table_name": "chatom_polls"
+        },
+        {
+            "column_default": "'1'::smallint",
+            "column_name": "version",
+            "data_type": "smallint",
+            "is_nullable": "NO",
+            "table_name": "chatom_polls"
         },
         {
             "column_default": "",
@@ -3957,12 +3943,6 @@
             "table_name": "chatom_forum_members"
         },
         {
-            "columns": null,
-            "constraint_name": "<not-null>",
-            "constraint_type": "CHECK",
-            "table_name": "chatom_forum_members"
-        },
-        {
             "columns": "channel_id",
             "constraint_name": "chatom_forum_members_channel_id_fk",
             "constraint_type": "FOREIGN KEY",
@@ -4380,48 +4360,6 @@
             "columns": null,
             "constraint_name": "<not-null>",
             "constraint_type": "CHECK",
-            "table_name": "chatom_forum_poll_extensions"
-        },
-        {
-            "columns": null,
-            "constraint_name": "<not-null>",
-            "constraint_type": "CHECK",
-            "table_name": "chatom_forum_poll_extensions"
-        },
-        {
-            "columns": null,
-            "constraint_name": "<not-null>",
-            "constraint_type": "CHECK",
-            "table_name": "chatom_forum_poll_extensions"
-        },
-        {
-            "columns": null,
-            "constraint_name": "<not-null>",
-            "constraint_type": "CHECK",
-            "table_name": "chatom_forum_poll_extensions"
-        },
-        {
-            "columns": "message_id",
-            "constraint_name": "chatom_forum_poll_extensions_message_id_fk",
-            "constraint_type": "FOREIGN KEY",
-            "table_name": "chatom_forum_poll_extensions"
-        },
-        {
-            "columns": "message_id,instance_id",
-            "constraint_name": "chatom_forum_poll_extensions_message_instance_unique",
-            "constraint_type": "UNIQUE",
-            "table_name": "chatom_forum_poll_extensions"
-        },
-        {
-            "columns": "id",
-            "constraint_name": "chatom_forum_poll_extensions_pkey",
-            "constraint_type": "PRIMARY KEY",
-            "table_name": "chatom_forum_poll_extensions"
-        },
-        {
-            "columns": null,
-            "constraint_name": "<not-null>",
-            "constraint_type": "CHECK",
             "table_name": "chatom_forum_poll_votes"
         },
         {
@@ -4471,6 +4409,48 @@
             "constraint_name": "chatom_forum_poll_votes_poll_instance_id_fk",
             "constraint_type": "FOREIGN KEY",
             "table_name": "chatom_forum_poll_votes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_polls"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_polls"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_polls"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_forum_polls"
+        },
+        {
+            "columns": "message_id",
+            "constraint_name": "chatom_forum_polls_message_id_fk",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_forum_polls"
+        },
+        {
+            "columns": "message_id,instance_id",
+            "constraint_name": "chatom_forum_polls_message_instance_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_forum_polls"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_forum_polls_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_forum_polls"
         },
         {
             "columns": null,
@@ -5205,12 +5185,6 @@
             "table_name": "chatom_members"
         },
         {
-            "columns": null,
-            "constraint_name": "<not-null>",
-            "constraint_type": "CHECK",
-            "table_name": "chatom_members"
-        },
-        {
             "columns": "channel_id",
             "constraint_name": "chatom_members_channel_id_fk",
             "constraint_type": "FOREIGN KEY",
@@ -5496,48 +5470,6 @@
             "columns": null,
             "constraint_name": "<not-null>",
             "constraint_type": "CHECK",
-            "table_name": "chatom_poll_extensions"
-        },
-        {
-            "columns": null,
-            "constraint_name": "<not-null>",
-            "constraint_type": "CHECK",
-            "table_name": "chatom_poll_extensions"
-        },
-        {
-            "columns": null,
-            "constraint_name": "<not-null>",
-            "constraint_type": "CHECK",
-            "table_name": "chatom_poll_extensions"
-        },
-        {
-            "columns": null,
-            "constraint_name": "<not-null>",
-            "constraint_type": "CHECK",
-            "table_name": "chatom_poll_extensions"
-        },
-        {
-            "columns": "message_id",
-            "constraint_name": "chatom_poll_extensions_message_id_fk",
-            "constraint_type": "FOREIGN KEY",
-            "table_name": "chatom_poll_extensions"
-        },
-        {
-            "columns": "message_id,instance_id",
-            "constraint_name": "chatom_poll_extensions_message_instance_unique",
-            "constraint_type": "UNIQUE",
-            "table_name": "chatom_poll_extensions"
-        },
-        {
-            "columns": "id",
-            "constraint_name": "chatom_poll_extensions_pkey",
-            "constraint_type": "PRIMARY KEY",
-            "table_name": "chatom_poll_extensions"
-        },
-        {
-            "columns": null,
-            "constraint_name": "<not-null>",
-            "constraint_type": "CHECK",
             "table_name": "chatom_poll_votes"
         },
         {
@@ -5587,6 +5519,48 @@
             "constraint_name": "chatom_poll_votes_poll_instance_id_fk",
             "constraint_type": "FOREIGN KEY",
             "table_name": "chatom_poll_votes"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_polls"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_polls"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_polls"
+        },
+        {
+            "columns": null,
+            "constraint_name": "<not-null>",
+            "constraint_type": "CHECK",
+            "table_name": "chatom_polls"
+        },
+        {
+            "columns": "message_id",
+            "constraint_name": "chatom_polls_message_id_fk",
+            "constraint_type": "FOREIGN KEY",
+            "table_name": "chatom_polls"
+        },
+        {
+            "columns": "message_id,instance_id",
+            "constraint_name": "chatom_polls_message_instance_unique",
+            "constraint_type": "UNIQUE",
+            "table_name": "chatom_polls"
+        },
+        {
+            "columns": "id",
+            "constraint_name": "chatom_polls_pkey",
+            "constraint_type": "PRIMARY KEY",
+            "table_name": "chatom_polls"
         },
         {
             "columns": null,
@@ -6165,26 +6139,6 @@
             "tablename": "chatom_forum_pins"
         },
         {
-            "indexdef": "CREATE INDEX chatom_forum_poll_extensions_instance_id_idx ON public.chatom_forum_poll_extensions USING btree (instance_id)",
-            "indexname": "chatom_forum_poll_extensions_instance_id_idx",
-            "tablename": "chatom_forum_poll_extensions"
-        },
-        {
-            "indexdef": "CREATE UNIQUE INDEX chatom_forum_poll_extensions_message_instance_unique ON public.chatom_forum_poll_extensions USING btree (message_id, instance_id)",
-            "indexname": "chatom_forum_poll_extensions_message_instance_unique",
-            "tablename": "chatom_forum_poll_extensions"
-        },
-        {
-            "indexdef": "CREATE UNIQUE INDEX chatom_forum_poll_extensions_pkey ON public.chatom_forum_poll_extensions USING btree (id)",
-            "indexname": "chatom_forum_poll_extensions_pkey",
-            "tablename": "chatom_forum_poll_extensions"
-        },
-        {
-            "indexdef": "CREATE INDEX chatom_forum_poll_extensions_source_idx ON public.chatom_forum_poll_extensions USING btree (source_type, source_id)",
-            "indexname": "chatom_forum_poll_extensions_source_idx",
-            "tablename": "chatom_forum_poll_extensions"
-        },
-        {
             "indexdef": "CREATE INDEX chatom_forum_poll_votes_instance_option_idx ON public.chatom_forum_poll_votes USING btree (poll_instance_id, option_id)",
             "indexname": "chatom_forum_poll_votes_instance_option_idx",
             "tablename": "chatom_forum_poll_votes"
@@ -6198,6 +6152,26 @@
             "indexdef": "CREATE UNIQUE INDEX chatom_forum_poll_votes_pkey ON public.chatom_forum_poll_votes USING btree (id)",
             "indexname": "chatom_forum_poll_votes_pkey",
             "tablename": "chatom_forum_poll_votes"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_polls_instance_id_idx ON public.chatom_forum_polls USING btree (instance_id)",
+            "indexname": "chatom_forum_polls_instance_id_idx",
+            "tablename": "chatom_forum_polls"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_polls_message_instance_unique ON public.chatom_forum_polls USING btree (message_id, instance_id)",
+            "indexname": "chatom_forum_polls_message_instance_unique",
+            "tablename": "chatom_forum_polls"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_forum_polls_pkey ON public.chatom_forum_polls USING btree (id)",
+            "indexname": "chatom_forum_polls_pkey",
+            "tablename": "chatom_forum_polls"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_forum_polls_source_idx ON public.chatom_forum_polls USING btree (source_type, source_id)",
+            "indexname": "chatom_forum_polls_source_idx",
+            "tablename": "chatom_forum_polls"
         },
         {
             "indexdef": "CREATE UNIQUE INDEX chatom_forum_reactions_message_user_emoji_unique ON public.chatom_forum_reactions USING btree (message_id, user_type, user_id, emoji)",
@@ -6505,26 +6479,6 @@
             "tablename": "chatom_pins"
         },
         {
-            "indexdef": "CREATE INDEX chatom_poll_extensions_instance_id_idx ON public.chatom_poll_extensions USING btree (instance_id)",
-            "indexname": "chatom_poll_extensions_instance_id_idx",
-            "tablename": "chatom_poll_extensions"
-        },
-        {
-            "indexdef": "CREATE UNIQUE INDEX chatom_poll_extensions_message_instance_unique ON public.chatom_poll_extensions USING btree (message_id, instance_id)",
-            "indexname": "chatom_poll_extensions_message_instance_unique",
-            "tablename": "chatom_poll_extensions"
-        },
-        {
-            "indexdef": "CREATE UNIQUE INDEX chatom_poll_extensions_pkey ON public.chatom_poll_extensions USING btree (id)",
-            "indexname": "chatom_poll_extensions_pkey",
-            "tablename": "chatom_poll_extensions"
-        },
-        {
-            "indexdef": "CREATE INDEX chatom_poll_extensions_source_idx ON public.chatom_poll_extensions USING btree (source_type, source_id)",
-            "indexname": "chatom_poll_extensions_source_idx",
-            "tablename": "chatom_poll_extensions"
-        },
-        {
             "indexdef": "CREATE INDEX chatom_poll_votes_instance_option_idx ON public.chatom_poll_votes USING btree (poll_instance_id, option_id)",
             "indexname": "chatom_poll_votes_instance_option_idx",
             "tablename": "chatom_poll_votes"
@@ -6538,6 +6492,26 @@
             "indexdef": "CREATE UNIQUE INDEX chatom_poll_votes_pkey ON public.chatom_poll_votes USING btree (id)",
             "indexname": "chatom_poll_votes_pkey",
             "tablename": "chatom_poll_votes"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_polls_instance_id_idx ON public.chatom_polls USING btree (instance_id)",
+            "indexname": "chatom_polls_instance_id_idx",
+            "tablename": "chatom_polls"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_polls_message_instance_unique ON public.chatom_polls USING btree (message_id, instance_id)",
+            "indexname": "chatom_polls_message_instance_unique",
+            "tablename": "chatom_polls"
+        },
+        {
+            "indexdef": "CREATE UNIQUE INDEX chatom_polls_pkey ON public.chatom_polls USING btree (id)",
+            "indexname": "chatom_polls_pkey",
+            "tablename": "chatom_polls"
+        },
+        {
+            "indexdef": "CREATE INDEX chatom_polls_source_idx ON public.chatom_polls USING btree (source_type, source_id)",
+            "indexname": "chatom_polls_source_idx",
+            "tablename": "chatom_polls"
         },
         {
             "indexdef": "CREATE UNIQUE INDEX chatom_reactions_message_user_emoji_unique ON public.chatom_reactions USING btree (message_id, user_type, user_id, emoji)",

@@ -181,7 +181,7 @@ it('M6: a component added later gives the same schema as installing it at once',
         }
     }
 
-    expect(SchemaDump::normalize($connection, 'tsm_a'))->toBe($expected)->and($expected)->toContain('tsm_a_poll_extensions');
+    expect(SchemaDump::normalize($connection, 'tsm_a'))->toBe($expected)->and($expected)->toContain('tsm_a_polls');
 });
 
 it('M7: a queued job restores a prefixed-space model with its space and table', function (): void {

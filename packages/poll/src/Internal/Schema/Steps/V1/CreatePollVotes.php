@@ -21,7 +21,7 @@ final class CreatePollVotes implements SchemaStep
 
             $schema->unique($table, ['poll_instance_id', 'user_type', 'user_id', 'option_id'], 'instance_user_option_unique');
             $schema->index($table, ['poll_instance_id', 'option_id'], 'instance_option_idx');
-            $schema->foreign($table, 'poll_instance_id', 'poll_extensions', 'poll_instance_id_fk');
+            $schema->foreign($table, 'poll_instance_id', 'polls', 'poll_instance_id_fk');
             $schema->check($table, 'option_id_check', "option_id <> ''");
         });
     }
