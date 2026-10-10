@@ -118,3 +118,6 @@ plans/*/views/
 /CLAUDE.md
 /scripts/build-agent-docs.sh
 /storage/logs/
+
+# Local query-trace probes used while profiling; never committed.
+/tests/Performance/Scratch/
