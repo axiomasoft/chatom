@@ -188,7 +188,7 @@ final readonly class DoctorReportBuilder
                 $missing[] = $finding->table;
             }
 
-            if (str_ends_with($finding->kind, '-definition-unverified')) {
+            if ($finding->unverified()) {
                 $what = substr($finding->kind, 0, -strlen('-definition-unverified'));
                 $unverified[$what] = ($unverified[$what] ?? 0) + 1;
 

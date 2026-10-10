@@ -7,8 +7,12 @@ namespace Chatom\Schema\Internal\Console;
 use Chatom\Schema\Internal\Data\CompiledSchema;
 use Chatom\Schema\Internal\Services\SchemaDoctor;
 use Illuminate\Console\Command;
+use Illuminate\Support\Str;
 
-/** Compares each space's actual schema with the schema its applied steps produce. Exit 1 on any finding. Read-only. */
+/**
+ * Compares each space's actual schema with the schema its applied steps produce. Read-only.
+ * Exit 1 on any finding, including definitions the database cannot report (SQLite); the summary separates the two.
+ */
 final class SchemaDoctorCommand extends Command
 {
     protected $signature = 'chatom:schema:doctor {--space= : Only this space} {--json : Machine-readable output}';
@@ -20,6 +24,7 @@ final class SchemaDoctorCommand extends Command
         $only = $this->option('space');
         $ran = $journal->ran();
         $all = [];
+        $unverified = 0;
 
         foreach (array_keys($schema->spaces) as $space) {
             if (is_string($only) && $only !== $space) {
@@ -28,6 +33,7 @@ final class SchemaDoctorCommand extends Command
 
             foreach ($doctor->inspect($space, $ran) as $finding) {
                 $all[] = ['space' => $space, 'finding' => $finding->line(), 'kind' => $finding->kind];
+                $unverified += $finding->unverified() ? 1 : 0;
             }
         }
 
@@ -38,9 +44,28 @@ final class SchemaDoctorCommand extends Command
                 $this->line("[{$row['space']}] {$row['finding']}");
             }
 
-            $this->line('chatom:schema:doctor findings='.count($all));
+            $this->printSummary(total: count($all), unverified: $unverified);
         }
 
         return $all === [] ? self::SUCCESS : self::FAILURE;
+    }
+
+    private function printSummary(int $total, int $unverified): void
+    {
+        $structural = $total - $unverified;
+
+        if ($total === 0) {
+            $this->components->info('The schema matches the applied migrations.');
+
+            return;
+        }
+
+        if ($structural > 0) {
+            $this->components->error("{$structural} schema ".Str::plural('difference', $structural).'. Run chatom:schema:status, then chatom:schema:repair after fixing the objects by hand.');
+        }
+
+        if ($unverified > 0) {
+            $this->components->info("{$unverified} ".Str::plural('definition', $unverified).' the database cannot report (expected on SQLite); their presence was checked.');
+        }
     }
 }
