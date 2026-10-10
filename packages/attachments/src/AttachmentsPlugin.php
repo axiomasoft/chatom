@@ -52,7 +52,7 @@ final class AttachmentsPlugin implements Plugin
                 remediation: 'Set chatom.models.attachment to an existing model class or disable attachments on the space.',
             ))
             ->model('attachment', DefaultAttachment::class)
-            ->spaceEntity('attachments', 'Attachment', Attachment::class)
+            ->spaceEntity('attachment', 'Attachment', Attachment::class)
             ->messageContributor(AttachmentMessageContribution::class)
             ->purgeMember(AttachmentPurgeMember::class)
             ->stage(StageDefinition::make('attachments.validate')->for('message.send')->in(Phase::Validate)

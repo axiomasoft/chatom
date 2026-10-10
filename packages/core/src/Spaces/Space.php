@@ -6,6 +6,7 @@ namespace Chatom\Spaces;
 
 use Chatom\Attributes\Spi;
 use Chatom\Configuration\Exceptions\FrozenDefinitionException;
+use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Operations\Pipeline\StageDefinition;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Spaces\Internal\Services\SpaceStorage;
@@ -502,6 +503,7 @@ final class Space
         string $defaultConnection,
         ?string $defaultMemberModel = null,
     ): self {
+        $this->assertKnownModelKeys(array_keys($this->modelMap), array_keys($models));
         $copy = clone $this;
         $copy->ownsTables = $this->hasOwnTables();
         $copy->tableOverrides = $this->id === 'default' ? [...$tableNames, ...$this->tableOverrides()] : $this->tableOverrides();
@@ -546,6 +548,25 @@ final class Space
         $copy->frozen = true;
 
         return $copy;
+    }
+
+    /**
+     * An unknown model key would be ignored and the entity would silently keep the default model, so writes of
+     * this space would land in the default tables.
+     *
+     * @param  list<string>  $given
+     * @param  list<string>  $known
+     */
+    private function assertKnownModelKeys(array $given, array $known): void
+    {
+        $unknown = array_values(array_diff($given, $known));
+
+        if ($unknown !== []) {
+            throw InvalidConfigurationException::forMessage(sprintf(
+                'Space [%s] models() has unknown key(s) [%s]; known keys: %s.',
+                $this->id, implode(', ', $unknown), implode(', ', $known),
+            ));
+        }
     }
 
     private function assertMutable(): void

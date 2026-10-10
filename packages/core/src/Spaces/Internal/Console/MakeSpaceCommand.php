@@ -15,6 +15,7 @@ use Chatom\Reactions\Models\Reaction;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
+use ReflectionClass;
 
 /**
  * Scaffolds a chat space: a consumer-owned ChatSpaceProvider class
@@ -40,19 +41,18 @@ final class MakeSpaceCommand extends Command
     protected $description = 'Scaffold a chatom space provider plus its per-space models';
 
     /**
-     * Entity key => [model suffix, base model class]. The member-less flag
-     * drops the members entity. channels/messages/mentions are always generated;
-     * reactions/pins follow the space feature defaults (on).
+     * Model key (as in chatom.models and Space::models()) => [class suffix, base model class, table key].
+     * The member-less flag drops the member entity; contributed entities sit between reactions and pins.
      *
-     * @var array<string, array{0: string, 1: class-string}>
+     * @var array<string, array{0: string, 1: class-string, 2: string}>
      */
     private const array ENTITIES = [
-        'channels' => ['Channel', Channel::class],
-        'members' => ['Member', ChannelMember::class],
-        'messages' => ['Message', Message::class],
-        'reactions' => ['Reaction', Reaction::class],
-        'pins' => ['Pin', Pin::class],
-        'mentions' => ['Mention', Mention::class],
+        'channel' => ['Channel', Channel::class, 'channels'],
+        'member' => ['Member', ChannelMember::class, 'members'],
+        'message' => ['Message', Message::class, 'messages'],
+        'reaction' => ['Reaction', Reaction::class, 'reactions'],
+        'pin' => ['Pin', Pin::class, 'pins'],
+        'mention' => ['Mention', Mention::class, 'mentions'],
     ];
 
     public function __construct(
@@ -114,13 +114,17 @@ final class MakeSpaceCommand extends Command
             : "{$id}_chat";
     }
 
-    /** @return array<string,array{0:string,1:class-string}> */
+    /** @return array<string, array{0: string, 1: class-string, 2: string}> */
     private function entities(): array
     {
-        // Contributed child models precede the pin and mention models in the scaffold.
-        return array_slice(self::ENTITIES, 0, 4, true)
-            + resolve(PluginContributions::class)->spaceEntities()
-            + array_slice(self::ENTITIES, 4, null, true);
+        // A contributed entity is keyed by its model key; its table key is the base model's declared chatomEntity.
+        $contributed = [];
+        foreach (resolve(PluginContributions::class)->spaceEntities() as $key => [$suffix, $model]) {
+            $table = (new ReflectionClass($model))->getDefaultProperties()['chatomEntity'] ?? null;
+            $contributed[$key] = [$suffix, $model, is_string($table) && $table !== '' ? $table : $key];
+        }
+
+        return array_slice(self::ENTITIES, 0, 4, true) + $contributed + array_slice(self::ENTITIES, 4, null, true);
     }
 
     /** @return list<string> */
@@ -132,11 +136,11 @@ final class MakeSpaceCommand extends Command
             return $keys;
         }
 
-        return array_values(array_filter($keys, static fn (string $key): bool => $key !== 'members'));
+        return array_values(array_filter($keys, static fn (string $key): bool => $key !== 'member'));
     }
 
     /**
-     * Scaffold every per-space model and return the entity => model FQCN map for
+     * Scaffold every per-space model and return the model key => model FQCN map for
      * the provider, or null when a file exists and --force was not passed.
      *
      * @param  array<int, string>  $entities
@@ -154,7 +158,7 @@ final class MakeSpaceCommand extends Command
         $map = [];
 
         foreach ($entities as $entity) {
-            [$suffix, $baseModel] = $this->entities()[$entity];
+            [$suffix, $baseModel, $table] = $this->entities()[$entity];
             $class = "{$studly}{$suffix}";
             $path = "{$directory}/{$class}.php";
 
@@ -170,7 +174,7 @@ final class MakeSpaceCommand extends Command
                 class: $class,
                 baseModel: $baseModel,
                 space: $id,
-                entity: $entity,
+                entity: $table,
             ));
 
             $this->components->task("Model app/Chatom/Models/{$class}.php");
