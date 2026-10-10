@@ -38,10 +38,8 @@ final readonly class EnforceRateLimit implements Stage
             return;
         }
 
-        $channel = $this->channels->find(id: $data->channelId, space: $data->space);
-        $channelType = $channel instanceof Channel ? $channel->type : 'messaging';
         $space = $this->scopes->space($data->space);
-        $slowMode = Values::integer($space->settingValue('slow_mode') ?? $this->definition($channelType)->slowModeSeconds);
+        $slowMode = Values::integer($space->settingValue('slow_mode') ?? $this->definition($context->channelType() ?? $this->channelType(data: $data))->slowModeSeconds);
 
         if ($slowMode <= 0) {
             return;
@@ -74,6 +72,14 @@ final readonly class EnforceRateLimit implements Stage
             space: $data->space,
             senderId: resolve(ActorDirectory::class)->refOf($data->sender),
         ) instanceof Message;
+    }
+
+    /** Fallback for a run started without a channel type; the type never changes after creation. */
+    private function channelType(SendMessageInput $data): string
+    {
+        $channel = $this->channels->find(id: $data->channelId, space: $data->space);
+
+        return $channel instanceof Channel ? $channel->type : 'messaging';
     }
 
     private function key(SendMessageInput $data, Space $space): string

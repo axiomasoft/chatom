@@ -39,8 +39,7 @@ final readonly class AuthorizeSender implements Stage
             );
         }
 
-        $channel = $this->channels->find(id: $data->channelId, space: $data->space);
-        $channelType = $channel instanceof Channel ? $channel->type : 'messaging';
+        $channelType = $context->channelType() ?? $this->channelType(data: $data);
 
         if ($this->authorization->isMuted($member)) {
             throw new MessageRejectedException(reason: 'muted');
@@ -50,5 +49,13 @@ final readonly class AuthorizeSender implements Stage
             throw new MessageRejectedException(reason: 'not_allowed');
         }
 
+    }
+
+    /** Fallback for a run started without a channel type; the type never changes after creation. */
+    private function channelType(SendMessageInput $data): string
+    {
+        $channel = $this->channels->find(id: $data->channelId, space: $data->space);
+
+        return $channel instanceof Channel ? $channel->type : 'messaging';
     }
 }
