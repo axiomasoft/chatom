@@ -1,0 +1,25 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:check-evidence:v1",
+  "evidence_id": "PLAN4.P1.2.V3.2026-10-10T20:17:24Z",
+  "check_id": "V3",
+  "subject": "PLAN4.P1.2",
+  "procedure": {
+    "cmd": "DB_FAST=0 DB_PARALLEL=0 PG_IMAGE=postgres:18 bash scripts/test-db.sh pgsql tests/Integration/Schema/PopulatedBaselineTest.php tests/Integration/Schema/InstalledInventoryTest.php",
+    "cwd": "."
+  },
+  "candidate": {
+    "head": "c9963833bb628414ea07e0dff65ae6b6a6c958e0",
+    "dirty_digest": "eb3476f0aff3901241829f28e161a566dd2f1af0d308a1605c2a6d0056fe2101"
+  },
+  "exit": 0,
+  "log": {
+    "path": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.2/V3.log",
+    "sha256": "4d6c3af6c8b2350792400e9dc656d71a2b6f3d54258ec46dcc55f2f0ca0f4b76"
+  },
+  "started_at": "2026-10-10T20:17:24Z",
+  "finished_at": "2026-10-10T20:17:39Z",
+  "producer": {
+    "kind": "executor",
+    "actor": "claude-code/claude-opus-5-5/high"
+  }
+}

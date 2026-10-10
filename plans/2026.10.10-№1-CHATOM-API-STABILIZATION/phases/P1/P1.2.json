@@ -1,0 +1,242 @@
+{
+  "$schema": "urn:swissknifeman:task:plan:item:v1",
+  "id": "P1.2",
+  "title": "Populated baseline и installed inventory из migration repository (O1.2, O1.3)",
+  "status": "done_with_deviations",
+  "summary": "Заполненная fixture (две spaces с одинаковыми bigint ID, custom prefix/table map, published wrappers, ledger с retired steps) переживает no-op reinstall без изменения строк, DDL и журнала миграций на pgsql 17/18, mysql 8.4/9.7 и sqlite. Состав установленных components/steps каждой space выводится из migration repository по frozen grammar wrapper basename без расхождений; зафиксирован список единственного логического владельца каждой таблицы.",
+  "why": "O1.2/O1.3 — safety net перед любыми schema-behavior изменениями P2 и всем P3; D13 опирается на то, что installed inventory восстановим из ledger. Hard risk — целостность данных: тест, который сравнивает не всё (row hashes, DDL, ledger), даст ложную уверенность; SQLite не доказывает определения, которых не умеет показать.",
+  "scope": {
+    "include": [
+      "Seeder/fixture builder populated baseline в tests/Fixtures/Schema/Populated",
+      "Тест no-op reinstall: `migrate` + `chatom:schema:sync` + `chatom:schema:status/doctor` → counts, canonical row hashes, introspected DDL, migration journal без изменений (явный список исключаемых timestamp колонок)",
+      "Сверка actual DDL (introspection) с generated step output",
+      "Test-side парсер grammar `{step_date}_chatom_{space}_{component}_{step_name}` и тест: inventory из ledger == ожидаемое по fixture для каждой space, retired steps учтены",
+      "tests/Fixtures/Schema/logical-ownership.json: logical table → один component owner (не package path) + arch-проверка против SchemaComponent"
+    ],
+    "exclude": [
+      "Production `componentUnavailable`, `SchemaSpace::feature()` и installed-inactive (P2)",
+      "Relocation rehearsal модулей (P3/P4)",
+      "Новые schema steps, переименование таблиц, MariaDB"
+    ]
+  },
+  "depends_on": [
+    "P1.1"
+  ],
+  "decisions": [
+    "D4",
+    "D13"
+  ],
+  "reads": [
+    {
+      "why": "Что входит в schema baseline и профили БД",
+      "required": true,
+      "ref": "knowledge/persistence#identities"
+    },
+    {
+      "why": "Компоненты, logical tables и владельцы",
+      "required": true,
+      "ref": "knowledge/persistence#inventory"
+    },
+    {
+      "why": "D13: grammar basename, два пути исполнения шагов",
+      "required": true,
+      "ref": "knowledge/persistence#installation"
+    },
+    {
+      "why": "Состав populated fixture и правило сравнения hashes/исключений",
+      "required": false,
+      "ref": "knowledge/persistence#rehearsal"
+    },
+    {
+      "why": "Точные basenames, step ids и retired steps",
+      "required": true,
+      "ref": "knowledge/identities#resources"
+    },
+    {
+      "why": "Существующая двух-space постановка — расширять, не дублировать",
+      "required": true,
+      "path": "tests/Integration/Schema/TwoSpaceMatrixTest.php"
+    },
+    {
+      "why": "Генерация DDL по драйверу",
+      "required": true,
+      "path": "tests/Support/Schema/SchemaDdl.php"
+    },
+    {
+      "why": "Disposable pgsql/mysql запуск; переменные PG_IMAGE/MYSQL_IMAGE/DB_PARALLEL",
+      "required": true,
+      "path": "scripts/test-db.sh"
+    }
+  ],
+  "task_files": [
+    {
+      "path": "tests/Fixtures/Schema/Populated/*",
+      "change": "create"
+    },
+    {
+      "path": "tests/Fixtures/Schema/logical-ownership.json",
+      "change": "create"
+    },
+    {
+      "path": "tests/Support/Schema/InstalledInventory.php",
+      "change": "create",
+      "note": "test-side парсер; production версия — P2"
+    },
+    {
+      "path": "tests/Integration/Schema/PopulatedBaselineTest.php",
+      "change": "create"
+    },
+    {
+      "path": "tests/Integration/Schema/InstalledInventoryTest.php",
+      "change": "create"
+    },
+    {
+      "path": "tests/Arch/LogicalOwnershipTest.php",
+      "change": "create"
+    }
+  ],
+  "rules": [
+    "CI, fixtures и тесты не читают plans/: всё, что нужно тесту, копируется в tests/Fixtures или resources/contracts (правило плана).",
+    "Новый production тип в packages/*/src вне knowledge/type-map (target_map.py NEW) — поправка плана (новый D#) до кода; тестовые support-классы в tests/ допустимы.",
+    "Если obligation не доказывается (fixture красный по существу, а не из-за теста) — не ослаблять проверку и не закрывать waiver-ом: остановиться, записать friction и предложить поправку указанного D#.",
+    "Production код не меняется. Если no-op reinstall что-то меняет — это product finding: остановиться и записать friction с evidence, не подгонять fixture.",
+    "Провал O1.3 (inventory не восстанавливается) → поправка D13 (fallback: аддитивная ledger table); fallback не реализовывать в P1.",
+    "SQLite-проверки определений, недоступных в SQLite, помечаются в тесте как skip с причиной, а не как green.",
+    "Тесты, пишущие в БД, запускать только на disposable БД (scripts/test-db.sh) или in-memory sqlite.",
+    "Перед завершением: `vendor/bin/pint --test` и `vendor/bin/phpstan analyse --memory-limit=1G` без новых ошибок; baseline PHPStan не расширять."
+  ],
+  "guidance": "Fixture: default space + вторая space с другим prefix и host table map; в обеих channel/message/member с id=1; attachments, poll, webhooks, forum rows; published wrapper migrations для non-default space через `chatom:schema:sync`; ledger rows для retired steps (`2026_10_07_000001_drop_reply_count`, poll `…000301_create_poll_extensions`, webhooks `…000203_replace_private_network_flag`).\n\nCanonical hash: для каждой таблицы `SELECT * ORDER BY pk`, нормализовать типы (bool/int/json key order), sha256 по строкам; исключения — только перечисленные в тесте timestamp-колонки фоновых служб.\n\nInventory парсер: regex по basename из `migrations` table → (date, space, component, step); сравнить с ожидаемым множеством из SchemaComponent::steps()+retired() для компонентов fixture.",
+  "validation": [
+    {
+      "id": "V1",
+      "cmd": "vendor/bin/pest tests/Integration/Schema/PopulatedBaselineTest.php tests/Integration/Schema/InstalledInventoryTest.php tests/Arch/LogicalOwnershipTest.php",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V2",
+      "cmd": "DB_PARALLEL=0 PG_IMAGE=postgres:17 scripts/test-db.sh pgsql tests/Integration/Schema/PopulatedBaselineTest.php tests/Integration/Schema/InstalledInventoryTest.php",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V3",
+      "cmd": "DB_PARALLEL=0 PG_IMAGE=postgres:18 scripts/test-db.sh pgsql tests/Integration/Schema/PopulatedBaselineTest.php tests/Integration/Schema/InstalledInventoryTest.php",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V4",
+      "cmd": "DB_PARALLEL=0 MYSQL_IMAGE=mysql:8.4 scripts/test-db.sh mysql tests/Integration/Schema/PopulatedBaselineTest.php tests/Integration/Schema/InstalledInventoryTest.php",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V5",
+      "cmd": "DB_PARALLEL=0 MYSQL_IMAGE=mysql:9.7 scripts/test-db.sh mysql tests/Integration/Schema/PopulatedBaselineTest.php tests/Integration/Schema/InstalledInventoryTest.php",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    },
+    {
+      "id": "V6",
+      "cmd": "vendor/bin/pest tests/Integration/Schema",
+      "expect": "exit 0",
+      "kind": "impact"
+    },
+    {
+      "id": "V7",
+      "cmd": "vendor/bin/pint --test && vendor/bin/phpstan analyse --memory-limit=1G",
+      "expect": "exit 0",
+      "kind": "acceptance"
+    }
+  ],
+  "deliverables": [
+    "Populated baseline fixture и тест no-op reinstall, зелёные на 5 профилях БД",
+    "Test-side installed inventory парсер и тест D13",
+    "logical-ownership.json + arch-тест"
+  ],
+  "route": {
+    "class": "frontier",
+    "effort": "high"
+  },
+  "review": {
+    "mode": "none"
+  },
+  "authority": {
+    "kind": "routine"
+  },
+  "rag": {
+    "need": "none",
+    "status": "not_needed"
+  },
+  "result": {
+    "started_at": "2026-10-10T18:34:17Z",
+    "finished_at": "2026-10-10T20:45:36Z",
+    "executor": {
+      "provider": "claude-code",
+      "model": "claude-opus-5-5",
+      "effort": "high",
+      "session": "8acded40-43a9-45ea-a2f6-d49ca11f96f6"
+    },
+    "attempt_id": "p12-finish-1",
+    "notes": "Populated baseline (default+crm bigint same ids, crm prefix+host table map, forum space, retired ledger rows) survives no-op migrate+schema:sync+status/doctor: rows, DDL, journal, wrappers byte-identical on sqlite/pg17/pg18/mysql8.4/mysql9.7; DDL==step output; inventory per space from journal incl. retired; logical-ownership arch test. Friction: status shows retired rows as orphaned (P2/D13). Review grok-4.7 GREEN.",
+    "deviations": [
+      "V2-V5 run as 'bash scripts/test-db.sh' (script tracked 100644, direct call exits 126)",
+      "V3 with DB_FAST=0: postgres:18 rejects the tmpfs mount at /var/lib/postgresql/data used by DB_FAST=1"
+    ],
+    "checks": [
+      {
+        "id": "V1",
+        "exit": 0,
+        "at": "2026-10-10T20:45:36Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.2/V1.json"
+      },
+      {
+        "id": "V2",
+        "exit": 0,
+        "at": "2026-10-10T20:45:36Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.2/V2.json"
+      },
+      {
+        "id": "V3",
+        "exit": 0,
+        "at": "2026-10-10T20:45:36Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.2/V3.json"
+      },
+      {
+        "id": "V4",
+        "exit": 0,
+        "at": "2026-10-10T20:45:36Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.2/V4.json"
+      },
+      {
+        "id": "V5",
+        "exit": 0,
+        "at": "2026-10-10T20:45:36Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.2/V5.json"
+      },
+      {
+        "id": "V6",
+        "exit": 0,
+        "at": "2026-10-10T20:45:36Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.2/V6.json"
+      },
+      {
+        "id": "V7",
+        "exit": 0,
+        "at": "2026-10-10T20:45:36Z",
+        "evidence": "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.2/V7.json"
+      }
+    ],
+    "evidence": [
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.2/V1.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.2/V2.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.2/V3.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.2/V4.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.2/V5.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.2/V6.json",
+      "plans/2026.10.10-№1-CHATOM-API-STABILIZATION/artifacts/evidence/P1.2/V7.json"
+    ]
+  },
+  "updated_at": "2026-10-10T20:45:36Z"
+}
