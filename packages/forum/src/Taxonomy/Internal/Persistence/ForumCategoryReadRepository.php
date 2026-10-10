@@ -44,6 +44,8 @@ final readonly class ForumCategoryReadRepository
      */
     public function findById(string $id): ?ForumCategory
     {
-        return ForumCategory::query()->whereKey($id)->first();
+        $category = new ForumCategory;
+
+        return $category->acceptsChatomKey($id) ? $category->newQuery()->whereKey($id)->first() : null;
     }
 }

@@ -681,29 +681,29 @@ it('422s a subscription on an unknown topic target', function (): void {
     expect(ForumSubscription::query()->count())->toBe(0);
 });
 
-it('422s a subscription on an unknown category target', function (): void {
+it('422s a subscription on an unknown category target', function (string $targetId): void {
     test()->postJson(readUrl('subscriptions.store'), [
         'target_type' => ForumSubscriptionTarget::Category->value,
-        'target_id' => '4a465d3b-2aad-f57d-5d0e-07e5f5be873b',
+        'target_id' => $targetId,
         'level' => ForumSubscriptionLevel::Watching->value,
     ], readHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertStatus(422)
         ->assertJsonFragment(['pointer' => '#/target_id']);
 
     expect(ForumSubscription::query()->count())->toBe(0);
-});
+})->with(['absent key' => '4a465d3b-2aad-f57d-5d0e-07e5f5be873b', 'not a key' => 'a/b']);
 
-it('422s a subscription on an unknown tag target', function (): void {
+it('422s a subscription on an unknown tag target', function (string $targetId): void {
     test()->postJson(readUrl('subscriptions.store'), [
         'target_type' => ForumSubscriptionTarget::Tag->value,
-        'target_id' => 'ed62cb50-9839-9a86-d8cf-470ba458930b',
+        'target_id' => $targetId,
         'level' => ForumSubscriptionLevel::Watching->value,
     ], readHeaders('25f2b827-1f7f-fa7e-5a33-96421f54155f'))
         ->assertStatus(422)
         ->assertJsonFragment(['pointer' => '#/target_id']);
 
     expect(ForumSubscription::query()->count())->toBe(0);
-});
+})->with(['absent key' => 'ed62cb50-9839-9a86-d8cf-470ba458930b', 'not a key' => '01']);
 
 it('422s a topic subscription from a non-member of the topic channel', function (): void {
     [$channelId] = openReadTopic();
