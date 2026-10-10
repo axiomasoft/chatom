@@ -62,7 +62,7 @@ final readonly class WebhookEndpointsApi implements WebhookEndpoints
     {
         $endpoint = $this->lookup($id, $space);
 
-        return $endpoint === null ? null : $this->view($endpoint);
+        return $endpoint instanceof WebhookEndpoint ? $this->view($endpoint) : null;
     }
 
     public function rotateSecret(WebhookEndpointId $id, ?SpaceId $space = null, #[SensitiveParameter] ?Secret $secret = null): IssuedWebhookSecret
