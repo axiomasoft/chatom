@@ -168,6 +168,7 @@ final class MutationCoverage
 
     public function runSuite(string $config, string $testDirectory, string $directory, ?string $sourceDirectory = null): void
     {
+        file_put_contents($directory.'/test-root.txt', dirname($testDirectory));
         $process = new Process([PHP_BINARY, '-d', 'memory_limit=2G', '-d', 'pcov.enabled=1', '-d', 'pcov.directory='.($sourceDirectory ?? $this->root.'/packages'), $this->root.'/scripts/quality/pest-infection.php', '--configuration='.$config, '--coverage-php='.$directory.'/coverage.php', '--log-junit='.$directory.'/junit.xml', '--colors=never'], $this->root, ['CHATOM_MUTATION_TEST_DIRECTORY' => $testDirectory, 'XDEBUG_MODE' => 'off'], timeout: null);
         $process->run();
         file_put_contents($directory.'/original-suite.log', $process->getOutput().$process->getErrorOutput());
@@ -236,6 +237,9 @@ final class MutationCoverage
                 throw new RuntimeException('Malformed JUnit');
             }
             $xpath = new DOMXPath($input);
+            $testRoot = is_file($part.'/test-root.txt')
+                ? trim((string) file_get_contents($part.'/test-root.txt'))
+                : (is_dir($this->root.'/packages/'.basename($part).'/tests') ? $this->root.'/packages/'.basename($part) : $this->root);
             $testIds = is_array($coverage) ? array_keys($coverage['testResults']) : array_keys($coverage->getTests());
             $classes = [];
             foreach ($testIds as $testId) {
@@ -246,7 +250,7 @@ final class MutationCoverage
                 $attribute = $node->tagName === 'testsuite' ? 'name' : 'class';
                 $name = $node->getAttribute($attribute);
                 $path = explode('::', $node->getAttribute('file'), 2)[0];
-                $path = str_starts_with($path, '/') ? $path : $this->root.'/'.$path;
+                $path = str_starts_with($path, '/') ? $path : $testRoot.'/'.$path;
 
                 if (! is_file($path) && isset($classes[$name])) {
                     foreach (ClassLoader::getRegisteredLoaders() as $loader) {

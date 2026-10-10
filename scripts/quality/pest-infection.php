@@ -16,20 +16,19 @@ if (in_array('--version', $argv, true)) {
 $args = array_slice($argv, 1);
 // Infection rewrites test suites, while Pest still needs the owning suite's bootstrap root.
 $testDirectory = getenv('CHATOM_MUTATION_TEST_DIRECTORY');
+$workingDirectory = dirname(__DIR__, 2);
 
 if (is_string($testDirectory) && $testDirectory !== '') {
-    $root = dirname(__DIR__, 2).'/';
-
-    if (str_starts_with($testDirectory, $root)) {
-        $testDirectory = substr($testDirectory, strlen($root));
+    if (str_starts_with($testDirectory, $workingDirectory.'/packages/')) {
+        $workingDirectory = dirname($testDirectory);
     }
-    $args[] = '--test-directory='.$testDirectory;
+    $args[] = '--test-directory=tests';
 }
 $command = [PHP_BINARY, '-d', 'memory_limit=2G', '-d', 'pcov.enabled='.ini_get('pcov.enabled'), '-d', 'pcov.directory='.ini_get('pcov.directory'), '-d', 'auto_prepend_file='.__DIR__.'/mutation-autoload.php'];
 // Preserve Infection's source interceptor when launching the actual test process.
 $prepend = ini_get('auto_prepend_file');
 
-$process = new Process([...$command, dirname(__DIR__, 2).'/vendor/bin/pest', ...$args], env: ['CHATOM_MUTATION_ORIGINAL_PREPEND' => is_string($prepend) ? $prepend : ''], timeout: null);
+$process = new Process([...$command, $workingDirectory.'/vendor/bin/pest', ...$args], cwd: $workingDirectory, env: ['CHATOM_MUTATION_ORIGINAL_PREPEND' => is_string($prepend) ? $prepend : ''], timeout: null);
 $process->run(static function (string $type, string $buffer): void {
     fwrite($type === Process::ERR ? STDERR : STDOUT, $buffer);
 });
