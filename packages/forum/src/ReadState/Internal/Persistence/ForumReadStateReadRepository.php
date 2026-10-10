@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\ReadState\Internal\Persistence;
 
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Forum\Internal\Models\ForumMessage;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\ReadState\Internal\Models\ForumTopicUserState;
@@ -43,6 +44,12 @@ final readonly class ForumReadStateReadRepository
      */
     public function postNumberOf(string $channelId, string $messageId): ?int
     {
+        $message = new ForumMessage;
+
+        if (! $message->acceptsChatomKey($channelId) || ! $message->acceptsChatomKey($messageId)) {
+            return null;
+        }
+
         $messages = $this->spaceTable('messages');
 
         $target = $this->spaceConnection()->table($messages)
