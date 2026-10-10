@@ -22,7 +22,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller as HttpController;
 
 /**
- * Thin HTTP entry for channel-scoped message search (F2): resolves the channel
+ * Thin HTTP entry for channel-scoped message search: resolves the channel
  * through the space-aware channel service, requires the actor to be able to view
  * it (membership — a non-member gets 403 not_a_member), runs the query through
  * SearchService and returns the hits through MessageResource. No Eloquent calls

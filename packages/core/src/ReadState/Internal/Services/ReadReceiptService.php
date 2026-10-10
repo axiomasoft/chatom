@@ -65,7 +65,7 @@ final readonly class ReadReceiptService
 
     /**
      * Unread message count for an actor in a channel, computed from their private
-     * mark (F7): commit positions after last_read_position, excluding their own,
+     * mark: commit positions after last_read_position, excluding their own,
      * silent and soft-deleted messages. Zero when the actor is not an active member.
      */
     public function unreadCount(Channel $channel, Actor $actor): int

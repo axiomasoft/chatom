@@ -8,7 +8,7 @@ use Chatom\Spaces\Exceptions\UnknownSpaceException;
 use Chatom\Spaces\Space;
 
 /**
- * The central registry of resolved spaces (F6): one place that owns every Space
+ * The central registry of resolved spaces: one place that owns every Space
  * value object keyed by its id. Providers (FQCN from config) are resolved into
  * spaces here; consumers look a space up by name. Held as a container singleton;
  * compiled hydration happens via ConfigurationCompiler (fromConfig() is the

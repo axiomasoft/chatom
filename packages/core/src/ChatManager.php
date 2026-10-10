@@ -30,7 +30,7 @@ use InvalidArgumentException;
  * Built-ins are the infrastructure-free defaults: null transports and the
  * in-memory presence store. Companion packages register echo, redis, flysystem,
  * database search, and cache presence via PluginRegistrar::driver(). Resolving an unknown or
- * not-yet-registered name fails fast with a clear exception (F4) rather than
+ * not-yet-registered name fails fast with a clear exception rather than
  * silently falling back — config flags mean what they say.
  */
 #[Spi(kind: Spi::CALL, since: '1.0')]

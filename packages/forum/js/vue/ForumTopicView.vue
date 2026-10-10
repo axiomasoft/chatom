@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `ForumTopicView` (F2) — a single topic: the OP + the flat post list, each post
+ * `ForumTopicView` — a single topic: the OP + the flat post list, each post
  * rendered by {@link ForumPostCard} (rich body via `@axiomasoft/chatom/vue`'s `ChatomContent`,
  * per-post optimistic vote, the accepted-answer highlight + Accept action), a
  * cursor "load more", and a reply composer that sends a plain/rich body via

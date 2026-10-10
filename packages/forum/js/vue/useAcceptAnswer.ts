@@ -1,5 +1,5 @@
 /**
- * `useAcceptAnswer` (F2) — the accept-answer action. Calls
+ * `useAcceptAnswer` — the accept-answer action. Calls
  * `ForumClient.accept(slug, messageId)` and, on success, patches the post list in
  * place through the `markAccepted` seam of {@link useForumTopic} so the accepted
  * post highlights (and any prior accepted post clears) without a full refetch. The

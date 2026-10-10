@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `ForumPostCard` (F2) — one forum post: an avatar + author, the rich body walked
+ * `ForumPostCard` — one forum post: an avatar + author, the rich body walked
  * by `@axiomasoft/chatom/vue`'s `ChatomContent` (so mentions/links/polls render), a per-post
  * vote control (up/down arrows + score reflecting `myVote`, optimistic via the
  * emitted `vote` event), the ACCEPTED-answer highlight and an optional "Accept"

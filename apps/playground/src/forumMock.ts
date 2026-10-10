@@ -1,5 +1,5 @@
 /**
- * In-memory mock backend for the FORUM playground (slice F3) — no network.
+ * In-memory mock backend for the FORUM playground — no network.
  *
  * Mirrors the chat playground's `mock.ts` approach: a real `ForumClient`
  * (`@axiomasoft/chatom-forum`) on an injectable **fake `fetch`** that serves seed data and

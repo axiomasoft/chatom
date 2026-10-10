@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `ForumSearch` (F2) — a minimal search box + results list over
+ * `ForumSearch` — a minimal search box + results list over
  * {@link useForumSearch}. Type a query, submit, and the matching post snippets
  * render (each linking to its topic channel/message via an emitted event). A
  * cursor "load more" appends the next page for the cursor-paged `recent` sort.

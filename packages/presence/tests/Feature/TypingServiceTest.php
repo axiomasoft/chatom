@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Event;
 
 /**
  * Drives TypingService over the bound (ephemeral) PresenceStore. Typing state is a
- * short-TTL key "typing:{channelId}:{userId}", never the database (F10): start
+ * short-TTL key "typing:{channelId}:{userId}", never the database: start
  * touches it, stop forgets it, and the key self-expires after the configured
  * typing TTL so a dropped client stops typing on its own. Broadcasting goes to the
  * Null driver (config default), so it must be silent and never throw.

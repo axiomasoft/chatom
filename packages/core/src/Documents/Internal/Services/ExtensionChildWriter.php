@@ -192,7 +192,7 @@ final readonly class ExtensionChildWriter
     }
 
     /**
-     * The COLD source pointer columns per the reference policy (Q4): `reference` and
+     * The COLD source pointer columns per the reference policy: `reference` and
      * `both` persist the consumer model's {type,id} for live read-through; `snapshot`
      * keeps none. The morph is cold and optional — never an FK to a chatom hot table.
      *

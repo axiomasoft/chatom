@@ -9,7 +9,7 @@ use Chatom\Members\Enums\MemberRole;
 
 /*
 |--------------------------------------------------------------------------
-| ChannelTypePresets::definitions() — typed source of truth (Unit R2)
+| ChannelTypePresets::definitions() — typed source of truth
 |--------------------------------------------------------------------------
 |
 | The end-to-end grant matrices of the three defaults are already pinned by
@@ -72,7 +72,7 @@ it('resolves allows() through the enum on a typed support preset', function (): 
 
 /*
 |--------------------------------------------------------------------------
-| channelTypesFixture() — merge over the typed presets (Unit R2)
+| channelTypesFixture() — merge over the typed presets
 |--------------------------------------------------------------------------
 */
 

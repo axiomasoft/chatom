@@ -23,7 +23,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
- * Typing indicators, EPHEMERAL by design (F10): state is a short-TTL key in the
+ * Typing indicators, EPHEMERAL by design: state is a short-TTL key in the
  * PresenceStore (Redis/Cache/Array), never the database. start/stop touch/forget
  * the key and broadcast over the channel's space BroadcastDriver (Null = silent),
  * so typing never persists and never fans out through the message tables.

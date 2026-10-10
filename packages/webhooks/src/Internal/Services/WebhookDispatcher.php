@@ -15,7 +15,7 @@ use SensitiveParameter;
 
 /**
  * Stages domain events for webhook (and realtime) fan-out by writing a row to
- * the transactional outbox (F7/F10). This is the SYNCHRONOUS half: it only
+ * the transactional outbox. This is the SYNCHRONOUS half: it only
  * durably records the event in the same DB so the write is atomic with the
  * message that triggered it. The actual HTTP delivery (retries, backoff, DLQ,
  * signed POST) is the outbox relay's job — Unit 10. Idempotent by event_id:

@@ -18,7 +18,7 @@ use Chatom\Messages\Models\Message;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**
- * Proves the send pipeline PERSISTS parsed mentions (Unit F2): ParseMentions
+ * Proves the send pipeline PERSISTS parsed mentions: ParseMentions
  * fills $data->mentions from the document's `mention` NODES, PersistMentions
  * then writes one mention row per target — synchronously inside the send
  * transaction, right after PersistMessage. Without this pipe the mentions-inbox

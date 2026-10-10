@@ -16,7 +16,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 
 /**
- * Drives the chatom mentions-inbox HTTP slice (Unit F2) end-to-end against the
+ * Drives the chatom mentions-inbox HTTP slice end-to-end against the
  * real registered route on SQLite + Null drivers, mirroring HttpAccessLayerTest /
  * PinHttpTest: a header-driven ActorProvider bound via config reads the acting
  * actor identifier from X-Chatom-Actor, so each request acts as a distinct subject

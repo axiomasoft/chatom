@@ -66,7 +66,7 @@ return [
     | rejects an over-cap post from a below-trust member with a 422. These are the
     | tunables for that pipeline layer.
     |
-    | CONFIG-HONESTY (F4): every gate below is DEFAULT-OFF / permissive. With the
+    | Config honesty: every gate below is DEFAULT-OFF / permissive. With the
     | shipped defaults a forum post behaves EXACTLY as before this slice — nothing
     | is capped, every post publishes as Sent. A gate only activates when a host app
     | raises a threshold here. The forum gate pipe is registered on the forum_topic

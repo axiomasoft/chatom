@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Bus;
 
 /**
  * Drains the transactional outbox into webhook deliveries and re-arms due
- * retries (F10) — the tick of the reliable webhook channel. Run it on a short
+ * retries — the tick of the reliable webhook channel. Run it on a short
  * schedule or as a long-running worker; it is idempotent, so overlapping ticks
  * never double-deliver. Realtime broadcast is a separate, pipe-driven path and
  * is NOT this command's concern.

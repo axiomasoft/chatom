@@ -11,7 +11,7 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 
 /**
  * The canonical chatom message body: a ProseMirror/TipTap-compatible JSON
- * document (Q5/Q6a). A value object wrapping the already-decoded node tree, kept
+ * document. A value object wrapping the already-decoded node tree, kept
  * deliberately lossless — unknown node types are PRESERVED here (only the
  * DocumentValidator gates what a client may SEND). The plaintext projection used
  * for search/notifications/fallback is derived via PlainTextRenderer.

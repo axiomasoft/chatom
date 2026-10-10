@@ -494,7 +494,7 @@ it('does NOT broadcast a second reaction.added on an idempotent re-add', functio
     $message = bdeMessage($channel, '02bd92fa-a38a-aa6c-c0ea-75e59937a1ef');
 
     // First add is a real transition; the same actor re-adding the same emoji is an
-    // idempotent no-op (F1 canon: event only on transition), so no second fan-out.
+    // idempotent no-op (event only on transition), so no second fan-out.
     bdeReactionService()->add($message, bdeActor('14106c7e-2907-6a75-01b2-5177e2848fcc'), '👍');
     bdeReactionService()->add($message, bdeActor('14106c7e-2907-6a75-01b2-5177e2848fcc'), '👍');
 

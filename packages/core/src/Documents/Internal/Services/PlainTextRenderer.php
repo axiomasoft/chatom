@@ -9,7 +9,7 @@ use Chatom\Documents\Data\MessageDocument;
 /**
  * Derives the plaintext projection of a chatom document — the value stored in
  * the message `body` column and used by the search driver, push previews,
- * mention extraction and as the message-level fallback text (Q5: never index or
+ * mention extraction and as the message-level fallback text (never index or
  * notify on markup; derive plaintext from the doc tree).
  *
  * Walking rules:

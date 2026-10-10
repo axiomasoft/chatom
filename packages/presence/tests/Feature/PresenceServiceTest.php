@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Event;
 
 /**
  * Drives PresenceService over the bound (ephemeral) PresenceStore. Online state is
- * a short-TTL heartbeat key "online:{userId}", never the database (F10): the key
+ * a short-TTL heartbeat key "online:{userId}", never the database: the key
  * self-expires, so a dropped client goes offline without a signal. PresenceChanged
  * fires ONLY on a real transition (offline->online on the first heartbeat,
  * online->offline on markOffline), never on a refreshing heartbeat.

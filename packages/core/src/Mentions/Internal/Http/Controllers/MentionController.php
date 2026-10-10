@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\CursorPaginator;
 
 /**
- * Thin HTTP entry for the mentions-inbox (F2): the acting Actor's own
+ * Thin HTTP entry for the mentions-inbox: the acting Actor's own
  * mentions, cursor-paginated, through MentionService and out via MentionResource.
  * No Eloquent calls here. Authorization is implicit: the inbox is scoped to the
  * actor (actor_id = the actor), so there is no extra grant beyond the chatom.user

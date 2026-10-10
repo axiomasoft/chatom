@@ -1,5 +1,5 @@
 /**
- * `provideForum` / `useForumClient` (F2) — the root provide/inject pair that
+ * `provideForum` / `useForumClient` — the root provide/inject pair that
  * threads the framework-agnostic {@link ForumClient} through the component tree.
  * Every forum composable resolves the client via {@link useForumClient}. Mirrors
  * `@axiomasoft/chatom/vue`'s `provideChatom` / `useChatom`.

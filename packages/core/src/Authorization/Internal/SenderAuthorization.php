@@ -24,7 +24,7 @@ use Illuminate\Support\Carbon;
  * ReactionService reuses canReact() so the reaction rule is not
  * duplicated.
  *
- * Reaction nit (Unit 5 review): adding a reaction requires BOTH the channel-type
+ * Reactions: adding a reaction requires BOTH the channel-type
  * `reactions` flag to be on AND the role to be granted ChannelAction::AddReaction
  * — checking only the grant would let reactions through on a type that disabled
  * them, and checking only the flag would ignore the role matrix.

@@ -12,7 +12,7 @@ use Chatom\Members\Enums\MemberRole;
 /**
  * Behaviour-and-policy value object for a channel type. Holds ONLY
  * cheap, synchronous, app-global config: feature toggles, slow-mode, and the
- * role->action grant matrix (F4 config-flag honesty). Infra-dependent features
+ * role->action grant matrix (config-flag honesty). Infra-dependent features
  * (push, search, automod) are NOT modelled here — they live as driver bindings.
  *
  * Strictly orthogonal to a Space: a space references a type, it

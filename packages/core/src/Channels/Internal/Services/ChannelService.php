@@ -69,7 +69,7 @@ final readonly class ChannelService
      * Create a channel and seat its initial roster (the creator as Owner, the
      * supplied memberIds as Members), then fire ChannelCreated and one MemberAdded
      * per seated member. Persistence is one transaction; the events fire AFTER it
-     * commits (F10), so a failing listener can never roll back the channel.
+     * commits, so a failing listener can never roll back the channel.
      */
     public function create(CreateChannelInput $data): Channel
     {
@@ -93,7 +93,7 @@ final readonly class ChannelService
      * space is uuid7, so direct() works out of the box there.
      *
      * Persistence runs in one transaction; ChannelCreated and MemberAdded fire
-     * AFTER it commits (F10) — a failing listener can never roll back the channel.
+     * AFTER it commits — a failing listener can never roll back the channel.
      *
      * @throws DirectChannelsUnsupportedException when the space is not uuid-keyed
      */

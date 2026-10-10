@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `ForumTopicComposer` (F2) — the create-topic form: a title, a body, a category
+ * `ForumTopicComposer` — the create-topic form: a title, a body, a category
  * select and a tag multiselect. Submits via {@link useCreateTopic} and emits the
  * created topic's slug so the host can navigate to it. Category/tag options come
  * from {@link useForumTaxonomy}.

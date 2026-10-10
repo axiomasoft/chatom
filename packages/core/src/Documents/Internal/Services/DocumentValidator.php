@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Validator;
 use Throwable;
 
 /**
- * The write-boundary gate for a chatom message document (Q6a, security canon).
+ * The write-boundary gate for a chatom message document (security canon).
  * It walks the node tree and rejects anything outside the v1 allowlist with a
  * precise per-field reason — node types, marks, link protocols and the shape of
  * an extension node. Validation is strict: a client may only SEND a document

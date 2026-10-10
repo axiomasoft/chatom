@@ -1267,7 +1267,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "cb2055c10595738b5aebd2f32c4e8d0e791b555924c3b8714a37194566b6fc2b"
+            "sha256": "0f82475072fab3e7a74b04cc587d469021de34683a687d8c434a28741aa268f2"
         },
         {
             "path": "packages/core/src/Documents/Contracts/NodeCodec.php",
@@ -1892,7 +1892,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "caad5b57b0a78700f75d1ecbec99ecd0282de383a52d98f6ac191ff8dc22f0c5"
+            "sha256": "b9ed8ec5378cfc9252fd523d88599c9f5578ca7239c2305c4a0767dbf81a0050"
         },
         {
             "path": "packages/core/src/Mentions/Internal/Http/Controllers/MentionController.php",
@@ -2094,7 +2094,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "25c07eed8e63771632053d6df76f1f635b17560368ad87bdb856343d294b6a41"
+            "sha256": "3ed2967a8d81ac2f7c8ec233bf13def2865c86fc49a19cf665e2826a44c9437e"
         },
         {
             "path": "packages/core/src/Messages/Internal/Contracts/RecoveryReader.php",

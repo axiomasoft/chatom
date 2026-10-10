@@ -186,7 +186,7 @@ it('persists a Sent message and fires MessageSent on the happy path', function (
 });
 
 // ---------------------------------------------------------------------------
-// Idempotency (F7) — same client_message_id => one row, same id
+// Idempotency — same client_message_id => one row, same id
 // ---------------------------------------------------------------------------
 
 it('is idempotent on client_message_id: two sends write one row with the same id', function (): void {

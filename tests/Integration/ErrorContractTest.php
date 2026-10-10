@@ -26,7 +26,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /**
- * Drives the error-contract polish of the chatom HTTP access layer (Unit R1) over
+ * Drives the error-contract polish of the chatom HTTP access layer over
  * the real registered routes on SQLite + Null drivers. Two refinements are pinned:
  *
  *  - message_not_found / 404: MessageController::resolveMessage() throws the domain

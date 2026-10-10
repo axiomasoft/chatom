@@ -20,7 +20,7 @@ use Chatom\Support\Internal\Values;
  * Channel-level authorization for the HTTP access layer. The decision reuses the
  * existing read-only evaluator (SenderAuthorization): membership comes from the
  * channel roster, and management actions (update/delete/addMember) consult the
- * ChannelTypeDefinition grant matrix (F4) — the rules are not re-implemented here.
+ * ChannelTypeDefinition grant matrix — the rules are not re-implemented here.
  *
  * The acting subject is a Actor (chatom is headless), so the methods take the
  * actor explicitly rather than relying on an Authenticatable Gate user.

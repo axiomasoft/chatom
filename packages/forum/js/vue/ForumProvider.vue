@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `ForumProvider` (F2) — the root provider for the Vue forum layer. Accepts a
+ * `ForumProvider` — the root provider for the Vue forum layer. Accepts a
  * framework-agnostic {@link ForumClient} and provides it to the subtree via
  * `provideForum`, so every descendant forum composable/component can
  * `useForumClient()`. Renders only its default slot (headless-leaning).

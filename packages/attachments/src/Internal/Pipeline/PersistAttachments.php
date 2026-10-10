@@ -16,7 +16,7 @@ use Chatom\Operations\Pipeline\Stage;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * Pipe 7d — persists the attachment rows for the just-stored message (F3). Runs
+ * Persists the attachment rows for the just-stored message. Runs
  * AFTER PersistMessage (the boundary) but BEFORE the side-effect pipes, so it
  * executes SYNCHRONOUSLY inside the send transaction: the attachment rows commit
  * together with their message, never as a deferred afterCommit side-effect, and a

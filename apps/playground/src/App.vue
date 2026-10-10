@@ -131,7 +131,7 @@ onMounted(() => {
       <header class="pg-topbar">
         <strong class="pg-brand">chatom · playground</strong>
 
-        <!-- Top-level demo switcher (F3): Chat ↔ Forum. -->
+        <!-- Top-level demo switcher: Chat ↔ Forum. -->
         <div class="pg-segmented" role="group" aria-label="Demo">
           <button
             v-for="opt in DEMOS"
@@ -190,7 +190,7 @@ onMounted(() => {
         </div>
       </header>
 
-      <!-- FORUM demo (F3): the mock-backed @axiomasoft/chatom-forum/vue UI. Brings its own
+      <!-- FORUM demo: the mock-backed @axiomasoft/chatom-forum/vue UI. Brings its own
            ForumProvider + poll ChatProvider; the theme toggle above still applies
            (it's driven by data-chatom-theme on the root wrapper). -->
       <ForumDemo v-if="demo === 'forum'" />

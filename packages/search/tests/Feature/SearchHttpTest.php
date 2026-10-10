@@ -16,7 +16,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 
 /**
- * Drives the chatom channel-search HTTP slice (Unit F2) end-to-end against the
+ * Drives the chatom channel-search HTTP slice end-to-end against the
  * real registered route on SQLite + the default DatabaseSearchDriver, mirroring
  * HttpAccessLayerTest / PinHttpTest: a header-driven ActorProvider bound via config
  * reads the acting actor identifier from X-Chatom-Actor, so each request acts as a

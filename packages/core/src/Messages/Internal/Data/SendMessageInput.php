@@ -16,7 +16,7 @@ use Chatom\Operations\Internal\Pipeline\Contracts\OperationCommand;
  * pipeline; the sender is a Actor object (not an id) so members of any
  * model resolve uniformly.
  *
- * The canonical body is the `content` JSON document (Q5). `body` is the
+ * The canonical body is the `content` JSON document. `body` is the
  * server-derived plaintext projection — a caller may still pass a plain string
  * (back-compat) and the pipeline wraps it into a single-paragraph document.
  */

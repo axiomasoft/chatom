@@ -9,7 +9,7 @@ use Chatom\Mentions\Models\Mention;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 
 /**
- * Read/store access to an actor's mentions (F2 mentions-inbox), resolved
+ * Read/store access to an actor's mentions (mentions inbox), resolved
  * space-aware: the concrete model and physical table come from the
  * space's model/table map. It opens no transactions and dispatches no events —
  * the write runs inside the send pipeline's surrounding transaction, so the

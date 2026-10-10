@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 
 /**
- * Library build for the `@axiomasoft/chatom-forum/vue` subpath — the Vue UI layer (F2).
+ * Library build for the `@axiomasoft/chatom-forum/vue` subpath — the Vue UI layer.
  *
  * Emits a single ESM bundle from `js/vue/index.ts` into `dist/vue/` with `vue`,
  * `@axiomasoft/chatom/vue`, `@axiomasoft/chatom` and `@axiomasoft/chatom-forum` externalized (all peer

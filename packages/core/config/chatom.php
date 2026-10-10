@@ -174,7 +174,7 @@ return [
     | Cheap synchronous content filtering (ApplyContentFilters pipe)
     |--------------------------------------------------------------------------
     | A case-insensitive substring blocklist; empty = no-op. Heavier automod is
-    | a driver concern (F4), not a config flag.
+    | a driver concern, not a config flag.
     */
     'content_filters' => [
         'blocklist' => [],

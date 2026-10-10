@@ -25,7 +25,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
- * Online presence, EPHEMERAL by design (F10): an actor's online state is a
+ * Online presence, EPHEMERAL by design: an actor's online state is a
  * short-TTL heartbeat key in the PresenceStore (Redis/Cache/Array), never the
  * database. A client calls heartbeat() on an interval; the key self-expires, so a
  * dropped client goes offline without an explicit signal.

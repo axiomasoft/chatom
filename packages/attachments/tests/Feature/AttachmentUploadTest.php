@@ -37,7 +37,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Drives the chatom Attachments upload slice (Unit F3) end-to-end against the real
+ * Drives the chatom Attachments upload slice end-to-end against the real
  * registered route on SQLite + a faked storage disk, mirroring HttpAccessLayerTest
  * / PinHttpTest: a header-driven ActorProvider bound via config reads the acting
  * actor identifier from X-Chatom-Actor, so each request acts as a distinct subject.

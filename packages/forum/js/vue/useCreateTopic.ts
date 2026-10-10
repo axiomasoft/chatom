@@ -1,5 +1,5 @@
 /**
- * `useCreateTopic` (F2) — the create-topic action. Thin wrapper over
+ * `useCreateTopic` — the create-topic action. Thin wrapper over
  * `ForumClient.createTopic`: tracks a `creating` flag + the last error and returns
  * the created {@link ForumTopic} so the caller can navigate to its slug.
  */

@@ -1,5 +1,5 @@
 /**
- * `useForumTaxonomy` (F2) — reactive categories + tags for filters/pickers. Loads
+ * `useForumTaxonomy` — reactive categories + tags for filters/pickers. Loads
  * both non-paginated lists (`listCategories` / `listTags`) once on mount and holds
  * them in refs; `reload()` re-fetches both. Errors from either surface on `error`.
  */

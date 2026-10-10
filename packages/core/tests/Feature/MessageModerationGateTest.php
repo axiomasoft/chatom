@@ -9,8 +9,8 @@ use Chatom\Messages\Models\Message;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /**
- * Pins the message moderation gate the forum slice requires (Slice forum-0-scaffold,
- * criterion 3): a hidden/pending status value exists and is usable as a moderation
+ * Pins the message moderation gate the forum slice requires: a hidden/pending
+ * status value exists and is usable as a moderation
  * gate, WITHOUT renaming or removing any pre-existing status, and the visible/sent
  * default is unchanged. The gate is additive and inert in core — nothing assigns it
  * automatically; a moderation flow (axiomasoft/chatom-forum) opts in.

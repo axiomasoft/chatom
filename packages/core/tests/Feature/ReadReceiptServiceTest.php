@@ -221,7 +221,7 @@ it('fires MessagesRead exactly once on a forward cursor advance', function (): v
 });
 
 // ---------------------------------------------------------------------------
-// unreadCount (F7) — excludes own / silent / soft-deleted, honours the cursor
+// unreadCount — excludes own / silent / soft-deleted, honours the cursor
 // ---------------------------------------------------------------------------
 
 it('counts unread messages after the cursor, excluding the reader own messages', function (): void {

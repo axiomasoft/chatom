@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Forum demo (F3) — the mock-backed `@axiomasoft/chatom-forum/vue` UI, reached via the
+ * Forum demo — the mock-backed `@axiomasoft/chatom-forum/vue` UI, reached via the
  * top-level Chat ↔ Forum switch. Drives the flows verified by hand: the topic
  * feed (sort tabs, rows, solved/unread badges), opening a topic (posts, votes,
  * the accepted highlight, the inline poll), a reply, create-topic and search.
