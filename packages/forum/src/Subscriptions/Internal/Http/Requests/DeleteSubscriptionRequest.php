@@ -6,7 +6,7 @@ namespace Chatom\Forum\Subscriptions\Internal\Http\Requests;
 
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
-use Illuminate\Foundation\Http\FormRequest;
+use Chatom\Http\Requests\ChatomFormRequest;
 use Illuminate\Validation\Rule;
 
 /**
@@ -15,7 +15,7 @@ use Illuminate\Validation\Rule;
  * (the chatom.actor provider), not the body; the body carries only the target (type +
  * id) identifying which subscription to remove. Level is irrelevant to a delete.
  */
-final class DeleteSubscriptionRequest extends FormRequest
+final class DeleteSubscriptionRequest extends ChatomFormRequest
 {
     public function authorize(): bool
     {

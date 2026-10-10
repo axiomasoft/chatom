@@ -15,6 +15,13 @@
     "idempotency_key": {
       "type": "string",
       "maxLength": 128
+    },
+    "space": {
+      "type": [
+        "string",
+        "null"
+      ]
     }
-  }
+  },
+  "additionalProperties": false
 }

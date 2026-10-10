@@ -139,8 +139,10 @@ it('preserves the REST contract', function (array $case): void {
 
             break;
         case 'chatom.forum.subscriptions.store':
-        case 'chatom.forum.subscriptions.update':
-        case 'chatom.forum.subscriptions.destroy': $body = ['target_type' => 'topic', 'target_id' => $world->topicChannel, 'level' => 'watching'];
+        case 'chatom.forum.subscriptions.update': $body = ['target_type' => 'topic', 'target_id' => $world->topicChannel, 'level' => 'watching'];
+
+            break;
+        case 'chatom.forum.subscriptions.destroy': $body = ['target_type' => 'topic', 'target_id' => $world->topicChannel];
 
             break;
     }

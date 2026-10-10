@@ -126,3 +126,24 @@ it('rejects a cursor above the maximum encoded size', function (): void {
 
     expect($response->json('errors'))->toBe([['pointer' => '#/cursor', 'detail' => 'The cursor exceeds the maximum encoded size.']]);
 });
+
+it('emits links.next and links.prev the API accepts, keeping the query and the signed cursor', function (): void {
+    [$channel] = historyCursorFixture($this, 'cursor-links');
+    $headers = ['X-Chatom-Actor' => HISTORY_CURSOR_ACTOR];
+
+    $first = $this->getJson(route('chatom.messages.index', ['channel' => $channel, 'limit' => 1]), $headers)->assertOk();
+    $nextUrl = $first->json('links.next');
+    expect($nextUrl)->toBeString()->toContain('limit=1')
+        ->and($first->json('links.prev'))->toBeNull();
+    parse_str((string) parse_url($nextUrl, PHP_URL_QUERY), $nextQuery);
+    expect($nextQuery['cursor'] ?? null)->toBe($first->json('meta.next_cursor'));
+
+    $second = $this->getJson($nextUrl, $headers)->assertOk();
+    expect($second->json('data'))->toHaveCount(1)
+        ->and($second->json('data.0.id'))->not->toBe($first->json('data.0.id'));
+
+    $prevUrl = $second->json('links.prev');
+    expect($prevUrl)->toBeString();
+    $back = $this->getJson($prevUrl, $headers)->assertOk();
+    expect($back->json('data.0.id'))->toBe($first->json('data.0.id'));
+});

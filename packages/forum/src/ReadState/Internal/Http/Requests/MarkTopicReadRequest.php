@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\ReadState\Internal\Http\Requests;
 
 use Chatom\Forum\Internal\Support\StoredValue;
-use Illuminate\Foundation\Http\FormRequest;
+use Chatom\Http\Requests\ChatomFormRequest;
 
 /**
  * Validates the mark-topic-read payload before it reaches ForumReadStateController.
@@ -14,7 +14,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * message_id to resolve to its ordinal within the topic. Exactly one is required:
  * required_without keeps the pair mutually sufficient without forcing both.
  */
-final class MarkTopicReadRequest extends FormRequest
+final class MarkTopicReadRequest extends ChatomFormRequest
 {
     public function authorize(): bool
     {

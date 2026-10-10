@@ -35,6 +35,9 @@ final readonly class ChannelCreation
         $channelId = Values::string($channel->getKey());
         $locked = $this->channels->lockMembershipTransition(channelId: $channelId, userId: $userId, space: $space);
         $result = $this->channels->transitionMembershipAdd(context: $locked, role: $role, bootstrap: true);
+        // The transition projects member_count onto the locked row; keep the caller's
+        // instance in step so the create response and ChannelCreated carry the roster size.
+        $channel->setRawAttributes($locked->channel->getAttributes(), sync: true);
 
         return $result->member ?? throw new RuntimeException("Unable to seat [{$userId}] on channel [{$channelId}]: {$result->code->value}.");
     }

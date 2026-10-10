@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chatom\Channels\Internal\Http\Controllers;
 
+use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
-use Chatom\Actors\Internal\Http\Resolvers\IdActor;
 use Chatom\Authorization\Exceptions\ActionNotAllowedException;
 use Chatom\Authorization\Internal\Policies\SpacePolicyResolver;
 use Chatom\Channels\Data\ChannelView;
@@ -22,6 +22,7 @@ use Chatom\Channels\Internal\Views\ChannelViewMapper;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Http\Internal\Controllers\Controller;
+use Chatom\Http\Internal\Requests\BodylessRequest;
 use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Members\Internal\Http\Requests\AddMemberRequest;
 use Chatom\Members\Internal\Http\Resources\MemberResource;
@@ -42,6 +43,12 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
  */
 final class ChannelController extends Controller
 {
+    /**
+     * The actor type REST member ids (`user_id`, `member_ids`, `{member}`) name:
+     * the type the bundled user provider registers.
+     */
+    private const string MEMBER_TYPE = 'user';
+
     public function __construct(
         private readonly PaginationLimits $pagination,
         private readonly ChannelService $channels,
@@ -49,6 +56,7 @@ final class ChannelController extends Controller
         private readonly ChannelViewMapper $views,
         private readonly MemberViewMapper $memberViews,
         private readonly ScopeResolver $scopes,
+        private readonly ActorDirectory $actors,
     ) {}
 
     /**
@@ -78,10 +86,10 @@ final class ChannelController extends Controller
     {
         $channel = $this->channels->create(new CreateChannelInput(
             type: Values::string($request->validated('type')),
-            createdBy: resolve(ActorDirectory::class)->refOf($this->actor($request)),
+            createdBy: $this->actors->refOf($this->actor($request)),
             space: $this->space($request),
             name: is_string($request->validated('name')) ? $request->validated('name') : null,
-            memberIds: array_map(static fn (string|int $id): ActorRef => ActorRef::of('user', $id), array_values($request->memberIds())),
+            memberIds: array_map(static fn (string|int $id): ActorRef => ActorRef::of(self::MEMBER_TYPE, $id), array_values($request->memberIds())),
             extraData: $request->extraDataPayload(),
             settings: $request->settingsPayload(),
         ));
@@ -148,19 +156,20 @@ final class ChannelController extends Controller
     public function storeMember(AddMemberRequest $request, string $channel): JsonResponse
     {
         $model = $this->resolveChannel($request, $channel);
+        $target = $this->member($request, $model, $request->targetUserId());
 
         $this->authorizeOrFail(
             $this->policies->forChannel($model)->addMember(
                 caller: $this->actor($request),
                 channel: $model,
-                target: new IdActor($request->targetUserId()),
+                target: $target,
             ),
             exception: ActionNotAllowedException::class,
         );
 
         $member = $this->channels->addMember(
             channel: $model,
-            actor: new IdActor($request->targetUserId()),
+            actor: $target,
             role: $request->role(),
             caller: $this->actor($request),
         );
@@ -173,22 +182,23 @@ final class ChannelController extends Controller
     /**
      * Remove a member from a channel (write, removeMember-authorized).
      */
-    public function destroyMember(Request $request, string $channel, string $member): Response
+    public function destroyMember(BodylessRequest $request, string $channel, string $member): Response
     {
         $model = $this->resolveChannel($request, $channel);
+        $target = $this->member($request, $model, $member);
 
         $this->authorizeOrFail(
             $this->policies->forChannel($model)->removeMember(
                 caller: $this->actor($request),
                 channel: $model,
-                target: new IdActor($member),
+                target: $target,
             ),
             exception: ActionNotAllowedException::class,
         );
 
         $this->channels->removeMember(
             channel: $model,
-            actor: new IdActor($member),
+            actor: $target,
             caller: $this->actor($request),
         );
 
@@ -223,6 +233,21 @@ final class ChannelController extends Controller
         );
 
         return ChannelResource::make($this->views->map($this->channels->unarchive($model, $this->actor($request), $request->expectedRevision()), $this->scopes->space($this->space($request))));
+    }
+
+    /**
+     * Resolve a REST member id through the configured actor providers, so the
+     * services and policies see the provider's own actor. Callers that cannot
+     * view the channel get 403 first: an unknown id (404) must not leak to them.
+     */
+    private function member(Request $request, Channel $channel, string $id): Actor
+    {
+        $this->authorizeOrFail(
+            $this->policies->forChannel($channel)->view($this->actor($request), $channel),
+            exception: ActionNotAllowedException::class,
+        );
+
+        return $this->actors->resolve(ActorRef::of(self::MEMBER_TYPE, $id));
     }
 
     /**

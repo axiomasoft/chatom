@@ -308,7 +308,7 @@ final class MatrixFixture
             'member.mute' => app(Members::class)->mute(new MemberCommands\MuteMember($channel, $target, now()->addHour()->toDateTimeImmutable(), $this->ref, $this->space)),
             'member.unmute' => app(Members::class)->unmute(new MemberCommands\UnmuteMember($channel, $target, $this->ref, $this->space)),
             'message.send' => app(Messages::class)->send(new MessageCommands\SendMessage($channel, $this->ref, MessageDocument::fromPlainText('New body'), space: $this->space, clientMessageId: 'matrix-send')),
-            'message.edit' => app(Messages::class)->edit(new MessageCommands\EditMessage($message, $this->ref, MessageDocument::fromPlainText('Changed'), $this->space, $this->message->revision)),
+            'message.edit' => app(Messages::class)->edit(new MessageCommands\EditMessage($message, $this->ref, MessageDocument::fromPlainText('Changed'), $this->message->revision, $this->space)),
             'message.delete' => app(Messages::class)->delete(new MessageCommands\DeleteMessage($message, $this->ref, DeleteScope::Everyone, $this->message->revision, $this->space)),
             'pin.add' => app(Pins::class)->pin(new PinMessage($message, $this->ref, $this->space)),
             'pin.remove' => app(Pins::class)->unpin(new UnpinMessage($message, $this->ref, $this->space)),

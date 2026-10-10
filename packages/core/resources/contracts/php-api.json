@@ -834,6 +834,22 @@
                 "__construct": "__construct(\\Chatom\\Spaces\\Data\\SpaceId $space, \\Chatom\\Channels\\Data\\ChannelView $channel)"
             }
         },
+        "Chatom\\Channels\\Exceptions\\ChannelArchivedException": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final"
+            ],
+            "extends": "Chatom\\Errors\\Exceptions\\ChatomException",
+            "implements": [
+                "Stringable",
+                "Throwable"
+            ],
+            "methods": {
+                "forMessage": "static forMessage(string $message, array $context = []): \\self"
+            }
+        },
         "Chatom\\Channels\\Exceptions\\ChannelNotFoundException": {
             "kind": "class",
             "layer": "api",
@@ -1748,6 +1764,7 @@
                 "UnknownEvent": "unknown_event",
                 "ActionNotAllowed": "action_not_allowed",
                 "CapabilityAbsent": "capability_absent",
+                "ChannelArchived": "channel_archived",
                 "ChannelNotFound": "channel_not_found",
                 "DirectChannelsUnsupported": "direct_channels_unsupported",
                 "DuplicateExtension": "duplicate_extension",
@@ -1973,9 +1990,13 @@
                 "Illuminate\\Contracts\\Validation\\ValidatesWhenResolved",
                 "Stringable"
             ],
+            "constants": {
+                "UNKNOWN_FIELD": "'The field is not accepted by this endpoint.'"
+            },
             "methods": {
                 "failedAuthorization": "protected failedAuthorization(): void",
-                "failedValidation": "protected failedValidation(\\Illuminate\\Contracts\\Validation\\Validator $validator): void"
+                "failedValidation": "protected failedValidation(\\Illuminate\\Contracts\\Validation\\Validator $validator): void",
+                "getValidatorInstance": "protected getValidatorInstance(): \\Illuminate\\Contracts\\Validation\\Validator"
             }
         },
         "Chatom\\Http\\Resources\\Concerns\\CollectsCursorPages": {
@@ -2029,6 +2050,8 @@
             "methods": {
                 "add": "add(\\Chatom\\Members\\Data\\AddMember $command): \\Chatom\\Members\\Data\\MemberView",
                 "changeRole": "changeRole(\\Chatom\\Members\\Data\\ChangeMemberRole $command): \\Chatom\\Members\\Data\\MemberView",
+                "find": "find(\\Chatom\\Members\\Data\\FindMember $query): ?\\Chatom\\Members\\Data\\MemberView",
+                "list": "list(\\Chatom\\Members\\Data\\ListMembers $query): \\Chatom\\Support\\Data\\Page",
                 "mute": "mute(\\Chatom\\Members\\Data\\MuteMember $command): \\Chatom\\Members\\Data\\MemberView",
                 "remove": "remove(\\Chatom\\Members\\Data\\RemoveMember $command): void",
                 "unmute": "unmute(\\Chatom\\Members\\Data\\UnmuteMember $command): \\Chatom\\Members\\Data\\MemberView"
@@ -2064,13 +2087,48 @@
             "properties": {
                 "actor": "readonly ?\\Chatom\\Actors\\Data\\ActorRef",
                 "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",
-                "expectedRevision": "readonly ?int",
+                "expectedRevision": "readonly int",
                 "member": "readonly \\Chatom\\Actors\\Data\\ActorRef",
                 "role": "readonly \\Chatom\\Members\\Enums\\MemberRole",
                 "space": "readonly ?\\Chatom\\Spaces\\Data\\SpaceId"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $member, \\Chatom\\Members\\Enums\\MemberRole $role, ?int $expectedRevision = null, ?\\Chatom\\Actors\\Data\\ActorRef $actor = null, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null)"
+                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $member, \\Chatom\\Members\\Enums\\MemberRole $role, int $expectedRevision, ?\\Chatom\\Actors\\Data\\ActorRef $actor = null, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null)"
+            }
+        },
+        "Chatom\\Members\\Data\\FindMember": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",
+                "member": "readonly \\Chatom\\Actors\\Data\\ActorRef",
+                "space": "readonly ?\\Chatom\\Spaces\\Data\\SpaceId"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $member, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null)"
+            }
+        },
+        "Chatom\\Members\\Data\\ListMembers": {
+            "kind": "class",
+            "layer": "api",
+            "since": "1.0",
+            "modifiers": [
+                "final",
+                "readonly"
+            ],
+            "properties": {
+                "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",
+                "cursor": "readonly ?string",
+                "limit": "readonly int",
+                "space": "readonly ?\\Chatom\\Spaces\\Data\\SpaceId"
+            },
+            "methods": {
+                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null, ?string $cursor = null, int $limit = 50)"
             }
         },
         "Chatom\\Members\\Data\\MemberView": {
@@ -2090,10 +2148,11 @@
                 "leftAt": "readonly ?\\DateTimeImmutable",
                 "mutedUntil": "readonly ?\\DateTimeImmutable",
                 "notifications": "readonly string",
+                "revision": "readonly int",
                 "role": "readonly \\Chatom\\Members\\Enums\\MemberRole"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Members\\Enums\\MemberRole $role, string $notifications, \\DateTimeImmutable $joinedAt, ?\\DateTimeImmutable $leftAt, ?\\DateTimeImmutable $mutedUntil, ?\\DateTimeImmutable $lastReadAt, ?\\Chatom\\Messages\\Data\\MessageId $lastReadMessage)"
+                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Members\\Enums\\MemberRole $role, string $notifications, \\DateTimeImmutable $joinedAt, ?\\DateTimeImmutable $leftAt, ?\\DateTimeImmutable $mutedUntil, ?\\DateTimeImmutable $lastReadAt, ?\\Chatom\\Messages\\Data\\MessageId $lastReadMessage, int $revision)"
             }
         },
         "Chatom\\Members\\Data\\MuteMember": {
@@ -2539,13 +2598,13 @@
             "properties": {
                 "actor": "readonly \\Chatom\\Actors\\Data\\ActorRef",
                 "content": "readonly \\Chatom\\Documents\\Data\\MessageDocument",
-                "expectedRevision": "readonly ?int",
+                "expectedRevision": "readonly int",
                 "extraData": "readonly ?array",
                 "message": "readonly \\Chatom\\Messages\\Data\\MessageId",
                 "space": "readonly ?\\Chatom\\Spaces\\Data\\SpaceId"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $message, \\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Documents\\Data\\MessageDocument $content, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null, ?int $expectedRevision = null, ?array $extraData = null)"
+                "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $message, \\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Documents\\Data\\MessageDocument $content, int $expectedRevision, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null, ?array $extraData = null)"
             }
         },
         "Chatom\\Messages\\Data\\FindMessage": {

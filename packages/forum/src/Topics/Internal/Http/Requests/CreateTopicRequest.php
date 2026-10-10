@@ -7,7 +7,7 @@ namespace Chatom\Forum\Topics\Internal\Http\Requests;
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Forum\Internal\Settings\ForumSettings;
 use Chatom\Forum\Internal\Support\StoredValue;
-use Illuminate\Foundation\Http\FormRequest;
+use Chatom\Http\Requests\ChatomFormRequest;
 use Illuminate\Validation\Rule;
 
 /**
@@ -21,7 +21,7 @@ use Illuminate\Validation\Rule;
  * OR a plain `body` string; at least one must be present so the topic is never
  * opened empty.
  */
-final class CreateTopicRequest extends FormRequest
+final class CreateTopicRequest extends ChatomFormRequest
 {
     public function authorize(): bool
     {

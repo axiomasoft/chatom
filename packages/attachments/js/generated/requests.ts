@@ -2,4 +2,5 @@
 
 export interface ChannelsAttachmentsInput {
   file: string;
+  space?: string | null;
 }

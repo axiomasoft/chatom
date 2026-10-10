@@ -17,6 +17,13 @@
         "guest"
       ],
       "type": "string"
+    },
+    "space": {
+      "type": [
+        "string",
+        "null"
+      ]
     }
-  }
+  },
+  "additionalProperties": false
 }

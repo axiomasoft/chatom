@@ -2,6 +2,7 @@
 import type { MessageAttachmentInput, MessageDocument } from "./resources.js";
 export interface AddMemberInput {
   role?: "owner" | "moderator" | "member" | "guest";
+  space?: string | null;
   user_id: string;
 }
 
@@ -10,6 +11,7 @@ export interface ChannelsArchiveInput {
    * Observed revision; required in the body unless supplied by If-Match.
    */
   revision?: number;
+  space?: string | null;
 }
 
 export interface ChannelsDestroyInput {
@@ -17,15 +19,19 @@ export interface ChannelsDestroyInput {
    * Observed revision; required in the body unless supplied by If-Match.
    */
   revision?: number;
+  space?: string | null;
 }
 
-export interface ChannelsMembersDestroyInput {}
+export interface ChannelsMembersDestroyInput {
+  space?: string | null;
+}
 
 export interface ChannelsUnarchiveInput {
   /**
    * Observed revision; required in the body unless supplied by If-Match.
    */
   revision?: number;
+  space?: string | null;
 }
 
 export interface CreateChannelInput {
@@ -61,6 +67,7 @@ export type EditMessageInput = (
        * Observed revision; required in the body unless supplied by If-Match.
        */
       revision?: number;
+      space?: string | null;
     }
   | {
       body: string;
@@ -75,6 +82,7 @@ export type EditMessageInput = (
        * Observed revision; required in the body unless supplied by If-Match.
        */
       revision?: number;
+      space?: string | null;
     }
 ) & {
   body?: string | null;
@@ -89,15 +97,18 @@ export type EditMessageInput = (
    * Observed revision; required in the body unless supplied by If-Match.
    */
   revision?: number;
+  space?: string | null;
 };
 
 export interface ExtensionActionWireInput {
   action_id: string;
   idempotency_key: string;
+  space?: string | null;
   value?: unknown;
 }
 
 export interface MarkReadInput {
+  space?: string | null;
   up_to?: string | null;
 }
 
@@ -107,18 +118,25 @@ export interface MessagesDestroyInput {
    */
   revision?: number;
   scope?: "self" | "everyone";
+  space?: string | null;
 }
 
-export interface PinsDestroyInput {}
+export interface PinsDestroyInput {
+  space?: string | null;
+}
 
-export interface PinsStoreInput {}
+export interface PinsStoreInput {
+  space?: string | null;
+}
 
 export interface ReactionInput {
   emoji: string;
+  space?: string | null;
 }
 
 export interface ReactionsDestroyInput {
   emoji: string;
+  space?: string | null;
 }
 
 export interface SendMessageInput {
@@ -135,6 +153,7 @@ export interface SendMessageInput {
   parent_id?: string | null;
   reply_to_id?: string | null;
   silent?: boolean;
+  space?: string | null;
   type?: "regular" | "system" | "ephemeral" | "error" | "deleted";
 }
 
@@ -154,4 +173,5 @@ export interface UpdateChannelInput {
         [k: string]: unknown;
       }
     | unknown[];
+  space?: string | null;
 }
