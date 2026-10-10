@@ -359,8 +359,8 @@
             "spiKind": "call",
             "since": "1.0",
             "methods": {
-                "authorize": "authorize(\\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Channels\\Enums\\ChannelAction $action, \\Chatom\\Channels\\Data\\ChannelId $channel, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null): void",
-                "can": "can(\\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Channels\\Enums\\ChannelAction $action, \\Chatom\\Channels\\Data\\ChannelId $channel, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null): bool",
+                "authorize": "authorize(\\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Channels\\Contracts\\GrantableAction $action, \\Chatom\\Channels\\Data\\ChannelId $channel, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null): void",
+                "can": "can(\\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Channels\\Contracts\\GrantableAction $action, \\Chatom\\Channels\\Data\\ChannelId $channel, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null): bool",
                 "memberOf": "memberOf(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $actor, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null): ?\\Chatom\\Members\\Data\\MemberView"
             }
         },
@@ -532,6 +532,12 @@
                 "update": "update(\\Chatom\\Channels\\Data\\UpdateChannel $command): \\Chatom\\Channels\\Data\\ChannelView"
             }
         },
+        "Chatom\\Channels\\Contracts\\GrantableAction": {
+            "kind": "interface",
+            "layer": "spi",
+            "spiKind": "implement",
+            "since": "1.0"
+        },
         "Chatom\\Channels\\Data\\ArchiveChannel": {
             "kind": "class",
             "layer": "api",
@@ -590,7 +596,7 @@
             },
             "methods": {
                 "__construct": "__construct(bool $typingEvents = true, bool $readEvents = true, bool $reactions = true, bool $threads = false, array $features = [], int $slowModeSeconds = 0, array $grants = [])",
-                "allows": "allows(\\Chatom\\Members\\Enums\\MemberRole $role, \\Chatom\\Channels\\Enums\\ChannelAction|string $action): bool",
+                "allows": "allows(\\Chatom\\Members\\Enums\\MemberRole $role, \\Chatom\\Channels\\Contracts\\GrantableAction|string $action): bool",
                 "fromReader": "static fromReader(\\Chatom\\Configuration\\Contracts\\ConfigReader $config): \\self",
                 "with": "with(?bool $typingEvents = null, ?bool $readEvents = null, ?bool $reactions = null, ?bool $threads = null, ?array $features = null, ?int $slowModeSeconds = null, ?array $grants = null): \\self"
             }
@@ -762,6 +768,9 @@
             "layer": "spi",
             "spiKind": "call",
             "since": "1.0",
+            "implements": [
+                "Chatom\\Channels\\Contracts\\GrantableAction"
+            ],
             "cases": {
                 "SendMessage": "send_message",
                 "EditOwnMessage": "edit_own_message",
@@ -773,10 +782,7 @@
                 "PinMessage": "pin_message",
                 "MuteMembers": "mute_members",
                 "AddReaction": "add_reaction",
-                "InteractWithExtension": "interact_with_extension",
-                "CreateTopic": "create_topic",
-                "AcceptAnswer": "accept_answer",
-                "ManageTags": "manage_tags"
+                "InteractWithExtension": "interact_with_extension"
             }
         },
         "Chatom\\Channels\\Events\\ChannelArchived": {
@@ -3810,6 +3816,7 @@
                 "__construct": "__construct(string $plugin)",
                 "agent": "agent(\\Chatom\\Agents\\Data\\AgentDefinition $agent): \\self",
                 "capability": "capability(\\Chatom\\Capabilities\\Data\\CapabilityDefinition $capability): \\self",
+                "channelActions": "channelActions(string $actions): \\self",
                 "channelType": "channelType(string $key, \\Chatom\\Channels\\Data\\ChannelTypeDefinition $type): \\self",
                 "commands": "commands(string ...$commands): \\self",
                 "config": "config(string ...$sections): \\self",

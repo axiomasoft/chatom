@@ -90,6 +90,20 @@
                 "space": "space(\\Chatom\\Spaces\\Space $space): \\Chatom\\Spaces\\Space",
                 "validate": "validate(array $spaces): void"
             }
+        },
+        "Chatom\\Forum\\Topics\\Enums\\ForumAction": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "implements": [
+                "Chatom\\Channels\\Contracts\\GrantableAction"
+            ],
+            "cases": {
+                "CreateTopic": "create_topic",
+                "AcceptAnswer": "accept_answer",
+                "ManageTags": "manage_tags"
+            }
         }
     },
     "platform": {

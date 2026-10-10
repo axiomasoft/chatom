@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
 use Chatom\Channels\ChannelTypeRegistry;
-use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Channels\Events\ChannelCreated;
 use Chatom\Channels\Events\ChannelUpdated;
 use Chatom\Channels\Models\Channel;
@@ -14,6 +13,7 @@ use Chatom\Forum\ForumServiceProvider;
 use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Models\ForumMessage;
+use Chatom\Forum\Topics\Enums\ForumAction;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Messages\Enums\MessageType;
@@ -452,8 +452,8 @@ it('confirms the default creator role IS granted CreateTopic on forum_topic', fu
     // carries CreateTopic in the typed grant matrix.
     $definition = app(ChannelTypeRegistry::class)->get(ForumServiceProvider::TYPE);
 
-    expect($definition->allows(MemberRole::Member, ChannelAction::CreateTopic))->toBeTrue()
-        ->and($definition->allows(MemberRole::Guest, ChannelAction::CreateTopic))->toBeFalse();
+    expect($definition->allows(MemberRole::Member, ForumAction::CreateTopic))->toBeTrue()
+        ->and($definition->allows(MemberRole::Guest, ForumAction::CreateTopic))->toBeFalse();
 });
 
 it('403s a read for a non-member of the topic channel (visibility)', function (): void {

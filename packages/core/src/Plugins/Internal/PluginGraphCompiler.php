@@ -9,6 +9,8 @@ use Chatom\Agents\Contracts\TriggerPolicy;
 use Chatom\Attributes\Spi;
 use Chatom\Capabilities\Contracts\CapabilityEvaluator;
 use Chatom\Capabilities\Enums\Capability;
+use Chatom\Channels\Contracts\GrantableAction;
+use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Configuration\Contracts\ConfigSection;
 use Chatom\Configuration\Internal\Services\ConfigurationCompiler;
 use Chatom\Diagnostics\Contracts\HealthCheck;
@@ -76,6 +78,7 @@ final class PluginGraphCompiler
         'purgeMembers' => MessagePurgeMember::class,
         'outboxConsumers' => OutboxConsumer::class,
         'messageContributors' => MessageContributor::class,
+        'channelActions' => GrantableAction::class,
     ];
 
     /** @var list<string> */
@@ -687,7 +690,10 @@ final class PluginGraphCompiler
         $listKinds = ['config' => 'sections', 'spaces' => 'spaces', 'commands' => 'commands', 'rebuilders' => 'rebuilders', 'healthChecks' => 'healthChecks', 'pruners' => 'pruners', 'purgeMembers' => 'purgeMembers', 'outboxConsumers' => 'outboxConsumers', 'messageContributors' => 'messageContributors'];
         $unique = ['config' => 'config section', 'commands' => 'command'];
         $schema = self::CORE_SCHEMA_COMPONENTS;
-        $stages = $stageOwners = $operations = $operationOwners = $channelTypes = $capabilities = [];
+        $stages = $stageOwners = $operations = $operationOwners = $channelTypes = $channelActions = $capabilities = [];
+        foreach (ChannelAction::cases() as $core) {
+            $owners['channel action'][$core->value] = 'core';
+        }
         $nodes = $nodeOwners = $schemaOwners = $agents = [];
         foreach (self::coreNodes() as $core) {
             $owners['node'][$core->slug] = 'core';
@@ -748,6 +754,27 @@ final class PluginGraphCompiler
             foreach ($declarations['channelTypes'] ?? [] as [$type, $definition]) {
                 if ($claim('channel type', $type, $id)) {
                     $channelTypes[$type] = $definition;
+                }
+            }
+
+            foreach ($declarations['channelActions'] ?? [] as $enum) {
+                // checkClass() has already reported a class that is not a GrantableAction enum.
+                if (! enum_exists($enum)) {
+                    continue;
+                }
+
+                foreach ($enum::cases() as $action) {
+                    $value = $action->value;
+
+                    if (! is_string($value)) {
+                        $this->problems[] = "PLUGIN_INVALID_CONTRIBUTION {$id} channelActions {$enum} must be string-backed";
+
+                        break;
+                    }
+
+                    if ($claim('channel action', $value, $id)) {
+                        $channelActions[$value] = $id;
+                    }
                 }
             }
 
@@ -824,6 +851,7 @@ final class PluginGraphCompiler
             operations: $operations,
             operationOwners: $operationOwners,
             channelTypes: $channelTypes,
+            channelActions: $channelActions,
             spaces: array_values(array_filter($lists['spaces'], static fn (string $class): bool => is_a($class, ChatSpaceProvider::class, true))),
             capabilities: $capabilities,
             drivers: $drivers,

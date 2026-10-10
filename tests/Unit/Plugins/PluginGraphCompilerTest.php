@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
+use Acme\A\Actions as AActions;
 use Acme\A\APlugin;
+use Acme\A\CoreClash;
 use Acme\A\ValidateStage as AValidateStage;
+use Acme\B\Actions as BActions;
 use Acme\B\BPlugin;
 use Acme\B\ValidateStage as BValidateStage;
 use Acme\C\CPlugin;
@@ -193,6 +196,29 @@ it('rejects a plugin capability that redefines a core capability', function (): 
     $a = APlugin::define(new PluginManifest('acme.a', 'acme/a'), static fn (PluginRegistrar $r) => $r->capability(new CapabilityDefinition('reactions')));
 
     expect(graphProblems([$a]))->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION capability reactions (core, acme.a)']);
+});
+
+it('compiles the channel actions a plugin registers as grant keys it owns', function (): void {
+    $a = APlugin::define(new PluginManifest('acme.a', 'acme/a'), static fn (PluginRegistrar $r) => $r->channelActions(AActions::class));
+
+    expect(graphOf([$a])->channelActions)->toBe(['approve' => 'acme.a']);
+});
+
+it('rejects a channel action that repeats a core action or another plugin action', function (): void {
+    $clash = APlugin::define(new PluginManifest('acme.a', 'acme/a'), static fn (PluginRegistrar $r) => $r->channelActions(CoreClash::class));
+
+    expect(graphProblems([$clash]))->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION channel action send_message (core, acme.a)']);
+
+    $a = APlugin::define(new PluginManifest('acme.a', 'acme/a'), static fn (PluginRegistrar $r) => $r->channelActions(AActions::class));
+    $b = BPlugin::define(new PluginManifest('acme.b', 'acme/b'), static fn (PluginRegistrar $r) => $r->channelActions(BActions::class));
+
+    expect(graphProblems([$a, $b]))->toBe(['PLUGIN_DUPLICATE_CONTRIBUTION channel action approve (acme.a, acme.b)']);
+});
+
+it('rejects channel actions that are not a GrantableAction enum', function (): void {
+    $a = APlugin::define(new PluginManifest('acme.a', 'acme/a'), static fn (PluginRegistrar $r) => $r->channelActions(AValidateStage::class));
+
+    expect(graphProblems([$a]))->toBe(['PLUGIN_INVALID_CONTRIBUTION acme.a channelActions Acme\\A\\ValidateStage is not a Chatom\\Channels\\Contracts\\GrantableAction']);
 });
 
 it('checks the space connection drivers against the plugin databases', function (): void {

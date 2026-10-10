@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Channels\Data;
 
 use Chatom\Attributes\Spi;
-use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Configuration\Contracts\ConfigReader;
 use Chatom\Members\Enums\MemberRole;
 
@@ -23,7 +23,7 @@ final readonly class ChannelTypeDefinition
 {
     /**
      * @param  array<string, bool>  $features  capability id => on/off for this channel type; an absent id keeps the capability default
-     * @param  array<string, array<int, string>>  $grants  MemberRole value => list of ChannelAction values
+     * @param  array<string, array<int, string>>  $grants  MemberRole value => list of GrantableAction values
      */
     public function __construct(
         public bool $typingEvents = true,
@@ -38,9 +38,9 @@ final readonly class ChannelTypeDefinition
     /**
      * Whether the given role is granted the given action for this channel type.
      */
-    public function allows(MemberRole $role, ChannelAction|string $action): bool
+    public function allows(MemberRole $role, GrantableAction|string $action): bool
     {
-        $actionValue = $action instanceof ChannelAction ? $action->value : $action;
+        $actionValue = $action instanceof GrantableAction ? (string) $action->value : $action;
 
         return in_array(needle: $actionValue, haystack: $this->grants[$role->value] ?? [], strict: true);
     }
@@ -57,7 +57,8 @@ final readonly class ChannelTypeDefinition
             threads: $config->bool('threads', false),
             features: self::features($config),
             slowModeSeconds: $config->int('slow_mode_seconds', 0, 0, 86_400),
-            grants: $config->stringListMap('grants', [], array_column(MemberRole::cases(), 'value'), array_column(ChannelAction::cases(), 'value')),
+            // Action values are checked once the plugin graph is known (ConfigurationCompiler::assertGrantableActions).
+            grants: $config->stringListMap('grants', [], array_column(MemberRole::cases(), 'value')),
         );
     }
 

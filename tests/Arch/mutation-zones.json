@@ -489,7 +489,7 @@
             "package": "core",
             "zone": "security",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "cf417fe1a6abdec2d47df6bd71b09aac6c03da96b67a9b3868fcf4e10459806e"
+            "sha256": "5f34ff6efe0a443d5f56da0524e1a5df48f4409543520b9bf1eddb4877300a5c"
         },
         {
             "path": "packages/core/src/Authorization/Contracts/ChannelPolicies.php",
@@ -614,6 +614,13 @@
             "sha256": "84ef8042de61d46eaf69e355b907135ed7484e898c6ae11c52a73c87d3f76cfa"
         },
         {
+            "path": "packages/core/src/Channels/Contracts/GrantableAction.php",
+            "package": "core",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "6079f10fac2cf07931ca53c770fbf1ccb6b668762c1559c1f0826417bc03e1e5"
+        },
+        {
             "path": "packages/core/src/Channels/Data/ArchiveChannel.php",
             "package": "core",
             "zone": "general"
@@ -673,7 +680,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "bbc84e5202c130d6c3dadda75ca014846ab7b52d0d445cb2b948c0e9a5c17f91"
+            "sha256": "22b63ae6ff24deeb264ac3418ef5f7f39bdf9c4c1c11f24405c4233bb586aec7"
         },
         {
             "path": "packages/core/src/Channels/Events/ChannelArchived.php",
@@ -4659,6 +4666,13 @@
             "path": "packages/forum/src/Taxonomy/Internal/Services/ForumTaxonomyGraph.php",
             "package": "forum",
             "zone": "general"
+        },
+        {
+            "path": "packages/forum/src/Topics/Enums/ForumAction.php",
+            "package": "forum",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "f8c799a25ce9a63caa889a3cb2edbaec9a537337a4f2d302cf853bc40af1a0a2"
         },
         {
             "path": "packages/forum/src/Topics/Internal/Data/AcceptAnswerCommand.php",
