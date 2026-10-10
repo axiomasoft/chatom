@@ -654,7 +654,11 @@ final readonly class EloquentChannelRepository implements ChannelRepository
             ->whereNull('left_at')
             ->where('notifications', true)
             ->where(fn (Builder $query) => $query->where('user_type', '!=', $exceptUserId->type)->orWhere('user_id', '!=', $exceptUserId->id))
-            ->get()->map(static fn (ChannelMember $member): int|string => $member->user_id)->values();
+            // One column, no models: a roster of thousands must not hydrate an Eloquent model per member on every send.
+            ->toBase()
+            ->pluck('user_id')
+            ->map(static fn (mixed $id): int|string => is_int($id) ? $id : Values::string($id))
+            ->values();
     }
 
     /**
