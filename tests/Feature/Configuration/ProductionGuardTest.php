@@ -102,7 +102,7 @@ it('reports each enabled unsafe limit in the doctor JSON configuration slice', f
     ));
     expect($diagnostics)->toHaveCount(2)
         ->and(array_column($diagnostics, 'severity'))->toBe(['warning', 'warning']);
-    expect(Artisan::call('chatom:doctor', ['--format' => 'json']))->toBe(0);
+    expect(Artisan::call('chatom:doctor', ['--json' => true]))->toBe(0);
     $payload = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
     $findings = array_values(array_filter($payload['findings'], fn (array $row): bool => $row['code'] === 'CFG-UNSAFE-001'));
     expect($findings)->toHaveCount(2)

@@ -1251,10 +1251,10 @@
                 "message": "readonly string",
                 "remediation": "readonly string",
                 "scope": "readonly string",
-                "severity": "readonly string"
+                "severity": "readonly \\Chatom\\Diagnostics\\Enums\\Severity"
             },
             "methods": {
-                "__construct": "__construct(string $code, string $severity, string $scope, string $message, string $remediation)",
+                "__construct": "__construct(string $code, \\Chatom\\Diagnostics\\Enums\\Severity $severity, string $scope, string $message, string $remediation)",
                 "toArray": "toArray(): array"
             }
         },
@@ -1271,11 +1271,11 @@
                 "code": "readonly string",
                 "message": "readonly string",
                 "remediation": "readonly string",
-                "severity": "readonly string",
+                "severity": "readonly \\Chatom\\Diagnostics\\Enums\\Severity",
                 "slice": "readonly string"
             },
             "methods": {
-                "__construct": "__construct(string $code, string $severity, string $slice, string $message, string $remediation = '')",
+                "__construct": "__construct(string $code, \\Chatom\\Diagnostics\\Enums\\Severity $severity, string $slice, string $message, string $remediation = '')",
                 "fromCapability": "static fromCapability(\\Chatom\\Diagnostics\\Data\\CapabilityDiagnostic $diagnostic): \\self",
                 "toArray": "toArray(): array"
             }
@@ -1299,6 +1299,17 @@
             "methods": {
                 "__construct": "__construct(bool $ok, array $findings, array $slices, string $space, string $generatedAt)",
                 "toArray": "toArray(): array"
+            }
+        },
+        "Chatom\\Diagnostics\\Enums\\Severity": {
+            "kind": "enum",
+            "layer": "spi",
+            "spiKind": "call",
+            "since": "1.0",
+            "cases": {
+                "Error": "error",
+                "Warning": "warning",
+                "Info": "info"
             }
         },
         "Chatom\\Documents\\Contracts\\Documents": {

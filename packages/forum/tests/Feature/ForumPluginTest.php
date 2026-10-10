@@ -7,6 +7,7 @@ use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Diagnostics\Data\DoctorFinding;
+use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Forum\Exceptions\ForumSpaceMisconfiguredException;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\ForumServiceProvider;
@@ -137,7 +138,7 @@ it('reports a clean forum.context doctor slice, and FORUM_MULTIPLE_CONTEXTS when
     expect($findings)->toHaveCount(1)
         ->and($findings[0])->toBeInstanceOf(DoctorFinding::class)
         ->and($findings[0]->code)->toBe('FORUM_MULTIPLE_CONTEXTS')
-        ->and($findings[0]->severity)->toBe('error')
+        ->and($findings[0]->severity)->toBe(Severity::Error)
         ->and($findings[0]->slice)->toBe('forum.context')
         ->and($payload)->toBe(['single_context' => false]);
 });

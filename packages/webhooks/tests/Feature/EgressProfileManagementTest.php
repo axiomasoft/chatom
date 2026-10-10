@@ -6,6 +6,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\Contracts\AuditRecorder;
 use Chatom\Audit\Data\AuditRecord;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
 use Chatom\Testkit\SchemaFixtures;
@@ -221,7 +222,7 @@ it('doctor denies transition addresses even if a stale profile CIDR covers them'
         }
     });
     [$findings] = resolve(EgressProfileDoctorSlice::class)->slice(resolve(SpaceDefinitions::class)->get(SpaceId::from('default')));
-    expect($findings)->toHaveCount(1)->and($findings[0]->severity)->toBe('error');
+    expect($findings)->toHaveCount(1)->and($findings[0]->severity)->toBe(Severity::Error);
 })->with(['64:ff9b::a9fe:a9fe', '64:ff9b:1:a9fe:a9:fe00::', '2002:a9fe:a9fe::']);
 
 it('checks profile DNS without disclosing resolved addresses and reports failures', function (array $answers, int $errors): void {
@@ -238,7 +239,7 @@ it('checks profile DNS without disclosing resolved addresses and reports failure
     [$findings] = resolve(EgressProfileDoctorSlice::class)->slice($space);
     expect($findings)->toHaveCount($errors);
     foreach ($findings as $finding) {
-        expect($finding->severity)->toBe('error');
+        expect($finding->severity)->toBe(Severity::Error);
         foreach ($answers as $answer) {
             expect($finding->message)->not->toContain($answer);
         }

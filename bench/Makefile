@@ -38,8 +38,8 @@ ps: ## service status
 seed: ## migrate:fresh + deterministic dataset
 	$(COMPOSE) exec -T app php artisan bench:seed $(TIER)
 doctor: ## chatom:doctor of both spaces (JSON, fails when a space is not ok)
-	$(COMPOSE) exec -T app php artisan chatom:doctor --format=json
-	$(COMPOSE) exec -T app php artisan chatom:doctor --space=bench_b --format=json
+	$(COMPOSE) exec -T app php artisan chatom:doctor --json
+	$(COMPOSE) exec -T app php artisan chatom:doctor --space=bench_b --json
 quiesce: ## wait until PostgreSQL runs no statement (the backlog of a previous profile has drained)
 	@ok=0; for i in $$(seq 1 150); do \
 	  n=$$($(COMPOSE) exec -T pg psql -U bench -d chatom_bench -Atc "select count(*) from pg_stat_activity where datname = 'chatom_bench' and state <> 'idle' and pid <> pg_backend_pid()"); \

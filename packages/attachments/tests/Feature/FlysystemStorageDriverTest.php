@@ -6,6 +6,7 @@ use Chatom\Attachments\Internal\Drivers\FlysystemStorageDriver;
 use Chatom\Attachments\Internal\Services\AttachmentsSignedUrlCheck;
 use Chatom\Attachments\Internal\Settings\AttachmentSettings;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Diagnostics\Enums\Severity;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Data\SpaceId;
@@ -108,7 +109,7 @@ it('reports unsigned attachment disks as a doctor warning', function (): void {
     Storage::set('attachments-test', $disk);
     [$findings, $facts] = app(AttachmentsSignedUrlCheck::class)
         ->slice(app(SpaceDefinitions::class)->get(SpaceId::from('default')));
-    expect($facts)->toBe(['signed_urls' => false])->and($findings[0]->severity)->toBe('warning');
+    expect($facts)->toBe(['signed_urls' => false])->and($findings[0]->severity)->toBe(Severity::Warning);
     $disk->buildTemporaryUrlsUsing(static fn (): string => 'https://signed.test/path');
     [$findings, $facts] = app(AttachmentsSignedUrlCheck::class)
         ->slice(app(SpaceDefinitions::class)->get(SpaceId::from('default')));

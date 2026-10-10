@@ -7,7 +7,7 @@ use Chatom\Diagnostics\Internal\Services\AboutReport;
 use Illuminate\Support\Facades\Artisan;
 
 it('prints a JSON report of the running chatom', function (): void {
-    $this->artisan('chatom:about', ['--format' => 'json'])->assertSuccessful();
+    $this->artisan('chatom:about', ['--json' => true])->assertSuccessful();
 
     $data = app(AboutReport::class)->toArray();
 

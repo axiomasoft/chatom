@@ -5,16 +5,18 @@ declare(strict_types=1);
 namespace Chatom\Diagnostics\Data;
 
 use Chatom\Attributes\Spi;
+use Chatom\Diagnostics\Enums\Severity;
 
 /**
- * One doctor finding (E-DOCTOR). Severity is closed: error|warning|info.
+ * One `chatom:doctor` finding: a stable code, how serious it is, the slice that found it, what is wrong and how to
+ * fix it. Messages are plain sentences for an operator and never carry secrets or row ids.
  */
 #[Spi(kind: Spi::CALL, since: '1.0')]
 final readonly class DoctorFinding
 {
     public function __construct(
         public string $code,
-        public string $severity,
+        public Severity $severity,
         public string $slice,
         public string $message,
         public string $remediation = '',
@@ -27,7 +29,7 @@ final readonly class DoctorFinding
     {
         return [
             'code' => $this->code,
-            'severity' => $this->severity,
+            'severity' => $this->severity->value,
             'slice' => $this->slice,
             'message' => $this->message,
             'remediation' => $this->remediation,

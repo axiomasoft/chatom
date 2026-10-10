@@ -9,6 +9,7 @@ use Chatom\Capabilities\Enums\Capability;
 use Chatom\Capabilities\Enums\CapabilityState;
 use Chatom\Configuration\Internal\Services\RuntimeDefinitions;
 use Chatom\Diagnostics\Data\CapabilityDiagnostic;
+use Chatom\Diagnostics\Enums\Severity;
 
 /**
  * No-I/O configuration/readiness diagnostics from the compiled snapshot.
@@ -25,9 +26,9 @@ final class ConfigurationDiagnostics
         foreach ($definitions->unsafePaths as $path) {
             $out[] = new CapabilityDiagnostic(
                 code: 'CFG-UNSAFE-001',
-                severity: 'warning',
+                severity: Severity::Warning,
                 scope: "configuration:{$path}",
-                message: "Unsafe configuration [{$path}] is enabled; its safety limits are disabled.",
+                message: "The unsafe setting [{$path}] is on, so its safety limit is off.",
                 remediation: 'Disable this unsafe setting to restore safety limits. Production requires explicit acceptance with chatom.unsafe.allow_in_production / CHATOM_ALLOW_UNSAFE=true.',
             );
         }
@@ -39,9 +40,9 @@ final class ConfigurationDiagnostics
                 if ($state === CapabilityState::Misconfigured) {
                     $out[] = new CapabilityDiagnostic(
                         code: self::code($name, $plugin),
-                        severity: 'error',
+                        severity: Severity::Error,
                         scope: "space:{$spaceId}",
-                        message: "Capability [{$name}] is declared but incomplete for space [{$spaceId}].",
+                        message: "[{$name}] is turned on for space [{$spaceId}] but its setup is incomplete.",
                         remediation: self::remediation($name, $plugin),
                     );
                 }
@@ -49,10 +50,10 @@ final class ConfigurationDiagnostics
                 if ($state === CapabilityState::Disabled && self::warnWhenDisabled($name, $plugin)) {
                     $out[] = new CapabilityDiagnostic(
                         code: self::disabledCode($name, $plugin),
-                        severity: 'info',
+                        severity: Severity::Info,
                         scope: "space:{$spaceId}",
-                        message: "Capability [{$name}] is disabled for space [{$spaceId}]; read paths must not touch its storage.",
-                        remediation: 'Enable the space feature and provision schema before relying on this capability.',
+                        message: "[{$name}] is turned off for space [{$spaceId}].",
+                        remediation: 'Turn it on for the space and run chatom:schema:sync and migrate if the space needs it.',
                     );
                 }
             }
@@ -99,7 +100,7 @@ final class ConfigurationDiagnostics
             Capability::Reactions->value => 'Set chatom.models.reaction or disable reactions on the space.',
             Capability::Pins->value => 'Set chatom.models.pin or disable pins on the space.',
             Capability::ExtensionChildStorage->value => 'Register stateful nodes with a valid Eloquent model or remove child_table kinds.',
-            default => $plugin->remediation ?? 'Fix the compiled capability inputs for this generation.',
+            default => $plugin->remediation ?? 'Complete the configuration the package of this feature documents, or turn the feature off for the space.',
         };
     }
 
