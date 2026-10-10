@@ -35,12 +35,15 @@ final class BulkWriter
     {
         $db->reconnectIfMissingConnection();
         $pdo = $db->getPdo();
+
+        if (! $pdo instanceof Pgsql) {
+            throw new RuntimeException('PostgreSQL COPY requires a PDO connection created with PDO::connect().');
+        }
+
         $fields = implode(',', $columns);
         // The NULL marker goes through an E'' literal (two backslashes become the single-backslash `\N` of copyField).
         $flush = static function (array $buffer) use ($pdo, $table, $fields): void {
-            $done = $pdo instanceof Pgsql
-                ? $pdo->copyFromArray($table, $buffer, "\t", '\\\\N', $fields)
-                : $pdo->pgsqlCopyFromArray($table, $buffer, "\t", '\\\\N', $fields);
+            $done = $pdo->copyFromArray($table, $buffer, "\t", '\\\\N', $fields);
 
             if ($done === false) {
                 throw new RuntimeException("COPY into [{$table}] failed.");
