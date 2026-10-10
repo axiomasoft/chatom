@@ -22,6 +22,8 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   a transactional outbox; idempotent sends by client message id.
 - **core:** Schema built from immutable, versioned schema steps per space: `chatom:schema:sync`, `status`, `doctor`,
   `repair` and `uninstall`; drift between the recorded and the configured definitions is a compile error.
+- **core:** Archived channels are read-only for content: sends, edits, reactions and pins fail with
+  `409 channel_archived` (`ChannelArchivedException`); reading, read receipts, message deletion and unarchive stay open.
 - **core:** Plugin SPI: one compiled plugin graph (`Plugins`, `PluginManifest`, `PluginRegistrar`), versioned document
   nodes with codecs and upgraders, plugin operations, capabilities, health checks and `chatom.plugins.disabled`.
 - **core:** HTTP API with RFC 9457 `application/problem+json` errors, signed history cursors and

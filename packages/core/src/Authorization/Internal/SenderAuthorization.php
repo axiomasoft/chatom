@@ -9,8 +9,11 @@ use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Contracts\GrantableAction;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Enums\ChannelAction;
+use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Channels\Internal\Contracts\ChannelRepository;
+use Chatom\Channels\Models\Channel;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Support\Internal\Values;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Carbon;
 
@@ -82,6 +85,23 @@ final readonly class SenderAuthorization
     }
 
     /**
+     * Archived channels are read-only for content writes: sends, edits, reactions and pins
+     * answer 409 `channel_archived`. Reading, read receipts, message deletion, unarchive and
+     * channel deletion stay open. Callers pass the channel row their lock stage holds, so a
+     * write cannot commit after a concurrent archive.
+     *
+     * @throws ChannelArchivedException when the channel is archived
+     */
+    public function assertNotArchived(Channel $channel): void
+    {
+        if ($channel->archived_at !== null) {
+            $channelId = Values::string($channel->getKey());
+
+            throw ChannelArchivedException::forMessage("Chatom channel [{$channelId}] is archived.", ['channel_id' => $channelId]);
+        }
+    }
+
+    /**
      * Whether the member is currently muted (muted_until in the future).
      */
     public function isMuted(ChannelMember $member): bool
@@ -98,10 +118,6 @@ final readonly class SenderAuthorization
 
     private function definition(string $channelType): ChannelTypeDefinition
     {
-        if ($this->types->has($channelType)) {
-            return $this->types->get($channelType);
-        }
-
         return $this->types->get($channelType);
     }
 }

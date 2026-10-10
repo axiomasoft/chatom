@@ -210,7 +210,7 @@ curl -X POST https://app.test/api/v1/chatom/channels \
 | **Route name** | `chatom.channels.archive` · `chatom.channels.unarchive` |
 | **Auth** | `delete` grant → `403 action_not_allowed` on denial |
 
-**Body:** `{ "revision": 1 }`. A stale revision returns `412 stale_revision`, so repeating a request with the same revision fails once the first one succeeded. Archiving hides the channel from listings and makes it read-only: sending into it returns `409 channel_archived` until it is unarchived. There is no public freeze operation (`frozen` is set only on direct channels). **Response** `200` — the [Channel resource](#channel-resource) with `archived_at` set (archive) or cleared (unarchive).
+**Body:** `{ "revision": 1 }`. A stale revision returns `412 stale_revision`, so repeating a request with the same revision fails once the first one succeeded. Archiving hides the channel from listings and makes it read-only: sends, edits, reactions and pins return `409 channel_archived` until it is unarchived. Reading, read receipts and message deletion still work. There is no public freeze operation (`frozen` is set only on direct channels). **Response** `200` — the [Channel resource](#channel-resource) with `archived_at` set (archive) or cleared (unarchive).
 
 ## Members
 

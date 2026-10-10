@@ -137,8 +137,9 @@ moderators cannot overwrite each other's change. A muted member's send fails wit
 **Mentions.** Mentions come from `mention` nodes in the message document, not from `@name` text. See
 [Mentions](/concepts/reactions-pins-mentions#mentions).
 
-**Archiving.** `archive()` hides a channel from lists and makes it read-only: a send fails with
-`ChannelArchivedException` (REST `409 channel_archived`) until `unarchive()`.
+**Archiving.** `archive()` hides a channel from lists and makes it read-only: a send, edit, reaction or pin
+fails with `ChannelArchivedException` (REST `409 channel_archived`) until `unarchive()`. Reading, read receipts and
+message deletion (moderation) still work.
 
 **Live updates.** Install `axiomasoft/chatom-full`, set `CHATOM_BROADCAST=echo` and run a queue worker: Laravel
 queues the broadcasts. Events arrive on `private-chatom.channel.{channelId}` as `chatom.message.created`,
