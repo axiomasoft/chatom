@@ -6,6 +6,7 @@ namespace Chatom\Actors\Internal\Providers;
 
 use Chatom\Actors\Contracts\Actor;
 use Chatom\Actors\Contracts\ActorProvider;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Actors\Enums\ActorKind;
 use Chatom\Configuration\Internal\Settings\ActorSettings;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
@@ -17,7 +18,7 @@ final readonly class EloquentUserProvider implements ActorProvider
 
     public function type(): string
     {
-        return 'user';
+        return ActorRef::USER;
     }
 
     public function kind(): ActorKind

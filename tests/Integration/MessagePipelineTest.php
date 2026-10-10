@@ -11,6 +11,7 @@ use Chatom\Channels\ChannelTypeRegistry;
 use Chatom\Channels\Data\ChannelTypeDefinition;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Testing\ChatomConfig;
+use Chatom\Documents\Data\MessageDocument;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Exceptions\NotAMemberException;
 use Chatom\Members\Models\ChannelMember;
@@ -344,18 +345,24 @@ it('rejects an attachment over the configured size limit', function (): void {
 });
 
 // ---------------------------------------------------------------------------
-// ParseMentions — @id tokens populate $data->mentions (direct pipe; the
+// ParseMentions — mention nodes populate $data->mentions; @text is never parsed (direct pipe; the
 // PersistMentions pipe later writes these rows, covered in PersistMentionsTest)
 // ---------------------------------------------------------------------------
 
-it('parses @-mentions from the body into the command, merging caller mentions', function (): void {
-    $pipe = new ParseMentions;
+it('takes mentions from mention nodes only, replacing caller mentions and ignoring @text', function (): void {
+    $pipe = app(ParseMentions::class);
 
     $data = new SendMessageInput(
         channelId: 'ch-1',
         sender: messageSender(),
-        body: 'hey @alice and @bob_42, ping @alice again',
-        mentions: ['preset'],
+        body: '',
+        content: MessageDocument::fromArray(['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [
+            ['type' => 'text', 'text' => 'hey @carol '],
+            ['type' => 'mention', 'attrs' => ['userId' => 'alice']],
+            ['type' => 'mention', 'attrs' => ['userId' => 'bob_42']],
+            ['type' => 'mention', 'attrs' => ['userId' => 'alice']],
+        ]]]]),
+        mentions: [ActorRef::of('user', 'preset')],
     );
 
     $operation = new RunningOperation(app(OperationStarts::class)->for('message.send',
@@ -364,15 +371,8 @@ it('parses @-mentions from the body into the command, merging caller mentions', 
     $pipe->handle($operation);
     $captured = $operation->command();
 
-    // Mentions are typed actor references; the caller's and the parsed ones merge and de-duplicate.
-    $ids = array_map(static fn (ActorRef $mention): string => $mention->id, $captured->mentions);
-
     expect($captured)->toBeInstanceOf(SendMessageInput::class)
-        ->and($ids)->toContain('preset')
-        ->and($ids)->toContain('alice')
-        ->and($ids)->toContain('bob_42')
-        // de-duplicated despite the repeated @alice
-        ->and(array_count_values($ids)['alice'])->toBe(1);
+        ->and($captured->mentions)->toEqual([ActorRef::of('user', 'alice'), ActorRef::of('user', 'bob_42')]);
 });
 
 // ---------------------------------------------------------------------------

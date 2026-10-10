@@ -49,8 +49,6 @@ final class SendMessageRequest extends ChatomFormRequest
             'parent_id' => ['sometimes', 'nullable', 'string'],
             'client_message_id' => ['sometimes', 'nullable', 'string'],
             'silent' => ['sometimes', 'boolean'],
-            'mentions' => ['sometimes', 'array'],
-            'mentions.*' => ['string'],
             'extra_data' => ['sometimes', 'array'],
         ], $contributed);
     }
@@ -96,17 +94,6 @@ final class SendMessageRequest extends ChatomFormRequest
 
         /** @var array<string, mixed> $content */
         return MessageDocument::fromArray($content);
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    public function mentionIds(): array
-    {
-        /** @var array<int, string> $mentions */
-        $mentions = $this->validated('mentions', []);
-
-        return array_values($mentions);
     }
 
     /** @return array<string,list<object>> */

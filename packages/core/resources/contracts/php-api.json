@@ -50,6 +50,9 @@
             "implements": [
                 "Stringable"
             ],
+            "constants": {
+                "USER": "'user'"
+            },
             "properties": {
                 "id": "readonly string",
                 "type": "readonly string"
@@ -1431,7 +1434,7 @@
                 "fromArray": "static fromArray(array $document): \\self",
                 "fromPlainText": "static fromPlainText(string $text): \\self",
                 "isEmpty": "isEmpty(): bool",
-                "mentionUserIds": "mentionUserIds(): array",
+                "mentions": "mentions(): array",
                 "toArray": "toArray(): array"
             }
         },
