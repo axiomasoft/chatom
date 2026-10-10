@@ -304,7 +304,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "f13c0b48ec1731ec84ed996db6a28da34b9e77b01679245cf3a67df54d4cb5c7"
+            "sha256": "c1653b22589ea5a8a2da146fb00ba47ef240bd11cdc91746c59f87f183fa66b3"
         },
         {
             "path": "packages/core/src/Actors/Contracts/ActorDirectory.php",
@@ -720,7 +720,7 @@
             "package": "core",
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
-            "sha256": "7cef1486328b72440c8d22af6b0bc5ea985246718fd25a7f5e886ac8c72c7fdb"
+            "sha256": "bacdbd5deb351bb42d09ea491c90f36ee293d40a8d159a6e0b512affac701201"
         },
         {
             "path": "packages/core/src/Channels/Internal/Data/ChannelTransitionInput.php",
@@ -1198,6 +1198,13 @@
             "path": "packages/core/src/Diagnostics/Data/DoctorReport.php",
             "package": "core",
             "zone": "general"
+        },
+        {
+            "path": "packages/core/src/Diagnostics/Enums/Severity.php",
+            "package": "core",
+            "zone": "general",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "866105c18decbf0bccfee03fc270bc722d7ec70fc2a2da6ce148508fd4ff50bb"
         },
         {
             "path": "packages/core/src/Diagnostics/Internal/Console/ChatomAboutCommand.php",
@@ -3507,6 +3514,13 @@
             "path": "packages/core/src/Schema/Internal/Data/SchemaPaths.php",
             "package": "core",
             "zone": "consistency"
+        },
+        {
+            "path": "packages/core/src/Schema/Internal/Enums/MigrationFileStatus.php",
+            "package": "core",
+            "zone": "consistency",
+            "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
+            "sha256": "4b9f2fc903e1f06fdf793272e782503305b9b7dc83daa5116ec20cac00cece1c"
         },
         {
             "path": "packages/core/src/Schema/Internal/Services/CatalogObjectDefinition.php",
