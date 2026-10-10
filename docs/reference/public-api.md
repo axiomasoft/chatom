@@ -5139,6 +5139,47 @@ Methods:
 
 ## axiomasoft/chatom-webhooks — Application API
 
+### `Chatom\Webhooks\Contracts\WebhookEndpoints` <Badge text="since 1.0" />
+
+interface
+
+Methods:
+
+- `disable(\Chatom\Webhooks\Data\WebhookEndpointId $id, ?\Chatom\Spaces\Data\SpaceId $space = null): \Chatom\Webhooks\Data\WebhookEndpointView`
+- `find(\Chatom\Webhooks\Data\WebhookEndpointId $id, ?\Chatom\Spaces\Data\SpaceId $space = null): ?\Chatom\Webhooks\Data\WebhookEndpointView`
+- `register(\Chatom\Webhooks\Data\RegisterWebhookEndpoint $command): \Chatom\Webhooks\Data\IssuedWebhookSecret`
+- `revoke(\Chatom\Webhooks\Data\WebhookEndpointId $id, ?\Chatom\Spaces\Data\SpaceId $space = null): \Chatom\Webhooks\Data\WebhookEndpointView`
+- `rotateSecret(\Chatom\Webhooks\Data\WebhookEndpointId $id, ?\Chatom\Spaces\Data\SpaceId $space = null, ?\Chatom\Webhooks\Data\Secret $secret = null): \Chatom\Webhooks\Data\IssuedWebhookSecret`
+
+### `Chatom\Webhooks\Data\IssuedWebhookSecret` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly \Chatom\Webhooks\Data\WebhookEndpointView $endpoint`
+- `readonly \Chatom\Webhooks\Data\Secret $secret`
+
+Methods:
+
+- `__construct(\Chatom\Webhooks\Data\WebhookEndpointView $endpoint, \Chatom\Webhooks\Data\Secret $secret)`
+
+### `Chatom\Webhooks\Data\RegisterWebhookEndpoint` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly ?array $dataAllowlist`
+- `readonly array $events`
+- `readonly ?\Chatom\Webhooks\Data\Secret $secret`
+- `readonly ?\Chatom\Spaces\Data\SpaceId $space`
+- `readonly string $url`
+
+Methods:
+
+- `__construct(string $url, array $events, ?\Chatom\Spaces\Data\SpaceId $space = null, ?\Chatom\Webhooks\Data\Secret $secret = null, ?array $dataAllowlist = null)`
+
 ### `Chatom\Webhooks\Data\Secret` <Badge text="since 1.0" />
 
 final readonly class
@@ -5157,6 +5198,64 @@ Methods:
 - `jsonSerialize(): string`
 - `reveal(): string`
 - `version(): int`
+
+### `Chatom\Webhooks\Data\WebhookEndpointId` <Badge text="since 1.0" />
+
+final readonly class
+
+Implements `Stringable`.
+
+Properties:
+
+- `readonly string $value`
+
+Methods:
+
+- `__toString(): string`
+- `equals(\self $other): bool`
+- `static from(string $value): \self`
+
+### `Chatom\Webhooks\Data\WebhookEndpointView` <Badge text="since 1.0" />
+
+final readonly class
+
+Properties:
+
+- `readonly bool $active`
+- `readonly ?array $dataAllowlist`
+- `readonly array $events`
+- `readonly \Chatom\Webhooks\Data\WebhookEndpointId $id`
+- `readonly int $revision`
+- `readonly ?\DateTimeImmutable $revokedAt`
+- `readonly int $secretVersion`
+- `readonly \Chatom\Spaces\Data\SpaceId $space`
+- `readonly string $url`
+
+Methods:
+
+- `__construct(\Chatom\Webhooks\Data\WebhookEndpointId $id, \Chatom\Spaces\Data\SpaceId $space, string $url, array $events, ?array $dataAllowlist, bool $active, ?\DateTimeImmutable $revokedAt, int $secretVersion, int $revision)`
+
+### `Chatom\Webhooks\Enums\WebhookEvent` <Badge text="since 1.0" />
+
+enum
+
+Enum cases:
+
+- `MessageCreated = 'message.created'`
+- `MessageUpdated = 'message.updated'`
+- `MessageDeleted = 'message.deleted'`
+- `ChannelCreated = 'channel.created'`
+- `ChannelUpdated = 'channel.updated'`
+- `MemberAdded = 'member.added'`
+- `MemberRemoved = 'member.removed'`
+- `ReactionAdded = 'reaction.added'`
+- `ReactionRemoved = 'reaction.removed'`
+- `MessageRead = 'message.read'`
+- `MessagePinned = 'message.pinned'`
+- `MessageUnpinned = 'message.unpinned'`
+- `ChannelArchived = 'channel.archived'`
+- `MemberRoleChanged = 'member.role_changed'`
+- `ExtensionUpdated = 'extension.updated'`
 
 ### `Chatom\Webhooks\Exceptions\UnknownWebhookEndpointException` <Badge text="since 1.0" />
 

@@ -5323,6 +5323,11 @@
             "sha256": "f9cc56c5dd252a9c360720628ffead0ee1e96dd826d59e1ec24071db19ce54c5"
         },
         {
+            "path": "packages/webhooks/src/Contracts/WebhookEndpoints.php",
+            "package": "webhooks",
+            "zone": "general"
+        },
+        {
             "path": "packages/webhooks/src/Contracts/WebhookSecretStore.php",
             "package": "webhooks",
             "zone": "security",
@@ -5330,9 +5335,29 @@
             "sha256": "d49ee076c549e3bca072f418a59d64ab5b4a9f0c82bf0e0a45f05d16c38d3457"
         },
         {
+            "path": "packages/webhooks/src/Data/IssuedWebhookSecret.php",
+            "package": "webhooks",
+            "zone": "security"
+        },
+        {
+            "path": "packages/webhooks/src/Data/RegisterWebhookEndpoint.php",
+            "package": "webhooks",
+            "zone": "general"
+        },
+        {
             "path": "packages/webhooks/src/Data/Secret.php",
             "package": "webhooks",
             "zone": "security"
+        },
+        {
+            "path": "packages/webhooks/src/Data/WebhookEndpointId.php",
+            "package": "webhooks",
+            "zone": "general"
+        },
+        {
+            "path": "packages/webhooks/src/Data/WebhookEndpointView.php",
+            "package": "webhooks",
+            "zone": "general"
         },
         {
             "path": "packages/webhooks/src/Enums/Internal/DeliveryScope.php",
@@ -5347,6 +5372,11 @@
             "zone": "general",
             "declarative": "Class/interface/trait declarations with no method/function bodies; checked exact source hash",
             "sha256": "6b62af3c5ce8e9ca3691aa8789a06e610eff0b3fc9efa0bdd629579e2594ecba"
+        },
+        {
+            "path": "packages/webhooks/src/Enums/WebhookEvent.php",
+            "package": "webhooks",
+            "zone": "general"
         },
         {
             "path": "packages/webhooks/src/Exceptions/UnknownWebhookEndpointException.php",
@@ -5472,6 +5502,11 @@
             "path": "packages/webhooks/src/Internal/Services/WebhookEgress.php",
             "package": "webhooks",
             "zone": "security"
+        },
+        {
+            "path": "packages/webhooks/src/Internal/Services/WebhookEndpointsApi.php",
+            "package": "webhooks",
+            "zone": "general"
         },
         {
             "path": "packages/webhooks/src/Internal/Services/WebhookFanout.php",
