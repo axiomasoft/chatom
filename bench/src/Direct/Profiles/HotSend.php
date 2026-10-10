@@ -14,7 +14,7 @@ use Chatom\Messages\Contracts\Messages;
 use Chatom\Messages\Data\SendMessage;
 use LogicException;
 
-/** D-HOT-SEND: every worker sends into the hot channel; stages of 8, 32 and 64 workers find the throughput ceiling (H1). */
+/** D-HOT-SEND: every worker sends into the hot channel; stages of 8, 32 and 64 workers find the throughput ceiling. */
 final class HotSend extends Profile
 {
     private const array LEVELS = [8, 32, 64];

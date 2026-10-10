@@ -14,7 +14,7 @@ use Chatom\Members\Data\AddMember;
 use Chatom\Members\Data\RemoveMember;
 use LogicException;
 
-/** D-JOIN-STORM: users from outside the roster join and leave the roster channel; each transition recounts the roster (H2). */
+/** D-JOIN-STORM: users from outside the roster join and leave the roster channel; each transition moves member_count by one seat under the channel lock. */
 final class JoinStorm extends Profile
 {
     private ?Members $members = null;

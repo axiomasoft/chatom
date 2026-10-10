@@ -9,7 +9,7 @@ use Chatom\Bench\Direct\Stage;
 use Chatom\Configuration\Internal\Services\DefinitionsLoader;
 use Illuminate\Support\Facades\Artisan;
 
-/** D-BOOT: cost of loading the chatom definitions, with the compiled cache present and absent (H6). */
+/** D-BOOT: cost of loading the chatom definitions, with the compiled cache present and absent. */
 final class Boot extends Profile
 {
     private const int ITERATIONS = 1000;
