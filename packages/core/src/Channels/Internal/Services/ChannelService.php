@@ -228,7 +228,7 @@ final readonly class ChannelService
         Channel $channel,
         Actor $actor,
         MemberRole $role,
-        ?int $expectedRevision = null,
+        int $expectedRevision,
         ?Actor $caller = null,
     ): ChannelMember {
         $caller ??= $actor;

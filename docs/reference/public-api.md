@@ -786,14 +786,14 @@ Properties:
 
 - `readonly ?\Chatom\Actors\Data\ActorRef $actor`
 - `readonly \Chatom\Channels\Data\ChannelId $channel`
-- `readonly ?int $expectedRevision`
+- `readonly int $expectedRevision`
 - `readonly \Chatom\Actors\Data\ActorRef $member`
 - `readonly \Chatom\Members\Enums\MemberRole $role`
 - `readonly ?\Chatom\Spaces\Data\SpaceId $space`
 
 Methods:
 
-- `__construct(\Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $member, \Chatom\Members\Enums\MemberRole $role, ?int $expectedRevision = null, ?\Chatom\Actors\Data\ActorRef $actor = null, ?\Chatom\Spaces\Data\SpaceId $space = null)`
+- `__construct(\Chatom\Channels\Data\ChannelId $channel, \Chatom\Actors\Data\ActorRef $member, \Chatom\Members\Enums\MemberRole $role, int $expectedRevision, ?\Chatom\Actors\Data\ActorRef $actor = null, ?\Chatom\Spaces\Data\SpaceId $space = null)`
 
 ### `Chatom\Members\Data\MemberView` <Badge text="since 1.0" />
 
@@ -1020,14 +1020,14 @@ Properties:
 
 - `readonly \Chatom\Actors\Data\ActorRef $actor`
 - `readonly \Chatom\Documents\Data\MessageDocument $content`
-- `readonly ?int $expectedRevision`
+- `readonly int $expectedRevision`
 - `readonly ?array $extraData`
 - `readonly \Chatom\Messages\Data\MessageId $message`
 - `readonly ?\Chatom\Spaces\Data\SpaceId $space`
 
 Methods:
 
-- `__construct(\Chatom\Messages\Data\MessageId $message, \Chatom\Actors\Data\ActorRef $actor, \Chatom\Documents\Data\MessageDocument $content, ?\Chatom\Spaces\Data\SpaceId $space = null, ?int $expectedRevision = null, ?array $extraData = null)`
+- `__construct(\Chatom\Messages\Data\MessageId $message, \Chatom\Actors\Data\ActorRef $actor, \Chatom\Documents\Data\MessageDocument $content, int $expectedRevision, ?\Chatom\Spaces\Data\SpaceId $space = null, ?array $extraData = null)`
 
 ### `Chatom\Messages\Data\FindMessage` <Badge text="since 1.0" />
 

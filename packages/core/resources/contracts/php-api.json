@@ -2044,13 +2044,13 @@
             "properties": {
                 "actor": "readonly ?\\Chatom\\Actors\\Data\\ActorRef",
                 "channel": "readonly \\Chatom\\Channels\\Data\\ChannelId",
-                "expectedRevision": "readonly ?int",
+                "expectedRevision": "readonly int",
                 "member": "readonly \\Chatom\\Actors\\Data\\ActorRef",
                 "role": "readonly \\Chatom\\Members\\Enums\\MemberRole",
                 "space": "readonly ?\\Chatom\\Spaces\\Data\\SpaceId"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $member, \\Chatom\\Members\\Enums\\MemberRole $role, ?int $expectedRevision = null, ?\\Chatom\\Actors\\Data\\ActorRef $actor = null, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null)"
+                "__construct": "__construct(\\Chatom\\Channels\\Data\\ChannelId $channel, \\Chatom\\Actors\\Data\\ActorRef $member, \\Chatom\\Members\\Enums\\MemberRole $role, int $expectedRevision, ?\\Chatom\\Actors\\Data\\ActorRef $actor = null, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null)"
             }
         },
         "Chatom\\Members\\Data\\MemberView": {
@@ -2519,13 +2519,13 @@
             "properties": {
                 "actor": "readonly \\Chatom\\Actors\\Data\\ActorRef",
                 "content": "readonly \\Chatom\\Documents\\Data\\MessageDocument",
-                "expectedRevision": "readonly ?int",
+                "expectedRevision": "readonly int",
                 "extraData": "readonly ?array",
                 "message": "readonly \\Chatom\\Messages\\Data\\MessageId",
                 "space": "readonly ?\\Chatom\\Spaces\\Data\\SpaceId"
             },
             "methods": {
-                "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $message, \\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Documents\\Data\\MessageDocument $content, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null, ?int $expectedRevision = null, ?array $extraData = null)"
+                "__construct": "__construct(\\Chatom\\Messages\\Data\\MessageId $message, \\Chatom\\Actors\\Data\\ActorRef $actor, \\Chatom\\Documents\\Data\\MessageDocument $content, int $expectedRevision, ?\\Chatom\\Spaces\\Data\\SpaceId $space = null, ?array $extraData = null)"
             }
         },
         "Chatom\\Messages\\Data\\FindMessage": {
