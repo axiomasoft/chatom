@@ -17,6 +17,7 @@ use Chatom\Spaces\Data\SpaceId;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Filesystem\AwsS3V3Adapter;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 use RuntimeException;
@@ -32,6 +33,24 @@ final class SeedCommand extends Command
         {--skip-migrate : Seed into the schema as it is (the caller owns migrations)}';
 
     protected $description = 'Rebuild the bench schema and seed the deterministic dataset';
+
+    /**
+     * Refresh planner statistics after the bulk load, so the first probe or run after a seed plans like a steady-state
+     * database. Without it MySQL measured total_unread at 514 ms instead of 41 ms right after the seed.
+     */
+    private function analyze(string $connection): void
+    {
+        $db = DB::connection($connection);
+
+        match ($db->getDriverName()) {
+            'mysql', 'mariadb' => $db->statement('ANALYZE TABLE '.implode(', ', array_map(
+                static fn (string $table): string => $db->getQueryGrammar()->wrapTable($table),
+                $db->getSchemaBuilder()->getTableListing(schemaQualified: false),
+            ))),
+            'pgsql', 'sqlite' => $db->statement('ANALYZE'),
+            default => null,
+        };
+    }
 
     private function storageClient(object $disk): object
     {
@@ -74,6 +93,7 @@ final class SeedCommand extends Command
         $sink = Values::string((bool) ($sinkOption = $this->option('sink-url')) ? $sinkOption : Values::environment('BENCH_SINK_URL', 'http://sink:8080'));
         $generator = new Generator($tier, $spaces, $transactions, $encrypter, (int) $this->option('seed'), $sink);
         $manifest = $generator->run();
+        $this->analyze($connection);
         $path = $manifest->write(dirname(__DIR__, 2).'/results');
         Inputs::write($generator->layout(), dirname(__DIR__, 2).'/results');
 
