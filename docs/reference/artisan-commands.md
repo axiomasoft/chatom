@@ -13,12 +13,12 @@ title: Artisan commands
 Show installed chatom packages, plugins, spaces, capabilities and cache status
 
 ```sh
-php artisan chatom:about [--format [FORMAT]]
+php artisan chatom:about [--json]
 ```
 
 | Option | Description | Default |
 | --- | --- | --- |
-| `--format=` | Output format (text or json) | `text` |
+| `--json` | Print the report as JSON | — |
 
 ### `chatom:clear` {#chatom-clear}
 
@@ -30,16 +30,16 @@ php artisan chatom:clear
 
 ### `chatom:doctor` {#chatom-doctor}
 
-Diagnose chatom config, schema, indexes, backlog, drift, and worker readiness
+Check the chatom configuration, schema, indexes, drift and workers of a space
 
 ```sh
-php artisan chatom:doctor [--format [FORMAT]] [--space [SPACE]]
+php artisan chatom:doctor [--space [SPACE]] [--json]
 ```
 
 | Option | Description | Default |
 | --- | --- | --- |
-| `--format=` | Output format (text or json) | `text` |
-| `--space=` | Space id (defaults to default) | — |
+| `--space=` | Space id | `default` |
+| `--json` | Print the report as JSON | — |
 
 ### `chatom:install` {#chatom-install}
 
@@ -52,25 +52,6 @@ php artisan chatom:install [--force]
 | Option | Description | Default |
 | --- | --- | --- |
 | `--force` | Overwrite published files | — |
-
-### `chatom:make-extension` {#chatom-make-extension}
-
-Scaffold a chatom extension: payload DTO, renderer, and (stateful) child migration/model/handler
-
-```sh
-php artisan chatom:make-extension [--interactive] [--render-only] [--source [SOURCE]] [--force] [--] <slug>
-```
-
-| Argument | Required | Description | Default |
-| --- | --- | --- | --- |
-| `slug` | yes | The extension slug (vendor.kind), e.g. acme.poll | — |
-
-| Option | Description | Default |
-| --- | --- | --- |
-| `--interactive` | Stateful + a server-action handler (the poll-vote shape) | — |
-| `--render-only` | Inline payload only — no child table, model or handler | — |
-| `--source=` | A host Model FQCN for the share-an-app-object reference policy (woven into the payload stub + reference_policy) | — |
-| `--force` | Overwrite existing files and prune the prior child-table migration | — |
 
 ### `chatom:make-space` {#chatom-make-space}
 
@@ -144,7 +125,7 @@ php artisan chatom:prune [--days [DAYS]]
 Dry-run or apply a scoped projection repair
 
 ```sh
-php artisan chatom:repair [--space [SPACE]] [--id [ID]] [--from [FROM]] [--digest [DIGEST]] [--actor [ACTOR]] [--apply] [--] <projection>
+php artisan chatom:repair [--space [SPACE]] [--id [ID]] [--from [FROM]] [--digest [DIGEST]] [--actor [ACTOR]] [--apply] [--json] [--] <projection>
 ```
 
 | Argument | Required | Description | Default |
@@ -154,11 +135,12 @@ php artisan chatom:repair [--space [SPACE]] [--id [ID]] [--from [FROM]] [--diges
 | Option | Description | Default |
 | --- | --- | --- |
 | `--space=` | Space id | `default` |
-| `--id=` | Finite channel or message ids | — |
+| `--id=` | Channel or message ids to check (required, repeatable) | — |
 | `--from=` | Resume after this id | — |
 | `--digest=` | Manifest digest from dry-run | — |
 | `--actor=` | Operator actor identifier | `operator` |
 | `--apply` | Write the projection; omit for dry-run | — |
+| `--json` | Print the manifest as JSON | — |
 
 ### `chatom:restore-rehearse` {#chatom-restore-rehearse}
 
@@ -219,13 +201,14 @@ php artisan chatom:schema:status [--space [SPACE]] [--json]
 Write the chatom migration files of every space into the application
 
 ```sh
-php artisan chatom:schema:sync [--space [SPACE]] [--check]
+php artisan chatom:schema:sync [--space [SPACE]] [--check] [--json]
 ```
 
 | Option | Description | Default |
 | --- | --- | --- |
 | `--space=` | Only this space | — |
-| `--check` | Report without writing | — |
+| `--check` | Report missing files without writing them | — |
+| `--json` | Print the per-file report as JSON | — |
 
 ### `chatom:schema:uninstall` {#chatom-schema-uninstall}
 
