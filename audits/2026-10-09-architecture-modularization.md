@@ -1,536 +1,666 @@
-# Chatom: modular architecture, API stabilization and schema freeze before 1.0
+# Chatom: separation by responsibility, API stabilization and schema freeze before 1.0
 
-Date: 2026-10-09. Baseline: `main` at `1.0.0-rc.1` (lockstep monorepo, 11 Composer packages). Companion
-document: AzGuard `audits/2026-10-09-architecture-modularization.md`. Section 10 checks this document against it.
+Date: 2026-10-09, revised 2026-10-10. Baseline: `main` at `1.0.0-rc.1`. The `review/v1-hardening`,
+`review/v1-api` and `review/v1-cli` branches were read on 2026-10-10. Paths are relative to `packages/core/src`
+unless stated otherwise. Counts come from the tree: lines are `wc -l`, coupling is `use Chatom\…` statements.
+This document mirrors the AzGuard architecture review of the same date (section 10 compares the two). It is a
+plan with decisions; no code was changed for it.
 
-Reading guide: "Нужно обсудить:" marks open decisions for the owner. "Ревьюеру:" marks claims the reviewer
-should re-check. Code findings F*/S* come from the docs developer simulations of the same day; the
-`review/v1-docs` branch report lists them in full.
+## 0. Context
 
-## 0. Context and conclusion
+Owner positions that frame this review:
 
-Chatom already splits its code along clean lines: core modules `Chatom\<Module>\{Contracts,Data,Enums,Events,
-Exceptions,Models,Internal}`, `#[Api]`/`#[Spi]` markers, one `php-api.json` manifest per package and Pest gates
-for boundaries. The weak part is the **packaging decision**, not the code. Ten runtime packages are published
-in lockstep, and most of them fail the test "self-sufficient, with a purpose outside chatom":
+1. **Separate by responsibility, not for the sake of packages.** Every boundary is justified by what the code
+   answers for, who uses it, why it changes and where its dependencies point. Some code stays core, optional code
+   becomes in-package modules, and a separate Composer package exists only for a self-sufficient integration.
+2. **Freedom for later decisions.** Any later restructuring moves files. It changes neither the public API nor
+   stored data, so the database schema is frozen before 1.0 (section 6).
+3. **1.0 does not ship an unstable API.** Everything that would be a break after 1.0 is decided before it
+   (section 5).
+4. **No feature tiers.** Every module is part of the same open product and is switched on by configuration.
 
-- `broadcasting`, `presence` and `search` are 389–646 lines each. They are drivers for ports the core already
-  owns (`BroadcastDriver`, `PresenceStore`, `SearchDriver`) plus one or two controllers.
-- `attachments`, `webhooks`, `poll`, `voice-message` and `forum` are real optional features with their own tables
-  and configuration. They have no meaning outside chatom, though, and two of them (`forum`, `voice-message`)
-  import a third (`attachments`) directly.
-- `full` is a metapackage that exists only because of the split.
+**Short conclusion.** The core is well built: one operation pipeline with receipts, an outbox and audit, spaces
+with isolated tables, three-layer API marking with manifests and boundary tests. The weak part is packaging.
+rc.1 ships 11 Composer packages and 6 npm packages in lockstep. Most of them fail the test "self-sufficient,
+with a purpose outside chatom":
 
-**Recommendation.** Ship 1.0 as one runtime package, `axiomasoft/chatom`, structured like this:
+- broadcasting, presence and search (389–646 lines each) are drivers for ports the core already owns;
+- attachments, webhooks, poll, voice-message and forum are optional features with no meaning outside chatom,
+  and two of them import a third.
+
+**Decision.** 1.0 ships one runtime package `axiomasoft/chatom`:
 
 - a minimal core;
-- the three driver packages folded back into core next to the null drivers;
-- five **in-package modules** under `packages/core/modules/<name>/src`, keeping their current namespaces
-  (`Chatom\Attachments`, `Chatom\Webhooks`, `Chatom\Poll`, `Chatom\VoiceMessage`, `Chatom\Forum`), enabled
-  explicitly in config.
+- the three driver packages folded back into core;
+- five in-package modules under `packages/core/modules/<name>`, keeping their current namespaces;
+- one npm package `@axiomasoft/chatom` with subpath exports per module.
 
-Two separate packages stay justified: `axiomasoft/chatom-testkit`, whose hard dependencies are Pest, PHPUnit and
-Testbench, and the planned Filament admin console. Modules talk only through core contracts. The shared
-attachment vocabulary moves into core, so no module imports another.
+Two separate packages stay: `axiomasoft/chatom-testkit`, a dev-only package whose hard requires are Pest,
+PHPUnit and Testbench, and a future Filament admin console. Modules talk only through core contracts. The two
+attachment types other modules need move into core `Chatom\Storage`, so no module imports another and there are
+no bridges.
 
-Package names are part of the public contract. Merging packages after 1.0 would break every `composer.json`, so
-the consolidation belongs **before** 1.0. A physical split after 1.0 stays cheap: same namespace, same tables,
-same plugin id (sections 3.5, 7).
-
-**1.0 readiness: not ready, roughly 15–18 working days away.** The type-level API discipline is good. The
-blockers are one security defect in role changes (S1), the space model-map contract (F7), typed-but-rejected
-command fields (F12), core enums that name feature modules (F15), and a schema that still carries pre-1.0
-churn and unused columns (section 6).
+**1.0 readiness: not ready.** About 22–30 working days remain, including the work already in progress on the
+code branches. Order: schema → stabilization in the current tree → consolidation → 1.0 by the gate in 5.1 →
+after 1.0, nothing changes the API or the data.
 
 ## 1. Inventory
 
-### 1.1. Size and surface
+### 1.1. Size
 
-| Package | PHP files | PHP lines | JS/TS files | Requires (chatom) | Manifest types (api / spi-call / spi-implement) | Own tables |
-|:--|--:|--:|--:|:--|:--|:--|
-| core `axiomasoft/chatom` | 690 | 42 854 | 123 | — | 144 / 93 / 50 | 10 (`core`, `audit` components) |
-| forum | 171 | 11 625 | 28 | core, attachments | 2 / 2 / 1 | 15 schema steps (forum space) |
-| testkit | 53 | 4 463 | 1 | core | 0 / 11 / 6 | — |
-| webhooks | 46 | 3 417 | 0 | core | 2 / 2 / 1 | 2 (+1 alter step) |
-| attachments | 37 | 2 237 | 13 | core | 3 / 6 / 2 | 1 |
-| poll | 13 | 1 467 | 13 | core | 1 / 2 / 1 | 2 |
-| voice-message | 14 | 828 | 13 | core, attachments | 2 / 2 / 2 | — |
-| broadcasting | 12 | 646 | 0 | core | 0 / 2 / 0 | — |
-| presence | 8 | 531 | 4 | core | 0 / 2 / 0 | — |
-| search | 6 | 389 | 0 | core | 0 / 2 / 0 | — |
-| full (metapackage) | 0 | 0 | 0 | core, attachments, presence, webhooks, broadcasting | — | — |
+| Unit | PHP files | PHP lines | JS/TS files | Public PHP types (api / spi call / spi implement) | Own tables (default space) |
+|:--|--:|--:|--:|:--|:--|
+| core `axiomasoft/chatom` | 690 | 42 854 | 123 | 144 / 93 / 50 | 10 (`core` 9, `audit` 1) |
+| forum | 171 | 11 625 | 28 | 2 / 2 / 1 | 15 schema steps, own space |
+| testkit | 53 | 4 463 | 1 | 0 / 11 / 6 | — |
+| webhooks | 46 | 3 417 | 0 | 2 / 2 / 1 | 2 |
+| attachments | 37 | 2 237 | 13 | 3 / 6 / 2 | 1 |
+| poll | 13 | 1 467 | 13 | 1 / 2 / 1 | 2 |
+| voice-message | 14 | 828 | 13 | 2 / 2 / 2 | — |
+| broadcasting | 12 | 646 | 0 | 0 / 2 / 0 | — |
+| presence | 8 | 531 | 4 | 0 / 2 / 0 | — |
+| search | 6 | 389 | 0 | 0 / 2 / 0 | — |
+| full (metapackage) | 0 | 0 | 0 | — | — |
 
-The largest core modules are Messages (5.5k lines), Schema (4.3k), Operations (4.0k), Documents (4.0k),
-Channels (3.7k) and Configuration (3.2k). Ports without an implementation of their own (`Notifications`,
-`Retention`) are 18–84 lines each.
+Totals:
 
-Public contract surfaces besides PHP:
+- 154 `#[Api]` and 187 `#[Spi]` types;
+- 53 core error codes, 46 core exception classes and 18 core event classes;
+- 22 artisan commands;
+- one 253-line core config with 19 top-level keys, plus five companion config files.
 
-- `openapi.json` (REST);
-- `json-schema/` and `events/` (wire and webhook payloads);
-- `nodes.json` (document nodes);
+Outward-facing contracts:
+
+- `openapi.json`;
+- `json-schema/` and `events/`;
+- `nodes.json`;
 - `config-schema.json`;
-- the broadcast channel and event names;
+- the broadcast names `chatom.message.created` and `private-chatom.channel.{id}`;
 - six npm packages;
 - the database schema.
 
-### 1.2. Coupling and leaks
+### 1.2. Capabilities by area
 
-| # | Leak | Where | Why it matters |
+| Capability | Where | Lines | Who needs it |
+|:--|:--|--:|:--|
+| Channels, members, messages, read state | `Channels/`, `Members/`, `Messages/`, `ReadState/` | 10 845 | everyone |
+| Rich documents and nodes (codecs, upgrade chains, node actions) | `Documents/` | 3 953 | everyone; custom nodes for plugin authors |
+| Reactions, pins, mentions | `Reactions/`, `Pins/`, `Mentions/` | 3 285 | most apps |
+| Operation pipeline, receipts, outbox, events, audit | `Operations/`, `Outbox/`, `Events/`, `Audit/` | 5 088 | everyone: the only write path |
+| Actors, authorization, capabilities | `Actors/`, `Authorization/`, `Capabilities/` | 1 553 | everyone |
+| Spaces, storage, schema (steps, sync, doctor, repair) | `Spaces/`, `Storage/`, `Schema/` | 6 496 | everyone; extra spaces for apps with domain chats |
+| Configuration compiler | `Configuration/` | 3 219 | everyone |
+| Plugin graph | `Plugins/` | 1 616 | modules and third-party plugins |
+| Diagnostics, repair, telemetry | `Diagnostics/`, `Repair/`, `Telemetry/` | 2 570 | operators |
+| Realtime ports (broadcast, presence, typing) | `Realtime/` + broadcasting + presence packages | 750 + 1 177 | most apps |
+| Message search | `Messages/Contracts/SearchDriver` + search package | 389 | some apps |
+| Bot triggers | `Agents/` | 431 | some apps |
+| Attachments (upload, storage, sweep) | attachments package | 2 237 | many apps |
+| Outgoing webhooks (relay, delivery, egress guard) | webhooks package | 3 417 | integrators |
+| Polls, voice messages | poll, voice-message packages | 2 295 | some apps |
+| Forum (topics, votes, ranking, tags, moderation) | forum package | 11 625 | community products |
+| Contract suites, fixtures, scenario harness | testkit package | 4 463 | plugin authors, CI |
+
+### 1.3. Coupling
+
+Outgoing edges from core modules: the number of other core modules each imports.
+
+| Module | → modules | Comment |
+|:--|--:|:--|
+| `Attributes`, `Errors` | 0–1 | leaves, as they should be |
+| `Actors` | 4 | `Actors\Internal\Http\Middleware` imports `Http\Internal\Contract\HttpError`; acceptable for an adapter |
+| `Support` | 4 | **not a leaf:** `Support/Models/Concerns/HasChatomKey.php` imports `Spaces\Internal\SpaceRegistry` and `Configuration\Data\*` |
+| `Storage` | 5 | `Storage/Contracts/DriverFactory.php` is the factory contract for all five driver kinds, including search, push, broadcast and presence; it belongs to `Plugins` |
+| `Channels`, `Members`, `Pins`, `Reactions`, `ReadState` | 11–15 | expected for domain modules on one pipeline |
+| `Operations`, `Plugins` | 17–18 | orchestrators |
+| `Configuration` | 20 | the compiler reads every section; expected |
+| `Messages` | 22 | the busiest module |
+
+Incoming edges (fan-in): `Attributes` 32, `Spaces` 25, `Support` 23, `Configuration` 21, `Errors` 20, `Actors` 19.
+
+Couplings that block modularity:
+
+| # | Coupling | Where | Why it matters |
 |:--|:--|:--|:--|
-| 1 | Core enums name feature modules | `Channels/Enums/ChannelAction.php:32-34` (`CreateTopic`, `AcceptAnswer`, `ManageTags`); `Telemetry/Enums/ProjectionCode.php:24-27` (`PRJ-FORUM-*`, `PRJ-POLL-TALLY`) | core knows forum and poll; a third-party module cannot add actions the same way (F15) |
-| 2 | Module imports module | `forum/src/ForumPlugin.php:7`, `forum/src/Internal/Models/ForumAttachment.php` (`extends Attachments\Models\Attachment`); `voice-message` implements `Chatom\Attachments\Contracts\AttachmentProbe` | a bridge between modules; forum and voice-message break when attachments changes its internals |
-| 3 | Event families carry a webhook flag | `Events/EventFamily.php`, `EventFamilyRegistry.php`, `EventEnvelope.php:58` | core knows the webhooks module; a shrink-only residue inventory already tracks it (`tests/Arch/core-companion-residue.json`) |
-| 4 | Dead SPI hooks | `Spaces/ChatSpaceProvider.php:52,63,71` (`fillMessage`, `presentMessage`, `booted`); `Spaces/Space.php:294` `resource()` | public SPI that runtime never calls; `resource()` is a leftover of a removed admin-panel binding (F9) |
-| 5 | Leftover extension tooling | `Documents/Internal/Console/MakeExtensionCommand.php`; doctor `CAP-EXT-010` mentions `extension_child_storage` | the extension registry is gone; the generator and check describe a mechanism that no longer exists (F15) |
-| 6 | Resource lookup by Composer package name | `Plugins/Internal/PluginGraphCompiler.php:484` reads `PluginManifest::$package` and `InstalledVersions::getInstallPath()` to find event schemas | moving a module between packages changes behavior; this blocks a migration-free physical split |
-| 7 | Space model map is untyped | `chatom:make-space` writes plural keys; runtime reads singular keys; unknown keys are ignored silently | a generated space writes into default tables; doctor does not notice (F7) |
+| C1 | Core enums name feature modules | `Channels/Enums/ChannelAction.php:32-34` (`CreateTopic`, `AcceptAnswer`, `ManageTags`); `Telemetry/Enums/ProjectionCode.php` (`ForumVote`, `ForumRank`, `ForumSearch`, `PollTally`) used by `forum/src/Internal/Repair/*` and `poll/src/Internal/Repair/PollTallyRebuilder.php` | core knows forum and poll; a third-party module cannot register an action or a projection the same way |
+| C2 | Module imports module | `forum/src/ForumPlugin.php:7`; `forum/src/Internal/Models/ForumAttachment.php` (`extends Chatom\Attachments\Models\Attachment`); `voice-message` implements `Chatom\Attachments\Contracts\AttachmentProbe` and uses `Enums\AttachmentType` | a bridge between modules; forum breaks when attachments changes a model internal |
+| C3 | Event families carry a webhook flag | `Events/EventFamily.php`, `EventFamilyRegistry.php`, `EventEnvelope.php:58` | core knows the webhooks module (tracked by the shrink-only `tests/Arch/core-companion-residue.json`) |
+| C4 | Dead SPI hooks | `Spaces/ChatSpaceProvider.php:52,63,71` (`fillMessage`, `presentMessage`, `booted`); `Spaces/Space.php:294` `resource()` | public SPI that runtime never calls; `resource()` is a leftover of a removed admin-panel binding |
+| C5 | Leftover extension tooling | `Documents/Internal/Console/MakeExtensionCommand.php`; doctor check `CAP-EXT-010` about `extension_child_storage` | the extension registry was removed; both describe a mechanism that no longer exists |
+| C6 | Resources found by Composer package name | `Plugins/Internal/PluginGraphCompiler.php:484` reads `PluginManifest::$package` and `InstalledVersions::getInstallPath()` to locate event schemas | moving a module between packages changes runtime behavior |
+| C7 | Webhook commands use core names | `chatom:relay`, `chatom:redrive` live in the webhooks package | the core command namespace is shared with a module |
+| C8 | One config file per companion | `chatom-attachments.php`, `chatom-webhooks.php`, `chatom-forum.php`, `chatom-voice-message.php`, `chatom-broadcasting.php` | six files to publish; the module boundary leaks into the app's `config/` |
+| C9 | Plan wording in code comments | e.g. a `Slice 5` comment in `core/js/vue/content/defaults.ts`, decision ids in older comments | readers cannot resolve them; the hardening branch removes most |
 
-### 1.3. What is good and must survive
+### 1.4. Defects found in the developer simulations
 
-- Module-first core layout with `Internal\` for everything non-public. The rule that every core file lives in a
-  declared module is covered by `ArchitectureGatesTest`.
-- Three-layer marking: `#[Api]`, `#[Spi(IMPLEMENT|CALL)]`, `\Internal\`. Per-package `php-api.json` is checked
-  by `ApiClassificationTest` and `ApiManifestTest`, including negative fixtures.
-- Boundary gates: core never imports companions (layering rules L1/L2), companions never import core `Internal` (L3), core
-  never writes companion tables (L4), ownership of namespaces/commands/config keys/publish groups
-  (`OwnershipGateTest`), and a shrink-only residue ratchet.
-- One write path: operations pipeline with receipts (idempotency), outbox, audit and a repair flow with digest
-  confirmation.
-- Spaces: isolated table sets with their own id strategy. This is the right unit for schema ownership.
+Three apps were built against the docs: a support chat, a marketplace buyer–seller chat and a back-office team
+chat. Status as of 2026-10-10:
 
-## 2. Criteria
+| # | Defect | Status |
+|:--|:--|:--|
+| R1 | Any member could raise their own role up to owner; in `team` any member could demote the owner; the self check ignored the actor type | fixed on `review/v1-hardening` (`2aea9636`) |
+| R2 | `chatom:make-space` wrote plural model keys; runtime read singular keys, so a generated space wrote into the default tables | fixed on `review/v1-hardening` (`22619739`); unknown keys still need to fail at boot |
+| R3 | `EditMessage::$expectedRevision` and `ChangeMemberRole::$expectedRevision` typed `?int = null`, but null is rejected; no member read API exposes the revision | open |
+| R4 | REST member add/remove returned `422 unknown_actor_type` | fixed on `review/v1-api` (`4483a2ad`) |
+| R5 | REST `links.next`/`links.prev` carried Laravel's unsigned cursor, which the API refuses | fixed on `review/v1-api` (`9cd939c3`) |
+| R6 | Channel create response: `member_count: 0`, early `last_message_at` | open |
+| R7 | Archived channels still accept sends; `frozen` is only set for direct channels | open; decided in 2.5 |
+| R8 | Mentions only from `mention` nodes; the `ParseMentions` regex is dead; mention actor type hard-coded to `user` | open; decided in 2.5 |
+| R9 | No public API or command to register webhook endpoints | open |
+| R10 | `chatom:repair` without `--id` reported zero checked rows | fixed on `review/v1-cli` (`1932ec91`) |
+| R11 | Doctor prints ~90 `definition-unverified` notices and internal jargon; `install`/`schema:sync` print raw JSON | open |
+| R12 | `table_names` doc string says "keyed by entity" but takes logical table names; `models` takes singular entities | open |
+| R13 | Calling a space channel without its space reports `NotAMemberException` | partly addressed on `review/v1-cli` (`930fa113`) |
 
-### 2.1. Core, module or package
+### 1.5. What is good and must survive
 
-The boundary follows **responsibility**: which question the code answers, who uses it, why it changes and
-where its dependencies point. Size and convenience are not criteria (same rule as AzGuard).
+- **Module-first core layout:** `Chatom\<Module>\{Contracts,Data,Enums,Events,Exceptions,Models}`, with the
+  implementation under `Internal\`. "Every core file lives in a declared module" is enforced by
+  `tests/Arch/ArchitectureGatesTest.php`.
+- **Three-layer API marking:**
+  - `#[Api]`, `#[Spi(IMPLEMENT|CALL)]`, everything else `Internal`;
+  - one `php-api.json` per package;
+  - `ApiClassificationTest` and `ApiManifestTest` with negative fixtures;
+  - `scripts/bc-check.php` for snapshots.
+- **Boundary gates:**
+  - layering rules L1–L7 (`docs/architecture/layering-rules.md`): the core never imports a companion; companions
+    never import core `Internal`; nobody writes another package's tables; the core alone boots in its own
+    `*-core` CI cells;
+  - `OwnershipGateTest` for namespaces, commands, config keys and tables;
+  - a shrink-only residue ratchet.
+- **One write path:** the operation pipeline with idempotency receipts, an outbox in the same transaction,
+  audit, and repair with a dry-run digest.
+- **Spaces:** isolated table sets with their own id strategy, created by append-only schema steps
+  (`SchemaComponent` with `dependsOn()` and `appliesTo()`).
+- **Versioned document nodes** with codecs and upgrade chains, and a plugin graph that compiles to an immutable
+  artifact and fails fast on unknown names.
+
+Verdict: the architecture is not wrong. Its code boundaries are clean, but its package boundaries do not follow
+them.
+
+## 2. Criteria and a decision per area
+
+### 2.1. Three categories
+
+The boundary follows **responsibility**. Size and convenience are not criteria.
 
 | Category | Lives in | Criteria | Mandatory properties |
 |:--|:--|:--|:--|
-| **Core** | `packages/core/src`, namespace `Chatom\<Module>` | any one: **K1** without it a write or decision is wrong or unsafe; **K2** shared language or SPI for ≥ 2 components; **K3** most chat apps need it from day one and it costs nothing unused | knows no module or package by name |
-| **In-package module** | `packages/core/modules/<name>/src`, own root `Chatom\<Name>` | all of: **M1** only some apps need it and they enable it explicitly; **M2** it has its own artifacts (tables, config section, routes, commands, document nodes, a docs section); **M3** it has no meaning outside chatom | talks to core only through `#[Api]`/`#[Spi]`, events, pipeline stages and document nodes; imports no other module; disabled means zero tables, routes, queries and listeners |
-| **Separate package** | `packages/<name>`, own Composer name | **P1** self-sufficient, with a purpose outside chatom internals: an integration with another product for that product's users (e.g. a Filament admin console). **P2** (chatom-specific, see 10): developer tooling whose *required* dependencies must never enter a production install | uses only `#[Api]`/`#[Spi]`; reaches a module only through core |
+| **Core** | `packages/core/src`, `Chatom\<Module>` | any one of: **K1** without it a write or a decision is wrong or unsafe; **K2** shared language or SPI for ≥ 2 components; **K3** most chat apps need it from day one and it costs nothing unused | knows no module or package by name |
+| **In-package module** | `packages/core/modules/<name>/src`, own root `Chatom\<Name>` | all of: **M1** only some apps need it and they enable it explicitly; **M2** it has its own artifacts (tables, config section, routes, commands, nodes, a docs section); **M3** it has no meaning outside chatom | talks to core only through `#[Api]`/`#[Spi]`, events, pipeline stages, nodes and the plugin graph; imports no module; disabled means zero tables, routes, listeners and queries |
+| **Separate package** | `packages/<name>`, own Composer name | **P1** self-sufficient with a purpose outside chatom internals: an integration with another product, for that product's users (a Filament console). **P2** dev-only tooling whose *required* dependencies must never reach a production install | uses only `#[Api]`/`#[Spi]`; reaches a module only through core |
 
 Guard against over-engineering:
 
-- A candidate that only implements a core concept (another driver, another policy) and has no M2 artifacts stays
+- A candidate without M2 artifacts that only implements a core concept (another driver, another policy) stays
   in core next to its siblings.
-- "Not everyone needs it" without M2 is not a reason for a module.
-- "Needs its own package version" is not a reason for a package while versions are lockstep.
+- A module for one class is extra machinery.
+- "Not everyone needs it" without M2 is not a module.
+- "Needs its own version" is not a package while versions are lockstep.
 
 ### 2.2. Decision per area
 
-| Area | Category | Reason | What is wrong today |
+| Area | Category | Justification | What is wrong today |
 |:--|:--|:--|:--|
-| Actors, Authorization, Capabilities | core (K1) | who may do what; every write depends on it | S1: self role change and owner demotion |
-| Channels, Members, Messages, Documents, ReadState | core (K1, K3) | the chat model | F12: typed-but-rejected `expectedRevision`; no member read API |
-| Reactions, Pins, Mentions | core (K3) | per-space feature flags; tables exist in every space | F13: mentions only from nodes, type hard-coded to `user` |
-| Spaces, Storage, Schema | core (K1, K2) | table ownership and isolation | F7: model-map key contract |
-| Operations, Outbox, Events, Audit, Errors | core (K1, K2) | one write path, idempotency, delivery | webhook flag in `EventFamily` |
-| Configuration, Diagnostics, Repair, Telemetry | core (K1) | safe install and recovery | `ProjectionCode` names forum/poll; doctor jargon and noise (F3, F4) |
-| Plugins | core (K2) | the SPI every module uses | resource lookup by package name (1.2 #6) |
-| Realtime ports and **broadcasting drivers** (Echo, Redis) | core (K3) | most chats are realtime; the drivers implement a core port; no M2 artifacts beyond a config section | separate package for 646 lines |
-| **Presence/typing drivers** (cache, Redis) and endpoints | core (K3) | same as above; `PresenceStore`, `StartTyping` and the events are already core | separate package for 531 lines |
-| **Search driver** (database) and endpoint | core (K3) | implements `Messages\Contracts\SearchDriver`; no artifacts | separate package for 389 lines |
-| Agents (bot triggers) | core (K2) | SPI for bots; one pipeline stage; no tables or config of its own | — (watch: becomes a module if it grows artifacts) |
-| Notifications, Retention | core (K2) | ports only, null driver | — |
-| HTTP (REST controllers for core) | core (K3) | — | F1, F2 (REST member endpoints), F18 (`links` cursors) |
-| Attachments | **module** + shared vocabulary in core (K2) | table, routes, config, upload pipeline (M2); forum and voice-message need the vocabulary | other modules import its classes |
-| Webhooks | **module** | tables, delivery jobs, config (M2); opt-in (M1) | F11: no public way to register endpoints |
-| Poll | **module** | tables, node, JS (M2) | table named `poll_extensions`; core `PRJ-POLL-TALLY` |
-| Voice message | **module** | node, probe, JS (M2); `ffprobe` is optional at runtime | imports attachments |
-| Forum | **module** | own space, 15 schema steps, routes, JS (M2); no use outside chatom (M3) | imports attachments; core enums carry its actions |
-| Testkit | **package** (P2) | contract suites extend PHPUnit/Testbench; Pest, PHPUnit and Testbench are hard requires | — |
-| `full` metapackage | **removed** | nothing to bundle once modules live in one package | — |
-| Admin console (roadmap) | **package** (P1) | Filament integration for Filament users | not started |
+| Actors, Authorization, Capabilities | core (K1) | who may do what | R1 (fixed on a branch) |
+| Channels, Members, Messages, ReadState, Documents | core (K1, K3) | the chat model and its wire format | R3, R6, R7, R8 |
+| Reactions, Pins, Mentions | core (K3) | tables exist in every space; per-space feature flags switch them off | — |
+| Operations, Outbox, Events, Audit, Errors | core (K1, K2) | single write path; delivery intent | C3 |
+| Spaces, Storage, Schema | core (K1, K2) | table ownership and isolation | R2, R12; `DriverFactory` placement |
+| Configuration, Plugins | core (K2) | the SPI every module uses | C1, C6 |
+| Diagnostics, Repair, Telemetry | core (K1) | safe install and recovery | C5, R11 |
+| Realtime ports **and** the Echo/Redis broadcast drivers | core (K3) | most chats are realtime; the drivers implement a core port; no artifacts beyond a config section | separate package for 646 lines |
+| Presence and typing stores (cache, Redis) and endpoints | core (K3) | `PresenceStore`, `StartTyping` and the events are already core; the package adds two drivers and two controllers | separate package for 531 lines |
+| Database search driver and endpoint | core (K3: free when unused; the driver stays `null` by default) | implements `Messages\Contracts\SearchDriver` | separate package for 389 lines |
+| Agents (bot triggers) | core (K2) | SPI for bots; one pipeline stage; no tables or config | — (becomes a module only if it gains artifacts) |
+| Notifications, Retention | core (K2) | ports with a null driver | — |
+| Generators `chatom:make-space` | core, next to `Spaces` | one generator for one core concept; no module for one command (AzGuard has nine generators and a scaffolder, hence a module) | stub carried a decision id |
+| `chatom:make-extension` | **removed** | its mechanism no longer exists | C5 |
+| Attachments | **module** `Chatom\Attachments` | upload pipeline, table, routes, sweep command, config (M2) | others import it (C2) |
+| The two attachment types other modules use | core `Chatom\Storage` (K2) | `AttachmentProbe` and `AttachmentType` are shared by attachments and voice-message | live in the attachments package |
+| Webhooks | **module** `Chatom\Webhooks` | tables, relay, delivery jobs, egress guard, commands (M2) | R9; C7 |
+| Poll | **module** `Chatom\Poll` | node, tables, tally rebuilder, JS (M2) | C1 (`PollTally`) |
+| Voice message | **module** `Chatom\VoiceMessage` | node, probe, JS (M2); `ffprobe` is optional at runtime | C2 |
+| Forum | **module** `Chatom\Forum` | own space, 15 schema steps, routes, ranking, JS (M2); no meaning outside chatom (M3) | C1, C2 |
+| Testkit | **package** `axiomasoft/chatom-testkit` (P2) | contract suites extend PHPUnit/Testbench; Pest, PHPUnit and Testbench are hard requires | — |
+| `full` | **removed** | nothing to bundle once modules live in one package | — |
+| Admin console | **package** `axiomasoft/chatom-filament` (P1), future | Filament integration for Filament users | not started |
 
-Нужно обсудить: forum is 27% of the PHP code and a product in its own right. By the criteria it is still a
-module (M3: it has no meaning without chatom), and size is not a criterion. It is the first candidate for a
-post-1.0 physical split if it gains its own audience or release cadence.
+### 2.3. What changed compared with rc.1 and the first draft
 
-### 2.3. The minimal core a newcomer sees
-
-`composer require axiomasoft/chatom`, `chatom:install`, `php artisan migrate` gives:
-
-- spaces, channels, members, messages, reactions, pins and mentions;
-- REST and the PHP API;
-- realtime through the configured driver (null by default);
-- doctor and repair.
-
-There are no module tables, routes or config sections until a module is enabled. The words a newcomer needs:
-space, channel, member, message, actor, grant, document.
-
-## 3. Layout
-
-### 3.1. Packages and modules after consolidation
-
-| Composer package | Contents | Who installs it |
+| Before | Why it was wrong | Now |
 |:--|:--|:--|
-| `axiomasoft/chatom` | core + modules `attachments`, `webhooks`, `poll`, `voice-message`, `forum` | everyone |
-| `axiomasoft/chatom-testkit` | contract suites, fixtures, fakes for plugin authors | `require-dev` |
-| `axiomasoft/chatom-filament` (future) | admin console | Filament users |
+| 10 runtime packages in lockstep, plus a metapackage | most fail P1; lockstep versioning shows they are one product | one runtime package with five modules |
+| broadcasting, presence, search as packages | driver implementations without artifacts | core, next to the null drivers |
+| "a package may exist for its own dependency or release cycle" | allowed packages that are meaningless without chatom | P1 only; P2 only for dev tooling with test-framework requires |
+| forum and voice-message require attachments | module-to-module dependency | shared types in core `Chatom\Storage`; per-space attachment table via the space model map |
+| per-companion config files | the boundary leaks into the app | one `config/chatom.php`; one section per module |
+| first draft: open questions on consolidation, forum, npm, vocabulary, archive, mentions | the owner asked for decisions | decided in 2.5 |
 
-npm mirrors this: `@axiomasoft/chatom` with subpath exports `/attachments`, `/poll`, `/voice-message`,
-`/forum` (tree-shaken, peer dependencies unchanged), plus `@axiomasoft/chatom-testkit`.
-Нужно обсудить: whether to merge the npm packages as well. Recommended for symmetry, but it can follow later
-because npm names carry less lock-in.
+### 2.4. The minimal core a newcomer learns
 
-C1 needs its own ADR (next free number after ADR-0005) that supersedes the package graph in
-`docs/architecture/structure.md` and `layering-rules.md`. ADR-0001 is about the layout inside `src/` and is not
-affected.
+`composer require axiomasoft/chatom` → `php artisan chatom:install` → implement `Actor` on the user model →
+`Chatom::channels()->create()`, `members()->add()`, `messages()->send()`, `history()`.
 
-### 3.2. Tree and PSR-4
+Words to learn: space, channel, member, message, actor, grant, document. Realtime works with the configured
+broadcast driver and is null by default. Modules, extra spaces, custom nodes, pipelines and repair are "advanced
+use". Correctness is never optional: receipts, revision checks, the outbox and space isolation are always on.
+
+### 2.5. Decisions taken in this review
+
+| # | Question | Decision | Justification |
+|:--|:--|:--|:--|
+| D1 | Consolidate packages before 1.0? | **Yes.** One runtime package, five in-package modules, drivers in core, `full` removed | Composer names are public API: merging after 1.0 breaks every `composer.json`, and splitting later is cheap (3.5). rc.1 is unpublished (Packagist and npm return 404), so the change costs nothing now. Lockstep versions already treat the packages as one product |
+| D2 | Forum: module or package? | **Module** `Chatom\Forum` | Fails P1: it has no purpose outside chatom and integrates no other product. Size is not a criterion. It stays extractable after 1.0 by 3.5 if it ever gains its own audience and release cadence |
+| D3 | npm packages | **One package** `@axiomasoft/chatom` with subpath exports `./attachments/{vue,react}`, `./poll/{vue,react}`, `./voice-message/{vue,react}`, `./forum`, `./forum/vue`, plus `./`, `./vue`, `./react`, `./widget` as today. `@axiomasoft/chatom-testkit` stays separate (dev) | Same rule as Composer. The core client already ships the attachments upload API (`core/js/core/client.ts:113`). Peer dependencies are identical (`vue`, `react`, `react-dom`, optional). Subpath exports are tree-shaken, so an unused module costs nothing. One version removes peer-range skew between companions. npm is unpublished, so renaming is free now |
+| D4 | Where does the shared attachment vocabulary live? | **Core `Chatom\Storage`:** `Chatom\Storage\Contracts\AttachmentProbe` (SPI implement) and `Chatom\Storage\Enums\AttachmentType`. The module keeps `Chatom\Attachments` for upload, model, table, routes and sweep | `Storage` already owns `StorageDriver`, so file-level vocabulary belongs there. PSR-4 longest-prefix forbids a core part under the module's root `Chatom\Attachments`. Only the two types another module imports move. Per-space attachment tables come from the space model map (entity `attachment`, declared by the module), so `ForumAttachment` disappears |
+| D5 | Archived channel and send | **An archived channel rejects sends**, edits, reactions and pins with error code `channel_archived` (category conflict, `409`, like `frozen`). Reading, read receipts, unarchive and delete still work. No separate public freeze; `frozen` stays internal to direct channels | Archive means "closed conversation". Accepting writes into a hidden channel creates unread state nobody can see. One code per state keeps clients simple |
+| D6 | Mention parsing | **Structured nodes only.** The dead `ParseMentions` regex is removed. The mention node carries the actor: attrs `actorType` and `actorId`. A document upgrade step maps v1 `userId` to `actorId` with `actorType` = `chatom.actors.default_type` | Plain-text parsing is ambiguous (names, ids, e-mails) and locale-dependent. Editors already produce nodes. Actor types other than `user` (bots, agents) need a type on the node |
+| D7 | Module configuration | **Sections of `config/chatom.php`:** `chatom.modules` (allow-list) and `chatom.<module>.*` (settings). The companion files are removed | One published file; the ownership gate already owns config keys per module |
+| D8 | Testkit | **Separate dev package** (P2). Fakes that need no test framework stay in core | Contract suites extend PHPUnit `TestCase` and Testbench; putting them in the runtime package would pull test frameworks into production |
+
+## 3. Target structure
+
+### 3.1. Packages and modules
+
+| Unit | Kind | Composer / npm | Contents |
+|:--|:--|:--|:--|
+| core | package | `axiomasoft/chatom`, `@axiomasoft/chatom` | `src/` core; `modules/<name>/` modules; `js/` client with subpath exports |
+| testkit | package (P2) | `axiomasoft/chatom-testkit`, `@axiomasoft/chatom-testkit` | contract suites, scenario harness, JS fixtures |
+| filament console | package (P1), after 1.0 | `axiomasoft/chatom-filament` | admin UI for Filament users |
+
+### 3.2. Directory tree and PSR-4
 
 ```text
 packages/core/
-├── composer.json            "autoload": {"psr-4": {
-│                               "Chatom\\": "src/",
-│                               "Chatom\\Attachments\\": "modules/attachments/src/",
-│                               "Chatom\\Webhooks\\": "modules/webhooks/src/",
-│                               "Chatom\\Poll\\": "modules/poll/src/",
-│                               "Chatom\\VoiceMessage\\": "modules/voice-message/src/",
-│                               "Chatom\\Forum\\": "modules/forum/src/" }}
-├── src/                     core modules (Actors … Telemetry), incl. Realtime and Messages drivers
-├── resources/contracts/     core php-api.json, openapi.json, json-schema, events, nodes.json
-└── modules/<name>/
-    ├── src/                 Chatom\<Name>\{Contracts,Data,Enums,Events,Exceptions,Models,Internal}
-    ├── resources/contracts/ module php-api.json, events, nodes
-    ├── database/  routes/  config/  js/  docs/  tests/
+├── composer.json            # psr-4 below; one ServiceProvider
+├── src/                     # Chatom\  (core, module-first as today)
+│   ├── Realtime/Internal/Drivers/{Echo,Redis}/   # ← packages/broadcasting
+│   ├── Realtime/Internal/Presence/{Cache,Redis}/ # ← packages/presence
+│   ├── Messages/Internal/Search/Database/        # ← packages/search
+│   ├── Storage/Contracts/AttachmentProbe.php     # ← packages/attachments (D4)
+│   ├── Storage/Enums/AttachmentType.php          # ← packages/attachments (D4)
+│   └── Plugins/Contracts/DriverFactory.php       # ← Storage/Contracts
+├── modules/
+│   ├── attachments/{src,database,routes,resources,docs,tests}   # Chatom\Attachments\
+│   ├── webhooks/{src,database,docs,tests}                       # Chatom\Webhooks\
+│   ├── poll/{src,database,resources,docs,tests}                 # Chatom\Poll\
+│   ├── voice-message/{src,resources,docs,tests}                 # Chatom\VoiceMessage\
+│   └── forum/{src,database,routes,resources,docs,tests}         # Chatom\Forum\
+├── js/
+│   ├── core/ vue/ react/ widget/
+│   └── modules/{attachments,poll,voice-message,forum}/          # subpath exports (D3)
+├── php-api.json             # one manifest; module entries keep their namespaces
+└── tests/
+packages/testkit/            # unchanged
 ```
 
-PSR-4 picks the longest prefix, so `Chatom\Forum\…` resolves only from `modules/forum/src`. An arch test
-asserts that no core directory declares a module root, and that no module declares a namespace outside its root.
+```json
+"autoload": { "psr-4": {
+  "Chatom\\": "src/",
+  "Chatom\\Attachments\\": "modules/attachments/src/",
+  "Chatom\\Webhooks\\": "modules/webhooks/src/",
+  "Chatom\\Poll\\": "modules/poll/src/",
+  "Chatom\\VoiceMessage\\": "modules/voice-message/src/",
+  "Chatom\\Forum\\": "modules/forum/src/"
+} }
+```
 
-### 3.3. Registration and cost when off
+Module namespaces do not change, so `#[Api]` type names stay the same. A future extraction keeps them too.
+No core directory may be named `Attachments`, `Webhooks`, `Poll`, `VoiceMessage` or `Forum`; an arch test
+enforces this (A5).
 
-- Modules are enabled by an allow-list: `chatom.modules => ['attachments', …]`, empty by default.
-  `chatom:install` asks which modules to enable. This replaces discovery-by-installation plus the
-  `chatom.plugins.disabled` deny-list for first-party modules. Third-party plugins keep package discovery.
-- The core provider registers a disabled module's provider not at all. That means:
-  - no routes, commands, config merge, listeners or pipeline stages;
-  - no schema component, so `chatom:schema:sync` writes no tables.
-- The plugin graph still checks `requires`, so `voice-message` without `attachments` fails at boot with a
-  clear error.
+### 3.3. Registration and enabling
+
+- One `ChatomServiceProvider` registers core and calls `ModuleRegistry::boot()` for the names in
+  `config('chatom.modules')`. The default is `[]`; `chatom:install --modules=attachments,poll` writes the list.
+- Each module has one `<Name>Module` class implementing the core SPI `Chatom\Plugins\Contracts\Module`. The
+  class returns a `PluginManifest` with:
+  - `id` `chatom.<name>`;
+  - `requires`, a list of core capabilities and never module ids;
+  - `resources`, a path map that replaces the package lookup of C6;
+  - schema components, routes, commands, nodes, pipeline stages, projections and action keys.
+- A disabled module registers nothing: no routes, listeners, scheduled tasks, tables or config validation.
+- **Migrations:** module tables are schema components like core tables, created by `chatom:schema:sync` for
+  every space whose `appliesTo()` accepts them. Each module component's `appliesTo()` reads
+  `featureEnabled('<module>')`. No `loadMigrationsFrom` per module, no published migration files, one engine.
+- Third-party plugins use the same `Module` SPI from their own package.
 
 ### 3.4. Move map
 
 | From | To | Note |
 |:--|:--|:--|
-| `packages/broadcasting/src/Internal/**` | `packages/core/src/Realtime/Internal/{Drivers,Pipeline,Services}` | its config section (`chatom-broadcasting` today) becomes a `chatom.broadcasting` key; one rename before 1.0 |
-| `packages/presence/src/Internal/**` | `packages/core/src/Realtime/Internal/{Drivers,Http}` | routes behind a new config flag (name to be chosen) |
-| `packages/search/src/Internal/**` | `packages/core/src/Messages/Internal/{Drivers,Services,Http}` | route behind a new config flag |
-| `packages/{attachments,webhooks,poll,voice-message,forum}/**` | `packages/core/modules/<name>/**` | namespaces unchanged |
-| `Attachments\Contracts\AttachmentProbe`, `Attachments\Enums\AttachmentType`, the attachment document-node data | `packages/core/src/Attachments/{Contracts,Enums,Data}` | core owns the shared vocabulary (K2); the module keeps upload, storage, table |
-| forum actions in `ChannelAction`, forum/poll `ProjectionCode` cases | module-owned registrations through the plugin graph | see 4 and S-API-3 |
+| `packages/broadcasting/src/*` (`Chatom\Broadcasting\Internal\*`) | `Chatom\Realtime\Internal\Drivers\*` | internal only; config `chatom-broadcasting.*` → `chatom.broadcast.*` |
+| `packages/presence/src/*` | `Chatom\Realtime\Internal\Presence\*`, `Chatom\Http\Internal\Presence\*` | internal only; endpoints unchanged |
+| `packages/search/src/*` | `Chatom\Messages\Internal\Search\Database\*` | internal only; default driver stays `null` |
+| `Chatom\Attachments\Contracts\AttachmentProbe` | `Chatom\Storage\Contracts\AttachmentProbe` | SPI rename, before 1.0, no alias |
+| `Chatom\Attachments\Enums\AttachmentType` | `Chatom\Storage\Enums\AttachmentType` | API rename, before 1.0, no alias |
+| `Chatom\Forum\Internal\Models\ForumAttachment` | deleted | space model map `attachment` → `Chatom\Attachments\Models\Attachment` per space |
+| `packages/{attachments,webhooks,poll,voice-message,forum}` | `packages/core/modules/<name>` | namespaces unchanged |
 | `packages/full` | deleted | — |
-| `PluginManifest::$package` resource lookup | provider-declared resource path | removes the packaging dependency |
+| `Storage\Contracts\DriverFactory` | `Plugins\Contracts\DriverFactory` | SPI rename before 1.0 |
+| `Support\Models\Concerns\HasChatomKey`, `HasChatomSpace` | `Spaces\Models\Concerns\*` | `Support` becomes a leaf |
+| `ChannelAction::{CreateTopic,AcceptAnswer,ManageTags}` | forum action keys `forum.topic.create`, `forum.answer.accept`, `forum.tags.manage` registered via the manifest | core `ChannelAction` keeps chat actions only |
+| `ProjectionCode::{ForumVote,ForumRank,ForumSearch,PollTally}` | projection keys `forum.vote`, `forum.rank`, `forum.search`, `poll.tally` registered via the manifest | same mechanism for third-party modules |
+| `EventFamily` webhook flag | webhooks module declares exposed families through an event-subscriber SPI | C3; residue ratchet reaches zero |
+| `chatom:relay`, `chatom:redrive` | `chatom:webhooks:relay`, `chatom:webhooks:redrive` | C7 |
+| `chatom:make-extension`, check `CAP-EXT-010` | deleted | C5 |
+| `ChatSpaceProvider::{fillMessage,presentMessage,booted}`, `Space::resource()` | deleted, or wired and tested | C4 |
+| `packages/*/js` (npm companions) | `packages/core/js/modules/*` | D3 |
+| companion config files | sections of `config/chatom.php` | D7 |
 
-Ревьюеру: once the vocabulary moves, `Chatom\Attachments` has a core part and a module part. PSR-4 longest
-prefix does not allow that. Either name the core part `Chatom\Documents\Attachments` (recommended: it is
-document vocabulary), or keep the module root as `Chatom\Attachments` and move only types that are not
-attachments-specific. Decide this before the API freeze.
+### 3.5. Extracting a module after 1.0
 
-### 3.5. Physical split later
+If a module later gains a reason for its own package (P1):
 
-A module that later meets P1 moves from `modules/<name>` to `packages/<name>` with:
+- Move `modules/<name>` to `packages/<name>` with the same namespace and the same `Module` class.
+- The core package requires nothing new; the new package requires core.
+- The schema component ids, tables and wire contracts stay the same, so stored data and the public API do not
+  change.
+- The only visible change is one `composer require` line. Write it up in the upgrade guide.
 
-- the same namespace;
-- the same plugin id, schema component name and table names, all of which derive from the space and the
-  component, never from the Composer name;
-- the same config key and routes.
+## 4. Interaction without bridges
 
-`axiomasoft/chatom` then requires nothing new. The new package requires `axiomasoft/chatom`, and apps add one
-`composer require`. No migration, no API change. Item 1.2 #6 is the only code obstacle to this today.
+### 4.1. Rules
 
-## 4. Module interaction
+1. **Module ↔ core:** only through `#[Api]` and `#[Spi]` types, events, pipeline stages, document nodes,
+   schema components and the plugin graph.
+2. **Module ↔ module:** never. When two modules need the same type, the type moves into core (D4). When one
+   module reacts to another, it listens to a core event that both use.
+3. **Package ↔ module:** through core only. Chatom has no bridges. If a future package such as the Filament
+   console needs module screens, the **module** ships an optional `Filament/` directory, guarded by
+   `class_exists`, that implements the package's SPI. The package never imports the module.
+4. **Core ↔ module:** core never names a module: no enum case, no flag, no class name, no package name. The
+   residue ratchet and A3 enforce this.
 
-Rules:
+### 4.2. What core must provide for this
 
-1. **Module → core** only through `#[Api]`, `#[Spi]`, events, pipeline stages, document nodes and the plugin
-   graph.
-2. **Module → module:** never. Not even through the other module's `#[Api]`. Shared vocabulary moves into
-   core. A dependency is declared by plugin id (`requires: ['chatom.attachments']`, a string, not a class
-   import).
-3. **Package → module:** only through core contracts. The admin console reads forum data through core
-   operations and module events, not module models.
-4. **Core → module:** never by name. Actions, projection codes, event-family flags and doctor checks are
-   registered by the module through the plugin graph.
+| Need | Core SPI |
+|:--|:--|
+| A module adds its own action keys and policy checks | `Authorization\Contracts\ActionRegistry` (keys `<module>.<action>`) |
+| A module adds its own projections and rebuilders | `Repair\Contracts\ProjectionRegistry` (keys `<module>.<name>`) |
+| A module exposes event families to outgoing delivery | `Events\Contracts\EventSubscriber` with a family filter |
+| A module declares per-space tables | `Schema\SchemaComponent::appliesTo()` with `featureEnabled()` |
+| A module locates its resources | `PluginManifest::$resources` |
+| A module stores files | `Storage\Contracts\StorageDriver`, `AttachmentProbe`, `AttachmentType` |
 
-| From \ To | core | attachments | webhooks | poll | voice-message | forum |
-|:--|:--|:--|:--|:--|:--|:--|
-| attachments | api/spi | — | ✗ | ✗ | ✗ | ✗ |
-| webhooks | api/spi, event families | ✗ | — | ✗ | ✗ | ✗ |
-| poll | api/spi, nodes, pipeline | ✗ | ✗ | — | ✗ | ✗ |
-| voice-message | api/spi, core attachment vocabulary | **today: imports** → ✗ | ✗ | ✗ | — | ✗ |
-| forum | api/spi, spaces, core attachment vocabulary | **today: imports, subclasses model** → ✗ | ✗ | ✗ | ✗ | — |
-| core | — | **today: none** | **today: webhook flag** → ✗ | **today: `PRJ-POLL-TALLY`** → ✗ | none | **today: actions, projection codes** → ✗ |
+### 4.3. The pairs that are coupled today
+
+| Pair | Today | Target |
+|:--|:--|:--|
+| forum → attachments | `extends Attachment`, imports `AttachmentsPlugin` | forum declares the space entity `attachment`; it uses core `AttachmentType`; at runtime it needs the attachments module only if a forum topic carries files, and it checks `Chatom::modules()->enabled('attachments')` |
+| voice-message → attachments | implements `Chatom\Attachments\Contracts\AttachmentProbe` | implements `Chatom\Storage\Contracts\AttachmentProbe` |
+| core → forum, poll | enum cases | registry keys |
+| core → webhooks | event family flag | subscriber SPI |
+
+### 4.4. Diagram
 
 ```mermaid
-flowchart TB
-  subgraph pkg["axiomasoft/chatom"]
-    CORE["core: Api / Spi / events / pipeline / nodes / plugin graph"]
-    A["modules/attachments"] --> CORE
-    W["modules/webhooks"] --> CORE
-    P["modules/poll"] --> CORE
-    V["modules/voice-message"] --> CORE
-    F["modules/forum"] --> CORE
+graph TD
+  subgraph core[axiomasoft/chatom core]
+    API[Api / Spi contracts]
+    PIPE[Operation pipeline]
+    EV[Events + Outbox]
+    SCH[Schema + Spaces]
+    PG[Plugin graph]
+    ST[Storage: AttachmentProbe, AttachmentType]
   end
-  TK["chatom-testkit (dev)"] --> CORE
-  FIL["chatom-filament (future)"] --> CORE
+  ATT[module attachments] --> API & ST & SCH & PG
+  WH[module webhooks] --> EV & PG & SCH
+  POLL[module poll] --> PIPE & PG & SCH
+  VM[module voice-message] --> ST & PG
+  FOR[module forum] --> API & PIPE & SCH & ST & PG
+  TK[package testkit] --> API
+  FIL[package filament, after 1.0] --> API
 ```
 
-`ForumAttachment` must not subclass the attachments model. The forum space maps the attachments entity to its
-own table through the space model map, the core contract that already isolates channels and messages per space.
+No arrow runs between modules, and none points from core to a module.
 
-## 5. Stabilize before 1.0
+## 5. What to do before 1.0
 
-Effort is in working days for one developer who knows the code. "Breaks" means a public break relative to rc.1.
+Days are working days for one developer who knows the code. "Breaks" says what changes for an rc.1 adopter.
 
-### P0: blocks 1.0
+### P0: blocks 1.0 (API, schema or security)
 
-| # | Item | Days | Risk | Breaks |
-|:--|:--|--:|:--|:--|
-| S1 | Role changes: forbid self-promotion; require `ManageMembers` (or owner) for changes by others; never let a non-owner demote an owner; compare actor type and id | 1 | low | behavior (security fix) |
-| F7 | Space model map: one key set (singular), validated at boot; unknown key fails fast; generator writes the same keys; doctor checks that a space's models resolve to that space's tables | 1–1.5 | medium | generated spaces from rc.1 |
-| F12 | `EditMessage::$expectedRevision` and `ChangeMemberRole::$expectedRevision` become required `int`, or `null` gets a defined meaning; `ChangeMemberRole` argument order matches `AddMember`; a member read API exposes the revision | 1 | low | constructor signatures |
-| F15 | Remove forum/poll cases from `ChannelAction` and `ProjectionCode`; modules register actions and projection codes; remove `chatom:make-extension` and `CAP-EXT-010` | 1.5–2 | medium | enum cases |
-| F9 | Remove or wire `fillMessage`, `presentMessage`, `booted`, `Space::resource()` | 0.5 | low | SPI surface |
-| F2 | REST member add/remove: actor resolution through the configured actor providers | 0.5 | low | — |
-| F18 | REST cursor lists: `links.next`/`links.prev` carry Laravel's raw cursor, which the API rejects (`422 #/cursor`); sign them like `meta.next_cursor` or drop `links` | 0.25–0.5 | low | wire (fix) |
-| Schema | Section 6.3 items S1–S6 | 2 | medium | schema (fresh install) |
+| # | What | Now | Why it blocks | Proposal | Days | Risk | Breaks | Status |
+|:--|:--|:--|:--|:--|--:|:--|:--|:--|
+| 1 | Role escalation (R1) | any member raises own role | security | rank rules, `changeMemberRole(…, MemberRole $role)` | 1 | low | SPI signature | done on hardening |
+| 2 | Schema freeze (section 6) | S3, S4, S6–S9 open | data change after 1.0 is a break | apply 6.4, add snapshot test | 3–4 | medium | tables | partly done |
+| 3 | Package consolidation (D1, D3) | 11 Composer + 6 npm | names are public API | move map 3.4 | 4–5 | medium | `composer.json`, npm imports, config keys | open |
+| 4 | Core names modules (C1, C3) | enum cases, flag | a third-party module cannot do what forum does | registries 4.2 | 2–3 | medium | enum cases removed | open |
+| 5 | Shared attachment vocabulary (D4, C2) | module imports module | bridges forbidden | move two types; per-space model map | 1–2 | low | two type names | open |
+| 6 | Archive semantics (D5, R7) | sends accepted | behavior is part of the contract | `channel_archived` 409 | 1 | low | behavior | open |
+| 7 | Mention node actor (D6, R8) | `userId` only | node schema is wire format | `actorType`/`actorId` + upgrade step | 1–2 | low | node attrs (upgraded) | open |
+| 8 | Revision contract (R3) | nullable params that reject null; no revision in member reads | SPI shape | make revision required or optional-and-honored; expose `revision` in member reads | 1 | low | parameter type | open |
+| 9 | Dead SPI and tooling (C4, C5) | public, never called | an SPI kept is an SPI promised | delete or wire | 0.5 | low | SPI removal | open |
+| 10 | Webhook endpoint API (R9) | only direct model writes | integrators would write tables | `Chatom::webhooks()->endpoints()` + command | 1–2 | low | addition | open |
+| 11 | Model-map keys (R2, R12) | silent wrong table on unknown key | data in wrong table | validate keys at boot; one vocabulary in docs | 0.5 | low | invalid config fails | generator part done |
+| 12 | REST member and cursor defects (R4, R5) | 422 | public HTTP contract | fixed | — | — | — | done on api |
 
-### P1: should land before 1.0
+### P1: before 1.0, does not change contracts
 
-| # | Item | Days | Risk | Breaks |
-|:--|:--|--:|:--|:--|
-| C1 | Consolidation 3.1–3.4: modules into `axiomasoft/chatom`, drivers into core, `full` removed, allow-list | 3–4 | medium | Composer names, config |
-| C2 | Shared attachment vocabulary into core; forum/voice-message stop importing attachments | 1 | low | namespaces of 3–4 types |
-| C3 | Event families: webhook exposure registered by the webhooks module (residue inventory goes to zero) | 0.5–1 | low | — |
-| C4 | Resource lookup by provider path instead of Composer package | 0.5 | low | `PluginManifest` SPI |
-| F11 | Webhooks: a public API (or command) to register, rotate and disable endpoints | 1 | low | additive |
-| F13 | Mentions: decide whether plain `@id` text is parsed; remove the dead regex otherwise; mention actor type from the actor provider | 0.5–1 | low | behavior |
+| # | What | Proposal | Days | Status |
+|:--|:--|:--|--:|:--|
+| 13 | `DriverFactory` → `Plugins`; `HasChatomKey` → `Spaces` (Support a leaf) | moves + arch test | 0.5 | open |
+| 14 | `PluginManifest::$resources` (C6) | replace package lookup | 0.5 | open |
+| 15 | Webhook command names (C7) | rename, keep old names as hidden aliases until 1.0 | 0.25 | open |
+| 16 | One config file (D7) | sections, `chatom.modules` | 1 | open |
+| 17 | Channel create response (R6) | return counts and timestamps after commit | 0.5 | open |
+| 18 | Space errors (R13) | `space_required` instead of `NotAMemberException` | 0.5 | partly done |
+| 19 | Operator output (R11) | human-readable install/sync/doctor, `--json` for machines | 1–2 | open |
+| 20 | Arch rules A1–A16 as tests | 9.3 | 2 | open |
 
-### P2: may follow 1.0 (additive)
+### P2: after 1.0 is acceptable
 
-| # | Item | Days |
-|:--|:--|--:|
-| F3/F4/F5 | Doctor: collapse `definition-unverified` noise, drop internal jargon; `install` and `schema:sync` print human output (JSON behind `--json`) | 1 |
-| F14 | Archived channels: define whether sends are rejected (Нужно обсудить) | 0.5 |
-| F16 | `chatom:repair` without `--id`: error instead of a silent zero | 0.25 |
-| F1 | REST channel create response matches the show response (`member_count`, `last_message_at`) | 0.25 |
-| F17 | Config doc strings: `table_names` says "keyed by entity" but takes logical table names (`channels`), while `models` takes singular entities; generated `config-schema.md` repeats it | 0.25 |
+| # | What | Note |
+|:--|:--|:--|
+| 21 | Filament console package | P1 package; module screens via optional `Filament/` directories |
+| 22 | Search drivers beyond database | implement `SearchDriver` |
+| 23 | Extract a module | only by 3.5 and only with a P1 reason |
+
+**Total remaining:** about 22–30 days. P0 is about 16–21 days, P1 about 6–9 days. Items done on the code branches
+are excluded.
 
 ### 5.1. Release gate for 1.0
 
-- [ ] P0 done; S1 has a regression test per channel type.
-- [ ] Layout 3.1 in code; `full` gone; module allow-list documented.
-- [ ] Arch rules A1–A12 (9.3) green with empty ratchets for core → module.
-- [ ] Schema 6.3 applied; `V1` steps are the only steps; a fresh install on PostgreSQL, MySQL and SQLite
-      matches the schema snapshot.
-- [ ] `php-api.json`, `openapi.json`, event schemas, `nodes.json` and `config-schema.json` regenerated and
-      frozen as the 1.0 baseline; the BC checker compares later minors against it.
-- [ ] `composer docs:check`, the glossary test and the VitePress build pass; the upgrade guide covers 0.5 → 1.0
-      and rc.1 → 1.0.
+1. Every P0 item is done, or it is written down as a deliberate, documented exception.
+2. The schema snapshot test is green and `schema-1.0.json` is committed.
+3. `php-api.json` and `bc-check` are green. Every type is `#[Api]`, `#[Spi]` or `Internal`; there is no
+   unmarked public type.
+4. Arch tests A1–A16 are green. The residue ratchet is empty.
+5. CI includes core-only cells and an all-modules cell. Each module also has an "enabled alone" cell.
+6. `composer docs:check`, the docs claim gate and the developer simulation are green.
+7. The upgrade guide covers every break since 0.5.0.
 
-### 5.2. API readiness by surface
+### 5.2. Readiness today
 
-| Surface | State | Verdict |
+| Gate item | State |
+|:--|:--|
+| P0 | 2 of 12 done on branches (1, 12), 2 partly (2, 11) |
+| Schema snapshot | missing |
+| API manifests, bc-check | present and green |
+| Arch tests | L1–L7 present; A3–A16 partly |
+| CI cells | core-only present; per-module cells missing |
+| Docs gates | green on `review/v1-docs` |
+
+## 6. Database schema before 1.0
+
+### 6.1. Principles
+
+- Tables are `{space}_{logical}`. Each space has the same core table set plus the module tables its
+  `appliesTo()` accepts.
+- Schema steps are append-only, and each `SchemaComponent` has a stable `id`. A step that has already run is
+  never edited.
+- Foreign keys are allowed **inside one space** only: a module table may reference the core `messages` and
+  `channels` of the same space. There are no cross-space FKs and no FKs into the host app's tables (actors are
+  `type` + `id`).
+- No column encodes a module or package name. Module tables carry the module's logical prefix (`poll_*`,
+  `forum_*`, `webhook_*`, `attachments`).
+
+### 6.2. Why extraction does not touch the schema
+
+A module's tables belong to its schema component, not to a Composer package. Component ids (`chatom.poll`,
+`chatom.forum`, …), logical names and step order stay the same whether the code lives under
+`modules/<name>` or `packages/<name>`. So a move needs no migration.
+
+### 6.3. Inventory per space
+
+Core (`CoreSchemaComponent`): `space_state`, `channels`, `members`, `messages`, `reactions`, `pins`, `mentions`,
+`receipts`, `outbox`, plus the `audit` table. Read state lives on `members`. Modules: `attachments`;
+`webhook_endpoints`, `webhook_deliveries`; `poll_extensions` (renamed `polls` on `review/v1-hardening`),
+`poll_votes`; forum tables in its own space.
+
+### 6.4. Changes before the freeze
+
+| # | Change | Status |
 |:--|:--|:--|
-| PHP API (`#[Api]`, 154 types) | classified, manifested, gated | ready after F12, F15, F9 |
-| PHP SPI (`#[Spi]`, 187 types) | classified; contract suites in testkit | ready after F9, C4 |
-| REST (`openapi.json`) | verified in simulations; member endpoints and `links` cursors fail | ready after F2, F18 (F1 optional) |
-| Events and wire schemas | names and channels verified | ready after C3 |
-| Document nodes | versioned with upgrade chains | ready |
-| Config | schema-validated | changes with C1 (modules allow-list) |
-| Database schema | see 6 | not frozen yet |
-| Package names | 11 | changes with C1 |
-
-## 6. Database schema freeze
-
-### 6.1. What exists
-
-- **Core component (per space):**
-  - `space_state`, `channels`, `members`, `messages`, `reactions`, `pins`, `mentions`, `receipts`, `outbox`;
-  - `audit_records` (component `audit`);
-  - schema steps `V1` plus one `V2` step, `drop_reply_count`.
-- **Modules:**
-  - attachments: `attachments`;
-  - webhooks: `webhook_endpoints` and `webhook_deliveries`, plus the alter step `replace_private_network_flag`;
-  - poll: `poll_extensions` and `poll_votes`;
-  - forum: 15 `V1` steps in its own space.
-- Table names are `{space}_{entity}`. Migration and step ids are named by space and component, not by Composer
-  package. That is why the physical split in 3.5 needs no migration.
-
-### 6.2. Alignment with module boundaries
-
-Every table has exactly one owning component, enforced by the ownership gate and layering rule L4. Core writes no module
-table. The open alignment issue is per-space attachments: forum reaches the attachments table by subclassing
-the module model (4). Under the target rule the space model map owns that mapping.
-
-### 6.3. Changes before the freeze
-
-| # | Change | Why |
-|:--|:--|:--|
-| S1 | Fold `V2/DropReplyCount` into `V1/CreateMessages` (no `reply_count`) | create-then-drop before 1.0 is churn every install would carry forever |
-| S2 | Fold the webhooks `replace_private_network_flag` step into `V1` | same |
-| S3 | Drop `members.unread_count` and `members.notifications` | never read or written by runtime code (only by tests); unread state comes from read markers |
-| S4 | Rename `user_type`/`user_id` to `actor_type`/`actor_id` in `members`, `reactions`, `mentions` (and their indexes) | the API speaks of actors; `receipts` already uses `actor_*`; renaming after 1.0 is a breaking migration |
-| S5 | Rename `poll_extensions` to `polls` | the extension registry no longer exists; the name describes a removed mechanism |
-| S6 | Space model-map keys fixed and validated (F7); the space's `attachment` entity declared by the space, not by a forum subclass | the map is a schema contract: it decides which table receives writes |
-| S7 | Space-scoped migration file dates: generated after the app's own migrations, or documented order | today space migrations are dated before app migrations, which surprises apps with foreign keys to users |
-
-Нужно обсудить: S1/S2 assume rc.1 has no production databases to preserve. If it does, keep the steps and fold
-them only in the schema snapshot that fresh installs use.
-
-### 6.4. Extensibility rules (so later extraction needs nothing)
-
-- Every table is owned by one component and named `{space}_{entity}`; no table carries the Composer package name.
-- Modules never add columns to core tables. A module that needs per-message data owns a side table keyed by
-  `message_id`, as poll and forum do.
-- Apps extend data through `extra` JSON on channels and messages, not through new core columns.
-- Ids follow the space's id strategy. No module assumes uuid or ulid.
+| S1 | Member role check and rank data | done on hardening |
+| S2 | Canonical bigint id spelling | done on hardening (`80a2c747`) |
+| S3 | Drop `members.notifications` (unused; notifications are a port) | open |
+| S4 | Rename `user_*` actor columns to `actor_type`/`actor_id` everywhere | open |
+| S5 | Reference validation for `reply_to`/`parent` (`core.validate-references`) | done on hardening (`48ac81d7`) |
+| S6 | Module tables per space via `appliesTo()`; remove `loadMigrationsFrom` | open |
+| S7 | Model-map key validation (R2, R12) | open |
+| S8 | `channel_archived` state needs no column (uses `archived_at`) | no schema change |
+| S9 | Schema snapshot test: generated DDL per space compared with `schema-1.0.json` | open |
 
 ### 6.5. Evolution after 1.0
 
-- Minor versions: additive only. New tables, nullable columns, new indexes, each as a new step with a dry-run
-  digest.
-- Renames and drops only in a major, with a documented two-step path: add in N, stop reading in N, drop in N+1.
-- The schema snapshot per database engine is part of the release gate; a diff without a step fails CI.
+- New tables and nullable columns are added by new steps. That is a minor release.
+- Renames and drops need a deprecation cycle and a major release.
+- A document node changes through codec upgrade chains, never through a data migration.
 
 ## 7. Order of work
 
-1. **Schema and security** (P0 S1, F7, 6.3): about 4–4.5 days. First, because they change data and permissions.
-2. **API stabilization** (P0 F12, F15, F9, F2, F18; P1 C2–C4, F11, F13): about 8–10 days. These move classes and change
-   signatures, not data.
-3. **Consolidation** (P1 C1): 3–4 days. Composer names, the allow-list, CI matrix, ownership gate, docs sync,
-   the upgrade guide (rc.1 → 1.0 package table).
-4. **1.0**: the release gate 5.1, frozen baselines.
-5. **Physical split, only on demand**: a module that later meets P1 moves per 3.5. The Filament admin console
-   starts as a separate package from day one.
+1. **Schema (P0-2):** S3, S4, S6, S7, then the snapshot test S9. Done first because every later move must pass it.
+2. **Stabilization in the current tree:** P0-4 to P0-11, P1-13/14/17/18. They are small, independent and
+   reviewable while the packages still exist.
+3. **Consolidation (P0-3, P1-15/16):** one move per module, each in its own commit with green gates. Order:
+   search, presence, broadcasting (drivers into core); attachments (with D4); voice-message; poll; webhooks;
+   forum; npm last.
+4. **Rules as tests (P1-20)**, then the operator output (P1-19).
+5. **Gate 5.1**, upgrade guide, developer simulation, 1.0.
 
-Total before 1.0: about 15–18 days, before the docs and release work.
-
-## 8. Layers inside core
+## 8. Layers
 
 ```mermaid
-flowchart TB
-  HTTP["Http / Console (adapters)"] --> APP["Operations pipeline, Realtime, Repair, Diagnostics"]
-  APP --> DOM["Channels, Members, Messages, Documents, Reactions, Pins, Mentions, ReadState, Spaces"]
-  APP --> POL["Actors, Authorization, Capabilities"]
-  DOM --> INFRA["Storage, Schema, Outbox, Events, Audit, Telemetry, Configuration"]
-  POL --> DOM
-  PLG["Plugins (graph, registrar)"] --> APP
+graph TD
+  HTTP[Http / Console adapters] --> FACADE[Chatom facade + Api services]
+  FACADE --> PIPE[Operations pipeline]
+  PIPE --> DOMAIN[Channels, Members, Messages, Documents, ...]
+  DOMAIN --> SPACES[Spaces, Storage, Schema]
+  SPACES --> SUPPORT[Support, Attributes, Errors]
+  MOD[modules] -. Api/Spi only .-> FACADE
+  MOD -. Spi .-> PIPE
 ```
 
-| Layer | May depend on | Must not |
+| Violation today | Rule | Fix |
 |:--|:--|:--|
-| Adapters (HTTP, console) | application, domain contracts | domain `Internal` of another module |
-| Application (operations, realtime, repair) | domain, policy, infrastructure contracts | HTTP |
-| Domain (chat model) | infrastructure contracts | application, adapters |
-| Policy (actors, authorization) | domain contracts | persistence internals |
-| Infrastructure | — | domain behavior |
+| `Support` imports `Spaces` and `Configuration` | lower layer imports upper | P1-13 |
+| `Storage` contract names search, push, broadcast and presence | storage knows every driver kind | P1-13 |
+| `Actors` middleware imports `Http` | adapter inside a domain module | accept: the middleware is an adapter; move it to `Http\Internal` if it grows |
+| core enums name modules | core knows modules | P0-4 |
 
-The package-level rules L1–L7 in `docs/architecture/layering-rules.md` stay valid. After consolidation, read
-"feature package" there as "module", and that page and `core-boundary.md` get rewritten together with C1.
-Forum's `ForumAttachment` subclassing the attachments model already breaks that page's rule against inheriting
-from a class that is not a declared extension point.
-
-Ревьюеру: these layer rules are not yet arch-tested (A9 in 9.3). The core-module rule (every file in a declared
-module) is.
-
-## 9. Philosophy
+## 9. Rules that keep the architecture from degrading
 
 ### 9.1. Principles
 
-1. One write path: every mutation is an operation with a receipt, an audit record and outbox events.
-2. Fail closed: unknown config keys, model-map keys, actor types and plugin ids are errors, not no-ops.
-3. Core knows no module by name; modules know no module at all.
-4. Data belongs to exactly one component; extraction moves classes, never data.
-5. Public means marked: what is not `#[Api]` or `#[Spi]` is `Internal`, with no BC promise.
-6. Strict types everywhere; value objects instead of arrays at boundaries; nullable only with a defined meaning.
-7. No feature tiers: every module is part of the same open product and is enabled by config.
+1. Responsibility decides boundaries; size never does.
+2. Core is complete and safe without any module.
+3. One write path: every state change is an operation through the pipeline.
+4. Everything public is marked, and everything marked is promised.
+5. Data is frozen before code; code moves never move data.
+6. A rule without a test is a wish.
 
-### 9.2. API markers
+### 9.2. Markers
 
-- `#[Api]`: called by apps. BC within a major.
-- `#[Spi(IMPLEMENT)]`: implemented by apps and plugins. Adding an abstract method is a break.
-- `#[Spi(CALL)]`: called by plugins.
-- `\Internal\`: no promise.
-
-Models are `spi implement` because apps subclass them per space. Every package and module keeps its own
-`php-api.json`. The BC checker diffs it against the 1.0 baseline.
-
-### 9.3. Automated rules
-
-| # | Rule | Status |
+| Marker | Meaning | Who may break it |
 |:--|:--|:--|
-| A1 | Strict types, no debug leftovers | exists (`ArchTest`) |
-| A2 | Every public type classified; no layer leak | exists (`ApiClassificationTest`) |
-| A3 | Manifest equals code | exists (`ApiManifestTest`) |
-| A4 | Core never imports a module/package namespace | exists (L1/L2), extend to `modules/*` |
-| A5 | Modules never import core `Internal` | exists (L3), extend to `modules/*` |
-| A6 | Core never writes module tables | exists (L4) |
-| A7 | Ownership of namespaces, commands, config keys, tables | exists (`OwnershipGateTest`) |
-| A7a | Core boots and passes its suite with zero companions (layering rule L6) | exists as the `*-core` CI cells; becomes "zero modules enabled" after C1 |
-| A8 | No module imports another module | **new**; replaces the "only forum and voice-message may require attachments" allowance |
-| A9 | Core layer rules (8) | **new**, ratchet on today's violations |
-| A10 | No core enum case, config key or doctor check names a module | **new**; extends the residue ratchet to forum/poll |
-| A11 | Each module root lives only in `modules/<name>/src` | **new** |
-| A12 | Space model map keys validated at boot; generator output passes doctor | **new** (F7) |
-| A13 | Schema snapshot per engine equals the steps | **new**, release gate |
-| A14 | No plan or ticket ids in test names, inventories or docs | **new**; arch tests and the residue inventory still carry plan ids |
+| `#[Api]` | apps call or read it | major release only |
+| `#[Spi(CALL)]` | plugins and modules call it | major release only |
+| `#[Spi(IMPLEMENT)]` | plugins and modules implement it; adding a method is a break | major release only |
+| `Internal` (namespace or unmarked) | nobody outside the package | any release |
 
-Existing violations go into a shrink-only ratchet, as the residue inventory already does.
+### 9.3. Rules
 
-### 9.4. Decision tree
+| # | Rule | Enforced by |
+|:--|:--|:--|
+| A1 | Every core file lives in a declared module | `ArchitectureGatesTest` (exists) |
+| A2 | Every public type is `#[Api]`, `#[Spi]` or under `Internal` | `ApiClassificationTest` (exists) |
+| A3 | Core imports no module namespace and names no module in enums, strings or flags | extend `CoreCompanionResidueTest`, ratchet to zero |
+| A4 | A module imports no other module | new arch test over `modules/*/src` |
+| A5 | No core directory uses a module root name | new arch test |
+| A6 | Modules import core `#[Api]`/`#[Spi]` types only | `PackageBoundaryTest` (extend to modules) |
+| A7 | `Support`, `Attributes`, `Errors` import no other core module | new arch test |
+| A8 | Writes go through the pipeline; no `->save()`/`DB::table()` writes outside `Internal\Persistence` and repair | arch test |
+| A9 | Schema steps are append-only; the snapshot matches `schema-1.0.json` | snapshot test (S9) |
+| A10 | Tables are owned by exactly one component; no component writes another's tables | `OwnershipGateTest` (exists) |
+| A11 | A disabled module registers no route, listener, command or table | per-module boot test |
+| A12 | Error codes are unique and documented; `errors.md` is generated | docs gate (exists) |
+| A13 | Config keys are owned by one module and present in `config-schema.json` | `OwnershipGateTest` + docs gate |
+| A14 | `php-api.json` changes need a reviewed snapshot update; `bc-check` blocks removals | CI (exists) |
+| A15 | No plan ids, slice numbers or decision ids in code, docs or scripts | docs claim gate + `rg` check |
+| A16 | Ratchets only shrink: residue, `definition-unverified` notices, unmarked types | ratchet files with shrink-only tests |
 
-```mermaid
-flowchart TD
-  Q1{"Without it, is a write or decision wrong or unsafe?"} -- yes --> CORE["core"]
-  Q1 -- no --> Q2{"Shared language or SPI for 2+ components?"}
-  Q2 -- yes --> CORE
-  Q2 -- no --> Q3{"Needed by most apps and free when unused?"}
-  Q3 -- yes --> CORE
-  Q3 -- no --> Q4{"Own tables, config, routes, nodes or docs?"}
-  Q4 -- no --> CORE2["core, next to its siblings"]
-  Q4 -- yes --> Q5{"Purpose outside chatom (integration with another product)?"}
-  Q5 -- no --> MOD["module: modules/<name>, own root, own plugin and provider"]
-  Q5 -- yes --> PKG["separate package"]
-```
+### 9.4. Where does new code go?
+
+1. Does a write or decision become wrong without it, or do ≥ 2 components share it, or does nearly every chat
+   need it at no cost? → **core**, in the module that owns the concept.
+2. Does only some apps need it, with its own tables, routes, config or nodes, and no meaning outside chatom?
+   → **in-package module**.
+3. Is it self-sufficient with a purpose outside chatom (an integration with another product), or dev-only with
+   test-framework requires? → **separate package**.
+4. Two modules need the same type? → the type moves to core.
+5. Not sure? → core `Internal`, unmarked. Promote it later; demotion is a break.
 
 ### 9.5. Process
 
-- Every change to a public surface: a short ADR in `docs/architecture/adr/` with the decision and the BC impact.
-- Deprecation: `@deprecated` with the replacement in a minor, removal in the next major, listed in the upgrade
-  guide.
-- API budget: a new `#[Api]` type needs a use case from the docs simulations; prefer extending an existing
-  operation.
-- PR checklist: manifest regenerated, docs claim gate green, schema snapshot unchanged or with a new step.
+- An ADR (`docs/architecture/adr/`) for every new module, package, SPI or schema component.
+- Deprecation after 1.0: mark `@deprecated` with the replacement, keep a `class_alias` or forwarding method for
+  one minor release at least, remove in the next major.
+- API budget: a PR that adds `#[Api]`/`#[Spi]` types states why. The manifest diff is reviewed like a schema diff.
 
-## 10. Consistency with AzGuard
+### 9.6. PR checklist
 
-| Topic | AzGuard | Chatom | Note |
+- [ ] New code placed by 9.4; no module imports another module.
+- [ ] Public types marked; `php-api.json` updated and explained.
+- [ ] Schema changes are new steps only; snapshot updated with reason.
+- [ ] Error codes, config keys and events documented; `composer docs:check` green.
+- [ ] No plan ids in code, comments, docs or scripts.
+
+## 10. Ecosystem consistency with AzGuard
+
+| Topic | AzGuard | Chatom | Same? |
 |:--|:--|:--|:--|
-| Criteria K1–K3, M1–M3, P1 | defined | same | — |
-| Module location and namespace | `packages/core/modules/<name>/src`, root `AzGuard\<Module>` | `packages/core/modules/<name>/src`, root `Chatom\<Module>` | same |
-| Separate packages | Filament integration only | testkit and future Filament console | **deviation:** testkit is justified by P2 (dev-only hard dependencies). AzGuard's test kit has no test-framework requires and stays in core |
-| Module ↔ module | never; shared need goes to core | same; attachment vocabulary goes to core | — |
-| Package ↔ module | via core or a bridge owned by the dependent package | via core only | stricter: there is no bridge case today |
-| Starting point | modules extracted *out of* core | packages folded *into* one package | opposite direction, same target shape |
-| Markers | `@api`/`@spi`/`@internal` docblocks to add | `#[Api]`/`#[Spi]` attributes and manifests exist | chatom is ahead; AzGuard could adopt attributes |
-| Arch rules | A1–A14 with ratchet | A1–A14 with ratchet | numbering is local to each doc |
-| Schema freeze | additive-only minors, changes before freeze | same | — |
-| Order | stabilize → 1.0 → physical split | same | — |
-| Feature tiers | none | none | — |
+| Categories core / in-package module / separate package | yes, K/M/P criteria | yes, same criteria | same |
+| Module location | `packages/core/modules/<name>/src` | same | same |
+| Module ↔ module | never | never | same |
+| Bridges | allowed, owned by the package, in `Bridges\<Module>` | none: shared types move to core; future console gets module-side optional directories | deviation: chatom has no package that needs module internals today; keeping zero bridges is simpler |
+| Module enabling | per panel plugin | `chatom.modules` allow-list | deviation: chatom has no panel; config is the host app's only switch |
+| Module migrations | published by tag | schema components synced per space | deviation: chatom tables exist per space; publishing one file per space would not scale |
+| Foreign keys | none | intra-space only | deviation: chat integrity (messages → channels) is checked by the database; spaces stay independent |
+| Test kit | stays in core (no Pest deps) | separate dev package | deviation: chatom's suites hard-require Pest, PHPUnit and Testbench (P2) |
+| Generators | module with nine generators | one command in `Spaces` | deviation: one generator does not justify a module |
+| API markers and manifests | `#[Api]`/`#[Spi]`, manifest per package | same | same |
+| Ratchets | shrink-only | shrink-only | same |
+| Plugin id prefix | `azguard/` | `chatom.` | naming follows each product's existing ids; not worth a break |
+| Table prefix | `azg_` | `{space}_` | chatom's prefix is the space, by design |
+| ADRs | `docs/adr` | `docs/architecture/adr` | path differs; content format the same |
+| Schema frozen before 1.0, extraction changes neither schema nor API | yes | yes | same |
 
-## 11. Нужно обсудить
+Shared conventions to keep aligned:
 
-1. Consolidation before 1.0 (C1). It is cheap now because rc.1 is not published (Packagist and npm both return 404 on 2026-10-09). The alternative, keeping 10
-   packages, fixes them under semver for the whole 1.x line.
-2. Forum as a module, and the trigger for a later split (2.2).
-3. npm consolidation into subpath exports (3.1).
-4. Where the shared attachment vocabulary lives: `Chatom\Documents\Attachments` vs `Chatom\Attachments` (3.4).
-5. Folding the pre-1.0 schema steps (6.3 S1/S2) if any rc.1 database must be preserved.
-6. Archived channels and sends (F14).
-7. Mention parsing from plain text (F13).
+- Conventional Commits.
+- Markers and manifest format.
+- The 9.4 decision tree.
+- Deprecation with `class_alias`.
+- No feature tiers.
+- No plan ids in shipped artifacts.
+
+## 11. Decisions recorded
+
+D1–D8 in 2.5 replace the open questions of the first draft. Remaining points for the reviewer:
+
+- Ревьюеру: P0-6 (D5) changes runtime behavior that rc.1 adopters may rely on; the upgrade guide must say so.
+- Ревьюеру: the 22–30 day estimate assumes the code branches land as reviewed on 2026-10-10.
