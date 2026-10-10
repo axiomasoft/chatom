@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Chatom\Spaces\WiredChatSpace;
 use Chatom\Configuration\Exceptions\InvalidConfigurationException;
 use Chatom\Messages\Models\Message;
+use Chatom\Spaces\ChatSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
 use Chatom\Spaces\Space;
 use Illuminate\Support\Facades\Artisan;
@@ -74,7 +74,11 @@ it('generates a provider whose models resolve to the space tables', function ():
     }
     require_once app_path('Chatom/Spaces/WiredChatSpace.php');
 
-    $provider = new WiredChatSpace;
+    // The class exists only after the command ran, so it is named as a string, not imported.
+    $class = 'App\\Chatom\\Spaces\\WiredChatSpace';
+    $provider = new $class;
+    expect($provider)->toBeInstanceOf(ChatSpaceProvider::class);
+    assert($provider instanceof ChatSpaceProvider);
     $space = spaceRegistryFixture(app(SpaceRegistry::class), $provider->space(new Space))->get('wired');
 
     foreach (['channel' => 'channels', 'member' => 'members', 'message' => 'messages', 'reaction' => 'reactions', 'pin' => 'pins', 'mention' => 'mentions'] as $key => $table) {
