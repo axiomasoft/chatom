@@ -1970,9 +1970,13 @@
                 "Illuminate\\Contracts\\Validation\\ValidatesWhenResolved",
                 "Stringable"
             ],
+            "constants": {
+                "UNKNOWN_FIELD": "'The field is not accepted by this endpoint.'"
+            },
             "methods": {
                 "failedAuthorization": "protected failedAuthorization(): void",
-                "failedValidation": "protected failedValidation(\\Illuminate\\Contracts\\Validation\\Validator $validator): void"
+                "failedValidation": "protected failedValidation(\\Illuminate\\Contracts\\Validation\\Validator $validator): void",
+                "getValidatorInstance": "protected getValidatorInstance(): \\Illuminate\\Contracts\\Validation\\Validator"
             }
         },
         "Chatom\\Http\\Resources\\Concerns\\CollectsCursorPages": {

@@ -22,6 +22,7 @@ use Chatom\Channels\Internal\Views\ChannelViewMapper;
 use Chatom\Channels\Models\Channel;
 use Chatom\Configuration\Data\PaginationLimits;
 use Chatom\Http\Internal\Controllers\Controller;
+use Chatom\Http\Internal\Requests\BodylessRequest;
 use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Members\Internal\Http\Requests\AddMemberRequest;
 use Chatom\Members\Internal\Http\Resources\MemberResource;
@@ -181,7 +182,7 @@ final class ChannelController extends Controller
     /**
      * Remove a member from a channel (write, removeMember-authorized).
      */
-    public function destroyMember(Request $request, string $channel, string $member): Response
+    public function destroyMember(BodylessRequest $request, string $channel, string $member): Response
     {
         $model = $this->resolveChannel($request, $channel);
         $target = $this->member($request, $model, $member);

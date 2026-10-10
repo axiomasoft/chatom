@@ -7,7 +7,7 @@ namespace Chatom\Forum\Subscriptions\Internal\Http\Requests;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionLevel;
 use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
-use Illuminate\Foundation\Http\FormRequest;
+use Chatom\Http\Requests\ChatomFormRequest;
 use Illuminate\Validation\Rule;
 
 /**
@@ -17,7 +17,7 @@ use Illuminate\Validation\Rule;
  * the level. target_type and level are constrained to their enum values so the
  * controller receives a known case; target EXISTENCE + membership is the operation's job.
  */
-final class SetSubscriptionRequest extends FormRequest
+final class SetSubscriptionRequest extends ChatomFormRequest
 {
     public function authorize(): bool
     {

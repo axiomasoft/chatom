@@ -9,6 +9,13 @@
     "emoji": {
       "type": "string",
       "maxLength": 64
+    },
+    "space": {
+      "type": [
+        "string",
+        "null"
+      ]
     }
-  }
+  },
+  "additionalProperties": false
 }

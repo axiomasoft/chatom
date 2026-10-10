@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Http\Requests;
 
 use Chatom\Forum\Internal\Support\StoredValue;
-use Illuminate\Foundation\Http\FormRequest;
+use Chatom\Http\Requests\ChatomFormRequest;
 
 /**
  * Validates the hide-a-post payload before it reaches ForumModerationController::hide.
@@ -13,7 +13,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * resolver), not the body; the body carries only the OPTIONAL coded reason and free-text
  * note the audit row records (a hide with no reason is allowed).
  */
-final class HidePostRequest extends FormRequest
+final class HidePostRequest extends ChatomFormRequest
 {
     public function authorize(): bool
     {

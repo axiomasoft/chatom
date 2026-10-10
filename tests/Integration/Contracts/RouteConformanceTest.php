@@ -137,7 +137,7 @@ it('validates successful live responses for every operation and finalizes covera
     $request('chatom.pins.store', $messageParameters);
     $request('chatom.channels.pins', $channelParameters);
     $request('chatom.pins.destroy', $messageParameters);
-    $request('chatom.reads.store', $channelParameters, ['up_to_message_id' => $sent['id']]);
+    $request('chatom.reads.store', $channelParameters, ['up_to' => $sent['id']]);
     $request('chatom.reads.unread', $channelParameters);
     $request('chatom.presence.heartbeat');
     $request('chatom.typing.start', $channelParameters);

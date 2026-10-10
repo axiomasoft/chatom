@@ -1,7 +1,7 @@
 {
     "body": {
         "code": "validation_failed",
-        "detail": "The given data was invalid.",
+        "detail": "The title field is required.",
         "errors": [
             {
                 "detail": "The title field is required.",
@@ -14,6 +14,10 @@
             {
                 "detail": "The body field is required when content is not present.",
                 "pointer": "#/body"
+            },
+            {
+                "detail": "The field is not accepted by this endpoint.",
+                "pointer": "#/invalid"
             }
         ],
         "instance": "/api/v1/chatom/forum/topics",

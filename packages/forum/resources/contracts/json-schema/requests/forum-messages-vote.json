@@ -13,6 +13,13 @@
         0,
         1
       ]
+    },
+    "space": {
+      "type": [
+        "string",
+        "null"
+      ]
     }
-  }
+  },
+  "additionalProperties": false
 }

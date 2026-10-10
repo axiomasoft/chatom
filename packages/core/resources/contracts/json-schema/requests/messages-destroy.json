@@ -15,6 +15,13 @@
         "self",
         "everyone"
       ]
+    },
+    "space": {
+      "type": [
+        "string",
+        "null"
+      ]
     }
-  }
+  },
+  "additionalProperties": false
 }

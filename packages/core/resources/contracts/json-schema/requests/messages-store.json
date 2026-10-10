@@ -69,6 +69,13 @@
       "items": {
         "$ref": "urn:chatom:schema:core:json-schema/message-attachment-input"
       }
+    },
+    "space": {
+      "type": [
+        "string",
+        "null"
+      ]
     }
-  }
+  },
+  "additionalProperties": false
 }

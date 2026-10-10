@@ -17,6 +17,13 @@
     },
     "target_id": {
       "type": "string"
+    },
+    "space": {
+      "type": [
+        "string",
+        "null"
+      ]
     }
-  }
+  },
+  "additionalProperties": false
 }

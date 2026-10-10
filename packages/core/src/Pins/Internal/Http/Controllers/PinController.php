@@ -9,6 +9,7 @@ use Chatom\Channels\Exceptions\ChannelNotFoundException;
 use Chatom\Channels\Internal\Services\ChannelService;
 use Chatom\Channels\Models\Channel;
 use Chatom\Http\Internal\Controllers\Controller;
+use Chatom\Http\Internal\Requests\BodylessRequest;
 use Chatom\Http\Resources\CursorResourceCollection;
 use Chatom\Messages\Exceptions\MessageNotFoundException;
 use Chatom\Messages\Internal\Contracts\MessageRepository;
@@ -45,7 +46,7 @@ final class PinController extends Controller
      * Pin a message in its channel (write). The pin rule is enforced by the service
      * (ActionNotAllowedException -> 403 for a member without the grant).
      */
-    public function store(Request $request, string $message): JsonResponse
+    public function store(BodylessRequest $request, string $message): JsonResponse
     {
         $model = $this->resolveMessage($request, $message);
 
@@ -62,7 +63,7 @@ final class PinController extends Controller
     /**
      * Unpin a message from its channel (write, idempotent).
      */
-    public function destroy(Request $request, string $message): Response
+    public function destroy(BodylessRequest $request, string $message): Response
     {
         $model = $this->resolveMessage($request, $message);
 

@@ -1628,6 +1628,11 @@
             "sha256": "04bf1ac521abd28d545ef311b01e17ba22f53e0fafac0ff21ea6a7bd503ee739"
         },
         {
+            "path": "packages/core/src/Http/Internal/Requests/BodylessRequest.php",
+            "package": "core",
+            "zone": "general"
+        },
+        {
             "path": "packages/core/src/Http/Internal/Requests/Concerns/ReadsExpectedRevision.php",
             "package": "core",
             "zone": "general"

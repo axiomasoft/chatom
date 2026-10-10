@@ -42,5 +42,6 @@
       ],
       "additionalProperties": true
     }
-  }
+  },
+  "additionalProperties": false
 }

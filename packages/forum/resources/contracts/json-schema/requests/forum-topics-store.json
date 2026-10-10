@@ -46,6 +46,12 @@
       "items": {
         "type": "string"
       }
+    },
+    "space": {
+      "type": [
+        "string",
+        "null"
+      ]
     }
   },
   "anyOf": [
@@ -70,5 +76,6 @@
         }
       }
     }
-  ]
+  ],
+  "additionalProperties": false
 }

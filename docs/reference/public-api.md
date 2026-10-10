@@ -2382,10 +2382,15 @@ Extends `Illuminate\Foundation\Http\FormRequest`.
 
 Implements `ArrayAccess`, `Illuminate\Contracts\Support\Arrayable`, `Illuminate\Contracts\Validation\ValidatesWhenResolved`, `Stringable`.
 
+Constants:
+
+- `const UNKNOWN_FIELD = 'The field is not accepted by this endpoint.'`
+
 Methods:
 
 - `protected failedAuthorization(): void`
 - `protected failedValidation(\Illuminate\Contracts\Validation\Validator $validator): void`
+- `protected getValidatorInstance(): \Illuminate\Contracts\Validation\Validator`
 
 ### `Chatom\Http\Resources\Concerns\CollectsCursorPages` <Badge text="since 1.0" />
 
