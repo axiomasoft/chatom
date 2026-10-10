@@ -142,7 +142,7 @@ function errorContractChannelWithMember(
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $actorId,
+        'actor_type' => 'user', 'actor_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -158,7 +158,7 @@ function errorContractSeat(Channel $channel, string|int $actorId, MemberRole $ro
 {
     return ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $actorId,
+        'actor_type' => 'user', 'actor_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -300,7 +300,7 @@ it('403s action_not_allowed adding a member as a member without the add_members 
     )->assertStatus(403)
         ->assertJson(['code' => 'action_not_allowed']);
 
-    expect(ChannelMember::query()->where('user_id', 'b856b4dc-fe88-cedf-7f61-6034d4485c33')->exists())->toBeFalse();
+    expect(ChannelMember::query()->where('actor_id', 'b856b4dc-fe88-cedf-7f61-6034d4485c33')->exists())->toBeFalse();
 });
 
 it('403s action_not_allowed removing a member as a member without the remove_members grant', function (): void {

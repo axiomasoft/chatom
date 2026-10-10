@@ -67,7 +67,7 @@ it('keeps forum writes, lock contention and populated upgrades on its named Post
     ]);
     ForumMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $actor->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $actor->getChatomId(),
         'channel_role' => MemberRole::Moderator,
         'joined_at' => now(),
         'notifications' => true,

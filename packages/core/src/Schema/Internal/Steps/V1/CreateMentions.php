@@ -15,11 +15,11 @@ final class CreateMentions implements SchemaStep
         $schema->create('mentions', static function (Blueprint $table) use ($schema): void {
             $schema->key($table);
             $schema->reference($table, 'message_id');
-            $schema->actor($table, 'user');
+            $schema->actor($table, 'actor');
             $schema->time($table, 'created_at');
 
-            $schema->unique($table, ['message_id', 'user_type', 'user_id'], 'message_user_unique');
-            $schema->index($table, ['user_type', 'user_id'], 'user_idx');
+            $schema->unique($table, ['message_id', 'actor_type', 'actor_id'], 'message_actor_unique');
+            $schema->index($table, ['actor_type', 'actor_id'], 'actor_idx');
             $schema->foreign($table, 'message_id', 'messages', 'message_id_fk');
         });
     }

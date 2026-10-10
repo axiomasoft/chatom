@@ -71,7 +71,7 @@ it('reads a registered non-default space on its own connection and clears after 
     $connection->table($space->table('members'))->insert([
         'id' => '44444444-4444-7444-8444-444444444444',
         'channel_id' => $channelId,
-        'user_type' => 'user', 'user_id' => $actorId,
+        'actor_type' => 'user', 'actor_id' => $actorId,
         'channel_role' => 'member',
         'joined_at' => now(),
         'created_at' => now(),
@@ -111,7 +111,7 @@ it('reads a registered non-default space on its own connection and clears after 
         ->assertJsonPath('disposition', 'replace')
         ->assertJsonPath('messages.0.body', 'space secret');
 
-    $connection->table($space->table('members'))->where('user_id', $actorId)->update(['left_at' => now()]);
+    $connection->table($space->table('members'))->where('actor_id', $actorId)->update(['left_at' => now()]);
     $revoked = app(RecoveryService::class)->snapshot($context, $request);
 
     expect($revoked['disposition'])->toBe('clear')

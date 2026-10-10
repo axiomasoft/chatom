@@ -49,7 +49,7 @@ it('AuthorizationMatrix detects authorization removed from each gated operation'
     // Replace the actual authorize/reauthorize handlers, without editing graphs;
     // permit the public port too for defense-in-depth checks inside forum persist.
     $definition = app(SpaceDefinitions::class)->get($fixture->space);
-    $member = $definition->model('member')::query()->where('channel_id', $fixture->channel->getKey())->where('user_id', MatrixFixture::OWNER)->firstOrFail();
+    $member = $definition->model('member')::query()->where('channel_id', $fixture->channel->getKey())->where('actor_id', MatrixFixture::OWNER)->firstOrFail();
     $view = app(MemberViewMapper::class)->map($member);
     $permissive = Mockery::mock(Authorizer::class);
     $permissive->shouldReceive('can')->andReturnTrue();

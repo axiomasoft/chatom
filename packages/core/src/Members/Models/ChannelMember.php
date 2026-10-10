@@ -19,8 +19,8 @@ use Illuminate\Support\Carbon;
  * denormalised unread counter.
  *
  * @property int|string $channel_id
- * @property string $user_type
- * @property int|string $user_id
+ * @property string $actor_type
+ * @property int|string $actor_id
  * @property Carbon|null $joined_at
  * @property MemberRole $channel_role
  * @property int $revision

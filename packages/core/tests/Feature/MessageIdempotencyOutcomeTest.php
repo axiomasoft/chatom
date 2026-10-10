@@ -131,7 +131,7 @@ it('does not let two actors share a client key in one channel', function (): voi
     $channel = outcomeChannel($first);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $second->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $second->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -315,7 +315,7 @@ function outcomeChannel(Actor $sender): Channel
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

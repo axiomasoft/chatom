@@ -163,7 +163,7 @@ function seatGateMember(string $channelId, string|int $actorId, MemberRole $role
 {
     ForumMember::query()->create([
         'channel_id' => $channelId,
-        'user_type' => 'user', 'user_id' => $actorId,
+        'actor_type' => 'user', 'actor_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -472,7 +472,7 @@ it('never caps a low-trust message with many links (gate is forum-space only)', 
     $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => 'user', 'created_by_id' => 'bef9cf35-0a01-92ad-b592-78b4335b0ad3']);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => 'bef9cf35-0a01-92ad-b592-78b4335b0ad3',
+        'actor_type' => 'user', 'actor_id' => 'bef9cf35-0a01-92ad-b592-78b4335b0ad3',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

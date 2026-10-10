@@ -46,8 +46,8 @@ function repoMember(Channel $channel, string|int $userId, array $attributes = []
 {
     return ChannelMember::query()->create(array_merge([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user',
-        'user_id' => $userId,
+        'actor_type' => 'user',
+        'actor_id' => $userId,
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

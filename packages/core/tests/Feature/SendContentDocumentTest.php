@@ -107,7 +107,7 @@ function contentChannel(Actor $sender): Channel
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -185,7 +185,7 @@ it('persists mention rows extracted from the message-document', function (): voi
 
     $userIds = Mention::query()
         ->where('message_id', $message->getKey())
-        ->pluck('user_id')
+        ->pluck('actor_id')
         ->map('strval')
         ->sort()
         ->values()

@@ -49,7 +49,7 @@ final readonly class TriggerAgents implements Stage
         do {
             $members = $this->channels->paginateMembers($message->channel->value, $cursor, 100, $space->getId());
             foreach ($members->items() as $member) {
-                $agent = ActorRef::of(Values::string($member->getAttribute('user_type')), Values::string($member->getAttribute('user_id')));
+                $agent = ActorRef::of(Values::string($member->getAttribute('actor_type')), Values::string($member->getAttribute('actor_id')));
                 $definition = $definitions[$agent->type] ?? null;
 
                 if ($definition === null || ($context->origin() === ActorKind::Agent && ! in_array($message->sender->type, $definition->allowedAgentOrigins, true))) {

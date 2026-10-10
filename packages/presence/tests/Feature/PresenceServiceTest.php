@@ -68,7 +68,7 @@ function presenceChannel(array $memberIds = [], array $leftMemberIds = []): Chan
     foreach ($memberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -78,7 +78,7 @@ function presenceChannel(array $memberIds = [], array $leftMemberIds = []): Chan
     foreach ($leftMemberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'left_at' => now(),

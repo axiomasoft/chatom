@@ -44,14 +44,14 @@ final readonly class ChannelCreation
     {
         $channelId = Values::string($channel->getKey());
         PendingProjections::of($context)->add(fn (): BootstrappedMembers => new BootstrappedMembers(array_map(
-            static fn (ChannelMember $member): MembershipMutation => new MembershipMutation($channelId, Values::string($member->user_id), $member->channel_role, $member->user_type, 'member.added:'.Values::string($member->getKey())),
+            static fn (ChannelMember $member): MembershipMutation => new MembershipMutation($channelId, Values::string($member->actor_id), $member->channel_role, $member->actor_type, 'member.added:'.Values::string($member->getKey())),
             $seated,
         )));
 
         if ($outbox) {
             OutboxIntents::of($context)->add(event: OutboxEvent::ChannelCreated, eventId: 'channel.created:'.$channelId, payload: ['channel_id' => $channelId, 'type' => $channel->type, 'created_by' => get_object_vars($context->actor())], topic: $channelId, resourceRevision: $channel->revision);
             foreach ($seated as $member) {
-                OutboxIntents::of($context)->add(event: OutboxEvent::MemberAdded, eventId: 'member.added:'.Values::string($member->getKey()), payload: ['channel_id' => $channelId, 'member' => get_object_vars(ActorRef::of($member->user_type, $member->user_id)), 'role' => $member->channel_role->value], topic: $channelId, resourceRevision: $member->revision);
+                OutboxIntents::of($context)->add(event: OutboxEvent::MemberAdded, eventId: 'member.added:'.Values::string($member->getKey()), payload: ['channel_id' => $channelId, 'member' => get_object_vars(ActorRef::of($member->actor_type, $member->actor_id)), 'role' => $member->channel_role->value], topic: $channelId, resourceRevision: $member->revision);
             }
         }
         PendingEvents::of($context)->add(fn (): ChannelCreated => new ChannelCreated(space: $context->space(), channel: $this->channelViews->map($channel, $this->spaces->get($context->space()->value))));

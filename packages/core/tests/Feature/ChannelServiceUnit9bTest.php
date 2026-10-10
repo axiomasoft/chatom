@@ -323,7 +323,7 @@ it('leaves member_count unchanged when an active member only changes role via up
 
     $seat = ChannelMember::query()
         ->where('channel_id', $channel->getKey())
-        ->where('user_id', 'af37d08a-e228-a87d-c6b2-65fd1019c97d')
+        ->where('actor_id', 'af37d08a-e228-a87d-c6b2-65fd1019c97d')
         ->first();
 
     unit9bService()->updateRole(

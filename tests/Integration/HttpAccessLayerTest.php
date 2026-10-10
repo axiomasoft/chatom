@@ -148,7 +148,7 @@ function channelWithMember(
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $actorId,
+        'actor_type' => 'user', 'actor_id' => $actorId,
         'channel_role' => $role,
         'joined_at' => now(),
         'notifications' => true,
@@ -431,7 +431,7 @@ it('creates a channel: 201 with the ChannelResource shape and the actor as Owner
     expect(
         ChannelMember::query()
             ->where('channel_id', $channel->getKey())
-            ->where('user_id', '25f2b827-1f7f-fa7e-5a33-96421f54155f')
+            ->where('actor_id', '25f2b827-1f7f-fa7e-5a33-96421f54155f')
             ->value('channel_role'),
     )->toBe(MemberRole::Owner);
 });
@@ -534,7 +534,7 @@ it('adds and removes a member through the channel members routes', function (): 
 
     expect(ChannelMember::query()
         ->where('channel_id', $channel->getKey())
-        ->where('user_id', 'b856b4dc-fe88-cedf-7f61-6034d4485c33')
+        ->where('actor_id', 'b856b4dc-fe88-cedf-7f61-6034d4485c33')
         ->whereNull('left_at')
         ->exists())->toBeTrue();
 
@@ -547,7 +547,7 @@ it('adds and removes a member through the channel members routes', function (): 
 
     expect(ChannelMember::query()
         ->where('channel_id', $channel->getKey())
-        ->where('user_id', 'b856b4dc-fe88-cedf-7f61-6034d4485c33')
+        ->where('actor_id', 'b856b4dc-fe88-cedf-7f61-6034d4485c33')
         ->whereNotNull('left_at')
         ->exists())->toBeTrue();
 });
@@ -613,7 +613,7 @@ it('removes a reaction (idempotent): 204', function (): void {
 
     Reaction::query()->create([
         'message_id' => $message->getKey(),
-        'user_type' => 'user', 'user_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
+        'actor_type' => 'user', 'actor_id' => '717982dd-6ff5-72fd-8e4c-2d9ceb205148',
         'emoji' => '👍',
     ]);
 
@@ -677,7 +677,7 @@ it('marks a channel read and returns the unread count', function (): void {
     // A message by someone else so there is something to read.
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => '17aafa3d-4b44-4fe7-bd99-8a8350729460',
+        'actor_type' => 'user', 'actor_id' => '17aafa3d-4b44-4fe7-bd99-8a8350729460',
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

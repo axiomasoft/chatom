@@ -88,7 +88,7 @@ function bdeChannel(string $type = 'messaging', array $memberIds = []): Channel
     foreach ($memberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -227,10 +227,10 @@ it('broadcasts message.deleted with id, channel_id and scope on delete', functio
 });
 
 // ===========================================================================
-// 3. reaction.added — message_id / channel_id / emoji / user_id
+// 3. reaction.added — message_id / channel_id / emoji / actor_id
 // ===========================================================================
 
-it('broadcasts reaction.added with message_id, channel_id, emoji and user_id', function (): void {
+it('broadcasts reaction.added with message_id, channel_id, emoji and actor_id', function (): void {
     $spy = registerBroadcastSpyRecorder();
 
     $channel = bdeChannel(memberIds: ['14106c7e-2907-6a75-01b2-5177e2848fcc']);
@@ -268,10 +268,10 @@ it('keeps distinct emoji of one reactor apart and removes only the named one', f
 });
 
 // ===========================================================================
-// 4. reaction.removed — message_id / channel_id / emoji / user_id
+// 4. reaction.removed — message_id / channel_id / emoji / actor_id
 // ===========================================================================
 
-it('broadcasts reaction.removed with message_id, channel_id, emoji and user_id', function (): void {
+it('broadcasts reaction.removed with message_id, channel_id, emoji and actor_id', function (): void {
     $spy = registerBroadcastSpyRecorder();
 
     $channel = bdeChannel(memberIds: ['14106c7e-2907-6a75-01b2-5177e2848fcc']);
@@ -293,16 +293,16 @@ it('broadcasts reaction.removed with message_id, channel_id, emoji and user_id',
 });
 
 // ===========================================================================
-// 5. member.added — channel_id / user_id / role
+// 5. member.added — channel_id / actor_id / role
 // ===========================================================================
 
-it('broadcasts member.added with channel_id, user_id and role when a member is added', function (): void {
+it('broadcasts member.added with channel_id, actor_id and role when a member is added', function (): void {
     $spy = registerBroadcastSpyRecorder();
 
     $channel = bdeChannel();
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
+        'actor_type' => 'user', 'actor_id' => 'ee243325-9b0f-e399-b40e-81d2c98a38b6',
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
         'notifications' => true,
@@ -325,10 +325,10 @@ it('broadcasts member.added with channel_id, user_id and role when a member is a
 });
 
 // ===========================================================================
-// 6. member.removed — channel_id / user_id
+// 6. member.removed — channel_id / actor_id
 // ===========================================================================
 
-it('broadcasts member.removed with channel_id and user_id when a member is removed', function (): void {
+it('broadcasts member.removed with channel_id and actor_id when a member is removed', function (): void {
     $spy = registerBroadcastSpyRecorder();
 
     $channel = bdeChannel(memberIds: ['e5298c13-f338-1611-1854-672becf3331d']);
@@ -433,7 +433,7 @@ it('neither fires MessagesRead nor broadcasts message.read when re-marking the h
     // transition, so no event and no broadcast.
     ChannelMember::query()
         ->where('channel_id', $channel->getKey())
-        ->where('user_id', '1de9b0a3-0075-ae8c-303e-b420c103c320')
+        ->where('actor_id', '1de9b0a3-0075-ae8c-303e-b420c103c320')
         ->update([
             'last_read_message_id' => $target->getKey(),
             'last_read_position' => $target->position,

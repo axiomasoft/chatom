@@ -34,7 +34,7 @@ final class PollProjectionContractTest extends ProjectionContractTestCase
         $instance = PollExtension::query()->create(['message_id' => $message->getKey(), 'instance_id' => 'contract-poll', 'version' => 1, 'data' => []]);
 
         foreach ([$first => 'a', $second => 'b'] as $viewer => $option) {
-            PollVote::query()->create(['poll_instance_id' => $instance->getKey(), 'user_type' => 'user', 'user_id' => $viewer, 'option_id' => $option]);
+            PollVote::query()->create(['poll_instance_id' => $instance->getKey(), 'actor_type' => 'user', 'actor_id' => $viewer, 'option_id' => $option]);
         }
     }
 

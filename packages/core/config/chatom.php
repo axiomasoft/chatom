@@ -37,17 +37,19 @@ return [
     |--------------------------------------------------------------------------
     | Base (default-space) table names — shared schema
     |--------------------------------------------------------------------------
-    | Migrations read these in runtime; spaces override per-entity via map (D3).
+    | Keyed by logical table name (plural), e.g. 'channels' => 'chat_channels'.
+    | Unlisted tables are named chatom_<logical>. Spaces set their own names.
     */
     'table_names' => [],
 
     /*
     |--------------------------------------------------------------------------
-    | Default-space Eloquent models — swappable per entity (D3)
+    | Default-space Eloquent models — swappable per entity
     |--------------------------------------------------------------------------
     | Relations resolve the related class through this map, so an application
-    | may extend/replace a model without forking the package. List only the
-    | entities you replace, e.g. 'message' => App\Models\ChatMessage::class;
+    | may extend/replace a model without forking the package. Keyed by singular
+    | entity (not table name). List only the entities you replace, e.g.
+    | 'message' => App\Models\ChatMessage::class;
     | unlisted entities keep the package's built-in models.
     */
     'models' => [

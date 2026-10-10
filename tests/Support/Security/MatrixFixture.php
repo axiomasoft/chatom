@@ -182,11 +182,11 @@ final class MatrixFixture
         }
 
         if ($row['op'] === 'member.add') {
-            $memberClass::query()->where('channel_id', $this->channel->getKey())->where('user_id', self::TARGET)->delete();
+            $memberClass::query()->where('channel_id', $this->channel->getKey())->where('actor_id', self::TARGET)->delete();
         }
 
         if ($row['op'] === 'member.unmute') {
-            $memberClass::query()->where('channel_id', $this->channel->getKey())->where('user_id', self::TARGET)->update(['muted_until' => now()->addHour()]);
+            $memberClass::query()->where('channel_id', $this->channel->getKey())->where('actor_id', self::TARGET)->update(['muted_until' => now()->addHour()]);
         }
 
         if ($row['op'] === 'pin.remove') {
@@ -195,7 +195,7 @@ final class MatrixFixture
 
         if ($row['op'] === 'reaction.remove') {
             // A pre-existing own reaction may survive role/mute/removal changes.
-            $definition->model('reaction')::query()->create(['message_id' => $this->message->getKey(), 'user_type' => 'user', 'user_id' => self::ACTOR, 'emoji' => '👍']);
+            $definition->model('reaction')::query()->create(['message_id' => $this->message->getKey(), 'actor_type' => 'user', 'actor_id' => self::ACTOR, 'emoji' => '👍']);
         }
 
         if ($row['op'] === 'forum.restore-post') {
@@ -226,7 +226,7 @@ final class MatrixFixture
 
     private function seat(string $class, string $id, MemberRole $role, string $type = 'user'): void
     {
-        $class::query()->create(['channel_id' => $this->channel->getKey(), 'user_type' => $type, 'user_id' => $id, 'channel_role' => $role, 'joined_at' => now(), 'notifications' => false]);
+        $class::query()->create(['channel_id' => $this->channel->getKey(), 'actor_type' => $type, 'actor_id' => $id, 'channel_role' => $role, 'joined_at' => now(), 'notifications' => false]);
     }
 
     public static function pollDocument(): MessageDocument

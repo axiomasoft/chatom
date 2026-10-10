@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Chatom\Actors\Contracts\Actor;
+use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Models\Channel;
 use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
@@ -12,6 +13,7 @@ use Chatom\Messages\Models\Message;
 use Chatom\Reactions\Events\ReactionAdded;
 use Chatom\Reactions\Events\ReactionRemoved;
 use Chatom\Reactions\Exceptions\ReactionNotAllowedException;
+use Chatom\Reactions\Internal\Contracts\ReactionRepository;
 use Chatom\Reactions\Internal\Services\ReactionService;
 use Chatom\Reactions\Models\Reaction;
 use Chatom\Testkit\Internal\Services\QueryProbe;
@@ -74,7 +76,7 @@ function reactionChannel(string $type = 'messaging', array $memberIds = ['14106c
     foreach ($memberIds as $userId) {
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => $userId,
+            'actor_type' => 'user', 'actor_id' => $userId,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,
@@ -114,7 +116,7 @@ it('adds a reaction, refreshes the message summary and fires ReactionAdded', fun
     expect($reaction)->toBeInstanceOf(Reaction::class)
         ->and($reaction->exists)->toBeTrue()
         ->and($reaction->emoji)->toBe('👍')
-        ->and((string) $reaction->user_id)->toBe('14106c7e-2907-6a75-01b2-5177e2848fcc');
+        ->and((string) $reaction->actor_id)->toBe('14106c7e-2907-6a75-01b2-5177e2848fcc');
 
     // The denormalised summary on the message reflects the new count.
     expect($message->fresh()->reaction_summary)->toBe(['👍' => 1]);
@@ -229,7 +231,7 @@ it('removes a reaction, refreshes the summary and fires ReactionRemoved', functi
     reactionService()->remove($message, reactionActor('6384e2b2-184b-cbf5-8ecc-f10ca7a6563c'), '👍');
 
     expect($message->fresh()->reaction_summary)->toBe(['👍' => 1])
-        ->and(Reaction::query()->where('message_id', $message->getKey())->where('user_id', '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c')->count())
+        ->and(Reaction::query()->where('message_id', $message->getKey())->where('actor_id', '6384e2b2-184b-cbf5-8ecc-f10ca7a6563c')->count())
         ->toBe(0);
 
     Event::assertDispatched(ReactionRemoved::class, function (ReactionRemoved $event) use ($message): bool {
@@ -297,4 +299,22 @@ it('annotates the summary with `me` for the emojis the actor reacted with', func
     expect($summary->get('👍')['me'])->toBeTrue()
         // alice did not add 🎉, so it is not `me`.
         ->and($summary->get('🎉')['me'])->toBeFalse();
+});
+
+it('treats a lost insert race on the reaction identity as unchanged, not as an error', function (): void {
+    // A concurrent writer committed the same (message, actor, emoji) after this
+    // transition read "no reaction": the unique index fires and the repository
+    // must recognise its own identity key instead of rethrowing.
+    $actorId = '14106c7e-2907-6a75-01b2-5177e2848fcc';
+    $channel = reactionChannel(memberIds: [$actorId]);
+    $message = reactionMessage($channel);
+    $repository = app(ReactionRepository::class);
+    $context = $repository->lockReactionTransition((string) $channel->getKey(), (string) $message->getKey(), ActorRef::of('user', $actorId), '👍');
+
+    Reaction::query()->create(['message_id' => $message->getKey(), 'actor_type' => 'user', 'actor_id' => $actorId, 'emoji' => '👍', 'created_at' => now()]);
+
+    $result = $repository->transitionReactionAdd($context);
+
+    expect($result->reaction)->toBeInstanceOf(Reaction::class)
+        ->and(Reaction::query()->where('message_id', $message->getKey())->count())->toBe(1);
 });

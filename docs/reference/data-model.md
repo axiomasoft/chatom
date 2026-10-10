@@ -45,18 +45,18 @@ Which index serves which query. Every row is checked against the generated schem
 | --- | --- | --- |
 | Channel history by position | `messages` | `channel_position_unique` |
 | Send idempotency | `messages` | `channel_sender_client_unique` |
-| Channels of a user | `members` | `user_left_at_idx` |
-| Channel roster | `members` | `roster_idx`, `channel_user_unique` |
-| Reactions of a message | `reactions` | `message_user_emoji_unique` |
+| Channels of a user | `members` | `actor_left_at_idx` |
+| Channel roster | `members` | `roster_idx`, `channel_actor_unique` |
+| Reactions of a message | `reactions` | `message_actor_emoji_unique` |
 | Pins of a channel | `pins` | `channel_message_unique` |
-| Mentions of a user | `mentions` | `user_idx` |
+| Mentions of a user | `mentions` | `actor_idx` |
 | Outbox rows due | `outbox` | `status_available_at_idx` |
 | Deliveries to retry or lease | `webhook_deliveries` | `status_next_retry_idx`, `status_lease_idx` |
 | Attachment staging cleanup | `attachments` | `state_created_at_idx` |
 | Forum hot and top feed | `topics` | `hot_key_idx`, `top_key_idx` |
 | Forum search within a channel | `search_document` | `recent_idx` |
 
-The poll package adds `message_instance_unique` on `poll_extensions` and `instance_option_idx` on `poll_votes`; they are declared in its schema steps but have no query-plan test yet, so they are not part of the table above.
+The poll package adds `message_instance_unique` on `polls` and `instance_option_idx` on `poll_votes`; they are declared in its schema steps but have no query-plan test yet, so they are not part of the table above.
 
 ## Supported databases
 
@@ -122,8 +122,8 @@ Primary key: `id`.
 | --- | --- | --- | --- |
 | `id` | uuid | no | — |
 | `channel_id` | uuid | no | — |
-| `user_type` | string(32) | no | — |
-| `user_id` | string(64) | no | — |
+| `actor_type` | string(32) | no | — |
+| `actor_id` | string(64) | no | — |
 | `channel_role` | string(32) | no | — |
 | `revision` | bigInteger unsigned | no | `1` |
 | `joined_at` | dateTime | no | — |
@@ -132,7 +132,6 @@ Primary key: `id`.
 | `last_read_message_id` | uuid | yes | — |
 | `last_read_at` | dateTime | yes | — |
 | `last_read_position` | bigInteger unsigned | yes | — |
-| `unread_count` | bigInteger unsigned | no | `0` |
 | `notifications` | boolean | no | `true` |
 | `created_at` | dateTime | yes | — |
 | `updated_at` | dateTime | yes | — |
@@ -141,8 +140,8 @@ Primary key: `id`.
 
 | Index | Columns | Unique |
 | --- | --- | --- |
-| `chatom_members_channel_user_unique` | `channel_id`, `user_type`, `user_id` | yes |
-| `chatom_members_user_left_at_idx` | `user_type`, `user_id`, `left_at` | no |
+| `chatom_members_channel_actor_unique` | `channel_id`, `actor_type`, `actor_id` | yes |
+| `chatom_members_actor_left_at_idx` | `actor_type`, `actor_id`, `left_at` | no |
 | `chatom_members_roster_idx` | `channel_id`, `id` | no |
 | `chatom_members_last_read_message_id_idx` | `last_read_message_id` | no |
 
@@ -200,8 +199,8 @@ Primary key: `id`.
 | --- | --- | --- | --- |
 | `id` | uuid | no | — |
 | `message_id` | uuid | no | — |
-| `user_type` | string(32) | no | — |
-| `user_id` | string(64) | no | — |
+| `actor_type` | string(32) | no | — |
+| `actor_id` | string(64) | no | — |
 | `emoji` | string(64) | no | — |
 | `created_at` | dateTime | yes | — |
 
@@ -209,7 +208,7 @@ Primary key: `id`.
 
 | Index | Columns | Unique |
 | --- | --- | --- |
-| `chatom_reactions_message_user_emoji_unique` | `message_id`, `user_type`, `user_id`, `emoji` | yes |
+| `chatom_reactions_message_actor_emoji_unique` | `message_id`, `actor_type`, `actor_id`, `emoji` | yes |
 
 | Foreign key | Columns | References | On delete |
 | --- | --- | --- | --- |
@@ -244,16 +243,16 @@ Primary key: `id`.
 | --- | --- | --- | --- |
 | `id` | uuid | no | — |
 | `message_id` | uuid | no | — |
-| `user_type` | string(32) | no | — |
-| `user_id` | string(64) | no | — |
+| `actor_type` | string(32) | no | — |
+| `actor_id` | string(64) | no | — |
 | `created_at` | dateTime | yes | — |
 
 Primary key: `id`.
 
 | Index | Columns | Unique |
 | --- | --- | --- |
-| `chatom_mentions_message_user_unique` | `message_id`, `user_type`, `user_id` | yes |
-| `chatom_mentions_user_idx` | `user_type`, `user_id` | no |
+| `chatom_mentions_message_actor_unique` | `message_id`, `actor_type`, `actor_id` | yes |
+| `chatom_mentions_actor_idx` | `actor_type`, `actor_id` | no |
 
 | Foreign key | Columns | References | On delete |
 | --- | --- | --- | --- |
@@ -382,12 +381,12 @@ Primary key: `id`.
 | `delivery_scope` | string(24) | no | `storage` |
 | `scope_allowlist` | json | yes | — |
 | `allow_cross_scope` | boolean | no | `false` |
+| `egress_profile` | string(64) | yes | — |
 | `revoked_at` | dateTime | yes | — |
 | `last_triggered_at` | dateTime | yes | — |
 | `failure_count` | bigInteger unsigned | no | `0` |
 | `created_at` | dateTime | yes | — |
 | `updated_at` | dateTime | yes | — |
-| `egress_profile` | string(64) | yes | — |
 
 Primary key: `id`.
 
@@ -424,7 +423,7 @@ Primary key: `id`.
 | --- | --- | --- | --- |
 | `chatom_webhook_deliveries_endpoint_id_fk` | `endpoint_id` | `chatom_webhook_endpoints`(`id`) | cascade |
 
-#### `chatom_poll_extensions` — component `poll`
+#### `chatom_polls` — component `poll`
 
 | Column | Type | Null | Default |
 | --- | --- | --- | --- |
@@ -442,13 +441,13 @@ Primary key: `id`.
 
 | Index | Columns | Unique |
 | --- | --- | --- |
-| `chatom_poll_extensions_message_instance_unique` | `message_id`, `instance_id` | yes |
-| `chatom_poll_extensions_instance_id_idx` | `instance_id` | no |
-| `chatom_poll_extensions_source_idx` | `source_type`, `source_id` | no |
+| `chatom_polls_message_instance_unique` | `message_id`, `instance_id` | yes |
+| `chatom_polls_instance_id_idx` | `instance_id` | no |
+| `chatom_polls_source_idx` | `source_type`, `source_id` | no |
 
 | Foreign key | Columns | References | On delete |
 | --- | --- | --- | --- |
-| `chatom_poll_extensions_message_id_fk` | `message_id` | `chatom_messages`(`id`) | cascade |
+| `chatom_polls_message_id_fk` | `message_id` | `chatom_messages`(`id`) | cascade |
 
 #### `chatom_poll_votes` — component `poll`
 
@@ -456,8 +455,8 @@ Primary key: `id`.
 | --- | --- | --- | --- |
 | `id` | uuid | no | — |
 | `poll_instance_id` | uuid | no | — |
-| `user_type` | string(32) | no | — |
-| `user_id` | string(64) | no | — |
+| `actor_type` | string(32) | no | — |
+| `actor_id` | string(64) | no | — |
 | `option_id` | string(64) | no | — |
 | `created_at` | dateTime | yes | — |
 
@@ -465,12 +464,12 @@ Primary key: `id`.
 
 | Index | Columns | Unique |
 | --- | --- | --- |
-| `chatom_poll_votes_instance_user_option_unique` | `poll_instance_id`, `user_type`, `user_id`, `option_id` | yes |
+| `chatom_poll_votes_instance_actor_option_unique` | `poll_instance_id`, `actor_type`, `actor_id`, `option_id` | yes |
 | `chatom_poll_votes_instance_option_idx` | `poll_instance_id`, `option_id` | no |
 
 | Foreign key | Columns | References | On delete |
 | --- | --- | --- | --- |
-| `chatom_poll_votes_poll_instance_id_fk` | `poll_instance_id` | `chatom_poll_extensions`(`id`) | cascade |
+| `chatom_poll_votes_poll_instance_id_fk` | `poll_instance_id` | `chatom_polls`(`id`) | cascade |
 
 ### Forum space (`chatom_forum_` tables owned by the `forum` component; the core tables repeat the default space)
 

@@ -15,11 +15,11 @@ final class CreatePollVotes implements SchemaStep
         $schema->create('poll_votes', static function (Blueprint $table) use ($schema): void {
             $schema->key($table);
             $schema->reference($table, 'poll_instance_id');
-            $schema->actor($table, 'user');
+            $schema->actor($table, 'actor');
             $table->string('option_id', 64);
             $schema->time($table, 'created_at');
 
-            $schema->unique($table, ['poll_instance_id', 'user_type', 'user_id', 'option_id'], 'instance_user_option_unique');
+            $schema->unique($table, ['poll_instance_id', 'actor_type', 'actor_id', 'option_id'], 'instance_actor_option_unique');
             $schema->index($table, ['poll_instance_id', 'option_id'], 'instance_option_idx');
             $schema->foreign($table, 'poll_instance_id', 'polls', 'poll_instance_id_fk');
             $schema->check($table, 'option_id_check', "option_id <> ''");

@@ -20,7 +20,7 @@ final readonly class MemberViewMapper
 
         return new MemberView(
             channel: ChannelId::from($member->channel_id),
-            actor: ActorRef::of($member->user_type, $member->user_id),
+            actor: ActorRef::of($member->actor_type, $member->actor_id),
             role: $member->channel_role,
             notifications: (bool) $member->getAttribute('notifications') ? 'all' : 'none',
             joinedAt: $this->date($member->getAttribute('joined_at')) ?? new DateTimeImmutable('@0'),

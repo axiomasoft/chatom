@@ -15,7 +15,7 @@ final class CreateReactions implements SchemaStep
         $schema->create('reactions', static function (Blueprint $table) use ($schema): void {
             $schema->key($table);
             $schema->reference($table, 'message_id');
-            $schema->actor($table, 'user');
+            $schema->actor($table, 'actor');
             $emoji = $table->string('emoji', 64);
 
             if ($schema->driver() === 'mysql') {
@@ -24,7 +24,7 @@ final class CreateReactions implements SchemaStep
             }
             $schema->time($table, 'created_at');
 
-            $schema->unique($table, ['message_id', 'user_type', 'user_id', 'emoji'], 'message_user_emoji_unique');
+            $schema->unique($table, ['message_id', 'actor_type', 'actor_id', 'emoji'], 'message_actor_emoji_unique');
             $schema->foreign($table, 'message_id', 'messages', 'message_id_fk');
         });
     }

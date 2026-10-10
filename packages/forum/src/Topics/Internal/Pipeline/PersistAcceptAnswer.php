@@ -120,7 +120,7 @@ final readonly class PersistAcceptAnswer implements Stage
         }
 
         if (StoredValue::string($member->getAttribute('channel_id')) === StoredValue::string($topic->getKey())
-            && ! ActorRef::of(StoredValue::string($member->getAttribute('user_type')), StoredValue::string($member->getAttribute('user_id')))->equals($acceptorId)) {
+            && ! ActorRef::of(StoredValue::string($member->getAttribute('actor_type')), StoredValue::string($member->getAttribute('actor_id')))->equals($acceptorId)) {
             throw ValidationException::withMessages([
                 'accepted_by_member_id' => ['The acceptor must be an actor key, not a membership row id.'],
             ]);

@@ -85,7 +85,7 @@ function driverChannelWithMember(Actor $sender, string $space = 'default'): Chan
 
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $sender->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $sender->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -103,7 +103,7 @@ function seatOfflineRecipient(Channel $channel, string $userId = '7578fb50-0843-
 {
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $userId,
+        'actor_type' => 'user', 'actor_id' => $userId,
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,

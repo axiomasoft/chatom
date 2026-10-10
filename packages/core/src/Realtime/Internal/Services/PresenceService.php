@@ -100,7 +100,7 @@ final readonly class PresenceService
         $space = $channel->chatomSpaceId();
 
         return $this->channels->activeMembers(channelId: Values::string($channel->getKey()), space: $space)
-            ->map(fn (ChannelMember $member): string => (string) ActorRef::of($member->user_type, $member->user_id))
+            ->map(fn (ChannelMember $member): string => (string) ActorRef::of($member->actor_type, $member->actor_id))
             ->filter(fn (string $userId): bool => $this->presence->exists("online:{$userId}"))
             ->values();
     }

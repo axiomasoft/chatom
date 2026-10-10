@@ -62,7 +62,7 @@ interface ReactionRepository
 
     /**
      * The viewer's OWN reactions across a whole page of messages in ONE batched
-     * query (SELECT message_id, emoji WHERE user_id = ? AND message_id = ANY(?)),
+     * query (SELECT message_id, emoji WHERE actor_id = ? AND message_id = ANY(?)),
      * the read-path per-viewer overlay (Part A). Keyed by message id => the emoji
      * list the viewer left on that message; a message the viewer never reacted to
      * is omitted (the map stays sparse). Opens no transaction, dispatches nothing.

@@ -71,7 +71,7 @@ it('keeps QRY-CHANNEL-LIST query count independent of membership cardinality', f
         ]);
         ChannelMember::query()->create([
             'channel_id' => $channel->getKey(),
-            'user_type' => 'user', 'user_id' => PerformanceDataset::ACTOR,
+            'actor_type' => 'user', 'actor_id' => PerformanceDataset::ACTOR,
             'channel_role' => MemberRole::Member,
             'joined_at' => now(),
             'notifications' => true,

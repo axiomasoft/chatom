@@ -53,7 +53,7 @@ it('reports registered agent kind in history and recovery without treating provi
     $channel = recoveryChannel([$actorId]);
     $channelId = (string) $channel->getKey();
     ChannelMember::query()->create([
-        'channel_id' => $channelId, 'user_type' => 'bot', 'user_id' => 'assistant',
+        'channel_id' => $channelId, 'actor_type' => 'bot', 'actor_id' => 'assistant',
         'channel_role' => MemberRole::Member, 'joined_at' => now(), 'notifications' => true,
     ]);
     app(MessageService::class)->send(new SendMessageInput(
@@ -104,7 +104,7 @@ it('exposes a bounded, schema-valid snapshot and clears on revoked membership', 
     )->assertOk();
     expect($older->json('data.0.body'))->toBe('recover me');
 
-    ChannelMember::query()->where('channel_id', $channelId)->where('user_id', $actorId)->update(['left_at' => now()]);
+    ChannelMember::query()->where('channel_id', $channelId)->where('actor_id', $actorId)->update(['left_at' => now()]);
     $cleared = $this->getJson($url, $headers)->assertOk();
     ContractSchema::assert('recovery', $cleared->json());
     expect($cleared->json('disposition'))->toBe('clear')

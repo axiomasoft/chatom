@@ -62,7 +62,7 @@ final class ActorEventConformanceTest extends TestCase
         DriverTesting::register($this->app, 'broadcast', 'conformance', fn () => $broadcast);
         $channel = Channel::query()->create(['type' => 'messaging', 'created_by_type' => $human->type, 'created_by_id' => $human->id]);
         foreach ([$human, $bot] as $actor) {
-            ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'user_type' => $actor->type, 'user_id' => $actor->id, 'channel_role' => 'member', 'joined_at' => now()]);
+            ChannelMember::query()->create(['channel_id' => $channel->getKey(), 'actor_type' => $actor->type, 'actor_id' => $actor->id, 'channel_role' => 'member', 'joined_at' => now()]);
             $this->app->make(Messages::class)->send(SendMessage::text(ChannelId::from($channel->getKey()), $actor, 'Hello'));
         }
         $events = $broadcast->events['chatom.message.created'];

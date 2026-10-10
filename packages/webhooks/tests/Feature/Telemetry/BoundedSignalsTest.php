@@ -76,7 +76,7 @@ it('records no metrics under the default no-op recorder', function (): void {
     ]);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $actor->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $actor->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -100,7 +100,7 @@ it('records send created with closed labels and a correlation trace', function (
     ]);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $actor->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $actor->getChatomId(),
         'channel_role' => MemberRole::Owner,
         'joined_at' => now(),
         'notifications' => true,
@@ -146,7 +146,7 @@ it('records rejected when a stage refuses send and keeps cardinality bounded', f
     ]);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $actor->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $actor->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
@@ -191,7 +191,7 @@ it('records recovery failure without a checkpoint token label', function (): voi
     ]);
     ChannelMember::query()->create([
         'channel_id' => $channel->getKey(),
-        'user_type' => 'user', 'user_id' => $actor->getChatomId(),
+        'actor_type' => 'user', 'actor_id' => $actor->getChatomId(),
         'channel_role' => MemberRole::Member,
         'joined_at' => now(),
         'notifications' => true,
