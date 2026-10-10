@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `MessageAttachments` (U4b) — renders a message's `attachments[]`.
+ * `MessageAttachments` — renders a message's `attachments[]`.
  *
  *  - `image` → a lazy-loaded thumbnail linking to the full url.
  *  - everything else (`document`/`voice`/`video`) → a file chip with a type icon,

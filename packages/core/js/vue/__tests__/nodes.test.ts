@@ -1,5 +1,5 @@
 /**
- * Slice 5 tests — Vue extension nodes: the per-slug extension-renderer registry
+ * Tests — Vue extension nodes: the per-slug extension-renderer registry
  * (`provideExtensions`/`useExtensions`/`useExtensionState`), the render-only
  * built-in `LinkCardRenderer`, and how the resolved
  * `nodes[]` companion overrides the node snapshot by `instanceId`.

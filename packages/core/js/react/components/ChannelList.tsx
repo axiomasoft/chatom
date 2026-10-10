@@ -1,5 +1,5 @@
 /**
- * `ChannelList` (U3; styled like the Vue adapter) — renders the reactive channel
+ * `ChannelList` (styled like the Vue adapter) — renders the reactive channel
  * list from `useChannels` and calls `onSelect` when a row is activated.
  *
  * The default row carries an avatar, the channel name, the last-message time, and

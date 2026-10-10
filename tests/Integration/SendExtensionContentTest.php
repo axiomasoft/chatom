@@ -21,7 +21,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 
 /**
- * Drives the extension-aware write path end-to-end (slice 3, Part A1/A8) through
+ * Drives the extension-aware write path end-to-end through
  * the BOUND NodeRegistry — the container singleton wired in
  * ChatomServiceProvider and injected into the DocumentValidator via the
  * ValidateContent pipe. SendContentDocumentTest already pins the happy path
@@ -150,7 +150,7 @@ it('resolves the DocumentValidator from the container carrying the bound registr
 
 // ===========================================================================
 // happy path — a valid registered chatom.link-card node persists in content
-// (no child row yet — that's slice 4)
+// (no child row: the node is stateless)
 // ===========================================================================
 
 it('persists a message whose content carries a valid registered link-card node', function (): void {
@@ -189,7 +189,7 @@ it('persists a message whose content carries a valid registered link-card node',
     $extensionNode = $fresh->content['content'][1];
 
     expect(Message::query()->count())->toBe(1)
-        // the node rides inline in content — no child row in slice 3
+        // the node rides inline in content — no child row
         ->and($extensionNode['type'])->toBe('extension')
         ->and($extensionNode['attrs']['ext'])->toBe('chatom.link-card')
         ->and($extensionNode['attrs']['data']['url'])->toBe('https://chatom.dev');

@@ -57,7 +57,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Moderation — the pre-publish PIPELINE gate (slice 7b)
+    | Moderation — the pre-publish PIPELINE gate
     |--------------------------------------------------------------------------
     | The moderation model is RBAC (grant matrix on the forum_topic type) + a thin
     | STORED trust band (chatom_forum_member_trust) + the core send pipeline as a

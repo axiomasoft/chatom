@@ -19,7 +19,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Drives the AttachmentProbe seam (voice slice 1, core enrichment) end-to-end through
+ * Drives the AttachmentProbe seam (core enrichment) end-to-end through
  * the real upload route on SQLite + a faked disk, mirroring AttachmentUploadTest.
  * AttachmentService::upload now routes the metadata through the injected probe, so its
  * measured facts surface in the AttachmentResource `meta`:

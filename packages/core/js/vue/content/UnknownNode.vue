@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * `UnknownNode` (Slice 2) — the GUARANTEED fallback renderer.
+ * `UnknownNode` — the GUARANTEED fallback renderer.
  *
  * Every node type without a dedicated renderer resolves here: an
  * older/newer server's node type, or an `extension` node whose engine renderer
- * is not registered yet (none exist until Slice 5). It NEVER blanks or throws —
+ * is not registered. It NEVER blanks or throws —
  * that is the whole contract.
  *
  * It renders, in order of preference:

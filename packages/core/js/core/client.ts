@@ -4,7 +4,7 @@
  * by domain. Cursor-aware list reads, named-options objects for multi-parameter
  * calls, and an optional `space` selector threaded into every space-aware query.
  *
- * No realtime, store, optimistic updates or reconnect here — that is U2.
+ * No realtime, store, optimistic updates or reconnect here — that lives in the realtime layer.
  */
 
 import {
@@ -435,7 +435,7 @@ class ReactionsApi extends BaseApi {
 }
 
 // ---------------------------------------------------------------------------
-// Extensions (interactive action round-trip — Slice 6a)
+// Extensions (interactive action round-trip)
 // ---------------------------------------------------------------------------
 
 class ExtensionsApi extends BaseApi {

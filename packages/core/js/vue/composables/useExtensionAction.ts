@@ -11,7 +11,7 @@
  * Pairs with Slice-5's `useExtensionState(instanceId)`: a stateful renderer reads
  * the resolved `data` from `useExtensionState` and drives changes through `act`.
  *
- * Slice 7b — two call forms:
+ * Two call forms:
  *  - EXPLICIT (back-compat): pass `(channelId, messageId, instanceId)` when the
  *    host wires the ids itself.
  *  - THREADED: pass only `(instanceId)` inside an extension renderer rendered by

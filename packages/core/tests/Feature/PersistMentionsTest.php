@@ -26,7 +26,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
  * MessageService::send end-to-end against the default-space SQLite schema with
  * Null drivers.
  *
- * Slice 1 changed the source of truth: mentions now come from structured
+ * Mentions come from structured
  * `mention` nodes ({type:'mention', attrs:{userId}}) in the canonical content
  * document, NOT a regex over the plaintext. A doc with mention nodes for alice
  * and bob yields mentions ['6384e2b2-184b-cbf5-8ecc-f10ca7a6563c', '9f9d51bc-70ef-21ca-5c14-f307980a29d8'] and the rows carry those as actor_id.
@@ -96,7 +96,7 @@ function persistMentionsService(): MessageService
 
 /**
  * A single-paragraph document mixing plain text with `mention` nodes for the
- * given target ids — the structured source of mention rows after slice 1.
+ * given target ids — the structured source of mention rows.
  *
  * @param  array<int, string>  $userIds
  */

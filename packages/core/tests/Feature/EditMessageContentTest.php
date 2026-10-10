@@ -20,7 +20,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 
 /**
- * Drives the content-aware edit path (slice 1, FIX 3) on the default-space SQLite
+ * Drives the content-aware edit path on the default-space SQLite
  * schema with the Null broadcast driver, mirroring MessagePipelineTest /
  * SendContentDocumentTest. MessageService::edit() re-validates the canonical
  * `content` document through the SAME DocumentValidator the send path uses and
@@ -251,7 +251,7 @@ it('rejects an oversized edit document and does not mutate the message', functio
     $channel = editChannel($sender);
     $message = editSeedMessage($sender, $channel, body: 'untouched');
 
-    // The same size bound the send path applies (FIX 2) holds on edit, because
+    // The same size bound the send path applies holds on edit, because
     // edit() reuses the DocumentValidator which enforces it inside validate().
     ChatomConfig::set('chatom.messages.max_content_bytes', 256);
 

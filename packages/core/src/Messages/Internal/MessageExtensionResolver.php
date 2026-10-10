@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Read-only evaluator that builds the unified resolved nodes[] companion for
- * the read surface (Part A4). It walks each message's `content` document, and for
+ * the read surface. It walks each message's `content` document, and for
  * every `extension` node produces a ResolvedExtension keyed by the node's
  * instanceId: a render-only node passes its own attrs.data through, while a
  * stateful (storage:child_table) node has the kind's child-row `data` MERGED on

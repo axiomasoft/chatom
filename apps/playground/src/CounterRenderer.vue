@@ -1,15 +1,14 @@
 <script setup lang="ts">
 /**
- * Playground-only stateful extension renderer for `test.counter` (Slice 6b demo).
+ * Playground-only stateful extension renderer for `test.counter`.
  *
  * NOT shipped in `@axiomasoft/chatom/vue` — it lives in the playground/mock layer purely to
- * prove the interactive round-trip VISUALLY before the real poll renderer lands
- * in Slice 7. It reads the resolved instance state via `useExtensionState`
- * (Slice 5) and drives an "increment" action via `useExtensionAction` (Slice 6b):
+ * prove the interactive round-trip VISUALLY. It reads the resolved instance state via `useExtensionState`
+ * and drives an "increment" action via `useExtensionAction`:
  * optimistic flip → POST → reconcile, with the actor's own `extension.updated`
  * echo deduped by idempotency key.
  *
- * Slice 7b — message context is now THREADED by the `ChatomContent` walker: this
+ * Message context is THREADED by the `ChatomContent` walker: this
  * renderer receives `channelId`/`messageId`/`instanceId` as props (and they are
  * equally available via `injectMessageContext()`), so it dispatches the action
  * through the one-arg `useExtensionAction(instanceId)` form with NO host shim. The
@@ -27,9 +26,9 @@ const props = defineProps<{
   node: ChatomExtensionNode;
   /** The RESOLVED instance data the walker passes (resolved state over snapshot). */
   state?: Record<string, unknown> | undefined;
-  /** The action target's channel id — threaded by ChatomContent (Slice 7b). */
+  /** The action target's channel id — threaded by ChatomContent. */
   channelId?: string | undefined;
-  /** The action target's message id — threaded by ChatomContent (Slice 7b). */
+  /** The action target's message id — threaded by ChatomContent. */
   messageId?: string | undefined;
   /** This instance's id — threaded by ChatomContent; mirrors `node.attrs.instanceId`. */
   instanceId?: string | undefined;

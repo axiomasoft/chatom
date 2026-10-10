@@ -7,7 +7,7 @@ namespace Chatom\Documents\Contracts;
 use Chatom\Attributes\Spi;
 
 /**
- * The typed input contract for an extension node's `data` payload (ADR, Part A1).
+ * The typed input contract for an extension node's `data` payload.
  * Every extension-node ships a `final readonly` payload implementing this — the
  * declarative JSON node is always the storage/wire shape (Q2), and this object is
  * how the write boundary hydrates and validates that shape.

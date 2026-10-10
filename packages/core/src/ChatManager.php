@@ -23,7 +23,7 @@ use Illuminate\Contracts\Container\Container;
 use InvalidArgumentException;
 
 /**
- * Driver registry for chatom's swappable infrastructure (ADR-004), following
+ * Driver registry for chatom's swappable infrastructure, following
  * the Laravel Manager pattern used by Cache/Queue: a config-keyed name resolves
  * to a registered factory, and resolved instances are cached per type+name.
  *

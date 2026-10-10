@@ -9,8 +9,7 @@ use Chatom\Documents\Internal\Services\DocumentValidator;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 
 /**
- * Unit-level proof of the write-boundary node-schema gate (slice 1, Q6a +
- * security canon). DocumentValidator ACCEPTS only the v1 allowlist
+ * Unit-level proof of the write-boundary node-schema gate. DocumentValidator ACCEPTS only the v1 allowlist
  * (doc/paragraph + text with bold|italic|code marks + mention/link/emoji +
  * extension-by-shape) and REJECTS anything else with a precise
  * `content_invalid:<detail>` reason via MessageRejectedException — never
@@ -336,7 +335,7 @@ it('rejects a node whose content is not a list', function (): void {
 });
 
 // ===========================================================================
-// FIX 1 — TOTAL recursive validation: no node carries unvalidated children
+// TOTAL recursive validation: no node carries unvalidated children
 // ===========================================================================
 
 it('rejects an unknown node nested inside a link content array', function (): void {
@@ -431,7 +430,7 @@ it('rejects a content array on a leaf/atom inline node', function (string $type,
 ]);
 
 // ===========================================================================
-// FIX 2 — document bounds: node count + serialized byte ceiling (DoS guard)
+// document bounds: node count + serialized byte ceiling (DoS guard)
 // ===========================================================================
 
 it('rejects a document exceeding the configured node ceiling', function (): void {

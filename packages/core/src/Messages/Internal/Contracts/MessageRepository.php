@@ -89,7 +89,7 @@ interface MessageRepository
     public function transitionMessageDelete(MessageTransitionContext $context, int $expectedRevision): MessageTransitionResult;
 
     /**
-     * Cursor-paginated channel history, newest first (ADR-003, cursor-only).
+     * Cursor-paginated channel history, newest first (cursor-only).
      *
      * @return CursorPaginator<int, Message>
      */

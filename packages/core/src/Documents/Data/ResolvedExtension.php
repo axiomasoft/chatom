@@ -7,7 +7,7 @@ namespace Chatom\Documents\Data;
 use Chatom\Attributes\Api;
 
 /**
- * One resolved extension instance for the read surface (Part A4): the document
+ * One resolved extension instance for the read surface: the document
  * node's identity plus its resolved `data` state. For a render-only node the
  * `data` is the node's own attrs.data passthrough; for a stateful
  * (storage:child_table) node it is the kind's child-row `data` MERGED on top of

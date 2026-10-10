@@ -24,8 +24,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 
 /**
- * Voice slice 2a — end-to-end read-back of the waveform peak envelope (extends slice
- * 1b's attachment-resolvability proof). A message carrying a chatom.voice-message node
+ * End-to-end read-back of the waveform peak envelope (extends the
+ * attachment-resolvability proof of SendMessageAttachmentsTest). A message carrying a chatom.voice-message node
  * (attachmentIndex 0) + a Voice AttachmentData whose meta carries the server-probed
  * duration_ms AND waveform_peaks (+ waveform_version) persists inside the send
  * transaction, and a read-back through MessageResource resolves the node's

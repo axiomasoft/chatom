@@ -1,4 +1,4 @@
-/** Components barrel (U3 + U4b). Re-exports every base component + the override registry. */
+/** Components barrel. Re-exports every base component + the override registry. */
 
 export { Avatar, type AvatarProps } from "./Avatar.js";
 export { MessageBody, type MessageBodyProps } from "./MessageBody.js";
@@ -13,7 +13,7 @@ export { TypingIndicator, type TypingIndicatorProps } from "./TypingIndicator.js
 export { ChannelList, type ChannelListProps } from "./ChannelList.js";
 export { ChannelView, type ChannelViewProps } from "./ChannelView.js";
 
-// U4b — typed component-override registry
+// typed component-override registry
 export {
   ChatomComponents,
   type ChatomComponentsProps,
@@ -23,7 +23,7 @@ export {
   type ComponentKey,
 } from "./registry.js";
 
-// U4b — mention parsing (headless helper for custom bodies)
+// mention parsing (headless helper for custom bodies)
 export {
   parseMentions,
   type BodySegment,

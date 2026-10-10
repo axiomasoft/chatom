@@ -1,5 +1,5 @@
 /**
- * The default extension renderers (Slice 5). `<ChatomContent>` installs these
+ * The default extension renderers. `<ChatomContent>` installs these
  * UNDER any consumer `provideExtensions` overrides, so a stored in-core
  * render-only extension (`chatom.link-card`) renders richly out
  * of the box. An UNREGISTERED slug still falls through to the base `extension`

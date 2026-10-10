@@ -211,7 +211,7 @@ it('omits own_reactions and poll state when the viewer has no reactions and no v
 
     // member-1 has not voted and not reacted: those blocks are omitted. viewer_state
     // is NOT null because, as a member, they always carry the capabilities overlay
-    // (slice 4: can_edit/can_delete derived at read time from the grant matrix).
+    // (can_edit/can_delete derived at read time from the grant matrix).
     $entry = vpEntry(vpHistory($channel, '717982dd-6ff5-72fd-8e4c-2d9ceb205148')->assertOk(), (string) $message->getKey());
 
     expect($entry['viewer_state'] ?? [])->not->toHaveKey('own_reactions')
@@ -261,7 +261,7 @@ it('shows a non-voting viewer no poll viewer_state while the shared tally stays 
 
     vpVote($message, 'poll-1', 'A', '717982dd-6ff5-72fd-8e4c-2d9ceb205148', key: 'a')->assertOk();
 
-    // member-2 never voted: no poll viewer_state for this message (slice 3 adds only
+    // member-2 never voted: no poll viewer_state for this message (the read overlay adds only
     // the per-message `read` overlay, false for a member who has not read another's post)...
     $entry = vpEntry(vpHistory($channel, 'dc8f4435-2c64-e562-95f3-3e636b555252')->assertOk(), (string) $message->getKey());
 
@@ -482,7 +482,7 @@ it('surfaces the per-viewer voted on a FRESH read with no prior vote response (O
 });
 
 // ===========================================================================
-// Slice 3 — per-message `read` overlay in viewer_state (membership-cursor derived)
+// Per-message `read` overlay in viewer_state (membership-cursor derived)
 // ===========================================================================
 
 // AC1 — read:true at/under the cursor, read:false above it (created_at vs cursor).

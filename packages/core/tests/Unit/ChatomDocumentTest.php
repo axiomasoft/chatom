@@ -7,7 +7,7 @@ use Chatom\Documents\Data\MessageDocument;
 use Chatom\Messages\Exceptions\MessageRejectedException;
 
 /**
- * Unit-level proof of the canonical message document VO (slice 1, Q5/Q6a).
+ * Unit-level proof of the canonical message document VO.
  * MessageDocument is the lossless wrapper over the already-decoded node tree:
  *   - fromArray round-trips a doc and PRESERVES unknown node types verbatim
  *     (the TipTap/Slack anti-pattern of silently dropping is rejected);

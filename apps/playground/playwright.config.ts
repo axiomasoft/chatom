@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Playwright e2e for the `@axiomasoft/chatom/vue` playground (U4d).
+ * Playwright e2e for the `@axiomasoft/chatom/vue` playground.
  *
  * The playground (`src/App.vue`) drives the whole UI on an in-memory mock — a
  * fake `fetch` + `FakeTransport`, no backend and no WebSocket — so these specs
@@ -36,7 +36,7 @@ export default defineConfig({
 
   use: {
     baseURL: BASE_URL,
-    // Anchor action targets on `data-testid` (added additively in U4d) rather
+    // Anchor action targets on `data-testid` rather
     // than CSS classes / visible text, per the playwright-e2e skill.
     testIdAttribute: "data-testid",
     trace: "on-first-retry",

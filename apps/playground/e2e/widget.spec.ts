@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { dialog, launcher, selectLayout } from "./helpers.js";
 
 /**
- * Widget layout (U4c) — the floating launcher over a host page. Covers the flows
+ * Widget layout — the floating launcher over a host page. Covers the flows
  * a human checks by hand: the summary unread badge, open → channel list →
  * channel → Back, Esc-to-close with focus returned to the launcher, and the
  * Tab focus-trap inside the dialog.

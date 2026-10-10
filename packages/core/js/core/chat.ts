@@ -1,10 +1,10 @@
 /**
  * `ChatomChat` — the headless reactive facade.
  *
- * Wires the three U2 pieces together over the U1 REST client:
+ * Wires the three realtime pieces together over the REST client:
  *   ChatomClient (REST) + ChatomStore (normalized signal) + ChatomTransport (WS).
  *
- * It is framework-agnostic on purpose: Vue composables / React hooks (U3) wrap
+ * It is framework-agnostic on purpose: Vue composables / React hooks wrap
  * this object's signals, they do not re-implement it. Public surface:
  *
  *   chat.connect()                  — open the transport, arm reconnect-reconcile
@@ -60,7 +60,7 @@ import type { ReadableSignal } from "./signal.js";
 
 /** Construction options for {@link ChatomChat}. */
 export interface ChatomChatOptions {
-  /** The REST client (U1). */
+  /** The REST client. */
   client: ChatomClient;
   onNotice?: (event: string, payload: unknown) => void;
   onUnknownEvent?: (event: import("../generated/events.js").UnknownChatomEvent) => void;
@@ -512,7 +512,7 @@ export class ChannelHandle {
   }
 
   /**
-   * Dispatch an interactive action (Slice 6b). Applies optimistically
+   * Dispatch an interactive action. Applies optimistically
    * to the message's resolved `nodes[]` entry, POSTs to the action endpoint,
    * reconciles from the actor's projected state, and reverts on failure. The
    * actor's own `extension.updated` echo is deduped by `idempotencyKey`. Returns

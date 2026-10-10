@@ -1,10 +1,10 @@
 /**
  * A tiny framework-agnostic reactive primitive — the only "state engine" the
- * reactive layer (U2) needs, with zero runtime dependencies.
+ * reactive layer needs, with zero runtime dependencies.
  *
  * Design: roll a minimal `subscribe`-based signal
  * rather than pull in nanostores/zustand. The store holds one big normalized
- * value; framework adapters (Vue/React, U3) subscribe and map selectors onto
+ * value; framework adapters (Vue/React) subscribe and map selectors onto
  * their own reactivity. A `subscribe(listener) => unsubscribe` surface is all
  * those adapters need, so a ~40-line emitter keeps the bundle minimal and the
  * Flutter port conceptually trivial.

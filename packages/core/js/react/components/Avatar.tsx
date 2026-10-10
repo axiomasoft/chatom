@@ -1,5 +1,5 @@
 /**
- * `Avatar` (U4b) — a user/channel avatar. Renders the image when a `src` is
+ * `Avatar` — a user/channel avatar. Renders the image when a `src` is
  * given (and has not failed to load); otherwise a deterministic initials chip
  * whose background colour is derived from `id`, so the same actor always gets
  * the same colour across the UI.

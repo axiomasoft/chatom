@@ -470,7 +470,7 @@
   }
 
   /* ====================================================================== *
-   * message-document (Slice 2) — the node→component renderer.               *
+   * message-document — the node→component renderer.               *
    * ====================================================================== */
   .chatom-content {
     white-space: pre-wrap;
@@ -535,7 +535,7 @@
   }
 
   /* ====================================================================== *
-   * Extension renderers (Slice 5) — render-only built-ins                   *
+   * Extension renderers — render-only built-ins                   *
    * ====================================================================== */
 
   /* Link card (chatom.link-card). */

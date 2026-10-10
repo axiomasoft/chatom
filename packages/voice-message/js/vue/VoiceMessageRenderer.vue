@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `VoiceMessageRenderer` (Slice 2b) — the `@axiomasoft/chatom-voice-message/vue` renderer for a `chatom.voice-message`
+ * `VoiceMessageRenderer` — the `@axiomasoft/chatom-voice-message/vue` renderer for a `chatom.voice-message`
  * extension node. A RENDER-ONLY WhatsApp-style voice bubble: play/pause, a
  * waveform, a duration label, scrub-to-seek, and a 1x/1.5x/2x speed cycle. It
  * makes NO server calls — playback is a single local `HTMLAudioElement`.

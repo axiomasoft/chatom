@@ -10,12 +10,12 @@ use Chatom\Configuration\Contracts\ConfigReader;
 use Chatom\Members\Enums\MemberRole;
 
 /**
- * Behaviour-and-policy value object for a channel type (ADR-005). Holds ONLY
+ * Behaviour-and-policy value object for a channel type. Holds ONLY
  * cheap, synchronous, app-global config: feature toggles, slow-mode, and the
  * role->action grant matrix (F4 config-flag honesty). Infra-dependent features
  * (push, search, automod) are NOT modelled here — they live as driver bindings.
  *
- * Strictly orthogonal to a Space (ADR-006/F1): a space references a type, it
+ * Strictly orthogonal to a Space: a space references a type, it
  * does not absorb this configuration.
  */
 #[Spi(kind: Spi::CALL, since: '1.0')]

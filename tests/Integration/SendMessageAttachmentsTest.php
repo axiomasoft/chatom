@@ -28,14 +28,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Drives Phase 2 slice 1b end-to-end (CORE persist & expose message attachments at
+ * Drives end-to-end (CORE persist & expose message attachments at
  * send). Sends carrying attachments[] persist one Attachment row per AttachmentData
  * INSIDE the send transaction (PersistAttachments runs after PersistMessage, before
  * the side-effect pipes), and a read-back — send response or history — exposes the
- * rows through MessageResource's attachments[] identically. The whole point of the
- * slice: a chatom.voice-message / chatom.image node's attachmentIndex resolves to the
- * persisted attachment, so the read-back carries the server-probed meta.duration_ms
- * that slice 1 could not surface.
+ * rows through MessageResource's attachments[] identically. The point: a chatom.voice-message / chatom.image node's attachmentIndex resolves to the
+ * persisted attachment, so the read-back carries the server-probed meta.duration_ms.
  *
  * Runs on the default-space SQLite schema with the Null broadcast driver, exactly
  * like SendContentDocumentTest / SendExtensionContentTest. The harness binds
@@ -351,7 +349,7 @@ it('exposes an empty attachments[] for a message sent without attachments', func
 // 3. STORAGE_ATTACHMENT resolvability — the whole point of the slice.
 //    A chatom.voice-message / chatom.image node's attachmentIndex resolves to the
 //    persisted attachment on read-back, and its meta rides along (voice:
-//    the server-probed duration_ms 18342 slice 1 could not surface).
+//    the server-probed duration_ms 18342).
 // ===========================================================================
 
 it('resolves a chatom.voice-message node attachmentIndex to the persisted voice attachment on read-back', function (): void {
@@ -402,7 +400,7 @@ it('resolves a chatom.voice-message node attachmentIndex to the persisted voice 
         ->and($voiceNode['data']['attachmentIndex'])->toBe(0);
 
     // attachmentIndex 0 resolves into the read-back attachments[] and carries the
-    // server-probed duration_ms — the end-to-end acceptance slice 1 could not meet.
+    // server-probed duration_ms.
     $referenced = $payload['attachments'][$voiceNode['data']['attachmentIndex']];
 
     expect($referenced['type'])->toBe('voice')

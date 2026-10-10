@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `MessageBody` (U4b → Slice 2) — renders a message's body.
+ * `MessageBody` — renders a message's body.
  *
  * The canonical body is now a structured JSON document (`message.content`). When
  * present, it is rendered through `<ChatomContent>` — a node→component walker that

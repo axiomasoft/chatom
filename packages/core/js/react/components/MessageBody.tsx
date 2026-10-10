@@ -1,5 +1,5 @@
 /**
- * `MessageBody` (U4b) — renders a message's text with `@mention` highlighting.
+ * `MessageBody` — renders a message's text with `@mention` highlighting.
  *
  * The body is parsed into text/mention SEGMENTS (see `mentions.ts`) and each
  * segment is rendered as a React text node, so the body is always escaped by

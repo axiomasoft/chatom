@@ -1,7 +1,7 @@
 /**
- * U4b tests — message actions, reactions, attachments, mentions, avatars and the
+ * Tests — message actions, reactions, attachments, mentions, avatars and the
  * component-override registry. Each test drives a real `ChatomChat` on the same
- * injectable-fetch + FakeTransport harness as the U3/U4a suites.
+ * injectable-fetch + FakeTransport harness as the other component suites.
  */
 import { describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick, type Component } from "vue";

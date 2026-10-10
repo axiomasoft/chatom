@@ -1,5 +1,5 @@
 /**
- * `useTotalUnread` (U4c) — a reactive sum of the acting user's unread count
+ * `useTotalUnread` — a reactive sum of the acting user's unread count
  * across every channel in the store, for the launcher's summary badge.
  *
  * It reads the same viewer unread slice `ChannelList` uses for per-row badges

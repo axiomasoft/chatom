@@ -138,7 +138,7 @@ export function makeChat(
   return { chat, transport };
 }
 
-/** A resolved poll aggregate companion (Slice 4 shape) for `instanceId`. */
+/** A resolved poll aggregate companion for `instanceId`. */
 export function pollExtension(
   instanceId: string,
   data: Record<string, unknown>,

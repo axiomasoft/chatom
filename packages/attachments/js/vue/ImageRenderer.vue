@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /**
- * `ImageRenderer` (Slice 5) — the `chatom.image` attachment extension.
+ * `ImageRenderer` — the `chatom.image` attachment extension.
  *
  * A render-only image node mirroring the attachments `ImageData` payload: it references
  * an image ALREADY carried by the message's `attachments[]` via `attachmentIndex`
- * (zero new storage — Part A8), with optional `alt` text. As a convenience it
+ * (zero new storage), with optional `alt` text. As a convenience it
  * also accepts a direct image `url` in `data` (e.g. a snapshot card not backed by
  * an attachment).
  *

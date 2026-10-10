@@ -1,5 +1,5 @@
 /**
- * `@axiomasoft/chatom-voice-message/vue` (Slice 2b) — the voice-extension-node renderer for chatom.
+ * `@axiomasoft/chatom-voice-message/vue` — the voice-extension-node renderer for chatom.
  *
  * Ships a single render-only Vue player for the `chatom.voice-message` extension node plus
  * a tiny helper map for `provideExtensions`. It is a THIN, RENDER-ONLY renderer

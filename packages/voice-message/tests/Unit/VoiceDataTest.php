@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Validator;
 | VoiceMessageData — hand-rolled illuminate-only round-trip + rules()
 |--------------------------------------------------------------------------
 |
-| VoiceMessageData is the render-only payload for the chatom.voice-extension-node (voice-message
-| slice 1), the audio analogue of the in-core ImageData minus `alt`: it holds
+| VoiceMessageData is the render-only payload of the `chatom.voice-message` node,
+| the audio analogue of the in-core ImageData minus `alt`: it holds
 | only the `attachmentIndex` into the message's attachments[]. Like ImageData it
 | is `final readonly`, hand-rolled (no spatie/laravel-data), so this mirrors
 | ExtensionDataTest's ImageData coverage — fromArray()->toArray() round-trip,

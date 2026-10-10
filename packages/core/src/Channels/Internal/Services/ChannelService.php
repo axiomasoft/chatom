@@ -134,7 +134,7 @@ final readonly class ChannelService
     }
 
     /**
-     * Cursor-paginated channels the actor belongs to (cursor-only, ADR-003),
+     * Cursor-paginated channels the actor belongs to (cursor-only),
      * newest-activity first and space-aware.
      *
      * @return CursorPaginator<int, Channel>

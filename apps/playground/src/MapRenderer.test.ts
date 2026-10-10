@@ -1,6 +1,6 @@
 /**
- * Light unit test for the playground-only render-only `MapRenderer` (`chatom.map`,
- * Slice 7c). Verifies it renders the coordinate card, builds a SAFE "open in maps"
+ * Light unit test for the playground-only render-only `MapRenderer` (`chatom.map`).
+ * Verifies it renders the coordinate card, builds a SAFE "open in maps"
  * url, guards an unsafe tile url, and degrades to fallbackText on missing coords —
  * the cheap inline render-only tier, no core change, no backend.
  */

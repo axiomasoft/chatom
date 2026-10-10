@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * The API shape of one resolved extension instance (Part A4), parallel to
+ * The API shape of one resolved extension instance, parallel to
  * companion resources. Read-only transformation of a ResolvedExtension value
  * object: the frontend matches each entry to a `content` extension node by
  * instanceId and renders it with the kind's per-engine component, falling back to

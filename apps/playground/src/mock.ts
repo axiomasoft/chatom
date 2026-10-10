@@ -1,5 +1,5 @@
 /**
- * In-memory mock backend for the playground (U4a) — no network, no WebSocket.
+ * In-memory mock backend for the playground — no network, no WebSocket.
  *
  * It wires a `ChatomChat` on:
  *   - an injectable **fake `fetch`** that serves seed data and handles sends by
@@ -106,14 +106,14 @@ interface SeedLine {
   minutesAgo: number;
   reactions?: Record<string, number>;
   attachments?: Attachment[];
-  /** Optional canonical JSON document — renders through ChatomContent (Slice 2). */
+  /** Optional canonical JSON document — renders through ChatomContent. */
   content?: MessageDocument;
-  /** Optional resolved nodes[] companion (Slice 4/5) — keyed by instanceId. */
+  /** Optional resolved nodes[] companion — keyed by instanceId. */
   nodes?: MessageExtension[];
 }
 
 /**
- * A demo image for the `chatom.image` extension node (Slice 5). The same value is
+ * A demo image for the `chatom.image` extension node. The same value is
  * also placed on the message's `attachments[]` so the node's `attachmentIndex`
  * resolves it — proving the render-only image reuses `attachments[]` (zero new
  * storage). The poll fallback message keeps no attachments, so this lives at
@@ -122,7 +122,7 @@ interface SeedLine {
 const RICH_DEMO_IMAGE: Attachment = demoImage("token-ramp", 265);
 
 /**
- * The single-select poll config (Slice 7c). Matches the `@axiomasoft/chatom-poll/vue` contract:
+ * The single-select poll config. Matches the `@axiomasoft/chatom-poll/vue` contract:
  * `{ question, options: [{ id, label }], allowMultiselect }`.
  */
 export const POLL_SINGLE_CONFIG = {
@@ -135,7 +135,7 @@ export const POLL_SINGLE_CONFIG = {
   allowMultiselect: false,
 } as const;
 
-/** The multiselect poll config (Slice 7c). */
+/** The multiselect poll config. */
 export const POLL_MULTI_CONFIG = {
   question: "Which days work for the workshop?",
   options: [
@@ -147,7 +147,7 @@ export const POLL_MULTI_CONFIG = {
 } as const;
 
 /**
- * A sample rich document (Slice 2 + Slice 5 demo): a paragraph with bold/italic
+ * A sample rich document: a paragraph with bold/italic
  * text, a mention, a link and an emoji; then an UNKNOWN node type (forward-compat
  * fallback); a `chatom.link-card` extension node (renders richly via the default
  * renderer); a `chatom.image` extension node (renders from `attachments[0]`); and
@@ -197,7 +197,7 @@ const RICH_DEMO_DOC: MessageDocument = {
         fallbackText: "ℹ️ Unknown node type → rendered via the fallback.",
       },
     } as never,
-    // A render-only link-card extension (Slice 5) — renders richly via the
+    // A render-only link-card extension — renders richly via the
     // default LinkCardRenderer (no consumer registration needed). The node
     // snapshot carries the whole payload; the resolved nodes[] entry below
     // overrides it (here with the same data).
@@ -220,7 +220,7 @@ const RICH_DEMO_DOC: MessageDocument = {
         fallbackText: "🔗 chatom nodes — one registry, many engines",
       },
     },
-    // A render-only image extension (Slice 5) — references attachments[0] via
+    // A render-only image extension — references attachments[0] via
     // attachmentIndex, reusing the existing attachment binary (zero new storage).
     {
       type: "extension",
@@ -238,7 +238,7 @@ const RICH_DEMO_DOC: MessageDocument = {
     {
       type: "paragraph",
       content: [
-        // A `chatom.poll` extension node (Slice 7c). The playground registers the
+        // A `chatom.poll` extension node. The playground registers the
         // @axiomasoft/chatom-poll/vue PollRenderer, so this renders as a real poll inline in the
         // chat history (no resolved aggregate entry → it starts at 0 votes; the
         // dedicated PollDemo below drives the interactive vote round-trip). An engine
@@ -258,7 +258,7 @@ const RICH_DEMO_DOC: MessageDocument = {
         },
       ],
     },
-    // A STATEFUL interactive extension (Slice 6b demo): the playground registers a
+    // A STATEFUL interactive extension: the playground registers a
     // `test.counter` renderer (NOT shipped in @axiomasoft/chatom/vue) that dispatches an
     // "increment" action via useExtensionAction — optimistic flip → POST →
     // reconcile, with the actor's own extension.updated echo deduped.
@@ -279,7 +279,7 @@ const RICH_DEMO_DOC: MessageDocument = {
 };
 
 /**
- * The resolved `nodes[]` companion for the rich-demo message (Slice 4 shape).
+ * The resolved `nodes[]` companion for the rich-demo message.
  * Each entry is keyed by the document node's `instanceId`; the resolved `data`
  * OVERRIDES the node snapshot. Render-only kinds simply pass their snapshot
  * through (here the same payload), proving the merge path end-to-end. The
@@ -313,7 +313,7 @@ const RICH_DEMO_EXTENSIONS: MessageExtension[] = [
     fallbackText: "🖼 Token ramp preview",
     data: { attachmentIndex: 0, alt: "Token ramp preview" },
   },
-  // The stateful counter's resolved companion (Slice 6b) — its aggregate `count`
+  // The stateful counter's resolved companion — its aggregate `count`
   // is mutated server-side by the action endpoint and echoed via extension.updated.
   {
     status: "ok",
@@ -325,7 +325,7 @@ const RICH_DEMO_EXTENSIONS: MessageExtension[] = [
     fallbackText: "🔢 Counter: 0",
     data: { count: 0, label: "Increment me" },
   },
-  // Two `chatom.poll` resolved companions (Slice 7c) — rendered by @axiomasoft/chatom-poll/vue's
+  // Two `chatom.poll` resolved companions — rendered by @axiomasoft/chatom-poll/vue's
   // PollRenderer. The aggregate `data` carries BOTH the poll config (question/
   // options/allowMultiselect — the mock's votePoll reads `options` from here) and
   // the live aggregate (tallies/totalVotes), seeded with a couple of votes so the
@@ -396,7 +396,7 @@ function demoFile(name: string, bytes: number): Attachment {
 }
 
 /**
- * A realistic 64-bar waveform (int 0..100) for the seeded voice message (Slice 2c).
+ * A realistic 64-bar waveform (int 0..100) for the seeded voice message.
  * Varied heights so the `@axiomasoft/chatom-voice-message/vue` player draws a lively bar chart; not
  * derived from the actual clip (a demo fixture), which is fine for a render-only
  * player. `waveform_version: 1` matches the current peak encoding.
@@ -409,7 +409,7 @@ const VOICE_WAVEFORM_PEAKS: number[] = [
 ];
 
 /**
- * The voice attachment backing the seeded `chatom.voice-message` node (Slice 2c). `url`
+ * The voice attachment backing the seeded `chatom.voice-message` node. `url`
  * points at a small OGG clip bundled in `public/` so the play button actually
  * plays offline with no network dependency. `meta` carries the duration and the
  * waveform peaks the player renders; `attachmentIndex: 0` in the node resolves it.
@@ -427,7 +427,7 @@ const VOICE_NOTE_ATTACHMENT: Attachment = {
 };
 
 /**
- * A message document carrying a single `chatom.voice-message` extension node (Slice 2c).
+ * A message document carrying a single `chatom.voice-message` extension node.
  * The node references `attachments[0]` (the voice clip) via `attachmentIndex`; the
  * `@axiomasoft/chatom-voice-message/vue` `VoiceMessageRenderer` resolves it and plays it locally. An engine
  * WITHOUT the renderer falls through to `fallbackText`.
@@ -513,7 +513,7 @@ const SEEDS: ChannelSeed[] = [
       },
       {
         from: "u-anna",
-        // Slice 2 + Slice 5 demo: the canonical JSON document renderer with
+        // The canonical JSON document renderer with
         // render-only extension nodes (link-card + image) and an unregistered
         // slug that still falls back. attachments[0] backs the chatom.image node.
         body:
@@ -528,7 +528,7 @@ const SEEDS: ChannelSeed[] = [
         attachments: [RICH_DEMO_IMAGE],
       },
       {
-        // Slice 2c: a voice message. Its document carries a single `chatom.voice-message`
+        // A voice message. Its document carries a single `chatom.voice-message`
         // extension node referencing attachments[0] (the bundled OGG clip); the
         // playground registers @axiomasoft/chatom-voice-message/vue's VoiceMessageRenderer, so this renders as a
         // real inline player (waveform + duration + seek + speed). An engine
@@ -1074,12 +1074,12 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
     }
 
     // POST /messages/{message}/nodes/{instance}/actions → interactive
-    // round-trip (Slice 6a/7c). The mock mutates the instance's aggregate state,
+    // round-trip. The mock mutates the instance's aggregate state,
     // returns `{ data }` (the actor's projected state — source of truth for the
     // optimistic reconcile) AND emits an actor-tagged `extension.updated` echo
     // carrying the same idempotency_key, so the own-echo dedup is exercised.
-    // Dispatches by `action_id`: `vote` → a chatom.poll (Slice 7c), else the
-    // test.counter `increment` (Slice 6a).
+    // Dispatches by `action_id`: `vote` → a chatom.poll, else the
+    // test.counter `increment`.
     const action = path.match(/^\/messages\/([^/]+)\/nodes\/([^/]+)\/actions$/);
     if (method === "POST" && action) {
       const messageId = decodeURIComponent(action[1]!);
@@ -1092,7 +1092,7 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
       const actionId =
         typeof payload.action_id === "string" ? payload.action_id : "";
 
-      // chatom.poll vote (Slice 7c). `value` is the actor's FULL new choice: a
+      // chatom.poll vote. `value` is the actor's FULL new choice: a
       // single option id (single-select) or an id array (multiselect).
       if (actionId === "vote") {
         const selection = Array.isArray(payload.value)
@@ -1129,7 +1129,7 @@ function makeFetch(db: MockDb, emit: Emit): FetchLike {
         });
       }
 
-      // test.counter increment (Slice 6a).
+      // test.counter increment.
       const next = db.bumpCounter(messageId, instanceId);
       if (next === undefined) {
         return new Response(null, { status: 404 });
@@ -1195,7 +1195,7 @@ export interface MockChat {
   counterTarget():
     { channelId: string; messageId: string; instanceId: string } | undefined;
   /**
-   * The channel + message id carrying a `chatom.poll` instance (Slice 7c) — the
+   * The channel + message id carrying a `chatom.poll` instance — the
    * target for the interactive poll demo (action endpoint + echo). `instanceId` is
    * the poll's instance id (e.g. `demo-poll-single-1`).
    */
@@ -1308,7 +1308,7 @@ export function createMockChat(): MockChat {
 
   /**
    * Locate the seeded voice message by scanning message documents for a
-   * `chatom.voice-message` extension node (Slice 2c). Unlike poll/counter, the voice
+   * `chatom.voice-message` extension node. Unlike poll/counter, the voice
    * instance is render-only with NO `nodes[]` companion (it reads from
    * `attachments[]`), so we match on the document node's `instanceId` instead.
    */

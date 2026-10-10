@@ -5,7 +5,7 @@
  * `MessageInput` for `channelId` and wires the failed-message `retry` through
  * `useSendMessage`. Typing start is driven off the composer's `typing` event.
  *
- * U4a gives the header an avatar + member-count subtitle and forwards the
+ * It gives the header an avatar + member-count subtitle and forwards the
  * display flags (`own`/`grouped`) through the `#message` slot, without changing
  * the override surface.
  *

@@ -1,11 +1,11 @@
 import { eventEnvelope } from "../../core/__tests__/eventEnvelope.js";
 /**
- * U4c tests — the embeddable widget: launcher open/close, the summary unread
+ * Tests — the embeddable widget: launcher open/close, the summary unread
  * badge tracking the store, Esc-to-close + focus return, list→channel→back
  * navigation, and the focus trap keeping Tab inside the dialog.
  *
  * Each test drives a real `ChatomChat` on the same injectable-fetch + FakeTransport
- * harness as the U3/U4a/U4b suites, so the widget exercises the real reactive store.
+ * harness as the other component suites, so the widget exercises the real reactive store.
  */
 import { describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick } from "vue";

@@ -60,7 +60,7 @@ describe("MessageList", () => {
   });
 });
 
-describe("MessageList (U4a styling)", () => {
+describe("MessageList", () => {
   it("aligns own messages right, groups same-author runs, and inserts a date divider", async () => {
     // Three messages: two by me back-to-back (same day), one by someone else
     // on the next day → expect a divider before the third, own-flag on mine,

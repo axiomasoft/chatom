@@ -57,7 +57,7 @@
         {
             "rule": "G09",
             "path": "apps/playground/src/mock.ts",
-            "contains": "* A realistic 64-bar waveform (int 0..100) for the seeded voice message (Slice 2c).",
+            "contains": "* A realistic 64-bar waveform (int 0..100) for the seeded voice message.",
             "term": "voice"
         },
         {
@@ -75,19 +75,19 @@
         {
             "rule": "G09",
             "path": "apps/playground/src/mock.ts",
-            "contains": "* The voice attachment backing the seeded `chatom.voice-message` node (Slice 2c). `url`",
+            "contains": "* The voice attachment backing the seeded `chatom.voice-message` node. `url`",
             "term": "voice"
         },
         {
             "rule": "G09",
             "path": "apps/playground/src/mock.ts",
-            "contains": "* `chatom.voice-message` extension node (Slice 2c). Unlike poll/counter, the voice",
+            "contains": "* `chatom.voice-message` extension node. Unlike poll/counter, the voice",
             "term": "voice"
         },
         {
             "rule": "G09",
             "path": "apps/playground/src/mock.ts",
-            "contains": "// Slice 2c: a voice message. Its document carries a single `chatom.voice-message`",
+            "contains": "// A voice message. Its document carries a single `chatom.voice-message`",
             "term": "voice"
         },
         {

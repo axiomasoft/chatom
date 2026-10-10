@@ -182,7 +182,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Channel types — OVERRIDE / EXTEND surface (ADR-005)
+    | Channel types — OVERRIDE / EXTEND surface
     |--------------------------------------------------------------------------
     | A channel type is the behaviour/policy axis, strictly separate from a
     | space (storage/isolation). The three built-in presets — messaging, team and

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `MessageReactions` (U4b) — the reaction summary strip under a message.
+ * `MessageReactions` — the reaction summary strip under a message.
  *
  * Renders one toggle chip per emoji in `reaction_summary` (emoji + count).
  * Clicking a chip toggles the acting user's own reaction via `useReactions`

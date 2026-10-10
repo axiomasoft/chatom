@@ -246,7 +246,7 @@ it('broadcasts reaction.added with message_id, channel_id, emoji and actor_id', 
         ->and($calls[0]['payload']['data']['channel_id'])->toBe((string) $channel->getKey())
         ->and($calls[0]['payload']['data']['emoji'])->toBe('👍')
         ->and($calls[0]['payload']['data']['reactor']['id'])->toBe('14106c7e-2907-6a75-01b2-5177e2848fcc')
-        // Retrofit (Slice 6a cross-cutting infra): the shared actor-tag rides every
+        // The shared actor-tag rides every
         // The acting identity is typed in both data and envelope.
         ->and($calls[0]['payload']['chatomactor'])->toBe('user:14106c7e-2907-6a75-01b2-5177e2848fcc');
 });
@@ -288,7 +288,7 @@ it('broadcasts reaction.removed with message_id, channel_id, emoji and actor_id'
         ->and($calls[0]['payload']['data']['channel_id'])->toBe((string) $channel->getKey())
         ->and($calls[0]['payload']['data']['emoji'])->toBe('👍')
         ->and($calls[0]['payload']['data']['reactor']['id'])->toBe('14106c7e-2907-6a75-01b2-5177e2848fcc')
-        // Retrofit (Slice 6a cross-cutting infra): actor-tag, additive — see above.
+        // Actor-tag, additive — see above.
         ->and($calls[0]['payload']['chatomactor'])->toBe('user:14106c7e-2907-6a75-01b2-5177e2848fcc');
 });
 
@@ -472,7 +472,7 @@ it('emits exactly one message.created on send and the subscriber never doubles i
         ->and($created[0]['channelId'])->toBe((string) $channel->getKey())
         ->and($created[0]['payload']['data']['body'])->toBe('hello world')
         ->and($created[0]['payload']['data']['client_message_id'])->toBe('optimistic-1')
-        // Retrofit (Slice 6a cross-cutting infra): message.created carries the
+        // message.created carries the
         // sender as the actor-tag alongside the existing client_message_id, so the
         // optimistic reconcile keys on (actor_id, client_message_id) — one model
         // across send/reaction/extension. Additive; client_message_id is kept above.

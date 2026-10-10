@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * `MessageItem` (U3 styled in U4a; full anatomy in U4b) — one message row.
+ * `MessageItem` — one message row.
  *
  * Composes the full message anatomy:
  *   - `Avatar` gutter (url → image, else initials + colour-by-id);
@@ -14,7 +14,7 @@
  *
  * Each composed sub-component is resolved from the override registry
  * (`Avatar`, `MessageBody`, `MessageActions`, …), so a consumer can swap any of
- * them globally without forking this row. The named slots from U4a
+ * them globally without forking this row. The named slots
  * (`#avatar`/`#author`/`#body`/`#meta`) still work and win over the registry.
  *
  * `own` aligns the row right; `grouped` collapses the avatar/author for a run of

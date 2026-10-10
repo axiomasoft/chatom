@@ -29,7 +29,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 
 /**
- * Pins the registration of the chatom.voice-message node (voice-message slice 1): VoiceMessagePlugin declares its
+ * Pins the registration of the chatom.voice-message node: VoiceMessagePlugin declares its
  * NodeDefinition, and the plugin graph builds the NodeRegistry from it — so the slug
  * resolves from the registry EXACTLY like the built-in chatom.image (render-only, storage:attachment, no child table),
  * next to the in-core built-ins.

@@ -1,4 +1,4 @@
-/** Hooks barrel (U3). Re-exports every hook + its return type. */
+/** Hooks barrel. Re-exports every hook + its return type. */
 
 export { useChannels, type UseChannels } from "./useChannels.js";
 export { useChannel, type UseChannel } from "./useChannel.js";

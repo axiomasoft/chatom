@@ -37,7 +37,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Drives the STATEFUL extension tier end-to-end (Slice 4, Part A2/A3/A4/A6)
+ * Drives the STATEFUL extension tier end-to-end
  * through the in-tests `test.counter` fixture kind (storage:child_table, policy
  * both, payload CounterData, child model CounterExtension/chatom_test_counter_
  * nodes). It proves the write path (PersistExtensionNodeState writes one typed child
@@ -330,7 +330,7 @@ it('surfaces the live child-row state in nodes[], overriding the node snapshot',
         content: counterDocument(instanceId: 'cnt-1', data: ['label' => 'Votes', 'count' => 0], version: 1),
     ));
 
-    // Simulate a later state change an action handler would make in Slice 6: the
+    // Simulate a later state change an action handler would make: the
     // child row's tally advances past the node's stale snapshot.
     CounterExtension::query()
         ->where('instance_id', 'cnt-1')
@@ -589,11 +589,11 @@ it('writes the child row to the prefixed space table and resolves it space-scope
 });
 
 // ===========================================================================
-// 6b. read-resolver fallback (FIX 3) — a standalone MessageResource resolves
+// 6b. read-resolver fallback — a standalone MessageResource resolves
 //     nodes[] space-scoped from the message's OWN space, NOT message_id alone
 // ===========================================================================
 
-it('resolves nodes[] space-scoped from the message when no batch is stashed (FIX 3)', function (): void {
+it('resolves nodes[] space-scoped from the message when no batch is stashed', function (): void {
     $sender = statefulSender();
     $channel = statefulChannel($sender);
 

@@ -807,7 +807,7 @@ it('does not leak internal columns in the MessageResource', function (): void {
         actingHeaders('717982dd-6ff5-72fd-8e4c-2d9ceb205148'),
     )->json('data');
 
-    // attachments[] is now a stable part of the message shape (slice 1b): the
+    // attachments[] is now a stable part of the message shape: the
     // relation is always loaded on the send response, so the key is present as an
     // empty list here — consistent with a history read-back — while genuine
     // internal columns (space/deleted_at) and unloaded relations (mentions) stay out.

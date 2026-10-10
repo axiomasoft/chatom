@@ -14,7 +14,7 @@ use Chatom\Support\Internal\Values;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * The single owner of the stateful-extension child-row write (Part A3/A6). Both
+ * The single owner of the stateful-extension child-row write. Both
  * the send pipe (PersistExtensionNodeState) and the edit path (MessageService::edit) drive
  * their child-row persistence through here so the column shape and idempotency seam
  * live in ONE place — the per-node updateOrCreate keyed by (message_id,

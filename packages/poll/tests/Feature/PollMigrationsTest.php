@@ -13,8 +13,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Drives the poll package's two migrations through a real SQLite build (Slice 7c-php,
- * criterion 9). PollServiceProvider::boot() loadMigrationsFrom() them, so
+ * Drives the poll package's two migrations through a real SQLite build.
+ * PollServiceProvider::boot() loadMigrationsFrom() them, so
  * RefreshDatabase applies chatom_polls + chatom_poll_votes alongside core's
  * default-space schema — every assertion reads the actual built schema.
  *

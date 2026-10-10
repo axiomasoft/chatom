@@ -12,7 +12,7 @@
  * Context: it provides the chat (`provideChatom`) when given a `:chat`, so it is
  * self-contained; if a `<ChatProvider>` / `ChatomPlugin` already provides one, a
  * consumer can omit `:chat` and the widget reuses it. Component overrides
- * (U4b registry) provided above the widget pass straight through to the window's
+ * (component-override registry) provided above the widget pass straight through to the window's
  * list/view, so a host re-skin applies in the widget too.
  *
  * a11y: the launcher controls the dialog (`aria-controls`/`aria-expanded`); the

@@ -1,5 +1,5 @@
 /**
- * Slice 2 tests — the JSON-document renderer (`ChatomContent`) + the node
+ * Tests — the JSON-document renderer (`ChatomContent`) + the node
  * registry + the back-compat MessageBody path.
  *
  * Asserts the document contract end-to-end: each base node renders; marks apply;

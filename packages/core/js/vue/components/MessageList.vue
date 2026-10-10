@@ -6,7 +6,7 @@
  * display only. A `loadMore` trigger pulls the next older page; the list
  * auto-scrolls to the bottom when new messages arrive at the end.
  *
- * U4a enriches the rendered rows with chat affordances computed here (not in the
+ * It enriches the rendered rows with chat affordances computed here (not in the
  * store): per-day date dividers, author grouping (consecutive messages from the
  * same sender), and an `own`/other split derived from the acting actor identifier on the
  * chat facade. None of this changes the public store/composable contract.

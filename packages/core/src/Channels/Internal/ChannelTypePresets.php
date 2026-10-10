@@ -9,7 +9,7 @@ use Chatom\Channels\Enums\ChannelAction;
 use Chatom\Members\Enums\MemberRole;
 
 /**
- * Typed source of truth for the default channel-type presets (ADR-005). The
+ * Typed source of truth for the default channel-type presets. The
  * grant matrices are built FROM the ChannelAction and MemberRole enums rather
  * than from magic strings, so renaming or removing an enum case propagates here
  * by construction (no stale literals to chase). The config remains the OVERRIDE

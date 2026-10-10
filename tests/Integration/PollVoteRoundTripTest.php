@@ -24,7 +24,7 @@ use Illuminate\Http\Request;
 use Illuminate\Testing\TestResponse;
 
 /**
- * Drives the chatom.poll vote round-trip end-to-end (Slice 7c-php) through the REAL
+ * Drives the chatom.poll vote round-trip end-to-end through the REAL
  * companion-package wiring: the shared Chatom\Tests\TestCase registers
  * PollServiceProvider (which pushes the chatom.poll definition into config and loads
  * the poll migrations) alongside core, so a message carrying a chatom.poll extension

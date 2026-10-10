@@ -1,5 +1,5 @@
 /**
- * `MessageItem` (U3 + avatars/mentions) — one message row.
+ * `MessageItem` — one message row.
  *
  * Composes the avatar gutter, the author label, the mention-highlighted
  * `MessageBody`, and meta (time, edited marker, pending/failed indicator with a

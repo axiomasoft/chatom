@@ -23,7 +23,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 
 /**
- * Drives the document write path end-to-end (slice 1, Part 0): the new first
+ * Drives the document write path end-to-end: the first
  * pipe ValidateContent validates the canonical `content` document against the v1
  * node allowlist, derives the plaintext `body`, and PersistMessage stores BOTH
  * the document and the derived body. Runs on the default-space SQLite schema
@@ -413,7 +413,7 @@ it('emits the message-document in the MessageResource payload', function (): voi
 });
 
 // ---------------------------------------------------------------------------
-// FIX 1 — total recursive validation rejects a forbidden node nested INSIDE an
+// total recursive validation rejects a forbidden node nested INSIDE an
 // inline node's content[], and rolls back the whole send (pipe level), while the
 // HTTP edge flattens the same rejection to the known message_rejected contract.
 // ---------------------------------------------------------------------------
@@ -515,7 +515,7 @@ it('flattens a nested-child rejection to message_rejected at the HTTP edge', fun
 });
 
 // ---------------------------------------------------------------------------
-// FIX 2 — HTTP-edge size rejection: SendMessageRequest's contentSizeRule turns
+// HTTP-edge size rejection: SendMessageRequest's contentSizeRule turns
 // away an oversized content payload with a 422 from REQUEST validation (distinct
 // from the pipe-level content_too_large rejection), before it reaches the pipe.
 // ---------------------------------------------------------------------------

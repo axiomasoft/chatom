@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
 require_once PackageTestCase::supportFile('Fixtures/ViewerProjectionFixtures.php');
 
 /**
- * Phase 3 Slice 4 — per-message capabilities projection. GET history / the
+ * Per-message capabilities projection. GET history / the
  * MessageResource now nest viewer_state.capabilities = { can_edit, can_delete }
  * for the acting viewer, derived at READ time from the channel-type grant matrix
  * plus a per-message ownership check. The one guarantee under test is POLICY

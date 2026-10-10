@@ -1,5 +1,5 @@
 /**
- * `MessageInput` (U3) — the composer.
+ * `MessageInput` — the composer.
  *
  * A textarea + submit wired to `useSendMessage`; Enter sends, Shift+Enter inserts
  * a newline. Calls `onTyping` on the first keystroke of a draft so a parent can

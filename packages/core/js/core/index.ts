@@ -4,9 +4,9 @@
  * {@link createChatomClient} factory, the typed {@link ChatomApiError}, and all
  * domain/request/pagination types.
  *
- * The reactive layer (U2) — a normalized store, a realtime transport contract,
+ * The reactive layer — a normalized store, a realtime transport contract,
  * optimistic sends and reconnect reconciliation — builds on this surface without
- * changing it. Framework bindings (Vue/React) are U3 and live in sibling packages.
+ * changing it. Framework bindings (Vue/React) live in sibling packages.
  */
 
 import { ChatomClient, type ChatomClientOptions } from "./client.js";
@@ -106,7 +106,7 @@ export function createChatomClient(options: ChatomClientOptions): ChatomClient {
 }
 
 // ---------------------------------------------------------------------------
-// Reactive layer (U2)
+// Reactive layer
 // ---------------------------------------------------------------------------
 
 export {
