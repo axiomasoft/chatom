@@ -126,3 +126,41 @@ it('rejects a cursor above the maximum encoded size', function (): void {
 
     expect($response->json('errors'))->toBe([['pointer' => '#/cursor', 'detail' => 'The cursor exceeds the maximum encoded size.']]);
 });
+
+it('walks history forward and back through cursors without gaps or duplicates', function (): void {
+    $channel = app(ChannelService::class)->create(new CreateChannelInput(
+        type: 'messaging',
+        createdBy: ActorRef::of('user', HISTORY_CURSOR_ACTOR),
+        name: 'cursor-walk',
+    ));
+    $id = (string) $channel->getKey();
+    $bodies = array_map(static fn (int $i): string => 'm'.$i, range(1, 7));
+
+    foreach ($bodies as $body) {
+        $this->postJson(route('chatom.messages.store', ['channel' => $id]), ['body' => $body], ['X-Chatom-Actor' => HISTORY_CURSOR_ACTOR])
+            ->assertCreated();
+    }
+
+    $page = fn (?string $cursor): TestResponse => $this->getJson(
+        route('chatom.messages.index', array_filter(['channel' => $id, 'limit' => 2, 'cursor' => $cursor])),
+        ['X-Chatom-Actor' => HISTORY_CURSOR_ACTOR],
+    )->assertOk();
+    $bodiesOf = static fn (TestResponse $response): array => array_column($response->json('data'), 'body');
+
+    $forward = [];
+    $pages = [];
+    $cursor = null;
+    do {
+        $response = $page($cursor);
+        $pages[] = $response;
+        $forward = [...$forward, ...$bodiesOf($response)];
+        $cursor = $response->json('meta.next_cursor');
+    } while (is_string($cursor));
+
+    expect($forward)->toBe(array_reverse($bodies));
+
+    // Stepping back from the last page must reproduce the page before it exactly.
+    $last = $pages[count($pages) - 1];
+    $previous = $page($last->json('meta.prev_cursor'));
+    expect($bodiesOf($previous))->toBe($bodiesOf($pages[count($pages) - 2]));
+});

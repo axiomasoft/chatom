@@ -223,11 +223,16 @@ final readonly class EloquentMessageRepository implements MessageRepository
             ->orderByDesc($model->getKeyName());
 
         $query->with(resolve(PluginContributions::class)->messageEagerLoads($resolvedSpace));
+        $decoded = $cursor !== null ? Cursor::fromEncoded($cursor) : null;
 
-        return $query->cursorPaginate(
-            perPage: $limit,
-            cursor: $cursor !== null ? Cursor::fromEncoded($cursor) : null,
-        );
+        if ($decoded !== null) {
+            // (channel_id, position) is unique, so the paginator's (position, id) keyset predicate implies this bound.
+            // Stated on its own it bounds the index range scan at the cursor; the OR form alone made the planner walk the
+            // index from the channel's newest message down to the cursor (25k entries in the middle of a 50k channel).
+            $query->where('position', $decoded->pointsToNextItems() ? '<=' : '>=', $decoded->parameter('position'));
+        }
+
+        return $query->cursorPaginate(perPage: $limit, cursor: $decoded);
     }
 
     public function latestInChannel(string $channelId, ?string $space = null): ?Message
