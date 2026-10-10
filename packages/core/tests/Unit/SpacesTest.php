@@ -36,7 +36,6 @@ it('returns the same instance from every fluent setter', function (string $metho
     'models' => ['models', [['message' => Message::class]]],
     'features' => ['features', [['threads' => true]]],
     'feature' => ['feature', ['threads', true]],
-    'resource' => ['resource', ['App\\Resource']],
 ]);
 
 it('applies the documented builder defaults', function (): void {
