@@ -19,7 +19,8 @@ use Chatom\Telemetry\Signals;
 use Illuminate\Support\Str;
 
 /**
- * REC-DRY-RUN / REC-PROJ-REBUILD. Dry-run is write-free. Apply needs the manifest digest.
+ * REC-DRY-RUN / REC-PROJ-REBUILD. Dry-run is write-free. Apply needs the manifest digest. Both refuse an empty id
+ * range (`empty_range`): a repair covers an explicit, finite set of ids.
  */
 final readonly class RepairService
 {
@@ -36,6 +37,10 @@ final readonly class RepairService
         $space = $this->spaces->get($scope->spaceId);
         $rebuilder = $this->rebuilder($scope->projection);
         $manifest = $this->inspect($space, $scope, $rebuilder);
+
+        if ($scope->canonicalIds() === []) {
+            return $this->refuse($scope, $manifest, 'empty_range');
+        }
 
         if ($manifest->drifted > 0) {
             $this->signals->drift($scope->projection);
