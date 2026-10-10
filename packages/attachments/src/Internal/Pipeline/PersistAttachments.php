@@ -13,6 +13,7 @@ use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Pipeline\SentMessage;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Stage;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Pipe 7d — persists the attachment rows for the just-stored message (F3). Runs
@@ -48,6 +49,13 @@ final readonly class PersistAttachments implements Stage
                 channelId: $data->channelId(),
                 space: $data->space(),
             );
+        }
+
+        if ($items === [] && $message->wasRecentlyCreated) {
+            // A message this run created without attachments has none: skip the query that would prove it.
+            $message->setRelation('attachments', new Collection);
+
+            return;
         }
 
         $message->load('attachments');
