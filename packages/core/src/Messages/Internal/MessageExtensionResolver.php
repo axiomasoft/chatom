@@ -26,11 +26,11 @@ use Illuminate\Database\Eloquent\Model;
  *
  * It is a Service-layer evaluator: it persists nothing and accepts no Request.
  *
- * N+1 avoidance: resolveMany() collects the stateful instanceIds across ALL the
- * visible messages, then loads the child rows in ONE query per child-model class
- * (a whereIn over message_id, space-scoped), and groups them by
- * (message_id, instance_id) in memory — so a 50-message history page costs one
- * extra query per stateful kind, not one per node.
+ * N+1 avoidance: resolveMany() collects the messages that reference each stateful
+ * kind across ALL the visible messages, then loads the child rows in ONE query per
+ * referenced child-model class (a whereIn over message_id, space-scoped), and groups
+ * them by (message_id, instance_id) in memory — so a 50-message history page costs
+ * one extra query per stateful kind it actually shows, and none for plain messages.
  */
 final readonly class MessageExtensionResolver
 {
@@ -68,32 +68,33 @@ final readonly class MessageExtensionResolver
             return [];
         }
 
-        $state = $this->loadChildState(messages: $messages, space: $space);
+        $nodes = [];
+
+        foreach ($messages as $key => $message) {
+            $nodes[$key] = $this->document(message: $message)?->extensionNodes() ?? [];
+        }
+
+        $state = $this->loadChildState(messages: $messages, nodes: $nodes, space: $space);
 
         $resolved = [];
 
-        foreach ($messages as $key => $message) {
-            $resolved[$key] = $this->resolveOne(message: $message, key: $key, state: $state);
+        foreach ($nodes as $key => $attrsList) {
+            $resolved[$key] = $this->resolveNodes(attrsList: $attrsList, key: $key, state: $state);
         }
 
         return $resolved;
     }
 
     /**
+     * @param  array<int, array<string, mixed>>  $attrsList  the message's extension node attrs
      * @param  array<string, array<string, array<string, mixed>>>  $state  childModel => "{messageKey}\0{instanceId}" => data
      * @return list<ResolvedExtension>
      */
-    private function resolveOne(Message $message, string $key, array $state): array
+    private function resolveNodes(array $attrsList, string $key, array $state): array
     {
-        $document = $this->document(message: $message);
-
-        if (! $document instanceof MessageDocument) {
-            return [];
-        }
-
         $resolved = [];
 
-        foreach ($document->extensionNodes() as $attrs) {
+        foreach ($attrsList as $attrs) {
             $entry = $this->resolveNode(attrs: $attrs, messageKey: $key, state: $state);
 
             if ($entry instanceof ResolvedExtension) {
@@ -177,18 +178,19 @@ final readonly class MessageExtensionResolver
     }
 
     /**
-     * Load every stateful kind's child rows for the visible messages in one query
-     * per child-model class, returning their `data` indexed by child model and a
-     * (messageKey, instanceId) composite.
+     * Load the child rows of the stateful kinds the visible documents reference, in one query per child-model class,
+     * returning their `data` indexed by child model and a (messageKey, instanceId) composite. Only messages carrying a
+     * node of that kind are queried, so a page of plain messages costs no query at all.
      *
      * @param  array<string, Message>  $messages
+     * @param  array<string, array<int, array<string, mixed>>>  $nodes  message key => extension node attrs
      * @return array<string, array<string, array<string, mixed>>>
      */
-    private function loadChildState(array $messages, ?string $space): array
+    private function loadChildState(array $messages, array $nodes, ?string $space): array
     {
-        $messageIds = $this->messageIdMap(messages: $messages);
+        $wanted = $this->statefulReferences(messages: $messages, nodes: $nodes);
 
-        if ($messageIds === []) {
+        if ($wanted === []) {
             return [];
         }
 
@@ -198,7 +200,7 @@ final readonly class MessageExtensionResolver
 
         $state = [];
 
-        foreach ($this->statefulModels() as $modelClass) {
+        foreach ($wanted as $modelClass => $messageIds) {
             $state[$modelClass] = $this->loadRowsFor(
                 modelClass: $modelClass,
                 messageIds: array_keys($messageIds),
@@ -208,6 +210,39 @@ final readonly class MessageExtensionResolver
         }
 
         return $state;
+    }
+
+    /**
+     * Child-model class => (message id => message key) of the messages whose document holds a node of a registered
+     * stateful kind: exactly the rows {@see mergeChildState()} can consult.
+     *
+     * @param  array<string, Message>  $messages
+     * @param  array<string, array<int, array<string, mixed>>>  $nodes
+     * @return array<class-string<Model>, array<string, string>>
+     */
+    private function statefulReferences(array $messages, array $nodes): array
+    {
+        $wanted = [];
+
+        foreach ($nodes as $key => $attrsList) {
+            foreach ($attrsList as $attrs) {
+                $slug = $attrs['ext'] ?? null;
+
+                if (! is_string($slug) || ! $this->nodes->has($slug)) {
+                    continue;
+                }
+
+                $definition = $this->nodes->get($slug);
+
+                if ($definition->usesChildState() && $definition->stateModel !== null) {
+                    /** @var class-string<Model> $model */
+                    $model = $definition->stateModel;
+                    $wanted[$model][Values::string($messages[$key]->getKey())] = $key;
+                }
+            }
+        }
+
+        return $wanted;
     }
 
     /**
@@ -237,44 +272,6 @@ final readonly class MessageExtensionResolver
         }
 
         return $rows;
-    }
-
-    /**
-     * The distinct child-model classes of every registered stateful kind.
-     *
-     * @return array<int, class-string<Model>>
-     */
-    private function statefulModels(): array
-    {
-        $models = [];
-
-        foreach ($this->nodes->all() as $definition) {
-            if ($definition->usesChildState() && $definition->stateModel !== null) {
-                /** @var class-string<Model> $model */
-                $model = $definition->stateModel;
-                $models[$model] = $model;
-            }
-        }
-
-        return array_values($models);
-    }
-
-    /**
-     * Map message id => message key for the visible messages (the whereIn source
-     * and the regrouping lookup).
-     *
-     * @param  array<string, Message>  $messages
-     * @return array<string, string>
-     */
-    private function messageIdMap(array $messages): array
-    {
-        $map = [];
-
-        foreach ($messages as $key => $message) {
-            $map[Values::string($message->getKey())] = $key;
-        }
-
-        return $map;
     }
 
     /**
