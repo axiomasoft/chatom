@@ -667,23 +667,13 @@ it('refuses a channel id containing traversal before staging', function (): void
     // The canonical key lookup refuses the id before the storage-path guard of AttachmentService::pathFor() runs.
     $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
     $channel = attachmentChannelWithMember($actorId);
-    $old = $channel->getKey();
     $bad = 'channel/../outside';
-    DB::connection('testing')->statement('PRAGMA foreign_keys = OFF');
-    DB::connection('testing')->table($channel->getTable())->where('id', $old)->update(['id' => $bad]);
-    ChannelMember::query()->where('channel_id', $old)->update(['channel_id' => $bad]);
     $channel->setAttribute('id', $bad);
 
-    try {
-        expect(fn () => app(AttachmentService::class)->upload($channel, UploadedFile::fake()->image('bad.png'), actor: attachmentActor($actorId)))
-            ->toThrow(ActionNotAllowedException::class);
-        expect(Attachment::query()->count())->toBe(0)->and($this->disk->allFiles())->toBe([]);
-    } finally {
-        DB::connection('testing')->table($channel->getTable())->where('id', $bad)->update(['id' => $old]);
-        ChannelMember::query()->where('channel_id', $bad)->update(['channel_id' => $old]);
-        DB::connection('testing')->statement('PRAGMA foreign_keys = ON');
-    }
-})->skip(getenv('DB_CONNECTION') === 'pgsql', 'This arbitrary-key fixture uses isolated SQLite PRAGMA.');
+    expect(fn () => app(AttachmentService::class)->upload($channel, UploadedFile::fake()->image('bad.png'), actor: attachmentActor($actorId)))
+        ->toThrow(ActionNotAllowedException::class);
+    expect(Attachment::query()->count())->toBe(0)->and($this->disk->allFiles())->toBe([]);
+});
 
 it('never sweeps finalized rows and retains locators outside the attachment namespace', function (): void {
     $channel = attachmentChannelWithMember('717982dd-6ff5-72fd-8e4c-2d9ceb205148');
