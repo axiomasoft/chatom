@@ -14,6 +14,28 @@ php artisan migrate
 
 Default-space migrations ship with the package. Other storage owners receive thin migrations through schema sync. Configure table names through `Space::tables()` or the default space's `chatom.table_names` overrides before migrating.
 
+## Register an endpoint
+
+Endpoints are managed from host code through `Chatom\Webhooks\Contracts\WebhookEndpoints`. The API performs no actor check, so authorize the caller in your own controller or command first.
+
+```php
+use Chatom\Webhooks\Contracts\WebhookEndpoints;
+use Chatom\Webhooks\Data\RegisterWebhookEndpoint;
+use Chatom\Webhooks\Enums\WebhookEvent;
+
+$endpoints = app(WebhookEndpoints::class);
+
+$issued = $endpoints->register(new RegisterWebhookEndpoint(
+    url: 'https://example.com/chatom/webhooks',
+    events: [WebhookEvent::MessageCreated, WebhookEvent::MemberAdded],
+));
+
+$id = $issued->endpoint->id;          // store it to manage the endpoint later
+$secret = $issued->secret->reveal();  // returned only here; give it to the receiver
+```
+
+The URL must be HTTPS and resolve to public addresses only; a private or reserved address fails with `InvalidCommandException` (`address_denied`). `rotateSecret($id)` issues the next secret version, `disable($id)` pauses delivery and `revoke($id)` retires the endpoint. Each method takes an optional `SpaceId`; `null` means the default space. An id that does not exist in the space throws `UnknownWebhookEndpointException`, and `find()` returns `null`.
+
 ## Commands
 
 | Command | Purpose |
