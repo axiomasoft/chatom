@@ -142,10 +142,6 @@ curl -X POST https://app.test/api/v1/chatom/channels/{channel}/members \
 
 :::
 
-::: danger Known issue in 1.0.0-rc.1
-With the default `EloquentUserProvider`, `POST /channels/{channel}/members` and `DELETE /channels/{channel}/members/{member}` return `422 unknown_actor_type`: the endpoint builds an actor reference that no registered provider recognizes. Add and remove members through the PHP API until this is fixed.
-:::
-
 ::: warning Authorization
 `member.add` authorizes the `actor` you pass against the channel type's `add_members` grant, both before and again under the channel lock. A caller without the grant gets `403 action_not_allowed`. Pass the real acting actor. See [Members & grants](/concepts/members-and-grants).
 :::

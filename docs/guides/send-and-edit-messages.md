@@ -105,6 +105,7 @@ curl -X DELETE 'https://app.test/api/v1/chatom/messages/{message}?scope=everyone
 | Message not found | `404 message_not_found` | It was purged or never existed. |
 | Stale revision | `412 stale_revision` | Refetch and retry. |
 | Content rejected | `422 message_rejected` | Read `detail`; the content or a limit is invalid. |
+| Bad reply or thread reference | `422 message_rejected`, reason `reply_to_invalid` or `parent_invalid` | `reply_to_id` or `parent_id` is not a message of this channel. |
 | Rate limit | `429 rate_limit_exceeded` | Back off. |
 
 The complete mapping is in the [REST API reference](/reference/rest-api#exception-status-table).

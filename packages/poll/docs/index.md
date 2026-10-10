@@ -195,7 +195,7 @@ Whether *this viewer* voted — and for which options — is **viewer-specific s
 
 `PollHandler` implements `Chatom\Documents\Contracts\ProvidesViewerProjection`, so the [ViewerProjection](/concepts/per-viewer-projection) hook calls `projectForViewer($viewerId, $instances)` **once** with the whole page's poll instances and nests the result. The contract holds:
 
-- **One batched query, no N+1.** A single join over `chatom_poll_extensions` pulls every option the viewer cast across the page's instances at once (`whereIn message_id × whereIn instance_id`, filtered to the exact requested pairs, `AND user_type = :type AND user_id = :viewer`).
+- **One batched query, no N+1.** A single join over `chatom_polls` pulls every option the viewer cast across the page's instances at once (`whereIn message_id × whereIn instance_id`, filtered to the exact requested pairs, `AND actor_type = :type AND actor_id = :viewer`).
 - **Keyed by `(messageId, instanceId)`.** A document-node `instanceId` is unique only *within* a message, so keying by `instanceId` alone would fabricate one message's vote onto another that reuses the node id. Both dimensions are matched.
 - **Sparse.** An instance the viewer never voted on is **omitted** (absence = not voted), so a cached shared message resource never carries one viewer's ballot.
 
@@ -205,7 +205,7 @@ The shared `tallies`/`totalVotes` ride the message's canonical `data`; the overl
 
 Two tables, both keyed by the space's [id strategy](/concepts/spaces) so the keys match the rest of the space schema (`uuid7` \| `ulid` \| `bigint`):
 
-### `chatom_poll_extensions` — the instance child row
+### `chatom_polls` — the instance child row
 
 Created by the immutable poll component step. Rows have `instance_id`, `message_id` with a cascading FK, `version`, `data`, an optional `source_type/source_id` pointer and a `(message_id, instance_id)` unique key. Its `data` holds the denormalized aggregate `{ tallies, totalVotes }` — the exact shape the renderer and the `extension.updated` broadcast carry.
 
@@ -216,12 +216,12 @@ The source of truth the aggregate is recomputed from (modeled on `chatom_reactio
 | Column | Notes |
 | --- | --- |
 | `id` | per-space id-strategy primary key |
-| `poll_instance_id` | FK → `chatom_poll_extensions.id`, **`cascadeOnDelete`** — ballots die with the poll |
-| `user_type` + `user_id` | the voter's typed actor key |
+| `poll_instance_id` | FK → `chatom_polls.id`, **`cascadeOnDelete`** — ballots die with the poll |
+| `actor_type` + `actor_id` | the voter's typed actor key |
 | `option_id` | the chosen `PollData` option id (the tally key), indexed |
 | `created_at` | when the ballot was cast — **no `updated_at`** (a ballot is immutable, toggled by delete/insert) |
 
-- **`unique(poll_instance_id, user_type, user_id, option_id)`** — one row per option per voter. This *allows* several rows per voter on a multiselect poll; single-select is enforced in `PollHandler` (clear-then-insert), not by the schema.
+- **`unique(poll_instance_id, actor_type, actor_id, option_id)`** — one row per option per voter. This *allows* several rows per voter on a multiselect poll; single-select is enforced in `PollHandler` (clear-then-insert), not by the schema.
 - **`index(poll_instance_id, option_id)`** — the `GROUP BY option_id` tally recompute.
 
 ## Migrations
@@ -235,7 +235,7 @@ Poll models use `forSpace()` to retain the table, connection and key strategy of
 This slice ships the vote round-trip and the live tally. Deliberately **out of scope** for now:
 
 - **No poll closing / expiry.** A poll never locks — there is no "closed" state, no deadline, no result-freeze. Any member with the `InteractWithExtension` grant can vote (or re-vote) indefinitely.
-- **No anonymity.** Every ballot records the voter's `user_type` + `user_id` in `chatom_poll_votes`, and the per-viewer projection returns each viewer's own `voted` state. There is no anonymous-poll mode that withholds authorship.
+- **No anonymity.** Every ballot records the voter's `actor_type` + `actor_id` in `chatom_poll_votes`, and the per-viewer projection returns each viewer's own `voted` state. There is no anonymous-poll mode that withholds authorship.
 - **No question edit.** The poll config is frozen into the document node at send; there is no endpoint to edit the question or the option set after the fact.
 
 ## See also
@@ -251,5 +251,5 @@ Which index serves which query, for the tables this package owns. The full list 
 
 | Query | Table | Index |
 | --- | --- | --- |
-| Poll instance of a message | `poll_extensions` | `message_instance_unique` |
+| Poll instance of a message | `polls` | `message_instance_unique` |
 | Votes per poll option | `poll_votes` | `instance_option_idx` |

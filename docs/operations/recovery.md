@@ -19,9 +19,9 @@ php artisan chatom:repair PRJ-MEMBER-COUNT --space=default --id=<channel-id>
 ```
 
 The dry run prints a `chatom-repair-manifest/v1` JSON document with the number of rows checked (`count`), the
-number that drifted (`drifted`) and a `digest`. Name the rows with `--id`: without it nothing is checked
-(`count: 0`) and `--apply` is refused with `empty_range`. To write the fix, repeat the command with `--apply`
-and the digest of the dry run, so the apply covers what you reviewed; without the digest it is refused with
+number that drifted (`drifted`) and a `digest`. Name the rows with `--id`: without it the command exits with
+code 2 and asks for ids, because a repair never scans a whole space. To write the fix, repeat the command with
+`--apply` and the digest of the dry run, so the apply covers what you reviewed; without the digest it is refused with
 `digest_required`:
 
 ```sh

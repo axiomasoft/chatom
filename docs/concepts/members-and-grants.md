@@ -97,11 +97,9 @@ Chatom::members()->unmute(new UnmuteMember($channelId, $memberRef, $callerRef));
 - `add` and `remove` need `add_members` and `remove_members`; `changeRole` needs `add_members`; `mute` and
   `unmute` need `mute_members`. A member may always remove (leave) and mute themselves.
 
-::: danger Role changes in 1.0.0-rc.1
-`changeRole()` lets any member change **their own** role, up to `owner`, and in a `team` channel any member
-(who holds `add_members`) may change anyone's role, including the owner's. Until this is fixed, decide in your
-application who may change roles before you call `changeRole()`. REST has no role-change endpoint.
-:::
+- **Role ranks.** `owner` > `moderator` > `member` > `guest`. A member may change their own role only downward.
+  A moderator acts only on members ranked below it. Only an owner may remove, mute or demote an owner. A refused change raises
+  `ActionNotAllowedException` (`403 action_not_allowed`). REST has no role-change endpoint.
 - **Removal is soft.** The member row keeps its role, join time and read position and gets `left_at`. A removed
   member is treated as a non-member. Adding the same actor again reactivates the row.
 - **Mute** stores `muted_until`. A muted member's sends and reactions are refused regardless of role

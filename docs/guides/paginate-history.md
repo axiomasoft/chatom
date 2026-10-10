@@ -55,11 +55,8 @@ The response carries `data`, `links` and `meta`. Use these fields of `meta`:
 | `cursor` | The same value as `next_cursor`. |
 | `per_page` | The page size that was applied. |
 
-Follow a non-null `next_cursor` even when a page is shorter than `limit`; stop only when it is `null`.
-
-::: warning Do not follow `links.next` / `links.prev` in 1.0.0-rc.1
-The `links` URLs carry Laravel's raw cursor, which chatom refuses with `422` (`#/cursor`). Page with `meta.next_cursor` and `meta.prev_cursor` only.
-:::
+Follow a non-null `next_cursor` even when a page is shorter than `limit`; stop only when it is `null`. The REST
+`links.next` and `links.prev` URLs carry the same signed cursors, so a client may follow them instead.
 
 ## Rules for cursors
 
