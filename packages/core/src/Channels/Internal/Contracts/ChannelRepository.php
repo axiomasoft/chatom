@@ -11,7 +11,6 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Internal\Data\MembershipTransitionContext;
 use Chatom\Members\Internal\Data\MembershipTransitionResult;
 use Chatom\Members\Models\ChannelMember;
-use Chatom\Messages\Models\Message;
 use Chatom\ReadState\Internal\Data\ReadWatermarkAdvanceResult;
 use DateTimeInterface;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -122,11 +121,6 @@ interface ChannelRepository
      * caller's space transaction before the receipt savepoint work.
      */
     public function lockChannelForSend(string $channelId, ?string $space = null): Channel;
-
-    /**
-     * Advance last_message_id/at when the candidate has a greater position.
-     */
-    public function projectLastMessageIfNewer(Channel $channel, Message $message): void;
 
     /**
      * Add or rejoin a seat at the named role under an already-locked context.

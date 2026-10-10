@@ -395,30 +395,6 @@ final readonly class EloquentChannelRepository implements ChannelRepository
         return $channel;
     }
 
-    public function projectLastMessageIfNewer(Channel $channel, Message $message): void
-    {
-        $position = Values::integer($message->position);
-        $space = $channel->chatomSpaceId();
-        $spaceId = $space;
-        $lastId = $channel->last_message_id;
-
-        if ($lastId !== null) {
-            $resolved = $this->spaces->get($spaceId);
-            /** @var class-string<Message> $class */
-            $class = $resolved->model('message');
-            $last = (new $class)->newQuery()->find($lastId);
-
-            if ($last !== null && Values::integer($last->position) >= $position) {
-                return;
-            }
-        }
-
-        $channel->forceFill([
-            'last_message_id' => Values::string($message->getKey()),
-            'last_message_at' => $message->getAttribute('created_at') ?? now(),
-        ])->save();
-    }
-
     public function transitionMembershipAdd(
         MembershipTransitionContext $context,
         MemberRole $role,

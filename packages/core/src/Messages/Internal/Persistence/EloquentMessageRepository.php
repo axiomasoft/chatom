@@ -59,8 +59,13 @@ final readonly class EloquentMessageRepository implements MessageRepository
         ]);
         $message->save();
 
-        $channel->forceFill(['next_message_position' => $next])->save();
-        $this->channels->projectLastMessageIfNewer(channel: $channel, message: $message);
+        // The new position is above every committed one (allocated under the channel lock), so this message is
+        // the channel's latest by construction: one UPDATE advances the counter and the activity projection.
+        $channel->forceFill([
+            'next_message_position' => $next,
+            'last_message_id' => Values::string($message->getKey()),
+            'last_message_at' => $message->getAttribute('created_at') ?? now(),
+        ])->save();
 
         return $message;
     }
