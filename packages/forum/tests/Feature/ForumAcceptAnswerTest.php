@@ -236,7 +236,7 @@ it('accepts an answer from an actor whose id is not a membership row key', funct
     $topic = ForumTopic::query()->whereKey($channelId)->firstOrFail();
     expect($topic->accepted_by_member_id)->toBe((string) $actorId);
 })->with([
-    'integer Laravel user id' => [1],
+    'integer Laravel user key' => [1],
     'opaque provider id' => ['host-account'],
 ]);
 

@@ -83,7 +83,7 @@ it('denies a member raising its own role', function (string $type, MemberRole $r
     expect(fn () => roleChangeAs(roleChannel($type), ROLE_MEMBER, ROLE_MEMBER, $role))->toThrow(ActionNotAllowedException::class);
 })->with(['messaging', 'team', 'support'])->with([MemberRole::Moderator, MemberRole::Owner]);
 
-it('never grants owner rights through a similar actor id', function (string $alias): void {
+it('never grants owner rights through a similar actor identity', function (string $alias): void {
     $service = app(ChannelService::class);
     $channel = $service->create(new CreateChannelInput(
         type: 'messaging',
