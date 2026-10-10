@@ -108,7 +108,7 @@ it('adds a member through REST with a provider that recognizes only its own acto
         ->assertJsonPath('data.member', ['type' => 'user', 'id' => MEMBER_ENDPOINT_GUEST])
         ->assertJsonPath('data.role', 'member');
 
-    expect(ChannelMember::query()->where('channel_id', $channel)->where('user_id', MEMBER_ENDPOINT_GUEST)->whereNull('left_at')->exists())->toBeTrue();
+    expect(ChannelMember::query()->where('channel_id', $channel)->where('actor_id', MEMBER_ENDPOINT_GUEST)->whereNull('left_at')->exists())->toBeTrue();
 });
 
 it('removes a member through REST with a provider that recognizes only its own actors', function (): void {
@@ -119,7 +119,7 @@ it('removes a member through REST with a provider that recognizes only its own a
     $this->deleteJson(route('chatom.channels.members.destroy', ['channel' => $channel, 'member' => MEMBER_ENDPOINT_GUEST]), [], $headers)
         ->assertNoContent();
 
-    expect(ChannelMember::query()->where('channel_id', $channel)->where('user_id', MEMBER_ENDPOINT_GUEST)->whereNull('left_at')->exists())->toBeFalse();
+    expect(ChannelMember::query()->where('channel_id', $channel)->where('actor_id', MEMBER_ENDPOINT_GUEST)->whereNull('left_at')->exists())->toBeFalse();
 });
 
 it('answers 404 actor_not_found for an id no provider knows', function (): void {
