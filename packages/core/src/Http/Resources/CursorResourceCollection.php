@@ -64,8 +64,14 @@ final class CursorResourceCollection extends AnonymousResourceCollection
         $next = is_string($nextRaw) ? HistoryCursor::wrap($scope, $nextRaw) : null;
         $prev = is_string($prevRaw) ? HistoryCursor::wrap($scope, $prevRaw) : null;
 
+        // Laravel's links carry the raw seek token, which the API rejects. Rebuild
+        // them from the request URL so filters and limit survive, with the signed cursor.
+        $links = is_array($default['links'] ?? null) ? $default['links'] : [];
+        $links['prev'] = $prev === null ? null : $request->fullUrlWithQuery(['cursor' => $prev]);
+        $links['next'] = $next === null ? null : $request->fullUrlWithQuery(['cursor' => $next]);
+
         return [
-            'links' => $default['links'] ?? [],
+            'links' => $links,
             'meta' => array_merge($meta, [
                 'cursor' => $next,
                 'next_cursor' => $next,
