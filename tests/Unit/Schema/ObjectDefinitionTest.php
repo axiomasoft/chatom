@@ -2,7 +2,17 @@
 
 declare(strict_types=1);
 
+use Chatom\Schema\Internal\Services\CatalogObjectDefinition;
 use Chatom\Schema\Internal\Services\ObjectDefinition;
+
+it('proves the same trigger function for create and replace without accepting extra modifiers', function (): void {
+    $create = 'CREATE FUNCTION "guard"() RETURNS trigger AS $body$ BEGIN RETURN NEW; END; $body$ LANGUAGE plpgsql';
+    $replace = str_replace('CREATE FUNCTION', 'CREATE OR REPLACE FUNCTION', $create);
+
+    expect(CatalogObjectDefinition::function($create))->not->toBeNull()
+        ->and(CatalogObjectDefinition::function($replace))->toBe(CatalogObjectDefinition::function($create))
+        ->and(CatalogObjectDefinition::function($replace.' SECURITY DEFINER'))->toBeNull();
+});
 
 it('normalises the one supported CHECK grammar', function (string $sql, string $normalised): void {
     expect(ObjectDefinition::check($sql))->toBe($normalised);

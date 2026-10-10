@@ -10,7 +10,7 @@ final class CatalogObjectDefinition
     /** @return array<string, mixed>|null */
     public static function function(string $sql): ?array
     {
-        if (preg_match('/^\s*CREATE\s+FUNCTION\s+"?([a-z_][a-z0-9_]*)"?\s*\(\s*\)\s+RETURNS\s+trigger\s+AS\s+(\$[a-z_]*\$)(.*?)\2\s+LANGUAGE\s+plpgsql\s*;?\s*$/isD', $sql, $m) !== 1) {
+        if (preg_match('/^\s*CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+"?([a-z_][a-z0-9_]*)"?\s*\(\s*\)\s+RETURNS\s+trigger\s+AS\s+(\$[a-z_]*\$)(.*?)\2\s+LANGUAGE\s+plpgsql\s*;?\s*$/isD', $sql, $m) !== 1) {
             return null;
         }
         $body = SqlTokens::read($m[3]);
