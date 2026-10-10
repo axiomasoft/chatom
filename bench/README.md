@@ -89,7 +89,7 @@ time per call. Use it for a before/after of a code change on one machine; it is 
 never compared across hosts.
 
 ```bash
-php bench/bin/direct.php seed ci                                  # DB_* must be disposable; ANALYZE afterwards on MySQL
+php bench/bin/direct.php seed ci                                  # DB_* must be disposable; ends with ANALYZE
 php bench/bin/direct.php probe history_deep --tier=ci             # send|history|history_deep|channels|total_unread|read|join|create
 ```
 
@@ -110,10 +110,23 @@ the seed. Cells are `p50 ms / statements per call`.
 | create (50 members) | 542 / 464 → 136 / 209 | 322 / 464 → 156 / 209 | 212 / 464 → 76 / 209 |
 | channels, total_unread, read | unchanged (1 / 1 / 3) | unchanged | unchanged |
 
-Database time per `history_deep` call fell from 11.7 to 1.6 ms on PostgreSQL and from 14.1 to 0.5 ms on SQLite. MySQL keeps
+Database time per `history_deep` call fell from 11.7 to 1.6 ms on PostgreSQL and from 14.1 to 0.5 ms on SQLite. MySQL kept
 about 90 ms: with native prepared statements (Laravel's default) it picks a reverse `ref` scan of
-`channel_position_unique` from the newest message instead of the bounded range, which it does choose for the same SQL with
-literal values. The open proposal is in `audits/2026-10-09-audit.md` (Performance).
+`channel_position_unique` from the newest message even with a one-sided position bound.
+
+### History position window (review/v1-hardening)
+
+A cursor page now reads positions within `(limit + 1) * 4` of the cursor first and falls back to the unbounded query only
+when pending or hidden messages thin that window out. Same host and datasets, `bench:probe --iterations=40..60`, cells are
+`p50 ms / database ms per call`:
+
+| Operation | PostgreSQL before → after | MySQL before → after | SQLite before → after |
+|:--|:--|:--|:--|
+| history_deep (cursor at 50%) | 11.4 / 2.2 → 11.5 / 2.2 | 108.7 / 103.3 → 12.8 / 2.5 | 9.9 / 0.5 → 10.2 / 0.8 |
+| history (first page) | 11.5 / 2.6 → 10.8 / 1.9 | 10.9 / 2.3 → 14.2 / 2.4 | 9.5 / 0.5 → 12.2 / 0.7 |
+
+The first page has no cursor and runs the same SQL before and after; its differences are host noise. Statements stay at 3
+per call. `bench:seed` now runs `ANALYZE` itself, so these numbers need no manual step after a seed.
 
 ## Datasets
 
