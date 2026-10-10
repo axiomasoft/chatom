@@ -22,7 +22,6 @@ use Chatom\Members\Enums\MemberRole;
 use Chatom\Members\Models\ChannelMember;
 use Chatom\Messages\Enums\MessageStatus;
 use Chatom\Messages\Enums\MessageType;
-use Chatom\Messages\Exceptions\MessageRejectedException;
 use Chatom\Messages\Models\Message;
 use Chatom\Spaces\Internal\DefaultSpaceProvider;
 use Chatom\Spaces\Internal\SpaceRegistry;
@@ -664,7 +663,8 @@ it('refuses upload for muted members and guests lacking SendMessage before stagi
     expect(Attachment::query()->count())->toBe(0)->and($this->disk->allFiles())->toBe([]);
 })->with(['muted', 'guest'])->with(['http', 'php']);
 
-it('refuses a channel storage key containing traversal before staging', function (): void {
+it('refuses a channel id containing traversal before staging', function (): void {
+    // The canonical key lookup refuses the id before the storage-path guard of AttachmentService::pathFor() runs.
     $actorId = '717982dd-6ff5-72fd-8e4c-2d9ceb205148';
     $channel = attachmentChannelWithMember($actorId);
     $old = $channel->getKey();
@@ -676,7 +676,7 @@ it('refuses a channel storage key containing traversal before staging', function
 
     try {
         expect(fn () => app(AttachmentService::class)->upload($channel, UploadedFile::fake()->image('bad.png'), actor: attachmentActor($actorId)))
-            ->toThrow(MessageRejectedException::class, 'attachment_storage_key_invalid');
+            ->toThrow(ActionNotAllowedException::class);
         expect(Attachment::query()->count())->toBe(0)->and($this->disk->allFiles())->toBe([]);
     } finally {
         DB::connection('testing')->table($channel->getTable())->where('id', $bad)->update(['id' => $old]);
