@@ -113,7 +113,14 @@ final readonly class PersistAcceptAnswer implements Stage
      */
     private function assertActorKey(ForumTopic $topic, ActorRef $acceptorId): void
     {
-        $member = ForumMember::query()->whereKey($acceptorId->id)->first();
+        // Actor ids belong to their provider and need not be UUID/ULID keys of membership rows.
+        $membership = new ForumMember;
+
+        if (! $membership->acceptsChatomKey($acceptorId->id)) {
+            return;
+        }
+
+        $member = $membership->newQuery()->whereKey($acceptorId->id)->first();
 
         if ($member === null) {
             return;
