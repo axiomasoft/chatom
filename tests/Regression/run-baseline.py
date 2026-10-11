@@ -25,6 +25,9 @@ REQUIRED = [
     "CH-006",
     "CH-007",
     "CH-008",
+    "F08",
+    "F22",
+    "F23",
 ]
 
 
@@ -43,7 +46,7 @@ def load_ledger(path: Path) -> dict:
     extra = [item for item in obligations if item not in REQUIRED]
     if missing or extra or len(obligations) != len(REQUIRED):
         raise SystemExit(
-            f"ledger must map exactly N01-N04 and CH-001-CH-008; missing={missing} extra={extra}"
+            f"ledger must map exactly N01-N04, CH-001-CH-008 and F08/F22/F23; missing={missing} extra={extra}"
         )
     return data
 

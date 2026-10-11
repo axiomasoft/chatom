@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chatom\Configuration\Testing\ChatomConfig;
 use Chatom\Testkit\ContractSchema;
 use Chatom\Webhooks\Contracts\Internal\DnsResolver;
 use Chatom\Webhooks\Contracts\WebhookSecretStore;
@@ -18,6 +19,7 @@ use StandardWebhooks\Webhook;
 uses(RefreshDatabase::class);
 
 it('delivers reference-verifiable envelopes with dual signatures until the exact grace deadline', function (): void {
+    ChatomConfig::set('chatom-webhooks.max_redirects', 1);
     app()->instance(DnsResolver::class, new class implements DnsResolver
     {
         public function resolve(string $host): array

@@ -48,7 +48,7 @@ final class WebhooksSection implements ConfigSection
             retentionDays: $config->int('retention_days', 30, 1, 3650, doc: 'Days before dispatched outbox rows and terminal deliveries are pruned.'),
             replayWindowSeconds: $config->int('replay_window_seconds', 300, 1, 3600, doc: 'Accepted signature timestamp skew in seconds.'),
             rotationWindowSeconds: $config->int('rotation_window_seconds', 86_400, 60, 2_592_000, doc: 'Seconds the previous signing secret stays valid after rotation.'),
-            maxRedirects: $config->int('max_redirects', 3, 0, 10, doc: 'HTTP redirects followed per delivery; 0 follows none.'),
+            maxRedirects: $config->int('max_redirects', 0, 0, 10, doc: 'Same-origin 307/308 redirects followed per delivery; 0 follows none.'),
             maxBodyBytes: $config->int('max_body_bytes', 262_144, 1024, 16_777_216, doc: 'Largest request body sent; larger deliveries are suppressed as payload_too_large.'),
         );
     }

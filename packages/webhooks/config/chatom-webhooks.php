@@ -17,6 +17,6 @@ return [
     'retention_days' => env('CHATOM_WEBHOOK_RETENTION_DAYS', 30),
     'replay_window_seconds' => env('CHATOM_WEBHOOK_REPLAY_WINDOW', 300),
     'rotation_window_seconds' => env('CHATOM_WEBHOOK_ROTATION_WINDOW', 86400),
-    'max_redirects' => env('CHATOM_WEBHOOK_MAX_REDIRECTS', 3),
+    'max_redirects' => env('CHATOM_WEBHOOK_MAX_REDIRECTS', 0),
     'max_body_bytes' => env('CHATOM_WEBHOOK_MAX_BODY_BYTES', 262144),
 ];

@@ -52,3 +52,9 @@ upgrade path; see [UPGRADING.md](UPGRADING.md). Requires PHP 8.4+ and Laravel 12
   only regular files from the upload or system temporary directory.
 - Webhook egress denies private, NAT64 (`64:ff9b::/96`, `64:ff9b:1::/48`) and 6to4 (`2002::/16`) targets unless a
   configured egress profile allows them.
+- **Breaking default:** webhook deliveries no longer follow redirects. `chatom-webhooks.max_redirects`
+  (`CHATOM_WEBHOOK_MAX_REDIRECTS`) now defaults to `0` instead of `3`; a `301`, `302` or `303` is never followed, so a
+  signed body is not replayed elsewhere. A value above `0` follows only `307` and `308` to the same origin (scheme,
+  host and port, no `https` to `http` downgrade), each hop through the egress and DNS-pin check; the delivery is
+  suppressed as `redirect_denied` or `redirect_limit` otherwise. Hosts that relied on redirects point the endpoint at
+  the final URL or opt in with a limit above `0`.

@@ -222,7 +222,7 @@
             "chatom-webhooks.lease_seconds": 40,
             "chatom-webhooks.max_attempts": 5,
             "chatom-webhooks.max_body_bytes": 262144,
-            "chatom-webhooks.max_redirects": 3,
+            "chatom-webhooks.max_redirects": 0,
             "chatom-webhooks.models": [],
             "chatom-webhooks.replay_window_seconds": 300,
             "chatom-webhooks.retention_days": 30,

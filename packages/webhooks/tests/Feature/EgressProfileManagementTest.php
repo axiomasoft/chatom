@@ -29,9 +29,12 @@ use Illuminate\Support\Facades\Http;
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    ChatomConfig::set('chatom-webhooks.egress.profiles', ['corp' => [
-        'allowed_private_cidrs' => ['10.20.0.0/16'], 'allowed_hosts' => ['hooks.internal'],
-    ]]);
+    ChatomConfig::override([
+        'chatom-webhooks.egress.profiles' => ['corp' => [
+            'allowed_private_cidrs' => ['10.20.0.0/16'], 'allowed_hosts' => ['hooks.internal'],
+        ]],
+        'chatom-webhooks.max_redirects' => 1,
+    ]);
     app()->instance(DnsResolver::class, new class implements DnsResolver
     {
         public function resolve(string $host): array
@@ -196,12 +199,12 @@ it('denies private assignment unless the endpoint has trusted finite scope', fun
     expect($endpoint->refresh()->revision)->toBe(1)->and(resolve(AuditRecorder::class)->recorded())->toBe([]);
 });
 
-it('suppresses redirects to metadata even with an assigned private profile', function (string $destination): void {
+it('suppresses cross-origin redirects to metadata even with an assigned private profile', function (string $destination): void {
     Http::fake(['https://hooks.test/*' => Http::response('', 307, ['Location' => $destination])]);
     $delivery = profileDelivery(profileEndpoint(['egress_profile' => 'corp']));
     new DeliverWebhook((string) $delivery->getKey())->handle(resolve(WebhookDispatcher::class));
 
-    expect($delivery->refresh()->failure_class)->toBe('address_denied')->and($delivery->status)->toBe('suppressed');
+    expect($delivery->refresh()->failure_class)->toBe('redirect_denied')->and($delivery->status)->toBe('suppressed');
     Http::assertSentCount(1);
 })->with([
     'https://169.254.169.254/latest/meta-data', 'https://168.63.129.16/', 'https://metadata.google.internal/',

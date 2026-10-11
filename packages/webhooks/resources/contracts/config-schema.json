@@ -64,8 +64,8 @@
         {
             "path": "chatom-webhooks.max_redirects",
             "type": "int",
-            "default": 3,
-            "doc": "HTTP redirects followed per delivery; 0 follows none.",
+            "default": 0,
+            "doc": "Same-origin 307/308 redirects followed per delivery; 0 follows none.",
             "min": 0,
             "max": 10
         },

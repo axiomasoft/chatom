@@ -150,3 +150,37 @@ it('adds a member without recounting the roster', function (): void {
         ->and(budgetSql($largeTrace))->not->toContain('count(*)')
         ->and(app(Chatom::class)->channels()->find(new FindChannel($large->id))->memberCount)->toBe(42);
 });
+
+/*
+ * Baseline recorded at 3e7acbe0 (sqlite, query log): measured statement counts per hot path. A count above its
+ * baseline fails; lowering a baseline after an optimisation is deliberate, raising one is forbidden.
+ */
+it('keeps every hot path within its recorded statement baseline', function (): void {
+    $baseline = ['create_2_members' => 17, 'create_per_seat' => 4, 'send' => 11, 'history_page' => 3, 'add_member' => 15];
+
+    $small = QueryProbe::capture(fn () => budgetChannel(2, 'baseline small'))->count();
+    $large = QueryProbe::capture(fn () => budgetChannel(12, 'baseline large'))->count();
+    $sendTo = budgetChannel(40, 'baseline send');
+    budgetSend($sendTo->id, 1, 'warm');
+    $history = budgetChannel(2, 'baseline history');
+
+    foreach (range(1, 30) as $i) {
+        budgetSend($history->id, $i % 3, 'message '.$i);
+    }
+
+    $measured = [
+        'create_2_members' => $small,
+        'create_per_seat' => (int) (($large - $small) / 10),
+        'send' => budgetSend($sendTo->id, 1, 'plain text')->count(),
+        'history_page' => QueryProbe::capture(fn () => app(Chatom::class)->messages()->history(new MessageHistory(channel: $history->id, limit: 30)))->count(),
+        'add_member' => QueryProbe::capture(fn () => app(Chatom::class)->members()->add(new AddMember(
+            channel: $sendTo->id,
+            member: budgetUser(501),
+            actor: budgetUser(0),
+        )))->count(),
+    ];
+
+    foreach ($baseline as $path => $ceiling) {
+        expect($measured[$path])->toBeLessThanOrEqual($ceiling, "{$path} exceeds its baseline of {$ceiling} statements");
+    }
+});

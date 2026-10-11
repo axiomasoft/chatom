@@ -141,12 +141,11 @@ it('suppresses a destination that rebinds between resolutions', function (): voi
     Http::assertNothingSent();
 });
 
-it('suppresses a redirect onto a private address and a hop past the limit', function (): void {
+it('suppresses a cross-origin redirect before any request to the new origin', function (): void {
     ChatomConfig::set('chatom-webhooks.max_redirects', 1);
     securityDns([
         'hooks.test' => ['93.184.216.34'],
         'evil.test' => ['10.0.0.8'],
-        'ok.test' => ['93.184.216.34'],
     ]);
     Http::fake([
         'https://hooks.test/receive' => Http::response('', 307, ['Location' => 'https://evil.test/hook']),
@@ -157,18 +156,16 @@ it('suppresses a redirect onto a private address and a hop past the limit', func
     securityDeliver($delivery);
 
     expect($delivery->refresh()->status)->toBe('suppressed')
-        ->and($delivery->failure_class)->toBe('address_denied');
+        ->and($delivery->failure_class)->toBe('redirect_denied');
+    Http::assertSentCount(1);
 });
 
 it('suppresses a redirect past the configured hop limit', function (): void {
     ChatomConfig::set('chatom-webhooks.max_redirects', 1);
-    securityDns([
-        'hooks.test' => ['93.184.216.34'],
-        'ok.test' => ['93.184.216.34'],
-    ]);
+    securityDns(['hooks.test' => ['93.184.216.34']]);
     Http::fake([
-        'https://hooks.test/*' => Http::response('', 307, ['Location' => 'https://ok.test/a']),
-        'https://ok.test/*' => Http::response('', 307, ['Location' => 'https://ok.test/b']),
+        'https://hooks.test/receive' => Http::response('', 307, ['Location' => '/a']),
+        'https://hooks.test/a' => Http::response('', 307, ['Location' => '/b']),
     ]);
 
     $delivery = securityDelivery(securityEndpoint(), ['event_id' => 'evt-2']);
