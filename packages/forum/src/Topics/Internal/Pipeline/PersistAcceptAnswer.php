@@ -9,6 +9,7 @@ use Chatom\Actors\Data\ActorRef;
 use Chatom\Audit\Enums\AuditAction;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Pipeline\Facts\ForumAuditEntry;
+use Chatom\Forum\Internal\Services\ForumActorGuard;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Topics\Internal\Data\AcceptAnswerCommand;
 use Chatom\Forum\Topics\Internal\Models\ForumTopic;
@@ -45,6 +46,7 @@ final readonly class PersistAcceptAnswer implements Stage
         private MessageLookup $messages,
         private ActorDirectory $actors,
         private SpaceTransactions $transactions,
+        private ForumActorGuard $guard,
     ) {}
 
     public function handle(OperationContext $context): void
@@ -60,6 +62,8 @@ final readonly class PersistAcceptAnswer implements Stage
             ->whereKey($command->topic->getKey())
             ->lockForUpdate()
             ->firstOrFail();
+        // The locked topic, right before the write by its key: no stage after Reauthorize retargets the answer.
+        $this->guard->assertInChannel($context, $topic, 'channel_id', $command->channel);
 
         $message = $found->newQuery()
             ->whereKey($found->getKey())

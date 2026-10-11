@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Forum\Internal\Services\ForumActorGuard;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Data\FlagPostCommand;
 use Chatom\Forum\Moderation\Internal\Persistence\ForumFlagStoreRepository;
@@ -24,14 +25,17 @@ final readonly class PersistFlagPost implements Stage
         private ForumFlagStoreRepository $store,
         private ForumTopicReadRepository $topics,
         private ActorDirectory $actors,
+        private ForumActorGuard $guard,
     ) {}
 
     public function handle(OperationContext $context): void
     {
         $command = $context->command();
         assert($command instanceof FlagPostCommand);
+        // Again right before the write by the post's key: no stage after Reauthorize retargets the flag.
+        $this->guard->assertInChannel($context, $command->message, 'channel_id', $command->channel);
 
-        if (! $this->topics->findByChannelId(StoredValue::string($command->message->getAttribute('channel_id'))) instanceof ForumTopic) {
+        if (! $this->topics->findByChannelId(StoredValue::string($command->channel->getKey())) instanceof ForumTopic) {
             throw ValidationException::withMessages([
                 'message_id' => ['The post does not belong to a forum topic.'],
             ]);

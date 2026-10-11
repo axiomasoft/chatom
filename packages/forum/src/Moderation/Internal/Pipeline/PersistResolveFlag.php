@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Chatom\Forum\Moderation\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
+use Chatom\Forum\Internal\Services\ForumActorGuard;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Moderation\Internal\Data\ResolveFlagCommand;
 use Chatom\Forum\Moderation\Internal\Models\ForumModerationAction;
@@ -25,12 +26,15 @@ final readonly class PersistResolveFlag implements Stage
         private ForumFlagStoreRepository $store,
         private ForumModerationStoreRepository $audit,
         private ActorDirectory $actors,
+        private ForumActorGuard $guard,
     ) {}
 
     public function handle(OperationContext $context): void
     {
         $command = $context->command();
         assert($command instanceof ResolveFlagCommand);
+        // Again right before the write by the flag's key: no stage after Reauthorize retargets the resolution.
+        $post = $this->guard->flaggedPostIn($context, $command->flag, $command->channel);
 
         $resolverId = $this->actors->refOf($command->resolver);
 
@@ -47,7 +51,7 @@ final readonly class PersistResolveFlag implements Stage
         }
 
         $this->audit->record(
-            messageId: StoredValue::string($command->flag->getAttribute('message_id')),
+            messageId: StoredValue::string($post->getKey()),
             action: ForumModerationAction::ACTION_RESOLVE_FLAG,
             actorId: $resolverId,
         );

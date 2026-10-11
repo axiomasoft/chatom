@@ -6,6 +6,7 @@ namespace Chatom\Forum\Votes\Internal\Pipeline;
 
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Actors\Data\ActorRef;
+use Chatom\Forum\Internal\Services\ForumActorGuard;
 use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Ranking\Internal\Persistence\ForumRankingStoreRepository;
 use Chatom\Forum\Votes\Internal\Data\CastVoteCommand;
@@ -45,6 +46,7 @@ final readonly class PersistCastVote implements Stage
         private ForumRankingStoreRepository $ranking,
         private ActorDirectory $actors,
         private SpaceTransactions $transactions,
+        private ForumActorGuard $guard,
     ) {}
 
     public function handle(OperationContext $context): void
@@ -53,10 +55,12 @@ final readonly class PersistCastVote implements Stage
         assert($command instanceof CastVoteCommand);
 
         $this->transactions->assertSame($context->space(), $command->message);
+        // Again right before the write by the post's key: no stage after Reauthorize retargets the vote.
+        $this->guard->assertInChannel($context, $command->message, 'channel_id', $command->channel);
         $value = $this->normalizeValue($command->value);
         $messageId = StoredValue::string($command->message->getKey());
         $memberId = $this->actors->refOf($command->voter);
-        $channelId = StoredValue::string($command->message->getAttribute('channel_id'));
+        $channelId = StoredValue::string($command->channel->getKey());
 
         ForumMessageVoteStat::query()->firstOrCreate(['message_id' => $messageId]);
         ForumMessageVoteStat::query()->whereKey($messageId)->lockForUpdate()->first();

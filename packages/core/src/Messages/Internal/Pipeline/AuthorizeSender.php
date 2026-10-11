@@ -41,8 +41,9 @@ final readonly class AuthorizeSender implements Stage
 
         // Archived channels are read-only. The reauthorize run checks the channel row
         // LockChannel holds, so a send cannot commit after a concurrent archive; the run
-        // before the transaction reads the channel because an idempotent replay is answered
-        // inside the transaction before reauthorization and must be refused too.
+        // before the transaction reads the channel, so an archived channel is refused
+        // before any lock. Reauthorize runs before the receipt claim, so a replay is
+        // refused there as well.
         $locked = $context->has(LockedSendChannel::class) ? $context->get(LockedSendChannel::class)->channel : null;
         $channel = $locked ?? $this->channels->find(id: $data->channelId, space: $data->space);
         $channelType = $context->channelType() ?? ($channel instanceof Channel ? $channel->type : 'messaging');

@@ -13,7 +13,10 @@ use Chatom\Channels\Exceptions\ChannelArchivedException;
 use Chatom\Channels\Models\Channel;
 use Chatom\Forum\Internal\Models\ForumMember;
 use Chatom\Forum\Internal\Support\StoredValue;
+use Chatom\Forum\Moderation\Internal\Models\ForumFlag;
 use Chatom\Members\Models\ChannelMember;
+use Chatom\Messages\Contracts\MessageLookup;
+use Chatom\Messages\Models\Message;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
@@ -37,6 +40,7 @@ final readonly class ForumActorGuard
         private ChannelTypeRegistry $types,
         private SpaceDefinitions $spaces,
         private ForumCompanionContext $forum,
+        private MessageLookup $messages,
     ) {}
 
     /**
@@ -80,13 +84,31 @@ final readonly class ForumActorGuard
     /**
      * Operations::run() takes the target row and its channel separately: a post, topic or flag of another channel —
      * or of the same channel id in another space — would be authorized against one channel and written to another.
+     * The forum Authorize stages check this and the Persist stages again, right before they write by the row's key.
      *
      * @throws ActionNotAllowedException
      */
     public function assertInChannel(OperationContext $context, Model $row, string $column, Channel $channel): void
     {
         $this->assertInSpace($context, $channel, $row);
-        $this->assertAllowed(StoredValue::string($row->getAttribute($column)) === StoredValue::string($channel->getKey()));
+        $this->assertAllowed($this->stored($row, $column) === StoredValue::string($channel->getKey()));
+    }
+
+    /**
+     * The post a flag reports, required in $channel: a flag of another channel or space is not resolved under this
+     * channel's rights, and a flag whose post is gone matches no channel.
+     *
+     * @throws ActionNotAllowedException
+     */
+    public function flaggedPostIn(OperationContext $context, ForumFlag $flag, Channel $channel): Message
+    {
+        $this->assertInSpace($context, $flag);
+        $post = $this->messages->find(id: $this->stored($flag, 'message_id'), space: $context->space()->value);
+        $this->assertAllowed($post instanceof Message);
+        assert($post instanceof Message);
+        $this->assertInChannel($context, $post, 'channel_id', $channel);
+
+        return $post;
     }
 
     public function locked(OperationContext $context): bool
@@ -146,6 +168,16 @@ final readonly class ForumActorGuard
 
         return ! ($mutedUntil instanceof Carbon && $mutedUntil->isFuture())
             && $this->types->get(StoredValue::string($locked->getAttribute('type')))->allows(role: $seat->channel_role, action: $action);
+    }
+
+    /**
+     * A command carries live models, which a contributed stage could alter in place after Authorize: a binding is
+     * decided on the column as stored for the row's key. The columns read here (the channel of a post or topic, the
+     * post of a flag) never change, so the plain read holds in Reauthorize and Persist too.
+     */
+    private function stored(Model $row, string $column): string
+    {
+        return StoredValue::string($row->newQueryWithoutScopes()->whereKey($row->getKey())->value($column));
     }
 
     /** The space whose rows an id stands for: an alias shares its target's storage, as chatomSpaceId() resolves it. */
