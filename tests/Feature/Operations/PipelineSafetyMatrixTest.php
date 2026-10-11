@@ -35,6 +35,7 @@ use Chatom\Operations\Internal\Models\IdempotencyReceipt;
 use Chatom\Operations\Internal\Pipeline\CoreOperations;
 use Chatom\Operations\Internal\Pipeline\OperationChain;
 use Chatom\Operations\Internal\Pipeline\PipelineCompiler;
+use Chatom\Operations\Internal\Pipeline\RunningOperation;
 use Chatom\Operations\Pipeline\Effects;
 use Chatom\Operations\Pipeline\OperationContext;
 use Chatom\Operations\Pipeline\Phase;
@@ -61,6 +62,7 @@ use Chatom\Testkit\SchemaFixtures;
 use Chatom\Webhooks\Internal\Jobs\DeliverWebhook;
 use Chatom\Webhooks\Models\Internal\WebhookDelivery;
 use Chatom\Webhooks\Models\Internal\WebhookEndpoint;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
@@ -419,6 +421,30 @@ it('M15 reauthorizes every channel operation on the locked rows after a late rev
         ->and(matrixSnapshot())->toBe(MatrixLateChangeStage::$after);
 })->with(matrixLateChanges());
 
+it('M16 refuses a stage that retargets a locked row nested in a fact after Reauthorize', function (string $operation, string $reauthorize): void {
+    $invoke = matrixOperationFixture($operation);
+    PipelineTesting::stage(app(), StageDefinition::make('test.nested-retarget')->for($operation)->in(Phase::Reauthorize)->after($reauthorize)->handledBy(MatrixNestedRetargetStage::class));
+    ChatomConfig::override([]);
+
+    if ($operation === 'node.act') {
+        CounterExtensionFixture::register();
+    }
+
+    MatrixNestedRetargetStage::$retargeted = null;
+    $before = matrixSnapshot();
+
+    expect($invoke)->toThrow(PipelineViolationException::class, 'in place');
+    expect(MatrixNestedRetargetStage::$retargeted)->not->toBeNull()
+        ->and(matrixSnapshot())->toBe($before);
+})->with([
+    'reaction.add' => ['reaction.add', 'core.reauthorize-reaction'],
+    'pin.add' => ['pin.add', 'core.reauthorize-pin'],
+    'member.add' => ['member.add', 'core.reauthorize-membership'],
+    'message.edit' => ['message.edit', 'core.reauthorize-edit'],
+    'message.delete' => ['message.delete', 'core.reauthorize-delete'],
+    'node.act' => ['node.act', 'core.reauthorize-interaction'],
+]);
+
 /**
  * Every refusal Reauthorize owes after a change that commits between Authorize and Lock: [operation, change, refusal].
  * Allowed by policy and therefore absent: message deletion and node actions in an archived channel, management
@@ -697,5 +723,41 @@ final class MatrixLateChangeStage implements Stage
             self::$change = null;
             self::$after = matrixSnapshot();
         }
+    }
+}
+
+/** Points the first model nested inside a fact (a locked transition context's row) at another key. */
+final class MatrixNestedRetargetStage implements Stage
+{
+    public static ?string $retargeted = null;
+
+    public function handle(OperationContext $context): void
+    {
+        assert($context instanceof RunningOperation);
+
+        foreach ($context->facts() as $class => $fact) {
+            if (! $fact instanceof Model && self::retarget(get_object_vars($fact), $class, 0)) {
+                return;
+            }
+        }
+    }
+
+    /** @param  array<array-key, mixed>  $values */
+    private static function retarget(array $values, string $path, int $depth): bool
+    {
+        foreach ($values as $key => $value) {
+            if ($value instanceof Model && $depth > 0) {
+                $value->setAttribute($value->getKeyName(), '0192f3a4-5b6c-7d8e-9f01-23456789abcd');
+                self::$retargeted = $path.'.'.$key;
+
+                return true;
+            }
+
+            if (is_object($value) && ! $value instanceof Model && $depth < 3 && self::retarget(get_object_vars($value), $path.'.'.$key, $depth + 1)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
