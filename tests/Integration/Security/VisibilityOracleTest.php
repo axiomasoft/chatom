@@ -371,3 +371,16 @@ it('answers a subscription to a topic whose channel is deleted like one to a mis
     expect($deleted['status'])->toBe(422)
         ->and($deleted)->toBe(oracleShape($subscribe(ORACLE_MISSING), ORACLE_MISSING));
 });
+
+it('lists no subscription to a topic its member may no longer open', function (): void {
+    ['slug' => $slug] = oracleForum();
+    $channelId = (string) ForumTopic::query()->where('slug', $slug)->value('channel_id');
+    test()->postJson(route('chatom.forum.subscriptions.store', ['space' => 'forum']), ['target_type' => 'topic', 'target_id' => $channelId, 'level' => 'watching'], ['X-Chatom-Actor' => ORACLE_ALICE])->assertSuccessful();
+    $listed = static fn (): array => array_column(test()->getJson(route('chatom.forum.subscriptions.index', ['space' => 'forum']), ['X-Chatom-Actor' => ORACLE_ALICE])->assertOk()->json('data'), 'target_id');
+
+    expect($listed())->toBe([$channelId]);
+
+    ForumChannel::query()->whereKey($channelId)->delete();
+
+    expect($listed())->toBe([]);
+});

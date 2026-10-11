@@ -7,9 +7,12 @@ namespace Chatom\Forum\Subscriptions\Internal\Http\Controllers;
 use Chatom\Actors\Contracts\ActorDirectory;
 use Chatom\Forum\ForumPlugin;
 use Chatom\Forum\Internal\Http\Concerns\ResolvesForumSpace;
+use Chatom\Forum\Internal\Models\ForumChannel;
 use Chatom\Forum\Internal\Services\ForumOperations;
+use Chatom\Forum\Internal\Support\StoredValue;
 use Chatom\Forum\Subscriptions\Internal\Data\DeleteSubscriptionCommand;
 use Chatom\Forum\Subscriptions\Internal\Data\SetSubscriptionCommand;
+use Chatom\Forum\Subscriptions\Internal\Enums\ForumSubscriptionTarget;
 use Chatom\Forum\Subscriptions\Internal\Http\Requests\DeleteSubscriptionRequest;
 use Chatom\Forum\Subscriptions\Internal\Http\Requests\SetSubscriptionRequest;
 use Chatom\Forum\Subscriptions\Internal\Http\Resources\ForumSubscriptionResource;
@@ -19,6 +22,7 @@ use Chatom\Http\Concerns\ResolvesChatomHttp;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller as HttpController;
+use Illuminate\Support\Collection;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 /**
@@ -52,8 +56,44 @@ final class ForumSubscriptionController extends HttpController
         $subscriptions = $this->subscriptions->forMember(
             resolve(ActorDirectory::class)->refOf($this->actor($request)),
         );
+        $visible = $this->viewableTopics($request, $subscriptions);
 
-        return ForumSubscriptionResource::collection($subscriptions)->response();
+        // A topic subscription stays on record, but a topic the member may no longer open is not listed.
+        return ForumSubscriptionResource::collection($subscriptions->filter(
+            static fn (ForumSubscription $subscription): bool => $subscription->target_type !== ForumSubscriptionTarget::Topic
+                || in_array(StoredValue::string($subscription->target_id), $visible, true),
+        )->values())->response();
+    }
+
+    /**
+     * The subscribed topic channels the member may view (viewableChannelIds() narrowed to them).
+     *
+     * @param  Collection<int, ForumSubscription>  $subscriptions
+     * @return list<string>
+     */
+    private function viewableTopics(Request $request, Collection $subscriptions): array
+    {
+        $topics = $subscriptions
+            ->filter(static fn (ForumSubscription $subscription): bool => $subscription->target_type === ForumSubscriptionTarget::Topic)
+            ->map(static fn (ForumSubscription $subscription): string => StoredValue::string($subscription->target_id))
+            ->unique()->values()->all();
+
+        if ($topics === []) {
+            return [];
+        }
+
+        $viewable = $this->viewableChannelIds($request);
+
+        if (is_array($viewable)) {
+            return array_values(array_intersect($topics, $viewable));
+        }
+
+        $channel = new ForumChannel;
+
+        return array_values(array_map(
+            static fn (mixed $id): string => StoredValue::string($id),
+            $channel->newQuery()->whereKey($topics)->whereIn($channel->getQualifiedKeyName(), $viewable)->pluck($channel->getKeyName())->all(),
+        ));
     }
 
     /**
